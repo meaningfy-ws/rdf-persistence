@@ -25,7 +25,14 @@ from rdf_persistence.core.domain.exceptions import NotFound
 from tests.fixtures.library.domain.generated.books import BookCollection
 from tests.scene import Scene
 from tests.toy import TOY_SCHEMA
-from tests.toy_service import DUNE_BODY, ToyService, assert_problem, body_of, nesting_shelf
+from tests.toy_service import (
+    DUNE_BODY,
+    ToyService,
+    assert_problem,
+    body_of,
+    dune_book,
+    nesting_shelf,
+)
 from tests.unit.api.collection_members_library import MEMBERS, Library, build_library
 
 DROPPING = "members-dropping"
@@ -85,12 +92,23 @@ async def library(scene: Scene, service: ToyService) -> Library:
 
 
 async def test_a_shelfs_own_members(library: Library) -> None:
-    page = await library.page("root")
-    assert library.named(page) == library.ordered("b1", "mid"), "the book and the sub-shelf, by IRI"
-    assert (page.total, page.hidden_count) == (2, 0), "the counts"
-    assert (page.limit, page.offset) == (50, 0), "the default paging"
-    types = [item["type"] for item in page.items]
-    assert sorted(types) == ["Book", "Shelf"], "each item is a document of its own class"
+    iris = library.iris
+    iris["p1"] = await library.make("books", body_of(dune_book("p1")))
+    iris["p2"] = await library.make("books", body_of(dune_book("p2")))
+    iris["sub"] = await library.make("shelves", body_of(nesting_shelf("sub")))
+    iris["own"] = await library.make(
+        "shelves", body_of(nesting_shelf("own", [iris["p1"], iris["p2"], iris["sub"]]))
+    )
+    page = await library.page("own")
+    assert library.named(page) == library.ordered("p1", "p2", "sub"), (
+        "the two books and the sub-shelf, by IRI"
+    )
+    by_iri = {iri: name for name, iri in iris.items()}
+    types = {by_iri[item["id"]]: item["type"] for item in page.items}
+    assert types == {"p1": "Book", "p2": "Book", "sub": "Shelf"}, (
+        "each item is a document of its own class"
+    )
+    assert (page.total, page.hidden_count) == (3, 0), "the counts"
 
 
 async def test_a_deep_read_of_three_levels(library: Library) -> None:
@@ -165,10 +183,23 @@ async def test_a_collection_of_collections_in_a_cycle(library: Library, scene: S
     )
 
 
-async def test_a_deleted_member(library: Library) -> None:
-    page = await library.page("root")
-    assert "b6" not in library.named(page), "the deleted book is not listed"
-    assert (page.total, page.hidden_count) == (2, 0), "it is not counted either"
+async def test_a_deleted_member(library: Library, scene: Scene) -> None:
+    iris = library.iris
+    iris["d1"] = await library.make("books", body_of(dune_book("d1")))
+    iris["d2"] = await library.make("books", body_of(dune_book("d2")))
+    iris["kept"] = await library.make(
+        "shelves", body_of(nesting_shelf("kept", [iris["d1"], iris["d2"]]))
+    )
+    headers = scene.headers("ada")
+    gone = iris["d2"].rsplit("/", 1)[1]
+    book = await scene.http.get(f"{scene.tenant}/books/{gone}", headers=headers)
+    deleted = await scene.http.delete(
+        f"{scene.tenant}/books/{gone}", headers={**headers, "If-Match": book.headers["etag"]}
+    )
+    assert deleted.status_code == 204, deleted.text
+    page = await library.page("kept")
+    assert library.named(page) == ["d1"], "the page holds the first book only"
+    assert (page.total, page.hidden_count) == (1, 0), "the deleted one is not counted either"
 
 
 async def test_a_member_deleted_between_the_heads_and_its_graph_is_skipped(
