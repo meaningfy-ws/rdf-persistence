@@ -431,6 +431,9 @@
       "MemberList": {
          "@id": "MemberList"
       },
+      "MemberPage": {
+         "@id": "MemberPage"
+      },
       "Page": {
          "@id": "Page"
       },
