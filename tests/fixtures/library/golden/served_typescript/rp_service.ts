@@ -422,6 +422,20 @@ export interface InUseProblem {
   instance?: string;
 }
 
+/** One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them. */
+export interface MemberPage {
+  /** The number of referrers or members the caller may not read, so are not listed. */
+  hidden_count: number;
+  /** The objects of the page; framed aggregates, or tenant summaries. */
+  items: unknown[];
+  /** The number of objects in the whole listing. */
+  total: number;
+  /** The most objects the page can hold. */
+  limit: number;
+  /** The position of the page's first object in the whole listing. */
+  offset: number;
+}
+
 /** A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with. */
 export interface ProblemKind {
   /** The last segment of the problem type IRI, lower case words joined by hyphens. */
