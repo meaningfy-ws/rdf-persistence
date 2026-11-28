@@ -18,3 +18,11 @@ Feature: A test aims a fault at one request and holds concurrent writes
     Given a service over the fake store with its relay running
     When two requests replace the same book at the same version at once, the relay paused and the store's update held
     Then one is answered 200 and the other 409 conflict, and the stored book is the winner's
+
+  # A test can plant a change between a read and a write
+
+  # spec: rp-testkit / a change planted after a read
+  Scenario: A change planted between a read and a write
+    Given a service over the fake store with its relay running
+    When inside a paused relay another user's replacement of a book is planted after its read, the book is read and then replaced at the version read, twenty times
+    Then every replacement is answered 409 conflict
