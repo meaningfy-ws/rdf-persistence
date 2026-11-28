@@ -240,6 +240,67 @@ rule is not counted, as above. An unreadable sub-collection is counted once and 
 `collections_of(poetry_iri)` names the shelves that hold it directly (here `library_iri`), as
 for any member, not the holders of those. A cascade deletes direct members only (see <<Delete a collection>>).
 
+[#over-http]
+== Read the members over HTTP
+
+The generic router serves the same read. For every class that mixes in `ReferenceCollection`, and
+for no other (`GET …/books/{id}/members` is a 404), it adds:
+
+----
+GET /{tenant_segment}/{t}/{rp_path}/{id}/members
+----
+
+The caller needs `read` on the collection, as for `GET /{tenant_segment}/{t}/{rp_path}/{id}`. The
+members are those `collab.members` returns for the same collection, ordered by IRI.
+
+[cols="1,3",options="header"]
+|===
+|Parameter |Meaning
+|`deep` |`true` or `false`, `false` by default. As in <<deep,Deep reads>>: for a collection that nests, the sub-collections are entered and not listed; for a collection of collections, they are listed. Each collection is read once. Any other value, or `deep` given twice, answers 400 `bad-query`.
+|`limit`, `offset` |The listings' own: `limit` 1 to 200, 50 by default; `offset` from 0. See xref:reference/http-api.adoc#listings[Listings and paging].
+|===
+
+The route takes no filter and no `sort`: a `<slot>=<value>`, a `<slot>~=<text>`, an `absent` or a
+`sort` answers 400 `bad-query`. The answer is JSON or JSON-LD only; any other `Accept` is a 406.
+
+The answer is a page:
+
+* `items`: the members of the page, each as the document of its own class, so a collection of
+  collections gives a shelf as a `Shelf` and a book as a `Book`;
+* `total`: the readable members of the whole walk that are stored;
+* `limit` and `offset`: as asked;
+* `hidden_count`: the number `members` gives (see <<Read the members>>).
+
+The page is cut after the whole walk. So `total` and `hidden_count` are those of the whole walk and
+are the same on every page of an unchanged collection, and a page past the end is `items: []` with
+the same `total`. A member the caller may not read is on no page.
+
+A shelf that names b1 and b2, with b3 a poetry book it matches by rule (see <<rule>>), read one
+item at a time:
+
+----
+GET /libraries/t/shelves/s1/members?limit=1
+----
+
+[source,json]
+----
+{"items": [{"id": "https://…/books/b1", "label": "Dune", ... }],
+ "total": 3, "limit": 1, "offset": 0, "hidden_count": 0}
+----
+
+*A member deleted since it was named.* The collection still names it (see <<limits,Limits>>). The route
+leaves it out of `items` and `total`, and does not count it as hidden. There is one exception: a
+deleted member that the caller may not read stays in `hidden_count`, as `members` counts it, since
+the route cannot tell it from a stored one without looking past the caller's access.
+
+*The cost of a page.* Every page repeats the whole walk, then asks the store once for the heads of
+all the members, and once more for each item of the page: 2 + `limit` queries beyond the walk. A
+page of 50 items is 52 queries. This is fine for collections of tens to hundreds of members, and
+slow for thousands in one tree.
+
+*A consumer route at the same path is shadowed.* The generic router is built when the service kit
+is installed, before the consumer's routes, so the route above answers first.
+
 == Find the collections of a resource
 
 [source,python]
@@ -336,10 +397,12 @@ is a member that only meets a rule: `members` drops it without counting it (see 
 |`DatabaseGone` |The tenant database does not exist.
 |===
 
+[#limits]
 == Limits
 
-* *No paging yet.* `members` and `collections_of` answer in one piece. They are meant for
-  hundreds of items, not more.
+* *Paging only over HTTP.* The route pages (see <<over-http,Read the members over HTTP>>); the
+  Python calls `members` and `collections_of` answer in one piece. They are meant for hundreds of
+  items, not more.
 * *No referential integrity.* A member deleted after the collection was saved stays in
   `has_part` and is still listed by `members`, plain and deep (a deep read has nothing to open
   in it). A cascade skips it. The next save of the shelf is refused with `InvalidBody`, naming
