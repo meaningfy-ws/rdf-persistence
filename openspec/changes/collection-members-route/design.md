@@ -249,6 +249,19 @@ Taken by the lead in the epic session (R-0007); shown to the developer for valid
   tasks 1.6 and 1.7 (tests only) beside 1.4 and 1.5, once the route was registered in the working
   tree: their files are disjoint, and they describe or exercise behaviour the PLAN fixes. A gate
   run that one builder's file broke for another is trigger T2; the lead re-runs the narrow gate.
+- **D-6 Authority (developer, 2026-11-28).** For this epic only: the lead pushes, opens the PR,
+  merges without waiting for CI using admin rights, and closes the epic (archive); the acceptance
+  demo is skipped (`evidence/acceptance.md`). The local full gates (`make check-all`,
+  `make test-containers`) still run before the merge (R-0001).
+- **D-7 Impact before the stage commit.** GitNexus `detect_changes` against `origin/develop` rates
+  the diff critical (38 symbols, 63 affected). In hand-written code the only removed lines are four
+  imports and `component_roots`' return line; every other change is an addition, so the listed
+  `replace`, `remove`, `_version_of`, `ProblemKind` and `TenantOpenApi` are attributed by line
+  shift, not edited. Reported to the developer in the PR; not blocking.
+- **D-8 Gates stopped in the shared queue.** Several builders' `make test-changed` runs were
+  stopped at the 30-minute background limit while queued behind other sessions' lanes. Each builder
+  ran its narrow tests and `make check-quality`; the lead's `make check-all` is the lane run for all
+  of them (recorded per commit as `Re-run: T1`).
 
 ## Open Questions
 
