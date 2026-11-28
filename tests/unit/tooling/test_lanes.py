@@ -353,6 +353,21 @@ def test_the_whole_seed_cycle_runs_inside_the_queue() -> None:
     assert "SEED_RUN = uv run\n" in MAKEFILE, "on CI the seed runs unqueued"
 
 
+def test_the_seed_restores_a_cached_seed_first_and_seeds_only_on_a_miss() -> None:
+    """TC-5 (test-time-cuts PD-3): `restore` outside the queue; the queued seed only on exit 75."""
+    line = next(x for x in recipe_of("test-seed") if "--testmon" in x)
+    assert "selection_data restore" in line, "the recipe restores first"
+    queue_at = line.index("TEST_QUEUE_LABEL=$@ $(SEED_RUN)")
+    before_queue = line[:queue_at]
+
+    assert line.index("selection_data restore") < queue_at, "restore comes before the queued seed"
+    assert "$(SEED_RUN)" not in before_queue, "restore takes no queue lock"
+    assert "run_queue" not in before_queue, "restore does not go through the queue module"
+    assert "swap" not in before_queue, "the restore line has no swap word"
+    assert "-eq 75" in before_queue, "the queued seed runs on a miss (75) only"
+    assert "else exit $$" in line, "any other non-zero restore code fails the target"
+
+
 def test_the_seed_writes_its_own_data_file() -> None:
     assert "test-seed: export TESTMON_DATAFILE = .testmondata.seed\n" in MAKEFILE, (
         "the seed run records into .testmondata.seed, which the swap then moves"
