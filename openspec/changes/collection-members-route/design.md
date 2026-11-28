@@ -217,7 +217,9 @@ General risk questions (R-0002): what outside could change, who is hurt, what we
   change edits too (PD-3, PD-5, tasks 1.2, 1.6). The overlap is textual, never semantic: this
   route calls no `Listings.plan`. Likelihood certain if both are open at once, impact a rebase.
   Mitigation: whoever merges second rebases; the tests here check the status and slug of a
-  refused filter, not its text.
+  refused filter, not its text. (Delivery, L2+L3 W5:) it also touches `openapi.py`,
+  `test_openapi.py`, the served OpenAPI golden and the toy's generated manifests: those are
+  regenerated on the rebase (`make generate`, `make refresh-served-golden`), never hand-merged.
 - **RISK-4 A new served model changes the toy's goldens.** The OpenAPI and TypeScript goldens
   change by `MemberPage` and the new operations. Likelihood certain, impact none if deliberate.
   Mitigation: task 1.5 refreshes them through the make target and the reviewer reads the diff.
@@ -262,6 +264,34 @@ Taken by the lead in the epic session (R-0007); shown to the developer for valid
   stopped at the 30-minute background limit while queued behind other sessions' lanes. Each builder
   ran its narrow tests and `make check-quality`; the lead's `make check-all` is the lane run for all
   of them (recorded per commit as `Re-run: T1`).
+- **D-9 A rendered sub-collection shows its own `has_part`** (L1 W1). On a plain read, a readable
+  sub-collection is an item rendered as `GET …/{id}` renders it, so its `has_part` may name members
+  the caller may not read. The route adds no exposure the read route does not have; filtering
+  `has_part` would be a second visibility rule (DEC-5 rejects one). "Fails when … its IRI shows in
+  an answer" means as an item or through the counts. The how-to says so.
+- **D-10 Findings of the review set, decided (P-0005: L2+L3 stage pass, L1, L2, L3, L4+L5).** No
+  Critical finding was raised. Accepted for the one fix pass:
+  - **F-1 (re-labelled Critical: hard rule P-0007, carried by every brief)** — request bodies built
+    as bare dicts in the new tests (`test_collection_members_route.py`, the attack file, the
+    feature steps, `tests/integration/api/test_router.py`); build them through the toy's model
+    builders (`tests/toy.py` `shelf()`, `body_of`).
+  - **F-2 the sort of the tester's tests** (stage loop step 4): keep the tests that alone cover a
+    scenario or an error-matrix row (L2's keep list), reduce the hidden-walk matrix, delete the
+    duplicates and the vacuous ones (L2 W4, L2+L3 W1), move the shared `Library` fixture into one
+    helper module both files import (L4+L5 W1).
+  - **F-3 docs owed** — the route table of `reference/http-api.adoc` lists the members route (L2
+    W2); the how-to states D-9.
+  - Under the floor (not fixed here): L3 W1/L2+L3 W3 handler logic in the edge (PD-3 chose it; a
+    services function is a follow-up if Python callers need paging); L3 W2 and L4+L5 W2 duplicated
+    head check and paging-only parse; L3 items 3, 4, 6, 7 and L4+L5 items 4–6 (`_item` reuse, `DEEP`
+    home, `URIRef`/`str` idioms, `served_class` lookup, `collection_classes` called per class);
+    L1 2–4 (unbounded `heads` list — RISK-1 and #493; a debug log of the skipped race; the
+    `StoredDataInvalid` text); L2 W1/L2+L3 S1 the spec scenario "a shelf's own members" uses other
+    data than the signed-off feature (both tested, same behaviour); L2 W3/L2+L3 S3 no route-level
+    test of the 500 for an unserved type (the function is tested); L2 suggestions on
+    `test_member_page.py` and the `# X3` marker's line; L2+L3 W5 RISK-3's file list (corrected
+    below). L3 item 5 / L2+L3 W4, the `cast` over the generated optional `limit`/`offset` and
+    `head_iri`, is a workaround of our own typing: follow-up issue, not fixed here.
 
 ## Open Questions
 
