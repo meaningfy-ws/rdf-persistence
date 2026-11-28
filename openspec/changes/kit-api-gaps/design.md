@@ -185,3 +185,10 @@ Taken by the lead in the epic session (R-0007); shown to the developer for valid
   longer active in the snapshot: task 2.1 did not list that row, and `AccessRules.require` already
   holds and tests the refusal); **S7** (no `caplog` assertion that the 500 log names the method:
   the toolkit's error logging is tested where it lives).
+- **D-9** (developer's instruction, 2026-11-28: skip checks already seen green or most likely
+  green): the second `make check-all` (`8af58195`) was stopped after every quality check, the unit
+  lane (9418 passed) and the feature lane (161 passed) were green; its generator lane was skipped,
+  as no file of `rdf_persistence_generation/` changed. After the rebase on
+  `uml-workflow-assignee-tags`, the lead runs only `make check-quality` and the tests of the files
+  both changes touch (`tests/unit/collaboration/`, `tests/unit/api/test_kit_*`,
+  `tests/feature/test_kit_api_gaps.py`), not a third `make check-all`.
