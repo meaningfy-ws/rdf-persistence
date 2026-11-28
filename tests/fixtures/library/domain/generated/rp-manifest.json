@@ -243,7 +243,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/asciidoc/module.adoc.jinja",
-      "sha256": "40defcd2fd4de3862c49929b03d34b6bab228a5ff8b0570d19d114f547cf9736"
+      "sha256": "0bf253e19149a1461600744fa5095e879c270b8ea3959fb0a07009a16e1aad45"
     },
     {
       "path": "rdf_persistence_generation/templates/mermaid/module.mmd.jinja",

@@ -403,6 +403,71 @@ def test_t8_text_is_escaped_in_cells_and_paragraphs(small: Path) -> None:
     assert "Uses \\{type} too." in row_of(thing, "colour"), "an attribute reference in a cell"
 
 
+def separators(row: str) -> int:
+    """The count of ``|`` that open a cell: those not escaped."""
+    return len(re.findall(r"(?<!\\)\|", row))
+
+
+PIPED = """\
+classes:
+  Thing:
+    title: Thing
+    description: A thing.
+    class_uri: tst:Thing
+    mixins: [AggregateRoot, UnderWorkflow]
+    annotations:
+      rp_path: things
+      workflow: flow
+enums:
+  Shade:
+    description: The shades.
+    permissible_values:
+      "a|b":
+        description: Pipe | and {type} here.
+      "{type}":
+        description: Plain.
+"""
+PIPED_WORKFLOW = (
+    "id: https://example.org/ns/workflows/flow\n"
+    "workflow_name: flow\n"
+    "workflow_states: [open, done]\n"
+    "initial_state: open\n"
+    "workflow_transitions:\n"
+    "  - {from_state: open, to_state: done, transition_roles: ['ed|itor']}\n"
+)
+# the loader accepts any role name but only the five known actions
+PIPED_ROLES = "- {role: 'ed|itor', level: tenant, actions: [read]}\n"
+
+
+@pytest.fixture
+def piped(folder: Path, staging: Path) -> Path:
+    write(folder, "m.yaml", module_text("m", PIPED))
+    write(folder, "flow.workflow.yaml", PIPED_WORKFLOW)
+    write(folder, "m.roles.yaml", PIPED_ROLES)
+    return run_small(folder, staging) / "docs"
+
+
+def test_d5_a_name_in_an_enum_value_cell_is_escaped_and_keeps_the_columns(piped: Path) -> None:
+    shade = section(piped, "m", "Shade", "tst")
+    row = line_with(shade, "|`a\\|b` |")
+    assert separators(row) == 3, f"the row keeps its three columns: {row!r}"
+    assert "Pipe \\| and \\{type} here." in row, "the description is escaped as before"
+    assert "|`\\{type}` |" in shade, "an attribute reference in the value text"
+
+
+def test_d5_a_name_in_a_transitions_cell_is_escaped_and_keeps_the_columns(piped: Path) -> None:
+    row = line_with(page(piped, "m"), "|`open` |`done` |")
+    assert separators(row) == 5, f"the row keeps its five columns: {row!r}"
+    assert "`ed\\|itor`" in row, "the role is escaped inside the code text"
+
+
+def test_d5_a_name_in_a_roles_cell_is_escaped_and_keeps_the_columns(piped: Path) -> None:
+    row = line_with(page(piped, "m"), "|`ed\\|itor` |tenant |")
+    assert separators(row) == 4, f"the row keeps its four columns: {row!r}"
+    assert "|`read` |" in row, "the actions keep their code text"
+    assert "`open` to `done` (`flow`)" in row, "the transitions of the role"
+
+
 def test_t8_a_workflow_with_no_file_shows_its_name_only(small: Path) -> None:
     thing = section(small, "m", "Thing", "tst")
     assert "`missing`" in line_with(thing, "Workflow::"), "the name"
