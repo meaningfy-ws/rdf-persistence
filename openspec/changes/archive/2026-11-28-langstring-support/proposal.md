@@ -239,5 +239,5 @@ CHANGELOG. No new dependency.
 | Consumer told the change id (D-12, RISK-1, RISK-5; task 2.12) | not done, the owner's decision | n/a | The owner, 2026-11-28: send nothing to MWBv2. A read-only check of MWBv2 found no decimal, float or double range and no stored tagged values in its models; it needs only a regenerate. |
 
 Reviews: one L2+L3 pass per stage (D-8, D-17); findings under the floor are listed there. The
-owner accepted D-1 to D-8 ("accept") and decided D-9 and D-16; D-10 to D-18 are the lead's, for
-the owner to validate.
+owner accepted D-1 to D-8 ("accept"), decided D-9 and D-16, and accepted D-10 to D-18 ("Accept
+decisions"). The under-the-floor findings go to the follow-up change `langstring-followups`.

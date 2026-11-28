@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-11-28
+
 ### ⚠ BREAKING
 - **A language tag is never dropped: the mapper refuses a tagged literal in a slot that is not
   `lang_string`** (`langstring-support`, DEC-4). A session read, or a write guard's read, of an
@@ -1098,7 +1100,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.14.0...v0.15.0
