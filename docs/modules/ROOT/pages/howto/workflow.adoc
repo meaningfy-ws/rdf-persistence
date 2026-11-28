@@ -146,8 +146,7 @@ modify it.
 
 [source,python]
 ----
-from rdf_persistence import Workflows, service_view
-from rdf_persistence.collaboration.services.workflows import state_iri
+from rdf_persistence import Workflows, service_view, state_iri
 
 def _kit_rules(schema, workflow_files, access):
     flows = Workflows.from_files(workflow_files, service_view(schema), access)
