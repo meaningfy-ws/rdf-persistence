@@ -10,7 +10,7 @@ triples of the page's aggregates and the size of the whole listing.
 
 import re
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.formatutils import underscore
@@ -332,8 +332,16 @@ class Listings:
             raise BadQuery(f"{cls.name} has no slot {name!r} to filter or sort on")
         return slot
 
-    def _filtered(self, cls: ClassDefinition, filter_: Filter) -> Condition:
+    def _filtered(
+        self,
+        cls: ClassDefinition,
+        filter_: Filter,
+        expand_iri: Callable[[str], str] | None = None,
+    ) -> Condition:
         """The condition of one filter: its slot resolved, its value typed (equality), kept (contains) or unread (absent).
+
+        With ``expand_iri``, the value of an equality filter on an IRI slot (not an enum) is expanded
+        before it is typed (PD-2); any other filter is left as it was sent.
 
         A slot name with dots is a path through references (D-4): every name but the last is a
         reference to an aggregate of the listing's database (``_hop``), the last is resolved on the
@@ -355,9 +363,15 @@ class Listings:
             return Condition(predicate=str(self._predicate(slot)), value="", absent=True)
         if filter_.contains:
             return self._contains(current, slot, filter_.value, via=via)
-        return _condition(
-            self._predicate(slot), typed_value(self._view, slot, filter_.value), via=via
-        )
+        value = filter_.value
+        if expand_iri is not None and self._holds_iri_value(slot):
+            value = expand_iri(value)
+        return _condition(self._predicate(slot), typed_value(self._view, slot, value), via=via)
+
+    def _holds_iri_value(self, slot: SlotDefinition) -> bool:
+        """Whether an equality filter on ``slot`` names an IRI: it holds one and its range is no enum."""
+        range_ = slot.range or str(self._view.schema.default_range)
+        return range_ not in self._view.all_enums() and holds_iri(self._view, slot)
 
     def _resolved(
         self, cls: ClassDefinition, name: str
@@ -437,11 +451,17 @@ class Listings:
         return self._predicate(self._slot(cls, name)), descending
 
     def plan(
-        self, cls: ClassDefinition, request: ListRequest, hidden: Iterable[str] = ()
+        self,
+        cls: ClassDefinition,
+        request: ListRequest,
+        hidden: Iterable[str] = (),
+        *,
+        expand_iri: Callable[[str], str] | None = None,
     ) -> ListPlan:
         """The plan of ``request`` for the aggregates of ``cls``, leaving out the ``hidden`` graphs.
 
-        An equality filter becomes a condition on the value typed by the range of its slot. A contains
+        An equality filter becomes a condition on the value typed by the range of its slot; given
+        ``expand_iri``, the value of one on an IRI slot is expanded first (``None``: never). A contains
         filter keeps its text as sent, to be matched against the text of a string slot.
 
         Raises:
@@ -449,7 +469,7 @@ class Listings:
                 filter's value is not a value of its slot, or a contains filter is on a slot that is
                 not a string or has no text.
         """
-        conditions = [self._filtered(cls, f) for f in request.filters or []]
+        conditions = [self._filtered(cls, f, expand_iri) for f in request.filters or []]
         sort, descending = self._sort(cls, request.sort)
         assert request.limit is not None, "ListRequest defaults"
         assert request.offset is not None, "ListRequest defaults"

@@ -480,3 +480,71 @@ def test_a_hop_whose_range_is_the_tenant_root_or_no_aggregate_is_a_bad_query(ran
         BadQuery, match=f"Book slot '{slot_name}' is not a reference to an aggregate"
     ):
         plan_of(listings, view, (f"{slot_name}.label", "x"))
+
+
+# listing-curie-filter PD-2 / TC-2: `plan` expands the value of an IRI equality filter, given an expander
+FULL = "https://example.org/a/1"
+
+
+class RecordingExpander:
+    """A fake expander: maps the one compact value it knows to a full IRI and records what it was given."""
+
+    def __init__(self) -> None:
+        self.given: list[str] = []
+
+    def __call__(self, text: str) -> str:
+        self.given.append(text)
+        return FULL if text == "ex:1" else text
+
+
+@pytest.mark.parametrize(
+    ("filter_", "value", "given"),
+    [
+        (Filter(slot="workflow_status", value="ex:1"), FULL, ["ex:1"]),
+        (Filter(slot="sequel_of", value="ex:1"), FULL, ["ex:1"]),
+        (Filter(slot="written_by", value="ex:1"), FULL, ["ex:1"]),
+        (Filter(slot="sequel_of.workflow_status", value="ex:1"), FULL, ["ex:1"]),
+        (Filter(slot="sequel_of.written_by", value="ex:1"), FULL, ["ex:1"]),
+        (Filter(slot="label", value="ex:1"), "ex:1", []),
+        (Filter(slot="genre", value="fiction"), f"{SCHEMA_ORG}Fiction", []),
+        (Filter(slot="label", value="ex:1", contains=True), "ex:1", []),
+        (Filter(slot="workflow_status", value="", absent=True), "", []),
+    ],
+    ids=[
+        "uri",
+        "reference",
+        "reference-written-by",
+        "path-end-uri",
+        "path-end-reference",
+        "string",
+        "enum",
+        "contains",
+        "absent",
+    ],
+)
+def test_plan_expands_only_the_value_of_an_iri_equality_filter(listings, view, filter_, value, given):
+    expander = RecordingExpander()
+    request = ListRequest(limit=50, offset=0, filters=[filter_])
+    plan = listings.plan(view.get_class("Book"), request, expand_iri=expander)
+    assert plan.conditions is not None, "the filter became a condition"
+    assert plan.conditions[0].value == value, "the value is expanded only for an IRI equality filter"
+    assert expander.given == given, "the expander is asked only for the value it may expand"
+    bare = listings.plan(view.get_class("Book"), request)
+    assert bare.conditions is not None, "the filter became a condition without an expander"
+    expected = "ex:1" if value == FULL else value
+    assert bare.conditions[0].value == expected, "without an expander nothing is expanded"
+
+
+def test_each_value_of_a_repeated_iri_filter_is_expanded_alone(listings, view):
+    expander = RecordingExpander()
+    request = ListRequest(
+        limit=50,
+        offset=0,
+        filters=[
+            Filter(slot="workflow_status", value="ex:1"),
+            Filter(slot="workflow_status", value="urn:x:2"),
+        ],
+    )
+    plan = listings.plan(view.get_class("Book"), request, expand_iri=expander)
+    assert [c.value for c in plan.conditions or []] == [FULL, "urn:x:2"], "each value is expanded"
+    assert expander.given == ["ex:1", "urn:x:2"], "the expander is asked once per value"

@@ -19,7 +19,7 @@ tasks 1.2 and 1.3 may run in parallel, the others in order.
   except TC-3.
 - [x] 1.2 `Documents.expand_iri` (PD-1), unit, `api/services`: TC-1 first, failing. Accept: TC-1
   passes for every prefix of the toy context and the four unchanged values.
-- [ ] 1.3 `Listings.plan(..., expand_iri=)` (PD-2), unit, `persistence/services`: TC-2 first,
+- [x] 1.3 `Listings.plan(..., expand_iri=)` (PD-2), unit, `persistence/services`: TC-2 first,
   failing. Accept: TC-2 passes; existing listing, `find` and membership tests unchanged.
 - [ ] 1.4 Router wiring (PD-3), unit: depends on 1.2 and 1.3. TC-3, TC-3b and TC-4 pass. Accept: the
   `listing` method's one `plan` call is the only router edit.
