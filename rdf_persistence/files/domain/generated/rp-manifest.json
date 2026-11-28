@@ -251,7 +251,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/qea.py",
-      "sha256": "fbca66c237925fe202758d095632a3ad92f4171830bfbbbaeb734df02de1b90f"
+      "sha256": "959c5ef75ecc778e5d4150f7ad9087d0be9867c5034cd50a609019f54f33d261"
     },
     {
       "path": "rdf_persistence_generation/uml/roles.py",
@@ -271,7 +271,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/workflows.py",
-      "sha256": "e5a7b5f11f14f2657290fefc3dc3d93d3921aae9f69930f49934c2d485d24b38"
+      "sha256": "6ff249c961e689644c04250bbbbadadcded683b8d9d8dd7287bb4119831ce9d3"
     },
     {
       "path": "rdf_persistence_generation/uml/write.py",

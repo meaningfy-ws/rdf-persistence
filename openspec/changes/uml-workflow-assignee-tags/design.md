@@ -169,5 +169,15 @@ Taken by the lead during delivery (R-0007), shown to the developer at the end.
   edit with Read, Edit and `ast-grep`, every path absolute under the worktree.
 - <a id="d-8"></a>**D-8 Task 1.4 by the lead**: a two-line rename with no new test (light chore);
   `make refresh-surface` showed no change (the surface file tracks package exports only).
-- <a id="d-9"></a>**D-9 Order**: 1.3 (tests) and 1.7 (docs) in parallel, then 1.5 (reader), then
-  1.6 (PD-5); each builder its own task, the lead commits after each.
+- <a id="d-9"></a>**D-9 Order**: 1.3 (tests) and 1.7 (docs) in parallel, then 1.5 (reader) and
+  1.6 (PD-5) in parallel (separate files; T9 needs both); each builder its own task, the lead
+  commits after each.
+- <a id="d-10"></a>**D-10 Freshness during a task**: `uml/qea.py` and `uml/workflows.py` are
+  inputs of `make generate`, so any edit to them makes `make test-changed` stop on "generated code
+  is not fresh" until the lead regenerates. A builder editing them runs its narrow checks as
+  `uv run pytest <one file> -p no:rdf_persistence_generation.testkit.freshness`, then stops and
+  asks the lead to regenerate before its task gate; it never runs a wider pytest by hand.
+- <a id="d-11"></a>**D-11 One task gate for 1.3, 1.5 and 1.6**: `make test-changed` selects by the
+  diff against `develop`, so the three tasks' gates would be the same run. The 1.6 builder runs it
+  once after the lead regenerates, and it stands for all three; 1.3's earlier run, overtaken by the
+  code edits, was stopped.

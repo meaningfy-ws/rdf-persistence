@@ -13,7 +13,7 @@ EPIC: uml-workflow-assignee-tags (proposal.md, #471). Decisions: DEC-1 to DEC-7;
   Blocks 1.2 to 1.8: none starts before `evidence/probe.md` exists.
 - [x] 1.2 Lead: [D-2](design.md#d-2) in `rp_generation.yaml`, then `make generate`. Accept:
   `make check-quality`; `UmlStatechart` has `machine_name` and `uml_tagged_values`.
-- [ ] 1.3 Tests first: T1 to T9 (`design.md#tests`), the builder gaining
+- [x] 1.3 Tests first: T1 to T9 (`design.md#tests`), the builder gaining
   `state_machine(name, package, parent=0)` and `statechart(..., parent=0)` in the probe's shape,
   and `ParentID INTEGER` in `DDL["t_diagram"]` ([D-1](design.md#d-1));
   T9's scenarios copied from `features/uml-workflow-assignee-tags.feature` into
@@ -21,8 +21,8 @@ EPIC: uml-workflow-assignee-tags (proposal.md, #471). Decisions: DEC-1 to DEC-7;
 - [x] 1.4 [D-4](design.md#d-4): `workflow_file_problem` public in
   `rdf_persistence/collaboration/services/workflows.py`. Accept: the `workflow-assignees` load
   tests green unchanged (T10).
-- [ ] 1.5 [D-1](design.md#d-1) in `uml/qea.py`. Accept: T1 to T3.
-- [ ] 1.6 [D-3](design.md#d-3) and D-4's call in `uml/workflows.py`. Accept: T4 to T9;
+- [x] 1.5 [D-1](design.md#d-1) in `uml/qea.py`. Accept: T1 to T3.
+- [x] 1.6 [D-3](design.md#d-3) and D-4's call in `uml/workflows.py`. Accept: T4 to T9;
   `make test-changed check-quality`.
 - [x] 1.7 [D-5](design.md#d-5): the conventions page, the how-to pointer, the PD-5 docstring.
   Accept: `make check-docs`.
@@ -31,7 +31,7 @@ EPIC: uml-workflow-assignee-tags (proposal.md, #471). Decisions: DEC-1 to DEC-7;
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [ ] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 1.6 · [x] 1.7 · [ ] 1.8
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 1.8
 
 ## Verification
 
