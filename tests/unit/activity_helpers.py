@@ -159,10 +159,15 @@ def framed(model: Activity) -> dict:
 
 
 def with_class_iris_expanded(body: dict) -> dict:
-    """``body`` with the compact IRI of each ``entity_class`` written out, with the context's prefixes.
+    """``body`` with the compact IRI of each ``entity_class`` and state written out, with the context's prefixes.
 
-    Compaction writes a value of an ``@id`` term as ``lib:Book`` when the context has the prefix ``lib``.
+    Compaction writes a value of an ``@id`` term as ``lib:Book`` when the context has the prefix ``lib``,
+    and a state as ``review:draft`` (the toy's ``review`` prefix).
     """
+    states = {
+        k: toy().documents.expand_iri(body[k]) for k in ("from_state_iri", "to_state_iri") if k in body
+    }
+    body = {**body, **states}
     prefixes = toy().documents.context
     parts = ("generations", "invalidations")
 

@@ -161,3 +161,14 @@ The lead's, taken during delivery (R-0007); the developer may overrule any.
   edits there). Builders read and edit with Read and Edit on absolute worktree paths and use
   `ast-grep`; the worktree is `../rp-wt/listing-curie-filter`, as the developer named it, in
   place of P-0015's `.worktrees/`.
+- **D-4: `expand_iri` passes `base: None` (corrects PD-1).** PD-1 says no `base` is passed and
+  a relative value comes back as written. With pyld 3.3 that is false: `jsonld.expand` resolves
+  a relative `@id` against its `DEFAULT_BASE_IRI`, `http://example.org/base/`, so `draft` would
+  become an absolute IRI and the "not an IRI" scenario would answer 200. `expand_iri` passes
+  `{**LOADER, "base": None}` (`NO_BASE`); `draft` and `""` come back as written. pyld documents
+  this default, so no upstream issue is filed (external library, behaviour as designed).
+- **D-5: RISK-1 missed one in-process comparison.** `tests/unit/activity_helpers.py`'s
+  `with_class_iris_expanded` reads a framed activity back as its model; with the `review`
+  prefix the frame answers `from_state_iri`/`to_state_iri` compact, so TC-105 in
+  `test_messagebus_wiring.py` failed. The helper now expands those two with
+  `Documents.expand_iri` as well (`lead-fixed: D-5`).
