@@ -229,10 +229,15 @@ gates, the owner's instruction).
   (`_hidden_properties` computed twice), F-8 (Examples table alignment in a signed-off feature).
 
 **Stage 2**
-- **D-9** (2.0) `lang_string`'s `uri` is the full IRI `http://www.w3.org/1999/02/22-rdf-syntax-ns#langString`,
-  not PD-11's `rdf:langString`: the metamodel binds no `rdf` prefix, and adding one adds a prefix to
-  every converted model and context. Code compares the expanded IRI with rdflib's `RDF.langString`.
-  The tag pattern is public, `LANGUAGE_TAG`, in `core/domain/lang_string.py`.
+- **D-9** (2.0, the owner's decision, 2026-11-28: "Metamodel must bind rdf, rdfs, owl, skos,
+  shacl") `rp_core.yaml` binds `rdf`, `rdfs`, `owl`, `skos` and `sh` (SHACL), with rdflib's IRIs, and
+  `lang_string`'s `uri` is `rdf:langString` (PD-11). Every module imports `rp_core`, so every
+  generated context, manifest and converted model gains these prefixes at 2.5 (goldens refreshed
+  there). Code compares the expanded IRI with rdflib's `RDF.langString`, never a CURIE string. The
+  tag pattern is public, `LANGUAGE_TAG`, in `core/domain/lang_string.py`.
+- **D-12** (2.1) The tag `"x"` is accepted: PD-10's one pattern, `LANGUAGE_TAG`, is SPARQL's
+  `LANGTAG` grammar and `term()` uses it too; tasks.md 2.1 listed `"x"` as refused by mistake.
+  Refused: `"en\n"`, `""` (untagged), `"not a tag!"`, a value object with a non-string member.
 - **D-10** GitNexus impact at stage start: `Documents._plain` CRITICAL (7 API write processes) and
   `Mapper._value` CRITICAL (decided, P-1); `rdf_term`, `typed_value`, `_bad_key_slot` LOW. PD-14
   and PD-15 name these spots; builders add a "left as it was" row for every other slot kind.

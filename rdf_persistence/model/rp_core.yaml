@@ -10,6 +10,12 @@ prefixes:
   dcterms: http://purl.org/dc/terms/
   prov: http://www.w3.org/ns/prov#
   ODRL: http://www.w3.org/ns/odrl/2/
+  # The W3C vocabularies the toolkit speaks, bound for every module (the owner, 2026-11-28).
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  owl: http://www.w3.org/2002/07/owl#
+  skos: http://www.w3.org/2004/02/skos/core#
+  sh: http://www.w3.org/ns/shacl#
 default_prefix: rp
 default_range: string
 imports:
@@ -25,8 +31,7 @@ types:
       a value object `{"@value": ..., "@language": ...}` in JSON. The tag is kept as written.
     typeof: string
     repr: LangString
-    # The full IRI: the metamodel binds no `rdf` prefix, and one would add a prefix everywhere.
-    uri: http://www.w3.org/1999/02/22-rdf-syntax-ns#langString
+    uri: rdf:langString
     annotations:
       python_import: rdf_persistence.core.domain.lang_string
 
