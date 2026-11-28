@@ -226,5 +226,20 @@ Taken by the lead under R-0007 unless marked "developer"; all shown for validati
   (skillery#392). The checker runs once after the fix pass.
 - **D-6: no adversarial tester.** The PLAN has no `## Invariants` section, so the condition is
   not met.
+- **D-8: review outcome.** L2: 5 findings, L3+L4+L5: 7 findings, none rated Critical by a
+  reviewer. Re-labelled Critical (they break the hard rule P-0048), fixed by the lead as light
+  chores (`lead-fixed: L2-1, L2-3`): the `green-with-a-commit` row duplicated the standalone
+  store test; the `change_nothing` case duplicated the `warm` fixture's own assertion. Under the
+  floor, not fixed:
+  - L2-2: no test of two stores of one key; `os.replace` is atomic, the matrix row stands on it.
+  - L2-4: `no-xdist` shares a branch with `over-limit`; kept, PD-4 names `-p no:xdist` as a case.
+  - L2-5: P-0049 is not in the brief checklist; it binds the lead, not builders, by intent.
+  - L4: an interrupted store leaves `<entry>.<pid>.tmp` (not evicted); eviction's `stat()` can
+    race a concurrent eviction and report a failed store; `swap`'s `store` parameter shadows the
+    function `store`; `check_file` and `default_cache_dir` are missing from `__all__`.
+  - L5: no test ties `default_cache_dir` to `run_queue.lock_path`; `freshness._recorded_file`
+    re-implements the inverse of `manifest.recorded_path` (moving it means editing a generator
+    input, P-0047); two repeated stat lines in `_snapshot`.
+  Follow-up: one issue for the L4 and L5 items.
 - **D-7 (developer, 2026-11-28): the acceptance demo is skipped.** Recorded in
   `evidence/acceptance.md`; the four observations are not run.

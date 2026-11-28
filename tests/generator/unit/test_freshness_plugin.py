@@ -237,6 +237,7 @@ def warm(session: pytest.Pytester) -> pytest.Pytester:
     session.makeconftest(COUNTING_CONFTEST)
     for _ in range(2):
         checks_run(session)
+    # TC-7's "unchanged files skip the check": every case below starts from this proof.
     assert checks_run(session) == 0, "a settled session still ran the check"
     return session
 
@@ -259,15 +260,10 @@ def other_linkml(_: pytest.Pytester, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(FAKE_LINKML, "0.0.1")
 
 
-def change_nothing(_: pytest.Pytester, __: pytest.MonkeyPatch) -> None:
-    return None
-
-
 @pytest.mark.slow
 @pytest.mark.parametrize(
     ("change", "checks"),
     [
-        pytest.param(change_nothing, 0, id="nothing changed skips the check"),
         pytest.param(touch, 1, id="a touched input runs it"),
         pytest.param(add_file, 1, id="a file added beside an input runs it"),
         pytest.param(delete_output, 1, id="a deleted output runs it"),

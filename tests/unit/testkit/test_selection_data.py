@@ -530,7 +530,6 @@ def test_a_green_seed_with_a_commit_is_stored_as_a_copy_of_the_folded_seed(tmp_p
 @pytest.mark.parametrize(
     ("pytest_exit", "commit", "stores", "warns"),
     [
-        pytest.param(0, "abc", True, False, id="green-with-a-commit"),
         pytest.param(1, "abc", False, True, id="failing-tests-warn-and-store-nothing"),
         pytest.param(0, None, False, False, id="no-commit-stores-nothing"),
     ],
