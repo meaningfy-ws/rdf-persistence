@@ -1,4 +1,4 @@
-EPIC: test-time-cuts (proposal.md). Decisions: proposal DEC-1 to DEC-7; design.md PD-1 to PD-6.
+EPIC: test-time-cuts (proposal.md). Decisions: proposal DEC-1 to DEC-8; design.md PD-1 to PD-7.
 
 > Derives from: EPIC `test-time-cuts`. PD-n are in `design.md#decisions`, TC-n in
 > `design.md#test-cases`, RISK-n in `design.md#risks--trade-offs`.
@@ -47,10 +47,15 @@ follow. No test is moved or rewritten, so no lane loses coverage.
   `user-manual/test.adoc#test-control-for-your-project` (enabling the guard and the cache in a
   consumer project), `develop/index.adoc` durations (a cached seed; the measurement of 1.4).
   Accept: `make check-docs` passes; `make check-bindings` passes.
+- [ ] 1.7 Generator inputs in a brief (PD-7, DEC-8), lead, with 1.5 and 1.6: add the rule
+  through `rules.py`; `develop/agents.adoc#brief` gains it word for word; the `AGENTS.md`
+  builder guard names the exception (`make generate` in the builder's own worktree). Accept:
+  `rules.py lint` exits 0; `rules.py load --activity coding --brief` prints it; `make check-docs`
+  and `make check-bindings` pass.
 
 ## Roadmap
 
-1.1, 1.2, 1.3, 1.4 (in parallel) → 1.5 → 1.6 → the lead's full gates (`make check-all`) → review
+1.1, 1.2, 1.3, 1.4 (in parallel) → 1.5, 1.7 → 1.6 → the lead's full gates (`make check-all`) → review
 set → PR. Acceptance demo (lead, after merge, in two fresh worktrees on the same develop commit):
 `make test-seed` in the first seeds and stores; in the second it reuses in seconds; a generator or
 template change's `make test-changed` runs no `test-fast`; `uv run pytest tests/unit/api` stops with the

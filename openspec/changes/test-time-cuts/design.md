@@ -107,6 +107,14 @@ nothing changed, if the measurement says it is worth it.
   narrow check is the edited test file; a folder goes through make test-changed". The wait-loop
   ban is already a builder guard in `AGENTS.md`; the brief checklist in `develop/agents.adoc`
   adds the two new rules word for word.
+- **PD-7 (DEC-8): generator inputs in a brief.** A new rule through the rulebook: "when a task
+  edits a file listed under a manifest's `inputs` (the generator package,
+  `rdf_persistence/schema/services/schema.py`, `schema_structure.py`), the brief says so and the
+  builder works in its own worktree, running `make generate` there after each edit; the
+  regenerated code goes into the task's commit". The brief checklist in `develop/agents.adoc`
+  gains it word for word, and the builder guard in `AGENTS.md` names the exception (its own
+  worktree). No code: the freshness plugin already prints `stale input: <path>` and the regenerate
+  command.
 
 ## Algorithm / approach
 

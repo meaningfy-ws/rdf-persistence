@@ -68,6 +68,15 @@ in seconds instead of about 8 minutes; no gate in the next epic session is kille
   changed since its last clean check in that worktree, judged by size and modification time.
   The first task measures it; if the saving is under 0.3 s per run at idle, the lead closes the
   task with the measurement and no code.
+- **DEC-8 (developer, 2026-11-28, added in delivery):** A file the generator reads, listed under
+  `inputs` of an `rp-manifest.json` (the generator package, `rdf_persistence/schema/services/
+  schema.py` and `schema_structure.py`), stops every pytest session once edited, until `make
+  generate` runs: the freshness plugin sees a stale input. The plugin already names the input
+  and the command, so no code changes. The brief carries it: when a task edits such a file, the
+  lead says so in the brief and gives the builder its own worktree, where the builder runs `make
+  generate` after each edit and the regenerated code goes into the task's commit. Rejected: the
+  lead regenerating on request mid-task (the builder is blocked between edits); a builder
+  running `make generate` in a shared worktree (it rewrites files other builders' tests read).
 
 ## Rabbit-holes
 
