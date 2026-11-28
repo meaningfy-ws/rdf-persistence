@@ -245,6 +245,10 @@ Taken by the lead in the epic session (R-0007); shown to the developer for valid
   each.
 - **D-4 Task 1.1's builder part and 1.2 in one brief.** 1.1 leaves two tests and one export; 1.2
   follows on it. One builder does both, one commit each.
+- **D-5 Parallel builders ahead of the roadmap.** Task 1.8 (docs, one page) ran beside 1.3, and
+  tasks 1.6 and 1.7 (tests only) beside 1.4 and 1.5, once the route was registered in the working
+  tree: their files are disjoint, and they describe or exercise behaviour the PLAN fixes. A gate
+  run that one builder's file broke for another is trigger T2; the lead re-runs the narrow gate.
 
 ## Open Questions
 
