@@ -243,6 +243,61 @@ def test_a_multivalued_decimal_has_string_items(tmp_path: Path) -> None:
     assert schema["items"] == {"type": "string"}, "the item is a string"
 
 
+DERIVED_MEASURES = """
+id: https://example.org/ns/derived
+name: derived
+title: Derived
+version: "1"
+description: Types derived from decimal and float.
+prefixes:
+  de: https://example.org/ns/derived#
+  linkml: https://w3id.org/linkml/
+default_prefix: de
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+types:
+  money:
+    typeof: decimal
+    description: An amount of money.
+  ratio:
+    typeof: float
+    description: A share.
+classes:
+  Derived:
+    title: Derived
+    description: A class with derived types.
+    mixins: [AggregateRoot, Described]
+    slots: [price, share]
+    annotations:
+      rp_path: derived
+slots:
+  price:
+    title: Price
+    description: The price.
+    range: money
+  share:
+    title: Share
+    description: The share.
+    range: ratio
+"""
+
+
+def test_a_type_derived_from_decimal_or_float_is_a_string_that_keeps_its_text(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "derived.yaml").write_text(DERIVED_MEASURES, encoding="utf-8")
+    [file] = render(tmp_path / "derived.yaml")
+    props = json.loads(file.text)["schemas"]["Derived"]["properties"]
+    assert props["price"]["type"] == "string", "a type derived from decimal is a string"
+    assert props["share"]["type"] == "string", "a type derived from float is a string"
+    assert "anyOf" not in props["price"], "price is one plain type"
+    # the stock generator gives a property no ``title``, so the description is what is kept (D-1)
+    assert props["price"]["description"] == "The price.", "the description is kept (D-1)"
+
+
 # --- a language string is a value object (langstring-support PD-13, D-1) ---------------------------
 
 LANG_SCHEMA = MULTIVALUED_MEASURES.replace(

@@ -105,37 +105,39 @@ PLAIN = Literal("Arrakis")
 
 
 @pytest.mark.parametrize(
-    ("predicate", "term", "refused", "named"),
+    ("predicate", "term"),
+    [(ISBN, PLAIN), (DCTERMS_TITLE, TAGGED)],
+    ids=["plain in string", "tagged in lang"],
+)
+def test_a_literal_that_fits_its_slot_is_read(predicate, term):  # DEC-4
+    graph = with_statement(book_with_titles(), predicate, term)
+    assert read(graph), "the literal fits its slot"
+
+
+@pytest.mark.parametrize(
+    ("predicate", "term", "named"),
     [
-        (ISBN, PLAIN, False, ""),
-        (ISBN, TAGGED, True, "Book.isbn holds a language-tagged literal (@en)"),
-        (AUTHOR, TAGGED, True, "Book.authors holds a language-tagged literal (@en)"),
-        (DCTERMS_TITLE, TAGGED, False, ""),
-        (DCTERMS_TITLE, PLAIN, True, "Book.titles"),
+        (ISBN, TAGGED, "Book.isbn holds a language-tagged literal (@en)"),
+        (AUTHOR, TAGGED, "Book.authors holds a language-tagged literal (@en)"),
+        (DCTERMS_TITLE, PLAIN, "Book.titles"),
     ],
-    ids=[
-        "plain in string",
-        "tagged in string",
-        "tagged in a list",
-        "tagged in lang",
-        "plain in lang",
-    ],
+    ids=["tagged in string", "tagged in a list", "plain in lang"],
 )
 def test_a_tagged_literal_is_refused_outside_a_lang_slot_and_a_plain_one_inside_it(
-    predicate, term, refused, named
+    predicate, term, named
 ):  # DEC-4
     graph = with_statement(book_with_titles(), predicate, term)
-    if not refused:
-        assert read(graph), "the literal fits its slot"
-        return
     with pytest.raises(StoredDataInvalid) as raised:
         read(graph)
     assert named in str(raised.value), "the error names class, slot and, for a tag, the tag"
 
 
-def test_the_refusal_of_a_tag_points_at_the_fix_and_that_of_a_plain_literal_at_the_migration():
+def test_the_refusal_of_a_tag_points_at_the_fix():
     with pytest.raises(StoredDataInvalid, match="range the slot lang_string"):
         read(with_statement(book_with_titles(), ISBN, TAGGED))
+
+
+def test_the_refusal_of_a_plain_literal_points_at_the_migration():
     with pytest.raises(StoredDataInvalid, match="SPARQL"):
         read(with_statement(book_with_titles(), DCTERMS_TITLE, PLAIN))
 

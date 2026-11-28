@@ -29,11 +29,11 @@ Feature: A measure's decimal numbers in one form
     And the measure's double value is stored as a double
 
     Examples:
-      | value     | format     |
-      | 3         | plain JSON |
-      | 3.0       | plain JSON |
+      | value      | format     |
+      | 3          | plain JSON |
+      | 3.0        | plain JSON |
       | the text 3 | plain JSON |
-      | 3         | JSON-LD    |
+      | 3          | JSON-LD    |
       | the text 3 | JSON-LD    |
 
   # spec: rp-generation / a boolean written to a double slot

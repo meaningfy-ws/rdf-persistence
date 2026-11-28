@@ -289,7 +289,7 @@ class Documents:
         if self._is_double(slot):
             return _typed_doubles(self._plain(value), json_name(slot))
         if holds_lang_string(self._view, slot):
-            return _tagged(self._plain(value, language_strings=True), json_name(slot))
+            return _tagged(self._plain_language_strings(value), json_name(slot))
         return self._plain(value)
 
     def _is_double(self, slot: SlotDefinition) -> bool:
@@ -364,23 +364,24 @@ class Documents:
             return [self._typed_parts(item, class_name) for item in value]
         return self._typed(value, class_name) if isinstance(value, dict) else value
 
-    def _plain(self, value: Any, *, language_strings: bool = False) -> Any:
-        """A value that is no part: a literal, or a reference, an IRI string or an object holding only its ``@id``.
-
-        A language-string slot (``language_strings``) takes a value object ``{"@value", "@language"}``
-        instead of a reference.
-        """
+    def _plain(self, value: Any) -> Any:
+        """A value that is no part: a literal, or a reference, an IRI string or an object holding only its ``@id``."""
         if isinstance(value, list):
-            return [self._plain(item, language_strings=language_strings) for item in value]
-        if isinstance(value, dict):
-            if language_strings and value.keys() == {VALUE_KEY, LANGUAGE_KEY}:
-                return value
-            if set(value) != {ID_KEY}:
-                raise InvalidBody(
-                    "a language string is a value object with an @value and a @language"
-                    if language_strings
-                    else "a reference is an IRI, or an object with only an @id"
-                )
+            return [self._plain(item) for item in value]
+        if isinstance(value, dict) and set(value) != {ID_KEY}:
+            raise InvalidBody("a reference is an IRI, or an object with only an @id")
+        return value
+
+    def _plain_language_strings(self, value: Any) -> Any:
+        """The value of a language-string slot: a value object ``{"@value", "@language"}`` instead of a reference."""
+        if isinstance(value, list):
+            return [self._plain_language_strings(item) for item in value]
+        if (
+            isinstance(value, dict)
+            and value.keys() != {VALUE_KEY, LANGUAGE_KEY}
+            and set(value) != {ID_KEY}
+        ):
+            raise InvalidBody("a language string is a value object with an @value and a @language")
         return value
 
     def _unknown(self, key: str, class_name: str) -> InvalidBody:

@@ -141,7 +141,10 @@ def _stored_as_double(run: Run) -> None:
 
 @then("the answer is 422 with a problem response naming the double value")
 def _refused(run: Run) -> None:
+    """The service raises ``InvalidBody``; the entrypoint's answer 422 is tested by
+    ``tests/unit/api/test_problems.py::test_every_error_class_of_the_toolkit_has_a_problem_kind``.
+    """
     assert run.refusal is not None, (
-        "the write was refused (InvalidBody, which the service answers 422)"
+        "the write was refused with InvalidBody (the entrypoint answers 422, test_problems.py)"
     )
     assert "dbl" in str(run.refusal), f"the refusal names the double value: {run.refusal}"
