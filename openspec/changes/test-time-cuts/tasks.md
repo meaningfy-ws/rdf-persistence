@@ -24,7 +24,7 @@ follow. No test is moved or rewritten, so no lane loses coverage.
   "seeds"`; tests use `tmp_path` and set `XDG_CACHE_HOME`. Accept: the four TCs
   pass; the existing `test_selection_data.py` cases are unchanged; `make check-architecture`
   passes (the testkit imports neither the generator nor `tests`).
-- [ ] 1.3 Wide-run guard (PD-4, DEC-5), unit, new `rdf_persistence/testkit/wide_run.py`,
+- [x] 1.3 Wide-run guard (PD-4, DEC-5), unit, new `rdf_persistence/testkit/wide_run.py`,
   registered in `tests/conftest.py`'s `pytest_plugins` and the ini option in `pytest.ini`:
   the lead first confirms no single test file collects more than 300 tests (PD-4), then TC-6
   first, failing (pytester). Accept: TC-6 passes; `make test-changed`, `make test-fast`,
@@ -38,16 +38,16 @@ follow. No test is moved or rewritten, so no lane loses coverage.
   `tests/generator/unit/test_freshness_plugin.py`, then the snapshot in
   `rdf_persistence_generation/testkit/freshness.py`. Accept: TC-7 passes; `make check-freshness`
   still runs the full check.
-- [ ] 1.5 Rules (PD-6, DEC-6), lead: through `rules.py` (rulebook), update P-0022 and add the
+- [x] 1.5 Rules (PD-6, DEC-6), lead: through `rules.py` (rulebook), update P-0022 and add the
   two rules (gate in the background; narrow check is the edited test file). Accept: `rules.py
   lint` exits 0; `rules.py load --activity coding --brief` prints the three.
-- [ ] 1.6 Docs, lead or writer, after 1.1 to 1.5: `AGENTS.md` (the narrow-check row: the edited
+- [x] 1.6 Docs, lead or writer, after 1.1 to 1.5: `AGENTS.md` (the narrow-check row: the edited
   test file; the gate row: in the background), `develop/agents.adoc#brief` (the two rules word
   for word), `develop/testing.adoc` (the cache, the guard, the manifest rule),
   `user-manual/test.adoc#test-control-for-your-project` (enabling the guard and the cache in a
   consumer project), `develop/index.adoc` durations (a cached seed; the measurement of 1.4).
   Accept: `make check-docs` passes; `make check-bindings` passes.
-- [ ] 1.7 Generator inputs in a brief (PD-7, DEC-8), lead, with 1.5 and 1.6: add the rule
+- [x] 1.7 Generator inputs in a brief (PD-7, DEC-8), lead, with 1.5 and 1.6: add the rule
   through `rules.py`; `develop/agents.adoc#brief` gains it word for word; the `AGENTS.md`
   builder guard names the exception (`make generate` in the builder's own worktree). Accept:
   `rules.py lint` exits 0; `rules.py load --activity coding --brief` prints it; `make check-docs`

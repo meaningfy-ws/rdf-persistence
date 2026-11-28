@@ -336,8 +336,11 @@ test:
 
 test-seed: export TESTMON_DATAFILE = .testmondata.seed
 test-seed:
-	$(QUEUE) python -m rdf_persistence.testkit.selection_data seed -- \
-	  pytest tests --testmon --testmon-forceselect -n @workers -p no:randomly
+	@ uv run python -m rdf_persistence.testkit.selection_data restore; code=$$?; \
+	  if [ $$code -eq 75 ]; then \
+	    $(QUEUE) python -m rdf_persistence.testkit.selection_data seed -- \
+	      pytest tests --testmon --testmon-forceselect -n @workers -p no:randomly; \
+	  else exit $$code; fi
 
 test-changed: export UV_NO_SYNC = 1
 test-changed:
@@ -371,6 +374,38 @@ and every command runs from the repository root.
 
 The seed's clean, run and swap are one queued command, so no other session sees half-seeded data.
 Add `.testmondata*` to `.gitignore`.
+
+The seed cache saves the wait. A seed that ends green is also copied to
+`~/.cache/meaningfy/seeds/` (under `XDG_CACHE_HOME` when it is set), one file per commit and
+package set. The newest 8 files stay. `selection_data restore` takes the file of `HEAD` and the
+installed packages as your selection data, and exits 0 on a hit. It exits 75 on a miss, with one
+line saying why (tracked files differ from `HEAD`, no file for this commit, a damaged file, other
+packages). That is why the recipe above runs `restore` first and seeds only on 75. A restore needs
+no queue and no workers, so it takes seconds. A seed with failing tests is kept in its own worktree
+and is not shared.
+
+[#wide-run-guard]
+The wide-run guard stops a run of many tests on one process outside make, where it would be slow
+and would bypass the queue. Enable it in your root `conftest.py`:
+
+[source,python]
+----
+pytest_plugins = ["rdf_persistence.testkit.wide_run"]
+----
+
+and, if you want another limit than 300 tests, in your ini file:
+
+[source,ini]
+----
+[pytest]
+rp_wide_run_limit = 300
+----
+
+After collection, a session that would run more tests than the limit stops with exit code 4,
+before any test runs, and prints `<N> tests on one process outside make. Narrow to one test file,
+or run make test-changed; RP_WIDE_RUN=1 runs it anyway.` The guard stays quiet when `MAKELEVEL` or
+`CI` is set, when two or more xdist workers are asked for, and on `--collect-only`.
+`RP_WIDE_RUN=1` lets one run through.
 
 `test-changed` exits 75 when it cannot choose tests with confidence (a shared file changed, a
 folder is missing, git does not answer); the recipe then runs your full fast suite, `test-fast`. A

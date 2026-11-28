@@ -133,6 +133,12 @@ comes later.
 |`make test-seed` |10,235 |7 min 39 s (pytest 6 min 5 s, 17 workers) |2026-11-25, agent-test-control stage 1
 |Every unit and feature test, slow ones included, without coverage, recording what each executes; 1 min 33 s of the total was queued behind another run. The lead's, at stage start, in the background.
 
+|`make test-seed` (cached) |– |A few seconds, against about 13 to 14 minutes for a seed |2026-11-28, test-time-cuts stage 1
+|`selection_data restore` copies the green seed of the same commit and packages from `~/.cache/meaningfy/seeds/`. Without a cached copy the seed runs as before: the seed of 2026-11-28 ran 11,918 tests in 13 min 27 s.
+
+|Freshness check of the pytest session |– |About 0.8 to 2.3 s per project under load when it runs (a session checks two projects, so about twice that); nothing when its snapshot is unchanged |2026-11-28, test-time-cuts stage 1
+|The plugin skips the check when no file it reads changed (`.pytest_cache/rp-freshness.json`); `make check-freshness` always runs it in full. Measurements: `openspec/changes/test-time-cuts/evidence/freshness.md`.
+
 |`make check-all` |10,294 (5 xfailed) |17 min 0 s, of which ≈ 10 min queued; the three lanes ran 3 min 48 s, 45 s and 1 min 46 s on 17 workers |2026-11-25, agent-test-control stage 1
 |Unit 8415 (96.50 %), feature 99 (69.73 %), generator 1780 (96.95 %), with the memory release on; each lane waited in the queue behind the lead's seed and measurements, the machine at load ≈ 20.
 
