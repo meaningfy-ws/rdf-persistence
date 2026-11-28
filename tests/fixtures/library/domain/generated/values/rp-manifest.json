@@ -55,7 +55,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_structure.py",
-      "sha256": "ebf7dd28e48dcd7897657a9f893802d8a4d521494abbc2196daea55f893139be"
+      "sha256": "07a945b6d0c9dbf3aeb6a4107f25d39e79e789006c43a7dfc8e83e9fda915ae4"
     },
     {
       "path": "rdf_persistence_generation/__init__.py",
@@ -83,7 +83,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard.py",
-      "sha256": "ff71c30392b0a1b39e9be8fb77e19d637024f8cdec853e201ecd699be4675876"
+      "sha256": "fb40e7564f7011afce6b66739f365731b6ec21412faa6520e1a9381d3c9647f4"
     },
     {
       "path": "rdf_persistence_generation/checks/importable.py",
@@ -107,7 +107,7 @@
     },
     {
       "path": "rdf_persistence_generation/components.py",
-      "sha256": "fb6090716ea781d5690817f798ba2dc205d86e5ad019c3a915e57c60e935829b"
+      "sha256": "44f077d8d80842a7fe0b11ddf660a47ab253000bc30251d47cda2fd0b199ced5"
     },
     {
       "path": "rdf_persistence_generation/config.py",
@@ -123,7 +123,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",
-      "sha256": "956f734ae800e392263349fb2bfeba3447aa25eaee897d9553259fd927c1356f"
+      "sha256": "5cf88e4ae2820bd8dd89333007a5dd7886751142edbb1506389d9a74e7083259"
     },
     {
       "path": "rdf_persistence_generation/extensions/mermaid.py",
@@ -131,7 +131,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_split.py",
-      "sha256": "48470ef5b9b3448af7ca7bd3972b117cbfc4ebf63cc69a9740c03658e1fb9bee"
+      "sha256": "2f9fa27da8ee62da29949bc3392a167303bae418d664f8f80762a851113b235d"
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_validators.py",
@@ -147,7 +147,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "0f84045501b284b9f640d6f0df3fefcd64a64a0ed2078bad470c343ad67157da"
+      "sha256": "238c52fcb418553f05af1c324c5619f13fea75081630c0a977aaae2abcda3e7b"
     },
     {
       "path": "rdf_persistence_generation/lock.py",
