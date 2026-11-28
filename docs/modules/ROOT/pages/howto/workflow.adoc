@@ -140,7 +140,7 @@ A plain write is any add or replace that is not a transition: the generic `POST`
 `UnitOfWork`, `session.add_graph` and `session.replace_graph`.
 
 * *A new book gets the initial state.* Leave `workflow_status` out; reading the book shows
-  `"workflow_status": "https://example.org/ns/library/workflows/review/draft"`.
+  `"workflow_status": "review:draft"`.
 * *A write that leaves the state out keeps it.* So does one that names the stored state.
 * *A plain write cannot change the assignees either.* A replace that omits `assigned_to` keeps the
   stored ones, and one that names exactly the stored set passes; any other set is refused

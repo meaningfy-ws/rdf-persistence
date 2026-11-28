@@ -21,11 +21,11 @@ tasks 1.2 and 1.3 may run in parallel, the others in order.
   passes for every prefix of the toy context and the four unchanged values.
 - [x] 1.3 `Listings.plan(..., expand_iri=)` (PD-2), unit, `persistence/services`: TC-2 first,
   failing. Accept: TC-2 passes; existing listing, `find` and membership tests unchanged.
-- [ ] 1.4 Router wiring (PD-3), unit: depends on 1.2 and 1.3. TC-3, TC-3b and TC-4 pass. Accept: the
+- [x] 1.4 Router wiring (PD-3), unit: depends on 1.2 and 1.3. TC-3, TC-3b and TC-4 pass. Accept: the
   `listing` method's one `plan` call is the only router edit.
-- [ ] 1.5 OpenAPI note (PD-4, DEC-7), unit: TC-5 first, failing; the lead runs `make
+- [x] 1.5 OpenAPI note (PD-4, DEC-7), unit: TC-5 first, failing; the lead runs `make
   refresh-served-golden` and checks the diff holds only the new sentence on IRI filters.
-- [ ] 1.6 Docs and trace: the `<slot>=<value>` row of `reference/http-api.adoc` says a reference
+- [x] 1.6 Docs and trace: the `<slot>=<value>` row of `reference/http-api.adoc` says a reference
   or IRI slot takes a full or compact IRI (one sentence, DEC-5's rule); where
   `howto/workflow.adoc` or `user-manual/serve.adoc` show a toy book's status in a response, show
   it as `review:<state>`; map each spec scenario to
@@ -34,7 +34,7 @@ tasks 1.2 and 1.3 may run in parallel, the others in order.
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 1.7
 
 ## Verification
 
