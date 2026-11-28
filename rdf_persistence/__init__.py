@@ -43,7 +43,6 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     WorkflowTransition,
 )
 from rdf_persistence.core.domain.base import RpModel
-from rdf_persistence.core.domain.lang_string import LangString
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     CommitTooLarge,
@@ -100,6 +99,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
     UniqueScope,
     WritesKind,
 )
+from rdf_persistence.core.domain.lang_string import LangString
 from rdf_persistence.files.domain.generated.rp_files import (
     BlobEntry,
     DeleteFile,
