@@ -278,3 +278,75 @@ def test_every_served_schema_is_an_input_of_a_target_that_renders_typescript(
     assert "rdf_persistence_generation/model/rp_generation.yaml" not in without_types, (
         "a target without TypeScript does not read it"
     )
+
+
+def _side_files(folder: Path) -> None:
+    """Workflow and roles files beside a schema, under ``workflows/``, deeper, and a file that is neither."""
+    (folder / "m.yaml").write_text("name: m\n", encoding="utf-8")
+    for name in (
+        "z.workflow.yaml",
+        "workflows/b.workflow.yaml",
+        "workflows/a.workflow.yaml",
+        "workflows/deep/c.workflow.yaml",
+        "m.roles.yaml",
+        "other.roles.yaml",
+        "workflows/d.roles.yaml",
+        "notes.yaml",
+    ):
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text("[]\n", encoding="utf-8")
+
+
+def test_t12_the_workflow_files_are_those_beside_the_schema_then_under_workflows(
+    tmp_path: Path,
+) -> None:
+    from rdf_persistence_generation import config
+
+    _side_files(tmp_path)
+    names = [str(p.relative_to(tmp_path)) for p in config.workflow_files(tmp_path / "m.yaml")]
+    assert names == ["z.workflow.yaml", "workflows/a.workflow.yaml", "workflows/b.workflow.yaml"], (
+        "beside the schema first, then under workflows/, each sorted, no recursion"
+    )
+
+
+def test_t12_the_roles_files_are_those_beside_the_schema(tmp_path: Path) -> None:
+    from rdf_persistence_generation import config
+
+    _side_files(tmp_path)
+    names = [str(p.relative_to(tmp_path)) for p in config.roles_files(tmp_path / "m.yaml")]
+    assert names == ["m.roles.yaml", "other.roles.yaml"], "sorted, beside the schema only"
+
+
+def test_t12_the_suffixes_and_the_folder_are_the_converters(tmp_path: Path) -> None:
+    from rdf_persistence_generation import config
+
+    assert config.ROLES_SUFFIX == ".roles.yaml", "the roles suffix"
+    assert config.WORKFLOWS_SUFFIX == ".workflow.yaml", "the workflow suffix"
+    assert config.WORKFLOWS_FOLDER == "workflows/", "the workflow folder keeps its slash"
+
+
+def test_t12_t11_a_target_with_docs_has_the_workflow_and_roles_files_as_inputs(
+    tmp_path: Path,
+) -> None:
+    from rdf_persistence_generation import manifest
+
+    _side_files(tmp_path)
+    (tmp_path / "m.yaml").write_text(
+        "id: https://example.org/m\nname: m\ndefault_range: string\n", encoding="utf-8"
+    )
+    target = GenerationTarget(schema_file="m.yaml", package="app.generated")
+    plain = {e.path for e in manifest.current_inputs(target, tmp_path)}
+    asked = {
+        e.path
+        for e in manifest.current_inputs(target.model_copy(update={"docs": "docs"}), tmp_path)
+    }
+    side = {
+        "z.workflow.yaml",
+        "workflows/a.workflow.yaml",
+        "workflows/b.workflow.yaml",
+        "m.roles.yaml",
+        "other.roles.yaml",
+    }
+    assert side <= asked, f"missing inputs: {sorted(side - asked)}"
+    assert "workflows/deep/c.workflow.yaml" not in asked, "no recursion"
+    assert not side & plain, "a target without docs keeps its inputs as they are"

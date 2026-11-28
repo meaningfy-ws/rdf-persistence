@@ -30,6 +30,7 @@ classes:
       - typescript
       - toolkit_typescript
       - diagrams
+      - docs
       - openapi
       - regenerate_command
       - migrations
@@ -895,6 +896,194 @@ classes:
         required: true
       externals:
         required: true
+  DocRef:
+    title: Reference link
+    description: >-
+      A name in a reference fragment: a link to the anchor of a section of the same target when the
+      anchor is set, code text when it is not.
+    class_uri: rp:DocRef
+    slots:
+      - text
+      - anchor
+    slot_usage:
+      text:
+        required: true
+  DocLink:
+    title: Reference aggregate link
+    description: >-
+      One whole a class is a part of, or depends on, and the slot or pointer that links them, as the
+      aggregate role of a class states it.
+    class_uri: rp:DocLink
+    slots:
+      - link_target
+      - through
+    slot_usage:
+      link_target:
+        required: true
+      through:
+        required: true
+  DocSlot:
+    title: Reference slot
+    description: One row of the slot table of a class in a reference fragment.
+    class_uri: rp:DocSlot
+    slots:
+      - name
+      - iri
+      - doc_range
+      - cardinality
+      - description
+      - owned
+      - loaded_graph
+    slot_usage:
+      name:
+        required: true
+      iri:
+        required: true
+      doc_range:
+        required: true
+      cardinality:
+        required: true
+  DocKey:
+    title: Reference key
+    description: One unique key of a class in a reference fragment.
+    class_uri: rp:DocKey
+    slots:
+      - key_name
+      - key_slots
+      - scoped
+    slot_usage:
+      key_name:
+        required: true
+      key_slots:
+        required: true
+      scoped:
+        required: true
+  DocTransition:
+    title: Reference transition
+    description: >-
+      One transition of a workflow in a reference fragment: a row of a class's transitions table, or
+      a transition of the roles table, which names its workflow.
+    class_uri: rp:DocTransition
+    slots:
+      - from_state
+      - to_state
+      - transition_roles
+      - comment_required
+      - clears_assignees
+      - of_workflow
+    slot_usage:
+      from_state:
+        required: true
+      to_state:
+        required: true
+  DocWorkflow:
+    title: Reference workflow
+    description: >-
+      The workflow of a class in a reference fragment; when no workflow file defines it, only its
+      name.
+    class_uri: rp:DocWorkflow
+    slots:
+      - name
+      - iri
+      - found
+      - initial_state
+      - states
+      - doc_transitions
+      - assignable
+    slot_usage:
+      name:
+        required: true
+      found:
+        required: true
+  DocClass:
+    title: Reference class
+    description: One class section of a reference fragment.
+    class_uri: rp:DocClass
+    slots:
+      - name
+      - anchor
+      - iri
+      - description
+      - parent
+      - mixins
+      - reference_role
+      - doc_part_of
+      - dependent_on
+      - dependents
+      - root_path
+      - refuses_deletion
+      - keys
+      - workflow
+      - doc_slots
+    slot_usage:
+      name:
+        required: true
+      anchor:
+        required: true
+      iri:
+        required: true
+      reference_role:
+        required: true
+  DocValue:
+    title: Reference enum value
+    description: One permissible value of an enum in a reference fragment.
+    class_uri: rp:DocValue
+    slots:
+      - text
+      - value_meaning
+      - description
+    slot_usage:
+      text:
+        required: true
+  DocEnum:
+    title: Reference enum
+    description: One enum section of a reference fragment.
+    class_uri: rp:DocEnum
+    slots:
+      - name
+      - anchor
+      - iri
+      - description
+      - doc_values
+    slot_usage:
+      name:
+        required: true
+      anchor:
+        required: true
+      iri:
+        required: true
+  DocRole:
+    title: Reference role
+    description: >-
+      One row of the roles table: a role of the roles file at one level, its actions, and the
+      workflow transitions that name it.
+    class_uri: rp:DocRole
+    slots:
+      - role
+      - level
+      - actions
+      - role_transitions
+    slot_usage:
+      role:
+        required: true
+      level:
+        required: true
+  DocModule:
+    title: Reference module
+    description: One AsciiDoc reference fragment, for one module of the schema.
+    class_uri: rp:DocModule
+    slots:
+      - header
+      - description
+      - default_prefix
+      - doc_classes
+      - doc_enums
+      - doc_roles
+    slot_usage:
+      header:
+        required: true
+      default_prefix:
+        required: true
 
 slots:
   relative_path:
@@ -956,6 +1145,13 @@ slots:
     slot_uri: rp:diagramsFolder
     annotations:
       cli_flag: --diagrams-out
+  docs:
+    is_a: relative_path
+    title: Docs folder
+    description: The folder that receives one AsciiDoc reference fragment per module; none are written when absent.
+    slot_uri: rp:docsFolder
+    annotations:
+      cli_flag: --docs-out
   openapi:
     title: OpenAPI components
     description: >-
@@ -1312,6 +1508,221 @@ slots:
     description: The names of the classes a diagram draws as a name only.
     slot_uri: rp:mmdExternals
     multivalued: true
+  anchor:
+    title: Anchor
+    description: >-
+      The AsciiDoc anchor of a reference section, `<default_prefix>_<Name>`; a reference link to it
+      when set on a reference link.
+    slot_uri: rp:docAnchor
+  link_target:
+    title: Link target
+    description: The whole of an aggregate link.
+    slot_uri: rp:docLinkTarget
+    range: DocRef
+    inlined: true
+  through:
+    title: Through
+    description: The slot name or the pointer CURIE that links a part or a dependent to its whole.
+    slot_uri: rp:docThrough
+  doc_range:
+    title: Reference range
+    description: The range of a slot in a reference fragment.
+    slot_uri: rp:docRange
+    range: DocRef
+    inlined: true
+  cardinality:
+    title: Cardinality
+    description: The cardinality text of a slot, the same the diagram prints.
+    slot_uri: rp:docCardinality
+  owned:
+    title: Owned
+    description: Whether the slot holds parts its class owns.
+    slot_uri: rp:docOwned
+    range: boolean
+  loaded_graph:
+    title: Loaded graph
+    description: Whether the slot's range is loaded as its own graph (`rp_loaded_graph`).
+    slot_uri: rp:docLoadedGraph
+    range: boolean
+  key_slots:
+    title: Key slots
+    description: The slot names of a unique key, in declared order.
+    slot_uri: rp:docKeySlots
+    multivalued: true
+  scoped:
+    title: Scoped
+    description: Whether a unique key holds across the tenant (true, `rp_unique_scope`) or in the aggregate (false).
+    slot_uri: rp:docScoped
+    range: boolean
+  from_state:
+    title: From state
+    description: The state a transition leaves.
+    slot_uri: rp:docFromState
+  to_state:
+    title: To state
+    description: The state a transition enters.
+    slot_uri: rp:docToState
+  transition_roles:
+    title: Transition roles
+    description: The roles that may take a transition, in file order.
+    slot_uri: rp:docTransitionRoles
+    multivalued: true
+  comment_required:
+    title: Comment required
+    description: Whether a transition requires a comment.
+    slot_uri: rp:docCommentRequired
+    range: boolean
+  clears_assignees:
+    title: Clears assignees
+    description: Whether a transition clears the assignees of the instance.
+    slot_uri: rp:docClearsAssignees
+    range: boolean
+  of_workflow:
+    title: Of workflow
+    description: The name of the workflow a transition belongs to, set in the roles table.
+    slot_uri: rp:docOfWorkflow
+  found:
+    title: Found
+    description: Whether a workflow file beside the schema defines the workflow.
+    slot_uri: rp:docFound
+    range: boolean
+  initial_state:
+    title: Initial state
+    description: The initial state of a workflow.
+    slot_uri: rp:docInitialState
+  states:
+    title: States
+    description: The states of a workflow, in file order.
+    slot_uri: rp:docStates
+    multivalued: true
+  doc_transitions:
+    title: Reference transitions
+    description: The transitions of a workflow, in file order.
+    slot_uri: rp:docTransitions
+    range: DocTransition
+    multivalued: true
+    inlined_as_list: true
+  assignable:
+    title: Assignable
+    description: Whether instances under the workflow may be assigned to people.
+    slot_uri: rp:docAssignable
+    range: boolean
+  parent:
+    title: Parent
+    description: The parent class (`is_a`) of a class in a reference fragment.
+    slot_uri: rp:docParent
+    range: DocRef
+    inlined: true
+  mixins:
+    title: Mixins
+    description: The mixins of a class in a reference fragment, in declaration order.
+    slot_uri: rp:docMixins
+    range: DocRef
+    multivalued: true
+    inlined_as_list: true
+  reference_role:
+    title: Reference role
+    description: The aggregate role of a class in a reference fragment.
+    slot_uri: rp:docReferenceRole
+    range: ReferenceRole
+  doc_part_of:
+    title: Reference part of
+    description: The wholes a part belongs to, each with the owning slot, sorted by name.
+    slot_uri: rp:docPartOf
+    range: DocLink
+    multivalued: true
+    inlined_as_list: true
+  dependent_on:
+    title: Dependent on
+    description: The wholes a dependent root depends on, each with the pointer, sorted by name.
+    slot_uri: rp:docDependentOn
+    range: DocLink
+    multivalued: true
+    inlined_as_list: true
+  dependents:
+    title: Dependents
+    description: The dependent roots of a root, sorted by name.
+    slot_uri: rp:docDependents
+    range: DocRef
+    multivalued: true
+    inlined_as_list: true
+  refuses_deletion:
+    title: Refuses deletion
+    description: Whether a root's deletion is refused while it is referenced.
+    slot_uri: rp:docRefusesDeletion
+    range: boolean
+  keys:
+    title: Keys
+    description: The unique keys of a class, sorted by name.
+    slot_uri: rp:docKeys
+    range: DocKey
+    multivalued: true
+    inlined_as_list: true
+  workflow:
+    title: Workflow
+    description: The workflow of a class, when it is under one.
+    slot_uri: rp:docWorkflow
+    range: DocWorkflow
+    inlined: true
+  doc_slots:
+    title: Reference slots
+    description: The slots a class declares or narrows, without the internal ones, in declaration order.
+    slot_uri: rp:docSlots
+    range: DocSlot
+    multivalued: true
+    inlined_as_list: true
+  value_meaning:
+    title: Value meaning
+    description: The `meaning` of a permissible value, as a CURIE.
+    slot_uri: rp:docValueMeaning
+  doc_values:
+    title: Reference values
+    description: The permissible values of an enum, in source order.
+    slot_uri: rp:docValues
+    range: DocValue
+    multivalued: true
+    inlined_as_list: true
+  level:
+    title: Level
+    description: The level a role is held at, `system` or `tenant`.
+    slot_uri: rp:docLevel
+  actions:
+    title: Actions
+    description: The actions a role grants, in file order.
+    slot_uri: rp:docActions
+    multivalued: true
+  role_transitions:
+    title: Role transitions
+    description: The workflow transitions that name a role, workflows by name, transitions in file order.
+    slot_uri: rp:docRoleTransitions
+    range: DocTransition
+    multivalued: true
+    inlined_as_list: true
+  header:
+    title: Header
+    description: The header comment line of a reference fragment.
+    slot_uri: rp:docHeader
+  doc_classes:
+    title: Reference classes
+    description: The class sections of a reference fragment, sorted by name.
+    slot_uri: rp:docClasses
+    range: DocClass
+    multivalued: true
+    inlined_as_list: true
+  doc_enums:
+    title: Reference enums
+    description: The enum sections of a reference fragment, sorted by name.
+    slot_uri: rp:docEnums
+    range: DocEnum
+    multivalued: true
+    inlined_as_list: true
+  doc_roles:
+    title: Reference roles
+    description: The rows of the roles table, in file order; set only on the module that carries it.
+    slot_uri: rp:docRoles
+    range: DocRole
+    multivalued: true
+    inlined_as_list: true
   what:
     title: What
     description: What is wrong at that place.
@@ -2042,6 +2453,48 @@ enums:
           A dependent class's pointer slot is required, single-valued and ranges over a served root,
           and no cycle of dependence exists.
         meaning: rp:BoundaryRuleDependence
+  ReferenceRole:
+    title: Reference role
+    description: >-
+      The aggregate role a reference fragment states for a class: the first that holds, in the
+      order of the values.
+    permissible_values:
+      mixin:
+        title: Mixin
+        description: The class is a mixin.
+        meaning: rp:ReferenceRoleMixin
+      abstract_root:
+        title: Abstract root
+        description: The class is abstract and an aggregate root; its concrete subclasses are roots.
+        meaning: rp:ReferenceRoleAbstractRoot
+      abstract:
+        title: Abstract
+        description: The class is abstract.
+        meaning: rp:ReferenceRoleAbstract
+      not_stored:
+        title: Not stored
+        description: The class belongs to a module whose kind no root owns (`technical` or `value`).
+        meaning: rp:ReferenceRoleNotStored
+      tenant_root:
+        title: Tenant root
+        description: The class is the tenant root.
+        meaning: rp:ReferenceRoleTenantRoot
+      dependent_root:
+        title: Dependent root
+        description: The class is a root that depends on another root through a pointer.
+        meaning: rp:ReferenceRoleDependentRoot
+      root:
+        title: Root
+        description: The class is an aggregate root.
+        meaning: rp:ReferenceRoleRoot
+      part:
+        title: Part
+        description: The class is owned by a whole through an owned slot.
+        meaning: rp:ReferenceRolePart
+      none:
+        title: None
+        description: None of the other roles holds.
+        meaning: rp:ReferenceRoleNone
   TargetKind:
     title: Target kind
     description: The kind of a generation target, derived from the modules it generates.

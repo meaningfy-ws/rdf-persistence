@@ -40,6 +40,10 @@ METAMODEL_ROOT = METAMODEL.name
 # The project file every target is read from; the steps and the freshness plugin both name it here, since
 # the pipeline cannot import the plugin (it needs ``pytest``).
 PYPROJECT = "pyproject.toml"
+# The converter's file names, which the docs step and the manifest read the same files by (DEC-5, DEC-6).
+ROLES_SUFFIX = ".roles.yaml"  # the file is ``<root name>.roles.yaml``, beside the root schema
+WORKFLOWS_FOLDER = "workflows/"
+WORKFLOWS_SUFFIX = ".workflow.yaml"  # the file is ``workflows/<workflow name>.workflow.yaml``
 GENERATION_MODEL = GENERATOR_DIR / "model" / "rp_generation.yaml"
 TARGET_CLASS = "GenerationTarget"
 
@@ -53,6 +57,28 @@ def cli_flags() -> tuple[CliFlag, ...]:
         for slot in slots
         if (option := annotation_text(slot, GenerationAnnotation.CLI_FLAG))
     )
+
+
+def _files_ending(folder: Path, suffix: str) -> list[Path]:
+    """The files of ``folder`` whose names end in ``suffix``, sorted; none when it is no folder."""
+    return sorted(p for p in folder.glob(f"*{suffix}") if p.is_file()) if folder.is_dir() else []
+
+
+def workflow_files(schema_path: Path) -> list[Path]:
+    """The workflow files of a schema: those beside it, then those under its ``workflows/`` folder (DEC-5).
+
+    Each group is sorted; files only, no recursion.
+    """
+    folder = schema_path.parent
+    return [
+        *_files_ending(folder, WORKFLOWS_SUFFIX),
+        *_files_ending(folder / WORKFLOWS_FOLDER, WORKFLOWS_SUFFIX),
+    ]
+
+
+def roles_files(schema_path: Path) -> list[Path]:
+    """The roles files beside a schema, sorted; files only, no recursion (DEC-6)."""
+    return _files_ending(schema_path.parent, ROLES_SUFFIX)
 
 
 def python_folder(target: GenerationTarget) -> Path:

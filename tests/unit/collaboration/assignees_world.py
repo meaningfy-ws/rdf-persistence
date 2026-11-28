@@ -1,6 +1,6 @@
 """The fixtures of the assignee tests (workflow-assignees D-8, D-10): an assignable review workflow and its roles.
 
-The shared ``review.workflow.yaml`` and ``library_roles.yaml`` stay as they are, so the tests that append
+The shared ``review.workflow.yaml`` and ``library.roles.yaml`` stay as they are, so the tests that append
 their own ``reviewer`` keep working. ``write_world`` builds, into a folder, the variant these tests need:
 the review workflow with ``assignable: true`` and ``reviewer`` beside ``librarian`` on ``in_review`` ->
 ``accepted``, a clearing edge, and the roles with ``reviewer`` added at tenant level (``read``, ``annotate``).

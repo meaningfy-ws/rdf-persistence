@@ -1,0 +1,561 @@
+"""The class reference (DEC-2 to DEC-12): one AsciiDoc fragment per module of a target, from the schemas.
+
+The step and the writer do not exist yet, so they are imported inside the tests (``docs_step``):
+each test then reports its own missing name, not one collection error for the file.
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence_generation.exceptions import StepError
+from rdf_persistence_generation.generated.rp_generation import GenerationTarget
+from rdf_persistence_generation.pipeline import Run, Step
+
+from .golden import TOY_TARGET, assert_matches_toy, run_toy
+
+DOCS_FOLDER = "domain/generated/docs"
+DOCS_TARGET = TOY_TARGET.model_copy(update={"docs": DOCS_FOLDER})
+NEXT_SECTION = re.compile(r"\n(?=\[#)")
+
+ROLES_TABLE = """\
+[#lib_roles]
+== Roles
+
+[cols="2,1,3,4",options="header"]
+|===
+|Role |Level |Actions |Transitions
+|`admin` |system |`read` |none
+|`librarian` |tenant |`read`, `modify`, `delete`, `administer` |`draft` to `in_review` (`review`), `in_review` to `accepted` (`review`), `in_review` to `draft` (`review`)
+|`reader` |tenant |`read` |none
+|`app-editor` |system |`read`, `modify` |none
+|===
+"""
+BOOK_SLOTS = [
+    "isbn",
+    "titles",
+    "authors",
+    "published",
+    "genre",
+    "chapters",
+    "shelf",
+    "sequel_of",
+    "written_by",
+]
+
+
+def docs_step() -> Step:
+    from rdf_persistence_generation.steps import DOCS_STEP
+
+    return DOCS_STEP
+
+
+@pytest.fixture(scope="module")
+def rendered(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return run_toy(docs_step(), tmp_path_factory.mktemp("docs"), DOCS_TARGET)
+
+
+@pytest.fixture(scope="module")
+def staged(rendered: Path) -> Path:
+    return rendered / DOCS_FOLDER
+
+
+def page(staged: Path, module: str) -> str:
+    return (staged / f"{module}.adoc").read_text(encoding="utf-8")
+
+
+def section(staged: Path, module: str, name: str, prefix: str = "lib") -> str:
+    """The text of the ``[#<prefix>_<name>]`` section of a page, up to the next anchor."""
+    text = page(staged, module)
+    start = text.index(f"[#{prefix}_{name}]\n")
+    return NEXT_SECTION.split(text[start:], maxsplit=1)[0]
+
+
+def line_with(text: str, start: str) -> str:
+    """The first line of ``text`` that begins with ``start``."""
+    found = [line for line in text.splitlines() if line.startswith(start)]
+    assert found, f"no line begins with {start!r} in:\n{text}"
+    return found[0]
+
+
+def role_of(staged: Path, module: str, name: str, prefix: str = "lib") -> str:
+    return line_with(section(staged, module, name, prefix), "Aggregate role::")
+
+
+def row_of(text: str, slot: str) -> str:
+    return line_with(text, f"|`{slot}` |")
+
+
+# --- small schemas -------------------------------------------------------------------------------
+
+HEADER = """\
+id: https://example.org/ns/{name}
+name: {name}
+title: {name} module
+version: "1"
+description: A module for the tests.
+prefixes:
+  tst: https://example.org/ns/m#
+  linkml: https://w3id.org/linkml/
+  rp: https://meaningfy.ws/ns/rdf-persistence#
+default_prefix: tst
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+  - rdf_persistence/model/rp_workflow
+{imports}annotations:
+  module_kind: {kind}
+"""
+THING = """\
+classes:
+  Thing:
+    title: Thing
+    description: A thing.
+    class_uri: tst:Thing
+    mixins: [AggregateRoot]
+    annotations:
+      rp_path: things
+"""
+SMALL = """\
+classes:
+  Thing:
+    title: Thing
+    description: A thing with {type} in its text.
+    class_uri: tst:Thing
+    mixins: [AggregateRoot, Tagged, UnderWorkflow]
+    slots: [label, colour, partner, principal_of]
+    annotations:
+      rp_path: things
+      workflow: missing
+  Tagged:
+    title: Tagged
+    description: A mixin.
+    class_uri: tst:Tagged
+    mixin: true
+  Other:
+    title: Other
+    description: Another root.
+    class_uri: tst:Other
+    mixins: [AggregateRoot]
+    annotations:
+      rp_path: others
+enums:
+  Colour:
+    description: The colours.
+    permissible_values:
+      red:
+        description: Red.
+      blue:
+        description: Blue.
+slots:
+  label:
+    title: Label
+    description: Either a | b.
+    slot_uri: tst:label
+  colour:
+    title: Colour
+    description: Uses {type} too.
+    slot_uri: tst:colour
+    range: Colour
+  partner:
+    title: Partner
+    description: A loaded partner.
+    slot_uri: tst:partner
+    range: Other
+    annotations:
+      rp_loaded_graph: true
+  principal_of:
+    title: Principal of
+    description: A toolkit range.
+    slot_uri: tst:principalOf
+    range: Principal
+"""
+VALUES = """\
+classes:
+  Money:
+    title: Money
+    description: An amount.
+    class_uri: tst:Money
+"""
+ROLES = "- {role: editor, level: tenant, actions: [read, modify]}\n"
+WORKFLOW = (
+    "id: https://example.org/ns/workflows/{name}\n"
+    "workflow_name: {name}\n"
+    "workflow_states: [open, done]\n"
+    "initial_state: {initial}\n"
+    "workflow_transitions:\n"
+    "  - {{from_state: open, to_state: done, transition_roles: [editor]}}\n"
+)
+# the loader refuses a state listed twice (it does not check that the initial state is a state)
+INVALID_WORKFLOW = WORKFLOW.format(name="bad", initial="open").replace(
+    "[open, done]", "[open, open]"
+)
+
+
+def write(folder: Path, name: str, text: str) -> None:
+    path = folder / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def module_text(name: str, body: str, kind: str = "domain", imports: tuple[str, ...] = ()) -> str:
+    listed = "".join(f"  - {m}\n" for m in imports)
+    return HEADER.format(name=name, kind=kind, imports=listed) + body
+
+
+def small_target() -> GenerationTarget:
+    return GenerationTarget(schema_file="m.yaml", package="app.domain.generated", docs="docs")
+
+
+def run_small(folder: Path, staging: Path) -> Path:
+    """Run the docs step over ``folder/m.yaml``; returns ``staging`` (the docs are in ``staging/docs``)."""
+    target = small_target()
+    run = Run(target, folder, staging, load_schema(folder / "m.yaml"), targets=(target,))
+    docs_step().run(run)
+    return staging
+
+
+@pytest.fixture
+def folder(tmp_path: Path) -> Path:
+    (tmp_path / "project").mkdir()
+    return tmp_path / "project"
+
+
+@pytest.fixture
+def staging(tmp_path: Path) -> Path:
+    (tmp_path / "staging").mkdir()
+    return tmp_path / "staging"
+
+
+# --- the toy library -----------------------------------------------------------------------------
+
+
+def test_t1_the_output_equals_the_committed_tree(rendered: Path) -> None:
+    assert_matches_toy(rendered, f"{DOCS_FOLDER}/*.adoc")
+
+
+def test_t2_one_page_per_module_that_defines_a_class_or_an_enum(staged: Path) -> None:
+    names = sorted(p.name for p in staged.iterdir())
+    assert names == [
+        "audits.adoc",
+        "books.adoc",
+        "books_activities.adoc",
+        "library_access.adoc",
+        "library_tenant.adoc",
+        "scans.adoc",
+        "templates.adoc",
+    ], "the modules that define classes, and not the metamodel's"
+
+
+def test_t2_a_module_with_neither_a_class_nor_an_enum_has_no_page(
+    folder: Path, staging: Path
+) -> None:
+    write(folder, "m.yaml", module_text("m", THING, imports=("empty",)))
+    write(folder, "empty.yaml", module_text("empty", "slots:\n  note:\n    description: A note.\n"))
+    names = sorted(p.name for p in (run_small(folder, staging) / "docs").iterdir())
+    assert names == ["m.adoc"], "a module with no class and no enum gets no page"
+
+
+def test_pages_start_with_the_header_and_end_with_one_newline(staged: Path) -> None:
+    text = page(staged, "books")
+    assert text.startswith("// Generated by rp-generate from books.yaml; do not edit.\n"), (
+        "the header names the schema file only"
+    )
+    assert text.endswith("\n"), "the page ends with a newline"
+    assert not text.endswith("\n\n"), "and with one only"
+
+
+def test_t3_book_shows_its_identity_role_keys_and_slots(staged: Path) -> None:
+    book = section(staged, "books", "Book")
+    assert book.startswith("[#lib_Book]\n== Book\n"), "anchor and heading"
+    assert "IRI:: `bibo:Book`" in book, "the IRI is a CURIE in code text"
+    assert "Mixins:: `AggregateRoot`, `Described`, `Tracked`, `UnderWorkflow`" in book, "mixins"
+    assert role_of(staged, "books", "Book") == "Aggregate role:: root; path `books`", "role"
+    assert "Keys:: `isbn_key` (`isbn`), across the tenant" in book, "keys with their scope"
+    slot_table = book.split("\n.Workflow", maxsplit=1)[0]  # the workflow's rows begin the same way
+    names = re.findall(r"^\|`(\w+)` \|", slot_table, flags=re.MULTILINE)
+    assert names == [n for n in BOOK_SLOTS if n in names], "slots in declaration order"
+    assert {"isbn", "genre", "chapters"} <= set(names), "the slots the example shows"
+    assert "|<<lib_Chapter,Chapter>>, owned |" in row_of(book, "chapters"), "owned part is linked"
+    assert "|<<lib_Genre,Genre>> |0..1 |" in row_of(book, "genre"), "an enum range is linked"
+    assert "|`string` |0..1 |" in row_of(book, "isbn"), "a datatype range is code text"
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Chapter", "Aggregate role:: part; part of <<lib_Book,Book>> through `chapters`"),
+        ("Note", "Aggregate role:: part; part of <<lib_Chapter,Chapter>> through `notes`"),
+    ],
+)
+def test_t4_a_part_names_its_whole_and_the_slot(staged: Path, name: str, expected: str) -> None:
+    assert role_of(staged, "books", name) == expected, f"{name} is a part"
+
+
+@pytest.mark.parametrize(
+    ("name", "whole", "pointer"),
+    [("AuditResult", "Audit", "lib:ofAudit"), ("AuditFinding", "AuditResult", "lib:ofResult")],
+)
+def test_t5_a_dependent_root_names_its_whole_and_pointer(
+    staged: Path, name: str, whole: str, pointer: str
+) -> None:
+    role = role_of(staged, "audits", name)
+    assert role.startswith("Aggregate role:: dependent root"), f"{name} is a dependent root"
+    assert f"dependent on <<lib_{whole},{whole}>>" in role, "the whole"
+    assert f"through `{pointer}`" in role, "the pointer"
+
+
+@pytest.mark.parametrize(
+    ("whole", "dependent"), [("Audit", "AuditResult"), ("AuditResult", "AuditFinding")]
+)
+def test_t5_a_whole_lists_its_dependents(staged: Path, whole: str, dependent: str) -> None:
+    text = section(staged, "audits", whole)
+    assert re.search(rf"dependents:[^\n]*<<lib_{dependent},{dependent}>>", text), (
+        f"{whole} lists {dependent}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("module", "name", "starts"),
+    [
+        ("library_tenant", "Library", "Aggregate role:: tenant root"),
+        ("books", "LendingItem", "Aggregate role:: abstract root"),
+        ("books", "Magazine", "Aggregate role:: root; path `magazines`"),
+        ("books", "Author", "Aggregate role:: root; path `authors`"),
+        ("audits", "AuditFinding", "Aggregate role:: dependent root"),
+        ("books", "Chapter", "Aggregate role:: part"),
+    ],
+)
+def test_t6_the_role_of_a_class(staged: Path, module: str, name: str, starts: str) -> None:
+    assert role_of(staged, module, name).startswith(starts), f"{name}: {starts}"
+
+
+def test_t6_a_root_that_refuses_deletion_says_so(staged: Path) -> None:
+    assert "deletion refused while referenced" in role_of(staged, "books", "Author"), "Author"
+    assert "deletion refused" not in role_of(staged, "books", "Magazine"), "Magazine does not"
+
+
+def test_t6_an_abstract_root_says_its_subclasses_are_roots(staged: Path) -> None:
+    assert "its concrete subclasses are roots" in section(staged, "books", "LendingItem"), (
+        "abstract root"
+    )
+
+
+def test_t7_the_workflow_of_book(staged: Path) -> None:
+    book = section(staged, "books", "Book")
+    assert "Workflow:: `review` (`https://example.org/ns/library/workflows/review`)" in book, "IRI"
+    assert "States: `draft` (initial), `in_review`, `accepted`." in book, "states, initial marked"
+    assert "|`draft` |`in_review` |`librarian` |no |no" in book, "first transition"
+    assert "|`in_review` |`accepted` |`librarian` |no |no" in book, "second transition"
+    assert "|`in_review` |`draft` |`librarian` |yes |no" in book, "comment required"
+
+
+def test_t14_the_access_page_ends_with_the_roles_table_in_file_order(staged: Path) -> None:
+    assert page(staged, "library_access").endswith(f"\n{ROLES_TABLE}"), "roles table ends the page"
+
+
+@pytest.mark.parametrize(
+    "module", ["audits", "books", "books_activities", "library_tenant", "scans", "templates"]
+)
+def test_t14_no_other_page_has_the_roles_table(staged: Path, module: str) -> None:
+    assert "== Roles" not in page(staged, module), f"{module} shows no roles"
+
+
+# --- small schemas -------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def small(folder: Path, staging: Path) -> Path:
+    write(folder, "m.yaml", module_text("m", SMALL, imports=("vals",)))
+    write(folder, "vals.yaml", module_text("vals", VALUES, kind="value"))
+    return run_small(folder, staging) / "docs"
+
+
+def test_t8_a_mixin_a_value_class_and_a_plain_root(small: Path) -> None:
+    assert role_of(small, "m", "Tagged", "tst") == "Aggregate role:: mixin", "mixin"
+    assert role_of(small, "vals", "Money", "tst") == "Aggregate role:: not stored", "value class"
+    assert role_of(small, "m", "Other", "tst").startswith("Aggregate role:: root"), "root"
+
+
+def test_t8_a_loaded_graph_slot_says_so_and_a_plain_slot_does_not(small: Path) -> None:
+    thing = section(small, "m", "Thing", "tst")
+    assert "loaded graph" in row_of(thing, "partner"), "partner is loaded with the graph"
+    assert "owned" not in row_of(thing, "partner"), "a reference is not owned"
+    assert "loaded graph" not in row_of(thing, "label"), "label is not"
+
+
+def test_t8_a_range_of_the_toolkit_is_code_text_and_an_own_enum_a_link(small: Path) -> None:
+    thing = section(small, "m", "Thing", "tst")
+    assert "|`Principal` |" in row_of(thing, "principal_of"), "a toolkit range is code text"
+    assert "<<" not in row_of(thing, "principal_of"), "and not a link"
+    assert "|<<tst_Colour,Colour>> |" in row_of(thing, "colour"), "an own enum is a link"
+    assert "[#tst_Colour]\n== Colour\n" in page(small, "m"), "the enum has its section"
+
+
+def test_t8_text_is_escaped_in_cells_and_paragraphs(small: Path) -> None:
+    thing = section(small, "m", "Thing", "tst")
+    assert "A thing with \\{type} in its text." in thing, "an attribute reference in a paragraph"
+    assert "Either a \\| b." in row_of(thing, "label"), "a pipe in a cell"
+    assert "Uses \\{type} too." in row_of(thing, "colour"), "an attribute reference in a cell"
+
+
+def separators(row: str) -> int:
+    """The count of ``|`` that open a cell: those not escaped."""
+    return len(re.findall(r"(?<!\\)\|", row))
+
+
+PIPED = """\
+classes:
+  Thing:
+    title: Thing
+    description: A thing.
+    class_uri: tst:Thing
+    mixins: [AggregateRoot, UnderWorkflow]
+    annotations:
+      rp_path: things
+      workflow: flow
+enums:
+  Shade:
+    description: The shades.
+    permissible_values:
+      "a|b":
+        description: Pipe | and {type} here.
+      "{type}":
+        description: Plain.
+"""
+PIPED_WORKFLOW = (
+    "id: https://example.org/ns/workflows/flow\n"
+    "workflow_name: flow\n"
+    "workflow_states: [open, done]\n"
+    "initial_state: open\n"
+    "workflow_transitions:\n"
+    "  - {from_state: open, to_state: done, transition_roles: ['ed|itor']}\n"
+)
+# the loader accepts any role name but only the five known actions
+PIPED_ROLES = "- {role: 'ed|itor', level: tenant, actions: [read]}\n"
+
+
+@pytest.fixture
+def piped(folder: Path, staging: Path) -> Path:
+    write(folder, "m.yaml", module_text("m", PIPED))
+    write(folder, "flow.workflow.yaml", PIPED_WORKFLOW)
+    write(folder, "m.roles.yaml", PIPED_ROLES)
+    return run_small(folder, staging) / "docs"
+
+
+def test_d5_a_name_in_an_enum_value_cell_is_escaped_and_keeps_the_columns(piped: Path) -> None:
+    shade = section(piped, "m", "Shade", "tst")
+    row = line_with(shade, "|`a\\|b` |")
+    assert separators(row) == 3, f"the row keeps its three columns: {row!r}"
+    assert "Pipe \\| and \\{type} here." in row, "the description is escaped as before"
+    assert "|`\\{type}` |" in shade, "an attribute reference in the value text"
+
+
+def test_d5_a_name_in_a_transitions_cell_is_escaped_and_keeps_the_columns(piped: Path) -> None:
+    row = line_with(page(piped, "m"), "|`open` |`done` |")
+    assert separators(row) == 5, f"the row keeps its five columns: {row!r}"
+    assert "`ed\\|itor`" in row, "the role is escaped inside the code text"
+
+
+def test_d5_a_name_in_a_roles_cell_is_escaped_and_keeps_the_columns(piped: Path) -> None:
+    row = line_with(page(piped, "m"), "|`ed\\|itor` |tenant |")
+    assert separators(row) == 4, f"the row keeps its four columns: {row!r}"
+    assert "|`read` |" in row, "the actions keep their code text"
+    assert "`open` to `done` (`flow`)" in row, "the transitions of the role"
+
+
+def test_t8_a_workflow_with_no_file_shows_its_name_only(small: Path) -> None:
+    thing = section(small, "m", "Thing", "tst")
+    assert "`missing`" in line_with(thing, "Workflow::"), "the name"
+    assert "(no workflow file beside the schema)" in thing, "the missing file is said"
+
+
+def test_t8_no_roles_file_means_no_roles_table(small: Path) -> None:
+    assert "== Roles" not in page(small, "m"), "no roles file, no table"
+
+
+@pytest.fixture
+def broken(folder: Path, staging: Path) -> Path:
+    write(folder, "m.yaml", module_text("m", THING))
+    return folder
+
+
+def test_t9_an_invalid_workflow_file_fails_the_step_naming_it_and_stages_nothing(
+    broken: Path, staging: Path
+) -> None:
+    write(broken, "bad.workflow.yaml", INVALID_WORKFLOW)
+    with pytest.raises(StepError, match=r"bad\.workflow\.yaml"):
+        run_small(broken, staging)
+    assert not list(staging.iterdir()), "nothing was staged"
+
+
+def test_t9_a_workflow_under_the_workflows_folder_is_read_too(broken: Path, staging: Path) -> None:
+    write(broken, "workflows/bad.workflow.yaml", INVALID_WORKFLOW)
+    with pytest.raises(StepError, match=r"workflows/bad\.workflow\.yaml"):
+        run_small(broken, staging)
+
+
+def test_t10_two_workflow_files_with_one_name_fail_the_step_naming_both(
+    broken: Path, staging: Path
+) -> None:
+    write(broken, "a.workflow.yaml", WORKFLOW.format(name="same", initial="open"))
+    write(
+        broken,
+        "workflows/b.workflow.yaml",
+        WORKFLOW.format(name="same", initial="open").replace("/same", "/other"),
+    )
+    with pytest.raises(StepError) as failure:
+        run_small(broken, staging)
+    message = str(failure.value)
+    assert "a.workflow.yaml" in message, f"the first file is not named in {message!r}"
+    assert "workflows/b.workflow.yaml" in message, f"the second file is not named in {message!r}"
+    assert not list(staging.iterdir()), "nothing was staged"
+
+
+def test_t11_a_target_without_docs_writes_no_page(tmp_path: Path) -> None:
+    run_toy(docs_step(), tmp_path, DOCS_TARGET.model_copy(update={"docs": None}))
+    assert not list(tmp_path.iterdir()), "no docs folder, no output"
+
+
+def test_t15_an_invalid_roles_file_fails_the_step_naming_it(broken: Path, staging: Path) -> None:
+    write(broken, "m.roles.yaml", "- {role: editor, level: planet, actions: [read]}\n")
+    with pytest.raises(StepError, match=r"m\.roles\.yaml"):
+        run_small(broken, staging)
+    assert not list(staging.iterdir()), "nothing was staged"
+
+
+def test_t15_two_roles_files_fail_the_step_naming_both(broken: Path, staging: Path) -> None:
+    write(broken, "a.roles.yaml", ROLES)
+    write(broken, "b.roles.yaml", ROLES)
+    with pytest.raises(StepError) as failure:
+        run_small(broken, staging)
+    message = str(failure.value)
+    assert "a.roles.yaml" in message, f"the first file is not named in {message!r}"
+    assert "b.roles.yaml" in message, f"the second file is not named in {message!r}"
+    assert not list(staging.iterdir()), "nothing was staged"
+
+
+def test_t16_without_an_access_module_the_root_module_holds_only_the_roles(
+    folder: Path, staging: Path
+) -> None:
+    write(folder, "m.yaml", module_text("m", ""))
+    write(folder, "m.roles.yaml", ROLES)
+    docs = run_small(folder, staging) / "docs"
+    assert [p.name for p in docs.iterdir()] == ["m.adoc"], "the root module gets a fragment"
+    text = page(docs, "m")
+    assert "[#tst_roles]\n== Roles\n" in text, "the roles table"
+    assert "|`editor` |tenant |`read`, `modify` |none" in text, "its row"
+    assert text.count("[#") == 1, "and nothing else"
+
+
+def test_t16_the_roles_go_to_the_access_module_not_the_root(folder: Path, staging: Path) -> None:
+    write(folder, "m.yaml", module_text("m", THING, imports=("acc",)))
+    write(folder, "acc.yaml", module_text("acc", VALUES, kind="access"))
+    write(folder, "m.roles.yaml", ROLES)
+    docs = run_small(folder, staging) / "docs"
+    assert "== Roles" in page(docs, "acc"), "the access module carries the roles"
+    assert "== Roles" not in page(docs, "m"), "and no other module does"

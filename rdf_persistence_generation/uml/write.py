@@ -19,10 +19,9 @@ from rdf_persistence.access.services.access import AccessRules, load_role_defini
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition, InvalidWorkflow
 from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence_generation.config import ROLES_SUFFIX, WORKFLOWS_FOLDER, WORKFLOWS_SUFFIX
 from rdf_persistence_generation.exceptions import OutputError, StagedFileRefused
 from rdf_persistence_generation.generated.rp_generation import ReportKind, ReportLine
-from rdf_persistence_generation.uml.roles import ROLES_SUFFIX
-from rdf_persistence_generation.uml.workflows import WORKFLOWS_FOLDER, WORKFLOWS_SUFFIX
 
 REPORT_SUFFIX = ".uml-report.txt"
 SCHEMA_SUFFIX = ".yaml"

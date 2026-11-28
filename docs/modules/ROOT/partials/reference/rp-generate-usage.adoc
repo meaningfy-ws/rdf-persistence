@@ -11,6 +11,7 @@
 |`--python-out PYTHON` |overrides the `python` key
 |`--typescript-out TYPESCRIPT` |overrides the `typescript` key
 |`--diagrams-out DIAGRAMS` |overrides the `diagrams` key
+|`--docs-out DOCS` |overrides the `docs` key
 |`--check` |lint and check; write nothing
 |`--list-python-folders` |print the Python output folder of each target, relative to the working folder, and exit
 |===

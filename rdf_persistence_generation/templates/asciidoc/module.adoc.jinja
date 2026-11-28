@@ -1,0 +1,120 @@
+{% macro ref(r) -%}
+{% if r.anchor %}<<{{ r.anchor }},{{ r.text }}>>{% else %}`{{ r.text }}`{% endif %}
+{%- endmacro %}
+{% macro refs(items) -%}
+{% for r in items %}{{ ref(r) }}{{ ", " if not loop.last }}{% endfor %}
+{%- endmacro %}
+{% macro codes(items) -%}
+{% for c in items %}`{{ c }}`{{ ", " if not loop.last }}{% endfor %}
+{%- endmacro %}
+{% macro cell_codes(items) -%}
+{% for c in items %}`{{ c | adoc_cell }}`{{ ", " if not loop.last }}{% endfor %}
+{%- endmacro %}
+{% macro role(cls) -%}
+{{ cls.reference_role | replace("_", " ") -}}
+{% if cls.reference_role == "abstract_root" %}; its concrete subclasses are roots{% endif -%}
+{% if cls.root_path %}; path `{{ cls.root_path }}`{% endif -%}
+{% if cls.refuses_deletion %}; deletion refused while referenced{% endif -%}
+{% if cls.doc_part_of %}; part of {% for l in cls.doc_part_of %}{{ ref(l.link_target) }} through `{{ l.through }}`{{ ", " if not loop.last }}{% endfor %}{% endif -%}
+{% if cls.dependent_on %}; dependent on {% for l in cls.dependent_on %}{{ ref(l.link_target) }} through `{{ l.through }}`{{ ", " if not loop.last }}{% endfor %}{% endif -%}
+{% if cls.dependents %}; dependents: {{ refs(cls.dependents) }}{% endif %}
+{%- endmacro %}
+{% macro transitions(items) -%}
+[cols="1,1,2,1,1",options="header"]
+|===
+|From |To |Roles |Comment required |Clears assignees
+{% for t in items %}
+|`{{ t.from_state | adoc_cell }}` |`{{ t.to_state | adoc_cell }}` |{{ cell_codes(t.transition_roles) }} |{{ "yes" if t.comment_required else "no" }} |{{ "yes" if t.clears_assignees else "no" }}
+{% endfor %}
+|===
+{%- endmacro %}
+// {{ module.header }}
+{% if module.description %}
+
+{{ module.description | adoc_text | trim }}
+{% endif %}
+{% for cls in module.doc_classes %}
+
+[#{{ cls.anchor }}]
+== {{ cls.name }}
+{% if cls.description %}
+
+{{ cls.description | adoc_text | trim }}
+{% endif %}
+
+[horizontal]
+IRI:: `{{ cls.iri }}`
+{% if cls.parent %}
+Parent:: {{ ref(cls.parent) }}
+{% endif %}
+{% if cls.mixins %}
+Mixins:: {{ refs(cls.mixins) }}
+{% endif %}
+Aggregate role:: {{ role(cls) }}
+{% if cls.keys %}
+Keys:: {% for k in cls.keys %}`{{ k.key_name }}` ({{ codes(k.key_slots) }}), {{ "across the tenant" if k.scoped else "in the aggregate" }}{{ "; " if not loop.last }}{% endfor %}
+
+{% endif %}
+{% if cls.workflow %}
+Workflow:: `{{ cls.workflow.name }}`{% if cls.workflow.found %} (`{{ cls.workflow.iri }}`){% else %} (no workflow file beside the schema){% endif %}
+
+{% endif %}
+{% if cls.doc_slots %}
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+{% for s in cls.doc_slots %}
+|`{{ s.name | adoc_cell }}` |`{{ s.iri | adoc_cell }}` |{{ ref(s.doc_range) | adoc_cell }}{% if s.owned %}, owned{% endif %}{% if s.loaded_graph %}, loaded graph{% endif %} |{{ s.cardinality | adoc_cell }} |{{ s.description | adoc_cell | trim }}
+{% endfor %}
+|===
+{% endif %}
+{% if cls.workflow and cls.workflow.found %}
+
+.Workflow `{{ cls.workflow.name }}`
+States: {% for s in cls.workflow.states %}`{{ s }}`{% if s == cls.workflow.initial_state %} (initial){% endif %}{{ ", " if not loop.last }}{% endfor %}.
+{% if cls.workflow.assignable %}
+Instances under it may be assigned to people.
+{% endif %}
+{% if cls.workflow.doc_transitions %}
+
+{{ transitions(cls.workflow.doc_transitions) }}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% for enum in module.doc_enums %}
+
+[#{{ enum.anchor }}]
+== {{ enum.name }}
+{% if enum.description %}
+
+{{ enum.description | adoc_text | trim }}
+{% endif %}
+
+[horizontal]
+IRI:: `{{ enum.iri }}`
+{% if enum.doc_values %}
+
+[cols="2,2,4",options="header"]
+|===
+|Value |Meaning |Description
+{% for v in enum.doc_values %}
+|`{{ v.text | adoc_cell }}` |{% if v.value_meaning %}`{{ v.value_meaning | adoc_cell }}`{% endif %} |{{ v.description | adoc_cell | trim }}
+{% endfor %}
+|===
+{% endif %}
+{% endfor %}
+{% if module.doc_roles %}
+
+[#{{ module.default_prefix }}_roles]
+== Roles
+
+[cols="2,1,3,4",options="header"]
+|===
+|Role |Level |Actions |Transitions
+{% for r in module.doc_roles %}
+|`{{ r.role | adoc_cell }}` |{{ r.level | adoc_cell }} |{{ cell_codes(r.actions) }} |{% if r.role_transitions %}{% for t in r.role_transitions %}`{{ t.from_state | adoc_cell }}` to `{{ t.to_state | adoc_cell }}` (`{{ t.of_workflow | adoc_cell }}`){{ ", " if not loop.last }}{% endfor %}{% else %}none{% endif %}
+
+{% endfor %}
+|===
+{% endif %}

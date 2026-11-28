@@ -26,7 +26,6 @@ VARIABLES = tuple(RoleDefinition.model_fields)  # role, level, actions: the fiel
 OPERATOR = "="
 ACTION_SEPARATOR = ","
 ACTIONS_VARIABLE = "actions"
-ROLES_SUFFIX = ".roles.yaml"  # the file is ``<root name>.roles.yaml``
 
 
 def roles_file_text(entries: Sequence[RoleDefinition]) -> str:

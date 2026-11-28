@@ -175,7 +175,7 @@ repository:
   (`library_tenant.yaml`).
 * *A stored file*: an aggregate root that includes `StoredFile` (`scans.yaml`).
 * *Access*: a class with `is_a: TenantAccess`, in a module annotated `module_kind: access`
-  (`library_access.yaml`), and the role definitions (`library_roles.yaml`).
+  (`library_access.yaml`), and the role definitions (`library.roles.yaml`).
 * *A technical module*: a module annotated `module_kind: technical` may hold the request and response shapes
   of your own routes. Its classes need no owning root; they are generated in Python and TypeScript
   but never stored. A domain module may not import it. Put the technical module in its own target:

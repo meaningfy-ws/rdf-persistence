@@ -17,6 +17,7 @@ from linkml_runtime.linkml_model import (
 )
 
 from rdf_persistence.core.domain.generated.rp_core import ModuleKind, RpAnnotation
+from rdf_persistence_generation.config import ROLES_SUFFIX
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
     LeftOutReason,
@@ -59,7 +60,7 @@ from rdf_persistence_generation.uml.modules import (
     reachable,
 )
 from rdf_persistence_generation.uml.naming import title_for
-from rdf_persistence_generation.uml.roles import ROLES_SUFFIX, role_entries, roles_file_text
+from rdf_persistence_generation.uml.roles import role_entries, roles_file_text
 from rdf_persistence_generation.uml.slots import (
     SharedSlots,
     Usage,

@@ -107,6 +107,28 @@ class BoundaryRule(str, _Enum):
     "A dependent class\u0027s pointer slot is required, single-valued and ranges over a served root, and no cycle of dependence exists."
 
 
+class ReferenceRole(str, _Enum):
+    "The aggregate role a reference fragment states for a class: the first that holds, in the order of the values."
+    MIXIN = "mixin"
+    "The class is a mixin."
+    ABSTRACT_ROOT = "abstract_root"
+    "The class is abstract and an aggregate root; its concrete subclasses are roots."
+    ABSTRACT = "abstract"
+    "The class is abstract."
+    NOT_STORED = "not_stored"
+    "The class belongs to a module whose kind no root owns (`technical` or `value`)."
+    TENANT_ROOT = "tenant_root"
+    "The class is the tenant root."
+    DEPENDENT_ROOT = "dependent_root"
+    "The class is a root that depends on another root through a pointer."
+    ROOT = "root"
+    "The class is an aggregate root."
+    PART = "part"
+    "The class is owned by a whole through an owned slot."
+    NONE = "none"
+    "None of the other roles holds."
+
+
 class TargetKind(str, _Enum):
     "The kind of a generation target, derived from the modules it generates."
     DOMAIN = "domain"
@@ -326,6 +348,7 @@ class GenerationTarget(ConfiguredBaseModel):
     typescript: _Optional[str] = _Field(default=None, title="TypeScript folder", description="The folder that receives the TypeScript types; none are written when absent.")
     toolkit_typescript: _Optional[bool] = _Field(default=False, alias="toolkit-typescript", title="Toolkit TypeScript owner", description="Whether this entry\u0027s TypeScript folder holds the toolkit\u0027s shared TypeScript modules, which the project\u0027s other TypeScript entries import (TOML key `toolkit-typescript`). Required on exactly one entry when two or more set `typescript`; changes nothing when one does.")
     diagrams: _Optional[str] = _Field(default=None, title="Diagrams folder", description="The folder that receives one Mermaid file per module; none are written when absent.")
+    docs: _Optional[str] = _Field(default=None, title="Docs folder", description="The folder that receives one AsciiDoc reference fragment per module; none are written when absent.")
     openapi: _Optional[bool] = _Field(default=True, title="OpenAPI components", description="Whether the OpenAPI component schemas of the classes (`openapi-components.json`) are written next to the context. Only a schema whose classes a service serves needs them; on unless set to false.")
     regenerate_command: _Optional[str] = _Field(default=None, alias="regenerate-command", title="Regenerate command", description="The command that regenerates this entry, named in the hint of a failed freshness check (TOML key `regenerate-command`); `rp-generate` when absent.")
     migrations: _Optional[str] = _Field(default=None, title="Migrations folder", description="The folder of the target\u0027s migration files and schema lock, relative to the folder of the `pyproject.toml`; absent for a target that stores nothing of its own.")
@@ -392,6 +415,19 @@ class GenerationTarget(ConfiguredBaseModel):
                     raise ValueError(err_msg)
         elif isinstance(v, str) and not pattern.fullmatch(v):
             err_msg = "Invalid diagrams format: " + str(v)
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator("docs")
+    def pattern_docs(cls, v):
+        pattern=re.compile("^(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+)(?:/(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+))*$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.fullmatch(element):
+                    err_msg = "Invalid docs format: " + str(element)
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.fullmatch(v):
+            err_msg = "Invalid docs format: " + str(v)
             raise ValueError(err_msg)
         return v
 
@@ -911,6 +947,110 @@ class MmdModule(ConfiguredBaseModel):
     externals: list[str] = _Field(default=..., title="Externals", description="The names of the classes a diagram draws as a name only.")
 
 
+class DocRef(ConfiguredBaseModel):
+    "A name in a reference fragment: a link to the anchor of a section of the same target when the anchor is set, code text when it is not."
+    text: str = _Field(default=..., title="Text", description="The text of a file.")
+    anchor: _Optional[str] = _Field(default=None, title="Anchor", description="The AsciiDoc anchor of a reference section, `\u003cdefault_prefix\u003e_\u003cName\u003e`; a reference link to it when set on a reference link.")
+
+
+class DocLink(ConfiguredBaseModel):
+    "One whole a class is a part of, or depends on, and the slot or pointer that links them, as the aggregate role of a class states it."
+    link_target: DocRef = _Field(default=..., title="Link target", description="The whole of an aggregate link.")
+    through: str = _Field(default=..., title="Through", description="The slot name or the pointer CURIE that links a part or a dependent to its whole.")
+
+
+class DocSlot(ConfiguredBaseModel):
+    "One row of the slot table of a class in a reference fragment."
+    name: str = _Field(default=..., title="Name", description="The name of the thing a record describes (a slot, a file, a class, a rule).")
+    iri: str = _Field(default=..., title="IRI", description="The full IRI a prefixed name expands to; absent for an unprefixed name.")
+    doc_range: DocRef = _Field(default=..., title="Reference range", description="The range of a slot in a reference fragment.")
+    cardinality: str = _Field(default=..., title="Cardinality", description="The cardinality text of a slot, the same the diagram prints.")
+    description: _Optional[str] = _Field(default=None, title="Description", description="A description in words.")
+    owned: _Optional[bool] = _Field(default=None, title="Owned", description="Whether the slot holds parts its class owns.")
+    loaded_graph: _Optional[bool] = _Field(default=None, title="Loaded graph", description="Whether the slot\u0027s range is loaded as its own graph (`rp_loaded_graph`).")
+
+
+class DocKey(ConfiguredBaseModel):
+    "One unique key of a class in a reference fragment."
+    key_name: str = _Field(default=..., title="Key name", description="The name of a unique key.")
+    key_slots: list[str] = _Field(default=..., title="Key slots", description="The slot names of a unique key, in declared order.")
+    scoped: bool = _Field(default=..., title="Scoped", description="Whether a unique key holds across the tenant (true, `rp_unique_scope`) or in the aggregate (false).")
+
+
+class DocTransition(ConfiguredBaseModel):
+    "One transition of a workflow in a reference fragment: a row of a class\u0027s transitions table, or a transition of the roles table, which names its workflow."
+    from_state: str = _Field(default=..., title="From state", description="The state a transition leaves.")
+    to_state: str = _Field(default=..., title="To state", description="The state a transition enters.")
+    transition_roles: _Optional[list[str]] = _Field(default=None, title="Transition roles", description="The roles that may take a transition, in file order.")
+    comment_required: _Optional[bool] = _Field(default=None, title="Comment required", description="Whether a transition requires a comment.")
+    clears_assignees: _Optional[bool] = _Field(default=None, title="Clears assignees", description="Whether a transition clears the assignees of the instance.")
+    of_workflow: _Optional[str] = _Field(default=None, title="Of workflow", description="The name of the workflow a transition belongs to, set in the roles table.")
+
+
+class DocWorkflow(ConfiguredBaseModel):
+    "The workflow of a class in a reference fragment; when no workflow file defines it, only its name."
+    name: str = _Field(default=..., title="Name", description="The name of the thing a record describes (a slot, a file, a class, a rule).")
+    iri: _Optional[str] = _Field(default=None, title="IRI", description="The full IRI a prefixed name expands to; absent for an unprefixed name.")
+    found: bool = _Field(default=..., title="Found", description="Whether a workflow file beside the schema defines the workflow.")
+    initial_state: _Optional[str] = _Field(default=None, title="Initial state", description="The initial state of a workflow.")
+    states: _Optional[list[str]] = _Field(default=None, title="States", description="The states of a workflow, in file order.")
+    doc_transitions: _Optional[list[DocTransition]] = _Field(default=None, title="Reference transitions", description="The transitions of a workflow, in file order.")
+    assignable: _Optional[bool] = _Field(default=None, title="Assignable", description="Whether instances under the workflow may be assigned to people.")
+
+
+class DocClass(ConfiguredBaseModel):
+    "One class section of a reference fragment."
+    name: str = _Field(default=..., title="Name", description="The name of the thing a record describes (a slot, a file, a class, a rule).")
+    anchor: str = _Field(default=..., title="Anchor", description="The AsciiDoc anchor of a reference section, `\u003cdefault_prefix\u003e_\u003cName\u003e`; a reference link to it when set on a reference link.")
+    iri: str = _Field(default=..., title="IRI", description="The full IRI a prefixed name expands to; absent for an unprefixed name.")
+    description: _Optional[str] = _Field(default=None, title="Description", description="A description in words.")
+    parent: _Optional[DocRef] = _Field(default=None, title="Parent", description="The parent class (`is_a`) of a class in a reference fragment.")
+    mixins: _Optional[list[DocRef]] = _Field(default=None, title="Mixins", description="The mixins of a class in a reference fragment, in declaration order.")
+    reference_role: ReferenceRole = _Field(default=..., title="Reference role", description="The aggregate role of a class in a reference fragment.")
+    doc_part_of: _Optional[list[DocLink]] = _Field(default=None, title="Reference part of", description="The wholes a part belongs to, each with the owning slot, sorted by name.")
+    dependent_on: _Optional[list[DocLink]] = _Field(default=None, title="Dependent on", description="The wholes a dependent root depends on, each with the pointer, sorted by name.")
+    dependents: _Optional[list[DocRef]] = _Field(default=None, title="Dependents", description="The dependent roots of a root, sorted by name.")
+    root_path: _Optional[str] = _Field(default=None, title="Root path", description="The `rp_path` of a root class, the route segment of its aggregates.")
+    refuses_deletion: _Optional[bool] = _Field(default=None, title="Refuses deletion", description="Whether a root\u0027s deletion is refused while it is referenced.")
+    keys: _Optional[list[DocKey]] = _Field(default=None, title="Keys", description="The unique keys of a class, sorted by name.")
+    workflow: _Optional[DocWorkflow] = _Field(default=None, title="Workflow", description="The workflow of a class, when it is under one.")
+    doc_slots: _Optional[list[DocSlot]] = _Field(default=None, title="Reference slots", description="The slots a class declares or narrows, without the internal ones, in declaration order.")
+
+
+class DocValue(ConfiguredBaseModel):
+    "One permissible value of an enum in a reference fragment."
+    text: str = _Field(default=..., title="Text", description="The text of a file.")
+    value_meaning: _Optional[str] = _Field(default=None, title="Value meaning", description="The `meaning` of a permissible value, as a CURIE.")
+    description: _Optional[str] = _Field(default=None, title="Description", description="A description in words.")
+
+
+class DocEnum(ConfiguredBaseModel):
+    "One enum section of a reference fragment."
+    name: str = _Field(default=..., title="Name", description="The name of the thing a record describes (a slot, a file, a class, a rule).")
+    anchor: str = _Field(default=..., title="Anchor", description="The AsciiDoc anchor of a reference section, `\u003cdefault_prefix\u003e_\u003cName\u003e`; a reference link to it when set on a reference link.")
+    iri: str = _Field(default=..., title="IRI", description="The full IRI a prefixed name expands to; absent for an unprefixed name.")
+    description: _Optional[str] = _Field(default=None, title="Description", description="A description in words.")
+    doc_values: _Optional[list[DocValue]] = _Field(default=None, title="Reference values", description="The permissible values of an enum, in source order.")
+
+
+class DocRole(ConfiguredBaseModel):
+    "One row of the roles table: a role of the roles file at one level, its actions, and the workflow transitions that name it."
+    role: str = _Field(default=..., title="Role", description="The role written on a composition, naming the association beside it that it marks.")
+    level: str = _Field(default=..., title="Level", description="The level a role is held at, `system` or `tenant`.")
+    actions: _Optional[list[str]] = _Field(default=None, title="Actions", description="The actions a role grants, in file order.")
+    role_transitions: _Optional[list[DocTransition]] = _Field(default=None, title="Role transitions", description="The workflow transitions that name a role, workflows by name, transitions in file order.")
+
+
+class DocModule(ConfiguredBaseModel):
+    "One AsciiDoc reference fragment, for one module of the schema."
+    header: str = _Field(default=..., title="Header", description="The header comment line of a reference fragment.")
+    description: _Optional[str] = _Field(default=None, title="Description", description="A description in words.")
+    default_prefix: str = _Field(default=..., title="Default prefix", description="The name of the prefix the converted modules use for unprefixed names.")
+    doc_classes: _Optional[list[DocClass]] = _Field(default=None, title="Reference classes", description="The class sections of a reference fragment, sorted by name.")
+    doc_enums: _Optional[list[DocEnum]] = _Field(default=None, title="Reference enums", description="The enum sections of a reference fragment, sorted by name.")
+    doc_roles: _Optional[list[DocRole]] = _Field(default=None, title="Reference roles", description="The rows of the roles table, in file order; set only on the module that carries it.")
+
+
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 GenerationTarget.model_rebuild()
@@ -967,3 +1107,14 @@ TsModule.model_rebuild()
 MmdAttribute.model_rebuild()
 MmdClass.model_rebuild()
 MmdModule.model_rebuild()
+DocRef.model_rebuild()
+DocLink.model_rebuild()
+DocSlot.model_rebuild()
+DocKey.model_rebuild()
+DocTransition.model_rebuild()
+DocWorkflow.model_rebuild()
+DocClass.model_rebuild()
+DocValue.model_rebuild()
+DocEnum.model_rebuild()
+DocRole.model_rebuild()
+DocModule.model_rebuild()

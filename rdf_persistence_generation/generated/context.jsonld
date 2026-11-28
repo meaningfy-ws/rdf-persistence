@@ -9,6 +9,16 @@
       "shex": "http://www.w3.org/ns/shex#",
       "skos": "http://www.w3.org/2004/02/skos/core#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
+      "actions": {
+         "@container": "@set",
+         "@id": "docActions"
+      },
+      "anchor": {
+         "@id": "docAnchor"
+      },
+      "assignable": {
+         "@id": "docAssignable"
+      },
       "association_class": {
          "@id": "umlAssociationClass"
       },
@@ -24,6 +34,9 @@
          "@container": "@set",
          "@id": "umlBelow"
       },
+      "cardinality": {
+         "@id": "docCardinality"
+      },
       "class_name": {
          "@id": "className"
       },
@@ -38,6 +51,12 @@
       },
       "classifier_id": {
          "@id": "umlClassifierId"
+      },
+      "clears_assignees": {
+         "@id": "docClearsAssignees"
+      },
+      "comment_required": {
+         "@id": "docCommentRequired"
       },
       "composition_id": {
          "@id": "umlCompositionId"
@@ -68,6 +87,16 @@
          "@container": "@set",
          "@id": "moduleDeferrals"
       },
+      "dependent_on": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docDependentOn"
+      },
+      "dependents": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docDependents"
+      },
       "description": {
          "@id": "descriptionText"
       },
@@ -85,6 +114,48 @@
       },
       "doc": {
          "@id": "doc"
+      },
+      "doc_classes": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docClasses"
+      },
+      "doc_enums": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docEnums"
+      },
+      "doc_part_of": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docPartOf"
+      },
+      "doc_range": {
+         "@type": "@id",
+         "@id": "docRange"
+      },
+      "doc_roles": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docRoles"
+      },
+      "doc_slots": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docSlots"
+      },
+      "doc_transitions": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docTransitions"
+      },
+      "doc_values": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docValues"
+      },
+      "docs": {
+         "@id": "docsFolder"
       },
       "ea_guid": {
          "@id": "umlGuid"
@@ -133,9 +204,18 @@
          "@container": "@set",
          "@id": "tsFields"
       },
+      "found": {
+         "@id": "docFound"
+      },
       "frame": {
          "@type": "@id",
          "@id": "partFrame"
+      },
+      "from_state": {
+         "@id": "docFromState"
+      },
+      "header": {
+         "@id": "docHeader"
       },
       "hidden_connector_ids": {
          "@container": "@set",
@@ -151,6 +231,9 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "tsImports"
+      },
+      "initial_state": {
+         "@id": "docInitialState"
       },
       "inlined": {
          "@id": "inlined"
@@ -203,6 +286,15 @@
       "key_name": {
          "@id": "keyName"
       },
+      "key_slots": {
+         "@container": "@set",
+         "@id": "docKeySlots"
+      },
+      "keys": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docKeys"
+      },
       "kind": {
          "@id": "constraintKind",
          "@type": "@vocab",
@@ -227,6 +319,9 @@
          "@container": "@set",
          "@id": "umlLeftInsideIds"
       },
+      "level": {
+         "@id": "docLevel"
+      },
       "link_id": {
          "@id": "umlLinkId"
       },
@@ -239,12 +334,19 @@
             "generalisation": "https://meaningfy.ws/ns/rdf-persistence#UmlLinkKindGeneralisation"
          }
       },
+      "link_target": {
+         "@type": "@id",
+         "@id": "docLinkTarget"
+      },
       "links": {
          "@container": "@set",
          "@id": "mmdLinks"
       },
       "literal": {
          "@id": "literal"
+      },
+      "loaded_graph": {
+         "@id": "docLoadedGraph"
       },
       "loaded_graph_ends": {
          "@type": "@id",
@@ -277,6 +379,11 @@
       },
       "migrations": {
          "@id": "migrationsFolder"
+      },
+      "mixins": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docMixins"
       },
       "module": {
          "@id": "moduleName"
@@ -336,6 +443,9 @@
       "object_type": {
          "@id": "umlObjectType"
       },
+      "of_workflow": {
+         "@id": "docOfWorkflow"
+      },
       "openapi": {
          "@id": "openapiComponents"
       },
@@ -359,6 +469,9 @@
       "own_graph": {
          "@id": "umlOwnGraph"
       },
+      "owned": {
+         "@id": "docOwned"
+      },
       "owned_by_composite": {
          "@id": "umlOwnedByComposite"
       },
@@ -378,6 +491,10 @@
       },
       "package_path": {
          "@id": "umlPackagePath"
+      },
+      "parent": {
+         "@type": "@id",
+         "@id": "docParent"
       },
       "parent_id": {
          "@id": "umlParentId"
@@ -429,12 +546,30 @@
          "@container": "@set",
          "@id": "umlRealisedIds"
       },
+      "reference_role": {
+         "@id": "docReferenceRole",
+         "@type": "@vocab",
+         "@context": {
+            "mixin": "https://meaningfy.ws/ns/rdf-persistence#ReferenceRoleMixin",
+            "abstract_root": "https://meaningfy.ws/ns/rdf-persistence#ReferenceRoleAbstractRoot",
+            "abstract": "https://meaningfy.ws/ns/rdf-persistence#ReferenceRoleAbstract",
+            "not_stored": "https://meaningfy.ws/ns/rdf-persistence#ReferenceRoleNotStored",
+            "tenant_root": "https://meaningfy.ws/ns/rdf-persistence#ReferenceRoleTenantRoot",
+            "dependent_root": "https://meaningfy.ws/ns/rdf-persistence#ReferenceRoleDependentRoot",
+            "root": "https://meaningfy.ws/ns/rdf-persistence#ReferenceRoleRoot",
+            "part": "https://meaningfy.ws/ns/rdf-persistence#ReferenceRolePart",
+            "none": "https://meaningfy.ws/ns/rdf-persistence#ReferenceRoleNone"
+         }
+      },
       "references": {
          "@container": "@set",
          "@id": "frameReferences"
       },
       "refused": {
          "@id": "refused"
+      },
+      "refuses_deletion": {
+         "@id": "docRefusesDeletion"
       },
       "regenerate_command": {
          "@id": "regenerateCommand"
@@ -488,6 +623,11 @@
       "role": {
          "@id": "umlCompositionRole"
       },
+      "role_transitions": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "docRoleTransitions"
+      },
       "root_database": {
          "@id": "lockedRootDatabase"
       },
@@ -525,6 +665,9 @@
       "schema_version": {
          "@id": "lockSchemaVersion"
       },
+      "scoped": {
+         "@id": "docScoped"
+      },
       "sha256": {
          "@id": "sha256"
       },
@@ -549,6 +692,10 @@
       },
       "source_role": {
          "@id": "umlSourceRole"
+      },
+      "states": {
+         "@container": "@set",
+         "@id": "docStates"
       },
       "step": {
          "@id": "step"
@@ -583,12 +730,22 @@
       "text": {
          "@id": "text"
       },
+      "through": {
+         "@id": "docThrough"
+      },
+      "to_state": {
+         "@id": "docToState"
+      },
       "toolkit_typescript": {
          "@id": "toolkitTypescript"
       },
       "top_ids": {
          "@container": "@set",
          "@id": "umlTopIds"
+      },
+      "transition_roles": {
+         "@container": "@set",
+         "@id": "docTransitionRoles"
       },
       "type": "@type",
       "type_terms": {
@@ -691,6 +848,9 @@
       "value": {
          "@id": "umlRunValue"
       },
+      "value_meaning": {
+         "@id": "docValueMeaning"
+      },
       "values": {
          "@type": "@id",
          "@container": "@set",
@@ -705,6 +865,10 @@
       "whole_id": {
          "@id": "umlWholeId"
       },
+      "workflow": {
+         "@type": "@id",
+         "@id": "docWorkflow"
+      },
       "@version": 1.1,
       "CheckProblem": {
          "@id": "CheckProblem"
@@ -717,6 +881,39 @@
       },
       "CycleAnalysis": {
          "@id": "CycleAnalysis"
+      },
+      "DocClass": {
+         "@id": "DocClass"
+      },
+      "DocEnum": {
+         "@id": "DocEnum"
+      },
+      "DocKey": {
+         "@id": "DocKey"
+      },
+      "DocLink": {
+         "@id": "DocLink"
+      },
+      "DocModule": {
+         "@id": "DocModule"
+      },
+      "DocRef": {
+         "@id": "DocRef"
+      },
+      "DocRole": {
+         "@id": "DocRole"
+      },
+      "DocSlot": {
+         "@id": "DocSlot"
+      },
+      "DocTransition": {
+         "@id": "DocTransition"
+      },
+      "DocValue": {
+         "@id": "DocValue"
+      },
+      "DocWorkflow": {
+         "@id": "DocWorkflow"
       },
       "Frame": {
          "@id": "Frame"
