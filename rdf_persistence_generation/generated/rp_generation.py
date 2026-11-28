@@ -552,7 +552,7 @@ class UmlModel(ConfiguredBaseModel):
     uml_classes: _Optional[list[UmlClass]] = _Field(default=None, title="UML classes", description="The classes and enumerations of a UML model.")
     uml_outside_classes: _Optional[list[UmlClass]] = _Field(default=None, title="UML outside classes", description="The classes and enumerations at the far end of a link whose near end is a converted class, and that are not converted themselves (outside the subtree, or in an excluded package), without their attributes.")
     uml_links: _Optional[list[UmlLink]] = _Field(default=None, title="UML links", description="The connectors of a UML model.")
-    uml_tagged_values: _Optional[list[UmlTaggedValue]] = _Field(default=None, title="UML tagged values", description="The tagged values of the classes of a UML model.")
+    uml_tagged_values: _Optional[list[UmlTaggedValue]] = _Field(default=None, title="UML tagged values", description="The tagged values of the classes of a UML model, or of the StateMachine owning a Statechart.")
     uml_boundaries: _Optional[list[UmlBoundary]] = _Field(default=None, title="UML boundaries", description="The boundaries of a UML model.")
     uml_compositions: _Optional[list[UmlComposition]] = _Field(default=None, title="UML compositions", description="The compositions of a UML model, the whole and the part of each read once.")
     uml_diagrams: _Optional[list[UmlDiagram]] = _Field(default=None, title="UML diagrams", description="The class diagrams of the converted packages of a UML model, by membership.")
@@ -713,15 +713,17 @@ class UmlStateFlow(ConfiguredBaseModel):
     connector_id: int = _Field(default=..., title="Connector id", description="The id a UML model gives a connector.")
     source_id: int = _Field(default=..., title="Source id", description="The id of the class a connector starts at.")
     target_id: int = _Field(default=..., title="Target id", description="The id of the class a connector ends at.")
-    uml_tagged_values: _Optional[list[UmlTaggedValue]] = _Field(default=None, title="UML tagged values", description="The tagged values of the classes of a UML model.")
+    uml_tagged_values: _Optional[list[UmlTaggedValue]] = _Field(default=None, title="UML tagged values", description="The tagged values of the classes of a UML model, or of the StateMachine owning a Statechart.")
 
 
 class UmlStatechart(ConfiguredBaseModel):
-    "A Statechart diagram of the UML model, with the package it sits in and the state nodes placed on it."
+    "A Statechart diagram of the UML model, with the package it sits in, the state nodes placed on it, and the StateMachine element that owns it with that machine\u0027s tagged values."
     diagram_id: int = _Field(default=..., title="Diagram id", description="The id of the diagram a boundary is drawn on.")
     uml_name: str = _Field(default=..., title="UML name", description="The name of a UML element, as drawn.")
     package_path: _Optional[str] = _Field(default=None, title="Package path", description="The path of the package a UML element sits in, the package names joined by `/`.")
     node_ids: _Optional[list[int]] = _Field(default=None, title="Node ids", description="The ids of the state nodes placed on a diagram.")
+    machine_name: _Optional[str] = _Field(default=None, title="Machine name", description="The name of the StateMachine element that owns a Statechart diagram; absent when no machine owns it.")
+    uml_tagged_values: _Optional[list[UmlTaggedValue]] = _Field(default=None, title="UML tagged values", description="The tagged values of the classes of a UML model, or of the StateMachine owning a Statechart.")
 
 
 class UmlRunValue(ConfiguredBaseModel):

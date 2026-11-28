@@ -155,3 +155,44 @@ The conversion is a pure function of the `.qea`: rerunning it gives the same fil
 
 None. Q-1 to Q-4 in `inputs/qa.md` were answered by the developer on 2026-11-28 as recommended
 (DEC-1, DEC-4, DEC-5, DEC-6).
+
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), shown to the developer at the end.
+
+- <a id="d-6"></a>**D-6 Probe result** (2026-11-28): `evidence/probe.md`; EA stores the machine as
+  D-1 assumes, D-1 stands and the EPIC is unchanged. The builder's `state_machine` row copies the
+  probe: `Object_Type 'StateMachine'`, `ParentID 0`, the machine not placed on its diagram; the
+  diagram keeps its `Package_ID` and gains `ParentID`.
+- <a id="d-7"></a>**D-7 Tools in this stage**: Serena's active project is the main checkout and no
+  tool in reach activates the worktree, so nobody uses Serena here (P-0017). Builders read and
+  edit with Read, Edit and `ast-grep`, every path absolute under the worktree.
+- <a id="d-8"></a>**D-8 Task 1.4 by the lead**: a two-line rename with no new test (light chore);
+  `make refresh-surface` showed no change (the surface file tracks package exports only).
+- <a id="d-9"></a>**D-9 Order**: 1.3 (tests) and 1.7 (docs) in parallel, then 1.5 (reader) and
+  1.6 (PD-5) in parallel (separate files; T9 needs both); each builder its own task, the lead
+  commits after each.
+- <a id="d-10"></a>**D-10 Freshness during a task**: `uml/qea.py` and `uml/workflows.py` are
+  inputs of `make generate`, so any edit to them makes `make test-changed` stop on "generated code
+  is not fresh" until the lead regenerates. A builder editing them runs its narrow checks as
+  `uv run pytest <one file> -p no:rdf_persistence_generation.testkit.freshness`, then stops and
+  asks the lead to regenerate before its task gate; it never runs a wider pytest by hand.
+- <a id="d-11"></a>**D-11 One task gate for 1.3, 1.5 and 1.6**: `make test-changed` selects by the
+  diff against `develop`, so the three tasks' gates would be the same run. The 1.6 builder runs it
+  once after the lead regenerates, and it stands for all three; 1.3's earlier run, overtaken by the
+  code edits, was stopped.
+- <a id="d-12"></a>**D-12 Review findings** (one L2+L3 pass, 0 Critical, 8 found, 0 accepted). Under
+  the floor, not fixed in this change:
+  - W1 (L2) the no-machine row asserts only the missing key; DEC-7's byte-for-byte file text rests
+    on the existing design-example test in `test_uml_workflows.py`, which compares the whole text.
+  - W2 (L2) a machine both unowning and nested gives two `no_rule` lines, one per fault; untested.
+  - W3 (L2) the matrix rows "`assignable` on a class" and "Statechart owned by a class" have no
+    new test; both are today's behaviour, unchanged by the diff.
+  - W4 (L2) the feature step checks the diagram name only; the full machine message is asserted
+    at unit level (T6).
+  - W5 (L3) `_machine_tags` and `_tags` in `qea.py` build `UmlTaggedValue` rows the same way.
+  - S6 (L3) `_placed` and `_chart_rows` run twice per read (once for charts, once for machines).
+  - S7 (L3) naming: `_or` in `workflows.py`; the tag names are tuples, not D-3's sets, to keep the
+    message order; a comment inside the parentheses of `STATE_MACHINE_TYPE`.
+  - S8 (L2) one row in `uml_workflow_rows.py` keeps its old name "a tag other than roles and
+    comment_required".

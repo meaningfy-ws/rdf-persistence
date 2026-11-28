@@ -2,7 +2,8 @@
 
 A diagram names the workflow (a CURIE gives its IRI, a plain name derives one), its State nodes are the states,
 the one flow leaving the Initial node names the initial state, and every other flow is a transition tagged with
-``roles`` and, optionally, ``comment_required``. The patterns of the names are the library's (F-5), never a copy.
+``roles`` and, optionally, ``comment_required`` and ``clears_assignees``. The EA ``StateMachine`` that owns the
+diagram carries the workflow's own tag, ``assignable``; a diagram with no machine is not assignable. The patterns of the names are the library's (F-5), never a copy.
 """
 
 from collections import defaultdict
@@ -11,6 +12,7 @@ from collections.abc import Callable, Collection
 from pydantic import ValidationError
 
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow, WorkflowTransition
+from rdf_persistence.collaboration.services.workflows import workflow_file_problem
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence_generation.generated.rp_generation import (
     ReportKind,
@@ -20,6 +22,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlStateFlow,
     UmlStateNode,
     UmlStateNodeKind,
+    UmlTaggedValue,
 )
 from rdf_persistence_generation.uml.context import Context
 from rdf_persistence_generation.uml.dump import yaml_text
@@ -28,9 +31,17 @@ WORKFLOWS_FOLDER = "workflows/"
 WORKFLOWS_SUFFIX = ".workflow.yaml"  # the file is ``workflows/<workflow name>.workflow.yaml``
 ROLES_TAG = "roles"
 COMMENT_TAG = "comment_required"
+CLEARS_TAG = "clears_assignees"
+ASSIGNABLE_TAG = "assignable"
+TRANSITION_TAGS = (
+    ROLES_TAG,
+    COMMENT_TAG,
+    CLEARS_TAG,
+)  # the tags of a transition, in the order the message names them
+WORKFLOW_TAGS = (ASSIGNABLE_TAG,)  # the tags of the machine that owns the diagram
 WORKFLOW_TAG = RpAnnotation.WORKFLOW.value  # the class tag that names a workflow
 ROLE_SEPARATOR = ","
-COMMENT_VALUES = {"true": True, "false": False}
+BOOLEAN_VALUES = {"true": True, "false": False}
 
 Nodes = dict[int, UmlStateNode]
 Placement = dict[int, list[UmlStatechart]]
@@ -201,15 +212,27 @@ def _workflow(
 ) -> Workflow | None:
     """The workflow of one diagram, or None after naming each way it is wrong (PD-5 steps 3 to 6)."""
     chart_nodes = [nodes[each] for each in drawn.chart.node_ids or [] if each in nodes]
+    assignable = _assignable(ctx, drawn)
     start = _initial(ctx, drawn, nodes, chart_nodes, flows)
     if start is None:
         return None
     first, initial_state = start
     states = _states(ctx, drawn, chart_nodes)
     transitions = _transitions(ctx, nodes, [each for each in flows if each is not first], roles)
-    if transitions is None or states is None:
+    if transitions is None or states is None or assignable is None:
         return None
-    return _validated(ctx, drawn, states, initial_state, transitions)
+    return _validated(ctx, drawn, states, initial_state, transitions, assignable)
+
+
+def _assignable(ctx: Context, drawn: Drawn) -> bool | None:
+    """The workflow's ``assignable`` from its machine's tags; None after naming what is wrong with them."""
+    tags = _tags_of(drawn.chart.uml_tagged_values or [], WORKFLOW_TAGS)
+    flag = tags if isinstance(tags, str) else _flag(tags, ASSIGNABLE_TAG)
+    if isinstance(flag, str):
+        message = f"state machine {drawn.chart.machine_name}: {flag}"
+        ctx.findings.problem(UmlRule.WORKFLOW_DEFINITION, drawn.drawn, message)
+        return None
+    return flag
 
 
 def _states(ctx: Context, drawn: Drawn, chart_nodes: list[UmlStateNode]) -> list[str] | None:
@@ -287,43 +310,59 @@ def _transition(
     if isinstance(why, str):
         ctx.findings.problem(UmlRule.WORKFLOW_TRANSITION, label, why)
         return None
-    named, comment = why
+    named, comment, clears = why
     return WorkflowTransition(
         from_state=nodes[flow.source_id].uml_name,
         to_state=nodes[flow.target_id].uml_name,
         transition_roles=named,
         comment_required=comment,
+        clears_assignees=clears,
     )
 
 
 def _transition_problem(
     nodes: Nodes, flow: UmlStateFlow, roles: Collection[str]
-) -> str | tuple[list[str], bool]:
-    """What is wrong with a transition, else its roles and whether it needs a comment."""
+) -> str | tuple[list[str], bool, bool]:
+    """What is wrong with a transition, else its roles and whether it needs a comment and clears the assignees."""
     if nodes[flow.target_id].node_kind == UmlStateNodeKind.INITIAL:
         return "leads into the Initial node"
-    tags = _tags_of(flow)
+    tags = _tags_of(flow.uml_tagged_values or [], TRANSITION_TAGS)
     if isinstance(tags, str):
         return tags
     named = _roles_of(tags.get(ROLES_TAG, ""), roles)
-    comment = tags.get(COMMENT_TAG, "false")
+    comment = _flag(tags, COMMENT_TAG)
+    clears = _flag(tags, CLEARS_TAG)
     if isinstance(named, str):
         return named
-    if comment not in COMMENT_VALUES:
-        return f"{COMMENT_TAG}: {comment!r} is not true or false"
-    return named, COMMENT_VALUES[comment]
+    if isinstance(comment, str):
+        return comment
+    if isinstance(clears, str):
+        return clears
+    return named, comment, clears
 
 
-def _tags_of(flow: UmlStateFlow) -> dict[str, str] | str:
-    """The tagged values of a transition by name, or what is wrong with them: one twice, or another than ours."""
-    given = flow.uml_tagged_values or []
+def _tags_of(given: list[UmlTaggedValue], allowed: tuple[str, ...]) -> dict[str, str] | str:
+    """The tagged values by name, or what is wrong with them: one twice, or another than the ``allowed`` names."""
     tags = {each.name: (each.tag_value or "").strip() for each in given}
-    other = sorted(set(tags) - {ROLES_TAG, COMMENT_TAG})
+    other = sorted(set(tags) - set(allowed))
     if len(tags) != len(given):
         return "a tagged value is given twice"
     if other:
-        return f"tagged value {', '.join(other)} is not {ROLES_TAG} or {COMMENT_TAG}"
+        return f"tagged value {', '.join(other)} is not {_or(allowed)}"
     return tags
+
+
+def _or(names: tuple[str, ...]) -> str:
+    """``a``, ``a or b``, ``a, b or c``."""
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} or {names[-1]}"
+
+
+def _flag(tags: dict[str, str], name: str) -> bool | str:
+    """The boolean a tag holds (false when absent), or the message that it is not true or false."""
+    written = tags.get(name, "false")
+    if written not in BOOLEAN_VALUES:
+        return f"{name}: {written!r} is not true or false"
+    return BOOLEAN_VALUES[written]
 
 
 def _roles_of(written: str, roles: Collection[str]) -> list[str] | str:
@@ -337,20 +376,23 @@ def _roles_of(written: str, roles: Collection[str]) -> list[str] | str:
     return named
 
 
-def _validated(
+def _validated(  # noqa: PLR0913 - one argument per field the diagram gives the workflow
     ctx: Context,
     drawn: Drawn,
     states: list[str],
     initial_state: str,
     transitions: list[WorkflowTransition],
+    assignable: bool,
 ) -> Workflow | None:
+    """The workflow the library accepts: the schema's checks, then the library's own file rule (D-4)."""
     try:
-        return Workflow(
+        built = Workflow(
             id=drawn.iri,
             workflow_name=drawn.name,
             workflow_states=states,
             initial_state=initial_state,
             workflow_transitions=transitions,
+            assignable=assignable,
         )
     except ValidationError as error:
         for found in error.errors():
@@ -358,6 +400,11 @@ def _validated(
             message = f"{field}: {found['msg']} (given {found['input']!r})"
             ctx.findings.problem(UmlRule.WORKFLOW_DEFINITION, drawn.drawn, message)
         return None
+    why = workflow_file_problem(built)
+    if why is not None:
+        ctx.findings.problem(UmlRule.WORKFLOW_DEFINITION, drawn.drawn, why)
+        return None
+    return built
 
 
 def _check_classes(
