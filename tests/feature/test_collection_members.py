@@ -21,12 +21,18 @@ from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdS
 from rdf_persistence.iris.services.iris import draw_id
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy import graph_of
-from tests.toy_service import DUNE_BODY, ToyService, assert_problem, principal_of
+from tests.toy_service import (
+    ToyService,
+    assert_problem,
+    body_of,
+    dune_book,
+    nesting_shelf,
+    principal_of,
+)
 
 scenarios("collection_members.feature")
 
 ADA, BOB = "ada", "rita"  # Bob is the scene's reader
-SHELF = {"label": "Shelf", "description": "A shelf.", "member_class": "Book", "nests": True}
 ORDINALS = {"first": 0, "second": 1, "third": 2, "fourth": 3, "fifth": 4}
 
 
@@ -75,11 +81,11 @@ class World:
         """Make the members named and add them to what the shelf holds."""
         for name in names:
             if kind == "book":
-                await self.make("books", name, {**DUNE_BODY, "label": name})
+                await self.make("books", name, body_of(dune_book(name)))
         url, headers = self.path(shelf), self.scene.headers(ADA)
         held = await self.http.get(url, headers=headers)
-        body = held.json()
-        body["has_part"] = [*(body.get("has_part") or []), *(self.iris[n] for n in names)]
+        has_part = [*(held.json().get("has_part") or []), *(self.iris[n] for n in names)]
+        body = body_of(nesting_shelf(shelf, has_part))
         put = await self.http.put(
             url, json=body, headers={**headers, "If-Match": held.headers["etag"]}
         )
@@ -135,7 +141,7 @@ def members_of(things: str) -> list[tuple[str, list[str]]]:
 @given(parsers.parse("Ada has a library with nesting shelves {shelves}"))
 def _shelves(world: World, shelves: str) -> None:
     for name in names_in(shelves):
-        world.run(world.make("shelves", name, {**SHELF, "label": name}))
+        world.run(world.make("shelves", name, body_of(nesting_shelf(name))))
 
 
 @given(parsers.parse('the shelf "{shelf}" holds {things}'))

@@ -20,7 +20,10 @@ from tests.toy_service import (
     TENANT_BODY,
     ToyService,
     assert_problem,
+    body_of,
     drop_databases,
+    dune_book,
+    nesting_shelf,
     principal_of,
     unique_prefix,
 )
@@ -219,7 +222,6 @@ async def test_a_deep_read_pages_after_the_walk_and_hides_what_the_reader_may_no
 ) -> None:  # PD-3, PD-6
     scene = await Scene.set_up(toy, client)
     headers = scene.headers("ada")
-    shelf = {"label": "Shelf", "description": "A shelf.", "member_class": "Book", "nests": True}
 
     async def post(path: str, body: dict) -> str:
         made = await client.post(f"{scene.tenant}/{path}", json=body, headers=headers)
@@ -227,12 +229,12 @@ async def test_a_deep_read_pages_after_the_walk_and_hides_what_the_reader_may_no
         return str(made.json()["id"])
 
     iris = {
-        name: await post("books", {**DUNE_BODY, "label": name})
+        name: await post("books", body_of(dune_book(name)))
         for name in ("b1", "b2", "b3", "b4", "b5")
     }
-    leaf = await post("shelves", {**shelf, "has_part": [iris["b4"], iris["b5"]]})
-    mid = await post("shelves", {**shelf, "has_part": [iris["b2"], iris["b3"], leaf]})
-    root = await post("shelves", {**shelf, "has_part": [iris["b1"], mid]})
+    leaf = await post("shelves", body_of(nesting_shelf(has_part=[iris["b4"], iris["b5"]])))
+    mid = await post("shelves", body_of(nesting_shelf(has_part=[iris["b2"], iris["b3"], leaf])))
+    root = await post("shelves", body_of(nesting_shelf(has_part=[iris["b1"], mid])))
     await everyone_has_a_role(
         scene,
         Prohibition(assignee=principal_of("rita"), target=graph_of(iris["b3"]), action=Action.READ),

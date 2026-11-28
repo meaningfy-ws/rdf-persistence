@@ -53,6 +53,7 @@ an `rp_path` has these routes.
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}` |`GET` |one aggregate |`read` on it
 | |`PUT` |replace it |`modify` on it
 | |`DELETE` |remove it |`delete` on it
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection` (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/rp-events` |`GET` |the tenant's changes as server-sent events (<<events>>) |`read` on the tenant
 |`{prefix}/context.jsonld` |`GET` |the generated JSON-LD context |nothing
 |`/openapi.json` |`GET` |the OpenAPI document, completed from the schema (FastAPI's path, not under `{prefix}`) |nothing

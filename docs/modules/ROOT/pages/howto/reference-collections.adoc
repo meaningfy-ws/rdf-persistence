@@ -275,6 +275,10 @@ The page is cut after the whole walk. So `total` and `hidden_count` are those of
 are the same on every page of an unchanged collection, and a page past the end is `items: []` with
 the same `total`. A member the caller may not read is on no page.
 
+On a plain read, a member that is a sub-collection is an item rendered as `GET …/{id}` renders it,
+so its `has_part` may name members the caller may not read. The route hides members as items and in
+the counts, not inside another member's document.
+
 A shelf that names b1 and b2, with b3 a poetry book it matches by rule (see <<rule>>), read one
 item at a time:
 

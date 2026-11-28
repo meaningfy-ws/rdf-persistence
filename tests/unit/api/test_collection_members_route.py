@@ -11,70 +11,24 @@ import copy
 import shutil
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 from fastapi import APIRouter, Depends, Request, Response
 
-from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
+from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.generated.rp_access_services import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised, MemberPage
 from rdf_persistence.api.entrypoints.router import DocumentApi
 from rdf_persistence.core.domain.exceptions import NotFound
-from tests.scene import Scene, everyone_has_a_role
-from tests.toy import TOY_SCHEMA, graph_of
-from tests.toy_service import DUNE_BODY, ToyService, assert_problem, principal_of
+from tests.fixtures.library.domain.generated.books import BookCollection
+from tests.scene import Scene
+from tests.toy import TOY_SCHEMA
+from tests.toy_service import DUNE_BODY, ToyService, assert_problem, body_of, nesting_shelf
+from tests.unit.api.collection_members_library import MEMBERS, Library, build_library
 
-SHELF = {"label": "Shelf", "description": "A shelf.", "member_class": "Book", "nests": True}
-MEMBERS = "members"
 DROPPING = "members-dropping"
-
-
-@dataclass
-class Library:
-    scene: Scene
-    iris: dict[str, str]
-
-    def url(self, name: str, query: str = "", suffix: str = MEMBERS) -> str:
-        shelf = self.iris[name]
-        return f"{self.scene.tenant}/shelves/{shelf.rsplit('/', 1)[1]}/{suffix}?{query}"
-
-    async def read(
-        self, name: str, query: str = "", who: str = "ada", suffix: str = MEMBERS, **headers: str
-    ) -> httpx.Response:
-        return await self.scene.http.get(
-            self.url(name, query, suffix), headers={**self.scene.headers(who), **headers}
-        )
-
-    async def page(self, name: str, query: str = "", who: str = "ada") -> MemberPage:
-        response = await self.read(name, query, who)
-        assert response.status_code == 200, response.text
-        return MemberPage.model_validate(response.json())
-
-    async def hide(self, *names: str) -> None:
-        """Make rita a reader of the tenant who is prohibited from reading each of ``names``."""
-        await everyone_has_a_role(
-            self.scene,
-            *(
-                Prohibition(
-                    assignee=principal_of("rita"),
-                    target=graph_of(self.iris[name]),
-                    action=Action.READ,
-                )
-                for name in names
-            ),
-        )
-
-    def ordered(self, *names: str) -> list[str]:
-        """``names`` in the order of their IRIs, the order a page lists them in (the IRIs are random)."""
-        return sorted(names, key=lambda name: self.iris[name])
-
-    def named(self, page: MemberPage) -> list[str]:
-        by_iri = {iri: name for name, iri in self.iris.items()}
-        return [by_iri[item["id"]] for item in page.items]
 
 
 def add_members_route(service: ToyService, kit, suffix: str) -> None:
@@ -116,30 +70,8 @@ class DroppingSession:
 
 @pytest.fixture
 async def library(scene: Scene, service: ToyService) -> Library:
-    http, headers = scene.http, scene.headers("ada")
-
-    async def post(path: str, body: dict) -> str:
-        made = await http.post(f"{scene.tenant}/{path}", json=body, headers=headers)
-        assert made.status_code == 201, made.text
-        return made.json()["id"]
-
-    iris: dict[str, str] = {}
-    for name in ("b1", "b2", "b3", "b4", "b5", "b6"):
-        iris[name] = await post("books", {**DUNE_BODY, "label": name})
-    iris["leaf"] = await post("shelves", {**SHELF, "has_part": [iris["b4"], iris["b5"]]})
-    iris["mid"] = await post(
-        "shelves", {**SHELF, "has_part": [iris["b2"], iris["b3"], iris["leaf"]]}
-    )
-    iris["root"] = await post(
-        "shelves", {**SHELF, "has_part": [iris["b1"], iris["b6"], iris["mid"]]}
-    )
-    gone = iris["b6"].rsplit("/", 1)[1]
-    book = await http.get(f"{scene.tenant}/books/{gone}", headers=headers)
-    deleted = await http.delete(
-        f"{scene.tenant}/books/{gone}", headers={**headers, "If-Match": book.headers["etag"]}
-    )
-    assert deleted.status_code == 204, deleted.text
-
+    made = await build_library(scene)
+    iris = made.iris
     dropping = copy.copy(service.kit)  # X3: a member deleted between the heads and its graph
 
     @asynccontextmanager
@@ -149,7 +81,7 @@ async def library(scene: Scene, service: ToyService) -> Library:
 
     dropping.session = session  # type: ignore[method-assign]
     add_members_route(service, dropping, DROPPING)
-    return Library(scene, iris)
+    return made
 
 
 async def test_a_shelfs_own_members(library: Library) -> None:
@@ -207,21 +139,23 @@ async def test_a_page_past_the_end_is_empty_with_the_same_total(library: Library
 
 async def test_a_collection_of_collections_in_a_cycle(library: Library, scene: Scene) -> None:
     headers = scene.headers("ada")
-    body = {"label": "A", "description": "A.", "member_class": "Shelf"}
-    a = (await scene.http.post(f"{scene.tenant}/shelves", json=body, headers=headers)).json()
-    b_body = {**body, "label": "B", "has_part": [a["id"]]}
-    b = (await scene.http.post(f"{scene.tenant}/shelves", json=b_body, headers=headers)).json()
-    url = f"{scene.tenant}/shelves/{a['id'].rsplit('/', 1)[1]}"
+    a = await library.make(
+        "shelves", body_of(nesting_shelf("A", member_class="Shelf", nests=False))
+    )
+    b = await library.make(
+        "shelves", body_of(nesting_shelf("B", [a], member_class="Shelf", nests=False))
+    )
+    url = f"{scene.tenant}/shelves/{a.rsplit('/', 1)[1]}"
     put = await scene.http.put(
         url,
-        json={**a, "has_part": [b["id"]]},
+        json=body_of(nesting_shelf("A", [b], member_class="Shelf", nests=False)),
         headers={
             **headers,
             "If-Match": (await scene.http.get(url, headers=headers)).headers["etag"],
         },
     )
     assert put.status_code == 200, put.text
-    library.iris.update({"A": a["id"], "B": b["id"]})
+    library.iris.update({"A": a, "B": b})
 
     response = await library.read("A", "deep=true")
 
@@ -320,12 +254,14 @@ def test_the_route_is_registered_on_each_collection_class_and_on_no_other() -> N
 async def test_a_book_collection_answers_its_members(scene: Scene) -> None:
     headers = scene.headers("ada")
     book = await scene.http.post(f"{scene.tenant}/books", json=DUNE_BODY, headers=headers)
-    body = {
-        "label": "Collection",
-        "description": "A collection.",
-        "member_class": "Book",
-        "has_part": [book.json()["id"]],
-    }
+    body = body_of(
+        BookCollection.model_construct(
+            label="Collection",
+            description="A collection.",
+            member_class="Book",
+            has_part=[book.json()["id"]],
+        )
+    )
     made = await scene.http.post(f"{scene.tenant}/book-collections", json=body, headers=headers)
     assert made.status_code == 201, made.text
     path = f"{scene.tenant}/book-collections/{made.json()['id'].rsplit('/', 1)[1]}/members"

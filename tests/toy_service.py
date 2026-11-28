@@ -40,7 +40,7 @@ from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidat
 from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore, TokenSigner
 from rdf_persistence.testkit.tokens import ISSUER, shared_key
 from tests.fixtures.library.domain import generated
-from tests.fixtures.library.domain.generated.books import Book, Chapter, Genre, Note
+from tests.fixtures.library.domain.generated.books import Book, Chapter, Genre, Note, Shelf
 from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.scans import Scan
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
@@ -100,6 +100,21 @@ def dune_book(label: str = "Dune") -> Book:
         genre=Genre.FICTION,
         authors=["Herbert"],
         chapters=[chapter],
+    )
+
+
+def nesting_shelf(
+    label: str = "Shelf",
+    has_part: list[str] | None = None,
+    member_class: str = "Book",
+    nests: bool = True,
+) -> Shelf:
+    """A shelf, without ids, naming ``has_part`` as its members; ``nests`` lets it hold shelves too."""
+    slots: dict[str, Any] = {"has_part": has_part} if has_part else {}
+    if nests:
+        slots["nests"] = True
+    return Shelf.model_construct(
+        label=label, description="A shelf.", member_class=member_class, **slots
     )
 
 
