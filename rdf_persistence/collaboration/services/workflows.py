@@ -46,12 +46,12 @@ def load_workflow(path: Path) -> Workflow:
         workflow = Workflow.model_validate(data)
     except ValidationError as error:
         raise InvalidWorkflow(f"{path}: {problems_of(error, echo_input=True)}") from error
-    if problem := _file_problem(workflow):
+    if problem := workflow_file_problem(workflow):
         raise InvalidWorkflow(f"{path}: {problem}")
     return workflow
 
 
-def _file_problem(workflow: Workflow) -> str | None:
+def workflow_file_problem(workflow: Workflow) -> str | None:
     """What a valid ``Workflow`` still gets wrong that the schema does not say, or None (PD-31 item 5, PD-32 item 4)."""
     if not is_absolute_iri(workflow.id) or workflow.id.endswith(("/", "#")):
         return (
