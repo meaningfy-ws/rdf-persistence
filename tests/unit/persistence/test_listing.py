@@ -1,7 +1,7 @@
 """What a listing asks for and how it is read: the query string, the slots it may name, the typed values (PD-15)."""
 
 import pytest
-from linkml_runtime.linkml_model.meta import SlotDefinition
+from linkml_runtime.linkml_model.meta import SlotDefinition, TypeDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import XSD, Literal, URIRef
 
@@ -221,6 +221,51 @@ def test_a_slot_the_type_does_not_offer_is_a_bad_query(listings, view, params):
 def test_a_contains_filter_that_cannot_be_planned_is_a_bad_query(listings, view, params):
     with pytest.raises(BadQuery):
         plan_of(listings, view, *params)
+
+
+# PD-16: a language string cannot be filtered on, by "=" or "~"; a string slot still can
+@pytest.mark.parametrize(
+    ("param", "refused"),
+    [
+        (("titles", "Dune"), True),
+        (("titles~", "dun"), True),
+        (("label", "Dune"), False),
+        (("label~", "dun"), False),
+    ],
+    ids=["equals-on-lang", "contains-on-lang", "equals-on-string", "contains-on-string"],
+)
+def test_a_filter_on_a_language_string_slot_is_a_bad_query_naming_the_slot(
+    listings, view, param, refused
+):
+    if not refused:
+        assert plan_of(listings, view, param).conditions, "a string slot is filtered on as before"
+        return
+    with pytest.raises(BadQuery) as raised:
+        plan_of(listings, view, param)
+    assert "titles" in str(raised.value), "the message names the slot"
+    assert "language string" in str(raised.value), "the message says why"
+
+
+@pytest.fixture(scope="module")
+def derived_view() -> SchemaView:
+    """The toy schema with a type derived from ``lang_string`` and a ``subtitles`` slot of it on ``Book``."""
+    derived = load_schema(TOY_SCHEMA)
+    derived.add_type(TypeDefinition(name="Subtitle", typeof="lang_string"))
+    derived.add_slot(SlotDefinition(name="subtitles", range="Subtitle", multivalued=True))
+    derived.get_class("Book").slots.append("subtitles")
+    derived.set_modified()
+    return derived
+
+
+# PD-16, W2: a type derived from lang_string is refused as lang_string itself is
+@pytest.mark.parametrize("param", [("subtitles", "Dune"), ("subtitles~", "dun")], ids=["=", "~"])
+def test_a_filter_on_a_slot_of_a_type_derived_from_lang_string_is_a_bad_query_naming_the_slot(
+    derived_view, param
+):
+    with pytest.raises(BadQuery) as raised:
+        plan_of(Listings(derived_view), derived_view, param)
+    assert "subtitles" in str(raised.value), "the message names the slot"
+    assert "language string" in str(raised.value), "the message says why"
 
 
 def test_a_contains_filter_keeps_its_text_as_sent_in_the_plan(listings, view):

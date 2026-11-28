@@ -11,9 +11,13 @@
       "lib": "https://example.org/ns/library#",
       "linkml": "https://w3id.org/linkml/",
       "oa": "http://www.w3.org/ns/oa#",
+      "owl": "http://www.w3.org/2002/07/owl#",
       "prov": "http://www.w3.org/ns/prov#",
+      "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+      "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
       "rp": "https://meaningfy.ws/ns/rdf-persistence#",
       "schema": "http://schema.org/",
+      "sh": "http://www.w3.org/ns/shacl#",
       "shex": "http://www.w3.org/ns/shex#",
       "skos": "http://www.w3.org/2004/02/skos/core#",
       "@vocab": "https://example.org/ns/library#",
@@ -427,6 +431,10 @@
       },
       "text": {
          "@id": "schema:text"
+      },
+      "titles": {
+         "@container": "@set",
+         "@id": "dcterms:title"
       },
       "to_state": {
          "@id": "rp:toStateName"

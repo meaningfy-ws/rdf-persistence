@@ -30,6 +30,7 @@ from pydantic import (
 from rdf_persistence import (
     AggregateRoot,
     Described,
+    LangString,
     MembershipRule,
     Principal,
     ReferenceCollection,
@@ -60,6 +61,7 @@ class Genre(str, _Enum):
 class Book(UnderWorkflow, Tracked, Described, AggregateRoot):
     "A book held by a library; an aggregate root that owns its chapters."
     isbn: _Optional[str] = _Field(default=None, title="ISBN", description="The International Standard Book Number of the book.")
+    titles: _Optional[list[LangString]] = _Field(default=None, title="Titles", description="The book\u0027s titles, each in the language it was written in (langstring-support PD-18).")
     authors: _Optional[list[str]] = _Field(default=None, title="Authors", description="The names of the book\u0027s authors.")
     published: _Optional[date] = _Field(default=None, title="Publication date", description="The date the book was published.")
     genre: _Optional[Genre] = _Field(default=None, title="Genre", description="The literary genre of the book.")

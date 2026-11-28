@@ -99,6 +99,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
     UniqueScope,
     WritesKind,
 )
+from rdf_persistence.core.domain.lang_string import LangString
 from rdf_persistence.files.domain.generated.rp_files import (
     BlobEntry,
     DeleteFile,
@@ -380,6 +381,7 @@ __all__ = [
     "JwksTokenVerifier",
     "KeyDuplicate",
     "LabelUpdate",
+    "LangString",
     "LimitSettings",
     "Listings",
     "Mapper",

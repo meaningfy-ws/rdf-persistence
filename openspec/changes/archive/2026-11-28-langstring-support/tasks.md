@@ -45,32 +45,32 @@ Lead: 1.0. Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Lead: 1.5, 1.6.
 Lead: 2.0. Wave A: 2.1 ∥ 2.2 ∥ 2.3 ∥ 2.4. Lead: 2.5. Wave B: 2.6 ∥ 2.7 ∥ 2.8 ∥ 2.9. Then 2.10;
 lead: 2.11, 2.12.
 
-- [ ] 2.0 Lead: the `types:` section of [PD-11](design.md#pd-11) in `rp_core.yaml`; the tag
+- [x] 2.0 Lead: the `types:` section of [PD-11](design.md#pd-11) in `rp_core.yaml`; the tag
   pattern moved into `rdf_persistence/core/domain/lang_string.py` ([PD-10](design.md#pd-10)),
   `sparql.py` importing it, its tests green. No `make generate` yet.
-- [ ] 2.1 The value type ([PD-10](design.md#pd-10)). Files: `core/domain/lang_string.py`; tests
+- [x] 2.1 The value type ([PD-10](design.md#pd-10)). Files: `core/domain/lang_string.py`; tests
   first in `tests/unit/core/test_lang_string.py` (each Python row of the error matrix, `"en\n"`,
   `"x"`, `""` included; JSON dump and schema; a tag kept as given). Acceptance: "a value object
   becomes a tagged literal" and "an untagged value in a language-string field" (rp-generation
   delta), at the type's level; `make check-architecture`.
-- [ ] 2.2 No `@type` on a langString term ([PD-12](design.md#pd-12)). Files:
+- [x] 2.2 No `@type` on a langString term ([PD-12](design.md#pd-12)). Files:
   `extensions/jsonld_context.py`; a generator unit test first on a temporary schema with a
   `lang_string` slot (no `@type`; `@id`, `@container` kept; pyld compacts `"Dune"@en` to a value
   object under the slot's name). Acceptance: that test; context goldens unchanged.
-- [ ] 2.3 TypeScript and OpenAPI value-object types ([PD-13](design.md#pd-13)). Files:
+- [x] 2.3 TypeScript and OpenAPI value-object types ([PD-13](design.md#pd-13)). Files:
   `extensions/typescript.py`, `rdf_persistence_generation/components.py`; tests first in
   `test_ext_typescript.py` and the components' tests. Acceptance: the TypeScript and OpenAPI half of
   "the generated targets of a language-string slot".
-- [ ] 2.4 Converter ([PD-17](design.md#pd-17)). Files: `rdf_persistence_generation/uml/slots.py`;
+- [x] 2.4 Converter ([PD-17](design.md#pd-17)). Files: `rdf_persistence_generation/uml/slots.py`;
   tests first: `test_uml_rules.py:512-517, 583-592` rewritten; `features/uml_langstring.feature`
   carried by a case in `tests/generator/feature/test_uml_import.py`. Acceptance: "a language string"
   and "a plain literal" (rp-uml-import delta).
-- [ ] 2.5 Lead: `titles` on the toy ([PD-18](design.md#pd-18)); `make generate`, the lock, the
+- [x] 2.5 Lead: `titles` on the toy ([PD-18](design.md#pd-18)); `make generate`, the lock, the
   manifests ([PD-11](design.md#pd-11)), `make refresh-golden`; `make test-seed` in the background.
   Acceptance: the SHACL and Python half of "the generated targets of a language-string slot", and
   "a value object becomes a tagged literal" and "an untagged value in a language-string field" on
   the generated `Book`; `make check-generated` clean after the commit.
-- [ ] 2.6 Mapper ([PD-14](design.md#pd-14)). Files: `persistence/services/mapper.py`,
+- [x] 2.6 Mapper ([PD-14](design.md#pd-14)). Files: `persistence/services/mapper.py`,
   `schema/services/schema_structure.py`; unit tests first (keep; a tagged literal in a `string` slot
   refused through a session read and a write guard's read; an untagged literal in a lang slot
   refused; stable order with an IRI among the objects; `rdf_term` on a lang range); then
@@ -79,31 +79,31 @@ lead: 2.11, 2.12.
   Acceptance: "a read-modify-write keeps the tags", "a tagged literal in a string slot", "an
   untagged literal in a language-string slot"; `tests/unit/api/test_documents.py:586-605`
   unchanged (P-1).
-- [ ] 2.7 Documents ([PD-15](design.md#pd-15)). Files: `api/services/documents.py`; unit tests
+- [x] 2.7 Documents ([PD-15](design.md#pd-15)). Files: `api/services/documents.py`; unit tests
   first in `test_documents.py`. Acceptance: "every format shows each title with its language", "a
   plain-JSON write of value objects", "a malformed language tag in a write".
-- [ ] 2.8 Listing names the slot ([PD-16](design.md#pd-16)). Files:
+- [x] 2.8 Listing names the slot ([PD-16](design.md#pd-16)). Files:
   `persistence/services/listing.py` (`typed_value`, `_contains` messages); a unit test of `=` and
   `~`. Acceptance: "a listing filter on a language-string slot".
-- [ ] 2.9 Generation refusals ([PD-20](design.md#pd-20)). Files:
+- [x] 2.9 Generation refusals ([PD-20](design.md#pd-20)). Files:
   `extensions/pydantic_split.py` (`_incompatible_with`/`_overrides_incompatibly`, `:558`) and
   `rdf_persistence_generation/checks/hard.py` (`_bad_key_slot`, `:140`); generator unit tests first,
   a positive and a negative row each. Acceptance: "a range narrowed to a language string", "a
   language string in a unique key" (rp-generation delta).
-- [ ] 2.10 `features/langstring.feature` into `tests/feature/` with its steps (no production code).
+- [x] 2.10 `features/langstring.feature` into `tests/feature/` with its steps (no production code).
   Acceptance: it passes in `make test-changed`.
-- [ ] 2.11 Lead: docs: `docs/modules/ROOT/pages/reference/uml-conventions.adoc#lang-string`,
+- [x] 2.11 Lead: docs: `docs/modules/ROOT/pages/reference/uml-conventions.adoc#lang-string`,
   `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc`,
   `docs/modules/ROOT/pages/user-manual/generated-classes.adoc` (the range, its JSON form, DEC-4's
   refusal, PD-20); the CHANGELOG lines of [PD-19](design.md#pd-19); `make check-docs`.
-- [ ] 2.12 Lead: `make check-all`, `make test-containers`; one review pass; the consumer told the
-  change id (D-12, RISK-1, RISK-5); PR "lang_string".
+- [x] 2.12 Lead: `make check-all`, `make test-containers`; one review pass; the consumer told the
+  change id (D-12, RISK-1, RISK-5): not done, the owner's decision; PR "lang_string".
 
 ## Roadmap
 
 - [x] 1.0 · [x] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 · [x] 1.5 · [x] 1.6 (stage 1 PR #474)
-- [ ] 2.0 · [ ] 2.1 ∥ 2.2 ∥ 2.3 ∥ 2.4 · [ ] 2.5 · [ ] 2.6 ∥ 2.7 ∥ 2.8 ∥ 2.9 · [ ] 2.10 ·
-  [ ] 2.11 · [ ] 2.12 (stage 2 PR)
+- [x] 2.0 · [x] 2.1 ∥ 2.2 ∥ 2.3 ∥ 2.4 · [x] 2.5 · [x] 2.6 ∥ 2.7 ∥ 2.8 ∥ 2.9 · [x] 2.10 ·
+  [x] 2.11 · [x] 2.12 (stage 2 PR)
 
 ## Verification
 

@@ -29,6 +29,7 @@ from rdf_persistence.schema.services.schema import (
 from rdf_persistence.schema.services.schema_structure import (
     apply_defaults,
     is_internal,
+    is_lang_range,
     is_owned,
     own_schemas,
     python_package_of,
@@ -58,6 +59,8 @@ INDEX_TEMPLATE = "index.ts.jinja"
 INDEX_NAME = "index.ts"
 # Decimal and float are JSON strings holding their lexical form, so they are not here (DEC-8, PD-8).
 NUMBER_URIS = frozenset({XSD.integer, XSD.double})
+# A language string is a JSON value object, written inline, not an alias type (PD-13, P-4).
+LANG_STRING_TYPE = '{ "@value": string; "@language": string }'
 
 
 def _has_interface(cls: ClassDefinition) -> bool:
@@ -98,6 +101,8 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
     def _scalar(self, type_name: str | None) -> str:
         """The TypeScript type of a LinkML type, by its IRI: decimal and float are strings (PD-8)."""
         view = self.schemaview
+        if is_lang_range(view, type_name):
+            return LANG_STRING_TYPE
         for ancestor in view.type_ancestors(type_name) if type_name in view.all_types() else []:
             curie = view.get_type(ancestor).uri
             if not curie:

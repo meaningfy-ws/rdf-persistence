@@ -45,6 +45,7 @@ from rdf_persistence.schema.services.schema_structure import (
     AGGREGATE_ROOT,
     database_of,
     holds_iri,
+    holds_lang_string,
     holds_owned_part,
     holds_text,
     is_bookkeeping,
@@ -180,12 +181,26 @@ def sort_keys(view: SchemaView, cls: ClassDefinition) -> list[str]:
     return [*names, *(f"{DESCENDING}{name}" for name in names)]
 
 
+def _refuse_lang_string(view: SchemaView, slot: SlotDefinition) -> None:
+    """Refuse a filter on a slot of language strings, naming it (PD-16, D-15).
+
+    Raises:
+        BadQuery: The slot holds language strings.
+    """
+    if holds_lang_string(view, slot):
+        raise BadQuery(
+            f"slot {underscore(slot.name)!r} holds language strings; "
+            "a language string cannot be filtered on"
+        )
+
+
 def typed_value(view: SchemaView, slot: SlotDefinition, text: str) -> URIRef | Literal:
     """``text`` as a value of the slot, the way the store holds it (``rdf_term``).
 
     Raises:
-        BadQuery: The text is not a value of the slot's range.
+        BadQuery: The text is not a value of the slot's range, or the slot holds language strings.
     """
+    _refuse_lang_string(view, slot)
     range_ = slot.range or str(view.schema.default_range)
     is_enum = range_ in view.all_enums()
     if (
@@ -404,6 +419,7 @@ class Listings:
             BadQuery: The slot is not a string slot, or the text is empty.
         """
         name = underscore(slot.name)
+        _refuse_lang_string(self._view, slot)
         if not holds_text(self._view, slot):
             raise BadQuery(f"{cls.name} slot {name!r} is not a string; ~= takes a string slot")
         if not text:

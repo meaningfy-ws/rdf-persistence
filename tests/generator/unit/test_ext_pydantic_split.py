@@ -321,7 +321,7 @@ id: https://example.org/ns/narrow
 name: narrow
 title: Narrow
 description: A module whose subclass overrides a slot of its parent.
-prefixes: {{n: "https://example.org/ns/n#", linkml: "https://w3id.org/linkml/"}}
+prefixes: {{n: "https://example.org/ns/n#", linkml: "https://w3id.org/linkml/", rdf: "http://www.w3.org/1999/02/22-rdf-syntax-ns#"}}
 default_prefix: n
 default_range: string
 imports: [linkml:types]
@@ -330,6 +330,14 @@ types:
     typeof: string
     description: A custom string type.
     uri: n:Label
+  Lang:
+    typeof: string
+    description: A language string.
+    uri: rdf:langString
+  SubLang:
+    typeof: Lang
+    description: A narrower language string.
+    uri: n:SubLang
 enums:
   Colour:
     description: A colour.
@@ -423,6 +431,40 @@ def test_a_field_overriding_a_slot_incompatibly_carries_a_type_ignore_and_only_t
     assert line.endswith(MARK) is marked, (
         f"Child.s, {parent_slot} narrowed by {usage}: marked exactly when not a subtype: {line}"
     )
+
+
+@pytest.mark.parametrize(
+    ("parent_slot", "usage", "refused"),
+    [
+        ("{range: string}", "{range: Lang}", True),
+        ("{range: Lang}", "{range: string}", True),
+        ("{range: Label}", "{range: SubLang}", True),
+        ("{range: Lang, multivalued: true}", "{range: string, multivalued: true}", True),
+        ("{range: string}", "{range: Label}", False),
+        ("{range: Lang}", "{range: SubLang}", False),
+        ("{range: Lang}", "{description: again.}", False),
+    ],
+    ids=[
+        "string-to-lang",
+        "lang-to-string",
+        "custom-string-to-sub-lang",
+        "list-lang-to-string",
+        "unrelated-narrowing",
+        "lang-to-narrower-lang",
+        "unchanged-redeclaration",
+    ],
+)
+def test_a_range_changed_to_or_from_a_language_string_is_refused_naming_class_and_slot(
+    tmp_path: Path, parent_slot: str, usage: str, refused: bool
+) -> None:
+    """PD-20, "a range narrowed to a language string": the slot_usage may not change the context term."""
+    try:
+        child_field_s(tmp_path, parent_slot, usage)
+    except SchemaGenerationError as error:
+        assert refused, f"{parent_slot} narrowed by {usage} is allowed, yet refused: {error}"
+        assert "Child.s" in str(error), f"the message names the class and the slot: {error}"
+    else:
+        assert not refused, f"{parent_slot} narrowed by {usage} must be refused"
 
 
 @pytest.mark.parametrize("flag", ["identifier", "key"])

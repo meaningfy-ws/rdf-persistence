@@ -76,6 +76,7 @@
 |`KeyConflict` |class |A commit claims a value of a unique key that another aggregate of the tenant holds.
 |`KeyDuplicate` |class |A set of aggregate roots of one class that hold the same values for a key across aggregates, found in a tenant's database by the duplicates report.
 |`LabelUpdate` |class |The body that replaces the label of a tenant.
+|`LangString` |function |Runtime representation of an annotated type.
 |`limited_body` |function |The body of the request, if it is at most ``limit`` bytes.
 |`LimitSettings` |class |The most the toolkit takes in one message bus run, one commit, one body and one restore manifest.
 |`Listings` |class |Turns a ``ListRequest`` into a ``ListPlan`` against the classes of one schema.

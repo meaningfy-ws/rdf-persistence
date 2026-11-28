@@ -286,3 +286,63 @@ def test_the_three_ranges_read_as_string_string_number() -> None:
     assert "  dec?: string;" in lines, "a decimal is a string"
     assert "  flt?: string;" in lines, "a float is a string"
     assert "  dbl?: number;" in lines, "a double is a number"
+
+
+# --- a language string is an inline value object (langstring-support PD-13, P-4) -------------------
+
+LANG_SCHEMA = """
+id: https://example.org/ns/many
+name: many
+title: Many
+version: "1"
+description: Language strings.
+prefixes:
+  ma: https://example.org/ns/many#
+  linkml: https://w3id.org/linkml/
+default_prefix: ma
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+classes:
+  Many:
+    title: Many
+    description: Many labels.
+    mixins: [AggregateRoot, Described]
+    slots: [caption, captions, name]
+    annotations:
+      rp_path: many
+slots:
+  caption:
+    title: Caption
+    description: A caption.
+    range: lang_string
+  captions:
+    title: Captions
+    description: Captions.
+    range: lang_string
+    multivalued: true
+  name:
+    title: Name
+    description: A name.
+    range: string
+"""
+LANG_OBJECT = '{ "@value": string; "@language": string }'
+
+
+@pytest.mark.parametrize(
+    ("slot", "expected"),
+    [
+        pytest.param("caption", f"  caption?: {LANG_OBJECT};", id="single"),
+        pytest.param("captions", f"  captions?: {LANG_OBJECT}[];", id="multivalued"),
+        pytest.param("name", "  name?: string;", id="string-stays-string"),
+    ],
+)
+def test_a_language_string_slot_is_an_inline_value_object(
+    tmp_path: Path, slot: str, expected: str
+) -> None:
+    schema = tmp_path / "many.yaml"
+    schema.write_text(LANG_SCHEMA, encoding="utf-8")
+    files = {f.name: f.text for f in typescript.render(schema, folder=Path("ts"))}
+    assert expected in files["many.ts"].splitlines(), f"the TypeScript field {slot}"

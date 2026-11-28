@@ -76,6 +76,7 @@ from rdf_persistence.schema.services.schema_structure import (
     generated_schemas,
     is_generated_with,
     is_internal,
+    is_lang_range,
     is_switched_on,
     is_toolkit_schema,
     own_schemas,
@@ -556,7 +557,16 @@ def _overrides_incompatibly(slot: SlotDefinition, sv: SchemaView) -> bool:
 
 
 def _incompatible_with(slot: SlotDefinition, base: SlotDefinition, sv: SchemaView) -> bool:
-    """Whether ``slot`` overrides ``base`` with a type that is not a subtype of its (PD-2, rules 1 to 5)."""
+    """Whether ``slot`` overrides ``base`` with a type that is not a subtype of its (PD-2, rules 1 to 5).
+
+    Raises ``SchemaGenerationError`` when the override changes the range to or from a language
+    string (PD-20): the context term of the slot is the same for every class, so it cannot differ.
+    """
+    if is_lang_range(sv, slot.range) != is_lang_range(sv, base.range):
+        raise SchemaGenerationError(
+            f"{slot.owner}.{slot.name}: the range {slot.range} replaces {base.range}, "
+            "and one of them is a language string (rdf:langString); a slot keeps its range kind"
+        )
     if _loosens_requiredness(slot, base) or _changes_multiplicity(slot, base):
         return True
     if slot.multivalued:

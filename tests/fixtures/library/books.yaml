@@ -26,7 +26,7 @@ classes:
     description: A book held by a library; an aggregate root that owns its chapters.
     class_uri: bibo:Book
     mixins: [AggregateRoot, Described, Tracked, UnderWorkflow]
-    slots: [isbn, authors, published, genre, chapters, shelf, sequel_of, written_by]
+    slots: [isbn, titles, authors, published, genre, chapters, shelf, sequel_of, written_by]
     unique_keys:
       isbn_key:
         unique_key_slots: [isbn]
@@ -141,6 +141,12 @@ slots:
     description: The International Standard Book Number of the book.
     slot_uri: bibo:isbn
     range: string
+  titles:
+    title: Titles
+    description: The book's titles, each in the language it was written in (langstring-support PD-18).
+    slot_uri: dcterms:title
+    range: lang_string
+    multivalued: true
   authors:
     title: Authors
     description: The names of the book's authors.

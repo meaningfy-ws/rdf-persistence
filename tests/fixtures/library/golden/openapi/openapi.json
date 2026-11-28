@@ -1601,6 +1601,28 @@
             "in": "query"
           },
           {
+            "description": "Only the books whose titles is this value. May be repeated: all the values must be present.",
+            "required": false,
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@value",
+                "@language"
+              ],
+              "type": "object"
+            },
+            "name": "titles",
+            "in": "query"
+          },
+          {
             "description": "Only the books whose workflow_status is this value.",
             "required": false,
             "schema": {
@@ -1658,6 +1680,7 @@
                 "published",
                 "sequel_of",
                 "shelf",
+                "titles",
                 "workflow_status",
                 "written_by",
                 "-id",
@@ -1670,6 +1693,7 @@
                 "-published",
                 "-sequel_of",
                 "-shelf",
+                "-titles",
                 "-workflow_status",
                 "-written_by"
               ]
@@ -1693,6 +1717,7 @@
                   "published",
                   "sequel_of",
                   "shelf",
+                  "titles",
                   "workflow_status",
                   "written_by"
                 ]
@@ -14699,6 +14724,26 @@
             "type": "string",
             "format": "uri",
             "description": "The shelf the book stands on, another aggregate, stored as its IRI."
+          },
+          "titles": {
+            "items": {
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "@value",
+                "@language"
+              ]
+            },
+            "type": "array",
+            "description": "The book's titles, each in the language it was written in (langstring-support PD-18)."
           },
           "type": {
             "type": "string",

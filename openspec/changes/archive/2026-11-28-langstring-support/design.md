@@ -192,7 +192,9 @@ into the decisions above (probes in `temp/attack/`).
 
 ## Delivery decisions
 
-Taken by the lead during delivery (R-0007), for the owner to validate at the end.
+Taken by the lead during delivery (R-0007), for the owner to validate at the end. D-1 to D-8
+accepted by the owner, 2026-11-28 ("accept"); stage 1 merged as #474 (admin merge on the local
+gates, the owner's instruction).
 
 **Stage 1**
 - **D-1** (1.3) An OpenAPI property rewritten to `{"type": "string"}` keeps its `title` and
@@ -225,3 +227,50 @@ Taken by the lead during delivery (R-0007), for the owner to validate at the end
   Under the floor: F-1 (accepted and refused rows in two tests; the 422 mapping is the
   entrypoint's, tested there), F-3 (D-1's kept title and derived decimal types untested), F-6
   (`_hidden_properties` computed twice), F-8 (Examples table alignment in a signed-off feature).
+
+**Stage 2**
+- **D-9** (2.0, the owner's decision, 2026-11-28: "Metamodel must bind rdf, rdfs, owl, skos,
+  shacl") `rp_core.yaml` binds `rdf`, `rdfs`, `owl`, `skos` and `sh` (SHACL), with rdflib's IRIs, and
+  `lang_string`'s `uri` is `rdf:langString` (PD-11). Every module imports `rp_core`, so every
+  generated context, manifest and converted model gains these prefixes at 2.5 (goldens refreshed
+  there). Code compares the expanded IRI with rdflib's `RDF.langString`, never a CURIE string. The
+  tag pattern is public, `LANGUAGE_TAG`, in `core/domain/lang_string.py`.
+- **D-12** (2.1) The tag `"x"` is accepted: PD-10's one pattern, `LANGUAGE_TAG`, is SPARQL's
+  `LANGTAG` grammar and `term()` uses it too; tasks.md 2.1 listed `"x"` as refused by mistake.
+  Refused: `"en\n"`, `""` (untagged), `"not a tag!"`, a value object with a non-string member.
+- **D-13** (2.4) The old scenario "A language string" of `tests/generator/feature/uml_import.feature`
+  (conversion of `rdf:langString` fails) is deleted with its Given step: the signed-off
+  rp-uml-import delta MODIFIES that requirement, and `uml_langstring.feature` carries its scenario.
+- **D-14** (2.5) `LangString` is a public name of `rdf_persistence` (`__all__`, the public-surface
+  snapshot, 165 names) and `lang_string`'s `python_import` is `rdf_persistence`, not PD-11's
+  `rdf_persistence.core.domain.lang_string`: generated consumer code may import only public names
+  (`assert_public_imports`, TC-18). The tests that plant faults by matching the toy Book's slot line
+  follow its new `titles`.
+- **D-15** (2.8) `typed_value` and `_contains` refuse a `lang_string` slot up front with one
+  message naming the slot ("holds language strings; a language string cannot be filtered on"),
+  instead of relying on `rdf_term`'s `ValueError` (PD-16); the `ValueError` mapping stays as the
+  fallback.
+- **D-16** (the owner's decision, 2026-11-28, "Case-insensitive") Fuseki returns `"Dune"@FR` as
+  `@fr`, and pyld lower-cases `@language` in plain JSON and JSON-LD. The toolkit never rewrites a
+  tag, but a read may return it lower-cased; tags are compared without regard to case (BCP 47).
+  P-2 now reads "the toolkit does not change a tag"; the signed scenario says "in any case"
+  (owner-approved wording change), and the rp-service-api delta says so.
+- **D-17** Review of stage 2 (L2+L3, one pass, 8 findings, none Critical). Accepted: **W1**, the
+  "range resolves to `rdf:langString`" check in seven non-equivalent copies, becomes
+  `schema_structure.holds_lang_string` plus a range-name variant, used everywhere; **W2**, the
+  listing's copy missed derived types (lead-fixed in `listing.py`, with a derived-type row);
+  **W3**, a test that `"Dune"@en` and `"Dune"@EN` are one value (RISK-7). Under the floor: W4
+  (two ideas per test in two mapper tests), W5 (`_plain`'s `language_strings` flag), S6 (`_value`'s
+  `owner` argument; the import order is fixed), S7 (wire bodies as dicts: no model exists), S8
+  (`core/domain` imports pydantic, as `SparqlTerm` and `RpModel` do; `make check-architecture`
+  passes).
+- **D-18** Full gates of stage 2: `tests/feature/test_langstring.py` runs `rp-generate` for the two
+  generation-refusal scenarios, so it is the eleventh file of `TOOL_USERS` (as D-7); the tenancy
+  test that documented "the language is ignored" on a tagged `label` now asserts DEC-4's refusal;
+  `core/domain/lang_string` gets its row in the package layout table; the reviewed shape snapshot
+  gains `Book.titles` (`make refresh-snapshot`).
+- **D-10** GitNexus impact at stage start: `Documents._plain` CRITICAL (7 API write processes) and
+  `Mapper._value` CRITICAL (decided, P-1); `rdf_term`, `typed_value`, `_bad_key_slot` LOW. PD-14
+  and PD-15 name these spots; builders add a "left as it was" row for every other slot kind.
+- **D-11** Builders share this worktree with the freshness flag (D-6); the lead regenerates (2.5) and
+  runs the gates.

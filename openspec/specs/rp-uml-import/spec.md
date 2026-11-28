@@ -24,7 +24,10 @@ the report names it. A link to such a class becomes a `range: uri` slot with no 
 dependency to such an enumeration, or an attribute typed by one, gets a `not-generated` line and no
 slot. A connector with a note, text, boundary or package at an
 end is not read. Which slots are owned SHALL come from compositions only; a boundary is an
-annotation and its position, size and overlaps SHALL never be read. The model follows the model2owl
+annotation and its position, size and overlaps SHALL never be read. An attribute typed
+`rdf:langString` SHALL range over the toolkit's `lang_string`, its module importing the toolkit
+module that defines it; an attribute typed `rdf:PlainLiteral` SHALL fail the run, naming the
+attribute and `lang_string`. The model follows the model2owl
 UML conventions; the toolkit's own conventions are stated on the UML conventions page.
 
 #### Scenario: a package with a root and a part
@@ -75,9 +78,16 @@ UML conventions; the toolkit's own conventions are stated on the UML conventions
   enumeration
 
 #### Scenario: a language string
-- **GIVEN** an attribute typed `rdf:langString`
-- **WHEN** it is converted, while the toolkit has no language-string range
-- **THEN** the run fails naming the attribute, and the attribute is never turned into a plain string
+- **GIVEN** an attribute `title` typed `rdf:langString`
+- **WHEN** it is converted, and `rp-generate` runs on the output
+- **THEN** the slot `title` ranges over `lang_string`, its module imports the toolkit module that
+  defines `lang_string`, and `rp-generate` accepts it
+
+#### Scenario: a plain literal
+- **GIVEN** an attribute typed `rdf:PlainLiteral`
+- **WHEN** it is converted
+- **THEN** the run fails naming the attribute and `lang_string`, and the attribute is never turned
+  into a plain string
 
 #### Scenario: a connector's direction
 - **GIVEN** an association whose direction is neither `Source -> Destination` nor `Bi-Directional`,

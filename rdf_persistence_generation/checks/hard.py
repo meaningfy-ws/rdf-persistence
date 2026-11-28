@@ -44,6 +44,7 @@ from rdf_persistence.schema.services.schema_structure import (
     inherits_from_metamodel,
     iri_type_of,
     is_bookkeeping,
+    is_lang_range,
     is_scoped,
     is_tenant_root,
     is_toolkit_schema,
@@ -143,6 +144,7 @@ def _bad_key_slot(view: SchemaView, root: ClassDefinition, slot_name: str) -> st
     if slot is None:
         return f"slot {slot_name!r} is not a slot of {root.name}"
     reasons = (
+        (is_lang_range(view, slot.range), "a language string (its tag is no part of a key)"),
         (slot.multivalued, "multivalued"),
         (slot.identifier, "the identifier, written as the subject"),
         (is_bookkeeping(slot), "bookkeeping"),

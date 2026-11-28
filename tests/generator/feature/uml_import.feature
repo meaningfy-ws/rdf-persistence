@@ -63,15 +63,6 @@ Feature: A UML class model becomes LinkML that the toolkit accepts
     And the slot to the enumeration ranges over "uri"
     And the report has an "external-list" line naming "Language"
 
-  # spec: rp-uml-import / a language string
-  Scenario: A language string
-    Given a book with an attribute typed "rdf:langString"
-    When the model is converted
-    Then the conversion fails
-    And the error names "Book.summary"
-    And the error names "rdf:langString"
-    And nothing is written
-
   # spec: rp-uml-import / a connector's direction
   Scenario Outline: A connector's direction
     Given a book associated to chapters in the direction "<direction>" with a source role "<source role>"

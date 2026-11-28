@@ -555,6 +555,26 @@
           "format": "uri",
           "type": "string"
         },
+        "titles": {
+          "description": "The book's titles, each in the language it was written in (langstring-support PD-18).",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "@language": {
+                "type": "string"
+              },
+              "@value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "@value",
+              "@language"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
         "type": {
           "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
           "type": "string"

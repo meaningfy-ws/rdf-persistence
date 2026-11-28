@@ -16,12 +16,12 @@ from pyparsing import ParseBaseException, ParseResults
 from rdflib import RDF, BNode, Literal, URIRef, Variable
 
 from rdf_persistence.core.domain.exceptions import SparqlError
+from rdf_persistence.core.domain.lang_string import LANGUAGE_TAG
 from rdf_persistence.core.domain.sparql_parsing import CompValue, parse_query, parse_update
 
 FORBIDDEN_IRI_CHARS = re.compile(r'[\x00-\x20<>"{}|\\^`\x7f]')
 _ABSOLUTE_IRI = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:.+")  # a scheme, then something
 _BLANK_LABEL = re.compile(r"[A-Za-z0-9_]([A-Za-z0-9_.-]*[A-Za-z0-9_-])?")  # may not end in "."
-_LANGUAGE_TAG = re.compile(r"[A-Za-z]+(-[A-Za-z0-9]+)*")
 _STRING_ESCAPES = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\r": "\\r", "\t": "\\t"}
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 # Before the control escapes, a backslash in escaped text is only ever the second of "\\".
@@ -69,7 +69,7 @@ def _string(value: str) -> str:
 def _literal(value: Literal) -> str:
     text = _string(str(value))
     if value.language:
-        if not _LANGUAGE_TAG.fullmatch(value.language):
+        if not LANGUAGE_TAG.fullmatch(value.language):
             raise SparqlError(f"not a valid language tag: {value.language!r}")
         return f"{text}@{value.language}"
     if value.datatype:

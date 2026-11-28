@@ -28,6 +28,7 @@ from rdf_persistence.schema.services.schema_structure import (
     FIELD_NAME_SLOT,
     annotation_text,
     is_internal,
+    is_lang_range,
     is_owned,
     root_classes,
 )
@@ -73,6 +74,8 @@ class ToolkitContextGenerator(ContextGenerator):
             return
         if definition.get(TYPE_KEY) in NATIVE_JSON_DATATYPES:
             del definition[TYPE_KEY]
+        if is_lang_range(self._view, slot.range):
+            definition.pop(TYPE_KEY, None)  # with a @type, the value object is filed under the IRI
         if slot.range in self.schema.enums:
             self._map_enum_to_meanings(definition, self.schema.enums[slot.range])
 

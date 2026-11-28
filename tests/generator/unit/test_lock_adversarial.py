@@ -53,7 +53,7 @@ def seen(found: list[LockChange]) -> str:
 # -- the lock does not depend on how the schema is written --------------------------------------
 
 BOOK_SLOTS_REVERSED = (
-    "slots: [written_by, sequel_of, shelf, chapters, genre, published, authors, isbn]"
+    "slots: [written_by, sequel_of, shelf, chapters, genre, published, authors, titles, isbn]"
 )
 MOVE_ENUM_VALUE: Edits = (
     (
@@ -152,7 +152,7 @@ MOVE_SLOT: Edits = (
     (
         "books.yaml",
         BOOK_SLOTS,
-        "slots: [isbn, authors, published, genre, chapters, shelf, written_by]",
+        "slots: [isbn, titles, authors, published, genre, chapters, shelf, written_by]",
     ),
     ("books.yaml", "slots: [number, notes]", "slots: [number, notes, sequel_of]"),
 )

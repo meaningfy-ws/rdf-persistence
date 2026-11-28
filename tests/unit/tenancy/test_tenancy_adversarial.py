@@ -5,7 +5,12 @@ from pydantic import ValidationError
 from rdflib import Literal, URIRef
 from rdflib.namespace import RDF
 
-from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, NotFound
+from rdf_persistence.core.domain.exceptions import (
+    Conflict,
+    InvalidBody,
+    NotFound,
+    StoredDataInvalid,
+)
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.mapper import UnitOfWork
@@ -169,12 +174,12 @@ async def test_vet_root_on_an_unknown_tenant_is_not_found(tenancy, label_predica
         await tenancy.vet_root(f"{SETTINGS.base}libraries/nope", [], CREATOR)
 
 
-async def test_vet_root_compares_the_lexical_form_not_the_datatype(tenancy, label_predicate):
+async def test_vet_root_refuses_a_language_tag_on_a_label(tenancy, label_predicate):
+    """langstring-support DEC-4: a tag on a slot that is not lang_string is refused, never dropped."""
     summary = await tenancy.create("A", library_slots(), CREATOR)
-    typed = [(URIRef(summary.id), label_predicate, Literal("A", lang="en"))]
-    await tenancy.vet_root(
-        summary.id, typed, CREATOR
-    )  # documents today's behaviour: the language is ignored
+    tagged = [(URIRef(summary.id), label_predicate, Literal("A", lang="en"))]
+    with pytest.raises(StoredDataInvalid, match="Library.label"):
+        await tenancy.vet_root(summary.id, tagged, CREATOR)
 
 
 async def test_a_type_triple_does_not_count_as_a_label(tenancy, label_predicate):

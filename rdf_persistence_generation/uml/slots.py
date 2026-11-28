@@ -48,7 +48,7 @@ _EXACT = re.compile(r"\d+")
 _MANY = "*"
 _MINIMUM: Final = "minimum_cardinality"
 _MAXIMUM: Final = "maximum_cardinality"
-LANG_STRINGS: Final = ("rdf:langString", "rdf:PlainLiteral")
+PLAIN_LITERAL: Final = "rdf:PlainLiteral"
 XSD_RANGES: Final[dict[str, tuple[str, int | None]]] = {
     "xsd:string": ("string", None),
     "xsd:normalizedString": ("string", None),
@@ -65,6 +65,7 @@ XSD_RANGES: Final[dict[str, tuple[str, int | None]]] = {
     "xsd:decimal": ("decimal", None),
     "xsd:double": ("double", None),
     "xsd:float": ("float", None),
+    "rdf:langString": ("lang_string", None),  # PD-17: rp_core declares it
 }
 
 
@@ -341,8 +342,10 @@ def _typed(
 
 
 def _plain_type(ctx: Context, element: str, declared: str) -> tuple[str, int | None] | None:
-    if declared in LANG_STRINGS:
-        ctx.findings.no_rule(element, f"{declared} has no toolkit range yet (#209)")
+    if declared == PLAIN_LITERAL:
+        ctx.findings.no_rule(
+            element, f"{declared} has no toolkit range, use lang_string (rdf:langString)"
+        )
     elif declared in XSD_RANGES:
         return XSD_RANGES[declared]
     else:

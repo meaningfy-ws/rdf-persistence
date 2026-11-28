@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### ⚠ BREAKING
+- **A language tag is never dropped: the mapper refuses a tagged literal in a slot that is not
+  `lang_string`** (`langstring-support`, DEC-4). A session read, or a write guard's read, of an
+  aggregate whose `string` slot holds `"Arrakis"@en` raises `StoredDataInvalid` naming the class,
+  the slot and the tag, where it used to drop the tag and write the value back untagged. Tagged
+  `skos:prefLabel`s on `label` are the likely case. Fix it with a slot of your own ranged
+  `lang_string` (not a narrowed `label`, which `rp-generate` refuses) or a SPARQL migration that
+  moves the values. An untagged literal stored in a `lang_string` slot is refused the same way. The
+  API's GET is unchanged.
+- **Plain JSON of a slot that becomes `lang_string` changes**: each value is a JSON-LD value object
+  `{"@value": "Dune", "@language": "en"}`, read and written, in plain JSON as in JSON-LD.
+- **Every generated manifest and context changes**: the metamodel binds `rdf`, `rdfs`, `owl`,
+  `skos` and `sh`, and `rp_core` declares the `lang_string` type, so regenerate (`make generate`).
 - **Decimal and float are strings in TypeScript and OpenAPI; double is a JSON number**
   (`langstring-support`, DEC-8). A read has always returned a decimal or a float as a JSON string,
   while the generated TypeScript said `number` and the OpenAPI schema `number`: both now say
@@ -16,6 +28,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or a string written to a double slot is stored as `xsd:double`; a boolean is refused. Send an
   exact decimal as a string: a JSON number passes through a float on the way in. `NaN` and `INF`
   doubles have no JSON form and are not supported.
+
+### Added
+- **`lang_string`, a range for strings in a language** (`langstring-support`, #209). A slot ranged
+  `lang_string` holds rdflib `Literal`s with their tags (`from rdf_persistence import LangString`),
+  kept as written through a read-modify-write; JSON and TypeScript show each value as
+  `{"@value": ..., "@language": ...}`, SHACL checks `rdf:langString`. A malformed tag is refused on
+  write; listing filters on such a slot are refused; `rp-generate` refuses a range changed to or
+  from `lang_string` and a `lang_string` slot in a unique key.
+- **The UML converter maps `rdf:langString` to `lang_string`**; `rdf:PlainLiteral` stays refused and
+  its message names `lang_string`.
 
 ## [0.17.0] - 2026-11-28
 

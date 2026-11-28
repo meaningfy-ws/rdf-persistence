@@ -38,8 +38,8 @@ run, once per prefix. A namespace the toolkit's metamodel names keeps the metamo
 |An attribute is typed by an XSD datatype, or by an enumeration. Supported: `xsd:string`,
 `xsd:normalizedString`, `xsd:anyURI` (`uri`), `xsd:boolean`, `xsd:date`, `xsd:dateTime`,
 `xsd:time`, `xsd:integer`, `xsd:int`, `xsd:long`, `xsd:nonNegativeInteger` (`integer`, minimum 0),
-`xsd:positiveInteger` (`integer`, minimum 1), `xsd:decimal`, `xsd:double`, `xsd:float`. Any other
-type, and a class as a type, fails.
+`xsd:positiveInteger` (`integer`, minimum 1), `xsd:decimal`, `xsd:double`, `xsd:float`, and
+`rdf:langString` (`lang_string`, <<lang-string>>). Any other type, and a class as a type, fails.
 |https://docs.ted.europa.eu/M2O/latest/uml/conv-attributes.html[Attributes]
 
 |Target roles and direction
@@ -867,9 +867,33 @@ slots:
 [#lang-string]
 === Language strings
 
-An attribute typed `rdf:langString` (or `rdf:PlainLiteral`) is refused, never narrowed to `string`:
-the toolkit has no language-string range yet (issue #209). When it has, the same attribute
-converts with no change to the model.
+An attribute typed `rdf:langString` becomes a slot ranged `lang_string`, the toolkit's range for
+a literal that carries a language tag
+(xref:user-manual/generated-classes.adoc#lang-string[Language strings in the generated classes]).
+Its bounds follow the multiplicity, as for any attribute.
+
+`rdf:PlainLiteral` is refused, never narrowed to `string`: its values may have no tag, and a
+`lang_string` slot refuses an untagged value. The message names the attribute and `lang_string`;
+type the attribute `rdf:langString` or `xsd:string`, whichever the data holds.
+
+[mermaid]
+....
+classDiagram
+  class Book["lib:Book"] {
+    rdf:langString lib:titles [0..*]
+    xsd:string lib:subtitle [0..1]
+  }
+....
+
+[source,yaml]
+----
+slots:
+  titles:   {slot_uri: lib:titles, range: lang_string, multivalued: true}
+  subtitle: {slot_uri: lib:subtitle, range: string}
+----
+
+`lang_string` is declared in the toolkit's metamodel; every converted module imports it already, so
+the converter adds no import.
 
 [#packages]
 === Packages and modules
@@ -1396,8 +1420,8 @@ that is not generated or outside the package is a `range: uri` slot and does not
 |An attribute typed by a class, or by an XSD type not listed in <<model2owl>>
 |Use an XSD datatype or an enumeration, or draw an association.
 
-|`rdf:langString`
-|Wait for issue #209, or type the attribute `xsd:string` and accept losing the language.
+|`rdf:PlainLiteral` (`[no_rule]`, naming the attribute and `lang_string`)
+|Type the attribute `rdf:langString` when every value has a tag, else `xsd:string` (<<lang-string>>).
 
 |A prefix not in the prefixes file, or two elements with one name and different IRIs
 |Declare the prefix; rename one element.

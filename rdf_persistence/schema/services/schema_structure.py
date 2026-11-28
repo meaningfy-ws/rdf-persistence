@@ -23,7 +23,7 @@ from linkml_runtime.linkml_model.meta import (
 )
 from linkml_runtime.utils.formatutils import underscore
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import XSD, Graph, Literal, URIRef
+from rdflib import RDF, XSD, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.core.domain.exceptions import InvalidBody
@@ -157,6 +157,26 @@ def datatype_of(view: SchemaView, range_: str) -> URIRef:
     return URIRef(view.expand_curie(str(view.get_type(range_).uri)))
 
 
+def is_lang_range(view: SchemaView, range_name: str | None) -> bool:
+    """True when the range is a type that is, or derives from, ``rdf:langString`` (PD-14).
+
+    The test is on the expanded IRI of the type and of its ancestors, never on a CURIE (D-9).
+    """
+    return (
+        range_name is not None
+        and range_name in view.all_types()
+        and any(
+            datatype_of(view, ancestor) == RDF.langString
+            for ancestor in view.type_ancestors(range_name)
+        )
+    )
+
+
+def holds_lang_string(view: SchemaView, slot: SlotDefinition) -> bool:
+    """True when the values of the slot are language strings: its range is ``lang_string`` or derives from it (PD-14)."""
+    return is_lang_range(view, slot.range or str(view.schema.default_range))
+
+
 def holds_text(view: SchemaView, slot: SlotDefinition) -> bool:
     """True when the values of the slot are plain text: ``rdf_term`` writes them as plain literals.
 
@@ -174,11 +194,12 @@ def rdf_term(view: SchemaView, slot: SlotDefinition, value: Any) -> URIRef | Lit
 
     An enum value is its permissible value's meaning IRI, or a literal of its text when it has none;
     a reference to another aggregate and a ``uri`` are IRIs; any other value is a literal of the
-    datatype of the slot's type, a plain literal for a string. The mapper writes values and the
-    listings match them through this one rule.
+    datatype of the slot's type, a plain literal for a string. A ``lang_string`` is its tagged
+    literal, unchanged. The mapper writes values and the listings match them through this one rule.
 
     Raises:
-        ValueError: ``value`` is not a permissible value of the slot's enum.
+        ValueError: ``value`` is not a permissible value of the slot's enum, or it is not a
+            language-tagged literal for a ``lang_string`` slot.
     """
     range_ = slot.range or str(view.schema.default_range)
     if range_ in view.all_enums():
@@ -190,6 +211,10 @@ def rdf_term(view: SchemaView, slot: SlotDefinition, value: Any) -> URIRef | Lit
         return URIRef(view.expand_curie(str(meaning))) if meaning else Literal(text)
     if holds_iri(view, slot):
         return URIRef(str(value))
+    if holds_lang_string(view, slot):
+        if not (isinstance(value, Literal) and value.language):
+            raise ValueError(f"{slot.name} takes a language-tagged literal, such as 'Dune'@en")
+        return value
     datatype = datatype_of(view, range_)
     return Literal(str(value)) if datatype == XSD.string else Literal(value, datatype=datatype)
 
