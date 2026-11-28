@@ -264,6 +264,11 @@ gates, the owner's instruction).
   `owner` argument; the import order is fixed), S7 (wire bodies as dicts: no model exists), S8
   (`core/domain` imports pydantic, as `SparqlTerm` and `RpModel` do; `make check-architecture`
   passes).
+- **D-18** Full gates of stage 2: `tests/feature/test_langstring.py` runs `rp-generate` for the two
+  generation-refusal scenarios, so it is the eleventh file of `TOOL_USERS` (as D-7); the tenancy
+  test that documented "the language is ignored" on a tagged `label` now asserts DEC-4's refusal;
+  `core/domain/lang_string` gets its row in the package layout table; the reviewed shape snapshot
+  gains `Book.titles` (`make refresh-snapshot`).
 - **D-10** GitNexus impact at stage start: `Documents._plain` CRITICAL (7 API write processes) and
   `Mapper._value` CRITICAL (decided, P-1); `rdf_term`, `typed_value`, `_bad_key_slot` LOW. PD-14
   and PD-15 name these spots; builders add a "left as it was" row for every other slot kind.

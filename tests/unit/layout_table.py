@@ -76,7 +76,15 @@ def _rows(theme: str, layer: str, *modules: str, created: tuple[str, ...] = ()) 
 # outside the themes; lead's decision D-8).
 LAYOUT: tuple[Move, ...] = (
     *_rows(
-        "core", "domain", "base", "exceptions", "media", "sparql", "sparql_parsing", "generated"
+        "core",
+        "domain",
+        "base",
+        "exceptions",
+        "lang_string",
+        "media",
+        "sparql",
+        "sparql_parsing",
+        "generated",
     ),
     *_rows("core", "services", "artifacts", "yaml_files", "telemetry"),
     *_rows("core", "adapters", "_http"),

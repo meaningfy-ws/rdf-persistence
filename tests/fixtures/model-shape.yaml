@@ -432,6 +432,10 @@
     required: false
     multivalued: false
     range: Shelf
+  - name: titles
+    required: false
+    multivalued: true
+    range: lang_string
   - name: workflow_status
     required: false
     multivalued: false
