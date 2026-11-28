@@ -11,11 +11,11 @@ follow. No test is moved or rewritten, so no lane loses coverage.
 
 ## 1. Stage 1: less waiting for tests
 
-- [ ] 1.1 Manifest rule (PD-1, DEC-1), unit, `tests/changed.py`: TC-1 first, failing. Add the
+- [x] 1.1 Manifest rule (PD-1, DEC-1), unit, `tests/changed.py`: TC-1 first, failing. Add the
   constant and the rule directly after the `NO_TEST_ROOTS` rule (PD-1); the hint names `make
   check-freshness`. Accept:
   TC-1 passes; the existing `test_changed.py` and `test_changed_tests.py` cases are unchanged.
-- [ ] 1.2 Seed cache (PD-2, PD-3, DEC-2 to DEC-4), unit,
+- [x] 1.2 Seed cache (PD-2, PD-3, DEC-2 to DEC-4), unit,
   `rdf_persistence/testkit/selection_data.py` and the `test-seed` recipe: TC-2, TC-3, TC-4 and
   TC-5 first, failing. Factor `check` to take a path; add `store` (called inside `swap`'s exclusive
   section on exit 0 with a commit, from the folded seed), `restore` (the `main` case `restore`,
@@ -30,7 +30,7 @@ follow. No test is moved or rewritten, so no lane loses coverage.
   first, failing (pytester). Accept: TC-6 passes; `make test-changed`, `make test-fast`,
   `make test-unit` and the refresh targets still run (they run under make); the public-surface
   snapshot gains the module (lead runs `make refresh-surface` if the snapshot test asks).
-- [ ] 1.4 Freshness shortcut (PD-5, DEC-7), lead first, then unit: the lead measures TC-8 on
+- [x] 1.4 Freshness shortcut (PD-5, DEC-7), lead first, then unit: the lead measures TC-8 on
   `develop` (ten narrow runs of one test file, idle and loaded, with and without
   `-p no:rdf_persistence_generation.testkit.freshness`, and the in-process check time). Below
   0.3 s saved per run: record the numbers in the change's `evidence/freshness.md` and close the
