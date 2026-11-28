@@ -21,7 +21,7 @@ commit body `Refs: collection-members-route <task> <PD>`. Builders never commit,
   the descendant, of two unrelated served classes is the first by schema name, of an unserved
   type raises `StoredDataInvalid`. Then `member_query` in
   `router.py` and `Documents.served_class`. Accept: both tables pass.
-- [ ] 1.3 Handler (PD-3, PD-6), after 1.2. Unit first, on the toy service and the fakes,
+- [x] 1.3 Handler (PD-3, PD-6), after 1.2. Unit first, on the toy service and the fakes,
   `tests/unit/api/test_collection_members_route.py`, with the route registered on `shelves` only
   (the worked example of design.md is the fixture: three nesting shelves, b1 to b5, a deleted b6,
   Bob without `read` on b3): one test per spec scenario of "The router serves a collection's
