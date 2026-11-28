@@ -614,7 +614,7 @@ def is_scoped(key: UniqueKey) -> bool:
     return annotation_text(key, RpAnnotation.RP_UNIQUE_SCOPE) is not None
 
 
-def _all_keys_of(view: SchemaView, range_: str) -> dict[str, UniqueKey]:
+def unique_keys_of(view: SchemaView, range_: str) -> dict[str, UniqueKey]:
     """The unique keys of a class and its ancestors by name; the nearest declaration of a name wins."""
     keys: dict[str, UniqueKey] = {}
     for name in view.class_ancestors(range_):
@@ -625,7 +625,7 @@ def _all_keys_of(view: SchemaView, range_: str) -> dict[str, UniqueKey]:
 
 def _keys_of(view: SchemaView, range_: str) -> dict[str, UniqueKey]:
     """The in-aggregate keys of a class and its ancestors; a key across aggregates is no validator or shape."""
-    return {name: key for name, key in _all_keys_of(view, range_).items() if not is_scoped(key)}
+    return {name: key for name, key in unique_keys_of(view, range_).items() if not is_scoped(key)}
 
 
 def in_system_database(view: SchemaView, cls: ClassDefinition) -> bool:
@@ -658,7 +658,7 @@ def aggregate_keys(view: SchemaView) -> list[AggregateKey]:
             key_counts_absent=key.consider_nulls_inequal is False,
         )
         for root in keyed_roots(view, list(view.all_classes().values()))
-        for key in _all_keys_of(view, root.name).values()
+        for key in unique_keys_of(view, root.name).values()
         if is_scoped(key)
     ]
     return sorted(keys, key=lambda key: (key.root_class, key.key_name))
