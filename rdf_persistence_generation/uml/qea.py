@@ -98,7 +98,7 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
     "t_xref": ("Client", "Name", "Description"),
     "t_diagramobjects": ("Diagram_ID", "Object_ID"),
     "t_diagramlinks": ("DiagramID", "ConnectorID", "Hidden"),
-    "t_diagram": ("Diagram_ID", "Name", "Package_ID", "Diagram_Type"),
+    "t_diagram": ("Diagram_ID", "Name", "Package_ID", "Diagram_Type", "ParentID"),
     "t_connectortag": ("ElementID", "Property", "VALUE", "NOTES"),
     "t_operation": ("Object_ID",),
 }
@@ -110,6 +110,9 @@ OBJECT_TYPE = "Object"  # an instance of a drawn class: read as a UmlObject, nev
 STATE_TYPE = "State"
 STATE_NODE_TYPE = "StateNode"
 STATE_TYPES = frozenset({STATE_TYPE, STATE_NODE_TYPE})
+STATE_MACHINE_TYPE = (
+    "StateMachine"  # owns a Statechart diagram and carries the workflow's tags (D-1)
+)
 INITIAL_NODE_TYPE = 3  # the `NType` EA gives an Initial node
 STATE_FLOW_TYPE = "StateFlow"
 STATECHART_TYPE = "Statechart"
@@ -292,7 +295,7 @@ def _package_objects(
 
 def _unexpected(rows: Iterable[sqlite3.Row]) -> list[sqlite3.Row]:
     """Rows whose object type is neither converted nor drawing furniture."""
-    known = CONVERTED_TYPES | IGNORED_TYPES | STATE_TYPES | {OBJECT_TYPE}
+    known = CONVERTED_TYPES | IGNORED_TYPES | STATE_TYPES | {OBJECT_TYPE, STATE_MACHINE_TYPE}
     return [row for row in rows if row["Object_Type"] not in known]
 
 
@@ -780,7 +783,9 @@ class _StateMachines:
         self.reading = reading
 
     def read(self) -> tuple[list[UmlStateNode], list[UmlStateFlow], list[UmlStatechart]]:
-        return self._nodes(), self._flows(), self._charts()
+        nodes, flows, charts = self._nodes(), self._flows(), self._charts()
+        self._machines()
+        return nodes, flows, charts
 
     def _nodes(self) -> list[UmlStateNode]:
         select = self.reading._select
@@ -788,7 +793,8 @@ class _StateMachines:
         nodes = []
         for row in sorted(self.reading.state_rows, key=lambda r: (r["Name"] or "", r["Object_ID"])):
             name = row["Name"] or ""
-            if _integer(row["ParentID"]):
+            parent = _integer(row["ParentID"])
+            if parent and self.reading.object_types.get(parent) != STATE_MACHINE_TYPE:
                 self.reading.problems.append(_no_rule(name, "substate"))
             if row["Object_ID"] in with_operations:
                 self.reading.problems.append(
@@ -866,23 +872,86 @@ class _StateMachines:
             )
         return {key: sorted(tags, key=lambda tag: tag.name) for key, tags in by_connector.items()}
 
-    def _charts(self) -> list[UmlStatechart]:
-        reading = self.reading
+    def _placed(self) -> dict[int, set[int]]:
+        """The converted state objects each diagram shows: diagram id -> object ids."""
         placed: dict[int, set[int]] = defaultdict(set)
-        for row in reading._select("t_diagramobjects"):
-            if row["Object_ID"] in reading.state_ids:
+        for row in self.reading._select("t_diagramobjects"):
+            if row["Object_ID"] in self.reading.state_ids:
                 placed[row["Diagram_ID"]].add(row["Object_ID"])
+        return placed
+
+    def _chart_rows(self, placed: Mapping[int, set[int]]) -> list[sqlite3.Row]:
+        """The workflow diagrams: Statechart diagrams that show a converted state, wherever they sit."""
         rows = [
             row
-            for row in reading._select("t_diagram")
-            if row["Diagram_Type"] == STATECHART_TYPE and placed[row["Diagram_ID"]]
-        ]  # a workflow is a diagram that shows a converted state node, wherever it sits
-        return [
-            UmlStatechart(
-                diagram_id=row["Diagram_ID"],
-                uml_name=row["Name"] or "",
-                package_path=reading.paths[row["Package_ID"]],
-                node_ids=sorted(placed[row["Diagram_ID"]]),
-            )
-            for row in sorted(rows, key=lambda r: (r["Name"] or "", r["Diagram_ID"]))
+            for row in self.reading._select("t_diagram")
+            if row["Diagram_Type"] == STATECHART_TYPE and placed.get(row["Diagram_ID"])
         ]
+        return sorted(rows, key=lambda r: (r["Name"] or "", r["Diagram_ID"]))
+
+    def _machine_of(self, row: sqlite3.Row) -> sqlite3.Row | None:
+        """The StateMachine that owns the diagram, if its parent is one."""
+        owner = self.reading.object_rows.get(_integer(row["ParentID"]) or 0)
+        return owner if owner is not None and owner["Object_Type"] == STATE_MACHINE_TYPE else None
+
+    def _charts(self) -> list[UmlStatechart]:
+        reading = self.reading
+        placed = self._placed()
+        charts = []
+        for row in self._chart_rows(placed):
+            machine = self._machine_of(row)
+            charts.append(
+                UmlStatechart(
+                    diagram_id=row["Diagram_ID"],
+                    uml_name=row["Name"] or "",
+                    package_path=reading.paths[row["Package_ID"]],
+                    node_ids=sorted(placed[row["Diagram_ID"]]),
+                    machine_name=(machine["Name"] or "") if machine is not None else None,
+                    uml_tagged_values=self._machine_tags(machine) if machine is not None else [],
+                )
+            )
+        return charts
+
+    def _machine_tags(self, machine: sqlite3.Row) -> list[UmlTaggedValue]:
+        tags = [
+            UmlTaggedValue(
+                owner_id=row["Object_ID"],
+                name=row["Property"] or "",
+                tag_value=_tag_text(row["Value"], row["Notes"]),
+            )
+            for row in self.reading._select("t_objectproperties")
+            if row["Object_ID"] == machine["Object_ID"]
+        ]
+        return sorted(tags, key=lambda tag: tag.name)
+
+    def _machines(self) -> None:
+        """Refuse, as ``no_rule``, a StateMachine that is not the sound shape of D-1 (DEC-5)."""
+        owned = self._owned_diagrams()
+        in_subtree = [
+            row
+            for row in _of_types(self.reading.object_rows.values(), (STATE_MACHINE_TYPE,))
+            if row["Package_ID"] in self.reading.package_ids
+        ]
+        for machine in sorted(in_subtree, key=lambda r: (r["Name"] or "", r["Object_ID"])):
+            self.reading.problems += self._machine_problems(machine, owned[machine["Object_ID"]])
+
+    def _owned_diagrams(self) -> dict[int, list[str]]:
+        """The names of the workflow diagrams each StateMachine owns: machine id -> names."""
+        owned: dict[int, list[str]] = defaultdict(list)
+        for row in self._chart_rows(self._placed()):
+            machine = self._machine_of(row)
+            if machine is not None:
+                owned[machine["Object_ID"]].append(row["Name"] or "")
+        return owned
+
+    @staticmethod
+    def _machine_problems(machine: sqlite3.Row, names: list[str]) -> list[CheckProblem]:
+        name = machine["Name"] or ""
+        what = []
+        if _integer(machine["ParentID"]):
+            what.append("StateMachine inside another element")
+        if not names:
+            what.append("StateMachine owning no Statechart diagram of the converted states")
+        elif len(names) > 1:
+            what.append(f"StateMachine owning the diagrams {', '.join(names)}")
+        return [_no_rule(name, text) for text in what]
