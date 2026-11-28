@@ -155,3 +155,19 @@ The conversion is a pure function of the `.qea`: rerunning it gives the same fil
 
 None. Q-1 to Q-4 in `inputs/qa.md` were answered by the developer on 2026-11-28 as recommended
 (DEC-1, DEC-4, DEC-5, DEC-6).
+
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), shown to the developer at the end.
+
+- <a id="d-6"></a>**D-6 Probe result** (2026-11-28): `evidence/probe.md`; EA stores the machine as
+  D-1 assumes, D-1 stands and the EPIC is unchanged. The builder's `state_machine` row copies the
+  probe: `Object_Type 'StateMachine'`, `ParentID 0`, the machine not placed on its diagram; the
+  diagram keeps its `Package_ID` and gains `ParentID`.
+- <a id="d-7"></a>**D-7 Tools in this stage**: Serena's active project is the main checkout and no
+  tool in reach activates the worktree, so nobody uses Serena here (P-0017). Builders read and
+  edit with Read, Edit and `ast-grep`, every path absolute under the worktree.
+- <a id="d-8"></a>**D-8 Task 1.4 by the lead**: a two-line rename with no new test (light chore);
+  `make refresh-surface` showed no change (the surface file tracks package exports only).
+- <a id="d-9"></a>**D-9 Order**: 1.3 (tests) and 1.7 (docs) in parallel, then 1.5 (reader), then
+  1.6 (PD-5); each builder its own task, the lead commits after each.
