@@ -192,7 +192,9 @@ into the decisions above (probes in `temp/attack/`).
 
 ## Delivery decisions
 
-Taken by the lead during delivery (R-0007), for the owner to validate at the end.
+Taken by the lead during delivery (R-0007), for the owner to validate at the end. D-1 to D-8
+accepted by the owner, 2026-11-28 ("accept"); stage 1 merged as #474 (admin merge on the local
+gates, the owner's instruction).
 
 **Stage 1**
 - **D-1** (1.3) An OpenAPI property rewritten to `{"type": "string"}` keeps its `title` and
@@ -225,3 +227,14 @@ Taken by the lead during delivery (R-0007), for the owner to validate at the end
   Under the floor: F-1 (accepted and refused rows in two tests; the 422 mapping is the
   entrypoint's, tested there), F-3 (D-1's kept title and derived decimal types untested), F-6
   (`_hidden_properties` computed twice), F-8 (Examples table alignment in a signed-off feature).
+
+**Stage 2**
+- **D-9** (2.0) `lang_string`'s `uri` is the full IRI `http://www.w3.org/1999/02/22-rdf-syntax-ns#langString`,
+  not PD-11's `rdf:langString`: the metamodel binds no `rdf` prefix, and adding one adds a prefix to
+  every converted model and context. Code compares the expanded IRI with rdflib's `RDF.langString`.
+  The tag pattern is public, `LANGUAGE_TAG`, in `core/domain/lang_string.py`.
+- **D-10** GitNexus impact at stage start: `Documents._plain` CRITICAL (7 API write processes) and
+  `Mapper._value` CRITICAL (decided, P-1); `rdf_term`, `typed_value`, `_bad_key_slot` LOW. PD-14
+  and PD-15 name these spots; builders add a "left as it was" row for every other slot kind.
+- **D-11** Builders share this worktree with the freshness flag (D-6); the lead regenerates (2.5) and
+  runs the gates.

@@ -17,6 +17,19 @@ imports:
 annotations:
   python_package: rdf_persistence.core.domain.generated
 
+types:
+  lang_string:
+    title: Language string
+    description: >-
+      A string with its language tag (`rdf:langString`): an rdflib `Literal` with a language in Python,
+      a value object `{"@value": ..., "@language": ...}` in JSON. The tag is kept as written.
+    typeof: string
+    repr: LangString
+    # The full IRI: the metamodel binds no `rdf` prefix, and one would add a prefix everywhere.
+    uri: http://www.w3.org/1999/02/22-rdf-syntax-ns#langString
+    annotations:
+      python_import: rdf_persistence.core.domain.lang_string
+
 classes:
   AggregateRoot:
     title: Aggregate root
