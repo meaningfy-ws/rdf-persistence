@@ -140,15 +140,15 @@ One stage, one PR, as shaped. The PR number is filled in at merge.
 
 | Item | Delivered as | PR | Differs from the shape |
 |---|---|---|---|
-| DEC-1 | `identity` optional in `ServiceKit` and `install_service`; `NoIdentity` (six methods raising `IdentityNotWired`, message naming the method) in `access/services/identity.py`; `IdentityNotWired` in `core/domain/exceptions.py` with an `INTERNAL_ERROR` row in `ERROR_KINDS`; both exported | #TBD | No. The default is applied by the private `_identity_or_none_wired` |
-| DEC-2 | `ServiceKit.authorise(checked, iri, action)`, synchronous, no store read, `AccessRules.require` then `Gate.authorised` | #TBD | No |
-| DEC-3 | `authorise` raises `ValueError` naming `require_application` when `checked.caller_access.tenant` is the application | #TBD | No |
-| DEC-4 | `workflows: Sequence[Path] \| Workflows` in both signatures; a given `Workflows` goes through the new `Workflows.require_consistent(view, rules)` and is kept as `kit.workflows`; `InvalidWorkflow` names the role or the class | #TBD | No. `require_consistent` is public, and the kit reaches it through the private `_workflows_of`. `Workflows` also keeps its labels and places to re-run the check |
-| DEC-5 | `service_view` exported from `rdf_persistence`, with its warning kept in the how-to | #TBD | No |
-| DEC-6 | One stage, one PR, three task groups plus a group D for features and docs | #TBD | Delivered as five commits; the code of groups A to C is in one (D-8) |
-| #410 | A worker kit builds with no identity; `kit.identity` is a `NoIdentity` | #TBD | No |
-| #414 | `kit.authorise` on a further aggregate of the tenant | #TBD | No |
-| #477 | A given `Workflows` is re-checked and shared with the kit | #TBD | No |
+| DEC-1 | `identity` optional in `ServiceKit` and `install_service`; `NoIdentity` (six methods raising `IdentityNotWired`, message naming the method) in `access/services/identity.py`; `IdentityNotWired` in `core/domain/exceptions.py` with an `INTERNAL_ERROR` row in `ERROR_KINDS`; both exported | #499 | No. The default is applied by the private `_identity_or_none_wired` |
+| DEC-2 | `ServiceKit.authorise(checked, iri, action)`, synchronous, no store read, `AccessRules.require` then `Gate.authorised` | #499 | No |
+| DEC-3 | `authorise` raises `ValueError` naming `require_application` when `checked.caller_access.tenant` is the application | #499 | No |
+| DEC-4 | `workflows: Sequence[Path] \| Workflows` in both signatures; a given `Workflows` goes through the new `Workflows.require_consistent(view, rules)` and is kept as `kit.workflows`; `InvalidWorkflow` names the role or the class | #499 | No. `require_consistent` is public, and the kit reaches it through the private `_workflows_of`. `Workflows` also keeps its labels and places to re-run the check |
+| DEC-5 | `service_view` exported from `rdf_persistence`, with its warning kept in the how-to | #499 | No |
+| DEC-6 | One stage, one PR, three task groups plus a group D for features and docs | #499 | Delivered as five commits; the code of groups A to C is in one (D-8) |
+| #410 | A worker kit builds with no identity; `kit.identity` is a `NoIdentity` | #499 | No |
+| #414 | `kit.authorise` on a further aggregate of the tenant | #499 | No |
+| #477 | A given `Workflows` is re-checked and shared with the kit | #499 | No |
 
 Beyond the shape:
 
