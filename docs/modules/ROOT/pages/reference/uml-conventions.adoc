@@ -1135,6 +1135,11 @@ prefix (`loan`) gets the IRI `schema_base` + `workflows/loan`, and one `derived-
 says so. Choose the name before the first data is stored: renaming the diagram to a prefixed name
 later changes the workflow's IRI, which stored data refers to. The name follows the toolkit's name
 pattern: a lower-case letter, then lower-case letters, digits and `-` (`loan`, `loan-review`).
+* *The machine.* A _StateMachine_ element that owns the Statechart diagram carries the workflow's own
+tags (the second table below). A diagram owned by no machine is not assignable and converts as
+before. A machine of the converted packages that owns no Statechart diagram the converter reads, or
+owns two, or sits inside another element, is refused, not ignored (<<fails>>). The states may sit in
+the package or under the machine; a state under the machine is not a substate.
 * *The states.* One _State_ element for each state, named as the state is called, placed on the
 diagram. A state sits on exactly one Statechart diagram. A substate, a state with entry, do or exit
 behaviour, a final node or any other pseudostate is refused, not ignored.
@@ -1160,6 +1165,20 @@ order).
 |`comment_required`
 |Optional, `true` or `false`, written exactly so. A transition that needs a comment from whoever
 takes it.
+
+|`clears_assignees`
+|Optional, `true` or `false`, written exactly so. A transition that removes every assignee of the
+aggregate as it moves it. Only on an assignable workflow: on any other the run fails (<<fails>>).
+|===
+
+[cols="1,4",options="header"]
+|===
+|Tagged value of the StateMachine |Value
+
+|`assignable`
+|Optional, `true` or `false`, written exactly so; absent means `false`. `true` when the aggregates
+under the workflow may have assignees (xref:howto/workflow.adoc#assign-the-work[the how-to]). A
+`false` value is left out of the file.
 |===
 
 The converter asks the toolkit's own `Workflow` to judge the result, so the name pattern and the
@@ -1174,15 +1193,16 @@ so the folder may hold other files; they are kept.
 ....
 stateDiagram-v2
   [*] --> requested
-  requested --> approved : roles = librarian
-  requested --> refused : roles = librarian, comment_required = true
+  requested --> approved : roles = librarian, clears_assignees = false
+  requested --> refused : roles = librarian, comment_required = true, clears_assignees = true
   approved --> returned : roles = librarian, reader
   refused --> requested : roles = reader
 ....
 
 The diagram is named `lib:loan`, `lib` standing for `https://example.org/ns/library/`, and the
-roles `librarian` and `reader` are drawn as in <<roles>>. The label of an arrow lists the tagged
-values of the StateFlow. The file it becomes:
+roles `librarian` and `reader` are drawn as in <<roles>>. The diagram is owned by the StateMachine
+`Loan`, tagged `assignable = true`. The label of an arrow lists the tagged values of the StateFlow.
+The file it becomes:
 
 [source,yaml]
 ----
@@ -1214,7 +1234,13 @@ workflow_transitions:
   transition_roles:
   - librarian
   comment_required: true
+  clears_assignees: true
+assignable: true
 ----
+
+Without the machine, the same flows fail: `[workflow_definition] lib:loan: transition requested ->
+refused sets clears_assignees, but the workflow is not assignable (set assignable: true)`. A
+transition tagged `clears_assignees = false`, like `requested -> approved`, writes no key.
 
 A diagram that the toolkit would refuse stops the run, naming the element (<<fails>>). As for the
 roles, the converter then loads each staged file with the toolkit's `load_workflow`; if that
@@ -1266,6 +1292,21 @@ it, or one whose flow carries a tagged value (`[workflow_initial] <diagram>: ...
 substate, a final node or another pseudostate, or a state with entry, do or exit behaviour
 (`[no_rule] <node>: ...`)
 |Place each state on exactly one diagram. Draw only States and one Initial node, flat.
+
+|A tag on the StateMachine that is not `true` or `false`, not `assignable`, or given twice
+(`[workflow_definition] <diagram>: state machine Loan: assignable: 'yes' is not true or false`;
+`tagged value asignable is not assignable`; `a tagged value is given twice`)
+|Tag the machine with `assignable` once, `true` or `false` (<<workflows>>).
+
+|A StateMachine in the converted packages that owns no Statechart diagram the converter reads, owns
+two, or sits inside another element (`[no_rule] <machine>: ...`)
+|Let each machine own exactly one Statechart diagram, and draw the machine in a package, not inside
+another element (<<workflows>>).
+
+|A transition tagged `clears_assignees = true` on a workflow that is not assignable
+(`[workflow_definition] lib:loan: transition requested -> refused sets clears_assignees, but the
+workflow is not assignable (set assignable: true)`)
+|Tag the StateMachine `assignable = true`, or drop the `clears_assignees` tag (<<workflows>>).
 
 |A transition that has no `roles`, names a role no role definition draws, has a tag other than
 `roles` and `comment_required`, a `comment_required` that is not `true` or `false`,

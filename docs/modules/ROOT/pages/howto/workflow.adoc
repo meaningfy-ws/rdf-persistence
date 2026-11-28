@@ -51,6 +51,8 @@ workflow_transitions:
 |`clears_assignees` |`true` when the transition removes every assignee; only on an assignable workflow, else the file is refused; `false` when left out.
 |===
 
+To draw `assignable` and `clears_assignees` in EA instead of writing the file, see xref:reference/uml-conventions.adoc#workflows[the UML conventions].
+
 The IRI of a state is the workflow's `id`, a slash and the state's name:
 `https://example.org/ns/library/workflows/review/draft`. This IRI is what an aggregate stores as
 its state, in `adms:status`; a transition's `to` and the arguments of the calls below are the

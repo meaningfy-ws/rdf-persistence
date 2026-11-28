@@ -2,7 +2,8 @@
 
 A diagram names the workflow (a CURIE gives its IRI, a plain name derives one), its State nodes are the states,
 the one flow leaving the Initial node names the initial state, and every other flow is a transition tagged with
-``roles`` and, optionally, ``comment_required``. The patterns of the names are the library's (F-5), never a copy.
+``roles`` and, optionally, ``comment_required`` and ``clears_assignees``. The EA ``StateMachine`` that owns the
+diagram carries the workflow's own tag, ``assignable``; a diagram with no machine is not assignable. The patterns of the names are the library's (F-5), never a copy.
 """
 
 from collections import defaultdict
