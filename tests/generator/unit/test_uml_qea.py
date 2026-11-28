@@ -893,19 +893,33 @@ def test_a_boundary_of_a_converted_package_is_read_by_name_and_package(tmp_path,
 INITIAL_NTYPE = 3
 
 
-def build_loan(tmp_path: Path) -> tuple[QeaBuilder, dict[str, int]]:
-    """The library with a Statechart ``loan``: Initial, two States, two StateFlows."""
+def build_loan(
+    tmp_path: Path,
+    machine: dict[str, str] | None = None,
+    children: bool = False,
+) -> tuple[QeaBuilder, dict[str, int]]:
+    """The library with a Statechart ``loan``: Initial, two States, two StateFlows.
+
+    With ``machine`` (its tags by name) a ``StateMachine`` ``Loan`` owns the diagram; with ``children``
+    the states are drawn as its children, else they sit in the package (evidence/probe.md).
+    """
     builder, ids = build_library(tmp_path)
     lib = ids["library"]
-    ids["start"] = builder.state(lib, "Start", ntype=INITIAL_NTYPE)
-    ids["requested"] = builder.state(lib, "requested", note="Asked for.")
-    ids["approved"] = builder.state(lib, "approved")
+    owner = 0
+    if machine is not None:
+        owner = ids["machine"] = builder.state_machine("Loan", lib)
+        for name, value in machine.items():
+            builder.tag(owner, name, value)
+    parent = owner if children else 0
+    ids["start"] = builder.state(lib, "Start", ntype=INITIAL_NTYPE, parent=parent)
+    ids["requested"] = builder.state(lib, "requested", note="Asked for.", parent=parent)
+    ids["approved"] = builder.state(lib, "approved", parent=parent)
     ids["first"] = builder.state_flow(ids["start"], ids["requested"])
     ids["second"] = builder.state_flow(
         ids["requested"], ids["approved"], tags={"roles": "librarian", "comment_required": "true"}
     )
     ids["chart"] = builder.statechart(
-        "loan", lib, [ids["start"], ids["requested"], ids["approved"]]
+        "loan", lib, [ids["start"], ids["requested"], ids["approved"]], parent=owner
     )
     return builder, ids
 
@@ -1039,6 +1053,136 @@ def test_a_substate_is_a_no_rule_problem(tmp_path):
     assert as_problems(read(builder)) == ["[no_rule] inner: substate: no rule converts it"], (
         "a state with a ParentID is a problem naming it"
     )
+
+
+# --- the StateMachine that owns a Statechart (D-1, DEC-5) ---------------------------------------------
+
+
+def test_a_machine_owning_a_statechart_gives_its_name_and_its_tags_sorted(tmp_path):
+    builder, ids = build_loan(tmp_path, machine={"zeta": "1", "assignable": "true"})
+    (chart,) = as_model(read(builder)).uml_statecharts
+    assert chart.machine_name == "Loan", "the chart names the machine that owns it"
+    assert [(t.owner_id, t.name, t.tag_value) for t in chart.uml_tagged_values or []] == [
+        (ids["machine"], "assignable", "true"),
+        (ids["machine"], "zeta", "1"),
+    ], "its tags are the machine's t_objectproperties rows, sorted by name"
+
+
+def test_a_machine_in_a_sibling_package_still_gives_its_name_and_tags(tmp_path):
+    builder, ids = build_library(tmp_path)
+    requested = builder.state(ids["library"], "requested")
+    machine = builder.state_machine("Loan", ids["other"])
+    builder.tag(machine, "assignable", "true")
+    builder.statechart("loan", ids["other"], [requested], parent=machine)
+    (chart,) = as_model(read(builder)).uml_statecharts
+    assert (chart.machine_name, [t.name for t in chart.uml_tagged_values or []]) == (
+        "Loan",
+        ["assignable"],
+    ), "the machine is read wherever it sits, as the diagram is"
+
+
+def test_a_statechart_owned_by_no_machine_has_no_machine_name_and_no_tags(tmp_path):
+    builder, _ = build_loan(tmp_path)
+    (chart,) = as_model(read(builder)).uml_statecharts
+    assert chart.machine_name is None, "no machine, no name"
+    assert not chart.uml_tagged_values, "no machine, no tags"
+
+
+def test_a_machine_tagged_with_nothing_gives_its_name_and_no_tags(tmp_path):
+    builder, _ = build_loan(tmp_path, machine={})
+    (chart,) = as_model(read(builder)).uml_statecharts
+    assert chart.machine_name == "Loan", "the machine is named though untagged"
+    assert not chart.uml_tagged_values, "an untagged machine has no tags"
+
+
+@pytest.mark.parametrize(
+    ("under", "expected"),
+    [
+        ("the machine", []),
+        ("a state", ["[no_rule] inner: substate: no rule converts it"]),
+    ],
+)
+def test_a_state_under_the_machine_is_not_a_substate_but_under_a_state_it_is(
+    tmp_path, under, expected
+):
+    builder, ids = build_loan(tmp_path, machine={}, children=True)
+    parent = ids["machine"] if under == "the machine" else ids["requested"]
+    builder.state(ids["library"], "inner", parent=parent)
+    result = read(builder)
+    problems = [] if isinstance(result, UmlModel) else as_problems(result)
+    assert problems == expected, f"a state under {under}"
+
+
+def test_the_states_drawn_as_children_of_the_machine_are_still_the_charts_nodes(tmp_path):
+    builder, ids = build_loan(tmp_path, machine={}, children=True)
+    (chart,) = as_model(read(builder)).uml_statecharts
+    assert chart.node_ids == sorted([ids["start"], ids["requested"], ids["approved"]]), (
+        "the diagram still shows the states, whoever their parent is"
+    )
+
+
+def _machine_owning_no_chart(builder, ids):
+    builder.state_machine("Loan", ids["library"])
+
+
+def _machine_owning_two_charts(builder, ids):
+    machine = builder.state_machine("Loan", ids["library"])
+    builder.statechart("a-loan", ids["library"], [ids["requested"]], parent=machine)
+    builder.statechart("b-loan", ids["library"], [ids["approved"]], parent=machine)
+
+
+def _machine_inside_a_state(builder, ids):
+    machine = builder.state_machine("Loan", ids["library"], parent=ids["requested"])
+    builder.statechart("a-loan", ids["library"], [ids["requested"]], parent=machine)
+
+
+def _machine_owning_a_chart_and_a_class_diagram(builder, ids):
+    machine = builder.state_machine("Loan", ids["library"])
+    builder.statechart("a-loan", ids["library"], [ids["requested"]], parent=machine)
+    builder.diagram("class view", ids["library"], "Logical", [ids["book"]], parent=machine)
+
+
+def _machine_of_another_package_owning_nothing(builder, ids):
+    builder.state_machine("Loan", ids["other"])
+
+
+@pytest.mark.parametrize(
+    ("draw", "expected"),
+    [
+        pytest.param(
+            _machine_owning_no_chart,
+            [
+                "[no_rule] Loan: StateMachine owning no Statechart diagram of the converted states: "
+                "no rule converts it"
+            ],
+            id="owning no diagram",
+        ),
+        pytest.param(
+            _machine_owning_two_charts,
+            [
+                "[no_rule] Loan: StateMachine owning the diagrams a-loan, b-loan: no rule converts it"
+            ],
+            id="owning two diagrams",
+        ),
+        pytest.param(
+            _machine_inside_a_state,
+            ["[no_rule] Loan: StateMachine inside another element: no rule converts it"],
+            id="inside another element",
+        ),
+        pytest.param(
+            _machine_owning_a_chart_and_a_class_diagram, [], id="a class diagram is not counted"
+        ),
+        pytest.param(
+            _machine_of_another_package_owning_nothing, [], id="outside the converted packages"
+        ),
+    ],
+)
+def test_a_misdrawn_machine_is_a_no_rule_problem_and_a_sound_one_is_not(tmp_path, draw, expected):
+    builder, ids = build_loan(tmp_path)
+    draw(builder, ids)
+    result = read(builder)
+    problems = [] if isinstance(result, UmlModel) else as_problems(result)
+    assert problems == expected, "the machine's problem line, or none"
 
 
 def test_a_state_owning_operations_is_a_no_rule_problem(tmp_path):

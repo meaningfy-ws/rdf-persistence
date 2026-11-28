@@ -86,6 +86,58 @@ def test_a_curie_name_gives_the_expanded_iri_and_the_local_name() -> None:
     )
 
 
+def test_the_assignee_example_is_the_file_it_yields() -> None:
+    """The worked example of the design: the machine ``Loan`` tagged, one transition clearing, one not."""
+    nodes = (
+        initial(INITIAL),
+        state(REQUESTED, "requested"),
+        state(APPROVED, "approved"),
+        state(53, "refused"),
+    )
+    flows = (
+        state_flow(100, INITIAL, REQUESTED),
+        state_flow(101, REQUESTED, APPROVED, roles="librarian", clears_assignees="false"),
+        state_flow(
+            102,
+            REQUESTED,
+            53,
+            roles="librarian",
+            comment_required="true",
+            clears_assignees="true",
+        ),
+    )
+    chart = statechart(
+        CHART,
+        "lib:loan",
+        *(each.object_id for each in nodes),
+        machine="Loan",
+        machine_tags=(("assignable", "true"),),
+    )
+    out = run(_uml(nodes, flows, (chart,)), **OVERRIDES)
+    assert out.problems == [], out.problem_texts()
+    assert out.files["workflows/loan.workflow.yaml"] == (
+        f"id: {LIBRARY}loan\n"
+        "workflow_name: loan\n"
+        "workflow_states:\n"
+        "- approved\n"
+        "- refused\n"
+        "- requested\n"
+        "initial_state: requested\n"
+        "workflow_transitions:\n"
+        "- from_state: requested\n"
+        "  to_state: approved\n"
+        "  transition_roles:\n"
+        "  - librarian\n"
+        "- from_state: requested\n"
+        "  to_state: refused\n"
+        "  transition_roles:\n"
+        "  - librarian\n"
+        "  comment_required: true\n"
+        "  clears_assignees: true\n"
+        "assignable: true\n"
+    ), "the keys in the library's field order, assignable last, a false value left out"
+
+
 def test_the_design_example_is_the_workflow_it_yields() -> None:
     nodes = (
         initial(INITIAL),

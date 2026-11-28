@@ -252,11 +252,25 @@ def state_flow(connector_id: int, source: int, target: int, **tags: str) -> UmlS
 
 
 def statechart(
-    diagram_id: int, name: str, *node_ids: int, package: str = "model/library"
+    diagram_id: int,
+    name: str,
+    *node_ids: int,
+    package: str = "model/library",
+    machine: str | None = None,
+    machine_id: int = 80,
+    machine_tags: tuple[tuple[str, str], ...] = (),
 ) -> UmlStatechart:
-    """A Statechart diagram with the state nodes placed on it."""
+    """A Statechart diagram with the state nodes placed on it, and the machine that owns it, if any.
+
+    ``machine_tags`` are the machine's tagged values as ``(name, value)``, in the order written.
+    """
     return UmlStatechart(
-        diagram_id=diagram_id, uml_name=name, package_path=package, node_ids=list(node_ids)
+        diagram_id=diagram_id,
+        uml_name=name,
+        package_path=package,
+        node_ids=list(node_ids),
+        machine_name=machine,
+        uml_tagged_values=[tag(machine_id, key, value) for key, value in machine_tags],
     )
 
 

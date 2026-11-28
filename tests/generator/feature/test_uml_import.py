@@ -9,6 +9,7 @@ import re
 import shutil
 import sqlite3
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
@@ -44,6 +45,17 @@ GOLDEN = Path(__file__).parents[1] / "fixtures" / "uml" / "golden" / "stage1"
 NONE = "none"
 
 
+@dataclass
+class LoanDrawing:
+    """What the Givens of a workflow scenario say about the loan diagram, drawn once the Given is whole."""
+
+    machine: bool = False  # a StateMachine owns the diagram
+    machine_tags: list[tuple[str, str]] = field(default_factory=list)
+    refusal_tags: list[tuple[str, str]] = field(default_factory=list)  # besides its roles
+    children: bool = False  # the states are drawn as children of the machine
+    stray: str | None = None  # the shape of a second, misdrawn machine
+
+
 class World:
     """What one scenario has built and seen so far."""
 
@@ -56,6 +68,7 @@ class World:
         self.qea: Path | None = None
         self.code: int | None = None
         self.workflow: Workflow | None = None
+        self.loan = LoanDrawing()
         self.capsys = capsys
         self.stderr: str | None = None
         self.stdout = ""  # what a check printed
@@ -801,6 +814,81 @@ def _loan_with_undefined_role(
     _draw_loan(world, chart, [(source, target, {name: value}), *others])
 
 
+STRAY_MACHINE = "Stray"
+SHAPES = (
+    "owns no Statechart diagram",
+    "owns two Statechart diagrams",
+    "sits inside another element",
+)
+
+
+def _draw_assignee_loan(world: World) -> None:
+    """The loan diagram as the scenario's Givens left ``world.loan``: its machine, its tags, its states."""
+    loan, builder = world.loan, world.builder
+    _role_object(world, "librarian", "librarian", "tenant", "read,modify")
+    _role_object(world, "reader", "reader", "tenant", "read")
+    owner = 0
+    if loan.machine or loan.stray in SHAPES[1:]:
+        owner = builder.state_machine(STRAY_MACHINE if loan.stray else "Loan", world.library)
+    parent = owner if loan.children else 0
+    nodes = {"initial": builder.state(world.library, "initial", ntype=3, parent=parent)}
+    for name in ("requested", "approved", "refused"):
+        nodes[name] = builder.state(world.library, name, parent=parent)
+    if loan.stray == SHAPES[2]:
+        owner = builder.state_machine(STRAY_MACHINE, world.library, parent=nodes["requested"])
+    builder.state_flow(nodes["initial"], nodes["requested"])
+    builder.state_flow(nodes["requested"], nodes["approved"], {"roles": "librarian"})
+    refusal = builder.state_flow(nodes["requested"], nodes["refused"], {"roles": "librarian"})
+    for name, value in loan.refusal_tags:
+        builder.connector_tag(refusal, name, value)
+    for name, value in loan.machine_tags:
+        builder.tag(owner, name, value)
+    builder.statechart("lib:loan", world.library, nodes.values(), parent=owner)
+    if loan.stray == SHAPES[0]:
+        builder.state_machine(STRAY_MACHINE, world.library)
+    if loan.stray == SHAPES[1]:
+        builder.statechart("lib:copy", world.library, nodes.values(), parent=owner)
+
+
+@given("the loan workflow drawn as a Statechart diagram with the roles librarian and reader")
+def _loan_drawn(world: World) -> None:
+    world.drawn.append(lambda: _draw_assignee_loan(world))
+
+
+@given(
+    parsers.re(
+        r"the (?P<element>diagram's state machine|diagram state machine|refusal transition) "
+        r'tagged (?P<name>[a-z ]+?)(?: "(?P<value>[^"]*)"| (?P<twice>twice))$'
+    )
+)
+def _tagged(world: World, element: str, name: str, value: str | None, twice: str | None) -> None:
+    """A tag on the machine or on the refusal transition; an empty value is no tag, ``twice`` gives it twice."""
+    tags = [(name.replace(" ", "_"), value)] if value else []
+    if twice:
+        tags = [(name.replace(" ", "_"), "true")] * 2
+    if element.startswith("diagram"):
+        world.loan.machine = True
+        world.loan.machine_tags += tags
+    else:
+        world.loan.refusal_tags += tags
+
+
+@given("the diagram owned by no state machine")
+def _owned_by_none(world: World) -> None:
+    world.loan.machine = False
+
+
+@given("the diagram's states drawn as children of the state machine")
+def _states_under_machine(world: World) -> None:
+    world.loan.children = True
+
+
+@given(parsers.parse("a state machine in the converted packages that {shape}"))
+def _stray_machine(world: World, shape: str) -> None:
+    assert shape in SHAPES, f"a shape the scenario knows: {shape}"
+    world.loan.stray = shape
+
+
 @given(parsers.parse('a shelf root tagged "{written}" whose only part role points at the shelf'))
 def _shelf_of_shelves(world: World, written: str) -> None:
     name, value = written.split("=", 1)
@@ -1305,6 +1393,7 @@ NAMED = {
     'the composition and "own graph"': ["ShelfCount -> CountReport", "own graph"],
     "the reader's slot, the book and the shelf": ["Reader.borrows", "Book", "Shelf"],
     "the object, RoleDefinition and Book": ["librarian", "RoleDefinition", "Book"],
+    "the state machine": ["Stray"],
 }
 
 
@@ -1550,6 +1639,72 @@ def _workflow_transitions(world: World) -> None:
 @then(parsers.parse('the workflow\'s IRI is "{iri}"'))
 def _workflow_iri(world: World, iri: str) -> None:
     assert world.workflow.id == iri, "the prefix of the diagram's name is expanded"
+
+
+LOAN_FILE = "workflows/loan.workflow.yaml"
+RULES = {"workflow definition": "workflow_definition", "workflow transition": "workflow_transition"}
+
+
+def _loan_file(world: World) -> tuple[Workflow, str]:
+    """The loan workflow the library reads from the written file, and the file's text."""
+    return load_workflow(world.out / LOAN_FILE), (world.out / LOAN_FILE).read_text(encoding="utf-8")
+
+
+@then(parsers.re(r"the workflow is (?P<kind>assignable|written without assignable)$"))
+def _workflow_assignable(world: World, kind: str) -> None:
+    workflow, text = _loan_file(world)
+    keys = {line.strip() for line in text.splitlines()}
+    if kind == "assignable":
+        assert workflow.assignable is True, "the library reads the workflow as assignable"
+        assert "assignable: true" in keys, f"the file holds assignable: true: {text}"
+    else:
+        assert not workflow.assignable, "the library reads the workflow as not assignable"
+        assert not any(key.startswith("assignable:") for key in keys), f"no assignable key: {text}"
+
+
+@then(
+    parsers.re(
+        r"the refusal transition (?P<kind>clears the assignees|keeps the assignees"
+        r"|is written without clearing)$"
+    )
+)
+def _refusal_clearing(world: World, kind: str) -> None:
+    workflow, text = _loan_file(world)
+    clearing = {
+        (each.from_state, each.to_state)
+        for each in workflow.workflow_transitions
+        if each.clears_assignees
+    }
+    if kind == "clears the assignees":
+        assert clearing == {("requested", "refused")}, f"only the refusal clears: {clearing}"
+    else:
+        assert clearing == set(), f"no transition clears the assignees: {clearing}"
+    if kind == "is written without clearing":
+        assert "clears_assignees" not in text, f"no clears_assignees key: {text}"
+
+
+@then(
+    parsers.re(
+        r"the check reports a (?P<rule>workflow definition|workflow transition) problem "
+        r"naming the (?P<named>diagram|transition)$"
+    )
+)
+def _check_reports_naming(world: World, rule: str, named: str) -> None:
+    lines = [line for line in world.stderr.splitlines() if f"[{RULES[rule]}]" in line]
+    assert lines, f"a {rule} problem: {world.stdout} {world.stderr}"
+    expected = "lib:loan" if named == "diagram" else "requested -> refused"
+    assert any(expected in line for line in lines), f"the problem names {expected}: {lines}"
+
+
+@then(
+    "the check reports a workflow definition problem naming the diagram and the refusal transition"
+)
+def _check_reports_both(world: World) -> None:
+    lines = [line for line in world.stderr.splitlines() if "[workflow_definition]" in line]
+    assert lines, f"a workflow definition problem: {world.stdout} {world.stderr}"
+    assert any("lib:loan" in line and "requested -> refused" in line for line in lines), (
+        f"the problem names the diagram and the transition: {lines}"
+    )
 
 
 @then(parsers.parse('the shelf\'s member class is fixed to "{expected}"'))

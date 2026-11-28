@@ -93,6 +93,60 @@ def _asking(**tags: str):
     )
 
 
+def _owned(
+    machine_tags: tuple[tuple[str, str], ...] = (),
+    *,
+    machine: str | None = "Loan",
+    repeated: str | None = None,
+    **flow_tags: str,
+):
+    """The diagram ``lib:loan`` owned by the machine ``Loan`` with these tags (none: no machine).
+
+    The transition ``requested -> approved`` carries ``roles = librarian`` and ``flow_tags``; ``repeated``
+    names a tag that transition then gives a second time.
+    """
+    flow = state_flow(101, REQUESTED, APPROVED, **{"roles": "librarian", **flow_tags})
+    if repeated is not None:
+        flow.uml_tagged_values.append(tag(101, repeated, "true"))
+    return _uml(
+        _base_nodes(),
+        (state_flow(100, INITIAL, REQUESTED), flow),
+        (
+            statechart(
+                CHART,
+                "lib:loan",
+                INITIAL,
+                REQUESTED,
+                APPROVED,
+                machine=machine,
+                machine_tags=machine_tags,
+            ),
+        ),
+    )
+
+
+def _written(out: Converted) -> set[str]:
+    """The lines of the one workflow file written, stripped: a key is there when its line is."""
+    assert out.problems == [], out.problem_texts()
+    (text,) = [each for path, each in out.files.items() if path.endswith(".workflow.yaml")]
+    return {line.strip() for line in text.splitlines()}
+
+
+def _keys(*, has: tuple[str, ...] = (), lacks: tuple[str, ...] = ()) -> Check:
+    """The run succeeds and its workflow file holds the ``has`` lines and none of the ``lacks`` keys."""
+
+    def check(out: Converted) -> None:
+        lines = _written(out)
+        for line in has:
+            assert line in lines, f"the file must hold {line!r}: {sorted(lines)}"
+        for key in lacks:
+            assert not any(each.startswith(f"{key}:") for each in lines), (
+                f"the file must not hold {key}: {sorted(lines)}"
+            )
+
+    return check
+
+
 def _lacking(*, node=None, flow=None):
     """The diagram with a node, or a flow, taken away."""
     nodes = tuple(each for each in _base_nodes() if each.object_id != node)
@@ -313,5 +367,134 @@ WORKFLOW_ROWS = [
         UmlRule.WORKFLOW_DUPLICATE,
         _with_second(first=_loan(name="loan"), name="loan"),
         _problem(UmlRule.WORKFLOW_DUPLICATE, "loan"),
+    ),
+    # T4: the machine's assignable, written only when true
+    WorkflowRow(
+        "a machine tagged assignable true writes the key",
+        UmlRule.WORKFLOW_DEFINITION,
+        _owned((("assignable", "true"),)),
+        _keys(has=("assignable: true",)),
+    ),
+    WorkflowRow(
+        "a machine tagged assignable false leaves the key out",
+        UmlRule.WORKFLOW_DEFINITION,
+        _owned((("assignable", "false"),)),
+        _keys(lacks=("assignable",)),
+    ),
+    WorkflowRow(
+        "a machine with no tag leaves the key out",
+        UmlRule.WORKFLOW_DEFINITION,
+        _owned(()),
+        _keys(lacks=("assignable",)),
+    ),
+    WorkflowRow(
+        "a diagram owned by no machine leaves the key out",
+        UmlRule.WORKFLOW_DEFINITION,
+        _owned(machine=None),
+        _keys(lacks=("assignable",)),
+    ),
+    # T5: a transition's clears_assignees, written only when true, on an assignable workflow
+    WorkflowRow(
+        "a transition tagged clears_assignees true writes the key",
+        UmlRule.WORKFLOW_TRANSITION,
+        _owned((("assignable", "true"),), clears_assignees="true"),
+        _keys(has=("assignable: true", "clears_assignees: true")),
+    ),
+    WorkflowRow(
+        "a transition tagged clears_assignees false leaves the key out",
+        UmlRule.WORKFLOW_TRANSITION,
+        _owned((("assignable", "true"),), clears_assignees="false"),
+        _keys(has=("assignable: true",), lacks=("clears_assignees",)),
+    ),
+    WorkflowRow(
+        "a transition with no clears_assignees leaves the key out",
+        UmlRule.WORKFLOW_TRANSITION,
+        _owned((("assignable", "true"),)),
+        _keys(has=("assignable: true",), lacks=("clears_assignees",)),
+    ),
+    # T6: the wrong tags, on the machine and on a transition (D-3 messages)
+    WorkflowRow(
+        "assignable that is not true or false",
+        UmlRule.WORKFLOW_DEFINITION,
+        _owned((("assignable", "yes"),)),
+        _problem(
+            UmlRule.WORKFLOW_DEFINITION,
+            "lib:loan",
+            "state machine Loan: assignable: 'yes' is not true or false",
+        ),
+    ),
+    WorkflowRow(
+        "a tag of the machine other than assignable",
+        UmlRule.WORKFLOW_DEFINITION,
+        _owned((("asignable", "true"),)),
+        _problem(
+            UmlRule.WORKFLOW_DEFINITION,
+            "lib:loan",
+            "state machine Loan",
+            "tagged value asignable is not assignable",
+        ),
+    ),
+    WorkflowRow(
+        "assignable given twice on the machine",
+        UmlRule.WORKFLOW_DEFINITION,
+        _owned((("assignable", "true"), ("assignable", "true"))),
+        _problem(
+            UmlRule.WORKFLOW_DEFINITION,
+            "lib:loan",
+            "state machine Loan",
+            "a tagged value is given twice",
+        ),
+    ),
+    WorkflowRow(
+        "clears_assignees that is not true or false",
+        UmlRule.WORKFLOW_TRANSITION,
+        _owned((("assignable", "true"),), clears_assignees="1"),
+        _problem(
+            UmlRule.WORKFLOW_TRANSITION,
+            "requested -> approved",
+            "clears_assignees: '1' is not true or false",
+        ),
+    ),
+    WorkflowRow(
+        "clears_assignees given twice on a transition",
+        UmlRule.WORKFLOW_TRANSITION,
+        _owned((("assignable", "true"),), clears_assignees="true", repeated="clears_assignees"),
+        _problem(
+            UmlRule.WORKFLOW_TRANSITION, "requested -> approved", "a tagged value is given twice"
+        ),
+    ),
+    WorkflowRow(
+        "an unknown tag on a transition names the three that are known",
+        UmlRule.WORKFLOW_TRANSITION,
+        _owned(colour="red"),
+        _problem(
+            UmlRule.WORKFLOW_TRANSITION,
+            "requested -> approved",
+            "tagged value colour is not roles, comment_required or clears_assignees",
+        ),
+    ),
+    # T7: a clearing transition on a workflow that is not assignable (D-4, the library's message)
+    WorkflowRow(
+        "a clearing transition on a diagram owned by no machine",
+        UmlRule.WORKFLOW_DEFINITION,
+        _owned(machine=None, clears_assignees="true"),
+        _problem(
+            UmlRule.WORKFLOW_DEFINITION,
+            "lib:loan",
+            "transition requested -> approved sets clears_assignees, "
+            "but the workflow is not assignable (set assignable: true)",
+        ),
+    ),
+    WorkflowRow(
+        "a clearing transition under a machine with no tag",
+        UmlRule.WORKFLOW_DEFINITION,
+        _owned((), clears_assignees="true"),
+        _problem(UmlRule.WORKFLOW_DEFINITION, "lib:loan", "but the workflow is not assignable"),
+    ),
+    WorkflowRow(
+        "a clearing transition under a machine tagged assignable false",
+        UmlRule.WORKFLOW_DEFINITION,
+        _owned((("assignable", "false"),), clears_assignees="true"),
+        _problem(UmlRule.WORKFLOW_DEFINITION, "lib:loan", "but the workflow is not assignable"),
     ),
 ]

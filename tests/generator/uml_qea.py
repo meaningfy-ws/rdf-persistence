@@ -337,7 +337,7 @@ DDL: dict[str, str] = {
     ),
     "t_diagram": (
         "CREATE TABLE t_diagram (Diagram_ID INTEGER PRIMARY KEY, Name TEXT, Package_ID INTEGER,"
-        " Diagram_Type TEXT)"
+        " Diagram_Type TEXT, ParentID INTEGER DEFAULT 0)"
     ),
     "t_connectortag": (
         "CREATE TABLE t_connectortag (ElementID INTEGER, Property TEXT, VALUE TEXT, NOTES TEXT)"
@@ -353,6 +353,7 @@ AGGREGATION_TYPE = "Aggregation"
 REALISATION_TYPE = "Realisation"
 STATE_FLOW_TYPE = "StateFlow"
 STATECHART_TYPE = "Statechart"
+STATE_MACHINE_TYPE = "StateMachine"
 DIRECTED = "Source -> Destination"
 
 
@@ -496,10 +497,28 @@ class QeaBuilder:
             self._insert("t_xref", Client=guid, Name="CustomProperties", Description="trigger")
         return connector
 
-    def diagram(self, name: str, package: int, diagram_type: str, members: Iterable[int]) -> int:
-        """A diagram of ``diagram_type`` in ``package``, the ``members`` placed on it."""
+    def connector_tag(self, connector: int, name: str, value: str) -> int:
+        """One more ``t_connectortag`` row of a connector, for a tag a row gives twice."""
+        return self._insert("t_connectortag", ElementID=connector, Property=name, VALUE=value)
+
+    def diagram(
+        self,
+        name: str,
+        package: int,
+        diagram_type: str,
+        members: Iterable[int],
+        parent: int = 0,
+    ) -> int:
+        """A diagram of ``diagram_type`` in ``package``, the ``members`` placed on it.
+
+        ``parent`` is ``t_diagram.ParentID``: the owning element's id, 0 when no element owns it.
+        """
         diagram = self._insert(
-            "t_diagram", Name=name, Package_ID=package, Diagram_Type=diagram_type
+            "t_diagram",
+            Name=name,
+            Package_ID=package,
+            Diagram_Type=diagram_type,
+            ParentID=parent,
         )
         for member in members:
             self.place(diagram, member)
@@ -514,9 +533,31 @@ class QeaBuilder:
             "t_diagramlinks", DiagramID=diagram, ConnectorID=connector, Hidden=1 if hidden else 0
         )
 
-    def statechart(self, name: str, package: int, nodes: Iterable[int]) -> int:
-        """A ``Statechart`` diagram: the one thing that groups states into a workflow (probe)."""
-        return self.diagram(name, package, STATECHART_TYPE, nodes)
+    def statechart(self, name: str, package: int, nodes: Iterable[int], parent: int = 0) -> int:
+        """A ``Statechart`` diagram: the one thing that groups states into a workflow (probe).
+
+        ``parent`` is the id of the ``StateMachine`` that owns it (``t_diagram.ParentID``), if any.
+        """
+        return self.diagram(name, package, STATECHART_TYPE, nodes, parent=parent)
+
+    def state_machine(self, name: str, package: int, parent: int = 0) -> int:
+        """A ``StateMachine`` row as EA stores it (evidence/probe.md, D-6).
+
+        It sits in ``package`` with ``ParentID`` 0 and is not placed on the diagram it owns; the
+        diagram points at it through ``statechart(..., parent=...)``. Its tags go through ``tag``.
+        """
+        object_id = self._insert(
+            "t_object",
+            Object_Type=STATE_MACHINE_TYPE,
+            Name=name,
+            Package_ID=package,
+            ParentID=parent,
+        )
+        self._db.execute(
+            "UPDATE t_object SET ea_guid = ? WHERE Object_ID = ?",
+            (f"{{GUID-{object_id}}}", object_id),
+        )
+        return object_id
 
     def extra_stereotypes(self, owner: int, *names: str) -> int:
         """Record the stereotypes of ``owner`` in ``t_xref`` the way EA does, one entry per name."""

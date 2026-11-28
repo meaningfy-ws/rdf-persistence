@@ -429,3 +429,67 @@ Feature: A UML class model becomes LinkML that the toolkit accepts
     Given a diagram "catalogue" that shows the composition from the book to the chapter
     When the model is checked
     Then the check fails with a composition-diagram line
+
+  # spec: rp-uml-import / a drawn workflow carries its assignee settings (an assignable workflow
+  # with a clearing transition, defaults left out). Each scenario below opens with the loan Given
+  # that the change's feature file holds as a Background: this feature has no Background of its own.
+  Scenario Outline: The machine's and the transition's settings reach the workflow file
+    Given the loan workflow drawn as a Statechart diagram with the roles librarian and reader
+    And the diagram's state machine tagged assignable "<assignable>"
+    And the refusal transition tagged clears assignees "<clears>"
+    When the model is converted
+    Then the workflow is <workflow>
+    And the refusal transition <transition>
+
+    Examples:
+      | assignable | clears | workflow                   | transition                  |
+      | true       | true   | assignable                 | clears the assignees        |
+      | true       |        | assignable                 | keeps the assignees         |
+      | false      |        | written without assignable | is written without clearing |
+      |            |        | written without assignable | is written without clearing |
+
+  # spec: rp-uml-import / a value that is not true or false, an unknown name, a tag twice
+  Scenario Outline: A wrong tag is a convention problem
+    Given the loan workflow drawn as a Statechart diagram with the roles librarian and reader
+    And the <element> tagged <tag>
+    When the model is checked
+    Then the check reports a <rule> problem naming the <named>
+    And the check fails
+
+    Examples:
+      | element               | tag                    | rule                | named      |
+      | diagram state machine | assignable "yes"       | workflow definition | diagram    |
+      | diagram state machine | asignable "true"       | workflow definition | diagram    |
+      | refusal transition    | clears assignees "1"   | workflow transition | transition |
+      | refusal transition    | clears assignees twice | workflow transition | transition |
+
+  # spec: rp-uml-import / a clearing transition on a workflow that is not assignable
+  Scenario: A clearing transition on a workflow that is not assignable
+    Given the loan workflow drawn as a Statechart diagram with the roles librarian and reader
+    And the diagram owned by no state machine
+    And the refusal transition tagged clears assignees "true"
+    When the model is checked
+    Then the check reports a workflow definition problem naming the diagram and the refusal transition
+    And the check fails
+
+  # spec: rp-uml-import / a machine that owns no diagram
+  Scenario Outline: A state machine the converter cannot place
+    Given the loan workflow drawn as a Statechart diagram with the roles librarian and reader
+    And a state machine in the converted packages that <shape>
+    When the model is converted
+    Then the run fails naming the state machine
+    And nothing is written
+
+    Examples:
+      | shape                        |
+      | owns no Statechart diagram   |
+      | owns two Statechart diagrams |
+      | sits inside another element  |
+
+  # spec: rp-uml-import / states moved under the machine
+  Scenario: States drawn as children of the machine
+    Given the loan workflow drawn as a Statechart diagram with the roles librarian and reader
+    And the diagram's state machine tagged assignable "true"
+    And the diagram's states drawn as children of the state machine
+    When the model is converted
+    Then the workflow is assignable
