@@ -1,6 +1,7 @@
 """In-memory fakes of the toolkit's ports, for unit tests that must not touch the network."""
 
 import asyncio
+import contextvars
 import re
 from collections import defaultdict
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Sequence
@@ -30,11 +31,13 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated.rp_core import AggregateKey, DependenceLink, Principal
 from rdf_persistence.core.domain.media import N_QUADS
+from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.core.domain.sparql_parsing import prepare_query, prepare_update
 from rdf_persistence.events.services.events import Receive
 from rdf_persistence.events.services.generated.rp_events_services import EventEnvelope
 from rdf_persistence.files.domain.blob_keys import checked_blob_key
 from rdf_persistence.files.domain.generated.rp_files import BlobEntry
+from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Contains
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
@@ -43,6 +46,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.referrers import Dependents, RemovalRefusal
 from rdf_persistence.persistence.services.session import (
+    READ_GRAPH,
     Clock,
     OnCommit,
     Session,
@@ -182,6 +186,24 @@ class _Hold:
         await self.release()
 
 
+_IN_CALLBACK: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "in_read_callback", default=False
+)
+
+
+class _ReadHook:
+    """One armed ``after_read``: the read's query text, the reads still to see, the callback."""
+
+    def __init__(self, text: str, left: int, callback: Callable[[], Awaitable[None]]) -> None:
+        self.text = text
+        self.left = left
+        self.callback = callback
+
+
+async def _run_callback(callback: Callable[[], Awaitable[None]]) -> None:
+    await callback()
+
+
 class FakeStore(_Instrumented):
     """A ``Store`` over one rdflib ``Dataset`` per dataset name, with failure injection.
 
@@ -203,6 +225,10 @@ class FakeStore(_Instrumented):
     succeeds, so a request is atomic as on Fuseki; any failure is a ``BadQuery``. ``after_update``,
     when set, is awaited after a successful update and before it returns, so a test can make another
     writer act between an update and the caller's next read.
+
+    ``after_read(iri, callback, nth=1)`` plants a change between a read and the write that follows
+    it. It matches the exact query text ``Session.get_graph`` sends (built from the session's own
+    ``READ_GRAPH``), so a read the session makes another way, a listing for one, does not fire it.
     """
 
     db_system_name = "rdflib"
@@ -225,6 +251,7 @@ class FakeStore(_Instrumented):
         self._datasets: dict[str, Dataset] = {}
         self.after_update: Callable[[], Awaitable[None]] | None = None
         self._holds: dict[str, _Hold] = {}
+        self._read_hooks: list[_ReadHook] = []
 
     @asynccontextmanager
     async def hold(self, operation: str, until: int, timeout: float = 5.0) -> AsyncIterator[None]:
@@ -268,9 +295,49 @@ class FakeStore(_Instrumented):
         self._enter("query", sparql)
         data = self._dataset(dataset)
         try:
-            return data.query(prepare_query(sparql))
+            result = data.query(prepare_query(sparql))
         except ParseException as error:
             raise BadQuery(str(error)) from error
+        if self._read_hooks and not _IN_CALLBACK.get():
+            await self._fire_read_hooks(sparql)
+        return result
+
+    def after_read(
+        self, iri: str, callback: Callable[[], Awaitable[None]], *, nth: int = 1
+    ) -> None:
+        """Await the async ``callback`` once, after the ``nth`` successful read of the aggregate ``iri``.
+
+        The read is the query ``Session.get_graph(iri)`` sends. The callback runs before that read
+        returns; the read returns what it computed before, so the caller holds the old state and
+        its next write at that version conflicts. The hook is disarmed before the callback runs, and
+        the calls the callback makes (and the tasks it starts) neither count nor fire any hook, but
+        are recorded in ``sent`` and take armed faults. A read that fails neither counts nor fires.
+        Hooks on one read fire in registration order; a callback's exception leaves the read and
+        stops the hooks after it. The callback runs in a fresh context, as another user would.
+
+        Raises:
+            ValueError: ``nth`` is not an int of at least 1, ``iri`` is not a non-empty string, or
+                ``iri`` cannot be written into a query (``SparqlError``); nothing is armed.
+        """
+        if isinstance(nth, bool) or not isinstance(nth, int) or nth < 1:
+            raise ValueError(f"nth must be an int of at least 1, not {nth!r}")
+        if not isinstance(iri, str) or not iri:
+            raise ValueError(f"iri must be a non-empty string, not {iri!r}")
+        text = fill(READ_GRAPH, graph=term(graph_iri(iri)))
+        self._read_hooks.append(_ReadHook(text, nth, callback))
+
+    async def _fire_read_hooks(self, sparql: str) -> None:
+        due = []
+        for hook in [h for h in self._read_hooks if h.text == sparql]:
+            hook.left -= 1
+            if hook.left == 0:
+                due.append(hook)
+        for hook in due:
+            self._read_hooks.remove(hook)
+        for hook in due:
+            context = contextvars.Context()
+            context.run(_IN_CALLBACK.set, True)
+            await asyncio.create_task(_run_callback(hook.callback), context=context)
 
     async def update(self, dataset: str, sparql: str) -> None:
         await self._gate("update")

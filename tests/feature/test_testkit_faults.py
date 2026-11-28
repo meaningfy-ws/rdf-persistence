@@ -98,6 +98,36 @@ class Faults:
                 )
             self.unrelayed += [a for a in activities if not await self.relayed(a)]
 
+    async def plant_a_change(self) -> None:
+        """Each run: arm a replacement by ada after the read, read the book, replace it at the version read."""
+        scene = self.scene
+        store = scene.service.store
+        current = scene.book_etag  # the version the stored book is at; the callback moves it on
+
+        for run in range(RUNS):
+
+            async def other_user(run: int = run) -> None:
+                nonlocal current
+                moved = await scene.http.put(
+                    scene.book,
+                    json={**DUNE_BODY, "label": f"Planted {run}"},
+                    headers=scene.headers(ADA, **{"If-Match": current}),
+                )
+                assert moved.status_code == 200, f"run {run}: the planted change: {moved.text}"
+                current = moved.headers["etag"]
+
+            async with self.kit.relay.paused():
+                store.after_read(scene.book_iri, other_user)
+                read = await scene.http.get(scene.book, headers=scene.headers(ADA))
+                assert read.status_code == 200, read.text
+                self.answers.append(
+                    await scene.http.put(
+                        scene.book,
+                        json={**DUNE_BODY, "label": f"Late {run}"},
+                        headers=scene.headers(ADA, **{"If-Match": read.headers["etag"]}),
+                    )
+                )
+
     async def replace_twice(self) -> None:
         scene = self.scene
         store = scene.service.store
@@ -140,6 +170,20 @@ def _answered_503(faults):
     for answer in faults.answers:
         assert_problem(answer, 503, "unavailable")
     assert faults.unrelayed == [], "every activity pending in the block was relayed after it"
+
+
+@when(
+    "inside a paused relay another user's replacement of a book is planted after its read, the book is read and then replaced at the version read, twenty times"
+)
+def _planted(faults):
+    faults.run(faults.plant_a_change())
+
+
+@then("every replacement is answered 409 conflict")
+def _every_replacement_conflicts(faults):
+    assert len(faults.answers) == RUNS, "every run replaced"
+    for answer in faults.answers:
+        assert_problem(answer, 409, "conflict")
 
 
 @when(

@@ -125,6 +125,32 @@ does not lead to `Conflict`, a hook that fires twice, or a callback's read that 
 checked: the unit tests of task 1.1, the scenario of task 1.2, `make check-all`, and MWB2 unskipping
 its scenario after the release (DEC-8).
 
+## Delivery decisions
+
+- **D-1** (lead, 2026-11-28) The builder reports of tasks 1.3 and 1.4 lack the test counts of their
+  task gate (T1, a missing field; no full lane, no `tail` wait, no `uv sync`). The T1 re-run of the
+  task gate is covered by the stage's `make check-all` on the same code, which runs every test the
+  task gate selects.
+- **D-2** (lead, 2026-11-28) The docs example of task 1.4 armed the hook after the `GET`, so it fired
+  on the `PUT`'s own read: a different path from task 1.3's scenario, which it must show. The lead
+  moved the arming before the `GET` (`lead-fixed: D-2`).
+- **D-3** (lead, 2026-11-28) `_ReadHook` is a plain class, not a dataclass: the model guard test
+  refuses `@dataclass` in the package (PD-1 holds otherwise).
+
+Under the floor (review pass L2+L3, PR #485; no Critical finding, none fixed):
+
+- R-1 Warning: no unit test that a caller's cancellation passes through the callback task (PD-3).
+- R-2 Warning: no unit test for the error-matrix row "a sync callback raises `TypeError`" (DEC-4).
+- R-3 Warning: the registration table's `nth=3` valid case asserts only after the loop, and mixes
+  positive and negative paths in one function; the `nth=2` scenario test is exact.
+- R-4 Warning: DEC-5's disarm-before-callback is pinned by the collaboration test of task 1.2, not
+  in the unit tier.
+- R-5 Suggestion: the collaboration `rules` fixture is a third copy (`PR-SSOT-DRY`).
+- R-6 Suggestion: the Roadmap line of `tasks.md` was not ticked; closed as bookkeeping with the
+  hand-over.
+- R-7 Suggestion: `FakeStore.query`'s docstring does not mention the hook; the class and
+  `after_read` docstrings do.
+
 ## Open Questions
 
 - None. Q-1 to Q-3 were answered on 2026-11-28 (`inputs/qa.md`; DEC-1, DEC-7, DEC-8).
