@@ -24,6 +24,7 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     DeleteValidator,
 )
 from rdf_persistence.collaboration.services.referrer_naming import located
+from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
@@ -48,7 +49,7 @@ def install_service(
     generated: ModuleType,
     store: Store,
     files: FileStore,
-    identity: Identity,
+    identity: Identity | None = None,
     verifier: TokenVerifier,
     rules: AccessRules | Path,
     settings: ServiceSettings,
@@ -59,7 +60,7 @@ def install_service(
     root_validators: Sequence[RootValidator] = (),
     aggregate_validators: Mapping[str, Sequence[AggregateValidator]] = {},
     delete_validators: Mapping[str, Sequence[DeleteValidator]] = {},
-    workflows: Sequence[Path] = (),
+    workflows: Sequence[Path] | Workflows = (),
     bus: MessageBus | None = None,
     stores: Mapping[str, Store] = {},
     event_bus: EventBus | None = None,
@@ -106,7 +107,13 @@ def install_service(
 
     ``workflows`` are the paths of the workflow files, one per workflow, that the classes of the schema
     name with the ``workflow`` annotation. They are checked here, so a bad file stops the service
-    before it serves.
+    before it serves. Pass a ``Workflows`` instead when you need it before the kit exists (to ask
+    ``for_class`` for a rule): build it over ``service_view`` of the same schema and the same rules;
+    the kit re-checks it (``InvalidWorkflow`` on a mismatch) and keeps that object as ``kit.workflows``.
+
+    ``identity`` is the port to the identity provider's account administration (``kit.identity``). Leave
+    it out when the service never administers accounts: ``kit.identity`` is then a ``NoIdentity``, whose
+    every method raises ``IdentityNotWired`` (a 500 ``internal-error`` in a route).
 
     ``bus`` is the message bus the commits of tenant and application databases are published to; it is
     ``kit.bus``, which the consumer may also set later, once the handlers' dependencies exist.

@@ -54,6 +54,7 @@
 |`GraphKind` |class |The special graphs a class can live in, the values of the graph annotation.
 |`HttpSettings` |class |The timeouts and the attempts of every HTTP client of the toolkit: the SPARQL store, the identity provider and the object store.
 |`Identity` |class |Find, list, disable and enable accounts, and grant and remove their global roles.
+|`IdentityNotWired` |class |An identity method was called on a kit built without an identity: a fault of the service's wiring, never of the request.
 |`IdentityUnavailable` |class |The identity provider's keys or management API cannot be reached, or answered with a server error.
 |`IdKind` |class |The ways an id is drawn.
 |`IdSource` |function |
@@ -93,6 +94,7 @@
 |`ModuleKind` |class |The kinds of schema module, the values of the module_kind annotation.
 |`Motivation` |class |Why a comment was made.
 |`new_part` |function |A part of the aggregate rooted at ``root_iri``, with an IRI minted by ``iris`` (default policy: ``{root}/parts/{uuid4}``); ``tenant`` is the tenant the aggregate is in (PD-3).
+|`NoIdentity` |class |The identity of a kit built without one: each method raises ``IdentityNotWired``.
 |`NotAcceptable` |class |The request's ``Accept`` names no representation the service produces.
 |`NotFound` |class |The named thing does not exist.
 |`OnReferencedDelete` |class |What a delete does with an instance that is still referenced, the values of the rp_on_referenced_delete annotation.
@@ -129,6 +131,7 @@
 |`Rule` |class |An ODRL rule that gives an assignee a ruling on an action over a target.
 |`RuleRefusal` |class |A write rule of the application refuses a write with a problem of its own (consumer-write-rules PD-5).
 |`S3FileStore` |class |A ``FileStore`` over an S3-compatible endpoint.
+|`service_view` |function |The view of the schema at ``path``, shared by every caller until the file's content changes.
 |`ServiceKit` |class |The collaborators of the routes.
 |`ServiceSettings` |class |The settings of `install_service`: where the service is mounted, how it names tenants and which role its callers get on a tenant they create.
 |`Session` |class |Reads and commits whole graphs of one tenant database on behalf of one principal.

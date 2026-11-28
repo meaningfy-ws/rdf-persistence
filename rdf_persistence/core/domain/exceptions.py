@@ -149,6 +149,11 @@ class IdentityUnavailable(PersistenceError):
     """The identity provider's keys or management API cannot be reached, or answered with a server error."""
 
 
+class IdentityNotWired(PersistenceError):
+    """An identity method was called on a kit built without an identity: a fault of the service's wiring, never of the request.
+    The message names the method."""
+
+
 class InvalidRoleDefinition(PersistenceError, ValueError):
     """A file of role definitions cannot be read or holds an entry that is not a role definition."""
 

@@ -129,11 +129,42 @@ class Workflows:
             else f"workflow {w.workflow_name!r}"
             for n, w in enumerate(definitions)
         ]
+        self._labels = labels
+        self._places = list(places)
         self._by_name = _by_name(definitions, labels)
         for workflow, label in zip(definitions, labels, strict=True):
             _check(workflow, label, rules)
         self._by_class = _by_class(view, self._by_name, places)
         self._by_iri = _by_iri(view, self._by_class)
+
+    def require_consistent(self, view: SchemaView, rules: AccessRules) -> None:
+        """Check these workflows, built earlier, against ``view`` and ``rules``; read no file.
+
+        Use it for a ``Workflows`` that another part built over a view of its own (the kit does,
+        for one it is given). Views are not compared as objects (``load_schema`` and
+        ``service_view`` give different ones for one file); the workflow each class and each class
+        IRI follows is.
+
+        Raises:
+            InvalidWorkflow: A workflow names a role ``rules`` lacks, or a class or a class IRI
+                follows another workflow under ``view`` than here, or is in only one of the two
+                (the message names it and both workflows, or "none").
+        """
+        for workflow, label in zip(self._by_name.values(), self._labels, strict=True):
+            _check(workflow, label, rules)
+        by_class = _by_class(view, self._by_name, self._places)
+        for what, given, rebuilt in (
+            ("class", self._by_class, by_class),
+            ("class IRI", self._by_iri, _by_iri(view, by_class)),
+        ):
+            for key in [*given, *(k for k in rebuilt if k not in given)]:
+                here, there = given.get(key), rebuilt.get(key)
+                if (here and here.workflow_name) != (there and there.workflow_name):
+                    raise InvalidWorkflow(
+                        f"{what} {key} follows workflow "
+                        f"{here.workflow_name if here else 'none'!r} in the given workflows but "
+                        f"{there.workflow_name if there else 'none'!r} in the schema of the kit"
+                    )
 
     @classmethod
     def from_files(cls, paths: Sequence[Path], view: SchemaView, rules: AccessRules) -> "Workflows":
