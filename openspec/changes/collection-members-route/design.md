@@ -292,6 +292,15 @@ Taken by the lead in the epic session (R-0007); shown to the developer for valid
     `test_member_page.py` and the `# X3` marker's line; L2+L3 W5 RISK-3's file list (corrected
     below). L3 item 5 / L2+L3 W4, the `cast` over the generated optional `limit`/`offset` and
     `head_iri`, is a workaround of our own typing: follow-up issue, not fixed here.
+    The attack file keeps its name (a rename needs a shell move); its docstring says what it holds.
+  Follow-ups filed: #493 (one query for a page's graphs, RISK-1), #494 (required paging and head
+  slots, one paging-only parse).
+- **D-11 One full-gates run, after the fix pass.** The pre-PR `make check-all` on `ff3d14a6` passed
+  its quality half (spec, docs, architecture, lint, types) and then waited in the shared test queue
+  behind another session's lane; the developer asked for the shortest path to the merge. The lead
+  stopped it before its test lane and ran the full gates once on the post-fix head (T3), which
+  covers every commit the first run would have. A departure from "once before the PR and once
+  after the fix pass", reported to the developer.
 
 ## Open Questions
 
