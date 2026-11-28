@@ -223,6 +223,29 @@ def test_a_contains_filter_that_cannot_be_planned_is_a_bad_query(listings, view,
         plan_of(listings, view, *params)
 
 
+# PD-16: a language string cannot be filtered on, by "=" or "~"; a string slot still can
+@pytest.mark.parametrize(
+    ("param", "refused"),
+    [
+        (("titles", "Dune"), True),
+        (("titles~", "dun"), True),
+        (("label", "Dune"), False),
+        (("label~", "dun"), False),
+    ],
+    ids=["equals-on-lang", "contains-on-lang", "equals-on-string", "contains-on-string"],
+)
+def test_a_filter_on_a_language_string_slot_is_a_bad_query_naming_the_slot(
+    listings, view, param, refused
+):
+    if not refused:
+        assert plan_of(listings, view, param).conditions, "a string slot is filtered on as before"
+        return
+    with pytest.raises(BadQuery) as raised:
+        plan_of(listings, view, param)
+    assert "titles" in str(raised.value), "the message names the slot"
+    assert "language string" in str(raised.value), "the message says why"
+
+
 def test_a_contains_filter_keeps_its_text_as_sent_in_the_plan(listings, view):
     plan = plan_of(listings, view, ("label~", "DUNE"), ("genre", "fiction"))
     assert [(c.value, c.contains, c.reference, c.datatype) for c in plan.conditions or []] == [

@@ -246,6 +246,10 @@ gates, the owner's instruction).
   `rdf_persistence.core.domain.lang_string`: generated consumer code may import only public names
   (`assert_public_imports`, TC-18). The tests that plant faults by matching the toy Book's slot line
   follow its new `titles`.
+- **D-15** (2.8) `typed_value` and `_contains` refuse a `lang_string` slot up front with one
+  message naming the slot ("holds language strings; a language string cannot be filtered on"),
+  instead of relying on `rdf_term`'s `ValueError` (PD-16); the `ValueError` mapping stays as the
+  fallback.
 - **D-10** GitNexus impact at stage start: `Documents._plain` CRITICAL (7 API write processes) and
   `Mapper._value` CRITICAL (decided, P-1); `rdf_term`, `typed_value`, `_bad_key_slot` LOW. PD-14
   and PD-15 name these spots; builders add a "left as it was" row for every other slot kind.

@@ -16,7 +16,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.formatutils import underscore
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import ValidationError
-from rdflib import Graph, Literal, URIRef
+from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.generated.rp_core import DatabaseKind
@@ -44,6 +44,7 @@ from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (
     AGGREGATE_ROOT,
     database_of,
+    datatype_of,
     holds_iri,
     holds_owned_part,
     holds_text,
@@ -180,12 +181,27 @@ def sort_keys(view: SchemaView, cls: ClassDefinition) -> list[str]:
     return [*names, *(f"{DESCENDING}{name}" for name in names)]
 
 
+def _holds_lang_string(view: SchemaView, slot: SlotDefinition) -> bool:
+    """True when the slot's range is a type whose URI is ``rdf:langString`` (PD-16)."""
+    range_ = slot.range or str(view.schema.default_range)
+    return range_ in view.all_types() and datatype_of(view, range_) == RDF.langString
+
+
+def _lang_string_refusal(slot: SlotDefinition) -> BadQuery:
+    return BadQuery(
+        f"slot {underscore(slot.name)!r} holds language strings; "
+        "a language string cannot be filtered on"
+    )
+
+
 def typed_value(view: SchemaView, slot: SlotDefinition, text: str) -> URIRef | Literal:
     """``text`` as a value of the slot, the way the store holds it (``rdf_term``).
 
     Raises:
-        BadQuery: The text is not a value of the slot's range.
+        BadQuery: The text is not a value of the slot's range, or the slot holds language strings.
     """
+    if _holds_lang_string(view, slot):
+        raise _lang_string_refusal(slot)
     range_ = slot.range or str(view.schema.default_range)
     is_enum = range_ in view.all_enums()
     if (
@@ -404,6 +420,8 @@ class Listings:
             BadQuery: The slot is not a string slot, or the text is empty.
         """
         name = underscore(slot.name)
+        if _holds_lang_string(self._view, slot):
+            raise _lang_string_refusal(slot)
         if not holds_text(self._view, slot):
             raise BadQuery(f"{cls.name} slot {name!r} is not a string; ~= takes a string slot")
         if not text:
