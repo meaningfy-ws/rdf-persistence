@@ -9,6 +9,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import BinaryIO, cast
 
+from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
 
 from rdf_persistence.access.domain.generated import rp_access, rp_tenancy
@@ -122,6 +123,21 @@ def _checked_refusal_problems(
     return classes
 
 
+def _identity_or_none_wired(identity: Identity | None) -> Identity:
+    """``identity``, or a ``NoIdentity`` when none is given."""
+    return identity if identity is not None else NoIdentity()
+
+
+def _workflows_of(
+    workflows: Sequence[Path] | Workflows, view: SchemaView, rules: AccessRules
+) -> Workflows:
+    """A given ``Workflows`` re-checked against ``view`` and ``rules`` and kept; else the one loaded from the files."""
+    if isinstance(workflows, Workflows):
+        workflows.require_consistent(view, rules)
+        return workflows
+    return Workflows.from_files(workflows, view, rules)
+
+
 class ServiceKit:
     """The collaborators of the routes. The consumer's composition root wires the ports in.
 
@@ -214,7 +230,7 @@ class ServiceKit:
         for other in stores.values():
             wrapped.setdefault(id(other), toolkit_store(other))
         self.files = files
-        self.identity = identity if identity is not None else NoIdentity()
+        self.identity = _identity_or_none_wired(identity)
         self.verifier = verifier
         self.iris = Iris(settings, *iri_types(view), id_source=id_source)
         self.iris.require_roots_apart(root_paths(view))
@@ -247,11 +263,7 @@ class ServiceKit:
         )
         mapper = Mapper(view, models, limits=self.toolkit.limits)
         self.mapper, self.models = mapper, models
-        if isinstance(workflows, Workflows):
-            workflows.require_consistent(view, self.rules)
-            self.workflows = workflows
-        else:
-            self.workflows = Workflows.from_files(workflows, view, self.rules)
+        self.workflows = _workflows_of(workflows, view, self.rules)
         access_class = cast(type[TenantAccess], models.named(tenant_access_class(view).name))
         self.tenancy = Tenancy(
             self.store,
