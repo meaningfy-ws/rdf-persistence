@@ -275,7 +275,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/workflows.py",
-      "sha256": "6ff249c961e689644c04250bbbbadadcded683b8d9d8dd7287bb4119831ce9d3"
+      "sha256": "cb663b45c7e1d4ab02b62ad220541063cefe6e4bea368ccbe6a54df8107bdac7"
     },
     {
       "path": "rdf_persistence_generation/uml/write.py",
