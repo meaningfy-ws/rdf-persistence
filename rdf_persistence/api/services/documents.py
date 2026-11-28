@@ -26,7 +26,12 @@ from rdflib import RDF, SH, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.api.services.shacl import load_warm_shapes, validate_warm
-from rdf_persistence.core.domain.exceptions import InvalidBody, NotAcceptable, PayloadTooLarge
+from rdf_persistence.core.domain.exceptions import (
+    InvalidBody,
+    NotAcceptable,
+    PayloadTooLarge,
+    StoredDataInvalid,
+)
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.lang_string import LANGUAGE_TAG
 from rdf_persistence.core.domain.media import (
@@ -152,6 +157,31 @@ class Documents:
         return {
             str(annotation_text(cls, RpAnnotation.RP_PATH)): cls for cls in served_roots(self._view)
         }
+
+    def served_class(self, types: Iterable[str]) -> ClassDefinition:
+        """The served class a stored member is of, from the IRIs of its ``types`` (PD-5).
+
+        Of the served classes named, the most specific one (none of the others descends from it);
+        of two unrelated ones, the first by schema name, so every read answers the same.
+
+        Raises:
+            StoredDataInvalid: None of the types is a class the service serves.
+        """
+        named = {str(t) for t in types}
+        found = [cls for cls in self.aggregates.values() if str(self._iri_of(cls)) in named]
+        leaves = [
+            cls
+            for cls in found
+            if not any(
+                other is not cls and self._iri_of(other) in self._family[cls.name]
+                for other in found
+            )
+        ]
+        if not leaves:
+            raise StoredDataInvalid(
+                f"the member is of no class the service serves: {sorted(named)}"
+            )
+        return min(leaves, key=lambda cls: cls.name)
 
     def _frame_of(self, class_name: str) -> dict:
         if class_name not in self._frames:

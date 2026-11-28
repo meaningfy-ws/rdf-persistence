@@ -12,7 +12,11 @@ from pyld import jsonld
 from rdflib import RDF, SKOS, XSD, BNode, Dataset, Graph, Literal, URIRef
 
 from rdf_persistence.api.services.documents import Documents, dataset_of
-from rdf_persistence.core.domain.exceptions import InvalidBody, NotAcceptable
+from rdf_persistence.core.domain.exceptions import (
+    InvalidBody,
+    NotAcceptable,
+    StoredDataInvalid,
+)
 from rdf_persistence.core.domain.media import (
     DATASET_REPRESENTATIONS,
     JSON,
@@ -1072,3 +1076,48 @@ async def test_a_type_derived_from_double_is_stored_as_a_double(
 
 def test_the_context_of_a_type_derived_from_double_has_no_datatype_tag(shared) -> None:  # F-5
     assert "@type" not in shared.context["weight"], "the context leaves it native, as a double's"
+
+
+# -- the class of a member, from its stored types (PD-5) ------------------------------------------
+
+SHELF_TYPE = URIRef("https://example.org/ns/library#Shelf")
+MAGAZINE_TYPE = URIRef("https://example.org/ns/library#Magazine")
+PAMPHLET_TYPE = URIRef("https://example.org/ns/library#Pamphlet")
+UNSERVED_TYPE = URIRef("https://example.org/ns/library#Nothing")
+
+
+@pytest.fixture(scope="module")
+def nested_documents() -> Documents:
+    """The toy schema where a pamphlet is a kind of magazine: two served classes, one under the other."""
+    view = load_schema(TOY_SCHEMA)
+    view.get_class("Pamphlet").is_a = "Magazine"
+    view.set_modified()
+    return Documents(view, GENERATED)
+
+
+@pytest.mark.parametrize(
+    ("types", "expected"),
+    [
+        pytest.param([BOOK_TYPE], "Book", id="book"),
+        pytest.param([SHELF_TYPE], "Shelf", id="shelf"),
+        pytest.param([BOOK_TYPE, UNSERVED_TYPE], "Book", id="an-unserved-type-beside-a-served-one"),
+        pytest.param([PAMPHLET_TYPE, MAGAZINE_TYPE], "Pamphlet", id="descendant-first"),
+        pytest.param([MAGAZINE_TYPE, PAMPHLET_TYPE], "Pamphlet", id="descendant-last"),
+        pytest.param([SHELF_TYPE, BOOK_TYPE], "Book", id="unrelated-the-first-by-name"),
+        pytest.param([BOOK_TYPE, SHELF_TYPE], "Book", id="unrelated-in-either-order"),
+    ],
+)
+def test_served_class_is_the_most_specific_served_type(nested_documents, types, expected) -> None:
+    assert nested_documents.served_class(types).name == expected, "the same on every read"
+
+
+@pytest.mark.parametrize(
+    "types",
+    [
+        pytest.param([UNSERVED_TYPE], id="unserved"),
+        pytest.param([], id="none"),
+    ],
+)
+def test_served_class_refuses_a_member_of_no_served_class(nested_documents, types) -> None:
+    with pytest.raises(StoredDataInvalid):
+        nested_documents.served_class(types)

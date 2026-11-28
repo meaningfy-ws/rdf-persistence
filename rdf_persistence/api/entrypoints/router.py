@@ -12,8 +12,9 @@ caller, before it counts and pages. It is JSON or JSON-LD, never Turtle (PD-15).
 
 import json
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from http import HTTPMethod, HTTPStatus
+from typing import cast
 
 from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
@@ -70,6 +71,7 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import Tenan
 log = logging.getLogger(__name__)
 
 CONTEXT_ROUTE = "context"
+DEEP = "deep"  # the query parameter that reads a collection's members through its nested ones
 
 
 def _last_segment(path_or_iri: str) -> str:
@@ -97,6 +99,29 @@ async def limited_body(request: Request, limit: int) -> bytes:
             raise refusal
         chunks.append(chunk)
     return b"".join(chunks)
+
+
+def member_query(params: Iterable[tuple[str, str]]) -> tuple[bool, int, int]:
+    """``(deep, limit, offset)`` of the query string of a collection's members (PD-4).
+
+    ``deep`` is ``true`` or ``false`` in lower case, given once, and ``false`` when absent; paging is
+    the listings' own. A filter, ``absent`` or ``sort`` is refused: the members are listed by IRI.
+
+    Raises:
+        BadQuery: ``deep`` is neither ``true`` nor ``false`` or is given twice, paging is out of
+            range, or the query holds a filter, ``absent`` or ``sort``.
+    """
+    pairs = list(params)
+    deep = [value for name, value in pairs if name == DEEP]
+    if len(deep) > 1 or any(value not in ("true", "false") for value in deep):
+        raise BadQuery("deep is true or false")
+    request = list_request((name, value) for name, value in pairs if name != DEEP)
+    if request.filters or request.sort:
+        raise BadQuery(
+            "the members of a collection are listed by IRI; only deep, limit and offset are taken"
+        )
+    # the model defaults both (50 and 0); its generated type only says they may be None
+    return deep == ["true"], cast(int, request.limit), cast(int, request.offset)
 
 
 async def read_model[M: BaseModel](request: Request, model: type[M], limit: int) -> M:

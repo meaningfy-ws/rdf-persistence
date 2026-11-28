@@ -6,13 +6,13 @@ commit body `Refs: collection-members-route <task> <PD>`. Builders never commit,
 
 ## 1. Stage 1: the members route
 
-- [ ] 1.1 Model (PD-1). Lead: `MemberPage` in `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`,
+- [x] 1.1 Model (PD-1). Lead: `MemberPage` in `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`,
   then `make generate`. Builder, unit first, `tests/unit/api/test_member_page.py`:
   `MemberPage(items=[], total=0, limit=50, offset=0)` without `hidden_count` fails validation, and
   a `MemberPage` is a `Page`; then the export in `rdf_persistence/__init__.py` beside `MemberList`
   and the public surface fixture through its check. Accept: `make check-generated` clean (the lead runs it:
   it runs `make generate`); the two tests pass.
-- [ ] 1.2 Query and item class (PD-4, PD-5), after 1.1. Unit first: in
+- [x] 1.2 Query and item class (PD-4, PD-5), after 1.1. Unit first: in
   `tests/unit/api/test_member_query.py` one parametrized table of `member_query`: absent `deep`
   → `False, 50, 0`; `deep=true`, `deep=false`; refused with `BadQuery`: `deep=yes`, `deep=TRUE`,
   `deep=1`, `deep` twice, `limit=0`, `limit=201`, `offset=-1`, `label=Dune`, `label~=d`,
