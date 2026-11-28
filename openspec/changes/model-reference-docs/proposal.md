@@ -1,7 +1,7 @@
 <!-- Parents: capability rp-generation (requirements "Each artefact goes to its declared place",
      "LinkML is the single source of every model artefact", "Stale or edited generated output is
      detected"); generator decisions PD-25 (the toolkit's own templates) and PD-26 (the manifest);
-     issue #481. Seeds: inputs/seed.md; Q&A: inputs/qa.md (round 1 answered provisionally).
+     issue #481. Seeds: inputs/seed.md; Q&A: inputs/qa.md (round 1 answered by the developer, 2026-11-28).
      Serves the consumer need named in #481: MWB2's model page keeps a hand-written class reference
      beside the generated diagrams, which drifts at every EA round; MWB2's change that adopts the
      `docs` key names this change id (D-12). -->
@@ -28,8 +28,8 @@ the target, `<module>.adoc`, next to where it already writes `<module>.mmd`. The
 each fragment in its own page, under its own heading, as it includes the diagrams today. For each
 class the fragment states what the model says and nothing more: description, IRI, parent, mixins,
 its place in an aggregate, its keys, its workflow with states and transitions, and a table of its
-slots. Each enum gets its values. Everything comes from the LinkML schema the other outputs read
-and, for workflows, from the workflow files the converter writes beside the schema. The pages are
+slots. Each enum gets its values, and the access module's fragment gets the roles table. Everything comes from the LinkML schema the other outputs read
+and, for workflows and roles, from the files the converter writes beside the schema. The pages are
 deterministic, listed in the manifest like every other output, so a stale or hand-edited page
 fails `--check`. The toy library's pages are committed and are the golden file.
 
@@ -44,7 +44,7 @@ round changes them through `make generate` only.
   title: each class and enum is a level-1 section (`==`), so the consumer includes it with a
   `leveloffset`. Rejected: one whole page per module (the consumer could not place it in its own
   page) and one file per class (the stock layout; too many includes).
-- **DEC-2** (provisional: Q-1): The writer subclasses LinkML's `DocGenerator`, as the diagram
+- **DEC-2** (developer, Q-1): The writer subclasses LinkML's `DocGenerator`, as the diagram
   writer subclasses the stock Mermaid generator: it keeps the stock `name`, `uri` and `cardinality`
   helpers, opens the schema through the metamodel import map, and renders one fragment per module
   from the toolkit's own template and view-models in memory. It never calls `serialize`. Rejected:
@@ -60,23 +60,34 @@ round changes them through `make generate` only.
 - **DEC-4**: The aggregate role is read from the toolkit's existing schema helpers (`is_tenant_root`,
   `aggregate_roots`, `owned_slots`, `dependence_links`, the `rp_loaded_graph` annotation), never
   derived again in the extension. One role per class, the first that holds of: mixin, abstract
-  root, abstract, tenant root, dependent root, root, part, not stored (a class of a `technical` or
-  `value` module), none.
-- **DEC-5** (provisional: Q-2): The workflow files are found by convention: `*.workflow.yaml` in
+  root, abstract, not stored (a class of a `technical` or `value` module), tenant root, dependent
+  root, root, part, none (the order of `design.md#d-3` and the spec).
+- **DEC-5** (developer, Q-2): The workflow files are found by convention: `*.workflow.yaml` in
   the root schema's folder and in its `workflows/` subfolder, where `rp-uml2linkml` writes them.
+  The suffix and the folder name are the converter's own constants, moved to `config.py` so the
+  converter, the writer and the manifest share one rule.
   They are read with the toolkit's `load_workflow` and matched to a class by `workflow_name`. A
   class whose workflow has no file still shows the workflow's name. Rejected: a new `workflows`
   key (the toy's file sits where a `relative_path` cannot name it).
-- **DEC-6** (provisional: Q-3): The roles file is not read. The role names a class's reference
-  needs are on its workflow's transitions. Rejected: a roles table in a module fragment or a
-  fragment of its own (an access reference, not a class reference; a follow-up if wanted).
-- **DEC-7** (provisional: Q-4): Each class and enum section carries the anchor
+- **DEC-6** (developer, Q-3, against the planner's recommendation): The reference reads the roles
+  file and adds a roles table. The file is found by the converter's rule, never a second one: the
+  file ending in `.roles.yaml` (the converter's `ROLES_SUFFIX`, written as `<root-name>.roles.yaml`
+  and the only such file it leaves in its folder) beside the root schema; none, no table; two or
+  more fail the run. It is read with the toolkit's `load_role_definitions`; an invalid file fails
+  the run. The table goes in the fragment of the target's module annotated `module_kind: access`
+  (the first by name if several), else in the root schema's module, which then gets a fragment
+  even if it defines no class. It shows what the file holds, in file order: role, level, actions;
+  plus the transitions of the target's workflows that name the role (from the workflow files of
+  DEC-5, no other source). The roles file is a manifest input of a target that sets `docs`.
+  Rejected: no roles table (the planner's recommendation; the consumer keeps its roles table by
+  hand today), a separate fragment (one more include for one table).
+- **DEC-7** (developer, Q-4): Each class and enum section carries the anchor
   `<default_prefix>_<Name>` of its defining module (`lib_Book`), stable while the name and prefix
   are. A range defined in the target's own modules links with `<<lib_Book,Book>>`, which resolves
   when all fragments of a target are on one page; any other range is plain code text. Rejected:
   attribute-driven `xref:` links (not needed by the one consumer yet; can be added without
   changing anchors) and anchors from the class IRI (two classes may share one).
-- **DEC-8** (provisional: Q-5): A class's table lists the slots it declares or narrows, without
+- **DEC-8** (developer, Q-5): A class's table lists the slots it declares or narrows, without
   the `internal` ones, as the diagram does. Rejected: every induced slot (repeats the toolkit's
   slots on every class).
 - **DEC-9**: A description is the LinkML `description` as it is: a UML note already lands there
@@ -89,7 +100,10 @@ round changes them through `make generate` only.
   workflow files of DEC-5 become inputs of a target that sets `docs`, so `--check` and the pytest
   plugin report a stale or edited page as they do for the diagrams.
 - **DEC-12**: The toy library sets `docs = "domain/generated/docs"`; its committed fragments are
-  the golden file, compared by the same golden helper the diagrams use.
+  the golden file, compared by the same golden helper the diagrams use. The toy's
+  `library_roles.yaml` is renamed `library.roles.yaml` (its root schema is `library.yaml`), so it
+  follows the converter's rule and the golden `library_access.adoc` holds the roles table; its
+  readers follow the rename.
 
 ## Rabbit-holes
 
@@ -103,7 +117,8 @@ round changes them through `make generate` only.
 
 ## No-gos
 
-- No roles reference (DEC-6), no access or grant reference.
+- No grant, prohibition or access-record reference: the roles table shows only the roles file
+  and the workflows' transitions (DEC-6).
 - No reference of the toolkit's own metamodel on the toolkit's site in this change.
 - No per-slot anchors, no index page, no navigation file, no images.
 - No new freshness mechanism, and no detection of a `docs` key added without a regeneration (the
@@ -118,8 +133,10 @@ round changes them through `make generate` only.
 - `GenerationTarget` gains the slot `docs` (`--docs-out`).
 - A new extension writes `<module>.adoc` fragments from a new template, through new view-models in
   `rp_generation.yaml`; a new pipeline step `docs` runs after `diagrams`.
-- The manifest's inputs of a target that sets `docs` include the workflow files found by DEC-5.
-- The toy library sets `docs`; its fragments are committed.
+- The manifest's inputs of a target that sets `docs` include the workflow files (DEC-5) and the
+  roles file (DEC-6); the access module's fragment carries a roles table.
+- The converter's file-name constants move to `config.py`, unchanged.
+- The toy library sets `docs` and its roles file is renamed; its fragments are committed.
 - The user manual's generation page documents the key, the flag, the fragment and how to include it.
 
 ## Capabilities

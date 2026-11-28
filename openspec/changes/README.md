@@ -210,7 +210,7 @@ rule became P-0044 through `rules.py`. They are delivered in parallel, one sessi
 | 21 | `listing-curie-filter` | SMALL (1 stage) | #473 | `api` router and the toy's generated files with row 22: merges first | `mwb2-toolkit-v0-17` task 2.6 filters | planned, gated |
 | 22 | `collection-members-route` | MEDIUM (1 stage) | #419 | rebases on row 21 | `v2-03-collection-nesting` strict xfail | planned, gated |
 | 23 | `testkit-store-hook` | SMALL (1 stage) | #413 | none; ships in the next release that comes | `v2-06-cm-review` D-8 skipped scenario | planned, gated |
-| 24 | `model-reference-docs` | MEDIUM | #481 | generator manifests with rows 19, 21, 22: merges last | its Antora model reference | shaped and planned (planner 8.8); DEC-2, DEC-5 to DEC-8 wait for the developer, then the fresh gate |
+| 24 | `model-reference-docs` | MEDIUM (1 stage) | #481 | generator manifests with rows 19, 21, 22; the toy's roles file renamed: merges last | its Antora model reference, roles table included | planned, gated 8.4 → 9.1; Q-3 answered (b), a roles table; design.md over the skill's 12 KB budget, accepted by the lead (repository precedent) |
 
 ### Why this order
 

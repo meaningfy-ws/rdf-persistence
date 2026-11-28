@@ -44,3 +44,26 @@ Feature: The generator writes a class reference for each module of a library
     Then generation fails
     And the problem names the review workflow file
     And no reference page has changed
+
+  # The two scenarios below were added for the developer's answer to Q-3; they await sign-off
+  # with the gate result (evidence/clarity-gate.md).
+
+  # spec: rp-generation / The reference shows the roles ... (an invalid roles file)
+  @slow
+  Scenario: An invalid roles file stops generation and nothing is written
+    Given a copy of the toy library that has been generated
+    When the roles file gives a role the level "planet"
+    And the library is generated
+    Then generation fails
+    And the problem names the roles file
+    And no reference page has changed
+
+  # spec: rp-generation / The reference shows the roles ... (a roles file changed after generation)
+  @slow
+  Scenario: A role added without regenerating is reported as stale
+    Given a copy of the toy library that has been generated
+    When a role is added to the roles file
+    And the freshness of the generated files is checked
+    Then the check fails
+    And it names the roles file
+    And it names the command that regenerates
