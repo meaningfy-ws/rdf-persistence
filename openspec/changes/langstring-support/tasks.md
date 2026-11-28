@@ -96,14 +96,14 @@ lead: 2.11, 2.12.
   `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc`,
   `docs/modules/ROOT/pages/user-manual/generated-classes.adoc` (the range, its JSON form, DEC-4's
   refusal, PD-20); the CHANGELOG lines of [PD-19](design.md#pd-19); `make check-docs`.
-- [ ] 2.12 Lead: `make check-all`, `make test-containers`; one review pass; the consumer told the
-  change id (D-12, RISK-1, RISK-5); PR "lang_string".
+- [x] 2.12 Lead: `make check-all`, `make test-containers`; one review pass; the consumer told the
+  change id (D-12, RISK-1, RISK-5): not done, the owner's decision; PR "lang_string".
 
 ## Roadmap
 
 - [x] 1.0 · [x] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 · [x] 1.5 · [x] 1.6 (stage 1 PR #474)
-- [ ] 2.0 · [ ] 2.1 ∥ 2.2 ∥ 2.3 ∥ 2.4 · [ ] 2.5 · [ ] 2.6 ∥ 2.7 ∥ 2.8 ∥ 2.9 · [ ] 2.10 ·
-  [ ] 2.11 · [ ] 2.12 (stage 2 PR)
+- [x] 2.0 · [x] 2.1 ∥ 2.2 ∥ 2.3 ∥ 2.4 · [x] 2.5 · [x] 2.6 ∥ 2.7 ∥ 2.8 ∥ 2.9 · [x] 2.10 ·
+  [x] 2.11 · [x] 2.12 (stage 2 PR)
 
 ## Verification
 

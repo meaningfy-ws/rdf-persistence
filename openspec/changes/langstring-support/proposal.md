@@ -236,7 +236,8 @@ CHANGELOG. No new dependency.
 | Listing filters on a language-string slot (rabbit-hole) | refused, as planned | stage 2 PR | One message naming the slot (D-15). |
 | Impact: `testkit/shape_snapshot.py` | not done | n/a | No sweep row or PLAN decision named a change; the snapshot data gains `Book.titles` (D-18). |
 | Docs and CHANGELOG (PD-19, task 2.11) | delivered | #474, stage 2 PR | |
-| Consumer told the change id (D-12, RISK-1, RISK-5; task 2.12) | pending | stage 2 PR | The lead's, before the stage 2 merge. |
+| Consumer told the change id (D-12, RISK-1, RISK-5; task 2.12) | not done, the owner's decision | n/a | The owner, 2026-11-28: send nothing to MWBv2. A read-only check of MWBv2 found no decimal, float or double range and no stored tagged values in its models; it needs only a regenerate. |
 
-Reviews: one L2+L3 pass per stage (D-8, D-17); findings under the floor are listed there. Not yet
-accepted by the owner at the time of writing.
+Reviews: one L2+L3 pass per stage (D-8, D-17); findings under the floor are listed there. The
+owner accepted D-1 to D-8 ("accept") and decided D-9 and D-16; D-10 to D-18 are the lead's, for
+the owner to validate.
