@@ -16,7 +16,7 @@ task gate is `make test-changed check-quality`.
   raises `ValueError` and arms nothing; a `ContextVar` the caller set is at its default inside the
   callback (PD-3's fresh context). Update the `FakeStore` docstring to name `after_read` and
   `Session.get_graph` as what it matches (RISK-1).
-- [ ] 1.2 The issue's acceptance in the unit tier (spec scenario "a change planted after a read",
+- [x] 1.2 The issue's acceptance in the unit tier (spec scenario "a change planted after a read",
   `design.md#algorithm--approach`, worked example): over the collaboration test fixtures of
   `tests/unit/collaboration/` (a workflow-governed aggregate at `v1`), first arm `after_read` with
   a callback that transitions it through the kit, then read it with `get_graph` (the hook fires on
