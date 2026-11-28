@@ -141,7 +141,8 @@ under a workflow does not start without that workflow's file.
 A write rule of yours may need the workflow of a class, for example to refuse the edit of a book in
 review. Load the workflows once, hand the same object to the rule and to the kit, and the two cannot
 disagree. Build the `Workflows` over `service_view(schema)`, the view the kit itself uses, and pass it
-as `workflows=` in place of the paths:
+as `workflows=` in place of the paths. That view is shared by every part of the service: read it, never
+modify it.
 
 [source,python]
 ----

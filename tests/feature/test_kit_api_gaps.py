@@ -277,7 +277,7 @@ def _rule(run: Run, state: str) -> None:
 def _service_with_flows(run: Run) -> None:
     run.toy = ToyService(
         aggregate_validators=dict([aggregate_rules(Book, run.rule)]),
-        workflows=run.flows,  # type: ignore[arg-type]
+        workflows=run.flows,
     )
     assert run.toy.kit.workflows is run.flows, "the kit keeps the very object the rule holds"
     run.go(run.start())
@@ -329,7 +329,7 @@ def _flows_of_another_schema(run: Run) -> None:
 @when("the service is built with them")
 def _build_with_them(run: Run) -> None:
     try:
-        ToyService(workflows=run.flows)  # type: ignore[arg-type]
+        ToyService(workflows=run.flows)
     except InvalidWorkflow as failure:
         run.refused = failure
 

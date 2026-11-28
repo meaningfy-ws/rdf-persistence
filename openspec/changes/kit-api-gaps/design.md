@@ -167,3 +167,21 @@ Taken by the lead in the epic session (R-0007); shown to the developer for valid
 - **D-8** (2026-11-28): the code of groups A, B and C goes in one commit: `kit.py`, `service.py`
   and `rdf_persistence/__init__.py` interleave their hunks, so D-1's "one commit per group where
   the files part cleanly" does not hold.
+- **X-1** (gate, 2026-11-28): `make check-all` on `40cfbcfb` stopped at Xenon (rank C in
+  `ServiceKit.__init__` and `Workflows.require_consistent`). Fixed by a fixer (private helpers, no
+  behaviour change), `eed374e0`.
+- **F-1** (gate, 2026-11-28): `make check-all` on `eed374e0` had one failure,
+  `test_events_route.py::test_a_reader_whose_queue_filled_resumes_and_gets_every_missed_activity_once`
+  (`0 of 3 events within 30.0 s`), on a machine loaded by six sessions. It is outside this change
+  (the events route is not in the diff), passed 3 of 3 runs alone, and is the known timing flake
+  TC-36 (`openspec/changes/archive/2026-11-21-test-debt-paydown/evidence/gates-stage1.md`). Under
+  the floor; the second `make check-all` is the gate of record.
+- **Review (one pass, L2+L3, 7 findings, none Critical).** Accepted and fixed: **W2** (spec
+  scenario "a Workflows with a role the service lacks" had no test through the kit; tasks.md
+  Verification asks one per scenario) by a fixer; **S4** (the `service_view` "never modify"
+  warning in `howto/workflow.adoc`), **S5** (two snapshot lines' spacing) and **S6** (the toy
+  service's `workflows` type widened, two `type: ignore` dropped) as lead-fixed chores. Under the
+  floor: **W1** (the red gate run: F-1 above); **W3** (no test for `authorise` on a tenant no
+  longer active in the snapshot: task 2.1 did not list that row, and `AccessRules.require` already
+  holds and tests the refusal); **S7** (no `caplog` assertion that the 500 log names the method:
+  the toolkit's error logging is tested where it lives).

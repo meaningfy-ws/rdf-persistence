@@ -2,11 +2,11 @@
 
 import pytest
 
-from rdf_persistence import ServiceKit, Workflows, service_view
+from rdf_persistence import AccessRules, ServiceKit, Workflows, load_role_definitions, service_view
 from rdf_persistence.core.domain.exceptions import InvalidWorkflow
 from rdf_persistence.schema.services.schema import load_schema
 from tests.fixtures.library.domain import generated
-from tests.toy import REVIEW_WORKFLOW, TOY_MIGRATIONS, TOY_SCHEMA
+from tests.toy import REVIEW_WORKFLOW, ROLES, TOY_MIGRATIONS, TOY_SCHEMA
 from tests.toy_service import ToyService
 
 
@@ -37,6 +37,14 @@ def test_a_given_workflows_that_does_not_match_the_kit_stops_construction():
     given = Workflows.from_files([REVIEW_WORKFLOW], other_schema, toy.kit.rules)
     with pytest.raises(InvalidWorkflow, match="Book"):
         ServiceKit(**wiring(toy), workflows=given)
+
+
+def test_a_given_workflows_with_a_role_the_kit_lacks_stops_construction():
+    toy = ToyService()
+    given = Workflows.from_files([REVIEW_WORKFLOW], service_view(TOY_SCHEMA), toy.kit.rules)
+    without = AccessRules([d for d in load_role_definitions(ROLES) if d.role != "librarian"])
+    with pytest.raises(InvalidWorkflow, match="librarian"):
+        ServiceKit(**{**wiring(toy), "rules": without}, workflows=given)
 
 
 def test_paths_of_workflow_files_still_work():
