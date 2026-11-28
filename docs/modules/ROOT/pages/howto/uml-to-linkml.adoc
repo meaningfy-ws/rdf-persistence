@@ -392,6 +392,11 @@ The full call is in <<serve,step 5>>. `install_service` reads each with `load_wo
 change the workflows in EA, never in the files. The converter moves each into `workflows/` without
 touching the other files there.
 
+A target of `rp-generate` that sets `docs` reads the roles file and the workflow files too, to
+document them in the model reference (xref:user-manual/generate.adoc#reference[Include the
+reference]). Keep the roles file beside the root schema, with its `.roles.yaml` name, as the
+converter writes it.
+
 `<name>` is the workflow's name: the local part of the diagram's name, so the diagram `lib:loan`
 is written to `workflows/loan.workflow.yaml`. A class's `workflow` tag names that local name
 (`loan`), not the prefixed one.
@@ -440,7 +445,7 @@ rp-generate --check
 ----
 
 It lints and checks the schemas and writes nothing. It reads the schemas only: neither the roles
-file nor the workflow files, so a clean check says nothing about them; the service reads them when
+file nor the workflow files (a target with `docs` hashes them, and reads them when it generates), so a clean check says nothing about them; the service reads them when
 it starts (step 5). What it reports is for you to fix in EA, then
 convert and check again. When it is clean, run `rp-generate` to write the code and the other
 targets. Commit the converted schemas with the UML change that produced them, so that the diff of
