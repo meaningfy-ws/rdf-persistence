@@ -127,3 +127,43 @@ return {..., "workflows": flows}          # the kit keeps this very object as ki
 ## Open Questions
 
 None. Q-1 to Q-5 were answered on 2026-11-28 as recommended (`inputs/qa.md`).
+
+## Delivery decisions
+
+Taken by the lead in the epic session (R-0007); shown to the developer for validation at the end.
+
+- **D-1** (2026-11-28): the three parallel builders of groups A, B and C share the lead's worktree
+  (`../rp-wt/kit-api-gaps`), not one worktree each. Reason: the test selection data `make
+  test-changed` reads is per worktree, and one seed serves all three; the overlap is small (new
+  members of `kit.py`, export lines in `rdf_persistence/__init__.py`, `service.py`'s signature),
+  and each builder touches only its own members. Rejected: a worktree per builder (three seeds on a
+  shared machine, or three `make test-fast` fallbacks). The lead commits once the groups are in,
+  one commit per group where the files part cleanly.
+- **D-2** (2026-11-28): no Serena edits in this session. The Serena server here is rooted at the
+  main checkout and offers no project switch, so a Serena edit would write the main checkout
+  (P-0017, P-0018). Builders edit with Edit on absolute worktree paths; Serena serves reads only.
+- **D-3** (2026-11-28): the feature steps of tasks 1.3, 2.2 and 3.3 are written in task 4.1, by
+  the one builder of group D, in `tests/feature/test_kit_api_gaps.py`; groups A, B and C leave
+  unit tests only. Reason: one step file, one writer; tasks.md 4.1 already gathers them there.
+- **D-4** (2026-11-28): impact at stage start: `ServiceKit` MEDIUM (6 direct importers), `Workflows`
+  MEDIUM (7 direct importers), `install_service` none resolved. Every change is additive (optional
+  keywords, a new method, new classes), so no current caller breaks; nothing to the developer.
+- **D-5** (2026-11-28): groups A, B and C share one tree, so one run of the task gate
+  (`make test-changed check-quality`) on that tree stands for all three. Builder B's and builder
+  C's runs were killed while still queued (the background limit), with no result; builder A's run
+  is the gate of record for the three groups.
+- **D-6** (2026-11-28): the lead stopped its `make test-seed` at about 20 %. `tests/changed.py`
+  sends any change under `rdf_persistence/core/` to `make test-fast` (it is imported by every
+  theme), and `IdentityNotWired` puts `core/domain/exceptions.py` in this stage's diff, so the
+  seed could serve no `make test-changed` run of the stage while it held the shared test queue
+  ahead of the builders' gates. P-0022's purpose (the seed feeds `make test-changed`) is void
+  here; `make check-all` runs every test before the PR.
+- **D-7** (2026-11-28): two existing tests change, against tasks.md "No existing test changes",
+  because they enumerate what this change adds to: `tests/unit/api/test_problems.py` gains the
+  `IdentityNotWired` row of its every-error-class table (builder A), and the public-surface
+  snapshot (`tests/fixtures/public-surface.json`, `NAMES` in
+  `tests/unit/package/test_public_surface.py`) gains `NoIdentity`, `IdentityNotWired` and
+  `service_view` (lead-fixed, light chore). Neither changes what an existing test proves.
+- **D-8** (2026-11-28): the code of groups A, B and C goes in one commit: `kit.py`, `service.py`
+  and `rdf_persistence/__init__.py` interleave their hunks, so D-1's "one commit per group where
+  the files part cleanly" does not hold.
