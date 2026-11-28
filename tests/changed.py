@@ -38,6 +38,8 @@ THEMES = frozenset(
 )
 CORE_THEME = "core"
 NO_TEST_ROOTS = frozenset({"openspec", ".claude", "temp"})
+# The generator's manifest file name (test-time-cuts PD-1); a test asserts it equals the generator's.
+MANIFEST_NAME = "rp-manifest.json"
 SHARED_FILES = frozenset({"pytest.ini", "pyproject.toml", "uv.lock", "Makefile", ".coveragerc"})
 # The generator's own pyramid (generator-package PD-9, PD-10): its code selects all of it.
 GENERATOR_PACKAGE = "rdf_persistence_generation"
@@ -116,6 +118,8 @@ def classify(path: str) -> ChangedSelection:
     name = parts[-1]
     if parts[0] in NO_TEST_ROOTS or (len(parts) == 1 and name.endswith(".md")):
         return _selection()
+    if name == MANIFEST_NAME:
+        return _selection(hints=[f"{path}: make check-freshness covers it"])
     if parts[0] == "docs":
         return _selection([DOCS_CHECK_TEST])
     if _is_shared_infrastructure(parts):

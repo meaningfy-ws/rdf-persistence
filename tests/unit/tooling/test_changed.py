@@ -534,3 +534,46 @@ def test_without_data_a_folder_runs_on_the_workers_and_a_file_on_none():
 
     assert folder == [_folder_run(("tests/unit/api/",), 6)], "a folder takes the count"
     assert file == [_folder_run((ROOT_FILE,), 0)], "files only run on one process"
+
+
+# TC-1 (test-time-cuts PD-1, DEC-1): a changed manifest is covered by make check-freshness.
+MANIFEST_PATHS = [
+    "rdf_persistence/core/domain/generated/rp-manifest.json",
+    "tests/fixtures/library/domain/generated/rp-manifest.json",
+    "rdf_persistence_generation/generated/rp-manifest.json",
+]
+NOT_MANIFESTS = [
+    "rdf_persistence/core/domain/generated/shapes.ttl",
+    "rdf_persistence/model/rp.yaml",
+]
+
+
+@pytest.mark.parametrize("changed_path", MANIFEST_PATHS)
+def test_a_changed_manifest_selects_nothing_and_hints_at_the_freshness_check(changed_path):
+    got = changed.classify(changed_path)
+
+    assert got.paths == [], "no tests selected"
+    assert got.fallback_reasons == [], "no fallback"
+    assert got.hints == [f"{changed_path}: make check-freshness covers it"], "the hint"
+
+
+@pytest.mark.parametrize("changed_path", NOT_MANIFESTS)
+def test_a_changed_generated_or_schema_file_that_is_no_manifest_still_falls_back(changed_path):
+    got = changed.classify(changed_path)
+
+    assert got.fallback_reasons != [], "a fallback reason is kept"
+
+
+def test_a_manifest_that_differs_from_the_seed_but_not_from_the_base_gives_no_fallback():
+    got = changed_tests.plan(
+        ["rdf_persistence/api/services/a.py"],
+        True,
+        lambda _: True,
+        4,
+        changed,
+        LAYOUT,
+        since_seed=[MANIFEST_PATHS[0]],
+    )
+
+    assert got.fallback_reasons == [], "the reverted manifest has no reason"
+    assert len(got.invocations) == 1, "the run of the other change stays"
