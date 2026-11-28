@@ -59,6 +59,7 @@ from rdf_persistence_generation.checks.boundary import technical_classes
 from rdf_persistence_generation.checks.default_instance import default_instance_problems
 from rdf_persistence_generation.checks.toolkit_filled import toolkit_filled_problems
 from rdf_persistence_generation.config import toolkit_roots
+from rdf_persistence_generation.extensions.pydantic_split import is_lang_range
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
     GenerationAnnotation,
@@ -143,6 +144,7 @@ def _bad_key_slot(view: SchemaView, root: ClassDefinition, slot_name: str) -> st
     if slot is None:
         return f"slot {slot_name!r} is not a slot of {root.name}"
     reasons = (
+        (is_lang_range(view, slot.range), "a language string (its tag is no part of a key)"),
         (slot.multivalued, "multivalued"),
         (slot.identifier, "the identifier, written as the subject"),
         (is_bookkeeping(slot), "bookkeeping"),

@@ -85,7 +85,7 @@ lead: 2.11, 2.12.
 - [ ] 2.8 Listing names the slot ([PD-16](design.md#pd-16)). Files:
   `persistence/services/listing.py` (`typed_value`, `_contains` messages); a unit test of `=` and
   `~`. Acceptance: "a listing filter on a language-string slot".
-- [ ] 2.9 Generation refusals ([PD-20](design.md#pd-20)). Files:
+- [x] 2.9 Generation refusals ([PD-20](design.md#pd-20)). Files:
   `extensions/pydantic_split.py` (`_incompatible_with`/`_overrides_incompatibly`, `:558`) and
   `rdf_persistence_generation/checks/hard.py` (`_bad_key_slot`, `:140`); generator unit tests first,
   a positive and a negative row each. Acceptance: "a range narrowed to a language string", "a

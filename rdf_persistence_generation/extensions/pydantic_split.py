@@ -66,6 +66,7 @@ from linkml_runtime.linkml_model.meta import (
 )
 from linkml_runtime.utils.formatutils import camelcase, underscore
 from linkml_runtime.utils.schemaview import SchemaView
+from rdflib import RDF, URIRef
 
 from rdf_persistence.schema.services.schema import load_schema, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import (
@@ -555,8 +556,28 @@ def _overrides_incompatibly(slot: SlotDefinition, sv: SchemaView) -> bool:
     )
 
 
+def is_lang_range(view: SchemaView, range_name: str | None) -> bool:
+    """Whether the range is a type that is, or derives from, ``rdf:langString`` (compared as a full IRI, D-9)."""
+    if range_name is None or range_name not in view.all_types():
+        return False
+    return any(
+        URIRef(view.expand_curie(str(view.get_type(ancestor).uri))) == RDF.langString
+        for ancestor in view.type_ancestors(range_name)
+        if view.get_type(ancestor).uri
+    )
+
+
 def _incompatible_with(slot: SlotDefinition, base: SlotDefinition, sv: SchemaView) -> bool:
-    """Whether ``slot`` overrides ``base`` with a type that is not a subtype of its (PD-2, rules 1 to 5)."""
+    """Whether ``slot`` overrides ``base`` with a type that is not a subtype of its (PD-2, rules 1 to 5).
+
+    Raises ``SchemaGenerationError`` when the override changes the range to or from a language
+    string (PD-20): the context term of the slot is the same for every class, so it cannot differ.
+    """
+    if is_lang_range(sv, slot.range) != is_lang_range(sv, base.range):
+        raise SchemaGenerationError(
+            f"{slot.owner}.{slot.name}: the range {slot.range} replaces {base.range}, "
+            "and one of them is a language string (rdf:langString); a slot keeps its range kind"
+        )
     if _loosens_requiredness(slot, base) or _changes_multiplicity(slot, base):
         return True
     if slot.multivalued:

@@ -791,6 +791,22 @@ def test_a_key_over_a_slot_that_cannot_be_keyed_names_class_key_and_slot(
     assert any(p.startswith(named) for p in problems), problems
 
 
+@pytest.mark.parametrize(
+    ("slot", "refused"), [("titles", True), ("isbn", False)], ids=["lang-string", "string"]
+)
+def test_a_language_string_in_a_unique_key_is_refused_naming_class_and_slot(
+    break_toy: Breaker, slot: str, refused: bool
+) -> None:
+    """PD-20, "a language string in a unique key": single-valued, so only its range is at fault."""
+    break_toy("books.yaml", "range: lang_string\n    multivalued: true", "range: lang_string")
+    problems = problems_of(break_toy("books.yaml", KEY_SLOTS, f"unique_key_slots: [{slot}]"))
+    named = [p for p in problems if p.startswith(f"{UNIQUE_KEY} Book: unique key 'isbn_key': ")]
+    assert bool(named) is refused, f"a key over {slot!r}: refused={refused}, problems {problems}"
+    assert all(f"slot '{slot}'" in p and "language string" in p for p in named), (
+        f"the problem names the slot and the reason: {named}"
+    )
+
+
 def test_a_scope_other_than_tenant_is_refused_naming_the_value_and_the_allowed_one(
     break_toy: Breaker,
 ) -> None:
