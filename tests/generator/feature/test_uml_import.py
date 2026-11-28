@@ -26,7 +26,7 @@ from tests.generator import uml_library
 from tests.generator.uml_library_stage2 import write_prefixes
 from tests.generator.uml_qea import QeaBuilder
 
-scenarios("uml_import.feature")
+scenarios("uml_import.feature", "uml_langstring.feature")
 
 ROOT_NAME = "app"
 LIBRARY_MODULE = f"{ROOT_NAME}_library"
@@ -71,6 +71,7 @@ class World:
         self.subject = ""  # the class a scenario asks about
         self.reversed = False  # a composition is drawn from the part to the whole
         self.drawing: dict[str, str] = {}  # what a Given drew, for a Then that draws it again
+        self.generated: list = []  # the problems lint and the boundary check found in the output
 
     def prefixes(self) -> Path:
         """The library's prefixes plus ``rp``, which a drawn toolkit class (``rp:RoleDefinition``) needs."""
@@ -621,10 +622,10 @@ def _empty_enumeration(world: World) -> None:
     world.builder.dependency(book, language, "lib:language", note="Its language.")
 
 
-@given(parsers.parse('a book with an attribute typed "{declared}"'))
-def _typed_attribute(world: World, declared: str) -> None:
+@given(parsers.parse('a model whose class has an attribute "{name}" typed {declared}'))
+def _langstring_attribute(world: World, name: str, declared: str) -> None:
     book = _book(world)
-    world.builder.attribute(book, "lib:summary", declared, "0", "1", note="Its summary.")
+    world.builder.attribute(book, f"lib:{name}", declared, "0", "1", note="Its title.")
 
 
 @given(
@@ -1001,6 +1002,13 @@ def _boundary_moved(world: World, moved: str) -> None:
     world.convert(world.again)
 
 
+@when("the model is converted and generated")
+def _converted_and_generated(world: World) -> None:
+    world.convert(world.out)
+    assert world.code == 0, f"the model must convert before it is generated: {world.error()}"
+    world.generated = _generated(world)
+
+
 @when("the model is converted again")
 def _converted_again(world: World) -> None:
     world.convert(world.again)
@@ -1039,6 +1047,26 @@ def _fails(world: World) -> None:
 def _error_names(world: World, text: str) -> None:
     error = world.error()
     assert text in error, f"the problems must say {text}: {error}"
+
+
+@then(parsers.parse('"{name}" ranges over the toolkit\'s language string'))
+def _ranges_over_lang_string(world: World, name: str) -> None:
+    assert world.slots()[name]["range"] == "lang_string", f"the slot {name} ranges over lang_string"
+
+
+@then("the generation accepts it")
+def _generation_accepts(world: World) -> None:
+    assert world.generated == [], (
+        f"the generator must accept the converted model: {world.generated}"
+    )
+
+
+@then(parsers.parse('the conversion fails naming "{name}" and the toolkit\'s language string'))
+def _fails_naming_lang_string(world: World, name: str) -> None:
+    assert world.code == 1, "the command must exit 1, the model having a problem"
+    error = world.error()
+    assert name in error, f"the problem names {name}: {error}"
+    assert "lang_string" in error, f"the problem names the toolkit's lang_string: {error}"
 
 
 @then("nothing is written")
@@ -1094,6 +1122,13 @@ def _slot_enum(world: World, name: str, enum: str) -> None:
 
 @then("the generator's lint and boundary checks accept the output")
 def _accepted(world: World) -> None:
+    problems = _generated(world)
+
+    assert problems == [], "lint and the boundary check must accept the converted model"
+
+
+def _generated(world: World) -> list:
+    """Hand the converted output to ``rp-generate``'s lint and boundary steps; the problems they found."""
     project = world.folder / "project"
     shutil.copytree(world.out, project)
     (project / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
@@ -1101,11 +1136,9 @@ def _accepted(world: World) -> None:
     (project / PACKAGE / "__init__.py").write_text("", encoding="utf-8")
     (project / PACKAGE / "domain" / "__init__.py").write_text("", encoding="utf-8")
 
-    problems = generate(
+    return generate(
         read_targets(project / "pyproject.toml"), project, (LINT_STEP, BOUNDARY_STEP), check=True
     )
-
-    assert problems == [], "lint and the boundary check must accept the converted model"
 
 
 @then(

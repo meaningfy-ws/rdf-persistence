@@ -497,6 +497,7 @@ _XSD_RANGES = {
     "xsd:decimal": ("decimal", None),
     "xsd:double": ("double", None),
     "xsd:float": ("float", None),
+    "rdf:langString": ("lang_string", None),  # PD-17
 }
 _BOUNDS = {
     ("1", "1"): (True, False, None, None),
@@ -515,13 +516,11 @@ def test_the_xsd_ranges_table_is_the_one_the_rows_exercise() -> None:
     assert dict(XSD_RANGES) == _XSD_RANGES, "every XSD range the converter maps has a row"
 
 
-def _langstring(declared: str) -> Check:
-    def check(out: Converted) -> None:
-        assert out.problem_texts() == [
-            f"[no_rule] Book.pages: {declared} has no toolkit range yet (#209): no rule converts it"
-        ], f"{declared} is refused, never narrowed to a string"
-
-    return check
+def _plain_literal(out: Converted) -> None:
+    assert out.problem_texts() == [
+        "[no_rule] Book.pages: rdf:PlainLiteral has no toolkit range, use lang_string "
+        "(rdf:langString): no rule converts it"
+    ], "rdf:PlainLiteral is refused, naming lang_string, never narrowed to a string"
 
 
 def _ignored_stereotype(out: Converted) -> None:
@@ -586,16 +585,10 @@ ROWS_R5 = [
         _problem(UmlRule.NO_RULE, "Book.pages", "lib:Genre2", "no rule converts it"),
     ),
     Row(
-        "failure: rdf:langString (D-12)",
-        UmlRule.NO_RULE,
-        _book_with("rdf:langString"),
-        _langstring("rdf:langString"),
-    ),
-    Row(
-        "failure: rdf:PlainLiteral (D-12)",
+        "failure: rdf:PlainLiteral names lang_string (DEC-9)",
         UmlRule.NO_RULE,
         _book_with("rdf:PlainLiteral"),
-        _langstring("rdf:PlainLiteral"),
+        _plain_literal,
     ),
     Row(
         "failure: bounds that run backwards (D-11)",

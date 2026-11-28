@@ -238,6 +238,9 @@ gates, the owner's instruction).
 - **D-12** (2.1) The tag `"x"` is accepted: PD-10's one pattern, `LANGUAGE_TAG`, is SPARQL's
   `LANGTAG` grammar and `term()` uses it too; tasks.md 2.1 listed `"x"` as refused by mistake.
   Refused: `"en\n"`, `""` (untagged), `"not a tag!"`, a value object with a non-string member.
+- **D-13** (2.4) The old scenario "A language string" of `tests/generator/feature/uml_import.feature`
+  (conversion of `rdf:langString` fails) is deleted with its Given step: the signed-off
+  rp-uml-import delta MODIFIES that requirement, and `uml_langstring.feature` carries its scenario.
 - **D-10** GitNexus impact at stage start: `Documents._plain` CRITICAL (7 API write processes) and
   `Mapper._value` CRITICAL (decided, P-1); `rdf_term`, `typed_value`, `_bad_key_slot` LOW. PD-14
   and PD-15 name these spots; builders add a "left as it was" row for every other slot kind.
