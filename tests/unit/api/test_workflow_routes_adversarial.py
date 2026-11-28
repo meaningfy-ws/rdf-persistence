@@ -48,9 +48,7 @@ async def test_the_generic_put_cannot_set_a_state(toy, state, status, problem):
     assert (stored.json()["workflow_status"], stored.headers["etag"]) == (
         ANSWERED_DRAFT,
         scene.book_etag,
-    ), (
-        "the book is in draft and unchanged"
-    )
+    ), "the book is in draft and unchanged"
 
 
 # Class: a type the generic put cannot change; one per refusal ("cannot be typed", "has no field").
@@ -84,7 +82,9 @@ async def test_the_generic_put_of_a_body_read_before_a_transition_is_a_409(toy):
     )
     assert_problem(response, 409, "conflict")
     stored = await scene.http.get(scene.book, headers=scene.headers("ada"))
-    assert stored.json()["workflow_status"] == ANSWERED_IN_REVIEW, "the book is where the transition left it"
+    assert stored.json()["workflow_status"] == ANSWERED_IN_REVIEW, (
+        "the book is where the transition left it"
+    )
 
 
 async def test_the_generic_post_cannot_create_a_book_with_two_states(toy):

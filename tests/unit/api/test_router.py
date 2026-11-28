@@ -524,9 +524,7 @@ async def test_a_put_cannot_change_the_state_of_a_book(scene) -> None:  # TC-78
     assert (stored.json()["workflow_status"], stored.headers["etag"]) == (
         ANSWERED_DRAFT,
         scene.book_etag,
-    ), (
-        "the book is in draft and unchanged"
-    )
+    ), "the book is in draft and unchanged"
 
 
 async def test_a_put_without_a_state_keeps_the_state_of_the_book(scene) -> None:  # TC-79
@@ -535,7 +533,9 @@ async def test_a_put_without_a_state_keeps_the_state_of_the_book(scene) -> None:
         json={**DUNE_BODY, "label": "Dune Messiah"},
         headers=scene.headers("ada", **{"If-Match": scene.book_etag}),
     )
-    assert (response.status_code, response.json()["workflow_status"]) == (200, ANSWERED_DRAFT), response.text
+    assert (response.status_code, response.json()["workflow_status"]) == (200, ANSWERED_DRAFT), (
+        response.text
+    )
 
 
 async def test_a_generic_put_of_a_book_records_one_replace_for_the_caller(scene) -> None:

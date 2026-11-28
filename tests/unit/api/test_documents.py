@@ -644,7 +644,9 @@ PREFIXES = {
 
 
 def test_the_toy_context_declares_prefixes() -> None:
-    assert {"lib", "review"} <= PREFIXES.keys(), "the table below is not empty and has the toy's own"
+    assert {"lib", "review"} <= PREFIXES.keys(), (
+        "the table below is not empty and has the toy's own"
+    )
 
 
 @pytest.mark.parametrize(("prefix", "namespace"), sorted(PREFIXES.items()))

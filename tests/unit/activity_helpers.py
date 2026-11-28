@@ -165,7 +165,9 @@ def with_class_iris_expanded(body: dict) -> dict:
     and a state as ``review:draft`` (the toy's ``review`` prefix).
     """
     states = {
-        k: toy().documents.expand_iri(body[k]) for k in ("from_state_iri", "to_state_iri") if k in body
+        k: toy().documents.expand_iri(body[k])
+        for k in ("from_state_iri", "to_state_iri")
+        if k in body
     }
     body = {**body, **states}
     prefixes = toy().documents.context

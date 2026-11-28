@@ -172,3 +172,9 @@ The lead's, taken during delivery (R-0007); the developer may overrule any.
   prefix the frame answers `from_state_iri`/`to_state_iri` compact, so TC-105 in
   `test_messagebus_wiring.py` failed. The helper now expands those two with
   `Documents.expand_iri` as well (`lead-fixed: D-5`).
+- **D-6: one formatting pass for the stage.** `make check-quality`'s `format-check` failed on
+  five test files edited in tasks 1.1 to 1.3 (`make lint` does not hold it, so the builders'
+  narrow checks passed). A fixer applies Ruff's formatter to those five files only.
+- **D-7: TC-3 counts the shelf's drafts.** The shelf's five preset books are drafts too, so
+  the status filter lists six books; TC-3 asserts the new draft book is among them, not alone
+  (task 1.1's first draft of the row asserted one).

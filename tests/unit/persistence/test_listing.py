@@ -522,12 +522,16 @@ class RecordingExpander:
         "absent",
     ],
 )
-def test_plan_expands_only_the_value_of_an_iri_equality_filter(listings, view, filter_, value, given):
+def test_plan_expands_only_the_value_of_an_iri_equality_filter(
+    listings, view, filter_, value, given
+):
     expander = RecordingExpander()
     request = ListRequest(limit=50, offset=0, filters=[filter_])
     plan = listings.plan(view.get_class("Book"), request, expand_iri=expander)
     assert plan.conditions is not None, "the filter became a condition"
-    assert plan.conditions[0].value == value, "the value is expanded only for an IRI equality filter"
+    assert plan.conditions[0].value == value, (
+        "the value is expanded only for an IRI equality filter"
+    )
     assert expander.given == given, "the expander is asked only for the value it may expand"
     bare = listings.plan(view.get_class("Book"), request)
     assert bare.conditions is not None, "the filter became a condition without an expander"
