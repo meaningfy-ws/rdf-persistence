@@ -241,3 +241,34 @@ def test_a_multivalued_decimal_has_string_items(tmp_path: Path) -> None:
     schema = json.loads(file.text)["schemas"]["Many"]["properties"]["decs"]
     assert schema["type"] == "array", "still a list"
     assert schema["items"] == {"type": "string"}, "the item is a string"
+
+
+# --- a language string is a value object (langstring-support PD-13, D-1) ---------------------------
+
+LANG_SCHEMA = MULTIVALUED_MEASURES.replace(
+    "slots: [decs]", "slots: [caption, captions, name]"
+).replace(
+    "  decs:\n    title: Decimals\n    description: Decimals.\n    range: decimal\n    multivalued: true\n",
+    "  caption:\n    title: Caption\n    description: A caption.\n    range: lang_string\n"
+    "  captions:\n    title: Captions\n    description: Captions.\n    range: lang_string\n"
+    "    multivalued: true\n"
+    "  name:\n    title: Name\n    description: A name.\n    range: string\n",
+)
+LANG_OBJECT = {
+    "type": "object",
+    "required": ["@value", "@language"],
+    "additionalProperties": False,
+    "properties": {"@value": {"type": "string"}, "@language": {"type": "string"}},
+}
+
+
+def test_a_language_string_slot_is_a_value_object_and_a_string_slot_is_not(tmp_path: Path) -> None:
+    (tmp_path / "many.yaml").write_text(LANG_SCHEMA, encoding="utf-8")
+    [file] = render(tmp_path / "many.yaml")
+    props = json.loads(file.text)["schemas"]["Many"]["properties"]
+    caption = {k: v for k, v in props["caption"].items() if k not in ("title", "description")}
+    assert caption == LANG_OBJECT, "a single language string is the value object"
+    assert props["caption"]["description"] == "A caption.", "the description is kept (D-1)"
+    assert props["captions"]["type"] == "array", "a multivalued slot stays a list"
+    assert props["captions"]["items"] == LANG_OBJECT, "each item is the value object"
+    assert props["name"]["type"] == "string", "a string slot stays a string"

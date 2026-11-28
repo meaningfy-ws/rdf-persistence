@@ -19,7 +19,7 @@ from pathlib import Path
 
 from linkml.generators.typescriptgen import TypescriptGenerator
 from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition, SlotDefinition
-from rdflib import XSD, URIRef
+from rdflib import RDF, XSD, URIRef
 
 from rdf_persistence.schema.services.schema import (
     SERVED_SCHEMAS,
@@ -58,6 +58,8 @@ INDEX_TEMPLATE = "index.ts.jinja"
 INDEX_NAME = "index.ts"
 # Decimal and float are JSON strings holding their lexical form, so they are not here (DEC-8, PD-8).
 NUMBER_URIS = frozenset({XSD.integer, XSD.double})
+# A language string is a JSON value object, written inline, not an alias type (PD-13, P-4).
+LANG_STRING_TYPE = '{ "@value": string; "@language": string }'
 
 
 def _has_interface(cls: ClassDefinition) -> bool:
@@ -107,6 +109,8 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
                 return "number"
             if uri == XSD.boolean:
                 return "boolean"
+            if uri == RDF.langString:
+                return LANG_STRING_TYPE
             return "string"
         return "string"
 
