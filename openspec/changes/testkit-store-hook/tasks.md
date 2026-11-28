@@ -23,7 +23,7 @@ task gate is `make test-changed check-quality`.
   this read, which returns `v1`), then `transition` at `v1` raises `Conflict` from its version
   check (`transitions.py` line 115). Arming after the read is wrong: the hook would fire on
   `transition`'s own read and test another path. Depends on 1.1.
-- [ ] 1.3 The feature scenario "A change planted between a read and a write" in
+- [x] 1.3 The feature scenario "A change planted between a read and a write" in
   `tests/feature/testkit_faults.feature`, tagged `# spec: rp-testkit / a change planted after a
   read`, with its steps in `tests/feature/test_testkit_faults.py`, over the toy service with its
   relay running and `RUNS` (twenty) runs in a loop, as "The request takes the armed fault" does
@@ -33,7 +33,7 @@ task gate is `make test-changed check-quality`.
   ETag. Then every `PUT` is answered 409 conflict and no sleep is used. If the `GET` reads the
   book's graph more than once (count with `sent("query")` first), arm `nth` at its last read, so
   the ETag it answers is the old one. Depends on 1.1.
-- [ ] 1.4 Docs: a section `[#plant-a-change]` "Plant a change between a read and a write" in
+- [x] 1.4 Docs: a section `[#plant-a-change]` "Plant a change between a read and a write" in
   `docs/modules/ROOT/pages/user-manual/test.adoc`, after `[#hold-writes]`: the example of 1.3, when
   to use it rather than `hold`, counting reads with `sent("query")`, the relay advice (RISK-2), the
   callback's rules (async, no nested `asyncio.run`, its own calls do not count, it runs in a fresh

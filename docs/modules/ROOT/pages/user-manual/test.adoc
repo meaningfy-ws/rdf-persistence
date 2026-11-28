@@ -254,6 +254,58 @@ learns that the second writer never came. An unknown operation or an `until` bel
 `ValueError`, and a second hold on an operation that is already held raises `RuntimeError`. If the
 block is left by an exception, the waiting calls are released and the exception propagates.
 
+[#plant-a-change]
+== Plant a change between a read and a write
+
+To prove that a service reports `Conflict` when the aggregate changed between its read and its
+write, plant the change with `FakeStore.after_read(iri, callback, *, nth=1)`. `hold` makes
+concurrent calls meet, but it cannot put a change inside one task's read-then-write; a hook can.
+The callback is awaited once, after the `nth` successful read of the aggregate `iri` and before that
+read returns. The read still returns the old state, so the service writes at the old version and the
+version guard refuses it. `after_read` is a plain method, so a synchronous BDD step can arm it. It
+matches the query that `Session.get_graph(iri)` sends.
+
+The scenario: another user replaces a book after your client has read it and before its `PUT`
+arrives. Arm the hook inside `kit.relay.paused()`, replace the book from the callback over the async
+client as another user, then read the book and keep its ETag, and send the `PUT` with that ETag in
+`If-Match`. The `GET` is the read the hook fires on: it answers the old ETag while the replacement
+lands, so the `PUT` writes at the old version:
+
+[source,python]
+----
+async def replace_as_other_user() -> None:
+    await client.put(book, json=other_body, headers=other_headers)  # an async client, never asyncio.run
+
+async with service.kit.relay.paused():
+    service.store.after_read(book, replace_as_other_user)  # one-shot; arm right before the read
+    seen = await client.get(book, headers=headers)  # the hook fires here; keep the old ETag
+    answer = await client.put(
+        book, json=body, headers={**headers, "If-Match": seen.headers["ETag"]}
+    )
+assert answer.status_code == 409
+----
+
+Count the reads before you choose `nth`: `len(service.store.sent("query"))` before and after the call
+shows how many queries it sends. A guard or an authorisation step may read the aggregate first, and
+then the read you aim at is the second one: pass `nth=2`. Arm right before the call under test, so
+that an earlier call does not use the read. Arm inside `kit.relay.paused()` whenever a relay round or
+an observer may read the aggregate first, or that round takes the hook.
+
+The callback follows these rules:
+
+* It is async. Do not call `asyncio.run` in it and do not block the loop; use an async client or
+  the kit.
+* Its own calls neither count as reads nor fire a hook, but they show in `sent` and take armed
+  faults.
+* It runs as its own task in a fresh context, as another user would. It joins no message-bus run of
+  the caller, and a trace span it opens starts a new trace.
+* If it calls an operation you hold, close that `hold` before the read that fires the hook.
+* An exception it raises becomes the read's exception.
+
+Some reads do not fire. A failed read neither counts nor fires. The tenant root does not fire
+either: its read goes to the meta graph. A hook that never fired is not reported; the test's own
+assertion catches it, because the `Conflict` does not come.
+
 [#test-control]
 == Test control for your project
 
