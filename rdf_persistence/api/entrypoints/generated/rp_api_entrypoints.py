@@ -199,6 +199,15 @@ class InUseProblem(Problem):
     instance: _Optional[str] = _Field(default=None, title="Problem instance", description="The IRI that identifies this occurrence of the problem.")
 
 
+class MemberPage(Page):
+    "One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them."
+    hidden_count: int = _Field(default=..., title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
+    items: list[_Any] = _Field(default=..., title="Items", description="The objects of the page; framed aggregates, or tenant summaries.")
+    total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+
+
 class ProblemKind(ConfiguredBaseModel):
     "A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with."
     slug: str = _Field(default=..., title="Problem slug", description="The last segment of the problem type IRI, lower case words joined by hyphens.")
@@ -226,4 +235,5 @@ LabelUpdate.model_rebuild()
 Authorised.model_rebuild()
 Problem.model_rebuild()
 InUseProblem.model_rebuild()
+MemberPage.model_rebuild()
 ProblemKind.model_rebuild()

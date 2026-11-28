@@ -208,7 +208,7 @@ rule became P-0044 through `rules.py`. They are delivered in parallel, one sessi
 | 19 | `uml-workflow-assignee-tags` | SMALL (1 stage) | #471 | `collaboration/services/workflows.py` with row 20: merges first | `v2-06-cm-assignees` (unblocked by the release) | delivered 2026-11-28 (#500) |
 | 20 | `kit-api-gaps` | SMALL (1 stage) | #410, #414, #477 | rebases on row 19 | worker without the identity token; batch authorisation; one `Workflows` | delivered 2026-11-28 (#499), archived |
 | 21 | `listing-curie-filter` | SMALL (1 stage) | #473 | `api` router and the toy's generated files with row 22: merges first | `mwb2-toolkit-v0-17` task 2.6 filters | delivered (#498), archived |
-| 22 | `collection-members-route` | MEDIUM (1 stage) | #419 | rebases on row 21 | `v2-03-collection-nesting` strict xfail | planned, gated |
+| 22 | `collection-members-route` | MEDIUM (1 stage) | #419 | rebases on row 21 | `v2-03-collection-nesting` strict xfail | delivered 2026-11-28 (#490), archived |
 | 23 | `testkit-store-hook` | SMALL (1 stage) | #413 | none; ships in the next release that comes | `v2-06-cm-review` D-8 skipped scenario | delivered (PR #485), archived |
 | 24 | `model-reference-docs` | MEDIUM (1 stage) | #481 | generator manifests with rows 19, 21, 22; the toy's roles file renamed: merges last | its Antora model reference, roles table included | delivered 2026-11-28 (#491); the `docs` key, one AsciiDoc fragment per module, the roles table; review follow-ups listed under the floor in its design.md |
 

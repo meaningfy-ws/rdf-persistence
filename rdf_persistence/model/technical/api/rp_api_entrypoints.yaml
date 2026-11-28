@@ -94,6 +94,18 @@ classes:
     slot_usage:
       referrers:
         inlined_as_list: true
+  MemberPage:
+    title: Member page
+    description: >-
+      One page of the members of a collection that the caller may read, and the number of members
+      left out because the caller may not read them.
+    class_uri: rp:MemberPage
+    is_a: Page
+    slots:
+      - hidden_count
+    slot_usage:
+      hidden_count:
+        required: true
 
   ProblemKind:
     title: Problem kind

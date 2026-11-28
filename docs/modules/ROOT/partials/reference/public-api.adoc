@@ -87,6 +87,7 @@
 |`Mapper` |class |Maps the generated classes of a schema to and from the triples of an aggregate.
 |`matched_version` |function |The one version a guarded write takes, from its ``If-Match``.
 |`MemberList` |class |The members of a collection that the caller may read, and the number of members left out because the caller may not read them.
+|`MemberPage` |class |One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them.
 |`MembershipRule` |class |The rule of a collection, a part of its graph with no identifier of its own.
 |`MessageBus` |class |Dispatches commands to handlers (``handle``) and committed activities to observers (``publish``).
 |`MessageLimitExceeded` |class |A message bus started or published more messages in one chain than its ``limit`` allows.

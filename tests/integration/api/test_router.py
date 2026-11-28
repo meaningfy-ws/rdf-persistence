@@ -9,15 +9,22 @@ from types import ModuleType
 
 import pytest
 
+from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import MemberPage
 from rdf_persistence_generation.cli import main as generate
 from tests.integration.api.conftest import make_book, make_tenant
-from tests.toy import TOY_SCHEMA
+from tests.scene import Scene, everyone_has_a_role
+from tests.toy import TOY_SCHEMA, graph_of
 from tests.toy_service import (
     DUNE_BODY,
     TENANT_BODY,
     ToyService,
     assert_problem,
+    body_of,
     drop_databases,
+    dune_book,
+    nesting_shelf,
+    principal_of,
     unique_prefix,
 )
 
@@ -208,3 +215,39 @@ async def test_two_replaces_in_flight_leave_exactly_one_winner(toy, client) -> N
     )
     (lost,) = (a for a in answers if a.status_code == 409)
     assert_problem(lost, 409, "conflict")
+
+
+async def test_a_deep_read_pages_after_the_walk_and_hides_what_the_reader_may_not_read(
+    toy, client
+) -> None:  # PD-3, PD-6
+    scene = await Scene.set_up(toy, client)
+    headers = scene.headers("ada")
+
+    async def post(path: str, body: dict) -> str:
+        made = await client.post(f"{scene.tenant}/{path}", json=body, headers=headers)
+        assert made.status_code == 201, made.text
+        return str(made.json()["id"])
+
+    iris = {
+        name: await post("books", body_of(dune_book(name)))
+        for name in ("b1", "b2", "b3", "b4", "b5")
+    }
+    leaf = await post("shelves", body_of(nesting_shelf(has_part=[iris["b4"], iris["b5"]])))
+    mid = await post("shelves", body_of(nesting_shelf(has_part=[iris["b2"], iris["b3"], leaf])))
+    root = await post("shelves", body_of(nesting_shelf(has_part=[iris["b1"], mid])))
+    await everyone_has_a_role(
+        scene,
+        Prohibition(assignee=principal_of("rita"), target=graph_of(iris["b3"]), action=Action.READ),
+    )
+
+    response = await client.get(
+        f"{scene.tenant}/shelves/{root.rsplit('/', 1)[1]}/members?deep=true&limit=2&offset=2",
+        headers=scene.headers("rita"),
+    )
+
+    assert response.status_code == 200, response.text
+    page = MemberPage.model_validate(response.json())
+    readable = sorted(iris[name] for name in ("b1", "b2", "b4", "b5"))
+    assert [item["id"] for item in page.items] == readable[2:], "the second page of the readable"
+    assert (page.total, page.hidden_count) == (4, 1), "the counts of the whole walk"
+    assert iris["b3"] not in response.text, "the hidden book's IRI is nowhere in the answer"

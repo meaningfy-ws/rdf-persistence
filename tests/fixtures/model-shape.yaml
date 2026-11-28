@@ -1186,6 +1186,28 @@
     required: false
     multivalued: true
     range: uri
+- class_name: MemberPage
+  slots:
+  - name: hidden_count
+    required: true
+    multivalued: false
+    range: integer
+  - name: items
+    required: true
+    multivalued: true
+    range: Any
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
+  - name: total
+    required: true
+    multivalued: false
+    range: integer
 - class_name: MembershipRule
   slots:
   - name: rule_equalities

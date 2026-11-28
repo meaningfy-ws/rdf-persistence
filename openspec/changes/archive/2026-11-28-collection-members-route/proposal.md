@@ -112,3 +112,22 @@ Generic router and OpenAPI builder (`rdf_persistence/api/entrypoints/`), one tec
 its generated artefacts, the public surface (one export), the toy service's golden OpenAPI and
 served TypeScript, one how-to page. No store, port or migration change. Consumer: MWB2
 `v2-03-collection-nesting` lifts its strict xfail after the release that carries this.
+
+## Reconciliation (as delivered, PR #490)
+
+| Shaped | Delivered | PR |
+|---|---|---|
+| The members route on every collection class (DEC-1, DEC-4) | As shaped; service-written collection classes included | #490 |
+| A page of member documents plus `hidden_count`, paged after the walk (DEC-2, DEC-3, DEC-5) | As shaped; each item in its own served class (PD-5) | #490 |
+| A deleted member left out (DEC-6, with the gate's exception) | As shaped; the how-to states both | #490 |
+| JSON or JSON-LD only (DEC-7); no filters, no `sort` | As shaped | #490 |
+| OpenAPI and served TypeScript (`MemberPage`) | As shaped; item schema an object with `id` (Q-5) | #490 |
+| Export of `MemberPage` | As shaped | #490 |
+| Docs: `howto/reference-collections.adoc` | As shaped, plus the route row in `reference/http-api.adoc` and D-9 (a rendered sub-collection shows its own `has_part`) | #490 |
+| MWB2's waiting step | Its strict xfail turns XPASS on a build of the branch (`evidence/mwb2-xfail.md`); MWB2 lifts it after the release, with a `make generate` | — |
+
+What Changes, Capabilities and Impact above hold as delivered; the reference page is the one
+addition. The spec delta is true of the code. Not delivered, by the shape: a typed item per member
+class (rabbit-hole, RISK-5: #497); a faster page (RISK-1: #493). Found in review and filed:
+required paging and head slots, one paging-only parse (#494). Delivery decisions D-1 to D-12 are
+in `design.md`.

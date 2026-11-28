@@ -480,6 +480,9 @@
       "MemberList": {
          "@id": "rp:MemberList"
       },
+      "MemberPage": {
+         "@id": "rp:MemberPage"
+      },
       "Page": {
          "@id": "rp:Page"
       },

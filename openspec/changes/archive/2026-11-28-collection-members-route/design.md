@@ -217,7 +217,9 @@ General risk questions (R-0002): what outside could change, who is hurt, what we
   change edits too (PD-3, PD-5, tasks 1.2, 1.6). The overlap is textual, never semantic: this
   route calls no `Listings.plan`. Likelihood certain if both are open at once, impact a rebase.
   Mitigation: whoever merges second rebases; the tests here check the status and slug of a
-  refused filter, not its text.
+  refused filter, not its text. (Delivery, L2+L3 W5:) it also touches `openapi.py`,
+  `test_openapi.py`, the served OpenAPI golden and the toy's generated manifests: those are
+  regenerated on the rebase (`make generate`, `make refresh-served-golden`), never hand-merged.
 - **RISK-4 A new served model changes the toy's goldens.** The OpenAPI and TypeScript goldens
   change by `MemberPage` and the new operations. Likelihood certain, impact none if deliberate.
   Mitigation: task 1.5 refreshes them through the make target and the reviewer reads the diff.
@@ -226,6 +228,90 @@ General risk questions (R-0002): what outside could change, who is hurt, what we
 - **RISK-6 A deleted member drops silently.** A client cannot tell from the HTTP answer that the
   collection names a member that is gone; `GET …/{id}` still shows it in `has_part`. Accepted
   (DEC-6); the how-to says so.
+
+## Delivery decisions
+
+Taken by the lead in the epic session (R-0007); shown to the developer for validation at the end.
+
+- **D-1 Serena reads only.** The session's Serena exposes no project activation, and its active
+  project is the main checkout; a Serena edit would land there (P-0017). Builders read with Serena
+  where its paths are the worktree's, and edit only with Edit/Write on absolute worktree paths
+  (P-0018). The worktree is at `../rp-wt/collection-members-route`, as the developer named it,
+  not `.worktrees/` (P-0015, P-0017): the developer's instruction for this epic.
+- **D-2 The adversarial tester** runs right after task 1.3 (the handler, PD-3: the visibility
+  boundary and the paging of DEC-3), per `develop/agents.adoc#challenge`, on 1.3's diff only. It
+  writes only its own test file, so it runs in parallel with tasks 1.4 and 1.5.
+- **D-3 Tasks 1.4 and 1.5 in one brief.** A route is registered only through
+  `AggregateOpenApi.<op>().add_to` (F-4, F-7), so the registration of 1.4 needs the
+  `AggregateOpenApi.members` of 1.5. One builder does 1.4 then 1.5, test-first each; one commit
+  each.
+- **D-4 Task 1.1's builder part and 1.2 in one brief.** 1.1 leaves two tests and one export; 1.2
+  follows on it. One builder does both, one commit each.
+- **D-5 Parallel builders ahead of the roadmap.** Task 1.8 (docs, one page) ran beside 1.3, and
+  tasks 1.6 and 1.7 (tests only) beside 1.4 and 1.5, once the route was registered in the working
+  tree: their files are disjoint, and they describe or exercise behaviour the PLAN fixes. A gate
+  run that one builder's file broke for another is trigger T2; the lead re-runs the narrow gate.
+- **D-6 Authority (developer, 2026-11-28).** For this epic only: the lead pushes, opens the PR,
+  merges without waiting for CI using admin rights, and closes the epic (archive); the acceptance
+  demo is skipped (`evidence/acceptance.md`). The local full gates (`make check-all`,
+  `make test-containers`) still run before the merge (R-0001).
+- **D-7 Impact before the stage commit.** GitNexus `detect_changes` against `origin/develop` rates
+  the diff critical (38 symbols, 63 affected). In hand-written code the only removed lines are four
+  imports and `component_roots`' return line; every other change is an addition, so the listed
+  `replace`, `remove`, `_version_of`, `ProblemKind` and `TenantOpenApi` are attributed by line
+  shift, not edited. Reported to the developer in the PR; not blocking.
+- **D-8 Gates stopped in the shared queue.** Several builders' `make test-changed` runs were
+  stopped at the 30-minute background limit while queued behind other sessions' lanes. Each builder
+  ran its narrow tests and `make check-quality`; the lead's `make check-all` is the lane run for all
+  of them (recorded per commit as `Re-run: T1`).
+- **D-9 A rendered sub-collection shows its own `has_part`** (L1 W1). On a plain read, a readable
+  sub-collection is an item rendered as `GET …/{id}` renders it, so its `has_part` may name members
+  the caller may not read. The route adds no exposure the read route does not have; filtering
+  `has_part` would be a second visibility rule (DEC-5 rejects one). "Fails when … its IRI shows in
+  an answer" means as an item or through the counts. The how-to says so.
+- **D-10 Findings of the review set, decided (P-0005: L2+L3 stage pass, L1, L2, L3, L4+L5).** No
+  Critical finding was raised. Accepted for the one fix pass:
+  - **F-1 (re-labelled Critical: hard rule P-0007, carried by every brief)** — request bodies built
+    as bare dicts in the new tests (`test_collection_members_route.py`, the attack file, the
+    feature steps, `tests/integration/api/test_router.py`); build them through the toy's model
+    builders (`tests/toy.py` `shelf()`, `body_of`).
+  - **F-2 the sort of the tester's tests** (stage loop step 4): keep the tests that alone cover a
+    scenario or an error-matrix row (L2's keep list), reduce the hidden-walk matrix, delete the
+    duplicates and the vacuous ones (L2 W4, L2+L3 W1), move the shared `Library` fixture into one
+    helper module both files import (L4+L5 W1).
+  - **F-3 docs owed** — the route table of `reference/http-api.adoc` lists the members route (L2
+    W2); the how-to states D-9.
+  - Under the floor (not fixed here): L3 W1/L2+L3 W3 handler logic in the edge (PD-3 chose it; a
+    services function is a follow-up if Python callers need paging); L3 W2 and L4+L5 W2 duplicated
+    head check and paging-only parse; L3 items 3, 4, 6, 7 and L4+L5 items 4–6 (`_item` reuse, `DEEP`
+    home, `URIRef`/`str` idioms, `served_class` lookup, `collection_classes` called per class);
+    L1 2–4 (unbounded `heads` list — RISK-1 and #493; a debug log of the skipped race; the
+    `StoredDataInvalid` text); L2 W1/L2+L3 S1 the spec scenario "a shelf's own members" uses other
+    data than the signed-off feature (both tested, same behaviour); L2 W3/L2+L3 S3 no route-level
+    test of the 500 for an unserved type (the function is tested); L2 suggestions on
+    `test_member_page.py` and the `# X3` marker's line; L2+L3 W5 RISK-3's file list (corrected
+    below). L3 item 5 / L2+L3 W4, the `cast` over the generated optional `limit`/`offset` and
+    `head_iri`, is a workaround of our own typing: follow-up issue, not fixed here.
+    The attack file keeps its name (a rename needs a shell move); its docstring says what it holds.
+  Follow-ups filed: #493 (one query for a page's graphs, RISK-1), #494 (required paging and head
+  slots, one paging-only parse).
+- **D-11 One full-gates run, after the fix pass.** The pre-PR `make check-all` on `ff3d14a6` passed
+  its quality half (spec, docs, architecture, lint, types) and then waited in the shared test queue
+  behind another session's lane; the developer asked for the shortest path to the merge. The lead
+  stopped it before its test lane and ran the full gates once on the post-fix head (T3), which
+  covers every commit the first run would have. A departure from "once before the PR and once
+  after the fix pass", reported to the developer.
+- **D-12 Targeted test runs instead of the full lanes (developer, 2026-11-28).** The developer asked
+  to minimise test runs and skip the expensive ones where the result is certain. The queued
+  `make check-all` on `e3666262` was stopped after its quality half passed (spec, docs,
+  architecture, lint, types, generated code fresh). In its place: the one Fuseki test of task 1.6
+  alone (passed), and one pytest run of every test file the branch touches plus the guards it can
+  reach (goldens, contract, public surface, snapshot, tooling). The rest of the suite ran green on
+  this branch's earlier seed runs, and no production code changed after them except the route's
+  registration and OpenAPI, whose tests are in that run. `make test-containers` is not run whole:
+  no adapter changed. The two spec scenarios "a shelf's own members" and "a deleted member" are
+  now tested with the spec's own data (the EPIC's shape), the feature file keeping its signed-off
+  data.
 
 ## Open Questions
 

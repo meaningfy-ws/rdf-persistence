@@ -67,6 +67,7 @@
   "Listings": "rdf_persistence.services.listing",
   "Mapper": "rdf_persistence.services.mapper",
   "MemberList": "rdf_persistence.services.generated.service.rp_service",
+  "MemberPage": "rdf_persistence.api.entrypoints.generated.rp_api_entrypoints",
   "MembershipRule": "rdf_persistence.core.domain.generated.rp_collections",
   "MessageBus": "rdf_persistence.services.messagebus",
   "MessageLimitExceeded": "rdf_persistence.domain.exceptions",

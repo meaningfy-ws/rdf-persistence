@@ -12,8 +12,9 @@ caller, before it counts and pages. It is JSON or JSON-LD, never Turtle (PD-15).
 
 import json
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from http import HTTPMethod, HTTPStatus
+from typing import cast
 
 from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
@@ -31,6 +32,7 @@ from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     LabelUpdate,
+    MemberPage,
     TenantCreate,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -47,14 +49,20 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
     request_media_type,
 )
-from rdf_persistence.api.entrypoints.openapi import AggregateOpenApi, TenantOpenApi
+from rdf_persistence.api.entrypoints.openapi import DEEP, AggregateOpenApi, TenantOpenApi
 from rdf_persistence.api.entrypoints.responses import (
     document_response,
     model_response,
     page_response,
 )
 from rdf_persistence.api.entrypoints.sse import add_events_route
-from rdf_persistence.core.domain.exceptions import BadQuery, InvalidBody, PayloadTooLarge
+from rdf_persistence.collaboration.services.reference_collections import collection_classes
+from rdf_persistence.core.domain.exceptions import (
+    BadQuery,
+    InvalidBody,
+    NotFound,
+    PayloadTooLarge,
+)
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_LENGTH, CONTENT_TYPE, JSON, JSON_LD
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
@@ -97,6 +105,29 @@ async def limited_body(request: Request, limit: int) -> bytes:
             raise refusal
         chunks.append(chunk)
     return b"".join(chunks)
+
+
+def member_query(params: Iterable[tuple[str, str]]) -> tuple[bool, int, int]:
+    """``(deep, limit, offset)`` of the query string of a collection's members (PD-4).
+
+    ``deep`` is ``true`` or ``false`` in lower case, given once, and ``false`` when absent; paging is
+    the listings' own. A filter, ``absent`` or ``sort`` is refused: the members are listed by IRI.
+
+    Raises:
+        BadQuery: ``deep`` is neither ``true`` nor ``false`` or is given twice, paging is out of
+            range, or the query holds a filter, ``absent`` or ``sort``.
+    """
+    pairs = list(params)
+    deep = [value for name, value in pairs if name == DEEP]
+    if len(deep) > 1 or any(value not in ("true", "false") for value in deep):
+        raise BadQuery("deep is true or false")
+    request = list_request((name, value) for name, value in pairs if name != DEEP)
+    if request.filters or request.sort:
+        raise BadQuery(
+            "the members of a collection are listed by IRI; only deep, limit and offset are taken"
+        )
+    # the model defaults both (50 and 0); its generated type only says they may be None
+    return deep == ["true"], cast(int, request.limit), cast(int, request.offset)
 
 
 async def read_model[M: BaseModel](request: Request, model: type[M], limit: int) -> M:
@@ -166,6 +197,51 @@ class DocumentApi:
             answer = await session.page(plan)
         items = [await self._item(*item, media_type) for item in items_of(answer, plan)]
         page = Page(items=items, total=total_of(answer, plan), limit=plan.limit, offset=plan.offset)
+        return page_response(self._kit.context_url, page, media_type)
+
+    async def members(
+        self, request: Request, caller: VerifiedCaller, checked: Authorised
+    ) -> Response:
+        """One page of the members of the collection ``checked`` names, as documents (PD-3).
+
+        The members, their order and ``hidden_count`` are ``Collaboration.members``'s own (DEC-5);
+        ``total`` counts those with a stored aggregate, and both are taken before the page is cut.
+
+        Raises:
+            NotAcceptable: ``Accept`` is neither JSON nor JSON-LD.
+            BadQuery: The query string is not ``deep``, ``limit`` and ``offset`` in range.
+            NotFound: No aggregate of the route's class is stored at the IRI.
+            StoredDataInvalid: A member is of no class the service serves.
+        """
+        media_type = accepted_listing_type(request.headers.get(ACCEPT))
+        deep, limit, offset = member_query(request.query_params.multi_items())
+        tenant, iri = checked.caller_access.tenant, checked.checked_target
+        documents = self._kit.documents
+        async with self._kit.session(tenant, caller.principal) as session:
+            head = await session.heads([iri])
+            stored_types = {URIRef(t) for t in head[0].head_types or []} if head else set()
+            if not documents.family(self._cls) & stored_types:
+                raise NotFound(f"no {self._cls.name} {iri}")
+            async with self._kit.collaboration(checked) as collaboration:
+                listed = await collaboration.members(iri, deep=deep)
+            stored = await session.heads(listed.member_iris or [])
+            items: list[object] = []
+            for member in stored[offset : offset + limit]:
+                try:
+                    graph, member_graph, _ = await session.get_graph(cast(str, member.head_iri))
+                except NotFound:  # deleted since the heads were read
+                    continue
+                item_cls = documents.served_class(member.head_types or [])
+                items.append(
+                    json.loads(await documents.render(graph, member_graph, item_cls, media_type))
+                )
+        page = MemberPage(
+            items=items,
+            total=len(stored),
+            limit=limit,
+            offset=offset,
+            hidden_count=listed.hidden_count or 0,
+        )
         return page_response(self._kit.context_url, page, media_type)
 
     async def _item(self, root: URIRef, graph: Graph, media_type: str) -> object:
@@ -466,6 +542,13 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     ) -> Response:
         return await api.read(request, caller, checked.caller_access, checked.checked_target)
 
+    async def members(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.members(request, caller, checked)
+
     async def replace(
         request: Request,
         caller: VerifiedCaller = as_caller,
@@ -483,6 +566,9 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     docs = AggregateOpenApi(kit.view, cls, rp_path)
     docs.listing().add_to(router, collection, HTTPMethod.GET, listing)
     docs.read().add_to(router, member, HTTPMethod.GET, read)
+    # a collection class lists its members, also one the consumer writes (PD-2, DEC-4)
+    if cls.name in collection_classes(kit.view).values():
+        docs.members().add_to(router, f"{member}/members", HTTPMethod.GET, members)
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):
         return
