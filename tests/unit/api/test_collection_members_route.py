@@ -1,6 +1,6 @@
 """The router serves a collection's members (spec: rp-service-api, PD-3, PD-6).
 
-The route is registered on ``shelves`` by this file alone (task 1.4 registers it for real). The fixture
+The route is the real one (task 1.4); only ``members-dropping`` is this file's own wiring. The fixture
 is the worked example of design.md: nesting shelves ``root`` holds ``b1`` and ``mid``, ``mid`` holds
 ``b2``, ``b3`` and ``leaf``, ``leaf`` holds ``b4`` and ``b5``; ``b6`` was named in ``root`` and deleted.
 ``ada`` reads everything; ``rita`` (the reader) stands for Bob and is prohibited from reading what a test
@@ -8,9 +8,12 @@ says.
 """
 
 import copy
+import shutil
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -22,7 +25,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authori
 from rdf_persistence.api.entrypoints.router import DocumentApi
 from rdf_persistence.core.domain.exceptions import NotFound
 from tests.scene import Scene, everyone_has_a_role
-from tests.toy import graph_of
+from tests.toy import TOY_SCHEMA, graph_of
 from tests.toy_service import DUNE_BODY, ToyService, assert_problem, principal_of
 
 SHELF = {"label": "Shelf", "description": "A shelf.", "member_class": "Book", "nests": True}
@@ -75,7 +78,7 @@ class Library:
 
 
 def add_members_route(service: ToyService, kit, suffix: str) -> None:
-    """``GET …/shelves/{id}/<suffix>``, as task 1.4 will register it for every collection class."""
+    """``GET …/shelves/{id}/<suffix>`` over a kit whose session drops a member (the real route is on ``members``)."""
     api = DocumentApi(kit, kit.documents.aggregates["shelves"])
     as_caller = Depends(kit.gate.caller)
     may_read = Depends(kit.gate.aggregate("shelves", Action.READ))
@@ -137,7 +140,6 @@ async def library(scene: Scene, service: ToyService) -> Library:
     )
     assert deleted.status_code == 204, deleted.text
 
-    add_members_route(service, service.kit, MEMBERS)
     dropping = copy.copy(service.kit)  # X3: a member deleted between the heads and its graph
 
     @asynccontextmanager
@@ -278,3 +280,74 @@ async def test_refused_queries(library: Library, query: str) -> None:
 async def test_only_json_or_json_ld(library: Library) -> None:
     response = await library.read("root", Accept="text/turtle")
     assert_problem(response, 406, "not-acceptable")
+
+
+# --- registration (PD-2): which classes get the route ---------------------------------------------
+
+BOOK_COLLECTION_TAG = "      rp_path: book-collections\n"
+
+
+@pytest.fixture(scope="module")
+def service_written_schema(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The toy library whose ``BookCollection`` is annotated ``rp_writes: service`` (the generated classes are the same)."""
+    project = tmp_path_factory.mktemp("written") / "library"
+    ignored = shutil.ignore_patterns("generated", "web", "golden", "__pycache__", "pyproject.toml")
+    shutil.copytree(TOY_SCHEMA.parent, project, ignore=ignored)
+    books = (project / "books.yaml").read_text()
+    assert BOOK_COLLECTION_TAG in books, "the fixture still names the book collections' path"
+    (project / "books.yaml").write_text(
+        books.replace(BOOK_COLLECTION_TAG, f"{BOOK_COLLECTION_TAG}      rp_writes: service\n")
+    )
+    return project / "library.yaml"
+
+
+def members_paths(paths: dict[str, Any]) -> set[str]:
+    return {
+        path
+        for path, operations in paths.items()
+        if path.endswith("/members") and "get" in operations
+    }
+
+
+def test_the_route_is_registered_on_each_collection_class_and_on_no_other() -> None:
+    paths = ToyService().app.openapi()["paths"]
+    assert members_paths(paths) == {
+        "/libraries/{t}/shelves/{aggregate_id}/members",
+        "/libraries/{t}/book-collections/{aggregate_id}/members",
+    }, "the collection classes have it, the books and the rest do not"
+
+
+async def test_a_book_collection_answers_its_members(scene: Scene) -> None:
+    headers = scene.headers("ada")
+    book = await scene.http.post(f"{scene.tenant}/books", json=DUNE_BODY, headers=headers)
+    body = {
+        "label": "Collection",
+        "description": "A collection.",
+        "member_class": "Book",
+        "has_part": [book.json()["id"]],
+    }
+    made = await scene.http.post(f"{scene.tenant}/book-collections", json=body, headers=headers)
+    assert made.status_code == 201, made.text
+    path = f"{scene.tenant}/book-collections/{made.json()['id'].rsplit('/', 1)[1]}/members"
+    response = await scene.http.get(path, headers=headers)
+    assert response.status_code == 200, response.text
+    assert MemberPage.model_validate(response.json()).total == 1, "the one book"
+
+
+async def test_a_book_has_no_members_route(scene: Scene) -> None:
+    headers = scene.headers("ada")
+    book = await scene.http.post(f"{scene.tenant}/books", json=DUNE_BODY, headers=headers)
+    path = f"{scene.tenant}/books/{book.json()['id'].rsplit('/', 1)[1]}/members"
+    response = await scene.http.get(path, headers=headers)
+    assert response.status_code == 404, "no route on a class that is no collection"
+
+
+def test_a_collection_the_consumer_writes_has_the_route_and_no_writes(
+    service_written_schema: Path,
+) -> None:
+    paths = ToyService(schema=service_written_schema).app.openapi()["paths"]
+    members = "/libraries/{t}/book-collections/{aggregate_id}/members"
+    assert members in members_paths(paths), "a service-written collection has the route (DEC-4)"
+    assert set(paths["/libraries/{t}/book-collections"]) == {"get"}, (
+        "its generic writes are not served"
+    )

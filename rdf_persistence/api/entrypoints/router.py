@@ -49,13 +49,14 @@ from rdf_persistence.api.entrypoints.negotiation import (
     matched_version,
     request_media_type,
 )
-from rdf_persistence.api.entrypoints.openapi import AggregateOpenApi, TenantOpenApi
+from rdf_persistence.api.entrypoints.openapi import DEEP, AggregateOpenApi, TenantOpenApi
 from rdf_persistence.api.entrypoints.responses import (
     document_response,
     model_response,
     page_response,
 )
 from rdf_persistence.api.entrypoints.sse import add_events_route
+from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     InvalidBody,
@@ -77,7 +78,6 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import Tenan
 log = logging.getLogger(__name__)
 
 CONTEXT_ROUTE = "context"
-DEEP = "deep"  # the query parameter that reads a collection's members through its nested ones
 
 
 def _last_segment(path_or_iri: str) -> str:
@@ -542,6 +542,13 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     ) -> Response:
         return await api.read(request, caller, checked.caller_access, checked.checked_target)
 
+    async def members(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.members(request, caller, checked)
+
     async def replace(
         request: Request,
         caller: VerifiedCaller = as_caller,
@@ -559,6 +566,9 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     docs = AggregateOpenApi(kit.view, cls, rp_path)
     docs.listing().add_to(router, collection, HTTPMethod.GET, listing)
     docs.read().add_to(router, member, HTTPMethod.GET, read)
+    # a collection class lists its members, also one the consumer writes (PD-2, DEC-4)
+    if cls.name in collection_classes(kit.view).values():
+        docs.members().add_to(router, f"{member}/members", HTTPMethod.GET, members)
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):
         return

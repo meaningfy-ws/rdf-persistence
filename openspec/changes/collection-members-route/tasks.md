@@ -30,12 +30,12 @@ commit body `Refs: collection-members-route <task> <PD>`. Builders never commit,
   with the same `total`; a member deleted between `heads` and `get_graph` (a fake session that
   drops it) is skipped; `members()`'s existing tests pass unchanged. Then `DocumentApi.members`.
   Accept: those tests pass.
-- [ ] 1.4 Registration (PD-2), after 1.3. Unit first, in the same file: `book-collections` gets the
+- [x] 1.4 Registration (PD-2), after 1.3. Unit first, in the same file: `book-collections` gets the
   route; `books` does not (spec scenario "no route on a class that is no collection"); a
   collection class annotated `rp_writes: service`, in a schema built by the test as
   `test_route_class.py` builds its own, gets it. Then the registration in `add_aggregate_routes`,
   before the `is_service_written` return. Accept: those tests pass.
-- [ ] 1.5 OpenAPI (PD-7), after 1.4. Unit first, `tests/unit/api/test_openapi.py`: the spec
+- [x] 1.5 OpenAPI (PD-7), after 1.4. Unit first, `tests/unit/api/test_openapi.py`: the spec
   scenario "the contract shows the route for each collection class", and `MemberPage` absent from
   the components of a schema without collection classes. Then `AggregateOpenApi.members`,
   `_member_page_of` and `component_roots`. Lead: `make refresh-served-golden` and reads the golden
