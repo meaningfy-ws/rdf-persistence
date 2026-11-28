@@ -141,6 +141,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
         Authorised,
         LabelUpdate,
+        MemberPage,
         Problem,
         ProblemKind,
         TenantCreate,
@@ -251,6 +252,7 @@ _LAZY_MODULES = {
         (
             "Authorised",
             "LabelUpdate",
+            "MemberPage",
             "Problem",
             "ProblemKind",
             "TenantCreate",
@@ -389,6 +391,7 @@ __all__ = [
     "Listings",
     "Mapper",
     "MemberList",
+    "MemberPage",
     "MembershipRule",
     "MessageBus",
     "MessageLimitExceeded",
