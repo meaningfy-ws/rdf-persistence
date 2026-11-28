@@ -55,8 +55,9 @@ follow. No test is moved or rewritten, so no lane loses coverage.
 
 ## Roadmap
 
-1.1, 1.2, 1.3, 1.4 (in parallel) → 1.5, 1.7 → 1.6 → the lead's full gates (`make check-all`) → review
-set → PR. Acceptance demo (lead, after merge, in two fresh worktrees on the same develop commit):
+1.1, 1.2, 1.3, 1.4 (in parallel; builders run narrow checks and `make check-quality` only, D-4)
+→ 1.5, 1.7 → 1.6 → the lead's full gates (`make check-all`, once) → review set (D-5) → PR.
+Acceptance demo: skipped by the developer (D-7, `evidence/acceptance.md`). As planned it was (lead, after merge, in two fresh worktrees on the same develop commit):
 `make test-seed` in the first seeds and stores; in the second it reuses in seconds; a generator or
 template change's `make test-changed` runs no `test-fast`; `uv run pytest tests/unit/api` stops with the
 hint.
@@ -64,5 +65,5 @@ hint.
 ## Verification
 
 `make check-all` green; `npx openspec validate test-time-cuts --strict` passes; the clarity gate
-≥ 9/10 (`evidence/clarity-gate.md`); the acceptance demo's four observations recorded in
-`evidence/demo.md`.
+≥ 9/10 (`evidence/clarity-gate.md`); the acceptance demo skipped (D-7,
+`evidence/acceptance.md`); TC-8 in `evidence/freshness.md` (D-3).
