@@ -31,6 +31,83 @@ rp:CycleAnalysis a sh:NodeShape ;
 	sh:ignoredProperties _:c14n135 ;
 	sh:property _:c14n219 , _:c14n44 ;
 	sh:targetClass rp:CycleAnalysis .
+rp:DocClass a sh:NodeShape ;
+	rdfs:comment "One class section of a reference fragment." ;
+	rdfs:label "Reference class" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n54 ;
+	sh:property _:c14n135 , _:c14n172 , _:c14n184 , _:c14n252 , _:c14n256 , _:c14n257 , _:c14n263 , _:c14n32 , _:c14n322 , _:c14n330 , _:c14n382 , _:c14n388 , _:c14n398 , _:c14n50 , _:c14n87 ;
+	sh:targetClass rp:DocClass .
+rp:DocEnum a sh:NodeShape ;
+	rdfs:comment "One enum section of a reference fragment." ;
+	rdfs:label "Reference enum" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n244 ;
+	sh:property _:c14n220 , _:c14n259 , _:c14n301 , _:c14n326 , _:c14n362 ;
+	sh:targetClass rp:DocEnum .
+rp:DocKey a sh:NodeShape ;
+	rdfs:comment "One unique key of a class in a reference fragment." ;
+	rdfs:label "Reference key" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n294 ;
+	sh:property _:c14n232 , _:c14n335 , _:c14n349 ;
+	sh:targetClass rp:DocKey .
+rp:DocLink a sh:NodeShape ;
+	rdfs:comment "One whole a class is a part of, or depends on, and the slot or pointer that links them, as the aggregate role of a class states it." ;
+	rdfs:label "Reference aggregate link" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n195 ;
+	sh:property _:c14n5 , _:c14n64 ;
+	sh:targetClass rp:DocLink .
+rp:DocModule a sh:NodeShape ;
+	rdfs:comment "One AsciiDoc reference fragment, for one module of the schema." ;
+	rdfs:label "Reference module" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n204 ;
+	sh:property _:c14n152 , _:c14n174 , _:c14n21 , _:c14n305 , _:c14n312 , _:c14n77 ;
+	sh:targetClass rp:DocModule .
+rp:DocRef a sh:NodeShape ;
+	rdfs:comment "A name in a reference fragment: a link to the anchor of a section of the same target when the anchor is set, code text when it is not." ;
+	rdfs:label "Reference link" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n186 ;
+	sh:property _:c14n163 , _:c14n93 ;
+	sh:targetClass rp:DocRef .
+rp:DocRole a sh:NodeShape ;
+	rdfs:comment "One row of the roles table: a role of the roles file at one level, its actions, and the workflow transitions that name it." ;
+	rdfs:label "Reference role" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n15 ;
+	sh:property _:c14n104 , _:c14n160 , _:c14n327 , _:c14n46 ;
+	sh:targetClass rp:DocRole .
+rp:DocSlot a sh:NodeShape ;
+	rdfs:comment "One row of the slot table of a class in a reference fragment." ;
+	rdfs:label "Reference slot" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n4 ;
+	sh:property _:c14n10 , _:c14n141 , _:c14n318 , _:c14n321 , _:c14n368 , _:c14n371 , _:c14n408 ;
+	sh:targetClass rp:DocSlot .
+rp:DocTransition a sh:NodeShape ;
+	rdfs:comment "One transition of a workflow in a reference fragment: a row of a class's transitions table, or a transition of the roles table, which names its workflow." ;
+	rdfs:label "Reference transition" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n168 ;
+	sh:property _:c14n123 , _:c14n189 , _:c14n217 , _:c14n246 , _:c14n351 , _:c14n85 ;
+	sh:targetClass rp:DocTransition .
+rp:DocValue a sh:NodeShape ;
+	rdfs:comment "One permissible value of an enum in a reference fragment." ;
+	rdfs:label "Reference enum value" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n278 ;
+	sh:property _:c14n250 , _:c14n289 , _:c14n48 ;
+	sh:targetClass rp:DocValue .
+rp:DocWorkflow a sh:NodeShape ;
+	rdfs:comment "The workflow of a class in a reference fragment; when no workflow file defines it, only its name." ;
+	rdfs:label "Reference workflow" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n302 ;
+	sh:property _:c14n212 , _:c14n238 , _:c14n249 , _:c14n25 , _:c14n272 , _:c14n287 , _:c14n58 ;
+	sh:targetClass rp:DocWorkflow .
 rp:Frame a sh:NodeShape ;
 	rdfs:comment "A JSON-LD frame, the types it selects, its references and the frames of its owned parts." ;
 	rdfs:label "Frame" ;
@@ -394,10 +471,10 @@ _:c14n1 sh:description "The classes and enumerations at the far end of a link wh
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 3 ;
 	sh:path rp:umlOutsideClasses .
-_:c14n10 sh:datatype xsd:string ;
-	sh:description "The lower bound of an attribute's multiplicity, as the model writes it." ;
+_:c14n10 sh:datatype xsd:boolean ;
+	sh:description "Whether the slot's range is loaded as its own graph (`rp_loaded_graph`)." ;
 	sh:maxCount 1 ;
-	sh:name "Lower bound" ;
+	sh:name "Loaded graph" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path rp:umlLowerBound .
@@ -533,8 +610,7 @@ _:c14n119 sh:datatype xsd:string ;
 _:c14n12 sh:datatype xsd:string ;
 	sh:description "The name of a UML element, as drawn." ;
 	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "UML name" ;
+	sh:name "Multiple stereotypes" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlName .
@@ -1089,7 +1165,8 @@ _:c14n208 sh:datatype xsd:boolean ;
 	sh:defaultValue true ;
 	sh:description "Whether the OpenAPI component schemas of the classes (`openapi-components.json`) are written next to the context. Only a schema whose classes a service serves needs them; on unless set to false." ;
 	sh:maxCount 1 ;
-	sh:name "OpenAPI components" ;
+	sh:minCount 1 ;
+	sh:name "To state" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path rp:openapiComponents .
@@ -1183,8 +1260,7 @@ _:c14n224 rdf:first rdf:type ;
 _:c14n225 sh:datatype xsd:string ;
 	sh:description "The IRI of the slot's range; the name of the enum when the range is an enum." ;
 	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Range" ;
+	sh:name "Tenant root id" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:range .

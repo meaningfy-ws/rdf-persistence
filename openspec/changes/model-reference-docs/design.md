@@ -394,6 +394,27 @@ schema changed without regenerating is reported as stale" (`generation.feature`)
 sets `docs`. No existing test is moved or rewritten; lists of the toy's files that change are
 updated in place (RISK-6) and stay in their lanes.
 
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), for the developer to validate at the end.
+
+- **D-10** (task 1.1) The view-models' slot names and two structural choices D-1 left open. A
+  class's aggregate role is structured, not text: `reference_role` (`ReferenceRole`),
+  `doc_part_of` and `dependent_on` (each a list of a new `DocLink`: the whole as a `DocRef`, and
+  `through`, the slot name or pointer CURIE), `dependents` (`DocRef`s), `root_path`,
+  `refuses_deletion`; the template writes the D-3 sentences. `DocRole.role_transitions` reuses
+  `DocTransition`, which gains `of_workflow` for that table. `doc_part_of`, not `part_of`, since
+  the UML view-models already own `part_of`. Why: the anti-pattern table forbids building
+  AsciiDoc strings in Python, and a whole is a link.
+- **D-11** (task 1.1) A new `cli_flag` slot needs two generations: `config.cli_flags` reads the
+  flag from the schema, `toml_key` the field from the generated class, so the first run is made
+  without the annotation, the second with it. No code change.
+- **D-12** (session) Serena is bound to the main checkout and cannot be re-activated on this
+  worktree; builders use its read queries only for files this branch has not changed, and Read
+  and Edit with absolute worktree paths otherwise (P-0017, P-0018). The worktree is
+  `../rp-wt/model-reference-docs`, as the developer's session prompt set, not `.worktrees/`
+  (P-0015).
+
 ## Open Questions
 
 None. Q-1 to Q-5 (`inputs/qa.md`) were answered by the developer on 2026-11-28: DEC-2, DEC-5,
