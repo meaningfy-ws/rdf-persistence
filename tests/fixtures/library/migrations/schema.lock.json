@@ -58,6 +58,13 @@
           "inlined": false
         },
         {
+          "slot_uri": "http://purl.org/dc/terms/title",
+          "range": "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString",
+          "required": false,
+          "multivalued": true,
+          "inlined": false
+        },
+        {
           "slot_uri": "http://purl.org/ontology/bibo/isbn",
           "range": "http://www.w3.org/2001/XMLSchema#string",
           "required": false,
