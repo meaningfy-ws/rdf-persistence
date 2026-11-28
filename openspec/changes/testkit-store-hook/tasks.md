@@ -41,13 +41,13 @@ task gate is `make test-changed check-quality`.
   is not matched (`design.md#error-matrix`). Add `after_read` to the `rdf_persistence.testkit` row of
   `docs/modules/ROOT/pages/architecture/index.adoc` only if that row lists `FakeStore` methods (it
   does not today, so no change there). Gate: `make check-docs`.
-- [ ] 1.5 Lead: `make check-all`, then the PR into `develop`. The PR body says `Closes #413` and names
+- [x] 1.5 Lead: `make check-all`, then the PR into `develop`. The PR body says `Closes #413` and names
   MWB2 `v2-06-cm-review` D-8, so MWB2 drops its `@needs-testkit-hook` skip when it pins the
   next release, whichever it is (DEC-8). No release task: this change cuts none.
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 (1.2, 1.3 and 1.4 may run in parallel after 1.1)
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 (1.2, 1.3 and 1.4 may run in parallel after 1.1)
 
 ## Verification
 
