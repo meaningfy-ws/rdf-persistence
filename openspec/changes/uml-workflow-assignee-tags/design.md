@@ -181,3 +181,18 @@ Taken by the lead during delivery (R-0007), shown to the developer at the end.
   diff against `develop`, so the three tasks' gates would be the same run. The 1.6 builder runs it
   once after the lead regenerates, and it stands for all three; 1.3's earlier run, overtaken by the
   code edits, was stopped.
+- <a id="d-12"></a>**D-12 Review findings** (one L2+L3 pass, 0 Critical, 8 found, 0 accepted). Under
+  the floor, not fixed in this change:
+  - W1 (L2) the no-machine row asserts only the missing key; DEC-7's byte-for-byte file text rests
+    on the existing design-example test in `test_uml_workflows.py`, which compares the whole text.
+  - W2 (L2) a machine both unowning and nested gives two `no_rule` lines, one per fault; untested.
+  - W3 (L2) the matrix rows "`assignable` on a class" and "Statechart owned by a class" have no
+    new test; both are today's behaviour, unchanged by the diff.
+  - W4 (L2) the feature step checks the diagram name only; the full machine message is asserted
+    at unit level (T6).
+  - W5 (L3) `_machine_tags` and `_tags` in `qea.py` build `UmlTaggedValue` rows the same way.
+  - S6 (L3) `_placed` and `_chart_rows` run twice per read (once for charts, once for machines).
+  - S7 (L3) naming: `_or` in `workflows.py`; the tag names are tuples, not D-3's sets, to keep the
+    message order; a comment inside the parentheses of `STATE_MACHINE_TYPE`.
+  - S8 (L2) one row in `uml_workflow_rows.py` keeps its old name "a tag other than roles and
+    comment_required".

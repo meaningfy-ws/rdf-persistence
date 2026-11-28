@@ -122,3 +122,34 @@ None.
 - Docs: `reference/uml-conventions.adoc`, `howto/workflow.adoc` (one pointer).
 - Public API: one new name; minor version.
 - Consumer: MWB2 adds a `StateMachine` to `MWB2/workflows`, moves the diagram under it, tags it.
+
+## Reconciliation (as delivered)
+
+Delivered in one PR, one stage (SMALL). The probe ran first (`evidence/probe.md`): EA stores the
+machine as D-1 assumed. Challenged by one L2+L3 review pass (8 findings, none Critical, all under
+the floor, D-12). Acceptance: `evidence/acceptance.md`.
+
+| Shape item | Final state | Where |
+|---|---|---|
+| DEC-1 the machine owns the diagram and carries `assignable` | delivered | 44538384, 602d84dc |
+| DEC-2 tag names and values are the file's keys; written only when true | delivered | 602d84dc |
+| DEC-3 a bad tag is a convention problem naming the element | delivered, D-3's messages | 602d84dc |
+| DEC-4 one source for the clearing rule (`workflow_file_problem`) | delivered | 9f7dab67, 602d84dc |
+| DEC-5 a misdrawn machine is `no_rule`; a state under it is no substate | delivered | 44538384 |
+| DEC-6 the probe before code | delivered, on a copy of MWB2's model drawn by the developer | 01a3a82c |
+| DEC-7 no machine converts byte for byte as before | delivered; the existing file-text tests unchanged and green | 602d84dc |
+| Docs (D-5) | delivered | 6a392b7a |
+
+**Differences from the shape, with the reason:**
+
+- **What Changes, the generator model:** besides `rp_generation.yaml`, `make generate` refreshed
+  every package's `rp-manifest.json`, because `uml/qea.py` and `uml/workflows.py` are inputs of
+  the generation; no generated code changed beyond `UmlStatechart`.
+- **Impact, public API:** `workflow_file_problem` is a public function of its module; the
+  public-surface file tracks package exports only, so `make refresh-surface` recorded no change
+  (D-8).
+- **Impact, consumer:** the probe drew the states left in the package, not moved under the
+  machine; both shapes are supported and tested (T2).
+- **Not delivered here:** MWB2's own model change, in its change `v2-06-cm-assignees`, after the
+  release.
+- **Under the floor, open:** review W1 to S8 (`design.md`, D-12).
