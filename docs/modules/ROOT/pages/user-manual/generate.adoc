@@ -222,14 +222,16 @@ A book held by a library; an aggregate root that owns its chapters.
 
 [horizontal]
 IRI:: `bibo:Book`
+Mixins:: `AggregateRoot`, `Described`, `Tracked`, `UnderWorkflow`
 Aggregate role:: root; path `books`
 Keys:: `isbn_key` (`isbn`), across the tenant
+Workflow:: `review` (`https://example.org/ns/library/workflows/review`)
 
 [cols="2,2,2,1,4",options="header"]
 |===
 |Slot |IRI |Range |Cardinality |Description
 |`isbn` |`bibo:isbn` |`string` |0..1 |The International Standard Book Number of the book.
-|`chapters` |`lib:chapter` |<<lib_Chapter,Chapter>>, owned |* |The chapters of the book.
+|`chapters` |`lib:chapter` |<<lib_Chapter,Chapter>>, owned |* |The chapters of the book; they live in the book's graph.
 |===
 ----
 

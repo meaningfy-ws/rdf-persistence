@@ -17,8 +17,6 @@ scenarios("model_reference.feature")
 
 DOCS = "domain/generated/docs"
 MANIFEST = "domain/generated/rp-manifest.json"
-DIAGRAMS_KEY = 'diagrams = "domain/generated/diagrams"\n'
-DOCS_KEY = f'docs = "{DOCS}"\n'
 REVIEW = "review.workflow.yaml"
 ROLES = "library.roles.yaml"
 BOOKS_PAGE = f"{DOCS}/books.adoc"
@@ -67,7 +65,6 @@ def reference(tmp_path: Path) -> Reference:
 
 def asking_for_a_reference(reference: Reference) -> None:
     copy_toy(reference.folder)
-    edit(reference.project, DIAGRAMS_KEY, DIAGRAMS_KEY + DOCS_KEY)
 
 
 @given("a copy of the toy library that asks for a reference")
