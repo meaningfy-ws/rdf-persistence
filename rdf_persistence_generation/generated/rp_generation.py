@@ -974,7 +974,7 @@ class DocKey(ConfiguredBaseModel):
     "One unique key of a class in a reference fragment."
     key_name: str = _Field(default=..., title="Key name", description="The name of a unique key.")
     key_slots: list[str] = _Field(default=..., title="Key slots", description="The slot names of a unique key, in declared order.")
-    scoped: bool = _Field(default=..., title="Scoped", description="Whether a unique key holds in the aggregate (true) or across the tenant (false).")
+    scoped: bool = _Field(default=..., title="Scoped", description="Whether a unique key holds across the tenant (true, `rp_unique_scope`) or in the aggregate (false).")
 
 
 class DocTransition(ConfiguredBaseModel):

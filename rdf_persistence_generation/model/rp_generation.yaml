@@ -1551,7 +1551,7 @@ slots:
     multivalued: true
   scoped:
     title: Scoped
-    description: Whether a unique key holds in the aggregate (true) or across the tenant (false).
+    description: Whether a unique key holds across the tenant (true, `rp_unique_scope`) or in the aggregate (false).
     slot_uri: rp:docScoped
     range: boolean
   from_state:
