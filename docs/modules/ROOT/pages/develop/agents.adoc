@@ -66,8 +66,9 @@ On top of the brief the `epic-delivery` skill sets, every brief carries this che
 . Tools: Serena for symbols, `ast-grep` for a shape, Grep for text; no impact run, no re-index (the
   lead's), no `s.shell`, no `s.mem`.
 
-A builder in a worktree gets its absolute path named once in the brief, and activates it as its own
-Serena project. The commit trace is in `AGENTS.md` (Working here).
+A builder in a worktree gets its absolute path named once in the brief, and uses it for every read
+and edit. Builders share the lead's Serena and never switch its project (<<serena-worktree>>). The
+commit trace is in `AGENTS.md` (Working here).
 
 [#tools]
 == Which tool answers which question
@@ -89,6 +90,28 @@ where the hooks and permissions apply) and never `s.mem` (Serena memories are no
 is git-ignored). Reviewers use only the read queries (`find_symbol`, `get_symbols_overview`,
 `find_referencing_symbols`, `find_declaration`, `find_implementations`) and read-only GitNexus
 queries; never `s.edit`, `rename_symbol`, `safe_delete_symbol` or GitNexus `rename`.
+
+[#serena-worktree]
+=== Serena in a worktree
+
+_Why does Serena read the main checkout when the work is in a worktree?_
+
+Serena starts with the folder the Claude session started in as its project (`--project-from-cwd`),
+and every subagent of that session shares the same Serena. A lead started in the main checkout
+therefore reads and edits the main checkout through Serena, whatever path a builder is given.
+Either of these points it at the worktree:
+
+* *Start the session in the worktree* (preferred): create the worktree from a shell, then run
+  `claude` inside it. Nothing to forget.
+* *Activate the worktree:* at stage start, before any brief, the lead calls Serena's
+  `activate_project` with the worktree's absolute path and checks that one `get_symbols_overview`
+  reads a file of the worktree. Builders and reviewers never call `activate_project`.
+
+`activate_project` exists only when Serena runs with a context that allows project switching
+(`single_project: false`); the stock `claude-code` context does not. Each developer sets this up
+once on their machine (a copy of `claude-code` with `single_project: false`, named in Serena's
+`--context` argument). Without either, the lead tells builders not to use Serena and to read and
+edit with absolute worktree paths, and records it as a delivery decision.
 
 [#gates]
 == The gates
