@@ -132,9 +132,10 @@ def _rewrites(view: SchemaView, class_name: str) -> dict[str, JsonSchema]:
     return found
 
 
-def _shown_properties(view: SchemaView, name: str, definition: JsonSchema) -> dict[str, JsonSchema]:
-    """The properties the API shows: strings where a read gives text, the identifier read-only."""
-    hidden = _hidden_properties(view, name)
+def _shown_properties(
+    view: SchemaView, name: str, definition: JsonSchema, hidden: set[str]
+) -> dict[str, JsonSchema]:
+    """The properties the API shows, but the ``hidden`` ones: strings where a read gives text, the identifier read-only."""
     identifiers = _identifier_properties(view, name)
     rewrites = _rewrites(view, name)
     shown = {}
@@ -151,7 +152,7 @@ def _trimmed(view: SchemaView, name: str, definition: JsonSchema) -> JsonSchema:
     if name not in view.all_classes() or PROPERTIES_KEY not in definition:
         return definition
     hidden = _hidden_properties(view, name)
-    kept = _shown_properties(view, name, definition)
+    kept = _shown_properties(view, name, definition, hidden)
     required = [prop for prop in definition.get("required", []) if prop not in hidden]
     kept.setdefault(TYPE_PROPERTY, TYPE_SCHEMA)
     trimmed = {**definition, "properties": kept}
