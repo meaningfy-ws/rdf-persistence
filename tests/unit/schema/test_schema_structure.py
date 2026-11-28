@@ -26,6 +26,7 @@ from rdf_persistence.schema.services.schema_structure import (
     flag,
     generation_view,
     holds_iri,
+    holds_iri_value,
     holds_owned_part,
     holds_text,
     iri_type_of,
@@ -391,6 +392,25 @@ def test_a_slot_holds_owned_parts_or_iris_or_neither(cls, slot, owned_part, iri)
     induced = view.induced_slot(slot, cls)
     assert holds_owned_part(view, induced) is owned_part, f"{cls}.{slot} owned part"
     assert holds_iri(view, induced) is iri, f"{cls}.{slot} IRI"
+
+
+@pytest.mark.parametrize(
+    ("slot", "expected"),
+    [
+        ("workflow_status", True),  # a uri slot
+        ("sequel_of", True),  # a reference to another aggregate
+        ("label", False),  # a string slot
+        ("genre", False),  # an enum slot
+    ],
+)
+def test_an_equality_filter_names_an_iri_on_a_uri_slot_or_a_reference_not_on_text_or_an_enum(
+    slot: str, expected: bool
+) -> None:
+    """DEC-2: the one rule the listing and the OpenAPI document share."""
+    view = load_schema(TOY)
+    assert holds_iri_value(view, view.induced_slot(slot, "Book")) is expected, (
+        f"Book.{slot} holds_iri_value"
+    )
 
 
 TEMPLATES = ROOT / "rdf_persistence" / "model" / "technical" / "schema" / "rp_schema_templates.yaml"

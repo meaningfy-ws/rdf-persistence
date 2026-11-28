@@ -106,6 +106,14 @@ async def test_a_status_filter_lists_and_counts_the_draft_book(shelf, status: st
     assert page.total == 6, "and counts it with the five preset books, all of them drafts"
 
 
+async def test_a_string_slot_filter_is_read_as_written_not_expanded(shelf) -> None:
+    """S1: a book labelled `review:draft` is listed by `label=review:draft` (DEC-2)."""
+    await drafted(shelf, "review:draft")
+    page = Page.model_validate((await shelf.page_of("label=review:draft")).json())
+    assert [i["label"] for i in page.items] == ["review:draft"], "the book is listed by its label"
+    assert page.total == 1, "and counted"
+
+
 @pytest.mark.parametrize("value", ["foo:bar", "urn:isbn:0441013597", "http://example.org/x"])
 async def test_a_status_value_that_is_no_known_status_is_matched_as_written(
     shelf, value: str

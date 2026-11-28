@@ -115,4 +115,7 @@ code. Differences from the shape, each recorded in `design.md` (Delivery decisio
   list the new draft among them.
 - **Gates (D-8):** the generator lane and the container tests were skipped on the developer's
   word.
+- **Follow-up (D-9):** the review's W1, W2 and S1 were fixed after the merge, so the listing and
+  the OpenAPI note share one IRI-slot rule, the how-to names the compact form, and every scenario
+  is proven at the level the spec states it.
 - Nothing the shape promised was left out.
