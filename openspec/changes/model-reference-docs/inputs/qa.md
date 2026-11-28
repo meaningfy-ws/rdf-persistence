@@ -25,7 +25,8 @@ not follow the rule and is renamed `library.roles.yaml`.
 
 Scenario sign-off: the developer signed off the scenarios of round 1 on 2026-11-28, except the
 roles scenarios added after it (spec requirement "The reference shows the roles of the roles file
-beside the schema", features S5 and S6), which are signed off with the gate result.
+beside the schema", features S5 and S6), which are signed off with the gate result. The
+developer signed off S5 and S6 on 2026-11-28, after the gate (9.1).
 
 **Q-1. How do we build the AsciiDoc writer: the stock `gen-doc` with AsciiDoc templates, a
 subclass of `DocGenerator`, or our own code?**
