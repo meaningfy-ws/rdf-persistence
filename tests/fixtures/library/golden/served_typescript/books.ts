@@ -14,6 +14,8 @@ export type Genre =
 export interface Book {
   /** The International Standard Book Number of the book. */
   isbn?: string;
+  /** The book's titles, each in the language it was written in (langstring-support PD-18). */
+  titles?: { "@value": string; "@language": string }[];
   /** The names of the book's authors. */
   authors?: string[];
   /** The date the book was published. */

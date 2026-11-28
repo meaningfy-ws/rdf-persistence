@@ -16,7 +16,7 @@ XSD_STRING = "http://www.w3.org/2001/XMLSchema#string"
 # (module, old, new) edits, each applied to the first match.
 Edits = tuple[tuple[str, str, str], ...]
 
-BOOK_SLOTS = "slots: [isbn, authors, published, genre, chapters, shelf, sequel_of, written_by]"
+BOOK_SLOTS = "slots: [isbn, titles, authors, published, genre, chapters, shelf, sequel_of, written_by]"
 ISBN_DEF = "    slot_uri: bibo:isbn\n    range: string\n"
 ISBN_REQUIRED: Edits = (("books.yaml", ISBN_DEF, ISBN_DEF + "    required: true\n"),)
 DROP_SHELF: Edits = (("books.yaml", "slot_uri: lib:shelf\n", "slot_uri: lib:shelfMark\n"),)

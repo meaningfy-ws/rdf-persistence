@@ -33,7 +33,7 @@ types:
     repr: LangString
     uri: rdf:langString
     annotations:
-      python_import: rdf_persistence.core.domain.lang_string
+      python_import: rdf_persistence  # a public name: consumer code imports only those
 
 classes:
   AggregateRoot:

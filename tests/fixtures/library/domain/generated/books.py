@@ -30,13 +30,13 @@ from pydantic import (
 from rdf_persistence import (
     AggregateRoot,
     Described,
+    LangString,
     MembershipRule,
     Principal,
     ReferenceCollection,
     Tracked,
     UnderWorkflow
 )
-from rdf_persistence.core.domain.lang_string import LangString
 
 
 metamodel_version = "1.12.0"

@@ -43,7 +43,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "d5d94eb1d8fa6fdd7cc9b19faa7e498faf2f664574db2cad3a0547bb714a7a24"
+      "sha256": "a119c13eaf725f2e3b51b87cf7b3783aa719a68f4e0e0d56fbf49d4f6420ca21"
     },
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
@@ -485,7 +485,7 @@
     },
     {
       "path": "domain/generated/books.py",
-      "sha256": "86338e065b7d44d61f29aacefeb6d5ed4a7640e5ac17a3c8f590e03673c25870"
+      "sha256": "4869f28cf2bedde334f329a0bfe733135be295a36cbed1f26adb1345e363f1d6"
     },
     {
       "path": "domain/generated/books_activities.py",

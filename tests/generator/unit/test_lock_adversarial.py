@@ -152,7 +152,7 @@ MOVE_SLOT: Edits = (
     (
         "books.yaml",
         BOOK_SLOTS,
-        "slots: [isbn, authors, published, genre, chapters, shelf, written_by]",
+        "slots: [isbn, titles, authors, published, genre, chapters, shelf, written_by]",
     ),
     ("books.yaml", "slots: [number, notes]", "slots: [number, notes, sequel_of]"),
 )

@@ -43,6 +43,7 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     WorkflowTransition,
 )
 from rdf_persistence.core.domain.base import RpModel
+from rdf_persistence.core.domain.lang_string import LangString
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     CommitTooLarge,
@@ -380,6 +381,7 @@ __all__ = [
     "JwksTokenVerifier",
     "KeyDuplicate",
     "LabelUpdate",
+    "LangString",
     "LimitSettings",
     "Listings",
     "Mapper",

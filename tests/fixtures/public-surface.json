@@ -61,6 +61,7 @@
   "KeyConflict": "rdf_persistence.domain.exceptions",
   "KeyDuplicate": "rdf_persistence.domain.generated.rp_core",
   "LabelUpdate": "rdf_persistence.services.generated.service.rp_service",
+  "LangString": "rdf_persistence",
   "LimitSettings": "rdf_persistence.services.generated.settings.rp_settings",
   "Listings": "rdf_persistence.services.listing",
   "Mapper": "rdf_persistence.services.mapper",

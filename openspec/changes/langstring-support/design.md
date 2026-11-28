@@ -241,6 +241,11 @@ gates, the owner's instruction).
 - **D-13** (2.4) The old scenario "A language string" of `tests/generator/feature/uml_import.feature`
   (conversion of `rdf:langString` fails) is deleted with its Given step: the signed-off
   rp-uml-import delta MODIFIES that requirement, and `uml_langstring.feature` carries its scenario.
+- **D-14** (2.5) `LangString` is a public name of `rdf_persistence` (`__all__`, the public-surface
+  snapshot, 165 names) and `lang_string`'s `python_import` is `rdf_persistence`, not PD-11's
+  `rdf_persistence.core.domain.lang_string`: generated consumer code may import only public names
+  (`assert_public_imports`, TC-18). The tests that plant faults by matching the toy Book's slot line
+  follow its new `titles`.
 - **D-10** GitNexus impact at stage start: `Documents._plain` CRITICAL (7 API write processes) and
   `Mapper._value` CRITICAL (decided, P-1); `rdf_term`, `typed_value`, `_bad_key_slot` LOW. PD-14
   and PD-15 name these spots; builders add a "left as it was" row for every other slot kind.

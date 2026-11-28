@@ -270,7 +270,7 @@ def test_each_change_gets_its_own_step_in_a_stable_order(
 # ---- TC-05: renames that change nothing stored ---------------------------------------------------
 
 RENAME_SLOT: Edits = (
-    ("books.yaml", "slots: [isbn, authors", "slots: [isbn_code, authors"),
+    ("books.yaml", "slots: [isbn, titles", "slots: [isbn_code, titles"),
     ("books.yaml", "slots:\n  isbn:\n", "slots:\n  isbn_code:\n"),
     ("books.yaml", "unique_key_slots: [isbn]", "unique_key_slots: [isbn_code]"),
 )

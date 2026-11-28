@@ -24,7 +24,7 @@ from tests.unit.layout_table import MOVED_MODULES, turned_on_classes, turned_on_
 ROOT = Path(__file__).resolve().parents[3]
 SNAPSHOT = ROOT / "tests" / "fixtures" / "public-surface.json"
 REFRESH = "RP_REFRESH_SNAPSHOT"
-NAMES = 164  # develop's 163 and workflow-assignees' Assignment
+NAMES = 165  # develop's 163, workflow-assignees' Assignment and langstring-support's LangString
 _MISSING = object()
 
 
