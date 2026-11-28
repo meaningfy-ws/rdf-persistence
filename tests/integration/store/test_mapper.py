@@ -5,9 +5,11 @@ from collections.abc import AsyncIterator
 from uuid import UUID
 
 import pytest
+from rdflib import Graph, Literal, URIRef
+from rdflib.compare import isomorphic
 
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
-from rdf_persistence.core.domain.exceptions import Conflict
+from rdf_persistence.core.domain.exceptions import Conflict, StoredDataInvalid
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import (
@@ -37,6 +39,10 @@ async def session(store: FusekiStore, database: str) -> AsyncIterator[Session]:
         store, database=database, tenant_iri=TENANT, principal=Principal(id=ADA)
     ) as opened:
         yield opened
+
+
+DCTERMS_TITLE = URIRef("http://purl.org/dc/terms/title")
+ISBN = URIRef("http://purl.org/ontology/bibo/isbn")
 
 
 def unit(session: Session) -> UnitOfWork:
@@ -111,6 +117,50 @@ async def test_the_part_iris_survive_an_edit_and_a_second_editor_conflicts(sessi
     assert sorted(c.id for c in (await unit(session).get(Book, iri)).chapters) == before, (
         "the parts keep their IRIs after an edit"
     )
+
+
+async def test_a_read_modify_write_keeps_the_language_tags_and_the_store_isomorphic(
+    session,
+):  # RISK-2
+    iri = book_iri(4)
+    titles = [Literal("Dune", lang="en"), Literal("Dune", lang="FR")]
+    seed = unit(session)
+    seed.add(dune(iri).model_copy(update={"titles": titles}))
+    await seed.commit()
+    work = unit(session)
+    book = await work.get(Book, iri)
+    # Fuseki returns the tag lower-cased (RISK-7: rdflib treats both cases as equal), so compare lower-cased
+    assert sorted(t.language.lower() for t in book.titles or []) == ["en", "fr"], (
+        "both tags are read as stored"
+    )
+    work.add(book)
+    await work.commit()
+    stored, _, _ = await session.get_graph(iri)
+    written = toy_mapper().to_graph(book)
+    expected = Graph()
+    for triple in written.triples((URIRef(iri), DCTERMS_TITLE, None)):
+        expected.add(triple)
+    held = Graph()
+    for triple in stored.triples((URIRef(iri), DCTERMS_TITLE, None)):
+        held.add(triple)
+    assert isomorphic(held, expected), "the store holds the titles as the mapper wrote them"
+    assert sorted(o.language.lower() for o in held.objects()) == ["en", "fr"], (
+        "the read-modify-write keeps both tags"
+    )
+
+
+async def test_a_tagged_literal_in_a_string_slot_is_refused_and_the_store_is_unchanged(session):
+    iri = book_iri(5)
+    triples = [
+        *toy_mapper().to_triples(dune(iri)),
+        (URIRef(iri), ISBN, Literal("Arrakis", lang="en")),  # raw: SHACL refuses it on API writes
+    ]
+    await session.add_graph(iri, triples)
+    before, _, _ = await session.get_graph(iri)
+    with pytest.raises(StoredDataInvalid, match=r"Book\.isbn.*@en"):
+        await unit(session).get(Book, iri)
+    after, _, _ = await session.get_graph(iri)
+    assert isomorphic(before, after), "the refused read leaves the store as it was"
 
 
 async def test_editing_the_root_keeps_the_loaded_graphs_and_their_entries(session, store, database):

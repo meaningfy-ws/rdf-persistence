@@ -70,7 +70,7 @@ lead: 2.11, 2.12.
   Acceptance: the SHACL and Python half of "the generated targets of a language-string slot", and
   "a value object becomes a tagged literal" and "an untagged value in a language-string field" on
   the generated `Book`; `make check-generated` clean after the commit.
-- [ ] 2.6 Mapper ([PD-14](design.md#pd-14)). Files: `persistence/services/mapper.py`,
+- [x] 2.6 Mapper ([PD-14](design.md#pd-14)). Files: `persistence/services/mapper.py`,
   `schema/services/schema_structure.py`; unit tests first (keep; a tagged literal in a `string` slot
   refused through a session read and a write guard's read; an untagged literal in a lang slot
   refused; stable order with an IRI among the objects; `rdf_term` on a lang range); then

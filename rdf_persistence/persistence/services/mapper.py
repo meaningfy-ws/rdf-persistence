@@ -40,7 +40,12 @@ from rdflib.compare import isomorphic
 from rdflib.term import Node
 
 from rdf_persistence.core.domain.base import RpModel
-from rdf_persistence.core.domain.exceptions import CommitTooLarge, NotFound, PersistenceError
+from rdf_persistence.core.domain.exceptions import (
+    CommitTooLarge,
+    NotFound,
+    PersistenceError,
+    StoredDataInvalid,
+)
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.domain.layout import is_skolem_of
@@ -56,6 +61,7 @@ from rdf_persistence.schema.services.schema_structure import (
     aggregate_roots,
     flag,
     holds_iri,
+    holds_lang_string,
     holds_owned_part,
     is_bookkeeping,
     is_tenant_root,
@@ -252,18 +258,39 @@ class Mapper:
             if subject is None:
                 continue
             found = [
-                self._value(slot, o, graph, path)
-                for o in sorted(graph.objects(subject, predicate), key=str)
+                self._value(name, slot, o, graph, path)
+                for o in sorted(graph.objects(subject, predicate), key=_by_text_and_tag)
             ]
             if found:
                 data[underscore(slot.name)] = found if slot.multivalued else found[0]
         return cls.model_validate(data)
 
-    def _value(self, slot: SlotDefinition, term: Node, graph: Graph, path: frozenset) -> Any:
+    def _value(
+        self, owner: str, slot: SlotDefinition, term: Node, graph: Graph, path: frozenset
+    ) -> Any:
+        """The Python value of ``term`` in ``slot`` of the class ``owner``; a language string keeps its literal.
+
+        Raises:
+            StoredDataInvalid: ``term`` is not a language-tagged literal in a ``lang_string`` slot, or
+                it is a language-tagged literal in any other slot (PD-14); the tag is never dropped.
+        """
         if holds_owned_part(self.view, slot):
             return self._read(self._model(slot.range), term, graph, None, path)
         if self._is_enum(slot):
             return self._enum_text(slot.range, term)
+        tag = term.language if isinstance(term, Literal) else None
+        if holds_lang_string(self.view, slot):
+            if not tag:
+                raise StoredDataInvalid(
+                    f"{owner}.{slot.name} is a lang_string but holds {term.n3()}, which has no "
+                    "language tag; give it a tag with a SPARQL migration"
+                )
+            return term
+        if tag:
+            raise StoredDataInvalid(
+                f"{owner}.{slot.name} holds a language-tagged literal (@{tag}); "
+                "range the slot lang_string"
+            )
         if isinstance(term, Literal) and not holds_iri(self.view, slot):
             return term.toPython()
         return str(term)
@@ -299,6 +326,11 @@ class Mapper:
             if self._meaning(enum, text) == term:
                 return str(text)
         return str(term)
+
+
+def _by_text_and_tag(term: Node) -> tuple[str, str]:
+    """The order of the objects of a slot: by text, then by language tag (an IRI or blank node has none)."""
+    return str(term), getattr(term, "language", None) or ""
 
 
 def _listed(value: Any) -> Iterable[Any]:
