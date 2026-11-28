@@ -487,6 +487,24 @@ async with kit.collaboration(checked) as collaboration:
 Without `readable` the refusal is unfiltered, and the 409 answers `referrers: []` with every
 referrer aggregate in `hidden_count`.
 
+*Acting on further aggregates in one request.* A route that works on several aggregates of one tenant
+(a batch) checks the first with `kit.require` or `kit.require_aggregate`, and each further one with
+`kit.authorise(checked, iri, action)`. It reads no store and verifies no token: it uses the principal,
+the global roles and the access that `checked` already holds, and answers an `Authorised` whose
+`checked_target` is the IRI. It raises `NotFound` for an IRI outside the tenant or one the caller
+sees nothing of, and `Forbidden` for a prohibition or a missing permission. An authorisation from
+`kit.require_application` is refused with a `ValueError`. The access is the snapshot of `checked`, so a
+grant revoked during the request still counts until the request ends:
+
+[source,python]
+----
+checked = await kit.require(authorization, tenant_id, Action.READ)
+for iri in book_iris:
+    member = kit.authorise(checked, iri, Action.READ)   # NotFound or Forbidden stops the batch
+    async with kit.collaboration(member) as collaboration:
+        ...
+----
+
 What to expect:
 
 * *Do not retry on `InUse`.* It is a subclass of `Conflict`, so a retry loop that catches

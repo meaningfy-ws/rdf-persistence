@@ -296,6 +296,11 @@ verifier, `directory=` for the identity provider and `events=` for `RedisEventBu
 values from `RP_*` variables. See xref:howto/settings.adoc[Configure the toolkit's deployment
 values].
 
+*How do I build a kit for a background worker?*::
+Leave out `identity=`: a worker that manages no accounts needs no identity provider, and the kit
+holds a `NoIdentity` whose methods raise `IdentityNotWired`. See
+xref:howto/settings.adoc#no-identity[A kit without identity].
+
 *How do I back up or copy a tenant?*::
 `kit.dump_tenant(tenant, out)` writes the tenant's graphs and files to one archive, and
 `kit.restore_tenant(src, creator)` creates a new tenant from it, with a new id and new IRIs; grants
