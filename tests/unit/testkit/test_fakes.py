@@ -1,11 +1,13 @@
 """A consumer's domain service tested with the fakes and no network (rp-testkit: a unit test of a domain service)."""
 
+import contextvars
 import socket
+from collections.abc import AsyncIterator
 
 import pytest
 
 from rdf_persistence import Conflict, Principal, Session, UnitOfWork
-from rdf_persistence.core.domain.exceptions import BadQuery, InvalidIri
+from rdf_persistence.core.domain.exceptions import BadQuery, DatabaseGone, InvalidIri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import iri_types
@@ -264,3 +266,177 @@ async def test_a_semicolon_joining_a_predicate_list_inside_braces_does_not_split
     assert await count_split(store) == 3, (
         "a semicolon in a predicate list does not split the request"
     )
+
+
+# --- the fake store plants a change after a read (testkit-store-hook PD-1 to PD-3) ----------------
+
+BOOK = book_iri(1)
+
+
+@pytest.fixture
+def hooked() -> FakeStore:
+    return FakeStore()
+
+
+@pytest.fixture
+async def ada(hooked: FakeStore) -> AsyncIterator[Session]:
+    """Ada's session over ``hooked``, with one book at its first version."""
+    async with fake_session(hooked, tenant_iri=TENANT, principal=Principal(id=ADA)) as session:
+        work = UnitOfWork(session, toy_mapper())
+        work.add(dune(BOOK))
+        await work.commit()
+        yield session
+
+
+def ben_renames(store: FakeStore):
+    """A callback: Ben moves the book on, through the kit."""
+
+    async def plant() -> None:
+        async with fake_session(store, tenant_iri=TENANT, principal=Principal(id=BEN)) as ben:
+            await rename(ben, BOOK, "Planted")
+
+    return plant
+
+
+def recorder(ran: list, name: str = "ran"):
+    async def callback() -> None:
+        ran.append(name)
+
+    return callback
+
+
+async def test_a_change_planted_after_a_read_makes_the_move_at_the_read_version_conflict(
+    hooked, ada
+):
+    before = (await ada.get_graph(BOOK))[2]
+    hooked.after_read(BOOK, ben_renames(hooked))
+    _, _, read_version = await ada.get_graph(BOOK)
+    assert read_version == before, "the caller gets the version from before the callback"
+    assert (await ada.get_graph(BOOK))[2] != before, "the callback moved the book on"
+    with pytest.raises(Conflict):
+        await ada.replace_graph(BOOK, [], read_version)
+
+
+async def test_the_graph_returned_holds_the_state_from_before_the_callback(hooked, ada):
+    hooked.after_read(BOOK, ben_renames(hooked))
+    graph, _, _ = await ada.get_graph(BOOK)
+    assert "Planted" not in {str(o) for o in graph.objects()}, "the read result is the old state"
+
+
+async def test_a_real_session_read_fires_the_hook_pinning_the_text_it_matches(hooked, ada):
+    ran: list = []
+    hooked.after_read(BOOK, recorder(ran))
+    await ada.get_graph(BOOK)
+    assert ran == ["ran"], "Session.get_graph sends the text after_read matches (PD-2)"
+
+
+async def test_a_hook_on_one_aggregate_ignores_the_read_of_another(hooked, ada):
+    other = UnitOfWork(ada, toy_mapper())
+    other.add(dune(book_iri(2)))
+    await other.commit()
+    ran: list = []
+    hooked.after_read(BOOK, recorder(ran))
+    await ada.get_graph(book_iri(2))
+    assert ran == [], "another aggregate's read does not fire the hook"
+
+
+async def test_the_nth_read_fires_the_callback_once_before_that_read_returns(hooked, ada):
+    events: list = []
+    hooked.after_read(BOOK, recorder(events, "callback"), nth=2)
+    for n in (1, 2, 3):
+        await ada.get_graph(BOOK)
+        events.append(f"read {n}")
+    assert events == ["read 1", "callback", "read 2", "read 3"], "once, inside the second read"
+
+
+async def test_a_callback_does_not_trigger_itself_and_its_calls_are_recorded(hooked, ada):
+    runs: list = []
+
+    async def callback() -> None:
+        runs.append(True)
+        await ada.get_graph(BOOK)
+        await rename(ada, BOOK, "Planted")
+
+    hooked.after_read(BOOK, callback)
+    hooked.after_read(BOOK, recorder(runs, "second"), nth=2)  # fires if the callback's read counts
+    reads_before = len(hooked.sent("query"))
+    await ada.get_graph(BOOK)
+    assert runs == [True], "the callback runs once and its own reads fire nothing"
+    assert len(hooked.sent("query")) > reads_before + 1, "its calls are listed in sent('query')"
+
+
+async def test_a_failed_read_neither_counts_nor_fires(hooked, ada):
+    ran: list = []
+    hooked.after_read(BOOK, recorder(ran))
+    hooked.on("query", DatabaseGone("gone"))
+    with pytest.raises(DatabaseGone):
+        await ada.get_graph(BOOK)
+    assert ran == [], "the failed read fires nothing"
+    await ada.get_graph(BOOK)
+    assert ran == ["ran"], "the callback runs after the second read"
+
+
+async def test_two_hooks_on_one_read_fire_in_registration_order(hooked, ada):
+    order: list = []
+    hooked.after_read(BOOK, recorder(order, "first"))
+    hooked.after_read(BOOK, recorder(order, "second"))
+    await ada.get_graph(BOOK)
+    assert order == ["first", "second"], "registration order"
+
+
+async def test_a_callback_exception_leaves_the_read_and_stops_the_later_hooks(hooked, ada):
+    later: list = []
+
+    async def boom() -> None:
+        raise RuntimeError("boom")
+
+    hooked.after_read(BOOK, boom)
+    hooked.after_read(BOOK, recorder(later))
+    with pytest.raises(RuntimeError, match="boom"):
+        await ada.get_graph(BOOK)
+    await ada.get_graph(BOOK)
+    assert later == [], "the hook after the failing one does not run, and is not re-armed"
+
+
+async def test_a_context_variable_the_caller_set_is_at_its_default_inside_the_callback(hooked, ada):
+    variable: contextvars.ContextVar[str] = contextvars.ContextVar("v", default="default")
+    seen: list = []
+
+    async def callback() -> None:
+        seen.append(variable.get())
+
+    hooked.after_read(BOOK, callback)
+    variable.set("caller")
+    await ada.get_graph(BOOK)
+    assert seen == ["default"], "the callback runs in a fresh context"
+    assert variable.get() == "caller", "the caller's context is untouched"
+
+
+@pytest.mark.parametrize(
+    ("iri", "nth", "valid"),
+    [
+        pytest.param(BOOK, 1, True, id="first"),
+        pytest.param(BOOK, 3, True, id="third"),
+        pytest.param(BOOK, 0, False, id="nth-zero"),
+        pytest.param(BOOK, -1, False, id="nth-negative"),
+        pytest.param(BOOK, True, False, id="nth-a-bool"),
+        pytest.param(BOOK, 1.0, False, id="nth-a-float"),
+        pytest.param(BOOK, "2", False, id="nth-a-string"),
+        pytest.param("", 1, False, id="empty-iri"),
+        pytest.param(None, 1, False, id="iri-not-a-string"),
+        pytest.param("https://example.org/a b", 1, False, id="iri-term-refuses-a-space"),
+        pytest.param("https://example.org/a>b", 1, False, id="iri-term-refuses-a-bracket"),
+    ],
+)
+async def test_after_read_refuses_a_mistaken_hook_and_arms_nothing(hooked, ada, iri, nth, valid):
+    ran: list = []
+    if valid:
+        hooked.after_read(iri, recorder(ran), nth=nth)
+        for _ in range(nth):
+            await ada.get_graph(BOOK)
+        assert ran == ["ran"], "a valid hook is armed and fires on its nth read"
+        return
+    with pytest.raises(ValueError):
+        hooked.after_read(iri, recorder(ran), nth=nth)
+    await ada.get_graph(BOOK)
+    assert ran == [], "a refused hook arms nothing"

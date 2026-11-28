@@ -5,7 +5,7 @@ task gate is `make test-changed check-quality`.
 
 ## 1. Stage 1: the hook
 
-- [ ] 1.1 Test first, in `tests/unit/testkit/test_fakes.py`, then implement
+- [x] 1.1 Test first, in `tests/unit/testkit/test_fakes.py`, then implement
   `FakeStore.after_read` in `rdf_persistence/testkit/fakes.py` (`design.md#decisions` PD-1 to
   PD-3, `design.md#algorithm--approach`, every row of `design.md#error-matrix`). The tests cover
   the spec scenarios "a change planted after a read", "the nth read", "a callback does not trigger
