@@ -85,6 +85,7 @@ from rdf_persistence.persistence.services.listing import (
 )
 from rdf_persistence.schema.services.schema_structure import (
     DESCRIPTION,
+    holds_iri,
     holds_text,
     is_whole,
     refuses_deletion,
@@ -99,6 +100,7 @@ TOOLKIT_BODIES = tuple(
     for cls in (Page, Problem, TenantCreate, TenantSummary, LabelUpdate, GrantSet, ListRequest)
 )
 DEFAULT = "default"
+CURIE_NOTE = "A compact IRI with one of the schema's prefixes is read as the full IRI."
 # What FastAPI is given beside the answers and the status of a route: the rest of its operation.
 _OPERATION_PARTS = ("parameters", "requestBody", "security")
 
@@ -428,10 +430,18 @@ class TenantOpenApi:
         )
 
 
-def _filter(cls: ClassDefinition, rp_path: str, name: str, slot: SlotDefinition) -> Parameter:
-    """A query parameter for a slot, typed by the slot's property in the component schema."""
+def _filter(
+    view: SchemaView, cls: ClassDefinition, rp_path: str, name: str, slot: SlotDefinition
+) -> Parameter:
+    """A query parameter for a slot, typed by the slot's property in the component schema.
+
+    The description of a filter on an IRI says a compact IRI is read as the full one (PD-4).
+    """
     pointer = f"{PROPERTIES}{name}" + ("/items" if slot.multivalued else "")
     note = " May be repeated: all the values must be present." if slot.multivalued else ""
+    range_ = slot.range or str(view.schema.default_range)
+    if range_ not in view.all_enums() and holds_iri(view, slot):
+        note += f" {CURIE_NOTE}"
     return _query(
         name, _ref(cls.name, pointer), f"Only the {rp_path} whose {name} is this value.{note}"
     )
@@ -456,7 +466,7 @@ class AggregateOpenApi:
 
     def _filters(self, name: str, slot: SlotDefinition) -> list[Parameter]:
         """The equality parameter of a slot, then its ``<name>~`` contains one when it holds text."""
-        filters = [_filter(self._cls, self._tag, name, slot)]
+        filters = [_filter(self._view, self._cls, self._tag, name, slot)]
         if holds_text(self._view, slot):
             filters.append(_contains(self._tag, name))
         return filters
