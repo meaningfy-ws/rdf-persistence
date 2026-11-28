@@ -209,7 +209,7 @@ rule became P-0044 through `rules.py`. They are delivered in parallel, one sessi
 | 20 | `kit-api-gaps` | SMALL (1 stage) | #410, #414, #477 | rebases on row 19 | worker without the identity token; batch authorisation; one `Workflows` | planned, gated |
 | 21 | `listing-curie-filter` | SMALL (1 stage) | #473 | `api` router and the toy's generated files with row 22: merges first | `mwb2-toolkit-v0-17` task 2.6 filters | planned, gated |
 | 22 | `collection-members-route` | MEDIUM (1 stage) | #419 | rebases on row 21 | `v2-03-collection-nesting` strict xfail | planned, gated |
-| 23 | `testkit-store-hook` | SMALL (1 stage) | #413 | none; ships in the next release that comes | `v2-06-cm-review` D-8 skipped scenario | planned, gated |
+| 23 | `testkit-store-hook` | SMALL (1 stage) | #413 | none; ships in the next release that comes | `v2-06-cm-review` D-8 skipped scenario | delivered (PR #485), archived |
 | 24 | `model-reference-docs` | MEDIUM (1 stage) | #481 | generator manifests with rows 19, 21, 22; the toy's roles file renamed: merges last | its Antora model reference, roles table included | planned, gated 8.4 → 9.1; Q-3 answered (b), a roles table; design.md over the skill's 12 KB budget, accepted by the lead (repository precedent) |
 
 ### Why this order
