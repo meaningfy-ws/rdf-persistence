@@ -414,6 +414,40 @@ Taken by the lead during delivery (R-0007), for the developer to validate at the
   and Edit with absolute worktree paths otherwise (P-0017, P-0018). The worktree is
   `../rp-wt/model-reference-docs`, as the developer's session prompt set, not `.worktrees/`
   (P-0015).
+- **D-13** (review) This epic has one stage, so the full review (L1, L2, L3 apart; L4 with L5)
+  ran on its PR and stands for the stage pass of L2 and L3 too (P-0005): the same lenses on the
+  same diff, run once.
+- **D-14** (review, accepted, F-1) Escape every table cell as D-5 says. The template passed only
+  descriptions through `adoc_cell`; enum value and meaning cells, the roles table's cells and the
+  slot, key, transition and state cells did not (L4+L5 note to L2; L1 W1 on the same lines).
+  Re-labelled Critical from Warning: it breaks a recorded decision (D-5), and a `|` in any of
+  those cells shifts a table's columns. Fix: every interpolated value in a table cell goes
+  through `adoc_cell`, with a test that a `|` and a `{name}` in an enum value's meaning and in a
+  role's action keep the table's columns.
+
+Under the floor (not fixed in this epic; each a Warning or Suggestion):
+
+- L1 W1 (names and IRIs outside table cells, in code text, not escaped): model names cannot hold
+  `|` or `{`; accepted with RISK-1. L1 W2 (`{set:…}` and `{counter:…}` forms): RISK-1. L1 W3
+  (block markup in a multi-line description): RISK-1, a rabbit-hole of the EPIC. L1 S1 (schema
+  name as file name): `render_step` writes under the target's folder, as every step. L1 S2, L3 S6,
+  L4+L5 W2 (the path replace in error messages, third copy): follow-up, a `path` field on
+  `InvalidWorkflow` and `InvalidRoleDefinition`.
+- L2 W1 (stale docstring and lazy import in the test module), L2 W2 (docstring says step 8, the
+  page says 7b), L2 W3 (no test for `--check` passing over a garbage workflow file; no test of a
+  whole outside the target's modules), L2 S4 to S8 (more cases: `docs` in `FOLDER_FIELDS`, the
+  full slot-order list, a role at two levels, `assignable`, enum values): covered by the golden
+  file T1 or by existing behaviour; follow-up.
+- L3 W1, W2 (the role classification and the part walk in the extension, not in
+  `schema_structure`): D-3 places the classification in the extension over the existing helpers,
+  as the gated PLAN decided; moving it, and letting the diagram share it, is a follow-up. L3 S3
+  (file discovery in `config.py`): D-4 put it there so `manifest.py` reads it without LinkML.
+  L3 S4, S5 (filters registered per call; the header line in Python): minor.
+- L4+L5 W1 (duplicate-name check beside the library's private `_by_name`): the library's loader
+  needs a view and roles the reference does not have; follow-up, make it public and reuse it.
+  L4+L5 W3 (`_text` via `getattr`), W4 (the role title from the enum value in the template),
+  W5 (an unused `NO_PREFIX`), S1 to S5 (smaller functions, one `render_modules` shared with the
+  diagram writer): follow-up.
 
 ## Open Questions
 
