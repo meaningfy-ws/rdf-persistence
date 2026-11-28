@@ -80,8 +80,8 @@ def line_with(text: str, start: str) -> str:
     return found[0]
 
 
-def role_of(staged: Path, module: str, name: str) -> str:
-    return line_with(section(staged, module, name), "Aggregate role::")
+def role_of(staged: Path, module: str, name: str, prefix: str = "lib") -> str:
+    return line_with(section(staged, module, name, prefix), "Aggregate role::")
 
 
 def row_of(text: str, slot: str) -> str:
@@ -190,6 +190,8 @@ WORKFLOW = (
     "workflow_transitions:\n"
     "  - {{from_state: open, to_state: done, transition_roles: [editor]}}\n"
 )
+# the loader refuses a state listed twice (it does not check that the initial state is a state)
+INVALID_WORKFLOW = WORKFLOW.format(name="bad", initial="open").replace("[open, done]", "[open, open]")
 
 
 def write(folder: Path, name: str, text: str) -> None:
@@ -272,7 +274,8 @@ def test_t3_book_shows_its_identity_role_keys_and_slots(staged: Path) -> None:
     assert "Mixins:: `AggregateRoot`, `Described`, `Tracked`, `UnderWorkflow`" in book, "mixins"
     assert role_of(staged, "books", "Book") == "Aggregate role:: root; path `books`", "role"
     assert "Keys:: `isbn_key` (`isbn`), across the tenant" in book, "keys with their scope"
-    names = re.findall(r"^\|`(\w+)` \|", book, flags=re.MULTILINE)
+    slot_table = book.split("\n.Workflow", maxsplit=1)[0]  # the workflow's rows begin the same way
+    names = re.findall(r"^\|`(\w+)` \|", slot_table, flags=re.MULTILINE)
     assert names == [n for n in BOOK_SLOTS if n in names], "slots in declaration order"
     assert {"isbn", "genre", "chapters"} <= set(names), "the slots the example shows"
     assert "|<<lib_Chapter,Chapter>>, owned |" in row_of(book, "chapters"), "owned part is linked"
@@ -413,14 +416,14 @@ def broken(folder: Path, staging: Path) -> Path:
 def test_t9_an_invalid_workflow_file_fails_the_step_naming_it_and_stages_nothing(
     broken: Path, staging: Path
 ) -> None:
-    write(broken, "bad.workflow.yaml", WORKFLOW.format(name="bad", initial="nowhere"))
+    write(broken, "bad.workflow.yaml", INVALID_WORKFLOW)
     with pytest.raises(StepError, match=r"bad\.workflow\.yaml"):
         run_small(broken, staging)
     assert not list(staging.iterdir()), "nothing was staged"
 
 
 def test_t9_a_workflow_under_the_workflows_folder_is_read_too(broken: Path, staging: Path) -> None:
-    write(broken, "workflows/bad.workflow.yaml", WORKFLOW.format(name="bad", initial="nowhere"))
+    write(broken, "workflows/bad.workflow.yaml", INVALID_WORKFLOW)
     with pytest.raises(StepError, match=r"workflows/bad\.workflow\.yaml"):
         run_small(broken, staging)
 

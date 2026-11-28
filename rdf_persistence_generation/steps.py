@@ -36,6 +36,7 @@ from rdf_persistence_generation.config import (
     toolkit_roots,
 )
 from rdf_persistence_generation.extensions import (
+    asciidoc,
     jsonld_context,
     mermaid,
     pydantic_split,
@@ -248,6 +249,10 @@ def _diagrams_folder(run: Run) -> Path | None:
     return Path(run.target.diagrams) if run.target.diagrams else None
 
 
+def _docs_folder(run: Run) -> Path | None:
+    return Path(run.target.docs) if run.target.docs else None
+
+
 LINT_STEP = check_step("lint", lint_problems)
 BOUNDARY_STEP = check_step("boundary check", _boundary_problems)
 HARD_STEP = check_step("hard check", _hard_problems)
@@ -259,6 +264,7 @@ CONTEXT_STEP = render_step("context", jsonld_context.render, _python_folder)
 COMPONENTS_STEP = render_step("openapi components", components.render, _components_folder)
 TYPESCRIPT_STEP = Step("typescript", _write_typescript, writes=True)
 DIAGRAMS_STEP = render_step("diagrams", mermaid.render, _diagrams_folder)
+DOCS_STEP = render_step("docs", asciidoc.render, _docs_folder)
 # Last, so a draft is never written by a run whose earlier steps of the target failed.
 LOCK_STEP = Step("lock", write_lock, writes=True)
 
@@ -275,5 +281,6 @@ STEPS = (
     COMPONENTS_STEP,
     TYPESCRIPT_STEP,
     DIAGRAMS_STEP,
+    DOCS_STEP,
     LOCK_STEP,
 )
