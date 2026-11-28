@@ -61,7 +61,7 @@ Posting needs the action `annotate` on the target.
   the action.
 
 The role definition is one more line in the roles file you give the access rules
-(xref:user-manual/access.adoc#define-the-roles[step 11]; the toy's is `library_roles.yaml`, which
+(xref:user-manual/access.adoc#define-the-roles[step 11]; the toy's is `library.roles.yaml`, which
 already defines `librarian` and `reader`):
 
 [source,yaml]

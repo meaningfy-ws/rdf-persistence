@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow, WorkflowTransition
 from rdf_persistence.collaboration.services.workflows import workflow_file_problem
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence_generation.config import WORKFLOWS_FOLDER, WORKFLOWS_SUFFIX
 from rdf_persistence_generation.generated.rp_generation import (
     ReportKind,
     UmlModel,
@@ -27,8 +28,6 @@ from rdf_persistence_generation.generated.rp_generation import (
 from rdf_persistence_generation.uml.context import Context
 from rdf_persistence_generation.uml.dump import yaml_text
 
-WORKFLOWS_FOLDER = "workflows/"
-WORKFLOWS_SUFFIX = ".workflow.yaml"  # the file is ``workflows/<workflow name>.workflow.yaml``
 ROLES_TAG = "roles"
 COMMENT_TAG = "comment_required"
 CLEARS_TAG = "clears_assignees"

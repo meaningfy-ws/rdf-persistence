@@ -14,12 +14,12 @@ why access works this way is in xref:architecture/access-control.adoc[Access con
 
 *Roles are data.* Write them in a YAML file. Each entry names a role, the level it applies at
 (`system`, `tenant` or `aggregate`) and the actions it permits (`read`, `modify`, `delete`,
-`administer`). The toy library's file (`tests/fixtures/library/library_roles.yaml` in the
+`administer`). The toy library's file (`tests/fixtures/library/library.roles.yaml` in the
 toolkit's repository) is:
 
 [source,yaml]
 ----
-# models/library_roles.yaml
+# models/library.roles.yaml
 - {role: admin, level: system, actions: [read]}
 - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
 - {role: reader, level: tenant, actions: [read]}
