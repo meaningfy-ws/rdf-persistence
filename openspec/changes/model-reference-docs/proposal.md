@@ -159,3 +159,16 @@ None.
   generator change.
 - Consumer: MWB2 adds `docs` to its targets and replaces its hand-written tables with includes, in
   its own change that names `model-reference-docs`.
+
+## Delivered
+
+PR #491, one stage, as shaped. Every DEC holds in the code. What differs from the shape is a
+delivery choice recorded in `design.md`, not a gap:
+
+- The view-models carry the aggregate role as structured data (`DocLink`, `doc_part_of`,
+  `dependent_on`, `dependents`), so the template writes the sentences (D-10).
+- The docs step is numbered 7b on the architecture page, after the diagrams and before the lock.
+- Every table cell is escaped, not only descriptions (D-14, the one accepted review finding).
+
+The spec delta of `rp-generation` is true of the code. Nothing promised was left out. The review
+Warnings and Suggestions are listed under the floor in `design.md`, as follow-ups.
