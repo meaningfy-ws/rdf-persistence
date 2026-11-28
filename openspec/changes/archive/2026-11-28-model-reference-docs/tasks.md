@@ -56,18 +56,18 @@ EPIC: model-reference-docs (proposal.md, #481). Decisions: DEC-1 to DEC-12; desi
   `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc` (where it says what reads the roles and
   workflow files, add that a `docs` target reads both, to document them). Accept:
   `make check-docs`; `openspec validate model-reference-docs --strict`.
-- [ ] 1.8 Lead: the stage gate of `docs/modules/ROOT/pages/develop/agents.adoc#_the_gates`
+- [x] 1.8 Lead: the stage gate of `docs/modules/ROOT/pages/develop/agents.adoc#_the_gates`
   (`make check-all`; no adapter changed, so no `make test-containers`), the review set, PR into
   `develop`. Comment on #481 with the key, the include line, the anchor form and the roles-file
   rule, for the consumer's change.
 
 ## 2. Close
 
-- [ ] 2.1 After merge: `spec-stewardship` archives the change and syncs the `rp-generation` delta.
+- [x] 2.1 After merge: `spec-stewardship` archives the change and syncs the `rp-generation` delta.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 1.8 · [ ] 2.1
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 2.1
 
 1.3 and 1.4 touch disjoint files and may run in parallel after 1.2; 1.5 needs 1.1, 1.3 and 1.4.
 
