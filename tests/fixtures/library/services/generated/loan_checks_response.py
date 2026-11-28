@@ -45,6 +45,7 @@ from rdf_persistence import (
     KeyDuplicate,
     LabelUpdate,
     MemberList,
+    MemberPage,
     ModuleKind,
     OnReferencedDelete,
     Page,
