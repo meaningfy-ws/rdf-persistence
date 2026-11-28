@@ -157,15 +157,24 @@ def datatype_of(view: SchemaView, range_: str) -> URIRef:
     return URIRef(view.expand_curie(str(view.get_type(range_).uri)))
 
 
-def holds_lang_string(view: SchemaView, slot: SlotDefinition) -> bool:
-    """True when the values of the slot are language strings: its range is ``lang_string`` or derives from it (PD-14).
+def is_lang_range(view: SchemaView, range_name: str | None) -> bool:
+    """True when the range is a type that is, or derives from, ``rdf:langString`` (PD-14).
 
-    The test is on the expanded IRI of the type and of its ancestors, ``rdf:langString``, never on a CURIE.
+    The test is on the expanded IRI of the type and of its ancestors, never on a CURIE (D-9).
     """
-    range_ = slot.range or str(view.schema.default_range)
-    return range_ in view.all_types() and any(
-        datatype_of(view, ancestor) == RDF.langString for ancestor in view.type_ancestors(range_)
+    return (
+        range_name is not None
+        and range_name in view.all_types()
+        and any(
+            datatype_of(view, ancestor) == RDF.langString
+            for ancestor in view.type_ancestors(range_name)
+        )
     )
+
+
+def holds_lang_string(view: SchemaView, slot: SlotDefinition) -> bool:
+    """True when the values of the slot are language strings: its range is ``lang_string`` or derives from it (PD-14)."""
+    return is_lang_range(view, slot.range or str(view.schema.default_range))
 
 
 def holds_text(view: SchemaView, slot: SlotDefinition) -> bool:

@@ -44,6 +44,7 @@ from rdf_persistence.schema.services.schema_structure import (
     inherits_from_metamodel,
     iri_type_of,
     is_bookkeeping,
+    is_lang_range,
     is_scoped,
     is_tenant_root,
     is_toolkit_schema,
@@ -59,7 +60,6 @@ from rdf_persistence_generation.checks.boundary import technical_classes
 from rdf_persistence_generation.checks.default_instance import default_instance_problems
 from rdf_persistence_generation.checks.toolkit_filled import toolkit_filled_problems
 from rdf_persistence_generation.config import toolkit_roots
-from rdf_persistence_generation.extensions.pydantic_split import is_lang_range
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
     GenerationAnnotation,

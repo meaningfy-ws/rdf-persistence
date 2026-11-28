@@ -16,7 +16,7 @@ from typing import Any
 from linkml.generators.jsonschemagen import JsonSchemaGenerator
 from linkml_runtime.linkml_model.meta import SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, XSD, URIRef
+from rdflib import XSD, URIRef
 
 from rdf_persistence.core.services.artifacts import (
     COMPONENT_REFERENCES,
@@ -30,6 +30,7 @@ from rdf_persistence.schema.services.schema_structure import (
     apply_defaults,
     is_bookkeeping,
     is_internal,
+    is_lang_range,
     json_name,
 )
 from rdf_persistence_generation.config import toolkit_roots
@@ -109,11 +110,6 @@ def _is_string_range(view: SchemaView, slot: SlotDefinition) -> bool:
     return _derives_from(view, slot, STRING_RANGES)
 
 
-def _is_lang_range(view: SchemaView, slot: SlotDefinition) -> bool:
-    """Whether the slot's range is, or derives from, ``rdf:langString``."""
-    return _derives_from(view, slot, frozenset({RDF.langString}))
-
-
 def _rewritten(body: JsonSchema, schema: JsonSchema) -> JsonSchema:
     """``body`` as ``schema``: its item schema when it is a list, keeping its title and description."""
     if body.get("type") == ARRAY_TYPE:
@@ -131,7 +127,7 @@ def _rewrites(view: SchemaView, class_name: str) -> dict[str, JsonSchema]:
     for slot in view.class_induced_slots(class_name):
         if _is_string_range(view, slot):
             found[json_name(slot)] = STRING_SCHEMA
-        elif _is_lang_range(view, slot):
+        elif is_lang_range(view, slot.range):
             found[json_name(slot)] = LANG_STRING_SCHEMA
     return found
 

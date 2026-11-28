@@ -15,7 +15,6 @@ from linkml.generators.jsonldcontextgen import ContextGenerator
 from linkml_runtime.linkml_model.meta import ClassDefinition, EnumDefinition, SlotDefinition
 from linkml_runtime.utils.formatutils import camelcase, underscore
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, URIRef
 
 from rdf_persistence.core.services.artifacts import (
     CONTEXT_FILE,
@@ -29,6 +28,7 @@ from rdf_persistence.schema.services.schema_structure import (
     FIELD_NAME_SLOT,
     annotation_text,
     is_internal,
+    is_lang_range,
     is_owned,
     root_classes,
 )
@@ -74,20 +74,10 @@ class ToolkitContextGenerator(ContextGenerator):
             return
         if definition.get(TYPE_KEY) in NATIVE_JSON_DATATYPES:
             del definition[TYPE_KEY]
-        if self._is_lang_string(slot):
+        if is_lang_range(self._view, slot.range):
             definition.pop(TYPE_KEY, None)  # with a @type, the value object is filed under the IRI
         if slot.range in self.schema.enums:
             self._map_enum_to_meanings(definition, self.schema.enums[slot.range])
-
-    def _is_lang_string(self, slot: SlotDefinition) -> bool:
-        """Whether the slot's range is a type derived from ``rdf:langString`` (compared as a full IRI, D-9)."""
-        if slot.range not in self.schema.types:
-            return False
-        return any(
-            (uri := self._view.get_type(name).uri) is not None
-            and URIRef(str(self.namespaces.uri_for(str(uri)))) == RDF.langString
-            for name in self._view.type_ancestors(slot.range)
-        )
 
     def _map_enum_to_meanings(self, definition: dict, enum: EnumDefinition) -> None:
         """Replace the stock SKOS terms by one term per value, its meaning IRI; the shapes list those IRIs."""

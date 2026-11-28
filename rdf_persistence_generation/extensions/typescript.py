@@ -19,7 +19,7 @@ from pathlib import Path
 
 from linkml.generators.typescriptgen import TypescriptGenerator
 from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition, SlotDefinition
-from rdflib import RDF, XSD, URIRef
+from rdflib import XSD, URIRef
 
 from rdf_persistence.schema.services.schema import (
     SERVED_SCHEMAS,
@@ -29,6 +29,7 @@ from rdf_persistence.schema.services.schema import (
 from rdf_persistence.schema.services.schema_structure import (
     apply_defaults,
     is_internal,
+    is_lang_range,
     is_owned,
     own_schemas,
     python_package_of,
@@ -100,6 +101,8 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
     def _scalar(self, type_name: str | None) -> str:
         """The TypeScript type of a LinkML type, by its IRI: decimal and float are strings (PD-8)."""
         view = self.schemaview
+        if is_lang_range(view, type_name):
+            return LANG_STRING_TYPE
         for ancestor in view.type_ancestors(type_name) if type_name in view.all_types() else []:
             curie = view.get_type(ancestor).uri
             if not curie:
@@ -109,8 +112,6 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
                 return "number"
             if uri == XSD.boolean:
                 return "boolean"
-            if uri == RDF.langString:
-                return LANG_STRING_TYPE
             return "string"
         return "string"
 

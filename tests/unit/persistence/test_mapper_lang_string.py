@@ -81,6 +81,14 @@ def test_a_read_modify_write_keeps_the_tags_as_given():  # DEC-1, P-2, RISK-2, R
     )
 
 
+def test_two_titles_that_differ_only_in_the_case_of_the_tag_are_one_value():  # RISK-7, W3
+    graph = toy_mapper().to_graph(
+        book_with_titles(Literal("Dune", lang="en"), Literal("Dune", lang="EN"))
+    )
+    assert len(titles_of(graph)) == 1, "rdflib compares tags without case: one triple, one value"
+    assert len(read(graph).titles or []) == 1, "and one value comes back"
+
+
 def test_the_tagged_literal_is_written_unchanged_in_a_lang_slot():
     graph = toy_mapper().to_graph(book_with_titles(Literal("Duna", lang="es-419")))
     (title,) = graph.objects(URIRef(BOOK_IRI), DCTERMS_TITLE)

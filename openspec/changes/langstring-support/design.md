@@ -255,6 +255,15 @@ gates, the owner's instruction).
   tag, but a read may return it lower-cased; tags are compared without regard to case (BCP 47).
   P-2 now reads "the toolkit does not change a tag"; the signed scenario says "in any case"
   (owner-approved wording change), and the rp-service-api delta says so.
+- **D-17** Review of stage 2 (L2+L3, one pass, 8 findings, none Critical). Accepted: **W1**, the
+  "range resolves to `rdf:langString`" check in seven non-equivalent copies, becomes
+  `schema_structure.holds_lang_string` plus a range-name variant, used everywhere; **W2**, the
+  listing's copy missed derived types (lead-fixed in `listing.py`, with a derived-type row);
+  **W3**, a test that `"Dune"@en` and `"Dune"@EN` are one value (RISK-7). Under the floor: W4
+  (two ideas per test in two mapper tests), W5 (`_plain`'s `language_strings` flag), S6 (`_value`'s
+  `owner` argument; the import order is fixed), S7 (wire bodies as dicts: no model exists), S8
+  (`core/domain` imports pydantic, as `SparqlTerm` and `RpModel` do; `make check-architecture`
+  passes).
 - **D-10** GitNexus impact at stage start: `Documents._plain` CRITICAL (7 API write processes) and
   `Mapper._value` CRITICAL (decided, P-1); `rdf_term`, `typed_value`, `_bad_key_slot` LOW. PD-14
   and PD-15 name these spots; builders add a "left as it was" row for every other slot kind.

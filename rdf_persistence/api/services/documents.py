@@ -65,6 +65,7 @@ from rdf_persistence.persistence.services.jsonld import (
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (
     annotation_text,
+    holds_lang_string,
     holds_owned_part,
     internal_predicates,
     iri_type_of,
@@ -118,7 +119,7 @@ class Documents:
             for name in view.all_classes()
         }
         self._lang_slots = {
-            name: {key for key, slot in slots.items() if self._is_lang_string(slot)}
+            name: {key for key, slot in slots.items() if holds_lang_string(self._view, slot)}
             for name, slots in self._slots.items()
         }
         self._family = {
@@ -287,7 +288,7 @@ class Documents:
             return self._typed_parts(value, str(slot.range))
         if self._is_double(slot):
             return _typed_doubles(self._plain(value), json_name(slot))
-        if self._is_lang_string(slot):
+        if holds_lang_string(self._view, slot):
             return _tagged(self._plain(value, language_strings=True), json_name(slot))
         return self._plain(value)
 
@@ -298,10 +299,6 @@ class Documents:
         from double is one too.
         """
         return self._nearest_uri(slot) == XSD.double
-
-    def _is_lang_string(self, slot: SlotDefinition) -> bool:
-        """Whether ``slot`` takes ``rdf:langString``: a ``lang_string`` or a type derived from it (PD-15)."""
-        return self._nearest_uri(slot) == RDF.langString
 
     def _nearest_uri(self, slot: SlotDefinition) -> URIRef | None:
         """The expanded ``uri`` of the type ``slot`` ranges over, or the nearest of its ancestors that has one."""
@@ -348,7 +345,7 @@ class Documents:
             return self._double_values(value, str(slot.range))
         if self._is_double(slot):
             return _typed_doubles(value, key)
-        return _tagged(value, key) if self._is_lang_string(slot) else value
+        return _tagged(value, key) if holds_lang_string(self._view, slot) else value
 
     def _named_class(self, node: dict, class_name: str, everywhere: bool = False) -> str:
         """The class a node says it is, when it names ``class_name`` or a subclass of it (any class, if ``everywhere``); else ``class_name``."""

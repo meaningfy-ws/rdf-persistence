@@ -66,7 +66,6 @@ from linkml_runtime.linkml_model.meta import (
 )
 from linkml_runtime.utils.formatutils import camelcase, underscore
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, URIRef
 
 from rdf_persistence.schema.services.schema import load_schema, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import (
@@ -77,6 +76,7 @@ from rdf_persistence.schema.services.schema_structure import (
     generated_schemas,
     is_generated_with,
     is_internal,
+    is_lang_range,
     is_switched_on,
     is_toolkit_schema,
     own_schemas,
@@ -553,17 +553,6 @@ def _overrides_incompatibly(slot: SlotDefinition, sv: SchemaView) -> bool:
         _incompatible_with(slot, sv.induced_slot(slot.name, ancestor), sv)
         for ancestor in sv.class_ancestors(slot.owner, reflexive=False)
         if slot.name in sv.class_slots(ancestor)
-    )
-
-
-def is_lang_range(view: SchemaView, range_name: str | None) -> bool:
-    """Whether the range is a type that is, or derives from, ``rdf:langString`` (compared as a full IRI, D-9)."""
-    if range_name is None or range_name not in view.all_types():
-        return False
-    return any(
-        URIRef(view.expand_curie(str(view.get_type(ancestor).uri))) == RDF.langString
-        for ancestor in view.type_ancestors(range_name)
-        if view.get_type(ancestor).uri
     )
 
 
