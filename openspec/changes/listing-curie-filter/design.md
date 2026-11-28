@@ -143,3 +143,21 @@ integration) and still prove what they proved, in the compact form.
 
 None. The developer answered Q-1 to Q-4 on 2026-11-28 (`inputs/qa.md`): DEC-6, DEC-4, DEC-5
 and DEC-7 hold as recommended.
+
+## Delivery decisions
+
+The lead's, taken during delivery (R-0007); the developer may overrule any.
+
+- **D-1: `Listings.plan`'s HIGH impact does not block PD-2.** GitNexus rates `plan` HIGH
+  (three direct callers: the router's `listing`, `WriteGuards.prepare`,
+  `reference_collections.delete_cascade`; four processes). PD-2 adds one keyword-only argument
+  defaulting to `None`, so no caller's behaviour changes; TC-2's no-expander row and the existing
+  listing, `find` and membership tests guard it.
+- **D-2: RISK-1's line 557 is line 559.** In the unit router's listing test, the assertion
+  that changes is the one comparing the answered states with the state asked (line 559); it now
+  compares them with the compact form of that state. Still ten lines.
+- **D-3: no Serena in this epic.** The session exposes no Serena tool that activates the
+  worktree as its own project, and Serena's project is the main checkout (P-0017 forbids
+  edits there). Builders read and edit with Read and Edit on absolute worktree paths and use
+  `ast-grep`; the worktree is `../rp-wt/listing-curie-filter`, as the developer named it, in
+  place of P-0015's `.worktrees/`.

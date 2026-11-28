@@ -85,6 +85,21 @@ async def test_a_filter_through_a_reference_lists_and_counts_the_books_of_that_a
     assert page.total == 2, "and counted"
 
 
+async def drafted(shelf: Shelf, label: str) -> None:
+    """POST a book called ``label``; a created book starts in the state the API answers `review:draft`."""
+    created = await shelf.http.post(shelf.path, json={**DUNE_BODY, "label": label}, headers=shelf.headers())
+    assert created.status_code == 201, created.text
+
+
+@pytest.mark.parametrize("status", ["review:draft"])
+async def test_a_status_filter_lists_and_counts_the_draft_book(shelf, status: str) -> None:
+    """TC-3: the compact status a read answers, sent back as a filter, lists the book (DEC-1)."""
+    await drafted(shelf, "Draft")
+    page = Page.model_validate((await shelf.page_of(f"workflow_status={status}")).json())
+    assert [i["label"] for i in page.items] == ["Draft"], f"{status} lists the draft book"
+    assert page.total == 1, "and counts it"
+
+
 async def test_a_book_whose_author_the_caller_is_prohibited_from_reading_is_not_listed_or_counted(
     shelf,
 ) -> None:  # S4

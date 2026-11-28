@@ -7,7 +7,7 @@
     },
     {
       "path": "books.yaml",
-      "sha256": "9b3987792fa6d691ec14d00808f169ba944f2e56776e6ef6d42a9e12b41ed174"
+      "sha256": "a9a8429c48ae8819a75bfb544beeb5ddb042dce515d66bd6c7c6ce78cd6cf0d4"
     },
     {
       "path": "books_activities.yaml",
@@ -493,7 +493,7 @@
     },
     {
       "path": "domain/generated/context.jsonld",
-      "sha256": "f8348f0aebca569264102735df86559c3a15bf19573e6e04ecc6dcd9f4ca4df2"
+      "sha256": "a851871f476f053589a99c61f5b3124de230a387b06be5089b87a1646b161171"
     },
     {
       "path": "domain/generated/diagrams/audits.mmd",
