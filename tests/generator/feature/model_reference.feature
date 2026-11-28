@@ -1,5 +1,4 @@
-# Design-phase coverage of model-reference-docs (#481). Task 1.2 moves this file to
-# tests/generator/feature/model_reference.feature; its steps live in test_model_reference.py.
+# Coverage of model-reference-docs (#481); the steps live in test_model_reference.py.
 Feature: The generator writes a class reference for each module of a library
   As a team that documents its model on its documentation site
   I want the text that describes each class generated from the same schemas as the diagrams
@@ -44,9 +43,6 @@ Feature: The generator writes a class reference for each module of a library
     Then generation fails
     And the problem names the review workflow file
     And no reference page has changed
-
-  # The two scenarios below were added for the developer's answer to Q-3; they await sign-off
-  # with the gate result (evidence/clarity-gate.md).
 
   # spec: rp-generation / The reference shows the roles ... (an invalid roles file)
   @slow

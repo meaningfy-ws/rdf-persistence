@@ -294,3 +294,20 @@ def test_the_toolkit_owner_of_the_typescript_entries_is_checked_across_entries(
     for word in words:
         assert word in message, f"the refusal lacks {word!r}: {message}"
     assert str(tmp_path / "pyproject.toml") in message, "the refusal does not name the project file"
+
+
+def test_t13_docs_out_sets_the_docs_folder_of_the_only_entry(tmp_path: Path) -> None:
+    (target,) = read(tmp_path, SINGLE, "--docs-out", "pages")
+    assert target.docs == "pages", "the flag did not set docs"
+    assert (target.schema_file, target.typescript) == ("m.yaml", "web"), "other keys kept"
+
+
+def test_t13_docs_is_read_from_its_toml_key(tmp_path: Path) -> None:
+    toml = '[tool.rp-generate]\nschema = "m.yaml"\npackage = "p.domain.generated"\ndocs = "pages"\n'
+    (target,) = read(tmp_path, toml)
+    assert target.docs == "pages", "the docs key was not read"
+
+
+def test_t13_docs_out_with_several_entries_is_an_error_naming_the_flag(tmp_path: Path) -> None:
+    with pytest.raises(ConfigError, match="--docs-out"):
+        read(tmp_path, SEVERAL, "--docs-out", "pages")
