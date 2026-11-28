@@ -306,12 +306,31 @@ class ToolkitDocGenerator(DocGenerator):
             ],
         )
 
+    def _doc_slots(self, cls: ClassDefinition) -> list[DocSlot]:
+        slots = (self._slot(name, cls) for name in declared_slot_names(cls))
+        return [slot for slot in slots if slot is not None]
+
+    def _doc_keys(self, cls: ClassDefinition) -> list[DocKey]:
+        view = self.schemaview
+        names = sorted(unique_keys_of(view, str(cls.name)))
+        return [self._key(name, view, cls) for name in names]
+
+    def _role_dependents(self, cls: ClassDefinition, role: ReferenceRole) -> list[DocRef]:
+        if role in (ReferenceRole.ROOT, ReferenceRole.DEPENDENT_ROOT):
+            return self._dependents(cls)
+        return []
+
+    def _root_path(self, cls: ClassDefinition, role: ReferenceRole) -> str | None:
+        if role == ReferenceRole.ROOT:
+            return annotation_text(cls, RpAnnotation.RP_PATH)
+        return None
+
+    def _refuses_deletion(self, cls: ClassDefinition, role: ReferenceRole) -> bool:
+        return role == ReferenceRole.ROOT and refuses_deletion(self.schemaview, str(cls.name))
+
     def doc_class(self, cls: ClassDefinition) -> DocClass:
         """The section of one class."""
-        view = self.schemaview
         role = self._role(cls)
-        slots = (self._slot(name, cls) for name in declared_slot_names(cls))
-        keys = unique_keys_of(view, str(cls.name))
         return DocClass(
             name=str(cls.name),
             anchor=self.anchors[str(cls.name)],
@@ -322,18 +341,12 @@ class ToolkitDocGenerator(DocGenerator):
             reference_role=role,
             doc_part_of=self._part_of(cls) if role == ReferenceRole.PART else [],
             dependent_on=self._dependent_on(cls) if role == ReferenceRole.DEPENDENT_ROOT else [],
-            dependents=self._dependents(cls)
-            if role in (ReferenceRole.ROOT, ReferenceRole.DEPENDENT_ROOT)
-            else [],
-            root_path=annotation_text(cls, RpAnnotation.RP_PATH)
-            if role == ReferenceRole.ROOT
-            else None,
-            refuses_deletion=refuses_deletion(view, str(cls.name))
-            if role == ReferenceRole.ROOT
-            else False,
-            keys=[self._key(name, view, cls) for name in sorted(keys)],
+            dependents=self._role_dependents(cls, role),
+            root_path=self._root_path(cls, role),
+            refuses_deletion=self._refuses_deletion(cls, role),
+            keys=self._doc_keys(cls),
             workflow=self._workflow(cls),
-            doc_slots=[slot for slot in slots if slot is not None],
+            doc_slots=self._doc_slots(cls),
         )
 
     def doc_enum(self, enum: EnumDefinition) -> DocEnum:

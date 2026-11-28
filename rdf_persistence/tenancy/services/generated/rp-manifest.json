@@ -103,7 +103,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/asciidoc.py",
-      "sha256": "cb1a517158abb6864e5d44bb881c59c13a83a53f8100fed6f34435a0a5577108"
+      "sha256": "184c1ebe097bad543ad2583530aad10967622ea177d2d31b13f5a774d4cd7ce7"
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",
