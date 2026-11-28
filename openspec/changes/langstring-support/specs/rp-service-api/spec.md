@@ -4,8 +4,9 @@
 
 ### Requirement: A language tag is never dropped
 
-A value of a language-string slot SHALL keep every language tag, as given, through store, read,
-write and every document form: plain JSON and JSON-LD SHALL show each value as a value object
+A value of a language-string slot SHALL keep every language tag through store, read, write and
+every document form; the toolkit SHALL NOT rewrite a tag, and a tag is compared without regard to
+case (BCP 47), since the store and JSON-LD processing may lower-case it: plain JSON and JSON-LD SHALL show each value as a value object
 `{"@value": …, "@language": …}`, a plain-JSON write SHALL accept value objects for it, and an RDF
 serialisation SHALL show tagged literals. A write whose value object carries a malformed language
 tag SHALL be refused as an invalid body. A read through the mapper (a Python session, a write
@@ -19,7 +20,7 @@ slot SHALL be refused as a bad query.
 - **GIVEN** a stored book whose `titles` are `"Dune"@en` and `"Dune"@FR`
 - **WHEN** it is read in a session, another slot is changed and it is written back
 - **THEN** the stored graph is isomorphic to the original apart from the changed slot, both tags
-  kept as given
+  kept, compared without regard to case
 
 #### Scenario: every format shows each title with its language
 - **GIVEN** that book

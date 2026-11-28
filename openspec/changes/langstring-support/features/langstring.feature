@@ -19,7 +19,7 @@ Feature: A book's titles in every language they were written in
   # spec: rp-service-api / plain JSON of a language-string slot
   Scenario Outline: Every format shows each title with its language
     When Ada reads the book as <representation>
-    Then each title is shown with its language, "en" and "FR" as written
+    Then each title is shown with its language, "en" and "FR" in any case
 
     Examples:
       | representation |

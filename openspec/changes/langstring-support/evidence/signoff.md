@@ -11,3 +11,8 @@ findings were folded in (commit "fold the attack's findings into the langstring 
   `specs/rp-uml-import`.
 
 A change to any of them after this line goes back to the owner.
+
+2026-11-28, delivery of stage 2: the owner chose "Case-insensitive" (D-16). `langstring.feature`'s
+"Every format shows each title with its language" now reads `"en" and "FR" in any case` (was "as
+written"), and the rp-service-api delta compares tags without regard to case: Fuseki and pyld
+lower-case a tag.

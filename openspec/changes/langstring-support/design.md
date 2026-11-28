@@ -250,6 +250,11 @@ gates, the owner's instruction).
   message naming the slot ("holds language strings; a language string cannot be filtered on"),
   instead of relying on `rdf_term`'s `ValueError` (PD-16); the `ValueError` mapping stays as the
   fallback.
+- **D-16** (the owner's decision, 2026-11-28, "Case-insensitive") Fuseki returns `"Dune"@FR` as
+  `@fr`, and pyld lower-cases `@language` in plain JSON and JSON-LD. The toolkit never rewrites a
+  tag, but a read may return it lower-cased; tags are compared without regard to case (BCP 47).
+  P-2 now reads "the toolkit does not change a tag"; the signed scenario says "in any case"
+  (owner-approved wording change), and the rp-service-api delta says so.
 - **D-10** GitNexus impact at stage start: `Documents._plain` CRITICAL (7 API write processes) and
   `Mapper._value` CRITICAL (decided, P-1); `rdf_term`, `typed_value`, `_bad_key_slot` LOW. PD-14
   and PD-15 name these spots; builders add a "left as it was" row for every other slot kind.
