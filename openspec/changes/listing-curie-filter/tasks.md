@@ -10,7 +10,7 @@ tasks 1.2 and 1.3 may run in parallel, the others in order.
 
 ## 1. Stage 1: compact IRIs in listing filters
 
-- [ ] 1.1 Toy prefix (PD-5, DEC-6), lead. Add the `review` prefix to
+- [x] 1.1 Toy prefix (PD-5, DEC-6), lead. Add the `review` prefix to
   `tests/fixtures/library/books.yaml`; `make generate`; update the assertions that compare a JSON
   response's status with the full IRI, the ten lines `design.md#risks--trade-offs` RISK-1 names in
   `tests/unit/api/test_router.py`, `tests/integration/api/test_router.py` and
@@ -30,11 +30,13 @@ tasks 1.2 and 1.3 may run in parallel, the others in order.
   `howto/workflow.adoc` or `user-manual/serve.adoc` show a toy book's status in a response, show
   it as `review:<state>`; map each spec scenario to
   its test in `tests/audit/scenario-map.csv`; `make check-docs`.
-- [ ] 1.7 Stage gates, lead: `make check-all`; `openspec validate listing-curie-filter --strict`.
+- [x] 1.7 Stage gates, lead: `make check-all`; `openspec validate listing-curie-filter --strict`.
+  (D-8: the generator lane of `make check-all` and `make test-containers` skipped on the
+  developer's word.)
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 1.7
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7
 
 ## Verification
 

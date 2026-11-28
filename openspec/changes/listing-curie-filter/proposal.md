@@ -98,3 +98,21 @@ takes an optional expander), `api/entrypoints/router.py` (the listing passes it)
 `api/entrypoints/openapi.py` (descriptions), the toy schema and its generated files, the OpenAPI
 golden, `reference/http-api.adoc`. MWB2 may then filter by the status it reads; its full-IRI
 filters keep working.
+
+## As delivered
+
+One stage, 2026-11-28. What Changes and Capabilities hold as shaped; the spec delta is true of the
+code. Differences from the shape, each recorded in `design.md` (Delivery decisions):
+
+- **Impact, beyond the list above:** `tests/unit/activity_helpers.py` reads a framed state back
+  with `Documents.expand_iri` (D-5: the toy's prefix also compacts `from_state_iri` and
+  `to_state_iri`); `howto/workflow.adoc` shows the toy status as `review:draft`;
+  `tests/audit/scenario-map.csv` maps the eight scenarios. `user-manual/serve.adoc` shows no toy
+  status and did not change.
+- **PD-1 corrected (D-4):** `expand_iri` passes `base: None`; pyld 3.3 otherwise resolves a bare
+  word against its example base, and `draft` would not answer 400.
+- **TC-3 (D-7):** the shelf's preset books are drafts too, so the status filter is checked to
+  list the new draft among them.
+- **Gates (D-8):** the generator lane and the container tests were skipped on the developer's
+  word.
+- Nothing the shape promised was left out.

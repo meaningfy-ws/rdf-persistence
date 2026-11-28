@@ -178,3 +178,19 @@ The lead's, taken during delivery (R-0007); the developer may overrule any.
 - **D-7: TC-3 counts the shelf's drafts.** The shelf's five preset books are drafts too, so
   the status filter lists six books; TC-3 asserts the new draft book is among them, not alone
   (task 1.1's first draft of the row asserted one).
+- **D-8: the full gates, cut short on the developer's word (2026-11-28).** `make check-generated`
+  exit 0; `make check-all`: `check-quality` green, unit lane 9428 passed, 4 xfailed (coverage
+  96.38 %), feature lane 152 passed (71.33 %); its generator lane (no generator change) and
+  `make test-containers` (no adapter change; three integration assertions of task 1.1 changed)
+  were stopped while queued behind other sessions, as the developer asked. The developer also
+  granted push, PR, an admin merge without waiting for CI, the close, and no demo.
+- **Review (L2+L3, one pass, SMALL), under the floor** (no Critical finding; each below is
+  recorded, not fixed in this epic):
+  - W1 (L3) `openapi.py` repeats `Listings._holds_iri_value`'s rule (IRI, not an enum); a shared
+    `holds_iri_value` in `schema_structure.py` would keep the note and the filter from drifting.
+    Worth a follow-up.
+  - W2 (L2) `howto/workflow.adoc`'s "find aggregates in a state" section names only the full,
+    URL-encoded IRI; it could add the compact form a read answers.
+  - S1 (L2) the scenario "a string slot is not expanded" is proven at `plan` level (TC-2), as
+    the PLAN maps it, not through the route.
+  - S2 (L2) task 1.1 unticked in `tasks.md`: accepted, ticked by the lead (`lead-fixed: S2`).
