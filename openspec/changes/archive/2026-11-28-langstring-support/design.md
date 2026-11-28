@@ -194,7 +194,8 @@ into the decisions above (probes in `temp/attack/`).
 
 Taken by the lead during delivery (R-0007), for the owner to validate at the end. D-1 to D-8
 accepted by the owner, 2026-11-28 ("accept"); stage 1 merged as #474 (admin merge on the local
-gates, the owner's instruction).
+gates, the owner's instruction). D-10 to D-18 accepted by the owner, 2026-11-28 ("Accept
+decisions"), after stage 2 merged as #478.
 
 **Stage 1**
 - **D-1** (1.3) An OpenAPI property rewritten to `{"type": "string"}` keeps its `title` and
