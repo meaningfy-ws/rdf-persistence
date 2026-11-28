@@ -10,7 +10,7 @@ TypeScript and OpenAPI types SHALL say string; a slot ranged `double` SHALL be r
 under its own JSON name, and its TypeScript and OpenAPI types SHALL say number. A write SHALL keep
 each slot's datatype whether the client sends a number or a string. A slot ranged over a type
 derived from `decimal` or `float` SHALL be typed as they are, and an OpenAPI property rewritten to
-string SHALL keep its title and description.
+string SHALL keep its description (and its title, where the generated schema gives one).
 
 #### Scenario: reading the three ranges
 - **GIVEN** a stored aggregate with `dec` `"1.5"^^xsd:decimal`, `flt` `"1.5"^^xsd:float` and `dbl`
@@ -31,7 +31,7 @@ string SHALL keep its title and description.
 - **THEN** it is refused as an invalid body naming `dbl`
 
 #### Scenario: a type derived from decimal, and the property's text
-- **GIVEN** a slot ranged over a type whose `typeof` is `decimal`, with a title and a description
+- **GIVEN** a slot ranged over a type whose `typeof` is `decimal`, with a description
 - **WHEN** the model is generated
 - **THEN** its TypeScript type is `string`, and its OpenAPI property is `{"type": "string"}` with the
-  slot's title and description
+  slot's description

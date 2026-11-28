@@ -288,6 +288,57 @@ def test_the_three_ranges_read_as_string_string_number() -> None:
     assert "  dbl?: number;" in lines, "a double is a number"
 
 
+DERIVED_SCHEMA = """
+id: https://example.org/ns/derived
+name: derived
+title: Derived
+version: "1"
+description: Types derived from decimal and float.
+prefixes:
+  de: https://example.org/ns/derived#
+  linkml: https://w3id.org/linkml/
+default_prefix: de
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+types:
+  money:
+    typeof: decimal
+    description: An amount of money.
+  ratio:
+    typeof: float
+    description: A share.
+classes:
+  Derived:
+    title: Derived
+    description: A class with derived types.
+    mixins: [AggregateRoot, Described]
+    slots: [price, share]
+    annotations:
+      rp_path: derived
+slots:
+  price:
+    title: Price
+    description: The price.
+    range: money
+  share:
+    title: Share
+    description: The share.
+    range: ratio
+"""
+
+
+def test_a_type_derived_from_decimal_or_float_is_a_string(tmp_path: Path) -> None:
+    schema = tmp_path / "derived.yaml"
+    schema.write_text(DERIVED_SCHEMA, encoding="utf-8")
+    files = {f.name: f.text for f in typescript.render(schema, folder=Path("ts"))}
+    lines = files["derived.ts"].splitlines()
+    assert "  price?: string;" in lines, "a type derived from decimal is a string"
+    assert "  share?: string;" in lines, "a type derived from float is a string"
+
+
 # --- a language string is an inline value object (langstring-support PD-13, P-4) -------------------
 
 LANG_SCHEMA = """
