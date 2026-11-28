@@ -194,3 +194,9 @@ The lead's, taken during delivery (R-0007); the developer may overrule any.
   - S1 (L2) the scenario "a string slot is not expanded" is proven at `plan` level (TC-2), as
     the PLAN maps it, not through the route.
   - S2 (L2) task 1.1 unticked in `tasks.md`: accepted, ticked by the lead (`lead-fixed: S2`).
+- **D-9: W1, W2 and S1 fixed after the merge (2026-11-28), on the developer's word** ("align the
+  implementation with the epic shape"), in one follow-up PR under this archived change: the
+  IRI-and-not-enum rule is one function, `holds_iri_value` in `schema_structure.py`, that the
+  listing and the OpenAPI note both call (DEC-2's "agree by construction"); the workflow how-to
+  names the compact form; the scenario "a string slot is not expanded" is proven through the
+  route and mapped to that test. No behaviour change.

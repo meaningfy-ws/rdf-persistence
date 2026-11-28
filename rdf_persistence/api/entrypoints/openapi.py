@@ -85,7 +85,7 @@ from rdf_persistence.persistence.services.listing import (
 )
 from rdf_persistence.schema.services.schema_structure import (
     DESCRIPTION,
-    holds_iri,
+    holds_iri_value,
     holds_text,
     is_whole,
     refuses_deletion,
@@ -439,8 +439,7 @@ def _filter(
     """
     pointer = f"{PROPERTIES}{name}" + ("/items" if slot.multivalued else "")
     note = " May be repeated: all the values must be present." if slot.multivalued else ""
-    range_ = slot.range or str(view.schema.default_range)
-    if range_ not in view.all_enums() and holds_iri(view, slot):
+    if holds_iri_value(view, slot):
         note += f" {CURIE_NOTE}"
     return _query(
         name, _ref(cls.name, pointer), f"Only the {rp_path} whose {name} is this value.{note}"

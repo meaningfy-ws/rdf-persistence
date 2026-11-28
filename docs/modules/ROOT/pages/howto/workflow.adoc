@@ -423,7 +423,8 @@ not found by its initial state.
 
 Over HTTP the generic listing takes the same filter, which is all a review queue needs:
 `GET /libraries/{t}/books?workflow_status=<the state's IRI, URL-encoded>` lists the books in that
-state that the caller may read.
+state that the caller may read. The filter takes the state's IRI, URL-encoded, or the compact form
+a read answers, as `review:in_review`.
 
 == Errors
 

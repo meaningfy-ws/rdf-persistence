@@ -45,6 +45,7 @@ from rdf_persistence.schema.services.schema_structure import (
     AGGREGATE_ROOT,
     database_of,
     holds_iri,
+    holds_iri_value,
     holds_lang_string,
     holds_owned_part,
     holds_text,
@@ -364,14 +365,9 @@ class Listings:
         if filter_.contains:
             return self._contains(current, slot, filter_.value, via=via)
         value = filter_.value
-        if expand_iri is not None and self._holds_iri_value(slot):
+        if expand_iri is not None and holds_iri_value(self._view, slot):
             value = expand_iri(value)
         return _condition(self._predicate(slot), typed_value(self._view, slot, value), via=via)
-
-    def _holds_iri_value(self, slot: SlotDefinition) -> bool:
-        """Whether an equality filter on ``slot`` names an IRI: it holds one and its range is no enum."""
-        range_ = slot.range or str(self._view.schema.default_range)
-        return range_ not in self._view.all_enums() and holds_iri(self._view, slot)
 
     def _resolved(
         self, cls: ClassDefinition, name: str

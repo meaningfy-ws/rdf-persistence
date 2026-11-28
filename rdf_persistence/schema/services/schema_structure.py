@@ -152,6 +152,15 @@ def holds_iri(view: SchemaView, slot: SlotDefinition) -> bool:
     return bool(URI_TYPES & set(view.type_ancestors(slot.range)))
 
 
+def holds_iri_value(view: SchemaView, slot: SlotDefinition) -> bool:
+    """True when an equality filter on the slot names an IRI: it holds one and its range is no enum.
+
+    The listing expands such a value and the OpenAPI document says so: one rule, so they agree (DEC-2).
+    """
+    range_ = slot.range or str(view.schema.default_range)
+    return range_ not in view.all_enums() and holds_iri(view, slot)
+
+
 def datatype_of(view: SchemaView, range_: str) -> URIRef:
     """The datatype IRI of the type ``range_``: its URI, expanded."""
     return URIRef(view.expand_curie(str(view.get_type(range_).uri)))
