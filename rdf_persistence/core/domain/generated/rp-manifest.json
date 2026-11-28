@@ -115,7 +115,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/asciidoc.py",
-      "sha256": "6d5cdd09c1419a9563aeb96e9fb80a67ce2404709f4f76bb84b277920ed0f9e5"
+      "sha256": "cb1a517158abb6864e5d44bb881c59c13a83a53f8100fed6f34435a0a5577108"
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",
@@ -155,7 +155,7 @@
     },
     {
       "path": "rdf_persistence_generation/manifest.py",
-      "sha256": "e81a88552e11a994069569fe6dfcbe63e0f9da0fc73424bc7a5ed4aa890e5822"
+      "sha256": "536a247fa32190530923dadc96ca753e9e089b7a01ffcce5de07c7f92573f3dd"
     },
     {
       "path": "rdf_persistence_generation/module_cycles.py",

@@ -336,7 +336,10 @@ def test_t12_t11_a_target_with_docs_has_the_workflow_and_roles_files_as_inputs(
     )
     target = GenerationTarget(schema_file="m.yaml", package="app.generated")
     plain = {e.path for e in manifest.current_inputs(target, tmp_path)}
-    asked = {e.path for e in manifest.current_inputs(target.model_copy(update={"docs": "docs"}), tmp_path)}
+    asked = {
+        e.path
+        for e in manifest.current_inputs(target.model_copy(update={"docs": "docs"}), tmp_path)
+    }
     side = {
         "z.workflow.yaml",
         "workflows/a.workflow.yaml",

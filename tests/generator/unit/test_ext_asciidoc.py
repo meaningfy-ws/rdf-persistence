@@ -191,7 +191,9 @@ WORKFLOW = (
     "  - {{from_state: open, to_state: done, transition_roles: [editor]}}\n"
 )
 # the loader refuses a state listed twice (it does not check that the initial state is a state)
-INVALID_WORKFLOW = WORKFLOW.format(name="bad", initial="open").replace("[open, done]", "[open, open]")
+INVALID_WORKFLOW = WORKFLOW.format(name="bad", initial="open").replace(
+    "[open, done]", "[open, open]"
+)
 
 
 def write(folder: Path, name: str, text: str) -> None:
@@ -307,7 +309,9 @@ def test_t5_a_dependent_root_names_its_whole_and_pointer(
     assert f"through `{pointer}`" in role, "the pointer"
 
 
-@pytest.mark.parametrize(("whole", "dependent"), [("Audit", "AuditResult"), ("AuditResult", "AuditFinding")])
+@pytest.mark.parametrize(
+    ("whole", "dependent"), [("Audit", "AuditResult"), ("AuditResult", "AuditFinding")]
+)
 def test_t5_a_whole_lists_its_dependents(staged: Path, whole: str, dependent: str) -> None:
     text = section(staged, "audits", whole)
     assert re.search(rf"dependents:[^\n]*<<lib_{dependent},{dependent}>>", text), (
@@ -354,7 +358,9 @@ def test_t14_the_access_page_ends_with_the_roles_table_in_file_order(staged: Pat
     assert page(staged, "library_access").endswith(f"\n{ROLES_TABLE}"), "roles table ends the page"
 
 
-@pytest.mark.parametrize("module", ["audits", "books", "books_activities", "library_tenant", "scans", "templates"])
+@pytest.mark.parametrize(
+    "module", ["audits", "books", "books_activities", "library_tenant", "scans", "templates"]
+)
 def test_t14_no_other_page_has_the_roles_table(staged: Path, module: str) -> None:
     assert "== Roles" not in page(staged, module), f"{module} shows no roles"
 
@@ -432,7 +438,11 @@ def test_t10_two_workflow_files_with_one_name_fail_the_step_naming_both(
     broken: Path, staging: Path
 ) -> None:
     write(broken, "a.workflow.yaml", WORKFLOW.format(name="same", initial="open"))
-    write(broken, "workflows/b.workflow.yaml", WORKFLOW.format(name="same", initial="open").replace("/same", "/other"))
+    write(
+        broken,
+        "workflows/b.workflow.yaml",
+        WORKFLOW.format(name="same", initial="open").replace("/same", "/other"),
+    )
     with pytest.raises(StepError) as failure:
         run_small(broken, staging)
     message = str(failure.value)

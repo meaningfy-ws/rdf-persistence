@@ -104,7 +104,10 @@ def current_inputs(target: GenerationTarget, base: Path) -> list[ManifestEntry]:
         schemas.append(METAMODEL)
     files = [f for schema in schemas for f in _schema_files(schema)]
     if target.docs:  # the docs step reads these beside the schema (D-4, D-9)
-        files += [*workflow_files(base / target.schema_file), *roles_files(base / target.schema_file)]
+        files += [
+            *workflow_files(base / target.schema_file),
+            *roles_files(base / target.schema_file),
+        ]
     return _entries([*files, *_toolkit_files()], base)
 
 

@@ -105,7 +105,9 @@ class ToolkitDocGenerator(DocGenerator):
         self.not_stored = {str(cls.name) for cls in technical_classes(self.own)}
         self.parts = self._part_map()
         self.links = dependence_links(view)
-        self.iris = {str(view.get_uri(cls, expand=True)): name for name, cls in self.classes.items()}
+        self.iris = {
+            str(view.get_uri(cls, expand=True)): name for name, cls in self.classes.items()
+        }
         self.workflows = self._workflows()
         self.roles, self.roles_module = self._roles()
 
@@ -121,7 +123,9 @@ class ToolkitDocGenerator(DocGenerator):
             try:
                 workflow = load_workflow(path)
             except InvalidWorkflow as error:
-                raise SchemaGenerationError(str(error).replace(str(path), self._relative(path))) from error
+                raise SchemaGenerationError(
+                    str(error).replace(str(path), self._relative(path))
+                ) from error
             name = str(workflow.workflow_name)
             if name in found:
                 raise SchemaGenerationError(
@@ -271,7 +275,9 @@ class ToolkitDocGenerator(DocGenerator):
     def _key(self, name: str, view: SchemaView, cls: ClassDefinition) -> DocKey:
         key = unique_keys_of(view, str(cls.name))[name]
         return DocKey(
-            key_name=name, key_slots=[str(slot) for slot in key.unique_key_slots], scoped=is_scoped(key)
+            key_name=name,
+            key_slots=[str(slot) for slot in key.unique_key_slots],
+            scoped=is_scoped(key),
         )
 
     def _workflow(self, cls: ClassDefinition) -> DocWorkflow | None:
@@ -319,8 +325,12 @@ class ToolkitDocGenerator(DocGenerator):
             dependents=self._dependents(cls)
             if role in (ReferenceRole.ROOT, ReferenceRole.DEPENDENT_ROOT)
             else [],
-            root_path=annotation_text(cls, RpAnnotation.RP_PATH) if role == ReferenceRole.ROOT else None,
-            refuses_deletion=refuses_deletion(view, str(cls.name)) if role == ReferenceRole.ROOT else False,
+            root_path=annotation_text(cls, RpAnnotation.RP_PATH)
+            if role == ReferenceRole.ROOT
+            else None,
+            refuses_deletion=refuses_deletion(view, str(cls.name))
+            if role == ReferenceRole.ROOT
+            else False,
             keys=[self._key(name, view, cls) for name in sorted(keys)],
             workflow=self._workflow(cls),
             doc_slots=[slot for slot in slots if slot is not None],
@@ -334,7 +344,9 @@ class ToolkitDocGenerator(DocGenerator):
             iri=self.uri(enum, expand=False),
             description=enum.description,
             doc_values=[
-                DocValue(text=str(value.text), value_meaning=value.meaning, description=value.description)
+                DocValue(
+                    text=str(value.text), value_meaning=value.meaning, description=value.description
+                )
                 for value in enum.permissible_values.values()
             ],
         )
@@ -363,7 +375,9 @@ class ToolkitDocGenerator(DocGenerator):
         env.filters.update({"adoc_text": adoc_text, "adoc_cell": adoc_cell})
         template = env.get_template(TEMPLATE)
         return [
-            GeneratedFile(name=f"{schema.name}.adoc", text=template.render(module=self.module(schema)))
+            GeneratedFile(
+                name=f"{schema.name}.adoc", text=template.render(module=self.module(schema))
+            )
             for schema in schemas
             if schema.classes or schema.enums or (self.roles and self.roles_module == schema.name)
         ]
