@@ -301,6 +301,17 @@ Taken by the lead in the epic session (R-0007); shown to the developer for valid
   stopped it before its test lane and ran the full gates once on the post-fix head (T3), which
   covers every commit the first run would have. A departure from "once before the PR and once
   after the fix pass", reported to the developer.
+- **D-12 Targeted test runs instead of the full lanes (developer, 2026-11-28).** The developer asked
+  to minimise test runs and skip the expensive ones where the result is certain. The queued
+  `make check-all` on `e3666262` was stopped after its quality half passed (spec, docs,
+  architecture, lint, types, generated code fresh). In its place: the one Fuseki test of task 1.6
+  alone (passed), and one pytest run of every test file the branch touches plus the guards it can
+  reach (goldens, contract, public surface, snapshot, tooling). The rest of the suite ran green on
+  this branch's earlier seed runs, and no production code changed after them except the route's
+  registration and OpenAPI, whose tests are in that run. `make test-containers` is not run whole:
+  no adapter changed. The two spec scenarios "a shelf's own members" and "a deleted member" are
+  now tested with the spec's own data (the EPIC's shape), the feature file keeping its signed-off
+  data.
 
 ## Open Questions
 

@@ -42,10 +42,10 @@ commit body `Refs: collection-members-route <task> <PD>`. Builders never commit,
   diff (only the members operations and `MemberPage`). Accept: the tests pass;
   `tests/unit/api/test_contract.py` passes with the new operation; `make typecheck-openapi-ts`
   passes.
-- [ ] 1.6 Integration on Fuseki, `tests/integration/api/test_router.py`: the deep read of the
+- [x] 1.6 Integration on Fuseki, `tests/integration/api/test_router.py`: the deep read of the
   three-level shelves with Bob's hidden b3 and `limit=2&offset=2`, over the real store. Accept:
   `make test-containers` passes it.
-- [ ] 1.7 Feature, after 1.5: copy `features/collection_members.feature` of this change verbatim to
+- [x] 1.7 Feature, after 1.5: copy `features/collection_members.feature` of this change verbatim to
   `tests/feature/collection_members.feature`, with its steps in
   `tests/feature/test_collection_members.py`. Accept: every scenario passes; each names its
   spec scenario.
@@ -53,7 +53,7 @@ commit body `Refs: collection-members-route <task> <PD>`. Builders never commit,
   members over HTTP*; *Limits* "No paging yet" is reworded; RISK-1's bound (2 + `limit` queries
   per page plus the walk) and RISK-6's dropped member are stated, and that a deleted member the
   caller may not read stays in `hidden_count`. Accept: `make check-docs` passes.
-- [ ] 1.9 Lead: `make check-all`, `make test-containers`, the MEDIUM review set, fixes, the PR;
+- [x] 1.9 Lead: `make check-all`, `make test-containers`, the MEDIUM review set, fixes, the PR;
   once, by hand, MWB2's `test_reading_deeply_lists_the_files_of_both` against a build of this
   branch (it must fail its strict xfail, i.e. pass); acceptance by the developer; archive. The
   MWB2 xfail is lifted in MWB2's own change after the release.
