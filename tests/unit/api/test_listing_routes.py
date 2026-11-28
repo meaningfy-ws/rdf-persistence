@@ -87,17 +87,67 @@ async def test_a_filter_through_a_reference_lists_and_counts_the_books_of_that_a
 
 async def drafted(shelf: Shelf, label: str) -> None:
     """POST a book called ``label``; a created book starts in the state the API answers `review:draft`."""
-    created = await shelf.http.post(shelf.path, json={**DUNE_BODY, "label": label}, headers=shelf.headers())
+    created = await shelf.http.post(
+        shelf.path, json={**DUNE_BODY, "label": label}, headers=shelf.headers()
+    )
     assert created.status_code == 201, created.text
 
 
-@pytest.mark.parametrize("status", ["review:draft"])
+@pytest.mark.parametrize(
+    "status",
+    ["review:draft", "https://example.org/ns/library/workflows/review/draft"],
+    ids=["compact", "full-iri"],
+)
 async def test_a_status_filter_lists_and_counts_the_draft_book(shelf, status: str) -> None:
     """TC-3: the compact status a read answers, sent back as a filter, lists the book (DEC-1)."""
     await drafted(shelf, "Draft")
     page = Page.model_validate((await shelf.page_of(f"workflow_status={status}")).json())
-    assert [i["label"] for i in page.items] == ["Draft"], f"{status} lists the draft book"
-    assert page.total == 1, "and counts it"
+    assert "Draft" in [i["label"] for i in page.items], f"{status} lists the draft book"
+    assert page.total == 6, "and counts it with the five preset books, all of them drafts"
+
+
+@pytest.mark.parametrize("value", ["foo:bar", "urn:isbn:0441013597", "http://example.org/x"])
+async def test_a_status_value_that_is_no_known_status_is_matched_as_written(
+    shelf, value: str
+) -> None:
+    """TC-3: an undeclared prefix, a URN and a full IRI match as written: 200, nothing (DEC-5)."""
+    await drafted(shelf, "Draft")
+    response = await shelf.page_of(f"workflow_status={value}")
+    assert response.status_code == 200, f"{value} is answered, never a bad query"
+    page = Page.model_validate(response.json())
+    assert page.items == [], f"{value} matches no book"
+    assert page.total == 0, "and counts none"
+
+
+async def test_a_status_value_that_is_not_an_iri_is_a_bad_query(shelf) -> None:
+    """TC-3: a bare word is no IRI, so the filter is refused."""
+    assert_problem(await shelf.page_of("workflow_status=draft"), 400, PROBLEM_BAD_QUERY_SLUG)
+
+
+async def test_a_reference_filter_matches_an_undeclared_prefix_as_written(shelf) -> None:
+    """TC-3b: `foo:bar` stored as an IRI is listed and counted by the same text (DEC-5)."""
+    body = {**DUNE_BODY, "label": "Sequel", "sequel_of": "foo:bar"}
+    created = await shelf.http.post(shelf.path, json=body, headers=shelf.headers())
+    assert created.status_code == 201, created.text
+    page = Page.model_validate((await shelf.page_of("sequel_of=foo:bar")).json())
+    assert [i["label"] for i in page.items] == ["Sequel"], (
+        "the book is listed by the text as written"
+    )
+    assert page.total == 1, "and counted"
+
+
+async def test_a_status_filter_through_a_reference_lists_the_book_of_a_draft(shelf) -> None:
+    """TC-4: the compact status expands at the end of a path (DEC-3)."""
+    await drafted(shelf, "Draft")
+    first = (await shelf.page_of("label=Draft")).json()["items"][0]["id"]
+    body = {**DUNE_BODY, "label": "Follow-up", "sequel_of": first}
+    created = await shelf.http.post(shelf.path, json=body, headers=shelf.headers())
+    assert created.status_code == 201, created.text
+    page = Page.model_validate(
+        (await shelf.page_of("sequel_of.workflow_status=review:draft")).json()
+    )
+    assert [i["label"] for i in page.items] == ["Follow-up"], "the book whose sequel is a draft"
+    assert page.total == 1, "and counted"
 
 
 async def test_a_book_whose_author_the_caller_is_prohibited_from_reading_is_not_listed_or_counted(
