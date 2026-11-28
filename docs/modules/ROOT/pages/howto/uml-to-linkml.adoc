@@ -547,5 +547,6 @@ previous release. A model drawn that way is redrawn with compositions, in this o
   it does not turn LinkML back into UML.
 * A model element that no convention maps stops the run. The converter does not guess; the
   conventions page lists what is accepted.
-* An attribute typed `rdf:langString` is refused until the toolkit has a language-string range
-  (issue #209).
+* An attribute typed `rdf:langString` becomes a `lang_string` slot
+  (xref:reference/uml-conventions.adoc#lang-string[Language strings]); `rdf:PlainLiteral` is
+  refused, and the message names `lang_string`.

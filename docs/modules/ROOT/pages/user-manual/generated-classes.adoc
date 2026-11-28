@@ -67,6 +67,64 @@ Use the generated classes in your domain services. Do not declare models of your
 or `library/entrypoints`, outside `generated` (<<guard>> checks this). A model you need goes into
 the schema.
 
+[#lang-string]
+== Language strings
+
+_How do I keep a value's language?_
+
+Range a slot `lang_string` to keep the language tag of each value. `string` stays `xsd:string`: a
+model chooses per slot, and no range accepts both.
+
+[source,yaml]
+----
+slots:
+  titles: {slot_uri: dcterms:title, range: lang_string, multivalued: true}
+----
+
+The field is `list[LangString]` (`LangString` when the slot is single-valued). A `LangString` is an
+rdflib `Literal` with a language; `from rdf_persistence import LangString` gives the type for
+annotations. A value is built as a `Literal`:
+
+[source,python]
+----
+from rdflib import Literal
+
+book = Book(
+    id="https://example.org/library/books/1",
+    label="Dune",
+    titles=[Literal("Dune", lang="en"), Literal("Dune", lang="fr")],
+)
+
+Book(id="https://example.org/library/books/2", label="L", titles=["Dune"])
+# ValidationError: titles: a language string needs a well-formed language tag
+----
+
+A value may also be given as the dict `{"@value": "Dune", "@language": "en"}`, which becomes a
+`Literal`. Untagged text, a typed literal, and a tag that is not well-formed (`"en\n"`,
+`"not a tag!"`) are refused. Tags are kept as written, so `"en"` and `"EN"` stay as given.
+
+Plain JSON, JSON-LD and the generated TypeScript show each value as a JSON-LD value object, and
+every other slot keeps its flat form:
+
+[source,json]
+----
+{"titles": [{"@value": "Dune", "@language": "en"}]}
+----
+
+In TypeScript the type is `{ "@value": string; "@language": string }`. A write sends the same
+object; a bare `"Dune"` in a `lang_string` slot is a 422, and so is a tag that is not well-formed.
+
+What the toolkit refuses:
+
+* *A mismatch in storage.* The mapper refuses to read a tagged literal held by a slot that is not
+  `lang_string`, and an untagged literal held by a `lang_string` slot, with a `StoredDataInvalid`
+  that names the class and the slot. For a tagged literal in a `string` slot, give the data a slot
+  of its own ranged `lang_string`; never narrow `label` to make it fit. For an untagged one, migrate the data with a SPARQL update.
+* *A listing filter.* `=` and `~` on a `lang_string` slot are a 400 that names the slot.
+* *A model change.* `rp-generate` refuses a `slot_usage` or an attribute that changes a slot's
+  range to or from `lang_string`, and a `lang_string` slot in a unique key, naming the class and
+  the slot.
+
 [#guard]
 == Guard the model in your tests
 
