@@ -82,7 +82,7 @@ which name no date, version or absolute path.
 #### Scenario: a target without docs
 - **GIVEN** a target that does not set `docs`
 - **WHEN** it is generated
-- **THEN** no `.adoc` file is written and its manifest's inputs hold no workflow file
+- **THEN** no `.adoc` file is written and its manifest's inputs hold no workflow or roles file
 
 ### Requirement: The reference shows a class's workflow from the workflow files beside the schema
 
@@ -119,3 +119,37 @@ manifest, so `rp-generate --check` reports a changed, added or removed workflow 
 - **GIVEN** a class annotated `workflow: intake` and no workflow file named `intake`
 - **WHEN** the fragment is generated
 - **THEN** the class shows the workflow `intake` by name, and the run succeeds
+
+### Requirement: The reference shows the roles of the roles file beside the schema
+
+For a target that sets `docs`, `rp-generate` SHALL read the file ending in `.roles.yaml` in the
+root schema's folder, the name the UML converter writes, with the toolkit's role loader, and SHALL
+add a `Roles` section with the anchor `<default_prefix>_roles` to the fragment of the target's
+first module, by name, annotated `module_kind: access`, or to the root schema's module when no
+module of the target is; that module SHALL get a fragment even if it defines no class. The section
+SHALL list each role in file order with its level, its actions in file order, and each transition
+of the workflows read beside the schema that names the role, or none. With no roles file there
+SHALL be no section. An invalid roles file, or two roles files beside the root schema, SHALL fail
+the run naming the files, and nothing SHALL be written. The roles file SHALL be an input of the
+target's manifest, so `rp-generate --check` reports it as stale when it changes.
+
+#### Scenario: the roles of the toy library
+- **GIVEN** the toy library's `library.roles.yaml` defines `admin`, `librarian`, `reader` and `app-editor`, and `review` opens its transitions to `librarian`
+- **WHEN** the toy is generated with `docs` set
+- **THEN** the `library_access` fragment ends with a roles section listing the four roles in that order, `librarian` with the three `review` transitions and the others with none
+- **AND** no other fragment has a roles section
+
+#### Scenario: no access module
+- **GIVEN** a target whose modules include none annotated `module_kind: access`, and a roles file beside its root schema
+- **WHEN** it is generated with `docs` set
+- **THEN** the root schema's module gets a fragment holding the roles section
+
+#### Scenario: an invalid roles file
+- **GIVEN** a roles file beside the schema whose entry has the level `planet`
+- **WHEN** the library is generated
+- **THEN** generation fails naming the file, and no output file changes
+
+#### Scenario: a roles file changed after generation
+- **GIVEN** a generated copy of the toy library
+- **WHEN** a role is added to `library.roles.yaml` and `rp-generate --check` runs
+- **THEN** the check fails naming `library.roles.yaml` as a stale input

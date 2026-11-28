@@ -5,7 +5,28 @@ planner's recommendation, taken as a provisional decision (`DEC-n (provisional: 
 could be derived. The developer's answers, when given, are added under each question with the
 date; a reversed answer is a logged re-shape of the EPIC.
 
-## Round 1 (2026-11-28, unanswered)
+## Round 1 (asked 2026-11-28; answered by the developer 2026-11-28, through the coordinator)
+
+Answers: Q-1 (b), Q-2 (a), Q-4 (a), Q-5 (a), each as recommended. **Q-3 (b), not the
+recommendation (a)**: the reference reads the roles file and adds a roles table to the page of the
+access module. The developer's brief for it: locate the roles file the way it is located today,
+never by a second rule; carry the table in the module that defines the access classes, else the
+root schema's module; show what the roles file holds, deterministically; make the roles file a
+manifest input when `docs` is set; fail the docs step on a broken roles file. Recorded as DEC-6
+and design D-9; DEC-2, DEC-5, DEC-7, DEC-8 lose "provisional".
+
+What the planner found for Q-3: the converter writes `<root-name>.roles.yaml` (`ROLES_SUFFIX`,
+`uml/roles.py`) into its `--out`, beside the schemas, and treats any other `*.roles.yaml` there as
+stale; no generator key names the file, and the service is given its path. The reference reuses
+that rule (the suffix beside the root schema). A roles file holds only `role`, `level` and
+`actions` (`RoleDefinition`): no IRI, no description, so the table shows neither; it adds the
+transitions that name each role, read from the workflow files. The toy's `library_roles.yaml` does
+not follow the rule and is renamed `library.roles.yaml`.
+
+Scenario sign-off: the developer signed off the scenarios of round 1 on 2026-11-28, except the
+roles scenarios added after it (spec requirement "The reference shows the roles of the roles file
+beside the schema", features S5 and S6), which are signed off with the gate result. The
+developer signed off S5 and S6 on 2026-11-28, after the gate (9.1).
 
 **Q-1. How do we build the AsciiDoc writer: the stock `gen-doc` with AsciiDoc templates, a
 subclass of `DocGenerator`, or our own code?**
@@ -45,7 +66,7 @@ file still shows the name. Taken as DEC-5.
 - (c) A separate fragment `<roles-file-stem>.adoc` beside the module fragments.
 
 Recommendation: (a). It keeps the fragment per module and the appetite MEDIUM; the issue's need
-list names no role facts beyond the workflow. Taken as DEC-6.
+list names no role facts beyond the workflow. Was DEC-6 provisionally; the developer chose (b), see the answers above.
 
 **Q-4. How do the fragments link a range to its class, and which anchors do they set?**
 
