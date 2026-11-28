@@ -779,6 +779,109 @@ async def test_a_string_an_integer_and_a_reference_are_left_as_they_were_by_the_
     ], "an integer keeps its own datatype"
 
 
+# --- a language string keeps its tag in every format (langstring-support PD-15, DEC-3) ------------
+
+TITLE = URIRef("http://purl.org/dc/terms/title")
+TITLES = [{"@value": "Dune", "@language": "en"}, {"@value": "Dune", "@language": "FR"}]
+
+
+def _titled(stored: Graph) -> Graph:
+    for title in (Literal("Dune", lang="en"), Literal("Dune", lang="FR")):
+        stored.add((URIRef(BOOK), TITLE, title))
+    return stored
+
+
+def _sorted(values: list[dict]) -> list[dict]:
+    """The value objects in a fixed order, their tags folded to lower case: tags are compared
+    without regard to case (D-16), and pyld may lower-case ``@language``."""
+    folded = [{**value, "@language": value["@language"].lower()} for value in values]
+    return sorted(folded, key=lambda value: value["@language"])
+
+
+@pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
+async def test_every_json_form_shows_each_title_with_its_language(
+    default_documents, book_class, stored, media_type
+) -> None:
+    body = json.loads(
+        await default_documents.render(_titled(stored), GRAPH, book_class, media_type)
+    )
+    assert _sorted(body["titles"]) == _sorted(TITLES), f"{media_type} keeps both tags as written"
+    assert body["label"] == "Dune", "a string slot still shows its text"
+
+
+async def test_turtle_shows_each_title_as_a_tagged_literal(
+    default_documents, book_class, stored
+) -> None:
+    text = await default_documents.render(_titled(stored), GRAPH, book_class, TURTLE)
+    titles = {
+        (str(o), o.language) for o in Graph().parse(data=text, format="turtle").objects(None, TITLE)
+    }
+    assert titles == {("Dune", "en"), ("Dune", "FR")}, "Turtle keeps both tags as written"
+
+
+async def test_a_language_is_still_dropped_from_a_string_slot_in_plain_json(
+    default_documents, book_class, stored
+) -> None:  # P-1: the other slots keep today's behaviour
+    tagged = _titled(stored)
+    tagged.remove((URIRef(BOOK), SKOS.prefLabel, None))
+    tagged.add((URIRef(BOOK), SKOS.prefLabel, Literal("Dune", lang="en")))
+    body = json.loads(await default_documents.render(tagged, GRAPH, book_class, JSON))
+    assert body["label"] == "Dune", "a tagged literal in a string slot reads as its text"
+    assert _sorted(body["titles"]) == _sorted(TITLES), "beside a title that keeps its tag"
+
+
+async def _titles_graph(default_documents, book_class, titles, media_type) -> Graph:
+    body = book_json() | {"titles": titles}
+    if media_type == JSON_LD:
+        body = with_context(default_documents, body | {"type": "Book"})
+        body["chapters"] = [{"type": "Chapter", "number": 1}]
+    graph, _ = await parse(
+        default_documents, encoded(body), media_type, book_class, BOOK, creating=False
+    )
+    return graph
+
+
+@pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
+async def test_a_write_of_value_objects_stores_tagged_literals(
+    default_documents, book_class, media_type
+) -> None:
+    graph = await _titles_graph(default_documents, book_class, TITLES, media_type)
+    stored = {(str(o), str(o.language).lower()) for o in graph.objects(URIRef(BOOK), TITLE)}
+    assert stored == {("Dune", "en"), ("Dune", "fr")}, "each title is a literal with its tag"
+
+
+async def test_a_bare_title_in_plain_json_is_refused_by_the_shapes(
+    default_documents, book_class
+) -> None:
+    graph = await _titles_graph(default_documents, book_class, ["Arrakis"], JSON)
+    with pytest.raises(InvalidBody, match="title"):
+        await default_documents.validate(graph)
+
+
+@pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
+@pytest.mark.parametrize(
+    "tag", ["en\n", "not a tag!", "", "1en"], ids=["newline", "space", "empty", "digit"]
+)
+async def test_a_malformed_language_tag_in_a_write_is_refused_naming_the_titles(
+    default_documents, book_class, media_type, tag
+) -> None:
+    with pytest.raises(InvalidBody, match="titles"):
+        await _titles_graph(
+            default_documents,
+            book_class,
+            [{"@value": "Dune", "@language": tag}],
+            media_type,
+        )
+
+
+async def test_a_value_object_in_another_slot_of_plain_json_is_still_refused(
+    default_documents, book_class
+) -> None:
+    body = book_json() | {"label": {"@value": "Dune", "@language": "en"}}
+    with pytest.raises(InvalidBody):
+        await parse(default_documents, encoded(body), JSON, book_class, BOOK, creating=False)
+
+
 # --- the JSON-LD write types a double per class, not per name (langstring-support F-4, F-2, F-5) ---
 
 SHARED_NAME_SCHEMA = (

@@ -79,7 +79,7 @@ lead: 2.11, 2.12.
   Acceptance: "a read-modify-write keeps the tags", "a tagged literal in a string slot", "an
   untagged literal in a language-string slot"; `tests/unit/api/test_documents.py:586-605`
   unchanged (P-1).
-- [ ] 2.7 Documents ([PD-15](design.md#pd-15)). Files: `api/services/documents.py`; unit tests
+- [x] 2.7 Documents ([PD-15](design.md#pd-15)). Files: `api/services/documents.py`; unit tests
   first in `test_documents.py`. Acceptance: "every format shows each title with its language", "a
   plain-JSON write of value objects", "a malformed language tag in a write".
 - [ ] 2.8 Listing names the slot ([PD-16](design.md#pd-16)). Files:

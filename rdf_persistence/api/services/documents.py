@@ -28,6 +28,7 @@ from rdflib.term import Node
 from rdf_persistence.api.services.shacl import load_warm_shapes, validate_warm
 from rdf_persistence.core.domain.exceptions import InvalidBody, NotAcceptable, PayloadTooLarge
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence.core.domain.lang_string import LANGUAGE_TAG
 from rdf_persistence.core.domain.media import (
     DATASET_REPRESENTATIONS,
     JSON,
@@ -115,6 +116,10 @@ class Documents:
         self._slots = {
             name: {json_name(slot): slot for slot in view.class_induced_slots(name)}
             for name in view.all_classes()
+        }
+        self._lang_slots = {
+            name: {key for key, slot in slots.items() if self._is_lang_string(slot)}
+            for name, slots in self._slots.items()
         }
         self._family = {
             name: {self._iri_of(view.get_class(c)) for c in view.class_descendants(name)}
@@ -282,6 +287,8 @@ class Documents:
             return self._typed_parts(value, str(slot.range))
         if self._is_double(slot):
             return _typed_doubles(self._plain(value), json_name(slot))
+        if self._is_lang_string(slot):
+            return _tagged(self._plain(value, language_strings=True), json_name(slot))
         return self._plain(value)
 
     def _is_double(self, slot: SlotDefinition) -> bool:
@@ -290,14 +297,22 @@ class Documents:
         The range is a type whose nearest URI, up its ancestors, is ``xsd:double``: a type derived
         from double is one too.
         """
+        return self._nearest_uri(slot) == XSD.double
+
+    def _is_lang_string(self, slot: SlotDefinition) -> bool:
+        """Whether ``slot`` takes ``rdf:langString``: a ``lang_string`` or a type derived from it (PD-15)."""
+        return self._nearest_uri(slot) == RDF.langString
+
+    def _nearest_uri(self, slot: SlotDefinition) -> URIRef | None:
+        """The expanded ``uri`` of the type ``slot`` ranges over, or the nearest of its ancestors that has one."""
         range_name = str(slot.range) if slot.range else None
         if range_name is None or range_name not in self._view.all_types():
-            return False
+            return None
         for ancestor in self._view.type_ancestors(range_name):
             curie = self._view.get_type(ancestor).uri
             if curie:
-                return URIRef(self._view.expand_curie(str(curie))) == XSD.double
-        return False
+                return URIRef(self._view.expand_curie(str(curie)))
+        return None
 
     def _double_values(self, node: Any, class_name: str) -> Any:
         """``node``, a JSON-LD body of class ``class_name``, with the values of its double slots typed (PD-9).
@@ -331,7 +346,9 @@ class Documents:
             return value
         if holds_owned_part(self._view, slot):
             return self._double_values(value, str(slot.range))
-        return _typed_doubles(value, key) if self._is_double(slot) else value
+        if self._is_double(slot):
+            return _typed_doubles(value, key)
+        return _tagged(value, key) if self._is_lang_string(slot) else value
 
     def _named_class(self, node: dict, class_name: str, everywhere: bool = False) -> str:
         """The class a node says it is, when it names ``class_name`` or a subclass of it (any class, if ``everywhere``); else ``class_name``."""
@@ -350,12 +367,23 @@ class Documents:
             return [self._typed_parts(item, class_name) for item in value]
         return self._typed(value, class_name) if isinstance(value, dict) else value
 
-    def _plain(self, value: Any) -> Any:
-        """A value that is no part: a literal, or a reference, an IRI string or an object holding only its ``@id``."""
+    def _plain(self, value: Any, *, language_strings: bool = False) -> Any:
+        """A value that is no part: a literal, or a reference, an IRI string or an object holding only its ``@id``.
+
+        A language-string slot (``language_strings``) takes a value object ``{"@value", "@language"}``
+        instead of a reference.
+        """
         if isinstance(value, list):
-            return [self._plain(item) for item in value]
-        if isinstance(value, dict) and set(value) != {ID_KEY}:
-            raise InvalidBody("a reference is an IRI, or an object with only an @id")
+            return [self._plain(item, language_strings=language_strings) for item in value]
+        if isinstance(value, dict):
+            if language_strings and value.keys() == {VALUE_KEY, LANGUAGE_KEY}:
+                return value
+            if set(value) != {ID_KEY}:
+                raise InvalidBody(
+                    "a language string is a value object with an @value and a @language"
+                    if language_strings
+                    else "a reference is an IRI, or an object with only an @id"
+                )
         return value
 
     def _unknown(self, key: str, class_name: str) -> InvalidBody:
@@ -550,8 +578,27 @@ class Documents:
         framed = await anyio.to_thread.run_sync(self.frame, shown, cls)
         if media_type == JSON:
             framed.pop(CONTEXT_KEY, None)
-            return json.dumps(_without_languages(framed), ensure_ascii=False)
+            return json.dumps(self._without_languages(framed, cls.name), ensure_ascii=False)
         return json.dumps(framed, ensure_ascii=False)
+
+    def _without_languages(self, value: Any, class_name: str) -> Any:
+        """``value``, a framed node of class ``class_name``, with each value object ``{"@value": v, "@language": l}`` replaced by ``v``, at any depth.
+
+        A language-string slot keeps its value objects (PD-15); a node is read as the class it says it
+        is, so the slots of a part or a subclass are looked up in their own class.
+        """
+        if isinstance(value, list):
+            return [self._without_languages(item, class_name) for item in value]
+        if not isinstance(value, dict):
+            return value
+        if value.keys() == {VALUE_KEY, LANGUAGE_KEY}:
+            return value[VALUE_KEY]
+        class_name = self._named_class(value, class_name, everywhere=True)
+        kept = self._lang_slots[class_name]
+        return {
+            key: item if key in kept else self._without_languages(item, class_name)
+            for key, item in value.items()
+        }
 
     @staticmethod
     def require_form(triples: Iterable[Triple], media_type: str) -> None:
@@ -608,14 +655,19 @@ def _typed_doubles(value: Any, term: str) -> Any:
     return value
 
 
-def _without_languages(value: Any) -> Any:
-    """``value`` with each value object ``{"@value": v, "@language": l}`` replaced by ``v``, at any depth."""
+def _tagged(value: Any, term: str) -> Any:
+    """What a body wrote on the language-string term ``term``, its value objects checked (PD-15).
+
+    Raises:
+        InvalidBody: A value object whose ``@language`` or ``@value`` is no string, or whose tag is
+            not well formed (``LANGUAGE_TAG``); rdflib would take ``"en\\n"``.
+    """
     if isinstance(value, list):
-        return [_without_languages(item) for item in value]
-    if isinstance(value, dict):
-        if value.keys() == {VALUE_KEY, LANGUAGE_KEY}:
-            return value[VALUE_KEY]
-        return {key: _without_languages(item) for key, item in value.items()}
+        return [_tagged(item, term) for item in value]
+    if isinstance(value, dict) and LANGUAGE_KEY in value:
+        tag = value[LANGUAGE_KEY]
+        if not isinstance(tag, str) or not LANGUAGE_TAG.fullmatch(tag):
+            raise InvalidBody(f"{term}: {str(tag)[:40]!r} is not a well-formed language tag")
     return value
 
 
