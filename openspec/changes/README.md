@@ -195,6 +195,23 @@ generated code. The CHANGELOG PR merged before the release PR this time, so the 
 0.10.0 section. The consumer refreshes its lock, regenerates and passes an IRI where it built the
 embedded class.
 
+### The first consumer's needs, fourth wave (shaped 2026-11-28)
+
+These are the issues MWB2 left open after pinning 0.18.0 (none of them closed in it). They were
+shaped in one session: one planner per change in parallel, the developer's answers in one round
+(each change's `inputs/qa.md`), scenarios signed off by the developer, each PLAN gated by a
+fresh reviewer. #472 (two rule notes with id P-0025) needed no change: the "deliver in parallel"
+rule became P-0044 through `rules.py`. They are delivered in parallel, one session each (P-0044).
+
+| # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
+|---|---|---|---|---|---|---|
+| 19 | `uml-workflow-assignee-tags` | SMALL (1 stage) | #471 | `collaboration/services/workflows.py` with row 20: merges first | `v2-06-cm-assignees` (blocked) | planned, gated |
+| 20 | `kit-api-gaps` | SMALL (1 stage) | #410, #414, #477 | rebases on row 19 | worker without the identity token; batch authorisation; one `Workflows` | planned, gated |
+| 21 | `listing-curie-filter` | SMALL (1 stage) | #473 | `api` router and the toy's generated files with row 22: merges first | `mwb2-toolkit-v0-17` task 2.6 filters | planned, gated |
+| 22 | `collection-members-route` | MEDIUM (1 stage) | #419 | rebases on row 21 | `v2-03-collection-nesting` strict xfail | planned, gated |
+| 23 | `testkit-store-hook` | SMALL (1 stage) | #413 | none; ships in the next release that comes | `v2-06-cm-review` D-8 skipped scenario | planned, gated |
+| 24 | `model-reference-docs` | MEDIUM | #481 | generator manifests with rows 19, 21, 22: merges last | its Antora model reference | shaped and planned (planner 8.8); DEC-2, DEC-5 to DEC-8 wait for the developer, then the fresh gate |
+
 ### Why this order
 
 1. **#72 and the release first, as fillers.** Both are independent and small. Cutting 0.2.0
