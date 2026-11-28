@@ -47,6 +47,7 @@ from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     InUseProblem,
     LabelUpdate,
+    MemberPage,
     Problem,
     ProblemKind,
     TenantCreate,
@@ -65,6 +66,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
 )
 from rdf_persistence.api.entrypoints.problems import WWW_AUTHENTICATE
 from rdf_persistence.api.services.components import JsonSchema, component_schemas, served_folders
+from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.media import JSON, JSON_LD, PROBLEM_JSON, REPRESENTATIONS
 from rdf_persistence.core.services.artifacts import COMPONENT_REFERENCES, PROPERTIES, REF
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -94,6 +96,7 @@ from rdf_persistence.schema.services.schema_structure import (
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
 BEARER_AUTH = "bearerAuth"
+DEEP = "deep"  # the query parameter that reads a collection's members through its nested ones
 # The toolkit's own bodies, by the class of rp_api_entrypoints.yaml; every route that has one names it here.
 TOOLKIT_BODIES = tuple(
     cls.__name__
@@ -311,6 +314,14 @@ def _page_of(items: Schema) -> Schema:
     )
 
 
+def _member_page_of(items: Schema) -> Schema:
+    """A page of members whose items are of the given schema."""
+    return Schema(
+        allOf=[_ref(MemberPage.__name__)],
+        properties={"items": Schema(type="array", items=items)},
+    )
+
+
 class TenantOpenApi:
     """What the document says about each tenant route (PD-13); ``root`` is the tenant root's class."""
 
@@ -518,6 +529,24 @@ class AggregateOpenApi:
         read = _with_caller_headers(_success(_document_media(self._schema), versioned=True))
         return route_options(f"Read a {self._cls.name}", self._tag, (HTTPStatus.OK, read), _READS)
 
+    def members(self) -> RouteDocs:
+        """``GET …/{aggregate_id}/members``: a page of the members of a collection (PD-7)."""
+        item = Schema(type="object", properties={"id": Schema(type="string")}, required=["id"])
+        page = _success(_document_media(_member_page_of(item), rdf=False))
+        deep = _query(
+            DEEP,
+            Schema(type="boolean"),
+            "Also the members of the collections it holds, each collection once; "
+            "for a collection that nests, its sub-collections are entered and not listed.",
+        )
+        return route_options(
+            f"List the members of a {self._cls.name}",
+            self._tag,
+            (HTTPStatus.OK, page),
+            (*_READS, problems.BAD_QUERY),
+            parameters=[deep, *_PAGING],
+        )
+
     def replace(self) -> RouteDocs:
         replaced = _success(_document_media(self._schema), versioned=True)
         kinds = (
@@ -554,7 +583,8 @@ def component_roots(kit: ServiceKit) -> list[str]:
     """The classes the routes mention: the aggregate types, the tenant root and the toolkit's bodies."""
     classes = [*kit.documents.aggregates.values(), kit.documents.tenant_root]
     refusing = [InUseProblem.__name__] if refusing_classes(kit.view) else []
-    return [*(cls.name for cls in classes), *TOOLKIT_BODIES, *refusing]
+    collecting = [MemberPage.__name__] if collection_classes(kit.view) else []
+    return [*(cls.name for cls in classes), *TOOLKIT_BODIES, *refusing, *collecting]
 
 
 def _target_in(raw: dict[str, JsonSchema], pointer: str) -> JsonSchema:

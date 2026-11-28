@@ -1,7 +1,9 @@
 """Scenario 'the document lists the routes' (rp-service-api): the OpenAPI document over the toy library."""
 
 import json
+import shutil
 from http import HTTPStatus
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -15,6 +17,7 @@ from rdf_persistence.core.domain.media import JSON, JSON_LD, PROBLEM_JSON, REPRE
 from rdf_persistence.persistence.services.listing import listable_slots
 from rdf_persistence.schema.services.schema_structure import holds_text, is_internal
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
+from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
 
 COMPONENT = "#/components/schemas/"
@@ -79,6 +82,8 @@ ROUTES = [
     *aggregate_routes("reviews"),
     *aggregate_routes("scans", written=False),
     *aggregate_routes("shelves"),
+    (f"{TENANT}/book-collections/{{aggregate_id}}/members", "get", LIST),
+    (f"{TENANT}/shelves/{{aggregate_id}}/members", "get", LIST),
 ]
 IDS = [f"{method.upper()} {path}" for path, method, _ in ROUTES]
 
@@ -349,6 +354,71 @@ def test_a_listing_answers_a_page_of_the_type(document) -> None:
     )
     assert JSON_LD in ok, "and the same page as JSON-LD"
     assert TURTLE not in ok, "never Turtle"
+
+
+MEMBERS_PATHS = [
+    pytest.param(f"{TENANT}/shelves/{{aggregate_id}}/members", True, id="shelves"),
+    pytest.param(
+        f"{TENANT}/book-collections/{{aggregate_id}}/members", True, id="book-collections"
+    ),
+    pytest.param(f"{TENANT}/books/{{aggregate_id}}/members", False, id="books"),
+]
+
+
+@pytest.mark.parametrize(("path", "served"), MEMBERS_PATHS)
+def test_the_contract_shows_the_members_route_for_each_collection_class_only(
+    document, path, served
+) -> None:  # PD-7
+    assert (path in document["paths"]) is served, (
+        "the route is in the contract of a collection class only"
+    )
+
+
+@pytest.mark.parametrize("path", [p.values[0] for p in MEMBERS_PATHS if p.values[1]])
+def test_the_members_operation_takes_deep_and_the_paging_and_answers_a_member_page(
+    document, path
+) -> None:
+    op = operation(document, path, "get")
+    params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
+    assert set(params) == {"deep", "limit", "offset"}, "only deep and the paging"
+    assert params["deep"]["schema"] == {"type": "boolean"}, "deep is a boolean"
+    assert params["deep"]["required"] is False, "deep is optional"
+    ok = op["responses"]["200"]["content"]
+    page = schema_of(ok[JSON])
+    assert page["allOf"] == [{"$ref": f"{COMPONENT}MemberPage"}], "the answer is a member page"
+    assert page["properties"]["items"]["items"] == {
+        "type": "object",
+        "properties": {"id": {"type": "string"}},
+        "required": ["id"],
+    }, "its items are documents with an id"
+    assert JSON_LD in ok, "and the same page as JSON-LD"
+    assert TURTLE not in ok, "never Turtle"
+    assert op["tags"] == [path.split("/")[3]], "tagged with the path of the class"
+
+
+def test_member_page_is_a_component_of_a_schema_with_collection_classes(document) -> None:
+    assert "MemberPage" in document["components"]["schemas"], "the toy library has collections"
+
+
+@pytest.fixture(scope="module")
+def plain_schema(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The toy library's schema without its collection classes (no ``ReferenceCollection`` anywhere)."""
+    root = tmp_path_factory.mktemp("plain")  # a copy: the fixture is never edited
+    project = root / "library"
+    ignored = shutil.ignore_patterns("generated", "web", "golden", "__pycache__", "pyproject.toml")
+    shutil.copytree(TOY_SCHEMA.parent, project, ignore=ignored)
+    books = (project / "books.yaml").read_text()
+    books = books.replace("  - rdf_persistence/model/rp_collections\n", "")
+    books = books.replace(", ReferenceCollection]", "]")
+    start, end = books.index("  BookCollection:\n"), books.index("  Display:\n")
+    (project / "books.yaml").write_text(books[:start] + books[end:])
+    return project / "library.yaml"
+
+
+def test_member_page_is_no_component_of_a_schema_without_collection_classes(plain_schema) -> None:
+    doc = ToyService(schema=plain_schema).app.openapi()
+    assert "MemberPage" not in doc["components"]["schemas"], "no collection class, no member page"
+    assert not [p for p in doc["paths"] if p.endswith("/members")], "and no members route"
 
 
 def test_the_tenant_listing_answers_a_page_of_tenant_summaries(document) -> None:
