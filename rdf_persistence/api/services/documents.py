@@ -84,6 +84,10 @@ TYPE_KEYS = ("type", TYPE_KEY)
 VALUE_KEY = "@value"
 GRAPH_KEY = "@graph"
 LANGUAGE_KEY = "@language"
+# An absolute IRI that no context term maps: a property that keeps ``expand_iri``'s probe node from being dropped.
+PROBE = "urn:rdf-persistence:probe"
+# pyld 3.3 resolves a relative IRI against http://example.org/base/ unless the base is None.
+NO_BASE = {**LOADER, "base": None}
 # What XML 1.0 forbids in text: rdflib's RDF/XML writer passes it through, and no XML parser reads it.
 XML_FORBIDDEN = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
@@ -620,6 +624,21 @@ class Documents:
         expanded = jsonld.from_rdf(dataset_of(graph), NATIVE)
         framed: dict = jsonld.frame(expanded, frame, LOADER)
         return framed
+
+    def expand_iri(self, text: str) -> str:
+        """``text`` as the generated context expands an IRI value: ``prefix:local`` becomes the full IRI.
+
+        It is the inverse of the compaction ``frame`` does and of the expansion a write does
+        (``"@type": "@id"`` terms), so a filter value reads as a body value does. Anything the
+        context does not expand (a full IRI, an undeclared prefix, a bare word) and any failure
+        of the expansion return ``text`` unchanged; the caller's checks then decide.
+        """
+        try:
+            expanded = jsonld.expand({CONTEXT_KEY: self.context, ID_KEY: text, PROBE: "x"}, NO_BASE)
+            iri = expanded[0][ID_KEY]
+        except Exception:  # noqa: BLE001 -- pyld may raise anything on a value it cannot expand: it stays as written
+            return text
+        return iri if isinstance(iri, str) else text
 
 
 def _serialised(rdf: Graph, media_type: str) -> str:

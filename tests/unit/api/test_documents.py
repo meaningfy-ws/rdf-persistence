@@ -632,6 +632,45 @@ def test_framing_gives_back_the_body_that_was_expanded(default_documents, book_c
     )
 
 
+# --- expand_iri: the inverse of the compaction framing does (TC-1, PD-1, RISK-3) -----------------
+
+SEQUEL_OF = URIRef("https://example.org/ns/library#sequelOf")
+CONTEXT = json.loads((GENERATED / "context.jsonld").read_text(encoding="utf-8"))["@context"]
+PREFIXES = {
+    term: ns
+    for term, ns in CONTEXT.items()
+    if isinstance(ns, str) and not term.startswith("@") and ns.endswith(("#", "/"))
+}
+
+
+def test_the_toy_context_declares_prefixes() -> None:
+    assert {"lib", "review"} <= PREFIXES.keys(), (
+        "the table below is not empty and has the toy's own"
+    )
+
+
+@pytest.mark.parametrize(("prefix", "namespace"), sorted(PREFIXES.items()))
+def test_expand_iri_undoes_the_compaction_framing_does_for_every_prefix(
+    default_documents, book_class, stored, prefix, namespace
+) -> None:
+    graph = Graph()
+    graph += stored
+    graph.add((URIRef(BOOK), SEQUEL_OF, URIRef(f"{namespace}x")))
+    framed = default_documents.frame(graph, book_class)
+    assert framed["sequel_of"] == f"{prefix}:x", "framing compacts the IRI under the prefix"
+    assert default_documents.expand_iri(f"{prefix}:x") == f"{namespace}x", "expand_iri undoes it"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["http://example.org/x", "https://example.org/x", "urn:isbn:123", "foo:bar", "draft", ""],
+)
+def test_expand_iri_leaves_what_the_context_does_not_expand_as_written(
+    default_documents, text
+) -> None:
+    assert default_documents.expand_iri(text) == text, "no declared prefix, no change"
+
+
 def test_the_internal_values_of_the_nodes_a_replacement_keeps_are_kept(default_documents) -> None:
     key = URIRef("https://meaningfy.ws/ns/rdf-persistence#fileKey")
     gone = URIRef(f"{BOOK}/parts/gone")

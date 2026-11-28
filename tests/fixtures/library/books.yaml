@@ -9,6 +9,7 @@ prefixes:
   dcterms: http://purl.org/dc/terms/
   bibo: http://purl.org/ontology/bibo/
   rp: https://meaningfy.ws/ns/rdf-persistence#
+  review: https://example.org/ns/library/workflows/review/
 default_prefix: lib
 default_range: string
 imports:

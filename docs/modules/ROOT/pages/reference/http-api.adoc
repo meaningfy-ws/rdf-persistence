@@ -169,7 +169,8 @@ A listing answers one page:
 |`offset` |The position of the page's first item: 0 to 9007199254740991 (2^53 - 1), 0 by default.
 |`sort` |A slot name; descending with a leading `-`. By IRI when absent.
 |`<slot>=<value>` |An equality filter on a slot; several must all hold. The value is read by the
-slot's range: a reference takes an IRI.
+slot's range: a reference takes an IRI. A reference or IRI slot takes a full IRI or a compact IRI with
+one of the schema's prefixes, as `review:draft`; any other value is matched as written.
 |`<slot>~=<text>` |A contains filter on a string slot: the value holds the text, ignoring case, as in
 `label~=dune`. Several filters must all hold. An empty text, or a slot that is not a string, answers 400.
 |`absent=<slot>` |The aggregates with no value for the slot, as in `absent=published`. May be repeated;

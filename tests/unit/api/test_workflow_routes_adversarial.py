@@ -14,7 +14,10 @@ from rdf_persistence.testkit import assert_isomorphic
 from tests.scene import PROBLEMS, Scene, problem_of
 from tests.toy import caller
 from tests.toy_service import DUNE_BODY, ToyService, assert_problem, principal_of
-from tests.unit.collaboration.collaboration_data import ACCEPTED, DRAFT, IN_REVIEW
+from tests.unit.collaboration.collaboration_data import ACCEPTED, DRAFT
+
+# The toy declares the `review` prefix: a read answers a state compact.
+ANSWERED_DRAFT, ANSWERED_IN_REVIEW = "review:draft", "review:in_review"
 
 
 @pytest.fixture
@@ -42,9 +45,10 @@ async def test_the_generic_put_cannot_set_a_state(toy, state, status, problem):
     )
     assert_problem(response, status, problem)
     stored = await scene.http.get(scene.book, headers=scene.headers("ada"))
-    assert (stored.json()["workflow_status"], stored.headers["etag"]) == (DRAFT, scene.book_etag), (
-        "the book is in draft and unchanged"
-    )
+    assert (stored.json()["workflow_status"], stored.headers["etag"]) == (
+        ANSWERED_DRAFT,
+        scene.book_etag,
+    ), "the book is in draft and unchanged"
 
 
 # Class: a type the generic put cannot change; one per refusal ("cannot be typed", "has no field").
@@ -58,7 +62,7 @@ async def test_the_generic_put_cannot_change_the_type_of_a_book(toy, extra):
     )
     assert_problem(response, 422, "invalid-body")
     stored = await scene.http.get(scene.book, headers=scene.headers("ada"))
-    assert stored.json()["workflow_status"] == DRAFT, "the book is in draft"
+    assert stored.json()["workflow_status"] == ANSWERED_DRAFT, "the book is in draft"
 
 
 async def test_the_generic_put_of_a_body_read_before_a_transition_is_a_409(toy):
@@ -78,7 +82,9 @@ async def test_the_generic_put_of_a_body_read_before_a_transition_is_a_409(toy):
     )
     assert_problem(response, 409, "conflict")
     stored = await scene.http.get(scene.book, headers=scene.headers("ada"))
-    assert stored.json()["workflow_status"] == IN_REVIEW, "the book is where the transition left it"
+    assert stored.json()["workflow_status"] == ANSWERED_IN_REVIEW, (
+        "the book is where the transition left it"
+    )
 
 
 async def test_the_generic_post_cannot_create_a_book_with_two_states(toy):

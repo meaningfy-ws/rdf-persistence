@@ -307,6 +307,28 @@ def test_the_filters_of_a_book_are_typed_by_the_schema(document) -> None:
     )
 
 
+CURIE_NOTE = "A compact IRI with one of the schema's prefixes is read as the full IRI."
+
+
+@pytest.mark.parametrize(
+    ("name", "says"),
+    [
+        ("workflow_status", True),  # a uri slot
+        ("sequel_of", True),  # a reference
+        ("label", False),  # a string
+        ("genre", False),  # an enum
+    ],
+)
+def test_an_equality_filter_on_an_iri_says_a_compact_iri_is_read_in_full(
+    document, name: str, says: bool
+) -> None:  # TC-5
+    op = operation(document, f"{TENANT}/books", "get")
+    params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
+    assert (CURIE_NOTE in params[name]["description"]) is says, (
+        f"the {name} filter's description {'carries' if says else 'omits'} the compact IRI note"
+    )
+
+
 def test_no_parameter_points_into_a_property(document) -> None:
     pointing = [
         (path, p["name"])

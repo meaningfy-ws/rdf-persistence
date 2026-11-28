@@ -157,7 +157,10 @@ class DocumentApi:
         media_type = accepted_listing_type(request.headers.get(ACCEPT))
         hidden = self._kit.rules.hidden_graphs(caller, access)
         plan = self._kit.listings.plan(
-            self._cls, list_request(request.query_params.multi_items()), hidden
+            self._cls,
+            list_request(request.query_params.multi_items()),
+            hidden,
+            expand_iri=self._kit.documents.expand_iri,
         )
         async with self._kit.session(access.tenant, caller.principal) as session:
             answer = await session.page(plan)

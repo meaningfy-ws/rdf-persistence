@@ -143,3 +143,54 @@ integration) and still prove what they proved, in the compact form.
 
 None. The developer answered Q-1 to Q-4 on 2026-11-28 (`inputs/qa.md`): DEC-6, DEC-4, DEC-5
 and DEC-7 hold as recommended.
+
+## Delivery decisions
+
+The lead's, taken during delivery (R-0007); the developer may overrule any.
+
+- **D-1: `Listings.plan`'s HIGH impact does not block PD-2.** GitNexus rates `plan` HIGH
+  (three direct callers: the router's `listing`, `WriteGuards.prepare`,
+  `reference_collections.delete_cascade`; four processes). PD-2 adds one keyword-only argument
+  defaulting to `None`, so no caller's behaviour changes; TC-2's no-expander row and the existing
+  listing, `find` and membership tests guard it.
+- **D-2: RISK-1's line 557 is line 559.** In the unit router's listing test, the assertion
+  that changes is the one comparing the answered states with the state asked (line 559); it now
+  compares them with the compact form of that state. Still ten lines.
+- **D-3: no Serena in this epic.** The session exposes no Serena tool that activates the
+  worktree as its own project, and Serena's project is the main checkout (P-0017 forbids
+  edits there). Builders read and edit with Read and Edit on absolute worktree paths and use
+  `ast-grep`; the worktree is `../rp-wt/listing-curie-filter`, as the developer named it, in
+  place of P-0015's `.worktrees/`.
+- **D-4: `expand_iri` passes `base: None` (corrects PD-1).** PD-1 says no `base` is passed and
+  a relative value comes back as written. With pyld 3.3 that is false: `jsonld.expand` resolves
+  a relative `@id` against its `DEFAULT_BASE_IRI`, `http://example.org/base/`, so `draft` would
+  become an absolute IRI and the "not an IRI" scenario would answer 200. `expand_iri` passes
+  `{**LOADER, "base": None}` (`NO_BASE`); `draft` and `""` come back as written. pyld documents
+  this default, so no upstream issue is filed (external library, behaviour as designed).
+- **D-5: RISK-1 missed one in-process comparison.** `tests/unit/activity_helpers.py`'s
+  `with_class_iris_expanded` reads a framed activity back as its model; with the `review`
+  prefix the frame answers `from_state_iri`/`to_state_iri` compact, so TC-105 in
+  `test_messagebus_wiring.py` failed. The helper now expands those two with
+  `Documents.expand_iri` as well (`lead-fixed: D-5`).
+- **D-6: one formatting pass for the stage.** `make check-quality`'s `format-check` failed on
+  five test files edited in tasks 1.1 to 1.3 (`make lint` does not hold it, so the builders'
+  narrow checks passed). A fixer applies Ruff's formatter to those five files only.
+- **D-7: TC-3 counts the shelf's drafts.** The shelf's five preset books are drafts too, so
+  the status filter lists six books; TC-3 asserts the new draft book is among them, not alone
+  (task 1.1's first draft of the row asserted one).
+- **D-8: the full gates, cut short on the developer's word (2026-11-28).** `make check-generated`
+  exit 0; `make check-all`: `check-quality` green, unit lane 9428 passed, 4 xfailed (coverage
+  96.38 %), feature lane 152 passed (71.33 %); its generator lane (no generator change) and
+  `make test-containers` (no adapter change; three integration assertions of task 1.1 changed)
+  were stopped while queued behind other sessions, as the developer asked. The developer also
+  granted push, PR, an admin merge without waiting for CI, the close, and no demo.
+- **Review (L2+L3, one pass, SMALL), under the floor** (no Critical finding; each below is
+  recorded, not fixed in this epic):
+  - W1 (L3) `openapi.py` repeats `Listings._holds_iri_value`'s rule (IRI, not an enum); a shared
+    `holds_iri_value` in `schema_structure.py` would keep the note and the filter from drifting.
+    Worth a follow-up.
+  - W2 (L2) `howto/workflow.adoc`'s "find aggregates in a state" section names only the full,
+    URL-encoded IRI; it could add the compact form a read answers.
+  - S1 (L2) the scenario "a string slot is not expanded" is proven at `plan` level (TC-2), as
+    the PLAN maps it, not through the route.
+  - S2 (L2) task 1.1 unticked in `tasks.md`: accepted, ticked by the lead (`lead-fixed: S2`).

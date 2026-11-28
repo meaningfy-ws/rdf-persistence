@@ -482,6 +482,12 @@ async def test_a_created_book_has_a_minted_iri_a_location_and_a_version(scene) -
 
 DRAFT = "https://example.org/ns/library/workflows/review/draft"
 ACCEPTED = "https://example.org/ns/library/workflows/review/accepted"
+ANSWERED_DRAFT = "review:draft"  # the toy declares the `review` prefix: a read answers compact
+
+
+def answered(state: str) -> str:
+    """The form a read answers for a state's IRI."""
+    return state.replace("https://example.org/ns/library/workflows/review/", "review:")
 
 
 async def test_a_created_book_starts_in_the_initial_state_of_its_workflow(scene) -> None:  # TC-76
@@ -489,7 +495,7 @@ async def test_a_created_book_starts_in_the_initial_state_of_its_workflow(scene)
         f"{scene.tenant}/books", json=DUNE_BODY, headers=scene.headers("ada")
     )
     assert response.status_code == 201, response.text
-    assert response.json()["workflow_status"] == DRAFT, "the body shows the state"
+    assert response.json()["workflow_status"] == ANSWERED_DRAFT, "the body shows the state"
 
 
 async def test_a_book_created_in_another_state_is_a_403_and_stores_nothing(scene) -> None:  # TC-77
@@ -515,9 +521,10 @@ async def test_a_put_cannot_change_the_state_of_a_book(scene) -> None:  # TC-78
         "a refusal: only a transition changes the state"
     )
     stored = await scene.http.get(scene.book, headers=scene.headers("ada"))
-    assert (stored.json()["workflow_status"], stored.headers["etag"]) == (DRAFT, scene.book_etag), (
-        "the book is in draft and unchanged"
-    )
+    assert (stored.json()["workflow_status"], stored.headers["etag"]) == (
+        ANSWERED_DRAFT,
+        scene.book_etag,
+    ), "the book is in draft and unchanged"
 
 
 async def test_a_put_without_a_state_keeps_the_state_of_the_book(scene) -> None:  # TC-79
@@ -526,7 +533,9 @@ async def test_a_put_without_a_state_keeps_the_state_of_the_book(scene) -> None:
         json={**DUNE_BODY, "label": "Dune Messiah"},
         headers=scene.headers("ada", **{"If-Match": scene.book_etag}),
     )
-    assert (response.status_code, response.json()["workflow_status"]) == (200, DRAFT), response.text
+    assert (response.status_code, response.json()["workflow_status"]) == (200, ANSWERED_DRAFT), (
+        response.text
+    )
 
 
 async def test_a_generic_put_of_a_book_records_one_replace_for_the_caller(scene) -> None:
@@ -556,7 +565,7 @@ async def test_a_listing_filters_the_books_by_their_state(scene, state: str, fou
     assert listing.status_code == 200, listing.text
     states = [item["workflow_status"] for item in listing.json()["items"]]
     assert bool(states) is found, f"the stored book is in draft, so {state} lists it: {found}"
-    assert set(states) <= {state}, "and only books in the state asked"
+    assert set(states) <= {answered(state)}, "and only books in the state asked"
 
 
 async def test_a_shelf_with_a_member_of_the_wrong_class_is_a_422_and_stores_nothing(scene) -> None:
