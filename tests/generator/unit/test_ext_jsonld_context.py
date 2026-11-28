@@ -407,11 +407,81 @@ def test_a_class_without_a_node_gets_no_scoped_term(tmp_path: Path, name: str) -
     assert scoped_terms(usage_context(tmp_path), name) == {}, f"{name} has no node type"
 
 
+LANG_SCHEMA = """id: https://example.org/ns/lang
+name: lang
+title: Lang
+description: A class with a language-tagged slot and a plain one.
+prefixes: {lg: "https://example.org/ns/lang#", linkml: "https://w3id.org/linkml/"}
+default_prefix: lg
+default_range: string
+imports: [linkml:types, rdf_persistence/model/rp_core]
+classes:
+  Work:
+    title: Work
+    description: A work with titles.
+    class_uri: lg:Work
+    slots: [titles, tags, born]
+slots:
+  born:
+    title: Born
+    description: A date, which keeps its datatype.
+    range: date
+  titles:
+    title: Titles
+    description: Titles, each with its language.
+    range: lang_string
+    multivalued: true
+  tags:
+    title: Tags
+    description: Plain strings.
+    range: string
+    multivalued: true
+"""
+
+
+def lang_context(tmp_path: Path) -> dict:
+    schema = tmp_path / "lang.yaml"
+    schema.write_text(LANG_SCHEMA, encoding="utf-8")
+    context: dict = json.loads(render_context(schema))["@context"]
+    return context
+
+
+@pytest.mark.parametrize(
+    ("term", "datatype", "container"),
+    [("titles", None, "@set"), ("tags", None, "@set"), ("born", "xsd:date", None)],
+    ids=["lang-string-drops-type", "string-has-none", "date-keeps-type"],
+)
+def test_a_lang_string_slot_has_no_datatype_and_keeps_id_and_container(
+    tmp_path: Path, term: str, datatype: str | None, container: str | None
+) -> None:  # PD-12
+    entry = lang_context(tmp_path)[term]
+    assert entry.get("@type") == datatype, f"{term} @type: {entry}"
+    assert entry.get("@id") == term, f"{term} keeps its @id: {entry}"
+    assert entry.get("@container") == container, f"{term} container: {entry}"
+
+
+def test_a_tagged_value_compacts_to_a_value_object_under_the_slot_name(tmp_path: Path) -> None:
+    context = lang_context(tmp_path)
+    expanded = jsonld.expand(
+        {
+            "@context": context,
+            "id": "https://example.org/w/1",
+            "type": "Work",
+            "titles": [{"@value": "Dune", "@language": "en"}],
+        }
+    )
+    compacted = jsonld.compact(expanded, context)
+    assert compacted["titles"] == [{"@value": "Dune", "@language": "en"}], (
+        f"the tagged value is filed under the slot name: {compacted}"
+    )
+
+
 @pytest.fixture(scope="module")
 def measures_context(tmp_path_factory: pytest.TempPathFactory) -> dict:
     _, generated = generate_measures(tmp_path_factory.mktemp("measures"))
     context: dict = json.loads((generated / "context.jsonld").read_text(encoding="utf-8"))
-    return context["@context"]
+    terms: dict = context["@context"]
+    return terms
 
 
 @pytest.mark.parametrize(
