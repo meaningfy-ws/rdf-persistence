@@ -269,6 +269,9 @@
       "lower_bound": {
          "@id": "umlLowerBound"
       },
+      "machine_name": {
+         "@id": "umlMachineName"
+      },
       "message": {
          "@id": "message"
       },

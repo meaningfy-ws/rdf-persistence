@@ -508,14 +508,16 @@ classes:
   UmlStatechart:
     title: UML statechart
     description: >-
-      A Statechart diagram of the UML model, with the package it sits in and the state nodes placed
-      on it.
+      A Statechart diagram of the UML model, with the package it sits in, the state nodes placed
+      on it, and the StateMachine element that owns it with that machine's tagged values.
     class_uri: rp:UmlStatechart
     slots:
       - diagram_id
       - uml_name
       - package_path
       - node_ids
+      - machine_name
+      - uml_tagged_values
     slot_usage:
       diagram_id:
         required: true
@@ -1356,7 +1358,8 @@ slots:
     inlined_as_list: true
   uml_tagged_values:
     title: UML tagged values
-    description: The tagged values of the classes of a UML model.
+    description: >-
+      The tagged values of the classes of a UML model, or of the StateMachine owning a Statechart.
     slot_uri: rp:umlTaggedValues
     range: UmlTaggedValue
     multivalued: true
@@ -1545,6 +1548,13 @@ slots:
     description: The type code the model file gives a state node (`3` for the initial node), as written.
     slot_uri: rp:umlNodeType
     range: integer
+  machine_name:
+    title: Machine name
+    description: >-
+      The name of the StateMachine element that owns a Statechart diagram; absent when no machine
+      owns it.
+    slot_uri: rp:umlMachineName
+    range: string
   node_ids:
     title: Node ids
     description: The ids of the state nodes placed on a diagram.
