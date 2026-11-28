@@ -227,6 +227,25 @@ General risk questions (R-0002): what outside could change, who is hurt, what we
   collection names a member that is gone; `GET …/{id}` still shows it in `has_part`. Accepted
   (DEC-6); the how-to says so.
 
+## Delivery decisions
+
+Taken by the lead in the epic session (R-0007); shown to the developer for validation at the end.
+
+- **D-1 Serena reads only.** The session's Serena exposes no project activation, and its active
+  project is the main checkout; a Serena edit would land there (P-0017). Builders read with Serena
+  where its paths are the worktree's, and edit only with Edit/Write on absolute worktree paths
+  (P-0018). The worktree is at `../rp-wt/collection-members-route`, as the developer named it,
+  not `.worktrees/` (P-0015, P-0017): the developer's instruction for this epic.
+- **D-2 The adversarial tester** runs right after task 1.3 (the handler, PD-3: the visibility
+  boundary and the paging of DEC-3), per `develop/agents.adoc#challenge`, on 1.3's diff only. It
+  writes only its own test file, so it runs in parallel with tasks 1.4 and 1.5.
+- **D-3 Tasks 1.4 and 1.5 in one brief.** A route is registered only through
+  `AggregateOpenApi.<op>().add_to` (F-4, F-7), so the registration of 1.4 needs the
+  `AggregateOpenApi.members` of 1.5. One builder does 1.4 then 1.5, test-first each; one commit
+  each.
+- **D-4 Task 1.1's builder part and 1.2 in one brief.** 1.1 leaves two tests and one export; 1.2
+  follows on it. One builder does both, one commit each.
+
 ## Open Questions
 
 None. The developer answered Q-1 to Q-5 on 2026-11-28 as recommended (`inputs/qa.md`): DEC-2,
