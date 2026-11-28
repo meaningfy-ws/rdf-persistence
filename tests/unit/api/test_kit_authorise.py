@@ -1,0 +1,135 @@
+"""``ServiceKit.authorise``: a consumer's route authorises a further aggregate by IRI, from the access it already holds (kit-api-gaps DEC-2, DEC-3, PD-3)."""
+
+import pytest
+
+from rdf_persistence import Authorised
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
+from tests.scene import Scene, ban_reading, use_roles
+from tests.toy_service import ADA, DUNE_BODY, RITA, TENANT_BODY, principal_of
+
+
+def authorization(scene: Scene, who: str, *roles: str) -> str:
+    return scene.headers(who, *roles)["Authorization"]
+
+
+def tenant_id(scene: Scene) -> str:
+    return scene.tenant_iri.rsplit("/", 1)[-1]
+
+
+async def on_tenant(scene: Scene, who: str = ADA, *roles: str) -> Authorised:
+    return await scene.service.kit.require(
+        authorization(scene, who, *roles), tenant_id(scene), Action.READ
+    )
+
+
+async def on_book(scene: Scene, who: str = ADA, *roles: str) -> Authorised:
+    book_id = scene.book_iri.rsplit("/", 1)[-1]
+    return await scene.service.kit.require_aggregate(
+        authorization(scene, who, *roles), tenant_id(scene), "books", book_id, Action.READ
+    )
+
+
+async def another_book(scene: Scene) -> str:
+    made = await scene.http.post(
+        f"{scene.tenant}/books", json=DUNE_BODY, headers=scene.headers(ADA)
+    )
+    assert made.status_code == 201, made.text
+    return made.json()["id"]
+
+
+async def book_of_another_tenant(scene: Scene) -> str:
+    made = await scene.http.post("/libraries", json=TENANT_BODY, headers=scene.headers(ADA))
+    assert made.status_code == 201, made.text
+    book = await scene.http.post(
+        f"{made.headers['location']}/books", json=DUNE_BODY, headers=scene.headers(ADA)
+    )
+    assert book.status_code == 201, book.text
+    return book.json()["id"]
+
+
+async def test_a_tenant_authorised_gets_the_other_aggregate_as_the_target(scene) -> None:
+    other = await another_book(scene)
+    checked = await on_tenant(scene)
+    answer = scene.service.kit.authorise(checked, other, Action.READ)
+    assert isinstance(answer, Authorised), "the model the routes use"
+    assert answer.checked_target == other, "the target is the IRI authorised"
+    assert answer.caller_access == checked.caller_access, "the access is the one held, not reloaded"
+
+
+async def test_an_aggregate_authorised_gets_the_other_aggregate_as_the_target(scene) -> None:
+    other = await another_book(scene)
+    checked = await on_book(scene)
+    assert checked.checked_target == scene.book_iri, "the starting point is the first book"
+    answer = scene.service.kit.authorise(checked, other, Action.READ)
+    assert answer.checked_target == other, "a batch member is authorised from a batch member"
+
+
+async def test_the_tenant_itself_can_be_authorised(scene) -> None:
+    checked = await on_book(scene)
+    answer = scene.service.kit.authorise(checked, scene.tenant_iri, Action.READ)
+    assert answer.checked_target == scene.tenant_iri, "the tenant is a target too"
+
+
+async def test_the_answer_keeps_the_principal_and_the_global_roles(scene) -> None:
+    other = await another_book(scene)
+    checked = await on_tenant(scene, RITA, "admin")
+    answer = scene.service.kit.authorise(checked, other, Action.READ)
+    assert answer.principal == principal_of(RITA), "the same caller"
+    assert answer.global_roles == ["admin"], "the token's global roles are not dropped"
+
+
+async def test_authorise_reads_no_store(scene) -> None:
+    other = await another_book(scene)
+    checked = await on_tenant(scene)
+    store = scene.service.store
+    asked = (len(store.sent("query")), len(store.sent("update")))
+    scene.service.kit.authorise(checked, other, Action.READ)
+    assert (len(store.sent("query")), len(store.sent("update"))) == asked, "no store call"
+
+
+async def test_a_prohibition_on_the_target_forbids_it(scene) -> None:
+    other = await another_book(scene)
+    await ban_reading(scene, other)
+    checked = await on_tenant(scene)
+    with pytest.raises(Forbidden):
+        scene.service.kit.authorise(checked, other, Action.READ)
+    assert scene.service.kit.authorise(checked, scene.book_iri, Action.READ), (
+        "the other is not banned"
+    )
+
+
+async def test_a_caller_who_sees_but_may_not_take_the_action_is_forbidden(scene) -> None:
+    checked = await on_tenant(scene, RITA)
+    with pytest.raises(Forbidden):
+        scene.service.kit.authorise(checked, scene.book_iri, Action.MODIFY)
+    assert scene.service.kit.authorise(checked, scene.book_iri, Action.READ), "she may read it"
+
+
+async def test_a_caller_who_sees_nothing_of_the_target_gets_a_not_found(scene) -> None:
+    checked = await on_tenant(scene, RITA)
+    use_roles(scene, [])  # her grant now resolves to no action
+    with pytest.raises(NotFound):
+        scene.service.kit.authorise(checked, scene.book_iri, Action.READ)
+
+
+async def test_an_aggregate_of_another_tenant_is_a_not_found(scene) -> None:
+    foreign = await book_of_another_tenant(scene)
+    checked = await on_tenant(scene)
+    with pytest.raises(NotFound):
+        scene.service.kit.authorise(checked, foreign, Action.READ)
+
+
+async def test_an_iri_that_is_no_aggregate_of_the_tenant_is_a_not_found(scene) -> None:
+    checked = await on_tenant(scene)
+    for iri in (f"{scene.tenant_iri}/nope/nothing", "urn:elsewhere:thing"):
+        with pytest.raises(NotFound):
+            scene.service.kit.authorise(checked, iri, Action.READ)
+
+
+async def test_an_application_authorised_is_a_value_error_naming_its_origin(scene) -> None:
+    kit = scene.service.kit
+    checked = await kit.require_application(authorization(scene, ADA, "admin"), Action.READ)
+    for iri in (scene.book_iri, scene.tenant_iri, str(kit.iris.application)):
+        with pytest.raises(ValueError, match="require_application"):
+            kit.authorise(checked, iri, Action.READ)

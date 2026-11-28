@@ -22,6 +22,7 @@ from rdf_persistence import (
     Store,
     TenantCreate,
     UnitOfWork,
+    Workflows,
     load_role_definitions,
 )
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
@@ -194,7 +195,7 @@ class ToyService:
         root_validators: Sequence[RootValidator] = (),
         aggregate_validators: Mapping[str, Sequence[AggregateValidator]] = {},
         delete_validators: Mapping[str, Sequence[DeleteValidator]] = {},
-        workflows: Sequence[Path] = (REVIEW_WORKFLOW,),
+        workflows: Sequence[Path] | Workflows = (REVIEW_WORKFLOW,),
         migrations: Path = TOY_MIGRATIONS,
         stores: Mapping[str, Store] = {},
         event_bus: EventBus | None = None,

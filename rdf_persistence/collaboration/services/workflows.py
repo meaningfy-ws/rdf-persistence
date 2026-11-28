@@ -5,7 +5,7 @@ against the role definitions and the schema, so a bad file stops the service bef
 ``Workflows`` maps each class that names a workflow (or inherits the name) to it.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
 from linkml_runtime.utils.schemaview import SchemaView
@@ -104,6 +104,24 @@ def state_name(workflow: Workflow, iri: str) -> str:
     return name
 
 
+def _name_or_none(workflow: Workflow | None) -> str:
+    """The name of ``workflow`` as ``repr``, or ``'none'`` quoted as the message shows it."""
+    return repr(workflow.workflow_name if workflow else "none")
+
+
+def _require_same_workflows[K](
+    what: str, given: Mapping[K, Workflow], rebuilt: Mapping[K, Workflow]
+) -> None:
+    """Raise ``InvalidWorkflow`` for the first key of ``what`` that follows another workflow in ``rebuilt`` than in ``given``."""
+    for key in [*given, *(k for k in rebuilt if k not in given)]:
+        here, there = given.get(key), rebuilt.get(key)
+        if (here and here.workflow_name) != (there and there.workflow_name):
+            raise InvalidWorkflow(
+                f"{what} {key} follows workflow {_name_or_none(here)} in the given workflows "
+                f"but {_name_or_none(there)} in the schema of the kit"
+            )
+
+
 class Workflows:
     """The workflows of a service, checked, and the class each one governs."""
 
@@ -129,11 +147,32 @@ class Workflows:
             else f"workflow {w.workflow_name!r}"
             for n, w in enumerate(definitions)
         ]
+        self._labels = labels
+        self._places = list(places)
         self._by_name = _by_name(definitions, labels)
         for workflow, label in zip(definitions, labels, strict=True):
             _check(workflow, label, rules)
         self._by_class = _by_class(view, self._by_name, places)
         self._by_iri = _by_iri(view, self._by_class)
+
+    def require_consistent(self, view: SchemaView, rules: AccessRules) -> None:
+        """Check these workflows, built earlier, against ``view`` and ``rules``; read no file.
+
+        Use it for a ``Workflows`` that another part built over a view of its own (the kit does,
+        for one it is given). Views are not compared as objects (``load_schema`` and
+        ``service_view`` give different ones for one file); the workflow each class and each class
+        IRI follows is.
+
+        Raises:
+            InvalidWorkflow: A workflow names a role ``rules`` lacks, or a class or a class IRI
+                follows another workflow under ``view`` than here, or is in only one of the two
+                (the message names it and both workflows, or "none").
+        """
+        for workflow, label in zip(self._by_name.values(), self._labels, strict=True):
+            _check(workflow, label, rules)
+        by_class = _by_class(view, self._by_name, self._places)
+        _require_same_workflows("class", self._by_class, by_class)
+        _require_same_workflows("class IRI", self._by_iri, _by_iri(view, by_class))
 
     @classmethod
     def from_files(cls, paths: Sequence[Path], view: SchemaView, rules: AccessRules) -> "Workflows":

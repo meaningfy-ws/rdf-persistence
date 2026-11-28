@@ -99,8 +99,16 @@ public API only.
 - New `ServiceKit.authorise(checked, iri, action) -> Authorised`.
 - `ServiceKit(workflows=...)` and `install_service(workflows=...)` also take a `Workflows`; new
   re-check of a given `Workflows`; `service_view` exported.
+- `Workflows.require_consistent(view, rules)` is public, since the kit calls it; the private helpers
+  `_identity_or_none_wired` and `_workflows_of` (`kit.py`) and `_require_same_workflows` and
+  `_name_or_none` (`workflows.py`) keep `ServiceKit.__init__` and `require_consistent` within the
+  complexity gate (X-1). `IdentityNotWired` has its row in `ERROR_KINDS`.
 - Docs: the settings how-to (a worker kit without identity), the access-control page and the
-  store-and-read manual (`authorise`), the workflow how-to (sharing a `Workflows` with a rule).
+  store-and-read manual (`authorise`), the workflow how-to (sharing a `Workflows` with a rule), the
+  question of the worker kit in `questions.adoc`, and the three new names in the public API
+  reference.
+- Two existing tests change (design.md D-7): the error table of `tests/unit/api/test_problems.py` and
+  the public-surface snapshot, because both enumerate what this change adds to.
 
 ## Capabilities
 
@@ -118,5 +126,45 @@ None.
 
 `rdf_persistence/api/entrypoints/kit.py`, `api/entrypoints/service.py`, `api/entrypoints/problems.py`,
 `access/services/identity.py`, `core/domain/exceptions.py`, `collaboration/services/workflows.py`,
-`rdf_persistence/__init__.py`; unit and feature tests; four docs pages. No breaking change: every
-current call keeps working. Release: minor.
+`rdf_persistence/__init__.py`; the feature file `tests/feature/kit_api_gaps.feature` with its steps,
+five new unit test files, `tests/unit/api/test_problems.py`, `tests/unit/package/test_public_surface.py`,
+`tests/fixtures/public-surface.json` and `tests/toy_service.py` (its `workflows` type widened); five
+docs pages (`howto/settings.adoc`, `howto/workflow.adoc`, `architecture/access-control.adoc`,
+`user-manual/store-and-read.adoc`, `questions.adoc`) and the reference partial
+`partials/reference/public-api.adoc`. No breaking change: every current call keeps working.
+Release: minor.
+
+## Reconciliation (delivered 2026-11-28)
+
+One stage, one PR, as shaped. The PR number is filled in at merge.
+
+| Item | Delivered as | PR | Differs from the shape |
+|---|---|---|---|
+| DEC-1 | `identity` optional in `ServiceKit` and `install_service`; `NoIdentity` (six methods raising `IdentityNotWired`, message naming the method) in `access/services/identity.py`; `IdentityNotWired` in `core/domain/exceptions.py` with an `INTERNAL_ERROR` row in `ERROR_KINDS`; both exported | #499 | No. The default is applied by the private `_identity_or_none_wired` |
+| DEC-2 | `ServiceKit.authorise(checked, iri, action)`, synchronous, no store read, `AccessRules.require` then `Gate.authorised` | #499 | No |
+| DEC-3 | `authorise` raises `ValueError` naming `require_application` when `checked.caller_access.tenant` is the application | #499 | No |
+| DEC-4 | `workflows: Sequence[Path] \| Workflows` in both signatures; a given `Workflows` goes through the new `Workflows.require_consistent(view, rules)` and is kept as `kit.workflows`; `InvalidWorkflow` names the role or the class | #499 | No. `require_consistent` is public, and the kit reaches it through the private `_workflows_of`. `Workflows` also keeps its labels and places to re-run the check |
+| DEC-5 | `service_view` exported from `rdf_persistence`, with its warning kept in the how-to | #499 | No |
+| DEC-6 | One stage, one PR, three task groups plus a group D for features and docs | #499 | Delivered as five commits; the code of groups A to C is in one (D-8) |
+| #410 | A worker kit builds with no identity; `kit.identity` is a `NoIdentity` | #499 | No |
+| #414 | `kit.authorise` on a further aggregate of the tenant | #499 | No |
+| #477 | A given `Workflows` is re-checked and shared with the kit | #499 | No |
+
+Beyond the shape:
+
+- Two existing tests changed, against tasks.md "No existing test changes" (D-7): the error table of
+  `tests/unit/api/test_problems.py` and the public-surface snapshot (`tests/fixtures/public-surface.json`,
+  `tests/unit/package/test_public_surface.py`).
+- Docs: five pages and the reference partial, not four pages (`questions.adoc` and
+  `partials/reference/public-api.adoc` were added).
+- `make check-all` stopped at the complexity gate (X-1); two private helpers in `kit.py` and two in
+  `workflows.py` were extracted with no change of behaviour.
+- The review (design.md) added a test through the kit for a `Workflows` with a role the service
+  lacks (W2).
+
+Promised, not delivered:
+
+- Nothing in behaviour. Two claims of the shape have no dedicated test, under the floor (design.md
+  Review): `authorise` on a tenant no longer active in the snapshot (W3: the task list did not name
+  that row, and `AccessRules.require` holds and tests the refusal); the 500 for `IdentityNotWired`
+  being "logged once" (S7: the toolkit's error logging is tested where it lives).

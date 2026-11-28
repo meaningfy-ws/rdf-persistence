@@ -154,6 +154,25 @@ from rdf_persistence.events.adapters.redis_events import RedisEventBus
 bus = RedisEventBus("redis://redis:6379", deployment="library", events=settings.events)
 ----
 
+[#no-identity]
+=== A kit without identity
+
+A kit for a background worker manages no accounts, so it needs no identity provider. Leave out
+`identity=` and the kit holds a `NoIdentity`:
+
+[source,python]
+----
+kit = ServiceKit(store=store, files=files, verifier=verifier, settings=settings, ...)
+async with kit.session(tenant, principal) as session:   # commits as a member, as before
+    ...
+await kit.identity.list_accounts()   # raises IdentityNotWired
+----
+
+Every method of `NoIdentity` raises `IdentityNotWired`, whose message names the method, for example
+`list_accounts`. Over HTTP a route that reaches it answers 500 `internal-error`, and the caller is
+not told why; the log names the method. Read it as a wiring fault: a kit that serves account routes
+must be given an identity. Keep `identity=` for every kit that serves them.
+
 [#environment]
 == 3. Read them from the environment
 

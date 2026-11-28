@@ -9,6 +9,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import BinaryIO, cast
 
+from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
 
 from rdf_persistence.access.domain.generated import rp_access, rp_tenancy
@@ -23,7 +24,7 @@ from rdf_persistence.access.services.generated.rp_access_services import (
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.services.identity import Identity
+from rdf_persistence.access.services.identity import Identity, NoIdentity
 from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised, Problem
@@ -122,6 +123,21 @@ def _checked_refusal_problems(
     return classes
 
 
+def _identity_or_none_wired(identity: Identity | None) -> Identity:
+    """``identity``, or a ``NoIdentity`` when none is given."""
+    return identity if identity is not None else NoIdentity()
+
+
+def _workflows_of(
+    workflows: Sequence[Path] | Workflows, view: SchemaView, rules: AccessRules
+) -> Workflows:
+    """A given ``Workflows`` re-checked against ``view`` and ``rules`` and kept; else the one loaded from the files."""
+    if isinstance(workflows, Workflows):
+        workflows.require_consistent(view, rules)
+        return workflows
+    return Workflows.from_files(workflows, view, rules)
+
+
 class ServiceKit:
     """The collaborators of the routes. The consumer's composition root wires the ports in.
 
@@ -140,7 +156,7 @@ class ServiceKit:
         generated: ModuleType,
         store: Store,
         files: FileStore,
-        identity: Identity,
+        identity: Identity | None = None,
         verifier: TokenVerifier,
         rules: AccessRules,
         settings: ServiceSettings,
@@ -151,7 +167,7 @@ class ServiceKit:
         root_validators: Sequence[RootValidator] = (),
         aggregate_validators: Mapping[str, Sequence[AggregateValidator]] = {},
         delete_validators: Mapping[str, Sequence[DeleteValidator]] = {},
-        workflows: Sequence[Path] = (),
+        workflows: Sequence[Path] | Workflows = (),
         stores: Mapping[str, Store] = {},
         event_bus: EventBus | None = None,
         toolkit: ToolkitSettings | None = None,
@@ -160,6 +176,16 @@ class ServiceKit:
         """Build the kit; ``migrations``, ``prefix``, ``id_source``, the validators, ``workflows``, ``stores``, ``event_bus``, ``toolkit`` and ``refusal_problems`` are ``install_service``'s arguments of those names.
 
         ``refusal_problems`` are kept as the tuple ``kit.refusal_problems``.
+
+        ``workflows`` is the paths of the workflow files, which the kit loads and checks against its
+        own schema and rules; or a ``Workflows`` the consumer built earlier (to ask it
+        ``for_class`` before the kit exists), which the kit re-checks (``require_consistent``) and
+        keeps as ``kit.workflows``, the same object. Pass paths unless you need the ``Workflows``
+        first; then build it over ``service_view`` of the kit's schema and the rules you pass.
+
+        ``identity`` is the port to the identity provider's account administration. Left out, ``kit.identity``
+        is a ``NoIdentity``: each of its methods raises ``IdentityNotWired`` (a 500 ``internal-error`` in a
+        route), so a service that never administers accounts needs no identity adapter.
 
         ``toolkit`` (a fresh ``ToolkitSettings`` unless given) is kept as ``kit.toolkit``; the kit hands its
         ``limits`` to the documents, the mapper and the restore, its ``events`` to the hub and the relay, and
@@ -174,7 +200,9 @@ class ServiceKit:
         schema id, as the migration runner takes them.
 
         Raises:
-            InvalidWorkflow: A workflow file is not valid, or a class names a workflow no file defines.
+            InvalidWorkflow: A workflow file is not valid, or a class names a workflow no file defines;
+                or a given ``Workflows`` names a role the kit's rules lack, or maps a class or class
+                IRI to another workflow than the kit's schema says (the message names it).
             InvalidMigration: A chain of migration files, the toolkit's or the consumer's, is not valid.
             ValueError: A key of ``aggregate_validators`` is not a root class of the schema or a parent
                 of one (the message names it); or a name in ``stores`` is ``default``, or one raw store
@@ -202,7 +230,7 @@ class ServiceKit:
         for other in stores.values():
             wrapped.setdefault(id(other), toolkit_store(other))
         self.files = files
-        self.identity = identity
+        self.identity = _identity_or_none_wired(identity)
         self.verifier = verifier
         self.iris = Iris(settings, *iri_types(view), id_source=id_source)
         self.iris.require_roots_apart(root_paths(view))
@@ -235,7 +263,7 @@ class ServiceKit:
         )
         mapper = Mapper(view, models, limits=self.toolkit.limits)
         self.mapper, self.models = mapper, models
-        self.workflows = Workflows.from_files(workflows, view, self.rules)
+        self.workflows = _workflows_of(workflows, view, self.rules)
         access_class = cast(type[TenantAccess], models.named(tenant_access_class(view).name))
         self.tenancy = Tenancy(
             self.store,
@@ -454,6 +482,40 @@ class ServiceKit:
         """
         caller = await self.gate.caller(authorization)
         return await self.gate.aggregate_access(caller, tenant_id, rp_path, aggregate_id, action)
+
+    def authorise(self, checked: Authorised, iri: str, action: Action) -> Authorised:
+        """Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
+
+        ``checked`` is what ``require`` or ``require_aggregate`` answered: its principal, global roles
+        and access to the tenant are used as they are. No store is read and no token is verified, so a
+        grant revoked since ``checked`` was answered still counts. The answer holds ``iri`` as
+        ``checked_target``.
+
+        Args:
+            checked: An authorisation on a tenant or on one of its aggregates.
+            iri: The IRI of the tenant or of one of its aggregates.
+            action: What the caller means to do there.
+
+        Returns:
+            The same principal, global roles and tenant access as ``checked``, with ``iri`` as the
+            target that was checked.
+
+        Raises:
+            ValueError: ``checked`` was answered by ``require_application``, which is no tenant
+                authorisation; use ``require_application`` again for application data.
+            NotFound: ``iri`` is not the tenant or one of its aggregates, or the caller can see
+                nothing of it.
+            Forbidden: A Prohibition forbids ``action`` on ``iri``, or the caller may see it but not
+                take ``action``.
+        """
+        if checked.caller_access.tenant == str(self.iris.application):
+            raise ValueError(
+                "authorise needs an authorisation on a tenant; "
+                "an application authorisation comes from require_application"
+            )
+        caller = VerifiedCaller(principal=checked.principal, global_roles=checked.global_roles)
+        self.rules.require(caller, checked.caller_access, iri, action)
+        return self.gate.authorised(caller, checked.caller_access, iri)
 
     async def bucket_of(self, tenant: str) -> str:
         """The tenant's file bucket: the database name its access record stores (PD-6a).

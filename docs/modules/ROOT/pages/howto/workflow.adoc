@@ -136,6 +136,40 @@ The files are checked when the kit is built, before the service serves. A fault 
 A message that echoes a rejected value cuts it to about 200 characters. A schema with a class
 under a workflow does not start without that workflow's file.
 
+== A rule that needs a workflow
+
+A write rule of yours may need the workflow of a class, for example to refuse the edit of a book in
+review. Load the workflows once, hand the same object to the rule and to the kit, and the two cannot
+disagree. Build the `Workflows` over `service_view(schema)`, the view the kit itself uses, and pass it
+as `workflows=` in place of the paths. That view is shared by every part of the service: read it, never
+modify it.
+
+[source,python]
+----
+from rdf_persistence import Workflows, service_view, state_iri
+
+def _kit_rules(schema, workflow_files, access):
+    flows = Workflows.from_files(workflow_files, service_view(schema), access)
+    review = flows.for_class("Book")
+    in_review = state_iri(review, "in_review")
+
+    def refuse_edit_in_review(old, new, principal, reader):
+        if old is not None and old.workflow_status == in_review:
+            raise InvalidBody("a book in review is not edited")
+
+    return {
+        "aggregate_validators": {"Book": [refuse_edit_in_review]},
+        "workflows": flows,       # the kit keeps this very object as kit.workflows
+    }
+
+kit = install_service(app, ..., **_kit_rules(schema, [Path("models/review.workflow.yaml")], access))
+----
+
+The kit checks a given `Workflows` against its own schema and its roles when it is built, and raises
+`InvalidWorkflow` naming the class (or class IRI) that follows another workflow, or none, and the
+role the kit lacks. It reads no file for it. Pass the same `access` rules to the kit as to the
+`Workflows`.
+
 == What a plain write does
 
 A plain write is any add or replace that is not a transition: the generic `POST` and `PUT`,

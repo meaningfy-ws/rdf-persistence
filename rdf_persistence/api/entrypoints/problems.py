@@ -132,6 +132,7 @@ ERROR_KINDS: tuple[tuple[type[PersistenceError], ProblemKind], ...] = (
     (errors.MigrationFailed, UNAVAILABLE),  # raised at start-up, for the same reason
     (errors.TenantBehind, TENANT_BEHIND),
     (errors.StoreNotWired, INTERNAL_ERROR),
+    (errors.IdentityNotWired, INTERNAL_ERROR),  # the kit was built without an identity: our wiring
     (errors.RuleRefusal, INTERNAL_ERROR),  # the fallback; a registered refusal is answered as built
 )
 # The statuses a rule's own problem may have.

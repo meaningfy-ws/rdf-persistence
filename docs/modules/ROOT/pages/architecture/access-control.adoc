@@ -5,7 +5,8 @@ The toolkit decides access itself, in process. What is allowed is data: each ten
 holds its grants and prohibitions, stored as RDF in a minimal subset of ODRL, the W3C policy
 vocabulary. Who the caller is comes from a token of the identity provider; the toolkit has no login
 of its own. The check runs per tenant and per aggregate, before a route's own code: the generic
-routes run it themselves, and your own routes through `kit.require` and `kit.require_aggregate`.
+routes run it themselves, and your own routes through `kit.require`, `kit.require_aggregate` and
+`kit.authorise` (a further aggregate, from the access already held).
 
 The parts are the access model (`rdf_persistence/model/rp_access.yaml`), the check
 (`rdf_persistence/access/services/access.py`) and the token verifier

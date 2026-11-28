@@ -127,3 +127,68 @@ return {..., "workflows": flows}          # the kit keeps this very object as ki
 ## Open Questions
 
 None. Q-1 to Q-5 were answered on 2026-11-28 as recommended (`inputs/qa.md`).
+
+## Delivery decisions
+
+Taken by the lead in the epic session (R-0007); shown to the developer for validation at the end.
+
+- **D-1** (2026-11-28): the three parallel builders of groups A, B and C share the lead's worktree
+  (`../rp-wt/kit-api-gaps`), not one worktree each. Reason: the test selection data `make
+  test-changed` reads is per worktree, and one seed serves all three; the overlap is small (new
+  members of `kit.py`, export lines in `rdf_persistence/__init__.py`, `service.py`'s signature),
+  and each builder touches only its own members. Rejected: a worktree per builder (three seeds on a
+  shared machine, or three `make test-fast` fallbacks). The lead commits once the groups are in,
+  one commit per group where the files part cleanly.
+- **D-2** (2026-11-28): no Serena edits in this session. The Serena server here is rooted at the
+  main checkout and offers no project switch, so a Serena edit would write the main checkout
+  (P-0017, P-0018). Builders edit with Edit on absolute worktree paths; Serena serves reads only.
+- **D-3** (2026-11-28): the feature steps of tasks 1.3, 2.2 and 3.3 are written in task 4.1, by
+  the one builder of group D, in `tests/feature/test_kit_api_gaps.py`; groups A, B and C leave
+  unit tests only. Reason: one step file, one writer; tasks.md 4.1 already gathers them there.
+- **D-4** (2026-11-28): impact at stage start: `ServiceKit` MEDIUM (6 direct importers), `Workflows`
+  MEDIUM (7 direct importers), `install_service` none resolved. Every change is additive (optional
+  keywords, a new method, new classes), so no current caller breaks; nothing to the developer.
+- **D-5** (2026-11-28): groups A, B and C share one tree, so one run of the task gate
+  (`make test-changed check-quality`) on that tree stands for all three. Builder B's and builder
+  C's runs were killed while still queued (the background limit), with no result; builder A's run
+  is the gate of record for the three groups.
+- **D-6** (2026-11-28): the lead stopped its `make test-seed` at about 20 %. `tests/changed.py`
+  sends any change under `rdf_persistence/core/` to `make test-fast` (it is imported by every
+  theme), and `IdentityNotWired` puts `core/domain/exceptions.py` in this stage's diff, so the
+  seed could serve no `make test-changed` run of the stage while it held the shared test queue
+  ahead of the builders' gates. P-0022's purpose (the seed feeds `make test-changed`) is void
+  here; `make check-all` runs every test before the PR.
+- **D-7** (2026-11-28): two existing tests change, against tasks.md "No existing test changes",
+  because they enumerate what this change adds to: `tests/unit/api/test_problems.py` gains the
+  `IdentityNotWired` row of its every-error-class table (builder A), and the public-surface
+  snapshot (`tests/fixtures/public-surface.json`, `NAMES` in
+  `tests/unit/package/test_public_surface.py`) gains `NoIdentity`, `IdentityNotWired` and
+  `service_view` (lead-fixed, light chore). Neither changes what an existing test proves.
+- **D-8** (2026-11-28): the code of groups A, B and C goes in one commit: `kit.py`, `service.py`
+  and `rdf_persistence/__init__.py` interleave their hunks, so D-1's "one commit per group where
+  the files part cleanly" does not hold.
+- **X-1** (gate, 2026-11-28): `make check-all` on `40cfbcfb` stopped at Xenon (rank C in
+  `ServiceKit.__init__` and `Workflows.require_consistent`). Fixed by a fixer (private helpers, no
+  behaviour change), `eed374e0`.
+- **F-1** (gate, 2026-11-28): `make check-all` on `eed374e0` had one failure,
+  `test_events_route.py::test_a_reader_whose_queue_filled_resumes_and_gets_every_missed_activity_once`
+  (`0 of 3 events within 30.0 s`), on a machine loaded by six sessions. It is outside this change
+  (the events route is not in the diff), passed 3 of 3 runs alone, and is the known timing flake
+  TC-36 (`openspec/changes/archive/2026-11-21-test-debt-paydown/evidence/gates-stage1.md`). Under
+  the floor; the second `make check-all` is the gate of record.
+- **Review (one pass, L2+L3, 7 findings, none Critical).** Accepted and fixed: **W2** (spec
+  scenario "a Workflows with a role the service lacks" had no test through the kit; tasks.md
+  Verification asks one per scenario) by a fixer; **S4** (the `service_view` "never modify"
+  warning in `howto/workflow.adoc`), **S5** (two snapshot lines' spacing) and **S6** (the toy
+  service's `workflows` type widened, two `type: ignore` dropped) as lead-fixed chores. Under the
+  floor: **W1** (the red gate run: F-1 above); **W3** (no test for `authorise` on a tenant no
+  longer active in the snapshot: task 2.1 did not list that row, and `AccessRules.require` already
+  holds and tests the refusal); **S7** (no `caplog` assertion that the 500 log names the method:
+  the toolkit's error logging is tested where it lives).
+- **D-9** (developer's instruction, 2026-11-28: skip checks already seen green or most likely
+  green): the second `make check-all` (`8af58195`) was stopped after every quality check, the unit
+  lane (9418 passed) and the feature lane (161 passed) were green; its generator lane was skipped,
+  as no file of `rdf_persistence_generation/` changed. After the rebase on
+  `uml-workflow-assignee-tags`, the lead runs only `make check-quality` and the tests of the files
+  both changes touch (`tests/unit/collaboration/`, `tests/unit/api/test_kit_*`,
+  `tests/feature/test_kit_api_gaps.py`), not a third `make check-all`.

@@ -49,6 +49,7 @@ from rdf_persistence.core.domain.exceptions import (
     Conflict,
     DatabaseGone,
     Forbidden,
+    IdentityNotWired,
     IdentityUnavailable,
     InUse,
     InvalidBody,
@@ -134,7 +135,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         DirectorySettings,
         JwksSettings,
     )
-    from rdf_persistence.access.services.identity import Identity
+    from rdf_persistence.access.services.identity import Identity, NoIdentity
     from rdf_persistence.access.services.tokens import TokenVerifier
     from rdf_persistence.api.entrypoints.environment import settings_from_env
     from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -200,7 +201,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     )
     from rdf_persistence.persistence.services.session import Session, open_session
     from rdf_persistence.persistence.services.store import Store
-    from rdf_persistence.schema.services.schema import load_schema
+    from rdf_persistence.schema.services.schema import load_schema, service_view
     from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
         TenantDump,
         TenantSummary,
@@ -269,7 +270,7 @@ _LAZY_MODULES = {
     "ServiceKit": f"{_API_ENTRYPOINTS}.kit",
     "limited_body": f"{_API_ENTRYPOINTS}.router",
     **dict.fromkeys(("expected_version", "matched_version"), f"{_API_ENTRYPOINTS}.negotiation"),
-    "Identity": f"{_ACCESS}.identity",
+    **dict.fromkeys(("Identity", "NoIdentity"), f"{_ACCESS}.identity"),
     **dict.fromkeys(("DEFAULT_IRIS", "IdSource", "Iris"), _IRIS),
     "EventBus": f"{_EVENTS}.events",
     "Receive": f"{_EVENTS}.events",
@@ -285,6 +286,7 @@ _LAZY_MODULES = {
     "new_part": f"{_PERSISTENCE}.mapper",
     "Listings": f"{_PERSISTENCE}.listing",
     "load_schema": _SCHEMA,
+    "service_view": _SCHEMA,
     "Session": f"{_PERSISTENCE}.session",
     "open_session": f"{_PERSISTENCE}.session",
     "Store": f"{_PERSISTENCE}.store",
@@ -365,6 +367,7 @@ __all__ = [
     "IdSource",
     "IdSpec",
     "Identity",
+    "IdentityNotWired",
     "IdentityUnavailable",
     "InvalidBody",
     "InvalidGraph",
@@ -392,6 +395,7 @@ __all__ = [
     "MigrationFailed",
     "ModuleKind",
     "Motivation",
+    "NoIdentity",
     "NotAcceptable",
     "NotFound",
     "OnReferencedDelete",
@@ -479,6 +483,7 @@ __all__ = [
     "sweep",
     "sweep_tenant",
     "remove_with_files",
+    "service_view",
     "settings_from_env",
     "state_iri",
     "state_name",

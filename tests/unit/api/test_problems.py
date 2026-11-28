@@ -62,6 +62,7 @@ ROWS = [
     (exceptions.MigrationFailed, 503, "unavailable"),
     (exceptions.TenantBehind, 503, "tenant-behind"),
     (exceptions.StoreNotWired, 500, "internal-error"),
+    (exceptions.IdentityNotWired, 500, "internal-error"),
     (
         exceptions.RuleRefusal,
         500,
