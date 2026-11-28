@@ -14,12 +14,14 @@ except ImportError as error:  # pragma: no cover - exercised by a test through a
 from linkml_runtime.linkml_model.meta import SlotDefinition
 from linkml_runtime.utils.formatutils import underscore
 from pydantic import BaseModel
+from rdflib import Literal
 
 from rdf_persistence.schema.services.schema_structure import (
     ABSENT,
     ANY_OF,
     EXACTLY_ONE_OF,
     Alternative,
+    holds_lang_string,
     holds_owned_part,
     is_owned,
     presence_alternatives,
@@ -29,6 +31,7 @@ from rdf_persistence_generation.testkit.conformance import Conformance
 IRI_BASE = "https://example.org/library/"
 MAX_DEPTH = 2  # owned parts below the root: Book, Chapter, Note
 MAX_ITEMS = 3
+LANGUAGE_TAGS = ("en", "fr", "de", "pt-br")  # lower-case: the store and pyld normalise case
 
 IRIS = st.uuids().map(lambda u: f"{IRI_BASE}{u}")
 TEXT = st.text(
@@ -62,6 +65,12 @@ def _scalar(conformance: Conformance, slot: SlotDefinition) -> st.SearchStrategy
         return st.sampled_from(sorted(view.get_enum(slot.range).permissible_values))
     if slot.range in view.all_classes():  # a reference to another aggregate: its IRI
         return IRIS
+    if holds_lang_string(
+        view, slot
+    ):  # a tagged literal, the tag lower-case: graphs compare as drawn
+        return st.builds(
+            lambda text, tag: Literal(text, lang=tag), TEXT, st.sampled_from(LANGUAGE_TAGS)
+        )
     ancestors = view.type_ancestors(slot.range)
     return next(values for name, values in TYPE_VALUES if name in ancestors)
 

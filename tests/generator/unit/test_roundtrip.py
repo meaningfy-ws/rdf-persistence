@@ -9,8 +9,10 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from linkml_runtime.linkml_model.meta import ClassDefinition
-from rdflib import Graph
+from pydantic import TypeAdapter
+from rdflib import Graph, Literal
 
+from rdf_persistence.core.domain.lang_string import LangString
 from rdf_persistence_generation.testkit.conformance import Conformance
 from rdf_persistence_generation.testkit.roundtrip import round_trip
 from rdf_persistence_generation.testkit.strategies import IRI_BASE, aggregate
@@ -59,6 +61,19 @@ def test_the_strategy_draws_a_slot_as_the_class_uses_it(
     )
     assert value, f"{class_name}.{slot} is drawn empty"
     round_trip(toy, drawn, class_name)
+
+
+@given(data=st.data())
+def test_the_strategy_draws_a_lang_string_as_a_tagged_literal(data: st.DataObject) -> None:
+    """Book.titles is a multivalued lang_string: each item is a lower-case tagged ``Literal``."""
+    toy = opened(TOY_SCHEMA)
+    titles = data.draw(aggregate(toy, "Book")).model_dump().get("titles") or []  # optional
+    adapter = TypeAdapter(LangString)
+    for title in titles:
+        assert isinstance(title, Literal), f"a title is drawn as {title!r}, not a Literal"
+        assert title.language, f"the title {title!r} has no language tag"
+        assert title.language == title.language.lower(), f"the tag of {title!r} is not lower-case"
+        assert adapter.validate_python(title) == title, f"LangString refuses {title!r}"
 
 
 @given(data=st.data())
