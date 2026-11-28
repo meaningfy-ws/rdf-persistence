@@ -34,7 +34,9 @@ GENERATION_MODEL = MODEL_DIR.parent / "rdf_persistence_generation" / "model" / "
 
 NOTES_OWNED = "    range: Note\n    multivalued: true\n    inlined_as_list: true\n    annotations:\n      owned: true\n"
 NOTES_REFERENCED = "    range: Note\n    multivalued: true\n    inlined_as_list: true\n"
-BOOK_SLOTS = "slots: [isbn, titles, authors, published, genre, chapters, shelf, sequel_of, written_by]"
+BOOK_SLOTS = (
+    "slots: [isbn, titles, authors, published, genre, chapters, shelf, sequel_of, written_by]"
+)
 BOOK_IMPORTS = "  - rdf_persistence/model/rp_collections\nannotations:\n  module_kind: domain"
 ACCESS_IMPORT = "  - rdf_persistence/model/rp_collections\n  - library_access\nannotations:\n  module_kind: domain"
 TENANCY_IMPORT = "  - rdf_persistence/model/rp_collections\n  - rdf_persistence/model/rp_tenancy\nannotations:\n  module_kind: domain"
