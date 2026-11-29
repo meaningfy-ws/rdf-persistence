@@ -23,6 +23,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlElement,
     UmlLink,
     UmlLinkKind,
+    UmlModel,
     UmlName,
     UmlPackage,
     UmlRule,
@@ -34,6 +35,7 @@ from rdf_persistence_generation.uml.aggregates import (
     package_kinds,
 )
 from rdf_persistence_generation.uml.slots import OWNED, Usage, shape_of
+from tests.generator import uml_model as um
 
 DIRECTED = "Source -> Destination"
 BIDIRECTIONAL = "Bi-Directional"
@@ -1072,6 +1074,52 @@ ROLE_SPLIT = ["[boundary_owned] hasPart: role hasPart is owned on Book and a poi
 )
 def test_pointers_target_roots_only(build: Callable[[], Drawing], expected: list[str]) -> None:
     assert build().pointers() == expected, "PD-10 and C-9: only a part of another aggregate refused"
+
+
+def _shared_path(*, own_graph: bool) -> UmlModel:
+    """X is a derived root; Y, drawn «root» in a technical module, sits under a not-generated part.
+
+    X and Y share one ``rp_path``. With the own graph Y is left inside and is no root (PD-9).
+    """
+    tech = um.SHELVES_PKG + 1
+    packages = (
+        *um.PACKAGES,
+        UmlPackage(package_id=tech, name="tech", parent_id=um.MODEL_PKG, object_id=tech + 1000),
+    )
+    x, kept, y = 20, 21, 22
+    return um.model(
+        um.klass(x, "lib:Xx"),
+        um.klass(kept, "lib:Kept", stereotype="loaded graph"),
+        um.klass(y, "lib:Yy", tech, stereotype="root"),
+        links=(um.link(1, x, kept, target_role="lib:hasKept", target_card="1..1"),),
+        compositions=(
+            um.composition(2, x, kept, own_graph=own_graph),
+            um.composition(3, kept, y),
+        ),
+        tags=(
+            um.tag(tech + 1000, "module_kind", "technical"),
+            um.tag(x, "rp_path", "things"),
+            um.tag(y, "rp_path", "things"),
+        ),
+        packages=packages,
+    )
+
+
+@pytest.mark.parametrize(
+    ("own_graph", "expected"),
+    [
+        (True, []),
+        (False, ["[root_class] Xx: rp_path things is used by Xx and Yy"]),
+    ],
+    ids=["Y left inside an own graph: no root, no clash", "no own graph: Y stays a root, clash"],
+)
+def test_a_class_left_inside_an_own_graph_is_not_checked_for_its_root_path(
+    own_graph: bool, expected: list[str]
+) -> None:
+    """PD-9: ``_leave_inside`` runs before ``check_root_paths``."""
+    out = um.run(_shared_path(own_graph=own_graph))
+    clashes = [each for each in out.problem_texts() if "rp_path" in each]
+    assert clashes == expected, f"the rp_path problems of {out.problem_texts()}"
 
 
 def test_a_pointer_refused_for_its_target_is_not_refused_again_for_its_role() -> None:
