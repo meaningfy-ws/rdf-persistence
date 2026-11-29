@@ -277,3 +277,13 @@ The bet holds; no re-shape.
   by a bare `uv run` without extras, so 1.3's task gate failed 240 generator, API and settings
   tests on imports. The lead ran `make install` (`uv sync --all-extras`), re-ran 1.3's gate and
   re-seeded. A builder's own worktree runs `make install` before its first test.
+- <a id="d-10"></a>**D-10 Tasks 1.4 and 1.5 run side by side.** They share no file. 1.4 refreshes
+  S1's two diagnosis goldens on purpose and 1.5 must leave every golden unchanged, so 1.5 runs in
+  its own worktree (`.worktrees/session-and-converter-structure-1.5`, from a0dc4a03); the lead
+  brings its commit onto the branch after 1.4 and runs S1 on the result.
+- <a id="d-11"></a>**D-11 Which S1 goldens PD-2 changes.** The PLAN named `late_part` and
+  `gone_whole`. In fact `late_part` and `veiled_in_use` change (the veiled `InUse` case runs the
+  late-part diagnosis first: three per-root `ASK`s become one `SELECT DISTINCT ?root`, nothing
+  else), and `gone_whole` does not (its whole is gone by version, so no query is sent, as PD-2
+  says). The lead refreshed `veiled_in_use` in task 1.4's commit after reading its diff. Under
+  the floor: the two builders' tests in `test_dependence.py` were written after the functions.
