@@ -64,4 +64,16 @@ Gaps that keep the score from higher, for the fresh reviewer the lead dispatches
   ones) is argued, not measured; DEC-3's `CORE_RESERVE` 3 or 1 is with the developer (every
   figure is in `S`, so the answer changes numbers only).
 
+- run 5, 2026-11-29, **9.2/10, pass** (fresh reviewer, its second run, reading the eight
+  findings of run 3: all closed). Actionability 9.5, specificity 9.0, consistency 9.0, structure
+  9.5, disambiguation 9.0, reference clarity 9.0. Four low findings, folded the same day:
+  (1) RISK-2's starvation figure was 7 container runs; it is `⌈(S − 5) / 2⌉`, 6 on 20 cores;
+  (2) without `/proc` our `boot` and `ns` are `0` and would match other `0` stacks, so `dead()`
+  returns no new-style project then (PD-7, a TC-7 case); (3) PD-4 said "nothing is held while
+  waiting": the folder lock and the shared hold on the old lock stay, only the gate and slots go;
+  (4) `TEST_QUEUE_CORES` listed among the new knobs, and DEC-9 says it replaces the core count
+  for `--workers` and `TEST_QUEUE=off` too.
+
+DEC-3 (`CORE_RESERVE` 3 or 1) stays with the developer at 3; every figure is in `S`.
+
 Scenario sign-off: pending (the developer); the open questions are answered.

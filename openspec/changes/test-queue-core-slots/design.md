@@ -31,7 +31,8 @@ run `S − 4` = 13.
   once `waiting for the test queue: <holders>`. Fixed lock order: no cycle.
 - **PD-3 Demand** (DEC-3). `@workers` in the command: elastic, `floor = min(4, wide_max)`.
   Else fixed: `TEST_QUEUE_SLOTS` capped at `S`, or 1. `TEST_QUEUE_SLOTS` ≥ 1, `TEST_QUEUE_MB` ≥ 0,
-  `TEST_QUEUE_CORES` ≥ 1 (overrides `os.cpu_count()`; the tests' seam): unset or empty is the
+  `TEST_QUEUE_CORES` ≥ 1 (replaces `os.cpu_count()` everywhere in `main`, `--workers` and
+  `TEST_QUEUE=off` included; the tests' seam): unset or empty is the
   default; else exit 2 with `<NAME> must be a positive integer, got '<v>'` (`a non-negative`
   for `_MB`), before any lock, as `_worker_mb` (`:105-112`).
 - **PD-4 One attempt** (DEC-2, DEC-4). Take the gate (blocking, held for this attempt only); try
@@ -43,8 +44,9 @@ run `S − 4` = 13.
   `count >= floor` or not `others`, with `count = max(1, count)`. Fixed: admitted when
   `free >= fixed` and (`budget is None` or `budget >= reserve_mb`), or not `others`; keeps
   `min(fixed, free)`, any slot. Admitted: release unkept slots, go to PD-2 (4). Refused: release
-  every slot taken and the gate, `sleep(1)` outside the gate, retry. Nothing is held while
-  waiting, so a waiting run never blocks another that fits.
+  every slot taken and the gate, `sleep(1)` outside the gate, retry. No gate and no slot is
+  held while waiting (the folder lock and the shared hold on the old lock stay), so a waiting run
+  never blocks another that fits.
 - **PD-5 Workers.** `@workers` becomes `count`; the line `test queue: <N> workers (<cpus> cores,
   <free> free, <MB> MB available)`, or `memory unknown)`. `TEST_QUEUE=off` and `--workers`:
   `workers(cpus, MemAvailable, per_worker_mb)` as today.
@@ -55,7 +57,8 @@ run `S − 4` = 13.
 - **PD-7 Stack name and reaper** (DEC-6). `stack_name() = rp-test-<boot>-<ns>-<pid>-<hex4>`:
   `boot` the first 8 hex of `/proc/sys/kernel/random/boot_id`, `ns` = `os.stat("/proc/self/ns/pid").st_ino`,
   `pid` = `os.getpid()`; lowercase, digits and dashes, under 45 characters, valid as a compose
-  project name. Without `/proc`, `boot` and `ns` are `0` and nothing new-style is reaped.
+  project name. Without `/proc` (macOS too), `boot` and `ns` are `0`; `dead()` then returns no
+  new-style project, since `0` would match every other `0` stack.
   `rdf_persistence/testkit/containers/reaper.py`: `parse(name)`; `dead(projects, boot, ns, alive,
   now)`, pure: a new-style project whose `boot` and `ns` equal ours exactly and whose `pid` fails
   `alive`; an old-style one (`rp-test-<8 hex>`) whose oldest container was created more than 6 h
@@ -106,10 +109,10 @@ run `S − 4` = 13.
 
 - **RISK-1** (likely during rollout, medium): an old-version exclusive waiter starves while new
   runs overlap. Accepted: DEC-8; leads rebase old worktrees.
-- **RISK-2** (possible, low): no FIFO; since a waiting run holds nothing (PD-4), a wide run is no
-  longer protected against narrow runs arriving after it. What remains: it starts as soon as 4 +
-  2 slots are free at one attempt; starving it needs fixed runs holding more than `S − 6` slots
-  without pause (7 container runs at once on 20 cores). Accepted.
+- **RISK-2** (possible, low): no FIFO; since a waiting run holds no gate and no slot (PD-4), a
+  wide run is no longer protected against narrow runs arriving after it. What remains: it starts
+  as soon as 4 + 2 slots are free at one attempt; starving it needs fixed runs holding more than
+  `S − 6` slots without pause, `⌈(S − 5) / 2⌉` container runs at once (6 on 20 cores). Accepted.
 - **RISK-3** (possible, low): a run admitted before the previous run's workers allocate
   overestimates memory; PD-9's headroom and `earlyoom` remain.
 - **RISK-4** (unlikely, low): a PID reused within one boot keeps an orphan until the next run.
@@ -131,7 +134,7 @@ run `S − 4` = 13.
 | TC-4 | same | the same folder waits; another folder does not |
 | TC-5 | same | an old-style exclusive holder blocks a new run and the reverse |
 | TC-6 | same | the command holds folder, old-lock and slot locks, not the gate; a grandchild started by `subprocess.Popen` (default `close_fds`) holds none; SIGTERM frees all |
-| TC-7 | unit, `test_reaper.py` | `parse`, `dead`: dead and live pid, other `boot`, other `ns`, old name under and over 6 h by its oldest container, foreign project, `CreatedAt` parsing |
+| TC-7 | unit, `test_reaper.py` | `parse`, `dead`: dead and live pid, other `boot`, other `ns`, our `boot` `0` (no `/proc`) reaps no new-style project, old name under and over 6 h by its oldest container, foreign project, `CreatedAt` parsing |
 | TC-8 | unit, same | `reap` with a fake `run`: the PD-7 calls per dead project with `timeout=30`; docker missing, timeout, failure: warn and go on |
 | TC-9 | unit, `test_lanes.py` | PD-8 exports; recipe prefixes unchanged |
 | TC-10 | `@manual`, `features/test_queue_core_slots.feature` | the lead, on this machine |

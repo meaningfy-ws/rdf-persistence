@@ -100,7 +100,9 @@ minutes; no `rp-test-*` stack outlives its creator past the next container run.
 - **DEC-9 Unchanged:** `TEST_QUEUE=off`, the CI bypass (`CI` set: plain pytest, workers counted
   by `--workers`), `--workers`, `PYTEST_WORKER_MB`, `TEST_QUEUE_LABEL`, the lines
   `waiting for the test queue: …` (printed once) and `test queue: waited <N>s`, the seed's single
-  queued run, and `make test-changed` and named-file runs staying out of the queue.
+  queued run, and `make test-changed` and named-file runs staying out of the queue. One new knob
+  touches them: `TEST_QUEUE_CORES`, when set, replaces the machine's core count for the queue,
+  `--workers` and `TEST_QUEUE=off` alike (one seam, for tests); unset, they behave as before.
 
 ## Open questions
 
@@ -149,7 +151,7 @@ All five answered by the developer on 2026-11-29 (`inputs/qa.md#answers`).
 ## What Changes
 
 - `rdf_persistence/testkit/run_queue.py`: core slots, the gate, the folder lock, demand and memory
-  reservation, the shared hold on the old lock; new knobs `TEST_QUEUE_SLOTS`, `TEST_QUEUE_MB`.
+  reservation, the shared hold on the old lock; new knobs `TEST_QUEUE_SLOTS`, `TEST_QUEUE_MB`, `TEST_QUEUE_CORES` (DEC-9).
 - `rdf_persistence/testkit/containers/`: the stack name carries host and PID; a reaper runs before
   a session's first stack.
 - `Makefile`: `TEST_QUEUE_SLOTS` from `PYTEST_N`; `test-containers` declares 2 slots and 3072 MB.
