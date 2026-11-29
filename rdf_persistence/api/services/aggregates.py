@@ -6,21 +6,35 @@ for itself is HTTP: negotiation, headers and status.
 """
 
 from collections.abc import Callable
-from typing import cast
+from typing import NamedTuple, cast
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdflib import RDF, URIRef
 
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.core.domain.exceptions import InvalidBody, NotFound
+from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    PlannedWrite,
+    WriteMethod,
+)
 from rdf_persistence.persistence.services.referrers import Readable
-from rdf_persistence.persistence.services.session import Stored
+from rdf_persistence.persistence.services.session import Session, Stored, Transaction
 from rdf_persistence.schema.services.schema_structure import iri_type_of
 from rdf_persistence.tenancy.services.tenancy import Tenancy
+
+
+class _Planned(NamedTuple):
+    """One write of ``write_all`` after its planning: its IRI, class and validated triples."""
+
+    write: PlannedWrite
+    iri: str
+    cls: ClassDefinition
+    triples: list[Triple]
+    named: set[URIRef]
 
 
 class Aggregates:
@@ -130,11 +144,8 @@ class Aggregates:
         async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
             found = await session.get_graph(iri)
             self._require_class(found, iri, cls)
-            stored = found[0]
-            foreign = named - set(stored.subjects())
-            if foreign:
-                raise InvalidBody(f"{min(foreign)} is not a part of the aggregate {iri}")
-            kept = self._documents.internal_values(stored, triples)
+            self._require_own_parts(found, named, iri)
+            kept = self._documents.internal_values(found[0], triples)
             await session.replace_graph(iri, [*triples, *kept], if_version)
             return await session.get_graph(iri)
 
@@ -167,6 +178,95 @@ class Aggregates:
         async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
             self._require_class(await session.get_graph(iri), iri, cls)
             await session.remove(iri, if_version, readable=readable)
+
+    async def write_all(
+        self,
+        tenant: str,
+        principal: Principal,
+        writes: list[PlannedWrite],
+        *,
+        at: Callable[[int | None], None],
+        may_read: Callable[[str], bool] | None,
+        readable: Readable | None,
+    ) -> list[PlannedWrite]:
+        """Apply ``writes`` in one transaction, all or nothing (PD-12); answers them with ``planned_iri`` set and ``planned_version`` the new version (none for a delete).
+
+        ``at(i)`` is called before the work of write ``i``, in the planning pass and again in the
+        commit pass, so a refusal carries its write's index; ``at(None)`` follows the commit pass,
+        so a commit refusal names its write itself: ``at(j)`` for the lowest ``j`` whose IRI a
+        ``Conflict`` lists, else the index stays ``None``. ``may_read`` and ``readable`` are as in
+        ``create`` and ``remove``.
+
+        Raises:
+            InvalidBody: A body is not valid for its class, or a create names parts, or a replace
+                names a part the aggregate does not store.
+            NotFound: A replaced or deleted aggregate has no graph, or is not of its class.
+            Conflict: (or ``KeyConflict``, ``InUse``, ``Refused``) a version changed, or a guard
+                or rule refuses; nothing changed.
+        """
+        planned: list[_Planned] = []
+        for i, write in enumerate(writes):
+            at(i)
+            planned.append(await self._plan(tenant, write))
+        done: list[PlannedWrite] = []
+        committing = False
+        try:
+            async with (
+                self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session,
+                session.transaction(readable=readable) as t,
+            ):
+                for i, step in enumerate(planned):
+                    at(i)
+                    done.append(await self._apply(session, t, step))
+                at(None)
+                committing = True
+        except Conflict as error:
+            if committing:
+                named = [i for i, step in enumerate(planned) if step.iri in error.iris]
+                if named:
+                    at(named[0])
+            raise
+        return done
+
+    async def _plan(self, tenant: str, write: PlannedWrite) -> "_Planned":
+        """The IRI (minted for a create) and the validated triples of one write (PD-12 step 1)."""
+        cls = self._documents.aggregates[write.planned_rp_path]
+        creating = write.planned_method == WriteMethod.POST
+        iri = write.planned_iri or ""
+        if creating:
+            iri = str(self._iris.mint_aggregate(tenant, iri_type_of(cls), write.planned_rp_path))
+        if write.planned_method == WriteMethod.DELETE:
+            return _Planned(write, iri, cls, [], set())
+        body = (write.planned_body or "").encode()
+        triples, named = await self._triples(tenant, body, JSON, cls, iri, creating=creating)
+        if creating and named:
+            raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
+        return _Planned(write, iri, cls, triples, named)
+
+    async def _apply(self, session: Session, t: "Transaction", step: "_Planned") -> PlannedWrite:
+        """Collect one write in the transaction ``t``; answers it with its IRI and new version."""
+        write, iri = step.write, step.iri
+        version: str | None = None
+        if write.planned_method == WriteMethod.POST:
+            version = await t.add_graph(iri, step.triples)
+        else:
+            found = await session.get_graph(iri)
+            self._require_class(found, iri, step.cls)
+            expected = write.planned_version or ""
+            if write.planned_method == WriteMethod.PUT:
+                self._require_own_parts(found, step.named, iri)
+                kept = self._documents.internal_values(found[0], step.triples)
+                version = await t.replace_graph(iri, [*step.triples, *kept], expected)
+            else:
+                await t.remove(iri, expected)
+        return write.model_copy(update={"planned_iri": iri, "planned_version": version})
+
+    @staticmethod
+    def _require_own_parts(found: Stored, named: set[URIRef], iri: str) -> None:
+        """A body may name only parts the stored aggregate has."""
+        foreign = named - set(found[0].subjects())
+        if foreign:
+            raise InvalidBody(f"{min(foreign)} is not a part of the aggregate {iri}")
 
     async def _triples(
         self,
