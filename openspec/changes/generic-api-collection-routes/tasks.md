@@ -1,4 +1,4 @@
-EPIC: generic-api-collection-routes (proposal.md), issues #494, #486, #488, #487. Decisions: DEC-1 to DEC-11 (proposal.md), PD-1 to PD-15 (design.md); answers in inputs/qa.md (Q-1 to Q-16, decided by the lead for the developer on 2026-11-28, owner away).
+EPIC: generic-api-collection-routes (proposal.md), issues #494, #486, #488, #487. Decisions: DEC-1 to DEC-13 (proposal.md), PD-1 to PD-15 (design.md); answers in inputs/qa.md (Q-1 to Q-16, decided by the lead for the developer on 2026-11-28, owner away).
 
 Every task: the failing test first, in the tier named; narrow checks `uv run pytest <file>` and
 `make lint`; task gate `make test-changed check-quality`; commit body `Refs:
@@ -12,7 +12,9 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   without `hidden_count` fails validation; `AggregateHead(head_iri=…, head_types=[…])` without
   `head_version` fails; `ListRequest()` has `limit == 50`, `offset == 0` typed `int`. Then the
   export of `ReferrerPage` in `rdf_persistence/__init__.py` and the public-surface fixture through
-  its check. Accept: the tests pass; `make check-generated` clean (lead).
+  its check. Lead: `make refresh-snapshot`, `make refresh-surface` and `make refresh-served-golden`
+  for #494's required slots and `ReferrerPage`, reading each diff (RISK-10). Accept: the tests
+  pass; `make check-generated` clean (lead).
 - [ ] 1.2 Clean-up (PD-2, PD-3, PD-5), after 1.1. Layer: services and entrypoints. Unit first:
   `tests/unit/persistence/test_page_request.py` — one parametrized table: no params → 50, 0;
   `limit=2&offset=4` → 2, 4; refused with `BadQuery` carrying the given text: `label=x`, `label~=x`,
@@ -22,7 +24,7 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   removals (`member_query` and `TenantApi.listing` call `page_request`; `Aggregates._require_class`
   uses `serves`). Accept: the tables pass; the existing tests of `test_member_query.py`,
   `test_listing.py`, `test_collection_members_route.py`, the tenants listing and
-  `test_session_heads.py` pass unchanged; `grep -rnE "cast\(int, request|head_types or \[\]|assert
+  `test_session_heads.py` pass unchanged; `grep -rnE "cast\(int, request|cast\(str, member|head_types or \[\]|h\.head_iri and|assert
   (paging|request)\.(limit|offset)" rdf_persistence/` finds nothing.
 - [ ] 1.3 Head check (PD-4), after 1.2. Entrypoints. Unit first, in
   `tests/unit/api/test_collection_members_route.py`: the existing "an `id` under `shelves` holding a
@@ -51,8 +53,12 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   spec scenario of "A collection is deleted with its members on request"; plus `cascade` on
   `books` → 400; `cascade` twice → 400; `cascade=members` without `If-Match` → 428 and nothing
   deleted; a stale `If-Match` → 409 `conflict`; a positive and a negative case for the in-use
-  refusal (the author referred to only by another member of the same shelf → 204). Then
-  `cascade_of`, `DocumentApi(cascades=…)` and the branch in `remove`. Accept: the tests pass, and
+  refusal (the author referred to only by another member of the same shelf → 204); spec scenario
+  "a member the service writes" (a shelf naming an aggregate of a class annotated `rp_writes:
+  service`, in a schema built by the test as `test_route_class.py` does → 400 naming the class,
+  nothing deleted) and its negative (only client-written members → 204); the tenant root's
+  `DocumentApi` built without `cascades` still serves its routes. Then `cascade_of`,
+  `DocumentApi(…, cascades=False)`, the service-written check and the branch in `remove`. Accept: the tests pass, and
   `test_delete_in_use.py` and `test_dependent_delete_route.py` pass unchanged.
 - [ ] 1.7 Integration on Fuseki, after 1.6, `tests/integration/api/test_router.py`: Bob reads
   `a1`'s referrers (b2 hidden, `hidden_count 1`); a cascade refused `in-use` leaves the shelf, the
@@ -61,7 +67,8 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   `features/collection_cascade.feature` of this change verbatim to `tests/feature/`, steps in
   `tests/feature/test_aggregate_referrers.py` and `tests/feature/test_collection_cascade.py`.
   Accept: every scenario passes; each names its spec scenario.
-- [ ] 1.9 Docs (PD-9), in parallel with 1.4–1.8. Accept: `make check-docs` passes.
+- [ ] 1.9 Docs (PD-9: `howto/reverse-references.adoc`, `howto/reference-collections.adoc`,
+  `reference/http-api.adoc`, `user-manual/serve.adoc`), in parallel with 1.4–1.8. Accept: `make check-docs` passes.
 - [ ] 1.10 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
   tester on 1.4 and 1.6), the fix pass, the PR into `develop`.
 
@@ -70,20 +77,24 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
 - [ ] 2.1 Models (PD-10). Lead: `WriteMethod`, `PlannedWrite`, `WriteOperation`, `WriteBatch`,
   `WriteResult`, `WriteBatchResult`, then `make generate`. Builder, unit first,
   `tests/unit/api/test_write_batch.py`: a `WriteBatch` with no operations fails; an operation with
-  method `PATCH` fails; the JSON names are `method`, `rp_path`, `id`, `if_match`, `body`. Then the
-  exports and the public-surface fixture. Accept: the tests pass; `make check-generated` clean.
+  method `PATCH` fails; the JSON names are `method`, `rp_path`, `id`, `if_match`, `body`, read as the attributes `op.method` … `op.body`. Then the exports. Lead:
+  `make refresh-snapshot`, `make refresh-surface` and `make refresh-served-golden`, reading each
+  diff (RISK-10). Accept: the tests pass; `make check-generated` clean.
 - [ ] 2.2 `Aggregates.write_all` (PD-12), after 2.1. Services. Unit first,
   `tests/unit/api/test_write_all.py`, on the fakes: a create, a replace and a delete in one call
   are all stored, one commit, one activity; a replace of a book that is not of `shelves`' class →
   `NotFound` and `at` called with its index, nothing stored; a body invalid in the second write →
   `InvalidBody`, `at(1)`; a commit `Conflict` naming the second IRI → `at(1)` and nothing stored; a
-  `Conflict` naming no planned IRI → `at` not called after the last change. Then `write_all` and
+  `Conflict` naming no planned IRI → the last call of `at` is `at(None)`; in
+  `test_transactions_route.py` (2.3) the same refusal through the route has no `Operation-Index`
+  header. Then `write_all` (`at: Callable[[int | None], None]`) and
   the private foreign-parts method `replace` shares. Accept: the tests pass; the tests of
   `Aggregates.create`/`replace`/`remove` pass unchanged.
 - [ ] 2.3 Handler and header (PD-11, PD-13), after 2.2. Entrypoints. Unit first,
   `tests/unit/api/test_transactions_route.py`, on the toy service: one test per spec scenario of
   "Several aggregates are written in one transaction" except the contract, the cycle one with
-  nesting shelves; plus each batch row of the error matrix not covered by a scenario (415, empty
+  nesting shelves, "unlink and delete in one batch" and "unlink, then delete" with a shelf naming
+  an author; plus each batch row of the error matrix not covered by a scenario (415, empty
   list, unknown `rp_path`, a service-written class, `POST` with an `id`, `DELETE` with a body, an id
   the policy does not mint, a missing `if_match` → 428 with its index, a caller without tenant
   `read` → 404 with no header); and `tests/unit/api/test_problems.py`: the header is absent on a
@@ -100,7 +111,8 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
 - [ ] 2.6 Integration on Fuseki, after 2.3, `tests/integration/api/test_router.py`: the move
   succeeds; a stale second operation leaves both shelves' graphs as they were. Accept:
   `make test-containers` passes them.
-- [ ] 2.7 Docs (PD-15), in parallel with 2.3–2.6. Accept: `make check-docs` passes.
+- [ ] 2.7 Docs (PD-15: `user-manual/serve.adoc`, `reference/http-api.adoc`,
+  `user-manual/store-and-read.adoc`), in parallel with 2.3–2.6. Accept: `make check-docs` passes.
 - [ ] 2.8 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
   tester on 2.3), the fix pass, the PR; acceptance by the developer; archive after the last PR.
 

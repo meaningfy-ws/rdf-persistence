@@ -117,6 +117,20 @@ the evidence named; each is to be revisited at sign-off.
   conditional (its DEC-7).
 - **DEC-11 #493 and #489 are out.** Left open with their triggers (a measured slow members page;
   rule operators, low priority for the consumer).
+- **DEC-12 Unlink and delete stay two requests (gate run 1, gap 2).** Decided by the lead for the
+  developer on 2026-11-29 (owner away); revisit at sign-off. A batch that drops a link to an
+  aggregate of a refusing class and deletes that aggregate answers 409 `in-use`: the in-use guard
+  reads stored data (`referrer_guards` excludes only removed graphs). "Remove from holders and
+  delete" is the batch of unlinks, then the plain DELETE; if the DELETE fails, the item is held by
+  no one and still exists, a safe state the client retries. Evidence: `session.py`
+  `referrer_guards`; the consumer's refusing collection class. Rejected here: making the in-use
+  guard see the batch's pending writes (a no-go with its trigger, for a follow-up issue).
+- **DEC-13 A cascade over service-written members is refused (gate run 1, gap 5).** Decided by the
+  lead for the developer on 2026-11-29 (owner away); revisit at sign-off. A `?cascade=members`
+  whose members include an aggregate of a service-written class (`rp_writes: service` or a stored
+  file) answers `400 bad-query` naming the class, before anything is deleted: no generic route
+  deletes such a class, and the batch refuses it too (DEC-9). Rejected: accepting it as DEC-7 does
+  for blobs.
 
 ## Rabbit-holes
 
@@ -139,6 +153,10 @@ the evidence named; each is to be revisited at sign-off.
 - No batch on the tenant root, no JSON-LD operation bodies, no documents in the batch answer, no
   reads inside a batch, no batch across tenants.
 - No change to `Collaboration.referrers`, `delete_cascade`, `Session.transaction` or the walk.
+- No in-use guard that sees a batch's pending writes (DEC-12). Trigger: a consumer needs
+  remove-and-delete atomically; then a follow-up issue.
+- No operation in a batch that names the IRI another operation of the same batch creates (it is
+  minted while the batch is written).
 - #497 (typed member items), #493 (one query per members page), #489 (rule operators): out.
 - No consumer terms in the toolkit, its tests or its docs.
 
@@ -159,8 +177,9 @@ the evidence named; each is to be revisited at sign-off.
 - The OpenAPI document: the three routes, their parameters, bodies and answers.
 - `rdf_persistence` exports `ReferrerPage`, `WriteBatch`, `WriteOperation`, `WriteBatchResult`,
   `WriteResult`.
-- Docs: `howto/reference-collections.adoc` (cascade), a how-to section on referrers and on batch
-  writes, `reference/http-api.adoc` rows.
+- Docs: `howto/reverse-references.adoc` (referrers over HTTP), `howto/reference-collections.adoc`
+  (cascade), `user-manual/serve.adoc` (routes, batch writes), `user-manual/store-and-read.adoc`
+  (an xref), `reference/http-api.adoc` (routes, header, bodies).
 
 ## Capabilities
 

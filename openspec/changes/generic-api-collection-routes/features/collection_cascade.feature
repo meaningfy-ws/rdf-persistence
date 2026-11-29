@@ -41,6 +41,13 @@ Feature: A collection is deleted together with its members
     Then the answer is forbidden
     And the shelf "s" and the books "b1" and "b2" are still stored
 
+  # spec scenario: a member the service writes
+  Scenario: A member only the service writes stops everything
+    Given the shelf "s" also holds a record that only the service writes
+    When Ada deletes the shelf "s" with its members at its current version
+    Then the answer is a bad query naming the record's class
+    And the shelf "s" and the books "b1" and "b2" are still stored
+
   # spec scenario: an unknown cascade; error matrix rows for the version
   Scenario Outline: A delete with members that is not well asked deletes nothing
     When Ada deletes <target> with <request>

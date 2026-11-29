@@ -48,8 +48,10 @@ router SHALL take `cascade=members` on `DELETE /{tenant_segment}/{t}/{rp_path}/{
 and its members as `Collaboration.delete_cascade` does, all or nothing, and answer 204. When a
 member is referred to from outside the cascade by a class that refuses deletion while referenced,
 it SHALL answer 409 `in-use` as the plain delete's problem, and delete nothing; when the caller may
-not delete a member, 403, and delete nothing. `cascade` with any other value, given more than
-once, or on a class that is no collection SHALL answer `400 bad-query`. A `DELETE` without `cascade`
+not delete a member, 403, and delete nothing. When a member is of a class written by the service
+(`rp_writes: service`, or a stored file), it SHALL answer `400 bad-query` naming the class, and
+delete nothing. `cascade` with any other value, given more than once, or on a class that is no
+collection SHALL answer `400 bad-query`. A `DELETE` without `cascade`
 SHALL keep the members, as before. The OpenAPI document SHALL show the parameter on the delete
 route of every collection class.
 
@@ -67,6 +69,11 @@ route of every collection class.
 - **GIVEN** a shelf naming two books, and a caller who may delete the shelf and the first book only
 - **WHEN** the caller deletes the shelf with `cascade=members`
 - **THEN** the answer is 403 and nothing is deleted
+
+#### Scenario: a member the service writes
+- **GIVEN** a shelf naming a book and an aggregate of a class written by the service
+- **WHEN** the caller deletes the shelf with `cascade=members`
+- **THEN** the answer is 400 `bad-query` naming that class, and nothing is deleted
 
 #### Scenario: an unknown cascade
 - **WHEN** a caller deletes a shelf with `cascade=all`
@@ -91,7 +98,11 @@ On a refusal it SHALL write nothing and answer the problem the operation's own r
 with an `Operation-Index` header holding the operation's 0-based position when the refusal belongs
 to one operation. An aggregate named by two operations, an `rp_path` not served or written by the
 service, or a body that is not a valid batch SHALL answer 422 `invalid-body`; more than `max_roots`
-operations SHALL answer 413 `payload-too-large`. The OpenAPI document SHALL show the route, its body
+operations SHALL answer 413 `payload-too-large`. No operation can name the IRI another operation of
+the same batch creates: that IRI is minted while the batch is written. The in-use guard reads the
+stored data, not the batch: a batch that drops the last link to an aggregate of a class that refuses
+deletion while referenced and deletes that aggregate SHALL answer 409 `in-use` and write nothing;
+the client sends the unlinks, then the delete. The OpenAPI document SHALL show the route, its body
 and its answers.
 
 #### Scenario: a book moves between two shelves
@@ -123,6 +134,17 @@ and its answers.
 #### Scenario: one aggregate twice
 - **WHEN** a caller sends a batch replacing shelf `a` twice
 - **THEN** the answer is 422 `invalid-body` with `Operation-Index` 1, and `a` is unchanged
+
+#### Scenario: unlink and delete in one batch
+- **GIVEN** a shelf `h` naming an author that nothing else refers to, `Author` refusing deletion
+  while referenced
+- **WHEN** a caller sends one batch replacing `h` to name none, then deleting the author
+- **THEN** the answer is 409 `in-use` naming `h`, and `h` and the author are unchanged
+
+#### Scenario: unlink, then delete
+- **GIVEN** the same shelf and author
+- **WHEN** the caller sends the replace of `h` as one request, then the author's delete
+- **THEN** both succeed and the author is gone
 
 #### Scenario: too many operations
 - **WHEN** a caller sends one more operation than `max_roots`

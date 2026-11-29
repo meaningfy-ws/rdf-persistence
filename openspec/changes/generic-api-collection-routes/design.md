@@ -3,9 +3,9 @@
 
 # Design: generic-api-collection-routes
 
-> Derives from: EPIC `generic-api-collection-routes` (proposal.md), DEC-1 to DEC-11; issues #494,
+> Derives from: EPIC `generic-api-collection-routes` (proposal.md), DEC-1 to DEC-13; issues #494,
 > #486, #488, #487. Every DEC and PD here was decided by the lead for the developer on 2026-11-28
-> (owner away); revisit at sign-off.
+> (DEC-12, DEC-13 on 2026-11-29, after gate run 1) (owner away); revisit at sign-off.
 
 ## Context
 
@@ -81,7 +81,10 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
 **How the work succeeds, fails and is checked (R-0003)**
 - Succeeds when: every scenario of the spec delta passes on the fakes (unit and feature tiers);
   the referrers read, the cascade and a refused batch pass on Fuseki; the contract test passes
-  with the new operations; the goldens change only by the new routes and models; the existing
+  with the new operations; the goldens (served OpenAPI and TypeScript), `openapi-components.json`,
+  the model-shape snapshot (`tests/fixtures/model-shape.yaml`) and `public-surface.json` change
+  only by the new routes and models and by #494's required slots (`required: [limit, offset]` on
+  `ListRequest`, non-optional `AggregateHead.head_*`); the existing
   suite passes unchanged after #494 (no behaviour change); `grep` finds no `cast(int, request`,
   `head_types or []`, `assert paging.limit`, `assert request.limit` in `rdf_persistence/`.
 - Fails when: a referrer the caller may not read is named, or `hidden_count` changes with `limit`;
@@ -117,8 +120,10 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
   session.heads([iri])`; no head, or `not documents.serves(self._cls, heads[0].head_types)`:
   `NotFound(f"no {self._cls.name} {iri}")`. Used by `members` (replacing its inline check) and
   `referrers`.
-- **PD-5 Clean-up list (#494).** Remove: in `router.py` the two `cast`s (and the `cast` import if
-  unused), the `URIRef(t)` set and `head_types or []` in `members`; the `TenantApi.listing` asserts
+- **PD-5 Clean-up list (#494).** Remove: in `router.py` the two `cast(int, …)`s in `member_query`,
+  `cast(str, member.head_iri)` in `members` (and the `cast` import if unused), the `URIRef(t)` set
+  and `head_types or []` in `members`; in `session.py` `_refusing_among` the `h.head_iri and`
+  test and its `head_types or []`; the `TenantApi.listing` asserts
   (through PD-2); the `Listings.plan` asserts in `listing.py`; every `head_types or []` in F-2's
   files (now `head_types`). `str(h.head_iri)` wrappers stay (no behaviour; out of scope).
   Behaviour-preserving: existing tests stay as they are; new tests only for PD-2, PD-3, PD-4.
@@ -135,26 +140,38 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
   path `f"{member}/referrers"`, GET, dependency `may_read`.
 - **PD-7 The cascade (DEC-6)** in `DocumentApi.remove`: `cascade = cascade_of(params)`
   (`router.py`, beside `member_query`): absent → `False`; exactly one value `members` → `True`;
-  else `BadQuery("cascade is members")`. `DocumentApi` gets `cascades: bool`
-  (`cls.name in collection_classes(kit.view).values()`, computed once in `add_aggregate_routes`);
+  else `BadQuery("cascade is members")`. `DocumentApi(kit, cls, *, cascades: bool = False)`: the
+  default keeps `TenantApi`'s `DocumentApi(kit, kit.documents.tenant_root)` as it is;
+  `add_aggregate_routes` passes `cls.name in collection_classes(kit.view).values()`, computed once;
   `cascade` on a class without it → `BadQuery("only a collection deletes its members")`. The parse
   runs before `matched_version`, so a bad query is 400 even without `If-Match`. With `cascade`:
-  `expected = await matched_version(…)`; `async with kit.collaboration(checked) as c: await
-  c.delete_cascade(iri, expected)`; 204. Without: today's path, unchanged. `delete_cascade` checks
-  `delete` on the collection again and on each member (F-5).
+  `expected = await matched_version(…)`; `async with kit.collaboration(checked) as c:` first the
+  service-written check (DEC-13): `listed = await c.members(iri)` (shallow, as the cascade),
+  `heads = await c.session.heads(listed.member_iris or [])`; for each head,
+  `item_cls = kit.documents.served_class(head.head_types)`; one with
+  `is_service_written(kit.view, item_cls, stored_file=stored_file_class(kit.view))` →
+  `BadQuery(f"a cascade deletes no {item_cls.name}: it is written by the service")`, nothing
+  deleted; then `await c.delete_cascade(iri, expected)`; 204. A member the caller may not read is
+  not in `listed`; `delete_cascade` refuses it with 403 when the caller may not delete it either.
+  Without `cascade`: today's path, unchanged. `delete_cascade` checks `delete` on the collection
+  again and on each member (F-5).
 - **PD-8 OpenAPI, stage 1.** `AggregateOpenApi.referrers()`: summary `f"List what refers to a
   {cls.name}"`, parameters `_PAGING`, 200 JSON `_ref("ReferrerPage")`, problems
   `(*_READS, BAD_QUERY)`. `AggregateOpenApi.remove()` for a collection class adds the query
   parameter `cascade` (`Schema(type="string", enum=["members"])`, "Also delete the members it names
   or its rule selects, all or nothing; the members of the collections among them stay") and the
-  problems `BAD_QUERY`, `PAYLOAD_TOO_LARGE`, and `IN_USE` when `refusing_classes(view)` is not
-  empty (a member may refuse when the collection class does not). `component_roots` always adds
+  problems `BAD_QUERY`; `PAYLOAD_TOO_LARGE` when not already in `cascading` (a whole adds it);
+  and `IN_USE` when `refusing_classes(view)` is not empty and it is not already in `refused` (a
+  member may refuse when the collection class does not). No problem is listed twice. `component_roots` always adds
   `ReferrerPage` (every schema has an aggregate class). Goldens: `make refresh-served-golden`.
-- **PD-9 Docs, stage 1.** `howto/reference-collections.adoc` gains *Delete a collection with its
-  members* (the flag, all or nothing, not deep, 409 and 403, blobs left for the sweep, DEC-7). The
-  how-to page that documents `Collaboration.referrers` (found with `grep -rl referrers
-  docs/modules/ROOT/pages/howto`) gains *Read the referrers over HTTP* (route, paging, counts, no
-  label). `reference/http-api.adoc`: two rows. No new page, so `questions.adoc` is unchanged.
+- **PD-9 Docs, stage 1** (paths under `docs/modules/ROOT/pages/`).
+  `howto/reverse-references.adoc`: a new `[#over-http]` `== Read the referrers over HTTP` before
+  `== Errors` (route, paging, counts, no label); its *Limits* item *No paging yet* reworded (the
+  HTTP route pages, the Python call does not). `howto/reference-collections.adoc` `== Delete a
+  collection` gains `[#cascade-over-http]` `=== Delete with its members over HTTP` (the flag, all or
+  nothing, not deep, 409 and 403, service-written members refused (DEC-13), blobs left for the
+  sweep (DEC-7)). Rows in `reference/http-api.adoc` `== The routes` and `user-manual/serve.adoc`
+  `== The routes`. No new page, so `questions.adoc` is unchanged.
 
 ### Stage 2
 
@@ -170,8 +187,12 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
     `Any`); `WriteBatch` (`operations`: multivalued, `inlined_as_list`, required,
     `minimum_cardinality: 1`); `WriteResult` (`result_status`, `result_iri`, `result_rp_path`,
     `result_id` required, `result_version` optional); `WriteBatchResult` (`results`, required).
-    JSON names follow `Problem`'s pattern (aliases without the prefix): `method`, `rp_path`, `id`,
-    `if_match`, `body`; `status`, `iri`, `rp_path`, `id`, `version`.
+    Each slot carries a slot-level `alias:` in the `slots:` block, as `problem_type` does
+    (`alias: type`): `method`, `rp_path`, `id`, `if_match`, `body`; `status`, `iri`, `rp_path`, `id`,
+    `version`. The generated attribute is the alias (as `Problem.type`), so code reads `op.method`,
+    `op.rp_path`, `op.id`, `op.if_match`, `op.body` and builds `WriteResult(status=…, iri=…,
+    rp_path=…, id=…, version=…)`. Two classes share `rp_path` and `id` as JSON names; each keeps its
+    own prefixed slot (`operation_rp_path`, `result_rp_path`) with the same alias.
   Exports: `WriteBatch`, `WriteOperation`, `WriteResult`, `WriteBatchResult`.
 - **PD-11 The handler, `TenantApi.transactions(request, caller, access)`**, route
   `POST /{tenant_segment}/{t}/rp-transactions`, dependency `gate.tenant(Action.READ)`, registered
@@ -198,7 +219,8 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
   4. `del request.state.operation_index` (a commit refusal names its own, PD-12).
   5. `async with kit.collaboration(gate.authorised(caller, access, tenant)) as c:` `done = await
      kit.aggregates.write_all(tenant, principal, planned, at=mark, may_read=kit.readable_by(caller,
-     access), readable=c.readable_referrers)`, `mark(i)` setting `request.state.operation_index`.
+     access), readable=c.readable_referrers)`, `mark(i)` setting `request.state.operation_index`
+     and `mark(None)` deleting it.
   6. `model_response(WriteBatchResult(results=[WriteResult(status 201/200/204, iri, rp_path,
      id = the IRI's last segment, version) …]))`, 200.
 - **PD-12 `Aggregates.write_all(tenant, principal, writes, *, at, may_read, readable) ->
@@ -206,16 +228,22 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
   (minted for creates) and `planned_version` the new version (`None` for a delete):
   1. For each write `i`: `at(i)`; a create mints `iri = self._iris.mint_aggregate(…)`; a create or
      a replace parses `triples, named = await self._triples(tenant, body.encode(), JSON, cls, iri,
-     creating=…)` (422 as the single routes); a create naming parts → `InvalidBody`.
+     creating=…)` (422 as the single routes); a create naming parts → `InvalidBody`. No operation
+     can name the IRI another operation of the batch creates: it is minted here, after the client
+     wrote every body; a body naming an IRI not yet stored is checked as the single routes check it.
   2. One `tenant_session(tenant, principal, may_read=may_read)` and one `session.transaction(
      readable=readable)`; for each write `i`, `at(i)`, then: create → `version = await
      t.add_graph(iri, triples)`; replace → `found = await session.get_graph(iri)`,
      `self._require_class(found, iri, cls)`, the foreign-parts check, `kept =
      documents.internal_values(found[0], triples)`, `version = await t.replace_graph(iri,
      [*triples, *kept], expected)`; delete → `get_graph`, `_require_class`, `await t.remove(iri,
-     expected)`. Guards run here (F-7), so a guard's refusal carries its operation's index.
+     expected)`. Guards run here (F-7), so a guard's refusal carries its operation's index. After
+     the loop, before the block exits, `at(None)`: a commit refusal names its operation itself.
   3. The block's clean exit commits. A `Conflict` (or a subclass: `InUse`, `KeyConflict`) raised by
-     the commit: `at(j)` for the lowest `j` whose IRI is in `error.iris`, if any; re-raise.
+     the commit: `at(j)` for the lowest `j` whose IRI is in `error.iris`, if any (else the index
+     stays `None` and no header is sent); re-raise.
+  `at: Callable[[int | None], None]`; the handler's `mark(None)` deletes
+  `request.state.operation_index`.
   The parts `create`/`replace`/`remove` share with it (`_triples`, `_require_class`, the
   foreign-parts check, `internal_values`) are called, not copied; the foreign-parts check becomes
   a private method both use.
@@ -228,10 +256,15 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
   `(*_AUTHENTICATED, *_IN_A_TENANT, CONFLICT, KEY_CONFLICT, REFUSED, PRECONDITION_REQUIRED, *_BODY)`
   plus `IN_USE` when the schema has a refusing class; the problem responses declare the
   `Operation-Index` header. `TOOLKIT_BODIES` gains the four batch models.
-- **PD-15 Docs, stage 2.** The how-to page on the generic routes' writes (found under `howto/` by
-  `grep -rl If-Match`) gains *Write several aggregates at once*: body, checks, all or nothing,
-  the header, the limits, one activity per batch, guards see the whole batch (the cycle example);
-  `reference/http-api.adoc` one row.
+- **PD-15 Docs, stage 2** (paths under `docs/modules/ROOT/pages/`). `user-manual/serve.adoc`: a new
+  `[#transactions]` `=== Write several aggregates at once` before `[#etag-proxy]`: body, checks,
+  all or nothing, the header, the limits, one activity per batch, the toolkit's guards see the
+  whole batch (the cycle example) but the in-use guard and a consumer rule read stored data, so
+  "remove from holders and delete" is a batch of unlinks then the DELETE (DEC-12); no operation
+  names another's new IRI; a retried batch of creates creates again. `reference/http-api.adoc`: a
+  row in `== The routes`, an `Operation-Index` row in `== The headers`, a `WriteBatch` row in
+  `== Bodies`. `user-manual/store-and-read.adoc` `== Save several aggregates at once`: an xref to
+  `serve.adoc#transactions`.
 
 ## Algorithm / approach
 
@@ -252,6 +285,7 @@ Worked examples on the toy schema, tenant `t`, Ada may do everything, Bob is a r
 - Shelf `s2` naming author `a1`, and `b9` (not in `s2`) `written_by a1`: the cascade → 409 `in-use`,
   `referrers` = b9 (`written_by`); nothing deleted.
 - Bob may delete `s` and `b1`, not `b2` → 403; nothing deleted.
+- A shelf naming an aggregate of a service-written class → 400 `bad-query` naming the class.
 - `?cascade=all` → 400; `DELETE /libraries/t/books/b1?cascade=members` → 400; no `If-Match` → 428;
   a stale one → 409 `conflict`. Without `cascade` → 204, `b1` and `b2` stay.
 
@@ -272,6 +306,9 @@ POST /libraries/t/rp-transactions
 - Nesting shelves `x`, `y`: `PUT x` naming `y`, `PUT y` naming `x` → the second operation's cycle
   guard sees `x` as collected (F-7): 422, `Operation-Index: 1`.
 - 501 operations with `max_roots` 500 → 413, no header.
+- Shelf `h` naming author `a1` (`Author` refuses deletion while referenced), nothing else holding
+  `a1`: one batch `PUT h` naming none, then `DELETE a1` → 409 `in-use` naming `h`; nothing written
+  (DEC-12). The client sends the `PUT`, then the `DELETE`.
 
 **Idempotency.** The referrers route is a read. A cascade or a batch is guarded by versions: a
 retry after success fails with 409 (stale) or 404, never writes twice; a retry after a refusal is
@@ -324,6 +361,10 @@ creates again (as a single `POST`); the how-to says so.
 | Batch: a version changed between plan and commit | commit guard → `Conflict.iris` | 409 with the lowest matching index |
 | Batch: a key clash between two operations or with a stored aggregate | commit → `KeyConflict` | 409 `key-conflict` with the index when `iris` matches |
 | Batch: delete of a referenced aggregate of a refusing class | commit → `InUse` | 409 `in-use` naming readable referrers, index of the delete |
+| Batch: a `PUT` drops the link to a refusing-class aggregate and a `DELETE` of it in the same batch | the in-use guard reads stored data (`referrer_guards`) | 409 `in-use` naming the holder, `Operation-Index` of the delete when `iris` names it, nothing written; the client sends the unlinks, then the DELETE (DEC-12, RISK-11) |
+| Batch: a commit refusal naming no planned IRI (a relied-on graph, a key holder) | `at(None)` after the loop (PD-12) | the problem without `Operation-Index` |
+| Batch: a body names the IRI another operation creates | the IRI is minted in `write_all` | checked as a reference to an aggregate not yet stored, as the single routes check it |
+| Cascade: a member of a service-written class | PD-7 check before `delete_cascade` | 400 `bad-query` naming the class, nothing deleted (DEC-13) |
 | Batch: the store drops the connection mid-request | store adapter | 503 `unavailable`; the update is one request, so all or nothing; the client re-reads |
 | Batch: a lost answer after a commit, then a retry | versions | replaces/deletes 409 or 404; creates are made again (documented) |
 | Tenant database gone (any route) | the session | `DatabaseGone` → 404, as every route |
@@ -359,8 +400,16 @@ hurt, what we do.
   now fail validation; grep finds no such caller in `rdf_persistence/` or `tests/` (F-1). A consumer
   constructing `AggregateHead` without all slots breaks: none is documented as public; the public
   surface check (task 1.1) shows whether it is exported. Mitigation: the full suite at stage 1.
-- **RISK-10 Goldens change** (certain, none if deliberate). The lead reads the diff: only the new
-  routes and models (tasks 1.5, 2.4).
+- **RISK-10 Goldens and snapshots change** (certain, none if deliberate). Stage 1: the served
+  OpenAPI and TypeScript goldens, `openapi-components.json`, `tests/fixtures/model-shape.yaml` and
+  `public-surface.json` change by `ReferrerPage`, the two routes, the `cascade` parameter and
+  #494's required slots (no consumer TypeScript uses `ListRequest` or `AggregateHead`); stage 2 by
+  the batch models and route. The lead refreshes them with `make refresh-snapshot`,
+  `make refresh-surface` and `make refresh-served-golden` (tasks 1.1, 1.5, 2.1, 2.4) and reads each
+  diff; any other change in them is a finding.
+- **RISK-11 Remove from holders and delete is not one batch** (certain when the class refuses,
+  impact low: a safe intermediate state). Accepted (DEC-12): the unlinks go in one batch, then the
+  DELETE; a failed DELETE leaves the item held by no one and still stored, and the client retries.
 
 ## Test design
 

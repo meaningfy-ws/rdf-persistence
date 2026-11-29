@@ -48,6 +48,16 @@ Feature: Several aggregates are written at once, or not at all
     Then the answer is an invalid body for change 1
     And the shelf "a" holds the book "b1"
 
+  # spec scenarios: unlink and delete in one batch; unlink, then delete
+  Scenario: Removing from holders and deleting is two steps
+    Given the shelf "h" holds the author "a1", which nothing else refers to
+    When Ada sends together: shelf "h" now holds nothing, then delete the author "a1"
+    Then the answer is in use, naming the shelf "h"
+    And the shelf "h" holds the author "a1"
+    When Ada changes the shelf "h" to hold nothing
+    And Ada deletes the author "a1"
+    Then the author "a1" is gone
+
   # spec scenario: too many operations
   Scenario: Too many changes at once are refused whole
     Given a transaction takes at most 2 changes
