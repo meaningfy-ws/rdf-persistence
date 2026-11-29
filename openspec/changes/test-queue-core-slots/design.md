@@ -72,12 +72,14 @@ run `S − 4` = 13.
   `could not reap <name or "stacks">: <reason>`, skip, never fail the session.
 - **PD-8 Makefile** (DEC-3). Non-CI branch: `export TEST_QUEUE_SLOTS = $(PYTEST_N)`;
   `test-containers: export TEST_QUEUE_SLOTS = 2`, `test-containers: export TEST_QUEUE_MB = 3072`
-  (as `test-seed`'s export, `:295`); recipe lines unchanged.
+  (as `test-seed`'s export, `:295`); recipe lines unchanged. Changed by D-9 (F-1: `PYTEST_N=0`
+  holds 1 slot), D-7 and D-12 (the container lane: `-n @workers`, `TEST_QUEUE_SLOTS` a range).
 - **PD-9 Container memory counted twice, on purpose** (DEC-4). Once a stack is up, `MemAvailable`
   has lost it and its `TEST_QUEUE_MB` is still subtracted: at most 3072 MB per live container run,
   2 workers at 1536 MB. Kept as headroom: the stack grows during the run (Fuseki's heap), and
   `earlyoom` kills pytest first. DEC-4's rejected option would count `S − 2` workers twice
-  (23 GB on 20 cores).
+  (23 GB on 20 cores). With D-12 the container lane's workers are also capped by
+  `PYTEST_WORKER_MB = 3072` each (a worker and its stack), and its record still reserves 3072 MB.
 
 ## Anti-patterns
 
@@ -178,7 +180,8 @@ the unit lane (`make test-unit`, `test-fast`).
 - **D-7 The container lane runs on workers** (developer, 2026-11-29: "include also that
   parallelisation of containers test"; lifts the no-go "no change to what the lanes run" for this
   lane only). Measured on `develop`: 391 tests, 591 s, all of it serial test time, about half a
-  core used. `make test-containers` runs `-n $(CONTAINERS_N)` (default 4) with `--dist
+  core used. `make test-containers` runs `-n $(CONTAINERS_N)` (default 4; 2 by D-11; a range by
+  D-12) with `--dist
   loadgroup`; each worker is a pytest session and brings up its own stack (session fixtures; the
   PD-7 name carries the worker's pid, so stacks never collide and the reaper cleans a dead
   worker's). The lane holds `CONTAINERS_N` slots and reserves `CONTAINERS_N × 3072` MB (PD-8
@@ -204,6 +207,11 @@ the unit lane (`make test-unit`, `test-fast`).
   never waits behind a lane (the original OPEN-4 sizing, and the success measure's `S − 4`
   stands); `CONTAINERS_N=4` remains for a quiet machine. D-7's "default 4" changes to 2.
 
+- **D-13 The checker's five findings are fixed now** (all text drift, no code defect): F1 the
+  spec delta's container slots, F4 "gate" for the folder lock and the stack name's parts, F5 the
+  durations row (D-12's builder, who owns those files); F2 and F3 in this PLAN (the lead): the
+  "default 4" and reaper-path notes, and task 1.6 gains D-1's reset step. The 2-to-6 lane gets
+  its own run in D-12's task.
 - **D-12 A ranged demand sizes the container lane at start** (developer, 2026-11-29: "can we
   make this more dynamic?", on D-11's fixed 2). `TEST_QUEUE_SLOTS` also takes `<min>-<max>`
   (`1 <= min <= max`); with `@workers` in the command such a run is *ranged*: at one attempt it

@@ -30,7 +30,7 @@ No task edits an `rp-manifest.json` input, so no `make generate`. A builder test
 - [x] 1.3 Makefile knobs (PD-8, DEC-3), unit, `tests/unit/tooling/test_lanes.py`: TC-9 first,
   failing; then the three exports. Accept: TC-9 and the existing `QUEUED_LANES` tests green.
 - [x] 1.4 Stack name and reaper (PD-7, DEC-6), unit,
-  `rdf_persistence/testkit/containers/reaper.py` and `fixtures.py:92-96`: TC-7, TC-8 first,
+  `rdf_persistence/testkit/reaper.py` (D-4; planned under `containers/`) and `fixtures.py:92-96`: TC-7, TC-8 first,
   failing; then `stack_name` (boot id and PID-namespace inode, PD-7), `parse`, `dead`, `reap`
   (`timeout=30` on every call; docker absent, a timeout or a failure warns and skips), and the
   call in `_compose_project`. Assumption to verify here, by hand on a throwaway project, recorded
@@ -44,13 +44,14 @@ No task edits an `rp-manifest.json` input, so no `make generate`. A builder test
   lanes queue behind one lock" → "share the machine's core slots"). Gate: `make check-docs`.
 - [x] 1.7 Container lane on workers (D-7), `Makefile`, `tests/unit/tooling/test_lanes.py`, the
   container tests that fail under workers: the lane test first, failing; then `-n
-  $(CONTAINERS_N)` (default 4), `--dist loadgroup`, slots and MB from `CONTAINERS_N`; run the
+  $(CONTAINERS_N)` (default 4; then 2 by D-11, a 2-to-6 range by D-12), `--dist loadgroup`, slots and MB from `CONTAINERS_N`; run the
   lane until green, grouping (never skipping) what needs a stack to itself; docs line in
   `develop/testing.adoc` and the durations table. Accept: `make test-containers` green with 4
   workers, wall time recorded, no `rp-test-*` stack left.
 - [ ] 1.6 Acceptance (TC-10, the lead, after merge): run the three scenarios of
   `features/test_queue_core_slots.feature` (`@manual`) on this machine and record each outcome
-  in `evidence/acceptance.md`.
+  in `evidence/acceptance.md`. First D-1's reset: once no old-version run is live, remove
+  `~/.cache/meaningfy/pytest.lock` and every old-style `rp-test-<8 hex>` stack by hand.
 
 ## 2. Follow-up outside this repository (named, not planned)
 
