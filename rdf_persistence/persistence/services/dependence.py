@@ -3,7 +3,7 @@ and the no-late-part guard (dependent-aggregates PD-3, PD-6, PD-7).
 
 A part is an aggregate with a pointer to its whole (``DependenceLink``). Nothing here reads or
 writes a store: each function returns text filled with ``term``s, or a value parsed from a
-solution; ``Transaction`` and ``Session`` own the calls, as they do for ``referrers``. A guard's
+solution; ``Cascade`` runs the queries, through the callables it is given. A guard's
 variables end in its index ``n`` in the request, so several guards never join.
 """
 
@@ -71,7 +71,7 @@ SELECT DISTINCT ?whole WHERE {
 """
 
 
-def pointer_of(part: str, triples: Iterable[Triple], link: DependenceLink) -> URIRef:
+def pointed_whole(part: str, triples: Iterable[Triple], link: DependenceLink) -> URIRef:
     """The whole the part ``part`` points to, read from its ``triples`` (PD-3).
 
     Raises:
@@ -149,13 +149,6 @@ def discovered(row: ResultRow) -> tuple[str, str, str, str]:
 def whole_ask(whole_graph: URIRef, whole: URIRef, link: DependenceLink) -> str:
     """The question whether ``whole`` exists and is of a whole class now: the guard as an ``ASK``."""
     return fill("ASK { $guard }", guard=whole_guard(whole_graph, whole, link, 0))
-
-
-def no_late_part_ask(
-    root: URIRef, removed: Iterable[URIRef], links: Sequence[DependenceLink], registry: URIRef
-) -> str:
-    """The question whether no part of ``root`` outside ``removed`` is stored now (true: none)."""
-    return fill("ASK { $guard }", guard=no_late_part_guard([root], removed, links, registry, 0))
 
 
 def late_part_roots_query(

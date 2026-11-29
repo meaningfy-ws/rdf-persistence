@@ -16,7 +16,6 @@ from linkml_runtime.linkml_model import (
     SchemaDefinition,
 )
 
-from rdf_persistence.core.domain.generated.rp_core import ModuleKind, RpAnnotation
 from rdf_persistence_generation.config import ROLES_SUFFIX
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
@@ -50,6 +49,7 @@ from rdf_persistence_generation.uml.context import (
     path_of,
 )
 from rdf_persistence_generation.uml.conventions import convention_lines, missing_notes
+from rdf_persistence_generation.uml.ea_terms import DOMAIN, MODULE_KIND
 from rdf_persistence_generation.uml.links import link_usages, tree_parts
 from rdf_persistence_generation.uml.mixins import check_default_mixins
 from rdf_persistence_generation.uml.modules import (
@@ -79,8 +79,6 @@ from rdf_persistence_generation.uml.workflows import workflow_entries, workflow_
 LINKML_TYPES: Final = "linkml:types"
 LINKML_PREFIX: Final = ("linkml", "https://w3id.org/linkml/")
 ANNOTATIONS_IMPORT: Final = "rdf_persistence/model/rp_annotations"
-MODULE_KIND: Final = RpAnnotation.MODULE_KIND.value
-DOMAIN: Final = ModuleKind.DOMAIN.value
 DEFAULT_RANGE: Final = "string"
 
 
@@ -116,15 +114,17 @@ def _generated(ctx: Context) -> list[UmlElement]:
 
 def _usages(
     ctx: Context, model: UmlModel, elements: list[UmlElement], aggregates: UmlAggregates
-) -> list[Usage]:
+) -> tuple[list[Usage], dict[int, str]]:
+    """The slots, and the pointer slot of each dependent root (PD-7)."""
     usages = [
         usage
         for element in elements
         if not element.is_enum
         for usage in attribute_usages(ctx, element)
     ]
-    usages.extend(link_usages(ctx, model, aggregates))
-    return usages
+    links = link_usages(ctx, model, aggregates)
+    usages.extend(links.usages)
+    return usages, links.pointers
 
 
 def _references(
@@ -264,7 +264,7 @@ def _adopt(
 
 def _build(
     ctx: Context, model: UmlModel
-) -> tuple[list[UmlElement], list[Usage], dict[int, str], UmlAggregates]:
+) -> tuple[list[UmlElement], list[Usage], dict[int, str], UmlAggregates, dict[int, str]]:
     """The classes, the composition tree and the slots, in the order of design.md's Algorithm (PD-19)."""
     collect_elements(ctx, model)
     parent_of = parents(ctx, model)
@@ -281,7 +281,8 @@ def _build(
     )
     _adopt(ctx, found, kinds, parent_of)
     elements = _generated(ctx)
-    return elements, _usages(ctx, model, elements, found), parent_of, found
+    usages, pointers = _usages(ctx, model, elements, found)
+    return elements, usages, parent_of, found, pointers
 
 
 def _enums(ctx: Context) -> dict[int, EnumDefinition]:
@@ -396,7 +397,11 @@ def _parts(ctx: Context, found: UmlAggregates, parent_of: Mapping[int, str]) -> 
 
 
 def _classes(
-    ctx: Context, elements: list[UmlElement], parts: set[int], parent_of: Mapping[int, str]
+    ctx: Context,
+    elements: list[UmlElement],
+    parts: set[int],
+    parent_of: Mapping[int, str],
+    pointers: Mapping[int, str],
 ) -> dict[int, ClassDefinition]:
     """The class of each UML class; a part is a member of the composition tree (PD-5, PD-17)."""
     defaults = check_default_mixins(ctx)
@@ -407,6 +412,7 @@ def _classes(
             parent_of.get(e.uml_class.object_id),
             e.uml_class.object_id in parts,
             defaults,
+            pointers.get(e.uml_class.object_id),
         )
         for e in elements
         if not e.is_enum
@@ -438,7 +444,7 @@ def convert(
     prefixes = {each.prefix_name: each.namespace for each in settings.prefixes or []}
     ctx = Context(settings, toolkit, prefixes)
     ctx.paths = package_paths(model, settings)
-    elements, usages, parent_of, aggregates = _build(ctx, model)
+    elements, usages, parent_of, aggregates, pointers = _build(ctx, model)
     toolkit_usages, usages = split_toolkit(ctx, usages)
     _merge_lines(ctx, missing_notes(elements, usages, toolkit_usages))
     every_slot = [*usages, *toolkit_usages]
@@ -454,7 +460,7 @@ def convert(
         )
     layout, shared = _lay_out(ctx, elements, usages, parent_of)
     mark_abstract_roots(ctx, {usage.shape.range for usage in usages}, parent_of)
-    classes = _classes(ctx, elements, _parts(ctx, aggregates, parent_of), parent_of)
+    classes = _classes(ctx, elements, _parts(ctx, aggregates, parent_of), parent_of, pointers)
     kinds = _module_kinds(ctx, model, layout)
     built = Built((classes, _enums(ctx)), shared, _slot_names(usages, ctx), kinds)
     use_toolkit_slots(ctx, toolkit_usages, classes, shared, built.slot_names)

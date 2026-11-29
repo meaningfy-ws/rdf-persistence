@@ -10,10 +10,9 @@ classes left out are the toolkit's, PD-8 refuses them as an end) and ``class_nam
 class that is no element, for a message).
 """
 
-from collections.abc import Mapping
-from typing import Final
+from collections.abc import Callable, Iterable, Mapping
+from typing import Any
 
-from rdf_persistence.core.domain.generated.rp_core import ModuleKind, RpAnnotation
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
     LeftOutReason,
@@ -31,15 +30,16 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
     UmlTaggedValue,
 )
+from rdf_persistence_generation.uml.ea_terms import (
+    ARROW,
+    BIDIRECTIONAL,
+    DIRECTED,
+    DOMAIN,
+    MODULE_KIND,
+    NO_RULE_TAIL,
+)
 from rdf_persistence_generation.uml.naming import local_of
 from rdf_persistence_generation.uml.slots import Usage, is_owned
-
-MODULE_KIND: Final = RpAnnotation.MODULE_KIND.value
-DOMAIN: Final = ModuleKind.DOMAIN.value
-DIRECTED: Final = "Source -> Destination"
-BIDIRECTIONAL: Final = "Bi-Directional"
-ARROW: Final = "→"
-NO_RULE_TAIL: Final = "no rule converts it"
 
 
 def package_kinds(packages: list[UmlPackage], tags: list[UmlTaggedValue]) -> dict[int, str]:
@@ -94,42 +94,71 @@ def _link_ends(link: UmlLink) -> list[_End]:
     return found
 
 
-class _Pass:
-    """The working state of one derivation: indexes of the inputs and the findings it collects."""
+def walk(top: int, successors: Callable[[int], Iterable[int]]) -> list[int]:
+    """The classes reached from one top, depth first, each once; a cycle back to the top appends it (PD-6).
 
-    def __init__(  # noqa: PLR0913 - the pass's inputs are PD-19's arguments, passed on as they are
-        self,
-        elements: list[UmlElement],
-        compositions: list[UmlComposition],
-        links: list[UmlLink],
-        parent_of: Mapping[int, str],
-        kinds: Mapping[int, str],
-        left_out: Mapping[int, LeftOutReason],
-        drawn_toolkit: Mapping[int, str],
-        class_names: Mapping[int, str],
-    ) -> None:
-        self.element = {each.uml_class.object_id: each for each in elements}
-        self.compositions = sorted(compositions, key=lambda each: each.composition_id)
-        self.ends = _ends(links)
-        self.kinds = kinds
-        self.left_out = left_out
-        self.toolkit = drawn_toolkit
+    An explicit stack of iterators gives the recursive preorder with no depth limit.
+    """
+    seen: list[int] = []
+    reached = set[int]()
+    stack = [iter(successors(top))]
+    while stack:
+        for following in stack[-1]:
+            if following not in reached:
+                reached.add(following)
+                seen.append(following)
+                stack.append(iter(successors(following)))
+                break
+        else:
+            stack.pop()
+    return seen
+
+
+def cycle_through(
+    start: int,
+    allowed: set[int],
+    successors: Callable[[int], Iterable[int]],
+    key: Callable[[int], Any],
+) -> list[int] | None:
+    """The first path of classes from ``start`` back to itself through ``allowed``, or None (PD-6).
+
+    Depth first over the successors sorted by ``key``; a class fully explored without reaching
+    ``start`` is dead for the rest of this call, so it is explored once. No depth limit.
+    """
+    path = [start]
+    on_path = {start}
+    dead = set[int]()
+    stack = [iter(sorted(successors(start), key=key))]
+    while stack:
+        for following in stack[-1]:
+            if following == start:
+                return path
+            if following in allowed and following not in on_path and following not in dead:
+                path.append(following)
+                on_path.add(following)
+                stack.append(iter(sorted(successors(following), key=key)))
+                break
+        else:
+            stack.pop()
+            gone = path.pop()
+            on_path.discard(gone)
+            dead.add(gone)
+    return None
+
+
+def is_own_graph(each: UmlComposition) -> bool:
+    """Whether the reader marked the composition «own graph» (``UmlComposition.own_graph``)."""
+    return bool(each.own_graph)
+
+
+class _Findings:
+    """The problems and report lines one derivation collects, and the names they use."""
+
+    def __init__(self, element: Mapping[int, UmlElement], class_names: Mapping[int, str]) -> None:
+        self.element = element
         self.class_names = class_names
         self.problems: list[CheckProblem] = []
         self.lines: list[ReportLine] = []
-        by_label = {each.label: key for key, each in self.element.items()}
-        self.parent = {
-            child: by_label[label] for child, label in parent_of.items() if label in by_label
-        }
-        self.inside: dict[
-            int, int
-        ] = {}  # a class left inside an own graph -> the class that is its whole
-        self.live: list[
-            UmlComposition
-        ] = []  # the compositions that make a part of the whole's tree
-        self.dependent: list[
-            UmlComposition
-        ] = []  # the «own graph» ones to a generated part (PD-13)
 
     def name(self, object_id: int) -> str:
         found = self.element.get(object_id)
@@ -147,6 +176,66 @@ class _Pass:
     def note(self, kind: ReportKind, element: str, message: str) -> None:
         self.lines.append(ReportLine(report_kind=kind, element=element, message=message))
 
+
+class _Screened:
+    """What screening leaves: the classes, the generalisations kept, the classes left inside, the compositions.
+
+    Read-only after construction: ``live`` make a part of a whole's tree, ``dependent`` are the
+    «own graph» ones to a generated part (PD-13).
+    """
+
+    __slots__ = ("dependent", "element", "inside", "live", "parent")
+    element: Mapping[int, UmlElement]
+    parent: Mapping[int, int]
+    inside: Mapping[int, int]
+    live: list[UmlComposition]
+    dependent: list[UmlComposition]
+
+    def __init__(
+        self,
+        element: Mapping[int, UmlElement],
+        parent: Mapping[int, int],
+        inside: Mapping[int, int],
+        live: list[UmlComposition],
+        dependent: list[UmlComposition],
+    ) -> None:
+        for name, value in (
+            ("element", element),
+            ("parent", parent),
+            ("inside", inside),
+            ("live", live),
+            ("dependent", dependent),
+        ):
+            object.__setattr__(self, name, value)
+
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError(f"_Screened is frozen: {name}")
+
+
+class _Screening:
+    """Which compositions convert: the classes left inside an own graph, then each refusal (A-7..A-9, A-25, PD-8, PD-13)."""
+
+    def __init__(  # noqa: PLR0913 - the pass's inputs are PD-19's arguments, passed on as they are
+        self,
+        element: Mapping[int, UmlElement],
+        compositions: list[UmlComposition],
+        parent: dict[int, int],
+        kinds: Mapping[int, str],
+        left_out: Mapping[int, LeftOutReason],
+        toolkit: Mapping[int, str],
+        findings: _Findings,
+    ) -> None:
+        self.element = element
+        self.compositions = compositions
+        self.parent = parent
+        self.kinds = kinds
+        self.left_out = left_out
+        self.toolkit = toolkit
+        self.findings = findings
+        self.inside: dict[
+            int, int
+        ] = {}  # a class left inside an own graph -> the class that is its whole
+
     def not_generated(self, object_id: int) -> bool:
         """A class left out by a not-generated stereotype (a drawn toolkit class is not one)."""
         return (
@@ -154,34 +243,15 @@ class _Pass:
             and object_id not in self.toolkit
         )
 
-    def ancestors(self, object_id: int) -> list[int]:
-        """The classes above one, nearest first; a loop of generalisations ends the walk."""
-        found: list[int] = []
-        current = self.parent.get(object_id)
-        while current is not None and current not in found and current != object_id:
-            found.append(current)
-            current = self.parent.get(current)
-        return found
-
-    def descendants(self, object_id: int) -> list[int]:
-        """The classes below one, sorted by name, each once."""
-        return sorted(
-            (key for key in self.element if object_id in self.ancestors(key)), key=self.name
-        )
-
-    def is_own_graph(self, each: UmlComposition) -> bool:
-        """Whether the reader marked the composition «own graph» (``UmlComposition.own_graph``)."""
-        return bool(each.own_graph)
-
     def mark_inside(self) -> None:
         """Leave the classes below a not-generated own-graph part inside it, then refuse a generalisation to one (A-7, A-8)."""
         self.fill_inside()
         self.refuse_inside_generalisations()
         for inner, whole in sorted(self.inside.items()):
-            self.note(
+            self.findings.note(
                 ReportKind.NOT_GENERATED,
-                self.name(inner),
-                f"inside the own graph of {self.name(whole)}",
+                self.findings.name(inner),
+                f"inside the own graph of {self.findings.name(whole)}",
             )
 
     def unmarked_parts_of(self, whole: int) -> list[int]:
@@ -199,7 +269,7 @@ class _Pass:
         queue = [
             each.part_id
             for each in self.compositions
-            if self.is_own_graph(each) and self.not_generated(each.part_id)
+            if is_own_graph(each) and self.not_generated(each.part_id)
         ]
         while queue:
             whole = queue.pop(0)
@@ -212,10 +282,10 @@ class _Pass:
         for child, parent in sorted(self.parent.items()):
             inside = next((end for end in (child, parent) if end in self.inside), None)
             if inside is not None:
-                self.problem(
+                self.findings.problem(
                     UmlRule.BOUNDARY_OWNED,
-                    self.name(inside),
-                    f"inside the own graph of {self.name(self.inside[inside])}; "
+                    self.findings.name(inside),
+                    f"inside the own graph of {self.findings.name(self.inside[inside])}; "
                     "it cannot take part in a generalisation",
                 )
         self.parent = {
@@ -232,14 +302,14 @@ class _Pass:
         """Whether an end is no converted class: outside, excluded, a toolkit class or unknown (A-9)."""
         for end in (each.whole_id, each.part_id):
             if end in self.toolkit:
-                self.refuse(
+                self.findings.refuse(
                     UmlRule.BOUNDARY_OWNED,
                     each,
                     "toolkit classes are composed by mixins, not compositions",
                 )
                 return True
             if end not in self.element and not self.not_generated(end):
-                self.refuse(
+                self.findings.refuse(
                     UmlRule.BOUNDARY_OWNED, each, "the composition crosses the converted subtree"
                 )
                 return True
@@ -252,33 +322,39 @@ class _Pass:
 
     def bad_stereotype(self, each: UmlComposition) -> bool:
         stereotype = (each.uml_stereotype or "").strip()
-        if not stereotype or self.is_own_graph(each):
+        if not stereotype or is_own_graph(each):
             return False
-        self.problem(
-            UmlRule.NO_RULE, self.pair(each), f"connector stereotype {stereotype}: {NO_RULE_TAIL}"
+        self.findings.problem(
+            UmlRule.NO_RULE,
+            self.findings.pair(each),
+            f"connector stereotype {stereotype}: {NO_RULE_TAIL}",
         )
         return True
 
     def bad_part(self, each: UmlComposition) -> bool:
         """A part that is an enumeration or the tenant root, or whose storage disagrees with the stereotype (PD-8)."""
         part = self.element.get(each.part_id)
-        own = self.is_own_graph(each)
+        own = is_own_graph(each)
         if part is None:
             message = None if own else "a not-generated part is stored apart: use «own graph»"
         elif part.is_enum:
-            self.problem(
-                UmlRule.NO_RULE, self.pair(each), f"composition to an enumeration: {NO_RULE_TAIL}"
+            self.findings.problem(
+                UmlRule.NO_RULE,
+                self.findings.pair(each),
+                f"composition to an enumeration: {NO_RULE_TAIL}",
             )
             return True
         elif part.is_tenant_root:
-            self.problem(
-                UmlRule.ROOT_CLASS, self.name(each.part_id), "the tenant root cannot be a part"
+            self.findings.problem(
+                UmlRule.ROOT_CLASS,
+                self.findings.name(each.part_id),
+                "the tenant root cannot be a part",
             )
             return True
         else:
             message = None
         if message is not None:
-            self.refuse(UmlRule.BOUNDARY_OWNED, each, message)
+            self.findings.refuse(UmlRule.BOUNDARY_OWNED, each, message)
         return message is not None
 
     def cross_kind(self, each: UmlComposition) -> bool:
@@ -290,7 +366,7 @@ class _Pass:
         part_kind = self.kinds.get(part.uml_class.package_id, DOMAIN)
         if whole_kind != DOMAIN or part_kind == DOMAIN:
             return False
-        self.refuse(
+        self.findings.refuse(
             UmlRule.BOUNDARY_OWNED,
             each,
             f"a domain part cannot live in module kind {part_kind} "
@@ -298,28 +374,64 @@ class _Pass:
         )
         return True
 
-    def screen(self) -> None:
+    def screen(self) -> _Screened:
         """Keep the compositions that convert: not exempt, not refused (Algorithm 2a, 2b)."""
         self.mark_inside()
         kept = [
             each for each in self.compositions if not self.exempt(each) and not self.refused(each)
         ]
-        self.dependent = [each for each in kept if self.is_dependent(each)]
-        self.live = [each for each in kept if each not in self.dependent]
+        dependent = [each for each in kept if self.is_dependent(each)]
+        live = [each for each in kept if each not in dependent]
+        return _Screened(self.element, self.parent, self.inside, live, dependent)
 
     def is_dependent(self, each: UmlComposition) -> bool:
         """An «own graph» composition to a generated part: the part is a root that depends on the whole (PD-13)."""
-        return self.is_own_graph(each) and each.part_id in self.element
+        return is_own_graph(each) and each.part_id in self.element
+
+
+class _Reach:
+    """The tree the screened compositions make: parts, roots, tops, what each top reaches (A-1, A-2, A-16, PD-5, PD-6)."""
+
+    def __init__(
+        self,
+        screened: _Screened,
+        kinds: Mapping[int, str],
+        findings: _Findings,
+    ) -> None:
+        self.element = screened.element
+        self.inside = screened.inside
+        self.live = screened.live
+        self.kinds = kinds
+        self.findings = findings
+        self._ancestors = {key: self._above(key, screened.parent) for key in self.element}
+        self._part_ids = {each.part_id for each in self.live if each.part_id in self.element}
+
+    @staticmethod
+    def _above(object_id: int, parent: Mapping[int, int]) -> list[int]:
+        found: list[int] = []
+        current = parent.get(object_id)
+        while current is not None and current not in found and current != object_id:
+            found.append(current)
+            current = parent.get(current)
+        return found
+
+    def ancestors(self, object_id: int) -> list[int]:
+        """The classes above one, nearest first; a loop of generalisations ends the walk."""
+        return self._ancestors.get(object_id, [])
+
+    def descendants(self, object_id: int) -> list[int]:
+        """The classes below one, sorted by name, each once."""
+        return sorted(
+            (key for key in self.element if object_id in self.ancestors(key)),
+            key=self.findings.name,
+        )
 
     def kind_of(self, object_id: int) -> str:
         return self.kinds.get(self.element[object_id].uml_class.package_id, DOMAIN)
 
-    def part_ids(self) -> set[int]:
-        return {each.part_id for each in self.live if each.part_id in self.element}
-
     def is_part(self, object_id: int) -> bool:
         """Whether a class is a composition's part, directly or by inheritance from any part (A-16)."""
-        parts = self.part_ids()
+        parts = self._part_ids
         return object_id in parts or any(each in parts for each in self.ancestors(object_id))
 
     def applicable(self, object_id: int) -> list[UmlComposition]:
@@ -367,20 +479,6 @@ class _Pass:
             if not (self.element[other].is_abstract or self.element[other].is_enum)
         ]
 
-    def walk(self, top: int) -> list[int]:
-        """The part classes an aggregate reaches from one top, depth first, each once; a recursion ends there."""
-        seen: list[int] = []
-
-        def enter(whole: int) -> None:
-            for each in self.applicable(whole):
-                for reached in [each.part_id, *self.descendants(each.part_id)]:
-                    if reached not in seen:
-                        seen.append(reached)
-                        enter(reached)
-
-        enter(top)
-        return seen
-
     def successors(self, object_id: int) -> list[int]:
         return [
             reached
@@ -388,51 +486,61 @@ class _Pass:
             for reached in (each.part_id, *self.descendants(each.part_id))
         ]
 
-    def cycle_through(self, start: int, allowed: set[int]) -> list[int] | None:
-        """A path of compositions from a class back to itself through the classes no top reaches."""
+    def walk(self, top: int) -> list[int]:
+        """The part classes an aggregate reaches from one top (the module function ``walk``)."""
+        return walk(top, self.successors)
 
-        def go(node: int, path: list[int]) -> list[int] | None:
-            for following in sorted(self.successors(node), key=self.name):
-                if following == start:
-                    return path
-                if following in allowed and following not in path:
-                    found = go(following, [*path, following])
-                    if found is not None:
-                        return found
-            return None
-
-        return go(start, [start])
+    def wholes_of(self, key: int) -> str:
+        """The names of the wholes a class is a part of, directly or by inheritance, joined."""
+        held = {key, *self.ancestors(key)}
+        return ", ".join(
+            sorted({self.findings.name(e.whole_id) for e in self.live if e.part_id in held})
+        )
 
     def check_reach(self, reach: Mapping[int, set[int]]) -> None:
         """Refuse each part class no top reaches: a cycle by its classes, any other by its wholes (A-1, A-2)."""
-        lost = sorted(
-            (k for k in self.element if self.is_part(k) and not reach.get(k)), key=self.name
-        )
+        name = self.findings.name
+        lost = sorted((k for k in self.element if self.is_part(k) and not reach.get(k)), key=name)
         reported: set[int] = set()
         for key in lost:
             if key in reported:
                 continue
-            cycle = self.cycle_through(key, set(lost))
+            cycle = cycle_through(key, set(lost), self.successors, name)
             if cycle is not None:
                 reported.update(cycle)
-                path = f" {ARROW} ".join(self.name(each) for each in [*cycle, cycle[0]])
+                path = f" {ARROW} ".join(name(each) for each in [*cycle, cycle[0]])
                 message = f"compositions form a cycle {path} that no root reaches"
             else:
-                held = {key, *self.ancestors(key)}
-                wholes = sorted({self.name(e.whole_id) for e in self.live if e.part_id in held})
-                message = f"no root reaches it (wholes {', '.join(wholes)})"
-            self.problem(UmlRule.BOUNDARY_OWNED, self.name(key), message)
+                message = f"no root reaches it (wholes {self.wholes_of(key)})"
+            self.findings.problem(UmlRule.BOUNDARY_OWNED, name(key), message)
+
+    def reached_from(self, tops: list[int]) -> dict[int, set[int]]:
+        """The tops that reach each part class."""
+        reach: dict[int, set[int]] = {}
+        for top in tops:
+            for part in self.walk(top):
+                reach.setdefault(part, set()).add(top)
+        return reach
+
+
+class _OwnedEnds:
+    """The association each live composition marks as its owned end (PD-2, PD-9, D-6, D-9)."""
+
+    def __init__(self, ends: list[_End], live: list[UmlComposition], findings: _Findings) -> None:
+        self.ends = ends
+        self.live = live
+        self.findings = findings
 
     def choose(self, each: UmlComposition, candidates: list[_End]) -> _End | None:
         """The association a composition marks (PD-2, D-6), or a problem and None."""
-        pair = self.pair(each)
+        pair = self.findings.pair(each)
         if not candidates:
             message = f"a composition needs an association {pair} that names the role"
         elif each.role:
             named = [end for end in candidates if local_of(end.role) == local_of(each.role)]
             if named:
                 if len(candidates) == 1:
-                    self.note(
+                    self.findings.note(
                         ReportKind.COMPOSITION_NAMED, pair, "the association carries the role"
                     )
                 return named[0]
@@ -444,7 +552,7 @@ class _Pass:
             message = (
                 f"two associations ({roles}) beside one composition; name one on the composition"
             )
-        self.problem(UmlRule.BOUNDARY_OWNED, pair, message)
+        self.findings.problem(UmlRule.BOUNDARY_OWNED, pair, message)
         return None
 
     def owned_ends(self) -> tuple[list[UmlOwnedEnd], list[UmlOwnedEnd]]:
@@ -458,36 +566,45 @@ class _Pass:
                 if end.holder_id == each.whole_id and end.other_id == each.part_id
             ]
             if (each.note or "").strip():
-                self.note(
+                self.findings.note(
                     ReportKind.COMPOSITION_NAMED,
-                    self.pair(each),
+                    self.findings.pair(each),
                     "the association carries the note",
                 )
             chosen = self.choose(each, candidates)
             if chosen is not None:
                 end = UmlOwnedEnd(link_id=chosen.link_id, holder_id=each.whole_id)
-                (loaded if self.is_own_graph(each) else found).append(end)
+                (loaded if is_own_graph(each) else found).append(end)
         return (
             sorted(found, key=lambda end: end.link_id),
             sorted(loaded, key=lambda end: end.link_id),
         )
+
+
+class _RootComparison:
+    """The roots the model draws «root» against the derived ones, and the ``root`` report lines (PD-5, PD-6, A-12)."""
+
+    def __init__(self, reach: _Reach, findings: _Findings) -> None:
+        self.reach = reach
+        self.element = reach.element
+        self.findings = findings
 
     def compare_drawn(self, roots: list[int]) -> None:
         """DEC-6: the drawn «root» classes of domain modules against the derived ones (PD-6, A-12)."""
         drawn = self.drawn_roots()
         if not drawn:
             return
-        before = len(self.problems)
+        before = len(self.findings.problems)
         concrete = {key for key in drawn if not self.element[key].is_abstract}
         for key in sorted(set(drawn) - concrete):
-            self.problem(
+            self.findings.problem(
                 UmlRule.ROOT_CLASS,
-                self.name(key),
+                self.findings.name(key),
                 "abstract «root»: drop it, the abstract-root rule derives it",
             )
         self.refuse_disagreeing(concrete, set(roots))
-        if len(self.problems) == before:
-            self.note(
+        if len(self.findings.problems) == before:
+            self.findings.note(
                 ReportKind.DEPRECATED_ROOT,
                 "model",
                 f"{len(roots)} «root» stereotypes agree with the derived roots; drop them",
@@ -500,77 +617,36 @@ class _Pass:
             for key, each in sorted(self.element.items())
             if each.is_drawn_root
             and not (each.is_enum or each.is_tenant_root)
-            and key not in self.inside
-            and self.kind_of(key) == DOMAIN
+            and key not in self.reach.inside
+            and self.reach.kind_of(key) == DOMAIN
         ]
-
-    def wholes_of(self, key: int) -> str:
-        """The names of the wholes a class is a part of, directly or by inheritance, joined."""
-        held = {key, *self.ancestors(key)}
-        return ", ".join(sorted({self.name(e.whole_id) for e in self.live if e.part_id in held}))
 
     def refuse_disagreeing(self, drawn: set[int], derived: set[int]) -> None:
         """A problem for each class drawn «root» and not derived, and each derived and not drawn (PD-6)."""
-        for key in sorted(drawn - derived, key=self.name):
-            wholes = self.wholes_of(key)
+        name = self.findings.name
+        for key in sorted(drawn - derived, key=name):
+            wholes = self.reach.wholes_of(key)
             why = f"a part of {wholes}" if wholes else "not a derived root"
-            self.problem(UmlRule.ROOT_CLASS, self.name(key), f"drawn «root» but {why}")
-        for key in sorted(derived - drawn, key=self.name):
-            self.problem(
+            self.findings.problem(UmlRule.ROOT_CLASS, name(key), f"drawn «root» but {why}")
+        for key in sorted(derived - drawn, key=name):
+            self.findings.problem(
                 UmlRule.ROOT_CLASS,
-                self.name(key),
+                name(key),
                 "a root (no composition's part) but not drawn «root»",
             )
 
     def root_lines(self, roots: list[int]) -> None:
         """One ``root`` line for each derived root, and for the tenant root when it has parts (PD-5)."""
-        tenant = self.tenant_root()
+        tenant = self.reach.tenant_root()
+        name = self.findings.name
         for top in [*roots, *([tenant] if tenant is not None else [])]:
-            parts = [self.name(each) for each in self.walk(top)]
+            parts = [name(each) for each in self.reach.walk(top)]
             if parts or top != tenant:
-                self.note(
+                self.findings.note(
                     ReportKind.ROOT,
-                    self.name(top),
+                    name(top),
                     f"parts {', '.join(parts)}" if parts else "no parts",
                 )
-
-    def result(self) -> UmlAggregates:
-        self.screen()
-        roots = self.derived_roots()
-        tops = self.tops(roots)
-        reach: dict[int, set[int]] = {}
-        for top in tops:
-            for part in self.walk(top):
-                reach.setdefault(part, set()).add(top)
-        self.check_reach(reach)
-        owned, loaded = self.owned_ends()
-        self.compare_drawn(roots)
-        self.root_lines(roots)
-        return UmlAggregates(
-            root_ids=roots,
-            tenant_root_id=self.tenant_root(),
-            part_of=[
-                UmlPartOf(
-                    part_id=each.part_id,
-                    whole_id=each.whole_id,
-                    own_graph=self.is_own_graph(each),
-                    composition_id=each.composition_id,
-                )
-                for each in [*self.live, *self.dependent]
-            ],
-            reached_from=[
-                UmlReach(part_id=part, top_ids=sorted(found))
-                for part, found in sorted(reach.items())
-            ],
-            owned_ends=owned,
-            loaded_graph_ends=loaded,
-            left_inside_ids=sorted(self.inside),
-            problems=sorted(self.problems, key=lambda each: (each.element or "", each.message)),
-            report_lines=sorted(
-                self.lines,
-                key=lambda each: (ReportKind(each.report_kind).value, each.element, each.message),
-            ),
-        )
 
 
 class _Pointers:
@@ -698,13 +774,48 @@ def derive_aggregates(  # noqa: PLR0913 - PD-19's six inputs and the two a messa
         The roots, the tree rows, the tops that reach each part, the owned ends, the classes left
         inside an own graph, and the problems and report lines found.
     """
-    return _Pass(
-        elements,
-        compositions,
-        links,
-        parent_of,
+    element = {each.uml_class.object_id: each for each in elements}
+    by_label = {each.label: key for key, each in element.items()}
+    parent = {child: by_label[label] for child, label in parent_of.items() if label in by_label}
+    findings = _Findings(element, class_names)
+    screened = _Screening(
+        element,
+        sorted(compositions, key=lambda each: each.composition_id),
+        parent,
         package_kinds,
         left_out,
         drawn_toolkit,
-        class_names,
-    ).result()
+        findings,
+    ).screen()
+    reach = _Reach(screened, package_kinds, findings)
+    roots = reach.derived_roots()
+    reached = reach.reached_from(reach.tops(roots))
+    reach.check_reach(reached)
+    owned, loaded = _OwnedEnds(_ends(links), screened.live, findings).owned_ends()
+    comparison = _RootComparison(reach, findings)
+    comparison.compare_drawn(roots)
+    comparison.root_lines(roots)
+    return UmlAggregates(
+        root_ids=roots,
+        tenant_root_id=reach.tenant_root(),
+        part_of=[
+            UmlPartOf(
+                part_id=each.part_id,
+                whole_id=each.whole_id,
+                own_graph=is_own_graph(each),
+                composition_id=each.composition_id,
+            )
+            for each in [*screened.live, *screened.dependent]
+        ],
+        reached_from=[
+            UmlReach(part_id=part, top_ids=sorted(found)) for part, found in sorted(reached.items())
+        ],
+        owned_ends=owned,
+        loaded_graph_ends=loaded,
+        left_inside_ids=sorted(screened.inside),
+        problems=sorted(findings.problems, key=lambda each: (each.element or "", each.message)),
+        report_lines=sorted(
+            findings.lines,
+            key=lambda each: (ReportKind(each.report_kind).value, each.element, each.message),
+        ),
+    )

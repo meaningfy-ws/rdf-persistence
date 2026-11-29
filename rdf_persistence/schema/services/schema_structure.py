@@ -734,7 +734,7 @@ def dependence_links(view: SchemaView) -> list[DependenceLink]:
         )
         for cls in view.all_classes().values()
         if not cls.mixin  # a mixin's annotation does not count (D-7)
-        and (pointer := annotation_text(cls, RpAnnotation.RP_DEPENDENT_ON))
+        and (pointer := own_pointer(view, str(cls.name)))
         and inherited_pointer(view, str(cls.name)) is None
     ]
     return sorted(links, key=lambda link: link.part_classes)

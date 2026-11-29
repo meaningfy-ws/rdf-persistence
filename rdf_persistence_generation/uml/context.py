@@ -20,11 +20,11 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlSettings,
 )
 from rdf_persistence_generation.problems import format_problem
+from rdf_persistence_generation.uml.ea_terms import NO_RULE_TAIL
 from rdf_persistence_generation.uml.naming import CURIE_SEPARATOR, resolve_name
 from rdf_persistence_generation.uml.toolkit import Toolkit
 
 PREFIXES_FILE: Final = "the prefixes file"
-NO_RULE_TAIL: Final = "no rule converts it"
 TOOLKIT_PREFIX: Final = "rp"  # the metamodel's name for the toolkit's own namespace
 
 
@@ -108,9 +108,6 @@ class Context:
         self.slot_aliases: dict[
             int, dict[str, str]
         ] = {}  # a class's slot names by every name written for them (PD-21)
-        self.dependent_on: dict[
-            int, str
-        ] = {}  # a dependent root's id -> the slot that points at its whole (PD-13)
         self.unknown_prefixes: set[str] = set()
         self.drawn_toolkit: dict[
             int, str

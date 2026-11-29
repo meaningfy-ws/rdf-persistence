@@ -70,7 +70,7 @@ sign-off. Evidence is in [`inputs/qa.md`](inputs/qa.md) under the question named
   or size cap (it would change what a large model reports).
 - **DEC-6**: The converter's aggregate pass splits by phase, `link_usages` returns the pointer
   names beside the usages, `_dependence_end` splits into two pure predicates and one recorder,
-  `Usage.order` becomes a named tuple, `check_reach` calls `wholes_of`, the reader selects
+  `Usage.order` becomes a named tuple (not delivered: D-14), `check_reach` calls `wholes_of`, the reader selects
   `t_connector` once, and a test pins `convert._adopt`'s order. *Evidence:* Q7, Q10.
 - **DEC-7**: One module, `rdf_persistence_generation/uml/ea_terms.py`, holds the strings EA writes
   and the converter compares (`DIRECTED`, `BIDIRECTIONAL`, the object and diagram types) and the
@@ -111,7 +111,9 @@ sign-off. Evidence is in [`inputs/qa.md`](inputs/qa.md) under the question named
 - No change to `checks/dependence._cycles` (it must list every cycle).
 - The rest of #343: one owner for package paths and exclusion, splitting `slots.py`, generating
   `Usage` and `Composed`, the import contract for pure passes, moving the import-graph code.
-- No schema or generated-model change, so no `make generate`.
+- No schema or generated-model change. (`make generate` did run: the generator package is an
+  input of the `rp-manifest.json` files, so they were regenerated; and develop's library fixture
+  `loan_checks_response.py` was stale since #520 and was refreshed, see Delivered.)
 - No other split of `session.py` beyond the cascade.
 
 ---
@@ -146,6 +148,29 @@ None.
 `rdf_persistence/testkit/fakes.py`, `rdf_persistence/api/entrypoints/{kit,openapi,router}.py`,
 `rdf_persistence/schema/services/schema_structure.py`,
 `rdf_persistence_generation/checks/dependence.py`,
-`rdf_persistence_generation/uml/{aggregates,conventions,convert,classes,links,context,qea,slots,ea_terms}.py`,
-the tests that pass `dependents=`, `CHANGELOG.md`, `architecture/index.adoc`,
-`architecture/data-flows.adoc`. No schema, no migration, no golden output change.
+`rdf_persistence_generation/uml/{aggregates,conventions,convert,classes,links,context,qea,ea_terms}.py`
+(`slots.py` unchanged, D-14), the tests that pass `dependents=`, `tests/unit/layout_table.py`,
+`CHANGELOG.md`, `architecture/index.adoc`, `architecture/data-flows.adoc`, the regenerated
+`rp-manifest.json` files and `tests/fixtures/library/services/generated/loan_checks_response.py`.
+No schema, no migration. The converter's output is unchanged (six goldens); of the seven request
+goldens, `late_part` and `veiled_in_use` change in their diagnosis query only, as DEC-3 intends
+(D-11).
+
+## Delivered
+
+| Item | State | PR |
+|---|---|---|
+| Cascade collaborator (DEC-2, PD-1) | delivered; `max_roots` parameter is `root_limit` (D-8) | #539 |
+| One query per diagnosis (DEC-3, PD-2) | delivered; `veiled_in_use` changes too, `gone_whole` does not (D-11) | #539 |
+| BREAKING rename `dependent_records` (DEC-4, PD-3) | delivered | #539 |
+| One rule, one home; `whole_class_iris` (DEC-10, PD-4) | delivered; `AggregateOpenApi` takes `wholes` beside #520's `cascades` (D-2) | #539 |
+| Batch-mode scenarios S3, S4 | delivered; both passed on the code before the refactor | #539 |
+| Converter pass split, iterative walks (DEC-5, DEC-6, PD-5, PD-6) | delivered; no DEC-5 no-go applied; `_Screened` is a slotted class (D-15) | #545 |
+| EA terms in one module, connector rows read once (DEC-7, PD-8) | delivered | #545 |
+| `Usage.order` as a named tuple (DEC-6, PD-8) | **not delivered**: the model guard refuses a hand-written `NamedTuple`; a LinkML class would not sort as a tuple (D-14). Left to #343's `Usage` decision | — |
+| Pointers returned, not written into `Context` (DEC-6, DEC-8, PD-7) | delivered; `LinkSlots` is a slotted class (D-15, D-16) | #545 |
+| `_adopt` order pinned (PD-9) | delivered | #545 |
+| End-of-epic review fixes F-1 to F-9 | delivered; the rest listed under the floor (D-17) | #545 |
+| #343, the rest (DEC-8) | stays open, with the reason commented on the issue | — |
+
+Delivery decisions D-1 to D-17 in [`design.md`](design.md).

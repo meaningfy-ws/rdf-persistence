@@ -27,6 +27,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
 )
 from rdf_persistence_generation.uml.context import Context, below_of
+from rdf_persistence_generation.uml.ea_terms import CLASS_TYPE, ENUMERATION_TYPE
 from rdf_persistence_generation.uml.mixins import compose
 from rdf_persistence_generation.uml.naming import (
     CURIE_SEPARATOR,
@@ -38,7 +39,6 @@ from rdf_persistence_generation.uml.naming import (
     rp_path_for,
     title_for,
 )
-from rdf_persistence_generation.uml.qea import CLASS_TYPE, ENUMERATION_TYPE
 from rdf_persistence_generation.uml.tags import GRAPH, RP_MIXINS, apply_tags
 
 ROOT_STEREOTYPE = "root"
@@ -229,13 +229,19 @@ def _note_tags(ctx: Context, element: UmlElement, skip: tuple[str, ...]) -> None
             )
 
 
-def build_class(
-    ctx: Context, element: UmlElement, parent: str | None, owned: bool, defaults: list[str]
+def build_class(  # noqa: PLR0913 - PD-7 passes the pointer in, in place of a read of the Context
+    ctx: Context,
+    element: UmlElement,
+    parent: str | None,
+    owned: bool,
+    defaults: list[str],
+    pointer: str | None = None,
 ) -> ClassDefinition:
     """The class of a UML class: title, description, IRI, abstract flag, parent, mixins and the root's path.
 
     ``parent`` is the domain parent; ``owned`` whether the composition tree makes the class a part;
-    ``defaults`` the default mixins (PD-17).
+    ``defaults`` the default mixins (PD-17); ``pointer`` the slot a dependent root points at its
+    whole through, None for any other class (PD-7).
     """
     composed = compose(ctx, element, parent, owned, defaults)
     definition = ClassDefinition(
@@ -251,7 +257,6 @@ def build_class(
     derived: dict[str, Annotation] = {}
     if element.is_root:
         derived[RP_PATH] = annotation(RP_PATH, root_path(ctx, element))
-    pointer = ctx.dependent_on.get(element.uml_class.object_id)
     if pointer is not None:
         derived[RP_DEPENDENT_ON] = annotation(RP_DEPENDENT_ON, pointer)
     if element.is_tenant_root:

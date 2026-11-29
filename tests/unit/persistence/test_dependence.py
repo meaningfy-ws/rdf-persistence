@@ -12,7 +12,7 @@ from rdf_persistence.persistence.services.dependence import (
     holding_wholes_query,
     late_part_roots_query,
     no_late_part_guard,
-    pointer_of,
+    pointed_whole,
     whole_guard,
 )
 from rdf_persistence.schema.services import vocabulary as v
@@ -74,14 +74,14 @@ def holds(data: Dataset, guard: str) -> bool:
     ],
     ids=["one", "other-subjects-ignored", "none", "two", "itself", "literal", "foreign-subject"],
 )
-def test_pointer_of(triples, expected) -> None:
+def test_pointed_whole(triples, expected) -> None:
     if isinstance(expected, URIRef):
-        assert pointer_of(str(R1), triples, LINKS[0]) == expected, (
+        assert pointed_whole(str(R1), triples, LINKS[0]) == expected, (
             "the single IRI value is the whole"
         )
     else:
         with pytest.raises(expected):
-            pointer_of(str(R1), triples, LINKS[0])
+            pointed_whole(str(R1), triples, LINKS[0])
 
 
 @pytest.mark.parametrize(
@@ -197,9 +197,17 @@ def test_late_part_roots_query_names_the_roots_with_a_late_part() -> None:
 
 def test_holding_wholes_query_names_the_wholes_that_hold() -> None:
     data = store((A1, AUDIT, 1, None), (A2, OTHER, 1, None), (R1, RESULT, 1, A1))
-    pairs = [(graph_of(A1), A1, LINKS[0]), (graph_of(A2), A2, LINKS[0])]
+    unversioned = URIRef(f"{EX}A3")  # of a whole class, its graph holds no ``rp:version`` triple
+    data.graph(graph_of(unversioned)).add((unversioned, RDF.type, AUDIT))
+    pairs = [
+        (graph_of(A1), A1, LINKS[0]),
+        (graph_of(A2), A2, LINKS[0]),
+        (graph_of(unversioned), unversioned, LINKS[0]),
+    ]
     rows = {str(r.whole) for r in data.query(holding_wholes_query(pairs))}
-    assert rows == {str(A1)}, "a whole of no whole class, or gone, is not named"
+    assert str(A1) in rows, "a whole with a version and of a whole class is named"
+    assert str(A2) not in rows, "a whole of no whole class of its link is not named"
+    assert str(unversioned) not in rows, "a whole whose graph holds no version is not named"
 
 
 def test_no_late_part_guards_carry_their_index() -> None:

@@ -515,7 +515,7 @@ async def test_a_present_guard_after_the_block_ended_raises(session, seeded):
         t._require_present(A)
 
 
-# -- _DROP_DEPENDENTS: a remove also drops the records that point at the removed root --------------
+# -- _DROP_DEPENDENT_RECORDS: a remove also drops the records that point at the removed root --------------
 
 NOTE = URIRef("https://example.org/Annot")
 LINK = URIRef("https://example.org/about")

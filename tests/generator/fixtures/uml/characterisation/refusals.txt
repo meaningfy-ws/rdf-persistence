@@ -1,0 +1,22 @@
+# problems
+[boundary_owned] Alpha: compositions form a cycle Alpha → Beta → Alpha that no root reaches
+[boundary_owned] Leaf: no root reaches it (wholes Container)
+[boundary_owned] NoPointer -> NoPointerResult: an «own graph» part needs a role on the whole's end, a required pointer to NoPointer
+[boundary_owned] OptionalResult.of_optional: the pointer to the whole of an «own graph» part has multiplicity 1, not 0..1
+[boundary_owned] ShapeResult: inside the own graph of ShapeReport; it cannot take part in a generalisation
+[boundary_owned] Shelf -> Log: a domain part cannot live in module kind technical (packages library, tech)
+[boundary_owned] TwoPointersResult -> TwoPointers: two roles on the whole's end (of_two, of_two_too); an «own graph» part has one pointer to its whole
+# report
+not_generated | CountReport: stereotype loaded graph, not generated
+not_generated | ShapeReport: stereotype loaded graph, not generated
+not_generated | ShapeResult: inside the own graph of ShapeReport
+root | NoPointer: no parts
+root | NoPointerResult: no parts
+root | Optional: no parts
+root | OptionalResult: no parts
+root | Other: no parts
+root | Shelf: no parts
+root | ShelfCount: no parts
+root | TwoPointers: no parts
+root | TwoPointersResult: no parts
+# files

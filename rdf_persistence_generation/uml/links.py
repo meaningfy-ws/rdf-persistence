@@ -5,7 +5,7 @@ by the enumeration it points at. A slot is owned only when the composition tree 
 (``UmlAggregates.owned_ends``); the end of an «own graph» composition ranges over ``uri`` and carries
 ``rp_loaded_graph`` (``loaded_graph_ends``). A composite association is refused (PD-3). An «own graph»
 composition to a generated part makes the part a dependent root: the role on the whole's end is its
-pointer (required, single, over the whole; its name goes to ``Context.dependent_on``), the role on the
+pointer (required, single, over the whole; its name goes to ``LinkSlots.pointers``), the role on the
 part's end is left out with a report line (PD-13).
 """
 
@@ -25,6 +25,7 @@ from rdf_persistence_generation.generated.rp_generation import (
 )
 from rdf_persistence_generation.uml.classes import description_of
 from rdf_persistence_generation.uml.context import Context, literals_of
+from rdf_persistence_generation.uml.ea_terms import ASSOCIATION_CLASS, BIDIRECTIONAL, DIRECTED
 from rdf_persistence_generation.uml.naming import slot_name
 from rdf_persistence_generation.uml.slots import (
     COMPOSITE,
@@ -38,13 +39,6 @@ from rdf_persistence_generation.uml.slots import (
     shape_of,
     slot_identity,
 )
-
-ASSOCIATION_CLASS = "Class"
-DIRECTED = "Source -> Destination"
-BIDIRECTIONAL = "Bi-Directional"
-WHOLE_END = "whole"  # the end of a dependent part that points at its whole (PD-13)
-PART_END = "part"  # the end a dependent part's whole would hold, left out
-
 
 Marks = dict[
     tuple[int, int], tuple[str, ...]
@@ -155,36 +149,55 @@ def _pointer_bounds(
     return None
 
 
-def _dependence_end(
-    ctx: Context, end: UmlLinkEnd, holder: UmlElement, slot: str, pairs: dict[int, int]
-) -> str | None:
-    """What a dependent part makes of the end: ``WHOLE_END`` for its pointer, ``PART_END`` for a role left out.
+def is_whole_end(end: UmlLinkEnd, pairs: dict[int, int]) -> bool:
+    """Whether the end is a dependent part's pointer: the part holds it, over its whole (PD-13)."""
+    return pairs.get(end.holder_id) == end.other_id
 
-    The role on the part's end, a slot of the whole, is not converted: the whole lists no parts (PD-13);
-    it gets a report line. A second pointer is a problem.
-    """
-    if pairs.get(end.holder_id) == end.other_id:
-        if end.holder_id in ctx.dependent_on:
-            ctx.findings.problem(
-                UmlRule.BOUNDARY_OWNED,
-                f"{holder.label} -> {_name_of(ctx, end.other_id)}",
-                f"two roles on the whole's end ({ctx.dependent_on[end.holder_id]}, {slot}); "
-                "an «own graph» part has one pointer to its whole",
-            )
-        ctx.dependent_on[end.holder_id] = slot
-        return WHOLE_END
-    if pairs.get(end.other_id) == end.holder_id:
-        ctx.findings.note(
-            ReportKind.COMPOSITION_NAMED,
-            f"{holder.label}.{slot}",
-            "a role on the part's end is not converted: the whole lists no parts of its own graph",
+
+def is_part_end(end: UmlLinkEnd, pairs: dict[int, int]) -> bool:
+    """Whether the end is the role a dependent part's whole would hold, left out (PD-13)."""
+    return pairs.get(end.other_id) == end.holder_id
+
+
+def _record_pointer(
+    ctx: Context, pointers: dict[int, str], end: UmlLinkEnd, holder: UmlElement, slot: str
+) -> None:
+    """Record the pointer slot of a dependent part; a second one is a problem and the last wins."""
+    if end.holder_id in pointers:
+        ctx.findings.problem(
+            UmlRule.BOUNDARY_OWNED,
+            f"{holder.label} -> {_name_of(ctx, end.other_id)}",
+            f"two roles on the whole's end ({pointers[end.holder_id]}, {slot}); "
+            "an «own graph» part has one pointer to its whole",
         )
-        return PART_END
-    return None
+    pointers[end.holder_id] = slot
 
 
-def _end_usage(
-    ctx: Context, link: UmlLink, end: UmlLinkEnd, marks: Marks, pairs: dict[int, int]
+def _note_part_end(ctx: Context, holder: UmlElement, slot: str) -> None:
+    """The role on the part's end, a slot of the whole, is not converted: the whole lists no parts (PD-13)."""
+    ctx.findings.note(
+        ReportKind.COMPOSITION_NAMED,
+        f"{holder.label}.{slot}",
+        "a role on the part's end is not converted: the whole lists no parts of its own graph",
+    )
+
+
+def _end_bounds(
+    ctx: Context, element: str, end: UmlLinkEnd, pointer: bool
+) -> SlotDefinition | None:
+    """The bounds of an end's slot; a dependent part's pointer must also be ``1`` (PD-13)."""
+    text = _card_text(ctx, element, end.end_card)
+    bounds = check_bounds(ctx, element, text)
+    return _pointer_bounds(ctx, element, bounds, text) if pointer else bounds
+
+
+def _end_usage(  # noqa: PLR0913 - PD-7's explicit data flow: the pairs read and the pointers written
+    ctx: Context,
+    link: UmlLink,
+    end: UmlLinkEnd,
+    marks: Marks,
+    pairs: dict[int, int],
+    pointers: dict[int, str],
 ) -> Usage | None:
     holder = ctx.elements.get(end.holder_id)
     name = _end_name(ctx, end, holder)
@@ -198,13 +211,13 @@ def _end_usage(
     element = f"{holder.label}.{slot}"
     if _enum_holder(ctx, holder, element):
         return None
-    dependence = _dependence_end(ctx, end, holder, slot, pairs)
-    if dependence == PART_END:
+    if is_part_end(end, pairs):
+        _note_part_end(ctx, holder, slot)
         return None
-    text = _card_text(ctx, element, end.end_card)
-    bounds = check_bounds(ctx, element, text)
-    if dependence == WHOLE_END:
-        bounds = _pointer_bounds(ctx, element, bounds, text)
+    pointer = is_whole_end(end, pairs)
+    if pointer:
+        _record_pointer(ctx, pointers, end, holder, slot)
+    bounds = _end_bounds(ctx, element, end, pointer)
     marked = marks.get((link.connector_id, end.holder_id), ())
     target_range = URI if LOADED_GRAPH in marked else _range_of(ctx, end, holder, slot)
     if bounds is None or target_range is None:
@@ -323,26 +336,39 @@ def _dependency_target_ok(ctx: Context, link: UmlLink) -> bool:
     return True
 
 
-def link_usages(ctx: Context, model: UmlModel, aggregates: UmlAggregates) -> list[Usage]:
+class LinkSlots:
+    """What the links make: the slots, and the pointer slot of each dependent part (PD-7, D-15)."""
+
+    __slots__ = ("pointers", "usages")
+
+    def __init__(self, usages: list[Usage], pointers: dict[int, str]) -> None:
+        self.usages: list[Usage] = usages
+        self.pointers: dict[int, str] = (
+            pointers  # a dependent root's id -> its pointer slot (PD-13)
+        )
+
+
+def link_usages(ctx: Context, model: UmlModel, aggregates: UmlAggregates) -> LinkSlots:
     """The slots of every association and dependency, in connector order; the tree says which are owned."""
     marks = _marks(aggregates)
     pairs = dependent_parts(ctx, aggregates)
+    pointers: dict[int, str] = {}
     usages: list[Usage] = []
     for link in sorted(model.uml_links or [], key=lambda each: each.connector_id):
         if link.link_kind == UmlLinkKind.GENERALISATION or _refused(ctx, link):
             continue
         if link.link_kind == UmlLinkKind.DEPENDENCY and not _dependency_target_ok(ctx, link):
             continue
-        made = (_end_usage(ctx, link, end, marks, pairs) for end in _ends(link))
+        made = (_end_usage(ctx, link, end, marks, pairs, pointers) for end in _ends(link))
         usages.extend(usage for usage in made if usage is not None)
-    _check_pointers_found(ctx, pairs)
-    return usages
+    _check_pointers_found(ctx, pairs, pointers)
+    return LinkSlots(usages, pointers)
 
 
-def _check_pointers_found(ctx: Context, pairs: dict[int, int]) -> None:
+def _check_pointers_found(ctx: Context, pairs: dict[int, int], pointers: dict[int, str]) -> None:
     """A dependent part with no role on the whole's end is a problem naming the pair (PD-13)."""
     for part, whole in sorted(pairs.items()):
-        if part not in ctx.dependent_on:
+        if part not in pointers:
             ctx.findings.problem(
                 UmlRule.BOUNDARY_OWNED,
                 f"{_name_of(ctx, whole)} -> {_name_of(ctx, part)}",

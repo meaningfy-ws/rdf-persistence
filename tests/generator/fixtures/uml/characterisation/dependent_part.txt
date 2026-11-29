@@ -1,0 +1,80 @@
+# problems
+# report
+composition_named | Audit.results: a role on the part's end is not converted: the whole lists no parts of its own graph
+root | Audit: no parts
+root | AuditResult: no parts
+# schema app
+name: app
+description: The app model, converted from UML.
+title: App
+id: https://example.org/ns/library/app
+version: '1'
+imports:
+- linkml:types
+- app_library
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+# schema app_library
+name: app_library
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The library package of the app model, converted from UML.
+title: Library
+id: https://example.org/ns/library/app_library
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+slots:
+  of_audit:
+    name: of_audit
+    description: A connector.
+    title: Of audit
+    slot_uri: lib:ofAudit
+    range: Audit
+    required: true
+classes:
+  Audit:
+    name: Audit
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: audits
+    description: A class.
+    title: Audit
+    mixins:
+    - AggregateRoot
+  AuditResult:
+    name: AuditResult
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: audit-results
+      rp_dependent_on:
+        tag: rp_dependent_on
+        value: of_audit
+    description: A class.
+    title: Audit result
+    mixins:
+    - AggregateRoot
+    slots:
+    - of_audit
+# files

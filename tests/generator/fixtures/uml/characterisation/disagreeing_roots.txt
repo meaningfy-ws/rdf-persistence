@@ -1,0 +1,11 @@
+# problems
+[root_class] Book: drawn «root» but a part of Shelf
+[root_class] Reader: a root (no composition's part) but not drawn «root»
+[root_class] Work: abstract «root»: drop it, the abstract-root rule derives it
+# report
+implicit_meaning | Genre.Fiction: written without a prefix; meaning lib:Fiction
+implicit_meaning | Genre.Poetry: written without a prefix; meaning lib:Poetry
+root | Reader: no parts
+root | Shelf: parts Book
+unused_enumeration | Genre: used by no dependency
+# files

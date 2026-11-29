@@ -95,9 +95,9 @@ async def test_removing_a_book_of_a_tenant_without_comments_with_and_without_the
         second = [books[n] for n in range(REMOVES, 2 * REMOVES)]
         third = [books[n] for n in range(2 * REMOVES, 3 * REMOVES)]
         without = await median_remove(plain, first)
-        monkeypatch.setattr(session_module, "_DROP_DEPENDENTS", REGISTRY_FIRST)
+        monkeypatch.setattr(session_module, "_DROP_DEPENDENT_RECORDS", REGISTRY_FIRST)
         old = await median_remove(with_pairs, second)
-        monkeypatch.setattr(session_module, "_DROP_DEPENDENTS", LINK_FIRST)
+        monkeypatch.setattr(session_module, "_DROP_DEPENDENT_RECORDS", LINK_FIRST)
         new = await median_remove(with_pairs, third)
     assert new <= MAX_RATIO * without, (
         f"median remove of one of {BOOKS} books, no comment: without the drop {without:.3f} s, "

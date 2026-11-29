@@ -22,10 +22,14 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlModel,
     UmlRule,
 )
-from rdf_persistence_generation.uml.aggregates import BIDIRECTIONAL
 from rdf_persistence_generation.uml.classes import description_of
+from rdf_persistence_generation.uml.ea_terms import (
+    ARROW,
+    BIDIRECTIONAL,
+    ENUMERATION_TYPE,
+    STATECHART_TYPE,
+)
 from rdf_persistence_generation.uml.naming import CURIE_SEPARATOR, check_local_name, local_of
-from rdf_persistence_generation.uml.qea import ENUMERATION_TYPE, STATECHART_TYPE
 from rdf_persistence_generation.uml.roles import TOOLKIT_CLASS
 from rdf_persistence_generation.uml.slots import FROM_ATTRIBUTE, Usage, is_owned
 
@@ -53,7 +57,6 @@ CONVENTION_KINDS: Final = frozenset(
 NO_NOTE_TEXT: Final = "no note, so no description"
 AGGREGATES_SUFFIX: Final = " · aggregates"  # U+00B7 between two spaces (PD-12)
 BOUNDARY_PREFIX: Final = "Aggregate:"
-ARROW: Final = "→"
 
 
 def _line(kind: ReportKind, element: str, message: str) -> ReportLine:
