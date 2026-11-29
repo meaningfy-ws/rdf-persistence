@@ -90,7 +90,7 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   header. Then `write_all` (`at: Callable[[int | None], None]`) and
   the private foreign-parts method `replace` shares. Accept: the tests pass; the tests of
   `Aggregates.create`/`replace`/`remove` pass unchanged.
-- [ ] 2.3 Handler and header (PD-11, PD-13), after 2.2. Entrypoints. Unit first,
+- [x] 2.3 Handler and header (PD-11, PD-13), after 2.2. Entrypoints. Unit first,
   `tests/unit/api/test_transactions_route.py`, on the toy service: one test per spec scenario of
   "Several aggregates are written in one transaction" except the contract, the cycle one with
   nesting shelves, "unlink and delete in one batch" and "unlink, then delete" with a shelf naming
