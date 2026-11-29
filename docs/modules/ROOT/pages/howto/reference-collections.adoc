@@ -380,6 +380,43 @@ The errors of a cascade, all raised before anything is deleted:
 |`DatabaseGone` |The tenant database does not exist.
 |===
 
+[#cascade-over-http]
+=== Delete with its members over HTTP
+
+The generic `DELETE` takes the same cascade, on the classes that mix in `ReferenceCollection`:
+
+----
+DELETE /{tenant_segment}/{t}/{rp_path}/{id}?cascade=members
+----
+
+The caller needs `delete` on the collection, and sends `If-Match` as for a plain delete: no header
+answers 428, a stale version 409 `conflict`. The route then calls `delete_cascade`, so what is said
+above holds: the collection and its members go together or not at all, and the answer is 204.
+
+* Only the direct members go. A member that is a collection is deleted and its own members stay: the
+  cascade is not deep.
+* A member that others refer to from outside the cascade, by a class that refuses deletion while
+  referenced, answers 409 `in-use` naming the referrers the caller may read, and nothing is deleted.
+* A caller who may not delete one of the members gets 403, and nothing is deleted.
+* More roots than `max_roots` answers 413.
+* A member of a class the service writes (`rp_writes: service`, or a stored file) answers 400
+  `bad-query` naming the class, and nothing is deleted.
+* The blob of a member that is a stored file is not part of the cascade; `kit.sweep_tenant` removes
+  it later (see xref:user-manual/files.adoc#sweep-live-tenant[Sweep a live tenant]).
+* `cascade` with any value but `members`, given twice, or on a class that is no collection answers
+  400 `bad-query`, before anything is read, with or without `If-Match`.
+
+A `DELETE` without `cascade` is unchanged: it deletes the collection and keeps its members.
+
+For a shelf `s1` that names books b1 and b2:
+
+----
+DELETE /libraries/t/shelves/s1?cascade=members
+If-Match: "<the version of s1>"
+----
+
+The answer is 204, and `s1`, b1 and b2 are gone.
+
 == Members and collections the caller may not read
 
 `members` and `collections_of` list only what the caller may read. The rest is counted in

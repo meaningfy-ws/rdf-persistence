@@ -99,6 +99,59 @@ by class and slot by slot and learn the class and slot of a referrer it may not 
 decided is in
 xref:architecture/access-control.adoc[Access control and identity].
 
+[#over-http]
+== Read the referrers over HTTP
+
+The generic router serves the same read for every aggregate class it serves, the classes the
+service writes included:
+
+----
+GET /{tenant_segment}/{t}/{rp_path}/{id}/referrers
+----
+
+The caller needs `read` on the aggregate, as for `GET /{tenant_segment}/{t}/{rp_path}/{id}`. The
+referrers are those `collab.referrers` returns for it, one per referrer and slot, sorted by IRI,
+then by slot.
+
+The route takes `limit` and `offset`, the listings' own (see
+xref:reference/http-api.adoc#listings[Listings and paging]), and nothing else. A filter, `absent`,
+`sort` or any other parameter answers 400 `bad-query`: to narrow by class or slot, use the Python
+call.
+
+The answer is a `ReferrerPage`, as JSON only (`Accept` is not negotiated):
+
+* `referrers`: the referrers of the page. Each holds its IRI, its class and its slot, and
+  `referrer_rp_path` and `referrer_id` where the class is served and the IRI is an aggregate IRI
+  of the tenant (see <<What comes back>>), so a client reads the referrer from them. It holds no
+  label: the route reads no referrer, it only names it;
+* `total`: the referrers listed over all pages;
+* `limit` and `offset`: as asked;
+* `hidden_count`: the number of referrer aggregates the caller may not read, each once, as in
+  <<hidden>>.
+
+The page is cut after the whole answer. So `total` and `hidden_count` are those of the whole answer
+and are the same on every page of an unchanged tenant, and a page past the end is `referrers: []`
+with the same counts. A referrer the caller may not read is on no page, and the rule is the one
+that fills the `referrers` of a 409 `in-use` (see
+xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to]).
+
+Say books b1, b2 and b3 name author a1 in `written_by`, and Bob may not read b2:
+
+----
+GET /libraries/t/authors/a1/referrers?limit=1&offset=1
+----
+
+[source,json]
+----
+{"referrers": [{"referrer": "https://…/books/b3", "referrer_class": "Book",
+                "referrer_slot": "written_by", "referrer_rp_path": "books", "referrer_id": "b3"}],
+ "total": 2, "limit": 1, "offset": 1, "hidden_count": 1}
+----
+
+An `id` with no stored aggregate under that `rp_path`, or one of another class (a book's id under
+`authors`), answers 404 `not-found`. A comment's link to its target is no referrer here, as in
+the Python call: it is neither listed nor counted.
+
 == Errors
 
 [cols="1,3",options="header"]
@@ -113,8 +166,8 @@ xref:architecture/access-control.adoc[Access control and identity].
 
 == Limits
 
-* *No paging yet.* The whole result comes back in one answer. It is meant for hundreds of
-  referrers, not more.
+* *Paging only over HTTP.* The route pages (see <<over-http,Read the referrers over HTTP>>); the
+  Python call `referrers` answers in one piece. It is meant for hundreds of referrers, not more.
 * *The tenant root is never listed as a referrer*, even if one of its slots holds the IRI.
 * *An aggregate stored with no type is not found.* The mapper and the generic API always write the
   type; only triples written by hand can lack it.

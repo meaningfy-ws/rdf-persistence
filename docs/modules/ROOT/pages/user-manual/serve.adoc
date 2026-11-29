@@ -314,7 +314,8 @@ model is served after a restart:
 |`/{tenant_segment}/{t}/grants` |`GET`, `PUT` the grant set
 |`/{tenant_segment}/{t}/label` |`PUT` the label
 |`/{tenant_segment}/{t}/{rp_path}` |`GET` a listing; `POST` a new aggregate
-|`/{tenant_segment}/{t}/{rp_path}/{id}` |`GET`, `PUT`, `DELETE` one aggregate
+|`/{tenant_segment}/{t}/{rp_path}/{id}` |`GET`, `PUT`, `DELETE` one aggregate; `DELETE` with `?cascade=members` also deletes the members of a reference collection (xref:howto/reference-collections.adoc#cascade-over-http[Delete with its members over HTTP])
+|`/{tenant_segment}/{t}/{rp_path}/{id}/referrers` |`GET` one page of what refers to the aggregate (xref:howto/reverse-references.adoc#over-http[Read the referrers over HTTP])
 |`/{tenant_segment}/{t}/rp-events` |`GET` the tenant's changes as server-sent events (xref:howto/event-driven.adoc#sse[Follow a tenant in the browser])
 |`/context.jsonld` |`GET` the generated JSON-LD context
 |`/openapi.json` |`GET` the OpenAPI document (FastAPI's path, not under `prefix`)
