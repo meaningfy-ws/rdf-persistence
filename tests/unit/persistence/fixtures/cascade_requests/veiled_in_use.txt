@@ -103,33 +103,15 @@ ASK { FILTER NOT EXISTS { GRAPH <https://example.org/libraries/6f1c0c1e/audits/<
 ## query 7
 SELECT ?g ?version WHERE { VALUES ?g { <https://example.org/libraries/6f1c0c1e/audits/<uuid-2>/graph> <https://example.org/libraries/6f1c0c1e/results/<uuid-2>/graph> <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>/graph> } OPTIONAL { GRAPH ?g { ?g <https://meaningfy.ws/ns/rdf-persistence#version> ?version } } }
 ## query 8
-ASK { 
-FILTER NOT EXISTS {
-  VALUES (?lt0 ?lp0) { (<https://example.org/ns/library#Finding> <https://example.org/ns/library#of_result>) (<https://example.org/ns/library#Result> <https://example.org/ns/library#of_audit>) }  VALUES ?lroot0 { <https://example.org/libraries/6f1c0c1e/audits/<uuid-2>> }
-  GRAPH ?lg0 { ?lpart0 ?lp0 ?lroot0 ; a ?lt0 }
-  GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?lg0 <https://meaningfy.ws/ns/rdf-persistence#kind> <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?lpart0 }
-  FILTER (?lg0 NOT IN (<https://example.org/libraries/6f1c0c1e/audits/<uuid-2>/graph>, <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>/graph>, <https://example.org/libraries/6f1c0c1e/results/<uuid-2>/graph>))
+
+SELECT DISTINCT ?root WHERE {
+  VALUES ?root { <https://example.org/libraries/6f1c0c1e/audits/<uuid-2>> <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>> <https://example.org/libraries/6f1c0c1e/results/<uuid-2>> }  VALUES (?lt ?lp) { (<https://example.org/ns/library#Finding> <https://example.org/ns/library#of_result>) (<https://example.org/ns/library#Result> <https://example.org/ns/library#of_audit>) }
+  GRAPH ?lg { ?lpart ?lp ?root ; a ?lt }
+  GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?lg <https://meaningfy.ws/ns/rdf-persistence#kind> <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?lpart }
+  FILTER (?lg NOT IN (<https://example.org/libraries/6f1c0c1e/audits/<uuid-2>/graph>, <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>/graph>, <https://example.org/libraries/6f1c0c1e/results/<uuid-2>/graph>))
 }
- }
+
 ## query 9
-ASK { 
-FILTER NOT EXISTS {
-  VALUES (?lt0 ?lp0) { (<https://example.org/ns/library#Finding> <https://example.org/ns/library#of_result>) (<https://example.org/ns/library#Result> <https://example.org/ns/library#of_audit>) }  VALUES ?lroot0 { <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>> }
-  GRAPH ?lg0 { ?lpart0 ?lp0 ?lroot0 ; a ?lt0 }
-  GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?lg0 <https://meaningfy.ws/ns/rdf-persistence#kind> <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?lpart0 }
-  FILTER (?lg0 NOT IN (<https://example.org/libraries/6f1c0c1e/audits/<uuid-2>/graph>, <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>/graph>, <https://example.org/libraries/6f1c0c1e/results/<uuid-2>/graph>))
-}
- }
-## query 10
-ASK { 
-FILTER NOT EXISTS {
-  VALUES (?lt0 ?lp0) { (<https://example.org/ns/library#Finding> <https://example.org/ns/library#of_result>) (<https://example.org/ns/library#Result> <https://example.org/ns/library#of_audit>) }  VALUES ?lroot0 { <https://example.org/libraries/6f1c0c1e/results/<uuid-2>> }
-  GRAPH ?lg0 { ?lpart0 ?lp0 ?lroot0 ; a ?lt0 }
-  GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?lg0 <https://meaningfy.ws/ns/rdf-persistence#kind> <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?lpart0 }
-  FILTER (?lg0 NOT IN (<https://example.org/libraries/6f1c0c1e/audits/<uuid-2>/graph>, <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>/graph>, <https://example.org/libraries/6f1c0c1e/results/<uuid-2>/graph>))
-}
- }
-## query 11
 
 SELECT ?m ?type ?version WHERE {
   VALUES ?m { <https://example.org/libraries/6f1c0c1e/audits/<uuid-2>> <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>> <https://example.org/libraries/6f1c0c1e/results/<uuid-2>> }
@@ -137,7 +119,7 @@ SELECT ?m ?type ?version WHERE {
   GRAPH ?g { ?m a ?type . ?g <https://meaningfy.ws/ns/rdf-persistence#version> ?version }
 }
 
-## query 12
+## query 10
 SELECT DISTINCT ?referrer ?class ?subject_class ?p WHERE { 
 GRAPH ?g { ?s ?p <https://example.org/libraries/6f1c0c1e/findings/<uuid-2>> . ?referrer a ?class . OPTIONAL { ?s a ?subject_class FILTER (?s != ?referrer) } }
 GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?g <https://meaningfy.ws/ns/rdf-persistence#kind> <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?referrer }

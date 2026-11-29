@@ -24,8 +24,9 @@ from rdf_persistence.core.domain.sparql import SparqlTerm, Triple
 from rdf_persistence.persistence.services.dependence import (
     discovered,
     discovery_query,
+    holding_wholes_query,
+    late_part_roots_query,
     link_of,
-    no_late_part_ask,
     no_late_part_guard,
     pointer_of,
     whole_ask,
@@ -255,19 +256,34 @@ class Cascade:
     async def refuse_gone_wholes(self, found: dict[URIRef, str | None]) -> None:
         """A whole a part relies on that has no version now, or is of no whole class, is
         ``NotFound``: a retry cannot succeed (PD-11)."""
-        for graph, (part, whole) in sorted(self._wholes.items(), key=lambda item: item[1][1]):
-            link = self._parts[part][1]
-            if found.get(graph) is None or not await self._asked(
-                whole_ask(graph, URIRef(whole), link)
-            ):
+        holding: set[str] | None = None  # asked once, for all the wholes, when first needed
+        for graph, (_, whole) in sorted(self._wholes.items(), key=lambda item: item[1][1]):
+            if found.get(graph) is None:
+                raise NotFound(f"{whole} does not exist or is not of a class a part may depend on")
+            if holding is None:
+                holding = await self._holding_wholes()
+            if whole not in holding:
                 raise NotFound(f"{whole} does not exist or is not of a class a part may depend on")
 
+    async def _holding_wholes(self) -> set[str]:
+        """The wholes, among those a store guard covers, that hold a version and a whole class."""
+        pairs = [
+            (graph, URIRef(whole), self._parts[part][1])
+            for graph, (part, whole) in self._wholes.items()
+        ]
+        return {str(row.whole) for row in await self._query(holding_wholes_query(pairs))}
+
     async def refuse_late_parts(self, removed_graphs: Collection[URIRef]) -> None:
-        """A part written since discovery under a removed root: ``Conflict`` naming the root (PD-11)."""
-        removed = sorted(removed_graphs)
+        """A part written since discovery under a removed root: ``Conflict`` naming the root (PD-11).
+        One query for all the roots; the root named is the first, in sorted order, it returns."""
+        if not self._unlated:
+            return
+        query = late_part_roots_query(
+            map(URIRef, self._unlated), sorted(removed_graphs), self._links, self._registry
+        )
+        late = {str(row.root) for row in await self._query(query)}
         for root, named in sorted(self._unlated.items()):
-            ask = no_late_part_ask(URIRef(root), removed, self._links, self._registry)
-            if not await self._asked(ask):
+            if root in late:
                 raise Conflict(
                     f"a part of {named} was added since its parts were read; retry", iris=(named,)
                 )

@@ -38,7 +38,7 @@ def iri(kind: str, n: int) -> str:
     return f"{TENANT}/{kind}/{UUID(int=n)}"  # a minted aggregate IRI ends in a UUID
 
 
-A1, A2 = iri("audits", 1), iri("audits", 2)
+A1, A2, A3 = iri("audits", 1), iri("audits", 2), iri("audits", 3)
 R1, R2, R3 = iri("results", 1), iri("results", 2), iri("results", 3)
 O1 = iri("others", 1)
 ELSEWHERE = "https://elsewhere.example/audits/1"

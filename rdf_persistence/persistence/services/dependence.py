@@ -51,6 +51,24 @@ FILTER NOT EXISTS {
   FILTER (?lg$n NOT IN ($removed))
 }
 """
+# The diagnosis of a late part: the roots with a part outside the removed graphs, one plain join (PD-2
+# of session-and-converter-structure); the guard above is not reused, for it binds the roots in an
+# inner VALUES, a corner where stores differ.
+_LATE_PART_ROOTS = """
+SELECT DISTINCT ?root WHERE {
+  VALUES ?root { $roots }  VALUES (?lt ?lp) { $links }
+  GRAPH ?lg { ?lpart ?lp ?root ; a ?lt }
+  GRAPH $registry { ?lg $p_kind $aggregate ; $p_owned_by ?lpart }
+  FILTER (?lg NOT IN ($removed))
+}
+"""
+# The diagnosis of a gone whole: the wholes that hold a version and a whole class (PD-2).
+_HOLDING_WHOLES = """
+SELECT DISTINCT ?whole WHERE {
+  VALUES (?g ?whole ?t) { $rows }
+  GRAPH ?g { ?g $p_version ?v . ?whole a ?t }
+}
+"""
 
 
 def pointer_of(part: str, triples: Iterable[Triple], link: DependenceLink) -> URIRef:
@@ -138,6 +156,43 @@ def no_late_part_ask(
 ) -> str:
     """The question whether no part of ``root`` outside ``removed`` is stored now (true: none)."""
     return fill("ASK { $guard }", guard=no_late_part_guard([root], removed, links, registry, 0))
+
+
+def late_part_roots_query(
+    roots: Iterable[URIRef],
+    removed: Iterable[URIRef],
+    links: Sequence[DependenceLink],
+    registry: URIRef,
+) -> str:
+    """The diagnosis of a refused delete: the ``?root`` among ``roots`` that has a part outside
+    ``removed``, one ``SELECT`` for all the roots (session-and-converter-structure PD-2). A plain
+    join: the caller chooses the root to name."""
+    return fill(
+        _LATE_PART_ROOTS,
+        roots=join(term(r) for r in sorted(set(roots))),
+        links=link_pairs(links),
+        registry=term(registry),
+        p_kind=term(v.REGISTRY_KIND),
+        aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
+        p_owned_by=term(v.REGISTRY_OWNED_BY),
+        removed=term_list(sorted(set(removed))),
+    )
+
+
+def holding_wholes_query(pairs: Iterable[tuple[URIRef, URIRef, DependenceLink]]) -> str:
+    """The diagnosis of a gone whole: the ``?whole`` among ``pairs`` (whole graph, whole, link) that
+    holds a version and is of a whole class of its link, one ``SELECT`` for all of them (PD-2)."""
+    rows = sorted(
+        {(g, w, c) for g, w, link in pairs for c in link.whole_classes}, key=lambda row: str(row)
+    )
+    return fill(
+        _HOLDING_WHOLES,
+        rows=join(
+            fragment("($g $whole $t)", g=term(g), whole=term(w), t=term(URIRef(c)))
+            for g, w, c in rows
+        ),
+        p_version=term(v.VERSION),
+    )
 
 
 def no_late_part_guard(
