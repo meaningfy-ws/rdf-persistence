@@ -12,6 +12,7 @@ from rdf_persistence import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment
 from rdf_persistence.collaboration.services.workflows import load_workflow
+from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from tests.toy import REVIEW_WORKFLOW, graph_of
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
@@ -157,6 +158,28 @@ def _replace_without_pia(run: Run) -> None:
 
     run.answer = asyncio.run(put())
     assert run.answer.status_code == 200, run.answer.text
+
+
+@when(
+    parsers.parse("the application replaces the grants without {leaver}'s reading of the library")
+)
+def _application_replaces_without(run: Run, leaver: str) -> None:
+    async def replace() -> None:
+        kit = run.toy.kit
+        record, version = await kit.tenancy.get(run.tenant_iri)
+        kept = [
+            g
+            for g in record.grants or []
+            if not (g.assignee == run.person(leaver) and g.target == run.tenant_iri)
+        ]
+        await kit.set_grants(
+            run.tenant_iri,
+            GrantSet(grants=kept, prohibitions=record.prohibitions),
+            version,
+            Principal(id=run.person(ADA)),
+        )
+
+    asyncio.run(replace())
 
 
 @given(parsers.parse("{reader} may not read {book}"))

@@ -22,6 +22,7 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
 from rdf_persistence.access.services.access import AccessRules, load_caller_access
 from rdf_persistence.access.services.generated.rp_access_services import (
     CallerAccess,
+    GrantSet,
     VerifiedCaller,
 )
 from rdf_persistence.access.services.identity import Identity, NoIdentity
@@ -717,6 +718,67 @@ class ServiceKit:
                 workflows=self.workflows,
             )
             await assignments.release_unreadable()
+
+    async def set_grants(
+        self, tenant: str, grants: GrantSet, if_version: str, principal: Principal
+    ) -> str:
+        """Replace the grants of ``tenant`` and release the assignees who may no longer read it; answers the new version.
+
+        Use it where ``Tenancy.set_grants`` would do: the grants route calls it. The release
+        names ``principal`` as the agent of each ``Assignment``. A release that fails is logged
+        at ERROR and does not undo the grants: the next change of grants finishes it.
+
+        Raises:
+            NotFound: The tenant has no access record.
+            UnknownRole: A grant names a role not defined at its target's level; nothing changed.
+            InvalidGrant: A target is foreign to the tenant or an assignee is not an IRI; nothing changed.
+            Conflict: The record is no longer at ``if_version``; nothing changed.
+            InvalidBody: A grant validator refuses ``grants``; nothing changed.
+        """
+        version = await self.tenancy.set_grants(tenant, grants, if_version, principal)
+        try:
+            await self.release_assignees(
+                tenant, VerifiedCaller(principal=principal.id, global_roles=[])
+            )
+        except Exception as error:  # the grants changed and stay (D-6)
+            log.error(
+                "could not release the assignees after a change of grants",
+                exc_info=True,
+                extra=log_extra(
+                    LogContext(
+                        step="release-assignees-after-grants",
+                        tenant_id=tenant,
+                        error_type=error_type(error),
+                    )
+                ),
+            )
+        return version
+
+    async def release_assignees_everywhere(self) -> None:
+        """Release the unreadable assignees of every active tenant that is not set aside, in IRI order.
+
+        The start-up calls it after a migration dropped a role. The toolkit's principal is the agent
+        of each ``Assignment``. A tenant whose release fails is logged at ERROR and the next one
+        goes on; it never raises.
+        """
+        caller = VerifiedCaller(principal=self.tenancy.toolkit.id, global_roles=[])
+        for summary in await self.tenancy.tenants():
+            if summary.state != TenantState.ACTIVE or summary.id in self.tenancy.behind:
+                continue
+            try:
+                await self.release_assignees(summary.id, caller)
+            except Exception as error:  # one tenant must not stop the others
+                log.error(
+                    "could not release the assignees at start-up",
+                    exc_info=True,
+                    extra=log_extra(
+                        LogContext(
+                            step="release-assignees-at-start-up",
+                            tenant_id=summary.id,
+                            error_type=error_type(error),
+                        )
+                    ),
+                )
 
     @asynccontextmanager
     async def _collaboration(

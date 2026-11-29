@@ -44,3 +44,17 @@ Feature: A person's queue of work is one listing of the books
     When Pia lists the books assigned to Pol
     Then the listing holds b2
     And its total is 1
+
+  # spec: rp-workflow / Losing read access releases an assignment / a member removed by the application's own code
+  Scenario Outline: The application's own code removes a member
+    Given Ada's library holds the books b1
+    And Pia and Pol may read the library
+    And Ada assigns b1 to Pia and Pol
+    When the application replaces the grants without <leaver>'s reading of the library
+    Then b1 is assigned to <stays>
+    And its last assignment, by Ada, released <leaver>
+
+    Examples:
+      | leaver | stays |
+      | Pia    | Pol   |
+      | Pol    | Pia   |
