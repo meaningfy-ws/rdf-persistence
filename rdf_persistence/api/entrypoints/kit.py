@@ -740,7 +740,7 @@ class ServiceKit:
             await self.release_assignees(
                 tenant, VerifiedCaller(principal=principal.id, global_roles=[])
             )
-        except Exception as error:  # the grants changed and stay (D-6)
+        except Exception as error:  # the grants changed and stay (assignee-release-hardening D-1)
             log.error(
                 "could not release the assignees after a change of grants",
                 exc_info=True,

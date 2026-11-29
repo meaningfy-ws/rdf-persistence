@@ -346,3 +346,12 @@ seed after 1.2 failed on it. The change already has a model: the `Assignment` re
 `activity_record`, and the written set is `assignees_of(graph, iri) | assigned_principals −
 released_principals` of the record. Four parameters: no `PLR0913` waiver. Made in task 1.3, which
 holds `assignments.py`.
+
+### D-14
+
+**The sort of the tester's tests before the full gates.** The tester found nothing (17 probes,
+none red), so its sort is the whole of its part of the fix pass. It runs now, not after review: its
+file imports helpers from `test_assignee_release_service.py`, which
+`tests/unit/tooling/test_no_cross_test_imports.py` refuses, so `make check-all` would be red. The
+sort keeps a test that alone covers an error-matrix row or a scenario and deletes the rest; shared
+helpers move into a non-test module beside `assignees_world.py`.
