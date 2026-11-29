@@ -61,8 +61,8 @@ class Contains(ConfiguredBaseModel):
 
 class ListRequest(ConfiguredBaseModel):
     "The query of a listing, as the caller sent it: the filters, the position and size of the page and the key to sort by."
-    limit: _Optional[int] = _Field(default=50, title="Limit", description="The most objects the page can hold.", ge=1, le=200)
-    offset: _Optional[int] = _Field(default=0, title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+    limit: int = _Field(default=50, title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=0, title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
     sort: _Optional[str] = _Field(default=None, title="Sort", description="The slot a listing is ordered by, ascending, or descending when its name starts with a minus sign; absent, the listing is ordered by IRI.")
     filters: _Optional[list[Filter]] = _Field(default=None, title="Filters", description="The filters of a listing; all of them must hold.")
 
@@ -91,9 +91,9 @@ class ListPlan(ConfiguredBaseModel):
 
 class AggregateHead(ConfiguredBaseModel):
     "The IRI, the types and the version token of one stored aggregate, without its content."
-    head_iri: _Optional[str] = _Field(default=None, title="Head IRI", description="The IRI of the stored aggregate.")
-    head_types: _Optional[list[str]] = _Field(default=None, title="Head types", description="The class IRIs the stored aggregate is typed with.")
-    head_version: _Optional[str] = _Field(default=None, title="Head version", description="The version token of the stored aggregate\u0027s graph.")
+    head_iri: str = _Field(default=..., title="Head IRI", description="The IRI of the stored aggregate.")
+    head_types: list[str] = _Field(default=..., title="Head types", description="The class IRIs the stored aggregate is typed with.")
+    head_version: str = _Field(default=..., title="Head version", description="The version token of the stored aggregate\u0027s graph.")
 
 
 # Model rebuild

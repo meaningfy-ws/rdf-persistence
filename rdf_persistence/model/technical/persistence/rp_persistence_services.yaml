@@ -87,8 +87,10 @@ classes:
       - filters
     slot_usage:
       limit:
+        required: true
         ifabsent: int(50)
       offset:
+        required: true
         ifabsent: int(0)
   Condition:
     title: Condition
@@ -148,6 +150,13 @@ classes:
       - head_iri
       - head_types
       - head_version
+    slot_usage:
+      head_iri:
+        required: true
+      head_types:
+        required: true
+      head_version:
+        required: true
 
 slots:
   items:

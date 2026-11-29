@@ -510,6 +510,9 @@
       "ReferrerList": {
          "@id": "rp:ReferrerList"
       },
+      "ReferrerPage": {
+         "@id": "rp:ReferrerPage"
+      },
       "RegistryEntry": {
          "@id": "rp:RegistryEntry"
       },

@@ -8,7 +8,6 @@ says.
 """
 
 import copy
-import shutil
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -24,7 +23,6 @@ from rdf_persistence.api.entrypoints.router import DocumentApi
 from rdf_persistence.core.domain.exceptions import NotFound
 from tests.fixtures.library.domain.generated.books import BookCollection
 from tests.scene import Scene
-from tests.toy import TOY_SCHEMA
 from tests.toy_service import (
     DUNE_BODY,
     ToyService,
@@ -33,7 +31,12 @@ from tests.toy_service import (
     dune_book,
     nesting_shelf,
 )
-from tests.unit.api.collection_members_library import MEMBERS, Library, build_library
+from tests.unit.api.collection_members_library import (  # noqa: F401  (fixture)
+    MEMBERS,
+    Library,
+    build_library,
+    service_written_schema,
+)
 
 DROPPING = "members-dropping"
 
@@ -249,22 +252,6 @@ async def test_only_json_or_json_ld(library: Library) -> None:
 
 # --- registration (PD-2): which classes get the route ---------------------------------------------
 
-BOOK_COLLECTION_TAG = "      rp_path: book-collections\n"
-
-
-@pytest.fixture(scope="module")
-def service_written_schema(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """The toy library whose ``BookCollection`` is annotated ``rp_writes: service`` (the generated classes are the same)."""
-    project = tmp_path_factory.mktemp("written") / "library"
-    ignored = shutil.ignore_patterns("generated", "web", "golden", "__pycache__", "pyproject.toml")
-    shutil.copytree(TOY_SCHEMA.parent, project, ignore=ignored)
-    books = (project / "books.yaml").read_text()
-    assert BOOK_COLLECTION_TAG in books, "the fixture still names the book collections' path"
-    (project / "books.yaml").write_text(
-        books.replace(BOOK_COLLECTION_TAG, f"{BOOK_COLLECTION_TAG}      rp_writes: service\n")
-    )
-    return project / "library.yaml"
-
 
 def members_paths(paths: dict[str, Any]) -> set[str]:
     return {
@@ -310,7 +297,7 @@ async def test_a_book_has_no_members_route(scene: Scene) -> None:
 
 
 def test_a_collection_the_consumer_writes_has_the_route_and_no_writes(
-    service_written_schema: Path,
+    service_written_schema: Path,  # noqa: F811
 ) -> None:
     paths = ToyService(schema=service_written_schema).app.openapi()["paths"]
     members = "/libraries/{t}/book-collections/{aggregate_id}/members"

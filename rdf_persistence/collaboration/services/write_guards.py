@@ -70,7 +70,7 @@ def _walk_from(
 
 def _exact_heads(own: str, heads: Iterable[AggregateHead]) -> list[AggregateHead]:
     """The ``heads`` stored with exactly the class whose IRI is ``own``."""
-    return [h for h in heads if own in (h.head_types or [])]
+    return [h for h in heads if own in h.head_types]
 
 
 @dataclass(frozen=True)

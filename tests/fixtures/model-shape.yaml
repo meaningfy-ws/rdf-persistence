@@ -75,15 +75,15 @@
 - class_name: AggregateHead
   slots:
   - name: head_iri
-    required: false
+    required: true
     multivalued: false
     range: uri
   - name: head_types
-    required: false
+    required: true
     multivalued: true
     range: uri
   - name: head_version
-    required: false
+    required: true
     multivalued: false
     range: string
 - class_name: AggregateKey
@@ -1101,11 +1101,11 @@
     multivalued: true
     range: Filter
   - name: limit
-    required: false
+    required: true
     multivalued: false
     range: integer
   - name: offset
-    required: false
+    required: true
     multivalued: false
     range: integer
   - name: sort
@@ -1568,6 +1568,28 @@
     required: false
     multivalued: true
     range: Referrer
+- class_name: ReferrerPage
+  slots:
+  - name: hidden_count
+    required: true
+    multivalued: false
+    range: integer
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
+  - name: referrers
+    required: true
+    multivalued: true
+    range: Referrer
+  - name: total
+    required: true
+    multivalued: false
+    range: integer
 - class_name: RegistryEntry
   slots:
   - name: graph

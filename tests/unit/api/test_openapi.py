@@ -45,16 +45,24 @@ DELETE = {204, 401, 403, 404, 409, 428, 503}
 DELETE_OF_A_WHOLE = DELETE | {413}  # its cascade may exceed max_roots (dependent-aggregates PD-18)
 
 
+DELETE_OF_A_COLLECTION = DELETE_OF_A_WHOLE | {400}  # cascade=members: bad query, too many roots
+
+
 def aggregate_routes(
-    rp_path: str, *, written: bool = True, whole: bool = False
+    rp_path: str, *, written: bool = True, whole: bool = False, collects: bool = False
 ) -> list[tuple[str, str, set[int]]]:
     """The routes of a root; ``written=False`` for one the consumer writes through a session (PD-3).
 
     ``whole=True`` for a class that another class depends on: its delete answers 413 too.
+    ``collects=True`` for a collection class: its delete takes ``cascade`` (PD-8).
     """
     collection, member = f"{TENANT}/{rp_path}", f"{TENANT}/{rp_path}/{{aggregate_id}}"
-    reads = [(collection, "get", LIST), (member, "get", READ)]
-    removal = DELETE_OF_A_WHOLE if whole else DELETE
+    reads = [
+        (collection, "get", LIST),
+        (member, "get", READ),
+        (f"{member}/referrers", "get", LIST),
+    ]
+    removal = DELETE_OF_A_COLLECTION if collects else DELETE_OF_A_WHOLE if whole else DELETE
     writes = [(collection, "post", CREATE), (member, "put", REPLACE), (member, "delete", removal)]
     return reads + (writes if written else [])
 
@@ -73,7 +81,7 @@ ROUTES = [
     *aggregate_routes("audit-results", whole=True),
     *aggregate_routes("audits", whole=True),
     *aggregate_routes("authors"),
-    *aggregate_routes("book-collections"),
+    *aggregate_routes("book-collections", collects=True),
     *aggregate_routes("books"),
     *aggregate_routes("displays"),
     *aggregate_routes("loans"),
@@ -81,7 +89,7 @@ ROUTES = [
     *aggregate_routes("pamphlets"),
     *aggregate_routes("reviews"),
     *aggregate_routes("scans", written=False),
-    *aggregate_routes("shelves"),
+    *aggregate_routes("shelves", collects=True),
     (f"{TENANT}/book-collections/{{aggregate_id}}/members", "get", LIST),
     (f"{TENANT}/shelves/{{aggregate_id}}/members", "get", LIST),
 ]
@@ -169,6 +177,9 @@ def test_a_problem_response_is_an_rfc_9457_problem_with_the_fixed_title(
         refusing = (method, status) == ("delete", 409) and path in {
             f"{TENANT}/authors/{{aggregate_id}}",
             f"{TENANT}/audit-findings/{{aggregate_id}}",
+            # a cascade may be refused for a member that is referred to (PD-8)
+            f"{TENANT}/shelves/{{aggregate_id}}",
+            f"{TENANT}/book-collections/{{aggregate_id}}",
         }
         schema = (
             "InUseProblem" if refusing else "Problem"
@@ -394,6 +405,35 @@ def test_the_members_operation_takes_deep_and_the_paging_and_answers_a_member_pa
     assert JSON_LD in ok, "and the same page as JSON-LD"
     assert TURTLE not in ok, "never Turtle"
     assert op["tags"] == [path.split("/")[3]], "tagged with the path of the class"
+
+
+@pytest.mark.parametrize("rp_path", ["books", "scans", "shelves", "book-collections"])
+def test_the_contract_shows_the_referrers_route_of_every_aggregate_class(
+    document, rp_path
+) -> None:  # PD-8
+    op = operation(document, f"{TENANT}/{rp_path}/{{aggregate_id}}/referrers", "get")
+    params = {p["name"] for p in op["parameters"] if p["in"] == "query"}
+    assert params == {"limit", "offset"}, "only the paging"
+    page = schema_of(op["responses"]["200"]["content"][JSON])
+    assert page == {"$ref": f"{COMPONENT}ReferrerPage"}, "the answer is a referrer page"
+
+
+@pytest.mark.parametrize(
+    ("rp_path", "cascades"),
+    [("shelves", True), ("book-collections", True), ("books", False)],
+)
+def test_the_delete_of_a_collection_class_only_takes_the_cascade_parameter(
+    document, rp_path, cascades
+) -> None:  # PD-8
+    op = operation(document, f"{TENANT}/{rp_path}/{{aggregate_id}}", "delete")
+    params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
+    assert ("cascade" in params) is cascades, "cascade is taken by a collection class only"
+    if cascades:
+        assert params["cascade"]["schema"] == {"type": "string", "enum": ["members"]}, (
+            "cascade takes members"
+        )
+        assert params["cascade"]["required"] is False, "cascade is optional"
+    assert ("400" in op["responses"]) is cascades, "a bad cascade is a 400 on a collection only"
 
 
 def test_member_page_is_a_component_of_a_schema_with_collection_classes(document) -> None:

@@ -144,6 +144,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         MemberPage,
         Problem,
         ProblemKind,
+        ReferrerPage,
         TenantCreate,
     )
     from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
@@ -255,6 +256,7 @@ _LAZY_MODULES = {
             "MemberPage",
             "Problem",
             "ProblemKind",
+            "ReferrerPage",
             "TenantCreate",
         ),
         _API_MODELS,
@@ -421,6 +423,7 @@ __all__ = [
     "ReferenceCollection",
     "Referrer",
     "ReferrerList",
+    "ReferrerPage",
     "Refused",
     "RuleRefusal",
     "RegistryEntry",

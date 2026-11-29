@@ -46,7 +46,7 @@ class Aggregates:
         The refusal reads as a missing aggregate, so it tells nothing of what else has the IRI.
         """
         graph, graph_iri, _ = stored
-        if not self._documents.family(cls) & set(graph.objects(URIRef(iri), RDF.type)):
+        if not self._documents.serves(cls, (str(t) for t in graph.objects(URIRef(iri), RDF.type))):
             raise NotFound(f"no graph {graph_iri}")
 
     async def read(

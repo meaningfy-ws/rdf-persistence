@@ -14,7 +14,6 @@ import json
 import logging
 from collections.abc import Awaitable, Callable, Iterable
 from http import HTTPMethod, HTTPStatus
-from typing import cast
 
 from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
@@ -33,6 +32,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     LabelUpdate,
     MemberPage,
+    ReferrerPage,
     TenantCreate,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -70,14 +70,24 @@ from rdf_persistence.core.services.generated.rp_core_services import LogContext
 from rdf_persistence.core.services.telemetry import error_type, log_extra
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
-from rdf_persistence.persistence.services.listing import items_of, list_request, total_of
-from rdf_persistence.persistence.services.session import Stored
+from rdf_persistence.persistence.services.listing import (
+    items_of,
+    list_request,
+    page_request,
+    total_of,
+)
+from rdf_persistence.persistence.services.session import Session, Stored
 from rdf_persistence.schema.services.schema_structure import is_service_written, stored_file_class
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
 log = logging.getLogger(__name__)
 
 CONTEXT_ROUTE = "context"
+CASCADE = "cascade"
+CASCADE_MEMBERS = "members"
+REFERRERS_REFUSAL = (
+    "the referrers of an aggregate are listed by IRI and slot; only limit and offset are taken"
+)
 
 
 def _last_segment(path_or_iri: str) -> str:
@@ -121,13 +131,27 @@ def member_query(params: Iterable[tuple[str, str]]) -> tuple[bool, int, int]:
     deep = [value for name, value in pairs if name == DEEP]
     if len(deep) > 1 or any(value not in ("true", "false") for value in deep):
         raise BadQuery("deep is true or false")
-    request = list_request((name, value) for name, value in pairs if name != DEEP)
-    if request.filters or request.sort:
-        raise BadQuery(
-            "the members of a collection are listed by IRI; only deep, limit and offset are taken"
-        )
-    # the model defaults both (50 and 0); its generated type only says they may be None
-    return deep == ["true"], cast(int, request.limit), cast(int, request.offset)
+    request = page_request(
+        ((name, value) for name, value in pairs if name != DEEP),
+        "the members of a collection are listed by IRI; only deep, limit and offset are taken",
+    )
+    return deep == ["true"], request.limit, request.offset
+
+
+def cascade_of(params: Iterable[tuple[str, str]]) -> bool:
+    """Whether the query string of a delete asks for the members to go too (PD-7).
+
+    Absent is ``False``; ``cascade=members`` given once is ``True``.
+
+    Raises:
+        BadQuery: ``cascade`` is given twice or with another value.
+    """
+    values = [value for name, value in params if name == CASCADE]
+    if not values:
+        return False
+    if values != [CASCADE_MEMBERS]:
+        raise BadQuery("cascade is members")
+    return True
 
 
 async def read_model[M: BaseModel](request: Request, model: type[M], limit: int) -> M:
@@ -145,9 +169,10 @@ async def read_model[M: BaseModel](request: Request, model: type[M], limit: int)
 class DocumentApi:
     """Reads, creates, replaces and removes the documents of one class of the schema (PD-14)."""
 
-    def __init__(self, kit: ServiceKit, cls: ClassDefinition) -> None:
+    def __init__(self, kit: ServiceKit, cls: ClassDefinition, *, cascades: bool = False) -> None:
         self._kit = kit
         self._cls = cls
+        self._cascades = cascades
 
     def _response(
         self,
@@ -218,20 +243,17 @@ class DocumentApi:
         tenant, iri = checked.caller_access.tenant, checked.checked_target
         documents = self._kit.documents
         async with self._kit.session(tenant, caller.principal) as session:
-            head = await session.heads([iri])
-            stored_types = {URIRef(t) for t in head[0].head_types or []} if head else set()
-            if not documents.family(self._cls) & stored_types:
-                raise NotFound(f"no {self._cls.name} {iri}")
+            await self._require_stored(session, iri)
             async with self._kit.collaboration(checked) as collaboration:
                 listed = await collaboration.members(iri, deep=deep)
             stored = await session.heads(listed.member_iris or [])
             items: list[object] = []
             for member in stored[offset : offset + limit]:
                 try:
-                    graph, member_graph, _ = await session.get_graph(cast(str, member.head_iri))
+                    graph, member_graph, _ = await session.get_graph(member.head_iri)
                 except NotFound:  # deleted since the heads were read
                     continue
-                item_cls = documents.served_class(member.head_types or [])
+                item_cls = documents.served_class(member.head_types)
                 items.append(
                     json.loads(await documents.render(graph, member_graph, item_cls, media_type))
                 )
@@ -243,6 +265,44 @@ class DocumentApi:
             hidden_count=listed.hidden_count or 0,
         )
         return page_response(self._kit.context_url, page, media_type)
+
+    async def referrers(
+        self, request: Request, caller: VerifiedCaller, checked: Authorised
+    ) -> Response:
+        """One page of the aggregates that refer to the one ``checked`` names (PD-6).
+
+        The referrers, their order and ``hidden_count`` are ``Collaboration.referrers``'s own (DEC-5);
+        ``total`` counts those listed, and both are taken before the page is cut. The answer is JSON.
+
+        Raises:
+            BadQuery: The query string is not ``limit`` and ``offset`` in range.
+            NotFound: No aggregate of the route's class is stored at the IRI.
+        """
+        paging = page_request(request.query_params.multi_items(), REFERRERS_REFUSAL)
+        tenant, iri = checked.caller_access.tenant, checked.checked_target
+        async with self._kit.session(tenant, caller.principal) as session:
+            await self._require_stored(session, iri)
+        async with self._kit.collaboration(checked) as collaboration:
+            listed = await collaboration.referrers(iri)
+        items = listed.referrers or []
+        page = ReferrerPage(
+            referrers=items[paging.offset : paging.offset + paging.limit],
+            total=len(items),
+            limit=paging.limit,
+            offset=paging.offset,
+            hidden_count=listed.hidden_count,
+        )
+        return model_response(page)
+
+    async def _require_stored(self, session: Session, iri: str) -> None:
+        """The aggregate ``iri`` is stored and of the route's class or one derived from it (PD-4).
+
+        Raises:
+            NotFound: Nothing is stored at the IRI, or it is of another class.
+        """
+        heads = await session.heads([iri])
+        if not heads or not self._kit.documents.serves(self._cls, heads[0].head_types):
+            raise NotFound(f"no {self._cls.name} {iri}")
 
     async def _item(self, root: URIRef, graph: Graph, media_type: str) -> object:
         body = await self._kit.documents.render(graph, graph_iri(root), self._cls, media_type)
@@ -313,13 +373,21 @@ class DocumentApi:
         Raises:
             InUse: (a ``Conflict``, answered 409 ``in-use``) The class refuses deletion while referred
                 to and another aggregate refers to it; the referrers the caller may read are named.
+            BadQuery: ``cascade`` is not ``members`` given once, the class is no collection, or a
+                member is of a class the service writes (PD-7, DEC-13).
         """
         tenant, iri = checked.caller_access.tenant, checked.checked_target
         principal = Principal(id=caller.principal)
 
+        cascade = cascade_of(request.query_params.multi_items())
+        if cascade and not self._cascades:
+            raise BadQuery("only a collection deletes its members")
         expected = await matched_version(
             request.headers.get(IF_MATCH), self._version_of(tenant, principal, iri)
         )
+        if cascade:
+            await self._remove_with_members(checked, iri, expected)
+            return Response(status_code=HTTPStatus.NO_CONTENT)
         async with self._kit.collaboration(checked) as collaboration:
             await self._kit.aggregates.remove(
                 tenant,
@@ -331,6 +399,26 @@ class DocumentApi:
                 may_read=self._kit.readable_by(caller, checked.caller_access),
             )
         return Response(status_code=HTTPStatus.NO_CONTENT)
+
+    async def _remove_with_members(self, checked: Authorised, iri: str, expected: str) -> None:
+        """Delete the collection ``iri`` and its members, unless one is written by the service (DEC-13).
+
+        Raises:
+            NotFound: Nothing of the route's class is stored at ``iri`` (D-10).
+            BadQuery: A member is of a class the service writes; nothing is deleted.
+        """
+        view = self._kit.view
+        stored_file = stored_file_class(view)
+        async with self._kit.collaboration(checked) as collaboration:
+            await self._require_stored(collaboration.session, iri)
+            listed = await collaboration.members(iri)
+            for head in await collaboration.session.heads(listed.member_iris or []):
+                item_cls = self._kit.documents.served_class(head.head_types)
+                if is_service_written(view, item_cls, stored_file=stored_file):
+                    raise BadQuery(
+                        f"a cascade deletes no {item_cls.name}: it is written by the service"
+                    )
+            await collaboration.delete_cascade(iri, expected)
 
 
 class TenantApi:
@@ -371,11 +459,10 @@ class TenantApi:
             BadQuery: The query has a filter or a sort key (tenants are paged only), or a bad
                 ``limit`` or ``offset``.
         """
-        paging = list_request(request.query_params.multi_items())
-        if paging.filters or paging.sort:
-            raise BadQuery("tenants are listed by IRI; only limit and offset are taken")
-        assert paging.limit is not None, "ListRequest defaults"
-        assert paging.offset is not None, "ListRequest defaults"
+        paging = page_request(
+            request.query_params.multi_items(),
+            "tenants are listed by IRI; only limit and offset are taken",
+        )
         page = await self._kit.tenancy.visible_tenants(
             caller, self._kit.rules, limit=paging.limit, offset=paging.offset
         )
@@ -515,7 +602,8 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates (PD-6).
     """
-    api = DocumentApi(kit, cls)
+    is_collection = cls.name in collection_classes(kit.view).values()
+    api = DocumentApi(kit, cls, cascades=is_collection)
     collection = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}"
     member = f"{collection}/{{aggregate_id}}"
     as_caller = Depends(gate.caller)
@@ -549,6 +637,13 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     ) -> Response:
         return await api.members(request, caller, checked)
 
+    async def referrers(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.referrers(request, caller, checked)
+
     async def replace(
         request: Request,
         caller: VerifiedCaller = as_caller,
@@ -563,12 +658,13 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     ) -> Response:
         return await api.remove(request, caller, checked)
 
-    docs = AggregateOpenApi(kit.view, cls, rp_path)
+    docs = AggregateOpenApi(kit.view, cls, rp_path, cascades=is_collection)
     docs.listing().add_to(router, collection, HTTPMethod.GET, listing)
     docs.read().add_to(router, member, HTTPMethod.GET, read)
     # a collection class lists its members, also one the consumer writes (PD-2, DEC-4)
-    if cls.name in collection_classes(kit.view).values():
+    if is_collection:
         docs.members().add_to(router, f"{member}/members", HTTPMethod.GET, members)
+    docs.referrers().add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):
         return

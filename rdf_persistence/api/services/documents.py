@@ -151,6 +151,10 @@ class Documents:
         """The IRIs of ``cls`` and of the classes derived from it."""
         return self._family[cls.name]
 
+    def serves(self, cls: ClassDefinition, types: Iterable[str]) -> bool:
+        """Whether ``cls``, or a class derived from it, is among the class IRIs ``types``."""
+        return bool(self.family(cls) & {URIRef(t) for t in types})
+
     @cached_property
     def aggregates(self) -> dict[str, ClassDefinition]:
         """The aggregate types the generic router serves, by the path they are served at."""

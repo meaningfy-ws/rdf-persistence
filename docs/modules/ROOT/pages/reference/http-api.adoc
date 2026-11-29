@@ -52,7 +52,8 @@ an `rp_path` has these routes.
 | |`POST` |create an aggregate |`modify` on the tenant
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}` |`GET` |one aggregate |`read` on it
 | |`PUT` |replace it |`modify` on it
-| |`DELETE` |remove it |`delete` on it
+| |`DELETE` |remove it; with `?cascade=members`, on the classes that mix in `ReferenceCollection`, remove its members too, all or nothing (xref:howto/reference-collections.adoc#cascade-over-http[Delete with its members over HTTP]) |`delete` on it
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/referrers` |`GET` |one page of the aggregates that refer to it, those the caller may read, with the count of those it may not (xref:howto/reverse-references.adoc#over-http[Read the referrers over HTTP]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection` (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/rp-events` |`GET` |the tenant's changes as server-sent events (<<events>>) |`read` on the tenant
 |`{prefix}/context.jsonld` |`GET` |the generated JSON-LD context |nothing

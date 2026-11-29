@@ -5,17 +5,35 @@ holds ``b4`` and ``b5``; ``b6`` was named in ``root`` and then deleted. ``ada`` 
 stands for the reader who is prohibited from what a test says.
 """
 
+import shutil
 from dataclasses import dataclass
+from pathlib import Path
 
 import httpx
+import pytest
 
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import MemberPage
 from tests.scene import Scene, everyone_has_a_role
-from tests.toy import graph_of
+from tests.toy import TOY_SCHEMA, graph_of
 from tests.toy_service import body_of, dune_book, nesting_shelf, principal_of
 
 MEMBERS = "members"
+BOOK_COLLECTION_TAG = "      rp_path: book-collections\n"
+
+
+@pytest.fixture(scope="module")
+def service_written_schema(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The toy library whose ``BookCollection`` is annotated ``rp_writes: service`` (the generated classes are the same)."""
+    project = tmp_path_factory.mktemp("written") / "library"
+    ignored = shutil.ignore_patterns("generated", "web", "golden", "__pycache__", "pyproject.toml")
+    shutil.copytree(TOY_SCHEMA.parent, project, ignore=ignored)
+    books = (project / "books.yaml").read_text()
+    assert BOOK_COLLECTION_TAG in books, "the fixture still names the book collections' path"
+    (project / "books.yaml").write_text(
+        books.replace(BOOK_COLLECTION_TAG, f"{BOOK_COLLECTION_TAG}      rp_writes: service\n")
+    )
+    return project / "library.yaml"
 
 
 @dataclass
