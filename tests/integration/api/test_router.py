@@ -16,7 +16,11 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     InUseProblem,
     MemberPage,
     ReferrerPage,
+    WriteBatch,
+    WriteBatchResult,
+    WriteOperation,
 )
+from rdf_persistence.persistence.services.generated.rp_persistence_services import WriteMethod
 from rdf_persistence_generation.cli import main as generate
 from tests.integration.api.conftest import make_book, make_tenant
 from tests.scene import Scene, everyone_has_a_role
@@ -33,6 +37,7 @@ from tests.toy_service import (
     principal_of,
     unique_prefix,
 )
+from tests.unit.api.cascade_shelves import SHELF_BODY, Shelves
 
 LIBRARY = TOY_SCHEMA.parent
 PACKAGE = "newsletterlib"
@@ -334,3 +339,69 @@ async def test_a_cascade_refused_in_use_leaves_the_shelf_the_author_and_the_book
     after = await stored(s2, a1, b9)
     assert after.keys() == before.keys() == {s2, a1, b9}, "the three aggregates are still stored"
     assert all(isomorphic(before[iri], after[iri]) for iri in before), "none of them changed"
+
+
+async def moves(scene: Scene, shelves: Shelves, a: str, b: str, b1: str, a_version: str):
+    """The move of ``b1`` from shelf ``a`` to shelf ``b``, as one batch (design.md, *Batch*)."""
+
+    def put(iri: str, version: str, *members: str) -> WriteOperation:
+        return WriteOperation(
+            method=WriteMethod.PUT,
+            rp_path="shelves",
+            id=iri.rsplit("/", 1)[1],
+            if_match=version,
+            body={**SHELF_BODY, "has_part": list(members)},
+        )
+
+    batch = WriteBatch(
+        operations=[put(b, await shelves.version(b), b1), put(a, a_version)],
+    )
+    return await scene.http.post(
+        f"{scene.tenant}/rp-transactions",
+        content=batch.model_dump_json(exclude_none=True),
+        headers=scene.headers("ada", **{"Content-Type": "application/json"}),
+    )
+
+
+async def test_a_book_moves_between_two_shelves_in_one_transaction(toy, client) -> None:  # PD-11
+    scene = await Scene.set_up(toy, client)
+    shelves = Shelves(scene)
+    b1 = await shelves.book()
+    a, b = await shelves.shelf(b1), await shelves.shelf()
+
+    answer = await moves(scene, shelves, a, b, b1, await shelves.version(a))
+
+    assert answer.status_code == 200, answer.text
+    results = WriteBatchResult.model_validate(answer.json()).results
+    assert [r.status for r in results] == [200, 200], "both changes are stored"
+    held = {
+        iri: (await client.get(shelves.url(iri), headers=scene.headers("ada"))).json()
+        for iri in (a, b)
+    }
+    assert held[b].get("has_part") == [b1], "b names the book"
+    assert not held[a].get("has_part"), "a names none"
+
+
+async def test_a_stale_second_operation_leaves_both_shelves_as_they_were(
+    toy, client
+) -> None:  # PD-11, PD-13
+    scene = await Scene.set_up(toy, client)
+    shelves = Shelves(scene)
+    b1 = await shelves.book()
+    a, b = await shelves.shelf(b1), await shelves.shelf()
+    stale = await shelves.version(a)
+    renamed = await client.put(
+        shelves.url(a),
+        json={**SHELF_BODY, "label": "Renamed", "has_part": [b1]},
+        headers=scene.headers("ada", **{"If-Match": stale}),
+    )
+    assert renamed.status_code == 200, renamed.text  # a moved on; `stale` is its old version
+    before = await shelves.stored(a, b)
+
+    answer = await moves(scene, shelves, a, b, b1, stale)
+
+    assert_problem(answer, 409, "conflict")
+    assert answer.headers.get("operation-index") == "1", "the stale operation is the second"
+    after = await shelves.stored(a, b)
+    assert after.keys() == before.keys() == {a, b}, "both shelves are still stored"
+    assert all(isomorphic(before[iri], after[iri]) for iri in before), "neither changed"
