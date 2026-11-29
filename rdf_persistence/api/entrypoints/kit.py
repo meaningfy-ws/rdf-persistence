@@ -759,10 +759,21 @@ class ServiceKit:
 
         The start-up calls it after a migration dropped a role. The toolkit's principal is the agent
         of each ``Assignment``. A tenant whose release fails is logged at ERROR and the next one
-        goes on; it never raises.
+        goes on; a listing of the tenants that fails is logged at ERROR too; it never raises.
         """
         caller = VerifiedCaller(principal=self.tenancy.toolkit.id, global_roles=[])
-        for summary in await self.tenancy.tenants():
+        try:
+            summaries = await self.tenancy.tenants()
+        except Exception as error:  # the start-up goes on without the release
+            log.error(
+                "could not list the tenants to release their assignees",
+                exc_info=True,
+                extra=log_extra(
+                    LogContext(step="release-assignees-at-start-up", error_type=error_type(error))
+                ),
+            )
+            return
+        for summary in summaries:
             if summary.state != TenantState.ACTIVE or summary.id in self.tenancy.behind:
                 continue
             try:

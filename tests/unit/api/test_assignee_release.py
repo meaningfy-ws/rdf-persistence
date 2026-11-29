@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 import yaml
-from rdflib import URIRef
+from rdflib import Graph, URIRef
 
 from rdf_persistence import Action, Conflict, Grant, GrantSet, InvalidBody, UnknownRole
 from rdf_persistence.access.domain.generated.rp_access import Prohibition
@@ -19,8 +19,15 @@ from rdf_persistence.collaboration.services.workflows import load_workflow
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.core.services.telemetry import error_type
+from rdf_persistence.migrations.services.generated.rp_migrations_services import (
+    GrantRoles,
+    Migration,
+)
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import service_view
+from rdf_persistence.testkit import FakeStore
+from tests.migration_helpers import ISBN, LIB, OLD_ISBN, chain_of, rename
 from tests.scene import Scene
 from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA, caller, graph_of
 from tests.toy_service import ADA, DUNE_BODY, RITA, TENANT_BODY, ToyService, principal_of
@@ -545,6 +552,30 @@ async def test_the_start_up_release_goes_on_after_a_tenant_fails_and_never_raise
             )
 
 
+async def test_the_start_up_release_never_raises_when_the_tenants_cannot_be_listed(
+    tmp_path, caplog: pytest.LogCaptureFixture
+) -> None:
+    async with scene_with(tmp_path) as scene:
+        kit = scene.service.kit
+        await a_book_held_by_rita_and_mia(scene)
+        await kit_set_without_release(scene)
+        written = writes(scene)
+        scene.service.store.on("query", StoreUnavailable("the store went away"))  # type: ignore[attr-defined]
+
+        with caplog.at_level(logging.ERROR):
+            await kit.release_assignees_everywhere()
+
+        assert [r.__dict__.get("rp.step") for r in caplog.records] == [
+            "release-assignees-at-start-up"
+        ], "one record says the release failed"
+        record = caplog.records[0]
+        assert record.levelno == logging.ERROR, "at ERROR"
+        assert record.exc_info is not None, "with the error's traceback"
+        assert record.__dict__.get("error.type") == error_type(StoreUnavailable("")), "the type"
+        assert "rp.tenant.id" not in record.__dict__, "no tenant: none was reached"
+        assert writes(scene) == written, "nothing was released"
+
+
 @pytest.mark.parametrize("regranted", [True, False], ids=["a role was dropped", "none was"])
 async def test_the_lifespan_releases_everywhere_only_when_a_migration_regranted(
     tmp_path, monkeypatch: pytest.MonkeyPatch, regranted: bool
@@ -567,6 +598,89 @@ async def test_the_lifespan_releases_everywhere_only_when_a_migration_regranted(
         pass
 
     assert calls == (["everywhere"] if regranted else []), "called once, and only then"
+
+
+class OrderedStore(FakeStore):
+    """A fake store that keeps one ordered list of the writes it was sent: ``(kind, database, text)``."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.writes: list[tuple[str, str, str]] = []
+
+    async def update(self, dataset: str, sparql: str) -> None:
+        self.writes.append(("update", dataset, sparql))
+        await super().update(dataset, sparql)
+
+    async def put_graph(self, dataset: str, graph_iri: URIRef, graph: Graph) -> None:
+        self.writes.append(("put_graph", dataset, str(graph_iri)))
+        await super().put_graph(dataset, graph_iri, graph)
+
+
+async def restamp_library(toy: ToyService, database: str, version: str) -> None:
+    """Replace the library stamp of ``database`` with ``version``, as the release before a migration left it."""
+    graph = toy.kit.tenancy.stamps_graph
+    await toy.store.update(database, f"DELETE WHERE {{ GRAPH <{graph}> {{ <{LIB}> ?p ?o }} }}")
+    await toy.store.update(
+        database,
+        f'INSERT DATA {{ GRAPH <{graph}> {{ <{LIB}> <{v.DATA_SCHEMA_VERSION}> "{version}" }} }}',
+    )
+
+
+async def test_a_role_dropped_by_a_migration_releases_the_assignee_after_the_tenants_migrate(
+    tmp_path,
+) -> None:
+    store = OrderedStore()
+    first = ToyService(store, workflows=(assignable_workflow(tmp_path),))
+    async with first.app.router.lifespan_context(first.app), first.client() as http:
+        scene = await Scene.set_up(first, http)
+        book = await a_book(scene)
+        grants = GrantSet(
+            grants=[
+                Grant(assignee=principal_of(who), target=scene.tenant_iri, role=role)
+                for who, role in ((ADA, "librarian"), (RITA, "librarian"), (MIA, "reader"))
+            ]
+        )
+        await first.kit.set_grants(scene.tenant_iri, grants, await version_of(scene), ada())
+        await assigned(scene, book, RITA, MIA)
+    tenant_database = first.kit.tenancy.database_of(scene.tenant_iri)
+    for database in (first.kit.tenancy.system_database, tenant_database):
+        await restamp_library(first, database, "0")  # the data waits for the 0 to 1 migration
+    step = Migration(
+        schema_id=LIB,
+        from_version="0",
+        to_version="1",
+        steps=[rename(OLD_ISBN, ISBN)],
+        grant_roles=GrantRoles(drop=["reader"]),
+    )
+    chain = tmp_path / "chain"
+    chain_of(chain, LIB, step, current="1")
+    store.writes.clear()
+
+    second = ToyService(store, workflows=(assignable_workflow(tmp_path),), migrations=chain)
+    async with second.app.router.lifespan_context(second.app):
+        authorised = await second.kit.require(
+            second.bearer(ADA)["Authorization"], scene.tenant_iri.rsplit("/", 1)[1], Action.READ
+        )
+        async with second.kit.session(scene.tenant_iri, ADA) as session:
+            held = await assignees_of(session, book)
+        async with second.kit.collaboration(authorised) as collaboration:
+            records = [r for r in await collaboration.assignments(book) if r.released_principals]
+
+    assert held == principals(RITA), "Mia, whose only grant the migration dropped, was released"
+    assert [set(r.released_principals or []) for r in records] == [{principal_of(MIA)}], (
+        "one Assignment lists her"
+    )
+    assert [r.was_associated_with for r in records] == [[second.kit.tenancy.toolkit.id]], (
+        "the toolkit is the agent"
+    )
+    on_tenant = [
+        (kind, text) for kind, database, text in store.writes if database == tenant_database
+    ]
+    migrated = [i for i, (_, text) in enumerate(on_tenant) if str(OLD_ISBN) in text]
+    released = [i for i, (_, text) in enumerate(on_tenant) if str(v.WORKFLOW_ASSIGNEES) in text]
+    assert migrated, f"the tenant was migrated: {on_tenant}"
+    assert released, f"the release wrote to the tenant: {on_tenant}"
+    assert max(migrated) < min(released), "the release came after the tenant's migration"
 
 
 # (name, who is added, whether assign accepts)
