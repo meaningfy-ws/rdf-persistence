@@ -25,8 +25,13 @@ from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
     DatabaseGone,
+    Forbidden,
     InvalidBody,
+    InvalidIri,
     KeyConflict,
+    RuleRefusal,
+    StoredDataInvalid,
+    StoreUnavailable,
 )
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.listing import Listings
@@ -189,7 +194,7 @@ async def test_a_conflict_is_retried_once_and_a_second_one_leaves_the_root(
     store, world, caplog, conflicts, left, warnings
 ):  # T2
     async with tenant(store, world) as session:
-        await seeded(world, session, B1)
+        await seeded(world, session, B1, B2)
         for nth in range(1, conflicts + 1):
             store.after_read(B1, edits(store, world, B1), nth=nth)
 
@@ -197,6 +202,7 @@ async def test_a_conflict_is_retried_once_and_a_second_one_leaves_the_root(
             await releaser(world, session).release_unreadable()
 
         assert await assignees_of(session, B1) == left, "who is assigned after the release"
+        assert await assignees_of(session, B2) == frozenset({P2}), "the next root is released"
         records = warned(caplog)
         assert len(records) == warnings, "the warnings of the release"
         assert [r.__dict__.get("rp.resource") for r in records] == [B1] * warnings, (
@@ -280,6 +286,21 @@ async def test_a_root_deleted_after_the_scan_is_skipped(store, world, spans, cap
 REFUSALS = [
     ("invalid-body", InvalidBody("this book may not be stored")),
     ("pydantic-validation-error", a_validation_error()),
+    ("rule-refusal", RuleRefusal(object())),
+]
+
+# (id, the error the store's write raises; the validators wrap every error but InvalidBody, so these
+# arise below them)
+STORE_REFUSALS = [
+    ("forbidden", Forbidden("this book may not be changed")),
+    ("invalid-iri", InvalidIri("not an IRI of this tenant")),
+    ("stored-data-invalid", StoredDataInvalid("the stored book cannot be decoded")),
+]
+
+# (id, an error outside D-4's table: no refusal of one root, so it stops the release)
+NOT_REFUSALS = [
+    ("store-unavailable", StoreUnavailable("the store cannot be reached")),
+    ("runtime-error", RuntimeError("a bug")),
 ]
 
 
@@ -305,6 +326,56 @@ async def test_a_root_the_validator_refuses_is_left_and_the_next_is_released(
         span = release_span(spans)
         assert span.status.status_code == StatusCode.ERROR, "the span ends in error"
         assert span.attributes["error.type"] == spelling, "named for the first root left"
+
+
+@pytest.mark.parametrize(
+    "error", [r[1] for r in STORE_REFUSALS], ids=[r[0] for r in STORE_REFUSALS]
+)
+async def test_a_root_the_store_refuses_is_left_and_the_next_is_released(
+    store, world, spans, caplog, error
+):  # T3
+    async with tenant(store, world) as session:
+        await seeded(world, session, B1, B2)
+
+        async def refuse_the_next_write() -> None:
+            store.on("update", error)
+
+        store.after_read(B1, refuse_the_next_write)
+
+        with caplog.at_level(logging.WARNING):
+            await releaser(world, session).release_unreadable()
+
+        assert await assignees_of(session, B1) == TWO, "the refused root stays as it was"
+        assert await assignees_of(session, B2) == frozenset({P2}), "the next root is released"
+        records = warned(caplog)
+        assert [r.__dict__.get("rp.resource") for r in records] == [B1], "the root is named"
+        spelling = f"{type(error).__module__}.{type(error).__qualname__}"
+        assert records[0].__dict__.get("error.type") == spelling, "with the error's type"
+        assert records[0].exc_info is None, "and no traceback"
+        span = release_span(spans)
+        assert span.status.status_code == StatusCode.ERROR, "the span ends in error"
+        assert span.attributes["error.type"] == spelling, "named for the first root left"
+
+
+@pytest.mark.parametrize("error", [r[1] for r in NOT_REFUSALS], ids=[r[0] for r in NOT_REFUSALS])
+async def test_an_error_outside_the_refusals_stops_the_release_and_leaves_no_warning(
+    store, world, spans, caplog, error
+):  # T3, D-4: only the table's errors leave a root; the rest propagates
+    validators, armed = refusing(error)
+    async with tenant(store, world, validators) as session:
+        await seeded(world, session, B1, B2, labels={B1: REFUSED})
+        armed.append(True)
+
+        with pytest.raises(type(error)), caplog.at_level(logging.WARNING):
+            await releaser(world, session).release_unreadable()
+
+        assert await assignees_of(session, B2) == TWO, "the root after the stop is untouched"
+        assert warned(caplog) == [], "a stop is not a root left"
+        span = release_span(spans)
+        assert span.status.status_code == StatusCode.ERROR, "the span ends in error"
+        assert (
+            span.attributes["error.type"] == f"{type(error).__module__}.{type(error).__qualname__}"
+        )
 
 
 FIRST, SECOND = "Alpha", "Beta"
