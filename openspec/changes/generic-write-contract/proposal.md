@@ -1,0 +1,174 @@
+<!-- Parents: issues #538, #528 (inputs/seed.md).
+     openspec/specs/rp-service-api ("One generic router serves every aggregate type", "Plain JSON by
+     default, RDF serialisations on request", "A consumer enforces its own rules on the writes of any
+     root", "A consumer rule reads an aggregate its root references", "Several aggregates are written
+     in one transaction"); openspec/specs/rp-generation (the generated classes and their base).
+     Builds on: archive/2026-11-29-generic-api-collection-routes (the batch route, `write_all`),
+     the aggregate validators (`AggregateValidators`, `AggregateReader`), `RpModel`.
+     Serves (D-12): Mapping Workbench 2 changes v2-05-target-and-fragments (task 4.2: its web adapters
+     strip `type` from a read before a replace) and v2-06-conceptual-mapping (task 2.5: its own create
+     and replace routes derive a required label the client does not send).
+     Seeds: inputs/seed.md. Answers: inputs/qa.md (Q-1 to Q-12), recommended by the planner on
+     2026-11-29 with the owner away: every decision below is `status: proposed — owner to confirm`. -->
+
+# EPIC: One write contract for the generic create and replace
+
+## Appetite
+
+**MEDIUM**, two stages, one PR each. Stage 1 (#538): a read body goes back through the generic
+replace, the batch and the generated classes, proven for every client-written class; one change to
+the generated classes' base (`RpModel`), no route, schema or generator change. Stage 2 (#528): a
+consumer registers, per class, a rule that derives slots on the generic create and replace and in
+the batch, before the body is validated; one new registry beside the aggregate validators, one
+keyword on `install_service`, one how-to section. No store, port, migration or generator change.
+
+## Why
+
+A client of the generic API reads an aggregate and gets a body with `type` (the class) and `id`.
+The HTTP replace takes that body back (the parse reads `type`, and every class has a term in the
+generated context, so a read names the class as the parse expects). But the generated Python
+classes refuse the body (`RpModel` forbids unknown fields and no class has a `type` field), and no
+requirement or test says the round trip holds. So consumers strip `type` by hand, in Python and in
+TypeScript, each believing the toolkit refuses it (#538).
+
+A consumer must also fill a slot the client does not send, derived from referenced aggregates (a
+required label built from what the aggregate refers to). Aggregate validators can only refuse; they
+run after the body is validated, so a body without the required slot never reaches them. The
+consumer today writes its own create and replace routes on a separate path and calls
+`kit.aggregates`, which is not public; the generic routes of the class stay open and bypass the
+derivation (#528).
+
+Both change what the generic create and replace accept and do before validation. Shaped together,
+the write contract changes once: a body is what a read gave, a consumer's rule may add the slots
+it derives, then the shapes and the validators judge the result, in the single routes and in the
+batch alike.
+
+## Solution outline
+
+1. **A read body goes back (#538).** A requirement states it: a JSON body a read answered, sent
+   unchanged with the read's `ETag`, is accepted by the generic replace and as a batch `PUT`, for
+   every client-written aggregate class and the tenant root. Tests prove it class by class (expected
+   green: the parse already takes `type`). The generated classes take a read body: `RpModel`
+   accepts a top-level `type` that names the class itself and drops it, and refuses one that names
+   another class, so a body validated as the wrong class is not silently re-typed.
+2. **Write transformers (#528).** `install_service(..., write_transformers={"Class": [fn]})`: per
+   class, rules called as `(old, body, principal, reader)`, plain or async. On the generic create
+   and replace and on a batch create or replace of that class or a class derived from it, they run
+   after the version and permission checks and before the body is parsed and validated; each
+   returns the slots it derives (JSON names and values), which are set on the body, overwriting what
+   the client sent. The reader is the aggregate validators' reader. A class with a transformer is
+   written as plain JSON only. Start-up refuses a key no generic route writes.
+
+Done means: a client sends back what it read, through HTTP and through the generated classes, and a
+consumer derives a slot on the generic writes of its class, so it drops its own routes and its
+strip-`type` code after the release.
+
+## Key decisions
+
+Every decision below is **status: proposed — owner to confirm** (the planner ran with the owner
+away, 2026-11-29); each names the alternatives and why it is recommended (`inputs/qa.md`).
+
+- **DEC-1 One EPIC, two stages (Q-1).** Stage 1: #538; stage 2: #528. Evidence: #538 needs no
+  route change and unblocks the consumer's adapters at once; #528 is a new hook with its own risks.
+  Rejected: one stage (a PR mixing a characterisation with a new hook); two EPICs (the issue asks
+  that the contract change once, and the transformer sees the body #538 defines).
+- **DEC-2 `type` stays writable; the round trip is stated and tested (Q-2).** The parse already
+  takes `type` (the class or a subclass, by name or IRI) and a read names the class by its context
+  term. Recommended: a requirement and one test per client-written class, the tenant root and a
+  batch `PUT`; a class found red is fixed in `Documents._type_of`. Rejected: `readOnly` in the
+  OpenAPI document (a create may name a subclass with `type`; generated clients would drop it);
+  docs only (no guarantee, no test).
+- **DEC-3 The generated classes take a read body (Q-3).** `RpModel` drops a top-level `type` equal
+  to the class's own name when the class has no field named or aliased `type`, and refuses any
+  other value. Rejected: a `type` field on every generated class (a generator change, the model-
+  shape check and the mapper would each need an exception); dropping any `type` value (a body
+  validated as the wrong class would silently lose its class).
+- **DEC-4 A per-class write transformer, not a public `kit.aggregates` (Q-4).** Rejected:
+  documenting `kit.aggregates`/`kit.documents` as public (the generic routes of the class stay open
+  and bypass the derivation, gap 1 of #528); a hook replacing a class's generic handler (a larger
+  public surface; the consumer re-implements parsing, versions and problems).
+- **DEC-5 A transformer returns derived slots of the plain JSON body (Q-5).** Called as
+  `(old, body, principal, reader)`: `old` the stored aggregate as its generated class (`None` on a
+  create), `body` a copy of the plain JSON body as sent (earlier transformers' slots set), `reader`
+  an `AggregateReader`; it returns `None` or a mapping of JSON slot names to JSON values, which the
+  toolkit sets on the body. Why the body, not a model: a body without a required derived slot
+  cannot be a generated class (it refuses a missing required field), and it is the client's wire
+  JSON, which the toolkit reads as JSON before the parse. Rejected: a model with every slot optional
+  (a second model per class); a rule on triples (the consumer would write RDF).
+- **DEC-6 A transformer's reads are a snapshot (Q-6).** It reads through its own read session, as
+  the writer, before the write's transaction: the derived value is computed from what is stored
+  then, not relied on at the commit, and in a batch it does not see the batch's earlier operations.
+  Rejected: running it inside the transaction (the shapes would then have to run after the guards,
+  reordering every write).
+- **DEC-7 A class with a transformer is written as plain JSON (Q-7).** Its generic create and
+  replace answer 415 to JSON-LD, and the OpenAPI document lists only JSON for their bodies (a
+  transformer names JSON slots; a JSON-LD body has none). Rejected: framing a JSON-LD body to JSON
+  first (JSON drops language tags, and a second conversion).
+- **DEC-8 Refusals and bugs (Q-8).** A transformer refuses as a validator does: `InvalidBody` 422,
+  `RuleRefusal` the consumer's problem, `Conflict` and store errors as they are. Anything else it
+  raises, a result that is neither `None` nor a mapping, or a key that is not a slot of the class
+  the client may write (an unknown, `internal`, `id` or `type` key) is a 500 naming the transformer:
+  a consumer bug is not the client's fault.
+- **DEC-9 Keys are checked at start-up (Q-9).** As the aggregate validators' keys, and also: a key
+  that is the tenant root, or that no client-written served class is or derives from, stops the
+  start (`ValueError`, naming it): such a transformer would never run.
+- **DEC-10 Neither the served TypeScript nor `kit.aggregates` changes (Q-10, Q-11).** The OpenAPI
+  component already lists `type`; the TypeScript interfaces describe the model (they carry slots
+  the wire hides) and a runtime body is not checked against them. Kept as owner todos (tasks.md).
+
+## Rabbit-holes
+
+- **Transformers inside the transaction.** Tempting for a consistent read; it needs the shapes to
+  run after the write guards and touches every write. DEC-6 keeps it out.
+- **A `type` that changes the class.** A replace whose body has no `type`, sent for a subclass
+  aggregate under its parent's path, is typed as the parent today. No toy class has a subclass
+  served under its parent's path; the PLAN records it as an owner todo, not a fix.
+- **One test per class.** The round-trip test enumerates client-written classes from the kit, not a
+  hand list, so a class added later is covered; bodies come from the toy builders.
+- **Order of work.** The consumer drops its own routes and its strip code in its own changes after
+  each release (D-12), not here.
+
+## No-gos
+
+- No change to the stored data, the store, the ports, the session or the migrations.
+- No transformer on a unit of work, a message handler, a transition or the tenant routes: only the
+  generic create, replace and batch create and replace.
+- No `type` field on generated classes; no `readOnly` on `type`; no TypeScript change.
+- No public `kit.aggregates` or `kit.documents`; no hook that replaces a generic route.
+- No transformer on a delete; no JSON-LD body for a class with a transformer.
+- No consumer terms in the toolkit, its tests or its docs.
+
+---
+
+## What Changes
+
+- `rdf_persistence/core/domain/base.py`: `RpModel` takes a read body's `type` (stage 1).
+- Tests: the round trip for every client-written class, the tenant root and the batch (stage 1).
+- `collaboration/services/aggregate_validators.py`: `WriteTransformer`, `WriteTransformers`,
+  `run_write_transformers` (stage 2).
+- `api/services/documents.py`: `plain_body`, `body_class`, `field_names`.
+- `api/services/aggregates.py`: create, replace and `write_all` run the transformers before the
+  parse.
+- `ServiceKit`, `install_service`: `write_transformers`; the router takes plain JSON only for a
+  transformed class; the OpenAPI document lists only JSON for its bodies.
+- `rdf_persistence` exports `WriteTransformer`.
+- Docs: `reference/http-api.adoc` (bodies), `user-manual/generated-classes.adoc` (a read body),
+  `user-manual/access.adoc` (derive slots), `user-manual/serve.adoc` (the keyword),
+  `questions.adoc` (one question).
+
+## Capabilities
+
+### New Capabilities
+
+### Modified Capabilities
+
+- `rp-service-api`: a read body goes back unchanged; a consumer derives slots on the generic writes;
+  a class with a transformer is written as plain JSON.
+
+## Impact
+
+`RpModel` (every generated class), `Aggregates`, `Documents`, the router and the OpenAPI builder
+(`rdf_persistence/api/`), the aggregate validators module, `ServiceKit`/`install_service`, the toy
+service builder, the public surface, docs. No served golden changes (the toy registers no
+transformer). Consumer: v2-05-target-and-fragments drops its strip-`type` code after stage 1's
+release; v2-06-conceptual-mapping registers a transformer and drops its own routes after stage 2's.
