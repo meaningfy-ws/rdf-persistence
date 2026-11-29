@@ -2,12 +2,14 @@
 
 import json
 import shutil
+from enum import Enum
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
 import pytest
 from openapi_spec_validator import validate
+from pydantic import create_model
 
 from rdf_persistence import Problem
 from rdf_persistence.api.entrypoints.openapi import PATH_FILTER_DESCRIPTION
@@ -94,6 +96,12 @@ ROUTES = [
     (f"{TENANT}/shelves/{{aggregate_id}}/members", "get", LIST),
 ]
 IDS = [f"{method.upper()} {path}" for path, method, _ in ROUTES]
+# The aggregates ROUTES declares with ``written=False``: listed (``get``) but with no ``post``.
+UNWRITTEN = {
+    path.rsplit("/", 1)[-1]
+    for path, method, _ in ROUTES
+    if method == "get" and path.startswith(f"{TENANT}/") and path.count("/") == 3
+} - {path.rsplit("/", 1)[-1] for path, method, _ in ROUTES if method == "post"}
 
 
 @pytest.fixture(scope="module")
@@ -639,8 +647,7 @@ def test_an_application_class_has_no_path_and_no_component(document) -> None:
 
 
 HELD_REF = {"$ref": f"{COMPONENT}HeldKeyProblem"}
-BOOKS, BOOK = f"{TENANT}/books", f"{TENANT}/books/{{aggregate_id}}"
-WIDENED_WRITES = {(BOOKS, "post"), (BOOK, "put")}
+BOOKS = f"{TENANT}/books"
 
 
 def problem_schema(response: dict) -> dict:
@@ -663,11 +670,26 @@ def test_a_registered_refusal_problem_is_a_component(refusing_document) -> None:
     assert "holder" in held["required"], "the extra field is required"
 
 
-@pytest.mark.parametrize(("path", "method"), sorted(WIDENED_WRITES), ids=["create", "replace"])
+def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
+    """The path of the ``method`` operation tagged ``tag`` in ``document``; none is a failure."""
+    found = [
+        path
+        for path, methods in document["paths"].items()
+        if method in methods and methods[method].get("tags") == [tag]
+    ]
+    assert len(found) == 1, f"{tag} has one {method} operation, found {found}"
+    return found[0], method
+
+
+@pytest.mark.parametrize(
+    "aggregate", sorted(set(ToyService().kit.documents.aggregates) - UNWRITTEN)
+)
+@pytest.mark.parametrize("method", ["post", "put"], ids=["create", "replace"])
 @pytest.mark.parametrize("status", ["409", "422"])
 def test_a_generic_write_answers_the_refusal_problem_too(
-    refusing_document, document, path: str, method: str, status: str
+    refusing_document, document, aggregate: str, method: str, status: str
 ) -> None:  # TC-1
+    path, _ = tagged_write(document, aggregate, method)
     former = problem_schema(operation(document, path, method)["responses"][status])
     answered = problem_schema(operation(refusing_document, path, method)["responses"][status])
     assert answered == widened(former), f"{method} {path} {status} is a union with the former"
@@ -730,3 +752,58 @@ def test_a_class_registered_twice_is_listed_once() -> None:
 def test_the_base_problem_alone_leaves_the_document_as_it_is(document) -> None:
     """TC-3b."""
     assert ToyService(refusal_problems=[Problem]).app.openapi() == document, "no change"
+
+
+def problem_bringing(name: str, definition: str, values: tuple[str, ...]) -> type[Problem]:
+    """A test-only ``Problem`` named ``name`` whose ``$defs`` hold an enum ``definition``."""
+    enum = Enum(definition, {value: value for value in values})
+    return create_model(name, __base__=Problem, kind=(enum, ...))
+
+
+def test_two_problems_with_an_equal_definition_list_it_once() -> None:
+    """TC-3c: an equal shared ``$defs`` entry is one component both classes refer to."""
+    first = problem_bringing("FirstProblem", "Status", ("x",))
+    second = problem_bringing("SecondProblem", "Status", ("x",))
+    doc = ToyService(refusal_problems=[first, second]).app.openapi()
+    schemas = doc["components"]["schemas"]
+    status_ref = {"$ref": f"{COMPONENT}Status"}
+    assert schemas["Status"]["enum"] == ["x"], "Status is a component, once"
+    for name in ("FirstProblem", "SecondProblem"):
+        assert schemas[name]["properties"]["kind"] == status_ref, f"{name} refers to Status"
+
+
+@pytest.mark.parametrize(
+    ("registered", "match"),
+    [
+        pytest.param(
+            [
+                problem_bringing("FirstProblem", "Status", ("x",)),
+                problem_bringing("SecondProblem", "Status", ("y",)),
+            ],
+            r"SecondProblem brings Status.*another body",
+            id="different-bodies",
+        ),
+        pytest.param(
+            [problem_bringing("FirstProblem", "Book", ("x",))],
+            r"FirstProblem brings Book",
+            id="definition-named-like-an-aggregate",
+        ),
+        pytest.param(
+            [
+                problem_bringing("HeldKeyProblem", "Status", ("x",)),
+                problem_bringing("HeldKeyProblem", "Status", ("y",)),
+            ],
+            r"HeldKeyProblem is already a component",
+            id="two-classes-one-name",
+        ),
+        pytest.param(
+            [problem_bringing("HTTPValidationError", "Status", ("x",))],
+            r"HTTPValidationError is already a component",
+            id="fastapi-name",
+        ),
+    ],
+)
+def test_a_clashing_refusal_problem_stops_the_service(registered, match: str) -> None:
+    """TC-3d: a differing definition, a clash with a component, a twin class or a FastAPI name."""
+    with pytest.raises(ValueError, match=match):
+        ToyService(refusal_problems=registered)

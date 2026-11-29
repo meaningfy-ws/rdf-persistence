@@ -281,7 +281,7 @@ def mixed_kind_problems(view: SchemaView, folder: Path) -> list[CheckProblem]:
     if not technical or len(technical) == len(schemas):
         return []
     message = (
-        f"generates technical modules {','.join(technical)} beside domain ones: "
+        f"generates technical modules {', '.join(technical)} beside domain ones: "
         "a target generates one kind"
     )
     return [rule_problem(BoundaryRule.TARGET_KIND, "", message)]
@@ -335,7 +335,8 @@ def _folder_message(
         return f"is not in a folder a {kind.value} target allows: {' or '.join(allowed)} before {GENERATED}{hint}"
     if toolkit and not _in_a_theme(segments[:layer]):
         return (
-            f"is not in a theme: the layer folder is {PACKAGE}.<theme>.<layer>, and the theme is one of "
+            f"is not in a theme: a {kind.value} target's layer folder is {PACKAGE}.<theme>.<layer>, "
+            "and the theme is one of "
             f"{', '.join(sorted(toolkit_themes()))}"
         )
     return None

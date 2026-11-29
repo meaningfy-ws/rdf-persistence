@@ -259,6 +259,13 @@ async def test_a_replace_naming_the_stored_part_of_a_deleted_aggregate_is_refuse
         await replace(aggregates, second, body({"id": orphan, "number": 1}))
 
 
+async def test_remove_takes_readable_and_may_read_by_keyword_only(aggregates):  # 252-d
+    iri = await create(aggregates, one_book())
+    _, _, version = await aggregates.read(TENANT, ADA, iri, BOOK_CLASS)
+    with pytest.raises(TypeError):
+        await aggregates.remove(TENANT, ADA, iri, version, BOOK_CLASS, None)
+
+
 async def test_the_create_of_a_blank_node_part_mints_beside_the_root_in_the_tenant_by_the_part_type(
     aggregates,
 ):

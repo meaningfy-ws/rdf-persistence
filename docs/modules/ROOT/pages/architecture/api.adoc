@@ -214,8 +214,13 @@ The OpenAPI document lists each registered refusal class as a component schema. 
 answers of each aggregate's generic create and replace, and the `default` answer of every operation,
 accept it beside the toolkit's `Problem` schema (`anyOf`), so a client generated from the document
 types the extra fields. A class registered twice is listed once, and `Problem` itself adds nothing.
-A class whose name is already a component schema (for example the name of an aggregate class) stops
-the service at start-up with `ValueError`. A service with no refusal classes publishes the same
+A class whose name is already a toolkit or generated component schema (for example the name of an
+aggregate class), the name of another registered class, or one of FastAPI's two names
+(`HTTPValidationError`, `ValidationError`) stops the service at start-up with `ValueError`. So does
+a definition a class brings that has one of FastAPI's two names (any body), or the name of a
+component already there with another body. A definition with the name of a component already there
+and an equal body, or one that two classes bring with equal bodies, is listed once. The models of the application's own routes are not checked: a class
+named like one replaces it in the document, so name refusal classes `...Problem`. A service with no refusal classes publishes the same
 document as before. How to write a class is in
 xref:user-manual/access.adoc#refuse-with-own-problem[Refuse with your own problem].
 

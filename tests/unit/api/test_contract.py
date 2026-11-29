@@ -17,8 +17,9 @@ from schemathesis.specs.openapi.checks import (
 )
 
 from rdf_persistence.core.domain.media import JSON, PROBLEM_JSON
+from rdf_persistence.testkit import FakeStore
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
-from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, fixed_refusal
+from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, always_held, fixed_refusal
 
 CHECKS: list[CheckFunction] = [
     not_a_server_error,
@@ -160,16 +161,46 @@ REFUSALS = [("held", 409), ("malformed", 422)]
 
 
 @pytest.fixture
-def refusing() -> Iterator[ToyService]:
+def refusing() -> ToyService:
     """A toy whose ``Book`` rule refuses two isbns, with the refusal class registered in the document."""
-    yield ToyService(
+    return ToyService(
         aggregate_validators={"Book": [fixed_refusal]}, refusal_problems=[HeldKeyProblem]
     )
 
 
+def _refused_call(
+    refusing: ToyService, path: str, method: str, body: dict, headers: dict[str, str]
+) -> Any:
+    """Make a tenant and a book, send ``body`` to ``method`` ``path`` and validate the answer against the document.
+
+    A ``PUT`` reads the book's ETag first. The answer is returned, for its status.
+    """
+    schema = schemathesis.openapi.from_asgi("/openapi.json", refusing.app)
+    ids = make_ids(schema, headers)
+    sent = dict(headers)
+    if method == "PUT":
+        current = (
+            schema[path]["GET"].Case(path_parameters=ids.path_parameters, headers=headers).call()
+        )
+        assert current.status_code == 200, current.text  # the ETag is read first
+        sent["If-Match"] = current.headers["etag"][0]
+    case = schema[path][method].Case(
+        path_parameters={k: v for k, v in ids.path_parameters.items() if f"{{{k}}}" in path},
+        body=body,
+        headers=sent,
+        media_type=JSON,
+    )
+    response = case.call()
+    case.validate_response(response, checks=[response_schema_conformance], headers=headers)
+    return response
+
+
 @pytest.mark.slow
 def test_the_refusing_toy_keeps_to_its_document_on_create(refusing: ToyService) -> None:
-    """TC-4: the generated create cases of a toy with a registered refusal class validate against its document."""
+    """TC-4: the generated create cases of a toy with a registered refusal class validate against its document.
+
+    The generated cases rarely reach the refusal; the explicit refused cases below prove it.
+    """
     assert run_contract(refusing, path=REFUSING_BOOKS, method="POST") == 1
 
 
@@ -178,18 +209,29 @@ def test_a_refused_create_conforms_to_the_widened_problem(
     refusing: ToyService, isbn: str, status: int
 ) -> None:
     """TC-4: the 409 and the 422 of a refused create validate against the document's widened ``Problem``."""
-    schema = schemathesis.openapi.from_asgi("/openapi.json", refusing.app)
-    headers = refusing.bearer("ada")
-    ids = make_ids(schema, headers)
-    case = schema[REFUSING_BOOKS]["POST"].Case(
-        path_parameters={"t": ids.tenant},
-        body={**DUNE_BODY, "isbn": isbn},
-        headers=headers,
-        media_type=JSON,
+    response = _refused_call(
+        refusing, REFUSING_BOOKS, "POST", {**DUNE_BODY, "isbn": isbn}, refusing.bearer("ada")
     )
-    response = case.call()
     assert response.status_code == status, f"the rule refuses isbn {isbn}: {response.text}"
-    case.validate_response(response, checks=[response_schema_conformance], headers=headers)
+
+
+def test_a_refused_create_does_not_conform_to_the_unwidened_problem(
+    refusing: ToyService,
+) -> None:
+    """TC-4: the 409 body, ``holder`` set, fails the 409 schema of a document built without refusal classes.
+
+    The closed ``Problem`` refuses ``holder``: the widening is what makes the answer conform.
+    """
+    response = _refused_call(
+        refusing, REFUSING_BOOKS, "POST", {**DUNE_BODY, "isbn": "held"}, refusing.bearer("ada")
+    )
+    assert response.status_code == 409, response.text
+    plain = schemathesis.openapi.from_asgi("/openapi.json", ToyService().app)
+    case = plain[REFUSING_BOOKS]["POST"].Case(path_parameters={"t": "x"}, media_type=JSON)
+    with pytest.raises(FailureGroup):
+        case.validate_response(
+            response, checks=[response_schema_conformance], headers=refusing.bearer("ada")
+        )
 
 
 @pytest.mark.parametrize(("isbn", "status"), REFUSALS)
@@ -197,23 +239,48 @@ def test_a_refused_replace_conforms_to_the_widened_problem(
     refusing: ToyService, isbn: str, status: int
 ) -> None:
     """TC-4: the 409 and the 422 of a refused replace validate against the document's widened ``Problem``."""
-    schema = schemathesis.openapi.from_asgi("/openapi.json", refusing.app)
-    headers = refusing.bearer("ada")
+    response = _refused_call(
+        refusing, REFUSING_BOOK, "PUT", {**DUNE_BODY, "isbn": isbn}, refusing.bearer("ada")
+    )
+    assert response.status_code == status, f"the rule refuses isbn {isbn}: {response.text}"
+
+
+def test_a_refused_replace_of_an_author_conforms_to_the_widened_problem() -> None:
+    """PD-11: a rule registered for ``Author`` that refuses every write answers a replace with a 409 the document lists."""
+    store = FakeStore()
+    plain = ToyService(store=store)
+    schema = schemathesis.openapi.from_asgi("/openapi.json", plain.app)
+    headers = plain.bearer("ada")
     ids = make_ids(schema, headers)
-    current = (
-        schema[REFUSING_BOOK]["GET"]
-        .Case(path_parameters=ids.path_parameters, headers=headers)
+    made = (
+        schema["/libraries/{t}/authors"]["POST"]
+        .Case(
+            path_parameters={"t": ids.tenant},
+            body={"label": "Herbert", "description": "An author."},
+            headers=headers,
+            media_type=JSON,
+        )
         .call()
     )
+    assert made.status_code == 201, made.text  # the author is stored before the rule exists
+    author = {"t": ids.tenant, "aggregate_id": made.headers["location"][0].rsplit("/", 1)[-1]}
+    holding = ToyService(
+        store=store,
+        aggregate_validators={"Author": [always_held]},
+        refusal_problems=[HeldKeyProblem],
+    )
+    schema = schemathesis.openapi.from_asgi("/openapi.json", holding.app)
+    path = "/libraries/{t}/authors/{aggregate_id}"
+    current = schema[path]["GET"].Case(path_parameters=author, headers=headers).call()
     assert current.status_code == 200, current.text  # the ETag is read first
-    case = schema[REFUSING_BOOK]["PUT"].Case(
-        path_parameters=ids.path_parameters,
-        body={**DUNE_BODY, "isbn": isbn},
+    case = schema[path]["PUT"].Case(
+        path_parameters=author,
+        body={"label": "Herbert", "description": "Changed."},
         headers={**headers, "If-Match": current.headers["etag"][0]},
         media_type=JSON,
     )
     response = case.call()
-    assert response.status_code == status, f"the rule refuses isbn {isbn}: {response.text}"
+    assert response.status_code == 409, f"the rule refuses every write: {response.text}"
     case.validate_response(response, checks=[response_schema_conformance], headers=headers)
 
 

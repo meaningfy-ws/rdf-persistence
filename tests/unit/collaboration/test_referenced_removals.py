@@ -109,6 +109,18 @@ async def test_no_readable_callable_means_every_referrer_is_readable():
     assert (refused.more_count, refused.hidden_count) == (1, 0)
 
 
+@pytest.mark.parametrize(
+    ("roots", "text"),
+    [
+        pytest.param([A1], f"{A1} is still referred to", id="one root"),
+        pytest.param([A2, A1], f"{A1}, {A2} are still referred to", id="several roots"),
+    ],
+)
+async def test_the_message_agrees_in_number(roots, text):  # 252-g3
+    refused = await removals().in_use(roots, A1, written_by(book_iri(1)), None)
+    assert str(refused) == text, "the verb agrees with the number of refused roots"
+
+
 async def test_the_refused_roots_are_all_reported_sorted():
     refused = await removals().in_use([A2, A1], A1, written_by(book_iri(1)), None)
     assert refused.iris == (A1, A2)

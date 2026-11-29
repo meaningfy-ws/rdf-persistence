@@ -989,7 +989,11 @@ def test_a_consumer_root_with_a_package_imports_a_module_naming_another_from_it(
 def test_a_consumer_run_does_not_check_a_module_naming_another_package(beside: Path) -> None:
     """E-5: the package check is the toolkit's; a consumer's run has nothing to compare with."""
     view = load_schema(beside / "root.yaml")
-    assert python_package_problems(view, beside, ROOT_PACKAGE, ()) == [], "allowed"
+
+    def never_asked(package: str) -> tuple[str, frozenset[str]]:
+        raise AssertionError(f"an application's run asked for {package}")
+
+    assert python_package_problems(view, beside, ROOT_PACKAGE, (), never_asked) == [], "allowed"
 
 
 def test_the_generated_schemas_are_the_modules_naming_the_roots_package_or_none(

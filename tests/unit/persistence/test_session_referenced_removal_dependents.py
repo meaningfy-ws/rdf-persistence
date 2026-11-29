@@ -14,10 +14,12 @@ from rdflib import RDF, URIRef
 
 from rdf_persistence import InUse
 from rdf_persistence.core.domain.exceptions import Conflict
+from rdf_persistence.core.domain.generated.rp_core import DependenceLink
 from rdf_persistence.persistence.services.referrers import Dependents
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
 from tests.toy import BOOK_CLASS, TENANT, WRITTEN_BY, author_iri, book_iri
+from tests.unit.persistence import dependent_helpers as dep
 from tests.unit.persistence.referrer_helpers import StubRefusal, author, opened, stored
 
 LIB = "https://example.org/ns/library#"
@@ -146,3 +148,50 @@ async def test_a_root_typed_also_as_a_note_added_in_the_same_commit_blocks_unsen
             await t.remove(A1, version)
     assert len(store.sent("update")) == sent, "nothing was sent"
     assert await stored(session, A1), "the author is kept"
+
+
+FINDING = URIRef(LIB + "Finding")
+OF_RESULT, CITES = URIRef(LIB + "of_result"), URIRef(LIB + "cites_finding")
+FINDING_LINK = DependenceLink(
+    part_classes=[str(FINDING)], pointer=str(OF_RESULT), whole_classes=[str(dep.RESULT)]
+)
+
+
+@pytest.mark.parametrize(
+    ("wholes", "text"),
+    [
+        pytest.param(1, "a dependent part of it is still referred to", id="one root"),
+        pytest.param(2, "a dependent part of each is still referred to", id="several roots"),
+    ],
+)
+async def test_the_veiled_refusal_agrees_in_number_with_the_removed_roots(wholes, text):
+    """252-g3: an unreadable cascaded part is veiled by its removed root, and the text agrees."""
+    removed = [dep.A1, dep.A2][:wholes]
+    findings = [dep.iri("findings", n) for n in (1, 2)][:wholes]
+    outside = dep.iri("audits", 9)
+    store = await dep.new_store()
+    async with dep.opened(
+        store,
+        links=(dep.LINK, FINDING_LINK),
+        removals=StubRefusal(refusing=frozenset({FINDING})),
+        may_read=lambda root: root not in findings,
+    ) as session:
+        versions = {}
+        for whole, part, found in zip(removed, (dep.R1, dep.R2), findings, strict=False):
+            versions[whole] = await session.add_graph(whole, dep.audit(whole))
+            await session.add_graph(part, dep.result(part, whole))
+            await session.add_graph(
+                found,
+                [(URIRef(found), RDF.type, FINDING), (URIRef(found), OF_RESULT, URIRef(part))],
+            )
+        await session.add_graph(outside, dep.audit(outside))
+        _, _, held = await session.get_graph(outside)
+        cites = [(URIRef(outside), CITES, URIRef(found)) for found in findings]
+        await session.replace_graph(outside, [*dep.audit(outside), *cites], held)
+        with pytest.raises(InUse) as refused:
+            async with session.transaction() as t:
+                for whole in removed:
+                    await t.remove(whole, versions[whole])
+    assert str(refused.value) == f"{', '.join(removed)} cannot be removed: {text}", (
+        "the veiled text names the removed roots and agrees in number"
+    )

@@ -145,6 +145,7 @@ class Aggregates:
         iri: str,
         if_version: str,
         cls: ClassDefinition,
+        *,
         readable: Readable | None = None,
         may_read: Callable[[str], bool] | None = None,
     ) -> None:

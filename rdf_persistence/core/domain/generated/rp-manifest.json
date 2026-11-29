@@ -63,7 +63,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/boundary.py",
-      "sha256": "8a9ce24dafe9bb9d8921900c33b90507737989d6057257ca1a2e7e29283f63cb"
+      "sha256": "055e710d2f659ecae76b202597fada7550741cdd1b6b7ee13b5780638da61bb1"
     },
     {
       "path": "rdf_persistence_generation/checks/default_instance.py",
@@ -83,7 +83,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/python_package.py",
-      "sha256": "8105a86aa986873acd0298ed813b0b314b17e640500ea0e23080a3ce084900a2"
+      "sha256": "12095ad0de5472f561b1742de8c67b8d3843a4515a72b8530750ea17def9dbca"
     },
     {
       "path": "rdf_persistence_generation/checks/rules.py",
@@ -175,7 +175,7 @@
     },
     {
       "path": "rdf_persistence_generation/steps.py",
-      "sha256": "743ad3db3fefa8d46cd3a19ade507d87b698787006cb354d1580823d47aab60c"
+      "sha256": "4a7559594e95f25c86cdd60d3b84fc7b87b9706004014710908f4ba2f36196c7"
     },
     {
       "path": "rdf_persistence_generation/technical_checks.py",
