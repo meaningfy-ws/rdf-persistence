@@ -114,6 +114,16 @@ accept?** Answered in design.md *Risks* (RISK-1 to RISK-8), from the evidence ab
   framed to the model first, then the transformer runs, on create, replace and in batches. The 415
   option was rejected. → **DEC-7** rewritten. Note: batch operation bodies are plain JSON for every
   class (generic-api-collection-routes DEC-9), so "in batches" is met by the transformer running on
-  them; a JSON-LD operation body stays out of scope.
+  them; a JSON-LD operation body stays out of scope. *(Superseded on 2026-11-30, below.)*
 - The subclass-replace hazard (RISK-5, todo 0.11) was filed by the lead as #540. Framing adds
   RISK-9 (design.md).
+
+## Owner's answers (2026-11-30, relayed by the coordinator)
+
+- JSON-LD extends to batches: a batch operation may carry a JSON-LD body, read per operation for
+  its class before the transformer and the validators run, for every class. → **DEC-11**. The
+  planner chose an explicit `content_type` on the operation over telling JSON-LD by `@context`
+  (the plain JSON parse drops an `@context` key today), and reads a JSON-LD operation body as the
+  single route of its class reads one (framed for a class with a transformer, parsed as JSON-LD
+  otherwise), so a batch and a single route store the same triples.
+- The scenarios, the spec deltas and the remaining risks (RISK-9 included) are signed off.

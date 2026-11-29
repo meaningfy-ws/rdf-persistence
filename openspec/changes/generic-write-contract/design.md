@@ -3,7 +3,8 @@
 
 # Design: generic-write-contract
 
-> Derives from: EPIC `generic-write-contract` (proposal.md), DEC-1 to DEC-10; issues #538, #528.
+> Derives from: EPIC `generic-write-contract` (proposal.md), DEC-1 to DEC-11; issues #538, #528.
+> DEC-11 (JSON-LD batch operation bodies) was decided by the owner on 2026-11-30; PD-10, PD-11.
 > Every DEC and PD here was proposed by the planner and accepted by the owner on 2026-11-29; DEC-7
 > with the owner's change (a JSON-LD body is framed, not refused), which PD-5, PD-7 and PD-8 apply.
 
@@ -201,14 +202,40 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
   write guards and the aggregate validators judge the derived body.
 - **PD-8 Router and OpenAPI unchanged (DEC-7, F-10).** `DocumentApi._body` keeps `(JSON, JSON_LD)`
   for every class and `AggregateOpenApi` keeps both media types in the create and replace bodies; a
-  test proves both still hold for a transformed class. The batch keeps plain JSON operation bodies
-  (proposal no-go).
+  test proves both still hold for a transformed class. The batch's JSON-LD bodies are PD-10, PD-11.
 - **PD-9 Docs, stage 2** (under `docs/modules/ROOT/pages/`). `user-manual/access.adoc`: a new
   `[#derive-slots]` `== Derive slots on the generic writes`, before `== Refuse the delete of an
   aggregate`: the keyword, the call, a worked example (PD-10), when it runs and when it does not,
   the snapshot (DEC-6), a JSON-LD body framed to the plain JSON the transformer sees (DEC-7),
   errors (DEC-8), start-up checks (DEC-9).
-  `user-manual/serve.adoc` `== What install_service does`: one sentence and an xref.
+  `user-manual/serve.adoc` `== What install_service does`: one sentence and an xref;
+  `[#transactions]`: an operation's `content_type` (DEC-11). `reference/http-api.adoc` `== Bodies`,
+  the `WriteBatch` row: `content_type` and a JSON-LD example operation.
+- **PD-10 Models (DEC-11).** The lead edits, then runs `make generate` in its own worktree (both
+  files are model sources):
+  - `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`: enum `BodyMediaType` with
+    `JSON` (`text: application/json`, meaning `rp:BodyMediaTypeJson`) and `JSON_LD`
+    (`application/ld+json`, `rp:BodyMediaTypeJsonLd`), values joining the `standard_naming`
+    exclusions in `rdf_persistence_generation/lint.yaml` if the lint asks (as `WriteMethod`'s did,
+    generic-api-collection-routes D-13; that file is a generator input: lead only); slot
+    `operation_content_type`, `alias: content_type`, range `BodyMediaType`, optional, no `ifabsent`
+    (absent reads as JSON, so a `DELETE` that names one can be told apart), description "The media type of `body`, as the `Content-Type` of its own route; plain
+    JSON when absent"; added to `WriteOperation`'s slots.
+  - `rdf_persistence/model/technical/persistence/rp_persistence_services.yaml`: slot
+    `planned_media_type` (string, optional) on `PlannedWrite`: the body's media type, `None` for a
+    delete.
+  Lead: `make refresh-snapshot`, `make refresh-surface`, `make refresh-served-golden`, reading each
+  diff: only the new enum, slot and attribute.
+- **PD-11 The batch (DEC-11, F-5).** `TenantApi._written_class` also refuses a `DELETE` with a
+  `content_type` given (`InvalidBody("a DELETE carries no body")`, with its index). `TenantApi._plan`
+  sets `planned_media_type` to the operation's `content_type` value (JSON or JSON-LD) for a `POST` or
+  `PUT`, and still `planned_body=json.dumps(operation.body)`. `Aggregates._plan` reads it, `media =
+  write.planned_media_type or JSON`, and passes `media` to `_transformed` and `_triples` in place of
+  the fixed `JSON` (the single routes' path, PD-7: refused as the JSON-LD parse refuses, framed for
+  a class with a transformer, parsed as JSON-LD otherwise). `write_all` calls `at(i)` before each
+  `_plan`, so a refused JSON-LD operation answers its problem with `Operation-Index: i` and nothing
+  is written. A `content_type` outside the enum is refused by `read_model` (422 `invalid-body`, no
+  index: the batch body is not a valid `WriteBatch`).
   `questions.adoc`: "How do I fill a slot the client does not send?" → `access.adoc#derive-slots`.
 
 ## Algorithm / approach
@@ -286,6 +313,11 @@ async def label_from_author(old, body, principal, reader):
 | JSON-LD body the parse refuses (strays, remote context, bad `type`, internal slot) | `framed_body` step 1 | 422 as today; the transformer is not called |
 | JSON-LD body with a language tag on a slot that is no language string | `_without_languages` drops it | the JSON form a read gives; such a tag is no valid value of the slot |
 | JSON-LD body to a class without a transformer | `transforms(cls)` false | parsed as today, not framed |
+| Batch: a JSON-LD operation body | PD-11 | read as its single route reads it; 200 when all pass |
+| Batch: a JSON-LD operation body the parse refuses | `Aggregates._plan` after `at(i)` | 422 `invalid-body` with `Operation-Index: i`, nothing written |
+| Batch: `content_type` outside the enum | `read_model` | 422 `invalid-body`, no `Operation-Index` |
+| Batch: a `DELETE` with a `content_type` | `_written_class` | 422 `invalid-body` with its index |
+| Batch: `content_type` JSON-LD on a body that is plain JSON (no `@context`) | the JSON-LD parse | read with no context: its keys expand to nothing, so the root lacks its slots; 422 from the shapes with its index |
 | Body not a JSON object / too many nodes | `plain_body` | 422 / 413, as today |
 | Replace of a missing aggregate or another class | `_transformed` step 4 | 404 before the body is parsed |
 | Transformer raises `InvalidBody` / `ValidationError` | `run_write_transformers` | 422 with its message |
@@ -335,9 +367,11 @@ what we do, what we accept. Options derived from F-1 to F-13.
 - **RISK-7 Overlap with open changes** (outside: `fine-grained-access`, `second-store`,
   `graphql-read-api`, `ldes-view` may edit `aggregates.py`, `router.py`, `kit.py`; likely, low).
   Whoever merges second rebases; generated files and goldens are regenerated, never hand-merged.
-- **RISK-8 The surface snapshot changes** (certain, none if deliberate). Stage 2:
-  `public-surface.json` by `WriteTransformer`; the lead runs `make refresh-surface` and reads the
-  diff; the served goldens must not change (the toy registers no transformer).
+- **RISK-8 Snapshots and goldens change** (certain, none if deliberate). Stage 2:
+  `public-surface.json` by `WriteTransformer`; the served OpenAPI and TypeScript goldens,
+  `openapi-components.json` and `tests/fixtures/model-shape.yaml` by `BodyMediaType`,
+  `WriteOperation.content_type` and `PlannedWrite.planned_media_type` (PD-10) only; the lead
+  refreshes and reads each diff; any other change is a finding.
 
 ## Test design
 
@@ -355,6 +389,9 @@ positive and a negative case per guard; no real sleeps.
 | Start-up refusals through `ToyService` | `tests/unit/api/test_write_transformers_route.py` | unit |
 | Every transformer scenario of the spec over HTTP (JSON and JSON-LD), the batch, hidden reader | `tests/unit/api/test_write_transformers_route.py` | unit |
 | `write_all` derives per operation | `tests/unit/api/test_write_all.py` | unit |
+| `WriteOperation.content_type`: values, absent, `PATCH`-like value refused | `tests/unit/api/test_write_batch.py` | unit |
+| Batch JSON-LD: a create and a replace, a refused one with its index, a `DELETE` with a type, a transformer class | `tests/unit/api/test_transactions_route.py` | unit |
+| Feature file of the batch JSON-LD | `tests/feature/test_batch_json_ld.py` | feature |
 | OpenAPI: a transformed class keeps JSON and JSON-LD bodies | `tests/unit/api/test_openapi.py` | unit |
 | A derived create on Fuseki, in JSON and in JSON-LD | `tests/integration/api/test_router.py` | integration |
 | Feature file of stage 2 | `tests/feature/test_write_transformers.py` | feature |
@@ -365,5 +402,6 @@ transformer.
 
 ## Open Questions
 
-None. The owner decided DEC-1 to DEC-10 on 2026-11-29 (`inputs/qa.md`, *Owner's answers*); the
-scenario sign-off is tasks.md 0.12.
+None. The owner decided DEC-1 to DEC-10 on 2026-11-29 and DEC-11 on 2026-11-30, and signed off
+the scenarios and the remaining risks on 2026-11-30 (`inputs/qa.md`, *Owner's answers*;
+`evidence/signoff.md`).

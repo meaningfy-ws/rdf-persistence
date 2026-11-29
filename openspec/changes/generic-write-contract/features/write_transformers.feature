@@ -1,4 +1,4 @@
-# Not yet signed off: awaiting the developer (evidence/signoff.md, tasks.md 0.12).
+# Signed off by the owner, 2026-11-30 (evidence/signoff.md).
 # Task 2.7 copies these scenarios verbatim to tests/feature/write_transformers.feature, with their steps.
 # Each scenario names its requirement: rp-service-api / A consumer derives slots on the generic writes.
 

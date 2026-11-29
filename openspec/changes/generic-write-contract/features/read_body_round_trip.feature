@@ -1,4 +1,4 @@
-# Not yet signed off: awaiting the developer (evidence/signoff.md, tasks.md 0.12).
+# Signed off by the owner, 2026-11-30 (evidence/signoff.md).
 # Task 1.3 copies these scenarios verbatim to tests/feature/read_body_round_trip.feature, with their steps.
 # Each scenario names its requirement: rp-service-api / A read body goes back unchanged.
 

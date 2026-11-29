@@ -21,7 +21,8 @@ replace, the batch and the generated classes, proven for every client-written cl
 the generated classes' base (`RpModel`), no route, schema or generator change. Stage 2 (#528): a
 consumer registers, per class, a rule that derives slots on the generic create and replace and in
 the batch, before the body is validated; one new registry beside the aggregate validators, one
-keyword on `install_service`, one how-to section. No store, port, migration or generator change.
+keyword on `install_service`, one how-to section; a batch operation may carry a JSON-LD body (two
+technical-schema slots and one enum, regenerated). No store, port, migration or generator change.
 
 ## Why
 
@@ -109,8 +110,7 @@ alternatives and why they were rejected.
   plain JSON body a JSON read of it would answer, and the transformer runs on that; the result is
   then parsed as plain JSON. So a transformer always sees one body shape. Nothing a valid write
   holds is lost: plain JSON keeps the language tags of language-string slots, and a tag on any other
-  slot is refused by the shapes anyway. The batch is unchanged: its operation bodies are plain JSON
-  for every class (generic-api-collection-routes DEC-9), and the transformer runs on them. Rejected:
+  slot is refused by the shapes anyway. In a batch the same holds per operation (DEC-11). Rejected:
   415 for JSON-LD (the planner's first proposal): it would make one class's write contract differ
   from every other class's by a consumer's registration, and a JSON-LD client would break when a
   transformer is added.
@@ -125,6 +125,16 @@ alternatives and why they were rejected.
 - **DEC-10 Neither the served TypeScript nor `kit.aggregates` changes (Q-10, Q-11).** The OpenAPI
   component already lists `type`; the TypeScript interfaces describe the model (they carry slots
   the wire hides) and a runtime body is not checked against them. Kept as owner todos (tasks.md).
+
+- **DEC-11 A batch operation may carry a JSON-LD body, for every class (owner, 2026-11-30).** A
+  `WriteOperation` gains an optional `content_type` (`application/json`, the default, or
+  `application/ld+json`); a JSON-LD operation body is read as the single route of its class reads
+  one: refused as the JSON-LD parse refuses it, framed to plain JSON for a class with a transformer
+  (DEC-7), then the transformer, the shapes and the validators run. A refused operation refuses the
+  whole batch with its `Operation-Index`. This lifts generic-api-collection-routes' no-go "no JSON-LD
+  operation bodies". Rejected: telling JSON-LD by an `@context` key (the plain JSON parse drops an
+  `@context` key today, so a body that works now would change meaning); JSON-LD only for transformer
+  classes (a batch would take less than the single routes).
 
 ## Rabbit-holes
 
@@ -145,7 +155,7 @@ alternatives and why they were rejected.
   generic create, replace and batch create and replace.
 - No `type` field on generated classes; no `readOnly` on `type`; no TypeScript change.
 - No public `kit.aggregates` or `kit.documents`; no hook that replaces a generic route.
-- No transformer on a delete; no JSON-LD operation body in a batch (unchanged for every class).
+- No transformer on a delete; no RDF serialisation other than JSON-LD as a batch operation body.
 - No consumer terms in the toolkit, its tests or its docs.
 
 ---
@@ -159,7 +169,10 @@ alternatives and why they were rejected.
 - `api/services/documents.py`: `plain_body`, `framed_body`, `body_class`, `field_names`.
 - `api/services/aggregates.py`: create, replace and `write_all` run the transformers before the
   parse, on a JSON-LD body after framing it.
-- `ServiceKit`, `install_service`: `write_transformers`. No router or OpenAPI change.
+- `ServiceKit`, `install_service`: `write_transformers`.
+- `rp_api_entrypoints.yaml`: `WriteOperation.content_type` and a `BodyMediaType` enum;
+  `rp_persistence_services.yaml`: `PlannedWrite.planned_media_type`; `make generate` regenerates
+  the models, components and served TypeScript (stage 2).
 - `rdf_persistence` exports `WriteTransformer`.
 - Docs: `reference/http-api.adoc` (bodies), `user-manual/generated-classes.adoc` (a read body),
   `user-manual/access.adoc` (derive slots), `user-manual/serve.adoc` (the keyword),
@@ -172,12 +185,13 @@ alternatives and why they were rejected.
 ### Modified Capabilities
 
 - `rp-service-api`: a read body goes back unchanged; a consumer derives slots on the generic writes,
-  from a JSON or a JSON-LD body.
+  from a JSON or a JSON-LD body; a batch operation may carry a JSON-LD body.
 
 ## Impact
 
 `RpModel` (every generated class), `Aggregates` and `Documents` (`rdf_persistence/api/services/`),
 the aggregate validators module, `ServiceKit`/`install_service`, the toy
-service builder, the public surface, docs. No served golden changes (the toy registers no
+service builder, the public surface, the two technical schemas, docs. The served goldens change
+only by `WriteOperation.content_type` and `BodyMediaType` (stage 2; the toy registers no
 transformer). Consumer: v2-05-target-and-fragments drops its strip-`type` code after stage 1's
 release; v2-06-conceptual-mapping registers a transformer and drops its own routes after stage 2's.

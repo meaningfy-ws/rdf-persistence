@@ -113,7 +113,42 @@ writes, naming it. Without write transformers, writes SHALL behave as before.
 - **WHEN** a client creates a book as JSON-LD with a second node that is no part of the book
 - **THEN** the answer is 422 `invalid-body`, the transformer is not called, and nothing is written
 
+#### Scenario: a JSON-LD batch operation of a transformed class
+- **GIVEN** the same transformer
+- **WHEN** a client creates a book in a batch whose operation carries a JSON-LD body without a label
+- **THEN** the answer is 200 and the book is stored with the derived label
+
 #### Scenario: a class no generic route writes
 - **GIVEN** write transformers registered for the tenant root, or for a class written by the service
 - **WHEN** the service starts
 - **THEN** it refuses to start, naming the class
+
+### Requirement: A batch operation carries a JSON-LD body
+
+A create or a replace operation of a batch SHALL take an optional `content_type`,
+`application/json` (when absent) or `application/ld+json`, for every class the batch writes. A
+JSON-LD operation body SHALL be read as the single route of its class reads a JSON-LD body: refused
+as that route refuses it, read as its plain JSON for a class with write transformers, and then
+checked by the shapes, the write guards and the aggregate validators. A refused operation SHALL
+refuse the whole batch with the problem its own route would answer and its `Operation-Index`, and
+nothing SHALL be written. A `content_type` with any other value SHALL answer 422 `invalid-body`
+without `Operation-Index`; a `DELETE` with a `content_type` SHALL answer 422 `invalid-body` with
+its `Operation-Index`. The OpenAPI document SHALL show `content_type` and its two values.
+
+#### Scenario: JSON-LD and JSON operations in one batch
+- **WHEN** a client sends one batch creating an author as JSON-LD and replacing a shelf as JSON
+- **THEN** the answer is 200 with two results, and the author is stored with the triples the same
+  author sent to its own route as JSON-LD would have
+
+#### Scenario: a JSON-LD replace in a batch
+- **GIVEN** a stored book with a chapter
+- **WHEN** a client replaces it in a batch with a JSON-LD body naming the chapter, at its version
+- **THEN** the answer is 200 and the chapter keeps its IRI
+
+#### Scenario: a malformed JSON-LD operation refuses the batch
+- **WHEN** a client sends a batch of two creates, the second a JSON-LD body with a remote `@context`
+- **THEN** the answer is 422 `invalid-body` with `Operation-Index` 1, and nothing is created
+
+#### Scenario: an unknown content type
+- **WHEN** a client sends a batch whose operation has `content_type` `text/turtle`
+- **THEN** the answer is 422 `invalid-body` without `Operation-Index`, and nothing is written
