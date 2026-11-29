@@ -1,23 +1,26 @@
-# Hand-over: test-time-cuts, after planning
+# Hand-over: test-time-cuts, after stage 1
 
 ## Done
-Planning: EPIC, PLAN (gate 8.9, accepted under R-0005), scenarios signed off by the developer,
-2026-11-28 (`evidence/clarity-gate.md`). Planning PR: docs/plan-test-time-cuts.
+Stage 1 (tasks 1.1 to 1.7), the only stage, in one PR into `develop`, merged after this note.
 
 ## Decided since the PLAN
-none.
+D-1 to D-8 (design.md, Delivery decisions).
 
 ## Open
-- RISK-6: a schema edit still falls back to `make test-fast`; the gain of DEC-1 is on generator
-  and template changes only.
-- Task 1.4 may close with no code if the measured saving is under 0.3 s per run (DEC-7).
-- The machine is shared with up to six worktrees: the lead seeds once (P-0022) and builders
-  follow the guards in `AGENTS.md`; this change's own rules (task 1.5) do not apply until merged.
+- meaningfy-ws/rdf-persistence#505: `test_freshness_plugin.py` errors on a second `make_project`
+  in one process (pre-existing on develop).
+- meaningfy-ws/rdf-persistence#506: the review's findings under the floor (seed cache
+  housekeeping, the freshness helper's reuse).
+- Upstream: meaningfy-ws/skillery#389 to #393 (minimal tests, fewer test runs, the review set,
+  reviewer output, parallel builders in one worktree). Once released, retire P-0048, P-0049 and
+  the `develop/agents.adoc#challenge` overrides through the rulebook.
+- Repository rule vs session hygiene: P-0049 overrides `epic-delivery`'s T1/T2 test re-runs here.
 
 ## Next
-Stage 1, tasks 1.1 to 1.4 in parallel, then 1.5 and 1.6. Read first: `tasks.md` §1,
-`design.md` Decisions PD-1 to PD-6 and Test cases, `specs/*/spec.md`.
+Close the change: no docs owed beyond those in the PR (`evidence/acceptance.md` records the
+skipped demo); archive `test-time-cuts` per `spec-stewardship` (`openspec archive test-time-cuts
+--yes`, then `openspec validate --all --strict`).
 
 ## Prompt
-Act as the team lead. Deliver stage 1 of openspec/changes/test-time-cuts from handover.md, in a
-worktree off develop after the planning PR is merged.
+Act as the team lead. Close openspec/changes/test-time-cuts from handover.md: archive it and
+open the archive PR into develop.
