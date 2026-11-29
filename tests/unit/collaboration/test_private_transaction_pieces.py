@@ -48,3 +48,14 @@ def test_a_private_piece_of_the_transaction_has_one_caller_and_one_definition(na
     assert used == CALLERS[name], (
         f"{name} is used by {sorted(used)}, expected {sorted(CALLERS[name])}"
     )
+
+
+def test_the_release_of_assignees_is_called_only_by_the_kit():  # T7
+    """``release_unreadable`` takes no access record: it tests against the one the kit built (D-2)."""
+    used, defined = uses_and_definitions("release_unreadable")
+    assert defined == {"collaboration/services/assignments.py"}, (
+        f"release_unreadable is defined in {sorted(defined)}; Collaboration has none"
+    )
+    assert used == {"api/entrypoints/kit.py"}, (
+        f"release_unreadable is called by {sorted(used)}, expected only the kit"
+    )

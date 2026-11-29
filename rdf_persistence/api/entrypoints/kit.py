@@ -43,6 +43,7 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     DeleteValidator,
     DeleteValidators,
 )
+from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.discussion import dependents as discussion_dependents
 from rdf_persistence.collaboration.services.referenced_removals import ReferencedRemovals
@@ -689,20 +690,33 @@ class ServiceKit:
         caller's right to administer already allowed. An aggregate it cannot store is logged and
         left; running it again changes nothing once it is done.
 
+        It returns at once when the schema does not import the module rp_workflow, or the tenant
+        is not active (a tenant being deleted lets no one read: the release would strip every
+        assignee).
+
         Raises:
             NotFound: The tenant has no access record.
-            LookupError: The schema does not import the module rp_workflow.
             DatabaseGone: The tenant database does not exist.
         """
+        if self.view.get_class("Assignment") is None:
+            return
         record, _ = await self.tenancy.get(tenant)
-        access = CallerAccess(
-            tenant=tenant,
-            state=record.state,
-            grants=record.grants,
-            prohibitions=record.prohibitions,
-        )
-        async with self._collaboration(caller, access, lambda _iri: True) as collaboration:
-            await collaboration.release_unreadable(access)
+        if record.state != TenantState.ACTIVE:
+            return
+        access = self.tenancy.caller_access(record)
+        async with self.tenancy.tenant_session(
+            access.tenant, Principal(id=caller.principal), may_read=lambda _iri: True
+        ) as session:
+            assignments = Assignments(
+                session,
+                view=self.view,
+                rules=self.rules,
+                mapper=self.mapper,
+                caller=caller,
+                access=access,
+                workflows=self.workflows,
+            )
+            await assignments.release_unreadable()
 
     @asynccontextmanager
     async def _collaboration(
