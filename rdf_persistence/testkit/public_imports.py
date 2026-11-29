@@ -15,6 +15,12 @@ PUBLIC_SUBPACKAGE = "testkit"
 # Each package of the toolkit a consumer imports -> the one module of its testkit a test file names
 # by path (pytest loads it as a plugin): the container fixtures, the freshness check.
 PLUGIN_MODULES = {"rdf_persistence": "containers", "rdf_persistence_generation": "freshness"}
+# Each package -> its testkit modules that are run by name or called from a consumer's own file
+# (the test-control tools); public like the plugin module.
+TOOL_MODULES = {
+    "rdf_persistence": frozenset({"run_queue", "selection_data", "changed_tests"}),
+    "rdf_persistence_generation": frozenset(),
+}
 BYTECODE_DIR = "__pycache__"
 SOURCE_SUFFIX = ".py"
 # In <package>.testkit.<module>, the dotted-name part that names the module.
@@ -64,7 +70,8 @@ def _is_private(name: str) -> bool:
     if parts[1] == PUBLIC_SUBPACKAGE:
         module = parts[TESTKIT_MODULE_INDEX] if len(parts) > TESTKIT_MODULE_INDEX else None
         testkit_modules = _submodules(package, PUBLIC_SUBPACKAGE)
-        return module in testkit_modules and module != PLUGIN_MODULES[package]
+        public = {PLUGIN_MODULES[package], *TOOL_MODULES[package]}
+        return module in testkit_modules and module not in public
     return parts[1] in _submodules(package)
 
 
@@ -85,7 +92,8 @@ def assert_public_imports(path: str | Path) -> None:
 
     Only ``rdf_persistence``, ``rdf_persistence_generation`` and their ``testkit`` packages are
     public, and the plugin paths ``rdf_persistence.testkit.containers`` and
-    ``rdf_persistence_generation.testkit.freshness``. ``from rdf_persistence import X`` is public
+    ``rdf_persistence_generation.testkit.freshness``, and the test-control tools
+    ``rdf_persistence.testkit.run_queue``, ``.selection_data`` and ``.changed_tests``. ``from rdf_persistence import X`` is public
     when ``X`` is a name of the package, and refused when ``X`` is one of its subpackages
     (``services``, ``adapters``, ...); the same holds for each package's ``testkit``.
     """
