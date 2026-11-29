@@ -36,7 +36,10 @@ ODD = ToolkitSettings(
 
 
 def test_the_kit_keeps_the_toolkit_it_was_given_and_hands_each_group_on() -> None:
-    """Invariant: every kit-built object receives the kit's group (``kit.toolkit`` is the given one)."""
+    """Invariant: every kit-built object receives the kit's group (``kit.toolkit`` is the given one).
+
+    The private ``_max_queue`` read stays: it checks the wiring of a setting, out of #214's scope.
+    """
     kit = ToyService(toolkit=ODD).kit
     assert kit.toolkit is ODD, "the kit replaced the settings it was given"
     assert kit.mapper.max_roots == 7, "Mapper did not get limits.max_roots"

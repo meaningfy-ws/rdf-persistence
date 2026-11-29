@@ -68,7 +68,7 @@ async def test_a_reader_hears_the_replace_of_a_book_with_its_id_class_and_json(
     settled: Scene, fast: str, streams: set[asyncio.Task]
 ) -> None:  # TC-32
     bob = opening(streams, settled, "rita", "/fast", events=1)
-    await listening(settled.service.kit.hub)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
     await replace(settled, settled.book, settled.book_etag, "Dune Messiah")
     opened = await bob
     [event] = opened.events
@@ -91,7 +91,7 @@ async def test_the_default_route_is_served_with_the_link_and_no_event_before_a_c
     settled: Scene, streams: set[asyncio.Task]
 ) -> None:
     bob = opening(streams, settled, prefix="", events=1)
-    await listening(settled.service.kit.hub)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
     await replace(settled, settled.book, settled.book_etag, "The first commit")
     opened = await bob
     assert opened.status == 200, "the default route is served"
@@ -109,7 +109,7 @@ async def test_a_reader_barred_from_one_book_hears_only_the_other_books_event(
     emma_iri, emma, emma_etag = await another_book(settled)
     await reshape_grants(settled, with_carol(hide=settled.book_iri))
     carol = opening(streams, settled, "carol", events=1)
-    await listening(settled.service.kit.hub)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
     await replace(settled, settled.book, settled.book_etag, "Dune Messiah")
     await replace(settled, emma, emma_etag, "Emma 2")
     [event] = (await carol).events
@@ -123,7 +123,7 @@ async def test_a_grant_removed_while_following_ends_the_stream_at_the_next_event
 ) -> None:  # TC-35
     await reshape_grants(settled, with_carol())
     carol = opening(streams, settled, "carol", events=3)  # more than comes
-    await listening(settled.service.kit.hub)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
     await reshape_grants(settled, without_carol)
     await replace(settled, settled.book, settled.book_etag, "Dune Messiah")
     assert (await carol).events == [], "no event; the stream is over"
@@ -136,7 +136,7 @@ async def test_a_grant_removed_while_following_ends_the_stream_at_the_next_keep_
     idle = mount(settled.service, "/idle", sse=short_times(keep_alive_seconds=0.001))
     await reshape_grants(settled, with_carol())
     carol = opening(streams, settled, "carol", idle, events=3)  # more than comes
-    await listening(settled.service.kit.hub)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
     await reshape_grants(settled, without_carol)
     assert (await carol).events == [], "no commit, and the stream is over"
 
@@ -153,7 +153,7 @@ async def test_a_full_queue_ends_the_stream_of_the_route(
         entity_version="v",
     )
     bob = opening(streams, settled, events=3)  # more than comes
-    await listening(hub)
+    await listening(hub, settled.tenant_iri)
     for n in range(3):  # three in a row: the stream has not read
         hub.offer(settled.tenant_iri, Activity(id=f"urn:uuid:a{n}", generations=[part]))
     assert len((await bob).events) < 3, "ended by the hub, not at a keep-alive"
@@ -165,16 +165,16 @@ async def test_a_reader_whose_queue_filled_resumes_and_gets_every_missed_activit
     hub = settled.service.kit.hub
     hub._max_queue = 2
     listener = opening(streams, settled, events=4)
-    await listening(hub)
+    await listening(hub, settled.tenant_iri)
     etag = settled.book_etag
     for label in ("One", "Two", "Three", "Four"):
         etag = await replace(settled, settled.book, etag, label)
     made = [Replace.model_validate_json(e.data) for e in (await listener).events]
     a1, *missed = made
     bob = opening(streams, settled, events=3)  # more than comes: the stream ends after a1
-    await listening(hub)
+    await listening(hub, settled.tenant_iri)
     hub.offer(settled.tenant_iri, a1)
-    await drained(hub)  # the stream took a1 first
+    await drained(hub, settled.tenant_iri)  # the stream took a1 first
     for activity in missed:  # in a row: the stream has not read, the queue of two fills
         hub.offer(settled.tenant_iri, activity)
     assert [e.id for e in (await bob).events] == [a1.id], "it got a1, then the stream ended"
@@ -195,9 +195,10 @@ async def test_a_stream_ends_after_its_lifetime_and_a_resume_gets_what_came_afte
         clock=lambda: now[0],
     )
     bob = opening(streams, settled, prefix="/short", events=3)  # more than comes
-    await listening(service.kit.hub)
+    await listening(service.kit.hub, settled.tenant_iri)
     etag = await replace(settled, settled.book, settled.book_etag, "In time")
-    await drained(service.kit.hub)  # the stream took the first event before the clock moves
+    # the stream took the first event before the clock moves
+    await drained(service.kit.hub, settled.tenant_iri)
     now[0] += timedelta(minutes=6)
     etag = await replace(settled, settled.book, etag, "Too late")
     [first] = (await bob).events  # over at the next wake, and nothing more sent
@@ -217,7 +218,7 @@ async def test_a_last_event_id_that_is_no_activity_id_sends_a_reset_and_the_stre
     streams: set[asyncio.Task],
 ) -> None:  # D-21
     bob = opening(streams, settled, events=2, **{"Last-Event-ID": bad})
-    await listening(settled.service.kit.hub)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
     await replace(settled, settled.book, settled.book_etag, "Live")
     opened = await bob
     assert opened.status == 200, "a stream with an unknown last event id is still served"
@@ -235,14 +236,15 @@ async def test_a_resume_sends_what_was_relayed_after_the_id_then_live_events_non
     settled: Scene, fast: str, streams: set[asyncio.Task]
 ) -> None:  # TC-37
     listener = opening(streams, settled, events=3)
-    await listening(settled.service.kit.hub)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
     etag = await replace(settled, settled.book, settled.book_etag, "One")
     etag = await replace(settled, settled.book, etag, "Two")
     etag = await replace(settled, settled.book, etag, "Three")
     a1, a2, a3 = [e.id for e in (await listener).events]
     bob = opening(streams, settled, events=4, **{"Last-Event-ID": a1})
     witness = opening(streams, settled, "rita", events=2)  # hears the two live events as committed
-    await listening(settled.service.kit.hub, 2)  # the replay is sent once it is subscribed
+    # the replay is sent once it is subscribed
+    await listening(settled.service.kit.hub, settled.tenant_iri, 2)
     etag = await replace(settled, settled.book, etag, "Four")
     await replace(settled, settled.book, etag, "Five")
     a4, a5 = [e.id for e in (await witness).events]
@@ -280,7 +282,7 @@ async def test_a_resume_does_not_send_what_the_caller_may_not_read(
     emma_iri, emma, emma_etag = await another_book(settled)
     await reshape_grants(settled, with_carol(hide=settled.book_iri))
     witness = opening(streams, settled, "rita", events=3)
-    await listening(settled.service.kit.hub)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
     emma_etag = await replace(settled, emma, emma_etag, "Open to carol")  # a1, visible, the anchor
     # a2 is hidden from carol and in her replay; a3, the sentinel, is visible and committed after it
     await replace(settled, settled.book, settled.book_etag, "Hidden from carol")
@@ -311,7 +313,7 @@ async def test_a_follower_resumes_after_an_activity_iri_of_the_policy(
 ) -> None:  # PD-7, PD-11
     scene = under_policy
     listener = opening(streams, scene, events=3)
-    await listening(scene.service.kit.hub)
+    await listening(scene.service.kit.hub, scene.tenant_iri)
     etag = scene.book_etag
     for label in ("One", "Two", "Three"):
         etag = await replace(scene, scene.book, etag, label)
@@ -332,7 +334,7 @@ async def test_an_id_that_cannot_anchor_a_resume_sends_one_reset_then_the_live_e
     settled: Scene, fast: str, streams: set[asyncio.Task]
 ) -> None:  # TC-38
     bob = opening(streams, settled, events=2, **{"Last-Event-ID": "urn:uuid:nobody"})
-    await listening(settled.service.kit.hub)
+    await listening(settled.service.kit.hub, settled.tenant_iri)
     await replace(settled, settled.book, settled.book_etag, "Live")
     reset, live = (await bob).events
     assert reset.event == "reset", "an unanchored resume gets a reset event"
@@ -345,7 +347,7 @@ async def test_an_id_relayed_before_the_window_sends_a_reset(
 ) -> None:  # TC-38
     mount(service, "/late", clock=lambda: datetime.now(UTC) + timedelta(days=8))
     listener = opening(streams, settled, events=1)
-    await listening(service.kit.hub)
+    await listening(service.kit.hub, settled.tenant_iri)
     await replace(settled, settled.book, settled.book_etag, "Old news")
     [old] = (await listener).events
     bob = opening(streams, settled, prefix="/late", events=1, **{"Last-Event-ID": old.id})
@@ -404,7 +406,7 @@ async def test_the_follower_of_another_tenant_hears_nothing(
         )
     )
     streams.add(ada)
-    await listening(settled.service.kit.hub)
+    await listening(settled.service.kit.hub, other.json()["id"])
     await replace(settled, settled.book, settled.book_etag, "Not for you")
     made = await settled.http.post(
         f"{elsewhere}/books",

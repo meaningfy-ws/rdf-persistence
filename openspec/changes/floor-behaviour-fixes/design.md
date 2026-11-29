@@ -342,6 +342,12 @@ The lead's, recorded for the developer's validation at the end (R-0007).
   through a consumer route (`aggregate_routes("scans", written=False)` in `test_openapi.py`). W-5
   is parametrised over the toy's aggregates minus those that table declares `written=False`, read
   from that one table, so an aggregate that loses a generic write it should have still fails.
+- **D-6** PD-16's swap of `kit.hub` at `test_events_route.py:166` cannot work: the relay keeps the
+  hub it was built with, so the second TC-36 test's commits never reach the new hub (task 2.5,
+  reproduced three times). That test instead builds its own service with
+  `ToyService(toolkit=ToolkitSettings(events=EventSettings(hub_queue_size=2)))`, so kit, hub and
+  relay share the size and no test writes `_max_queue`. Done in task 2.6, which reworks that test
+  for #271; 2.5's grep acceptance is checked after 2.6.
 
 ### Stage 1 review (L2+L3, one pass): findings decided
 
