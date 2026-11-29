@@ -92,3 +92,9 @@ was queued. → `features/member_reads_for_jobs.feature`, `design.md#tests`.
 
 **Q-9 Risks** (what outside this work could change, who is hurt, how badly, what we do, what we
 accept) → `design.md#risks--trade-offs`, RISK-1 to RISK-4.
+
+## The owner's answer (2026-11-29)
+
+The owner, through the coordinator, accepted every recommended answer: Q-1 a (DEC-1), Q-2 a
+(DEC-2), Q-3 a (DEC-3), Q-4 a (DEC-4), Q-5 a (DEC-5), Q-6 a (DEC-6). The answer named the
+decisions only; RISK-1 to RISK-4 and the scenario sign-off were not named.

@@ -4,7 +4,7 @@ Every task: the failing test first, in the tier named; narrow checks `uv run pyt
 `make lint`; task gate `make test-changed check-quality`; commit body
 `Refs: member-reads-for-jobs <task> <D-n>`. Builders never commit, never run `make generate`,
 `uv sync` or the full lanes; the lead does. No model change, no file under an `rp-manifest.json`
-`inputs`. One stage. Before the first brief: the owner confirms DEC-1 to DEC-6 (see *Open issues*).
+`inputs`. One stage. DEC-1 to DEC-6 were accepted by the owner on 2026-11-29.
 
 ## 1. Stage 1: a job reads members as its principal
 
@@ -44,7 +44,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 (disjoint files). Wave B: 1.4. Wave C: 1.5.
 
 ## Roadmap
 
-- [ ] owner confirms DEC-1 to DEC-6 · [ ] 1.1 ∥ 1.2 ∥ 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] review (SMALL:
+- [x] owner confirms DEC-1 to DEC-6 · [ ] 1.1 ∥ 1.2 ∥ 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] review (SMALL:
   one pass) ∥ checker · [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] the issue todos
   below
 
@@ -52,9 +52,9 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 (disjoint files). Wave B: 1.4. Wave C: 1.5.
 
 Each is a todo: what is to be done, and why.
 
-- [ ] **Owner confirms DEC-1 to DEC-6 and RISK-1 to RISK-4** (all `status: proposed`), before the
-  first brief. Why: the planner chose them without the owner; DEC-1 and DEC-2 set how a job proves
-  its principal, a trust decision only the owner takes. A different answer re-opens the PLAN.
+- [x] **Owner confirms DEC-1 to DEC-6**, before the first brief: accepted by the owner on
+  2026-11-29, as recommended. Why: the planner chose them without the owner; DEC-1 and DEC-2 set
+  how a job proves its principal, a trust decision only the owner takes.
 - [ ] **#527**: when the PR merges, comment that its first acceptance is restated by DEC-4 (a
   hidden member the rule only selects is neither listed nor counted; the scenario counts a hidden
   *named* member), name `kit.require_principal`, and let the PR close it. Why: the issue as written

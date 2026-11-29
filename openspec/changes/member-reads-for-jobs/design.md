@@ -179,4 +179,5 @@ No test is moved or rewritten. `tests/audit/scenario-map.csv`: one row per new s
 
 ## Open Questions
 
-None blocking; DEC-1 to DEC-6 and RISK-1 to RISK-4 await the owner's confirmation.
+None blocking. DEC-1 to DEC-6 were accepted by the owner on 2026-11-29; RISK-1 to RISK-4 stay
+proposed (the owner's word named the decisions only).

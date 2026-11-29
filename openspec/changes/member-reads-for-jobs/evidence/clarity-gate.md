@@ -18,7 +18,7 @@ PLAN = `design.md` + `tasks.md`, with the spec deltas and `features/member_reads
   `rp-reference-collections` (→ DEC-4, RISK-4, an open-issue todo); an application IRI passed as
   tenant (→ error row, T1); a set-aside tenant (→ error row).
   Known gaps, folded in, not re-gated (R-0005): the byte budget (cutting further would drop the
-  error matrix or the tests the gate needs); every DEC and RISK is `proposed`, awaiting the owner
-  (tasks.md *Open issues*).
+  error matrix or the tests the gate needs); at the run, every DEC and RISK was `proposed`; the
+  owner accepted DEC-1 to DEC-6 on 2026-11-29 (not re-gated).
 
 Accepted gaps (`DEC-` ids): none. Scenario sign-off: pending, the developer's (owner away).

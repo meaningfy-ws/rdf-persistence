@@ -45,8 +45,8 @@ The PLAN: [`design.md`](design.md) (D-1 to D-6, the error matrix, the risks) and
 
 ## Key decisions
 
-Each decision has **status: proposed — owner to confirm**: the planner ran without the owner;
-evidence in `inputs/qa.md` (the question named). A different answer re-opens the PLAN.
+Each decision below was proposed by the planner (owner away) and **accepted by the owner on
+2026-11-29, as recommended**; evidence in `inputs/qa.md` (the question named).
 
 - **DEC-1** (Q-1): `ServiceKit.require_principal(tenant: str, principal: str, action: Action) ->
   Authorised`, `tenant` an IRI (as `kit.session` takes it). It is `Gate.check(caller, tenant,
