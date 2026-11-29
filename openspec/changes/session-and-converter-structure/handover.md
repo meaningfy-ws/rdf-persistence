@@ -1,22 +1,23 @@
-# Hand-over: session-and-converter-structure, after stage 1
+# Hand-over: session-and-converter-structure, after stage 2
 
 ## Done
-Stage 1, PR #539 (merged by the watch-and-merge command after this note).
+Stage 1, PR #539 (merged). Stage 2, PR #545 (merged by the watch-and-merge command after
+this note), with the end-of-epic full review and its fix pass F-1 to F-9 (D-17). The proposal is
+reconciled (`proposal.md`, Delivered).
 
 ## Decided since the PLAN
-D-1 to D-12 (design.md, Delivery decisions).
+D-1 to D-17 (design.md, Delivery decisions).
 
 ## Open
-- Stage 1 review findings under the floor (D-12), to be judged by the end-of-epic full review in
-  task 2.6.
+- Findings under the floor, listed in D-17 (most older than this epic; the association direction
+  rule's two homes stays with #343's "one owner" item).
+- #343: the rest of the restructure stays open there (DEC-8), with the reason commented.
 - #537 (outside this change): the importable check's mypy cache grows without bound.
-- `make reindex` failed twice on this machine; the recovery in `develop/agents.adoc#reindex`
-  worked once disk space was freed.
+- `make reindex` fails on this machine; the recovery in `develop/agents.adoc#reindex` works.
 
 ## Next
-Stage 2, tasks 2.1 ∥ 2.2. Read first: tasks.md §2, design.md PD-5 to PD-10, D-9 (a builder's own
-worktree runs `make install` first), D-12.
+Archive the change and sync the specs on a docs branch from develop; set row 28 of
+`openspec/changes/README.md` to delivered; close #453 with both PR links.
 
 ## Prompt
-Act as the team lead. Deliver stage 2 of openspec/changes/session-and-converter-structure from
-handover.md, on a fresh branch from develop after #539 merges.
+Act as the team lead. Archive openspec/changes/session-and-converter-structure from handover.md.
