@@ -438,6 +438,34 @@ positive and a negative case per guard; no real sleeps.
 is and runs in its lane (unit; `test_router.py` in integration) proving the behaviour unchanged.
 The goldens are refreshed, not moved; `test_openapi_served.py` still runs them in the unit lane.
 
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), shown to the developer at the end.
+
+- **D-1 No Serena for builders.** The session started in the main checkout and Serena's project
+  switch needs a session-scoped activation; per `develop/agents.adoc#serena-worktree` builders read
+  and edit with Read/Edit on absolute worktree paths, Grep and `ast-grep` through Bash.
+- **D-2 Stage 1 tasks grouped per builder.** 1.1 (builder half), 1.2 and 1.3 are one brief (one
+  sequence in the same files); 1.4 and 1.6 run one after the other, not in parallel, since both
+  edit `DocumentApi` and `add_aggregate_routes` in `router.py`; 1.9 (docs) runs beside them; 1.7
+  and 1.8 are one brief.
+- **D-3 Review set per P-0005.** Each stage gets one pass of L2 and L3 together; the full review
+  (L1, L2, L3 as separate passes, L4+L5 as one) runs once, on stage 2's PR, over the whole epic.
+  The adversarial tester runs at stage 1's Challenge on 1.4 and 1.6 (tasks.md 1.10, RISK-2,
+  RISK-3) and at stage 2's on 2.3.
+- **D-4 Merge on local gates.** The developer granted merge once `make check-all` (and
+  `make test-containers` when adapters changed) is green locally, without waiting for GitHub CI;
+  this narrows `epic-delivery`'s "merge only on green CI" for this change only, at the
+  developer's word (2026-11-29).
+- **D-5 The model-shape check counts a field that refuses `None` as required.** After PD-1,
+  `test_generated_classes_match_the_induced_slots` (persistence, service) reports
+  `ListRequest.limit: required False in code, True in schema`: `testkit/model_shape.py` reads
+  `FieldInfo.is_required()`, which is false for a required slot with `ifabsent` (generated
+  `int = Field(default=50)`). No toolkit schema had such a slot in that test before (`max_roots` is
+  in the settings schema, which it does not scan). Fixed in task 1.1's brief: a field whose
+  annotation does not admit `None` counts as required, in `_flag_lines` and `_required_lines`, with
+  a positive and a negative case.
+
 ## Open Questions
 
 None blocking. Every question was decided by the lead for the developer (owner away,
