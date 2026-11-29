@@ -32,6 +32,10 @@ two and never the last two free ones; its floor of 4 applies to what it holds. `
 stays at 3, as instructed; the two reserves overlap (15 of 20 cores for a wide run, 17 before),
 which DEC-3 states and leaves to the developer to fold if wanted.
 
+The developer, 2026-11-29: keep both reserves (`CORE_RESERVE` stays 3, option A: a lone wide
+run takes at most `S − 2` = 15 workers on 20 cores, builders' `test-changed` keeps more room),
+and the scenarios are signed off.
+
 ## What the code said against the brief (2026-11-29, `develop` d2becc4f)
 
 | Brief | The code | Where it went |

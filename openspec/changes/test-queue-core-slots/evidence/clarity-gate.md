@@ -74,6 +74,6 @@ Gaps that keep the score from higher, for the fresh reviewer the lead dispatches
   (4) `TEST_QUEUE_CORES` listed among the new knobs, and DEC-9 says it replaces the core count
   for `--workers` and `TEST_QUEUE=off` too.
 
-DEC-3 (`CORE_RESERVE` 3 or 1) stays with the developer at 3; every figure is in `S`.
+DEC-3: the developer kept `CORE_RESERVE` at 3 (2026-11-29); every figure is in `S`.
 
-Scenario sign-off: pending (the developer); the open questions are answered.
+Scenario sign-off: signed off by the developer, 2026-11-29; the open questions are answered.

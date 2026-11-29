@@ -13,8 +13,8 @@ Verified on `develop` d2becc4f. `run_queue.main` (`run_queue.py:115-144`) takes 
 neither. `_compose_project` (`fixtures.py:92-96`) names the stack `rp-test-<uuid8>`.
 `selection_data.seed` runs its command with `close_fds=False` (`selection_data.py:271`).
 
-Figures use `S` = slots = `cores − CORE_RESERVE` above 6 cores (`CORE_RESERVE` 3, DEC-3, with the
-developer): 20 cores give `S` 17, a lone wide run `S − 2` = 15, a wide run beside a container
+Figures use `S` = slots = `cores − CORE_RESERVE` above 6 cores (`CORE_RESERVE` 3, DEC-3, kept by
+the developer): 20 cores give `S` 17, a lone wide run `S − 2` = 15, a wide run beside a container
 run `S − 4` = 13.
 
 ## Decisions
@@ -117,7 +117,7 @@ run `S − 4` = 13.
   overestimates memory; PD-9's headroom and `earlyoom` remain.
 - **RISK-4** (unlikely, low): a PID reused within one boot keeps an orphan until the next run.
 - **RISK-5** (certain, low): a lone wide lane runs `S − 2` workers, not `S`; up to about 13 %
-  longer on 20 cores. Accepted (OPEN-1); DEC-3's `CORE_RESERVE` is with the developer.
+  longer on 20 cores. Accepted (OPEN-1); the developer kept `CORE_RESERVE` at 3 (DEC-3).
 
 ## Test cases
 
