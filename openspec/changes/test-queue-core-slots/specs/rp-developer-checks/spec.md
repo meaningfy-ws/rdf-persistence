@@ -35,7 +35,7 @@ queue.
 - **WHEN** `make test-containers` starts in another worktree
 - **THEN** it starts without waiting
 
-#### Scenario: a wide run holds all it may
+#### Scenario: two sessions start a lane
 - **GIVEN** a session running `make test-fast` that holds every slot but the two it leaves free
 - **WHEN** another session of the same user starts `make check-all` in another repository on the
   same machine
