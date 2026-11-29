@@ -12,11 +12,11 @@ No task edits an `rp-manifest.json` input, so no `make generate`. A builder test
 
 ## 1. Stage 1: core slots and the reaper
 
-- [ ] 1.1 Characterise (TC-0), unit, `tests/unit/testkit/test_run_queue.py`: add the TC-0 cases
+- [x] 1.1 Characterise (TC-0), unit, `tests/unit/testkit/test_run_queue.py`: add the TC-0 cases
   that do not exist yet (alone, `@workers` equals `workers(cpus, MemAvailable, per_worker_mb)`);
   they pass on today's code; after 1.2 only the alone count changes, `S` → `S − 2` (DEC-3,
   rewritten in 1.2), the rest unchanged. Accept: TC-0 green on `develop`'s `run_queue.py`.
-- [ ] 1.2 Slots, gate, folder lock, old lock, demand (PD-1 to PD-6, PD-9; DEC-1 to DEC-5, DEC-7,
+- [x] 1.2 Slots, gate, folder lock, old lock, demand (PD-1 to PD-6, PD-9; DEC-1 to DEC-5, DEC-7,
   DEC-9), unit, `rdf_persistence/testkit/run_queue.py`: TC-1 to TC-6 first, failing, TC-2, TC-2a
   and TC-2b included (a wide run leaves two slots free; a narrow run starts beside a running or a
   waiting wide run; `max(1, …)` when admitted alone; no grandchild holds a slot); every

@@ -5,6 +5,8 @@ the exec call). The lock itself is proved with real child processes: no sleeps, 
 readiness on its stdout pipe.
 """
 
+import fcntl
+import hashlib
 import os
 import signal
 import subprocess
@@ -18,17 +20,6 @@ from rdf_persistence.testkit import run_queue as queue
 
 REPO = Path(__file__).resolve().parents[3]
 PYTHON = sys.executable
-HOLDER_LINE = "some-repo make-test-unit 4242 10:11:12"
-
-HOLD_LOCK = """
-import fcntl, os, sys
-fd = os.open(sys.argv[1], os.O_RDWR | os.O_CREAT)
-fcntl.flock(fd, fcntl.LOCK_EX)
-os.pwrite(fd, sys.argv[2].encode(), 0)
-os.ftruncate(fd, len(sys.argv[2].encode()))
-print("ready", flush=True)
-sys.stdin.read()
-"""
 READY_THEN_WAIT = "import sys; print('ready', flush=True); sys.stdin.read()"
 MEMINFO = "MemTotal:       65536000 kB\nMemFree:         1000 kB\nMemAvailable:   41943040 kB\n"
 
@@ -91,16 +82,16 @@ def run_in_process(argv, tmp_path, *, meminfo=MEMINFO, cpus=20, **env):
 
 def test_the_workers_token_is_replaced_and_announced(tmp_path, capsys):
     _, calls, _ = run_in_process(["--", "pytest", "-n", "@workers", "tests"], tmp_path)
-    assert calls == [("pytest", ["pytest", "-n", "17", "tests"])], "the token was not replaced"
-    assert "test queue: 17 workers (20 cores, 40960 MB available)" in capsys.readouterr().err, (
-        "the count line is missing or wrong"
-    )
+    assert calls == [("pytest", ["pytest", "-n", "15", "tests"])], "the token was not replaced"
+    assert (
+        "test queue: 15 workers (20 cores, 17 free, 40960 MB available)" in capsys.readouterr().err
+    ), "the count line is missing or wrong"
 
 
 def test_the_count_line_says_memory_unknown_without_meminfo(tmp_path, capsys):
     _, calls, _ = run_in_process(["--", "pytest", "-n", "@workers"], tmp_path, meminfo=None, cpus=8)
-    assert calls[0][1] == ["pytest", "-n", "5"], "no memory cap expected without meminfo"
-    assert "test queue: 5 workers (8 cores, memory unknown)" in capsys.readouterr().err, (
+    assert calls[0][1] == ["pytest", "-n", "3"], "no memory cap expected without meminfo"
+    assert "test queue: 3 workers (8 cores, 5 free, memory unknown)" in capsys.readouterr().err, (
         "the unknown-memory line is wrong"
     )
 
@@ -131,6 +122,31 @@ def test_the_worker_memory_is_configurable(tmp_path):
     assert calls[0][1][-1] == "3", "12288 MB at 4096 MB each is 3 workers"
 
 
+@pytest.mark.parametrize(
+    ("cpus", "meminfo", "per_worker_mb"),
+    [
+        (20, MEMINFO, 1536),
+        (20, "MemAvailable: 12582912 kB\n", 1536),
+        (8, None, 1536),
+        (4, MEMINFO, 4096),
+    ],
+)
+def test_alone_the_token_equals_the_workers_rule(tmp_path, cpus, meminfo, per_worker_mb):
+    """TC-0: alone, `@workers` is `workers(cpus, MemAvailable, per_worker_mb)`."""
+    _, calls, _ = run_in_process(
+        QUEUED, tmp_path, meminfo=meminfo, cpus=cpus, PYTEST_WORKER_MB=str(per_worker_mb)
+    )
+    available = queue.mem_available_mb(meminfo)
+    expected = max(
+        1,
+        min(
+            queue.slot_count(cpus) - queue.RESERVED_SLOTS,
+            queue.workers(cpus, available, per_worker_mb),
+        ),
+    )
+    assert calls[0][1][-1] == str(expected), "alone, the token is the workers rule less two slots"
+
+
 def test_workers_flag_prints_the_count(tmp_path, capsys):
     code, calls, lock = run_in_process(["--workers"], tmp_path)
     assert (code, calls) == (0, []), "--workers runs no command"
@@ -146,8 +162,8 @@ def test_workers_flag_prints_the_count(tmp_path, capsys):
     ],
 )
 def test_the_holder_line_carries_the_label(tmp_path, env, expected):
-    _, _, lock = run_in_process(["--", "pytest", "-n", "3", "tests"], tmp_path, **env)
-    line = lock.read_text()
+    run_in_process(["--", "pytest", "-n", "3", "tests"], tmp_path, **env)
+    line = (tmp_path / "cores" / "0").read_text().splitlines()[0]
     parts = line.split()
     assert parts[0] == Path.cwd().name, "the line must start with the repository folder"
     assert " ".join(parts[1:-2]) == expected, "the label is wrong"
@@ -156,10 +172,11 @@ def test_the_holder_line_carries_the_label(tmp_path, env, expected):
 
 
 def test_a_shorter_holder_line_leaves_no_residue(tmp_path):
-    lock = tmp_path / "pytest.lock"
-    lock.write_text("x" * 300)
-    run_in_process(["--", "pytest"], tmp_path, TEST_QUEUE=str(lock))
-    assert "xxxx" not in lock.read_text(), "the old line must be truncated away"
+    slot = tmp_path / "cores" / "0"
+    slot.parent.mkdir()
+    slot.write_text("x" * 300)
+    run_in_process(["--", "pytest"], tmp_path)
+    assert "xxxx" not in slot.read_text(), "the old record must be truncated away"
 
 
 def test_the_default_lock_is_under_the_cache_folder(tmp_path):
@@ -171,7 +188,10 @@ def test_the_default_lock_is_under_the_cache_folder(tmp_path):
         read_meminfo=lambda: None,
         execute=execute,
     )
-    assert (tmp_path / "meaningfy" / "pytest.lock").is_file(), "the default lock path is wrong"
+    assert (tmp_path / "meaningfy" / "cores" / "gate").is_file(), (
+        "the default queue folder is wrong"
+    )
+    assert not (tmp_path / "meaningfy" / "pytest.lock").exists(), "the old lock must stay unopened"
 
 
 def test_an_unwritable_lock_folder_exits_2_naming_the_path(tmp_path, capsys):
@@ -182,6 +202,52 @@ def test_an_unwritable_lock_folder_exits_2_naming_the_path(tmp_path, capsys):
     assert code == 2, "an unwritable folder must exit 2"
     assert calls == [], "no command may run"
     assert str(lock) in capsys.readouterr().err, "the message must name the path"
+
+
+WIDE = queue.Demand(elastic=True)
+TWO_SLOTS = queue.Demand(slots=2, reserve_mb=3072)
+ONE_SLOT = queue.Demand()
+BIG = 40960
+
+
+@pytest.mark.parametrize(
+    ("slots", "free", "others", "budget", "demand", "expected"),
+    [
+        # elastic: wide_max = S - 2 alone, S - 2 - 2 beside others, floor min(4, wide_max)
+        (17, 17, False, BIG, WIDE, 15),
+        (17, 17, False, None, WIDE, 15),
+        (17, 15, True, BIG, WIDE, 13),
+        (17, 15, True, None, WIDE, 13),
+        (17, 6, True, BIG, WIDE, 4),
+        (17, 5, True, BIG, WIDE, None),
+        (17, 15, True, 3000, WIDE, None),
+        (17, 15, True, 6144, WIDE, 4),
+        (17, 17, False, 0, WIDE, 1),
+        (17, 17, False, -100, WIDE, 1),
+        (5, 5, True, BIG, WIDE, 3),
+        (5, 3, True, BIG, WIDE, None),
+        (4, 4, False, BIG, WIDE, 2),
+        (2, 2, False, BIG, WIDE, 1),
+        (2, 2, True, BIG, WIDE, None),
+        (1, 1, False, BIG, WIDE, 1),
+        # fixed: any slot, the reserved ones too; memory only when it reserves some
+        (17, 2, True, BIG, TWO_SLOTS, 2),
+        (17, 1, True, BIG, TWO_SLOTS, None),
+        (17, 1, False, BIG, TWO_SLOTS, 1),
+        (17, 17, True, 3000, TWO_SLOTS, None),
+        (17, 17, True, 3072, TWO_SLOTS, 2),
+        (17, 17, True, None, TWO_SLOTS, 2),
+        (17, 17, False, 0, TWO_SLOTS, 2),
+        (17, 0, True, BIG, ONE_SLOT, None),
+    ],
+)
+def test_admit_decides_from_free_slots_others_and_budget(
+    slots, free, others, budget, demand, expected
+):
+    """TC-1: the pure admission rule; None means refused, else the slots (workers) kept."""
+    assert queue.admit(free, others, budget, demand, 1536, slots) == expected, (
+        f"admit({free=}, {others=}, {budget=}, {demand=}, S={slots})"
+    )
 
 
 QUEUED = ["--", "pytest", "-n", "@workers"]
@@ -212,6 +278,26 @@ def test_the_worker_memory_must_be_a_positive_integer(tmp_path, capsys, argv, va
     assert ok or calls == [], "a bad value runs nothing"
 
 
+@pytest.mark.parametrize(
+    ("name", "value", "kind", "ok"),
+    [
+        ("TEST_QUEUE_SLOTS", "0", "a positive", False),
+        ("TEST_QUEUE_SLOTS", "2", "a positive", True),
+        ("TEST_QUEUE_CORES", "abc", "a positive", False),
+        ("TEST_QUEUE_CORES", "", "a positive", True),
+        ("TEST_QUEUE_MB", "-1", "a non-negative", False),
+        ("TEST_QUEUE_MB", "0", "a non-negative", True),
+    ],
+)
+def test_the_queue_knobs_must_be_integers_in_range(tmp_path, capsys, name, value, kind, ok):
+    code, calls, _ = run_in_process(QUEUED, tmp_path, **{name: value})
+
+    message = f"{name} must be {kind} integer, got '{value}'"
+    assert (message in capsys.readouterr().err) is (not ok), f"the usage line for {name}={value!r}"
+    assert (code == queue.USAGE_EXIT) is (not ok), f"exit status for {name}={value!r}"
+    assert ok or (calls == [] and not (tmp_path / "cores").exists()), "a bad value takes no lock"
+
+
 def test_a_command_that_cannot_be_executed_exits_127_naming_it(capsys):
     def refuse(file, argv):
         raise FileNotFoundError(2, "No such file or directory")
@@ -228,12 +314,15 @@ def test_a_command_that_cannot_be_executed_exits_127_naming_it(capsys):
     assert "cannot run no-such-command:" in capsys.readouterr().err, "the command is named"
 
 
-def run_queue(args, lock, **env):
-    inherited = {k: v for k, v in os.environ.items() if k != "TEST_QUEUE_LABEL"}
-    full = {**inherited, "TEST_QUEUE": str(lock), **env}
+QUEUE_KNOBS = {"TEST_QUEUE_LABEL", "TEST_QUEUE_SLOTS", "TEST_QUEUE_MB", "TEST_QUEUE_CORES"}
+
+
+def run_queue(args, lock, *, cwd=REPO, **env):
+    inherited = {k: v for k, v in os.environ.items() if k not in QUEUE_KNOBS}
+    full = {**inherited, "PYTHONPATH": str(REPO), "TEST_QUEUE": str(lock), **env}
     return subprocess.Popen(
         [PYTHON, "-m", "rdf_persistence.testkit.run_queue", "--", *args],
-        cwd=REPO,
+        cwd=cwd,
         env=full,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
@@ -249,59 +338,217 @@ def test_a_free_lock_execs_the_command_and_keeps_its_exit_code(tmp_path, code):
     assert process.returncode == code, "the module's exit code is the command's"
 
 
-def test_the_command_holds_the_lock_it_inherits(tmp_path):
-    lock = tmp_path / "l"
-    code = (
-        "import fcntl, os; fd = os.open(os.environ['TEST_QUEUE'], os.O_RDWR);"
-        "\ntry:\n fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB); print('free')"
-        "\nexcept BlockingIOError: print('held')"
-    )
-    process = run_queue([PYTHON, "-c", code], lock)
-    out, _ = process.communicate()
-    assert out.strip() == "held", "the lock must be held while the command runs"
+CORES = {"TEST_QUEUE_CORES": "20", "PYTEST_WORKER_MB": "1"}  # S = 17, memory never binds
+SLOTS = 17
 
 
-@pytest.mark.parametrize(
-    ("holder", "shown"),
-    [(HOLDER_LINE, HOLDER_LINE), ("", "holder unknown")],
-)
-def test_a_held_lock_is_waited_for_and_named(tmp_path, holder, shown):
-    lock = tmp_path / "l"
-    child = subprocess.Popen(
-        [PYTHON, "-c", HOLD_LOCK, str(lock), holder],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        text=True,
-    )
-    assert child.stdout.readline().strip() == "ready", "the holder never took the lock"
-    waiter = run_queue([PYTHON, "-c", "print('ran')"], lock)
-    first = waiter.stderr.readline().strip()
-    child.kill()
-    child.wait()
-    out, err = waiter.communicate()
-    assert first == f"waiting for the test queue: {shown}", "the waiting line is wrong"
-    assert out.strip() == "ran", "the command must run once the lock is free"
-    assert "test queue: waited" in err, "the wait must be reported"
-    assert err.count("waiting for the test queue") == 0, "the waiting line is printed once"
-    assert lock.exists(), "the lock file must never be unlinked"
+def folder_lock(queue_folder, cwd):
+    key = hashlib.sha256(os.path.realpath(cwd).encode()).hexdigest()[:16]
+    return queue_folder / "folders" / key
 
 
-def test_sigterm_reaches_the_command_and_frees_the_lock(tmp_path):
-    lock = tmp_path / "l"
-    process = run_queue([PYTHON, "-c", READY_THEN_WAIT], lock)
-    assert process.stdout.readline().strip() == "ready", "the command never started"
-    process.send_signal(signal.SIGTERM)
-    process.wait()
-    assert process.returncode == -signal.SIGTERM, "the signal must reach the command itself"
-    fd = os.open(lock, os.O_RDWR)
+def is_held(path):
+    fd = os.open(path, os.O_RDWR | os.O_CREAT)
     try:
-        import fcntl
-
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return False
     except BlockingIOError:
-        pytest.fail("the lock is still held after the command died")
+        return True
     finally:
         os.close(fd)
+
+
+def free_slots(queue_folder):
+    return sum(not is_held(queue_folder / "cores" / str(n)) for n in range(SLOTS))
+
+
+def workspace(tmp_path, name):
+    folder = tmp_path / name
+    folder.mkdir(exist_ok=True)
+    return folder
+
+
+def start_holder(tmp_path, name, *, slots=None, mb=None, command=None):
+    """A queued run in its own folder that waits on stdin; `slots` None: a `@workers` run."""
+    env = dict(CORES)
+    if slots is not None:
+        env["TEST_QUEUE_SLOTS"] = str(slots)
+    if mb is not None:
+        env["TEST_QUEUE_MB"] = str(mb)
+    args = command or [PYTHON, "-c", READY_THEN_WAIT, *([] if slots else ["@workers"])]
+    holder = run_queue(args, tmp_path / "q" / "pytest.lock", cwd=workspace(tmp_path, name), **env)
+    assert holder.stdout.readline().strip() == "ready", f"holder {name} never started"
+    return holder
+
+
+def stop(*processes):
+    for process in processes:
+        process.kill()
+        process.communicate()
+
+
+PROBE = """
+import fcntl, hashlib, os, subprocess, sys
+q = sys.argv[1]
+def held(path):
+    fd = os.open(path, os.O_RDWR)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return False
+    except BlockingIOError:
+        return True
+    finally:
+        os.close(fd)
+key = hashlib.sha256(os.path.realpath(os.getcwd()).encode()).hexdigest()[:16]
+slots = sum(held(f"{q}/cores/{n}") for n in range(17))
+grandchild = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],
+                              stdin=subprocess.DEVNULL)
+print(f"gate={held(q + '/cores/gate')} folder={held(q + '/folders/' + key)} slots={slots}"
+      f" grandchild={grandchild.pid}", flush=True)
+sys.stdin.read()
+"""
+
+
+def test_the_command_holds_folder_and_slots_not_the_gate_and_sigterm_frees_all(tmp_path):
+    """TC-6: a grandchild (default close_fds) holds nothing; killing the run frees every lock."""
+    folder = workspace(tmp_path, "w")
+    process = run_queue(
+        [PYTHON, "-c", PROBE, str(tmp_path / "q")],
+        tmp_path / "q" / "pytest.lock",
+        cwd=folder,
+        **CORES,
+    )
+    fields = dict(part.split("=") for part in process.stdout.readline().split())
+    try:
+        assert fields["gate"] == "False", "the gate must be closed before the exec"
+        assert fields["folder"] == "True", "the command must hold the folder lock"
+        assert fields["slots"] == "1", "the command must hold exactly its one slot"
+        process.send_signal(signal.SIGTERM)
+        process.wait()
+        assert process.returncode == -signal.SIGTERM, "the signal must reach the command itself"
+        assert os.kill(int(fields["grandchild"]), 0) is None, "the grandchild must outlive the run"
+        assert not is_held(folder_lock(tmp_path / "q", folder)), "the folder lock must be freed"
+        assert free_slots(tmp_path / "q") == SLOTS, "a grandchild must hold no slot"
+        assert not is_held(tmp_path / "q" / "cores" / "gate"), "the gate must be free"
+    finally:
+        os.kill(int(fields["grandchild"]), signal.SIGKILL)
         process.stdout.close()
         process.stderr.close()
         process.stdin.close()
+
+
+def test_a_run_waits_when_every_slot_is_held_and_starts_when_the_holder_dies(tmp_path):
+    """TC-3: the waiting line once, naming the holder; start when it dies; `waited`."""
+    holder = start_holder(tmp_path, "holder", slots=SLOTS)
+    waiter = run_queue(
+        [PYTHON, "-c", "print('ran')"],
+        tmp_path / "q" / "pytest.lock",
+        cwd=workspace(tmp_path, "waiter"),
+        **CORES,
+    )
+    first = waiter.stderr.readline().strip()
+    stop(holder)
+    out, err = waiter.communicate(timeout=60)
+    assert first.startswith("waiting for the test queue: holder "), f"the waiting line: {first!r}"
+    assert out.strip() == "ran", "the command must run once the slots are free"
+    assert "test queue: waited" in err, "the wait must be reported"
+    assert err.count("waiting for the test queue") == 0, "the waiting line is printed once"
+    assert (tmp_path / "q" / "cores" / "0").exists(), "queue files must never be unlinked"
+
+
+@pytest.mark.parametrize("same_folder", [True, False])
+def test_the_same_folder_waits_and_another_folder_does_not(tmp_path, same_folder):
+    """TC-4: one heavy run per working folder, although slots are free."""
+    holder = start_holder(tmp_path, "w1", slots=1)
+    waiter = run_queue(
+        [PYTHON, "-c", "print('ran')"],
+        tmp_path / "q" / "pytest.lock",
+        cwd=workspace(tmp_path, "w1" if same_folder else "w2"),
+        **CORES,
+    )
+    if same_folder:
+        first = waiter.stderr.readline()
+        assert first.startswith("waiting for the test queue: w1 "), (
+            f"must name the holder: {first!r}"
+        )
+        stop(holder)
+    out, err = waiter.communicate(timeout=60)
+    assert out.strip() == "ran", "the command must run"
+    assert ("waiting for the test queue" in err) is False, "the waiting line is printed once"
+    if not same_folder:
+        stop(holder)
+
+
+def test_a_wide_run_leaves_two_slots_free_beside_a_container_run(tmp_path):
+    """TC-2: a 2-slot 3072 MB holder; `@workers` starts with S - 4 = 13 and two slots stay free."""
+    holder = start_holder(tmp_path, "containers", slots=2, mb=3072)
+    probe = (
+        "import fcntl, os, sys\n"
+        "free = 0\n"
+        "for n in range(17):\n"
+        "    fd = os.open(f'{sys.argv[2]}/cores/{n}', os.O_RDWR)\n"
+        "    try:\n"
+        "        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB); free += 1\n"
+        "    except BlockingIOError:\n"
+        "        pass\n"
+        "    os.close(fd)\n"
+        "print(sys.argv[1], free)\n"
+    )
+    wide = run_queue(
+        [PYTHON, "-c", probe, "@workers", str(tmp_path / "q")],
+        tmp_path / "q" / "pytest.lock",
+        cwd=workspace(tmp_path, "wide"),
+        **CORES,
+    )
+    out, err = wide.communicate(timeout=60)
+    stop(holder)
+    assert out.split() == ["13", "2"], f"S - 4 workers and two slots free expected: {out} {err}"
+    assert "13 workers (20 cores, 15 free," in err, "the count line names the free slots"
+
+
+def test_a_fixed_run_starts_beside_a_lone_wide_run_and_a_second_wide_run_waits(tmp_path):
+    """TC-2a: a lone wide run holds S - 2 = 15; a 2-slot run starts at once; another wide waits."""
+    wide = start_holder(tmp_path, "wide")
+    assert free_slots(tmp_path / "q") == 2, "a lone wide run must leave two slots free"
+    fixed = run_queue(
+        [PYTHON, "-c", "print('ran')"],
+        tmp_path / "q" / "pytest.lock",
+        cwd=workspace(tmp_path, "fixed"),
+        TEST_QUEUE_SLOTS="2",
+        **CORES,
+    )
+    assert fixed.communicate(timeout=60)[0].strip() == "ran", "the fixed run must start at once"
+    second = run_queue(
+        [PYTHON, "-c", "print('ran')", "@workers"],
+        tmp_path / "q" / "pytest.lock",
+        cwd=workspace(tmp_path, "second"),
+        **CORES,
+    )
+    first = second.stderr.readline()
+    stop(wide, second)
+    assert first.startswith("waiting for the test queue: wide "), (
+        f"a second wide run waits: {first!r}"
+    )
+
+
+def test_a_fixed_run_starts_beside_a_wide_run_short_of_its_floor(tmp_path):
+    """TC-2b: 12 slots held leave 5 free; a wide run (needs 4 + 2) waits; a 2-slot run starts."""
+    holder = start_holder(tmp_path, "holder", slots=12)
+    wide = run_queue(
+        [PYTHON, "-c", "print('ran')", "@workers"],
+        tmp_path / "q" / "pytest.lock",
+        cwd=workspace(tmp_path, "wide"),
+        **CORES,
+    )
+    first = wide.stderr.readline()
+    fixed = run_queue(
+        [PYTHON, "-c", "print('ran')"],
+        tmp_path / "q" / "pytest.lock",
+        cwd=workspace(tmp_path, "fixed"),
+        TEST_QUEUE_SLOTS="2",
+        **CORES,
+    )
+    out = fixed.communicate(timeout=60)[0]
+    stop(holder, wide)
+    assert first.startswith("waiting for the test queue:"), f"the wide run must wait: {first!r}"
+    assert out.strip() == "ran", "the fixed run must start beside the waiting wide run"
