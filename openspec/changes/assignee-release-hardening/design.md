@@ -406,3 +406,9 @@ Under the floor (not fixed; each could be a follow-up):
   `Assignments.__init__`, two vocabulary constants).
 - L2 S7: the T14 test branches on `queried` in one body.
 - `Refused` (a `Conflict` subclass) is retried once; a release never removes a root.
+
+Noted by the F-3 fixer, no change: `run_aggregate_validators` wraps every error of a consumer
+validator but `InvalidBody` and pydantic `ValidationError` in a `RuntimeError`, so a validator
+that raises `Forbidden`, `InvalidIri` or `StoredDataInvalid` stops the tenant's release (D-4's
+"a bug" row) rather than leaving its root; those three leave a root only when the store or a write
+guard raises them. That is the validator contract, not a gap of this change.
