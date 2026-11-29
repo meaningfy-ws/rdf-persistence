@@ -12,8 +12,7 @@ a machine of fewer) and memory for as many workers, or as soon as no other run h
 the other runs, unless no other run holds a slot. `make test-containers` SHALL hold 2 slots and
 reserve 3072 MB. One run SHALL collect slots at a time, and a run that cannot start
 SHALL hold no slot while it waits. Two queued runs in the same working
-folder SHALL NOT run at the same time. A queued run SHALL also hold the earlier version's lock
-file shared, so that a run of the earlier version and a run of this one never overlap. A run that
+folder SHALL NOT run at the same time. A run that
 waits SHALL say once whose runs hold what it waits for (folder, command, process, start time), and,
 when it starts, how long it waited. Everything a run holds SHALL be released when it ends, however
 it ends. A named-file run (`uv run pytest <file>`) and `make test-changed`'s own runs SHALL NOT
@@ -46,12 +45,6 @@ queue.
 - **GIVEN** `make test-seed` running in a worktree
 - **WHEN** `make test-fast` starts in the same worktree
 - **THEN** it waits for the seed, naming it, although slots are free
-
-#### Scenario: an earlier version's run
-- **GIVEN** a run of the earlier queue holding its lock
-- **WHEN** a queued run of this version starts
-- **THEN** it waits until that run ends, and a run of the earlier queue started while this one
-  runs waits for it
 
 #### Scenario: a run is killed
 - **GIVEN** a queued run that holds slots

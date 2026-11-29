@@ -313,9 +313,12 @@ The testkit carries the three tools the toolkit runs its own tests with, so your
 copy them. They are plain modules, run by name or called from your own file; they need the
 `pytest-testmon` and `pytest-xdist` packages in your environment, and nothing else of the toolkit.
 
-* `rdf_persistence.testkit.run_queue` takes one lock per user, so heavy runs of several
-  repositories on one machine wait for each other, and replaces the argument `@workers` by a worker
-  count taken from the cores and the free memory. `python -m rdf_persistence.testkit.run_queue
+* `rdf_persistence.testkit.run_queue` shares the machine's core slots (the cores minus 3 above 6
+  cores) among the heavy runs of one user, so runs of several repositories do not slow each other
+  down, and replaces the argument `@workers` by a worker count taken from the slots the run holds
+  and the free memory. A run without `@workers` holds `TEST_QUEUE_SLOTS` slots (default 1), the
+  right setting for a serial lane, and `TEST_QUEUE_MB` reserves memory for the other runs to see.
+  Two heavy runs in one folder never overlap. `python -m rdf_persistence.testkit.run_queue
   --workers` prints that count.
 * `rdf_persistence.testkit.selection_data` records which tests each source file reaches (the
   selection data of `pytest-testmon`) and swaps it in only when the recording run finished;

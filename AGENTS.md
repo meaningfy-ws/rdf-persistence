@@ -78,7 +78,7 @@ instructions are missing, route by the skills' descriptions and say so once.
   | Docs gate | the checker, when the docs change | `make check-docs` |
   | GitNexus | the lead, at stage start and before the stage's last commit; builders and reviewers run none | `make reindex`, then the GitNexus impact tool |
 
-- **Guards for builders** (the machine is shared; the heavy lanes queue behind one lock,
+- **Guards for builders** (the machine is shared; the heavy lanes share the machine's core slots,
   [`develop/testing.adoc#test-control`](docs/modules/ROOT/pages/develop/testing.adoc)): never run
   by hand `make test-fast` (it runs only as `make test-changed`'s fallback), `make test`,
   `make check-all`, `make test-seed` or `pytest --testmon`; wait for a long command through its
