@@ -373,3 +373,38 @@ Under the floor (not fixed in this change):
   registered class with an equal body.
 - F10 `pytest.raises(TypeError)` for `Aggregates.remove` has no `match`.
 - F11 the PR's RISK-3 timings name the generator worktree's commits (fixed in the PR body).
+
+### Full review (L1, L2, L3, L4+L5): findings decided
+
+Accepted, re-labelled Critical:
+- **G1** (L2 Warning 1 → Critical: the evidence would claim a probe of H1 that cannot fail)
+  `test_a_follower_kept_subscribed_does_not_take_a_new_streams_event` waits for two followers, so
+  it never uses the one-follower wait H1 blames. The probe keeps a second follower subscribed and
+  waits as TC-36 does (`listening(hub, tenant)`), then asserts `bob` gets `a1`. If it then fails,
+  H1 is confirmed and step 4's fix goes into TC-36 (wait until `followers == 0`, then `== 1`);
+  the evidence file says which.
+
+Decided by the lead:
+- **D-7** (L2 Warning 2, rejected) the H4 probe is not a repeat of TC-36: TC-36 reaches the full
+  queue by timing, the probe forces it before the stream reads (step 3b planned it). Kept.
+- **D-8** (L2 Warning 3) #271: the PLAN says "not reproduced" leaves it open; the developer's
+  session prompt says close it. The lead closes it with the evidence and says a recurrence reopens
+  it: TC-36's per-stream messages now name the stream and its trace (raised with the developer in
+  session).
+
+Under the floor (not fixed in this change):
+- L1-1 a hand-built `GuardContext` silently guards nothing (documented default).
+- L1-2 `_require_nested_alike` does not `rely_on` the nested heads it reads; a member-class change
+  of a nested collection between that read and the commit is not refused (follow-up #517).
+- L2-S1 TC-36's `bob` waits at `>= 1` after the listener ends (attack A-10); folded into G1, since
+  H1 was confirmed (the exact waits fix it).
+- L2-S2, L4-W4 the Fuseki race test branches three ways on one parameter.
+- L2-S3 no test of the guard's refusal text counting 0 collections between.
+- L3-S1, L4-W2 the alias `Node` reuses rdflib's name; L3-S2 feature steps import `tests/unit`
+  helpers (precedent exists).
+- L4-W1 a nesting collection's replace reads the same root twice; L4-W3 `heard` catches
+  `BaseException`; L4-W5 `problem_bringing` copied in two test files.
+- L4-S6 to L4-S13: repeated member-class reads, `_exact_heads` re-implemented, `GeneratedBy`
+  re-spelled and targets read twice, `_check_held_member_class` doing two jobs, the author-replace
+  test not using `_refused_call`, `FASTAPI_COMPONENTS` placement, TC-36's duplicated trace, the
+  feature `World.go` typing and a step name.
