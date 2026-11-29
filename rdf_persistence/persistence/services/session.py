@@ -663,6 +663,11 @@ class Session:
         return self._principal
 
     @property
+    def tenant(self) -> str:
+        """The IRI of the tenant this session reads and writes; for an application session, the application IRI."""
+        return self._tenant
+
+    @property
     def dependence(self) -> tuple[DependenceLink, ...]:
         """The links of dependence of the schema this session was opened with (none: no part depends)."""
         return self._dependence

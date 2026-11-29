@@ -109,6 +109,11 @@ class Collaboration:
         session's full reach."""
         return self._session
 
+    @property
+    def tenant(self) -> str:
+        """The IRI of the tenant this collaboration was opened for."""
+        return self._access.tenant
+
     async def referrers(
         self, iri: str, *, class_name: str | None = None, slot: str | None = None
     ) -> ReferrerList:
