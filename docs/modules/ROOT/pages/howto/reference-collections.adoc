@@ -167,6 +167,33 @@ instead of repeating it. A nested collection the caller may not read is not read
 aggregate root the schema serves makes a deep read fail with `StoredDataInvalid` naming that
 collection, as a rule that cannot be read does.
 
+[#from-a-job]
+== Read the members from a background job
+
+A job that a member's request queued runs later, in a worker, with no token. It asks for the
+member's access with `require_principal`, then reads as a route does:
+
+[source,python]
+----
+checked = await kit.require_principal(tenant, principal, Action.READ)
+async with kit.collaboration(checked) as collab:
+    found = await collab.members(shelf_iri)
+    shelves = await collab.collections_of(b3_iri)
+
+print(found.member_iris)     # what the principal may read, sorted
+print(found.hidden_count)    # the hidden members the collection names; never those only its rule selects
+print(collab.tenant)         # the tenant IRI, so a service you hand the collaboration to needs no second argument
+----
+
+`tenant` is the tenant IRI and `principal` the member's IRI. The call checks the principal's stored
+grants and prohibitions at the time of the call, as a request does, and answers `NotFound` for a
+principal who has lost access since the job was queued. It verifies no token and gives no global
+role: a principal who reads only through a role of its token is refused.
+
+Take the principal from the request that queued the job, after that request was authorised, and
+carry it in the job record your own code wrote. Never take it from a message body or any input
+the sender chooses: the method trusts its caller. No route of the toolkit calls it.
+
 [#nesting]
 == Nesting collections
 

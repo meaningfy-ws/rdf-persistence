@@ -38,6 +38,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   values with no identifier become blank nodes; an absent list reads back empty; a list comes back
   in one fixed order. `value_to_graph` is the only supported producer of what the reader takes.
   `to_graph`, `to_triples` and `from_graph` are unchanged.
+- **`ServiceKit.require_principal(tenant, principal, action)`** (`member-reads-for-jobs`, DEC-1): an
+  `Authorised` for trusted code, such as a background job, acting as a principal without a token. It
+  runs the request's check on the principal's stored grants, with no global role, and verifies no
+  token; the principal must come from an authorised request. `kit.collaboration` takes it, so a job
+  reads `members` and `collections_of` as a route does (`hidden_count` as for a request).
+- **`Collaboration.tenant` and `Session.tenant`**, read-only: the tenant IRI the object was opened
+  for.
+- **`rdf_persistence.testkit.prohibit(kit, tenant, principal, target, action=Action.READ)`**, which
+  hides one aggregate from one principal through `kit.set_grants`, on the aggregate's graph IRI.
 - **`ServiceKit.set_grants`**, which stores the grants and releases the assignees who lose read
   access; the grants route calls it.
 - **The start-up releases after a migration's `grant_roles`**, on every active tenant, after

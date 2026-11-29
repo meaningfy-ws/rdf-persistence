@@ -110,6 +110,15 @@ The scope is the tenant, plus the aggregate's graph for an action on one aggrega
 needs `read` on the tenant and leaves out the aggregates a `read` prohibition hides from the
 caller. Creating an aggregate needs `modify` on the tenant.
 
+*Trusted code with no token*, such as a background job, runs the same check with
+`kit.require_principal(tenant, principal, action)`. It reads the principal's stored grants and
+prohibitions at the time of the call and answers an `Authorised` that `kit.authorise` and
+`kit.collaboration` take, or refuses as above. It verifies no token: it trusts the code that calls
+it, so pass a principal that an authorised request gave you, never one read from a message body or
+other outside input. The caller holds no global role, so a principal who reads only through a role
+of its token is refused. No route calls it. See
+xref:howto/reference-collections.adoc#from-a-job[Read the members from a background job].
+
 [#roles-held]
 == Ask which roles the caller holds
 

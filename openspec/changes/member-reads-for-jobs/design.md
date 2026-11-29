@@ -193,6 +193,13 @@ The lead's, taken during delivery (R-0007); the owner may overrule any.
   but P-0005's full review applies from MEDIUM up). No adversarial tester (SMALL; no `## Invariants`
   row asks for one). No checker run at SMALL by the workflow; tasks.md asks for one alongside the
   review, so it runs once, read-only, after the fix pass, and covers the docs gate.
+- **D-8** The fresh worktree's environment lacked the optional extras (mypy failed on
+  `pydantic_settings`, `faststream`, `jinja2`): the lead ran `make install` and seeded again. Wave
+  A's test gate is task 1.4's `make test-changed`, which compares against `develop` and so selects
+  Wave A's changes too; no separate run.
+- **D-9** Task 1.5's pages and CHANGELOG run in parallel with 1.4 (disjoint files; they depend on
+  the committed API, not on 1.4's tests). The `scenario-map.csv` rows are keyed by test id, so the
+  lead adds them after 1.4.
 
 ## Open Questions
 
