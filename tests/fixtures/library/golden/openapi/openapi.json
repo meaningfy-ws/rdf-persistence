@@ -1296,6 +1296,246 @@
         ]
       }
     },
+    "/libraries/{t}/rp-transactions": {
+      "post": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "Write several aggregates in one transaction",
+        "operationId": "transactions_libraries__t__rp_transactions_post",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteBatchResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Operation-Index": {
+                "description": "The 0-based position of the operation the refusal belongs to, if one",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "Operation-Index": {
+                "description": "The 0-based position of the operation the refusal belongs to, if one",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "headers": {
+              "Operation-Index": {
+                "description": "The 0-based position of the operation the refusal belongs to, if one",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version conflict or Key conflict or Refused or In use",
+            "headers": {
+              "Operation-Index": {
+                "description": "The 0-based position of the operation the refusal belongs to, if one",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InUseProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "headers": {
+              "Operation-Index": {
+                "description": "The 0-based position of the operation the refusal belongs to, if one",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "headers": {
+              "Operation-Index": {
+                "description": "The 0-based position of the operation the refusal belongs to, if one",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body",
+            "headers": {
+              "Operation-Index": {
+                "description": "The 0-based position of the operation the refusal belongs to, if one",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition required",
+            "headers": {
+              "Operation-Index": {
+                "description": "The 0-based position of the operation the refusal belongs to, if one",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "headers": {
+              "Operation-Index": {
+                "description": "The 0-based position of the operation the refusal belongs to, if one",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/libraries/{t}/rp-events": {
       "get": {
         "tags": [
@@ -18500,6 +18740,136 @@
         ],
         "title": "TenantSummary",
         "description": "What the service answers about one tenant, in a listing or after creating it."
+      },
+      "WriteBatch": {
+        "properties": {
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/WriteOperation"
+            },
+            "type": "array",
+            "minItems": 1,
+            "description": "The writes of the transaction, applied in this order."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operations"
+        ],
+        "title": "WriteBatch",
+        "description": "The writes a client asks the service to apply in one transaction, all or none."
+      },
+      "WriteBatchResult": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/WriteResult"
+            },
+            "type": "array",
+            "description": "One result per write, in the order of the operations."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "results"
+        ],
+        "title": "WriteBatchResult",
+        "description": "The result of each write of a transaction, in the order the client sent them."
+      },
+      "WriteMethod": {
+        "type": "string",
+        "enum": [
+          "POST",
+          "PUT",
+          "DELETE"
+        ],
+        "title": "WriteMethod",
+        "description": "The HTTP method of one write of a transaction."
+      },
+      "WriteOperation": {
+        "properties": {
+          "body": {
+            "$ref": "#/components/schemas/Any",
+            "description": "The JSON body of a `POST` or a `PUT`, as its own route takes it; none for a `DELETE`."
+          },
+          "id": {
+            "type": "string",
+            "description": "The id of the aggregate a `PUT` replaces or a `DELETE` deletes; none for a `POST`."
+          },
+          "if_match": {
+            "type": "string",
+            "description": "The version a `PUT` or a `DELETE` expects, written as the `If-Match` header of its own route."
+          },
+          "method": {
+            "$ref": "#/components/schemas/WriteMethod",
+            "description": "`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate."
+          },
+          "rp_path": {
+            "type": "string",
+            "description": "The path the service serves the aggregate's class at."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "rp_path"
+        ],
+        "title": "WriteOperation",
+        "description": "One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes."
+      },
+      "WriteResult": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the aggregate in its path."
+          },
+          "iri": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI of the aggregate written."
+          },
+          "rp_path": {
+            "type": "string",
+            "description": "The path the service serves the aggregate's class at."
+          },
+          "status": {
+            "type": "integer",
+            "description": "The HTTP status the write's own route answers on success (201, 200 or 204)."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          },
+          "version": {
+            "type": "string",
+            "description": "The new version of the aggregate; none for a delete."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "iri",
+          "rp_path",
+          "id"
+        ],
+        "title": "WriteResult",
+        "description": "What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete."
       }
     },
     "securitySchemes": {
