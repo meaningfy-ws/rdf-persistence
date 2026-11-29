@@ -84,6 +84,9 @@ HAND_WRITTEN = (
     "rdf_persistence/testkit/run_queue.py:_Plan",
     "rdf_persistence/testkit/run_queue.py:_Settings",
     "rdf_persistence/testkit/reaper.py:Stack",
+    # holds a ClassDefinition and rdflib triples, one planned write of write_all
+    # (generic-api-collection-routes PD-12)
+    "rdf_persistence/api/services/aggregates.py:_Planned",
 )
 
 

@@ -18,58 +18,13 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     WriteMethod,
 )
 from rdf_persistence.persistence.services.session import Session
-from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
-from rdf_persistence_generation.cli import main as generate
 from tests.unit.api.iri_policy_helpers import TenancyDouble
 
 TENANT = "https://example.org/tenants/t1"
 ADA = Principal(id="https://example.org/people/ada")
-PYPROJECT = """
-[tool.rp-generate]
-schema = "m.yaml"
-package = "app.domain.generated"
-migrations = "migrations"
-"""
-SCHEMA = """
-id: https://example.org/ns/m
-name: m
-title: Module
-version: "1"
-description: A module for the tests.
-prefixes:
-  tst: https://example.org/ns/m#
-  linkml: https://w3id.org/linkml/
-default_prefix: tst
-default_range: string
-imports:
-  - linkml:types
-  - rdf_persistence/model/rp_core
-  - rdf_persistence/model/rp_annotations
-classes:
-  Crate:
-    title: Crate
-    description: A root.
-    mixins: [AggregateRoot, Described]
-    annotations:
-      rp_path: crates
-  Box:
-    title: Box
-    description: Another root.
-    mixins: [AggregateRoot, Described]
-    annotations:
-      rp_path: boxes
-"""
-
-
-@pytest.fixture(scope="module")
-def documents(tmp_path_factory: pytest.TempPathFactory) -> Documents:
-    project = tmp_path_factory.mktemp("crates")
-    (project / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
-    (project / "m.yaml").write_text(SCHEMA, encoding="utf-8")
-    assert generate(["--project", str(project / "pyproject.toml")]) == 0, "rp-generate failed"
-    return Documents(load_schema(project / "m.yaml"), project / "app" / "domain" / "generated")
+# Two root classes of the toy library that take a label alone; ``documents`` is the unit conftest's.
 
 
 class World:
@@ -153,15 +108,15 @@ async def test_a_create_a_replace_and_a_delete_are_stored_in_one_commit(
 ) -> None:
     world = World(documents)
     await world.open()
-    kept, kept_version = await world.seed("crates", "A")
-    gone, gone_version = await world.seed("boxes", "B")
+    kept, kept_version = await world.seed("authors", "A")
+    gone, gone_version = await world.seed("magazines", "B")
     commits_before = len(world.store.sent("update"))
 
     done = await world.write_all(
         [
-            create("crates", "New"),
-            replace("crates", kept, kept_version, "A2"),
-            delete("boxes", gone, gone_version),
+            create("authors", "New"),
+            replace("authors", kept, kept_version, "A2"),
+            delete("magazines", gone, gone_version),
         ]
     )
 
@@ -184,11 +139,11 @@ async def test_a_replace_of_another_class_is_not_found_and_stores_nothing(
 ) -> None:
     world = World(documents)
     await world.open()
-    box, box_version = await world.seed("boxes", "B")
+    box, box_version = await world.seed("magazines", "B")
     before = await world.snapshot()
 
     with pytest.raises(NotFound):
-        await world.write_all([create("crates", "New"), replace("crates", box, box_version, "X")])
+        await world.write_all([create("authors", "New"), replace("authors", box, box_version, "X")])
 
     assert same(before, await world.snapshot()), "nothing was stored"
     assert world.marks[-1] == 1, "the refusal names the second write"
@@ -200,12 +155,12 @@ async def test_an_invalid_body_in_the_second_write_names_its_index(documents: Do
     before = await world.snapshot()
     bad = PlannedWrite(
         planned_method=WriteMethod.POST,
-        planned_rp_path="crates",
+        planned_rp_path="authors",
         planned_body=json.dumps({"nope": 1}),
     )
 
     with pytest.raises(InvalidBody):
-        await world.write_all([create("crates", "New"), bad])
+        await world.write_all([create("authors", "New"), bad])
 
     assert same(before, await world.snapshot()), "nothing was stored"
     assert world.marks[-1] == 1, "the refusal names the second write"
@@ -221,16 +176,16 @@ async def test_a_commit_conflict_names_the_operation_it_lists(
 ) -> None:
     world = World(documents)
     await world.open()
-    first, first_version = await world.seed("crates", "A")
-    second, second_version = await world.seed("boxes", "B")
+    first, first_version = await world.seed("authors", "A")
+    second, second_version = await world.seed("magazines", "B")
     before = await world.snapshot()
     world.store.on("update", Conflict("lost", iris=(second if names_second else TENANT,)))
 
     with pytest.raises(Conflict):
         await world.write_all(
             [
-                replace("crates", first, first_version, "A2"),
-                replace("boxes", second, second_version, "B2"),
+                replace("authors", first, first_version, "A2"),
+                replace("magazines", second, second_version, "B2"),
             ]
         )
 

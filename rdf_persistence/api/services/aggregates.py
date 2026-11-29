@@ -259,7 +259,13 @@ class Aggregates:
                 version = await t.replace_graph(iri, [*step.triples, *kept], expected)
             else:
                 await t.remove(iri, expected)
-        return write.model_copy(update={"planned_iri": iri, "planned_version": version})
+        return PlannedWrite(
+            planned_method=write.planned_method,
+            planned_rp_path=write.planned_rp_path,
+            planned_iri=iri,
+            planned_version=version,
+            planned_body=write.planned_body,
+        )
 
     @staticmethod
     def _require_own_parts(found: Stored, named: set[URIRef], iri: str) -> None:

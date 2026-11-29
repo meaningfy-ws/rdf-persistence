@@ -566,6 +566,12 @@ Critical, so the fix pass is the tester sort alone.
   a consumer rule's refusal with its index, a key clash between two creates, the header absent on
   the next request, one activity per batch, the tenant root cannot be named, a body of another
   class, a create naming the IRI a later create gets. Dropped 5 that repeat an existing class.
+- **D-17 Three repository rules the full gates caught.** The first stage-2 `make check-all`
+  failed three unit tests the builders' narrow checks did not run (`lead-fixed`):
+  `test_write_all.py` generated its own schema, which would make it a twelfth generator user
+  (TC-28 caps them at eleven), so it runs on the toy library's `authors` and `magazines`; `_apply`
+  builds its `PlannedWrite` instead of `model_copy(update=)` (keep.md: only the mapper); `_Planned`
+  joins `HAND_WRITTEN`, as it holds a `ClassDefinition` and rdflib triples.
 - Under the floor (one line each; the substantive ones go to one follow-up issue):
   - L1-2 (Warning) a commit `InUse`/`KeyConflict` listing an IRI the batch also writes can point
     `Operation-Index` at an operation that did not fail.
