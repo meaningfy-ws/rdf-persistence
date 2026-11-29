@@ -144,3 +144,22 @@ None.
 `tests/feature/assignees.feature`; `tests/audit/scenario-map.csv`; docs
 `user-manual/access.adoc`, `howto/workflow.adoc`; `CHANGELOG.md`. No model change, no
 `make generate`, no adapter change.
+
+## Delivered (reconciled 2026-11-29, PR #512)
+
+Delivered as shaped: DEC-1 to DEC-13 hold, and the developer confirmed them at sign-off
+(`evidence/signoff.md`). What the delivery added or changed, recorded in `design.md` D-10 to D-16:
+
+- D-2's work (the kit builds the release from the whole record) moved into task 1.3, so no commit
+  shipped a release against the caller's own record (D-12).
+- `_store` takes the `Assignment` record instead of a new dataclass, which the model guard refuses
+  (D-13).
+- `Assignments.release_unreadable()` takes no argument, and `Assignments` no longer takes `iris`.
+  `migrate_shared` returns whether a system-database migration carried `grant_roles`, and
+  `migrate_database` returns the migrations it applied (internal signatures).
+- Review fixes (D-15): the start-up release also survives a failed listing of the tenants; the
+  span is listed in `howto/observability.adoc` (an extra page under Impact).
+- The CRITICAL impact rating, by breadth of the 1.2 refactor, was accepted by the developer
+  (D-16).
+
+Not delivered, as decided: the No-gos above; the findings under the floor of D-15.

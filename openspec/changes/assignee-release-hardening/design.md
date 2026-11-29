@@ -412,3 +412,12 @@ validator but `InvalidBody` and pydantic `ValidationError` in a `RuntimeError`, 
 that raises `Forbidden`, `InvalidIri` or `StoredDataInvalid` stops the tenant's release (D-4's
 "a bug" row) rather than leaving its root; those three leave a root only when the store or a write
 guard raises them. That is the validator contract, not a gap of this change.
+
+### D-16
+
+**The CRITICAL impact rating is accepted** (developer, 2026-11-29). GitNexus `detect_changes`
+against `origin/develop` rates the stage CRITICAL by breadth: 178 changed symbols, 344 flows,
+through the shared helpers `Workflows.keep_state` and `typed_value` that task 1.2 refactored
+without a behaviour change (D-8). Every task's symbols were LOW at stage start; every existing
+test passes unchanged; no review lens found a defect in the refactor. *Rejected:* an extra L3
+review of the refactor alone; splitting the refactor into its own PR (1.3 builds on its helpers).

@@ -52,8 +52,8 @@ Wave A: 1.1 ∥ 1.2 (disjoint files). Wave B: 1.3 ∥ 1.4 ∥ 1.5. Wave C: 1.6, 
 
 ## Roadmap
 
-- [x] 1.1 ∥ 1.2 · [x] 1.3 ∥ 1.4 ∥ 1.5 · [x] 1.6 · [x] 1.7 · [ ] review (P-0005, D-10) ∥
-  checker · [ ] fix to the floor · [ ] `make check-all` · [ ] PR
+- [x] 1.1 ∥ 1.2 · [x] 1.3 ∥ 1.4 ∥ 1.5 · [x] 1.6 · [x] 1.7 · [x] review (P-0005, D-10) ∥
+  checker · [x] fix to the floor (D-15) · [x] `make check-all` · [x] PR #512
 
 ## Verification
 
