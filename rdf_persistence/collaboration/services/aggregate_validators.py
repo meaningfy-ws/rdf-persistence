@@ -449,7 +449,7 @@ class _Reader:
         collected = self._context.collected.get(iri)
         if collected is not None:
             return root_types(iri, collected)
-        return [t for head in await self._session.heads([iri]) for t in head.head_types or []]
+        return [t for head in await self._session.heads([iri]) for t in head.head_types]
 
 
 def root_types(iri: str, triples: Iterable[Triple]) -> list[str]:

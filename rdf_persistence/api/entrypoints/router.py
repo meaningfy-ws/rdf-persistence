@@ -14,7 +14,6 @@ import json
 import logging
 from collections.abc import Awaitable, Callable, Iterable
 from http import HTTPMethod, HTTPStatus
-from typing import cast
 
 from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
@@ -70,8 +69,13 @@ from rdf_persistence.core.services.generated.rp_core_services import LogContext
 from rdf_persistence.core.services.telemetry import error_type, log_extra
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
-from rdf_persistence.persistence.services.listing import items_of, list_request, total_of
-from rdf_persistence.persistence.services.session import Stored
+from rdf_persistence.persistence.services.listing import (
+    items_of,
+    list_request,
+    page_request,
+    total_of,
+)
+from rdf_persistence.persistence.services.session import Session, Stored
 from rdf_persistence.schema.services.schema_structure import is_service_written, stored_file_class
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
@@ -121,13 +125,11 @@ def member_query(params: Iterable[tuple[str, str]]) -> tuple[bool, int, int]:
     deep = [value for name, value in pairs if name == DEEP]
     if len(deep) > 1 or any(value not in ("true", "false") for value in deep):
         raise BadQuery("deep is true or false")
-    request = list_request((name, value) for name, value in pairs if name != DEEP)
-    if request.filters or request.sort:
-        raise BadQuery(
-            "the members of a collection are listed by IRI; only deep, limit and offset are taken"
-        )
-    # the model defaults both (50 and 0); its generated type only says they may be None
-    return deep == ["true"], cast(int, request.limit), cast(int, request.offset)
+    request = page_request(
+        ((name, value) for name, value in pairs if name != DEEP),
+        "the members of a collection are listed by IRI; only deep, limit and offset are taken",
+    )
+    return deep == ["true"], request.limit, request.offset
 
 
 async def read_model[M: BaseModel](request: Request, model: type[M], limit: int) -> M:
@@ -218,20 +220,17 @@ class DocumentApi:
         tenant, iri = checked.caller_access.tenant, checked.checked_target
         documents = self._kit.documents
         async with self._kit.session(tenant, caller.principal) as session:
-            head = await session.heads([iri])
-            stored_types = {URIRef(t) for t in head[0].head_types or []} if head else set()
-            if not documents.family(self._cls) & stored_types:
-                raise NotFound(f"no {self._cls.name} {iri}")
+            await self._require_stored(session, iri)
             async with self._kit.collaboration(checked) as collaboration:
                 listed = await collaboration.members(iri, deep=deep)
             stored = await session.heads(listed.member_iris or [])
             items: list[object] = []
             for member in stored[offset : offset + limit]:
                 try:
-                    graph, member_graph, _ = await session.get_graph(cast(str, member.head_iri))
+                    graph, member_graph, _ = await session.get_graph(member.head_iri)
                 except NotFound:  # deleted since the heads were read
                     continue
-                item_cls = documents.served_class(member.head_types or [])
+                item_cls = documents.served_class(member.head_types)
                 items.append(
                     json.loads(await documents.render(graph, member_graph, item_cls, media_type))
                 )
@@ -243,6 +242,16 @@ class DocumentApi:
             hidden_count=listed.hidden_count or 0,
         )
         return page_response(self._kit.context_url, page, media_type)
+
+    async def _require_stored(self, session: Session, iri: str) -> None:
+        """The aggregate ``iri`` is stored and of the route's class or one derived from it (PD-4).
+
+        Raises:
+            NotFound: Nothing is stored at the IRI, or it is of another class.
+        """
+        heads = await session.heads([iri])
+        if not heads or not self._kit.documents.serves(self._cls, heads[0].head_types):
+            raise NotFound(f"no {self._cls.name} {iri}")
 
     async def _item(self, root: URIRef, graph: Graph, media_type: str) -> object:
         body = await self._kit.documents.render(graph, graph_iri(root), self._cls, media_type)
@@ -371,11 +380,10 @@ class TenantApi:
             BadQuery: The query has a filter or a sort key (tenants are paged only), or a bad
                 ``limit`` or ``offset``.
         """
-        paging = list_request(request.query_params.multi_items())
-        if paging.filters or paging.sort:
-            raise BadQuery("tenants are listed by IRI; only limit and offset are taken")
-        assert paging.limit is not None, "ListRequest defaults"
-        assert paging.offset is not None, "ListRequest defaults"
+        paging = page_request(
+            request.query_params.multi_items(),
+            "tenants are listed by IRI; only limit and offset are taken",
+        )
         page = await self._kit.tenancy.visible_tenants(
             caller, self._kit.rules, limit=paging.limit, offset=paging.offset
         )

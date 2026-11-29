@@ -98,9 +98,7 @@ def outside_member_class(
     """The ``members`` that are not stored aggregates of one of the ``accepted`` classes."""
     stored = {str(h.head_iri): h for h in heads}
     return [
-        m
-        for m in members
-        if m not in stored or not accepted.intersection(stored[m].head_types or [])
+        m for m in members if m not in stored or not accepted.intersection(stored[m].head_types)
     ]
 
 
@@ -395,7 +393,7 @@ class ReferenceCollections:
         candidates = sorted(
             str(h.head_iri)
             for h in heads
-            if own in (h.head_types or []) and self._may(str(h.head_iri), Action.READ)
+            if own in h.head_types and self._may(str(h.head_iri), Action.READ)
         )
         subs = []
         for sub in candidates:
@@ -463,7 +461,7 @@ class ReferenceCollections:
     async def _rule_holders(self, iri: str) -> set[str]:
         """The collections whose rule ``iri`` meets, of the class ``iri`` is (exactly, as ``find``)."""
         heads = await self._session.heads([iri])
-        types = set(heads[0].head_types or []) if heads else set()
+        types = set(heads[0].head_types) if heads else set()
         if not types:
             return set()
         held = set()

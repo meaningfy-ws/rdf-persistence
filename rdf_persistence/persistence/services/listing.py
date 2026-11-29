@@ -153,6 +153,19 @@ def list_request(params: Iterable[tuple[str, str]]) -> ListRequest:
         ) from error
 
 
+def page_request(params: Iterable[tuple[str, str]], refusal: str) -> ListRequest:
+    """The paging a query string asks for, where a filter, ``absent`` or ``sort`` is not taken (PD-2).
+
+    Raises:
+        BadQuery: ``refusal`` when the query holds a filter, ``absent`` or ``sort``; else as
+            ``list_request`` for paging.
+    """
+    request = list_request(params)
+    if request.filters or request.sort:
+        raise BadQuery(refusal)
+    return request
+
+
 def listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefinition]:
     """The slots of ``cls`` a listing may filter or sort on, by name.
 
@@ -467,8 +480,6 @@ class Listings:
         """
         conditions = [self._filtered(cls, f, expand_iri) for f in request.filters or []]
         sort, descending = self._sort(cls, request.sort)
-        assert request.limit is not None, "ListRequest defaults"
-        assert request.offset is not None, "ListRequest defaults"
         return ListPlan(
             target=self._view.get_uri(cls, expand=True),
             conditions=conditions or None,

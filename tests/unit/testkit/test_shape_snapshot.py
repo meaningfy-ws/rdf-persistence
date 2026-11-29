@@ -333,6 +333,46 @@ def test_an_optional_field_the_json_schema_requires_is_detected() -> None:
     ], "the reverse direction is caught too"
 
 
+class _DefaultedRequired(BaseModel):
+    limit: int = Field(default=50)
+
+
+class _DefaultedOptional(BaseModel):
+    limit: int | None = Field(default=None)
+
+
+@pytest.mark.parametrize(
+    ("model", "in_schema", "expected"),
+    [
+        (_DefaultedRequired, True, []),
+        (
+            _DefaultedRequired,
+            False,
+            ["required differs: _DefaultedRequired.limit: required True in code, False in schema"],
+        ),
+        (_DefaultedOptional, False, []),
+        (
+            _DefaultedOptional,
+            True,
+            ["required differs: _DefaultedOptional.limit: required False in code, True in schema"],
+        ),
+    ],
+    ids=[
+        "required with default agrees",
+        "required with default vs optional schema",
+        "optional with default agrees",
+        "optional with default vs required schema",
+    ],
+)
+def test_a_field_that_does_not_admit_none_counts_as_required_whatever_its_default(
+    model: type[BaseModel], in_schema: bool, expected: list[str]
+) -> None:
+    components = {
+        model.__name__: {"properties": {"limit": {}}, "required": ["limit"] if in_schema else []}
+    }
+    assert model_schema_diff(components, [model]) == expected, "required follows the annotation"
+
+
 def test_a_field_absent_from_the_component_is_skipped() -> None:
     components = {"Doc": {"properties": {"id": {}}, "required": ["id"]}}
     assert model_schema_diff(components, [Doc]) == [], "internal slots are not compared"

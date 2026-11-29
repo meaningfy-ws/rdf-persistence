@@ -2064,7 +2064,7 @@ class Transaction:
         """The ``roots`` (sorted) that are stored with a refusing class."""
         refusing = {str(c) for c in self._refusing}
         heads = await self._session.heads(roots)
-        return [h.head_iri for h in heads if h.head_iri and refusing & set(h.head_types or [])]
+        return [h.head_iri for h in heads if refusing & set(h.head_types)]
 
     async def _still_referenced(self) -> InUse | None:
         """The refusal for the removed roots of a refusing class that another aggregate refers to now,

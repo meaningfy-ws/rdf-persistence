@@ -1121,3 +1121,19 @@ def test_served_class_is_the_most_specific_served_type(nested_documents, types, 
 def test_served_class_refuses_a_member_of_no_served_class(nested_documents, types) -> None:
     with pytest.raises(StoredDataInvalid):
         nested_documents.served_class(types)
+
+
+@pytest.mark.parametrize(
+    ("types", "expected"),
+    [
+        pytest.param([MAGAZINE_TYPE], True, id="its-own-type"),
+        pytest.param([PAMPHLET_TYPE], True, id="a-descendant"),
+        pytest.param([BOOK_TYPE], False, id="an-unrelated-class"),
+        pytest.param([], False, id="no-types"),
+    ],
+)
+def test_serves_says_whether_a_class_or_a_descendant_is_among_the_types(
+    nested_documents, types, expected
+) -> None:
+    magazine = nested_documents.aggregates["magazines"]
+    assert nested_documents.serves(magazine, types) is expected, "the route's class or below"
