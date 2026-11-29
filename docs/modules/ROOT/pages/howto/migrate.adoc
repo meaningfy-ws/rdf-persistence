@@ -296,8 +296,8 @@ A pattern may not contain:
   `rp:kind` and the predicate of the stamp (`rp:dataSchemaVersion`). A step may read them, not
   write them.
 
-Each pattern must parse on its own as a group. A pattern of more than about a hundred triple
-patterns is refused as too long to check: split the step into smaller steps. A key given twice in
+Each pattern must parse on its own as a group. A pattern of more than 64 triple patterns
+(`MAX_TRIPLE_PATTERNS`) is refused as too long to check: split the step into smaller steps. A key given twice in
 the YAML is refused too. A failure is an `InvalidMigration` that names the file and the step.
 
 *If you write `?s ?p ?o`, add `FILTER (?s != ?rp_graph)`.* A pattern that matches every predicate
