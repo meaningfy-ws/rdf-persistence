@@ -5,7 +5,9 @@ The fixture is design.md's *Batch* worked example: shelf ``a`` naming the book `
 ``omar`` is the outsider. "Nothing written" is read back from the store, graphs compared as graphs.
 """
 
+import uuid
 from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 import httpx
@@ -22,20 +24,25 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.core.domain.exceptions import Conflict
 from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.rp_persistence_services import WriteMethod
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
 from tests.events_follow import reshape_grants
+from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.scene import PROBLEMS, Scene
 from tests.toy_service import (
     DUNE_BODY,
+    HELD,
     ToyService,
     assert_problem,
     body_of,
+    fixed_refusal,
     nesting_shelf,
     principal_of,
 )
+from tests.unit.activity_helpers import activities
 from tests.unit.api.cascade_shelves import (
     AUTHOR_BODY,
     SHELF_BODY,
@@ -72,6 +79,59 @@ def shelf_body(*members: str) -> dict:
     return {**SHELF_BODY, "has_part": list(members)}
 
 
+def book(**slots: str) -> WriteOperation:
+    return op(POST, "books", body={**DUNE_BODY, **slots})
+
+
+async def send(
+    scene: Scene,
+    *operations: WriteOperation,
+    who: str = "ada",
+    content: str | None = None,
+    content_type: str = "application/json",
+) -> httpx.Response:
+    text = content or WriteBatch(operations=list(operations)).model_dump_json(exclude_none=True)
+    return await scene.http.post(
+        f"{scene.tenant}/rp-transactions",
+        content=text,
+        headers=scene.headers(who, **{"Content-Type": content_type}),
+    )
+
+
+async def books(scene: Scene) -> int:
+    listing = await scene.http.get(f"{scene.tenant}/books", headers=scene.headers("ada"))
+    return int(listing.json()["total"])
+
+
+async def recorded(scene: Scene) -> int:
+    """The activities of the tenant's provenance graph."""
+    found = await activities(
+        scene.service.store,
+        DEFAULT_IRIS.provenance(scene.tenant_iri),
+        scene.service.kit.iris.resource_name(scene.tenant_iri),
+    )
+    return len(found)
+
+
+@asynccontextmanager
+async def serving(**changes) -> AsyncIterator[Scene]:
+    toy = ToyService(**changes)
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        yield await Scene.set_up(toy, http)
+
+
+@asynccontextmanager
+async def drawing() -> AsyncIterator[tuple[Scene, list[str]]]:
+    """A scene whose id source answers from a queue, then at random."""
+    queue: list[str] = []
+
+    def source(_spec: object) -> str:
+        return queue.pop(0) if queue else str(uuid.uuid4())
+
+    async with serving(id_source=source) as scene:
+        yield scene, queue
+
+
 @dataclass
 class Library:
     """The shelves of the worked example: ``a`` holds ``b1``, ``b`` holds none; their versions as read."""
@@ -94,11 +154,8 @@ class Library:
         content: str | None = None,
         content_type: str = "application/json",
     ) -> httpx.Response:
-        text = content or WriteBatch(operations=list(operations)).model_dump_json(exclude_none=True)
-        return await self.scene.http.post(
-            f"{self.scene.tenant}/rp-transactions",
-            content=text,
-            headers=self.scene.headers(who, **{"Content-Type": content_type}),
+        return await send(
+            self.scene, *operations, who=who, content=content, content_type=content_type
         )
 
     def move(self, a_version: str | None = None) -> list[WriteOperation]:
@@ -436,10 +493,142 @@ async def test_a_commit_refusal_carries_the_index_only_when_it_names_a_write(
     same(before, await library.stored(), "the refused batch")
 
 
+# --- probes of the batch the scenarios leave open (PD-11 to PD-13, RISK-1, RISK-4) ---------------
+async def test_a_batch_is_one_activity_for_all_its_writes(scene: Scene) -> None:
+    """Probe of PD-12 step 2, the provenance graph: one commit, one activity naming every write."""
+    shelves = Shelves(scene)
+    shelf = await shelves.shelf()
+    version = await shelves.version(shelf)
+    before = await recorded(scene)
+
+    answer = await send(
+        scene, book(), op(PUT, "shelves", iri=shelf, if_match=version, body=SHELF_BODY)
+    )
+
+    assert answer.status_code == 200, answer.text
+    assert await recorded(scene) == before + 1, "one activity for the two writes"
+
+
+async def test_a_rule_refusal_at_the_second_operation_writes_nothing_and_names_it() -> None:
+    """Probe of PD-13, RISK-1: a consumer rule refuses in the commit pass; the first create is collected, not stored."""
+    async with serving(
+        aggregate_validators={"Book": [fixed_refusal]}, refusal_problems=(HeldKeyProblem,)
+    ) as scene:
+        stored, activity = await books(scene), await recorded(scene)
+
+        answer = await send(scene, book(isbn="free"), book(isbn="held"))
+
+        assert answer.status_code == 409, answer.text
+        assert answer.json()["type"] == HELD, "the rule's own problem, as it built it"
+        assert answer.headers.get(INDEX) == "1", f"the refused operation: {answer.headers}"
+        assert await books(scene) == stored, "the first create was not stored"
+        assert await recorded(scene) == activity, "and no activity was recorded"
+
+
+async def test_a_create_naming_the_iri_a_later_create_gets_is_judged_as_the_single_route_does() -> (
+    None
+):
+    """Probe of the matrix row "a body names the IRI another operation creates"."""
+    async with drawing() as (scene, queue):
+        drawn = str(uuid.uuid4())
+        queue.append(drawn)
+        future = str(scene.service.kit.iris.mint_aggregate(scene.tenant_iri, "book", "books"))
+        shelf = {**SHELF_BODY, "has_part": [future]}
+        alone = await scene.http.post(
+            f"{scene.tenant}/shelves", json=shelf, headers=scene.headers("ada")
+        )
+        assert alone.status_code == 422, "the single route refuses a link to what is not stored"
+        queue.extend([str(uuid.uuid4()), drawn])
+
+        answer = await send(scene, op(POST, "shelves", body=shelf), book())
+
+        refused(answer, 422, "invalid-body", "0")
+        assert await books(scene) == 1, "the book of the batch was not created"
+
+
+async def test_two_creates_with_the_same_key_are_a_key_conflict_naming_an_operation() -> None:
+    """Probe of the matrix row "a key clash between two operations"."""
+    async with serving() as scene:
+        before, activity = await books(scene), await recorded(scene)
+
+        answer = await send(scene, book(isbn="k1"), book(isbn="k1"))
+
+        assert_problem(answer, 409, "key-conflict")
+        assert answer.headers.get(INDEX) == "0", f"the lowest operation listed: {answer.headers}"
+        assert await books(scene) == before, "no book was created"
+        assert await recorded(scene) == activity, "and no activity was recorded"
+
+
+async def test_the_index_does_not_reach_the_next_request(scene: Scene) -> None:
+    """Probe of PD-13: ``request.state`` is per request; a refused batch leaves no header on the next answers."""
+    refusal = await send(scene, book(), op(PUT, "shelves", body={}))
+    assert refusal.headers.get(INDEX) == "1", "the batch named its operation"
+
+    missing = await scene.http.get(f"{scene.tenant}/books/nope", headers=scene.headers("ada"))
+    untitled = await scene.http.post(
+        f"{scene.tenant}/books", json={"nope": 1}, headers=scene.headers("ada")
+    )
+    done = await send(scene, book())
+
+    assert (missing.status_code, untitled.status_code, done.status_code) == (404, 422, 200)
+    assert [r.headers.get(INDEX) for r in (missing, untitled, done)] == [None] * 3, (
+        "a request outside a refused batch carries no index"
+    )
+
+
+async def test_a_body_too_large_is_refused_without_an_index() -> None:
+    """Probe of the matrix row "body too large": ``read_model`` refuses before any operation is read."""
+    async with serving(max_body_bytes=2000) as scene:
+        answer = await send(scene, *(book() for _ in range(20)))
+
+        refused(answer, 413, "payload-too-large", None)
+
+
+@pytest.mark.parametrize(
+    "mismatch", ["book-as-shelf", "shelf-as-book"], ids=["book-as-shelf", "shelf-as-book"]
+)
+async def test_a_body_of_another_class_is_refused_with_its_index(
+    scene: Scene, mismatch: str
+) -> None:
+    """Probe of the matrix row "body invalid for its class": the body fits another class's path."""
+    wrong = (
+        op(POST, "shelves", body=DUNE_BODY)
+        if mismatch == "book-as-shelf"
+        else op(POST, "books", body=SHELF_BODY)
+    )
+    before = await books(scene)
+
+    answer = await send(scene, book(), wrong)
+
+    refused(answer, 422, "invalid-body", "1")
+    assert await books(scene) == before, "the first book was not created"
+
+
+@pytest.mark.parametrize(
+    ("rp_path", "status", "slug"),
+    [
+        pytest.param("", 422, "invalid-body", id="no-path"),
+        pytest.param("libraries", 422, "invalid-body", id="the-tenants-own-path"),
+        pytest.param("grants", 422, "invalid-body", id="the-grants-route"),
+        pytest.param("books", 404, "not-found", id="the-tenant-id-as-a-book"),
+    ],
+)
+async def test_the_tenant_root_cannot_be_named(
+    scene: Scene, rp_path: str, status: int, slug: str
+) -> None:
+    """Probe of PD-11 step 3c: no ``rp_path`` and id reaches the tenant root; it stays as it was."""
+    answer = await send(
+        scene, op(PUT, rp_path, id=scene.tenant_iri.rsplit("/", 1)[1], if_match="*", body={})
+    )
+
+    refused(answer, status, slug, "0")
+    root = await scene.http.get(scene.tenant, headers=scene.headers("ada"))
+    assert root.headers["etag"] == scene.root_etag, "the tenant root is unchanged"
+
+
 # --- fixtures of this file ----------------------------------------------------------------------
 @pytest.fixture
 async def scene_of_small() -> AsyncIterator[Scene]:
     toolkit = ToolkitSettings(limits=LimitSettings(max_roots=2))
-    toy = ToyService(toolkit=toolkit)
-    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
-        yield await Scene.set_up(toy, http)
+    async with serving(toolkit=toolkit) as scene:
+        yield scene
