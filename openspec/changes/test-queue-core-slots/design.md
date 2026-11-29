@@ -204,6 +204,19 @@ the unit lane (`make test-unit`, `test-fast`).
   never waits behind a lane (the original OPEN-4 sizing, and the success measure's `S − 4`
   stands); `CONTAINERS_N=4` remains for a quiet machine. D-7's "default 4" changes to 2.
 
+- **D-12 A ranged demand sizes the container lane at start** (developer, 2026-11-29: "can we
+  make this more dynamic?", on D-11's fixed 2). `TEST_QUEUE_SLOTS` also takes `<min>-<max>`
+  (`1 <= min <= max`); with `@workers` in the command such a run is *ranged*: at one attempt it
+  keeps `count = min(max, free, budget // per_worker_mb)` slots (`budget None`: no memory cap),
+  the reserved slots included, as a fixed run may take them; it is admitted when `count >= min`,
+  or alone with `max(1, count)` capped by `max`; `@workers` becomes `count`; its record reserves
+  `TEST_QUEUE_MB` as a fixed run's does. A plain integer keeps today's fixed meaning; an elastic
+  run (no `TEST_QUEUE_SLOTS`) is unchanged. The container lane passes `-n @workers` with
+  `TEST_QUEUE_SLOTS = $(CONTAINERS_MIN)-$(CONTAINERS_MAX)` (2-6), `PYTEST_WORKER_MB = 3072`
+  (a worker and its stack) and `TEST_QUEUE_MB = 3072`; `CONTAINERS_N=<n>` still fixes the count
+  (`<n>-<n>`). Beside a wide lane it starts at once on the two reserved slots; on a quiet machine
+  it takes up to 6. Supersedes D-11's fixed default.
+
 ### Under the floor
 
 - L1-W2: a fixed run with `PYTEST_N` above `S − 2` waits until nearly every slot is free; same
