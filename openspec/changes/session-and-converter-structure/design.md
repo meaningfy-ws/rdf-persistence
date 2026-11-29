@@ -296,3 +296,31 @@ The bet holds; no re-shape.
   reads `RP_DEPENDENT_ON` directly beside `own_pointer`; S6 `Cascade`'s three store callables
   could be one `Protocol`. Noted for L4: `pointer_of` names two different functions
   (`dependence` and `schema_structure`).
+- <a id="d-13"></a>**D-13 Stage 2 branch and the red S7 tests.** Stage 2 runs on
+  `feat/session-and-converter-structure-stage-2` from develop 7936ccff (#539 merged); nothing
+  under `rdf_persistence_generation/uml/` changed since the PLAN's base, so PD-5 to PD-9 stand.
+  Task 2.2's S7 tests compare the oracles with module functions that only 2.4 adds; so that every
+  task gate between them stays green, they are committed `xfail(strict=True, reason="until 2.4")`
+  and 2.4 removes the mark (a strict xfail that passes early fails).
+- <a id="d-14"></a>**D-14 No `UsageOrder` (PD-8, DEC-7 in part).** The repository's model guard
+  (`tests/unit/testkit/test_model_guard.py`, rule P-0007) refuses a hand-written `NamedTuple`, and
+  a guard exemption would be a workaround. A LinkML class would turn a sort key into a generated
+  model that does not compare as a tuple, risking the S6 order for a readability gain. So the
+  usage order stays today's plain tuple and `conventions.py` reads it as today; the rest of PD-8
+  (`ea_terms.py`, `connector_rows`) is delivered. Recorded in `proposal.md`'s reconciliation as
+  not delivered, with this reason (P-0004). Under the floor: S9's test was written with the moves,
+  not red first.
+- <a id="d-15"></a>**D-15 Record shapes the model guard accepts.** For the same reason as D-14,
+  PD-5's frozen `_Screened` and PD-7's `LinkSlots` are plain classes with `__slots__` and typed
+  annotations (the shape of the existing `_End`), not `NamedTuple`s; `_Screened` refuses
+  `__setattr__`. Under the floor: 2.4's task gate stopped on two mypy errors (a `key` typed
+  `Callable[[int], object]`, `_Screened`'s unannotated slots); the builder fixed them and re-ran
+  `check-quality`, and the lead re-ran its test lane (12271 passed).
+- <a id="d-16"></a>**D-16 Task 2.5's adaptations.** `build_class` (with `pointer=`) and
+  `links._end_usage` (with `pointers`) take six arguments and carry `# noqa: PLR0913` with their
+  reason, as `aggregates.py` does: a parameter object would hide PD-7's explicit data flow.
+  `_dependence_end`'s note on the part's end became `_note_part_end`. The acceptance grep for
+  `dependent_on|WHOLE_END|PART_END` holds over `uml/`; elsewhere `dependent_on` is the
+  `rp_dependent_on` annotation and the docs field `DocLink.dependent_on`, which PD-7 does not
+  touch. Under the floor: the builder applied the `links.py` edit with a script run from Bash,
+  against its brief; the lead read the diff (`_end_usage`'s branches are unchanged) and S6 holds.

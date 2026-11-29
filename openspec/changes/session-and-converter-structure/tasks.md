@@ -57,25 +57,25 @@ purpose and refreshes S1's two diagnosis goldens in its own commit.
 
 ## 2. Stage 2: the converter (one PR)
 
-- [ ] 2.1 Characterisation of the converter (`design.md#pd-10`, S6) on the rebased head. Layer:
+- [x] 2.1 Characterisation of the converter (`design.md#pd-10`, S6) on the rebased head. Layer:
   tests. Files: `tests/generator/unit/test_uml_characterisation.py`,
   `tests/generator/fixtures/uml/characterisation/*.txt`. Record with `RP_REFRESH_GOLDEN=1 uv run
   pytest tests/generator/unit/test_uml_characterisation.py`, run plain: green. Commit alone.
-- [ ] 2.2 Walk oracles and `_adopt` order (S7, S8; `design.md#pd-6`, `#pd-9`). Files:
+- [x] 2.2 Walk oracles and `_adopt` order (S7, S8; `design.md#pd-6`, `#pd-9`). Files:
   `tests/generator/unit/test_uml_aggregates_walks.py` (today's `walk` and `cycle_through`
   rewritten in the test as recursive oracles over a `dict[int, list[int]]` of successors;
   hypothesis over random graphs of up to 8 classes compares them with PD-6's module functions; a
   3000-class chain; red until 2.4 adds the functions), `test_uml_aggregates.py` (PD-9's two cases,
   green today).
-- [ ] 2.3 Constants and connector rows (`design.md#pd-8`, S9), after 2.1. Files: `uml/ea_terms.py`
+- [x] 2.3 Constants and connector rows (`design.md#pd-8`, S9), after 2.1. Files: `uml/ea_terms.py`
   (new), `qea.py`, `aggregates.py`, `links.py`, `conventions.py`, `classes.py`, `convert.py`,
   `context.py`, `slots.py`, `tests/generator/unit/test_uml_ea_terms.py` (first, red). Acceptance:
   S6, S9 and the stage1/stage2 goldens unchanged.
-- [ ] 2.4 Split `_Pass`, iterate the walks (`design.md#pd-5`, `#pd-6`), after 2.2 and 2.3. File:
+- [x] 2.4 Split `_Pass`, iterate the walks (`design.md#pd-5`, `#pd-6`), after 2.2 and 2.3. File:
   `uml/aggregates.py`. Acceptance: S6, S7, S8 green; `test_uml_aggregates.py` and
   `test_uml_pass_signatures.py` green unedited. If S7 finds a difference the builder cannot
   remove, that function stays and the builder reports it (DEC-5 no-go).
-- [ ] 2.5 Dependence in the converter (`design.md#pd-7`), after 2.4. Files: `uml/links.py`,
+- [x] 2.5 Dependence in the converter (`design.md#pd-7`), after 2.4. Files: `uml/links.py`,
   `uml/classes.py`, `uml/convert.py`, `uml/context.py`. First: unit tests of `is_whole_end` and
   `is_part_end` (positive and negative each). Acceptance: S6 and `test_uml_own_graph_generated.py`
   green.
@@ -86,8 +86,8 @@ purpose and refreshes S1's two diagnosis goldens in its own commit.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 ∥ 1.2 · [x] 1.3 ∥ 1.6 (D-7) · [x] 1.4 ∥ 1.5 (D-10) · [x] 1.7 · [ ] 2.1 ∥ 2.2 ·
-  [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6
+- [x] 0.1 · [x] 1.1 ∥ 1.2 · [x] 1.3 ∥ 1.6 (D-7) · [x] 1.4 ∥ 1.5 (D-10) · [x] 1.7 · [x] 2.1 ∥ 2.2 ·
+  [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 2.6
 
 ## Verification
 
