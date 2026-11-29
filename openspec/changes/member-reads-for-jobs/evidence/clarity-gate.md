@@ -21,4 +21,4 @@ PLAN = `design.md` + `tasks.md`, with the spec deltas and `features/member_reads
   error matrix or the tests the gate needs); at the run, every DEC and RISK was `proposed`; the
   owner accepted DEC-1 to DEC-6 on 2026-11-29 (not re-gated).
 
-Accepted gaps (`DEC-` ids): none. Scenario sign-off: pending, the developer's (owner away).
+Accepted gaps (`DEC-` ids): none. Scenario sign-off: done by the owner on 2026-11-30 (the scenarios and the spec deltas).

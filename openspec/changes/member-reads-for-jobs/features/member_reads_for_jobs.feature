@@ -1,4 +1,4 @@
-# Proposed by the planner, 2026-11-29; the developer signs these scenarios off (owner away).
+# Proposed by the planner, 2026-11-29; signed off by the owner on 2026-11-30.
 # Task 1.4 copies them into tests/feature/member_reads_for_jobs.feature, with their steps.
 # The other new spec scenarios are proven by unit tests (design.md#tests).
 

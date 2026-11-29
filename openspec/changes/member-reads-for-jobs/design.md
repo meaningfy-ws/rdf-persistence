@@ -144,7 +144,7 @@ writes nothing.
 ## Risks / Trade-offs
 
 Each risk: what outside this work could change, who is hurt and how badly, what we do, what we
-accept. All **status: proposed — owner to confirm**.
+accept. All **accepted by the owner on 2026-11-30**, as written.
 
 - **RISK-1** A consumer passes a principal it did not get from a verified request (an id from an
   incoming event or a message body): the job reads as someone else. Who: the tenant's members,
@@ -179,5 +179,5 @@ No test is moved or rewritten. `tests/audit/scenario-map.csv`: one row per new s
 
 ## Open Questions
 
-None blocking. DEC-1 to DEC-6 were accepted by the owner on 2026-11-29; RISK-1 to RISK-4 stay
-proposed (the owner's word named the decisions only).
+None. DEC-1 to DEC-6 were accepted by the owner on 2026-11-29; RISK-1 to RISK-4, the scenarios
+and the spec deltas on 2026-11-30.
