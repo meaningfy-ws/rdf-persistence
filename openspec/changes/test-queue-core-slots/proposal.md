@@ -1,0 +1,154 @@
+<!-- Parents: openspec/specs/rp-developer-checks (Heavy test runs queue on the machine; The unit
+     and feature tests run in parallel; The whole seed cycle runs inside one queued run);
+     openspec/specs/rp-testkit (A project queues and selects its tests with the testkit);
+     the archived changes agent-test-control (DEC-2, DEC-3; PD-1 to PD-3, PD-7),
+     test-control-testkit and test-time-cuts, whose decisions this extends.
+     Serves: every epic session here and in MWBv2, which share the machine and the queue (D-12).
+     Seeds: inputs/seed.md. Q&A and the code's corrections to the brief: inputs/qa.md. -->
+
+# EPIC: Heavy test runs share the machine's cores instead of taking turns
+
+## Appetite
+
+**MEDIUM.** One capability reshaped (the queue: from one lock to core slots) and one added (the
+reaper of orphaned container stacks), with their tests, the Makefile knobs and the two docs
+sections; the lanes, CI and `make test-changed` stay as they are. One stage, one PR.
+
+## Why
+
+On 2026-11-29, on a 20-core, 62 GB machine, `make test-containers` held the machine's only test
+lock for 15 to 20 minutes while using about 15 % of one core, and 3 or 4 runs from other worktrees
+and MWBv2 waited behind it with 19 cores idle (load about 4). A killed container run left its
+stack of five services up for 15 hours, and the 2 to 3 GB a stack takes is not counted when a
+run sizes its workers, on a machine where `earlyoom` prefers to kill pytest
+(`inputs/seed.md`). The lock gives one run the whole machine, whatever that run needs.
+
+## Solution outline
+
+The machine's cores become slots that runs hold, not one lock that one run holds. A parallel lane
+takes the free slots up to its want and sizes its workers by them; a serial run takes two slots
+and reserves memory for its container stack; a run waits only while too few slots or too little
+memory are free. The kernel still frees what a dead run held. A container run first removes the
+stacks whose creator is dead. Success: while `make test-containers` runs, a parallel lane from
+another worktree starts within seconds with 15 workers (20 cores) instead of waiting 15 to 20
+minutes; no `rp-test-*` stack outlives its creator past the next container run.
+
+## Key decisions
+
+- **DEC-1 Core slots replace the single lock.** One file per slot under the queue's folder
+  (`cores/<n>`, `n` from 0), as many slots as today's core rule gives workers (cores minus 3 above
+  6 cores: 17 on 20). A run holds its slots by `flock` until its command ends, as the lock is held
+  today (agent-test-control PD-1). Per user and machine, across repositories; no priorities.
+  Rejected: a counting semaphore in a state file (a dead holder's count would need a reaper of its
+  own); `flock(1)`-style shell (not testable, not on macOS); priorities (YAGNI until gate
+  discipline is shown to fail).
+- **DEC-2 One run collects at a time.** A gate lock (`cores/gate`) is held while a run collects its
+  slots and released before its command starts, so a wide run that waits is not overtaken by
+  narrow ones arriving after it. The order among runs waiting for the gate is the kernel's, as it
+  is for today's lock: no FIFO ticket. Rejected: a ticket file for strict FIFO (state that a dead
+  waiter leaves behind).
+- **DEC-3 Demand comes from the command and two knobs.** A command with `@workers` is elastic:
+  it takes the free slots, up to all of them, and starts once it has 4 (or every slot, on a
+  machine of fewer); `@workers` becomes the number of slots taken, capped by memory. A command
+  without it takes a fixed number: `TEST_QUEUE_SLOTS` (the Makefile passes `PYTEST_N` there),
+  else 1. `TEST_QUEUE_MB` reserves memory for what the run starts besides its workers;
+  `make test-containers` sets 2 slots and 3072 MB. Rejected: parsing `-n <int>` out of the
+  command (pytest-specific); a per-target table in the testkit (the consumer owns its lanes).
+- **DEC-4 Memory is checked when a run collects.** The memory a run may count is `MemAvailable`
+  minus the `TEST_QUEUE_MB` reservations of the other live holders; an elastic run's workers are
+  capped by it divided by `PYTEST_WORKER_MB`, a fixed run waits until its reservation fits. With
+  no other holder, a run starts at once with today's count. Rejected: reserving every worker's
+  memory (counted twice once the workers have allocated, so the second run would starve).
+- **DEC-5 One heavy run per folder.** A run also holds an exclusive lock keyed by its working
+  folder, so two heavy runs of one worktree still never overlap, as today: the seed cycle
+  (agent-test-control PD-7) and the lanes' fixed report files rely on it. Several worktrees run
+  side by side.
+- **DEC-6 A container run reaps dead stacks first.** The testkit names a stack
+  `rp-test-<host>-<pid>-<id>`, `host` a 6-hex digest of the host name, `pid` the creating
+  process. Before starting its own, a session removes every `rp-test-` stack of the same `host`
+  whose `pid` is not alive, with its volumes and networks. A stack named the old way
+  (`rp-test-<8 hex>`) is removed when it is older than 6 hours (OPEN-3). Rejected: reaping from
+  the queue (the queue knows no Docker); labels in `compose.yaml` (every service, and the
+  consumer's compose files, would need them).
+- **DEC-7 Old and new versions coexist safely.** The new queue also holds the old lock file
+  (`pytest.lock`) in shared mode for the run's life. An old-version run (exclusive) therefore
+  still waits for every new run and excludes them all while it runs; new runs share among
+  themselves. The shared hold stays permanently (OPEN-2). `TEST_QUEUE=<path>` keeps naming that
+  file; the slots sit beside it.
+- **DEC-8 MWBv2 moves to the testkit's queue.** MWBv2's change `mwb2-test-queue-slots` (named
+  here, planned there, D-12) pins the release that carries this change, runs
+  `python -m rdf_persistence.testkit.run_queue` in place of `tests.queue` and deletes its copy.
+  Until it lands, its copy takes the old lock exclusively and DEC-7 keeps both safe.
+- **DEC-9 Unchanged:** `TEST_QUEUE=off`, the CI bypass (`CI` set: plain pytest, workers counted
+  by `--workers`), `--workers`, `PYTEST_WORKER_MB`, `TEST_QUEUE_LABEL`, the lines
+  `waiting for the test queue: …` (printed once) and `test queue: waited <N>s`, the seed's single
+  queued run, and `make test-changed` and named-file runs staying out of the queue.
+
+## Open questions
+
+Each is answered by its default in the PLAN; the developer may overturn it before the gate.
+
+- **OPEN-1** Does an elastic lane take every free slot? Default: yes, up to all (17). Consequence:
+  a lane still gets today's speed alone, and a container run arriving after it waits for that lane
+  (minutes, not the 15 to 20 the other way round). The alternative (cap at, say, 13) keeps room
+  for a container run at the cost of every lane's speed.
+- **OPEN-2** Does the shared hold on the old lock stay for good? Default: yes; it costs one file
+  descriptor and protects any checkout still on an older release. Consequence: an old-version run
+  that waits can starve while new runs overlap (RISK-1 of the PLAN) until that checkout is updated.
+- **OPEN-3** Are old-style stacks (`rp-test-<8 hex>`, no PID) reaped by age? Default: yes, older
+  than 6 hours. Consequence: an old-version container run of more than 6 hours would lose its
+  stack; none takes more than 20 minutes.
+- **OPEN-4** Does a container run take 2 slots and reserve 3072 MB? Default: yes (the stack's JVMs
+  start on more than one core; 2 to 3 GB observed). Consequence: 15 workers left for lanes on 20
+  cores while a container run holds.
+- **OPEN-5** Does `make test-changed` stay out of the queue? Default: yes (agent-test-control
+  DEC-2: a builder's narrow run starts at once). Consequence: builders' 4-worker runs are not
+  counted against the slots, as today.
+
+## Rabbit-holes
+
+- Strict FIFO among waiting runs (DEC-2): no ticket file.
+- Guessing a run's real CPU or memory use while it runs: demand is declared once, at collection.
+- Growing or shrinking a running lane's workers: xdist fixes its count at start.
+- Reaping by Docker labels or `docker compose ls`: the project name carries what the reaper needs.
+- Tuning `earlyoom` or cgroup limits: the machine's configuration, not the toolkit's.
+
+## No-gos
+
+- No priorities, per-project or per-caller queues (DEC-1).
+- No change to CI, to what the lanes run, or to `make check-all`'s composition.
+- No queue for `make test-changed` or named-file runs (OPEN-5).
+- No gate discipline: running full gates before a rebase, then again after, is a process issue for
+  `docs/rules`, `develop/agents.adoc` and skillery#360, not this change.
+- No change in MWBv2 here (DEC-8).
+
+---
+
+## What Changes
+
+- `rdf_persistence/testkit/run_queue.py`: core slots, the gate, the folder lock, demand and memory
+  reservation, the shared hold on the old lock; new knobs `TEST_QUEUE_SLOTS`, `TEST_QUEUE_MB`.
+- `rdf_persistence/testkit/containers/`: the stack name carries host and PID; a reaper runs before
+  a session's first stack.
+- `Makefile`: `TEST_QUEUE_SLOTS` from `PYTEST_N`; `test-containers` declares 2 slots and 3072 MB.
+- Docs: `develop/testing.adoc#test-control`, `user-manual/test.adoc#test-control`, the guards line
+  of `AGENTS.md` ("behind one lock").
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `rp-developer-checks`: *Heavy test runs queue on the machine*, *The unit and feature tests run in
+  parallel* (workers bounded by the slots taken).
+- `rp-testkit`: added *A container session removes the stacks of dead runs*; *A project queues
+  and selects its tests with the testkit* keeps its text.
+
+## Impact
+
+The testkit's `run_queue` and container fixtures; this repository's Makefile and docs; every
+consumer of the testkit's queue (MWBv2 after DEC-8). No library or generator code.
+The PLAN: `design.md`, `tasks.md`; gate record: `evidence/clarity-gate.md`.
