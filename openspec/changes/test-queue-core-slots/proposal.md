@@ -32,8 +32,8 @@ memory are free. The kernel still frees what a dead run held. A container run fi
 stacks whose creator is dead. Success: while `make test-containers` runs, a parallel lane from
 another worktree starts within seconds instead of waiting 15 to 20 minutes; no `rp-test-*` stack
 outlives its creator past the next container run. Restated by D-7: the container lane runs on
-`CONTAINERS_N` workers (default 4) and holds that many slots, so beside it a wide lane gets
-`S − 6` workers (11 on 20 cores), not `S − 4` (13). TC-10 measures it, run after merge.
+`CONTAINERS_N` workers and holds that many slots; its default, 2 (D-11), keeps the measure at
+`S − 4` workers (13 on 20 cores). TC-10 measures it, run after merge.
 
 ## Key decisions
 
@@ -129,8 +129,8 @@ All five answered by the developer on 2026-11-29 (`inputs/qa.md#answers`).
 - **OPEN-4** Does a container run take 2 slots and reserve 3072 MB? **Answered 2026-11-29:
   yes.** Default: yes (the stack's JVMs start on more than one core; 2 to 3 GB observed).
   Consequence: `S − 4` workers (13 on 20 cores) left for a lane while a container run holds (DEC-3's two
-  reserved slots stay free). Changed by D-7: the container run holds `CONTAINERS_N` slots (4), so
-  `S − 6` (11 on 20 cores).
+  reserved slots stay free). D-7 runs the container lane on `CONTAINERS_N` workers, one slot
+  each; D-11 sets its default to 2, so this consequence stands.
 - **OPEN-5** Does `make test-changed` stay out of the queue? **Answered 2026-11-29: yes.**
   Default: yes (agent-test-control
   DEC-2: a builder's narrow run starts at once). Consequence: builders' 4-worker runs are not
@@ -167,7 +167,7 @@ As delivered:
   `containers/fixtures.py` carries boot id, PID namespace and PID, and the reaper runs before a
   session's first stack.
 - `Makefile`: `TEST_QUEUE_SLOTS` from `PYTEST_N` (0 maps to 1, D-9 F-1); `test-containers` runs on
-  `CONTAINERS_N` workers (default 4), with slots and MB from it (D-7, task 1.7, PR pending).
+  `CONTAINERS_N` workers (default 2, D-11), with slots and MB from it (D-7, task 1.7).
 - Testkit guards: `assert_public_imports` accepts `run_queue`, `selection_data`, `changed_tests`
   (D-5); the queue's and the reaper's records join the model guard's allow-list (D-6).
 - Docs: `develop/testing.adoc#test-control`, `user-manual/test.adoc#test-control`, the guards line
@@ -217,8 +217,8 @@ Planned → delivered, before the merge (rule P-0004). Commits are in `git log` 
 | Makefile | two knobs | as planned (`ce18132a`) |
 
 **Success measure.** Planned: a parallel lane starts within seconds with `S − 4` workers (13 on 20
-cores) beside a container run. With D-7 the container run holds `CONTAINERS_N` (4) slots, so a wide
-lane gets `S − 6` = 11 on 20 cores. Not yet measured: TC-10 runs after the merge (task 1.6). The
+cores) beside a container run. With D-7 the container run holds `CONTAINERS_N` slots, 2 by default
+(D-11), so the measure stands. Not yet measured: TC-10 runs after the merge (task 1.6). The
 second measure (no stack outlives its creator past the next container run) is TC-7 and TC-8 plus
 TC-10.
 

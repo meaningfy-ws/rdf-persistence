@@ -405,7 +405,7 @@ def test_the_queue_slots_follow_the_worker_count_and_the_container_lane_fixes_it
 
     assert "export TEST_QUEUE_SLOTS = " in non_ci, "without CI the slots follow PYTEST_N"
     assert "TEST_QUEUE_SLOTS" not in ci, "CI runs no queue, so it exports no slots"
-    assert "CONTAINERS_N ?= 4\n" in MAKEFILE, "the container lane defaults to 4 workers"
+    assert "CONTAINERS_N ?= 2\n" in MAKEFILE, "the container lane defaults to the 2 reserved slots"
     assert "test-containers: export TEST_QUEUE_SLOTS = $(CONTAINERS_N)\n" in MAKEFILE, (
         "one slot per worker"
     )

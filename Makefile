@@ -233,7 +233,8 @@ test-containers: ## Run the integration and e2e tests against Docker containers 
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Container tests passed$(END_BUILD_PRINT)"
 
 # The container lane runs CONTAINERS_N workers, a stack each: one core slot and 3072 MB per worker (test-queue-core-slots D-7, PD-8).
-CONTAINERS_N ?= 4
+# 2 fits the two slots a wide lane leaves free, so the lane never waits behind one (D-11).
+CONTAINERS_N ?= 2
 test-containers: export TEST_QUEUE_SLOTS = $(CONTAINERS_N)
 test-containers: export TEST_QUEUE_MB = $(shell echo $$(( $(CONTAINERS_N) * 3072 )))
 

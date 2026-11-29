@@ -163,8 +163,9 @@ The mechanisms, from `agent-test-control` and the changes after it:
      starts once it holds at least 4 slots (the slots less two, at least 1, on a small machine) and
      the memory for as many workers, or as soon as no other run holds a slot.
   ** A fixed run takes `TEST_QUEUE_SLOTS` slots (the Makefile passes `PYTEST_N`), or 1.
-     `make test-containers` runs on `CONTAINERS_N` workers (default 4), a stack each, and holds
-     that many slots and about 3 GB for each.
+     `make test-containers` runs on `CONTAINERS_N` workers (default 2, the two slots a wide
+     lane leaves free, so it never waits behind one), a stack each, and holds that many slots and
+     about 3 GB for each. `CONTAINERS_N=4` is faster on a quiet machine.
   ** A gate admits one heavy run per worktree folder: the seed and a lane in the same worktree wait
      for each other. The seed's clean, run and swap are one queued run
      (`python -m rdf_persistence.testkit.selection_data seed -- pytest ...`), so another session

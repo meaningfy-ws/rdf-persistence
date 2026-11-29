@@ -42,7 +42,7 @@ No task edits an `rp-manifest.json` input, so no `make generate`. A builder test
   `docs/modules/ROOT/pages/user-manual/test.adoc#test-control` (the `run_queue` bullet and
   `TEST_QUEUE_SLOTS`/`TEST_QUEUE_MB` for a consumer's serial lane), and `AGENTS.md` ("the heavy
   lanes queue behind one lock" → "share the machine's core slots"). Gate: `make check-docs`.
-- [ ] 1.7 Container lane on workers (D-7), `Makefile`, `tests/unit/tooling/test_lanes.py`, the
+- [x] 1.7 Container lane on workers (D-7), `Makefile`, `tests/unit/tooling/test_lanes.py`, the
   container tests that fail under workers: the lane test first, failing; then `-n
   $(CONTAINERS_N)` (default 4), `--dist loadgroup`, slots and MB from `CONTAINERS_N`; run the
   lane until green, grouping (never skipping) what needs a stack to itself; docs line in

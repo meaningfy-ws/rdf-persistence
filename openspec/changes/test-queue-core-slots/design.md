@@ -197,6 +197,13 @@ the unit lane (`make test-unit`, `test-fast`).
   `rdf-persistence` pin is this change's merge commit on `develop` (`rev`), not a release tag,
   against its `develop/rdf-persistence.adoc` rule; it is re-pinned at the next release.
 
+- **D-11 The container lane defaults to 2 workers** (the lead, from task 1.7's run). On 4
+  workers the lane ran 389 tests in 4 min 53 s against 10 min 29 s serial, but first waited
+  647 s: a wide lane leaves only the two reserved slots free, and a fixed 4-slot run fits only
+  in the gap between two lanes. `CONTAINERS_N ?= 2` fits the reserved slots, so a container run
+  never waits behind a lane (the original OPEN-4 sizing, and the success measure's `S − 4`
+  stands); `CONTAINERS_N=4` remains for a quiet machine. D-7's "default 4" changes to 2.
+
 ### Under the floor
 
 - L1-W2: a fixed run with `PYTEST_N` above `S − 2` waits until nearly every slot is free; same
