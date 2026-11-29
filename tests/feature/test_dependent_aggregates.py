@@ -564,7 +564,9 @@ def _delete_then_add_in_batches(lib):
 @then(parsers.parse("the commit is refused as too large, giving the limit {limit:d}"))
 def _batch_too_large(lib, limit):
     refusal = lib.errors["ada"]
-    assert isinstance(refusal, CommitTooLarge), f"the commit is refused as too large, not {refusal!r}"
+    assert isinstance(refusal, CommitTooLarge), (
+        f"the commit is refused as too large, not {refusal!r}"
+    )
     assert str(limit) in str(refusal), "the refusal gives the limit"
 
 
