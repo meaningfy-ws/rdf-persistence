@@ -10,7 +10,8 @@ SHALL always leave free, and SHALL start once it holds 4 slots (the slots less t
 a machine of fewer) and memory for as many workers, or as soon as no other run holds a slot. Any other run SHALL hold `TEST_QUEUE_SLOTS` slots (default 1) and, when
 `TEST_QUEUE_MB` is set, start only once that much memory is available beyond the reservations of
 the other runs, unless no other run holds a slot. `make test-containers` SHALL hold 2 slots and
-reserve 3072 MB. One run SHALL collect slots at a time. Two queued runs in the same working
+reserve 3072 MB. One run SHALL collect slots at a time, and a run that cannot start
+SHALL hold no slot while it waits. Two queued runs in the same working
 folder SHALL NOT run at the same time. A queued run SHALL also hold the earlier version's lock
 file shared, so that a run of the earlier version and a run of this one never overlap. A run that
 waits SHALL say once whose runs hold what it waits for (folder, command, process, start time), and,
@@ -25,6 +26,12 @@ queue.
 
 #### Scenario: a narrow run beside a wide one
 - **GIVEN** 20 cores, 40 GB available, and `make test-fast` running alone in one worktree
+- **WHEN** `make test-containers` starts in another worktree
+- **THEN** it starts without waiting
+
+#### Scenario: a narrow run beside a waiting wide one
+- **GIVEN** 20 cores and queued runs holding all but 5 slots, and `make test-fast` waiting for
+  its 4 slots and the 2 it leaves free
 - **WHEN** `make test-containers` starts in another worktree
 - **THEN** it starts without waiting
 

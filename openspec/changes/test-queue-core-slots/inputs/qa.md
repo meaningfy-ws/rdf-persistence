@@ -4,13 +4,24 @@ The planner ran as a subagent and could not ask the developer. Every question it
 is an OPEN item in `../proposal.md#open-questions`, with the default the PLAN uses and its
 consequence.
 
+## Re-wordings
+
+Logged, not silent (the EPIC is frozen once shaped). 2026-11-29, after the fresh reviewer's gate
+(8.4, `../evidence/clarity-gate.md`):
+
+| Decision | Was | Now | Why |
+|---|---|---|---|
+| DEC-2 | the gate is held while a run collects, so a waiting wide run is not overtaken | the gate is held for one attempt; a run not admitted holds nothing while it waits | holding the gate kept a fitting container run waiting behind a wide one, against OPEN-1's answer |
+| DEC-6 | the stack name carries a digest of the host name | it carries the boot id and the PID namespace's inode | a `--network host` container shares the host name, not the PID namespace, and would reap live stacks |
+| DEC-4 | silent on a stack's memory once up | that double count is deliberate headroom, at most 3072 MB per container run (PD-9) | the same double count DEC-4 rejects for workers, now stated and bounded |
+
 ## Answers
 
 The developer, 2026-11-29, relayed by the coordinator:
 
 | Item | Answer | Folded into |
 |---|---|---|
-| OPEN-1 | yes, a parallel lane takes the free slots, except two it always leaves free, "reserved for the system (and eventually for test-changed)" | DEC-3, DEC-4, PD-1, PD-3, PD-4, worked example 1, TC-0 to TC-2a, RISK-5, RISK-6, the spec's scenarios, tasks 1.1, 1.2, 1.6 |
+| OPEN-1 | yes, a parallel lane takes the free slots, except two it always leaves free, "reserved for the system (and eventually for test-changed)" | DEC-3, DEC-4, PD-1, PD-3, PD-4, worked example 1, TC-0 to TC-2a, RISK-5 (numbered RISK-6 until the fresh gate's fold), the spec's scenarios, tasks 1.1, 1.2, 1.6 |
 | OPEN-2 | yes, the default stands | DEC-7 |
 | OPEN-3 | yes, the default stands | DEC-6 |
 | OPEN-4 | yes, the default stands | DEC-3, PD-8 |

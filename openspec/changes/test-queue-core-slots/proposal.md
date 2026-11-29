@@ -30,7 +30,7 @@ takes the free slots up to its want and sizes its workers by them; a serial run 
 and reserves memory for its container stack; a run waits only while too few slots or too little
 memory are free. The kernel still frees what a dead run held. A container run first removes the
 stacks whose creator is dead. Success: while `make test-containers` runs, a parallel lane from
-another worktree starts within seconds with 13 workers (20 cores) instead of waiting 15 to 20
+another worktree starts within seconds with `S − 4` workers (13 on 20 cores) instead of waiting 15 to 20
 minutes; no `rp-test-*` stack outlives its creator past the next container run.
 
 ## Key decisions
@@ -42,18 +42,22 @@ minutes; no `rp-test-*` stack outlives its creator past the next container run.
   Rejected: a counting semaphore in a state file (a dead holder's count would need a reaper of its
   own); `flock(1)`-style shell (not testable, not on macOS); priorities (YAGNI until gate
   discipline is shown to fail).
-- **DEC-2 One run collects at a time.** A gate lock (`cores/gate`) is held while a run collects its
-  slots and released before its command starts, so a wide run that waits is not overtaken by
-  narrow ones arriving after it. The order among runs waiting for the gate is the kernel's, as it
-  is for today's lock: no FIFO ticket. Rejected: a ticket file for strict FIFO (state that a dead
-  waiter leaves behind).
+- **DEC-2 One run collects at a time; a waiting run holds nothing.** A gate lock (`cores/gate`)
+  is held for one attempt to collect slots, so two runs never split the free slots between them.
+  A run that is not admitted lets go of the gate and every slot it tried, and tries again a second
+  later, so it never blocks a run that fits. Re-worded 2026-11-29 after the fresh gate (it read
+  "a wide run that waits is not overtaken", which kept a fitting container run waiting;
+  `inputs/qa.md#re-wordings`): a wide run is no longer protected against later narrow runs, and
+  starts as soon as one attempt finds its floor plus the two reserved slots free (design.md RISK-2).
+  No FIFO, as today. Rejected: a ticket file for strict FIFO (state a dead waiter leaves behind);
+  holding the gate while waiting (the container run of the Why would wait behind a wide run).
 - **DEC-3 Demand comes from the command and two knobs.** A command with `@workers` is elastic:
   it takes the free slots except the last two, which it always leaves free (OPEN-1, answered
   2026-11-29: "reserved for the system, and eventually for test-changed"), so a narrow run or the
   system can always start beside it. It starts once it has 4 (or `max(1, S − 2)` on a machine of
   fewer slots); `@workers` becomes the number of slots taken, capped by memory. The two reserved
   slots overlap the 3 cores `CORE_RESERVE` already keeps outside the slots: both hold cores back,
-  so a wide run gets at most `cores − 3 − 2` (15 on 20 cores, 17 today). They are kept apart
+  so a wide run gets at most `S − 2` slots, `S = cores − 3` (15 on 20 cores, `S` = 17 today). They are kept apart
   because they guard different things: `CORE_RESERVE` sizes the slots and `--workers` (CI, queue
   off) for what never queues; the two slots stay takable by queued narrow runs only. The
   developer may fold them into one (for example `CORE_RESERVE` 1, so wide runs keep 17); the PLAN
@@ -66,16 +70,21 @@ minutes; no `rp-test-*` stack outlives its creator past the next container run.
   minus the `TEST_QUEUE_MB` reservations of the other live holders; an elastic run's workers are
   capped by it divided by `PYTEST_WORKER_MB`, a fixed run waits until its reservation fits. With
   no other holder, a run starts at once: an elastic one with `S − 2` slots capped by memory
-  (DEC-3), a fixed one with its slots. Rejected: reserving every worker's
-  memory (counted twice once the workers have allocated, so the second run would starve).
+  (DEC-3), a fixed one with its slots. A container stack's reservation is still subtracted once
+  the stack is up, so its memory counts twice: deliberate headroom of at most 3072 MB per live
+  container run (design.md PD-9). Rejected: reserving every worker's memory (`S − 2` workers
+  counted twice, about 23 GB on 20 cores, so the second run would starve).
 - **DEC-5 One heavy run per folder.** A run also holds an exclusive lock keyed by its working
   folder, so two heavy runs of one worktree still never overlap, as today: the seed cycle
   (agent-test-control PD-7) and the lanes' fixed report files rely on it. Several worktrees run
   side by side.
 - **DEC-6 A container run reaps dead stacks first.** The testkit names a stack
-  `rp-test-<host>-<pid>-<id>`, `host` a 6-hex digest of the host name, `pid` the creating
-  process. Before starting its own, a session removes every `rp-test-` stack of the same `host`
-  whose `pid` is not alive, with its volumes and networks. A stack named the old way
+  `rp-test-<boot>-<ns>-<pid>-<id>`: `boot` from the kernel's boot id, `ns` the PID namespace's
+  inode, `pid` the creating process. Before starting its own, a session removes every `rp-test-`
+  stack whose `boot` and `ns` both equal its own and whose `pid` is not alive, with its volumes and
+  networks. Re-worded 2026-11-29 after the fresh gate: it read "a digest of the host name", which a
+  `--network host` container shares while its PIDs live in another namespace, so it would have
+  reaped live stacks; the boot id also stops a PID from a previous boot passing as alive. A stack named the old way
   (`rp-test-<8 hex>`) is removed when it is older than 6 hours (OPEN-3). Rejected: reaping from
   the queue (the queue knows no Docker); labels in `compose.yaml` (every service, and the
   consumer's compose files, would need them).
@@ -99,7 +108,8 @@ All five answered by the developer on 2026-11-29 (`inputs/qa.md#answers`).
 
 - **OPEN-1** Does an elastic lane take every free slot? Default was: yes, up to all (17).
   **Answered 2026-11-29: yes, except two slots it always leaves free** (DEC-3). Consequence: a
-  container run never waits for a lane; a lane alone runs 15 workers on 20 cores instead of 17.
+  container run never waits for a lane, whether the lane runs or waits (DEC-2); a lane alone runs
+  `S − 2` workers instead of `S` (15, not 17, on 20 cores).
 - **OPEN-2** Does the shared hold on the old lock stay for good? **Answered 2026-11-29: yes.**
   Default: yes; it costs one file
   descriptor and protects any checkout still on an older release. Consequence: an old-version run
@@ -110,7 +120,7 @@ All five answered by the developer on 2026-11-29 (`inputs/qa.md#answers`).
   stack; none takes more than 20 minutes.
 - **OPEN-4** Does a container run take 2 slots and reserve 3072 MB? **Answered 2026-11-29:
   yes.** Default: yes (the stack's JVMs start on more than one core; 2 to 3 GB observed).
-  Consequence: 13 workers left for a lane on 20 cores while a container run holds (DEC-3's two
+  Consequence: `S − 4` workers (13 on 20 cores) left for a lane while a container run holds (DEC-3's two
   reserved slots stay free).
 - **OPEN-5** Does `make test-changed` stay out of the queue? **Answered 2026-11-29: yes.**
   Default: yes (agent-test-control

@@ -34,4 +34,34 @@ Gaps that keep the score from higher, for the fresh reviewer the lead dispatches
   new: 5. whether to fold the two reserves into one is left to the developer (DEC-3);
   6. `design.md` is 12.7 KB, over the MEDIUM budget of 12 KB by 0.4 KB.
 
+- run 3, 2026-11-29, **8.4/10, fail** (fresh reviewer, the house's first real gate; every line
+  reference verified, nothing contradicts agent-test-control). Findings: (1) HIGH, PD-4 kept the
+  gate while an elastic run slept short of its floor, so a fitting container run waited and the
+  OPEN-1 consequence and RISK-5 were false; (2) HIGH, PD-7 told hosts apart by host name only, so
+  a `--network host` container would reap live stacks; (3) MEDIUM, the worker count could reach 0
+  or below; (4) MEDIUM, a stack's memory counted twice once up, the double count DEC-4 rejects;
+  (5) MEDIUM, TC-2, TC-2a, TC-3 depended on the real `os.cpu_count()`; (6) LOW, the reaper left
+  `CreatedAt` parsing, project age, volume removal without the compose file and timeouts unsaid;
+  (7) LOW, no test that a grandchild holds no slot; (8) LOW, TC-10 not a `@manual` feature and
+  `design.md` over its budget.
+- Fold, 2026-11-29, planner: (1) PD-4 is one attempt under the gate; refused, the run lets go of
+  the gate and every slot and sleeps outside; DEC-2 re-worded (logged in
+  `inputs/qa.md#re-wordings`), RISK-2 says what is left of anti-starvation; TC-2b added.
+  (2) PD-7 and DEC-6: `rp-test-<boot>-<ns>-<pid>-<hex4>`, exact match of boot id and PID-namespace
+  inode; RISK-4 narrowed to reuse within one boot. (3) `max(1, …)` on admission, an error row, in
+  TC-1. (4) PD-9: deliberate headroom, at most 3072 MB per live container run, against about
+  23 GB for the rejected option. (5) `TEST_QUEUE_CORES` seam, figures in `S`. (6) PD-7 and the
+  rp-testkit delta: parsing, oldest container, removal by label after `down`, `timeout=30`, skip
+  on failure; the `down -v` behaviour is an assumption task 1.4 verifies. (7) `O_CLOEXEC` on every
+  queue file, inheritable set only on the kept ones before exec; TC-6 and an error row for a
+  `close_fds=False` grandchild. (8) `features/test_queue_core_slots.feature`; worked examples
+  moved to `evidence/worked-examples.md`; `design.md` 11.0 KB, within 12 KB. Figures expressed in
+  `S` throughout for DEC-3's pending `CORE_RESERVE`.
+- run 4, 2026-11-29, **9.0/10, pass on the planner's own reading**, not yet the fresh reviewer's
+  (the reviewer's second run reads only the eight findings). Actionability 9, specificity 9.5,
+  consistency 9, structure 9, disambiguation 8.5, reference clarity 9. Gaps left: the
+  `down -v` behaviour is verified in delivery, not now; RISK-2 (a wide run starved by narrow
+  ones) is argued, not measured; DEC-3's `CORE_RESERVE` 3 or 1 is with the developer (every
+  figure is in `S`, so the answer changes numbers only).
+
 Scenario sign-off: pending (the developer); the open questions are answered.
