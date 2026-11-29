@@ -350,12 +350,6 @@ async def test_a_cascade_refuses_a_stored_shelf_naming_a_shelf_without_nests(
     assert await cascade_stored(toy_session, L2)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="_require_of_member_class checks the class of a nested member, not its member class: "
-    "a stored nested shelf of authors is deleted by the cascade, while a deep read of the same "
-    "tree is StoredDataInvalid (low: only reachable past the write guard)",
-)
 async def test_a_cascade_refuses_a_stored_nested_shelf_of_another_member_class(
     toy_session, collaboration
 ):
@@ -363,8 +357,11 @@ async def test_a_cascade_refuses_a_stored_nested_shelf_of_another_member_class(
     await collections_put(toy_session, a_shelf(L2, member_class="Author"))
     await collections_put(toy_session, tree(L1, L2))
     version = (await toy_session.get_graph(L1))[2]
-    with pytest.raises(StoredDataInvalid):
+    with pytest.raises(StoredDataInvalid) as refused:
         await as_ada(collaboration, toy_session).delete_cascade(L1, version)
+    assert L1 in str(refused.value), "the refusal names the collection"
+    assert L2 not in str(refused.value), "the nested collection is not named"
+    assert await cascade_stored(toy_session, L1), "the collection is still stored"
     assert await cascade_stored(toy_session, L2), "nothing is deleted"
 
 
