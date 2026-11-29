@@ -90,7 +90,7 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
   five other private reads moved (PD-16). Docs: `user-manual/test.adoc`
   "Hear a commit" per PD-18; `howto/reference-collections.adoc` gains the member-class race line
   and "k counts the shortest way back". Accept: the four tests pass;
-  `grep -rn "_queues\|_max_queue =" tests` finds only `test_toolkit_wiring_adversarial.py:44`;
+  `grep -rn "_queues\|_max_queue =" tests` finds only `test_toolkit_wiring_adversarial.py:47` (`:44` before 2.5 moved it);
   every events test passes; `make check-docs` passes.
 - [x] 2.6 #271 (PD-17, DEC-10), after 2.5. Lead-driven, by `superpowers:systematic-debugging`:
   design.md's investigation: step 1 (each stream named in its failure), step 2 (the bounded

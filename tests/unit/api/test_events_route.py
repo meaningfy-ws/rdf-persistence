@@ -254,8 +254,9 @@ async def test_a_follower_kept_subscribed_does_not_take_a_new_streams_event(
 ) -> None:  # probe of H1 (#271)
     """Probe of H1 (#271): a second follower stays subscribed while ``bob`` opens; ``bob`` still gets ``a1``.
 
-    ``bob`` is awaited as TC-36 awaits it, with the one-follower wait: the stayer already counts, so
-    the wait can pass before ``bob`` subscribes, and ``a1`` then goes only to the stayer.
+    ``bob`` is awaited for exactly two followers. With the old one-follower wait the stayer already
+    counted, so the wait passed before ``bob`` subscribed and ``a1`` went only to the stayer: this
+    probe failed 3 of 3 that way (H1 confirmed, evidence/tc36-debugging.md).
     """
     settled = small_queue
     hub = settled.service.kit.hub
