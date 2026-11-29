@@ -328,7 +328,7 @@ model MAY import a domain model. The domain schemas SHALL stay at their paths.
 `rp-generate` SHALL derive a target's kind from the modules it generates (the modules of its import
 closure in its root schema's folder): `technical` when every one is annotated
 `module_kind: technical`, `domain` when none is; a target whose modules are some technical and some
-not SHALL fail, naming the target and its technical modules. A `[tool.rp-generate]` entry SHALL NOT declare `kind`;
+not SHALL fail, naming the target and its technical modules, separated by `, `. A `[tool.rp-generate]` entry SHALL NOT declare `kind`;
 an entry that does SHALL be refused, naming the key. Every target, the toolkit's and a consumer's,
 SHALL generate into a package with a `generated` segment, whose segment before `generated` is
 `domain` for a domain target, and `services`, `adapters` or `entrypoints` for a technical one; in the
@@ -362,7 +362,7 @@ annotation as a fix.
 #### Scenario: a technical target under no theme
 - **GIVEN** a toolkit target of technical modules with `package = "rdf_persistence.services.generated"`
 - **WHEN** `rp-generate` runs on the toolkit
-- **THEN** it fails naming the target and the package, which has no theme before its layer
+- **THEN** it fails naming the target, the package, which has no theme before its layer, and the derived kind `technical`
 
 #### Scenario: a domain target in an adapters folder
 - **GIVEN** a toolkit target of domain modules with `package = "rdf_persistence.files.adapters.generated"`
@@ -383,6 +383,11 @@ annotation as a fix.
 - **GIVEN** a target whose root schema generates one module annotated `module_kind: technical` and one not
 - **WHEN** `rp-generate` runs
 - **THEN** it fails naming the target and the technical module
+
+#### Scenario: a target of both kinds with two technical modules
+- **GIVEN** a target whose root schema generates two modules `m1` and `m2` annotated `module_kind: technical` and one not
+- **WHEN** `rp-generate` runs
+- **THEN** it fails naming the target and `m1, m2`
 
 #### Scenario: a package with no layer at all
 - **GIVEN** a consumer target with `package = "generated"`
@@ -518,7 +523,10 @@ that package in the generated code, SHALL NOT generate them again, and SHALL rec
 module's file as an input of the target, whether or not the module sits beside the root schema. In
 the toolkit's run, such a module SHALL name the package of one of the toolkit's targets, or the hard
 check SHALL fail with `PYTHON_PACKAGE_MISMATCH`, `<module> names python_package <package>, which no
-toolkit target generates`. A module beside the root schema without
+toolkit target generates`; and that target SHALL generate the module (the module is among the
+modules that target writes Python for, read from its own root schema), or the hard check SHALL fail
+with `PYTHON_PACKAGE_MISMATCH`, `<module> names python_package <package>, whose target <root
+schema> does not generate it`. A module beside the root schema without
 `python_package`, or beside a root that declares none, SHALL be generated into the target; a
 consumer's import of the metamodel SHALL still go through the metamodel's public package.
 
@@ -541,6 +549,16 @@ consumer's import of the metamodel SHALL still go through the metamodel's public
 - **GIVEN** a consumer schema with no `python_package`, importing a module beside it
 - **WHEN** `rp-generate` runs
 - **THEN** that module is generated into the consumer's target, as before
+
+#### Scenario: a package whose target does not generate the module
+- **GIVEN** the toolkit module `rp_access` beside the root of a target, naming the `python_package` of the toolkit target rooted at `rp_files.yaml`, whose closure does not hold `rp_access`
+- **WHEN** the toolkit's `rp-generate` runs
+- **THEN** the hard check fails with `PYTHON_PACKAGE_MISMATCH`, naming `rp_access`, that package and the root `rp_files.yaml`, and writes nothing
+
+#### Scenario: a package whose target generates the module
+- **GIVEN** a toolkit module beside the root naming the package of a toolkit target whose root schema is that module
+- **WHEN** the toolkit's `rp-generate` runs
+- **THEN** the hard check reports nothing for that module
 
 ### Requirement: Generated consumer code imports the toolkit from its public package
 

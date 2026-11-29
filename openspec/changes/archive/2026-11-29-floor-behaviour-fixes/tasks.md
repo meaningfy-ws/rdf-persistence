@@ -107,13 +107,13 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
   `tests/feature/floor_behaviour_fixes.feature`, steps in
   `tests/feature/test_floor_behaviour_fixes.py`. Accept: every scenario passes and names its spec
   scenario.
-- [ ] 2.8 Lead: `make check-all`, `make test-containers`, the MEDIUM review set, fixes, the
+- [x] 2.8 Lead: `make check-all`, `make test-containers`, the MEDIUM review set, fixes, the
   stage-2 PR, acceptance by the developer, the issue comments (#235 k l, #214 f, #271 closed;
   #252, #189, #192, #459 keep only their no-gos), archive.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [ ] 2.8
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 2.8
 
 1.1 to 1.6 are independent (parallel builders, disjoint files except the CHANGELOG, which the lead
 merges). 2.1 and 2.2 before 2.3 (same file); 2.5 before 2.6.
