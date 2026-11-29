@@ -167,3 +167,11 @@ the unit lane (`make test-unit`, `test-fast`).
   (builder finding, task 1.4): `containers/__init__.py` raises without `testcontainers`, which
   the unit lane does not install (PD-16), so a stdlib helper there cannot be unit-tested.
   `fixtures.py` imports it from its new place; PD-7's path changes accordingly.
+- **D-5 The public-imports guard accepts the test-control tools** (MWBv2 full gates): the user
+  manual says `run_queue`, `selection_data` and `changed_tests` are called from a consumer's own
+  file, but `assert_public_imports` refused them, so MWBv2's `test_lanes.py` failed. Fixed in the
+  toolkit, not worked around in MWBv2.
+- **D-6 The queue's and the reaper's small records stay hand-written** (full gates, model
+  guard): `Demand`, `_Admission`, `_Plan`, `_Settings` and `Stack` sit in stdlib-only modules
+  (`test_test_control_imports.py`), which cannot import a generated model; they join the guard's
+  allow-list with that reason.
