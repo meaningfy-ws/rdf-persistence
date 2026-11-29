@@ -16,7 +16,7 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
 )
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.discussion import dependents
+from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import ReferrerList
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, state_iri
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
@@ -90,7 +90,7 @@ def opened(store, database: str, who: str, rules: AccessRules):
         principal=Principal(id=who),
         listings=listings,
         guards=guards,
-        dependents=dependents(view),
+        dependent_records=dependent_records(view),
     )
 
 

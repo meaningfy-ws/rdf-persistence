@@ -14,7 +14,7 @@ from collections.abc import AsyncIterator
 import pytest
 
 from rdf_persistence import generated_models
-from rdf_persistence.collaboration.services.discussion import dependents
+from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services import session as session_module
@@ -59,7 +59,7 @@ async def opened(store, database: str, pairs, stack):
             principal=Principal(id=ADA),
             listings=listings,
             guards=WriteGuards(toy_mapper(), generated_models(*MODULES), listings),
-            dependents=pairs,
+            dependent_records=pairs,
         )
     )
 
@@ -82,7 +82,9 @@ async def test_removing_a_book_of_a_tenant_without_comments_with_and_without_the
 
     async with AsyncExitStack() as stack:
         plain = await opened(store, database, (), stack)
-        with_pairs = await opened(store, database, dependents(load_schema(TOY_SCHEMA)), stack)
+        with_pairs = await opened(
+            store, database, dependent_records(load_schema(TOY_SCHEMA)), stack
+        )
         books = [book_iri(n) for n in range(1, BOOKS + 1)]
         for start in range(0, BOOKS, 100):
             work = UnitOfWork(plain, toy_mapper())

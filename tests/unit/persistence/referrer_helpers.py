@@ -13,7 +13,7 @@ from rdf_persistence import InUse
 from rdf_persistence.core.domain.exceptions import NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
-from rdf_persistence.persistence.services.referrers import Dependents
+from rdf_persistence.persistence.services.referrers import DependentRecords
 from rdf_persistence.persistence.services.session import Session, open_session
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
@@ -47,7 +47,7 @@ def opened(
     store: FakeStore,
     removals: StubRefusal | None,
     who: str = "ada",
-    dependents: Dependents = (),
+    dependent_records: DependentRecords = (),
 ) -> AbstractAsyncContextManager[Session]:
     return open_session(
         store,
@@ -56,7 +56,7 @@ def opened(
         principal=Principal(id=f"https://example.org/people/{who}"),
         clock=lambda: NOW,
         removals=removals,
-        dependents=dependents,
+        dependent_records=dependent_records,
     )
 
 

@@ -46,7 +46,9 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
 )
 from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.discussion import dependents as discussion_dependents
+from rdf_persistence.collaboration.services.discussion import (
+    dependent_records as discussion_dependent_records,
+)
 from rdf_persistence.collaboration.services.referenced_removals import ReferencedRemovals
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
@@ -291,7 +293,7 @@ class ServiceKit:
             removals=ReferencedRemovals(view, self.toolkit.limits),
             grant_validators=grant_validators,
             root_validators=root_validators,
-            dependents=discussion_dependents(view),
+            dependent_records=discussion_dependent_records(view),
             dependence=self.dependence,
             limits=self.toolkit.limits,
             stamps=[(schema_id, current_version(chain)) for schema_id, chain in self.chains],

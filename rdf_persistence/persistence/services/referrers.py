@@ -4,7 +4,7 @@
 A guard refuses the removal of a root of a refusing class while an aggregate graph the transaction
 does not remove refers to it; it joins the transaction's guards, so the check and the write are one
 request. The links a dependent record makes to its target (a comment's ``has_target``, the session's
-``dependents`` pairs) are no referrers: the removal drops the record with its target. ``Transaction``
+``dependent_records`` pairs) are no referrers: the removal drops the record with its target. ``Transaction``
 keeps the calls, as it does for the key guard of ``unique_keys``.
 """
 
@@ -56,7 +56,7 @@ FILTER NOT EXISTS {
 # and the rows, answers the referrer IRIs. Where none is given the session's full reach applies (PD-9).
 Readable = Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]]
 # The (record class, predicate) pairs of a dependent record and the link to what it depends on.
-Dependents = Sequence[tuple[URIRef, URIRef]]
+DependentRecords = Sequence[tuple[URIRef, URIRef]]
 
 
 class RemovalRefusal(Protocol):
@@ -77,18 +77,18 @@ class RemovalRefusal(Protocol):
         ...
 
 
-def pair_values(pairs: Dependents) -> SparqlTerm:
+def pair_values(pairs: DependentRecords) -> SparqlTerm:
     """The rows of a ``VALUES`` list, one ``(class predicate)`` per pair."""
     return join(fragment("($cls $link)", cls=term(c), link=term(p)) for c, p in pairs)
 
 
-def _without_dependents(pairs: Dependents, n: SparqlTerm) -> SparqlTerm:
+def _without_dependents(pairs: DependentRecords, n: SparqlTerm) -> SparqlTerm:
     """The clause that drops the links of ``(class, predicate)`` ``pairs``; none at all when there are none."""
     return fragment(_NOT_DEPENDENT, pairs=pair_values(pairs), n=n) if pairs else SparqlTerm("")
 
 
 def referrers_pattern(
-    iri: URIRef, registry: URIRef, dependents: Dependents, n: SparqlTerm
+    iri: URIRef, registry: URIRef, dependent_records: DependentRecords, n: SparqlTerm
 ) -> SparqlTerm:
     """The pattern of the aggregates that refer to ``iri``, its variables ending in ``n``."""
     return fragment(
@@ -99,7 +99,7 @@ def referrers_pattern(
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
         p_owned_by=term(v.REGISTRY_OWNED_BY),
         rdf_type=term(RDF.type),
-        dependents=_without_dependents(dependents, n),
+        dependents=_without_dependents(dependent_records, n),
         n=n,
     )
 
@@ -108,7 +108,7 @@ def referrer_guards(
     removed: Mapping[URIRef, str],
     refusing: frozenset[URIRef],
     registry: URIRef,
-    dependents: Dependents,
+    dependent_records: DependentRecords,
 ) -> list[SparqlTerm]:
     """One guard per root of the ``removed`` graphs (graph -> root): no aggregate graph outside
     ``removed`` refers to it, when it is typed with a ``refusing`` class (PD-3). None without a
@@ -121,7 +121,7 @@ def referrer_guards(
             graph=term(graph),
             root=term(URIRef(root)),
             refusing=join(term(c) for c in sorted(refusing)),
-            referrers=referrers_pattern(URIRef(root), registry, dependents, count(n)),
+            referrers=referrers_pattern(URIRef(root), registry, dependent_records, count(n)),
             removed=term_list(sorted(removed)),
             n=count(n),
         )
@@ -175,11 +175,11 @@ def _link_rows(iri: str, triples: Sequence[Triple]) -> list[tuple[str, ReferrerR
 
 
 def referrer_links(
-    iri: str, triples: Sequence[Triple], dependents: Dependents
+    iri: str, triples: Sequence[Triple], dependent_records: DependentRecords
 ) -> list[tuple[str, ReferrerRow]]:
-    """The links of ``_link_rows`` that are referrers: the link of a ``dependents`` pair is not, as in
+    """The links of ``_link_rows`` that are referrers: the link of a ``dependent_records`` pair is not, as in
     the store guard (PD-3)."""
-    pairs = set(dependents)
+    pairs = set(dependent_records)
     return [
         (target, row)
         for target, row in _link_rows(iri, triples)
@@ -187,7 +187,7 @@ def referrer_links(
     ]
 
 
-def dependent_targets(iri: str, triples: Sequence[Triple], pairs: Dependents) -> set[str]:
+def dependent_targets(iri: str, triples: Sequence[Triple], pairs: DependentRecords) -> set[str]:
     """The roots the record ``iri`` depends on: the objects of its links of a ``(class, predicate)``
     pair whose class it has, as the removal's drop of the dependents matches them (#226)."""
     own = URIRef(iri)

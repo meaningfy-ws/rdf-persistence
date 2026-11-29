@@ -530,7 +530,7 @@ def annotation(iri: str, kind_of: URIRef, predicate: URIRef, target: str) -> lis
 @pytest.fixture
 async def dropping(store) -> AsyncIterator[Session]:
     """A session that removes the dependents of ``PAIRS`` with their target."""
-    async with fake_session(store, tenant_iri=TENANT, dependents=PAIRS) as s:
+    async with fake_session(store, tenant_iri=TENANT, dependent_records=PAIRS) as s:
         yield s
 
 

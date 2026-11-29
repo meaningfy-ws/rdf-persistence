@@ -294,7 +294,7 @@ async def test_a_stored_referrer_of_a_cascaded_part_refuses_the_delete(store):
 
 async def test_a_comment_added_on_a_cascaded_part_is_a_conflict_unsent(store):
     pair = ((v.ANNOTATION, v.HAS_TARGET),)
-    async with opened(store, links=LINKS, dependents=pair) as session:
+    async with opened(store, links=LINKS, dependent_records=pair) as session:
         tree = await seeded(session)
         updates = len(store.sent("update"))
         with pytest.raises(Conflict) as error:

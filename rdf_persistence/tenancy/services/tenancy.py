@@ -63,7 +63,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 )
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import Mapper, UnitOfWork
-from rdf_persistence.persistence.services.referrers import Dependents, RemovalRefusal
+from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
 from rdf_persistence.persistence.services.session import (
     Clock,
     OnCommit,
@@ -145,7 +145,7 @@ class Tenancy:
         guards: WriteGuard | None = None,
         grant_validators: Sequence[GrantValidator] = (),
         root_validators: Sequence[RootValidator] = (),
-        dependents: Dependents = (),
+        dependent_records: DependentRecords = (),
         stamps: Sequence[tuple[str, str]] = (),
         on_commit: OnCommit | None = None,
         stores: Mapping[str, Store] = {},
@@ -164,7 +164,7 @@ class Tenancy:
         """
         self._dependence = tuple(dependence)
         self._limits = limits
-        self._dependents = dependents
+        self._dependent_records = dependent_records
         self._removals = removals  # the refusal of removals, given to every session (PD-7)
         # given to the sessions of tenant and application databases, never the system database's
         self._on_commit = on_commit
@@ -223,7 +223,7 @@ class Tenancy:
             listings=self._listings if listings is None else listings,
             keys=self._keys,
             guards=self._guards,
-            dependents=self._dependents,
+            dependent_records=self._dependent_records,
             refused_types=refused_types,
             allowed_types=allowed_types,
             record_activities=database != self._system,  # no tenancy activities (message-bus PD-9)

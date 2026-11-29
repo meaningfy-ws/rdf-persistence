@@ -92,7 +92,7 @@ from rdf_persistence.persistence.services.listing import (
 from rdf_persistence.persistence.services.loading import parse_graph
 from rdf_persistence.persistence.services.referrers import (
     READ_REFERRERS,
-    Dependents,
+    DependentRecords,
     Readable,
     RemovalRefusal,
     dependent_targets,
@@ -523,12 +523,12 @@ def remove_parts(
     root: URIRef,
     marker: URIRef,
     old_version: str,
-    dependents: Dependents = (),
+    dependent_records: DependentRecords = (),
 ) -> tuple[SparqlTerm, str]:
     """The guard (``graph`` is at ``old_version``) and the marked operations that delete a graph and
-    every registry entry the root owns, and the ``dependents`` that point at the root (none, none)."""
+    every registry entry the root owns, and the ``dependent_records`` that point at the root (none, none)."""
     operations = _fill_marked(REMOVE, graph, registry, marker, v.owner_terms(root))
-    if dependents:
+    if dependent_records:
         operations += ";\n" + fill_terms(
             _DROP_DEPENDENTS,
             v.registry_terms(registry),
@@ -536,7 +536,7 @@ def remove_parts(
             commit_marker=term(v.COMMIT_MARKER),
             root=term(root),
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-            pairs=pair_values(dependents),
+            pairs=pair_values(dependent_records),
         )
     return _at_version(graph, old_version), operations
 
@@ -621,7 +621,7 @@ class Session:
         listings: Listings | None = None,
         keys: Sequence[AggregateKey] = (),
         guards: WriteGuard | None = None,
-        dependents: Dependents = (),
+        dependent_records: DependentRecords = (),
         refused_types: frozenset[URIRef] = frozenset(),
         allowed_types: frozenset[URIRef] | None = None,
         record_activities: bool = True,
@@ -642,7 +642,8 @@ class Session:
         self._record_activities = record_activities  # one activity per commit (message-bus PD-9)
         self._on_commit = on_commit  # awaited with the completed activity after a commit (PD-10)
         self._provenance = iris.provenance(tenant_iri)
-        self._dependents = tuple(dependents)  # (class, link) pairs a remove also drops (PD-15)
+        # (class, link) pairs a remove also drops (PD-15)
+        self._dependent_records = tuple(dependent_records)
         self._keys = tuple(keys)
         self._write_guards = guards
         self._refused_types = refused_types
@@ -814,7 +815,7 @@ class Session:
     async def referrer_rows(self, iri: str) -> list[ReferrerRow]:
         """What the tenant's aggregate graphs say that refers to ``iri``, one row per referrer, type and link.
 
-        A link whose predicate and referrer class equal a ``dependents`` pair of this session (the
+        A link whose predicate and referrer class equal a ``dependent_records`` pair of this session (the
         pairs a remove drops with its target) is left out. No access is checked, and nothing is
         narrowed: the caller decides what to show.
 
@@ -824,7 +825,7 @@ class Session:
         text = fill(
             READ_REFERRERS,
             pattern=referrers_pattern(
-                URIRef(iri), self._registry, self._dependents, SparqlTerm("")
+                URIRef(iri), self._registry, self._dependent_records, SparqlTerm("")
             ),
         )
         results = await self._store.query(self._database, text)
@@ -1436,9 +1437,9 @@ class Transaction:
     def _note_links(self, iri: str, triples: Sequence[Triple]) -> None:
         """Keep the links the new ``triples`` of the root ``iri`` make to other IRIs, as the rows
         ``referrer_rows`` would read, for the check against the removals of this commit (PD-5); the
-        link of a ``dependents`` pair is no referrer here either, as in the store guard (PD-3)."""
+        link of a ``dependent_records`` pair is no referrer here either, as in the store guard (PD-3)."""
         if self._refusing:
-            self._links += referrer_links(iri, triples, self._session._dependents)
+            self._links += referrer_links(iri, triples, self._session._dependent_records)
 
     def _removed_graphs(self) -> dict[URIRef, str]:
         """Graph -> root of each aggregate this transaction removes."""
@@ -1676,7 +1677,7 @@ class Transaction:
             URIRef(iri),
             self._marker_iri,
             if_version,
-            session._dependents,
+            session._dependent_records,
         )
         change: Change = (None, (str(iri), was, if_version))
         self._collect(iri, graph, if_version, None, parts, _absent(graph, len(self._roots)), change)
@@ -1769,7 +1770,7 @@ class Transaction:
         excluded = self._excluded()
         key_guards = [guard(c, session._registry, excluded) for c in self._key_claims]
         referrer_guarded = referrer_guards(
-            self._removed_graphs(), self._refusing, session._registry, session._dependents
+            self._removed_graphs(), self._refusing, session._registry, session._dependent_records
         )
         guards = [
             *self._guards,
@@ -1930,7 +1931,7 @@ class Transaction:
             raise self._cascade.veil_in_use(refusal)
 
     def _refuse_dependents_of_removed(self) -> None:
-        """An add or replace of this commit whose root is a dependent record (a ``dependents`` pair)
+        """An add or replace of this commit whose root is a dependent record (a ``dependent_records`` pair)
         of a root the commit removes is refused before anything is sent (#226): the removal's
         cascade would drop the record in the same request, or it would dangle.
 
@@ -1938,7 +1939,7 @@ class Transaction:
             Conflict: Naming the record and the removed root.
         """
         removed = set(self._removed_graphs().values())
-        pairs = self._session._dependents
+        pairs = self._session._dependent_records
         if not removed or not pairs:
             return
         for record, triples in sorted(self._collected.items()):
@@ -2119,7 +2120,7 @@ async def open_session(
     listings: Listings | None = None,
     keys: Sequence[AggregateKey] = (),
     guards: WriteGuard | None = None,
-    dependents: Dependents = (),
+    dependent_records: DependentRecords = (),
     refused_types: frozenset[URIRef] = frozenset(),
     allowed_types: frozenset[URIRef] | None = None,
     record_activities: bool = True,
@@ -2134,7 +2135,7 @@ async def open_session(
 
     ``keys`` are the keys across aggregates the commits enforce (``schema_structure.aggregate_keys``
     of the schema). With none, no key is enforced: a consumer opening sessions itself passes them.
-    ``guards`` vet each add and replace (none: nothing is checked). ``dependents`` are the
+    ``guards`` vet each add and replace (none: nothing is checked). ``dependent_records`` are the
     ``(class IRI, predicate)`` pairs whose records a remove drops with the aggregate they point at
     (none: a remove drops only the aggregate). A root typed with one of ``refused_types``, or with
     none of ``allowed_types`` when that is set, is refused (app-level-data PD-6).
@@ -2159,7 +2160,7 @@ async def open_session(
         listings=listings,
         keys=keys,
         guards=guards,
-        dependents=dependents,
+        dependent_records=dependent_records,
         refused_types=refused_types,
         allowed_types=allowed_types,
         record_activities=record_activities,

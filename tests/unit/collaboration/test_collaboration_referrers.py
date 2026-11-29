@@ -190,10 +190,10 @@ async def test_a_link_is_dropped_only_for_the_class_a_dependent_pair_names():
     book = URIRef(view.get_uri(view.get_class("Book"), expand=True))
     note = URIRef(view.get_uri(view.get_class("Note"), expand=True))
     shelf = URIRef(view.get_uri(view.get_slot("shelf"), expand=True))
-    async with fake_session(tenant_iri=TENANT, dependents=[(book, shelf)]) as dropping:
+    async with fake_session(tenant_iri=TENANT, dependent_records=[(book, shelf)]) as dropping:
         await put_book(dropping, B1, shelf=S1)
         assert await dropping.referrer_rows(S1) == [], "a book's shelf"
-    async with fake_session(tenant_iri=TENANT, dependents=[(note, shelf)]) as other:
+    async with fake_session(tenant_iri=TENANT, dependent_records=[(note, shelf)]) as other:
         await put_book(other, B1, shelf=S1)
         kept = await other.referrer_rows(S1)
     assert [r.referrer for r in kept] == [B1], "the same predicate on another class still counts"

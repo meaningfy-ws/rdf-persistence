@@ -179,7 +179,7 @@ async def remove_with_dependent(rec: Recorder) -> None:
         (URIRef(C1), v.HAS_TARGET, URIRef(author)),
     ]
     async with ref.opened(
-        rec.store, StubRefusal(), dependents=((v.ANNOTATION, v.HAS_TARGET),)
+        rec.store, StubRefusal(), dependent_records=((v.ANNOTATION, v.HAS_TARGET),)
     ) as s:
         version = await s.add_graph(author, ref.author(author))
         await s.add_graph(C1, comment)

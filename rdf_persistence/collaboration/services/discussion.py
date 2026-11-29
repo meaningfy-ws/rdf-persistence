@@ -35,7 +35,7 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.mapper import Mapper
-from rdf_persistence.persistence.services.referrers import Dependents
+from rdf_persistence.persistence.services.referrers import DependentRecords
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.services.provenance import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
@@ -48,7 +48,7 @@ from rdf_persistence.schema.services.schema_structure import (
 COMMENT = "Comment"
 
 
-def dependents(view: SchemaView) -> Dependents:
+def dependent_records(view: SchemaView) -> DependentRecords:
     """The ``(class, link)`` pair a remove drops with the aggregate it points at: a comment's target.
 
     None for a schema that does not import the discussion module.
