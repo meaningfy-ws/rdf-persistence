@@ -355,3 +355,54 @@ file imports helpers from `test_assignee_release_service.py`, which
 `tests/unit/tooling/test_no_cross_test_imports.py` refuses, so `make check-all` would be red. The
 sort keeps a test that alone covers an error-matrix row or a scenario and deletes the rest; shared
 helpers move into a non-test module beside `assignees_world.py`.
+
+### D-15
+
+**Accepted review findings** (PR #512; four lenses, none labelled Critical). The lead re-labels
+five to Critical, each because it leaves a decision or a spec scenario of this change unmet, which
+the checker would send to the developer:
+
+- **F-1** (L1 W1, L4 W3; `api/entrypoints/kit.py`, `release_assignees_everywhere`): the listing
+  `tenancy.tenants()` is outside the catch, so a store failure there stops the start-up, against
+  D-3 "never raises". Fix: guard it too (ERROR, step `release-assignees-at-start-up`, no tenant,
+  return); a test with the listing failing.
+- **F-2** (L2 W1; `tests/unit/api/test_assignee_release.py`, the lifespan test): the scenario "a
+  role dropped by a migration" is proven only with `migrate_shared` patched, and nothing pins that
+  the release comes after `migrate_tenants`. Fix: one test that starts the toy service with a
+  system-database chain carrying `grant_roles` and sees the stale assignee released, with the
+  release after the tenants' migration.
+- **F-3** (L2 W2; `tests/unit/collaboration/test_assignee_release_service.py`): four of D-4's "left"
+  refusals (`Forbidden`, `InvalidIri`, `StoredDataInvalid`, `RuleRefusal`) have no test, nor an
+  error outside the table that must propagate. Fix: one row each in the refusals table, and a
+  negative row.
+- **F-4** (L2 W3; same file, the conflict test): "a root that keeps conflicting" does not assert
+  that the next root (b2) is still released. Fix: seed b1 and b2, assert b2 released.
+- **F-5** (L2 W4; `docs/modules/ROOT/pages/howto/observability.adoc`, *Internal spans*): the span
+  `rp.assignees.release` the `rp-observability` delta requires is missing. Fix: one row.
+
+Under the floor (not fixed; each could be a follow-up):
+
+- L1 W2: the start-up skip of a set-aside tenant logs nothing (D-3 decided the skip; RISK-3).
+- L1 S3: the two kit ERROR records carry `exc_info`; only non-refusals reach them (D-4 catches
+  refusals per root).
+- L1 S4, L3 S5, L4 S7: `_replaced` takes positional tuples (D-8's shape; a NamedTuple is refused by
+  the model guard, D-13).
+- L3 W1, L4 S9: `Assignments` is built in two places, the kit and `Collaboration` (D-2 decided the
+  kit builds it directly); the `noqa: PLR0913` reason on `Assignments.__init__` names only
+  `Collaboration`.
+- L3 W2, L4 W4: the kit's two catch-and-log blocks repeat each other; the tenant selection could be
+  a `Tenancy` method.
+- L3 S3, L4 S8: `with_root_values` could live beside `Triple` in `core/domain/sparql.py`.
+- L3 S4: `workflow_of` reads a `None` registry as "not under a workflow" (the callers' old
+  behaviour).
+- L3 S6, L4 W1: the left-root span marking repeats three lines of `traced`; a shared
+  `mark_failed` in `telemetry.py`.
+- L4 W2: the kit tests `get_class("Assignment")` with a literal beside `ASSIGNMENT_CLASS`.
+- L4 S5: the `KeyConflict` clause could join `_ROOT_REFUSALS` before `except Conflict`.
+- L4 S6: `first_left` and `left` hold an `error.type`, not an IRI.
+- L2 S5: the store-gone scenario through `kit.set_grants` is proven in pieces (the kit with a
+  patched release, the service with a real `DatabaseGone`).
+- L2 S6: the CHANGELOG omits internal signature changes (`migrate_shared`, `migrate_database`,
+  `Assignments.__init__`, two vocabulary constants).
+- L2 S7: the T14 test branches on `queried` in one body.
+- `Refused` (a `Conflict` subclass) is retried once; a release never removes a root.
