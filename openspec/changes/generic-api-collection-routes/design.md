@@ -465,12 +465,13 @@ Taken by the lead during delivery (R-0007), shown to the developer at the end.
   in the settings schema, which it does not scan). Fixed in task 1.1's brief: a field whose
   annotation does not admit `None` counts as required, in `_flag_lines` and `_required_lines`, with
   a positive and a negative case.
-- **D-6 The cascade's in-use and service-written tests use schema copies.** The *Cascade* worked
-  example's shelf naming author `a1` cannot be stored: a shelf's members are checked against its
-  `member_class`. Task 1.6 proves the in-use refusal on a copy of the toy where `Book` refuses
-  deletion while referenced (`b2.sequel_of = b1`, both on the shelf, an outside book referring), and
-  the service-written refusal on a copy where a shelf of `Author`s holds one and `Author` is
-  `rp_writes: service`. The behaviour is PD-7's; only the fixture differs from the example.
+- **D-6 One-class shelves in the cascade's tests.** A shelf's members are all of its one
+  `member_class`, so no shelf names a book and an author. The in-use refusal is proven on the toy
+  with a shelf of `Author`s naming `a1` (`member_class="Author"`), and, for "held only by another
+  member", on a copy of the toy where `Book` refuses deletion while referenced (`b8.sequel_of =
+  b7`, both on the shelf); the service-written refusal on a copy where `Author` is
+  `rp_writes: service` and a shelf of authors holds one. The behaviour is PD-7's; only the fixture
+  differs from the worked example.
 - **D-8 Two cascade scenarios reworded (developer, 2026-11-29).** A shelf's members are all of its
   one `member_class`, so no shelf can name a book and an author. The spec scenario "a member the
   service writes" now names a shelf whose members are of a service-written class; the feature
@@ -482,6 +483,45 @@ Taken by the lead during delivery (R-0007), shown to the developer at the end.
   was stopped at the background limit while waiting behind another worktree's run. Its narrow
   checks (33 passed), the red-first run and the lead's `make check-quality` stand; the tests run in
   the stage's `make check-all` (P-0049).
+
+### Stage 1 challenge: accepted findings and the floor
+
+Review set (D-3): one L2+L3 pass (`result: stage=1 role=reviewer lens=L2+L3 findings=6
+accepted=3`), the adversarial tester on 1.4 and 1.6 (`result: stage=1 role=tester tests=22
+failed-first=0 findings=0 accepted=0`).
+
+- **D-9 One full-gates run for stage 1, after the fix pass.** The first `make check-all` on
+  `172cdba6` passed its static half (`check-quality`, `check-spec-docs`, `check-generated`) and was
+  stopped while its tests still waited in the shared queue behind another session; the review had
+  already found a Critical. The fix pass goes first, then `make check-all` and
+  `make test-containers` once on the PR's head (P-0049).
+- **D-10 (L2-1, Critical) The cascade checks the route's class.** `_remove_with_members` never
+  checked that the aggregate at the IRI is of the route's class: with a policy template that does
+  not put the path in the IRI, `DELETE …/shelves/<id of another collection class>?cascade=members`
+  would delete a collection of a class the route does not serve (perhaps one with no DELETE at
+  all); under such a template a book's id answered 400 (`delete_cascade`'s "not a reference
+  collection") instead of the plain delete's 404. Fix: `_require_stored` first; the test runs a
+  cascade on an id of another class under the toy's policy and under `{tenant}/{id}` (red there
+  before the fix): 404, nothing deleted.
+- **D-11 (L2-2, re-labelled Critical) D-5 counts a factory default as optional.** A field the
+  generator writes with a `default_factory` for a `default_instance` slot (`pydantic_split.py`)
+  refuses `None` but is not required; D-5's rule reports it as required, a false failure in a public
+  testkit check consumers run. Re-labelled from Warning: this stage introduced the regression in
+  our library's public surface. Fix: a field with a default factory is not required; add that case.
+- **Tester sort (fix pass).** No test failed first. Kept, as each alone covers an error-matrix row:
+  the referrers 404 for a caller who sees nothing; the cascade's 404/403 split on the collection;
+  the cascade over `max_roots` (413, nothing deleted); the cascade is not deep. The others are
+  deleted: each repeats an equivalence class an existing test proves.
+- Under the floor (not fixed in this stage):
+  - L2-3 (Warning) the stage-1 spec scenarios are proven at the unit tier and again in the feature
+    files: the PLAN's test design asked for both; left as planned.
+  - L2-4 (Warning) tests repeating a lower tier (`test_page_request.py` range cases,
+    `test_referrers_route.py` `absent`/`sort`/`limit=0`, `test_referrer_page.py`, the tenant-root
+    construction case in `test_cascade_delete_route.py`): left; the PLAN named them.
+  - L3-5 (Warning) DEC-13's service-written check sits in the router, so a Python call to
+    `delete_cascade` deletes service-written members, and the router's member set is the readable
+    one: a design change to PD-7, the developer's to decide; raised in the hand-over note.
+  - L2-6 (Suggestion) D-6's wording: reworded above.
 
 ## Open Questions
 

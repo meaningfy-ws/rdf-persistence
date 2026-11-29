@@ -7,7 +7,7 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
 
 ## 1. Stage 1: typed paging and heads, referrers, cascade delete (PR 1: #494, #486, #488)
 
-- [ ] 1.1 Models (PD-1). Lead: the `ListRequest`, `AggregateHead` and `ReferrerPage` edits, then
+- [x] 1.1 Models (PD-1). Lead: the `ListRequest`, `AggregateHead` and `ReferrerPage` edits, then
   `make generate`. Builder, unit first, `tests/unit/api/test_referrer_page.py`: a `ReferrerPage`
   without `hidden_count` fails validation; `AggregateHead(head_iri=…, head_types=[…])` without
   `head_version` fails; `ListRequest()` has `limit == 50`, `offset == 0` typed `int`. Then the
@@ -15,7 +15,7 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   its check. Lead: `make refresh-snapshot`, `make refresh-surface` and `make refresh-served-golden`
   for #494's required slots and `ReferrerPage`, reading each diff (RISK-10). Accept: the tests
   pass; `make check-generated` clean (lead).
-- [ ] 1.2 Clean-up (PD-2, PD-3, PD-5), after 1.1. Layer: services and entrypoints. Unit first:
+- [x] 1.2 Clean-up (PD-2, PD-3, PD-5), after 1.1. Layer: services and entrypoints. Unit first:
   `tests/unit/persistence/test_page_request.py` — one parametrized table: no params → 50, 0;
   `limit=2&offset=4` → 2, 4; refused with `BadQuery` carrying the given text: `label=x`, `label~=x`,
   `absent=label`, `sort=label`; out of range `limit=0`, `limit=201`, `offset=-1` → the listings'
@@ -26,11 +26,11 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   `test_listing.py`, `test_collection_members_route.py`, the tenants listing and
   `test_session_heads.py` pass unchanged; `grep -rnE "cast\(int, request|cast\(str, member|head_types or \[\]|h\.head_iri and|assert
   (paging|request)\.(limit|offset)" rdf_persistence/` finds nothing.
-- [ ] 1.3 Head check (PD-4), after 1.2. Entrypoints. Unit first, in
+- [x] 1.3 Head check (PD-4), after 1.2. Entrypoints. Unit first, in
   `tests/unit/api/test_collection_members_route.py`: the existing "an `id` under `shelves` holding a
   book answers 404" passes through `_require_stored`. Then `DocumentApi._require_stored`, used by
   `members`. Accept: the members tests pass unchanged.
-- [ ] 1.4 Referrers handler and registration (PD-6), after 1.3. Entrypoints. Unit first, on the toy
+- [x] 1.4 Referrers handler and registration (PD-6), after 1.3. Entrypoints. Unit first, on the toy
   service and the fakes, `tests/unit/api/test_referrers_route.py`, fixture = design.md's referrers
   example (author `a1`, books b1–b3, Bob without `read` on b2): one test per spec scenario of "The
   router serves an aggregate's referrers" except the contract one; plus a book under `authors` →
@@ -40,7 +40,7 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   does). Then `DocumentApi.referrers`, `REFERRERS_REFUSAL`, `AggregateOpenApi.referrers` (a route is registered only
   through its `RouteDocs.add_to`; its contract test is 1.5's) and the registration. Accept: the
   tests pass.
-- [ ] 1.5 OpenAPI, stage 1 (PD-8), after 1.4 and 1.6 (the `cascade` parameter). Unit first,
+- [x] 1.5 OpenAPI, stage 1 (PD-8), after 1.4 and 1.6 (the `cascade` parameter). Unit first,
   `tests/unit/api/test_openapi.py`: every aggregate class has `…/{aggregate_id}/referrers` with
   `limit`, `offset` and a `ReferrerPage` answer (spec: the contract shows the route); the delete of
   `shelves` and `book-collections` has `cascade` with enum `[members]` and 400, 413 and 409
@@ -48,7 +48,7 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   (`AggregateOpenApi.referrers` exists from 1.4; fix it here if its test fails). Lead: `make refresh-served-golden`, reads the diff (only the new
   operations, the parameter and `ReferrerPage`). Accept: the tests pass; `test_contract.py` passes;
   `make typecheck-openapi-ts` passes.
-- [ ] 1.6 Cascade (PD-7), after 1.3, in parallel with 1.4. Entrypoints. Unit first,
+- [x] 1.6 Cascade (PD-7), after 1.3, in parallel with 1.4. Entrypoints. Unit first,
   `tests/unit/api/test_cascade_delete_route.py`, fixture = design.md's cascade example: one test per
   spec scenario of "A collection is deleted with its members on request"; plus `cascade` on
   `books` → 400; `cascade` twice → 400; `cascade=members` without `If-Match` → 428 and nothing
@@ -60,14 +60,14 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   `DocumentApi` built without `cascades` still serves its routes. Then `cascade_of`,
   `DocumentApi(…, cascades=False)`, the service-written check and the branch in `remove`. Accept: the tests pass, and
   `test_delete_in_use.py` and `test_dependent_delete_route.py` pass unchanged.
-- [ ] 1.7 Integration on Fuseki, after 1.6, `tests/integration/api/test_router.py`: Bob reads
+- [x] 1.7 Integration on Fuseki, after 1.6, `tests/integration/api/test_router.py`: Bob reads
   `a1`'s referrers (b2 hidden, `hidden_count 1`); a cascade refused `in-use` leaves the shelf, the
   author and the book as they were (graphs compared). Accept: `make test-containers` passes them.
-- [ ] 1.8 Features, after 1.5: copy `features/aggregate_referrers.feature` and
+- [x] 1.8 Features, after 1.5: copy `features/aggregate_referrers.feature` and
   `features/collection_cascade.feature` of this change verbatim to `tests/feature/`, steps in
   `tests/feature/test_aggregate_referrers.py` and `tests/feature/test_collection_cascade.py`.
   Accept: every scenario passes; each names its spec scenario.
-- [ ] 1.9 Docs (PD-9: `howto/reverse-references.adoc`, `howto/reference-collections.adoc`,
+- [x] 1.9 Docs (PD-9: `howto/reverse-references.adoc`, `howto/reference-collections.adoc`,
   `reference/http-api.adoc`, `user-manual/serve.adoc`), in parallel with 1.4–1.8. Accept: `make check-docs` passes.
 - [ ] 1.10 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
   tester on 1.4 and 1.6), the fix pass, the PR into `develop`.
