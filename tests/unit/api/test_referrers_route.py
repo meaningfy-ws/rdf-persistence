@@ -18,7 +18,7 @@ from rdf_persistence.schema.services import vocabulary as v
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy import graph_of
 from tests.toy_service import DUNE_BODY, ToyService, assert_problem, principal_of
-from tests.unit.api.test_collection_members_route import (  # noqa: F401  (fixture)
+from tests.unit.api.collection_members_library import (  # noqa: F401  (fixture)
     service_written_schema,
 )
 from tests.unit.collaboration.collaboration_data import annotation

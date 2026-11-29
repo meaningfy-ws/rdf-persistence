@@ -596,7 +596,13 @@ def component_roots(kit: ServiceKit) -> list[str]:
     classes = [*kit.documents.aggregates.values(), kit.documents.tenant_root]
     refusing = [InUseProblem.__name__] if refusing_classes(kit.view) else []
     collecting = [MemberPage.__name__] if collection_classes(kit.view) else []
-    return [*(cls.name for cls in classes), *TOOLKIT_BODIES, *refusing, *collecting]
+    return [
+        *(cls.name for cls in classes),
+        *TOOLKIT_BODIES,
+        *refusing,
+        *collecting,
+        ReferrerPage.__name__,
+    ]
 
 
 def _target_in(raw: dict[str, JsonSchema], pointer: str) -> JsonSchema:
