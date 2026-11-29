@@ -10,7 +10,6 @@ fixture directly. Needs Docker and the extra ``rdf-persistence[testkit]``.
 
 import socket
 import subprocess
-import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -40,6 +39,7 @@ from rdf_persistence.testkit.markers import (
     containers_for,
     register_markers,
 )
+from rdf_persistence.testkit.reaper import reap, stack_name
 from rdf_persistence.testkit.zitadel import provision_project
 
 COMPOSE_DIR = Path(__file__).parent
@@ -91,8 +91,9 @@ def _free_port() -> int:
 
 @pytest.fixture(scope="session")
 def _compose_project() -> Iterator[None]:
-    """Give this session its own compose project, so parallel runs never share containers."""
-    with environment(COMPOSE_PROJECT_NAME=f"rp-test-{uuid.uuid4().hex[:8]}"):
+    """Give this session its own compose project, after removing the stacks of dead runs."""
+    reap()
+    with environment(COMPOSE_PROJECT_NAME=stack_name()):
         yield
 
 

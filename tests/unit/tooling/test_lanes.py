@@ -110,7 +110,10 @@ def test_every_parallel_lane_distributes_by_group(lane: str) -> None:
 def test_a_lane_that_names_workers_is_in_the_parallel_list() -> None:
     named = [lane for lane in LANES if WORKERS.search(expanded("\n".join(recipe_of(lane))))]
 
-    assert sorted(named) == sorted(PARALLEL_LANES), "a lane runs in parallel but is not checked"
+    # test-containers fixes its own count, CONTAINERS_N (test-queue-core-slots D-7), checked with the slots below.
+    assert sorted(named) == sorted([*PARALLEL_LANES, "test-containers"]), (
+        "a lane runs in parallel but is not checked"
+    )
 
 
 def test_the_test_target_runs_the_three_lanes() -> None:
@@ -393,6 +396,50 @@ def test_without_ci_the_queue_runs_pytest_and_the_workers_are_left_to_it() -> No
     printed = make_prints("[$(PYTEST_N)] [$(PYTEST)] [$(PARALLEL)]")
 
     assert printed == f"[] [{QUEUED_PYTEST}] [-n @workers --dist loadgroup]", printed
+
+
+def test_the_queue_slots_follow_the_worker_count_and_the_container_lane_fixes_its_own() -> None:
+    """test-queue-core-slots PD-8 (TC-9): the exports feed the queue; the recipe prefixes stay as they are."""
+    non_ci = MAKEFILE.split("else\n", 1)[1].split("endif", 1)[0]
+    ci = MAKEFILE.split("ifdef CI\n", 1)[1].split("else\n", 1)[0]
+
+    assert "export TEST_QUEUE_SLOTS = " in non_ci, "without CI the slots follow PYTEST_N"
+    assert "TEST_QUEUE_SLOTS" not in ci, "CI runs no queue, so it exports no slots"
+    assert (
+        "test-containers: export TEST_QUEUE_SLOTS = $(CONTAINERS_MIN)-$(CONTAINERS_MAX)\n"
+        in MAKEFILE
+    ), "the container lane asks the queue for a range"
+    assert "test-containers: export PYTEST_WORKER_MB = 3072\n" in MAKEFILE, "a stack per worker"
+    assert "test-containers: export TEST_QUEUE_MB = 3072\n" in MAKEFILE, "3072 MB reserved"
+    recipe = recipe_of("test-containers")
+    assert any(QUEUE_PREFIX in line for line in recipe), (
+        "the container recipe keeps its queue prefix"
+    )
+    assert any("-n $(CONTAINERS_WORKERS) --dist loadgroup" in line for line in recipe), (
+        "the lane runs on workers"
+    )
+
+
+@pytest.mark.parametrize(
+    ("env", "printed"),
+    [
+        ({}, "2-6 @workers"),
+        ({"CONTAINERS_N": "3"}, "3-3 @workers"),
+        ({"CONTAINERS_N": "3", "CI": "1"}, "3-3 3"),
+        ({"CI": "1"}, "2-6 2"),
+    ],
+)
+def test_the_container_lane_asks_for_two_to_six_workers_or_the_fixed_count(env, printed) -> None:
+    """test-queue-core-slots D-12: ``CONTAINERS_N`` fixes the range; CI runs the minimum, unqueued."""
+    text = "$(CONTAINERS_MIN)-$(CONTAINERS_MAX) $(CONTAINERS_WORKERS)"
+
+    assert make_prints(text, **env) == printed, f"the container knobs for {env}"
+
+
+def test_a_run_without_workers_holds_one_slot() -> None:
+    """test-queue-core-slots D-9 (F-1): ``PYTEST_N=0`` is no xdist, and the queue refuses 0 slots."""
+    assert make_prints("$(TEST_QUEUE_SLOTS)", PYTEST_N="0") == "1"
+    assert make_prints("$(TEST_QUEUE_SLOTS)", PYTEST_N="3") == "3"
 
 
 def test_on_ci_pytest_runs_unqueued_with_the_workers_counted_by_make() -> None:

@@ -149,28 +149,54 @@ _What does the runner do to my test, and what do I do about a test that breaks o
 
 _Several agent sessions share one machine: how do their test runs avoid slowing each other down?_
 
-Four mechanisms, from `agent-test-control`:
+The mechanisms, from `agent-test-control` and the changes after it:
 
-* *One heavy run at a time.* Every parallel lane (`make test-unit`, `test-unit-ci`,
+* *Runs share the machine's core slots.* Every parallel lane (`make test-unit`, `test-unit-ci`,
   `test-feature`, `test-generator`, `test-fast`, `test-durations`, `profile-tests`), plus
-  `make test-containers` and `make test-seed`, runs pytest through `rdf_persistence/testkit/run_queue.py`. That module
-  holds one lock per user, shared by every repository that user runs on the machine
-  (`~/.cache/meaningfy/pytest.lock`). The seed's clean, run and swap are one queued run
-  (`python -m rdf_persistence.testkit.selection_data seed -- pytest ...`), so another session never sees a half-seeded
-  worktree. A run that finds the lock taken prints `waiting for the test queue: <folder> <target> <pid> <time>`
-  once, where the time is when the holder started. When it starts it prints
-  `test queue: waited <N>s`. The kernel frees the lock when the run ends, however it ends, so a
-  killed run leaves nothing to clean up. There is no maximum wait. A run held far longer than its
-  line in the xref:develop/index.adoc#how-long-the-checks-take[durations table] is stuck: a builder
-  reports the waiting line to the lead, and the lead kills that pid. `TEST_QUEUE=<path>` moves the
-  lock and `TEST_QUEUE=off` skips it. CI (`CI` set) does not queue. `make check-all` queues lane by
-  lane, so another session's lane may run between two of its lanes. A builder meets the queue only
-  when `make test-changed` falls back to `make test-fast`.
-* *Workers from cores and memory.* A queued lane passes `-n @workers`, and the queue replaces it
-  when the run leaves the queue: the cores minus 3 (on more than 6 cores), capped by the available
-  memory divided by `PYTEST_WORKER_MB` (default 1536), at least 1. It prints
-  `test queue: <N> workers (<cores> cores, <MB> MB available)`. `PYTEST_N=<n>` fixes the count for
+  `make test-containers` and `make test-seed`, runs pytest through
+  `rdf_persistence/testkit/run_queue.py`. That module shares the machine's slots among every
+  repository one user runs on it. There are as many slots as cores minus 3 (17 on 20 cores; the
+  cores themselves on 6 or fewer), kept as files under `~/.cache/meaningfy/cores/`. `TEST_QUEUE_SLOTS`
+  sets how many a run holds, `TEST_QUEUE_MB` how much memory it reserves for the others to see, and
+  `TEST_QUEUE_CORES` overrides the core count.
+  ** An elastic run (`-n @workers`) takes the free slots except two, which it always leaves free. It
+     starts once it holds at least 4 slots (the slots less two, at least 1, on a small machine) and
+     the memory for as many workers, or as soon as no other run holds a slot.
+  ** A fixed run takes `TEST_QUEUE_SLOTS` slots (the Makefile passes `PYTEST_N`), or 1.
+     A ranged run (`TEST_QUEUE_SLOTS=<min>-<max>` with `-n @workers`) takes up to `<max>` slots,
+     the reserved ones too, limited by the free slots and the memory, and starts once it holds
+     `<min>`, or when no other run holds a slot. `make test-containers` is ranged, 2 to 6 workers
+     (`CONTAINERS_MIN`, `CONTAINERS_MAX`), a stack each, about 3 GB for each: beside a wide lane it
+     starts at once on the two reserved slots, and on a quiet machine it takes up to 6.
+     `CONTAINERS_N=<n>` fixes the count.
+  ** A folder lock admits one heavy run per worktree folder: the seed and a lane in the same worktree wait
+     for each other. The seed's clean, run and swap are one queued run
+     (`python -m rdf_persistence.testkit.selection_data seed -- pytest ...`), so another session
+     never sees a half-seeded worktree.
+  ** A run that cannot start holds nothing while it waits and retries every second. It prints
+     `waiting for the test queue: <folder> <target> <pid> <time>` once, naming a holder and when it
+     started, and `test queue: waited <N>s` when it starts. Slots are released when the run ends,
+     however it ends (the kernel frees a dead run's locks), so a killed run leaves nothing to
+     clean up. There is no maximum wait. A run held far longer than its line in the
+     xref:develop/index.adoc#how-long-the-checks-take[durations table] is stuck: a builder reports
+     the waiting line to the lead, and the lead kills that pid.
+  ** The earlier `pytest.lock` is no longer taken: a checkout of the earlier version does not wait
+     for this one, so update old checkouts.
+  ** `TEST_QUEUE=<path>` moves the queue (the slots sit in `cores/` beside that file) and
+     `TEST_QUEUE=off` skips it. CI (`CI` set) does not queue. `make check-all` queues lane by lane,
+     so another session's lane may run between two of its lanes. A builder meets the queue only
+     when `make test-changed` falls back to `make test-fast`.
+* *Workers from slots and memory.* A queued lane passes `-n @workers`, and the queue replaces it
+  when the run leaves the queue by the number of slots the run holds, capped by the available
+  memory, less the memory other runs reserved with `TEST_QUEUE_MB`, divided by `PYTEST_WORKER_MB`
+  (default 1536), at least 1. It prints
+  `test queue: <N> workers (<cores> cores, <free> free, <MB> MB available)`, or
+  `memory unknown)` without `/proc/meminfo`. `PYTEST_N=<n>` fixes the count for
   the queued lanes; it does not apply to `make test-changed`.
+* *Container stacks are named and reaped.* A container session names its stack
+  `rp-test-<boot>-<ns>-<pid>-<hex4>` (`boot` is this boot's id, `ns` the PID namespace) and, before its first container, removes the stacks of the
+  same boot and PID namespace whose creator is dead (`rdf_persistence/testkit/reaper.py`). A Docker
+  failure prints a warning and the removal is skipped.
 * *Only the tests a change reaches.* `make test-changed` runs without the queue, on at most
   `PYTEST_CHANGED_N` workers (default 4); a value that is not a positive integer exits 2. It never
   syncs the environment (`UV_NO_SYNC`, which its `make test-fast` fallback inherits), and it prints

@@ -57,6 +57,7 @@ from rdf_persistence import (
     Prohibition,
     Referrer,
     ReferrerList,
+    ReferrerPage,
     RegistryEntry,
     RegistryKind,
     RoleDefinition,
