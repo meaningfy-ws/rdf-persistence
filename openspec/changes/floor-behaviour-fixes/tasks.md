@@ -12,19 +12,19 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
   added in the same commit" (fails today with `InUse`), and "a typed root added in the same
   commit" if no existing test holds it. Then `referrers._types_of`. Accept: both pass; the
   existing referrer tests pass unchanged.
-- [ ] 1.2 252-d and 252-g3 (PD-2, PD-3). Layers: api/services, collaboration/services,
+- [x] 1.2 252-d and 252-g3 (PD-2, PD-3). Layers: api/services, collaboration/services,
   persistence/services. Unit first: a positional `readable` to `Aggregates.remove` raises
   `TypeError` (`tests/unit/api/test_iri_policy_adversarial.py`); "the message agrees in number"
   (`tests/unit/collaboration/test_referenced_removals.py`, one root and two roots); the veiled text
   for one and for several roots (`tests/unit/persistence/test_session_referenced_removal_dependents.py`).
   Then the signature and both texts; a CHANGELOG `[Unreleased]` `### ⚠ BREAKING` line for 252-d
   and a `### Changed` line for the texts. Accept: the tests pass; `router.py`'s call is unchanged.
-- [ ] 1.3 189-n and 189-o (PD-4, PD-5). Layer: generator checks. Unit first in
+- [x] 1.3 189-n and 189-o (PD-4, PD-5). Layer: generator checks. Unit first in
   `tests/generator/unit/test_boundary_check.py`: the theme failure contains `a technical target`;
   a target with technical modules `m1`, `m2` beside a domain one names `m1, m2`. Then
   `boundary.py`. Accept: both pass; `docs/.../user-manual/generate.adoc:369`'s sample still
   matches (one module).
-- [ ] 1.4 192-a (PD-6). Layer: generator checks and `steps.py`. Unit first in
+- [x] 1.4 192-a (PD-6). Layer: generator checks and `steps.py`. Unit first in
   `tests/generator/unit/test_python_package_rule.py`: spec scenario "a package whose target does
   not generate the module" (`rp_access` naming `FILES_PACKAGE`), asserting the exact text
   `rp_access names python_package <FILES_PACKAGE>, whose target rp_files.yaml does not generate it`
@@ -35,14 +35,14 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
   `tests/generator/unit/test_ext_pydantic_split.py:992` gains a `generated_by` that fails if
   called. Then the check and `steps._generated_by`. Lead: time `make generate` before and after (RISK-3), in the PR. Accept:
   the tests pass; `make check-generated` clean (the toolkit's own targets all pass E-2).
-- [ ] 1.5 W-1, W-2 (PD-7). Layer: api/entrypoints. Unit first in `tests/unit/api/test_openapi.py`:
+- [x] 1.5 W-1, W-2 (PD-7). Layer: api/entrypoints. Unit first in `tests/unit/api/test_openapi.py`:
   the five new rp-service-api scenarios (equal `Status` starts and is listed once; different
   bodies raise naming `Status` and the second class; a `$defs` entry named like an aggregate class
   with another body raises; two distinct classes named `HeldKeyProblem` raise; a class named
   `HTTPValidationError` raises), with test-only `Problem` subclasses. Then `_refusal_components`.
   Docs: `architecture/api.adoc` and `user-manual/access.adoc` per PD-7. Accept: the tests and the
   existing TC-3, TC-3b pass; `make check-docs` passes.
-- [ ] 1.6 W-3, W-4, W-5, S-1, S-2, S-3, S-5, S-6 (PD-8 to PD-11). Layers: api/entrypoints and
+- [x] 1.6 W-3, W-4, W-5, S-1, S-2, S-3, S-5, S-6 (PD-8 to PD-11). Layers: api/entrypoints and
   tests. Tests first: W-5's parametrisation over every aggregate (`test_openapi.py`); W-3's
   refused body against the unwidened document (`tests/unit/api/test_contract.py`, expected not to
   conform); S-6's refused replace of an `Author` (`test_contract.py`, with `always_held` in
@@ -113,7 +113,7 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8
 
 1.1 to 1.6 are independent (parallel builders, disjoint files except the CHANGELOG, which the lead
 merges). 2.1 and 2.2 before 2.3 (same file); 2.5 before 2.6.
