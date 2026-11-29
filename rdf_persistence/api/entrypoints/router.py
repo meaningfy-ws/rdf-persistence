@@ -32,6 +32,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     LabelUpdate,
     MemberPage,
+    ReferrerPage,
     TenantCreate,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -82,6 +83,9 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import Tenan
 log = logging.getLogger(__name__)
 
 CONTEXT_ROUTE = "context"
+REFERRERS_REFUSAL = (
+    "the referrers of an aggregate are listed by IRI and slot; only limit and offset are taken"
+)
 
 
 def _last_segment(path_or_iri: str) -> str:
@@ -242,6 +246,34 @@ class DocumentApi:
             hidden_count=listed.hidden_count or 0,
         )
         return page_response(self._kit.context_url, page, media_type)
+
+    async def referrers(
+        self, request: Request, caller: VerifiedCaller, checked: Authorised
+    ) -> Response:
+        """One page of the aggregates that refer to the one ``checked`` names (PD-6).
+
+        The referrers, their order and ``hidden_count`` are ``Collaboration.referrers``'s own (DEC-5);
+        ``total`` counts those listed, and both are taken before the page is cut. The answer is JSON.
+
+        Raises:
+            BadQuery: The query string is not ``limit`` and ``offset`` in range.
+            NotFound: No aggregate of the route's class is stored at the IRI.
+        """
+        paging = page_request(request.query_params.multi_items(), REFERRERS_REFUSAL)
+        tenant, iri = checked.caller_access.tenant, checked.checked_target
+        async with self._kit.session(tenant, caller.principal) as session:
+            await self._require_stored(session, iri)
+        async with self._kit.collaboration(checked) as collaboration:
+            listed = await collaboration.referrers(iri)
+        items = listed.referrers or []
+        page = ReferrerPage(
+            referrers=items[paging.offset : paging.offset + paging.limit],
+            total=len(items),
+            limit=paging.limit,
+            offset=paging.offset,
+            hidden_count=listed.hidden_count,
+        )
+        return model_response(page)
 
     async def _require_stored(self, session: Session, iri: str) -> None:
         """The aggregate ``iri`` is stored and of the route's class or one derived from it (PD-4).
@@ -557,6 +589,13 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     ) -> Response:
         return await api.members(request, caller, checked)
 
+    async def referrers(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.referrers(request, caller, checked)
+
     async def replace(
         request: Request,
         caller: VerifiedCaller = as_caller,
@@ -577,6 +616,7 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     # a collection class lists its members, also one the consumer writes (PD-2, DEC-4)
     if cls.name in collection_classes(kit.view).values():
         docs.members().add_to(router, f"{member}/members", HTTPMethod.GET, members)
+    docs.referrers().add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):
         return

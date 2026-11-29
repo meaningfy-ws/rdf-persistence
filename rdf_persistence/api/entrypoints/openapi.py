@@ -50,6 +50,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     MemberPage,
     Problem,
     ProblemKind,
+    ReferrerPage,
     TenantCreate,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -545,6 +546,17 @@ class AggregateOpenApi:
             (HTTPStatus.OK, page),
             (*_READS, problems.BAD_QUERY),
             parameters=[deep, *_PAGING],
+        )
+
+    def referrers(self) -> RouteDocs:
+        """``GET …/{aggregate_id}/referrers``: a page of what refers to the aggregate (PD-8)."""
+        page = _success(_media(_ref(ReferrerPage.__name__), JSON))
+        return route_options(
+            f"List what refers to a {self._cls.name}",
+            self._tag,
+            (HTTPStatus.OK, page),
+            (*_READS, problems.BAD_QUERY),
+            parameters=_PAGING,
         )
 
     def replace(self) -> RouteDocs:
