@@ -336,3 +336,13 @@ record. So 1.3 also rewrites `ServiceKit.release_assignees` (D-2 steps 0-3), del
 T6, T9, T10, T13. Files added to 1.3: `api/entrypoints/kit.py`,
 `collaboration/services/collaboration.py`, `tests/unit/collaboration/test_private_transaction_pieces.py`.
 1.4 and 1.5 stay disjoint from it.
+
+### D-13
+
+**No `_Change` dataclass** (amends D-8). The repository's model guard
+(`tests/unit/testkit/test_model_guard.py`, P-0007) refuses a dataclass outside generated code; the
+seed after 1.2 failed on it. The change already has a model: the `Assignment` record. So
+`Assignments._store(iri, graph, version, record: Assignment)`; the caller builds the record with
+`activity_record`, and the written set is `assignees_of(graph, iri) | assigned_principals −
+released_principals` of the record. Four parameters: no `PLR0913` waiver. Made in task 1.3, which
+holds `assignments.py`.

@@ -9,7 +9,7 @@ import yaml
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from rdf_persistence import GrantSet
-from rdf_persistence.access.domain.generated.rp_access import Action, Grant
+from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment
 from rdf_persistence.collaboration.services.workflows import load_workflow
 from rdf_persistence.core.domain.media import JSON
@@ -159,14 +159,37 @@ def _replace_without_pia(run: Run) -> None:
     assert run.answer.status_code == 200, run.answer.text
 
 
-@when(parsers.parse("Ada lists the books assigned to {person}"))
-def _list_assigned(run: Run, person: str) -> None:
+@given(parsers.parse("{reader} may not read {book}"))
+def _may_not_read(run: Run, reader: str, book: str) -> None:
+    async def put() -> None:
+        async with run.toy.client() as http:
+            held = await http.get(f"{run.tenant_path}/grants", headers=run.headers)
+            body = GrantSet.model_validate(held.json())
+            ban = Prohibition(
+                assignee=run.person(reader),
+                target=graph_of(run.books[book]["iri"]),
+                action=Action.READ,
+            )
+            sent = await http.put(
+                f"{run.tenant_path}/grants",
+                content=GrantSet(
+                    grants=body.grants, prohibitions=[*(body.prohibitions or []), ban]
+                ).model_dump_json(exclude_none=True),
+                headers={**run.headers, "If-Match": held.headers["etag"], "Content-Type": JSON},
+            )
+            assert sent.status_code == 200, sent.text
+
+    asyncio.run(put())
+
+
+@when(parsers.parse("{caller} lists the books assigned to {person}"))
+def _list_assigned(run: Run, caller: str, person: str) -> None:
     async def send() -> httpx.Response:
         async with run.toy.client() as http:
             return await http.get(
                 f"{run.tenant_path}/books",
                 params={"assigned_to": run.person(person)},
-                headers={**run.headers, "Accept": JSON},
+                headers={**run.toy.bearer(caller.lower()), "Accept": JSON},
             )
 
     run.answer = asyncio.run(send())
