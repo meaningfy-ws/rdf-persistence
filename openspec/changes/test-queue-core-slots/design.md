@@ -163,3 +163,7 @@ the unit lane (`make test-unit`, `test-fast`).
   worktree, so builders run narrow and non-test checks only; the lead's full gates run the
   stage's tests once (`stage-loop.md` step 2). Serena is not used by builders: absolute worktree
   paths with Read, Grep and Edit.
+- **D-4 The reaper sits at `rdf_persistence/testkit/reaper.py`**, not under `containers/`
+  (builder finding, task 1.4): `containers/__init__.py` raises without `testcontainers`, which
+  the unit lane does not install (PD-16), so a stdlib helper there cannot be unit-tested.
+  `fixtures.py` imports it from its new place; PD-7's path changes accordingly.
