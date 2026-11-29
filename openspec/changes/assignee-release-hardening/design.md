@@ -59,16 +59,25 @@ own `try/except` goes. `Tenancy.set_grants`' docstring gains: "Releases no assig
 
 **`ServiceKit.release_assignees(tenant, caller)`** (DEC-4, DEC-9) keeps its signature:
 
+0. `self.view.get_class("Assignment") is None` (the schema does not import `rp_workflow`): return.
+   `kit.workflows` is never `None` (`Workflows.from_files(())`), so without this step
+   `_require_module` raises `LookupError` and D-1 logs an ERROR on every grants change.
 1. `record, _ = await self.tenancy.get(tenant)`; `record.state != active`: return (a `deleting`
    tenant reads for no one; the release would strip every assignee).
 2. `access = self.tenancy.caller_access(record)`.
 3. Open the tenant session as `_collaboration` does (`may_read` always true), build
    `Assignments(session, view=…, rules=…, mapper=…, caller=caller, access=access,
-   workflows=self.workflows)` directly, and `await assignments.release_unreadable(access)`.
+   workflows=self.workflows)` directly, and `await assignments.release_unreadable()`.
 
-`Collaboration.release_unreadable` is deleted. A new test pins the callers of
-`release_unreadable` in the package to `api/entrypoints/kit.py`, in
-`tests/unit/collaboration/test_private_transaction_pieces.py`'s manner (an `ast` walk).
+`Assignments.release_unreadable()` takes no argument: it tests every assignee against
+`self._access`, the whole record the kit built it with. No call anywhere takes an access record to
+release by; the `access` a `Collaboration` builds its `Assignments` with is the caller's own
+(`kit.collaboration`), and `Collaboration` no longer exposes the release.
+
+`Collaboration.release_unreadable` is deleted. T7, a test function of its own with its own
+defining file (`collaboration/services/assignments.py`, not that file's `DEFINED_IN`), pins the
+callers of `release_unreadable` in the package to `api/entrypoints/kit.py`, by the `ast` walk of
+`tests/unit/collaboration/test_private_transaction_pieces.py`.
 
 `Tenancy.caller_access(record: TenantAccess) -> CallerAccess` is `_access_of` renamed public;
 `visible_tenants` calls it.
@@ -95,9 +104,10 @@ own `try/except` goes. `Tenancy.set_grants`' docstring gains: "Releases no assig
 
 | Raised while reading or storing the root | Handling |
 |---|---|
-| `Conflict` or a subclass, first attempt | re-read and try again |
-| `Conflict` or a subclass, second attempt | WARNING, the root left |
-| `Forbidden`, `InvalidBody`, `StoredDataInvalid`, `RuleRefusal` | WARNING, the root left, no retry |
+| `Conflict` (a lost race), first attempt | re-read and try again |
+| `Conflict`, second attempt | WARNING, the root left |
+| `KeyConflict` (a `Conflict` subclass: another aggregate claims a key; no race, so no retry) | WARNING, the root left at once |
+| `Forbidden`, `InvalidBody`, pydantic `ValidationError` (a consumer validator's, passed through by `run_aggregate_validators`, `aggregate_validators.py` l.470-499), `InvalidIri` (`Session.replace_graph`'s `Raises`; `write_guards.py` l.331), `StoredDataInvalid`, `RuleRefusal` | WARNING, the root left, no retry |
 | `NotFound` | return: the root was deleted, nothing to release |
 | anything else (`DatabaseGone`, `StoreUnavailable`, `TenantBehind`, a bug) | propagates: the tenant's release stops |
 
@@ -108,7 +118,7 @@ it left the root.
 ### D-5
 
 **The span** (DEC-6). `release_unreadable` runs inside `traced("rp.assignees.release",
-LogContext(step="release-assignees", tenant_id=record.tenant))`. When one or more roots were left,
+LogContext(step="release-assignees", tenant_id=self._access.tenant))`. When one or more roots were left,
 it sets on the span, before leaving the block, `error.type` = that of the first root left and
 status `ERROR` (through `opentelemetry.trace.Status`, as `traced` does). An abort is marked by
 `traced` itself. No new `LogContext` slot, no model change.
@@ -128,8 +138,14 @@ not by code).
 change of the roles file and a restore release nothing, and `kit.release_assignees(tenant,
 caller)` finishes them; says both kit calls check no right, so authorise first (`administer` on
 the tenant). "Who may be named" adds the token-role case of DEC-11. `howto/workflow.adoc`: the
-re-add limit names `assignments` beside `transitions` (DEC-12); "Assign the work" states the race
-of DEC-8. `CHANGELOG.md`: the What Changes of the EPIC, the removal marked BREAKING.
+re-add limit names `assignments` beside `transitions` (DEC-12). In "Assign the work", the release
+paragraph and its first limit (l.427-437: "It runs after the route…", "a warning is logged",
+"Only that route releases. A migration that renames or drops a role, or a direct call to
+`Tenancy.set_grants`, releases nothing…") are rewritten: the release runs after
+`ServiceKit.set_grants` (the route calls it) and after a start-up that applied a `grant_roles`
+migration; a failure is an ERROR record and an ERROR span; only a direct `Tenancy.set_grants`, a
+change of the roles file and a restore release nothing, and `kit.release_assignees` finishes them.
+The second limit states the race of DEC-8. `CHANGELOG.md`: the What Changes of the EPIC, the removal marked BREAKING.
 
 ### D-8
 
@@ -211,14 +227,16 @@ nothing. A start-up that crashed after `migrate_shared` does not see the migrati
 | A migration's `grant_roles` at start-up | `migrate_shared` returns `True` | release on each active tenant not set aside (D-3) |
 | The roles file changes, or a restore brings assignees | not detected | no release; documented (No-gos) |
 | `Tenancy.set_grants` refuses (`Conflict`, `UnknownRole`, `InvalidGrant`, `InvalidBody`, `NotFound`) | raised by step 1 of D-1 | propagates; nothing released |
-| A caller passes a forged or partial `CallerAccess` | impossible: no public call takes one (D-2) | the pinning test fails on a new caller |
+| A caller passes a forged or partial `CallerAccess` | no call takes one: `release_unreadable()` has no parameter and reads the record the kit built (D-2) | T7 fails on a new in-package caller |
+| The schema does not import `rp_workflow` | `view.get_class("Assignment") is None` (D-2 step 0) | the release returns; no record, no ERROR |
 | A tenant `deleting` | `record.state` (D-2) | nothing released, no write |
 | A tenant set aside | `TenantBehind` from the session | abort; ERROR at the boundary; the start-up skips it before calling |
 | One root conflicts once / twice | `Conflict` | retry; then WARNING naming it (D-4) |
-| One root refused | the four refusals of D-4 | WARNING naming it; the others go on; span ERROR |
+| One root refused | a refusal of D-4's "left" rows (`KeyConflict`, `Forbidden`, `InvalidBody`, `ValidationError`, `InvalidIri`, `StoredDataInvalid`, `RuleRefusal`) | WARNING naming it; the others go on; span ERROR |
 | A root deleted after the scan | `NotFound` | skipped, no record |
 | The store gone mid-release | `DatabaseGone`, `StoreUnavailable` | abort; one ERROR with `exc_info`; grants kept; next change finishes |
 | A `grant_roles` start-up where a tenant's migration failed | `tenancy.behind` (D-3) | that tenant is skipped; its next grants change or a `release_assignees` call releases it (RISK-3) |
+| `migrate_shared` raises after a `grant_roles` migration committed (a later migration of the chain, or the application database, fails) | `MigrationFailed` stops the start-up before D-3's release | the service does not start; the next start-up finds the migration applied and releases nothing; the next grants change or a `release_assignees` call releases (RISK-3) |
 | Two grant changes release the same root at once | `Conflict` on the second commit | retry re-reads; nothing left to drop; no record |
 | A start-up release fails for one tenant | exception per tenant (D-3) | ERROR naming the tenant; the next tenant; the start-up goes on |
 | A workflow no longer assignable holds assignees | `of_types` still finds it | released like any other |
@@ -235,8 +253,13 @@ All accepted by the lead for the developer on 2026-11-28 (owner away), `inputs/q
   kit unchanged; the consumer's change names this change id.
 - **RISK-2** The store fails between the grant commit and the release. Low, low. Accepted: the next
   grant change finishes it; the ERROR span and record make it seen.
-- **RISK-3** A start-up crashes after `migrate_shared` and before the release. Low, low. Accepted:
-  the next grants change or a `release_assignees` call finishes it.
+- **RISK-3** A start-up applies a `grant_roles` migration and does not reach the release: it
+  crashes after `migrate_shared`, `migrate_shared` itself raises after that migration committed
+  (a later migration, or the application database, fails), or the tenant is set aside. Every next
+  start-up finds the migration applied and releases nothing. Low, low. Accepted: the next grants
+  change or a `release_assignees` call finishes it; the failed start-up is already an ERROR
+  (`migrate-shared`) an operator sees. Persisting a "release owed" mark was rejected: a new piece
+  of system-database state for a rare, self-healing case.
 - **RISK-4** A big tenant makes each grant change slow (`workflow-assignees` RISK-4). Medium, medium.
   Accepted (DEC-7).
 - **RISK-5** The race of DEC-8. Very low, low. Accepted.
@@ -251,11 +274,11 @@ Tier unit unless named. New tests:
 |---|---|---|
 | T1 | `caller_access` equals the record's fields; `visible_tenants` unchanged | `tests/unit/tenancy/test_tenancy.py` |
 | T2 | a conflict once, then stored; twice, one WARNING naming the root. The conflict is a real one: a `FakeStore.after_read` hook (`testkit/fakes.py` l.305) commits another write to the root after the release re-reads it, once or twice | `tests/unit/collaboration/test_assignee_release_service.py` (new) |
-| T3 | `DatabaseGone` (`FakeStore.on("query", …)`, l.81) aborts, roots after it untouched; a deleted root is skipped; the span: ERROR with `error.type` `…InvalidBody` when a validator refuses a root, ERROR on abort, no ERROR otherwise (an in-memory span exporter, as the `rp-observability` tests do) | same |
+| T3 | `DatabaseGone` (`FakeStore.on("query", …)`, l.81) aborts, roots after it untouched; a deleted root is skipped; a consumer validator raising pydantic `ValidationError` on one root leaves that root and releases the next (not an abort); a `KeyConflict` is left without a retry; the span: ERROR with `error.type` `…InvalidBody` when a validator refuses a root, ERROR on abort, no ERROR otherwise (an in-memory span exporter, as the `rp-observability` tests do) | same |
 | T4 | a workflow no longer assignable: stored assignees released (a second `Workflows` over the same session) | same |
 | T5 | a token-role-only reader: refused when another adds it; released by the release. The release half seeds the assignee with `_allow_assignees`: `assign` lets it in only through an edge role of its token, which the test roles do not define | same |
-| T6 | `kit.set_grants` releases; refusal propagates and releases nothing; release failure logs ERROR with `exc_info` and returns the version; a `deleting` tenant is left | `tests/unit/api/test_assignee_release.py` |
-| T7 | only `kit.py` calls `release_unreadable`; `Collaboration` has no such method | `tests/unit/collaboration/test_private_transaction_pieces.py` |
+| T6 | `kit.set_grants` releases; refusal propagates and releases nothing; release failure logs ERROR with `exc_info` and returns the version; a `deleting` tenant is left: made by `kit.tenancy.delete` with `FakeStore.on("drop_dataset", StoreUnavailable(…))`, which leaves the record `deleting`, then `release_assignees` stores nothing; a service whose schema does not import `rp_workflow`: `kit.set_grants` logs no ERROR and `release_assignees` returns | `tests/unit/api/test_assignee_release.py` |
+| T7 | only `kit.py` calls `release_unreadable`; `Collaboration` has no such method. Its own test function, with its own defining file `collaboration/services/assignments.py` (not the module's `DEFINED_IN`), reusing the module's `uses_and_definitions` walk | `tests/unit/collaboration/test_private_transaction_pieces.py` |
 | T8 | `migrate_shared` returns `True` only after a system-database migration with `grant_roles` | `tests/unit/tenancy/test_migration_runner.py` |
 | T9 | `release_assignees_everywhere` skips `deleting` and set-aside tenants, goes on after one fails; the lifespan calls it only when `regranted` | `tests/unit/api/test_assignee_release.py` |
 | T10 | the kit's `access_of`: `kit.collaboration` assigns a principal with a stored grant, refuses one without | same |

@@ -42,7 +42,8 @@ Wave A: 1.1 ∥ 1.2 (disjoint files). Wave B: 1.3 ∥ 1.4 ∥ 1.5. Wave C: 1.6, 
   `test_assignee_release.py` listed in design.md#tests. Accept: they pass; the route answers as
   before (its existing tests unchanged).
 - [ ] 1.7 Docs, map, CHANGELOG (lead or docs builder; [D-7](design.md#d-7)), after 1.6. Files:
-  `docs/modules/ROOT/pages/user-manual/access.adoc`, `howto/workflow.adoc`, `CHANGELOG.md`,
+  `docs/modules/ROOT/pages/user-manual/access.adoc`, `howto/workflow.adoc` (the re-add limit, and
+  the rewrite of the release paragraph and its limits, l.427-437, named in D-7), `CHANGELOG.md`,
   `tests/audit/scenario-map.csv`. Accept: `make check-docs` (checker); one map row per new spec
   scenario and the two T14 cases.
 

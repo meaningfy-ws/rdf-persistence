@@ -58,9 +58,10 @@ evidence in `inputs/qa.md` (the question named); revisit at sign-off.
 - **DEC-4** (Q-4): `Collaboration.release_unreadable` is removed (**BREAKING**, no known caller);
   `Assignments.release_unreadable` has one caller, `ServiceKit.release_assignees`, pinned by a
   test. *Rejected:* deriving the record inside `Assignments`.
-- **DEC-5** (Q-5, Q-6): `_release_root` retries a `Conflict` once; leaves a root on `Forbidden`,
-  `InvalidBody`, `StoredDataInvalid` or `RuleRefusal` (WARNING, `error.type`, no `exc_info`:
-  their text can quote tenant data); skips a root deleted meanwhile; lets anything else abort the
+- **DEC-5** (Q-5, Q-6): `_release_root` retries a `Conflict` once (a `KeyConflict` is no race and
+  is left at once); leaves a root on `KeyConflict`, `Forbidden`, `InvalidBody`, pydantic
+  `ValidationError`, `InvalidIri`, `StoredDataInvalid` or `RuleRefusal` (WARNING, `error.type`, no
+  `exc_info`: their text can quote tenant data); skips a root deleted meanwhile; lets anything else abort the
   tenant's release, logged once at the boundary with `exc_info`. *Rejected:* `exc_info` on the
   per-root record.
 - **DEC-6** (Q-7): A failed release is seen through a span `rp.assignees.release` per tenant,

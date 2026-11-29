@@ -39,9 +39,10 @@ database (then for every active tenant not set aside, once the tenants are migra
 SHALL remove, from each aggregate of the tenant under a workflow, assignable or no longer, every
 assignee who may no longer read it by the tenant's grants, and SHALL record each such change as an
 `Assignment` whose agent is the caller who replaced the grants, or the toolkit at start-up. The
-release SHALL follow the grant change and SHALL NOT undo it when it fails. A root that conflicts
-SHALL be tried once more; a root that still conflicts, or that a write guard, validator or rule
-refuses, SHALL be logged naming it and SHALL NOT stop the release of the others; a root deleted
+release SHALL follow the grant change and SHALL NOT undo it when it fails. A root that loses a
+race SHALL be tried once more; a root that still conflicts, whose key another aggregate claims, that
+a write guard, a validator (`InvalidBody` or a validation error) or a rule refuses, that holds an
+IRI the policy refuses, or whose stored data cannot be decoded, SHALL be logged naming it and SHALL NOT stop the release of the others; a root deleted
 meanwhile SHALL be skipped. Any other failure SHALL stop the release of the tenant and SHALL be
 logged once at ERROR with its traceback, the grants kept. The release SHALL consider every
 assignment of a root under a workflow in the tenant, so a release a failure interrupted is
