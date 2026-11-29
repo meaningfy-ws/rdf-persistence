@@ -7,7 +7,7 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
 
 ## 1. Stage 1: small behaviour fixes
 
-- [ ] 1.1 252-a (PD-1). Layer: persistence/services. Unit first in
+- [x] 1.1 252-a (PD-1). Layer: persistence/services. Unit first in
   `tests/unit/persistence/test_session_referenced_removal.py`: the spec scenario "an untyped root
   added in the same commit" (fails today with `InUse`), and "a typed root added in the same
   commit" if no existing test holds it. Then `referrers._types_of`. Accept: both pass; the

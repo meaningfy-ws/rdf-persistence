@@ -146,9 +146,9 @@ def row_key(row: ReferrerRow) -> tuple[str, str, str, str]:
 
 
 def _types_of(iri: str, triples: Sequence[Triple]) -> list[str]:
-    """Every class the ``triples`` give the root ``iri``, sorted; one empty name when it has none."""
+    """Every class the ``triples`` give the root ``iri``, sorted; none when it is untyped, so it makes no row."""
     own = URIRef(iri)
-    return sorted({str(o) for s, p, o in triples if s == own and p == RDF.type}) or [""]
+    return sorted({str(o) for s, p, o in triples if s == own and p == RDF.type})
 
 
 def _link_rows(iri: str, triples: Sequence[Triple]) -> list[tuple[str, ReferrerRow]]:

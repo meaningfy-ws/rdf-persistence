@@ -379,6 +379,32 @@ async def test_a_literal_in_an_added_graph_equal_to_the_removed_iri_is_no_refusa
     assert await stored(session, B3), "the book is added"
 
 
+async def test_an_untyped_root_added_in_the_commit_that_links_the_removed_author_is_no_refusal(
+    session,
+):
+    """#252 a: a root with no rdf:type is no referrer, as a later commit adding it would not be."""
+    version = await session.add_graph(A1, author(A1))
+    async with session.transaction() as t:
+        await t.add_graph(B3, [(URIRef(B3), WRITTEN_BY, URIRef(A1))])
+        await t.remove(A1, version)
+    assert not await stored(session, A1), "the author is removed"
+    assert await stored(session, B3), "the untyped root is added"
+
+
+async def test_a_typed_root_added_in_the_commit_that_links_the_removed_author_is_refused(
+    session, store
+):
+    """#252 a: a typed Book added in the same commit still refuses, unsent."""
+    version = await session.add_graph(A1, author(A1))
+    sent = len(store.sent("update"))
+    with pytest.raises(InUse) as refused:
+        async with session.transaction() as t:
+            await t.add_graph(B3, book(B3, by=A1))
+            await t.remove(A1, version)
+    assert refused.value.iris == (A1,)
+    assert len(store.sent("update")) == sent, "nothing was sent"
+
+
 # --- the readable callable fails, a late referrer (probes of PD-9, matrix row 4) ----------------
 
 
