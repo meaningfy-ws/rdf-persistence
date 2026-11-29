@@ -42,6 +42,12 @@ No task edits an `rp-manifest.json` input, so no `make generate`. A builder test
   `docs/modules/ROOT/pages/user-manual/test.adoc#test-control` (the `run_queue` bullet and
   `TEST_QUEUE_SLOTS`/`TEST_QUEUE_MB` for a consumer's serial lane), and `AGENTS.md` ("the heavy
   lanes queue behind one lock" → "share the machine's core slots"). Gate: `make check-docs`.
+- [ ] 1.7 Container lane on workers (D-7), `Makefile`, `tests/unit/tooling/test_lanes.py`, the
+  container tests that fail under workers: the lane test first, failing; then `-n
+  $(CONTAINERS_N)` (default 4), `--dist loadgroup`, slots and MB from `CONTAINERS_N`; run the
+  lane until green, grouping (never skipping) what needs a stack to itself; docs line in
+  `develop/testing.adoc` and the durations table. Accept: `make test-containers` green with 4
+  workers, wall time recorded, no `rp-test-*` stack left.
 - [ ] 1.6 Acceptance (TC-10, the lead, after merge): run the three scenarios of
   `features/test_queue_core_slots.feature` (`@manual`) on this machine and record each outcome
   in `evidence/acceptance.md`.

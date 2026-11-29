@@ -175,3 +175,12 @@ the unit lane (`make test-unit`, `test-fast`).
   guard): `Demand`, `_Admission`, `_Plan`, `_Settings` and `Stack` sit in stdlib-only modules
   (`test_test_control_imports.py`), which cannot import a generated model; they join the guard's
   allow-list with that reason.
+- **D-7 The container lane runs on workers** (developer, 2026-11-29: "include also that
+  parallelisation of containers test"; lifts the no-go "no change to what the lanes run" for this
+  lane only). Measured on `develop`: 391 tests, 591 s, all of it serial test time, about half a
+  core used. `make test-containers` runs `-n $(CONTAINERS_N)` (default 4) with `--dist
+  loadgroup`; each worker is a pytest session and brings up its own stack (session fixtures; the
+  PD-7 name carries the worker's pid, so stacks never collide and the reaper cleans a dead
+  worker's). The lane holds `CONTAINERS_N` slots and reserves `CONTAINERS_N × 3072` MB (PD-8
+  changes accordingly). A test that needs a stack to itself, or a group that shares state across
+  tests, is grouped with `xdist_group`, never serialised for the whole lane. Task 1.7.
