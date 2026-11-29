@@ -22,8 +22,12 @@ Wave A: 1.1 ∥ 1.2 (disjoint files). Wave B: 1.3 ∥ 1.4 ∥ 1.5. Wave C: 1.6, 
 - [ ] 1.3 The release itself (services; [D-4](design.md#d-4), [D-5](design.md#d-5),
   [D-6](design.md#d-6)), after 1.2. Files: `collaboration/services/assignments.py`,
   `tests/unit/collaboration/test_assignee_release_service.py` (new; fixtures from
-  `tests/unit/collaboration/assignees_world.py`). Test first: T2, T3, T4, T5. Accept: they pass;
-  no `except Exception` and no `assert` in `assignments.py`.
+  `tests/unit/collaboration/assignees_world.py`); by [D-12](design.md#d-12) also D-2 itself:
+  `api/entrypoints/kit.py` (`release_assignees`), `collaboration/services/collaboration.py`
+  (remove `release_unreadable`), `tests/unit/collaboration/test_private_transaction_pieces.py`.
+  Test first: T2, T3, T4, T5, T7. Accept: they pass; no `except Exception` and no `assert` in
+  `assignments.py`; the existing `tests/unit/api/test_assignee_release.py` green. The tester runs
+  after its commit ([D-11](design.md#d-11)).
 - [ ] 1.4 `migrate_shared` says when grants were migrated (services; [D-3](design.md#d-3)), after
   1.1. Files: `tenancy/services/migration_runner.py`, `tests/unit/tenancy/test_migration_runner.py`.
   Test first: T8 (a chain with `grant_roles` → `True`; without → `False`; the application database
@@ -35,10 +39,9 @@ Wave A: 1.1 ∥ 1.2 (disjoint files). Wave B: 1.3 ∥ 1.4 ∥ 1.5. Wave C: 1.6, 
   a red one stops the builder and goes to the lead (a defect outside the plan).
 - [ ] 1.6 The kit, the route, the start-up (entrypoints; [D-1](design.md#d-1),
   [D-2](design.md#d-2), [D-3](design.md#d-3)), after 1.1, 1.3, 1.4. Files:
-  `api/entrypoints/{kit,router,service}.py`, `collaboration/services/collaboration.py` (remove
-  `release_unreadable`), `tests/unit/api/test_assignee_release.py`,
-  `tests/unit/collaboration/test_private_transaction_pieces.py`, `tests/feature/assignees.feature`
-  and `test_assignees.py` (T13). Test first: T6, T7, T9, T10, T13, and the rewrites of
+  `api/entrypoints/{kit,router,service}.py`, `tests/unit/api/test_assignee_release.py`,
+  `tests/feature/assignees.feature` and `test_assignees.py` (T13). D-2 went to 1.3
+  ([D-12](design.md#d-12)). Test first: T6, T9, T10, T13, and the rewrites of
   `test_assignee_release.py` listed in design.md#tests. Accept: they pass; the route answers as
   before (its existing tests unchanged).
 - [ ] 1.7 Docs, map, CHANGELOG (lead or docs builder; [D-7](design.md#d-7)), after 1.6. Files:

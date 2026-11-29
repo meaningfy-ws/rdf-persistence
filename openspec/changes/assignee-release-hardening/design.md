@@ -306,3 +306,33 @@ reading" (requirement rows), and one per new spec scenario.
 ## Open Questions
 
 None; Q-1 to Q-14 of `inputs/qa.md` are decided.
+
+## Delivery decisions
+
+Taken by the lead at stage start (R-0007), 2026-11-29; the developer may overrule each.
+
+### D-10
+
+**Review set.** One stage, MEDIUM: P-0005 gives an epic of one stage the stage pass and the full
+review on the same PR; the full review's own L2 and L3 runs are the stage pass. So four read-only
+runs in parallel: L1, L2, L3 each alone, L4 with L5 (`develop/agents.adoc#challenge`). Then the
+checker, after the fix pass.
+
+### D-11
+
+**Tester.** The developer asked for it on the release paths (access control). Riskiest task: 1.3
+(the release core and, by D-12, the kit's release path: the boundary that decides who keeps an
+assignment). The tester runs right after 1.3's commit, on its diff only, while 1.4 and 1.5 build;
+its findings wait for the fix pass unless one is Critical and blocks 1.6. No second run at
+Challenge: 1.6 adds only callers of the release, proven by T6, T9 and T13 and read by the reviewers.
+
+### D-12
+
+**D-2 moves from 1.6 to 1.3.** 1.3 makes `Assignments.release_unreadable()` take no argument; its
+only caller chain is `Collaboration.release_unreadable(access)` → `ServiceKit.release_assignees`.
+Left in 1.6, the commit of 1.3 would ship a kit path that releases against the caller's own access
+record. So 1.3 also rewrites `ServiceKit.release_assignees` (D-2 steps 0-3), deletes
+`Collaboration.release_unreadable` and adds T7. 1.6 keeps D-1, D-3, the route, the lifespan and
+T6, T9, T10, T13. Files added to 1.3: `api/entrypoints/kit.py`,
+`collaboration/services/collaboration.py`, `tests/unit/collaboration/test_private_transaction_pieces.py`.
+1.4 and 1.5 stay disjoint from it.
