@@ -146,4 +146,20 @@ the unit lane (`make test-unit`, `test-fast`).
 
 ## Delivery decisions
 
-None yet.
+- **D-1 No coexistence with the old lock; reset at rollout** (developer, 2026-11-29: "ignore and
+  clear all the existent locks, we can reset everything"). Supersedes DEC-7, OPEN-2 and OPEN-3:
+  the new queue never opens `pytest.lock` (no shared hold, no `core slots:` record in it); `Q`
+  stays the folder of `lock_path()` / `TEST_QUEUE=<path>`. The reaper handles new-style names
+  only; old-style `rp-test-<8 hex>` stacks are not touched by code. TC-5 and the old-style rows of
+  TC-7 are dropped; RISK-1 no longer applies. At rollout (1.6) the lead removes the old lock file
+  and every `rp-test-*` stack by hand, once no old-version run is live.
+- **D-2 MWBv2 migrates in the same push** (developer, 2026-11-29: "migrate the same solution to
+  mwb2 as well"). Task 2.1 is delivered now, not after a later release: MWBv2's change
+  `mwb2-test-queue-slots` pins this change's commit while it is open, then the release tag
+  that carries it, before its PR merges. Without D-1's old-lock hold, MWBv2's own copy and the
+  new queue would not exclude each other, so both land together.
+- **D-3 Builders.** 1.1 and 1.2 go to one builder (same files, in order); 1.3 runs beside it
+  (disjoint files; the exports are inert until 1.2 reads them); 1.4 beside both. One shared
+  worktree, so builders run narrow and non-test checks only; the lead's full gates run the
+  stage's tests once (`stage-loop.md` step 2). Serena is not used by builders: absolute worktree
+  paths with Read, Grep and Edit.
