@@ -9,6 +9,15 @@ export type IdKind =
   /** Characters drawn at random from an alphabet. */
   | "random";
 
+/** The HTTP method of one write of a transaction. */
+export type WriteMethod =
+  /** Create a new aggregate. */
+  | "POST"
+  /** Replace a stored aggregate. */
+  | "PUT"
+  /** Delete a stored aggregate. */
+  | "DELETE";
+
 /** The kinds of problem the toolkit answers with, by the last segment of their problem type IRI, with the underscores written as hyphens. */
 export type ProblemSlug =
   /** No bearer token, or one the service refuses. */
@@ -196,6 +205,20 @@ export interface AggregateHead {
   head_types: string[];
   /** The version token of the stored aggregate's graph. */
   head_version: string;
+}
+
+/** One write of a transaction the service applies: a create, a replace or a delete of one aggregate, with the version it replaces and the body it writes. */
+export interface PlannedWrite {
+  /** Whether the write creates, replaces or deletes the aggregate. */
+  planned_method: WriteMethod;
+  /** The path the service serves the aggregate's class at. */
+  planned_rp_path: string;
+  /** The IRI of the aggregate; none for a create until the service mints it. */
+  planned_iri?: string;
+  /** The version the write replaces or deletes; once the transaction is written, the new version, none for a delete. */
+  planned_version?: string;
+  /** The JSON text of the aggregate the write stores; none for a delete. */
+  planned_body?: string;
 }
 
 /** One step of a migration: three group graph patterns, as text, that the toolkit wraps into one update request over the graphs of a database. A step with `unresolved` is a draft and does not load. */
@@ -448,6 +471,46 @@ export interface ReferrerPage {
   offset: number;
   /** The number of referrers or members the caller may not read, so are not listed. */
   hidden_count: number;
+}
+
+/** One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes. */
+export interface WriteOperation {
+  /** `POST` creates, `PUT` replaces and `DELETE` deletes the aggregate. */
+  method: WriteMethod;
+  /** The path the service serves the aggregate's class at. */
+  rp_path: string;
+  /** The id of the aggregate a `PUT` replaces or a `DELETE` deletes; none for a `POST`. */
+  id?: string;
+  /** The version a `PUT` or a `DELETE` expects, written as the `If-Match` header of its own route. */
+  if_match?: string;
+  /** The JSON body of a `POST` or a `PUT`, as its own route takes it; none for a `DELETE`. */
+  body?: unknown;
+}
+
+/** The writes a client asks the service to apply in one transaction, all or none. */
+export interface WriteBatch {
+  /** The writes of the transaction, applied in this order. */
+  operations: WriteOperation[];
+}
+
+/** What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete. */
+export interface WriteResult {
+  /** The HTTP status the write's own route answers on success (201, 200 or 204). */
+  status: number;
+  /** The IRI of the aggregate written. */
+  iri: string;
+  /** The path the service serves the aggregate's class at. */
+  rp_path: string;
+  /** The id of the aggregate in its path. */
+  id: string;
+  /** The new version of the aggregate; none for a delete. */
+  version?: string;
+}
+
+/** The result of each write of a transaction, in the order the client sent them. */
+export interface WriteBatchResult {
+  /** One result per write, in the order of the operations. */
+  results: WriteResult[];
 }
 
 /** A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with. */

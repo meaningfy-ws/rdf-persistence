@@ -157,6 +157,23 @@ classes:
         required: true
       head_version:
         required: true
+  PlannedWrite:
+    title: Planned write
+    description: >-
+      One write of a transaction the service applies: a create, a replace or a delete of one
+      aggregate, with the version it replaces and the body it writes.
+    class_uri: rp:PlannedWrite
+    slots:
+      - planned_method
+      - planned_rp_path
+      - planned_iri
+      - planned_version
+      - planned_body
+    slot_usage:
+      planned_method:
+        required: true
+      planned_rp_path:
+        required: true
 
 slots:
   items:
@@ -311,3 +328,48 @@ slots:
     slot_uri: rp:filterValue
     alias: value
     range: string
+  planned_method:
+    title: Planned method
+    description: Whether the write creates, replaces or deletes the aggregate.
+    slot_uri: rp:plannedMethod
+    range: WriteMethod
+  planned_rp_path:
+    title: Planned path
+    description: The path the service serves the aggregate's class at.
+    slot_uri: rp:plannedRpPath
+    range: string
+  planned_iri:
+    title: Planned IRI
+    description: The IRI of the aggregate; none for a create until the service mints it.
+    slot_uri: rp:plannedIri
+    range: uri
+  planned_version:
+    title: Planned version
+    description: >-
+      The version the write replaces or deletes; once the transaction is written, the new version,
+      none for a delete.
+    slot_uri: rp:plannedVersion
+    range: string
+  planned_body:
+    title: Planned body
+    description: The JSON text of the aggregate the write stores; none for a delete.
+    slot_uri: rp:plannedBody
+    range: string
+
+enums:
+  WriteMethod:
+    title: Write method
+    description: The HTTP method of one write of a transaction.
+    permissible_values:
+      POST:
+        title: Create
+        description: Create a new aggregate.
+        meaning: rp:WriteMethodPost
+      PUT:
+        title: Replace
+        description: Replace a stored aggregate.
+        meaning: rp:WriteMethodPut
+      DELETE:
+        title: Delete
+        description: Delete a stored aggregate.
+        meaning: rp:WriteMethodDelete

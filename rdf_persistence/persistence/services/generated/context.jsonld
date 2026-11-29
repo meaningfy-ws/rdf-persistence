@@ -5,6 +5,7 @@
       "rp": "https://meaningfy.ws/ns/rdf-persistence#",
       "schema": "http://schema.org/",
       "shex": "http://www.w3.org/ns/shex#",
+      "skos": "http://www.w3.org/2004/02/skos/core#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
       "datatype": {
          "@type": "@id",
@@ -86,6 +87,28 @@
          "@type": "@id",
          "@id": "planSort"
       },
+      "planned_body": {
+         "@id": "plannedBody"
+      },
+      "planned_iri": {
+         "@type": "@id",
+         "@id": "plannedIri"
+      },
+      "planned_method": {
+         "@id": "plannedMethod",
+         "@type": "@vocab",
+         "@context": {
+            "POST": "https://meaningfy.ws/ns/rdf-persistence#WriteMethodPost",
+            "PUT": "https://meaningfy.ws/ns/rdf-persistence#WriteMethodPut",
+            "DELETE": "https://meaningfy.ws/ns/rdf-persistence#WriteMethodDelete"
+         }
+      },
+      "planned_rp_path": {
+         "@id": "plannedRpPath"
+      },
+      "planned_version": {
+         "@id": "plannedVersion"
+      },
       "sort": {
          "@id": "sort"
       },
@@ -117,6 +140,9 @@
       },
       "Page": {
          "@id": "Page"
+      },
+      "PlannedWrite": {
+         "@id": "PlannedWrite"
       }
    }
 }

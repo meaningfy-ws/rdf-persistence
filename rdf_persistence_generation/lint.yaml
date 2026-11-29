@@ -19,5 +19,10 @@ rules:
       - USER_STATE_DELETED
       - USER_STATE_LOCKED
       - USER_STATE_INITIAL
+      # The HTTP methods of a batch write (`WriteMethod`, generic-api-collection-routes PD-10): the
+      # wire value of `method` is the method's own name.
+      - POST
+      - PUT
+      - DELETE
   canonical_prefixes:
     level: error

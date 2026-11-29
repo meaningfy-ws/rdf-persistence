@@ -319,6 +319,126 @@
       ],
       "title": "TenantCreate",
       "type": "object"
+    },
+    "WriteBatch": {
+      "additionalProperties": false,
+      "description": "The writes a client asks the service to apply in one transaction, all or none.",
+      "properties": {
+        "operations": {
+          "description": "The writes of the transaction, applied in this order.",
+          "items": {
+            "$ref": "#/components/schemas/WriteOperation"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operations"
+      ],
+      "title": "WriteBatch",
+      "type": "object"
+    },
+    "WriteBatchResult": {
+      "additionalProperties": false,
+      "description": "The result of each write of a transaction, in the order the client sent them.",
+      "properties": {
+        "results": {
+          "description": "One result per write, in the order of the operations.",
+          "items": {
+            "$ref": "#/components/schemas/WriteResult"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "results"
+      ],
+      "title": "WriteBatchResult",
+      "type": "object"
+    },
+    "WriteOperation": {
+      "additionalProperties": false,
+      "description": "One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes.",
+      "properties": {
+        "body": {
+          "$ref": "#/components/schemas/Any",
+          "description": "The JSON body of a `POST` or a `PUT`, as its own route takes it; none for a `DELETE`."
+        },
+        "id": {
+          "description": "The id of the aggregate a `PUT` replaces or a `DELETE` deletes; none for a `POST`.",
+          "type": "string"
+        },
+        "if_match": {
+          "description": "The version a `PUT` or a `DELETE` expects, written as the `If-Match` header of its own route.",
+          "type": "string"
+        },
+        "method": {
+          "$ref": "#/components/schemas/WriteMethod",
+          "description": "`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate."
+        },
+        "rp_path": {
+          "description": "The path the service serves the aggregate's class at.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "rp_path"
+      ],
+      "title": "WriteOperation",
+      "type": "object"
+    },
+    "WriteResult": {
+      "additionalProperties": false,
+      "description": "What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete.",
+      "properties": {
+        "id": {
+          "description": "The id of the aggregate in its path.",
+          "type": "string"
+        },
+        "iri": {
+          "description": "The IRI of the aggregate written.",
+          "format": "uri",
+          "type": "string"
+        },
+        "rp_path": {
+          "description": "The path the service serves the aggregate's class at.",
+          "type": "string"
+        },
+        "status": {
+          "description": "The HTTP status the write's own route answers on success (201, 200 or 204).",
+          "type": "integer"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The new version of the aggregate; none for a delete.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "iri",
+        "rp_path",
+        "id"
+      ],
+      "title": "WriteResult",
+      "type": "object"
     }
   }
 }

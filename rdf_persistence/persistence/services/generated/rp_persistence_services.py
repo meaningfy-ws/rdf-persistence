@@ -37,6 +37,16 @@ from rdf_persistence.core.domain.base import RpModel as ConfiguredBaseModel
 
 linkml_meta = None
 
+class WriteMethod(str, _Enum):
+    "The HTTP method of one write of a transaction."
+    POST = "POST"
+    "Create a new aggregate."
+    PUT = "PUT"
+    "Replace a stored aggregate."
+    DELETE = "DELETE"
+    "Delete a stored aggregate."
+
+
 
 class Page(ConfiguredBaseModel):
     "One page of a listing, with the position of the page in the whole listing."
@@ -96,6 +106,15 @@ class AggregateHead(ConfiguredBaseModel):
     head_version: str = _Field(default=..., title="Head version", description="The version token of the stored aggregate\u0027s graph.")
 
 
+class PlannedWrite(ConfiguredBaseModel):
+    "One write of a transaction the service applies: a create, a replace or a delete of one aggregate, with the version it replaces and the body it writes."
+    planned_method: WriteMethod = _Field(default=..., title="Planned method", description="Whether the write creates, replaces or deletes the aggregate.")
+    planned_rp_path: str = _Field(default=..., title="Planned path", description="The path the service serves the aggregate\u0027s class at.")
+    planned_iri: _Optional[str] = _Field(default=None, title="Planned IRI", description="The IRI of the aggregate; none for a create until the service mints it.")
+    planned_version: _Optional[str] = _Field(default=None, title="Planned version", description="The version the write replaces or deletes; once the transaction is written, the new version, none for a delete.")
+    planned_body: _Optional[str] = _Field(default=None, title="Planned body", description="The JSON text of the aggregate the write stores; none for a delete.")
+
+
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 Page.model_rebuild()
@@ -105,3 +124,4 @@ ListRequest.model_rebuild()
 Condition.model_rebuild()
 ListPlan.model_rebuild()
 AggregateHead.model_rebuild()
+PlannedWrite.model_rebuild()

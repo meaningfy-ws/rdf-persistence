@@ -285,6 +285,53 @@
       ],
       "title": "Page",
       "type": "object"
+    },
+    "PlannedWrite": {
+      "additionalProperties": false,
+      "description": "One write of a transaction the service applies: a create, a replace or a delete of one aggregate, with the version it replaces and the body it writes.",
+      "properties": {
+        "planned_body": {
+          "description": "The JSON text of the aggregate the write stores; none for a delete.",
+          "type": "string"
+        },
+        "planned_iri": {
+          "description": "The IRI of the aggregate; none for a create until the service mints it.",
+          "format": "uri",
+          "type": "string"
+        },
+        "planned_method": {
+          "$ref": "#/components/schemas/WriteMethod",
+          "description": "Whether the write creates, replaces or deletes the aggregate."
+        },
+        "planned_rp_path": {
+          "description": "The path the service serves the aggregate's class at.",
+          "type": "string"
+        },
+        "planned_version": {
+          "description": "The version the write replaces or deletes; once the transaction is written, the new version, none for a delete.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "planned_method",
+        "planned_rp_path"
+      ],
+      "title": "PlannedWrite",
+      "type": "object"
+    },
+    "WriteMethod": {
+      "description": "The HTTP method of one write of a transaction.",
+      "enum": [
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "title": "WriteMethod",
+      "type": "string"
     }
   }
 }
