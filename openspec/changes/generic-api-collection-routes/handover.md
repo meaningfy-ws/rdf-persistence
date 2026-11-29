@@ -1,27 +1,25 @@
-# Hand-over: generic-api-collection-routes, after stage 1
+# Hand-over: generic-api-collection-routes, after stage 2
 
 ## Done
-Stage 1 (#494, #486, #488), PR #513 (merged after this note). Stage 2 (#487) is built in the
-same session on `feat/generic-api-collection-routes-stage-2` and rebases on this merge.
+Stage 1 (#494, #486, #488), PR #513. Stage 2 (#487), PR #520 (merged after this note), rebased on
+#511 and #512. The change is complete; next are the archive and the spec sync (a docs PR), then
+closing the issues.
 
 ## Decided since the PLAN
-D-1 to D-11, and the stage-1 challenge record (design.md, `## Delivery decisions`).
+D-1 to D-17 and both challenge records (design.md, `## Delivery decisions`), for the developer's
+validation.
 
 ## Open
-- L3-5 (under the floor): DEC-13's service-written check sits in the router, not in
-  `Collaboration.delete_cascade`, so a Python call to `delete_cascade` deletes service-written
-  members, and the router checks the readable members only. A PD-7 change for the developer.
-- Cold reader, `howto/reference-collections.adoc#cascade-over-http`: assumes the reader knows
-  `delete_cascade`, `max_roots` and `ReferenceCollection` ("what is said above holds"); the
-  examples omit the auth header and where the `If-Match` value comes from (a GET first). The
-  `howto/reverse-references.adoc#over-http` section uses `collab.referrers` without introducing
-  `collab`. For the docs stage.
-- `assert_problem` in `tests/toy_service.py` cannot validate an `in-use` body (`Problem` forbids
-  the extra fields); tests use `InUseProblem.model_validate` instead.
+- The review floor of both stages and the checkers' cold-reader notes: #516.
+- DEC-12's trigger (an in-use guard that sees a batch's pending writes): #515.
+- Acceptance: offered to the developer with the final summary (`evidence/acceptance.md`).
+- The consumer change `v2-03-collection-management` has no issue (only its shaping PR #166 in
+  mapping-workbench-v2): it learns what shipped from this change and the release notes.
 
 ## Next
-Stage 2, task 2.8 (2.1 to 2.7 built). Read first: tasks.md §2, design.md PD-10 to PD-15.
+Archive: `openspec archive generic-api-collection-routes --yes`, row 25 of
+`openspec/changes/README.md` to delivered, on a docs branch with its own PR.
 
 ## Prompt
-Act as the team lead. Finish stage 2 of openspec/changes/generic-api-collection-routes from
-handover.md: rebase `feat/generic-api-collection-routes-stage-2` on develop, then task 2.8.
+Act as the team lead. Close openspec/changes/generic-api-collection-routes from handover.md:
+archive and sync the specs, set row 25 delivered, close #494, #486, #488 (#513) and #487 (#520).

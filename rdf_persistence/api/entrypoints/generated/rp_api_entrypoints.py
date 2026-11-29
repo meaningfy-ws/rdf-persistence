@@ -82,7 +82,9 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Filter,
     ListPlan,
     ListRequest,
-    Page
+    Page,
+    PlannedWrite,
+    WriteMethod
 )
 
 
@@ -217,6 +219,34 @@ class ReferrerPage(ConfiguredBaseModel):
     hidden_count: int = _Field(default=..., title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
 
 
+class WriteOperation(ConfiguredBaseModel):
+    "One write of a transaction a client asks for: the method, the path of the aggregate\u0027s class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes."
+    method: WriteMethod = _Field(default=..., title="Operation method", description="`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate.")
+    rp_path: str = _Field(default=..., title="Operation path", description="The path the service serves the aggregate\u0027s class at.")
+    id: _Optional[str] = _Field(default=None, title="Operation id", description="The id of the aggregate a `PUT` replaces or a `DELETE` deletes; none for a `POST`.")
+    if_match: _Optional[str] = _Field(default=None, title="Operation If-Match", description="The version a `PUT` or a `DELETE` expects, written as the `If-Match` header of its own route.")
+    body: _Optional[_Any] = _Field(default=None, title="Operation body", description="The JSON body of a `POST` or a `PUT`, as its own route takes it; none for a `DELETE`.")
+
+
+class WriteBatch(ConfiguredBaseModel):
+    "The writes a client asks the service to apply in one transaction, all or none."
+    operations: list[WriteOperation] = _Field(default=..., title="Operations", description="The writes of the transaction, applied in this order.", min_length=1)
+
+
+class WriteResult(ConfiguredBaseModel):
+    "What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete."
+    status: int = _Field(default=..., title="Result status", description="The HTTP status the write\u0027s own route answers on success (201, 200 or 204).")
+    iri: str = _Field(default=..., title="Result IRI", description="The IRI of the aggregate written.")
+    rp_path: str = _Field(default=..., title="Result path", description="The path the service serves the aggregate\u0027s class at.")
+    id: str = _Field(default=..., title="Result id", description="The id of the aggregate in its path.")
+    version: _Optional[str] = _Field(default=None, title="Result version", description="The new version of the aggregate; none for a delete.")
+
+
+class WriteBatchResult(ConfiguredBaseModel):
+    "The result of each write of a transaction, in the order the client sent them."
+    results: list[WriteResult] = _Field(default=..., title="Results", description="One result per write, in the order of the operations.")
+
+
 class ProblemKind(ConfiguredBaseModel):
     "A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with."
     slug: str = _Field(default=..., title="Problem slug", description="The last segment of the problem type IRI, lower case words joined by hyphens.")
@@ -246,4 +276,8 @@ Problem.model_rebuild()
 InUseProblem.model_rebuild()
 MemberPage.model_rebuild()
 ReferrerPage.model_rebuild()
+WriteOperation.model_rebuild()
+WriteBatch.model_rebuild()
+WriteResult.model_rebuild()
+WriteBatchResult.model_rebuild()
 ProblemKind.model_rebuild()

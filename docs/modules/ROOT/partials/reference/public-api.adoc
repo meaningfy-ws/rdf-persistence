@@ -173,6 +173,10 @@
 |`Workflow` |class |The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states.
 |`Workflows` |class |The workflows of a service, checked, and the class each one governs.
 |`WorkflowTransition` |class |One transition of a workflow, from one state to another, with the roles that may make it.
+|`WriteBatch` |class |The writes a client asks the service to apply in one transaction, all or none.
+|`WriteBatchResult` |class |The result of each write of a transaction, in the order the client sent them.
+|`WriteOperation` |class |One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes.
+|`WriteResult` |class |What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete.
 |`WritesKind` |class |How an aggregate root is written, the values of the rp_writes annotation.
 |`zitadel_roles_claim` |function |The claim that holds a project's roles in a token: Zitadel names it after the project.
 |`ZitadelIdentity` |class |An ``Identity`` over a Zitadel instance, authenticated with a service token.

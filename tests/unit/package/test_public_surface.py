@@ -24,7 +24,7 @@ from tests.unit.layout_table import MOVED_MODULES, turned_on_classes, turned_on_
 ROOT = Path(__file__).resolve().parents[3]
 SNAPSHOT = ROOT / "tests" / "fixtures" / "public-surface.json"
 REFRESH = "RP_REFRESH_SNAPSHOT"
-NAMES = 170  # develop's 163, workflow-assignees' Assignment, langstring-support's LangString, kit-api-gaps' NoIdentity, IdentityNotWired and service_view, collection-members-route's MemberPage, generic-api-collection-routes' ReferrerPage
+NAMES = 174  # develop's 163, workflow-assignees' Assignment, langstring-support's LangString, kit-api-gaps' NoIdentity, IdentityNotWired and service_view, collection-members-route's MemberPage, generic-api-collection-routes' ReferrerPage, WriteBatch, WriteBatchResult, WriteOperation and WriteResult
 _MISSING = object()
 
 

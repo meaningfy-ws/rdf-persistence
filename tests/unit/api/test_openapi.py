@@ -14,7 +14,7 @@ from pydantic import create_model
 from rdf_persistence import Problem
 from rdf_persistence.api.entrypoints.openapi import PATH_FILTER_DESCRIPTION
 from rdf_persistence.api.entrypoints.problems import CONFLICT as VERSION_CONFLICT
-from rdf_persistence.api.entrypoints.problems import KEY_CONFLICT, KINDS
+from rdf_persistence.api.entrypoints.problems import IN_USE, KEY_CONFLICT, KINDS
 from rdf_persistence.core.domain.media import JSON, JSON_LD, PROBLEM_JSON, REPRESENTATIONS, TURTLE
 from rdf_persistence.persistence.services.listing import listable_slots
 from rdf_persistence.schema.services.schema_structure import holds_text, is_internal
@@ -42,6 +42,7 @@ LIST = {200, 400, 401, 403, 404, 406, 503}
 CREATE = {201, 401, 403, 404, 406, 409, 413, 415, 422, 503}
 REPLACE = {200, 401, 403, 404, 406, 409, 413, 415, 422, 428, 503}
 DELETE = {204, 401, 403, 404, 409, 428, 503}
+BATCH = {200, 401, 403, 404, 409, 413, 415, 422, 428, 503}  # PD-14: the write kinds of a batch
 
 
 DELETE_OF_A_WHOLE = DELETE | {413}  # its cascade may exceed max_roots (dependent-aggregates PD-18)
@@ -79,6 +80,7 @@ ROUTES = [
     (f"{TENANT}/grants", "put", {200, 401, 403, 404, 409, 413, 415, 422, 428, 503}),
     (f"{TENANT}/label", "put", {200, 401, 403, 404, 409, 413, 415, 422, 428, 503}),
     (f"{TENANT}/rp-events", "get", {200, 401, 403, 404, 503}),
+    (f"{TENANT}/rp-transactions", "post", BATCH),
     *aggregate_routes("audit-findings"),
     *aggregate_routes("audit-results", whole=True),
     *aggregate_routes("audits", whole=True),
@@ -182,7 +184,8 @@ def test_a_problem_response_is_an_rfc_9457_problem_with_the_fixed_title(
     # two kinds share 409: the description of a status names the titles of its kinds the route has
     for status in expected - SUCCESS:
         response = op["responses"][str(status)]
-        refusing = (method, status) == ("delete", 409) and path in {
+        refusing = (method, status) == ("post", 409) and path == f"{TENANT}/rp-transactions"
+        refusing |= (method, status) == ("delete", 409) and path in {
             f"{TENANT}/authors/{{aggregate_id}}",
             f"{TENANT}/audit-findings/{{aggregate_id}}",
             # a cascade may be refused for a member that is referred to (PD-8)
@@ -546,6 +549,38 @@ def test_the_bodies_of_the_tenant_routes_are_declared(document, path, method, bo
     )
 
 
+BATCH_PATH = f"{TENANT}/rp-transactions"
+
+
+def test_the_batch_route_takes_a_write_batch_and_answers_a_write_batch_result(document) -> None:
+    op = operation(document, BATCH_PATH, "post")
+    assert schema_of(op["requestBody"]["content"][JSON]) == {"$ref": f"{COMPONENT}WriteBatch"}, (
+        "the batch body is a WriteBatch"
+    )
+    assert schema_of(op["responses"]["200"]["content"][JSON]) == {
+        "$ref": f"{COMPONENT}WriteBatchResult"
+    }, "the batch answers a WriteBatchResult"
+
+
+def test_the_batch_route_lists_the_key_conflict_and_the_refusal_of_a_use(document) -> None:
+    description = operation(document, BATCH_PATH, "post")["responses"]["409"]["description"]
+    assert KEY_CONFLICT.title in description, "the key conflict is listed"
+    assert VERSION_CONFLICT.title in description, "beside the version conflict"
+    assert IN_USE.title in description, "a schema with a refusing class lists the in-use refusal"
+
+
+def test_only_the_problems_of_the_batch_name_the_failing_operation(document) -> None:
+    carrying = {
+        (path, method, status)
+        for path, operations in document["paths"].items()
+        for method, op in operations.items()
+        for status, response in op["responses"].items()
+        if "Operation-Index" in response.get("headers", {})
+    }
+    expected = {(BATCH_PATH, "post", str(s)) for s in BATCH - {200}}
+    assert carrying == expected, "Operation-Index is on each problem of the batch and nowhere else"
+
+
 def test_the_tenant_routes_answer_their_models(document) -> None:
     created = operation(document, TENANTS, "post")["responses"]["201"]["content"][JSON]
     grants = operation(document, f"{TENANT}/grants", "get")["responses"]["200"]["content"][JSON]
@@ -589,6 +624,8 @@ def test_no_bookkeeping_slot_is_in_a_component_schema(document) -> None:
         for prop in schema.get("properties", {})
         if prop in BOOKKEEPING
     }
+    # a batch answers the version each written aggregate now has: a result field, not a slot
+    leaked -= {("WriteResult", "version")}
     assert not leaked, "no bookkeeping slot is published"
 
 

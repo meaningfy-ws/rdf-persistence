@@ -59,7 +59,9 @@
          "@type": "@id",
          "@id": "checkedTarget"
       },
-      "id": "@id",
+      "id": {
+         "@id": "resultId"
+      },
       "datatype": {
          "@type": "@id",
          "@id": "conditionDatatype"
@@ -242,6 +244,30 @@
       "older_than_seconds": {
          "@id": "olderThanSeconds"
       },
+      "body": {
+         "@type": "@id",
+         "@id": "operationBody"
+      },
+      "if_match": {
+         "@id": "operationIfMatch"
+      },
+      "method": {
+         "@id": "operationMethod",
+         "@type": "@vocab",
+         "@context": {
+            "POST": "https://meaningfy.ws/ns/rdf-persistence#WriteMethodPost",
+            "PUT": "https://meaningfy.ws/ns/rdf-persistence#WriteMethodPut",
+            "DELETE": "https://meaningfy.ws/ns/rdf-persistence#WriteMethodDelete"
+         }
+      },
+      "rp_path": {
+         "@id": "resultRpPath"
+      },
+      "operations": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "operations"
+      },
       "owned_by": {
          "@type": "@id",
          "@id": "ownedBy"
@@ -258,6 +284,28 @@
       "sort_by": {
          "@type": "@id",
          "@id": "planSort"
+      },
+      "planned_body": {
+         "@id": "plannedBody"
+      },
+      "planned_iri": {
+         "@type": "@id",
+         "@id": "plannedIri"
+      },
+      "planned_method": {
+         "@id": "plannedMethod",
+         "@type": "@vocab",
+         "@context": {
+            "POST": "https://meaningfy.ws/ns/rdf-persistence#WriteMethodPost",
+            "PUT": "https://meaningfy.ws/ns/rdf-persistence#WriteMethodPut",
+            "DELETE": "https://meaningfy.ws/ns/rdf-persistence#WriteMethodDelete"
+         }
+      },
+      "planned_rp_path": {
+         "@id": "plannedRpPath"
+      },
+      "planned_version": {
+         "@id": "plannedVersion"
       },
       "pointer": {
          "@type": "@id",
@@ -278,7 +326,7 @@
          "@id": "problemSlug"
       },
       "status": {
-         "@id": "problemStatus"
+         "@id": "resultStatus"
       },
       "title": {
          "@id": "problemTitle"
@@ -315,6 +363,18 @@
       },
       "removed_loaded_graphs": {
          "@id": "removedLoadedGraphs"
+      },
+      "iri": {
+         "@type": "@id",
+         "@id": "resultIri"
+      },
+      "version": {
+         "@id": "version"
+      },
+      "results": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "results"
       },
       "role": {
          "@id": "role"
@@ -358,9 +418,6 @@
       },
       "user_name": {
          "@id": "userName"
-      },
-      "version": {
-         "@id": "version"
       },
       "whole_classes": {
          "@type": "@id",
@@ -440,6 +497,9 @@
       "PendingLoad": {
          "@id": "PendingLoad"
       },
+      "PlannedWrite": {
+         "@id": "PlannedWrite"
+      },
       "Policy": {
          "@id": "ODRL:Set"
       },
@@ -490,6 +550,18 @@
       },
       "VerifiedCaller": {
          "@id": "VerifiedCaller"
+      },
+      "WriteBatch": {
+         "@id": "WriteBatch"
+      },
+      "WriteBatchResult": {
+         "@id": "WriteBatchResult"
+      },
+      "WriteOperation": {
+         "@id": "WriteOperation"
+      },
+      "WriteResult": {
+         "@id": "WriteResult"
       }
    }
 }

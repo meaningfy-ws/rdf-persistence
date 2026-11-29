@@ -181,6 +181,8 @@ async with kit.session(tenant, principal) as session:
 
 `add` of a root you read replaces it; `add` of a root you did not read creates it.
 
+Over HTTP the same is one request, xref:user-manual/serve.adoc#transactions[Write several aggregates at once].
+
 For triples, open a transaction on the session: each call checks what it can at once (the IRI
 policy, that a replaced or removed root exists), and the block sends one
 request when it ends.

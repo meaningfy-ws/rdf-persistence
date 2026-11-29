@@ -34,6 +34,10 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     MemberPage,
     ReferrerPage,
     TenantCreate,
+    WriteBatch,
+    WriteBatchResult,
+    WriteOperation,
+    WriteResult,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import (
@@ -59,6 +63,7 @@ from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
+    CommitTooLarge,
     InvalidBody,
     NotFound,
     PayloadTooLarge,
@@ -67,7 +72,11 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_LENGTH, CONTENT_TYPE, JSON, JSON_LD
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
 from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    Page,
+    PlannedWrite,
+    WriteMethod,
+)
 from rdf_persistence.persistence.services.listing import (
     items_of,
     list_request,
@@ -81,6 +90,7 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import Tenan
 log = logging.getLogger(__name__)
 
 CONTEXT_ROUTE = "context"
+TRANSACTIONS_ROUTE = "rp-transactions"
 CASCADE = "cascade"
 CASCADE_MEMBERS = "members"
 REFERRERS_REFUSAL = (
@@ -450,6 +460,128 @@ class TenantApi:
     ) -> Response:
         return await self._root.replace(request, caller, access, access.tenant)
 
+    async def transactions(
+        self, request: Request, caller: VerifiedCaller, access: CallerAccess
+    ) -> Response:
+        """Write the operations of a batch in one transaction, all or none (PD-11).
+
+        Every operation is checked as its own route checks it, in order, before anything is opened for
+        writing: ``request.state.operation_index`` names the operation being checked, so a refusal
+        carries its ``Operation-Index`` (PD-13).
+
+        Raises:
+            CommitTooLarge: The batch holds more operations than the mapper's ``max_roots``.
+            InvalidBody: An operation is of a class not written through the generic routes, has the
+                wrong shape for its method, or names an aggregate an earlier one named.
+            NotFound: A replaced or deleted aggregate is not stored, is of another class, or has an
+                id the IRI policy does not mint; or a permission is refused as not visible.
+            PreconditionRequired: A replace or a delete has no usable ``if_match``.
+            Conflict: A version is stale, or changed before the commit.
+        """
+        kit = self._kit
+        batch = await read_model(request, WriteBatch, kit.max_body_bytes)
+        limit = kit.mapper.max_roots
+        if len(batch.operations) > limit:
+            raise CommitTooLarge(f"a transaction holds at most {limit} operations")
+        principal = Principal(id=caller.principal)
+        planned: list[PlannedWrite] = []
+        for index, operation in enumerate(batch.operations):
+            request.state.operation_index = index
+            planned.append(await self._plan(operation, caller, access, principal, planned))
+        del request.state.operation_index
+
+        def mark(index: int | None) -> None:
+            if index is not None:
+                request.state.operation_index = index
+            elif hasattr(request.state, "operation_index"):
+                del request.state.operation_index
+
+        async with kit.collaboration(kit.gate.authorised(caller, access, access.tenant)) as c:
+            done = await kit.aggregates.write_all(
+                access.tenant,
+                principal,
+                planned,
+                at=mark,
+                may_read=kit.readable_by(caller, access),
+                readable=c.readable_referrers,
+            )
+        return model_response(WriteBatchResult(results=[self._result(write) for write in done]))
+
+    async def _plan(
+        self,
+        operation: WriteOperation,
+        caller: VerifiedCaller,
+        access: CallerAccess,
+        principal: Principal,
+        planned: list[PlannedWrite],
+    ) -> PlannedWrite:
+        """The checked write one operation asks for: its class, shape, IRI, permission and version (PD-11 step 3)."""
+        kit = self._kit
+        rp_path, method, tenant = operation.rp_path, operation.method, access.tenant
+        cls = self._written_class(operation)
+        creating, deleting = method == WriteMethod.POST, method == WriteMethod.DELETE
+        if creating:
+            kit.rules.require(caller, access, tenant, Action.MODIFY)
+            return PlannedWrite(
+                planned_method=method,
+                planned_rp_path=rp_path,
+                planned_body=json.dumps(operation.body),
+            )
+        assert operation.id is not None, "checked above: a PUT and a DELETE name an id"
+        iri = kit.aggregates.iri_of(tenant, rp_path, operation.id)
+        if any(iri == write.planned_iri for write in planned):
+            raise InvalidBody("an aggregate is written once per transaction")
+        kit.rules.require(caller, access, iri, Action.DELETE if deleting else Action.MODIFY)
+        current = DocumentApi(kit, cls)._version_of(tenant, principal, iri)
+        expected = await matched_version(operation.if_match, current)
+        return PlannedWrite(
+            planned_method=method,
+            planned_rp_path=rp_path,
+            planned_iri=iri,
+            planned_version=expected,
+            planned_body=None if deleting else json.dumps(operation.body),
+        )
+
+    def _written_class(self, operation: WriteOperation) -> ClassDefinition:
+        """The class an operation writes, if clients write it and the operation has the shape of its method.
+
+        Raises:
+            InvalidBody: The path is not served or is written by the service, a POST names an id, a PUT
+                or a DELETE names none, a POST or a PUT has no body, or a DELETE has one.
+        """
+        kit = self._kit
+        cls = kit.documents.aggregates.get(operation.rp_path)
+        if cls is None or is_service_written(
+            kit.view, cls, stored_file=stored_file_class(kit.view)
+        ):
+            raise InvalidBody(f"{operation.rp_path} is not written through the generic routes")
+        creating, deleting = (
+            operation.method == WriteMethod.POST,
+            operation.method == WriteMethod.DELETE,
+        )
+        if creating == (operation.id is not None):
+            raise InvalidBody("a POST names no id, a PUT and a DELETE name one")
+        if deleting == (operation.body is not None):
+            raise InvalidBody("a POST and a PUT carry a body, a DELETE none")
+        return cls
+
+    @staticmethod
+    def _result(write: PlannedWrite) -> WriteResult:
+        """What a written operation answers: its route's success status, its IRI and its new version."""
+        status = {
+            WriteMethod.POST: HTTPStatus.CREATED,
+            WriteMethod.PUT: HTTPStatus.OK,
+            WriteMethod.DELETE: HTTPStatus.NO_CONTENT,
+        }[write.planned_method]
+        iri = write.planned_iri or ""
+        return WriteResult(
+            status=status,
+            iri=iri,
+            rp_path=write.planned_rp_path,
+            id=_last_segment(iri),
+            version=write.planned_version,
+        )
+
     async def listing(self, request: Request, caller: VerifiedCaller) -> Response:
         """One page of the tenants the caller may read, ordered by IRI.
 
@@ -558,7 +690,7 @@ def add_tenant_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> None:
     ) -> Response:
         return await api.set_label(request, caller, access)
 
-    docs = TenantOpenApi(kit.documents.tenant_root)
+    docs = TenantOpenApi(kit.documents.tenant_root, kit.view)
     routes = (
         (collection, HTTPMethod.GET, listing, docs.listing()),
         (collection, HTTPMethod.POST, create, docs.create()),
@@ -571,6 +703,23 @@ def add_tenant_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> None:
     )
     for path, method, endpoint, doc in routes:
         doc.add_to(router, path, method, endpoint)
+    add_transactions_route(router, kit, gate, api, docs)
+
+
+def add_transactions_route(
+    router: APIRouter, kit: ServiceKit, gate: Gate, api: TenantApi, docs: TenantOpenApi
+) -> None:
+    """``POST /{tenant_segment}/{t}/rp-transactions``, under the toolkit's reserved prefix so no aggregate shadows it (D-15)."""
+    as_caller = Depends(gate.caller)
+    may_read = Depends(gate.tenant(Action.READ))
+
+    async def transactions(
+        request: Request, caller: VerifiedCaller = as_caller, access: CallerAccess = may_read
+    ) -> Response:
+        return await api.transactions(request, caller, access)
+
+    path = f"/{kit.settings.tenant_segment}/{{t}}/{TRANSACTIONS_ROUTE}"
+    docs.transactions().add_to(router, path, HTTPMethod.POST, transactions)
 
 
 def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the aggregate's path and class, and its stored-file class

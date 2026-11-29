@@ -528,6 +528,71 @@ failed-first=0 findings=0 accepted=0`).
   files: left); the cold reader's stumbles on the two how-to sections: `total` now says hidden
   referrers are not counted (`lead-fixed`), the rest go to the hand-over note.
 
+### Stage 2
+
+- **D-12 A commit Conflict maps to an index only after the commit pass.** PD-12 step 3: the lowest
+  planned index whose IRI `error.iris` names is set only for a `Conflict` raised after `at(None)`
+  (the commit itself); a guard `Conflict` raised while a write is collected keeps that write's
+  `at(i)`. `PlannedWrite` keeps its `planned_` attribute names (only the entrypoint models carry
+  aliases).
+- **D-13 `WriteMethod`'s values are the HTTP methods.** `POST`, `PUT`, `DELETE` join the
+  `standard_naming` exclusions in `rdf_persistence_generation/lint.yaml` (wire values, as the Zitadel
+  user states are), each with a `meaning` (`rp:WriteMethodPost` …), which the hard checks require.
+- **D-14 Stage 2 built beside stage 1.** It was built in its own worktree on top of stage 1 while
+  stage 1's gates, review and checker ran, then rebased onto `develop` after #513 merged (clean).
+  Its builders ran narrow checks and `make check-quality`, no `make test-changed` (no seed in that
+  worktree, D-7); the stage's `make check-all` runs every test.
+- **D-15 2.3 brought 2.4's `TOOLKIT_BODIES` forward.** Registering the route without the four batch
+  models in the components left a dangling `$ref`; 2.3 added them and the `Operation-Index`
+  declaration; 2.4 added the contract tests only.
+
+### Stage 2 challenge: the full review and the floor
+
+The epic's full review (P-0005, D-3) over `67a21508..809fe42f`, four passes:
+`result: stage=2 role=reviewer lens=L1 findings=4 accepted=0`,
+`result: stage=2 role=reviewer lens=L2 findings=8 accepted=0`,
+`result: stage=2 role=reviewer lens=L3 findings=8 accepted=0`,
+`result: stage=2 role=reviewer lens=L4+L5 findings=8 accepted=0`; the adversarial tester on 2.3:
+`result: stage=2 role=tester tests=20 failed-first=0 findings=0 accepted=0`. No finding is
+Critical, so the fix pass is the tester sort alone.
+
+- **D-16 The cascade's service-written check stays where PD-7 puts it.** Raised by three lenses
+  (stage 1 L3-5, L1-1, L4+L5-1): the router checks the readable members, `delete_cascade` deletes
+  every named one. Not reachable with the toolkit's access rules (a Prohibition of `read` forbids
+  every action, `access/services/access.py`), and a member added between the check and the cascade
+  changes the collection's version, which the cascade's `If-Match` refuses. Warning, under the floor;
+  moving the check into `delete_cascade` after its `max_roots` bound is in the follow-up issue.
+- **Tester sort.** Kept 8, each the only test of its row: the body over the limit (413, no header),
+  a consumer rule's refusal with its index, a key clash between two creates, the header absent on
+  the next request, one activity per batch, the tenant root cannot be named, a body of another
+  class, a create naming the IRI a later create gets. Dropped 5 that repeat an existing class.
+- **D-17 Three repository rules the full gates caught.** The first stage-2 `make check-all`
+  failed three unit tests the builders' narrow checks did not run (`lead-fixed`):
+  `test_write_all.py` generated its own schema, which would make it a twelfth generator user
+  (TC-28 caps them at eleven), so it runs on the toy library's `authors` and `magazines`; `_apply`
+  builds its `PlannedWrite` instead of `model_copy(update=)` (keep.md: only the mapper); `_Planned`
+  joins `HAND_WRITTEN`, as it holds a `ClassDefinition` and rdflib triples.
+- Under the floor (one line each; the substantive ones go to one follow-up issue):
+  - L1-2 (Warning) a commit `InUse`/`KeyConflict` listing an IRI the batch also writes can point
+    `Operation-Index` at an operation that did not fail.
+  - L1-4 (Suggestion) `_written_class` and the duplicate check run before the permission check
+    (no leak: the facts are the caller's own).
+  - L2-3, L2-4 (Warning) some "nothing written" checks read a listing or JSON, not graphs.
+  - L2-5, L2-6, L2-8 (Suggestion) `write_all` and route tests share a class; Fuseki tests repeat
+    two unit scenarios (planned, RISK-1); fixture field names reused.
+  - L3-1, L4+L5-5 (Warning) `TenantApi._plan` reaches into `DocumentApi(kit, cls)._version_of`.
+  - L3-2 (Warning) an `assert` in `TenantApi._plan`.
+  - L3-3 (Warning) `request.state.operation_index` set and cleared by hand in two places.
+  - L3-4 (Warning) `write_all`'s `_plan`/`_apply` repeat `create`'s minting and part-naming rule
+    and `replace`'s kept-values merge.
+  - L3-5..L3-8 (Suggestion) the `at` protocol, `TenantOpenApi(view=None)`, quoted annotations,
+    `router.py`'s size.
+  - L4+L5-1 (Warning) the cascade reads every member's head before `max_roots` refuses it.
+  - L4+L5-2 (Warning) a batch reads each PUT/DELETE aggregate twice, one session each at plan time.
+  - L4+L5-3 (Warning) the referrers route reads and judges every referrer on every page.
+  - L4+L5-4 (Warning) `write_all` fills a missing field with `""` instead of refusing it.
+  - L4+L5-6..8 (Suggestion) the status map, a set for planned IRIs, a span for the batch.
+
 ## Open Questions
 
 None blocking. Every question was decided by the lead for the developer (owner away,

@@ -1346,6 +1346,28 @@
     required: true
     multivalued: false
     range: datetime
+- class_name: PlannedWrite
+  slots:
+  - name: planned_body
+    required: false
+    multivalued: false
+    range: string
+  - name: planned_iri
+    required: false
+    multivalued: false
+    range: uri
+  - name: planned_method
+    required: true
+    multivalued: false
+    range: WriteMethod
+  - name: planned_rp_path
+    required: true
+    multivalued: false
+    range: string
+  - name: planned_version
+    required: false
+    multivalued: false
+    range: string
 - class_name: Policy
   slots: []
 - class_name: PostComment
@@ -2287,3 +2309,69 @@
     required: true
     multivalued: true
     range: string
+- class_name: WriteBatch
+  slots:
+  - name: operations
+    required: true
+    multivalued: true
+    range: WriteOperation
+- class_name: WriteBatchResult
+  slots:
+  - name: results
+    required: true
+    multivalued: true
+    range: WriteResult
+- class_name: WriteOperation
+  slots:
+  - name: operation_body
+    required: false
+    multivalued: false
+    range: Any
+    alias: body
+  - name: operation_id
+    required: false
+    multivalued: false
+    range: string
+    alias: id
+  - name: operation_if_match
+    required: false
+    multivalued: false
+    range: string
+    alias: if_match
+  - name: operation_method
+    required: true
+    multivalued: false
+    range: WriteMethod
+    alias: method
+  - name: operation_rp_path
+    required: true
+    multivalued: false
+    range: string
+    alias: rp_path
+- class_name: WriteResult
+  slots:
+  - name: result_id
+    required: true
+    multivalued: false
+    range: string
+    alias: id
+  - name: result_iri
+    required: true
+    multivalued: false
+    range: uri
+    alias: iri
+  - name: result_rp_path
+    required: true
+    multivalued: false
+    range: string
+    alias: rp_path
+  - name: result_status
+    required: true
+    multivalued: false
+    range: integer
+    alias: status
+  - name: result_version
+    required: false
+    multivalued: false
+    range: string
+    alias: version

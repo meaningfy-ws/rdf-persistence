@@ -181,6 +181,23 @@ the evidence named; each is to be revisited at sign-off.
   (cascade), `user-manual/serve.adoc` (routes, batch writes), `user-manual/store-and-read.adoc`
   (an xref), `reference/http-api.adoc` (routes, header, bodies).
 
+## As delivered (P-0004)
+
+| Part | Issue | State | PR |
+|---|---|---|---|
+| Typed paging and heads, `page_request`, `Documents.serves`, `_require_stored` | #494 | delivered as shaped | #513 |
+| Referrers route, `ReferrerPage` | #486 | delivered as shaped | #513 |
+| Cascade delete `?cascade=members` | #488 | delivered; also checks the route's class first (D-10) | #513 |
+| Batch write `rp-transactions`, `Aggregates.write_all`, `Operation-Index` | #487 | delivered as shaped | #520 |
+
+Beyond What Changes: the model-shape check (`testkit/model_shape.py`) counts a field that refuses
+`None` as required and a default-factory field as not (D-5, D-11); `WriteMethod`'s values join the
+`standard_naming` exclusions in `rdf_persistence_generation/lint.yaml` (D-13); `_Planned` is listed
+as a hand-written record in the model guard (D-17). Two cascade scenarios
+were reworded for one-class shelves and re-signed by the developer (D-8). Nothing the shape promised
+was left out. The review floor of both stages (design.md, *Stage 1 challenge*, *Stage 2
+challenge*) and DEC-12's trigger are in follow-up issues #516 and #515. The spec deltas are true of the code.
+
 ## Capabilities
 
 ### New Capabilities

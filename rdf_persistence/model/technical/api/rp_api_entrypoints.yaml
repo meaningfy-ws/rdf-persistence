@@ -132,6 +132,69 @@ classes:
       hidden_count:
         required: true
 
+  WriteOperation:
+    title: Write operation
+    description: >-
+      One write of a transaction a client asks for: the method, the path of the aggregate's class,
+      the id of the aggregate it replaces or deletes, the version it expects and the body it writes.
+    class_uri: rp:WriteOperation
+    slots:
+      - operation_method
+      - operation_rp_path
+      - operation_id
+      - operation_if_match
+      - operation_body
+    slot_usage:
+      operation_method:
+        required: true
+      operation_rp_path:
+        required: true
+
+  WriteBatch:
+    title: Write batch
+    description: The writes a client asks the service to apply in one transaction, all or none.
+    class_uri: rp:WriteBatch
+    slots:
+      - operations
+    slot_usage:
+      operations:
+        required: true
+        inlined_as_list: true
+        minimum_cardinality: 1
+
+  WriteResult:
+    title: Write result
+    description: >-
+      What one write of a transaction did: the HTTP status its own route would answer, the IRI and
+      address of the aggregate and its new version, none for a delete.
+    class_uri: rp:WriteResult
+    slots:
+      - result_status
+      - result_iri
+      - result_rp_path
+      - result_id
+      - result_version
+    slot_usage:
+      result_status:
+        required: true
+      result_iri:
+        required: true
+      result_rp_path:
+        required: true
+      result_id:
+        required: true
+
+  WriteBatchResult:
+    title: Write batch result
+    description: The result of each write of a transaction, in the order the client sent them.
+    class_uri: rp:WriteBatchResult
+    slots:
+      - results
+    slot_usage:
+      results:
+        required: true
+        inlined_as_list: true
+
   ProblemKind:
     title: Problem kind
     description: >-
@@ -204,6 +267,79 @@ slots:
     slot_uri: rp:problemInstance
     alias: instance
     range: uri
+  operation_method:
+    title: Operation method
+    description: "`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate."
+    slot_uri: rp:operationMethod
+    alias: method
+    range: WriteMethod
+  operation_rp_path:
+    title: Operation path
+    description: The path the service serves the aggregate's class at.
+    slot_uri: rp:operationRpPath
+    alias: rp_path
+    range: string
+  operation_id:
+    title: Operation id
+    description: The id of the aggregate a `PUT` replaces or a `DELETE` deletes; none for a `POST`.
+    slot_uri: rp:operationId
+    alias: id
+    range: string
+  operation_if_match:
+    title: Operation If-Match
+    description: >-
+      The version a `PUT` or a `DELETE` expects, written as the `If-Match` header of its own route.
+    slot_uri: rp:operationIfMatch
+    alias: if_match
+    range: string
+  operation_body:
+    title: Operation body
+    description: The JSON body of a `POST` or a `PUT`, as its own route takes it; none for a `DELETE`.
+    slot_uri: rp:operationBody
+    alias: body
+    range: Any
+  operations:
+    title: Operations
+    description: The writes of the transaction, applied in this order.
+    slot_uri: rp:operations
+    range: WriteOperation
+    multivalued: true
+  result_status:
+    title: Result status
+    description: The HTTP status the write's own route answers on success (201, 200 or 204).
+    slot_uri: rp:resultStatus
+    alias: status
+    range: integer
+  result_iri:
+    title: Result IRI
+    description: The IRI of the aggregate written.
+    slot_uri: rp:resultIri
+    alias: iri
+    range: uri
+  result_rp_path:
+    title: Result path
+    description: The path the service serves the aggregate's class at.
+    slot_uri: rp:resultRpPath
+    alias: rp_path
+    range: string
+  result_id:
+    title: Result id
+    description: The id of the aggregate in its path.
+    slot_uri: rp:resultId
+    alias: id
+    range: string
+  result_version:
+    title: Result version
+    description: The new version of the aggregate; none for a delete.
+    slot_uri: rp:resultVersion
+    alias: version
+    range: string
+  results:
+    title: Results
+    description: One result per write, in the order of the operations.
+    slot_uri: rp:results
+    range: WriteResult
+    multivalued: true
 
 enums:
   ProblemSlug:

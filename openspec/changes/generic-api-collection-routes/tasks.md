@@ -69,18 +69,18 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   Accept: every scenario passes; each names its spec scenario.
 - [x] 1.9 Docs (PD-9: `howto/reverse-references.adoc`, `howto/reference-collections.adoc`,
   `reference/http-api.adoc`, `user-manual/serve.adoc`), in parallel with 1.4–1.8. Accept: `make check-docs` passes.
-- [ ] 1.10 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
+- [x] 1.10 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
   tester on 1.4 and 1.6), the fix pass, the PR into `develop`.
 
 ## 2. Stage 2: batch writes (PR 2: #487)
 
-- [ ] 2.1 Models (PD-10). Lead: `WriteMethod`, `PlannedWrite`, `WriteOperation`, `WriteBatch`,
+- [x] 2.1 Models (PD-10). Lead: `WriteMethod`, `PlannedWrite`, `WriteOperation`, `WriteBatch`,
   `WriteResult`, `WriteBatchResult`, then `make generate`. Builder, unit first,
   `tests/unit/api/test_write_batch.py`: a `WriteBatch` with no operations fails; an operation with
   method `PATCH` fails; the JSON names are `method`, `rp_path`, `id`, `if_match`, `body`, read as the attributes `op.method` … `op.body`. Then the exports. Lead:
   `make refresh-snapshot`, `make refresh-surface` and `make refresh-served-golden`, reading each
   diff (RISK-10). Accept: the tests pass; `make check-generated` clean.
-- [ ] 2.2 `Aggregates.write_all` (PD-12), after 2.1. Services. Unit first,
+- [x] 2.2 `Aggregates.write_all` (PD-12), after 2.1. Services. Unit first,
   `tests/unit/api/test_write_all.py`, on the fakes: a create, a replace and a delete in one call
   are all stored, one commit, one activity; a replace of a book that is not of `shelves`' class →
   `NotFound` and `at` called with its index, nothing stored; a body invalid in the second write →
@@ -90,7 +90,7 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   header. Then `write_all` (`at: Callable[[int | None], None]`) and
   the private foreign-parts method `replace` shares. Accept: the tests pass; the tests of
   `Aggregates.create`/`replace`/`remove` pass unchanged.
-- [ ] 2.3 Handler and header (PD-11, PD-13), after 2.2. Entrypoints. Unit first,
+- [x] 2.3 Handler and header (PD-11, PD-13), after 2.2. Entrypoints. Unit first,
   `tests/unit/api/test_transactions_route.py`, on the toy service: one test per spec scenario of
   "Several aggregates are written in one transaction" except the contract, the cycle one with
   nesting shelves, "unlink and delete in one batch" and "unlink, then delete" with a shelf naming
@@ -101,20 +101,21 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   single route's refusal. Then `TenantApi.transactions`, the registration in `add_tenant_routes`,
   `OPERATION_INDEX`, the handlers' header and `TenantOpenApi.transactions` (needed to register the
   route; its contract test is 2.4's). Accept: the tests pass.
-- [ ] 2.4 OpenAPI, stage 2 (PD-14), after 2.3. Unit first, `tests/unit/api/test_openapi.py`: the
+- [x] 2.4 OpenAPI, stage 2 (PD-14), after 2.3. Unit first, `tests/unit/api/test_openapi.py`: the
   route, its `WriteBatch` body, `WriteBatchResult` answer and the `Operation-Index` header on its
   problems. Then `TOOLKIT_BODIES` and the header on the problems. Lead: `make
   refresh-served-golden`, reads the diff. Accept: the tests pass; `test_contract.py` passes;
   `make typecheck-openapi-ts` passes.
-- [ ] 2.5 Features, after 2.4: copy `features/write_transactions.feature` verbatim to
+- [x] 2.5 Features, after 2.4: copy `features/write_transactions.feature` verbatim to
   `tests/feature/`, steps in `tests/feature/test_write_transactions.py`. Accept: every scenario passes.
-- [ ] 2.6 Integration on Fuseki, after 2.3, `tests/integration/api/test_router.py`: the move
+- [x] 2.6 Integration on Fuseki, after 2.3, `tests/integration/api/test_router.py`: the move
   succeeds; a stale second operation leaves both shelves' graphs as they were. Accept:
   `make test-containers` passes them.
-- [ ] 2.7 Docs (PD-15: `user-manual/serve.adoc`, `reference/http-api.adoc`,
+- [x] 2.7 Docs (PD-15: `user-manual/serve.adoc`, `reference/http-api.adoc`,
   `user-manual/store-and-read.adoc`), in parallel with 2.3–2.6. Accept: `make check-docs` passes.
-- [ ] 2.8 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
+- [x] 2.8 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
   tester on 2.3), the fix pass, the PR; acceptance by the developer; archive after the last PR.
+  (Acceptance offered, the verdict pending: `evidence/acceptance.md`.)
 
 ## Roadmap
 
