@@ -10,20 +10,20 @@ Every task: the failing test first, in the tier named; narrow checks `uv run pyt
 
 Wave A: 1.1 ∥ 1.2 ∥ 1.3 (disjoint files). Wave B: 1.4. Wave C: 1.5.
 
-- [ ] 1.1 `Session.tenant`, `Collaboration.tenant` (services; [D-2](design.md#d-2), DEC-5). Files:
+- [x] 1.1 `Session.tenant`, `Collaboration.tenant` (services; [D-2](design.md#d-2), DEC-5). Files:
   `rdf_persistence/persistence/services/session.py`,
   `rdf_persistence/collaboration/services/collaboration.py`,
   `tests/unit/persistence/test_session_tenant.py` (new), `tests/unit/api/test_collaboration_tenant.py`
   (new). Test first: T3; T2 for `require` and `require_aggregate`. Accept: they pass; neither
   property has a setter; the session's own uses of `_tenant` unchanged (`git diff` shows two added
   properties only).
-- [ ] 1.2 `ServiceKit.require_principal` (entrypoints; [D-1](design.md#d-1), DEC-1 to DEC-3). Files:
+- [x] 1.2 `ServiceKit.require_principal` (entrypoints; [D-1](design.md#d-1), DEC-1 to DEC-3). Files:
   `rdf_persistence/api/entrypoints/kit.py` (the method and `collaboration`'s docstring),
   `tests/unit/api/test_kit_require_principal.py` (new; fixtures as `test_kit_require.py`). Test
   first: T1. Accept: T1 passes; the method calls `self.gate.check` and `self.gate.authorised` and
   builds no `CallerAccess` or `Authorised` itself. After 1.1 lands, the builder of 1.4 adds the
   `require_principal` row of T2.
-- [ ] 1.3 `testkit.prohibit` (testkit; [D-3](design.md#d-3), DEC-6). Files:
+- [x] 1.3 `testkit.prohibit` (testkit; [D-3](design.md#d-3), DEC-6). Files:
   `rdf_persistence/testkit/access.py` (new), `rdf_persistence/testkit/__init__.py` (`_LAZY_NAMES`,
   `__all__`, the `TYPE_CHECKING` block), `tests/unit/testkit/test_prohibit.py` (new),
   `tests/unit/testkit/test_testkit_lazy_import.py`. Test first: T4, T5. Accept: they pass; the module

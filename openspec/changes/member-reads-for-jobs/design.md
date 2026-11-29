@@ -177,6 +177,23 @@ Tier unit unless named. New tests, each written first and red:
 
 No test is moved or rewritten. `tests/audit/scenario-map.csv`: one row per new spec scenario.
 
+## Delivery decisions
+
+The lead's, taken during delivery (R-0007); the owner may overrule any.
+
+- **D-5** Wave A (1.1, 1.2, 1.3) runs as three parallel builders in the one worktree, on disjoint
+  files. Each runs its narrow checks and `make check-quality`; the lead runs `make test-changed`
+  once after the wave, since a builder's selection would pick up the others' half-done edits
+  (`stage-loop.md`, step 2).
+- **D-6** At stage start the GitNexus re-index competed with another session's run and was slow;
+  the briefs went out with impact read from the code (every task is additive: two read-only
+  properties, one new method, one new testkit module). The lead runs `make reindex`,
+  `detect_changes` and `impact` before the stage's last commit as planned.
+- **D-7** Review: SMALL appetite, one pass of L2 and L3 together (P-0005; the epic has one stage,
+  but P-0005's full review applies from MEDIUM up). No adversarial tester (SMALL; no `## Invariants`
+  row asks for one). No checker run at SMALL by the workflow; tasks.md asks for one alongside the
+  review, so it runs once, read-only, after the fix pass, and covers the docs gate.
+
 ## Open Questions
 
 None. DEC-1 to DEC-6 were accepted by the owner on 2026-11-29; RISK-1 to RISK-4, the scenarios
