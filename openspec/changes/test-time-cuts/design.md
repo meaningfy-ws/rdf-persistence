@@ -107,6 +107,14 @@ nothing changed, if the measurement says it is worth it.
   narrow check is the edited test file; a folder goes through make test-changed". The wait-loop
   ban is already a builder guard in `AGENTS.md`; the brief checklist in `develop/agents.adoc`
   adds the two new rules word for word.
+- **PD-7 (DEC-8): generator inputs in a brief.** A new rule through the rulebook: "when a task
+  edits a file listed under a manifest's `inputs` (the generator package,
+  `rdf_persistence/schema/services/schema.py`, `schema_structure.py`), the brief says so and the
+  builder works in its own worktree, running `make generate` there after each edit; the
+  regenerated code goes into the task's commit". The brief checklist in `develop/agents.adoc`
+  gains it word for word, and the builder guard in `AGENTS.md` names the exception (its own
+  worktree). No code: the freshness plugin already prints `stale input: <path>` and the regenerate
+  command.
 
 ## Algorithm / approach
 
@@ -190,3 +198,48 @@ Worked example, the next epic session after this change, three worktrees on deve
 ## Open Questions
 
 None. The developer can drop DEC-7 at the scenario sign-off.
+
+## Delivery decisions
+
+Taken by the lead under R-0007 unless marked "developer"; all shown for validation at the end.
+
+- **D-1 (developer, 2026-11-28): DEC-8, PD-7 and task 1.7 added in delivery.** A builder that
+  edits a generator input stalls every pytest session until `make generate`; the brief carries
+  it (rule P-0047).
+- **D-2 (developer, 2026-11-28): two further rules in task 1.5.** P-0048 (hard): a task writes
+  the minimal necessary and sufficient set of tests. P-0049: a test run is re-run only when its
+  result is uncertain; `make check-all` near the end is the backstop. P-0049 overrides
+  `epic-delivery`'s T1 and T2 test re-runs here. Upstream: meaningfy-ws/skillery#389, #390.
+- **D-3: TC-8 measured, task 1.4 goes ahead with code.** The freshness check in process cost
+  0.78 to 2.26 s per run (median 1.31 s, loaded: a seed was running) plus 0.60 s import, over the
+  0.3 s bar. Numbers in `evidence/freshness.md`. PD-4's pre-check: the largest test file collects
+  279 tests, so the limit stays 300.
+- **D-4: one test run for the stage.** The four builders share one worktree and task 1.3 edits
+  `tests/conftest.py` and `pytest.ini`, so every builder's `make test-changed` fell back to the
+  whole fast lane on the same combined code. Builders run their narrow checks and `make
+  check-quality` only; the lead's `make check-all` runs every test once. No `make
+  test-containers` (no adapter changed). No second seed (no builders follow).
+- **D-5: review set.** One stage, MEDIUM, test tooling only, no security surface: one L2 run and
+  one L3+L4+L5 run, no L1 and no separate stage pass (P-0005 reads "an epic of one stage gets
+  both on the same PR"; the evidence in meaningfy-ws/skillery#391 shows L2 and L3+L4+L5 cover
+  the stage pass). Reviewers report Criticals in full and at most five Warnings per lens
+  (skillery#392). The checker runs once after the fix pass.
+- **D-6: no adversarial tester.** The PLAN has no `## Invariants` section, so the condition is
+  not met.
+- **D-8: review outcome.** L2: 5 findings, L3+L4+L5: 7 findings, none rated Critical by a
+  reviewer. Re-labelled Critical (they break the hard rule P-0048), fixed by the lead as light
+  chores (`lead-fixed: L2-1, L2-3`): the `green-with-a-commit` row duplicated the standalone
+  store test; the `change_nothing` case duplicated the `warm` fixture's own assertion. Under the
+  floor, not fixed:
+  - L2-2: no test of two stores of one key; `os.replace` is atomic, the matrix row stands on it.
+  - L2-4: `no-xdist` shares a branch with `over-limit`; kept, PD-4 names `-p no:xdist` as a case.
+  - L2-5: P-0049 is not in the brief checklist; it binds the lead, not builders, by intent.
+  - L4: an interrupted store leaves `<entry>.<pid>.tmp` (not evicted); eviction's `stat()` can
+    race a concurrent eviction and report a failed store; `swap`'s `store` parameter shadows the
+    function `store`; `check_file` and `default_cache_dir` are missing from `__all__`.
+  - L5: no test ties `default_cache_dir` to `run_queue.lock_path`; `freshness._recorded_file`
+    re-implements the inverse of `manifest.recorded_path` (moving it means editing a generator
+    input, P-0047); two repeated stat lines in `_snapshot`.
+  Follow-up: one issue for the L4 and L5 items.
+- **D-7 (developer, 2026-11-28): the acceptance demo is skipped.** Recorded in
+  `evidence/acceptance.md`; the four observations are not run.

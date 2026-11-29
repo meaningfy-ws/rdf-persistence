@@ -1,5 +1,8 @@
 """The pytest plugin that stops a session on stale or hand-edited generated output (PD-26)."""
 
+import os
+import sys
+
 import pytest
 
 from rdf_persistence_generation.cli import main
@@ -180,20 +183,26 @@ def test_a_stale_project_on_several_workers_stops_the_session_once(
 COUNTING_CONFTEST = (
     CONFTEST
     + """
+import os
 from pathlib import Path
 
+from rdf_persistence_generation import manifest
 from rdf_persistence_generation.testkit import freshness
 
 _checked = freshness._project_report
 
 
 def _counted(project):
-    with (Path(__file__).parent / "checks.log").open("a") as log:
+    log_dir = Path(__file__).parent / "logs"  # a folder of its own: the project folder is watched
+    log_dir.mkdir(exist_ok=True)
+    with (log_dir / "checks.log").open("a") as log:
         log.write(f"{project}\\n")
     return _checked(project)
 
 
 freshness._project_report = _counted
+if os.environ.get("RP_FAKE_LINKML"):
+    manifest.linkml_version = freshness.linkml_version = lambda: os.environ["RP_FAKE_LINKML"]
 """
 )
 
@@ -203,5 +212,91 @@ def test_a_fresh_project_on_several_workers_is_checked_once(session: pytest.Pyte
     session.makeconftest(COUNTING_CONFTEST)
     result = session.runpytest_subprocess("-n", "2")
     result.assert_outcomes(passed=1)
-    checks = (session.path / "checks.log").read_text().splitlines()
+    checks = (session.path / "logs" / "checks.log").read_text().splitlines()
     assert len(checks) == 1, f"one listed project must be checked once in all, got {checks}"
+
+
+SNAPSHOT = ".pytest_cache/rp-freshness.json"
+FAKE_LINKML = "RP_FAKE_LINKML"
+
+
+def checks_run(session: pytest.Pytester) -> int:
+    """Run the session in a subprocess and count the full checks it made (the log is then emptied)."""
+    # not runpytest_subprocess: it adds a numbered folder to the rootdir at each run, a watched folder
+    result = session.run(sys.executable, "-m", "pytest")
+    assert result.ret in (0, 1), f"the session crashed:\n{result.stdout.str()}"
+    log = session.path / "logs" / "checks.log"
+    count = len(log.read_text().splitlines()) if log.exists() else 0
+    log.unlink(missing_ok=True)
+    return count
+
+
+@pytest.fixture
+def warm(session: pytest.Pytester) -> pytest.Pytester:
+    """A counting session whose snapshot is settled (the first run adds folders the next one sees)."""
+    session.makeconftest(COUNTING_CONFTEST)
+    for _ in range(2):
+        checks_run(session)
+    # TC-7's "unchanged files skip the check": every case below starts from this proof.
+    assert checks_run(session) == 0, "a settled session still ran the check"
+    return session
+
+
+def touch(session: pytest.Pytester, _: pytest.MonkeyPatch) -> None:
+    schema = session.path / "m.yaml"
+    stat = schema.stat()
+    os.utime(schema, ns=(stat.st_atime_ns, stat.st_mtime_ns + 5_000_000_000))
+
+
+def add_file(session: pytest.Pytester, _: pytest.MonkeyPatch) -> None:
+    (session.path / "added.yaml").write_text("x: 1\n", encoding="utf-8")
+
+
+def delete_output(session: pytest.Pytester, _: pytest.MonkeyPatch) -> None:
+    (session.path / "app/domain/generated/m.py").unlink()
+
+
+def other_linkml(_: pytest.Pytester, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(FAKE_LINKML, "0.0.1")
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    ("change", "checks"),
+    [
+        pytest.param(touch, 1, id="a touched input runs it"),
+        pytest.param(add_file, 1, id="a file added beside an input runs it"),
+        pytest.param(delete_output, 1, id="a deleted output runs it"),
+        pytest.param(other_linkml, 1, id="another linkml version runs it"),
+    ],
+)
+def test_the_check_runs_only_when_something_it_reads_changed(
+    warm: pytest.Pytester,
+    monkeypatch: pytest.MonkeyPatch,
+    change: object,
+    checks: int,
+) -> None:
+    change(warm, monkeypatch)  # type: ignore[operator]
+    assert checks_run(warm) == checks, f"wrong number of full checks after: {change.__name__}"  # type: ignore[attr-defined]
+
+
+@pytest.mark.slow
+def test_a_stale_tree_still_stops_a_session_with_a_snapshot(warm: pytest.Pytester) -> None:
+    (warm.path / "m.yaml").write_text(SCHEMA + "# changed\n", encoding="utf-8")
+    result = warm.runpytest_subprocess()
+    assert result.ret == 1, "the stale session did not stop"
+    result.stdout.fnmatch_lines(["*generated code is not fresh*", "*m.yaml*"])
+
+
+@pytest.mark.slow
+def test_a_failed_check_writes_no_snapshot(session: pytest.Pytester) -> None:
+    (session.path / "m.yaml").write_text(SCHEMA + "# changed\n", encoding="utf-8")
+    assert session.runpytest_subprocess().ret == 1, "the stale session did not stop"
+    assert not (session.path / SNAPSHOT).exists(), "a failed check wrote a snapshot"
+
+
+@pytest.mark.slow
+def test_a_corrupt_snapshot_runs_the_check_and_is_replaced(warm: pytest.Pytester) -> None:
+    (warm.path / SNAPSHOT).write_text("{not json", encoding="utf-8")
+    assert checks_run(warm) == 1, "a corrupt snapshot did not run the check"
+    assert checks_run(warm) == 0, "the corrupt snapshot was not replaced"

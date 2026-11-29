@@ -63,6 +63,17 @@ On top of the brief the `epic-delivery` skill sets, every brief carries this che
 . Never run by hand `make test-fast`, `make test`, `make check-all`, `make test-seed` or
   `pytest --testmon`; wait for a long command through its completion notice; never run
   `make generate` or `uv sync` in a shared worktree (the lead's).
+. Write the minimal necessary and sufficient set of tests: one per spec scenario, error-matrix row
+  or rule branch (a positive and a negative case per rule), and no case that repeats an
+  equivalence class or a behaviour already proven at a lower tier.
+. Run a gate in the background and wait for its completion notice; never in the foreground with a
+  timeout.
+. A narrow check is the edited test file; a folder goes through `make test-changed`.
+. When the task edits a file listed under `inputs` of an `rp-manifest.json` (the generator package,
+  `rdf_persistence/schema/services/schema.py`, `schema_structure.py`), the brief says so and the
+  builder works in its own worktree, running `make generate` there after each edit; the
+  regenerated code goes into the task's commit. Every pytest session stops on that stale input
+  until it does.
 . Tools: Serena for symbols, `ast-grep` for a shape, Grep for text; no impact run, no re-index (the
   lead's), no `s.shell`, no `s.mem`.
 

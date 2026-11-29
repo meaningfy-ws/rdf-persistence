@@ -68,6 +68,15 @@ in seconds instead of about 8 minutes; no gate in the next epic session is kille
   changed since its last clean check in that worktree, judged by size and modification time.
   The first task measures it; if the saving is under 0.3 s per run at idle, the lead closes the
   task with the measurement and no code.
+- **DEC-8 (developer, 2026-11-28, added in delivery):** A file the generator reads, listed under
+  `inputs` of an `rp-manifest.json` (the generator package, `rdf_persistence/schema/services/
+  schema.py` and `schema_structure.py`), stops every pytest session once edited, until `make
+  generate` runs: the freshness plugin sees a stale input. The plugin already names the input
+  and the command, so no code changes. The brief carries it: when a task edits such a file, the
+  lead says so in the brief and gives the builder its own worktree, where the builder runs `make
+  generate` after each edit and the regenerated code goes into the task's commit. Rejected: the
+  lead regenerating on request mid-task (the builder is blocked between edits); a builder
+  running `make generate` in a shared worktree (it rewrites files other builders' tests read).
 
 ## Rabbit-holes
 
@@ -95,9 +104,26 @@ in seconds instead of about 8 minutes; no gate in the next epic session is kille
   make.
 - `rdf_persistence_generation/testkit/freshness.py`: a size-and-mtime shortcut (DEC-7, measured
   first).
-- Rules (P-0022 updated, new P- rules for gates in the background and the narrow check),
-  `AGENTS.md`, `develop/agents.adoc` (brief), `develop/testing.adoc`, `develop/index.adoc`
-  (durations), `user-manual/test.adoc` (the cache and the guard for consumers).
+- Rules: P-0022 updated; new P-0045 (gates in the background), P-0046 (the narrow check),
+  P-0047 (generator inputs in a brief, DEC-8), P-0048 (the minimal necessary and sufficient
+  set of tests) and P-0049 (re-run a test only when its result is uncertain), the last two
+  added by the developer during delivery (D-2). `AGENTS.md`, `develop/agents.adoc` (brief),
+  `develop/testing.adoc`, `develop/index.adoc` (durations), `user-manual/test.adoc` (the cache
+  and the guard for consumers).
+
+### As delivered (stage 1, one PR)
+
+| Promised | Delivered | Differs |
+|---|---|---|
+| Manifest rule (DEC-1) | `tests/changed.py`; the name check lives in the generator's tests | the equality test moved pyramids (the library's tests import no generator code) |
+| Seed cache (DEC-2 to DEC-4) | `selection_data` `store` / `restore`, `make test-seed` restores first | the cache path is rebuilt in `selection_data`, which may import nothing from the testkit; follow-up #506 |
+| Wide-run guard (DEC-5) | `rdf_persistence/testkit/wide_run.py`, ini `rp_wide_run_limit = 300` | under `-n 1` it counts at the xdist controller |
+| Rules and brief (DEC-6, DEC-8) | P-0022, P-0045 to P-0049 | two more rules than shaped (D-2) |
+| Freshness shortcut (DEC-7) | snapshot in `.pytest_cache/rp-freshness.json` | none; measured 1.31 s median under load (D-3) |
+| Acceptance demo | skipped by the developer (D-7) | the observations rest on TC-1 to TC-6 |
+
+Not delivered: nothing shaped. Found on the way: #505 (a pre-existing set-up error in the
+freshness tests under workers) and #506 (follow-ups under the review floor).
 
 ## Capabilities
 

@@ -178,6 +178,9 @@ Four mechanisms, from `agent-test-control`:
   ** With selection data, a changed Python file selects the tests that executed it. It uses
      pytest-testmon in read-only mode (`--testmon-nocollect --testmon-forceselect`), so the same
      changes select the same tests on every run.
+  ** A changed `rp-manifest.json` selects no test and prints
+     `<path>: make check-freshness covers it`: the generator's own check compares the manifest with
+     the files. An edit to a schema or to a generator input still falls back, as a shared file.
   ** Every other file selects by folder: a file of `rdf_persistence/<theme>/` selects
      `tests/unit/<theme>/`, a test under a folder of `tests/unit/` that folder, a file under `docs/`
      the docs check. A file of the generator selects `tests/generator/` as well, because its tests
@@ -212,12 +215,39 @@ Four mechanisms, from `agent-test-control`:
   the toolkit in its tests enables it with one line in its root `conftest.py`:
   `pytest_plugins = ["rdf_persistence.testkit.memory_plugin"]`.
 
+Two more guards cut the time of a run:
+
+* *No wide run outside make.* `tests/conftest.py` enables `rdf_persistence.testkit.wide_run`. After
+  collection, a session stops with exit code 4, before any test runs, when more than
+  `rp_wide_run_limit` tests (ini option, default 300) would run on one process. It prints
+  `<N> tests on one process outside make. Narrow to one test file, or run make test-changed;
+  RP_WIDE_RUN=1 runs it anyway.` It lets a run through when `MAKELEVEL` or `CI` is set, when two or
+  more xdist workers are asked for, on `--collect-only`, and with `RP_WIDE_RUN=1`.
+* *The freshness check runs only when its input moved.* The generator's plugin
+  (`rdf_persistence_generation/testkit/freshness.py`) keeps a snapshot in
+  `.pytest_cache/rp-freshness.json`: the size and modification time of every file the check reads,
+  and of the folders holding its inputs, plus the LinkML version. A session whose snapshot equals the
+  stored one skips the check. A stale result is never stored, and a snapshot that cannot be read or
+  written only costs the shortcut. `make check-freshness` always runs the full check.
+
 *The seed.* The lead runs `make test-seed` at stage start, after `make reindex`, in the background,
 and again after `uv sync`. Builders start at once and use the folder rules until the seed lands.
 The seed runs every unit and feature test once, slow tests included and without coverage, and
 records what each one executed. Its data replaces the old data in one step, and only when the run
 completed, so nobody reads partial data. The data stays in the worktree (`.testmondata`, ignored by
-git) and is never copied to another one.
+git).
+
+*The seed cache.* A seed that ends green is also copied to
+`~/.cache/meaningfy/seeds/<commit>-<digest>.testmondata` (`XDG_CACHE_HOME` moves it). The digest
+is the first 16 characters of the sha256 of the installed package string, so the key is the commit
+and the packages. A seed is stored only when no tracked file differed from `HEAD` when it started.
+The newest 8 files stay. `make test-seed` first runs
+`python -m rdf_persistence.testkit.selection_data restore`, outside the queue. On a hit the copy is
+checked (intact, same packages) and becomes the worktree's data in seconds. On a miss it prints
+`no cached seed used: <why>`, exits 75, and the recipe seeds through the queue as before. A seed
+with failing tests (pytest exit 1) is kept in its worktree and not shared; it prints
+`seed has failing tests: kept in this worktree, not shared`. A damaged copy is deleted and counts
+as a miss. A cache that cannot be written warns and leaves the seed's exit code as it is.
 
 *Why `make check-all` is not also the seed.* Its unit and feature lanes run the same tests, so
 recording the selection data in the same run would save the seed's minutes. It cannot:

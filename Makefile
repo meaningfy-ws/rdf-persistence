@@ -287,7 +287,7 @@ test-changed: ## Run the tests of the files changed against BASE (default develo
 
 test-seed: ## The lead's: record the test selection data of this worktree (slow tests included, queued), then swap it in
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Seeding the test selection data$(END_BUILD_PRINT)"
-	@ TEST_QUEUE_LABEL=$@ $(SEED_RUN) python -m rdf_persistence.testkit.selection_data seed -- pytest $(TEST_PATH) $(UNIT_LANE) -m "(unit or feature) $(NOT_QUARANTINE)" --testmon --testmon-forceselect $(PARALLEL) -p no:randomly
+	@ uv run python -m rdf_persistence.testkit.selection_data restore; code=$$?; if [ $$code -eq 75 ]; then TEST_QUEUE_LABEL=$@ $(SEED_RUN) python -m rdf_persistence.testkit.selection_data seed -- pytest $(TEST_PATH) $(UNIT_LANE) -m "(unit or feature) $(NOT_QUARANTINE)" --testmon --testmon-forceselect $(PARALLEL) -p no:randomly; else exit $$code; fi
 
 # The seed run records into its own file; `selection_data seed` cleans the earlier files, runs
 # pytest and swaps the file over .testmondata, all inside the queue (PD-7 of agent-test-control

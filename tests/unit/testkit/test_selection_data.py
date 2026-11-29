@@ -29,6 +29,15 @@ REPO = Path(__file__).resolve().parents[3]
 PYTHON = sys.executable
 PACKAGES = "alpha 1.0, beta 2.0"
 
+
+@pytest.fixture(autouse=True)
+def _private_seed_cache(
+    monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    """No test of this file touches the real seed cache under ``~/.cache`` (PD-2)."""
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path_factory.mktemp("xdg")))
+
+
 HOLD_SHARED = """
 import fcntl, os, sys
 fd = os.open(sys.argv[1], os.O_RDWR | os.O_CREAT)
@@ -489,3 +498,213 @@ def test_swap_with_a_commit_writes_it_after_the_rename(tmp_path: Path) -> None:
 
     assert (tmp_path / testmon_data.SEED_COMMIT).read_text() == "abc\n", "sha and a newline"
     assert "SEED_COMMIT" in testmon_data.__all__, "the constant is public"
+
+
+# ---- the per-machine cache of green seeds (test-time-cuts PD-2, PD-3) ----
+
+KEEP = 8
+
+
+def entry_of(cache: Path, commit: str) -> Path:
+    return cache / testmon_data.entry_name(commit, testmon_data.current_packages())
+
+
+def test_a_green_seed_with_a_commit_is_stored_as_a_copy_of_the_folded_seed(tmp_path: Path) -> None:
+    """TC-2: the entry is `<commit>-<digest>.testmondata`, taken before the rename."""
+    root, cache = tmp_path / "root", tmp_path / "cache"
+    root.mkdir()
+    make_data(root / ".testmondata.seed", marker="new")
+
+    code = swap(root, 0, commit="abc", cache_dir=cache)
+
+    entry = entry_of(cache, "abc")
+    assert code == 0, "the exit code is passed through"
+    assert entry.name.startswith("abc-"), "the entry is named by the commit"
+    assert entry.name.endswith(".testmondata"), "the entry has the data suffix"
+    assert read_marker(entry) == "new", "the entry holds the seed's data"
+    assert journal_mode(entry) == "delete", "the copy is the folded seed, no -wal needed"
+    assert entry.read_bytes() == (root / ".testmondata").read_bytes(), "a byte copy of the data"
+    assert names(cache) == {entry.name}, "no temporary file is left"
+
+
+@pytest.mark.parametrize(
+    ("pytest_exit", "commit", "stores", "warns"),
+    [
+        pytest.param(1, "abc", False, True, id="failing-tests-warn-and-store-nothing"),
+        pytest.param(0, None, False, False, id="no-commit-stores-nothing"),
+    ],
+)
+def test_only_a_green_seed_with_a_commit_is_stored(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    pytest_exit: int,
+    commit: str | None,
+    stores: bool,
+    warns: bool,
+) -> None:
+    root, cache = tmp_path / "root", tmp_path / "cache"
+    root.mkdir()
+    make_data(root / ".testmondata.seed", marker="new")
+
+    swap(root, pytest_exit, commit=commit, cache_dir=cache)
+
+    stored = [p for p in cache.iterdir()] if cache.exists() else []
+    assert bool(stored) is stores, "an entry exists only for a green seed with a commit"
+    said = capsys.readouterr().err
+    assert ("seed has failing tests: kept in this worktree, not shared" in said) is warns, (
+        "exit 1 says the seed is not shared"
+    )
+    assert read_marker(root / ".testmondata") == "new", "the worktree keeps its data either way"
+
+
+def test_the_ninth_store_leaves_the_newest_eight(tmp_path: Path) -> None:
+    root, cache = tmp_path / "root", tmp_path / "cache"
+    root.mkdir()
+    cache.mkdir()
+    for index in range(KEEP):
+        old = entry_of(cache, f"old{index}")
+        old.write_bytes(b"x")
+        os.utime(old, (1000 + index, 1000 + index))
+    make_data(root / ".testmondata.seed", marker="new")
+
+    swap(root, 0, commit="ninth", cache_dir=cache)
+
+    left = names(cache)
+    assert len(left) == KEEP, "eight entries remain"
+    assert entry_of(cache, "ninth").name in left, "the new entry is kept"
+    assert entry_of(cache, "old0").name not in left, "the oldest by mtime is evicted"
+
+
+def test_the_cache_defaults_to_seeds_beside_the_queue_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    xdg = tmp_path / "xdg"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(xdg))
+    root = tmp_path / "root"
+    root.mkdir()
+    make_data(root / ".testmondata.seed", marker="new")
+
+    swap(root, 0, commit="abc")
+
+    assert entry_of(xdg / "meaningfy" / "seeds", "abc").exists(), "seeds/ sits beside pytest.lock"
+
+
+def test_a_store_that_fails_warns_and_keeps_the_seeds_exit_code(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """TC-4."""
+    root = tmp_path / "root"
+    root.mkdir()
+    blocker = tmp_path / "blocker"
+    blocker.write_text("a file where the cache directory should be")
+    make_data(root / ".testmondata.seed", marker="new")
+
+    code = swap(root, 0, commit="abc", cache_dir=blocker / "seeds")
+
+    assert code == 0, "the seed's exit code is unchanged"
+    assert "cannot store the seed" in capsys.readouterr().err, "a warning says why"
+    assert read_marker(root / ".testmondata") == "new", "the swap still happened"
+
+
+def hit_setup(tmp_path: Path) -> tuple[Path, Path, str]:
+    """A repository root and a cache holding a sound entry for its HEAD."""
+    root, cache = tmp_path / "root", tmp_path / "cache"
+    root.mkdir()
+    cache.mkdir()
+    head = make_repository(root)
+    make_data(entry_of(cache, head), packages=testmon_data.current_packages(), marker="cached")
+    return root, cache, head
+
+
+@pytest.mark.parametrize("stale_seed_files", [False, True])
+def test_restore_hit_swaps_in_the_cached_data_and_writes_the_commit(
+    tmp_path: Path, stale_seed_files: bool
+) -> None:
+    """TC-3 (hit); a stale seed -wal is deleted before the copy."""
+    root, cache, head = hit_setup(tmp_path)
+    make_data(root / ".testmondata", marker="old")
+    if stale_seed_files:
+        (root / ".testmondata.seed-wal").write_bytes(b"left by a killed seed")
+
+    code = testmon_data.restore(root, cache_dir=cache)
+
+    assert code == 0, "a hit exits 0"
+    assert read_marker(root / ".testmondata") == "cached", "the cached data is the selection data"
+    assert (root / testmon_data.SEED_COMMIT).read_text() == f"{head}\n", "the commit is recorded"
+    assert not [n for n in names(root) if n.startswith(".testmondata.seed")], "no seed file left"
+    assert names(cache) == {entry_of(cache, head).name}, "a restore stores nothing back"
+
+
+def test_restore_miss_without_an_entry(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    root, cache, head = hit_setup(tmp_path)
+    entry_of(cache, head).unlink()
+
+    code = testmon_data.restore(root, cache_dir=cache)
+
+    assert code == testmon_data.MISS_EXIT == 75, "a miss exits 75"
+    assert "no cached seed" in capsys.readouterr().err, "one line says why"
+    assert not (root / ".testmondata").exists(), "nothing is swapped in"
+
+
+def test_restore_miss_for_an_entry_recorded_under_other_packages(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root, cache, head = hit_setup(tmp_path)
+    entry_of(cache, head).unlink()
+    make_data(entry_of(cache, head), packages="other 9.9", marker="cached")
+
+    code = testmon_data.restore(root, cache_dir=cache)
+
+    assert code == 75, "the second check catches other packages"
+    assert "packages" in capsys.readouterr().err, "the line names the packages"
+    assert not [n for n in names(root) if n.startswith(".testmondata")], "the copy is deleted"
+
+
+def test_restore_miss_for_a_damaged_entry_deletes_the_copy_and_the_entry(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root, cache, head = hit_setup(tmp_path)
+    entry_of(cache, head).write_bytes(b"not a database" * 100)
+
+    code = testmon_data.restore(root, cache_dir=cache)
+
+    assert code == 75, "a damaged entry is a miss"
+    assert "damaged" in capsys.readouterr().err, "the line says damaged"
+    assert not entry_of(cache, head).exists(), "the entry is deleted"
+    assert not [n for n in names(root) if n.startswith(".testmondata")], "the copy is deleted"
+
+
+def test_restore_miss_for_a_dirty_tree(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    root, cache, _ = hit_setup(tmp_path)
+    (root / "tracked.txt").write_text("one\n")
+    git(root, "add", "tracked.txt")
+    git(root, "commit", "-q", "-m", "track a file")
+    (root / "tracked.txt").write_text("two\n")
+
+    code = testmon_data.restore(root, cache_dir=cache)
+
+    assert code == 75, "a dirty tree is a miss"
+    assert "tracked files differ from HEAD" in capsys.readouterr().err, "the line says why"
+
+
+def test_restore_miss_when_the_entry_cannot_be_copied_leaves_no_seed_files(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """An entry evicted between lookup and copy: here a directory stands in, so the copy raises."""
+    root, cache, head = hit_setup(tmp_path)
+    entry = entry_of(cache, head)
+    entry.unlink()
+    entry.mkdir()
+    (root / ".testmondata.seed-wal").write_bytes(b"left by a killed seed")
+
+    code = testmon_data.restore(root, cache_dir=cache)
+
+    assert code == 75, "an OSError during restore is a miss"
+    assert not [n for n in names(root) if n.startswith(".testmondata.seed")], "no seed file left"
+    assert capsys.readouterr().err.strip(), "a line says why"
+
+
+def test_the_restore_command_exits_with_the_restore_code(tmp_path: Path) -> None:
+    root, _, _ = hit_setup(tmp_path)
+
+    assert testmon_data.main(["restore"], root) == 75, "the cache of this machine has no such entry"
