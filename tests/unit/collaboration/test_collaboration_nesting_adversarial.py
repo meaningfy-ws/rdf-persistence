@@ -111,11 +111,6 @@ def test_walk_from_never_enters_the_root_so_its_stored_members_are_not_followed(
     assert "old" not in reached, "the root's stale stored edge is never followed"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the walk is depth first, so between counts the path it met first, not the shortest: "
-    "the refusal says '(3 more)' where one collection stands between",
-)
 def test_walk_from_counts_the_shortest_way_back_when_there_are_two():
     skeleton = {"a": ["root", "b"], "b": ["c"], "c": ["d"], "d": ["root"]}
     assert _walk_from("root", ["a"], skeleton)[1] == ("a", 0)
@@ -182,11 +177,6 @@ async def test_three_replaces_of_one_transaction_close_a_cycle_whatever_their_or
         assert [await version_of(session, i) for i in (X, Y, Z)] == versions
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the overlay of context.collected ignores removes: a shelf removed earlier in the "
-    "transaction still carries its edges in the walk, so a false cycle is refused (low: conservative)",
-)
 async def test_a_replace_after_a_remove_of_a_shelf_on_the_path_is_not_refused_for_the_removed_edge():
     """Y nests X and N nests Y; the transaction removes Y, then lets X name N: no cycle remains."""
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
