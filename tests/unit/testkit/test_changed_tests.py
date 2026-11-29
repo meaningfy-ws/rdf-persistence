@@ -427,6 +427,11 @@ PUBLIC_NAMES = {
         "CHECK_EXIT",
         "MESSAGES",
         "SEED_COMMIT",
+        # The seed cache (test-time-cuts PD-2, PD-3).
+        "store",
+        "restore",
+        "entry_name",
+        "MISS_EXIT",
     },
     "run_queue": {"workers", "main"},
 }
