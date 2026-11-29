@@ -395,6 +395,20 @@ def test_without_ci_the_queue_runs_pytest_and_the_workers_are_left_to_it() -> No
     assert printed == f"[] [{QUEUED_PYTEST}] [-n @workers --dist loadgroup]", printed
 
 
+def test_the_queue_slots_follow_the_worker_count_and_the_container_lane_fixes_its_own() -> None:
+    """test-queue-core-slots PD-8 (TC-9): the exports feed the queue; the recipe prefixes stay as they are."""
+    non_ci = MAKEFILE.split("else\n", 1)[1].split("endif", 1)[0]
+    ci = MAKEFILE.split("ifdef CI\n", 1)[1].split("else\n", 1)[0]
+
+    assert "export TEST_QUEUE_SLOTS = $(PYTEST_N)\n" in non_ci, "without CI the slots are PYTEST_N"
+    assert "TEST_QUEUE_SLOTS" not in ci, "CI runs no queue, so it exports no slots"
+    assert "test-containers: export TEST_QUEUE_SLOTS = 2\n" in MAKEFILE, "containers take 2 slots"
+    assert "test-containers: export TEST_QUEUE_MB = 3072\n" in MAKEFILE, "containers hold 3072 MB"
+    assert any(QUEUE_PREFIX in line for line in recipe_of("test-containers")), (
+        "the container recipe keeps its queue prefix"
+    )
+
+
 def test_on_ci_pytest_runs_unqueued_with_the_workers_counted_by_make() -> None:
     printed = make_prints("$(PYTEST)|$(PARALLEL)", CI="1")
     pytest_command, parallel = printed.split("|")
