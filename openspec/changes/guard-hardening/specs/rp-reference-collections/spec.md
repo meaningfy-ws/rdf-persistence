@@ -16,9 +16,10 @@ author of a rule that something hidden matches it. A refusal because a member ch
 MAY name no member. A cascade SHALL delete only stored aggregates of the collection's member
 class, and SHALL refuse the tenant root. A cascade of a nesting collection SHALL refuse, with
 `StoredDataInvalid` naming the collection and deleting nothing, when a nested collection it would
-delete has another member class than the collection's, as a deep read of it does; a nested
-collection whose member class changes after the cascade's check of its member class SHALL make the
-cascade a `Conflict` naming it, and nothing SHALL be deleted. A cascade SHALL refuse, with `BadQuery` naming
+delete has another member class than the collection's, as a deep read of it does. The cascade
+SHALL rely on the version of each nested collection whose member class it checked: a nested
+collection changed after that check SHALL make the cascade a `Conflict` naming it, and nothing
+SHALL be deleted. A cascade SHALL refuse, with `BadQuery` naming
 the class and deleting nothing, when a member it would delete is of a class the service writes
 (`rp_writes: service`, or a stored file), whoever calls it; it SHALL check this only after its
 limit of roots and the caller's right to delete every member.

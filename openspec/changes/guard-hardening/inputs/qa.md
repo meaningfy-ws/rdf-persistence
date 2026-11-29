@@ -19,7 +19,10 @@ its version (`_collected_or_stored`, l.459); the walk relies later on a version 
 its new version and stored. The issue's two-transaction scenario (change committed after the walk)
 is already refused by the walk's guard. Options: a. `rely_on` in the cascade only (closes nothing);
 b. `rely_on` in `_unlike_nested`, pin the cascade and the two-transaction scenario with tests.
-Taken: b (DEC-2, D-1, D-2).
+Proposed: b. **Owner, 2026-11-29: c, both** — `rely_on` in `_unlike_nested` (the real gap, with
+the test that fails today) and in `_require_nested_alike` as well, belt and braces, though no race
+is proven there; the issue's two-transaction shape stays as the cascade's pin, and no test pretends
+a race there (DEC-2, D-1, D-2).
 
 **Q-3 How does the cascade's check move?** a. into `ReferenceCollections.delete_cascade` after
 `_require_room` and `_require_deletable`, over every member it deletes; b. keep the router's and add
@@ -38,7 +41,9 @@ default, so only `rely_on_absent` is silent. Options:
   construction change, even ones that never use it.
 - 2 warn once and pass: still a guard that holds nothing.
 - 3 keep, documented: the finding stays open in effect.
-Pending: stage 2 waits (DEC-5).
+**Owner, 2026-11-29: option 1** (fail closed). Stage 2 is unblocked (DEC-5).
+
+Q-3 was accepted by the owner the same day as proposed (the check after `max_roots`).
 
 **Q-5 Order?** Stage 1 (#517, #516) is independent of Q-4 and starts at once; stage 2 follows the
 owner's answer (DEC-5).

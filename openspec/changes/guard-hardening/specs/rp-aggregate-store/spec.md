@@ -1,8 +1,6 @@
 ## ADDED Requirements
 
-<!-- Stage 2. Written for DEC-4 option 1 (proposed, owner to confirm). Task 2.2 rewrites it to the
-     option confirmed: 1b states that the context has no default for it; 2 that a warning is
-     logged; 3 removes this delta. -->
+<!-- Stage 2. DEC-4 option 1 (fail closed), accepted by the owner on 2026-11-29. -->
 
 ### Requirement: A write guard's context checks what it is given
 

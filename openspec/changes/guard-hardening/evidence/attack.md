@@ -9,7 +9,8 @@ where it went.
   plants the change between `_unlike_nested`'s read and the walk (`FakeStore.after_read` fires on
   `Session.get_graph` only, which is exactly `_unlike_nested`'s read). DEC-2, D-1.
 - **A-2 The named function is not where the race is.** `_require_nested_alike` reads heads that the
-  cascade removes at their versions. → D-2 pins it (T3); a red T3 stops the builder.
+  cascade removes at their versions. → T3 pins it; a red T3 stops the builder. (The owner then
+  chose to make it rely on its reads too, belt and braces: D-2.)
 - **A-3 Two version forms.** If `get_graph`'s version differed from the walk's for an unchanged
   graph, D-1 would make every nesting save conflict. Checked: both read the graph's
   `v.VERSION` triple (`session.py` l.810, `write_guards.py` l.410); `heads` reads the same triple,

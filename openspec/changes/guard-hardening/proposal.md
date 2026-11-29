@@ -29,14 +29,15 @@ known gaps, and each gets harder to close as more code builds on them.
 
 ## Solution outline
 
-- **The nesting save relies on what it read.** `WriteGuards._unlike_nested` relies on the version
-  of each new nested collection it reads from the store; a change after that read refuses the save
-  with a `Conflict` (#517). The cascade's `_require_nested_alike` already is guarded: every head it
-  reads is removed at that head's version. A test pins it; no code changes there (DEC-2).
+- **Both nesting checks rely on what they read** (#517, DEC-2). `WriteGuards._unlike_nested`
+  relies on the version of each new nested collection it reads from the store; a change after that
+  read refuses the save with a `Conflict`. The cascade's `_require_nested_alike` relies on the
+  version of each nested collection it reads too, belt and braces: its removes already guard the
+  head versions, so no race is proven there.
 - **The cascade refuses service-written members itself.** The check moves from the router into
   `ReferenceCollections.delete_cascade`, after its `max_roots` and delete checks, over every member
   it would delete; the router's own loop goes, and the HTTP answer stays `400 bad-query` (#516).
-- **A hand-built context fails closed** (proposed, DEC-4). `GuardContext.rely_on_absent`'s default
+- **A hand-built context fails closed** (DEC-4). `GuardContext.rely_on_absent`'s default
   raises instead of doing nothing, so a guard offered to a context no transaction wired is a loud
   programming error, not a silent pass (#533).
 
@@ -45,20 +46,24 @@ The PLAN: [`design.md`](design.md) (decisions D-1 to D-6, the error matrix, the 
 
 ## Key decisions
 
-Decided by the planner on 2026-11-29 (owner away, no question could be asked), from the code read
-on `develop` at `9eed2ea1`; evidence in `inputs/qa.md`. DEC-4 waits for the owner; the others are
-revisited at sign-off.
+Shaped by the planner on 2026-11-29 (owner away), from the code read on `develop` at `9eed2ea1`;
+evidence in `inputs/qa.md`. **The owner decided DEC-2, DEC-3 and DEC-4 on 2026-11-29** (DEC-2
+changed from the planner's proposal); DEC-1 and DEC-5 follow from them.
 
 - **DEC-1** (Q-1): Scope is #533, #517 and the first item of #516. The rest of #516 is a No-go
   here; the issue stays open for it.
-- **DEC-2** (Q-2): #517's fix lands where the read is unguarded. `_unlike_nested`
-  (`write_guards.py` l.433) reads a new nested member's graph with `Session.get_graph` and relies on
-  nothing; the walk that relies later (`_rely_on_walked`, l.370) reads the version again, so a
-  change between the two reads is relied on at its new version and stored. `_require_nested_alike`
-  (`reference_collections.py` l.293), which the issue names, reads heads the cascade then removes
-  at their versions (l.274-277), so a change refuses the commit already. *Rejected:* adding
-  `rely_on` to the cascade (it holds no `GuardContext`; its removes are the guard).
-- **DEC-3** (Q-3): The service-written check of DEC-13 moves into
+- **DEC-2** (Q-2) — **accepted by the owner, 2026-11-29, changed from the planner's proposal.**
+  #517 is fixed in both places. `_unlike_nested` (`write_guards.py` l.433) reads a new nested
+  member's graph with `Session.get_graph` and relies on nothing; the walk that relies later
+  (`_rely_on_walked`, l.370) reads the version again, so a change between the two reads is relied
+  on at its new version and stored: the real gap, proven by a test that fails today.
+  `_require_nested_alike` (`reference_collections.py` l.293), which the issue names, also relies
+  on the version of each nested collection it reads, inside the cascade's transaction. *Why (the
+  owner):* belt and braces. The cascade removes every head at its version (l.274-277), so no race
+  is proven there and none is claimed: its test is a pin, not a race the fix closes. *Planner's
+  proposal, overruled:* fix `_unlike_nested` only, since the cascade holds no `GuardContext` and
+  its removes are the guard.
+- **DEC-3** (Q-3) — **accepted by the owner, 2026-11-29.** The service-written check of DEC-13 moves into
   `ReferenceCollections.delete_cascade`, after `_require_room` (`max_roots`) and
   `_require_deletable`, over every member the cascade would delete (named, and ruled ones the
   caller may read), and raises `BadQuery` naming the class: the route's answer is unchanged. Naming
@@ -66,7 +71,7 @@ revisited at sign-off.
   (`access/services/access.py` l.8). A Python caller is refused too
   (**Changed**). *Rejected:* keeping it in the router (D-16's status quo); a flag that lets a
   Python caller cascade service-written members (no caller needs it).
-- **DEC-4** (Q-4) — **status: proposed, owner to confirm.** #533 option 1, fail closed:
+- **DEC-4** (Q-4) — **accepted by the owner, 2026-11-29.** #533 option 1, fail closed:
   `GuardContext.rely_on_absent`'s default raises `RuntimeError` when called. `rely_on` keeps having
   no default: every hand-built context already passes its own (`lambda *_: None` in the four test
   sites). *Alternatives:* 1b, make `rely_on_absent` a required field (fails at construction, but
@@ -75,8 +80,8 @@ revisited at sign-off.
   documented no-op (the finding stays). Why 1: the only caller of `rely_on_absent` is a member-class
   change (`write_guards.py` l.283); a context that cannot check it should refuse at that point,
   and no existing construction changes.
-- **DEC-5** (Q-5): Stage 1 (#517, #516) starts at once; stage 2 (#533) starts when DEC-4 is
-  confirmed, and takes the shape of the confirmed option (`design.md#d-4`).
+- **DEC-5** (Q-5): Stage 1 (#517, #516) starts at once; stage 2 (#533, option 1 of
+  `design.md#d-4`) follows on its own branch after stage 1 merges; it waits for nothing else.
 
 ## Rabbit-holes
 
@@ -104,11 +109,12 @@ revisited at sign-off.
 ## What Changes
 
 - A save of a nesting collection relies on the version of each new nested collection it read; a
-  member-class change racing it is refused with a `Conflict` (#517).
+  member-class change racing it is refused with a `Conflict` (#517). A cascade relies on the
+  version of each nested collection whose member class it checked.
 - `Collaboration.delete_cascade` refuses, with `BadQuery`, a cascade over a member of a
   service-written class, whoever calls it; the route no longer checks it itself, and no longer
   lists the members first (#516). **Changed** for Python callers.
-- Stage 2, if DEC-4 is confirmed: `GuardContext.rely_on_absent` called on a context no transaction
+- Stage 2: `GuardContext.rely_on_absent` called on a context no transaction
   built raises `RuntimeError` (#533).
 
 ## Capabilities

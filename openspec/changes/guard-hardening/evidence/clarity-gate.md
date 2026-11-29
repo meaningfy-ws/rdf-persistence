@@ -27,5 +27,8 @@ Appetite SMALL. Owner rule R-0005: ≥ 8.8 is accepted; small gaps are folded in
   reference clarity 9.5. All seven gaps closed. One nit folded in: the rp-service-api scenario
   title and the feature comment say "all of them service-written".
 
-Accepted gaps (`DEC-` ids): none. Open by design, not a gap: DEC-4 (owner to confirm); stage 2
-waits for it.
+Accepted gaps (`DEC-` ids): none.
+
+After the gate, 2026-11-29: the owner accepted DEC-3 and DEC-4 and changed DEC-2 (the cascade's
+`_require_nested_alike` relies on its reads too: design.md D-2, task 1.2). Not re-gated, by the
+owner's instruction.

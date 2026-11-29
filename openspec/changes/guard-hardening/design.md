@@ -52,7 +52,7 @@ Code facts, read on `develop` at `9eed2ea1`:
 
 **Goals:** the MODIFIED requirements of `specs/rp-reference-collections/spec.md` and
 `specs/rp-service-api/spec.md` (stage 1); the ADDED requirement of
-`specs/rp-aggregate-store/spec.md` (stage 2, per the confirmed DEC-4).
+`specs/rp-aggregate-store/spec.md` (stage 2, DEC-4 option 1).
 
 **Non-Goals:** the EPIC's No-gos; any model change.
 
@@ -75,10 +75,25 @@ builder picks the smaller diff. Effects:
 
 ### D-2
 
-**The cascade's nested read is pinned, not changed** (DEC-2). A test (T3) plants a member-class
-change of a nested collection after the heads and before the cascade's update, and expects
-`Conflict` naming it and nothing deleted. If it is red, the lead stops: DEC-2's premise is false
-and the PLAN is revised (a `rely_on`-like guard on `root_values`' read), not patched.
+**The cascade's nested read is relied on too** (DEC-2, the owner's belt and braces).
+
+1. `_require_nested_alike` reads each nested head with `graph, _, version = await
+   self._session.get_graph(iri)` (in place of `root_values(iri, [v.MEMBER_CLASS])`), takes the
+   member class from that graph, and returns `list[tuple[str, str]]`: the `(iri, version)` of each
+   nested collection it checked.
+2. `delete_cascade`, inside its `transaction` block and before the removes, calls
+   `transaction._rely_on(iri, version)` for each. A nested collection removed at the same version
+   adds a second guard that says the same; one read at a newer version than its head makes the
+   commit a `Conflict` naming it.
+3. `_rely_on` becomes a private piece `reference_collections.py` may call, as `_require_match`
+   already is: `tests/unit/collaboration/test_private_transaction_pieces.py` l.24-25 widens
+   `"_rely_on"` to `{DEFINED_IN, "collaboration/services/reference_collections.py"}` with a comment
+   naming DEC-2, and `architecture/data-flows.adoc` l.686-689 (the private pieces table) names the
+   cascade as its second caller.
+
+No race is claimed here: T3 pins the behaviour (green before and after), and no test pretends a
+race the change closes. A red T3 before the change stops the builder: the premise of DEC-2 that
+the removes already guard is false, and the lead revises the PLAN.
 
 ### D-3
 
@@ -106,10 +121,10 @@ still reads no head (TC-36c stays green).
 
 ### D-4
 
-**Fail closed on an unwired absence guard** (DEC-4; built only once the owner confirms; the shape
-follows the option confirmed).
+**Fail closed on an unwired absence guard** (DEC-4, option 1, accepted by the owner on
+2026-11-29). The other options are kept as the record of what was weighed.
 
-- Option 1 (recommended): `_no_absence_guard` becomes `_unwired_absence_guard`, which raises
+- Option 1 (taken): `_no_absence_guard` becomes `_unwired_absence_guard`, which raises
   `RuntimeError("this GuardContext was built outside a transaction and checks no absence guard;
   use the context the transaction hands the guard")`. The field comment and the class docstring
   say so. `test_session_absence_guard.py` imports the new name.
@@ -125,8 +140,9 @@ follows the option confirmed).
 
 **Docs and records.** `howto/reference-collections.adoc` (the `delete_cascade` refusals table,
 l.381, gains the service-written `BadQuery`; *Delete with its members over HTTP*, l.407, says the
-check is the method's, over every member). `architecture/data-flows.adoc` l.565-572 and l.691-696
-(stage 2: what a hand-built context does). `CHANGELOG.md` `### Changed` (the cascade, any caller)
+check is the method's, over every member). `architecture/data-flows.adoc` l.686-689 (stage 1: the
+cascade as `_rely_on`'s second caller, D-2), l.565-572 and l.691-696 (stage 2: what a hand-built
+context does). `CHANGELOG.md` `### Changed` (the cascade, any caller)
 and `### Fixed` (#517; stage 2 #533). `tests/audit/scenario-map.csv`: one row per new spec scenario.
 
 ### D-6
@@ -165,8 +181,9 @@ deleted. Over HTTP the same refusal is the 400 `bad-query` of today.
 | … after the walk, before the commit | the commit's version guard | `Conflict` naming it (as today) |
 | The nested member is collected by the same transaction | `context.collected` | read as collected, not relied on (as today) |
 | `get_graph`'s version and the head's version differ for an unchanged graph | every nesting save would `Conflict` | existing nesting tests and the Fuseki test go red; the lead stops (RISK-3) |
-| A nested collection's class changes during a cascade, after `_require_nested_alike` read it | the remove's version guard | `Conflict` naming it, nothing deleted (D-2, pinned by T3) |
-| … between `heads` and `_require_nested_alike`'s `root_values` | `root_values` reads the new class | `StoredDataInvalid` naming the cascaded collection (as today); nothing deleted; no test (the store is then invalid, which that refusal states) |
+| A nested collection's class changes during a cascade, after `_require_nested_alike` read it | the remove's version guard, and the relied version (D-2) | `Conflict` naming it, nothing deleted (pinned by T3) |
+| … between `heads` and `_require_nested_alike`'s `get_graph` | the graph read shows the new class | `StoredDataInvalid` naming the cascaded collection (as today); nothing deleted; no test (the store is then invalid, which that refusal states) |
+| … the class changes back between the heads and the read (same class, newer version) | the relied version differs from the removed one | `Conflict` naming it (new with D-2; no test, no race claimed) |
 | A cascade over a service-written member, by HTTP or Python | `head_types` in the map (D-3) | `BadQuery` naming the class; nothing deleted |
 | An oversized cascade | `_require_room` | `CommitTooLarge`, no head read (unchanged) |
 | A member the caller may not delete | `_require_deletable` | `Forbidden` before the service-written check (unchanged order) |
@@ -192,27 +209,31 @@ Planner's answers to the general questions (owner away), revisited at sign-off.
   by the existing nesting tests and the Fuseki race test before merge.
 - **RISK-4** Other open changes (`fine-grained-access`, `second-store`, …) edit `router.py`,
   `write_guards.py` or `session.py`: a rebase conflict, no behaviour risk. The lead rebases.
-- **RISK-5** DEC-4 is not confirmed for long: stage 2 waits; #533 stays open. Accepted: stage 1
-  ships alone.
+- **RISK-5** (closed) DEC-4 left unconfirmed: the owner confirmed it on 2026-11-29.
+- **RISK-6** D-2 widens who may call the private `_rely_on` (the pin of
+  `test_private_transaction_pieces.py`). Who: the next reader of the transaction's private pieces;
+  how badly: a guard reached by a second path. What we do: the widened pin names DEC-2, and the
+  private-pieces table of `data-flows.adoc` lists it. Accepted (the owner's belt and braces).
 
 ## Tests
 
-Tier unit unless named. Test first: each red before its code (T1, T4, T6 are pins: green before,
-and they must stay green).
+Tier unit unless named. Test first: each red before its code (T1, T3, T4 and T6's existing tests
+are pins: green before, and they must stay green).
 
 | Id | Proves | File |
 |---|---|---|
 | T1 | the issue's race (pin): T2 reads, the other writer changes S's member class and commits, T2's commit is a `Conflict`; S keeps `Author`, P does not hold S | `tests/unit/collaboration/test_collaboration_nesting_adversarial.py` |
 | T2 | the window (red today): `FakeStore.after_read(S, …)` commits S's member-class change right after `_unlike_nested`'s read; `Conflict` naming S, P not stored | same |
-| T3 | the cascade's pin (D-2): L1 and L2 built with `collections_put`/`tree`, as `test_collaboration_nesting_adversarial.py` l.385 does; `before(store, "update", …)` (`collaboration_data.py` l.152) runs a guard-less write of L2 with member class `Author` through a plain `fake_session(store, tenant_iri=TENANT)` `replace_graph`, as `regenre` (l.126) does (a guarded save of L2 is refused: L1 holds it); `Conflict` with `iris == (L2,)`, L1 and L2 stored | `tests/unit/collaboration/test_collaboration_cascade.py` |
+| T3 | the pin for `_require_nested_alike` (D-2), the issue's two-transaction shape applied to the cascade; green before and after D-2, no race claimed: L1 and L2 built with `collections_put`/`tree`, as `test_collaboration_nesting_adversarial.py` l.385 does; `before(store, "update", …)` (`collaboration_data.py` l.152) runs a guard-less write of L2 with member class `Author` through a plain `fake_session(store, tenant_iri=TENANT)` `replace_graph`, as `regenre` (l.126) does (a guarded save of L2 is refused: L1 holds it); `Conflict` with `iris == (L2,)`, L1 and L2 stored | `tests/unit/collaboration/test_collaboration_cascade.py` |
 | T4 | T1 on Fuseki: a parameter `a-holder-loses-to-a-member-class-change` of the existing race test, with its own branch: inside `session.transaction() as t`, `t.replace_graph(A, nesting(A, B))`, then the other writer commits B with member class `Author` (`session.replace_graph`); `Conflict` with `refused.value.iris == (B,)`; A does not hold B; B's member class is `{"Author"}` | `tests/integration/store/test_collaboration.py` |
 | T5 | a Python `kit.collaboration(…).delete_cascade` over a service-written member is `BadQuery` naming the class, and nothing is deleted; a member the caller may not delete is still `Forbidden` (the order of D-3) | `tests/unit/api/test_cascade_delete_route.py`, beside the DEC-13 tests, on their `written` fixture (no new generated schema: TC-28 caps the generator users) |
 | T6 | the route's existing DEC-13 tests unchanged (`test_cascade_delete_route.py` l.242-290, pin); new, red today: on a three-root service (`served(authors_by_service, toolkit=ToolkitSettings(limits=LimitSettings(max_roots=3)))`, as l.186-191 builds one), a shelf of authors (`member_class="Author"`) naming four authors made with `stored_author` (every `Author` is service-written in that schema) answers 413, not 400 (today the route reads heads and answers 400 first); nothing is deleted; and `shelves.scene.service.store.sent("query")` (a `FakeStore`, `tests/toy_service.py` l.236) holds no heads query sent by the request, as TC-36c checks with `HEADS` | `tests/unit/api/test_cascade_delete_route.py` |
 | T7 | stage 2, option 1: a hand-built context raises `RuntimeError` on `rely_on_absent`; `Transaction._context`'s does not (the existing l.94 test, renamed) ; the write guard with a hand-built context on a member-class change raises it | `tests/unit/persistence/test_session_absence_guard.py`, `tests/unit/collaboration/test_write_guards.py` |
 
-No test is moved or rewritten in stage 1; T4 adds a parameter to an integration test (the
-`make test-containers` lane).
+No test is moved in stage 1. Rewritten: `test_private_transaction_pieces.py`'s `_rely_on` entry
+(D-2; still in the unit lane, still pinning every caller of the private pieces). T4 adds a
+parameter to an integration test (the `make test-containers` lane).
 
 ## Open Questions
 
-- DEC-4: the owner picks option 1, 1b, 2 or 3 (`inputs/qa.md` Q-4). Stage 2 waits for it.
+None. DEC-2, DEC-3 and DEC-4 were decided by the owner on 2026-11-29 (`inputs/qa.md`).
