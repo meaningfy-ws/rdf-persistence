@@ -41,11 +41,16 @@ the items of DEC-1 done; S2 to S5 and S7 to S9 hold.
   `_veiled` becomes a module function `veiled(error, whole)`. `_send_and_confirm` keeps its step
   order exactly; `_remove_read`, `_collect_removal`, `_refuse_links_to_removed`,
   `_refuse_dependents_of_removed` and `_still_referenced` stay in `Transaction`. The span
-  `rp.session.cascade` stays around `expand`.
+  `rp.session.cascade` wraps both `expand` and `refuse_parts_of_removed`, as it wraps `_cascade`
+  today (whose last step is `_refuse_parts_of_removed`), so a `Conflict` from it still marks that
+  span (`test_session_dependent_cascade.py`, the span test).
 - <a id="pd-2"></a>**PD-2 One query each (DEC-3).** In `dependence.py`, two pure builders:
-  `late_part_roots_query(roots, removed, links, registry)`:
-  `SELECT DISTINCT ?root WHERE { VALUES ?root { $roots } FILTER EXISTS { <the _NO_LATE_PART body
-  with ?root in place of ?lroot> } }`, and `holding_wholes_query(pairs)`, where `pairs` is
+  `late_part_roots_query(roots, removed, links, registry)`, a plain join (no `FILTER EXISTS`, and
+  no inner `VALUES ?lroot$n`: `_NO_LATE_PART`'s line binding the roots is dropped, so no outer
+  variable is substituted into an inner `VALUES`, a corner where stores differ):
+  `SELECT DISTINCT ?root WHERE { VALUES ?root { $roots } VALUES (?lt ?lp) { $links } GRAPH ?lg {
+  ?lpart ?lp ?root ; a ?lt } GRAPH $registry { ?lg $p_kind $aggregate ; $p_owned_by ?lpart }
+  FILTER (?lg NOT IN ($removed)) }`, and `holding_wholes_query(pairs)`, where `pairs` is
   `(whole graph, whole, link)`: `SELECT DISTINCT ?whole WHERE { VALUES (?g ?whole ?t) { one row
   per whole and whole class } GRAPH ?g { ?g rp:version ?v . ?whole a ?t } }`.
   `refuse_late_parts` raises the `Conflict` of today for the first root, in `sorted(unlated)` order,
@@ -71,25 +76,34 @@ the items of DEC-1 done; S2 to S5 and S7 to S9 hold.
   `dependence_links`' ancestor test becomes `inherited_pointer(view, cls.name) is None`.
   `checks/dependence.py` deletes its four helpers and imports these. `whole_class_iris(links) ->
   frozenset[str]` is the union of `whole_classes`; `is_whole` is deleted. `ServiceKit.__init__`
-  keeps `self.dependence = tuple(dependence_links(view))` and passes it to `Tenancy`;
-  `AggregateOpenApi(view, cls, rp_path, wholes)` takes `whole_class_iris(kit.dependence)` from
-  `router.py`, and `remove()` tests `view.get_uri(cls.name, expand=True) in self._wholes`.
-- <a id="pd-5"></a>**PD-5 Split `_Pass` (DEC-6).** In `aggregates.py`: `_Findings` (problems,
-  lines, `name`, `pair`, `problem`, `refuse`, `note`); `_Screening` (today's `mark_inside` to
-  `screen`, ending in a frozen `_Screened(element, parent, inside, live, dependent)`); `_Reach`
-  over `_Screened` (`ancestors` and `part_ids` computed once in its `__init__`, `descendants`,
-  `is_part`, `applicable`, `derived_roots`, `tops`, `walk`, `successors`, `cycle_through`,
-  `check_reach`, `wholes_of`); `_OwnedEnds` (`choose`, `owned_ends`); `_RootComparison`
-  (`compare_drawn`, `drawn_roots`, `refuse_disagreeing`, `root_lines`). `derive_aggregates` runs
-  them in `result()`'s order and builds `UmlAggregates` with the same two sorts. `check_reach`'s
+  adds `self.dependence = tuple(dependence_links(view))` (today `kit.py` passes
+  `dependence_links(view)` inline to `Tenancy`) and passes it to `Tenancy`, and adds
+  `self.wholes = whole_class_iris(self.dependence)`, computed once; `router.py` builds
+  `AggregateOpenApi(view, cls, rp_path, kit.wholes)` per class, and `remove()` tests
+  `view.get_uri(cls.name, expand=True) in self._wholes`.
+- <a id="pd-5"></a>**PD-5 Split `_Pass` (DEC-6).** In `aggregates.py`, every method of `_Pass`
+  lands in one class:
+
+  | Class | Methods (today's names) |
+  |---|---|
+  | `_Findings` | `problems`, `lines`, `name`, `pair`, `problem`, `refuse`, `note` |
+  | `_Screening` | `not_generated`, `is_own_graph`, `mark_inside`, `unmarked_parts_of`, `fill_inside`, `refuse_inside_generalisations`, `exempt`, `crossing`, `refused`, `bad_stereotype`, `bad_part`, `cross_kind`, `screen`, `is_dependent`; it ends in a frozen `_Screened(element, parent, inside, live, dependent)` |
+  | `_Reach` (over `_Screened`) | `ancestors` and `part_ids` (computed once in `__init__`), `descendants`, `kind_of`, `is_part`, `applicable`, `derived_roots`, `tenant_root`, `tops`, `is_abstract_top`, `concrete_below`, `walk`, `successors`, `cycle_through`, `check_reach`, `wholes_of` |
+  | `_OwnedEnds` | `choose`, `owned_ends` (it reads `is_own_graph` as `bool(each.own_graph)`, a module function shared with `_Screening`) |
+  | `_RootComparison` (takes the `_Reach`) | `compare_drawn`, `drawn_roots`, `refuse_disagreeing`, `root_lines`; it calls `_Reach.wholes_of`, `kind_of`, `tenant_root` and `walk` |
+
+  All share one `_Findings`. `derive_aggregates` runs them in `result()`'s order and builds
+  `UmlAggregates` with the same two sorts. `check_reach`'s
   `else` branch reads `f"no root reaches it (wholes {self.wholes_of(key)})"`.
 - <a id="pd-6"></a>**PD-6 `walk` and `cycle_through` (DEC-5).** Both become module functions of
   `aggregates.py` over a successor function, so a test can drive them with a plain graph:
   `walk(top, successors) -> list[int]` and `cycle_through(start, allowed, successors, key) ->
   list[int] | None`; `_Reach` passes its `successors` (today's, the `[part, *descendants(part)]`
   of each applicable composition, in order) and `key=self.name`. `walk`: a stack of iterators over
-  the successors; a class is appended to `seen` when first reached and its iterator pushed, so the
-  order is the recursive preorder.
+  the successors, starting with `top`'s iterator and `top` not in `seen` (as today, a cycle back to
+  the top appends it); a class is appended to `seen` when first reached and its iterator pushed,
+  so the order is the recursive preorder. `dead` is a local of each `cycle_through` call, reset on
+  every call.
   `cycle_through`: the same depth-first search over `sorted(successors(node), key=key)`
   plus a set `dead` of classes fully explored without reaching `start`; a class in the path or in
   `dead` is skipped. Why the first cycle is the same: a class that failed with stack *P* and is
@@ -98,17 +112,21 @@ the items of DEC-1 done; S2 to S5 and S7 to S9 hold.
   was explored. Both use explicit stacks, so no `RecursionError`.
 - <a id="pd-7"></a>**PD-7 Dependence in the converter (DEC-6, DEC-8).** In `links.py`:
   `is_whole_end(end, pairs)`, `is_part_end(end, pairs)` (pure), and `_record_pointer(ctx,
-  pointers, end, holder, slot)` (the problem of a second pointer, else the entry). `link_usages`
-  returns `LinkSlots(usages, pointers)` (a `NamedTuple`; `pointers: dict[int, str]`, the dependent
-  root's id → its pointer slot); `_check_pointers_found` reads `pointers`. `convert._usages` passes
-  `pointers` to `_classes` and on to `class_definition(…, pointer=…)`. `Context.dependent_on` is
-  deleted. `WHOLE_END`, `PART_END` are deleted.
+  pointers, end, holder, slot)` (on a second pointer it records the problem and then overwrites
+  the entry, last wins, as today). `link_usages` returns `LinkSlots(usages, pointers)` (a
+  `NamedTuple`; `pointers: dict[int, str]`, the dependent root's id → its pointer slot);
+  `_check_pointers_found` reads `pointers`. `convert._usages` returns them to `_build`, which
+  returns them as a fifth value; `convert()` passes them to `_classes`, which passes `pointer=` to
+  `classes.build_class` (today it reads `ctx.dependent_on`). `Context.dependent_on` is deleted.
+  `WHOLE_END`, `PART_END` are deleted.
 - <a id="pd-8"></a>**PD-8 Converter tidy (DEC-6, DEC-7).** `ea_terms.py` holds `DIRECTED`,
   `BIDIRECTIONAL`, `ARROW`, `NO_RULE_TAIL`, `MODULE_KIND`, `DOMAIN`, `CLASS_TYPE`,
   `ENUMERATION_TYPE`, `STATECHART_TYPE`; `qea.py`, `aggregates.py`, `links.py`, `conventions.py`,
   `classes.py`, `convert.py`, `context.py` import them and define none. `slots.UsageOrder(source,
-  position, name)` is a `NamedTuple` (compares as today's tuple); `conventions.py` reads
-  `usage.order.source`. `qea._Reading.__init__` keeps `self.connector_rows =
+  position, name)` is a `NamedTuple` (compares as today's tuple); `Usage.__init__` stores
+  `UsageOrder(*order)`, so the callers that pass plain tuples (`slots.py`, `links.py` and the test
+  helpers of `test_uml_conventions.py` and `test_uml_aggregates.py`) stay as they are;
+  `conventions.py` reads `usage.order.source`. `qea._Reading.__init__` keeps `self.connector_rows =
   self._select("t_connector")`; the three readers use it.
 - <a id="pd-9"></a>**PD-9 `_adopt` order (DEC-6).** A test in `test_uml_aggregates.py` style,
   through `uml_model.run`: classes X and Y with one `rp_path`, X a derived root, Y drawn «root» in a
@@ -116,13 +134,16 @@ the items of DEC-1 done; S2 to S5 and S7 to S9 hold.
   drawing without the own graph → the problem naming X and Y. It fails if `check_root_paths` runs
   before `_leave_inside`.
 - <a id="pd-10"></a>**PD-10 Characterisation (DEC-11).** Stage 1:
-  `tests/unit/persistence/test_session_cascade_requests.py` records `FakeStore.sent` for the
+  `tests/unit/persistence/test_session_cascade_requests.py` opens its sessions with a fixed clock
+  (the commit marker's and the activity's times are in the update text; `fake_session`'s default
+  is `utc_now`), records `store.sent("update")` and `store.sent("query")`, each in order, for the
   commits of S1's table, replaces each UUID by `<uuid-n>` in order of first appearance, and compares
   with `tests/unit/persistence/fixtures/cascade_requests/<case>.txt`, rewritten only when
   `RP_REFRESH_GOLDEN` is set. Stage 2: `tests/generator/unit/test_uml_characterisation.py` dumps
   `uml_model.run(drawing)` (problems, report, each schema as YAML) for the drawings of S6 into
-  `tests/generator/fixtures/uml/characterisation/<drawing>.txt`; `make refresh-golden` already
-  selects it. Both are recorded on the rebased head before the stage's first move.
+  `tests/generator/fixtures/uml/characterisation/<drawing>.txt`, rewritten only by
+  `RP_REFRESH_GOLDEN=1 uv run pytest tests/generator/unit/test_uml_characterisation.py` (not
+  `make refresh-golden`, which rewrites every `ext_`/`uml_` golden). Both are recorded on the rebased head before the stage's first move.
 
 ## Algorithm / approach
 
@@ -201,8 +222,8 @@ of work removes A1, A2, A3 and commits in batches: [A1, A2] commits; [A3] cascad
 **Tests moved or rewritten.** None moved. Rewritten only by the keyword rename (PD-3: the 14 test
 files passing `dependents=`, same lanes, same assertions) and by moved imports in
 `test_schema_structure_dependence.py` and `test_dependence_check.py` (unit and generator lanes,
-same assertions). S1 and S2's diagnosis cases change their golden once, in PD-2's commit, and
-only there.
+same assertions). S1's two diagnosis goldens change once, in PD-2's commit (task 1.4), and only
+there; S2 has no golden.
 
 ## Open Questions
 

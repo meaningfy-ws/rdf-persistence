@@ -3,7 +3,8 @@
 Each task names its decisions (`design.md#pd-n`) and its tests (`design.md#test-design`). Every
 task writes its failing or characterising test first. A characterisation golden is never
 rewritten in the commit that moves code (`design.md` anti-patterns); a task whose golden changes
-stops and reports to the lead.
+stops and reports to the lead. The one exception is task 1.4, which changes the queries on
+purpose and refreshes S1's two diagnosis goldens in its own commit.
 
 ## 0. Before stage 1 (lead)
 
@@ -42,7 +43,10 @@ stops and reports to the lead.
   Files: `referrers.py`, `session.py`, `discussion.py`, `tenancy.py`, `fakes.py`, `kit.py`, the 14
   test files, `CHANGELOG.md`, `architecture/index.adoc`, `architecture/data-flows.adoc`. First: a
   test that `open_session(..., dependents=())` raises `TypeError` and `dependent_records=()` opens.
-  Acceptance: S1 goldens unchanged; `grep -rn "dependents="` finds no keyword use.
+  Acceptance: S1 goldens unchanged; `grep -rn "dependents="` finds no keyword use except
+  `referrers.py`'s `fill(…, dependents=…)` in `referrers_pattern`, which fills the `$dependents`
+  placeholder PD-3 keeps; `uv run pytest --collect-only tests/perf/store/test_dependents_cost.py`
+  collects (no stage gate runs the perf lane).
 - [ ] 1.6 One rule, one home (`design.md#pd-4`, S5). Layer: schema services, generator, API
   entrypoints. Files: `schema/services/schema_structure.py`,
   `rdf_persistence_generation/checks/dependence.py`, `api/entrypoints/{kit,openapi,router}.py`,
@@ -55,8 +59,8 @@ stops and reports to the lead.
 
 - [ ] 2.1 Characterisation of the converter (`design.md#pd-10`, S6) on the rebased head. Layer:
   tests. Files: `tests/generator/unit/test_uml_characterisation.py`,
-  `tests/generator/fixtures/uml/characterisation/*.txt`. Record with `make refresh-golden` (lead),
-  run plain: green. Commit alone.
+  `tests/generator/fixtures/uml/characterisation/*.txt`. Record with `RP_REFRESH_GOLDEN=1 uv run
+  pytest tests/generator/unit/test_uml_characterisation.py`, run plain: green. Commit alone.
 - [ ] 2.2 Walk oracles and `_adopt` order (S7, S8; `design.md#pd-6`, `#pd-9`). Files:
   `tests/generator/unit/test_uml_aggregates_walks.py` (today's `walk` and `cycle_through`
   rewritten in the test as recursive oracles over a `dict[int, list[int]]` of successors;
