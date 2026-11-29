@@ -31,7 +31,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/boundary.py",
-      "sha256": "8a9ce24dafe9bb9d8921900c33b90507737989d6057257ca1a2e7e29283f63cb"
+      "sha256": "055e710d2f659ecae76b202597fada7550741cdd1b6b7ee13b5780638da61bb1"
     },
     {
       "path": "rdf_persistence_generation/checks/default_instance.py",

@@ -453,6 +453,28 @@ def test_a_target_of_technical_and_other_modules_is_refused_naming_the_technical
     assert "a target generates one kind" in found[0], f"the rule is not stated: {found}"
 
 
+def test_a_target_of_several_technical_modules_beside_a_domain_one_names_them_joined(
+    tmp_path: Path,
+) -> None:
+    """PD-5, spec "two technical modules": the technical modules are joined with ", "."""
+    folder = kind_folder(tmp_path, "domain")
+    api = folder / "api.yaml"
+    api.write_text(api.read_text(encoding="utf-8").replace("  - side\n", "  - side\n  - api2\n", 1))
+    (folder / "api2.yaml").write_text(
+        API_MODULE.format(kind="technical")
+        .replace("Account", "Other")
+        .replace("account_id", "other_id")
+        .replace("/api\n", "/api2\n", 1)
+        .replace("name: api", "name: api2", 1),
+        encoding="utf-8",
+    )
+    found = mixed_problems_of(folder)
+    assert len(found) == 1, f"one mixed target, one problem: {found}"
+    assert "technical modules api, api2 beside" in found[0], (
+        f"the technical modules are not joined with ', ': {found}"
+    )
+
+
 def test_a_mixed_target_derives_domain(tmp_path: Path) -> None:
     """PD-1: ``technical`` only when every own module is technical."""
     assert derived_of(kind_folder(tmp_path, "domain")) == TargetKind.DOMAIN, (
@@ -708,6 +730,7 @@ def test_a_toolkit_target_whose_segment_before_the_layer_is_no_theme_is_named(
     assert len(found) == 1, f"one target, one problem: {found}"
     assert found[0].startswith(f"[target_kind] {package}:"), f"rule and package not named: {found}"
     assert "theme" in found[0], f"the theme is not asked for: {found}"
+    assert f"a {kind.value} target" in found[0], f"the target kind is not named: {found}"
 
 
 def test_the_themes_are_the_package_folders_of_the_library_but_the_testkit() -> None:
