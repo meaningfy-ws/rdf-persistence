@@ -22,6 +22,7 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
 from rdf_persistence.access.services.access import AccessRules, load_caller_access
 from rdf_persistence.access.services.generated.rp_access_services import (
     CallerAccess,
+    GrantSet,
     VerifiedCaller,
 )
 from rdf_persistence.access.services.identity import Identity, NoIdentity
@@ -43,6 +44,7 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     DeleteValidator,
     DeleteValidators,
 )
+from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.discussion import dependents as discussion_dependents
 from rdf_persistence.collaboration.services.referenced_removals import ReferencedRemovals
@@ -689,20 +691,105 @@ class ServiceKit:
         caller's right to administer already allowed. An aggregate it cannot store is logged and
         left; running it again changes nothing once it is done.
 
+        It returns at once when the schema does not import the module rp_workflow, or the tenant
+        is not active (a tenant being deleted lets no one read: the release would strip every
+        assignee).
+
         Raises:
             NotFound: The tenant has no access record.
-            LookupError: The schema does not import the module rp_workflow.
             DatabaseGone: The tenant database does not exist.
         """
+        if self.view.get_class("Assignment") is None:
+            return
         record, _ = await self.tenancy.get(tenant)
-        access = CallerAccess(
-            tenant=tenant,
-            state=record.state,
-            grants=record.grants,
-            prohibitions=record.prohibitions,
-        )
-        async with self._collaboration(caller, access, lambda _iri: True) as collaboration:
-            await collaboration.release_unreadable(access)
+        if record.state != TenantState.ACTIVE:
+            return
+        access = self.tenancy.caller_access(record)
+        async with self.tenancy.tenant_session(
+            access.tenant, Principal(id=caller.principal), may_read=lambda _iri: True
+        ) as session:
+            assignments = Assignments(
+                session,
+                view=self.view,
+                rules=self.rules,
+                mapper=self.mapper,
+                caller=caller,
+                access=access,
+                workflows=self.workflows,
+            )
+            await assignments.release_unreadable()
+
+    async def set_grants(
+        self, tenant: str, grants: GrantSet, if_version: str, principal: Principal
+    ) -> str:
+        """Replace the grants of ``tenant`` and release the assignees who may no longer read it; answers the new version.
+
+        Use it where ``Tenancy.set_grants`` would do: the grants route calls it. The release
+        names ``principal`` as the agent of each ``Assignment``. A release that fails is logged
+        at ERROR and does not undo the grants: the next change of grants finishes it.
+
+        Raises:
+            NotFound: The tenant has no access record.
+            UnknownRole: A grant names a role not defined at its target's level; nothing changed.
+            InvalidGrant: A target is foreign to the tenant or an assignee is not an IRI; nothing changed.
+            Conflict: The record is no longer at ``if_version``; nothing changed.
+            InvalidBody: A grant validator refuses ``grants``; nothing changed.
+        """
+        version = await self.tenancy.set_grants(tenant, grants, if_version, principal)
+        try:
+            await self.release_assignees(
+                tenant, VerifiedCaller(principal=principal.id, global_roles=[])
+            )
+        except Exception as error:  # the grants changed and stay (assignee-release-hardening D-1)
+            log.error(
+                "could not release the assignees after a change of grants",
+                exc_info=True,
+                extra=log_extra(
+                    LogContext(
+                        step="release-assignees-after-grants",
+                        tenant_id=tenant,
+                        error_type=error_type(error),
+                    )
+                ),
+            )
+        return version
+
+    async def release_assignees_everywhere(self) -> None:
+        """Release the unreadable assignees of every active tenant that is not set aside, in IRI order.
+
+        The start-up calls it after a migration dropped a role. The toolkit's principal is the agent
+        of each ``Assignment``. A tenant whose release fails is logged at ERROR and the next one
+        goes on; a listing of the tenants that fails is logged at ERROR too; it never raises.
+        """
+        caller = VerifiedCaller(principal=self.tenancy.toolkit.id, global_roles=[])
+        try:
+            summaries = await self.tenancy.tenants()
+        except Exception as error:  # the start-up goes on without the release
+            log.error(
+                "could not list the tenants to release their assignees",
+                exc_info=True,
+                extra=log_extra(
+                    LogContext(step="release-assignees-at-start-up", error_type=error_type(error))
+                ),
+            )
+            return
+        for summary in summaries:
+            if summary.state != TenantState.ACTIVE or summary.id in self.tenancy.behind:
+                continue
+            try:
+                await self.release_assignees(summary.id, caller)
+            except Exception as error:  # one tenant must not stop the others
+                log.error(
+                    "could not release the assignees at start-up",
+                    exc_info=True,
+                    extra=log_extra(
+                        LogContext(
+                            step="release-assignees-at-start-up",
+                            tenant_id=summary.id,
+                            error_type=error_type(error),
+                        )
+                    ),
+                )
 
     @asynccontextmanager
     async def _collaboration(

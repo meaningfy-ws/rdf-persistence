@@ -11,12 +11,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Aggregates.remove` takes `readable` and `may_read` keyword-only** (`floor-behaviour-fixes`,
   252-d). A caller that passed them positionally gets a `TypeError`; name them
   (`readable=...`, `may_read=...`).
+- **`Collaboration.release_unreadable` is removed** (`assignee-release-hardening`, DEC-4). Use
+  `ServiceKit.release_assignees(tenant, caller)`. `Assignments.release_unreadable` takes no
+  argument any more.
+- **A consumer that changes grants itself switches one line**: call `ServiceKit.set_grants`
+  where it called `Tenancy.set_grants`, and the release of assignees follows. A direct
+  `Tenancy.set_grants` still releases nothing.
+- **The grants route's failed-release record moves from WARNING to ERROR**
+  (`release-assignees-after-grants`, RISK-6). Its step and the 200 answer are unchanged; change an
+  alert that matched the WARNING.
+
+### Added
+- **`ServiceKit.set_grants`**, which stores the grants and releases the assignees who lose read
+  access; the grants route calls it.
+- **The start-up releases after a migration's `grant_roles`**, on every active tenant, after
+  `migrate_tenants`; it never stops the start-up.
+- **A span `rp.assignees.release` per tenant release**, in error when the release aborts or leaves
+  a root.
+- **`Tenancy.caller_access(record)`**, the public way to build a `CallerAccess` from a tenant
+  record.
 
 ### Changed
 - The texts of a refused removal agree in number: "`a`, `b` are still referred to" for several
   roots, and "a dependent part of each is still referred to" for several veiled roots (252-g3).
 - The boundary check's theme failure names the target kind ("a technical target's layer folder
   is ..."), and a target mixing kinds lists its technical modules joined with ", " (189-n, 189-o).
+- `ServiceKit.release_assignees` does nothing on a tenant that is not `active`; a dead store aborts
+  it instead of logging one warning per root.
+- The listing's IRI filter check reuses `is_absolute_iri` (D-8): a filter IRI holding a Unicode
+  space other than the ASCII ones is queried, no longer refused.
+- The docs of the assignees say who authorises the kit calls, the token-role case and the
+  `assign` and grants race.
 
 ### Fixed
 - Two refusal problems that bring an equal `$defs` entry (a shared enum) no longer stop start-up:

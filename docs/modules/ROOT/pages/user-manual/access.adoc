@@ -84,11 +84,14 @@ grants:
   caller holding a role on an edge that leaves the aggregate's state may take the work for itself.
   A Prohibition of `modify` blocks every one of these.
 * Who may be named: only a principal that reads the aggregate by the tenant's stored grants. A
-  principal that reads only through a role of its token is refused.
-* Losing access: when `PUT …/grants` takes the read access of an assignee away, the toolkit releases
-  the assignee from the aggregates it can no longer read. A change of grants made any other way
-  (a migration's `grant_roles`, a direct `Tenancy.set_grants`) releases nothing; call
-  `kit.release_assignees(tenant, caller)` after it.
+  principal that reads only through a role of its token is refused when another names it. It may
+  take the work itself, and the next change of grants releases it.
+* Losing access: when a change of grants takes the read access of an assignee away, the toolkit
+  releases the assignee from the aggregates it can no longer read. It does so after
+  `ServiceKit.set_grants` (the route `PUT …/grants` calls it) and after a start-up that applied a
+  migration's `grant_roles`. A direct `Tenancy.set_grants`, a change of the roles file and a
+  restore release nothing; `kit.release_assignees(tenant, caller)` finishes them. Both kit calls
+  check no right, so authorise the caller first (`administer` on the tenant).
 
 == What the check answers
 

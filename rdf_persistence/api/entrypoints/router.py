@@ -66,8 +66,6 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_LENGTH, CONTENT_TYPE, JSON, JSON_LD
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
-from rdf_persistence.core.services.telemetry import error_type, log_extra
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
 from rdf_persistence.persistence.services.listing import (
@@ -495,23 +493,9 @@ class TenantApi:
             request.headers.get(IF_MATCH), self._access_version(access)
         )
         grants = await read_model(request, GrantSet, self._kit.max_body_bytes)
-        version = await self._kit.tenancy.set_grants(
+        version = await self._kit.set_grants(
             access.tenant, grants, expected, Principal(id=caller.principal)
         )
-        try:
-            await self._kit.release_assignees(access.tenant, caller)
-        except Exception as error:  # noqa: BLE001 -- the grants changed and stay (D-6)
-            log.warning(
-                "could not release the assignees after a change of grants",
-                exc_info=True,
-                extra=log_extra(
-                    LogContext(
-                        step="release-assignees-after-grants",
-                        tenant_id=access.tenant,
-                        error_type=error_type(error),
-                    )
-                ),
-            )
         return model_response(grants, version=version)
 
     async def set_label(

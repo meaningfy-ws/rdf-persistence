@@ -153,6 +153,26 @@ def test_a_value_the_range_cannot_hold_is_a_bad_query(view, slot, text):
         typed_value(view, view.get_slot(slot), text)
 
 
+@pytest.mark.parametrize(
+    ("text", "queried"),
+    [
+        ("https://example.org/a b", True),  # RFC 3987 ucschar: a Unicode space is allowed
+        ("https://example.org/a b", False),  # an ASCII space is not
+    ],
+)
+def test_a_filter_iri_with_a_unicode_space_is_queried_and_an_ascii_space_is_refused(
+    view, text, queried
+):  # T14
+    slot = view.get_slot("scan_of")
+    if queried:
+        assert typed_value(view, slot, text) == URIRef(text), (
+            "a filter IRI with a non-ASCII space is queried as it is"
+        )
+    else:
+        with pytest.raises(BadQuery):
+            typed_value(view, slot, text)
+
+
 def plan_of(listings, view, *params, hidden=()):
     return listings.plan(view.get_class("Book"), list_request(list(params)), hidden)
 

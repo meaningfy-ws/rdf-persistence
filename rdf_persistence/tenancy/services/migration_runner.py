@@ -50,10 +50,13 @@ async def migrate_database(
     stamps_graph: URIRef,
     *,
     grants: bool = False,
-) -> None:
+) -> list[Migration]:
     """Bring ``database`` to the last version of every chain, in the order given.
 
     ``grants`` is true for the system database: a migration's ``grant_roles`` apply there and nowhere else.
+
+    Returns:
+        The migrations this call applied, in order; empty when nothing was pending.
 
     Raises:
         MigrationFailed: The store failed, the stamp is unknown to the chain or doubled, or it did not
@@ -61,27 +64,39 @@ async def migrate_database(
             migration of the chain did stays (it was its own request).
     """
     context = LogContext(step="migrate-database", db_namespace=database)
+    applied: list[Migration] = []
     with traced("rp.migration.database", context):
         for schema_id, chain in chains:
-            await _migrate_schema(store, database, schema_id, chain, stamps_graph, grants=grants)
+            applied += await _migrate_schema(
+                store, database, schema_id, chain, stamps_graph, grants=grants
+            )
+    return applied
 
 
-async def migrate_shared(tenancy: Tenancy, store: Store, chains: Sequence[SchemaChain]) -> None:
+async def migrate_shared(tenancy: Tenancy, store: Store, chains: Sequence[SchemaChain]) -> bool:
     """Migrate the system database, then the application database when it exists (PD-9); it creates none.
+
+    Returns:
+        True when a migration applied to the system database has ``grant_roles`` (the stored grants
+        were migrated); the application database never counts.
 
     Raises:
         MigrationFailed: A migration failed; it is logged at ERROR (step ``migrate-shared``) first.
+            A ``grant_roles`` migration committed before the failure is not reported.
     """
+    granted = False
     with traced("rp.migration.shared", LogContext(step="migrate-shared")):
         for database in await _shared_databases(tenancy, store):
             try:
-                await migrate_database(
+                applied = await migrate_database(
                     store,
                     database,
                     chains,
                     tenancy.stamps_graph,
                     grants=database == tenancy.system_database,
                 )
+                if database == tenancy.system_database:
+                    granted = any(step.grant_roles for step in applied)
             except MigrationFailed as error:
                 log.error(
                     "a shared database could not be migrated",
@@ -96,6 +111,7 @@ async def migrate_shared(tenancy: Tenancy, store: Store, chains: Sequence[Schema
                     ),
                 )
                 raise
+    return granted
 
 
 async def migrate_tenants(
@@ -211,7 +227,8 @@ async def _migrate_schema(
     stamps_graph: URIRef,
     *,
     grants: bool = False,
-) -> None:
+) -> list[Migration]:
+    applied: list[Migration] = []
     version = await _stamp_of(store, database, schema_id, chain, stamps_graph)
     while True:
         pending = pending_from(chain, version)
@@ -224,11 +241,12 @@ async def _migrate_schema(
                 f"the stamp {version!r} is not one of the versions {known}",
             )
         if not pending:
-            return
+            return applied
         # Each round ends at a later version of the finite chain or fails, so the loop ends (PD-23).
         version = await _apply(
             store, database, schema_id, pending[0], chain, stamps_graph, grants=grants
         )
+        applied.append(pending[0])
 
 
 async def _stamp_of(

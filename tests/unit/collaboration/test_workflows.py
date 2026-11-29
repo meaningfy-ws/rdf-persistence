@@ -4,16 +4,21 @@ from pathlib import Path
 
 import pytest
 import yaml
+from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence import AccessRules, load_role_definitions
 from rdf_persistence.collaboration.domain.generated.rp_workflow import WorkflowTransition
 from rdf_persistence.collaboration.services.workflows import (
     Workflows,
+    assignees_of,
     load_workflow,
     state_iri,
     state_name,
+    with_root_values,
+    workflow_of,
 )
-from rdf_persistence.core.domain.exceptions import InvalidWorkflow
+from rdf_persistence.core.domain.exceptions import InvalidBody, InvalidWorkflow
+from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import REVIEW_WORKFLOW, ROLES, TOY_SCHEMA
 from tests.toy_service import ToyService
@@ -368,3 +373,70 @@ def test_a_long_state_a_transition_names_is_cut_short_in_the_message():
     with pytest.raises(InvalidWorkflow) as refused:
         Workflows([long], VIEW, RULES)
     assert "a" * 5000 not in str(refused.value), "the state is cut"
+
+
+BOOK = URIRef("http://purl.org/ontology/bibo/Book")
+ROOT = "https://example.org/books/1"
+PART = URIRef(f"{ROOT}/part")
+ALICE, BOB = "https://example.org/people/alice", "https://example.org/people/bob"
+TITLE = URIRef("https://example.org/ns/title")
+
+
+def stored(*triples) -> Graph:
+    graph = Graph()
+    for triple in triples:
+        graph.add(triple)
+    return graph
+
+
+@pytest.mark.parametrize(
+    ("graph", "expected"),
+    [
+        (stored((URIRef(ROOT), v.WORKFLOW_ASSIGNEES, URIRef(ALICE))), {ALICE}),
+        (
+            stored(
+                (URIRef(ROOT), v.WORKFLOW_ASSIGNEES, URIRef(ALICE)),
+                (URIRef(ROOT), v.WORKFLOW_ASSIGNEES, URIRef(BOB)),
+            ),
+            {ALICE, BOB},
+        ),
+        (stored((URIRef(ROOT), TITLE, Literal("t"))), set()),  # none held
+        (stored((PART, v.WORKFLOW_ASSIGNEES, URIRef(ALICE))), set()),  # not the root's
+    ],
+)
+def test_assignees_of_gives_the_principals_assigned_to_the_root_only(graph, expected):
+    assert assignees_of(graph, ROOT) == expected, "the objects of assigned_to on the root, as text"
+
+
+@pytest.mark.parametrize(
+    ("dropped", "added", "expected"),
+    [
+        ({TITLE}, [(URIRef(ROOT), TITLE, Literal("new"))], {"new", "other"}),  # replaced
+        (set(), [], {"old", "other"}),  # nothing dropped, nothing added
+        ({v.WORKFLOW_ASSIGNEES}, [], {"old", "other"}),  # a predicate the root does not hold
+    ],
+)
+def test_with_root_values_drops_the_roots_predicates_then_adds(dropped, added, expected):
+    graph = stored((URIRef(ROOT), TITLE, Literal("old")), (PART, TITLE, Literal("other")))
+    triples = with_root_values(graph, ROOT, dropped, added)
+    assert {str(o) for _, _, o in triples} == expected, "only the root's dropped predicates go"
+    assert triples[len(triples) - len(added) :] == added, "the added come last"
+
+
+@pytest.mark.parametrize(
+    ("types", "with_workflows", "refused"),
+    [
+        ([BOOK], True, None),
+        ([BOOK, URIRef(f"{LIBRARY}Shelf")], True, None),  # a class under none beside one
+        ([], True, InvalidBody),  # under no workflow
+        ([BOOK], False, InvalidBody),  # a service with no workflows
+    ],
+)
+def test_workflow_of_names_the_one_workflow_or_refuses(types, with_workflows, refused):
+    workflows = Workflows([review()], VIEW, RULES) if with_workflows else None
+    graph = stored(*((URIRef(ROOT), RDF.type, t) for t in types))
+    if refused:
+        with pytest.raises(refused):
+            workflow_of(workflows, ROOT, graph)
+    else:
+        assert workflow_of(workflows, ROOT, graph).workflow_name == "review", "the one workflow"

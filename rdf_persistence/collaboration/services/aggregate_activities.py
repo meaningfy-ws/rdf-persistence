@@ -5,12 +5,15 @@ the caller checks who may read the aggregate and that it is stored; this module 
 narrows and orders the activities.
 """
 
+from typing import Any, Protocol
+
 from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.collaboration.services.discussion import moment_of
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
+from rdf_persistence.provenance.services.provenance import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
 
 
@@ -55,6 +58,18 @@ def _about[A: Activity](move: A, iri: str) -> A:
     )
 
 
-def _of[P](parts: list[P] | None, iri: str) -> list[P] | None:
+def activity_record[A: Activity](activity_class: type[A], command: A | None, **slots: Any) -> A:
+    """The activity to store: ``command`` with the computed ``slots`` over any it carries, or a new
+    ``activity_class`` with them when there is none (D-3)."""
+    if command is None:
+        return activity_class(id=new_activity_id(), **slots)
+    return command.replaced(**slots)
+
+
+class _OfAnEntity(Protocol):
+    entity: str
+
+
+def _of[P: _OfAnEntity](parts: list[P] | None, iri: str) -> list[P] | None:
     """The ``parts`` about the entity ``iri``, or None when there is none."""
-    return [p for p in parts or [] if p.entity == iri] or None  # type: ignore[attr-defined]
+    return [p for p in parts or [] if p.entity == iri] or None

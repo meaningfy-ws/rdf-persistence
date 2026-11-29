@@ -232,10 +232,12 @@ def _run_at_startup(app: FastAPI, kit: ServiceKit) -> None:
         await kit.tenancy.ensure_system_database()
         await guard_iri_policy(kit.store, kit.tenancy, kit.settings)
         await kit.tenancy.ensure_application_database()
-        await migrate_shared(kit.tenancy, kit.store, kit.chains)
+        regranted = await migrate_shared(kit.tenancy, kit.store, kit.chains)
         await report_grants(kit.tenancy, kit.rules)
         await sweep(kit.tenancy, kit.store, kit.files, kit.settings)
         await migrate_tenants(kit.tenancy, kit.store, kit.chains)
+        if regranted:
+            await kit.release_assignees_everywhere()
         if kit.event_bus is not None:
             await kit.event_bus.start(kit.receive)
         relay = asyncio.create_task(kit.relay.run())

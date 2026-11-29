@@ -5,8 +5,9 @@ against the role definitions and the schema, so a bad file stops the service bef
 ``Workflows`` maps each class that names a workflow (or inherits the name) to it.
 """
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path
+from typing import cast
 
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import ValidationError
@@ -15,7 +16,12 @@ from rdflib.term import Node
 
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
-from rdf_persistence.core.domain.exceptions import Forbidden, InvalidWorkflow, StoredDataInvalid
+from rdf_persistence.core.domain.exceptions import (
+    Forbidden,
+    InvalidBody,
+    InvalidWorkflow,
+    StoredDataInvalid,
+)
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.sparql import Triple, is_absolute_iri
 from rdf_persistence.core.services.yaml_files import SHOWN, problems_of, read_mapping, shown
@@ -89,6 +95,37 @@ def current_state(workflow: Workflow, iri: str, graph: Graph) -> str:
     if len(stored) > 1:
         raise StoredDataInvalid(f"{iri} has more than one stored state")
     return str(next(iter(stored))) if stored else state_iri(workflow, workflow.initial_state)
+
+
+def assignees_of(graph: Graph, iri: str) -> set[str]:
+    """The principals the root ``iri`` is assigned to in ``graph``, as text."""
+    return {str(o) for o in graph.objects(URIRef(iri), v.WORKFLOW_ASSIGNEES)}
+
+
+def with_root_values(
+    graph: Graph, iri: str, dropped: Collection[URIRef], added: Iterable[Triple]
+) -> list[Triple]:
+    """The stored triples of ``graph`` without the root's ``dropped`` predicates, then ``added``."""
+    root = URIRef(iri)
+    kept = cast(list[Triple], [t for t in graph if not (t[0] == root and t[1] in dropped)])
+    return [*kept, *added]
+
+
+def workflow_of(workflows: "Workflows | None", iri: str, graph: Graph) -> Workflow:
+    """The one workflow the stored classes of ``iri`` follow; ``workflows`` may be ``None`` (none).
+
+    Raises:
+        InvalidBody: ``iri`` is under no workflow.
+        StoredDataInvalid: Its classes follow more than one workflow.
+    """
+    found = (
+        workflows.of_types(graph.objects(URIRef(iri), RDF.type)) if workflows is not None else []
+    )
+    if not found:
+        raise InvalidBody(f"{iri} is not under a workflow")
+    if len(found) > 1:
+        raise StoredDataInvalid(f"{iri} has classes under more than one workflow")
+    return found[0]
 
 
 def state_name(workflow: Workflow, iri: str) -> str:
@@ -194,7 +231,7 @@ class Workflows:
         """The workflow the class with IRI ``class_iri`` follows, if any."""
         return self._by_iri.get(URIRef(class_iri))
 
-    async def keep_state(
+    async def keep_state(  # noqa: PLR0913 -- the WriteGuard.prepare port's signature
         self,
         session: Session,
         iri: str,
@@ -237,16 +274,11 @@ class Workflows:
         read = await session.root_values(iri, [RDF.type, v.WORKFLOW_STATUS, v.WORKFLOW_ASSIGNEES])
         held = self._single(read[RDF.type])
         return _replaced(
-            held,
-            written,
+            (held, written),
             root,
             triples,
-            named,
-            read[v.WORKFLOW_STATUS],
-            allowed_state,
-            assigned,
-            read[v.WORKFLOW_ASSIGNEES],
-            allowed_assignees,
+            (named, read[v.WORKFLOW_STATUS], allowed_state),
+            (assigned, read[v.WORKFLOW_ASSIGNEES], allowed_assignees),
         )
 
     def of_types(self, types: Iterable[Node]) -> list[Workflow]:
@@ -303,28 +335,20 @@ def _taking_a_class(
 
 
 def _replaced(
-    stored_flow: Workflow | None,
-    written_flow: Workflow | None,
+    flows: tuple[Workflow | None, Workflow | None],
     root: URIRef,
     triples: list[Triple],
-    named_state: set[Object],
-    held_state: set[Object],
-    allowed_state: str | None,
-    named_assignees: set[Object],
-    held_assignees: set[Object],
-    allowed_assignees: frozenset[str] | None,
+    state: tuple[set[Object], set[Object], str | None],
+    assignees: tuple[set[Object], set[Object], frozenset[str] | None],
 ) -> list[Triple]:
+    """``flows`` is (stored, written); ``state`` and ``assignees`` are (named, held, allowed)."""
+    stored_flow, written_flow = flows
     if stored_flow is None:
-        return _taking_a_class(
-            written_flow,
-            triples,
-            (named_state, held_state),
-            (named_assignees, held_assignees),
-        )
+        return _taking_a_class(written_flow, triples, state[:2], assignees[:2])
     if written_flow is None or written_flow.workflow_name != stored_flow.workflow_name:
         raise Forbidden(KEEPS_A_CLASS)
-    kept = _kept_state(root, triples, named_state, held_state, allowed_state)
-    return _kept_assignees(root, kept, named_assignees, held_assignees, allowed_assignees)
+    kept = _kept_state(root, triples, *state)
+    return _kept_assignees(root, kept, *assignees)
 
 
 def _kept_state(
@@ -336,7 +360,7 @@ def _kept_state(
 ) -> list[Triple]:
     if not named:
         return [*triples, *((root, v.WORKFLOW_STATUS, s) for s in sorted(held))]
-    permitted = [held] if allowed is None else [held, {URIRef(str(allowed))}]
+    permitted = [held] if allowed is None else [held, {URIRef(allowed)}]
     if named not in permitted:
         raise Forbidden(CHANGED_BY_TRANSITION)
     return triples
@@ -351,7 +375,7 @@ def _kept_assignees(
 ) -> list[Triple]:
     """D-2: an allowed set is exact and checked first, since RDF cannot tell omitted from empty."""
     if allowed is not None:
-        if named != {URIRef(str(a)) for a in allowed}:
+        if named != {URIRef(a) for a in allowed}:
             raise Forbidden(CHANGED_ASSIGNEES)
         return triples
     if not named:

@@ -9,10 +9,13 @@ import pytest
 from rdflib import RDF, RDFS, Literal, URIRef
 
 from rdf_persistence import Action, generated_models
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
+from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Transition
+from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidBody, NotFound
+from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.provenance.services.provenance import new_activity_id
@@ -26,9 +29,12 @@ from tests.toy import (
     TENANT,
     ban,
     book_iri,
+    caller,
     dune,
+    role,
     toy_mapper,
 )
+from tests.toy import held as access_held
 from tests.unit.collaboration.assignees_world import (
     LIBRARIAN,
     NOBODY,
@@ -49,6 +55,7 @@ from tests.unit.collaboration.assignees_world import (
     assignees_of,
     assigner,
     in_review,
+    reads,
     replace,
     write_world,
 )
@@ -451,19 +458,82 @@ async def test_an_assignment_is_refused_to_one_who_cannot_see_the_book(
         await assigner(world, session, STRANGER).assign(B, [P1], if_version=held_version)
 
 
-async def test_the_history_of_assignments_is_oldest_first_and_kept_after_a_delete(
-    world, open_session
-):  # T13
+E1, E2 = "https://example.org/people/e1", "https://example.org/people/e2"  # two editors
+
+
+def editor(world, session, principal: str) -> Collaboration:
+    """A ``Collaboration`` for another librarian, ``principal``, over the same session."""
+    return Collaboration(
+        session,
+        view=VIEW,
+        rules=world.rules,
+        iris=DEFAULT_IRIS,
+        mapper=toy_mapper(),
+        models=generated_models(*MODULES),
+        listings=Listings(VIEW),
+        workflows=world.workflows,
+        caller=caller(principal=principal),
+        access=access_held(role("librarian", who=principal)),
+        access_of=reads,
+    )
+
+
+async def test_a_kept_principal_who_lost_read_is_not_checked_again(world, open_session):  # T11
     session = open_session
+    held_version = await in_review(world, session, frozenset({P1, NOBODY}))  # NOBODY may not read
+    lib = assigner(world, session, LIBRARIAN)
+    await lib.assign(B, [P1, NOBODY, P2], if_version=held_version)
+    assert await assignees_of(session) == frozenset({P1, NOBODY, P2}), "only p2 was added"
+    [record] = await lib.assignments(B)
+    assert record.assigned_principals == [P2], "the record names the one added"
+    assert record.released_principals is None, "and releases none"
+
+
+async def test_a_given_command_is_stored_with_the_computed_slots(world, open_session):  # T11
+    session = open_session
+    held_version = await in_review(world, session, ONE)
+    command = Assignment(
+        id=new_activity_id(),
+        used_resource=book_iri(2),
+        assigned_principals=[RITA],
+        released_principals=[RITA],
+    )
+    await assigner(world, session, LIBRARIAN).assign(
+        B, sorted(TWO), if_version=held_version, command=command
+    )
+    [record] = await assigner(world, session, LIBRARIAN).assignments(B)
+    assert record.id == command.id, "the record is the command's"
+    assert record.used_resource == B, "of the book, not the one given"
+    assert record.assigned_principals == [P2], "with the principals added, as computed"
+    assert record.released_principals is None, "and released, as computed"
+
+
+async def test_the_history_of_assignments_is_oldest_first_and_kept_after_a_delete(
+    world,
+):  # T13
+    store = FakeStore()
+    await store.create_dataset(FAKE_DATABASE)
+    guards = WriteGuards(toy_mapper(), generated_models(*MODULES), Listings(VIEW), world.workflows)
+    async with (
+        fake_session(store, tenant_iri=TENANT, guards=guards, principal=Principal(id=E1)) as one,
+        fake_session(store, tenant_iri=TENANT, guards=guards, principal=Principal(id=E2)) as two,
+    ):
+        await history_of_two_agents(world, one, two)
+
+
+async def history_of_two_agents(world, session, other) -> None:
+    """e1 assigns p1, then e2 assigns p1 and p2; ``session`` is e1's, ``other`` e2's, over one store."""
     held_version = await in_review(world, session)
     lib = assigner(world, session, LIBRARIAN)
-    second = await lib.assign(B, [P1], if_version=held_version)
-    await lib.assign(B, [P2], if_version=second)
+    second = await editor(world, session, E1).assign(B, [P1], if_version=held_version)
+    await editor(world, other, E2).assign(B, [P1, P2], if_version=second)
     first, last = await lib.assignments(B)
-    assert (first.assigned_principals, first.released_principals) == ([P1], None), "the first"
-    assert (last.assigned_principals, last.released_principals) == ([P2], [P1]), "the second"
+    assert (first.assigned_principals, first.released_principals) == ([P1], None), "e1 added p1"
+    assert (last.assigned_principals, last.released_principals) == ([P2], None), "e2 added p2"
+    assert (first.was_associated_with, last.was_associated_with) == ([E1], [E2]), (
+        "each by its agent"
+    )
     assert first.used_resource == B, "of the book"
-    assert first.was_associated_with, "by the session's principal"
     assert (first.started_at_time, first.id) <= (last.started_at_time, last.id), "oldest first"
     await session.remove(B, await version_of(session, B))
     with pytest.raises(NotFound):

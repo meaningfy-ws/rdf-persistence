@@ -832,6 +832,8 @@ class Tenancy:
     ) -> str:
         """Replace the grants and the prohibitions of the tenant's access record; answers the new version.
 
+        Releases no assignee: call ``ServiceKit.set_grants``.
+
         Raises:
             NotFound: The tenant has no access record.
             UnknownRole: A grant names a role not defined at its target's level (a system-only role
@@ -886,7 +888,7 @@ class Tenancy:
         """
         visible = []
         for record in await self._records():
-            access = self._access_of(record)
+            access = self.caller_access(record)
             actions = rules.allowed_actions(caller, access, access.tenant)
             if Action.READ in actions:
                 visible.append(
@@ -902,8 +904,12 @@ class Tenancy:
             items=visible[offset : offset + limit], total=len(visible), limit=limit, offset=offset
         )
 
-    def _access_of(self, record: TenantAccess) -> CallerAccess:
-        """What the access check knows of a tenant, from its whole record."""
+    def caller_access(self, record: TenantAccess) -> CallerAccess:
+        """What the access check knows of a tenant, from its whole record.
+
+        The tenant is the one the record belongs to; the state, grants and prohibitions are the
+        record's own. ``visible_tenants`` and the kit build their access check from it.
+        """
         return CallerAccess(
             tenant=str(self._iris.tenant_of_access(record.id)),
             state=record.state,

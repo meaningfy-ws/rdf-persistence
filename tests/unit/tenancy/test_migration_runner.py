@@ -696,6 +696,37 @@ async def test_grant_roles_run_through_the_shared_migration_on_the_system_databa
     )
 
 
+@pytest.mark.parametrize(
+    ("with_grant_roles", "system_stamp", "app_stamp", "expected"),
+    [
+        (True, "1", "1", True),  # the system database applies the grant_roles
+        (True, "1", "2", True),  # the application database has nothing pending
+        (False, "1", "1", False),  # a chain with no grant_roles
+        (True, "2", "1", False),  # the grant_roles apply to the application database only
+        (True, "2", "2", False),  # nothing is pending
+    ],
+    ids=["system", "system-only", "no-grant-roles", "application-only", "nothing-pending"],
+)
+async def test_t8_migrate_shared_says_whether_grants_were_migrated(
+    world, tmp_path, with_grant_roles, system_stamp, app_stamp, expected
+):
+    await world.tenancy.ensure_application_database()
+    system, app = world.tenancy.system_database, world.tenancy.application_database
+    await put_stamp(world.store, system, LIB, system_stamp)
+    await put_stamp(world.store, app, LIB, app_stamp)
+    roles = GrantRoles(rename=[RoleRename(from_role="reader", to_role="member")])
+    step = Migration(
+        schema_id=LIB,
+        from_version="1",
+        to_version="2",
+        grant_roles=roles if with_grant_roles else None,
+    )
+    chain = chain_of(tmp_path / "t8", LIB, step, current="2")
+    assert await migrate_shared(world.tenancy, world.store, [(LIB, chain)]) is expected, (
+        "True only when a migration with grant_roles applied to the system database"
+    )
+
+
 async def test_a_tenant_whose_store_is_not_wired_stops_the_migration():
     d, a, files = FakeStore(), FakeStore(), FakeFileStore()
     full = _wired(d, files, **{"client-a": a})

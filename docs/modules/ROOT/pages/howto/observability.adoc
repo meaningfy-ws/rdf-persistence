@@ -289,6 +289,10 @@ store.
 |one tenant database in a round
 |`rp.step`, `rp.tenant.id`
 
+|`rp.assignees.release`
+|the release of one tenant's assignees; ERROR when it aborts or leaves a root
+|`rp.step`, `rp.tenant.id`, `error.type`
+
 |`rp.bus.handle`
 |a command handler
 |`rp.step`, `rp.activity.class`, `rp.activity.id`
