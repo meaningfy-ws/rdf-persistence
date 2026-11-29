@@ -27,6 +27,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
 )
 from rdf_persistence_generation.uml.context import Context, below_of
+from rdf_persistence_generation.uml.ea_terms import CLASS_TYPE, ENUMERATION_TYPE
 from rdf_persistence_generation.uml.mixins import compose
 from rdf_persistence_generation.uml.naming import (
     CURIE_SEPARATOR,
@@ -38,7 +39,6 @@ from rdf_persistence_generation.uml.naming import (
     rp_path_for,
     title_for,
 )
-from rdf_persistence_generation.uml.qea import CLASS_TYPE, ENUMERATION_TYPE
 from rdf_persistence_generation.uml.tags import GRAPH, RP_MIXINS, apply_tags
 
 ROOT_STEREOTYPE = "root"

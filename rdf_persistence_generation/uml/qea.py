@@ -40,6 +40,11 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlTaggedValue,
 )
 from rdf_persistence_generation.problems import format_problem
+from rdf_persistence_generation.uml.ea_terms import (
+    CLASS_TYPE,
+    ENUMERATION_TYPE,
+    STATECHART_TYPE,
+)
 
 # The tables and the columns read from them (PD-3, with `t_connector.Direction` from D-14).
 TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
@@ -103,8 +108,6 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
     "t_operation": ("Object_ID",),
 }
 
-CLASS_TYPE = "Class"
-ENUMERATION_TYPE = "Enumeration"
 BOUNDARY_TYPE = "Boundary"
 OBJECT_TYPE = "Object"  # an instance of a drawn class: read as a UmlObject, never a problem
 STATE_TYPE = "State"
@@ -115,7 +118,6 @@ STATE_MACHINE_TYPE = (
 )
 INITIAL_NODE_TYPE = 3  # the `NType` EA gives an Initial node
 STATE_FLOW_TYPE = "StateFlow"
-STATECHART_TYPE = "Statechart"
 PDATA_COLUMNS = ("PDATA1", "PDATA2", "PDATA3", "PDATA4", "PDATA5")
 CONVERTED_TYPES = frozenset({CLASS_TYPE, ENUMERATION_TYPE})
 # Object types that are drawing furniture, never converted and never a problem.
@@ -383,6 +385,7 @@ class _Reading:
         ]
         self.package_ids = {row["Package_ID"] for row in self.package_rows}
         self._load_objects(self._select("t_object"))
+        self.connector_rows = self._select("t_connector")  # read once, for the three readers
 
     def _check_excluded(
         self, excluded: tuple[str, ...], root: str, package_rows: Sequence[sqlite3.Row]
@@ -575,7 +578,7 @@ class _Reading:
 
     def _read_connectors(self) -> None:
         """Read every connector that touches a converted class into ``links``, ``compositions`` or ``realised``."""
-        for row in self._select("t_connector"):
+        for row in self.connector_rows:
             if row["Connector_Type"] in REALISATION_TYPES and self._realisation(row):
                 continue
             if not self._is_skipped(row):
@@ -723,7 +726,7 @@ class _Reading:
         """The connectors each diagram hides although both their ends are on it, by diagram id."""
         ends = {
             row["Connector_ID"]: (row["Start_Object_ID"], row["End_Object_ID"])
-            for row in self._select("t_connector")
+            for row in self.connector_rows
         }
         hidden: defaultdict[int, set[int]] = defaultdict(set)
         for row in self._select("t_diagramlinks"):
@@ -825,7 +828,7 @@ class _StateMachines:
         tags = self._tags()
         triggered = {row["Client"] for row in reading._select("t_xref")}
         flows = []
-        for row in reading._select("t_connector"):
+        for row in reading.connector_rows:
             start, end = row["Start_Object_ID"], row["End_Object_ID"]
             if row["Connector_Type"] != STATE_FLOW_TYPE or not {start, end} & reading.state_ids:
                 continue

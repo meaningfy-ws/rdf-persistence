@@ -25,6 +25,7 @@ from rdf_persistence_generation.generated.rp_generation import (
 )
 from rdf_persistence_generation.uml.classes import description_of
 from rdf_persistence_generation.uml.context import Context, literals_of
+from rdf_persistence_generation.uml.ea_terms import BIDIRECTIONAL, DIRECTED
 from rdf_persistence_generation.uml.naming import slot_name
 from rdf_persistence_generation.uml.slots import (
     COMPOSITE,
@@ -40,8 +41,6 @@ from rdf_persistence_generation.uml.slots import (
 )
 
 ASSOCIATION_CLASS = "Class"
-DIRECTED = "Source -> Destination"
-BIDIRECTIONAL = "Bi-Directional"
 WHOLE_END = "whole"  # the end of a dependent part that points at its whole (PD-13)
 PART_END = "part"  # the end a dependent part's whole would hold, left out
 

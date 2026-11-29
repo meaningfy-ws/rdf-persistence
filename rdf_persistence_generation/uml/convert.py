@@ -16,7 +16,6 @@ from linkml_runtime.linkml_model import (
     SchemaDefinition,
 )
 
-from rdf_persistence.core.domain.generated.rp_core import ModuleKind, RpAnnotation
 from rdf_persistence_generation.config import ROLES_SUFFIX
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
@@ -50,6 +49,7 @@ from rdf_persistence_generation.uml.context import (
     path_of,
 )
 from rdf_persistence_generation.uml.conventions import convention_lines, missing_notes
+from rdf_persistence_generation.uml.ea_terms import DOMAIN, MODULE_KIND
 from rdf_persistence_generation.uml.links import link_usages, tree_parts
 from rdf_persistence_generation.uml.mixins import check_default_mixins
 from rdf_persistence_generation.uml.modules import (
@@ -79,8 +79,6 @@ from rdf_persistence_generation.uml.workflows import workflow_entries, workflow_
 LINKML_TYPES: Final = "linkml:types"
 LINKML_PREFIX: Final = ("linkml", "https://w3id.org/linkml/")
 ANNOTATIONS_IMPORT: Final = "rdf_persistence/model/rp_annotations"
-MODULE_KIND: Final = RpAnnotation.MODULE_KIND.value
-DOMAIN: Final = ModuleKind.DOMAIN.value
 DEFAULT_RANGE: Final = "string"
 
 

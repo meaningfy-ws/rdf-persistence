@@ -11,9 +11,7 @@ class that is no element, for a message).
 """
 
 from collections.abc import Mapping
-from typing import Final
 
-from rdf_persistence.core.domain.generated.rp_core import ModuleKind, RpAnnotation
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
     LeftOutReason,
@@ -31,15 +29,16 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
     UmlTaggedValue,
 )
+from rdf_persistence_generation.uml.ea_terms import (
+    ARROW,
+    BIDIRECTIONAL,
+    DIRECTED,
+    DOMAIN,
+    MODULE_KIND,
+    NO_RULE_TAIL,
+)
 from rdf_persistence_generation.uml.naming import local_of
 from rdf_persistence_generation.uml.slots import Usage, is_owned
-
-MODULE_KIND: Final = RpAnnotation.MODULE_KIND.value
-DOMAIN: Final = ModuleKind.DOMAIN.value
-DIRECTED: Final = "Source -> Destination"
-BIDIRECTIONAL: Final = "Bi-Directional"
-ARROW: Final = "→"
-NO_RULE_TAIL: Final = "no rule converts it"
 
 
 def package_kinds(packages: list[UmlPackage], tags: list[UmlTaggedValue]) -> dict[int, str]:

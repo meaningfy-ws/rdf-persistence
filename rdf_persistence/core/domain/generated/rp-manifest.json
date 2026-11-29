@@ -239,11 +239,11 @@
     },
     {
       "path": "rdf_persistence_generation/uml/aggregates.py",
-      "sha256": "c9874fe9e783466d83702c39f3c69689184a7b447e05ff3653ca70a3fa76b822"
+      "sha256": "fa4b42ea619ecafa2442dacccfb9800e3a1dfa4ed023b3c6f4eaa1aea49ef37b"
     },
     {
       "path": "rdf_persistence_generation/uml/classes.py",
-      "sha256": "6e7871d15c76d1c5133e291cffe3126e062e2a6c5c08c5e5d9736909b474147a"
+      "sha256": "0fd470392ac5a401e3d44a2b1188565e237ca8d222fa95593de23b90e285bade"
     },
     {
       "path": "rdf_persistence_generation/uml/cli.py",
@@ -251,23 +251,27 @@
     },
     {
       "path": "rdf_persistence_generation/uml/context.py",
-      "sha256": "32e55435c0954667107924d316b439e0311d7c2b73abc849917efc8530aa9073"
+      "sha256": "3e9d399c2b77df64bbfd9c7d8b672a011c023272066ac2a04f4560fefa33e5e2"
     },
     {
       "path": "rdf_persistence_generation/uml/conventions.py",
-      "sha256": "250f0038f6bff19bd58ebe3ee812ce0ea2339dfa1e6b08ca45607be5edd72707"
+      "sha256": "41bdb5ff65024bc996ebb2cdfe0c9082ee8b13cfecd0570ffd57134864f1d571"
     },
     {
       "path": "rdf_persistence_generation/uml/convert.py",
-      "sha256": "a06dd3261458b145000253fd5abae6f6e4fa9cf3f8b91e38ec61904f4f5b69fb"
+      "sha256": "4803cf98928cb264af859d383cc01931d846bfeca05376a337c4ae8446b54df6"
     },
     {
       "path": "rdf_persistence_generation/uml/dump.py",
       "sha256": "b853f9143b826db3adb44f251c7fd9bb3cfa6b1f77f2ba803d28ce4072111ccd"
     },
     {
+      "path": "rdf_persistence_generation/uml/ea_terms.py",
+      "sha256": "5226abd7fa0ab3cdc08bee1d6a1a258932d9c997c843436572637a4c3ee42fe2"
+    },
+    {
       "path": "rdf_persistence_generation/uml/links.py",
-      "sha256": "42260312e2270e476efc23c3b222e1e725133836749943e9a792721a8a717a49"
+      "sha256": "43769b57277bcda0518b09a254c9c0304fb926e3cf519fdf1a05f78c6d621e4e"
     },
     {
       "path": "rdf_persistence_generation/uml/mixins.py",
@@ -283,7 +287,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/qea.py",
-      "sha256": "959c5ef75ecc778e5d4150f7ad9087d0be9867c5034cd50a609019f54f33d261"
+      "sha256": "40b412090f180385683f5c8a1c9b410bc1e736e6cb5af350bcfd438f8734e35d"
     },
     {
       "path": "rdf_persistence_generation/uml/roles.py",
