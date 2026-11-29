@@ -98,6 +98,12 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import Tenan
 
 BEARER_AUTH = "bearerAuth"
 DEEP = "deep"  # the query parameter that reads a collection's members through its nested ones
+# the query parameter that deletes a collection's members too, and its one value
+CASCADE, MEMBERS = "cascade", "members"
+_CASCADE_NOTE = (
+    "Also delete the members it names or its rule selects, all or nothing; "
+    "the members of the collections among them stay."
+)
 # The toolkit's own bodies, by the class of rp_api_entrypoints.yaml; every route that has one names it here.
 TOOLKIT_BODIES = tuple(
     cls.__name__
@@ -471,8 +477,12 @@ def _contains(rp_path: str, name: str) -> Parameter:
 class AggregateOpenApi:
     """What the document says about the routes of one aggregate type, served at ``rp_path`` (PD-13)."""
 
-    def __init__(self, view: SchemaView, cls: ClassDefinition, rp_path: str) -> None:
+    def __init__(
+        self, view: SchemaView, cls: ClassDefinition, rp_path: str, *, cascades: bool
+    ) -> None:
+        """``cascades`` is true for a collection class: its delete takes ``cascade`` (PD-8)."""
         self._view, self._cls, self._tag = view, cls, rp_path
+        self._cascades = cascades
         self._schema = _ref(cls.name)
 
     def _filters(self, name: str, slot: SlotDefinition) -> list[Parameter]:
@@ -579,15 +589,26 @@ class AggregateOpenApi:
 
     def remove(self) -> RouteDocs:
         deleted = (HTTPStatus.NO_CONTENT, _success(description="Deleted"))
-        refused = (problems.IN_USE,) if refuses_deletion(self._view, self._cls.name) else ()
+        kinds = [*_WRITES]
+        if refuses_deletion(self._view, self._cls.name):
+            kinds.append(problems.IN_USE)
         # a whole's delete removes its dependent parts, and a cascade above max_roots is refused
-        cascading = (problems.PAYLOAD_TOO_LARGE,) if is_whole(self._view, self._cls.name) else ()
+        if is_whole(self._view, self._cls.name):
+            kinds.append(problems.PAYLOAD_TOO_LARGE)
+        parameters = [EXPECTED_VERSION]
+        if self._cascades:
+            parameters.append(_query(CASCADE, Schema(type="string", enum=[MEMBERS]), _CASCADE_NOTE))
+            # the cascade may be refused for a member too, or name too many roots (PD-8)
+            wanted = [problems.BAD_QUERY, problems.PAYLOAD_TOO_LARGE]
+            if refusing_classes(self._view):
+                wanted.append(problems.IN_USE)
+            kinds.extend(kind for kind in wanted if kind not in kinds)
         return route_options(
             f"Delete a {self._cls.name}",
             self._tag,
             deleted,
-            (*_WRITES, *refused, *cascading, problems.PRECONDITION_REQUIRED),
-            parameters=[EXPECTED_VERSION],
+            (*kinds, problems.PRECONDITION_REQUIRED),
+            parameters=parameters,
         )
 
 
