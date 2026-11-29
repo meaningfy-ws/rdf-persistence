@@ -35,20 +35,30 @@ new test passed at its first run; none failed first). No product code was change
 
 | Hypothesis | Test | Result | What it shows |
 |---|---|---|---|
-| H1 | `test_a_follower_kept_subscribed_does_not_take_a_new_streams_event` | passed | With a second follower kept subscribed, waiting for two followers (`listening(..., 2)`) before offering `a1` gives `bob` the `a1`. The wait for one follower is the weak one (it passes on the stayer); a wait for the right count is sound. It does not show the old wait failing: that needs a stream leaving, which is not forced here. |
+| H1 | `test_a_follower_kept_subscribed_does_not_take_a_new_streams_event` | **failed with the one-follower wait (3 of 3 runs), passes with the exact wait** | A second follower kept subscribed, `bob` opened, then `listening(hub, tenant)` (the TC-36 wait) and `a1` offered: `bob` gets 0 of 1 events (the wait passed on the stayer, `a1` went to the stayer only). With `following(hub, tenant, 2)` (exactly two) the test passes. **H1 confirmed**: the one-follower wait passes on a follower that is not `bob`. |
 | H2 | none (not deterministic: a starved loop) | evidence only | Step 2: 200 runs, 0 failures. |
 | H3 | `test_a_resume_after_the_first_commit_returns_the_later_ones_in_order` | passed | After four relayed commits, `relayed_since(a1, week, now)` returns exactly the three missed activities, in the order the listener heard them (the relay's order). The same-instant ordering by IRI did not break it here. |
 | H4 | `test_a_stream_whose_queue_filled_is_ended_and_a_resume_returns_each_missed_activity_once` | passed | A listener on a queue of two, three offers in a row: the stream ends with no event (the full queue is dropped, D-14); a resume from `a1` returns each of the three missed activities once, in order. |
 
-No hypothesis is confirmed: #271 stays "not reproduced", with these probes as the evidence.
+H1 is confirmed by its probe (G1 of the full review); H2 to H4 are not. Fix, step 4, in the TC-36
+test only: before a stream opens, wait until `followers == 0`, after it opens until `== 1`
+(`following`, exact, not `>= n`); the probe waits for exactly two. No product code changed.
 
 ## Outcome
 
-- **Not reproduced.** No hypothesis confirmed; no fix made, in the test or in product code (the
-  RISK-7 stop rule was not reached).
+- **TC-36 itself not reproduced in 200 runs; H1 confirmed by its probe** (which failed 3 of 3
+  before the fix). Fixed in the test (`following` exact waits); product code unchanged (the
+  RISK-7 stop rule was not reached). The loop figures below were measured before this fix; the
+  lead's re-run loop after it is the acceptance of the fix.
 - **Acceptance loop** (step 5, with no failure measured: N = 50): code `bf13a59a` (the 3b tests in
   place), same worktree, command and load as step 2. **50 runs, 0 failures, 385 s**, 12:14:13 to
   12:20:38. The `make test-unit` load (9690 passed, 1 xfailed, 419 s) ran 12:13:40 to 12:20:38,
   so it covered every run.
-- Before: 0 failures in 200 runs. After: 0 failures in 50 runs. The three probes are kept, and
-  TC-36's per-stream messages make any recurrence name its stream and trace.
+- **Acceptance loop after the H1 fix** (G1, the full review): code `37d481fa` plus the fix, same
+  worktree, command and load. **50 runs, 0 failures, 832 s**, 12:37:46 to 12:51:38. The
+  `make test-unit` load (9689 passed, 1 xfailed, 327 s) waited in the queue behind stage 2's own
+  `make check-all` unit lane until about 12:46 and then ran to 12:51:38, so every run had a
+  test lane beside it, as in step 2.
+- Before: 0 failures in 200 runs, and the H1 probe red 3 of 3. After: 0 failures in 50 runs, the
+  probe green. The three probes are kept, and TC-36's per-stream messages make any recurrence
+  name its stream and trace. #271 is closed with this evidence (D-8).

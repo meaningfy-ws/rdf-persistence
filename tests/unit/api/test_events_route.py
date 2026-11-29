@@ -18,9 +18,10 @@ from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Generation, Replace
-from rdf_persistence.testkit import open_event_stream
+from rdf_persistence.testkit import open_event_stream, wait_until_async
 from tests.events_follow import (
     FOLLOW_TIMEOUT,
+    TIMEOUT,
     another_book,
     drained,
     events_of,
@@ -170,6 +171,15 @@ async def small_queue() -> AsyncIterator[Scene]:
         yield scene
 
 
+async def following(hub: EventHub, tenant: str, n: int) -> None:
+    """Until exactly ``n`` followers are subscribed to ``tenant``: not ``>= n``, which a stale stream satisfies (H1, #271)."""
+
+    async def exactly() -> bool:
+        return hub.followers(tenant) == n
+
+    await wait_until_async(exactly, f"exactly {n} followers", timeout=TIMEOUT, poll_seconds=0.001)
+
+
 async def heard(stream: "asyncio.Task", name: str, expected: int, trace: list[str]) -> list:
     """The events of a stream; a failure names the stream, what it got against what was expected, and the trace (#271)."""
     try:
@@ -197,8 +207,9 @@ async def test_a_reader_whose_queue_filled_resumes_and_gets_every_missed_activit
         )
 
     note("start")
+    await following(hub, settled.tenant_iri, 0)
     listener = opening(streams, settled, events=4)
-    await listening(hub, settled.tenant_iri)
+    await following(hub, settled.tenant_iri, 1)
     note("listener listening")
     etag = settled.book_etag
     for label in ("One", "Two", "Three", "Four"):
@@ -209,8 +220,9 @@ async def test_a_reader_whose_queue_filled_resumes_and_gets_every_missed_activit
     ]
     a1, *missed = made
     note("listener done")
+    await following(hub, settled.tenant_iri, 0)  # the listener has left: no stale follower (H1)
     bob = opening(streams, settled, events=3)  # more than comes: the stream ends after a1
-    await listening(hub, settled.tenant_iri)
+    await following(hub, settled.tenant_iri, 1)
     note("bob listening")
     hub.offer(settled.tenant_iri, a1)
     await drained(hub, settled.tenant_iri)  # the stream took a1 first
@@ -242,20 +254,19 @@ async def test_a_follower_kept_subscribed_does_not_take_a_new_streams_event(
 ) -> None:  # probe of H1 (#271)
     """Probe of H1 (#271): a second follower stays subscribed while ``bob`` opens; ``bob`` still gets ``a1``.
 
-    The state is forced, not waited for by luck: the wait is for two followers, so ``a1`` is offered
-    only once ``bob`` is one of them.
+    ``bob`` is awaited as TC-36 awaits it, with the one-follower wait: the stayer already counts, so
+    the wait can pass before ``bob`` subscribes, and ``a1`` then goes only to the stayer.
     """
     settled = small_queue
     hub = settled.service.kit.hub
     opening(streams, settled, events=3)  # the stream that stays: more than comes
     await listening(hub, settled.tenant_iri)
     bob = opening(streams, settled, events=1)
-    await listening(hub, settled.tenant_iri, 2)
-    assert hub.followers(settled.tenant_iri) == 2, "the stayer and bob both follow"
+    await following(hub, settled.tenant_iri, 2)  # the exact count; ``listening`` (>= 1) failed here
     a1 = handmade(settled, "urn:uuid:a1")
     hub.offer(settled.tenant_iri, a1)
     assert [e.id for e in await heard(bob, "bob", 1, [])] == [a1.id], (
-        "bob gets a1 beside the stayer"
+        "H1: bob gets a1 beside the stayer once the wait counts exactly two followers"
     )
 
 
