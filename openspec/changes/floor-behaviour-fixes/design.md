@@ -338,3 +338,7 @@ The lead's, recorded for the developer's validation at the end (R-0007).
 - **D-4** Task 1.4's run of the stronger E-2 over the toolkit's own targets (RISK-8) is the
   builder's `make generate` in the generator worktree, then the lead's `make check-generated`
   after the commit; `make generate` is timed before (46 s, no diff) and after (RISK-3).
+- **D-5** PD-9's premise "every aggregate of the toy has both" is false: `scans` is written
+  through a consumer route (`aggregate_routes("scans", written=False)` in `test_openapi.py`). W-5
+  is parametrised over the toy's aggregates minus those that table declares `written=False`, read
+  from that one table, so an aggregate that loses a generic write it should have still fails.

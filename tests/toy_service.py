@@ -157,6 +157,19 @@ def fixed_refusal(old: object, new: Any, principal: object, reader: object) -> N
         )
 
 
+def always_held(old: object, new: Any, principal: object, reader: object) -> None:
+    """A write rule, for any class, that refuses every write with ``HeldKeyProblem`` at 409."""
+    raise RuleRefusal(
+        HeldKeyProblem(
+            type=HELD,
+            title="Key held",
+            status=409,
+            detail="every write is refused",
+            holder=FIXED_HOLDER,
+        )
+    )
+
+
 async def held_isbn(
     old: BaseModel | None, new: Book, principal: Principal, reader: AggregateReader
 ) -> None:

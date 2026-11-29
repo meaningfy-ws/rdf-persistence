@@ -146,8 +146,11 @@ def install_service(
     of the toolkit's routes.
 
     Raises:
-        ValueError: A class of ``refusal_problems`` (or a definition it brings) has the name of a component schema of the document; the message names it. Or a key of ``aggregate_validators`` or ``delete_validators`` is not a root class or a parent of one. Or ``stores`` has the key ``default``, or one ``Store`` object is wired under two names
-            (the default included); the message names the key. Or ``event_bus`` is given and ``settings.deployment`` is empty: the deployments
+        ValueError: A class of ``refusal_problems`` (or a definition it brings) has the name of a component schema of the document; the message names it.
+        ValueError: A key of ``aggregate_validators`` or ``delete_validators`` is not a root class or a parent of one.
+        ValueError: ``stores`` has the key ``default``, or one ``Store`` object is wired under two names
+            (the default included); the message names the key.
+        ValueError: ``event_bus`` is given and ``settings.deployment`` is empty: the deployments
             could not tell their own messages from the others'.
         StoreNotWired: (at start-up) an access record names a store that is not wired.
         InvalidIri: the verifier mints principals by another ``principal_template`` than ``settings``

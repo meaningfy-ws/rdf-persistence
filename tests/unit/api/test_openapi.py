@@ -96,6 +96,12 @@ ROUTES = [
     (f"{TENANT}/shelves/{{aggregate_id}}/members", "get", LIST),
 ]
 IDS = [f"{method.upper()} {path}" for path, method, _ in ROUTES]
+# The aggregates ROUTES declares with ``written=False``: listed (``get``) but with no ``post``.
+UNWRITTEN = {
+    path.rsplit("/", 1)[-1]
+    for path, method, _ in ROUTES
+    if method == "get" and path.startswith(f"{TENANT}/") and path.count("/") == 3
+} - {path.rsplit("/", 1)[-1] for path, method, _ in ROUTES if method == "post"}
 
 
 @pytest.fixture(scope="module")
@@ -641,8 +647,7 @@ def test_an_application_class_has_no_path_and_no_component(document) -> None:
 
 
 HELD_REF = {"$ref": f"{COMPONENT}HeldKeyProblem"}
-BOOKS, BOOK = f"{TENANT}/books", f"{TENANT}/books/{{aggregate_id}}"
-WIDENED_WRITES = {(BOOKS, "post"), (BOOK, "put")}
+BOOKS = f"{TENANT}/books"
 
 
 def problem_schema(response: dict) -> dict:
@@ -665,11 +670,26 @@ def test_a_registered_refusal_problem_is_a_component(refusing_document) -> None:
     assert "holder" in held["required"], "the extra field is required"
 
 
-@pytest.mark.parametrize(("path", "method"), sorted(WIDENED_WRITES), ids=["create", "replace"])
+def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
+    """The path of the ``method`` operation tagged ``tag`` in ``document``; none is a failure."""
+    found = [
+        path
+        for path, methods in document["paths"].items()
+        if method in methods and methods[method].get("tags") == [tag]
+    ]
+    assert len(found) == 1, f"{tag} has one {method} operation, found {found}"
+    return found[0], method
+
+
+@pytest.mark.parametrize(
+    "aggregate", sorted(set(ToyService().kit.documents.aggregates) - UNWRITTEN)
+)
+@pytest.mark.parametrize("method", ["post", "put"], ids=["create", "replace"])
 @pytest.mark.parametrize("status", ["409", "422"])
 def test_a_generic_write_answers_the_refusal_problem_too(
-    refusing_document, document, path: str, method: str, status: str
+    refusing_document, document, aggregate: str, method: str, status: str
 ) -> None:  # TC-1
+    path, _ = tagged_write(document, aggregate, method)
     former = problem_schema(operation(document, path, method)["responses"][status])
     answered = problem_schema(operation(refusing_document, path, method)["responses"][status])
     assert answered == widened(former), f"{method} {path} {status} is a union with the former"

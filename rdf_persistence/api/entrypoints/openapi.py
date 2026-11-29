@@ -666,11 +666,7 @@ def _without_item_schemas(document: dict[str, object]) -> dict[str, object]:
 
 def _listed(registered: Iterable[type[BaseModel]]) -> list[type[BaseModel]]:
     """The registered refusal problems the document lists: each class once, ``Problem`` itself left out."""
-    listed: list[type[BaseModel]] = []
-    for cls in registered:
-        if cls is not Problem and cls not in listed:
-            listed.append(cls)
-    return listed
+    return list(dict.fromkeys(c for c in registered if c is not Problem))
 
 
 # The two component names FastAPI writes itself.
@@ -712,7 +708,9 @@ def _refusal_components(
     return found
 
 
-def _accepting_refusals(document: dict, tags: set[str], refs: list[dict]) -> None:
+def _accepting_refusals(
+    document: dict[str, object], tags: set[str], refs: list[dict[str, str]]
+) -> None:
     """Widen, in the dumped ``document``, the answers a rule's refusal can take, to also accept ``refs``.
 
     That is the ``409`` and ``422`` of a create or replace under an aggregate tag, and the
@@ -725,7 +723,7 @@ def _accepting_refusals(document: dict, tags: set[str], refs: list[dict]) -> Non
         if media is not None and media.get("schema") is not None:
             media["schema"] = {"anyOf": [media["schema"], *refs]}
 
-    for item in document.get("paths", {}).values():
+    for item in cast(dict[str, dict[str, Any]], document.get("paths", {})).values():
         for method, operation in item.items():
             responses = operation.get("responses") if isinstance(operation, dict) else None
             if responses is None:
