@@ -324,3 +324,35 @@ The bet holds; no re-shape.
   `rp_dependent_on` annotation and the docs field `DocLink.dependent_on`, which PD-7 does not
   touch. Under the floor: the builder applied the `links.py` edit with a script run from Bash,
   against its brief; the lead read the diff (`_end_usage`'s branches are unchanged) and S6 holds.
+- <a id="d-17"></a>**D-17 The end-of-epic full review (P-0005: L1, L2, L3 single, L4+L5 one).**
+  No Critical finding in any lens (L1 0, L2 5, L3 10, L4+L5 16, with overlaps). The stage loop
+  fixes only Critical findings, but the warnings below are defects this epic itself introduced in
+  what it ships (an incomplete BREAKING note, docs and names the rename left half done, dead code
+  and a name clash it created, a constant `ea_terms.py` was meant to own), so the lead accepts them
+  for one fix pass, one fixer, `max_red_runs` 3:
+  - **F-1** delete the uncalled `dependence.no_late_part_ask` (L2 W2, L3 W1, L5; D-12 W1).
+  - **F-2** a negative case for `holding_wholes_query`'s `rp:version` condition (L2 W1; D-12 W2).
+  - **F-3** `CHANGELOG.md` names every public break: `DependentRecords`,
+    `discussion.dependent_records`, `is_whole` removed for `whole_class_iris`, `AggregateOpenApi`'s
+    `wholes=` (L4).
+  - **F-4** `architecture/data-flows.adoc` speaks of dependent records, not dependents (L4).
+  - **F-5** finish the rename in private names: `_without_dependents`, `_DROP_DEPENDENTS`,
+    `_refuse_dependents_of_removed` and the `referrers.py` docstring; no request text changes (L4).
+  - **F-6** `dependence.pointer_of` becomes `pointed_whole`, ending the clash with
+    `schema_structure.pointer_of` (L4; D-12).
+  - **F-7** `dependence_links` calls `own_pointer` (L3 W3, L5; D-12 S5).
+  - **F-8** the association-class `SubType` gets one home in `ea_terms.py`; each comparison keeps
+    its own normalisation (L5).
+  - **F-9** stale text: the walks test's module docstring, `dependence.py`'s "Transaction and
+    Session own the calls", `ea_terms.py`'s docstring, `Cascade._max_roots` → `_root_limit` (L2,
+    L3, L4).
+
+  Under the floor (not this epic's, or a judgement call): the association direction rule's two
+  homes in `aggregates.py` and `links.py` (L3 W2, older than this epic; it belongs to #343's "one
+  owner" item); `descendants` recomputed per call, `set(lost)` rebuilt per loop pass, `queue.pop(0)`
+  in `aggregates.py` (L5, older code); a `Protocol` for `Cascade`'s store callables and the
+  documented call order (L3, D-12 S6); `_build`'s five-value tuple and `aggregates.py`'s size
+  (L3, L5); `_Screened`'s hand-rolled freeze (L3; the model guard also refuses dataclasses, D-15);
+  the names `pairs`, the `pointer` bool, the thrice-built removed set, `pointer_of`'s shared
+  generator and the `Refusal` tuple (L4); the builder test that re-checks query text and the
+  two-whole order of the gone-whole diagnosis (L2; D-12 S3, S4).
