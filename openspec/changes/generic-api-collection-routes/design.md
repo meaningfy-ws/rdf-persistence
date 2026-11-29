@@ -528,6 +528,24 @@ failed-first=0 findings=0 accepted=0`).
   files: left); the cold reader's stumbles on the two how-to sections: `total` now says hidden
   referrers are not counted (`lead-fixed`), the rest go to the hand-over note.
 
+### Stage 2
+
+- **D-12 A commit Conflict maps to an index only after the commit pass.** PD-12 step 3: the lowest
+  planned index whose IRI `error.iris` names is set only for a `Conflict` raised after `at(None)`
+  (the commit itself); a guard `Conflict` raised while a write is collected keeps that write's
+  `at(i)`. `PlannedWrite` keeps its `planned_` attribute names (only the entrypoint models carry
+  aliases).
+- **D-13 `WriteMethod`'s values are the HTTP methods.** `POST`, `PUT`, `DELETE` join the
+  `standard_naming` exclusions in `rdf_persistence_generation/lint.yaml` (wire values, as the Zitadel
+  user states are), each with a `meaning` (`rp:WriteMethodPost` …), which the hard checks require.
+- **D-14 Stage 2 built beside stage 1.** It was built in its own worktree on top of stage 1 while
+  stage 1's gates, review and checker ran, then rebased onto `develop` after #513 merged (clean).
+  Its builders ran narrow checks and `make check-quality`, no `make test-changed` (no seed in that
+  worktree, D-7); the stage's `make check-all` runs every test.
+- **D-15 2.3 brought 2.4's `TOOLKIT_BODIES` forward.** Registering the route without the four batch
+  models in the components left a dangling `$ref`; 2.3 added them and the `Operation-Index`
+  declaration; 2.4 added the contract tests only.
+
 ## Open Questions
 
 None blocking. Every question was decided by the lead for the developer (owner away,
