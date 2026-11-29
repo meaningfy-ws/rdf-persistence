@@ -33,7 +33,6 @@ from rdflib import RDF, BNode, Graph, Literal, URIRef
 from rdflib.query import ResultRow
 
 from rdf_persistence.core.domain.exceptions import (
-    CommitTooLarge,
     Conflict,
     Forbidden,
     InUse,
@@ -69,16 +68,7 @@ from rdf_persistence.core.services.telemetry import log_extra, traced
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.domain.layout import graph_iri, skolem_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
-from rdf_persistence.persistence.services.dependence import (
-    discovered,
-    discovery_query,
-    link_of,
-    no_late_part_ask,
-    no_late_part_guard,
-    pointer_of,
-    whole_ask,
-    whole_guard,
-)
+from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
@@ -1402,15 +1392,21 @@ class Transaction:
         self._allowed: dict[str, str] = {}  # root -> the one state this transaction may set (PD-19)
         # root -> the exact assignees this transaction may leave on it (workflow-assignees D-2)
         self._allowed_assignees: dict[str, frozenset[str]] = {}
-        # part -> (its whole, its link), read from the collected triples (PD-3)
-        self._parts: dict[str, tuple[str, DependenceLink]] = {}
-        # graph of each whole a store guard covers -> (the part, the whole), for the diagnosis (PD-11)
-        self._wholes: dict[URIRef, tuple[str, str]] = {}
-        self._unlated: dict[
-            str, str
-        ] = {}  # root with a no-late-part guard -> the root it names (PD-7)
-        # part the cascade reached -> the explicitly removed root it came from (PD-10)
-        self._cascaded: dict[str, str] = {}
+        self._cascade = Cascade(
+            session._dependence,
+            session._max_roots,
+            session._registry,
+            session._may_read,
+            graph_of=session._graph,
+            query=self._rows,
+            asked=session._asked,
+        )
+
+    async def _rows(self, text: str) -> list[ResultRow]:
+        """The rows of the ``SELECT`` ``text``, for the cascade."""
+        session = self._session
+        result = await session._store.query(session._database, text)
+        return [r for r in result if isinstance(r, ResultRow)]
 
     def _end(self) -> None:
         """Refuse every later change: the block is over, so a change would be dropped."""
@@ -1551,7 +1547,7 @@ class Transaction:
                 allowed_assignees=self._allowed_assignees.get(str(iri)),
                 context=self._context(),
             )
-        self._note_part(iri, triples)
+        self._cascade.note_part(iri, triples)
         key_claims = claims_of(session._keys, iri, triples)
         version = str(uuid.uuid4())
         tracking = Tracked(created=session._clock(), creator=session._principal.id)
@@ -1602,7 +1598,7 @@ class Transaction:
                 ):  # the client read an older state: a conflict, not a refusal (PD-32)
                     raise Conflict(changed_text(str(iri), found), iris=(str(iri),)) from refusal
                 raise
-        if (link := self._note_part(iri, triples)) is not None:
+        if (link := self._cascade.note_part(iri, triples)) is not None:
             await self._keep_pointer(iri, link)
         key_claims = claims_of(session._keys, iri, triples)
         if loaded_graphs is None:
@@ -1634,24 +1630,13 @@ class Transaction:
         self._note_links(iri, triples)
         return version
 
-    def _note_part(self, iri: str, triples: Sequence[Triple]) -> DependenceLink | None:
-        """Keep the whole a part points to (PD-3); its link, or ``None`` when ``iri`` is no part.
-
-        Raises:
-            InvalidBody: No pointer value, several, or the part's own IRI (A-7).
-        """
-        types = (o for s, p, o in triples if s == URIRef(iri) and p == RDF.type)
-        if (link := link_of(types, self._session._dependence)) is not None:
-            self._parts[str(iri)] = (str(pointer_of(iri, triples, link)), link)
-        return link
-
     async def _keep_pointer(self, iri: str, link: DependenceLink) -> None:
         """Refuse a replace whose pointer differs from the stored one (PD-4).
 
         Raises:
             Conflict: Naming the part; the message names the slot.
         """
-        slot, whole = URIRef(link.pointer), self._parts[str(iri)][0]
+        slot, whole = URIRef(link.pointer), self._cascade.whole_of(iri)
         stored = (await self._session.root_values(iri, [slot]))[slot]
         if stored and stored != {URIRef(whole)}:
             raise Conflict(
@@ -1766,14 +1751,21 @@ class Transaction:
         session = self._session
         with traced(
             "rp.session.cascade", LogContext(step="cascade", db_namespace=session._database)
-        ):
-            await self._cascade()  # a span of the discovery; no part's IRI in it (PD-10, PD-15)
-        await self._check_wholes()
+        ):  # a span of the discovery; no part's IRI in it (PD-10, PD-15)
+            await self._cascade.expand(
+                set(self._removed_graphs().values()),
+                lambda part: session._graph(part) in self._roots,
+                self._remove_read,
+            )
+            self._cascade.refuse_parts_of_removed(set(self._removed_graphs().values()))
+        self._guards += await self._cascade.check_wholes(
+            set(self._removed_graphs().values()), self._collected, len(self._guards)
+        )
         if clash := same_value(self._key_claims):
             raise key_conflict(clash, within_commit=True)
         await self._refuse_links_to_removed()
         self._refuse_dependents_of_removed()
-        self._note_unlated()
+        self._cascade.note_unlated(set(self._removed_graphs().values()))
         excluded = self._excluded()
         key_guards = [guard(c, session._registry, excluded) for c in self._key_claims]
         referrer_guarded = referrer_guards(
@@ -1783,7 +1775,7 @@ class Transaction:
             *self._guards,
             *key_guards,
             *referrer_guarded,
-            *self._late_part_guards(),
+            *self._cascade.late_part_guards(self._removed_graphs()),
             *self._absence_guards(),
         ]
         operations = list(self._operations)
@@ -1810,171 +1802,6 @@ class Transaction:
         activity = None if done is None else done[0]
         if await self._confirmed(confirm, activity) and activity is not None:
             await self._publish(activity)
-
-    async def _cascade(self) -> None:
-        """The first step of the commit (PD-5): every part of a removed root is removed with it, and
-        a part this commit writes under a removed root is refused. A part the transaction holds a
-        change for is not collected again, but it is still discovered from; a session with no
-        links discovers nothing.
-
-        Raises:
-            CommitTooLarge: The roots removed and found are more than ``max_roots`` (PD-6).
-            Conflict: A part is added or replaced under a removed root, explicit or cascaded; naming
-                both, nothing is sent (A-2, G-1).
-        """
-        session = self._session
-        roots = set(self._removed_graphs().values())
-        if session._dependence and roots:
-            for part, (whole, class_iri, version) in (await self._discover(roots)).items():
-                if session._graph(part) in self._roots:
-                    continue
-                self._cascaded[part] = self._cascaded.get(whole, whole)
-                try:
-                    await self._remove_read(part, version, class_iri)
-                except (Conflict, NotFound, Forbidden, RuntimeError) as error:
-                    if self._named(part) == part:
-                        raise
-                    raise self._veiled(error, self._cascaded[part]) from error
-        self._refuse_parts_of_removed()
-
-    @staticmethod
-    def _veiled(
-        error: Conflict | NotFound | Forbidden | RuntimeError, whole: str
-    ) -> Conflict | NotFound | Forbidden | RuntimeError:
-        """``error``, raised for a cascaded part the caller may not read, as the same kind of error
-        naming ``whole`` and "a dependent part" only; the original stays its cause, for logs (PD-10,
-        A-6). The type is kept, so the answer's status is the same."""
-        text = f"{whole} cannot be removed: a dependent part of it refuses or changed"
-        if isinstance(error, Conflict):
-            return type(error)(text, iris=(whole,))
-        return type(error)(text)
-
-    def _veil_in_use(self, error: InUse) -> InUse:
-        """``error`` with every cascaded part the caller may not read replaced by the removed root it
-        came from, in ``iris`` and in the message (PD-10); the referrers are the caller's own."""
-        hidden = {iri for iri in error.iris if self._named(iri) != iri}
-        if not hidden:
-            return error
-        iris = tuple(sorted({self._named(iri) for iri in error.iris}))
-        which = "it" if len(iris) == 1 else "each"
-        text = (
-            f"{', '.join(iris)} cannot be removed: a dependent part of {which} is still referred to"
-        )
-        veiled = InUse(
-            text,
-            iris=iris,
-            referrers=error.referrers,
-            more_count=error.more_count,
-            hidden_count=error.hidden_count,
-            filtered=error.filtered,
-        )
-        veiled.__cause__ = error
-        return veiled
-
-    async def _discover(self, roots: set[str]) -> dict[str, tuple[str, str, str]]:
-        """Part -> ``(its whole, class, version)`` of every part under ``roots``, in the order of the
-        levels, one query per level, each root read once (PD-6, A-7)."""
-        session = self._session
-        limit = session._max_roots
-        seen, found, level = set(roots), {}, sorted(roots)
-        while level:
-            text = discovery_query(
-                [URIRef(w) for w in level], session._dependence, session._registry, limit
-            )
-            result = await session._store.query(session._database, text)
-            level = []
-            for whole, part, class_iri, version in (
-                discovered(r) for r in result if isinstance(r, ResultRow)
-            ):
-                if part not in seen:
-                    seen.add(part)
-                    level.append(part)
-                    found[part] = (whole, class_iri, version)
-            if len(seen) > limit:
-                raise CommitTooLarge(
-                    f"the removal and its dependent parts are more than the {limit} roots "
-                    "one commit holds"
-                )
-        return found
-
-    def _refuse_parts_of_removed(self) -> None:
-        """An add or replace of a part whose whole this commit removes, by cascade or not, is refused
-        before anything is sent (PD-5, step 2)."""
-        removed = set(self._removed_graphs().values())
-        for part, (whole, _) in sorted(self._parts.items()):
-            if whole in removed:
-                named = self._named(whole)
-                raise Conflict(
-                    f"{part} depends on {named}, which the same commit removes",
-                    iris=tuple(sorted((part, named))),
-                )
-
-    def _named(self, root: str) -> str:
-        """The root to name for ``root`` in a refusal: a cascaded part the caller may not read gives
-        the removed root it came from (PD-10)."""
-        may = self._session._may_read
-        if root in self._cascaded and may is not None and not may(root):
-            return self._cascaded[root]
-        return root
-
-    async def _check_wholes(self) -> None:
-        """Every part of this commit has its whole (PD-3, G-2): a whole this commit adds or replaces
-        is judged by its collected triples, any other by an ``ASK`` and a guard of the request. A
-        whole this commit removes is not judged here.
-
-        Raises:
-            NotFound: Naming the whole: it is no aggregate of the tenant, is absent, or is of no
-                whole class.
-        """
-        removed = set(self._removed_graphs().values())
-        for part, (whole, link) in sorted(self._parts.items()):
-            if whole in removed:
-                continue
-            if whole in self._collected:
-                self._judge_collected(whole, link)
-            else:
-                await self._guard_whole(part, whole, link)
-
-    def _judge_collected(self, whole: str, link: DependenceLink) -> None:
-        types = {
-            str(o) for s, p, o in self._collected[whole] if s == URIRef(whole) and p == RDF.type
-        }
-        if not types & set(link.whole_classes):
-            raise NotFound(f"{whole} is not of a class a part may depend on")
-
-    async def _guard_whole(self, part: str, whole: str, link: DependenceLink) -> None:
-        session = self._session
-        try:
-            graph = session._graph(whole)
-        except InvalidIri as error:
-            raise NotFound(f"{whole} does not exist in this tenant") from error
-        if not await session._asked(whole_ask(graph, URIRef(whole), link)):
-            raise NotFound(f"{whole} does not exist or is not of a class a part may depend on")
-        self._guards.append(whole_guard(graph, URIRef(whole), link, len(self._guards)))
-        self._wholes[graph] = (part, whole)
-
-    def _late_part_guards(self) -> list[SparqlTerm]:
-        """The one no-late-part guard over the roots of ``_unlated`` (PD-7, D-11); none when there
-        is no root to guard."""
-        session = self._session
-        if not self._unlated:
-            return []
-        guard = no_late_part_guard(
-            map(URIRef, self._unlated),
-            sorted(self._removed_graphs()),
-            session._dependence,
-            session._registry,
-            0,
-        )
-        return [guard]
-
-    def _note_unlated(self) -> None:
-        """Keep each removed root with the root to name for it, for the diagnosis (PD-10, PD-11);
-        none for a session with no links."""
-        if self._session._dependence:
-            self._unlated = {
-                root: self._cascaded.get(root, root) for root in self._removed_graphs().values()
-            }
 
     def _spend_served(self) -> None:
         """One command, one commit: the served command is spent as the request is sent (PD-8)."""
@@ -2100,7 +1927,7 @@ class Transaction:
             rows = {row_key(row): row for target, row in self._links if target == root}
             ordered = [rows[key] for key in sorted(rows)]
             refusal = await removals.in_use(tuple(refused), root, ordered, self._readable)
-            raise self._veil_in_use(refusal)
+            raise self._cascade.veil_in_use(refusal)
 
     def _refuse_dependents_of_removed(self) -> None:
         """An add or replace of this commit whose root is a dependent record (a ``dependents`` pair)
@@ -2145,7 +1972,7 @@ class Transaction:
             return None
         roots = tuple(referenced)  # in IRI order
         refusal = await removals.in_use(roots, roots[0], referenced[roots[0]], self._readable)
-        return self._veil_in_use(refusal)
+        return self._cascade.veil_in_use(refusal)
 
     async def _claims_held(self) -> list[KeyClaim]:
         """The claims of the transaction that another aggregate holds now (PD-9)."""
@@ -2160,7 +1987,12 @@ class Transaction:
             READ_VERSIONS,
             graphs=join(
                 term(graph)
-                for graph in {**self._roots, **self._required, **self._relied, **self._wholes}
+                for graph in {
+                    **self._roots,
+                    **self._required,
+                    **self._relied,
+                    **dict.fromkeys(self._cascade.whole_graphs()),
+                }
             ),
             p_version=term(v.VERSION),
         )
@@ -2186,7 +2018,7 @@ class Transaction:
         for graph in sorted(self._roots, key=self._roots.__getitem__):
             if (reason := self._refused(graph, found.get(graph))) is not None:
                 root = self._roots[graph]
-                if whole := self._cascaded.get(root):  # never name the part (PD-10)
+                if whole := self._cascade.cascaded_whole(root):  # never name the part (PD-10)
                     root, reason = whole, f"a part of {whole} changed since the delete read it"
                 reasons[root] = reason
         for graph, root in self._required.items():
@@ -2219,36 +2051,14 @@ class Transaction:
             return Conflict(f"the activity {taken} already exists")
         return None
 
-    async def _refuse_gone_wholes(self, found: dict[URIRef, str | None]) -> None:
-        """A whole a part relies on that has no version now, or is of no whole class, is
-        ``NotFound``: a retry cannot succeed (PD-11)."""
-        session = self._session
-        for graph, (part, whole) in sorted(self._wholes.items(), key=lambda item: item[1][1]):
-            link = self._parts[part][1]
-            if found.get(graph) is None or not await session._asked(
-                whole_ask(graph, URIRef(whole), link)
-            ):
-                raise NotFound(f"{whole} does not exist or is not of a class a part may depend on")
-
-    async def _refuse_late_parts(self) -> None:
-        """A part written since discovery under a removed root: ``Conflict`` naming the root (PD-11)."""
-        session = self._session
-        removed = sorted(self._removed_graphs())
-        for root, named in sorted(self._unlated.items()):
-            ask = no_late_part_ask(URIRef(root), removed, session._dependence, session._registry)
-            if not await session._asked(ask):
-                raise Conflict(
-                    f"a part of {named} was added since its parts were read; retry", iris=(named,)
-                )
-
     async def _diagnose(self) -> None:
         """The confirmation failed: either nothing was written, or the commit applied and another
         writer changed a graph before the ``ASK``. Returns in the second case, else raises (PD-4)."""
         found = await self._versions_found()
         if any(found.get(graph) == token for graph, token in self._wrote.items()):
             return  # all or nothing: the commit applied, and a later writer changed some graph
-        await self._refuse_gone_wholes(found)
-        await self._refuse_late_parts()
+        await self._cascade.refuse_gone_wholes(found)
+        await self._cascade.refuse_late_parts(self._removed_graphs())
         reasons = self._reasons(found)
         if not reasons and (refusal := await self._refused_by_store()) is not None:
             raise refusal
