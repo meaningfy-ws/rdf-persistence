@@ -2,7 +2,24 @@
 
 The planner ran as a subagent and could not ask the developer. Every question it would have asked
 is an OPEN item in `../proposal.md#open-questions`, with the default the PLAN uses and its
-consequence. No answer has been given yet.
+consequence.
+
+## Answers
+
+The developer, 2026-11-29, relayed by the coordinator:
+
+| Item | Answer | Folded into |
+|---|---|---|
+| OPEN-1 | yes, a parallel lane takes the free slots, except two it always leaves free, "reserved for the system (and eventually for test-changed)" | DEC-3, DEC-4, PD-1, PD-3, PD-4, worked example 1, TC-0 to TC-2a, RISK-5, RISK-6, the spec's scenarios, tasks 1.1, 1.2, 1.6 |
+| OPEN-2 | yes, the default stands | DEC-7 |
+| OPEN-3 | yes, the default stands | DEC-6 |
+| OPEN-4 | yes, the default stands | DEC-3, PD-8 |
+| OPEN-5 | yes, the default stands | No-gos |
+
+The planner's reading of OPEN-1, recorded in DEC-3: an elastic run holds at most the slots less
+two and never the last two free ones; its floor of 4 applies to what it holds. `CORE_RESERVE`
+stays at 3, as instructed; the two reserves overlap (15 of 20 cores for a wide run, 17 before),
+which DEC-3 states and leaves to the developer to fold if wanted.
 
 ## What the code said against the brief (2026-11-29, `develop` d2becc4f)
 

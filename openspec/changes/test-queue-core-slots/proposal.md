@@ -30,7 +30,7 @@ takes the free slots up to its want and sizes its workers by them; a serial run 
 and reserves memory for its container stack; a run waits only while too few slots or too little
 memory are free. The kernel still frees what a dead run held. A container run first removes the
 stacks whose creator is dead. Success: while `make test-containers` runs, a parallel lane from
-another worktree starts within seconds with 15 workers (20 cores) instead of waiting 15 to 20
+another worktree starts within seconds with 13 workers (20 cores) instead of waiting 15 to 20
 minutes; no `rp-test-*` stack outlives its creator past the next container run.
 
 ## Key decisions
@@ -48,8 +48,16 @@ minutes; no `rp-test-*` stack outlives its creator past the next container run.
   is for today's lock: no FIFO ticket. Rejected: a ticket file for strict FIFO (state that a dead
   waiter leaves behind).
 - **DEC-3 Demand comes from the command and two knobs.** A command with `@workers` is elastic:
-  it takes the free slots, up to all of them, and starts once it has 4 (or every slot, on a
-  machine of fewer); `@workers` becomes the number of slots taken, capped by memory. A command
+  it takes the free slots except the last two, which it always leaves free (OPEN-1, answered
+  2026-11-29: "reserved for the system, and eventually for test-changed"), so a narrow run or the
+  system can always start beside it. It starts once it has 4 (or `max(1, S − 2)` on a machine of
+  fewer slots); `@workers` becomes the number of slots taken, capped by memory. The two reserved
+  slots overlap the 3 cores `CORE_RESERVE` already keeps outside the slots: both hold cores back,
+  so a wide run gets at most `cores − 3 − 2` (15 on 20 cores, 17 today). They are kept apart
+  because they guard different things: `CORE_RESERVE` sizes the slots and `--workers` (CI, queue
+  off) for what never queues; the two slots stay takable by queued narrow runs only. The
+  developer may fold them into one (for example `CORE_RESERVE` 1, so wide runs keep 17); the PLAN
+  keeps both as instructed. A command
   without it takes a fixed number: `TEST_QUEUE_SLOTS` (the Makefile passes `PYTEST_N` there),
   else 1. `TEST_QUEUE_MB` reserves memory for what the run starts besides its workers;
   `make test-containers` sets 2 slots and 3072 MB. Rejected: parsing `-n <int>` out of the
@@ -57,7 +65,8 @@ minutes; no `rp-test-*` stack outlives its creator past the next container run.
 - **DEC-4 Memory is checked when a run collects.** The memory a run may count is `MemAvailable`
   minus the `TEST_QUEUE_MB` reservations of the other live holders; an elastic run's workers are
   capped by it divided by `PYTEST_WORKER_MB`, a fixed run waits until its reservation fits. With
-  no other holder, a run starts at once with today's count. Rejected: reserving every worker's
+  no other holder, a run starts at once: an elastic one with `S − 2` slots capped by memory
+  (DEC-3), a fixed one with its slots. Rejected: reserving every worker's
   memory (counted twice once the workers have allocated, so the second run would starve).
 - **DEC-5 One heavy run per folder.** A run also holds an exclusive lock keyed by its working
   folder, so two heavy runs of one worktree still never overlap, as today: the seed cycle
@@ -86,22 +95,25 @@ minutes; no `rp-test-*` stack outlives its creator past the next container run.
 
 ## Open questions
 
-Each is answered by its default in the PLAN; the developer may overturn it before the gate.
+All five answered by the developer on 2026-11-29 (`inputs/qa.md#answers`).
 
-- **OPEN-1** Does an elastic lane take every free slot? Default: yes, up to all (17). Consequence:
-  a lane still gets today's speed alone, and a container run arriving after it waits for that lane
-  (minutes, not the 15 to 20 the other way round). The alternative (cap at, say, 13) keeps room
-  for a container run at the cost of every lane's speed.
-- **OPEN-2** Does the shared hold on the old lock stay for good? Default: yes; it costs one file
+- **OPEN-1** Does an elastic lane take every free slot? Default was: yes, up to all (17).
+  **Answered 2026-11-29: yes, except two slots it always leaves free** (DEC-3). Consequence: a
+  container run never waits for a lane; a lane alone runs 15 workers on 20 cores instead of 17.
+- **OPEN-2** Does the shared hold on the old lock stay for good? **Answered 2026-11-29: yes.**
+  Default: yes; it costs one file
   descriptor and protects any checkout still on an older release. Consequence: an old-version run
   that waits can starve while new runs overlap (RISK-1 of the PLAN) until that checkout is updated.
-- **OPEN-3** Are old-style stacks (`rp-test-<8 hex>`, no PID) reaped by age? Default: yes, older
+- **OPEN-3** Are old-style stacks (`rp-test-<8 hex>`, no PID) reaped by age? **Answered
+  2026-11-29: yes.** Default: yes, older
   than 6 hours. Consequence: an old-version container run of more than 6 hours would lose its
   stack; none takes more than 20 minutes.
-- **OPEN-4** Does a container run take 2 slots and reserve 3072 MB? Default: yes (the stack's JVMs
-  start on more than one core; 2 to 3 GB observed). Consequence: 15 workers left for lanes on 20
-  cores while a container run holds.
-- **OPEN-5** Does `make test-changed` stay out of the queue? Default: yes (agent-test-control
+- **OPEN-4** Does a container run take 2 slots and reserve 3072 MB? **Answered 2026-11-29:
+  yes.** Default: yes (the stack's JVMs start on more than one core; 2 to 3 GB observed).
+  Consequence: 13 workers left for a lane on 20 cores while a container run holds (DEC-3's two
+  reserved slots stay free).
+- **OPEN-5** Does `make test-changed` stay out of the queue? **Answered 2026-11-29: yes.**
+  Default: yes (agent-test-control
   DEC-2: a builder's narrow run starts at once). Consequence: builders' 4-worker runs are not
   counted against the slots, as today.
 

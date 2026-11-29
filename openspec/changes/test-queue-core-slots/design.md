@@ -1,5 +1,5 @@
-> Derives from: the EPIC `test-queue-core-slots` (proposal.md, DEC-1 to DEC-9, OPEN-1 to OPEN-5
-> at their defaults).
+> Derives from: the EPIC `test-queue-core-slots` (proposal.md, DEC-1 to DEC-9; OPEN-1 to OPEN-5
+> answered by the developer 2026-11-29, OPEN-1 as two reserved slots).
 
 # Design: test-queue-core-slots
 
@@ -21,7 +21,9 @@ unchanged. Tests: `tests/unit/testkit/test_run_queue.py` (307 lines), `tests/uni
   `TEST_QUEUE`). Files, all opened `O_RDWR|O_CREAT`, never truncated by open, never unlinked:
   `Q/pytest.lock` (old lock), `Q/cores/gate`, `Q/cores/<n>` for `n` in `0..S-1`,
   `Q/folders/<sha256(realpath(cwd))[:16]>`. `S = slot_count(cpus) = workers(cpus, None, 1)` (17 on
-  20 cores, 1 when `cpus` is `None`). Slot files of `n >= S` are ignored.
+  20 cores, 1 when `cpus` is `None`). Slot files of `n >= S` are ignored. `RESERVED_SLOTS = 2`
+  (DEC-3): `wide_max = max(1, S − RESERVED_SLOTS)` (15 on 20 cores, 2 on 4, 1 on 1 or 2) is the
+  most an elastic run holds. `CORE_RESERVE` (`:23`) is unchanged; the overlap is DEC-3's.
 - **PD-2 Collection order** (DEC-2, DEC-5, DEC-7). In `_take_the_queue`: (1) folder lock `LOCK_EX`, then
   write its record; (2) old lock `LOCK_SH`; (3) gate `LOCK_EX`, then write its record; (4) slots,
   PD-4; (5) write the record into each slot kept; (6) close the gate; (7) mark folder, old-lock and slot
@@ -29,17 +31,19 @@ unchanged. Tests: `tests/unit/testkit/test_run_queue.py` (307 lines), `tests/uni
   would block, print once `waiting for the test queue: <holders>` (PD-6). Lock order is fixed, so
   no cycle: a slot holder never asks for the gate, folder or old lock again.
 - **PD-3 Demand** (DEC-3). `Demand(fixed: int | None, floor: int, reserve_mb: int)`. With
-  `@workers` in the command: elastic, `floor = min(4, S)`. Without: `fixed = TEST_QUEUE_SLOTS`
+  `@workers` in the command: elastic, `floor = min(4, wide_max)`. Without: `fixed = TEST_QUEUE_SLOTS`
   (capped at `S`) or 1. `TEST_QUEUE_SLOTS` and `TEST_QUEUE_MB`: empty or unset is the default
   (`None`, `0`); otherwise an ASCII integer, ≥ 1 for `_SLOTS` and ≥ 0 for `_MB`, else exit 2
   with `TEST_QUEUE_SLOTS must be a positive integer, got '<v>'` or `TEST_QUEUE_MB must be a
   non-negative integer, got '<v>'`, before any lock, as `_worker_mb` does (`:105-112`).
 - **PD-4 Taking slots** (DEC-3, DEC-4). Holding the gate, loop: try `LOCK_EX|LOCK_NB` on every slot
-  not yet held; read the records of the slots others hold; `budget = MemAvailable − Σ reserve_mb of
+  not yet held (an elastic run then keeps at most `min(wide_max, held − RESERVED_SLOTS)`, at least
+  0, when another run holds a slot, and `wide_max` when none does, and lets the rest go; so it
+  never holds the last two free slots); read the records of the slots others hold; `budget = MemAvailable − Σ reserve_mb of
   distinct other holders` (`None` without meminfo). Elastic: `count = min(held, budget //
   per_worker_mb)`, at least 1 when `budget` is `None`; done when `count >= floor` or no slot is held
-  by another run; then release the held slots above `max(count, 1)`. Fixed: done when
-  `held >= fixed` and (`budget` is `None` or `budget >= reserve_mb`), or no slot is held by another
+  by another run; then release the held slots above `max(count, 1)`. Fixed: may take any free slot, the
+  two reserved included; done when `held >= fixed` and (`budget` is `None` or `budget >= reserve_mb`), or no slot is held by another
   run. Otherwise keep what it holds, `sleep(1)` and loop. The pure decision is
   `admit(free_held, others, budget_mb, demand, per_worker_mb) -> int | None` (count or wait), unit
   tested apart from the locks.
@@ -72,9 +76,11 @@ unchanged. Tests: `tests/unit/testkit/test_run_queue.py` (307 lines), `tests/uni
 ## Algorithm / approach
 
 Worked example 1 (20 cores, 40 GB free, `S = 17`). A `test-containers` run (fixed 2, 3072 MB)
-holds slots 0 and 1. `make test-fast` arrives: gate free, takes slots 2 to 16 (15), budget
-`40960 − 3072 = 37888` → `37888 // 1536 = 24`, count 15 ≥ 4: starts with `-n 15`, prints
-`test queue: 15 workers (20 cores, 15 free, 40960 MB available)`.
+holds slots 0 and 1. `make test-fast` arrives: gate free, 15 free, keeps `15 − 2 = 13` (slots 2
+to 14), budget `40960 − 3072 = 37888` → `37888 // 1536 = 24`, count 13 ≥ 4: starts with `-n 13`,
+prints `test queue: 13 workers (20 cores, 15 free, 40960 MB available)`. Slots 15 and 16 stay
+free: a second `test-containers` from another worktree starts at once. Alone, `make test-fast`
+keeps `wide_max = 15` and starts with `-n 15` (17 before this change).
 
 Worked example 2 (mixed versions). An old-version MWBv2 run holds `pytest.lock` exclusive. A new
 run blocks at step 2, prints `waiting for the test queue: mwb2 test 4242 10:11:12` once, starts
@@ -120,17 +126,22 @@ passes step 1 and collects slots.
   allocate overestimates memory. Mitigation: `PYTEST_WORKER_MB` keeps its headroom; `earlyoom`
   remains the backstop. Accepted.
 - **RISK-4** (unlikely, low): a reused PID keeps an orphan alive until the next container run.
-- **RISK-5** (likely, low): head-of-line: a run needing 4 slots blocks a container run that 2 free
-  slots would fit (DEC-2).
+- **RISK-5** (possible, low): head-of-line: a wide run waiting at the gate for 4 slots blocks a
+  container run behind it that free slots would fit (DEC-2); the two reserved slots shorten it,
+  since a wide run never holds them.
+- **RISK-6** (certain, low): a wide lane alone runs 15 workers on 20 cores, not 17 (DEC-3's
+  overlap with `CORE_RESERVE`); fast-lane wall time grows by up to about 13 %. Accepted by the
+  developer's answer; folding the two reserves is the developer's call.
 
 ### Test cases
 
 | TC | Tier, file | Proves |
 |---|---|---|
-| TC-0 | unit, `test_run_queue.py` | characterisation, before any change: alone, `@workers` gives `workers(...)`; `off` opens nothing; exit codes 0/2/127 |
-| TC-1 | unit, `test_run_queue.py` | `admit` table: elastic floor, fixed, memory budget, alone, `None` meminfo |
-| TC-2 | unit, `test_run_queue.py` (child processes, no sleeps) | a holder of 2 slots and 3072 MB; a `@workers` run starts with `S−2` workers |
-| TC-3 | same | all slots held: a run prints the waiting line once, starts when the holder dies, prints `waited` |
+| TC-0 | unit, `test_run_queue.py` | characterisation, before any change: alone, `@workers` gives `workers(...)` (17 on 20 cores; after 1.2 it is rewritten to `wide_max`, 15, on purpose); `off` opens nothing and keeps `workers(...)`; exit codes 0/2/127 |
+| TC-1 | unit, `test_run_queue.py` | `admit` table: elastic floor, `wide_max` (20, 4, 2, 1 cores), the two reserved slots, fixed taking a reserved slot, memory budget, alone, `None` meminfo |
+| TC-2 | unit, `test_run_queue.py` (child processes, no sleeps) | a holder of 2 slots and 3072 MB; a `@workers` run starts with `S − 4` workers (13 of 17) and two slots stay lockable |
+| TC-2a | same | a wide run holding `wide_max`; a fixed 2-slot run starts at once beside it; a second `@workers` run waits |
+| TC-3 | same | all slots held (fixed runs): a run prints the waiting line once, starts when the holder dies, prints `waited` |
 | TC-4 | same | same folder waits; another folder does not |
 | TC-5 | same | an old-style exclusive holder blocks a new run, and a new run blocks an old-style one |
 | TC-6 | same | the command inherits folder, old-lock and slot locks but not the gate; SIGTERM frees all |
@@ -142,7 +153,8 @@ passes step 1 and collects slots.
 Rewritten tests: `test_the_holder_line_carries_the_label` and
 `test_a_shorter_holder_line_leaves_no_residue` read the record from slot 0 instead of the old lock
 (same assertions); `test_the_workers_token_is_replaced_and_announced` and
-`test_the_count_line_says_memory_unknown_without_meminfo` assert PD-5's line. Each stays in the
+`test_the_count_line_says_memory_unknown_without_meminfo` assert PD-5's line and `wide_max` (15
+on 20 cores, 3 on 8, where `--workers` and `TEST_QUEUE=off` keep 17 and 5). Each stays in the
 unit lane that runs it today (`make test-unit`, `test-fast`); none leaves a lane.
 
 ## Delivery decisions

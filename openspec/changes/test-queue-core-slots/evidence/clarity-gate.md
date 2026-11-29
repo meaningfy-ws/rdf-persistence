@@ -22,7 +22,16 @@ Gaps that keep the score from higher, for the fresh reviewer the lead dispatches
    measured; a reviewer may want a number.
 3. The PLAN was not attacked by a second agent; the planner's own score is the house's "planner's
    score", not "gated" (`openspec/changes/README.md`).
-4. OPEN-1 to OPEN-5 await the developer; a different answer to OPEN-1 or OPEN-4 changes PD-4,
-   PD-8 and the spec's 15-worker scenario.
+4. (Closed by run 2.) OPEN-1 to OPEN-5 awaited the developer.
 
-Scenario sign-off: pending (the developer).
+- Developer's answers, 2026-11-29: OPEN-1 to OPEN-5 answered (`inputs/qa.md#answers`); OPEN-1
+  changed the PLAN (two slots a wide run always leaves free), OPEN-2 to OPEN-5 kept the defaults.
+- run 2, 2026-11-29, 9.2/10, pass (planner's own score, after folding the answers). OPEN-1's
+  reading and its overlap with `CORE_RESERVE` stated once (DEC-3) and costed (RISK-6); `wide_max`
+  defined with values for 20, 8, 4, 2 and 1 cores (PD-1); TC-2a added; every 17 and 15 in the
+  examples and scenarios rechecked. Actionability 9.5, specificity 9.5, consistency 9,
+  structure 9, disambiguation 9, reference clarity 9. Gaps 1 to 3 above still stand, and one is
+  new: 5. whether to fold the two reserves into one is left to the developer (DEC-3);
+  6. `design.md` is 12.7 KB, over the MEDIUM budget of 12 KB by 0.4 KB.
+
+Scenario sign-off: pending (the developer); the open questions are answered.

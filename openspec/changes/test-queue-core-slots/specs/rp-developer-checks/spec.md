@@ -5,9 +5,9 @@
 Every make target that runs a parallel test lane, `make test-containers` and `make test-seed` SHALL
 run its pytest command through the test queue, which shares the machine's core slots (the cores
 minus 3 on a machine of more than 6 cores, else the cores) among the runs of one user across every
-repository on the machine. A run with `-n @workers` SHALL start once it holds 4 slots (every slot
-on a machine of fewer) and memory for as many workers, or as soon as no other run holds a slot,
-and SHALL take the free slots up to all of them. Any other run SHALL hold `TEST_QUEUE_SLOTS` slots (default 1) and, when
+repository on the machine. A run with `-n @workers` SHALL take the free slots except two, which it
+SHALL always leave free, and SHALL start once it holds 4 slots (the slots less two, at least 1, on
+a machine of fewer) and memory for as many workers, or as soon as no other run holds a slot. Any other run SHALL hold `TEST_QUEUE_SLOTS` slots (default 1) and, when
 `TEST_QUEUE_MB` is set, start only once that much memory is available beyond the reservations of
 the other runs, unless no other run holds a slot. `make test-containers` SHALL hold 2 slots and
 reserve 3072 MB. One run SHALL collect slots at a time. Two queued runs in the same working
@@ -21,10 +21,15 @@ queue.
 #### Scenario: a container run and a lane side by side
 - **GIVEN** 20 cores, 40 GB available, and `make test-containers` running in one worktree
 - **WHEN** `make test-fast` starts in another worktree
-- **THEN** it starts without waiting and pytest starts 15 workers
+- **THEN** it starts without waiting, pytest starts 13 workers, and two slots stay free
 
-#### Scenario: every slot taken
-- **GIVEN** a session running `make test-fast` that holds every slot
+#### Scenario: a narrow run beside a wide one
+- **GIVEN** 20 cores, 40 GB available, and `make test-fast` running alone in one worktree
+- **WHEN** `make test-containers` starts in another worktree
+- **THEN** it starts without waiting
+
+#### Scenario: a wide run holds all it may
+- **GIVEN** a session running `make test-fast` that holds every slot but the two it leaves free
 - **WHEN** another session of the same user starts `make check-all` in another repository on the
   same machine
 - **THEN** the second prints `waiting for the test queue:` with the first run's folder and its
@@ -47,7 +52,7 @@ queue.
 - **THEN** the next waiting run starts without any manual clean-up
 
 #### Scenario: a narrow run
-- **GIVEN** a queued run that holds every slot
+- **GIVEN** queued runs that hold every slot
 - **WHEN** a builder runs `make test-changed` or `uv run pytest <file>`
 - **THEN** it runs at once
 
@@ -55,7 +60,7 @@ queue.
 
 `make test` SHALL run the unit and feature tests on several worker processes (`pytest-xdist`) with
 the same coverage floor as before. The worker count SHALL be the number of core slots the run
-holds, and no more than the available memory, less the reservations of the other runs, divided by
+holds (at most the slots less the two it leaves free), and no more than the available memory, less the reservations of the other runs, divided by
 `PYTEST_WORKER_MB` (default 1536), at least 1, counted when the run leaves the queue; `PYTEST_N`
 SHALL override it and SHALL be the number of slots the run holds.
 
@@ -66,7 +71,7 @@ SHALL override it and SHALL be the number of slots the run holds.
 #### Scenario: the worker count
 - **GIVEN** a machine with 20 cores, 40 GB available, no `PYTEST_N` and no other queued run
 - **WHEN** `make test-fast` runs
-- **THEN** pytest starts 17 workers
+- **THEN** pytest starts 15 workers (the 17 slots less the two a wide run leaves free)
 
 #### Scenario: little memory available
 - **GIVEN** a machine with 20 cores, 12 GB available, no `PYTEST_N` and no other queued run

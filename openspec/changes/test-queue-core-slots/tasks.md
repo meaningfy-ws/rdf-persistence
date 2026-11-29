@@ -14,11 +14,12 @@ No task edits an `rp-manifest.json` input, so no `make generate`. A builder test
 
 - [ ] 1.1 Characterise (TC-0), unit, `tests/unit/testkit/test_run_queue.py`: add the TC-0 cases
   that do not exist yet (alone, `@workers` equals `workers(cpus, MemAvailable, per_worker_mb)`);
-  they pass on today's code and must pass unchanged after 1.2. Accept: TC-0 green on `develop`'s
-  `run_queue.py`.
+  they pass on today's code; after 1.2 only the alone count changes, 17 → 15 on 20 cores (DEC-3,
+  rewritten in 1.2), the rest unchanged. Accept: TC-0 green on `develop`'s `run_queue.py`.
 - [ ] 1.2 Slots, gate, folder lock, old lock, demand (PD-1 to PD-6; DEC-1 to DEC-5, DEC-7, DEC-9),
-  unit, `rdf_persistence/testkit/run_queue.py`: TC-1 to TC-6 first, failing; rewrite the four tests
-  `design.md#test-cases` names. Add `slot_count`, `Demand`, `admit` (pure), the PD-2 steps in
+  unit, `rdf_persistence/testkit/run_queue.py`: TC-1 to TC-6 first, failing, TC-2 and TC-2a
+  included (a wide run leaves two slots free; a narrow run starts beside a wide one); rewrite the
+  four tests `design.md#test-cases` names. Add `slot_count`, `RESERVED_SLOTS`, `Demand`, `admit` (pure), the PD-2 steps in
   `_take_the_queue`, an injected `sleep` seam in `main`; keep `workers`, `mem_available_mb`,
   `lock_path`, `--workers` and `TEST_QUEUE=off` as they are. The module stays stdlib-only
   (`test_test_control_imports.py`). Accept: TC-0 to TC-6 green; `__all__` unchanged.
@@ -36,7 +37,8 @@ No task edits an `rp-manifest.json` input, so no `make generate`. A builder test
   lanes queue behind one lock" → "share the machine's core slots"). Gate: `make check-docs`.
 - [ ] 1.6 Acceptance (TC-10, `@manual`, the lead, after merge): on this machine, start
   `make test-containers` in one worktree, then `make test-fast` in another; record in
-  `evidence/acceptance.md` that the second starts within 10 s with `S − 2` workers, and that
+  `evidence/acceptance.md` that the second starts within 10 s with `S − 4` workers (13 on 20
+  cores), that a `make test-containers` started beside a lone `make test-fast` starts at once, and that
   `docker ps` shows no `rp-test-*` stack of a dead PID after the next container run.
 
 ## 2. Follow-up outside this repository (named, not planned)
