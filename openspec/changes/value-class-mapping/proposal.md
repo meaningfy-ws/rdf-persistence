@@ -23,9 +23,9 @@ for machine-made RDF, has no way to round-trip it and would re-root graphs by ha
 
 ## Solution outline
 
-- **Two `Mapper` methods.** `value_to_graph(obj, root=None) -> Graph` writes a value at a blank
-  node, or at the IRI the caller names; `value_from_graph(cls, graph, root=None)` reads it back,
-  finding the blank root itself when none is named.
+- **Two `Mapper` methods.** `value_to_graph(obj, root) -> Graph` writes a value at the IRI the
+  caller names; `value_from_graph(cls, graph, root) -> M` reads it back from that IRI. The root is
+  always named: no blank root, no search for one (DEC-2).
 - **The value path nests what LinkML inlines.** A slot whose range class has no identifier is a
   nested node, an enum its meaning IRI, a reference an IRI, as the aggregate path writes them.
 - **A read is deterministic.** An absent list reads as `[]`; nested values come back in one order.
@@ -37,17 +37,23 @@ The PLAN: [`design.md`](design.md) (decisions D-1 to D-5, error matrix, risks) a
 
 ## Key decisions
 
-Each decision is **status: proposed, owner to confirm**; the planner took it with the owner away
-(`inputs/qa.md`, the question named). A different answer re-opens the PLAN.
+The planner proposed each decision with the owner away (`inputs/qa.md`, the question named).
+**Decided by the owner on 2026-11-29** (`inputs/qa.md` round 2): DEC-1 and DEC-3 to DEC-8
+accepted as proposed; DEC-2 changed by the owner, as written below.
 
-- **DEC-1** (Q-1): `Mapper.value_to_graph(obj, root: URIRef | None = None) -> Graph` and
-  `Mapper.value_from_graph(cls, graph, root: URIRef | BNode | None = None) -> M`. `to_graph`,
+- **DEC-1** (Q-1; accepted): `Mapper.value_to_graph(obj, root: URIRef) -> Graph` and
+  `Mapper.value_from_graph(cls, graph, root: URIRef) -> M`, the root required (DEC-2). `to_graph`,
   `to_triples` and `from_graph` are unchanged. *Rejected:* an optional root on `to_graph` /
   `from_graph` (their tracking and identity contract is an aggregate's); free functions.
-- **DEC-2** (Q-2, Q-3): The root is a blank node unless the caller names an IRI. With no root
-  named, the reader takes the one node of the graph typed with the class's IRI that is no triple's
-  object; none or several is a `ValueError`, and the caller names the root. *Rejected:* always a
-  named root (a made-up IRI per value); the first typed node (silent on two); a marker predicate.
+- **DEC-2** (Q-2, Q-3; the owner's choice, changed from the proposal): The root is **always an IRI
+  the caller names**; `root` is required on both methods. There is no blank-node root and no
+  search for a root by the graph's structure. *Rejected (the planner's proposal):* a blank root by
+  default, found by the reader as the one node of the class that nothing refers to. Why: a named
+  root gives the value an identity the caller controls and can cite, as every other root of the
+  toolkit has; the reader goes straight to it, so a graph may hold several values and no
+  "none or several roots" refusal exists; and the root does not depend on how a store relabels
+  blank nodes. The cost, accepted: the caller mints an IRI per value (a `urn:uuid:`, or one under
+  its aggregate), and a blank-rooted graph written by another tool is not read (DEC-7).
 - **DEC-3** (Q-4): On the value path, a slot nests (a node of the graph) when it is owned or its
   range class has no identifier slot, LinkML's own inlining rule; any other class-ranged slot is an
   IRI. The aggregate path is unchanged. *Rejected:* requiring `owned` on value slots (a generator
@@ -60,17 +66,22 @@ Each decision is **status: proposed, owner to confirm**; the planner took it wit
 - **DEC-6**: Both methods refuse a class with an identifier slot (`ValueError`, naming
   `to_graph` / `from_graph`); a value that does not validate raises the generated class's
   `ValidationError`, as `from_graph` does.
-- **DEC-7** (Q-7, P-0008): The mapper's own rules write and read values; LinkML's loader is not
-  used (it fails on `class_class_uri`), and a test proves the reader reads what LinkML's
-  `RDFLibDumper` writes. *Rejected:* the dumper for writing (two encodings of one value).
+- **DEC-7** (Q-7, P-0008; accepted, its test revised after DEC-2): The mapper's own rules write
+  and read values; LinkML's loader is not used (it fails on `class_class_uri`). `value_to_graph` is
+  the **only supported producer** of a graph `value_from_graph` reads. The proposed test that read
+  LinkML's `RDFLibDumper` output is dropped: the dumper writes a blank root, which a named-root
+  reader cannot take as it is, and re-rooting it in the test would rehearse the workaround #530
+  refuses. *Rejected:* keeping that test for the nested nodes only (it would prove the nested
+  encoding matches the dumper's, a promise no caller can use once the root differs); the dumper
+  for writing (two encodings of one value).
 - **DEC-8** (Q-8): No generator, model, session or adapter change; no `make generate`.
 
 ## Rabbit-holes
 
 - The value path shares `_write` / `_read` with the aggregate path; it must not change what the
   aggregate path writes or reads (every existing mapper test stays unchanged and green).
-- Root search must not depend on the node being a `BNode`: a store may hand back blank nodes
-  relabelled, and a caller may name an IRI root (`design.md#d-2`).
+- Nested values are still blank nodes: a store may hand them back relabelled, so the reader
+  follows them from the named root and never keeps their labels (`design.md#d-2`).
 - Equality of a read value with the original holds for lists already in the reader's order;
   tests compare such lists, never rely on insertion order (DEC-5).
 
@@ -82,6 +93,8 @@ Each decision is **status: proposed, owner to confirm**; the planner took it wit
 - Changing the aggregate path's nesting or empty-list reading.
 - A value class with an identifier, or an inlined class with an identifier inside a value.
 - Patching the generated classes so LinkML's `RDFLibLoader` works.
+- A blank-node root, or finding a root by the graph's structure (DEC-2); reading a graph another
+  tool wrote (DEC-7). Trigger: a consumer must read values it did not write with the toolkit.
 
 ---
 

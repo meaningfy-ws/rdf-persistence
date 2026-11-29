@@ -40,30 +40,28 @@ what `to_graph`, `to_triples` or `from_graph` write or read.
 
 ### D-1
 
-**`value_to_graph(obj: BaseModel, root: URIRef | None = None) -> Graph`** (DEC-1, DEC-2, DEC-6):
+**`value_to_graph(obj: BaseModel, root: URIRef) -> Graph`** (DEC-1, DEC-2, DEC-6):
 
 1. `name = self._schema_names.get(type(obj).__name__)`; `None`: `ValueError("<Cls> is not a class
    of the schema")`.
 2. `self._identifier(name)` is set: `ValueError("<Cls> has an identifier: write it with to_graph")`.
-3. `subject = root if root is not None else BNode()`; `self._write(obj, subject, graph,
-   values=True)`; return the graph.
+3. `root` is not a `URIRef` (a `BNode`, a `str`, `None`): `TypeError("root must be an IRI
+   (URIRef)")`. The type hint alone does not stop a caller passing a `BNode`, which is a `str`.
+4. `self._write(obj, root, graph, values=True)`; return the graph. Nested values with no
+   identifier are blank nodes (`_write_part`, unchanged).
 
 ### D-2
 
-**`value_from_graph(cls: type[M], graph: Graph, root: URIRef | BNode | None = None) -> M`**:
+**`value_from_graph(cls: type[M], graph: Graph, root: URIRef) -> M`** (DEC-2):
 
-1. Steps 1 and 2 of D-1 on `cls` (message: "read it with from_graph").
-2. `root` given: `(root, None, None)` not in `graph` → `ValueError("the graph has no statements
-   about <root>")`.
-3. `root` is `None`: `candidates = sorted(s for s in graph.subjects(RDF.type, class_iri) if (None,
-   None, s) not in graph)` where `class_iri = URIRef(view.get_uri(name, expand=True))`. None →
-   `ValueError("the graph holds no <Cls> that nothing refers to")`; two or more →
-   `ValueError("the graph holds <n> <Cls> roots: name one")`. The test is on the graph's structure,
-   never on the node kind, so an IRI root and a relabelled blank node are found alike.
-4. `return self._read(cls, root, graph, None, frozenset(), values=True)`: no tracking graph.
+1. Steps 1 to 3 of D-1 on `cls` (message of step 2: "read it with from_graph").
+2. `(root, None, None)` not in `graph` → `ValueError("the graph has no statements about <root>")`,
+   the message of `from_graph` (l.241).
+3. `return self._read(cls, root, graph, None, frozenset(), values=True)`: no tracking graph. The
+   reader follows the nested blank nodes from the root, so their labels never matter.
 
-Shortcut (as `from_graph`'s): the type must be the class's own IRI; a subclass instance is found
-only by naming its root.
+No type check of the root: like `from_graph`, the reader trusts the caller's IRI and class. A graph
+holding several values, of one class or more, is read one root at a time.
 
 ### D-3
 
@@ -80,7 +78,7 @@ unchanged. A private `_nests(slot, values) -> bool` is `holds_owned_part(self.vi
 - No helper goes into `schema_structure.py` (an `rp-manifest.json` input): `_nests` stays private
   in `mapper.py`, so no task needs `make generate`.
 
-The module docstring gains one paragraph: what the value path writes, how the root is found, the
+The module docstring gains one paragraph: what the value path writes, the named root, the
 empty-list and order rules.
 
 ### D-4
@@ -88,17 +86,19 @@ empty-list and order rules.
 **Docs** (lead or docs builder). `user-manual/files.adoc`, after "Reading a loaded graph back": a
 subsection "A value in a loaded graph": `value_to_graph`, `graph.serialize(format="turtle")
 .encode()`, `load_graph`, `replace_graph(..., loaded_graphs=[loaded])`, then `loaded_graph` and
-`value_from_graph`; the root, empty-list and order rules; the toy's `LoanCheck` as the example.
+`value_from_graph`; the root the caller mints (a `urn:uuid:` IRI, or one under its aggregate) and
+keeps to read the value back; the empty-list and order rules; that `value_to_graph` is the only
+supported producer (DEC-7); the toy's `LoanCheck` as the example.
 `architecture/generation.adoc#value-modules`, first sentence: values are never stored as
 aggregates; the mapper may write one into a graph, such as a loaded graph. `CHANGELOG.md`: the What
 Changes of the EPIC. No new page, so `questions.adoc` is unchanged.
 
 ### D-5
 
-**Interop with LinkML** (DEC-7). T8 builds the graph with `linkml_runtime.dumpers.RDFLibDumper()
-.as_rdf_graph(check, schemaview=view)` and reads it with `value_from_graph`. If the dumper fails on
-the pydantic class or writes the enum otherwise than as its meaning IRI, the builder stops and
-reports to the lead: RISK-1, not a mapper defect.
+**No LinkML interop test** (DEC-7, revised after the owner's DEC-2). The proposed T8 read what
+`RDFLibDumper` writes; the dumper writes a blank root, which the named-root reader does not take,
+so T8 and its spec scenario are dropped. `value_to_graph` is the only supported producer; the
+docs (D-4) say so. The id T8 stays unused so the other test ids keep their meaning.
 
 ## Error matrix
 
@@ -107,9 +107,10 @@ reports to the lead: RISK-1, not a mapper defect.
 | `value_to_graph` / `value_from_graph` of a class outside the mapper's view | `ValueError`, "not a class of the schema" |
 | … of a class with an identifier slot (an aggregate root, an owned part) | `ValueError` naming `to_graph` / `from_graph` |
 | a nested class missing from the `GeneratedModels` given to the mapper | `LookupError` (`GeneratedModels.named`), as today |
-| `root` named and absent from the graph | `ValueError`, "no statements about" |
-| no root named, no node of the class that nothing refers to | `ValueError`; also when another triple points at the root: name it |
-| no root named, two or more such nodes | `ValueError` with the count: name one |
+| `root` absent from the graph | `ValueError`, "no statements about" |
+| `root` not a `URIRef` (`None`, a `BNode`, a plain `str`) | `TypeError`, "root must be an IRI" |
+| `root` names a node of another class | read as `cls` as given; a missing required slot raises `ValidationError` (no type check, as `from_graph`) |
+| a graph written by another tool with a blank root (LinkML's dumper) | not read: no IRI to name (DEC-7) |
 | a required slot missing, or a value of the wrong type in the graph | the generated class's `ValidationError` |
 | a language-tagged literal where none belongs, or none in a `lang_string` slot | `StoredDataInvalid` (l.282-293), as today |
 | a list holding two equal literals | one value back: RDF keeps a set (accepted, as on the aggregate path) |
@@ -120,12 +121,12 @@ reports to the lead: RISK-1, not a mapper defect.
 
 R-0002's questions, answered for this change.
 
-- **RISK-1. What outside the work could change?** A linkml-runtime upgrade changes what
-  `RDFLibDumper` writes; a triple store hands blank nodes of a loaded graph back skolemised or
-  relabelled. *Who is hurt, how badly:* the consumer, whose stored values would no longer read;
-  high, low likelihood. *What we do:* root search is structural (D-2), T11 reads a value back from
-  the real store, T8 pins the dumper interop in CI. *What we accept:* a dumper change breaks T8
-  first; the lead then decides with the developer.
+- **RISK-1. What outside the work could change?** A triple store hands the nested blank nodes of
+  a loaded graph back relabelled or skolemised. *Who is hurt, how badly:* the consumer, whose
+  stored values would no longer read; high, low likelihood. *What we do:* the root is a named IRI
+  the store keeps as it is, and the reader follows nested nodes from it without using their labels
+  (D-2); T11 reads a value back from the real store. *What we accept:* a store that drops blank
+  nodes altogether is out of reach; T11 would show it first.
 - **RISK-2. The value's class changes after values were stored** (a slot made required, a class
   renamed). *Who is hurt:* the consumer reading an old loaded graph; it gets a `ValidationError` or
   a missing root. *What we do:* nothing here; the error matrix names it. *What we accept:* migrating
@@ -142,14 +143,14 @@ helper in `tests/toy.py` beside `toy_mapper()`. No existing test moves or is rew
 
 | Id | Tier, file | Proves |
 |---|---|---|
-| T1 | unit, `test_mapper_values.py` | a `LoanCheck` (status `overdue`, findings `a` and `b`) written with no root has one blank `LoanCheck` node, the status as `lib:LoanStatusOverdue`, and reads back equal |
-| T2 | unit, same | with `root=URIRef(x)` the root is `x`; `value_from_graph(..., root=x)` reads it back equal |
+| T1 | unit, `test_mapper_values.py` | a `LoanCheck` (status `overdue`, findings `a` and `b`) written at `https://example.org/checks/1` has that IRI typed `lib:LoanCheck`, the status as `lib:LoanStatusOverdue`, two blank finding nodes, and reads back equal from that IRI |
+| T2 | unit, same | two checks written at two IRIs into one graph (graph union) each read back equal from their own IRI |
 | T3 | unit, same | `check_findings=[]` and `None` both read back as `[]` |
 | T4 | unit, same | findings given as `b`, `a` read back as `a`, `b`, twice the same; two equal findings both kept |
-| T5 | unit, same | refusals: a graph with no `LoanCheck`, with two, with only a `LoanFinding`, a named root not in the graph: each a `ValueError` |
+| T5 | unit, same | refusals: a root not in the graph is a `ValueError`; a `BNode`, a `str` or `None` as the root, in either method, is a `TypeError` |
 | T6 | unit, same | the toy mapper refuses `Book` in both methods, and `LoanCheck` when its view lacks it (`ValueError`) |
 | T7 | unit, same | a graph missing `finding_code` raises `ValidationError` |
-| T8 | unit, same | what `RDFLibDumper` writes for T1's check reads back equal (D-5) |
+| T8 | (dropped) | was LinkML dumper interop; dropped by D-5 |
 | T9 | unit, existing `test_mapper*.py` | unchanged and green: the aggregate path holds (RISK-3) |
 | T10 | feature, `value_class_mapping.feature` | a check loaded for a book and committed, read back by a new session with `loaded_graph`, equals it (FakeStore) |
 | T11 | integration, `tests/integration/store/test_loading.py` | T10 on the real store (RISK-1) |

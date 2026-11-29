@@ -22,3 +22,8 @@ DEC-5, RISK-1 or T8's stop rule.
   1.2); every DEC is proposed, owner to confirm (tasks.md Open issues).
 
 Accepted gaps (`DEC-` ids): none.
+
+- 2026-11-29, after the owner's decisions (DEC-2 changed to a required named root; DEC-7's dumper
+  test dropped): D-1, D-2, D-5, the error matrix, RISK-1, T1, T2, T5, T8, the spec delta, the
+  feature and tasks 1.1 to 1.4 revised to match. Not re-gated, on the coordinator's instruction
+  (R-0005); the changed parts are written to the same level of detail as run 1 scored.

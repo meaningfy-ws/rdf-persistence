@@ -51,3 +51,15 @@ Answer: no change (DEC-8); no task edits an `rp-manifest.json` input, so no `mak
 
 **Q-9 Test scenarios and risks.** Taken from the issue's acceptance plus the edges found in Q-3 to
 Q-6; risks asked by the general questions of R-0002 (`design.md#risks`).
+
+## Round 2: the owner's decisions (2026-11-29, relayed by the coordinator)
+
+- Accepted as proposed: DEC-1 (the two methods, the existing ones unchanged, a class with an id
+  refused), DEC-4 (a missing list reads as `[]`), DEC-5 (a stable deterministic order, not the
+  original), and DEC-3, DEC-6, DEC-8.
+- **Changed, DEC-2:** the root is always a named IRI the caller gives; `root` is required on both
+  methods; no blank-node root and no root-finding by structure. Q-2's answer is B, Q-3 falls away.
+- Followed through by the planner: DEC-7 keeps the mapper's own rules but drops the test that read
+  LinkML's `RDFLibDumper` output (its blank root cannot be read by a named-root reader as it is);
+  `value_to_graph` is the only supported producer. Tests T1, T2, T5 rewritten, T8 dropped, task
+  1.2 (the interop) removed and the later tasks renumbered.
