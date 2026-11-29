@@ -521,7 +521,12 @@ failed-first=0 findings=0 accepted=0`).
   - L3-5 (Warning) DEC-13's service-written check sits in the router, so a Python call to
     `delete_cascade` deletes service-written members, and the router's member set is the readable
     one: a design change to PD-7, the developer's to decide; raised in the hand-over note.
-  - L2-6 (Suggestion) D-6's wording: reworded above.
+- Accepted as a light chore (`lead-fixed`): L2-6 (Suggestion) D-6's wording, reworded above. The
+  three accepted findings are D-10, D-11 and L2-6.
+- Checker (`result: stage=1 role=checker verdict=pass findings=3 accepted=1`): the count above
+  (fixed here); unit test names paraphrase their scenarios (traceability runs through the feature
+  files: left); the cold reader's stumbles on the two how-to sections: `total` now says hidden
+  referrers are not counted (`lead-fixed`), the rest go to the hand-over note.
 
 ## Open Questions
 

@@ -124,7 +124,8 @@ The answer is a `ReferrerPage`, as JSON only (`Accept` is not negotiated):
   `referrer_rp_path` and `referrer_id` where the class is served and the IRI is an aggregate IRI
   of the tenant (see <<What comes back>>), so a client reads the referrer from them. It holds no
   label: the route reads no referrer, it only names it;
-* `total`: the referrers listed over all pages;
+* `total`: the referrers listed over all pages, those the caller may read; the hidden ones are
+  not in it but in `hidden_count`;
 * `limit` and `offset`: as asked;
 * `hidden_count`: the number of referrer aggregates the caller may not read, each once, as in
   <<hidden>>.
