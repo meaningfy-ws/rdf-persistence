@@ -24,6 +24,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ProblemKind,
     ProblemSlug,
 )
+from rdf_persistence.api.entrypoints.negotiation import OPERATION_INDEX
 from rdf_persistence.collaboration.services.referrer_naming import referrer_item
 from rdf_persistence.core.domain import exceptions as errors
 from rdf_persistence.core.domain.exceptions import PersistenceError
@@ -278,6 +279,14 @@ def refusal_response(
     return problem_response(problem_for(base, INTERNAL_ERROR))
 
 
+def marked(request: Request, response: Response) -> Response:
+    """``response`` with the ``Operation-Index`` of the batch operation that failed, if the route marked one (PD-13)."""
+    index = getattr(request.state, "operation_index", None)
+    if isinstance(index, int) and not isinstance(index, bool):
+        response.headers[OPERATION_INDEX] = str(index)
+    return response
+
+
 def install_problem_handlers(
     app: FastAPI,
     base: str,
@@ -291,7 +300,10 @@ def install_problem_handlers(
     ``refusal_problems`` are the problem classes a rule may refuse with (``refusal_response``).
     """
 
-    async def toolkit_error(_: Request, error: Exception) -> Response:
+    async def toolkit_error(request: Request, error: Exception) -> Response:
+        return marked(request, mapped_error(error))
+
+    def mapped_error(error: Exception) -> Response:
         if isinstance(
             error, errors.RuleRefusal
         ):  # first: the 500 for a refusal is logged by its own
@@ -317,9 +329,10 @@ def install_problem_handlers(
             return problem_response(in_use_problem(base, error, locate))
         return problem_response(problem_for(base, kind, str(error)))
 
-    async def invalid_body(_: Request, error: Exception) -> Response:
+    async def invalid_body(request: Request, error: Exception) -> Response:
         assert isinstance(error, ValidationError)
-        return problem_response(problem_for(base, INVALID_BODY, validation_detail(error)))
+        problem = problem_for(base, INVALID_BODY, validation_detail(error))
+        return marked(request, problem_response(problem))
 
     async def http_error(_: Request, error: Exception) -> Response:
         assert isinstance(error, HTTPException)

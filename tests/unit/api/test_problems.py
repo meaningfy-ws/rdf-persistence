@@ -5,7 +5,7 @@ import logging
 
 import httpx
 import pytest
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ValidationError
 
 from rdf_persistence import LabelUpdate, Problem, ProblemKind, Referrer
@@ -274,6 +274,47 @@ async def test_a_pydantic_validation_error_is_an_invalid_body_naming_the_field()
         response = await get(app_raising(error))
     problem = assert_problem(response, 422, "invalid-body")
     assert "label" in (problem.detail or ""), "the field is named"
+
+
+def invalid_label() -> ValidationError:
+    try:
+        LabelUpdate(label="")
+    except ValidationError as error:
+        return error
+    raise AssertionError("an empty label is valid")
+
+
+def refusal() -> exceptions.RuleRefusal:
+    return exceptions.RuleRefusal(Problem(type=f"{BASE}problems/held", title="Held", status=422))
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        pytest.param(exceptions.Conflict("x"), id="toolkit-error"),
+        pytest.param(refusal(), id="rule-refusal"),
+        pytest.param(invalid_label(), id="validation-error"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("index", "header"),
+    [pytest.param(3, "3", id="an-operation"), pytest.param(None, None, id="a-single-route")],
+)
+async def test_the_operation_index_header_is_sent_only_when_a_batch_marked_an_operation(
+    error: Exception, index: int | None, header: str | None
+) -> None:
+    app = FastAPI()
+    install_problem_handlers(app, BASE, refusal_problems=(Problem,))
+
+    @app.get("/boom")
+    async def boom(request: Request) -> None:
+        if index is not None:
+            request.state.operation_index = index
+        raise error
+
+    response = await get(app)
+
+    assert response.headers.get("operation-index") == header, f"the header: {response.headers}"
 
 
 async def test_an_unknown_path_is_a_not_found_problem() -> None:

@@ -24,6 +24,7 @@ ETAG = "ETag"
 RECORD_ETAG = "Record-ETag"  # the access record's version, on the root read (PD-6)
 ALLOWED_ACTIONS = "Allowed-Actions"  # what the caller may do, on the reads (PD-10)
 HELD_ROLES = "Held-Roles"  # the roles the caller holds on the aggregate, on the reads (DEC-6)
+OPERATION_INDEX = "Operation-Index"  # the 0-based position of the operation of a batch that failed
 LOCATION = "Location"
 LINK = "Link"
 LAST_EVENT_ID = "Last-Event-ID"  # where a follower of the events resumes (aggregate-events PD-12)

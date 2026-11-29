@@ -52,6 +52,10 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ProblemKind,
     ReferrerPage,
     TenantCreate,
+    WriteBatch,
+    WriteBatchResult,
+    WriteOperation,
+    WriteResult,
 )
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import (
@@ -62,6 +66,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
     LAST_EVENT_ID,
     LINK,
     LOCATION,
+    OPERATION_INDEX,
     RECORD_ETAG,
     allowed_actions_value,
 )
@@ -107,7 +112,19 @@ _CASCADE_NOTE = (
 # The toolkit's own bodies, by the class of rp_api_entrypoints.yaml; every route that has one names it here.
 TOOLKIT_BODIES = tuple(
     cls.__name__
-    for cls in (Page, Problem, TenantCreate, TenantSummary, LabelUpdate, GrantSet, ListRequest)
+    for cls in (
+        Page,
+        Problem,
+        TenantCreate,
+        TenantSummary,
+        LabelUpdate,
+        GrantSet,
+        ListRequest,
+        WriteBatch,
+        WriteOperation,
+        WriteResult,
+        WriteBatchResult,
+    )
 )
 DEFAULT = "default"
 CURIE_NOTE = "A compact IRI with one of the schema's prefixes is read as the full IRI."
@@ -187,15 +204,30 @@ def _document_media(schema: Schema, *, rdf: bool = True) -> dict[str, MediaType]
     return {**media, **_media(Schema(type="string"), *REPRESENTATIONS[2:])} if rdf else media
 
 
-def _problem(kind: ProblemKind, description: str, schema: type[BaseModel] = Problem) -> Response:
-    """The answer for ``kind``; ``description`` names every title of the route that shares its status."""
-    headers: dict[str, Header | Reference] = {
-        WWW_AUTHENTICATE: Header(schema=Schema(type="string"))
-    }
+def _problem(
+    kind: ProblemKind,
+    description: str,
+    schema: type[BaseModel] = Problem,
+    *,
+    indexed: bool = False,
+) -> Response:
+    """The answer for ``kind``; ``description`` names every title of the route that shares its status.
+
+    ``indexed``: the answer of a batch names the failing operation in ``Operation-Index`` when the
+    refusal belongs to one.
+    """
+    headers: dict[str, Header | Reference] = {}
+    if kind == problems.INVALID_TOKEN:
+        headers[WWW_AUTHENTICATE] = Header(schema=Schema(type="string"))
+    if indexed:
+        headers[OPERATION_INDEX] = Header(
+            description="The 0-based position of the operation the refusal belongs to, if one",
+            schema=Schema(type="integer"),
+        )
     return Response(
         description=description,
         content=_media(_ref(schema.__name__), PROBLEM_JSON),
-        headers=headers if kind == problems.INVALID_TOKEN else None,
+        headers=headers or None,
     )
 
 
@@ -278,12 +310,14 @@ def route_options(
     parameters: Iterable[Parameter] = (),
     request: RequestBody | None = None,
     description: str | None = None,
+    indexed: bool = False,
 ) -> RouteDocs:
     """The documentation of one operation, to register its route with.
 
     ``success`` is the status of the answer and what it says; ``kinds`` are the problems the route
     can answer with (the error matrix), each with its fixed title and status; ``description`` is
-    the operation's longer text, left out when ``None``.
+    the operation's longer text, left out when ``None``; ``indexed`` declares the ``Operation-Index``
+    header on its problems.
     """
     status, response = success
     responses: dict[str, Response | object] = {str(status.value): response}
@@ -291,7 +325,8 @@ def route_options(
         sharing = [k for k in kinds if k.status == kind.status]
         # a status shared with the in-use kind is answered by its problem: the extras are optional
         schema = InUseProblem if problems.IN_USE in sharing else Problem
-        responses[str(kind.status)] = _problem(kind, " or ".join(k.title for k in sharing), schema)
+        title = " or ".join(k.title for k in sharing)
+        responses[str(kind.status)] = _problem(kind, title, schema, indexed=indexed)
     # Any other failure is a problem as well; declaring it keeps FastAPI from adding its own 422.
     responses[DEFAULT] = Response(
         description="Any other problem", content=_media(_ref(Problem.__name__), PROBLEM_JSON)
@@ -334,8 +369,9 @@ class TenantOpenApi:
 
     TAG = "tenants"
 
-    def __init__(self, root: ClassDefinition) -> None:
+    def __init__(self, root: ClassDefinition, view: SchemaView | None = None) -> None:
         self._root = _ref(root.name)
+        self._view = view
 
     def listing(self) -> RouteDocs:
         page = _success(_media(_page_of(_ref(TenantSummary.__name__)), JSON))
@@ -423,6 +459,29 @@ class TenantOpenApi:
             (HTTPStatus.OK, stream),
             (*_AUTHENTICATED, *_IN_A_TENANT),
             parameters=[resume],
+        )
+
+    def transactions(self) -> RouteDocs:
+        """Several aggregates written in one transaction, all or none (PD-14)."""
+        written = _success(_media(_ref(WriteBatchResult.__name__), JSON))
+        kinds = [
+            *_AUTHENTICATED,
+            *_IN_A_TENANT,
+            problems.CONFLICT,
+            problems.KEY_CONFLICT,
+            problems.REFUSED,
+            problems.PRECONDITION_REQUIRED,
+            *_BODY,
+        ]
+        if self._view is not None and refusing_classes(self._view):
+            kinds.append(problems.IN_USE)
+        return route_options(
+            "Write several aggregates in one transaction",
+            self.TAG,
+            (HTTPStatus.OK, written),
+            kinds,
+            request=_body(_ref(WriteBatch.__name__)),
+            indexed=True,
         )
 
     def set_grants(self) -> RouteDocs:
