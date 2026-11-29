@@ -1,7 +1,7 @@
 """The steps of the pipeline. Imports LinkML's generators, so it needs the ``generate`` extra (PD-2)."""
 
 import functools
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
@@ -14,6 +14,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import load_schema, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import (
+    generated_schemas,
     is_toolkit_schema,
     own_schemas,
     root_classes,
@@ -143,6 +144,21 @@ def _toolkit_packages(run: Run) -> tuple[str, ...]:
     return tuple(target.package for target in read_targets(project))
 
 
+def _generated_by(run: Run) -> Callable[[str], tuple[str, frozenset[str]]]:
+    """For a toolkit package: its target's root file name and the modules it generates, loaded once (PD-6)."""
+    seen: dict[str, tuple[str, frozenset[str]]] = {}
+
+    def generated_by(package: str) -> tuple[str, frozenset[str]]:
+        if package not in seen:
+            target = next(t for t in read_targets(run.base / PYPROJECT) if t.package == package)
+            root = run.base / target.schema_file
+            modules = generated_schemas(load_schema(root), root.parent)
+            seen[package] = (root.name, frozenset(str(schema.name) for schema in modules))
+        return seen[package]
+
+    return generated_by
+
+
 def _root_names(view: SchemaView, folder: Path) -> set[str]:
     return {cls.name for cls in root_classes(view, folder)}
 
@@ -186,7 +202,9 @@ def _hard_problems(run: Run) -> list[CheckProblem]:
     return [
         *hard_problems(run.view, folder),
         *stored,
-        *python_package_problems(run.view, folder, run.target.package, _toolkit_packages(run)),
+        *python_package_problems(
+            run.view, folder, run.target.package, _toolkit_packages(run), _generated_by(run)
+        ),
     ]
 
 
