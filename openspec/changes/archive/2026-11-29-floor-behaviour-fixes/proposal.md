@@ -44,7 +44,8 @@ fixing their defects. `EventHub` gains two public reads, `followers(tenant)` and
 ## Key decisions
 
 Each decision below was decided by the lead for the developer on 2026-11-28 (owner away); the
-evidence is the question named in `inputs/qa.md`; revisit at sign-off.
+evidence is the question named in `inputs/qa.md`; signed off by the developer 2026-11-29
+(`evidence/signoff.md`).
 
 - **DEC-1**: Every item of the brief stays in: none is done on `develop` (Q1.1). #459 S-4 is a
   no-go ("not needed now", Q1.10). — rejected: dropping items without re-reading the code.
@@ -77,6 +78,8 @@ evidence is the question named in `inputs/qa.md`; revisit at sign-off.
   with one deterministic test per hypothesis if it does not reproduce; its acceptance is those
   tests plus `max(50, ceil(3 / measured failure rate))` passing runs, xdist on, random order on
   (Q2.4; the bound and the count from the clarity gate's run 1, 2026-11-29). — rejected: a longer timeout or a flaky marker.
+  Outcome: not reproduced in 200 runs; H1 confirmed by its probe and fixed in the test; 50 runs
+  green after the fix (`evidence/tc36-debugging.md`).
 
 ## Rabbit-holes
 
@@ -101,6 +104,8 @@ evidence is the question named in `inputs/qa.md`; revisit at sign-off.
 - #459 S-4 (grouping the three OpenAPI helpers): not needed now.
 - No testkit `until_following` helper (DEC-9); no change to the stream's or the hub's delivery.
 - No change to what a consumer's generated code imports, or to any generated file.
+- #235's L1-2 follow-up (`_require_nested_alike` does not `rely_on` the nested heads it reads):
+  #517.
 
 ---
 
@@ -113,14 +118,17 @@ evidence is the question named in `inputs/qa.md`; revisit at sign-off.
 - `python_package.py`: E-2 checks the named target's own closure (192-a).
 - `openapi.py`: equal `$defs` pass, different bodies and FastAPI's names refused; `_listed`,
   `_accepting_refusals` typed and shortened; `install_service`'s docstring split (W-1, S-1 to S-3).
-- Tests: W-2, W-3, W-4, W-5, S-5, S-6.
+- Tests: W-2, W-3, W-4, W-5, S-5, S-6. W-5 covers every aggregate the toy writes through the
+  generic routes, not every aggregate (D-5: `scans` is written through a consumer route).
 - `GuardContext` gains an absence guard for a held collection; `WriteGuards` uses it on a
   member-class change (235-k).
 - `_walk_from` breadth first (T-6); removed roots leave the skeleton and the holders (T-4); the
   cascade refuses a nested collection of another member class (T-5).
 - `EventHub.followers`, `EventHub.backlog`; `tests/events_follow.py` and every test reading
   `hub._queues` or writing `hub._max_queue` move to public API; the how-to's fixture becomes code
-  (214-f); TC-36 fixed at its cause (#271).
+  (214-f). TC-36 (#271): the cause was in the test (H1: the one-follower wait passed on another
+  follower); TC-36 now waits for exactly 0, then exactly 1 follower; its second test builds its
+  own service with a queue of two (D-6). No product change.
 - Docs: `architecture/api.adoc`, `architecture/data-flows.adoc` (`GuardContext`),
   `user-manual/access.adoc`, `user-manual/test.adoc`,
   `howto/reference-collections.adoc` (if it states the race), CHANGELOG.
