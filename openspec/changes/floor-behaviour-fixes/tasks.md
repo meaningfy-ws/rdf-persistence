@@ -55,15 +55,15 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
 
 ## 2. Stage 2: guards and test infrastructure
 
-- [ ] 2.1 T-6 and T-4 (PD-15, PD-13). Layer: collaboration/services. The two strict xfails
+- [x] 2.1 T-6 and T-4 (PD-15, PD-13). Layer: collaboration/services. The two strict xfails
   (`test_collaboration_nesting_adversarial.py:114,185`) lose their mark: they fail today, which is
   the red; plus the spec scenarios "the shortest way back is counted" and "a collection removed
   earlier in the transaction is no way back" if the xfail tests do not already state them. Then
   `_walk_from` and `_skeleton`/`_holders`. Accept: both pass; the 100 000-deep chain tests pass.
-- [ ] 2.2 T-5 (PD-14). Layer: collaboration/services. The xfail at `:363` loses its mark (red
+- [x] 2.2 T-5 (PD-14). Layer: collaboration/services. The xfail at `:363` loses its mark (red
   today), asserting `StoredDataInvalid` names L1 and L1, L2 remain. Then `delete_cascade`. Accept:
   passes; the cascade tests of a nesting collection of one member class pass unchanged.
-- [ ] 2.3 235-k (PD-12). Layers: persistence/services (`GuardContext.rely_on_absent`, the
+- [x] 2.3 235-k (PD-12). Layers: persistence/services (`GuardContext.rely_on_absent`, the
   fragment, rendering at commit), collaboration/services (`_check_held_member_class`). Unit first
   in `tests/unit/persistence/` (a new `test_session_absence_guard.py`): the guard fails a commit on
   a stored graph that matches, passes when none matches, passes when the matching graph is one the
@@ -81,9 +81,9 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
   `architecture/data-flows.adoc` at lines 565 and 682 (they describe `GuardContext`) name the
   absence guard. Accept: the unit tests and the four constructions above pass on the fakes;
   `make check-docs` passes.
-- [ ] 2.4 235-k on Fuseki, after 2.3. `tests/integration/store/test_collaboration.py`: the race
+- [x] 2.4 235-k on Fuseki, after 2.3. `tests/integration/store/test_collaboration.py`: the race
   scenario on the real store. Accept: `make test-containers` passes it (the lead runs it).
-- [ ] 2.5 214-f (PD-16, PD-18). Layers: events/services, tests, docs. Unit first in
+- [x] 2.5 214-f (PD-16, PD-18). Layers: events/services, tests, docs. Unit first in
   `tests/unit/events/test_event_hub.py`: the four rp-events scenarios. Then `followers` and
   `backlog`; then `tests/events_follow.py`'s `listening`/`drained` on them, every caller of
   `listening`/`drained` (grep `listening(\|drained(` under `tests/`) passing the tenant, and the
@@ -103,7 +103,7 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
   Accept (lead): the 3b tests pass and are kept; `N = max(50, ceil(3 / rate))` consecutive runs
   pass under the same load after the fix; the test reads no private hub state; if the cause is in
   product code, a new PD is recorded in design.md before the fix (RISK-7).
-- [ ] 2.7 Feature, after 2.3 and 1.5: copy `features/floor_behaviour_fixes.feature` verbatim to
+- [x] 2.7 Feature, after 2.3 and 1.5: copy `features/floor_behaviour_fixes.feature` verbatim to
   `tests/feature/floor_behaviour_fixes.feature`, steps in
   `tests/feature/test_floor_behaviour_fixes.py`. Accept: every scenario passes and names its spec
   scenario.
