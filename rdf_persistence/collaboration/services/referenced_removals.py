@@ -51,7 +51,7 @@ class ReferencedRemovals:
         readable_referrers = referrers & allowed
         shown = frozenset(sorted(readable_referrers)[: self._cap])
         return InUse(
-            f"{', '.join(refused)} is still referred to",
+            f"{', '.join(refused)} {'is' if len(refused) == 1 else 'are'} still referred to",
             iris=tuple(refused),
             referrers=tuple(item for item in items if item[0] in shown),
             more_count=len(readable_referrers) - len(shown),

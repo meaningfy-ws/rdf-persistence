@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ⚠ BREAKING
+- **`Aggregates.remove` takes `readable` and `may_read` keyword-only** (`floor-behaviour-fixes`,
+  252-d). A caller that passed them positionally gets a `TypeError`; name them
+  (`readable=...`, `may_read=...`).
+
+### Changed
+- The texts of a refused removal agree in number: "`a`, `b` are still referred to" for several
+  roots, and "a dependent part of each is still referred to" for several veiled roots (252-g3).
+- The boundary check's theme failure names the target kind ("a technical target's layer folder
+  is ..."), and a target mixing kinds lists its technical modules joined with ", " (189-n, 189-o).
+
+### Fixed
+- Two refusal problems that bring an equal `$defs` entry (a shared enum) no longer stop start-up:
+  the entry is listed once. A different body, a class named like a component or another class,
+  and FastAPI's `HTTPValidationError` or `ValidationError` stop it, naming the clash (#459).
+
 ## [0.18.0] - 2026-11-28
 
 ### ⚠ BREAKING

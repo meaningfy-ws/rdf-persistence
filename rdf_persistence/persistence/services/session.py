@@ -1798,7 +1798,10 @@ class Transaction:
         if not hidden:
             return error
         iris = tuple(sorted({self._named(iri) for iri in error.iris}))
-        text = f"{', '.join(iris)} cannot be removed: a dependent part of it is still referred to"
+        which = "it" if len(iris) == 1 else "each"
+        text = (
+            f"{', '.join(iris)} cannot be removed: a dependent part of {which} is still referred to"
+        )
         veiled = InUse(
             text,
             iris=iris,
