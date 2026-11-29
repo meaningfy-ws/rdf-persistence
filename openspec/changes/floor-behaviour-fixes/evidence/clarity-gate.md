@@ -55,3 +55,13 @@ run 1 (fresh reviewer), 2026-11-29, 8.4/10, fail
      the feature steps). Say "every caller of `listening`/`drained` (grep)".
 
   gaps 1-5 folded in by the planner, 2026-11-29.
+
+run 2 (fresh reviewer, gaps of run 1 only), 2026-11-29, 9.0/10, pass
+  1. (fold-in, non-blocking) design.md 3b: H4's test "asserts the outcome the test then relies
+     on" names no assertion, and H2/H3 get no test and no "not testable" mark. Fix: H4's test
+     fills the listener's size-2 queue before it reads and asserts its stream ends on the full
+     queue and a resume from `a1` returns every missed activity once; H3's test asserts
+     `relayed_since(a1, ...)` returns the missed activities after their commit; H2 is marked
+     "not deterministic (scheduler starvation): evidence only".
+
+  gap folded in by the planner, 2026-11-29.

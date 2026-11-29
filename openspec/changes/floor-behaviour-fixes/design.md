@@ -194,9 +194,12 @@ stored P does not fail the guard, and the overlay already sees P without S.
    each with its evidence, one at a time.
    3b. Not reproduced: write one deterministic test per testable hypothesis that forces its
    state, no sleeps: H1, a second follower of the tenant kept subscribed while `bob` opens (the
-   test asserts `bob` still gets `a1`); H4, the listener's queue filled before it reads (the test
-   asserts the outcome the test then relies on). Fix what a test shows; if none fails, record "not
-   reproduced" and leave #271 open with that evidence.
+   test asserts `bob` still gets `a1`); H3, after the commits, `relayed_since(a1, ...)` returns
+   the missed activities, in order (the test asserts exactly those); H4, the listener's queue
+   filled before it reads (the test asserts the stream ends on the full queue, and a resume from
+   `a1` returns each missed activity once). H2 is not deterministic (it needs a starved loop):
+   evidence only, from step 2. Fix what a test shows; if none fails, record "not reproduced" and
+   leave #271 open with that evidence.
 4. Fix at the cause in the test (for H1: wait until `followers(t) == 0` before a stream opens,
    then until `followers(t) == 1`; not `>= before + 1`, which a stale stream leaving while the new
    one joins keeps at `before` for ever, attack A-10); if the cause is in the hub, the route or
