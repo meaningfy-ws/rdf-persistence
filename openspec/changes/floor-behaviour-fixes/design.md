@@ -342,3 +342,28 @@ The lead's, recorded for the developer's validation at the end (R-0007).
   through a consumer route (`aggregate_routes("scans", written=False)` in `test_openapi.py`). W-5
   is parametrised over the toy's aggregates minus those that table declares `written=False`, read
   from that one table, so an aggregate that loses a generic write it should have still fails.
+
+### Stage 1 review (L2+L3, one pass): findings decided
+
+Accepted, re-labelled Critical:
+- **F1** (Warning → Critical: it breaks P-0048, a hard rule)
+  `tests/unit/persistence/test_session_referenced_removal.py:394`: the typed-root test repeats
+  `test_e10_…` (`:173`). Drop it; the untyped case and e10's typed case become one parametrized
+  table, each assert with a message.
+- **F6** (Warning → Critical: the change made them state behaviour the code does not have)
+  the `Raises:` of `service.py:149` and `openapi.py:709`, and `architecture/api.adoc:41`, say what
+  PD-7 now does: an equal shared definition is listed once; a different body, a class named like a
+  component or another listed class, and FastAPI's two names (as a class or as a definition, any
+  body) stop start-up.
+
+Under the floor (not fixed in this change):
+- F2 `architecture/generation.adoc:254-260, :415-417` omit E-2's new failure text.
+- F3 no test of a `$defs` entry named like a FastAPI component.
+- F4 no test that `_generated_by` loads a package once.
+- F5 W-3's test does not check that the failure is the refused `holder`.
+- F7 no CHANGELOG `### Fixed` line for #252 a.
+- F8 `UNWRITTEN` is derived from the path shape, not from the `written` flag.
+- F9 the refusal check depends on registration order when one class's `$defs` hold another
+  registered class with an equal body.
+- F10 `pytest.raises(TypeError)` for `Aggregates.remove` has no `match`.
+- F11 the PR's RISK-3 timings name the generator worktree's commits (fixed in the PR body).
