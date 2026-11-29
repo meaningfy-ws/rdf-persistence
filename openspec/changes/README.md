@@ -227,7 +227,7 @@ h1–h5, #252 b–c, #235 n and o1, #192 c, d, g, #344.
 
 | # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
 |---|---|---|---|---|---|---|
-| 25 | `generic-api-collection-routes` | MEDIUM (2 stages) | #494, #486, #488, #487 | `api` router, `openapi.py`, the technical schemas: merges first | `v2-03-collection-management` (referrers before delete, cascade, moves between collections) | planned, gated 8.45 → gaps folded, accepted (R-0005) |
+| 25 | `generic-api-collection-routes` | MEDIUM (2 stages) | #494, #486, #488, #487 | `api` router, `openapi.py`, the technical schemas: merges first | `v2-03-collection-management` (referrers before delete, cascade, moves between collections) | delivered 2026-11-29 (#513, #520), archived; review floor #516, DEC-12's trigger #515 |
 | 26 | `assignee-release-hardening` | MEDIUM (1 stage) | #460 | `api/entrypoints/kit.py` and `router.py` with row 25: rebases on it | `v2-06-cm-assignees` (members added through the kit release lost assignees); the consumer switches to `ServiceKit.set_grants` | delivered 2026-11-29 (#512), accepted, archived |
 | 27 | `floor-behaviour-fixes` | MEDIUM (2 stages) | #252 a d g3, #189 n o, #192 a, #459, #235 k l, #214 f, #271 | `openapi.py` with row 25, the commit's guards with row 28 | none (review floors) | planned, gated 8.4 → 9.0, pass |
 | 28 | `session-and-converter-structure` | MEDIUM (2 stages) | #453, #343 (part) | `persistence/services/session.py` and the transaction: after rows 25–27, merges last | none (refactor, behaviour unchanged) | planned, gated 8.7 → gaps folded, accepted (R-0005) |
