@@ -115,7 +115,7 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   `user-manual/store-and-read.adoc`), in parallel with 2.3–2.6. Accept: `make check-docs` passes.
 - [x] 2.8 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
   tester on 2.3), the fix pass, the PR; acceptance by the developer; archive after the last PR.
-  (Acceptance offered, the verdict pending: `evidence/acceptance.md`.)
+  (Accepted by the developer without the demo, 2026-11-29: `evidence/acceptance.md`.)
 
 ## Roadmap
 

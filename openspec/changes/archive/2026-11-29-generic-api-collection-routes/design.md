@@ -440,7 +440,8 @@ The goldens are refreshed, not moved; `test_openapi_served.py` still runs them i
 
 ## Delivery decisions
 
-Taken by the lead during delivery (R-0007), shown to the developer at the end.
+Taken by the lead during delivery (R-0007), shown to the developer at the end; D-1 to D-17
+confirmed by the developer, 2026-11-29.
 
 - **D-1 No Serena for builders.** The session started in the main checkout and Serena's project
   switch needs a session-scoped activation; per `develop/agents.adoc#serena-worktree` builders read
