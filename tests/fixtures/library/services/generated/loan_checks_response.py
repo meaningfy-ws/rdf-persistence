@@ -72,6 +72,10 @@ from rdf_persistence import (
     Tracked,
     UniqueScope,
     VerifiedCaller,
+    WriteBatch,
+    WriteBatchResult,
+    WriteOperation,
+    WriteResult,
     WritesKind
 )
 from tests.fixtures.library.domain.generated.values.loan_checks import (

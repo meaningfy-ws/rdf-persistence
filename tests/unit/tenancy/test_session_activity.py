@@ -310,7 +310,7 @@ async def test_a_hook_is_not_called_when_the_request_failed_in_the_store(store):
 
 async def test_tc37_a_remove_with_dependents_records_the_target_only(store):
     comments = [str(DEFAULT_IRIS.mint_aggregate(TENANT, "Comment", "comments")) for _ in range(2)]
-    async with opened(store, dependents=[(v.ANNOTATION, v.HAS_TARGET)]) as session:
+    async with opened(store, dependent_records=[(v.ANNOTATION, v.HAS_TARGET)]) as session:
         v1 = await session.add_graph(B1, book(B1))
         for comment in comments:
             await session.add_graph(

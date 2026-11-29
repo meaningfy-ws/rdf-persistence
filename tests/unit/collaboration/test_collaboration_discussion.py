@@ -31,7 +31,7 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     DeleteValidators,
 )
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.discussion import dependents
+from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
@@ -116,7 +116,7 @@ async def opened_session(store: FakeStore, now: dict[str, datetime]) -> AsyncIte
         clock=lambda: now["t"],
         listings=listings,
         guards=WriteGuards(toy_mapper(), generated_models(*MODULES), listings),
-        dependents=dependents(VIEW),
+        dependent_records=dependent_records(VIEW),
     ) as opened:
         yield opened
 
@@ -502,7 +502,7 @@ async def test_removing_a_commented_root_runs_its_delete_rule_once_and_none_for_
         clock=lambda: now["t"],
         listings=listings,
         guards=guards,
-        dependents=dependents(VIEW),
+        dependent_records=dependent_records(VIEW),
     ) as session:
         await put(session, dune(B1, chapters=1))
         on_b1 = await collab(rules, session, ADA, grants=[role("reviewer")]).comment(B1, "on b1")

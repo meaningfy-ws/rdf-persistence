@@ -46,7 +46,9 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
 )
 from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.discussion import dependents as discussion_dependents
+from rdf_persistence.collaboration.services.discussion import (
+    dependent_records as discussion_dependent_records,
+)
 from rdf_persistence.collaboration.services.referenced_removals import ReferencedRemovals
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
@@ -92,6 +94,7 @@ from rdf_persistence.schema.services.schema_structure import (
     iri_types,
     root_paths,
     tenant_access_class,
+    whole_class_iris,
 )
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services import tenant_dump, tenant_sweep
@@ -266,6 +269,8 @@ class ServiceKit:
         mapper = Mapper(view, models, limits=self.toolkit.limits)
         self.mapper, self.models = mapper, models
         self.workflows = _workflows_of(workflows, view, self.rules)
+        self.dependence = tuple(dependence_links(view))
+        self.wholes = whole_class_iris(self.dependence)
         access_class = cast(type[TenantAccess], models.named(tenant_access_class(view).name))
         self.tenancy = Tenancy(
             self.store,
@@ -288,8 +293,8 @@ class ServiceKit:
             removals=ReferencedRemovals(view, self.toolkit.limits),
             grant_validators=grant_validators,
             root_validators=root_validators,
-            dependents=discussion_dependents(view),
-            dependence=dependence_links(view),
+            dependent_records=discussion_dependent_records(view),
+            dependence=self.dependence,
             limits=self.toolkit.limits,
             stamps=[(schema_id, current_version(chain)) for schema_id, chain in self.chains],
             on_commit=self._publish,

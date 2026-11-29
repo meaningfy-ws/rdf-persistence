@@ -8,7 +8,7 @@ so the mapper and the freshness check can use it without the ``generate`` extra.
 """
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -673,18 +673,50 @@ def aggregate_keys(view: SchemaView) -> list[AggregateKey]:
     return sorted(keys, key=lambda key: (key.root_class, key.key_name))
 
 
+def concrete_class_names(view: SchemaView, name: str) -> list[str]:
+    """The concrete classes of ``name`` and its ``is_a`` descendants, sorted by name."""
+    return sorted(
+        found
+        for found in view.class_descendants(name, mixins=False)
+        if not view.get_class(found).abstract and not view.get_class(found).mixin
+    )
+
+
+def own_pointer(view: SchemaView, name: str) -> str | None:
+    """The slot the class itself names in ``rp_dependent_on``; None when it names none."""
+    return annotation_text(view.get_class(name), RpAnnotation.RP_DEPENDENT_ON) or None
+
+
+def pointer_of(view: SchemaView, name: str) -> str | None:
+    """The pointer slot of a class: the one of the first class of its ``is_a`` chain that names one; mixins do not count."""
+    return next(
+        (
+            pointer
+            for ancestor in view.class_ancestors(name, mixins=False)
+            if (pointer := own_pointer(view, ancestor))
+        ),
+        None,
+    )
+
+
+def inherited_pointer(view: SchemaView, name: str) -> str | None:
+    """The slot a class's ``is_a`` ancestors name, leaving out the class itself."""
+    return next(
+        (
+            pointer
+            for ancestor in view.class_ancestors(name, mixins=False)
+            if ancestor != name and (pointer := own_pointer(view, ancestor))
+        ),
+        None,
+    )
+
+
 def _concrete_iris(view: SchemaView, name: str) -> list[str]:
     """The IRIs of the concrete classes of ``name`` and its ``is_a`` descendants, sorted."""
-    found = (
-        view.get_class(descendant) for descendant in view.class_descendants(name, mixins=False)
-    )
     return sorted(
-        view.get_uri(cls, expand=True) for cls in found if not cls.abstract and not cls.mixin
+        view.get_uri(view.get_class(found), expand=True)
+        for found in concrete_class_names(view, name)
     )
-
-
-def _names_pointer(view: SchemaView, name: str) -> bool:
-    return bool(annotation_text(view.get_class(name), RpAnnotation.RP_DEPENDENT_ON))
 
 
 def dependence_links(view: SchemaView) -> list[DependenceLink]:
@@ -703,18 +735,14 @@ def dependence_links(view: SchemaView) -> list[DependenceLink]:
         for cls in view.all_classes().values()
         if not cls.mixin  # a mixin's annotation does not count (D-7)
         and (pointer := annotation_text(cls, RpAnnotation.RP_DEPENDENT_ON))
-        and not any(
-            ancestor != cls.name and _names_pointer(view, ancestor)
-            for ancestor in view.class_ancestors(cls.name, mixins=False)
-        )
+        and inherited_pointer(view, str(cls.name)) is None
     ]
     return sorted(links, key=lambda link: link.part_classes)
 
 
-def is_whole(view: SchemaView, class_name: str) -> bool:
-    """True when another class depends on this one, directly or through an ancestor it is a concrete subclass of: its delete cascades to the parts (PD-5)."""
-    iri = view.get_uri(class_name, expand=True)
-    return any(iri in link.whole_classes for link in dependence_links(view))
+def whole_class_iris(links: Iterable[DependenceLink]) -> frozenset[str]:
+    """The IRIs of the classes another class depends on: the union of the links' ``whole_classes``; their delete cascades to the parts (PD-5)."""
+    return frozenset(iri for link in links for iri in link.whole_classes)
 
 
 def keyed_slots(view: SchemaView, cls: ClassDefinition) -> list[tuple[SlotDefinition, UniqueKey]]:

@@ -95,7 +95,6 @@ from rdf_persistence.schema.services.schema_structure import (
     DESCRIPTION,
     holds_iri_value,
     holds_text,
-    is_whole,
     refuses_deletion,
     refusing_classes,
 )
@@ -537,11 +536,21 @@ class AggregateOpenApi:
     """What the document says about the routes of one aggregate type, served at ``rp_path`` (PD-13)."""
 
     def __init__(
-        self, view: SchemaView, cls: ClassDefinition, rp_path: str, *, cascades: bool
+        self,
+        view: SchemaView,
+        cls: ClassDefinition,
+        rp_path: str,
+        *,
+        cascades: bool,
+        wholes: frozenset[str],
     ) -> None:
-        """``cascades`` is true for a collection class: its delete takes ``cascade`` (PD-8)."""
+        """``cascades`` is true for a collection class: its delete takes ``cascade`` (PD-8).
+
+        ``wholes`` holds the IRIs of the classes another class depends on (PD-4).
+        """
         self._view, self._cls, self._tag = view, cls, rp_path
         self._cascades = cascades
+        self._wholes = wholes
         self._schema = _ref(cls.name)
 
     def _filters(self, name: str, slot: SlotDefinition) -> list[Parameter]:
@@ -652,7 +661,7 @@ class AggregateOpenApi:
         if refuses_deletion(self._view, self._cls.name):
             kinds.append(problems.IN_USE)
         # a whole's delete removes its dependent parts, and a cascade above max_roots is refused
-        if is_whole(self._view, self._cls.name):
+        if self._view.get_uri(self._cls.name, expand=True) in self._wholes:
             kinds.append(problems.PAYLOAD_TOO_LARGE)
         parameters = [EXPECTED_VERSION]
         if self._cascades:

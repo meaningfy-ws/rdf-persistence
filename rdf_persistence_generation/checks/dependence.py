@@ -17,55 +17,17 @@ from collections.abc import Iterator
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.schema.services.schema_structure import (
-    annotation_text,
+    concrete_class_names,
+    inherited_pointer,
     is_tenant_root,
     is_toolkit_written,
+    own_pointer,
+    pointer_of,
     served_roots,
 )
 from rdf_persistence_generation.generated.rp_generation import BoundaryRule, CheckProblem
 from rdf_persistence_generation.problems import rule_problem
-
-TAG = RpAnnotation.RP_DEPENDENT_ON
-
-
-def _own_pointer(view: SchemaView, name: str) -> str | None:
-    """The slot the class itself names in ``rp_dependent_on``; None when it names none."""
-    return annotation_text(view.get_class(name), TAG) or None
-
-
-def _pointer_of(view: SchemaView, name: str) -> str | None:
-    """The pointer slot of a class: the one of the first class of its ``is_a`` chain that names one; mixins do not count."""
-    return next(
-        (
-            pointer
-            for ancestor in view.class_ancestors(name, mixins=False)
-            if (pointer := _own_pointer(view, ancestor))
-        ),
-        None,
-    )
-
-
-def _inherited_pointer(view: SchemaView, name: str) -> str | None:
-    """The slot a class's ``is_a`` ancestors name, leaving out the class itself."""
-    return next(
-        (
-            pointer
-            for ancestor in view.class_ancestors(name, mixins=False)
-            if ancestor != name and (pointer := _own_pointer(view, ancestor))
-        ),
-        None,
-    )
-
-
-def _concrete(view: SchemaView, name: str) -> list[str]:
-    """The concrete classes of ``name`` and its ``is_a`` descendants, sorted."""
-    return sorted(
-        found
-        for found in view.class_descendants(name, mixins=False)
-        if not view.get_class(found).abstract and not view.get_class(found).mixin
-    )
 
 
 def _induced(view: SchemaView, name: str, slot: str) -> SlotDefinition | None:
@@ -74,7 +36,7 @@ def _induced(view: SchemaView, name: str, slot: str) -> SlotDefinition | None:
 
 def _all_served(view: SchemaView, name: str, served: set[str]) -> bool:
     """True when ``name`` is a served root, or an abstract class whose concrete subclasses all are."""
-    concrete = _concrete(view, name)
+    concrete = concrete_class_names(view, name)
     return bool(concrete) and all(found in served for found in concrete)
 
 
@@ -86,7 +48,7 @@ def _placement_problems(
             yield rule_problem(
                 BoundaryRule.DEPENDENCE,
                 str(cls.name),
-                f"carries rp_dependent_on: {_own_pointer(view, str(cls.name))} but is not a served "
+                f"carries rp_dependent_on: {own_pointer(view, str(cls.name))} but is not a served "
                 "aggregate root, nor an abstract class whose concrete subclasses all are: "
                 "annotate a root with a path, or an abstract base of such roots",
             )
@@ -97,7 +59,7 @@ def _re_annotation_problems(
 ) -> Iterator[CheckProblem]:
     for cls in annotated:
         name = str(cls.name)
-        own, inherited = _own_pointer(view, name), _inherited_pointer(view, name)
+        own, inherited = own_pointer(view, name), inherited_pointer(view, name)
         if inherited is not None and inherited != own:
             yield rule_problem(
                 BoundaryRule.DEPENDENCE,
@@ -109,7 +71,7 @@ def _re_annotation_problems(
 
 def _missing_slot_problems(view: SchemaView, parts: list[str]) -> Iterator[CheckProblem]:
     for name in parts:
-        pointer = str(_pointer_of(view, name))
+        pointer = str(pointer_of(view, name))
         if _induced(view, name, pointer) is None:
             yield rule_problem(
                 BoundaryRule.DEPENDENCE,
@@ -120,7 +82,7 @@ def _missing_slot_problems(view: SchemaView, parts: list[str]) -> Iterator[Check
 
 def _requirement_problems(view: SchemaView, parts: list[str]) -> Iterator[CheckProblem]:
     for name in parts:
-        pointer = str(_pointer_of(view, name))
+        pointer = str(pointer_of(view, name))
         slot = _induced(view, name, pointer)
         if slot is not None and not slot.required:
             yield rule_problem(
@@ -132,7 +94,7 @@ def _requirement_problems(view: SchemaView, parts: list[str]) -> Iterator[CheckP
 
 def _cardinality_problems(view: SchemaView, parts: list[str]) -> Iterator[CheckProblem]:
     for name in parts:
-        pointer = str(_pointer_of(view, name))
+        pointer = str(pointer_of(view, name))
         slot = _induced(view, name, pointer)
         if slot is not None and slot.multivalued:
             yield rule_problem(
@@ -144,7 +106,7 @@ def _cardinality_problems(view: SchemaView, parts: list[str]) -> Iterator[CheckP
 
 def _why_not_servable(view: SchemaView, range_: str, served: set[str]) -> str | None:
     """Why a range cannot be a whole; None when every concrete class it covers is a served root."""
-    concrete = _concrete(view, range_)
+    concrete = concrete_class_names(view, range_)
     if not concrete:
         return f"{range_} has no concrete class"
     for name in concrete:
@@ -160,7 +122,7 @@ def _why_not_servable(view: SchemaView, range_: str, served: set[str]) -> str | 
 
 def _range_problems(view: SchemaView, parts: list[str], served: set[str]) -> Iterator[CheckProblem]:
     for name in parts:
-        pointer = str(_pointer_of(view, name))
+        pointer = str(pointer_of(view, name))
         slot = _induced(view, name, pointer)
         if slot is None:
             continue
@@ -182,9 +144,13 @@ def _edges(view: SchemaView, parts: list[str]) -> list[tuple[str, str]]:
     """``part -> whole`` over concrete classes: each range expanded to its concrete subclasses that are parts."""
     found: list[tuple[str, str]] = []
     for name in parts:
-        slot = _induced(view, name, str(_pointer_of(view, name)))
+        slot = _induced(view, name, str(pointer_of(view, name)))
         if slot is not None and str(slot.range) in view.all_classes():
-            found += [(name, whole) for whole in _concrete(view, str(slot.range)) if whole in parts]
+            found += [
+                (name, whole)
+                for whole in concrete_class_names(view, str(slot.range))
+                if whole in parts
+            ]
     return found
 
 
@@ -209,7 +175,7 @@ def _cycles(edges: list[tuple[str, str]]) -> list[tuple[str, ...]]:
 def _cycle_problems(view: SchemaView, parts: list[str]) -> Iterator[CheckProblem]:
     for cycle in _cycles(_edges(view, parts)):
         order = " -> ".join((*cycle, cycle[0]))
-        slots = ", ".join(str(_pointer_of(view, name)) for name in cycle)
+        slots = ", ".join(str(pointer_of(view, name)) for name in cycle)
         yield rule_problem(
             BoundaryRule.DEPENDENCE,
             cycle[0],
@@ -220,13 +186,13 @@ def _cycle_problems(view: SchemaView, parts: list[str]) -> Iterator[CheckProblem
 def dependence_problems(view: SchemaView, classes: list[ClassDefinition]) -> list[CheckProblem]:
     """Every problem of the dependent classes among ``classes``, in a stable order."""
     served = {str(root.name) for root in served_roots(view)}
-    annotated = [cls for cls in classes if _own_pointer(view, str(cls.name))]
+    annotated = [cls for cls in classes if own_pointer(view, str(cls.name))]
     parts = sorted(
         {
             found
             for cls in annotated
-            for found in _concrete(view, str(cls.name))
-            if found in served and _pointer_of(view, found)
+            for found in concrete_class_names(view, str(cls.name))
+            if found in served and pointer_of(view, found)
         }
     )
     return [

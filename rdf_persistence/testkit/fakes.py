@@ -44,7 +44,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.referrers import Dependents, RemovalRefusal
+from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
 from rdf_persistence.persistence.services.session import (
     READ_GRAPH,
     Clock,
@@ -540,7 +540,7 @@ async def fake_session(
     listings: Listings | None = None,
     keys: Sequence[AggregateKey] = (),
     guards: WriteGuard | None = None,
-    dependents: Dependents = (),
+    dependent_records: DependentRecords = (),
     record_activities: bool = True,
     on_commit: OnCommit | None = None,
     removals: RemovalRefusal | None = None,
@@ -569,7 +569,7 @@ async def fake_session(
         listings=listings,
         keys=keys,
         guards=guards,
-        dependents=dependents,
+        dependent_records=dependent_records,
         record_activities=record_activities,
         on_commit=on_commit,
         removals=removals,

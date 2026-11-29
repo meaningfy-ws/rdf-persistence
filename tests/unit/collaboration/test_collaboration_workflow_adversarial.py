@@ -885,7 +885,7 @@ async def test_a_subclass_inherits_the_workflow_through_a_guarded_session_and_a_
         principal=Principal(id=ADA),
         clock=lambda: now["t"],
         guards=guards,
-        dependents=combined(view),
+        dependent_records=combined(view),
     ) as session:
         await session.add_graph(novel, own)
         assert await status_of(session, novel) == [DRAFT], "the novel starts in the initial state"

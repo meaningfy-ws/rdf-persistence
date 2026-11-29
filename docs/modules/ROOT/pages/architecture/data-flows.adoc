@@ -639,7 +639,7 @@ version moved, so the `Conflict` names no root (`iris` is empty).
 graph and the registry entry of every registered aggregate whose root is an `oa:Annotation` with
 `oa:hasTarget` the removed root. It is one operation whatever their number, so the root limit of
 a commit does not count them, and it has no version guard of its own, because a comment is never
-edited. The session is given the pairs of class and link to drop (`dependents`); the kit passes
+edited. The session is given the pairs of class and link to drop (`dependent_records`); the kit passes
 them to every session it opens when the schema imports `rp_discussion`, and a session opened
 without them drops only the aggregate. The same pairs also leave a comment's link to its target
 out of `Session.referrer_rows`, so what `referrers` omits and what a remove drops cannot differ.

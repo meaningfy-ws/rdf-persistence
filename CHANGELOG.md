@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### ⚠ BREAKING
+- **`dependents=` is now `dependent_records=`** (`session-and-converter-structure`, PD-3) in
+  `Session`, `open_session`, `Tenancy` and `fake_session`; rename the keyword.
 - **`Aggregates.remove` takes `readable` and `may_read` keyword-only** (`floor-behaviour-fixes`,
   252-d). A caller that passed them positionally gets a `TypeError`; name them
   (`readable=...`, `may_read=...`).

@@ -27,7 +27,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_structure.py",
-      "sha256": "b6bf58980114ab60102a0199c3a455a942365c98d79016b4d0560cf8a5bd201e"
+      "sha256": "d5ecbed772edb4a0fae8fe9c332da48c5492ec61cac73ddc2f304cf36194ab15"
     },
     {
       "path": "rdf_persistence_generation/__init__.py",
@@ -51,7 +51,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/dependence.py",
-      "sha256": "91c962f393111fc29d5db20e26afa394c13f937a560945560576ca8b3d905a60"
+      "sha256": "a0a1cba18ec9db14ca3e149ac00ea9df62d28c8229dcc2e5f6952b6896036560"
     },
     {
       "path": "rdf_persistence_generation/checks/hard.py",

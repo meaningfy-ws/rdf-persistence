@@ -104,7 +104,7 @@ async def tenant(
         principal=Principal(id=ADA),
         listings=listings,
         guards=guards,
-        dependents=combined(),
+        dependent_records=combined(),
     ) as session:
         yield session
 

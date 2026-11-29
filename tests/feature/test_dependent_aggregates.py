@@ -26,11 +26,16 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.provenance.domain.generated.rp_provenance import Remove
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.schema.services.schema_structure import dependence_links
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.events_follow import reshape_grants
+from tests.fixtures.library.domain.generated.audits import Audit, AuditResult
 from tests.integration.store.pausing_store import PausingStore
 from tests.scene import Scene
+from tests.toy import TOY_SCHEMA, toy_mapper, toy_mapper_limited
 from tests.toy_service import ToyService, principal_of
 from tests.unit.activity_helpers import Hook
 from tests.unit.persistence.dependent_helpers import (
@@ -479,3 +484,125 @@ def _send_result(lib):
 def _no_r3(lib):
     assert lib.errors["ada"] is None, "Ada's deletion went through"
     assert not lib.run(lib.stored(R3)), "the late result is not stored"
+
+
+# --- 10, 11: a change committed in batches ------------------------------------------------------
+# These run on the toy schema's own links and mapper (``Audit`` and ``AuditResult`` objects), the
+# way a unit of work reads, removes and adds roots.
+A3 = iri("audits", 3)
+BATCH_ROOTS = {**ROOTS, "A3": A3}
+
+
+def batch_session(lib: Run):
+    return opened(
+        lib.store,
+        "ada",
+        links=dependence_links(load_schema(TOY_SCHEMA)),
+        max_roots=lib.max_roots,
+    )
+
+
+async def store_audits_with_results(lib: Run, audits: list[str], results: dict[str, str]) -> None:
+    """Store each audit labelled (the Background's A1 is replaced), then each result of its audit."""
+    mapper = toy_mapper()
+    async with batch_session(lib) as session:
+        for root in audits:
+            triples = list(mapper.to_triples(Audit(id=root, label=root)))
+            if await is_stored(session, root):
+                await session.replace_graph(root, triples, (await session.get_graph(root))[2])
+            else:
+                await session.add_graph(root, triples)
+        for root, whole in results.items():
+            result_object = AuditResult(id=root, label=root, of_audit=whole)
+            await session.add_graph(root, mapper.to_triples(result_object))
+
+
+@given(parsers.re(r"a change may hold at most (?P<limit>\d+) aggregates?"))
+def _batch_limit(lib, limit):
+    lib.max_roots = int(limit)
+
+
+@given('audits "A1" and "A2" have no results')
+def _audits_without_results(lib):
+    lib.run(store_audits_with_results(lib, [A1, A2], {}))
+
+
+@given('audit "A3" has results "R1" and "R2"')
+def _audit_with_results(lib):
+    lib.run(store_audits_with_results(lib, [A3], {R1: A3, R2: A3}))
+
+
+@given('audit "A1" exists')
+def _audit_exists(lib):
+    lib.run(store_audits_with_results(lib, [A1], {}))
+
+
+@when('one change deletes "A1", "A2" and "A3" and is committed in batches')
+def _delete_three_in_batches(lib):
+    async def go():
+        async with batch_session(lib) as session:
+            work = UnitOfWork(session, toy_mapper_limited(lib.max_roots))
+            for root in (A1, A2, A3):
+                work.remove(await work.get(Audit, root))
+            await work.commit(batches=True)
+
+    lib.run(lib.attempt("ada", go()))
+
+
+@when('one change deletes "A1", then adds result "R3" of "A1", and is committed in batches')
+def _delete_then_add_in_batches(lib):
+    async def go():
+        async with batch_session(lib) as session:
+            work = UnitOfWork(session, toy_mapper_limited(lib.max_roots))
+            work.remove(await work.get(Audit, A1))
+            work.add(AuditResult(id=R3, label="R3", of_audit=A1))
+            await work.commit(batches=True)
+
+    lib.run(lib.attempt("ada", go()))
+
+
+@then(parsers.parse("the commit is refused as too large, giving the limit {limit:d}"))
+def _batch_too_large(lib, limit):
+    refusal = lib.errors["ada"]
+    assert isinstance(refusal, CommitTooLarge), (
+        f"the commit is refused as too large, not {refusal!r}"
+    )
+    assert str(limit) in str(refusal), "the refusal gives the limit"
+
+
+@then('the commit is refused because "A1" is not found')
+def _batch_not_found(lib):
+    refusal = lib.errors["ada"]
+    assert isinstance(refusal, NotFound), f"the commit is refused as not found, not {refusal!r}"
+    assert names(refusal, A1), "the refusal names the audit"
+
+
+@then(parsers.parse("the refusal says {done:d} of {total:d} batches was committed before it"))
+def _batches_before(lib, done, total):
+    expected = f"{done} of {total} batches committed before it"
+    assert expected in str(lib.errors["ada"]), f"the refusal says {expected!r}"
+
+
+def assert_stored(lib: Run, names_: list[str], expected: bool) -> None:
+    found = [lib.run(lib.stored(BATCH_ROOTS[name])) for name in names_]
+    assert found == [expected] * len(names_), f"{names_} stored: {expected}"
+
+
+@then('"A1" and "A2" are deleted')
+def _a1_a2_deleted(lib):
+    assert_stored(lib, ["A1", "A2"], False)
+
+
+@then('"A1" is deleted')
+def _a1_deleted(lib):
+    assert_stored(lib, ["A1"], False)
+
+
+@then('"A3", "R1" and "R2" remain')
+def _a3_remain(lib):
+    assert_stored(lib, ["A3", "R1", "R2"], True)
+
+
+@then('"R3" is not stored')
+def _r3_not_stored(lib):
+    assert_stored(lib, ["R3"], False)

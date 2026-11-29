@@ -24,7 +24,7 @@ from rdf_persistence import Action, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.discussion import dependents
+from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
@@ -124,7 +124,7 @@ async def writer(store: FakeStore, *, drops: bool = True) -> AsyncIterator[Sessi
         principal=Principal(id=BOB),
         listings=Listings(VIEW),
         guards=guards(),
-        dependents=dependents(VIEW) if drops else (),
+        dependent_records=dependent_records(VIEW) if drops else (),
     ) as opened:
         yield opened
 
@@ -137,7 +137,7 @@ async def session(store: FakeStore) -> AsyncIterator[Session]:
         principal=Principal(id=ADA),
         listings=Listings(VIEW),
         guards=guards(),
-        dependents=dependents(VIEW),
+        dependent_records=dependent_records(VIEW),
     ) as opened:
         yield opened
 

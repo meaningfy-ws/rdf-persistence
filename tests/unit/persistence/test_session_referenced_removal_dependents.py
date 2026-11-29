@@ -1,7 +1,7 @@
 """A dependent record never blocks the removal of what it refers to (delete-refuses-referenced PD-3,
 PD-5; E9, D-9).
 
-The session's ``dependents`` are ``(record class, predicate)`` pairs: a link of such a pair is no
+The session's ``dependent_records`` are ``(record class, predicate)`` pairs: a link of such a pair is no
 referrer, in the store guard and in the check of the same commit alike. ``StubRefusal`` stands for
 the schema side; ``A`` are authors (refusing), ``B`` books, ``C`` comments (the dependent class).
 """
@@ -15,7 +15,7 @@ from rdflib import RDF, URIRef
 from rdf_persistence import InUse
 from rdf_persistence.core.domain.exceptions import Conflict
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink
-from rdf_persistence.persistence.services.referrers import Dependents
+from rdf_persistence.persistence.services.referrers import DependentRecords
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
 from tests.toy import BOOK_CLASS, TENANT, WRITTEN_BY, author_iri, book_iri
@@ -24,7 +24,7 @@ from tests.unit.persistence.referrer_helpers import StubRefusal, author, opened,
 
 LIB = "https://example.org/ns/library#"
 NOTE_CLASS = URIRef(LIB + "Note")
-COMMENT_PAIR: Dependents = ((v.ANNOTATION, v.HAS_TARGET),)
+COMMENT_PAIR: DependentRecords = ((v.ANNOTATION, v.HAS_TARGET),)
 A1 = author_iri(1)
 B1 = book_iri(1)
 C1 = f"{TENANT}/comments/{UUID(int=1)}"
@@ -36,7 +36,7 @@ def root(iri: str, cls: URIRef, *links: tuple[URIRef, str]) -> list:
 
 @pytest.fixture
 async def session(store) -> AsyncIterator[Session]:
-    async with opened(store, StubRefusal(), dependents=COMMENT_PAIR) as s:
+    async with opened(store, StubRefusal(), dependent_records=COMMENT_PAIR) as s:
         yield s
 
 
@@ -74,7 +74,7 @@ async def test_a_comment_added_for_the_author_the_same_commit_removes_is_refused
     before it is sent, naming both roots; a dependent comment is no referrer, so never ``InUse``.
     It holds with or without a removal refusal."""
     removals = None if dependents_only else StubRefusal()
-    async with opened(store, removals, dependents=COMMENT_PAIR) as session:
+    async with opened(store, removals, dependent_records=COMMENT_PAIR) as session:
         version = await session.add_graph(A1, author(A1))
         sent = len(store.sent("update"))
         with pytest.raises(Conflict) as refused:

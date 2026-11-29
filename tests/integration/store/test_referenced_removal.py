@@ -17,7 +17,7 @@ from rdflib import URIRef
 from rdf_persistence import CallerAccess, VerifiedCaller, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.discussion import dependents
+from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.referenced_removals import ReferencedRemovals
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
@@ -93,7 +93,7 @@ def opened(store, database: str, rules: AccessRules, who: str = ADA):
         principal=Principal(id=who),
         listings=listings,
         guards=guards,
-        dependents=dependents(view),
+        dependent_records=dependent_records(view),
         removals=ReferencedRemovals(view, LimitSettings()),
     )
 

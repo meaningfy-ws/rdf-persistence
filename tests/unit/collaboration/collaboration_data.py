@@ -14,7 +14,9 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
     SlotEquality,
 )
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.discussion import dependents as discussion_dependents
+from rdf_persistence.collaboration.services.discussion import (
+    dependent_records as discussion_dependent_records,
+)
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, state_iri
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated.rp_core import Principal
@@ -175,7 +177,7 @@ T0 = datetime(2026, 11, 14, 9, tzinfo=UTC)
 
 def combined(view=VIEW):
     """What a remove drops with its aggregate: the comments (a transition's activity stays, PD-11)."""
-    return discussion_dependents(view)
+    return discussion_dependent_records(view)
 
 
 @asynccontextmanager
@@ -194,7 +196,7 @@ async def opened(
         clock=lambda: now["t"],
         listings=listings,
         guards=guards if guarded else None,
-        dependents=combined() if guarded else (),
+        dependent_records=combined() if guarded else (),
     ) as session:
         yield session
 

@@ -1,0 +1,43 @@
+## update 1
+INSERT { GRAPH <https://example.org/libraries/6f1c0c1e/registry> { <urn:uuid:<uuid-1>> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://meaningfy.ws/ns/rdf-persistence#CommitMarker> . <urn:uuid:<uuid-1>> <https://meaningfy.ws/ns/rdf-persistence#startedAt> "2026-11-20T00:00:00+00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> . } } WHERE { GRAPH <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> { <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> <https://meaningfy.ws/ns/rdf-persistence#version> "<uuid-3>" } 
+FILTER NOT EXISTS {
+  GRAPH <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> { <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>> a ?t0 } VALUES ?t0 { <https://example.org/ns/library#Author> }
+  
+GRAPH ?g0 { ?s0 ?p0 <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>> . ?referrer0 a ?class0 . OPTIONAL { ?s0 a ?subject_class0 FILTER (?s0 != ?referrer0) } }
+GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?g0 <https://meaningfy.ws/ns/rdf-persistence#kind> <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?referrer0 }
+FILTER (?s0 != ?g0 && ?p0 != <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>)
+FILTER NOT EXISTS { VALUES (?dt0 ?dl0) { (<http://www.w3.org/ns/oa#Annotation> <http://www.w3.org/ns/oa#hasTarget>) } FILTER (?p0 = ?dl0 && ?class0 = ?dt0) }
+
+  FILTER (?g0 NOT IN (<https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph>))
+}
+ };
+
+DELETE { GRAPH ?lg { ?ls ?lp ?lo } }
+WHERE { GRAPH <https://example.org/libraries/6f1c0c1e/registry> { <urn:uuid:<uuid-1>> a <https://meaningfy.ws/ns/rdf-persistence#CommitMarker> } GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?lg <https://meaningfy.ws/ns/rdf-persistence#ownedBy> <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>> ; <https://meaningfy.ws/ns/rdf-persistence#kind> <https://meaningfy.ws/ns/rdf-persistence#LoadedGraph> }  GRAPH ?lg { ?ls ?lp ?lo } }
+;
+DELETE { GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?e ?ep ?eo } } WHERE { GRAPH <https://example.org/libraries/6f1c0c1e/registry> { <urn:uuid:<uuid-1>> a <https://meaningfy.ws/ns/rdf-persistence#CommitMarker> } GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?e <https://meaningfy.ws/ns/rdf-persistence#ownedBy> <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>> ; ?ep ?eo } };
+DELETE { GRAPH <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> { ?s ?p ?o } } WHERE { GRAPH <https://example.org/libraries/6f1c0c1e/registry> { <urn:uuid:<uuid-1>> a <https://meaningfy.ws/ns/rdf-persistence#CommitMarker> } GRAPH <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> { ?s ?p ?o } };
+
+DELETE { GRAPH ?d { ?s ?p ?o } GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?d ?ep ?eo } }
+WHERE { GRAPH <https://example.org/libraries/6f1c0c1e/registry> { <urn:uuid:<uuid-1>> a <https://meaningfy.ws/ns/rdf-persistence#CommitMarker> }
+  VALUES (?type ?link) { (<http://www.w3.org/ns/oa#Annotation> <http://www.w3.org/ns/oa#hasTarget>) }
+  GRAPH ?d { ?c ?link <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>> ; a ?type }
+  GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?d <https://meaningfy.ws/ns/rdf-persistence#kind> <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; <https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?c }
+  { GRAPH ?d { ?s ?p ?o } } UNION { GRAPH <https://example.org/libraries/6f1c0c1e/registry> { ?d ?ep ?eo } } }
+;
+INSERT { GRAPH <https://example.org/libraries/6f1c0c1e/provenance> { <urn:uuid:<uuid-4>> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://meaningfy.ws/ns/rdf-persistence#Remove> . <urn:uuid:<uuid-4>> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/prov#Activity> . <urn:uuid:<uuid-4>> <http://www.w3.org/ns/prov#startedAtTime> "2026-11-20T00:00:00+00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> . <urn:uuid:<uuid-4>> <http://www.w3.org/ns/prov#endedAtTime> "2026-11-20T00:00:00+00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> . <urn:uuid:<uuid-4>> <http://www.w3.org/ns/prov#wasAssociatedWith> <https://example.org/people/ada> . <urn:uuid:<uuid-4>> <https://meaningfy.ws/ns/rdf-persistence#invalidation> <https://example.org/libraries/6f1c0c1e/provenance/.well-known/genid/<uuid-5>> . <https://example.org/libraries/6f1c0c1e/provenance/.well-known/genid/<uuid-5>> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/prov#Invalidation> . <https://example.org/libraries/6f1c0c1e/provenance/.well-known/genid/<uuid-5>> <http://www.w3.org/ns/prov#activity> <urn:uuid:<uuid-4>> . <https://example.org/libraries/6f1c0c1e/provenance/.well-known/genid/<uuid-5>> <http://www.w3.org/ns/prov#atTime> "2026-11-20T00:00:00+00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> . <https://example.org/libraries/6f1c0c1e/provenance/.well-known/genid/<uuid-5>> <https://meaningfy.ws/ns/rdf-persistence#entity> <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>> . <https://example.org/libraries/6f1c0c1e/provenance/.well-known/genid/<uuid-5>> <https://meaningfy.ws/ns/rdf-persistence#entityVersion> "<uuid-3>" . <https://example.org/libraries/6f1c0c1e/provenance/.well-known/genid/<uuid-5>> <https://meaningfy.ws/ns/rdf-persistence#entityClass> <https://example.org/ns/library#Author> . <urn:uuid:<uuid-4>> <https://meaningfy.ws/ns/rdf-persistence#pendingSince> ?now } } WHERE { GRAPH <https://example.org/libraries/6f1c0c1e/registry> { <urn:uuid:<uuid-1>> a <https://meaningfy.ws/ns/rdf-persistence#CommitMarker> } BIND (NOW() AS ?now) };
+DELETE { GRAPH <https://example.org/libraries/6f1c0c1e/registry> { <urn:uuid:<uuid-1>> ?p ?o } } WHERE { GRAPH <https://example.org/libraries/6f1c0c1e/registry> { <urn:uuid:<uuid-1>> ?p ?o } }
+## query 1
+
+SELECT ?version ?created ?creator ?contributor ?type WHERE {
+  GRAPH <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> {
+    <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> <https://meaningfy.ws/ns/rdf-persistence#version> ?version .
+    OPTIONAL { <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> <http://purl.org/dc/terms/created> ?created }
+    OPTIONAL { <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> <http://purl.org/dc/terms/creator> ?creator }
+    OPTIONAL { <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> <http://purl.org/dc/terms/contributor> ?contributor }
+    OPTIONAL { <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>> a ?type }
+  }
+}
+
+## query 2
+ASK { FILTER NOT EXISTS { GRAPH <https://example.org/libraries/6f1c0c1e/authors/<uuid-2>/graph> { ?s0 ?p0 ?o0 } } GRAPH <https://example.org/libraries/6f1c0c1e/provenance> { <urn:uuid:<uuid-4>> a <http://www.w3.org/ns/prov#Activity> } }

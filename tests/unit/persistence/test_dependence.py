@@ -9,6 +9,8 @@ from rdf_persistence.core.domain.generated.rp_core import DependenceLink, Regist
 from rdf_persistence.persistence.services.dependence import (
     discovered,
     discovery_query,
+    holding_wholes_query,
+    late_part_roots_query,
     no_late_part_guard,
     pointer_of,
     whole_guard,
@@ -174,6 +176,30 @@ def test_no_late_part_guard_grows_linearly_with_the_roots() -> None:
     small, large = size(100), size(200)
     base = size(0)
     assert large - base <= 2.2 * (small - base), "doubling the roots at most doubles the guard"
+
+
+def test_late_part_roots_query_names_the_roots_with_a_late_part() -> None:
+    data = store(
+        (A1, AUDIT, 1, None),
+        (A2, AUDIT, 1, None),
+        (R1, RESULT, 1, A1),
+        (R2, RESULT, 1, A2),
+        (F1, FINDING, 1, R2),
+    )
+    removed = [graph_of(R2), graph_of(F1)]
+    query = late_part_roots_query([A1, A2, R2], removed, LINKS, REGISTRY)
+    rows = {str(r.root) for r in data.query(query)}
+    assert rows == {str(A1)}, "only A1 has a part in a graph the request does not remove"
+    assert "FILTER EXISTS" not in query, "a plain join, no FILTER EXISTS"
+    assert "VALUES ?lroot" not in query, "no inner VALUES for the roots"
+    assert str(graph_of(R2)) in query, "the removed graphs are filtered"
+
+
+def test_holding_wholes_query_names_the_wholes_that_hold() -> None:
+    data = store((A1, AUDIT, 1, None), (A2, OTHER, 1, None), (R1, RESULT, 1, A1))
+    pairs = [(graph_of(A1), A1, LINKS[0]), (graph_of(A2), A2, LINKS[0])]
+    rows = {str(r.whole) for r in data.query(holding_wholes_query(pairs))}
+    assert rows == {str(A1)}, "a whole of no whole class, or gone, is not named"
 
 
 def test_no_late_part_guards_carry_their_index() -> None:
