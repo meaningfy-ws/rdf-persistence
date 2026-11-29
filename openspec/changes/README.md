@@ -212,6 +212,27 @@ rule became P-0044 through `rules.py`. They are delivered in parallel, one sessi
 | 23 | `testkit-store-hook` | SMALL (1 stage) | #413 | none; ships in the next release that comes | `v2-06-cm-review` D-8 skipped scenario | delivered (PR #485), archived |
 | 24 | `model-reference-docs` | MEDIUM (1 stage) | #481 | generator manifests with rows 19, 21, 22; the toy's roles file renamed: merges last | its Antora model reference, roles table included | delivered 2026-11-28 (#491); the `docs` key, one AsciiDoc fragment per module, the roles table; review follow-ups listed under the floor in its design.md |
 
+### The open issues, fifth wave (shaped 2026-11-28/29)
+
+The open issues no change covered: the consumer's generic API needs left by
+`v2-03-collection-management` and the review floors of earlier changes. Shaped in one session
+while the developer was away: one planner per change in parallel, each question answered by the
+lead from the code, the docs and the consumer's changes (each change's `inputs/qa.md`; every
+such decision says "decided by the lead for the developer … revisit at sign-off"), each PLAN
+gated by a fresh reviewer, the gaps folded in and accepted under R-0005. Scenarios are signed
+off provisionally by the lead; the developer confirms them before delivery. Left open with their
+triggers, in no change: #489 and #493, #497 (the consumer reads only `items[].id`), #125
+h1–h5, #252 b–c, #235 n and o1, #192 c, d, g, #344.
+
+| # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
+|---|---|---|---|---|---|---|
+| 25 | `generic-api-collection-routes` | MEDIUM (2 stages) | #494, #486, #488, #487 | `api` router, `openapi.py`, the technical schemas: merges first | `v2-03-collection-management` (referrers before delete, cascade, moves between collections) | planned, gated 8.45 → gaps folded, accepted (R-0005) |
+| 26 | `assignee-release-hardening` | MEDIUM (1 stage) | #460 | `api/entrypoints/kit.py` and `router.py` with row 25: rebases on it | `v2-06-cm-assignees` (members added through the kit release lost assignees); the consumer switches to `ServiceKit.set_grants` | planned, gated 8.7 → gaps folded, accepted (R-0005) |
+| 27 | `floor-behaviour-fixes` | MEDIUM (2 stages) | #252 a d g3, #189 n o, #192 a, #459, #235 k l, #214 f, #271 | `openapi.py` with row 25, the commit's guards with row 28 | none (review floors) | planned, gated 8.4 → 9.0, pass |
+| 28 | `session-and-converter-structure` | MEDIUM (2 stages) | #453, #343 (part) | `persistence/services/session.py` and the transaction: after rows 25–27, merges last | none (refactor, behaviour unchanged) | planned, gated 8.7 → gaps folded, accepted (R-0005) |
+
+Rows 25, 26 and 27 deliver in parallel, one session each (P-0044); row 28 waits for them.
+
 ### Why this order
 
 1. **#72 and the release first, as fillers.** Both are independent and small. Cutting 0.2.0
