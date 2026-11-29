@@ -92,7 +92,7 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
   and "k counts the shortest way back". Accept: the four tests pass;
   `grep -rn "_queues\|_max_queue =" tests` finds only `test_toolkit_wiring_adversarial.py:44`;
   every events test passes; `make check-docs` passes.
-- [ ] 2.6 #271 (PD-17, DEC-10), after 2.5. Lead-driven, by `superpowers:systematic-debugging`:
+- [x] 2.6 #271 (PD-17, DEC-10), after 2.5. Lead-driven, by `superpowers:systematic-debugging`:
   design.md's investigation: step 1 (each stream named in its failure), step 2 (the bounded
   loop: `make test-unit` in the background as the load, at most 200 runs or 2 hours), then 3a (the
   hypotheses, one at a time) or, if nothing failed, 3b (one deterministic test per hypothesis:

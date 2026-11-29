@@ -44,4 +44,11 @@ No hypothesis is confirmed: #271 stays "not reproduced", with these probes as th
 
 ## Outcome
 
-(filled in at acceptance)
+- **Not reproduced.** No hypothesis confirmed; no fix made, in the test or in product code (the
+  RISK-7 stop rule was not reached).
+- **Acceptance loop** (step 5, with no failure measured: N = 50): code `bf13a59a` (the 3b tests in
+  place), same worktree, command and load as step 2. **50 runs, 0 failures, 385 s**, 12:14:13 to
+  12:20:38. The `make test-unit` load (9690 passed, 1 xfailed, 419 s) ran 12:13:40 to 12:20:38,
+  so it covered every run.
+- Before: 0 failures in 200 runs. After: 0 failures in 50 runs. The three probes are kept, and
+  TC-36's per-stream messages make any recurrence name its stream and trace.
