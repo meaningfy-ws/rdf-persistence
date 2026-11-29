@@ -229,6 +229,92 @@ async def test_a_reader_whose_queue_filled_resumes_and_gets_every_missed_activit
     ], f"a resume gets every missed activity in order; trace: {trace}"
 
 
+def handmade(scene: Scene, iri: str) -> Activity:
+    """An activity the hub can carry, named ``iri``: what a stream sends is read from the store by id."""
+    part = Generation(
+        activity=iri, at_time=datetime.now(UTC), entity=scene.book_iri, entity_version="v"
+    )
+    return Activity(id=iri, generations=[part])
+
+
+async def test_a_follower_kept_subscribed_does_not_take_a_new_streams_event(
+    small_queue: Scene, streams: set[asyncio.Task]
+) -> None:  # probe of H1 (#271)
+    """Probe of H1 (#271): a second follower stays subscribed while ``bob`` opens; ``bob`` still gets ``a1``.
+
+    The state is forced, not waited for by luck: the wait is for two followers, so ``a1`` is offered
+    only once ``bob`` is one of them.
+    """
+    settled = small_queue
+    hub = settled.service.kit.hub
+    opening(streams, settled, events=3)  # the stream that stays: more than comes
+    await listening(hub, settled.tenant_iri)
+    bob = opening(streams, settled, events=1)
+    await listening(hub, settled.tenant_iri, 2)
+    assert hub.followers(settled.tenant_iri) == 2, "the stayer and bob both follow"
+    a1 = handmade(settled, "urn:uuid:a1")
+    hub.offer(settled.tenant_iri, a1)
+    assert [e.id for e in await heard(bob, "bob", 1, [])] == [a1.id], (
+        "bob gets a1 beside the stayer"
+    )
+
+
+async def test_a_resume_after_the_first_commit_returns_the_later_ones_in_order(
+    settled: Scene, fast: str, streams: set[asyncio.Task]
+) -> None:  # probe of H3 (#271)
+    """Probe of H3 (#271): after the commits are relayed, ``relayed_since(a1, ...)`` returns exactly the missed ones.
+
+    ``a1`` to ``a4`` are in the order the listener heard them: the order the relay offered them.
+    """
+    kit = settled.service.kit
+    listener = opening(streams, settled, events=4)
+    await listening(kit.hub, settled.tenant_iri)
+    etag = settled.book_etag
+    for label in ("One", "Two", "Three", "Four"):
+        etag = await replace(settled, settled.book, etag, label)
+    a1, *missed = [e.id for e in await heard(listener, "listener", 4, [])]
+    async with kit.session(settled.tenant_iri, kit.tenancy.toolkit.id) as session:
+        found = await session.relayed_since(a1, timedelta(days=7), datetime.now(UTC))
+    assert found is not None, "a1 was relayed in the window: it anchors a resume"
+    assert [iri for iri, _ in found] == missed, "exactly the missed ones, in the order relayed"
+
+
+async def test_a_stream_whose_queue_filled_is_ended_and_a_resume_returns_each_missed_activity_once(
+    small_queue: Scene, streams: set[asyncio.Task]
+) -> None:  # probe of H4 (#271)
+    """Probe of H4 (#271): a listener's queue of two fills before it reads; the stream ends, a resume gets the rest.
+
+    The relay's offers go to no one (nothing follows yet); the listener then follows and three offers
+    come in a row, which no read can interleave.
+    """
+    settled = small_queue
+    kit, hub = settled.service.kit, settled.service.kit.hub
+    etag = settled.book_etag
+    async with kit.relay.paused():  # the four commits stay pending, in the order made
+        for label in ("One", "Two", "Three", "Four"):
+            response = await settled.http.put(
+                settled.book,
+                json={**DUNE_BODY, "label": label},
+                headers=settled.headers("ada", **{"If-Match": etag}),
+            )
+            etag = response.headers["etag"]
+        async with kit.session(settled.tenant_iri, kit.tenancy.toolkit.id) as session:
+            made = [iri for iri, _ in await session.pending_activities()]
+    await kit.relay.run_once()
+    a1, *missed = made
+    listener = opening(streams, settled, events=3)  # more than comes
+    await listening(hub, settled.tenant_iri)
+    for iri in missed:  # in a row: the queue of two fills at the third
+        hub.offer(settled.tenant_iri, handmade(settled, iri))
+    assert await heard(listener, "listener", 0, []) == [], (
+        "the full queue ended the stream, all dropped"
+    )
+    again = opening(streams, settled, events=len(missed), **{"Last-Event-ID": a1})
+    assert [e.id for e in await heard(again, "again", len(missed), [])] == missed, (
+        "a resume from a1 gets each missed activity once, in order"
+    )
+
+
 async def test_a_stream_ends_after_its_lifetime_and_a_resume_gets_what_came_after(
     settled: Scene, service: ToyService, streams: set[asyncio.Task]
 ) -> None:  # D-20
