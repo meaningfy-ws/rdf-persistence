@@ -318,6 +318,9 @@ copy them. They are plain modules, run by name or called from your own file; the
   down, and replaces the argument `@workers` by a worker count taken from the slots the run holds
   and the free memory. A run without `@workers` holds `TEST_QUEUE_SLOTS` slots (default 1), the
   right setting for a serial lane, and `TEST_QUEUE_MB` reserves memory for the other runs to see.
+  With `@workers`, `TEST_QUEUE_SLOTS=<min>-<max>` (for example `2-6`) asks for a range: the run
+  takes up to `<max>` slots, as the free slots and memory allow, starts once it holds `<min>`
+  (or when no other run holds a slot), and `@workers` becomes the number it holds.
   Two heavy runs in one folder never overlap. `python -m rdf_persistence.testkit.run_queue
   --workers` prints that count.
 * `rdf_persistence.testkit.selection_data` records which tests each source file reaches (the

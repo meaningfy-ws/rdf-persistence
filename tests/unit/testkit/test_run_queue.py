@@ -207,6 +207,7 @@ def test_an_unwritable_lock_folder_exits_2_naming_the_path(tmp_path, capsys):
 WIDE = queue.Demand(elastic=True)
 TWO_SLOTS = queue.Demand(slots=2, reserve_mb=3072)
 ONE_SLOT = queue.Demand()
+RANGE = queue.Demand(slots=6, minimum=2, reserve_mb=3072)
 BIG = 40960
 
 
@@ -239,6 +240,15 @@ BIG = 40960
         (17, 17, True, None, TWO_SLOTS, 2),
         (17, 17, False, 0, TWO_SLOTS, 2),
         (17, 0, True, BIG, ONE_SLOT, None),
+        # ranged: min(max, free, budget // worker_mb), admitted from min, or alone
+        (17, 2, True, BIG, RANGE, 2),
+        (17, 17, False, BIG, RANGE, 6),
+        (17, 17, True, BIG, RANGE, 6),
+        (17, 17, True, 6144, RANGE, 4),
+        (17, 17, True, 3000, RANGE, None),
+        (17, 17, False, 0, RANGE, 1),
+        (17, 1, True, BIG, RANGE, None),
+        (17, 1, False, BIG, RANGE, 1),
     ],
 )
 def test_admit_decides_from_free_slots_others_and_budget(
@@ -296,6 +306,29 @@ def test_the_queue_knobs_must_be_integers_in_range(tmp_path, capsys, name, value
     assert (message in capsys.readouterr().err) is (not ok), f"the usage line for {name}={value!r}"
     assert (code == queue.USAGE_EXIT) is (not ok), f"exit status for {name}={value!r}"
     assert ok or (calls == [] and not (tmp_path / "cores").exists()), "a bad value takes no lock"
+
+
+@pytest.mark.parametrize(
+    ("value", "workers", "ok"),
+    [
+        ("2-6", "6", True),
+        ("3-3", "3", True),
+        ("2-30", "17", True),
+        ("0-2", None, False),
+        ("3-2", None, False),
+        ("a-b", None, False),
+        ("2-", None, False),
+        ("²-3", None, False),
+    ],
+)
+def test_a_ranged_slots_value_is_parsed_and_sizes_the_token(tmp_path, capsys, value, workers, ok):
+    code, calls, _ = run_in_process(QUEUED, tmp_path, TEST_QUEUE_SLOTS=value)
+
+    err = capsys.readouterr().err
+    assert ("TEST_QUEUE_SLOTS must be" in err) is (not ok), f"the usage line for {value!r}"
+    assert (code == queue.USAGE_EXIT) is (not ok), f"exit status for {value!r}"
+    assert ok or (calls == [] and not (tmp_path / "cores").exists()), "a bad range takes no lock"
+    assert not ok or calls[0][1][-1] == workers, f"the token for {value!r}"
 
 
 def test_a_command_that_cannot_be_executed_exits_127_naming_it(capsys):

@@ -9,8 +9,11 @@ repository on the machine. A run with `-n @workers` SHALL take the free slots ex
 SHALL always leave free, and SHALL start once it holds 4 slots (the slots less two, at least 1, on
 a machine of fewer) and memory for as many workers, or as soon as no other run holds a slot. Any other run SHALL hold `TEST_QUEUE_SLOTS` slots (default 1) and, when
 `TEST_QUEUE_MB` is set, start only once that much memory is available beyond the reservations of
-the other runs, unless no other run holds a slot. `make test-containers` SHALL hold 2 slots and
-reserve 3072 MB. One run SHALL collect slots at a time, and a run that cannot start
+the other runs, unless no other run holds a slot. A run with `-n @workers` and
+`TEST_QUEUE_SLOTS=<min>-<max>` SHALL take up to `<max>` slots (the two reserved ones included),
+limited by the free slots and the memory, start once it holds `<min>` or when no other run holds a
+slot, and run on as many workers as slots it holds. `make test-containers` SHALL be such a run,
+2 to 6 slots by default (`CONTAINERS_N=<n>` fixing it), and reserve 3072 MB. One run SHALL collect slots at a time, and a run that cannot start
 SHALL hold no slot while it waits. Two queued runs in the same working
 folder SHALL NOT run at the same time. A run that
 waits SHALL say once whose runs hold what it waits for (folder, command, process, start time), and,

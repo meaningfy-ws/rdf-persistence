@@ -53,11 +53,15 @@ def slot_count(cpus: int | None) -> int:
 
 @dataclass(frozen=True)
 class Demand:
-    """What a run asks of the queue: any number of slots (elastic), or a fixed number."""
+    """What a run asks of the queue: any number of slots (elastic), a fixed number, or a range.
+
+    A ranged run (``minimum`` > 0) takes up to ``slots`` and starts from ``minimum``.
+    """
 
     elastic: bool = False
     slots: int = 1
     reserve_mb: int = 0
+    minimum: int = 0
 
 
 def _wide_max(slots: int) -> int:
@@ -74,16 +78,33 @@ def admit(  # noqa: PLR0913 - the pure rule's inputs, named by design.md PD-4
 ) -> int | None:
     """The slots (and workers) a run keeps at one attempt; None: it is refused and waits."""
     if demand.elastic:
-        wide = _wide_max(slots)
-        keep = min(wide, free - RESERVED_SLOTS) if others else wide
-        count = keep if budget is None else min(keep, budget // per_worker_mb)
-        if count >= min(ELASTIC_FLOOR, wide) or not others:
-            return max(1, count)
-        return None
+        return _admit_elastic(free, others, budget, per_worker_mb, slots)
+    if demand.minimum:
+        return _admit_ranged(free, others, budget, demand, per_worker_mb)
     fits = free >= demand.slots and (budget is None or budget >= demand.reserve_mb)
     if fits or not others:
         return min(demand.slots, free)
     return None
+
+
+def _admit_elastic(
+    free: int, others: bool, budget: int | None, per_worker_mb: int, slots: int
+) -> int | None:
+    wide = _wide_max(slots)
+    keep = min(wide, free - RESERVED_SLOTS) if others else wide
+    count = keep if budget is None else min(keep, budget // per_worker_mb)
+    if count >= min(ELASTIC_FLOOR, wide) or not others:
+        return max(1, count)
+    return None
+
+
+def _admit_ranged(
+    free: int, others: bool, budget: int | None, demand: Demand, per_worker_mb: int
+) -> int | None:
+    count = min(demand.slots, free)
+    if budget is not None:
+        count = min(count, budget // per_worker_mb)
+    return max(1, count) if count >= demand.minimum or not others else None
 
 
 def mem_available_mb(meminfo: str | None) -> int | None:
@@ -264,6 +285,24 @@ def _setting(environ: Mapping[str, str], name: str, minimum: int, default: int) 
     return int(value)
 
 
+def _ascii_digits(text: str) -> bool:
+    return text.isascii() and text.isdigit()
+
+
+def _slots_setting(environ: Mapping[str, str]) -> tuple[int, int]:
+    """TEST_QUEUE_SLOTS as (minimum, slots): a plain integer is (0, n), ``<min>-<max>`` a range."""
+    value = environ.get("TEST_QUEUE_SLOTS", "")
+    low, dash, high = value.partition("-")
+    if not dash:
+        return 0, _setting(environ, "TEST_QUEUE_SLOTS", 1, 1)
+    if not (_ascii_digits(low) and _ascii_digits(high) and 1 <= int(low) <= int(high)):
+        raise ValueError(
+            f"TEST_QUEUE_SLOTS must be a positive integer or <min>-<max> with 1 <= min <= max,"
+            f" got '{value}'"
+        )
+    return int(low), int(high)
+
+
 @dataclass(frozen=True)
 class _Settings:
     """The queue's knobs, validated once at the boundary (design.md PD-3)."""
@@ -272,12 +311,15 @@ class _Settings:
     slots: int
     reserve_mb: int
     cores: int  # 0: not set, the machine's own count
+    minimum: int = 0  # > 0: TEST_QUEUE_SLOTS is a range, `slots` its upper end
 
     @classmethod
     def read(cls, environ: Mapping[str, str]) -> "_Settings":
+        minimum, slots = _slots_setting(environ)
         return cls(
+            minimum=minimum,
             per_worker_mb=_setting(environ, "PYTEST_WORKER_MB", 1, DEFAULT_WORKER_MB),
-            slots=_setting(environ, "TEST_QUEUE_SLOTS", 1, 1),
+            slots=slots,
             reserve_mb=_setting(environ, "TEST_QUEUE_MB", 0, 0),
             cores=_setting(environ, "TEST_QUEUE_CORES", 1, 0),
         )
@@ -336,12 +378,14 @@ def _plan(
     cpus: int | None,
     meminfo: Callable[[], str | None],
 ) -> _Plan:
-    elastic = WORKERS_TOKEN in command
+    ranged = WORKERS_TOKEN in command and settings.minimum > 0
+    elastic = WORKERS_TOKEN in command and not ranged
     slots = slot_count(cpus)
     demand = Demand(
         elastic=elastic,
         slots=min(settings.slots, slots),
         reserve_mb=0 if elastic else settings.reserve_mb,
+        minimum=min(settings.minimum, slots) if ranged else 0,
     )
     return _Plan(demand, slots, settings.per_worker_mb, _holder_line(environ, command), meminfo)
 

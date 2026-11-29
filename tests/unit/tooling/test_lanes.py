@@ -405,21 +405,35 @@ def test_the_queue_slots_follow_the_worker_count_and_the_container_lane_fixes_it
 
     assert "export TEST_QUEUE_SLOTS = " in non_ci, "without CI the slots follow PYTEST_N"
     assert "TEST_QUEUE_SLOTS" not in ci, "CI runs no queue, so it exports no slots"
-    assert "CONTAINERS_N ?= 2\n" in MAKEFILE, "the container lane defaults to the 2 reserved slots"
-    assert "test-containers: export TEST_QUEUE_SLOTS = $(CONTAINERS_N)\n" in MAKEFILE, (
-        "one slot per worker"
-    )
     assert (
-        "test-containers: export TEST_QUEUE_MB = $(shell echo $$(( $(CONTAINERS_N) * 3072 )))\n"
+        "test-containers: export TEST_QUEUE_SLOTS = $(CONTAINERS_MIN)-$(CONTAINERS_MAX)\n"
         in MAKEFILE
-    ), "3072 MB per worker"
+    ), "the container lane asks the queue for a range"
+    assert "test-containers: export PYTEST_WORKER_MB = 3072\n" in MAKEFILE, "a stack per worker"
+    assert "test-containers: export TEST_QUEUE_MB = 3072\n" in MAKEFILE, "3072 MB reserved"
     recipe = recipe_of("test-containers")
     assert any(QUEUE_PREFIX in line for line in recipe), (
         "the container recipe keeps its queue prefix"
     )
-    assert any("-n $(CONTAINERS_N) --dist loadgroup" in line for line in recipe), (
+    assert any("-n $(CONTAINERS_WORKERS) --dist loadgroup" in line for line in recipe), (
         "the lane runs on workers"
     )
+
+
+@pytest.mark.parametrize(
+    ("env", "printed"),
+    [
+        ({}, "2-6 @workers"),
+        ({"CONTAINERS_N": "3"}, "3-3 @workers"),
+        ({"CONTAINERS_N": "3", "CI": "1"}, "3-3 3"),
+        ({"CI": "1"}, "2-6 2"),
+    ],
+)
+def test_the_container_lane_asks_for_two_to_six_workers_or_the_fixed_count(env, printed) -> None:
+    """test-queue-core-slots D-12: ``CONTAINERS_N`` fixes the range; CI runs the minimum, unqueued."""
+    text = "$(CONTAINERS_MIN)-$(CONTAINERS_MAX) $(CONTAINERS_WORKERS)"
+
+    assert make_prints(text, **env) == printed, f"the container knobs for {env}"
 
 
 def test_a_run_without_workers_holds_one_slot() -> None:

@@ -163,10 +163,13 @@ The mechanisms, from `agent-test-control` and the changes after it:
      starts once it holds at least 4 slots (the slots less two, at least 1, on a small machine) and
      the memory for as many workers, or as soon as no other run holds a slot.
   ** A fixed run takes `TEST_QUEUE_SLOTS` slots (the Makefile passes `PYTEST_N`), or 1.
-     `make test-containers` runs on `CONTAINERS_N` workers (default 2, the two slots a wide
-     lane leaves free, so it never waits behind one), a stack each, and holds that many slots and
-     about 3 GB for each. `CONTAINERS_N=4` is faster on a quiet machine.
-  ** A gate admits one heavy run per worktree folder: the seed and a lane in the same worktree wait
+     A ranged run (`TEST_QUEUE_SLOTS=<min>-<max>` with `-n @workers`) takes up to `<max>` slots,
+     the reserved ones too, limited by the free slots and the memory, and starts once it holds
+     `<min>`, or when no other run holds a slot. `make test-containers` is ranged, 2 to 6 workers
+     (`CONTAINERS_MIN`, `CONTAINERS_MAX`), a stack each, about 3 GB for each: beside a wide lane it
+     starts at once on the two reserved slots, and on a quiet machine it takes up to 6.
+     `CONTAINERS_N=<n>` fixes the count.
+  ** A folder lock admits one heavy run per worktree folder: the seed and a lane in the same worktree wait
      for each other. The seed's clean, run and swap are one queued run
      (`python -m rdf_persistence.testkit.selection_data seed -- pytest ...`), so another session
      never sees a half-seeded worktree.
@@ -191,7 +194,7 @@ The mechanisms, from `agent-test-control` and the changes after it:
   `memory unknown)` without `/proc/meminfo`. `PYTEST_N=<n>` fixes the count for
   the queued lanes; it does not apply to `make test-changed`.
 * *Container stacks are named and reaped.* A container session names its stack
-  `rp-test-<boot>-<ns>-<pid>-<hex4>` and, before its first container, removes the stacks of the
+  `rp-test-<boot>-<ns>-<pid>-<hex4>` (`boot` is this boot's id, `ns` the PID namespace) and, before its first container, removes the stacks of the
   same boot and PID namespace whose creator is dead (`rdf_persistence/testkit/reaper.py`). A Docker
   failure prints a warning and the removal is skipped.
 * *Only the tests a change reaches.* `make test-changed` runs without the queue, on at most
