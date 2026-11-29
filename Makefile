@@ -65,7 +65,8 @@ else
 PYTEST = uv run python -m rdf_persistence.testkit.run_queue -- pytest
 SEED_RUN = uv run python -m rdf_persistence.testkit.run_queue --
 # The queue's core slots follow the worker count; empty means the queue sizes them itself (test-queue-core-slots PD-8).
-export TEST_QUEUE_SLOTS = $(PYTEST_N)
+# PYTEST_N=0 means no xdist, which still holds one slot.
+export TEST_QUEUE_SLOTS = $(if $(filter 0,$(PYTEST_N)),1,$(PYTEST_N))
 endif
 PARALLEL       = -n $(or $(PYTEST_N),$(if $(CI),auto,@workers)) --dist loadgroup
 NOT_QUARANTINE = and not quarantine
@@ -228,12 +229,13 @@ test: ## Run the library's unit and feature tests and the generator's, each with
 
 test-containers: ## Run the integration and e2e tests against Docker containers (no coverage floor)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running container tests$(END_BUILD_PRINT)"
-	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) -m "(integration or e2e) $(NOT_QUARANTINE)" $(COV_FLAGS) --cov=$(GENERATOR_NAME) --cov-report=xml:$(REPO_ROOT)/coverage-containers.xml --cov-fail-under=0 --junitxml=$(REPO_ROOT)/test-results-containers.xml
+	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) -n $(CONTAINERS_N) --dist loadgroup -m "(integration or e2e) $(NOT_QUARANTINE)" $(COV_FLAGS) --cov=$(GENERATOR_NAME) --cov-report=xml:$(REPO_ROOT)/coverage-containers.xml --cov-fail-under=0 --junitxml=$(REPO_ROOT)/test-results-containers.xml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Container tests passed$(END_BUILD_PRINT)"
 
-# The container lane holds 2 core slots and 3072 MB, whatever the worker count (test-queue-core-slots PD-8).
-test-containers: export TEST_QUEUE_SLOTS = 2
-test-containers: export TEST_QUEUE_MB = 3072
+# The container lane runs CONTAINERS_N workers, a stack each: one core slot and 3072 MB per worker (test-queue-core-slots D-7, PD-8).
+CONTAINERS_N ?= 4
+test-containers: export TEST_QUEUE_SLOTS = $(CONTAINERS_N)
+test-containers: export TEST_QUEUE_MB = $(shell echo $$(( $(CONTAINERS_N) * 3072 )))
 
 $(FUSEKI_IMAGE_TAR): $(FUSEKI_COMPOSE) $(shell find $(dir $(FUSEKI_COMPOSE))fuseki -type f)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building the Fuseki image$(END_BUILD_PRINT)"

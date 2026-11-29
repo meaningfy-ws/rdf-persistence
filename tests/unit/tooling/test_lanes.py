@@ -110,7 +110,10 @@ def test_every_parallel_lane_distributes_by_group(lane: str) -> None:
 def test_a_lane_that_names_workers_is_in_the_parallel_list() -> None:
     named = [lane for lane in LANES if WORKERS.search(expanded("\n".join(recipe_of(lane))))]
 
-    assert sorted(named) == sorted(PARALLEL_LANES), "a lane runs in parallel but is not checked"
+    # test-containers fixes its own count, CONTAINERS_N (test-queue-core-slots D-7), checked with the slots below.
+    assert sorted(named) == sorted([*PARALLEL_LANES, "test-containers"]), (
+        "a lane runs in parallel but is not checked"
+    )
 
 
 def test_the_test_target_runs_the_three_lanes() -> None:
@@ -400,13 +403,29 @@ def test_the_queue_slots_follow_the_worker_count_and_the_container_lane_fixes_it
     non_ci = MAKEFILE.split("else\n", 1)[1].split("endif", 1)[0]
     ci = MAKEFILE.split("ifdef CI\n", 1)[1].split("else\n", 1)[0]
 
-    assert "export TEST_QUEUE_SLOTS = $(PYTEST_N)\n" in non_ci, "without CI the slots are PYTEST_N"
+    assert "export TEST_QUEUE_SLOTS = " in non_ci, "without CI the slots follow PYTEST_N"
     assert "TEST_QUEUE_SLOTS" not in ci, "CI runs no queue, so it exports no slots"
-    assert "test-containers: export TEST_QUEUE_SLOTS = 2\n" in MAKEFILE, "containers take 2 slots"
-    assert "test-containers: export TEST_QUEUE_MB = 3072\n" in MAKEFILE, "containers hold 3072 MB"
-    assert any(QUEUE_PREFIX in line for line in recipe_of("test-containers")), (
+    assert "CONTAINERS_N ?= 4\n" in MAKEFILE, "the container lane defaults to 4 workers"
+    assert "test-containers: export TEST_QUEUE_SLOTS = $(CONTAINERS_N)\n" in MAKEFILE, (
+        "one slot per worker"
+    )
+    assert (
+        "test-containers: export TEST_QUEUE_MB = $(shell echo $$(( $(CONTAINERS_N) * 3072 )))\n"
+        in MAKEFILE
+    ), "3072 MB per worker"
+    recipe = recipe_of("test-containers")
+    assert any(QUEUE_PREFIX in line for line in recipe), (
         "the container recipe keeps its queue prefix"
     )
+    assert any("-n $(CONTAINERS_N) --dist loadgroup" in line for line in recipe), (
+        "the lane runs on workers"
+    )
+
+
+def test_a_run_without_workers_holds_one_slot() -> None:
+    """test-queue-core-slots D-9 (F-1): ``PYTEST_N=0`` is no xdist, and the queue refuses 0 slots."""
+    assert make_prints("$(TEST_QUEUE_SLOTS)", PYTEST_N="0") == "1"
+    assert make_prints("$(TEST_QUEUE_SLOTS)", PYTEST_N="3") == "3"
 
 
 def test_on_ci_pytest_runs_unqueued_with_the_workers_counted_by_make() -> None:
