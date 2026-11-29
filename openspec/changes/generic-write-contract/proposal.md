@@ -9,7 +9,8 @@
      strip `type` from a read before a replace) and v2-06-conceptual-mapping (task 2.5: its own create
      and replace routes derive a required label the client does not send).
      Seeds: inputs/seed.md. Answers: inputs/qa.md (Q-1 to Q-12), recommended by the planner on
-     2026-11-29 with the owner away: every decision below is `status: proposed — owner to confirm`. -->
+     2026-11-29 with the owner away, decided by the owner on 2026-11-29 (DEC-7 changed).
+     Out of scope, filed: #540 (a replace without `type` re-types a subclass under its parent's path). -->
 
 # EPIC: One write contract for the generic create and replace
 
@@ -56,8 +57,9 @@ batch alike.
    and replace and on a batch create or replace of that class or a class derived from it, they run
    after the version and permission checks and before the body is parsed and validated; each
    returns the slots it derives (JSON names and values), which are set on the body, overwriting what
-   the client sent. The reader is the aggregate validators' reader. A class with a transformer is
-   written as plain JSON only. Start-up refuses a key no generic route writes.
+   the client sent. The reader is the aggregate validators' reader. A JSON-LD body is framed into
+   the plain JSON body first, so a transformer always sees plain JSON. Start-up refuses a key no
+   generic route writes.
 
 Done means: a client sends back what it read, through HTTP and through the generated classes, and a
 consumer derives a slot on the generic writes of its class, so it drops its own routes and its
@@ -65,8 +67,9 @@ strip-`type` code after the release.
 
 ## Key decisions
 
-Every decision below is **status: proposed — owner to confirm** (the planner ran with the owner
-away, 2026-11-29); each names the alternatives and why it is recommended (`inputs/qa.md`).
+Every decision below was proposed by the planner (owner away) and **accepted by the owner on
+2026-11-29**, DEC-7 with the owner's change (`inputs/qa.md`, *Owner's answers*); each names the
+alternatives and why they were rejected.
 
 - **DEC-1 One EPIC, two stages (Q-1).** Stage 1: #538; stage 2: #528. Evidence: #538 needs no
   route change and unblocks the consumer's adapters at once; #528 is a new hook with its own risks.
@@ -100,10 +103,17 @@ away, 2026-11-29); each names the alternatives and why it is recommended (`input
   then, not relied on at the commit, and in a batch it does not see the batch's earlier operations.
   Rejected: running it inside the transaction (the shapes would then have to run after the guards,
   reordering every write).
-- **DEC-7 A class with a transformer is written as plain JSON (Q-7).** Its generic create and
-  replace answer 415 to JSON-LD, and the OpenAPI document lists only JSON for their bodies (a
-  transformer names JSON slots; a JSON-LD body has none). Rejected: framing a JSON-LD body to JSON
-  first (JSON drops language tags, and a second conversion).
+- **DEC-7 A JSON-LD body is framed to the model first (Q-7; owner's choice, 2026-11-29).** A class
+  with a transformer takes JSON and JSON-LD on its generic create and replace, as every class does.
+  A JSON-LD body is parsed as today (the same refusals), framed with the class's frame into the
+  plain JSON body a JSON read of it would answer, and the transformer runs on that; the result is
+  then parsed as plain JSON. So a transformer always sees one body shape. Nothing a valid write
+  holds is lost: plain JSON keeps the language tags of language-string slots, and a tag on any other
+  slot is refused by the shapes anyway. The batch is unchanged: its operation bodies are plain JSON
+  for every class (generic-api-collection-routes DEC-9), and the transformer runs on them. Rejected:
+  415 for JSON-LD (the planner's first proposal): it would make one class's write contract differ
+  from every other class's by a consumer's registration, and a JSON-LD client would break when a
+  transformer is added.
 - **DEC-8 Refusals and bugs (Q-8).** A transformer refuses as a validator does: `InvalidBody` 422,
   `RuleRefusal` the consumer's problem, `Conflict` and store errors as they are. Anything else it
   raises, a result that is neither `None` nor a mapping, or a key that is not a slot of the class
@@ -122,7 +132,7 @@ away, 2026-11-29); each names the alternatives and why it is recommended (`input
   run after the write guards and touches every write. DEC-6 keeps it out.
 - **A `type` that changes the class.** A replace whose body has no `type`, sent for a subclass
   aggregate under its parent's path, is typed as the parent today. No toy class has a subclass
-  served under its parent's path; the PLAN records it as an owner todo, not a fix.
+  served under its parent's path; filed as #540, not fixed here.
 - **One test per class.** The round-trip test enumerates client-written classes from the kit, not a
   hand list, so a class added later is covered; bodies come from the toy builders.
 - **Order of work.** The consumer drops its own routes and its strip code in its own changes after
@@ -135,7 +145,7 @@ away, 2026-11-29); each names the alternatives and why it is recommended (`input
   generic create, replace and batch create and replace.
 - No `type` field on generated classes; no `readOnly` on `type`; no TypeScript change.
 - No public `kit.aggregates` or `kit.documents`; no hook that replaces a generic route.
-- No transformer on a delete; no JSON-LD body for a class with a transformer.
+- No transformer on a delete; no JSON-LD operation body in a batch (unchanged for every class).
 - No consumer terms in the toolkit, its tests or its docs.
 
 ---
@@ -146,11 +156,10 @@ away, 2026-11-29); each names the alternatives and why it is recommended (`input
 - Tests: the round trip for every client-written class, the tenant root and the batch (stage 1).
 - `collaboration/services/aggregate_validators.py`: `WriteTransformer`, `WriteTransformers`,
   `run_write_transformers` (stage 2).
-- `api/services/documents.py`: `plain_body`, `body_class`, `field_names`.
+- `api/services/documents.py`: `plain_body`, `framed_body`, `body_class`, `field_names`.
 - `api/services/aggregates.py`: create, replace and `write_all` run the transformers before the
-  parse.
-- `ServiceKit`, `install_service`: `write_transformers`; the router takes plain JSON only for a
-  transformed class; the OpenAPI document lists only JSON for its bodies.
+  parse, on a JSON-LD body after framing it.
+- `ServiceKit`, `install_service`: `write_transformers`. No router or OpenAPI change.
 - `rdf_persistence` exports `WriteTransformer`.
 - Docs: `reference/http-api.adoc` (bodies), `user-manual/generated-classes.adoc` (a read body),
   `user-manual/access.adoc` (derive slots), `user-manual/serve.adoc` (the keyword),
@@ -162,13 +171,13 @@ away, 2026-11-29); each names the alternatives and why it is recommended (`input
 
 ### Modified Capabilities
 
-- `rp-service-api`: a read body goes back unchanged; a consumer derives slots on the generic writes;
-  a class with a transformer is written as plain JSON.
+- `rp-service-api`: a read body goes back unchanged; a consumer derives slots on the generic writes,
+  from a JSON or a JSON-LD body.
 
 ## Impact
 
-`RpModel` (every generated class), `Aggregates`, `Documents`, the router and the OpenAPI builder
-(`rdf_persistence/api/`), the aggregate validators module, `ServiceKit`/`install_service`, the toy
+`RpModel` (every generated class), `Aggregates` and `Documents` (`rdf_persistence/api/services/`),
+the aggregate validators module, `ServiceKit`/`install_service`, the toy
 service builder, the public surface, docs. No served golden changes (the toy registers no
 transformer). Consumer: v2-05-target-and-fragments drops its strip-`type` code after stage 1's
 release; v2-06-conceptual-mapping registers a transformer and drops its own routes after stage 2's.

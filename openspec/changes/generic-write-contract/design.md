@@ -4,8 +4,8 @@
 # Design: generic-write-contract
 
 > Derives from: EPIC `generic-write-contract` (proposal.md), DEC-1 to DEC-10; issues #538, #528.
-> Every DEC and PD here is **status: proposed — owner to confirm** (planner, 2026-11-29, owner
-> away); tasks.md carries one todo per decision to confirm.
+> Every DEC and PD here was proposed by the planner and accepted by the owner on 2026-11-29; DEC-7
+> with the owner's change (a JSON-LD body is framed, not refused), which PD-5, PD-7 and PD-8 apply.
 
 ## Context
 
@@ -61,7 +61,10 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
   `_BODY` lists 413, 415, 422.
 - **F-11** `Documents._slots[class]` maps JSON names to induced slots; `is_internal(slot)`
   (`schema_structure.py`) marks the slots a body may not set; `_document` checks a JSON object and
-  `_bound`s it.
+  `_bound`s it. `Documents.parse` refuses strays and settles part IRIs (`_settled`, which mints the
+  parts that have none); `render` for JSON is `frame`, `@context` dropped, then
+  `_without_languages`, which keeps value objects only in language-string slots, the form the
+  JSON parse takes back (`_plain_language_strings`).
 - **F-12** Toy (`tests/fixtures/library/books.yaml`): `Book` (`books`, `bibo:Book`, `Described` so
   `label` required, `written_by` → `Author`, parts `chapters` with `notes`), `Author` (`authors`),
   `Shelf`, `BookCollection`, `Magazine`/`Pamphlet` `is_a: LendingItem`; tenant root `Library`
@@ -78,7 +81,8 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
 - G-2 (#538): a read body validates as its own generated class.
 - G-3 (#528): a consumer derives slots on the generic create and replace and the batch, before the
   shapes and the validators.
-- G-4: the OpenAPI document says which bodies a transformed class takes.
+- G-4: a transformed class takes JSON and JSON-LD bodies, as every class does; its transformer
+  always sees plain JSON.
 
 **Non-Goals**: the EPIC's no-gos.
 
@@ -90,7 +94,8 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
 - Fails when: a body a read gave is refused by the replace, the batch or its generated class; a
   generated class accepts a `type` naming another class; a transformer's slot is not stored, or a
   write runs the shapes before it; a transformer reads an aggregate the writer may not read; a
-  JSON-LD write of a transformed class stores anything; a class without a transformer behaves
+  JSON-LD write of a transformed class stores other triples than the same write in JSON, or a
+  JSON-LD body the parse refuses reaches the transformer; a class without a transformer behaves
   differently.
 - Checked by: the tests named in tasks.md, `make check-all`, `make test-containers` (stage 2),
   `openspec validate generic-write-contract --strict`.
@@ -154,7 +159,16 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
     sets {key!r}, which is not a field a client writes")`; else `body.update(result)`. Answers the
     body.
 - **PD-5 `Documents` (F-11).** `plain_body(data: bytes) -> dict`: the JSON-object check and `_bound`
-  of `_document`, for a plain JSON body (`_document` calls it). `body_class(body, cls) ->
+  of `_document`, for a plain JSON body (`_document` calls it). `async framed_body(data: bytes, cls,
+  iri, *, creating: bool, tenant: str) -> dict` (DEC-7): the plain JSON body a JSON-LD body stands
+  for. (1) `graph, _ = await self.parse(data, JSON_LD, cls, iri, creating=creating,
+  tenant=tenant)`, so a JSON-LD body is refused exactly as today (not JSON, remote context, strays,
+  wrong `type`, internal slot: 422); (2) `framed = self.frame(graph, cls)`, `@context` dropped,
+  `self._without_languages(framed, cls.name)`, as `render` does for JSON; (3) remove every `id` the
+  parse minted (each part IRI `_settled` minted, and on a create the root's, since the root IRI is
+  minted for the route), so the plain JSON parse that follows mints them again and a create does not
+  "name its parts". `_settled` reports the IRIs it minted through a private helper both use; no
+  public signature changes. `body_class(body, cls) ->
   ClassDefinition`: the class the body's `type` names, read as `_type_of` reads it (so a wrong
   `type` is the same 422), else `cls`. `field_names(cls) -> frozenset[str]`: the JSON names in
   `_slots[cls.name]` whose slot is not `is_internal`.
@@ -168,32 +182,33 @@ Facts that shape this PLAN (file and symbol named so a builder can check each):
 - **PD-7 `Aggregates` (DEC-5, DEC-6, DEC-7).** `Aggregates(documents, tenancy, iris, *,
   transformers: WriteTransformers | None = None)`; `transforms(cls) -> bool` is `transformers is not
   None and transformers.applies_to(cls.name)`. A private `_transformed(tenant, principal, cls, iri,
-  data, media_type, *, creating, may_read) -> bytes`:
-  1. not `self.transforms(cls)` → `data` (nothing read, nothing changed).
-  2. `media_type != JSON` → `UnsupportedMediaType(f"a {cls.name} is written as application/json")`.
-  3. `body = documents.plain_body(data)`; `named = documents.body_class(body, cls)`;
-     `rules = transformers.select(named.name)`; none → `data`.
+  data, media_type, *, creating, may_read) -> tuple[bytes, str]` (the body and its media type):
+  1. not `self.transforms(cls)` → `(data, media_type)` (nothing read, nothing changed).
+  2. `body = documents.plain_body(data)` for JSON, `await documents.framed_body(data, cls, iri,
+     creating=creating, tenant=tenant)` for JSON-LD (DEC-7); `named = documents.body_class(body,
+     cls)`; `rules = transformers.select(named.name)`; none → `(data, media_type)` (the body as sent,
+     unframed).
   4. `async with tenancy.tenant_session(tenant, principal, may_read=may_read) as session:` `old =
      None` when `creating`, else `stored = await session.get_graph(iri)`, `self._require_class(stored,
      iri, cls)`, `old = transformers.decode_stored(iri, stored)`; `body = await
      run_write_transformers(rules, old, body, principal, transformers.reader(session),
      fields=documents.field_names(named) - {"id", "type"})`.
-  5. Answer `json.dumps(body).encode()`.
-  `create` calls it after minting the IRI and before `_triples`; `replace` before `_triples`;
+  5. Answer `(json.dumps(body).encode(), JSON)`: whatever came in, the derived body is plain JSON.
+  `create` calls it after minting the IRI and before `_triples`, and passes the answered body and
+  media type to `_triples`; `replace` the same;
   `write_all`'s `_plan(tenant, write)` becomes `_plan(tenant, principal, write, may_read)` and calls
   it for a `POST` or `PUT` before `_triples`. Everything after is unchanged, so the shapes, the
   write guards and the aggregate validators judge the derived body.
-- **PD-8 Router and OpenAPI (DEC-7, F-10).** `DocumentApi._body` takes `(JSON,)` when
-  `kit.aggregates.transforms(self._cls)`, else `(JSON, JSON_LD)`. `AggregateOpenApi(…, json_only:
-  bool = False)`; `create()` and `replace()` build their bodies with `_body(schema,
-  documents=not self._json_only)`; `add_aggregate_routes` passes `json_only=kit.aggregates.
-  transforms(cls)`. Answers keep every representation.
+- **PD-8 Router and OpenAPI unchanged (DEC-7, F-10).** `DocumentApi._body` keeps `(JSON, JSON_LD)`
+  for every class and `AggregateOpenApi` keeps both media types in the create and replace bodies; a
+  test proves both still hold for a transformed class. The batch keeps plain JSON operation bodies
+  (proposal no-go).
 - **PD-9 Docs, stage 2** (under `docs/modules/ROOT/pages/`). `user-manual/access.adoc`: a new
   `[#derive-slots]` `== Derive slots on the generic writes`, before `== Refuse the delete of an
   aggregate`: the keyword, the call, a worked example (PD-10), when it runs and when it does not,
-  the snapshot (DEC-6), JSON only (DEC-7), errors (DEC-8), start-up checks (DEC-9).
+  the snapshot (DEC-6), a JSON-LD body framed to the plain JSON the transformer sees (DEC-7),
+  errors (DEC-8), start-up checks (DEC-9).
   `user-manual/serve.adoc` `== What install_service does`: one sentence and an xref.
-  `reference/http-api.adoc` `== Bodies`: a transformed class takes plain JSON only.
   `questions.adoc`: "How do I fill a slot the client does not send?" → `access.adoc#derive-slots`.
 
 ## Algorithm / approach
@@ -223,7 +238,16 @@ async def label_from_author(old, body, principal, reader):
   derived again.
 - Bob may not read `a1` → `reader.aggregate` answers `None` → nothing derived → 422 (no label).
 - A batch creating two books → each derived; neither sees the other (DEC-6).
-- `Content-Type: application/ld+json` on `POST …/books` → 415, nothing stored.
+- `POST …/books` with `Content-Type: application/ld+json`, `{"@context": {…}, "@type": "Book",
+  "isbn": "0441013597", "written_by": {"@id": "…/a1"}, "chapters": [{"@type": "Chapter", …}]}` →
+  parsed (part `c` minted), framed to `{"type": "Book", "isbn": …, "written_by": "…/a1",
+  "chapters": [{"type": "Chapter", …}]}` (the minted root and part `id`s removed), the transformer
+  gets that body, the result is parsed as JSON → 201, the same triples as the same book sent as
+  JSON (part IRIs aside).
+- The same JSON-LD body with a second, unrelated node → 422 from the parse; the transformer is not
+  called, nothing stored.
+- A JSON-LD `PUT` of `b1` naming its chapter `…/c1` → framed with `"id": "…/c1"` kept (named, not
+  minted), so the chapter's stored internal values are kept as on a JSON replace.
 - A transformer returning `{"nope": 1}` → 500 `internal-error` naming it and `nope`; nothing stored.
 - A transformer raising `InvalidBody("no author")` → 422 "no author".
 - `write_transformers={"Library": [...]}` or `{"Scan": [...]}` (service-written) → start-up
@@ -239,6 +263,9 @@ async def label_from_author(old, body, principal, reader):
 | Accept any `type` in `RpModel` | only the class's own name | a body validated as the wrong class keeps no wrong class |
 | Run transformers after `_triples` | before the parse, on the JSON body | the shapes refuse a missing derived slot (F-6) |
 | Let a transformer return the whole body | return only derived slots | it cannot drop what the client sent |
+| Hand a transformer the JSON-LD as sent, or refuse it | frame it to plain JSON first (`framed_body`) | one body shape for the consumer; one write contract for every class (DEC-7) |
+| Frame before the parse's checks | `parse`, then `frame` | a stray or wrong-typed node is refused, not silently dropped by framing |
+| Keep minted `id`s in the framed body | remove what the parse minted | a create would "name its parts"; the JSON parse mints again |
 | Build a second reader | `_Reader` with an own `GuardContext` | one visibility rule with the validators |
 | Open a session for a class without a transformer | `transforms(cls)` first | no cost, no change (G-4 of the validators) |
 | Edit a generated file or golden by hand | `make generate`, `make refresh-*` (lead) | AGENTS.md principle 2 |
@@ -255,7 +282,10 @@ async def label_from_author(old, body, principal, reader):
 | A class with its own `type` field (`Problem`) | `_read_type` skips it | as today |
 | Transformer key: not a root or parent, tenant root, no client-written class | `WriteTransformers` | start-up `ValueError` naming it |
 | A rule that is not callable | `_check_callable` | start-up `TypeError` naming the key |
-| JSON-LD body to a transformed class | `DocumentApi._body`; `_transformed` step 2 | 415, nothing read or stored |
+| JSON-LD body to a transformed class | `_transformed` step 2 | framed to plain JSON, transformed, parsed as JSON |
+| JSON-LD body the parse refuses (strays, remote context, bad `type`, internal slot) | `framed_body` step 1 | 422 as today; the transformer is not called |
+| JSON-LD body with a language tag on a slot that is no language string | `_without_languages` drops it | the JSON form a read gives; such a tag is no valid value of the slot |
+| JSON-LD body to a class without a transformer | `transforms(cls)` false | parsed as today, not framed |
 | Body not a JSON object / too many nodes | `plain_body` | 422 / 413, as today |
 | Replace of a missing aggregate or another class | `_transformed` step 4 | 404 before the body is parsed |
 | Transformer raises `InvalidBody` / `ValidationError` | `run_write_transformers` | 422 with its message |
@@ -294,7 +324,12 @@ what we do, what we accept. Options derived from F-1 to F-13.
   refused. Do: the full suite at stage 1.
 - **RISK-5 A subclass under its parent's path changes class on a replace without `type`** (outside:
   a consumer serving subclasses under one path; who: that consumer's data; low, medium). Not
-  introduced here and no toy class is served so; owner todo in tasks.md.
+  introduced here and no toy class is served so; filed as #540, out of this change.
+- **RISK-9 Framing changes a JSON-LD write** (outside: a client sending JSON-LD a frame does not
+  render the same, such as a tag on a non-language-string slot or an unframed extra node; who: that
+  client; low, low). Do: the parse's refusals run before framing (`framed_body` step 1); a test
+  compares the triples of the same book written as JSON and as JSON-LD. Accept: a tag the slot
+  cannot hold is dropped instead of refused by the shapes.
 - **RISK-6 The consumer's need changes before stage 2** (outside: v2-06's own delivery; low, low).
   Stage 2 is its own PR; the consumer keeps its routes until it adopts the release.
 - **RISK-7 Overlap with open changes** (outside: `fine-grained-access`, `second-store`,
@@ -316,12 +351,12 @@ positive and a negative case per guard; no real sleeps.
 | `RpModel` own type, another type, a `type` field class, no `type`, input untouched | `tests/unit/core/test_rp_model.py` | unit |
 | Feature file of stage 1 | `tests/feature/test_read_body_round_trip.py` | feature |
 | Registry: keys, select order, `run_write_transformers` result and error table | `tests/unit/collaboration/test_write_transformers.py` | unit |
-| `plain_body`, `body_class`, `field_names` | `tests/unit/api/test_documents.py` | unit |
+| `plain_body`, `framed_body`, `body_class`, `field_names` | `tests/unit/api/test_documents.py` | unit |
 | Start-up refusals through `ToyService` | `tests/unit/api/test_write_transformers_route.py` | unit |
-| Every transformer scenario of the spec over HTTP, the batch, 415, hidden reader | `tests/unit/api/test_write_transformers_route.py` | unit |
+| Every transformer scenario of the spec over HTTP (JSON and JSON-LD), the batch, hidden reader | `tests/unit/api/test_write_transformers_route.py` | unit |
 | `write_all` derives per operation | `tests/unit/api/test_write_all.py` | unit |
-| OpenAPI: JSON-only bodies for a transformed class; both for others | `tests/unit/api/test_openapi.py` | unit |
-| A derived create on Fuseki | `tests/integration/api/test_router.py` | integration |
+| OpenAPI: a transformed class keeps JSON and JSON-LD bodies | `tests/unit/api/test_openapi.py` | unit |
+| A derived create on Fuseki, in JSON and in JSON-LD | `tests/integration/api/test_router.py` | integration |
 | Feature file of stage 2 | `tests/feature/test_write_transformers.py` | feature |
 
 **Tests moved or rewritten:** none. Every existing test of `Aggregates`, the router, the batch, the
@@ -330,5 +365,5 @@ transformer.
 
 ## Open Questions
 
-None blocking: every question has a recommended answer recorded as a DEC with `status: proposed —
-owner to confirm` (`inputs/qa.md`); tasks.md *Open decisions* carries one todo per DEC.
+None. The owner decided DEC-1 to DEC-10 on 2026-11-29 (`inputs/qa.md`, *Owner's answers*); the
+scenario sign-off is tasks.md 0.12.

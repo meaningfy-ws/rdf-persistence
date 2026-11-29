@@ -52,9 +52,13 @@ then judge the result. The reader SHALL answer as the writer may read, and its r
 relied on at the commit. A rule that raises `InvalidBody` SHALL refuse the write with 422, and a
 `RuleRefusal` with the consumer's problem; any other error, a result that is neither `None` nor a
 mapping, or a key that is not a slot of the class a client may write SHALL answer 500, naming the
-rule. Nothing SHALL be written when a rule refuses. Start-up SHALL refuse a class name that is not
-an aggregate root or a parent of one, the tenant root, or a class no generic route writes, naming
-it. Without write transformers, writes SHALL behave as before.
+rule. Nothing SHALL be written when a rule refuses. The create and replace of a class with write
+transformers SHALL take JSON and JSON-LD bodies, as every class's do. A JSON-LD body SHALL first be
+refused as the parse of a JSON-LD body refuses it, else read as the plain JSON body a JSON read of
+it would answer, without the IRIs the read minted; the rules SHALL get that plain JSON body, and the
+result SHALL be stored as the same body sent as JSON would be. Start-up SHALL refuse a class name
+that is not an aggregate root or a parent of one, the tenant root, or a class no generic route
+writes, naming it. Without write transformers, writes SHALL behave as before.
 
 #### Scenario: a required slot the client does not send
 - **GIVEN** a transformer for `Book` that derives the label from the author the book names
@@ -91,47 +95,25 @@ it. Without write transformers, writes SHALL behave as before.
 - **WHEN** a client creates a book
 - **THEN** the answer is 500 `internal-error`, and nothing is written
 
+#### Scenario: a JSON-LD body is derived as its JSON
+- **GIVEN** the transformer that derives the label from the author
+- **WHEN** a client creates a book as JSON-LD, with a chapter and without a label, naming an author
+  it may read
+- **THEN** the transformer gets the plain JSON body, without the IRIs the read minted, the answer
+  is 201, and the book is stored with the derived label and the same triples as the same book sent
+  as JSON, part IRIs aside
+
+#### Scenario: a JSON-LD replace keeps its named parts
+- **GIVEN** the same transformer and a stored book with a chapter
+- **WHEN** a client replaces the book as JSON-LD, at its version, naming the chapter's IRI
+- **THEN** the transformer gets a body whose chapter keeps that IRI, and the chapter keeps its IRI
+
+#### Scenario: a JSON-LD body the parse refuses
+- **GIVEN** the same transformer
+- **WHEN** a client creates a book as JSON-LD with a second node that is no part of the book
+- **THEN** the answer is 422 `invalid-body`, the transformer is not called, and nothing is written
+
 #### Scenario: a class no generic route writes
 - **GIVEN** write transformers registered for the tenant root, or for a class written by the service
 - **WHEN** the service starts
 - **THEN** it refuses to start, naming the class
-
-## MODIFIED Requirements
-
-### Requirement: Plain JSON by default, RDF serialisations on request
-
-Responses SHALL be plain JSON with `id` holding the IRI and a `Link` header to the generated
-context. Every route that answers one aggregate (read, create, replace, and the tenant root) SHALL
-also return, by `Accept`, JSON-LD (`application/ld+json`), Turtle (`text/turtle`), N-Triples
-(`application/n-triples`), N-Quads (`application/n-quads`), TriG (`application/trig`) or RDF/XML
-(`application/rdf+xml`); in N-Quads and TriG every triple SHALL be in the named graph the aggregate
-was read from. On a tie in `Accept` the order SHALL be JSON, JSON-LD, Turtle, N-Triples, N-Quads,
-TriG, RDF/XML. A listing SHALL be served as JSON or JSON-LD only. An aggregate that a serialisation
-cannot express SHALL be answered 406; on a create or a replace the 406 SHALL come before anything
-is written. Writes SHALL accept JSON and JSON-LD, except the create and replace of a class a write
-transformer applies to (registered for it, a parent or a class derived from it), which SHALL accept
-JSON only and answer 415 to any other body, before anything is read or written; the OpenAPI
-document SHALL list only JSON for their bodies.
-
-#### Scenario: the same book three ways
-- **WHEN** a book is read with `Accept` set to `application/json`, `application/ld+json` and
-  `text/turtle`
-- **THEN** the three responses describe the same triples
-
-#### Scenario: the same book in every RDF serialisation
-- **WHEN** a book is read with `Accept` set to each of Turtle, N-Triples, N-Quads, TriG and RDF/XML
-- **THEN** the five responses describe the same triples
-
-#### Scenario: N-Quads name the aggregate's graph
-- **WHEN** a book is read with `Accept: application/n-quads`
-- **THEN** every quad is in the book's named graph, and no statement about that graph is included
-
-#### Scenario: a listing in N-Quads
-- **WHEN** books are listed with `Accept: application/n-quads`
-- **THEN** the answer is 406 with a problem response
-
-#### Scenario: a transformed class takes plain JSON only
-- **GIVEN** a write transformer for `Book`
-- **WHEN** a client creates a book with a JSON-LD body
-- **THEN** the answer is 415 and nothing is written, and the OpenAPI document lists only
-  `application/json` for the body of the book create and replace

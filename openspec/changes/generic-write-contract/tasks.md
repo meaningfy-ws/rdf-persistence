@@ -1,4 +1,4 @@
-EPIC: generic-write-contract (proposal.md), issues #538, #528. Decisions: DEC-1 to DEC-10 (proposal.md), PD-1 to PD-9 (design.md), all status: proposed — owner to confirm (inputs/qa.md Q-1 to Q-12).
+EPIC: generic-write-contract (proposal.md), issues #538, #528. Decisions: DEC-1 to DEC-10 (proposal.md), PD-1 to PD-9 (design.md), decided by the owner on 2026-11-29, DEC-7 changed (inputs/qa.md Q-1 to Q-12, Owner's answers).
 
 A task's `PD-n` is the bullet of that id under `design.md#decisions`; its error rows are in
 `design.md#error-matrix`, its tests in `design.md#test-design`.
@@ -11,25 +11,20 @@ the full lanes; the lead does. No task edits a generator input (`rp-manifest.jso
 
 ## 0. Open decisions (R-0012: one todo per open issue, for the owner, before stage 1 starts)
 
-- [ ] 0.1 DEC-1: confirm two stages, one PR each — sets the PR cut and the consumer's release order.
-- [ ] 0.2 DEC-2: confirm `type` stays writable and the round trip is tested, not `readOnly` — a
-  `readOnly` would make generated clients drop the subclass a create may name.
-- [ ] 0.3 DEC-3: confirm `RpModel` drops a `type` equal to its class name and refuses others — it
-  changes every generated class's validation (RISK-4).
-- [ ] 0.4 DEC-4: confirm the transformer instead of a public `kit.aggregates` or a route override —
-  sets the public surface the consumer builds on.
-- [ ] 0.5 DEC-5: confirm `(old, body, principal, reader)` returning derived slots — the signature
-  is public once released.
-- [ ] 0.6 DEC-6: confirm the snapshot read (not relied on at commit) — accepts RISK-2.
-- [ ] 0.7 DEC-7: confirm JSON-only writes for a transformed class — the consumer's clients must not
-  send JSON-LD for it.
-- [ ] 0.8 DEC-8: confirm a consumer bug (bad key, bad result) is a 500, not a 422.
-- [ ] 0.9 DEC-9: confirm the start-up refusal of the tenant root and of keys no generic route writes.
-- [ ] 0.10 DEC-10: confirm no `type` in the served TypeScript and no public `kit.aggregates`; if
-  either is wanted, file an issue with its trigger.
-- [ ] 0.11 RISK-5: decide whether to file an issue for a replace without `type` re-typing a
-  subclass served under its parent's path — not introduced here, but the round trip makes it
-  visible.
+- [x] 0.1 DEC-1: two stages, one PR each — accepted by the owner, 2026-11-29.
+- [x] 0.2 DEC-2: `type` stays writable, the round trip is tested — accepted, 2026-11-29.
+- [x] 0.3 DEC-3: `RpModel` drops its own `type`, refuses others — accepted, 2026-11-29.
+- [x] 0.4 DEC-4: a per-class write transformer — accepted, 2026-11-29.
+- [x] 0.5 DEC-5: `(old, body, principal, reader)` → derived slots overwrite — accepted, 2026-11-29.
+- [x] 0.6 DEC-6: snapshot reads, no re-check at commit — accepted, 2026-11-29.
+- [x] 0.7 DEC-7: changed by the owner, 2026-11-29: a JSON-LD body is framed to plain JSON before
+  the transformer runs, instead of 415 (PD-5, PD-7, PD-8; tasks 2.2, 2.4–2.7).
+- [x] 0.8 DEC-8: a transformer bug is a 500 — accepted, 2026-11-29.
+- [x] 0.9 DEC-9: start-up refuses the tenant root and unwritten classes — accepted, 2026-11-29.
+- [x] 0.10 DEC-10: no `type` in the served TypeScript, `kit.aggregates` non-public — accepted,
+  2026-11-29.
+- [x] 0.11 RISK-5: a replace without `type` re-typing a subclass served under its parent's path —
+  filed by the lead as #540, out of this change.
 - [ ] 0.12 Sign off the scenarios of `specs/rp-service-api/spec.md` and `features/` (`evidence/signoff.md`).
 
 ## 1. Stage 1: a read body goes back (PR 1: #538)
@@ -68,39 +63,51 @@ the full lanes; the lead does. No task edits a generator input (`rp-manifest.jso
   `plain_body` refuses a list and a non-JSON body (422) and an over-large one (413); `body_class` of
   a body without `type` → the route class, with a subclass name → the subclass, with an unrelated
   one → 422; `field_names(Book)` holds `label`, `written_by`, `chapters`, not the internal slots.
-  Accept: the tests pass, the existing ones unchanged.
+  `framed_body` (DEC-7), positive: a JSON-LD create body of a book with a chapter (blank node) →
+  the plain JSON a JSON read gives (`type` "Book", the chapter typed "Chapter", `written_by` an IRI
+  string), with no root `id` and no chapter `id`; a JSON-LD replace body naming `…/c1` → the
+  chapter keeps `"id": "…/c1"` and the root keeps its `id`; a language-string slot keeps its value
+  object. Negative: a JSON-LD body with a stray node, a remote `@context`, an unrelated `@type`, an
+  internal slot → each the 422 `parse` gives today; parsing the framed body as JSON gives the same
+  triples as the JSON-LD body, part IRIs aside (graphs compared up to the minted IRIs). Then
+  `framed_body` and the private helper `_settled` shares. Accept: the tests pass, the existing ones
+  (including `test_documents_strict.py`) unchanged.
 - [ ] 2.3 Wiring (PD-6), after 2.1. Entrypoints. Unit first, `tests/unit/api/test_write_transformers_route.py`:
   `ToyService(write_transformers={"Library": [f]})` and `{"Scan": [f]}` refuse to start, naming the
   key; `{"Book": [f]}` starts. Then `ServiceKit`, `install_service`, `ToyService`, the export.
   Lead: `make refresh-surface`, reads the diff (only `WriteTransformer`). Accept: the tests pass;
   `test_public_api.py` passes.
-- [ ] 2.4 `Aggregates` and the router (PD-7, PD-8), after 2.2 and 2.3. Services and entrypoints.
-  Unit first, in `tests/unit/api/test_write_transformers_route.py`, fixture = design.md's
-  transformer example: one test per spec scenario of "A consumer derives slots on the generic
-  writes" except the contract one; plus the rows of the error matrix not covered by a scenario (a
-  `RuleRefusal`, a stored root that does not decode, a replace of a missing book → 404 with the
-  transformer not called); and in `tests/unit/api/test_write_all.py`: two creates in one batch each
-  derived, a transformer refusal in the second operation → 422 with `Operation-Index: 1`, nothing
-  stored. Then `_transformed`, the calls in `create`, `replace`, `_plan`, and `DocumentApi._body`.
+- [ ] 2.4 `Aggregates` (PD-7), after 2.2 and 2.3. Services. Unit first, in
+  `tests/unit/api/test_write_transformers_route.py`, fixture = design.md's transformer example: one
+  test per spec scenario of "A consumer derives slots on the generic writes", the three JSON-LD ones
+  included (a recording transformer asserts the body it was given, or that it was not called); plus
+  the rows of the error matrix not covered by a scenario (a `RuleRefusal`, a stored root that does
+  not decode, a replace of a missing book → 404 with the transformer not called, a JSON-LD body to a
+  class without a transformer stored as today and not framed); and in `tests/unit/api/test_write_all.py`:
+  two creates in one batch each derived, a transformer refusal in the second operation → 422 with
+  `Operation-Index: 1`, nothing stored. Then `_transformed` and the calls in `create`, `replace`,
+  `_plan`.
   Accept: the tests pass; every existing test of `tests/unit/api/` (the generic create and replace, `test_transactions_route.py`,
   `test_write_all.py`, `test_aggregate_validators_api.py`) passes unchanged.
-- [ ] 2.5 OpenAPI (PD-8), after 2.4. Unit first, `tests/unit/api/test_openapi.py`: on a toy service
-  with a `Book` transformer, the create and replace bodies of `books` list only
-  `application/json`; on the default toy both media types. Then `json_only`. Accept: the tests pass;
+- [ ] 2.5 Router and OpenAPI unchanged (PD-8), after 2.4. A regression test, in
+  `tests/unit/api/test_openapi.py`: on a toy service with a `Book` transformer, the create and
+  replace bodies of `books` still list `application/json` and `application/ld+json`. No production
+  change is expected; a red test is a finding for the lead. Accept: the test passes;
   `test_contract.py` and `test_openapi_served.py` pass with the goldens unchanged.
 - [ ] 2.6 Integration on Fuseki, after 2.4, `tests/integration/api/test_router.py`: a book created
-  without `label` under the example transformer is stored with the derived label (graph compared).
-  Accept: `make test-containers` passes it.
+  without `label` under the example transformer, once as JSON and once as JSON-LD, is stored with the
+  derived label, and the two books' graphs are equal up to their IRIs. Accept: `make test-containers`
+  passes it.
 - [ ] 2.7 Features, after 2.5: copy `features/write_transformers.feature` verbatim to
   `tests/feature/`, steps in `tests/feature/test_write_transformers.py`. Accept: every scenario passes.
 - [ ] 2.8 Docs (PD-9), in parallel with 2.4–2.7. Accept: `make check-docs` passes.
 - [ ] 2.9 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
-  tester on 2.4: RISK-1, DEC-8), the fix pass, the PR; acceptance by the developer; archive after
+  tester on 2.2 and 2.4: RISK-1, RISK-9, DEC-8), the fix pass, the PR; acceptance by the developer; archive after
   the last PR.
 
 ## Roadmap
 
-0.x (owner) → (1.1 ∥ 1.2) → (1.3 ∥ 1.4) → 1.5 → (2.1 ∥ 2.2) → 2.3 → 2.4 → 2.5 → (2.6 ∥ 2.7 ∥ 2.8) → 2.9
+0.12 (owner) → (1.1 ∥ 1.2) → (1.3 ∥ 1.4) → 1.5 → (2.1 ∥ 2.2) → 2.3 → 2.4 → 2.5 → (2.6 ∥ 2.7 ∥ 2.8) → 2.9
 
 ## Verification
 

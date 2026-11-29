@@ -105,3 +105,15 @@ body is not checked against them, so a TypeScript client can send a read back un
 
 **Q-12 Risks (R-0002): what outside this work could change, who is hurt, what we do, what we
 accept?** Answered in design.md *Risks* (RISK-1 to RISK-8), from the evidence above.
+
+## Owner's answers (2026-11-29, relayed by the coordinator)
+
+- Accepted as recommended: Q-1 (DEC-1), Q-2 (DEC-2), Q-3 (DEC-3), Q-4 (DEC-4), Q-5 (DEC-5),
+  Q-6 (DEC-6), Q-8 (DEC-8), Q-9 (DEC-9), Q-10 and Q-11 (DEC-10).
+- **Q-7 changed:** B, adapted. A class with a transformer also takes JSON-LD bodies: the body is
+  framed to the model first, then the transformer runs, on create, replace and in batches. The 415
+  option was rejected. → **DEC-7** rewritten. Note: batch operation bodies are plain JSON for every
+  class (generic-api-collection-routes DEC-9), so "in batches" is met by the transformer running on
+  them; a JSON-LD operation body stays out of scope.
+- The subclass-replace hazard (RISK-5, todo 0.11) was filed by the lead as #540. Framing adds
+  RISK-9 (design.md).

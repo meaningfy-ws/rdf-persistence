@@ -1,7 +1,6 @@
 # Not yet signed off: awaiting the developer (evidence/signoff.md, tasks.md 0.12).
 # Task 2.7 copies these scenarios verbatim to tests/feature/write_transformers.feature, with their steps.
-# Each scenario names its requirement: rp-service-api / A consumer derives slots on the generic
-# writes, or / Plain JSON by default, RDF serialisations on request.
+# Each scenario names its requirement: rp-service-api / A consumer derives slots on the generic writes.
 
 Feature: The service fills a field the client does not send
   The library names each book after its ISBN and its author. The client never sends that name;
@@ -47,8 +46,23 @@ Feature: The service fills a field the client does not send
     Then the answer is an invalid body saying "no author"
     And no book is stored
 
-  # spec scenario: a transformed class takes plain JSON only
-  Scenario: A book in JSON-LD is refused
-    When Ada adds a book by "Frank Herbert" written as JSON-LD
-    Then the answer is an unsupported media type
+  # spec scenario: a JSON-LD body is derived as its JSON
+  Scenario: A new book sent as JSON-LD gets its derived name
+    When Ada adds, written as JSON-LD, a book with ISBN "0441013597" by "Frank Herbert", with one chapter and no label
+    Then the rule was given the book as plain JSON
+    And the book is stored with the label "0441013597 by Frank Herbert"
+    And the book holds what the same book sent as JSON would hold
+
+  # spec scenario: a JSON-LD replace keeps its named parts
+  Scenario: A book replaced as JSON-LD keeps its chapter
+    Given the book with ISBN "0441013597" by "Frank Herbert", with one chapter
+    When Ada replaces the book, written as JSON-LD, naming its chapter
+    Then the rule was given the chapter with its address
+    And the book still holds that chapter
+
+  # spec scenario: a JSON-LD body the parse refuses
+  Scenario: A JSON-LD body describing something else besides the book is refused
+    When Ada adds, written as JSON-LD, a book by "Frank Herbert" together with a node that is not part of it
+    Then the answer is an invalid body
+    And the rule was not called
     And no book is stored
