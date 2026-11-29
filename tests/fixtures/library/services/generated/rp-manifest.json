@@ -345,7 +345,7 @@
     },
     {
       "path": "services/generated/loan_checks_response.py",
-      "sha256": "8f0453c45af31b15179141d5caadac8f8d5a18efd8014f763053d8cc16c3d2a1"
+      "sha256": "c623e5561090d4063fb2c146a38a3325a7dc0f63c191c2a9d5680a1921df3ccf"
     },
     {
       "path": "services/generated/shapes.ttl",
