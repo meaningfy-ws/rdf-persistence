@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from rdf_persistence import GrantSet
+from rdf_persistence import GrantSet, ToolkitSettings
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.api.entrypoints.responses import CONTEXT_REL
 from rdf_persistence.core.domain.media import PROBLEM_JSON
@@ -159,29 +159,74 @@ async def test_a_full_queue_ends_the_stream_of_the_route(
     assert len((await bob).events) < 3, "ended by the hub, not at a keep-alive"
 
 
+@pytest.fixture
+async def small_queue() -> AsyncIterator[Scene]:
+    """A settled scene over a service whose hub queue holds two: the kit, the hub and the relay share the size (D-6)."""
+    toy = ToyService(toolkit=ToolkitSettings(events=EventSettings(hub_queue_size=2)))
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        scene = await Scene.set_up(toy, http)
+        await toy.kit.relay.run_once()
+        mount(toy, "/fast")
+        yield scene
+
+
+async def heard(stream: "asyncio.Task", name: str, expected: int, trace: list[str]) -> list:
+    """The events of a stream; a failure names the stream, what it got against what was expected, and the trace (#271)."""
+    try:
+        opened = await stream
+    except BaseException as error:  # a timeout or a cancel: the name and the trace are the evidence
+        raise AssertionError(
+            f"{name} did not finish ({type(error).__name__}: {error}); trace: {trace}"
+        ) from error
+    assert len(opened.events) == expected, (
+        f"{name} got {len(opened.events)} of {expected} events {[e.id for e in opened.events]}; "
+        f"status {opened.status}; trace: {trace}"
+    )
+    return opened.events
+
+
 async def test_a_reader_whose_queue_filled_resumes_and_gets_every_missed_activity_once(
-    settled: Scene, fast: str, streams: set[asyncio.Task]
+    small_queue: Scene, streams: set[asyncio.Task]
 ) -> None:  # TC-36, D-14
+    settled, trace = small_queue, []
     hub = settled.service.kit.hub
-    hub._max_queue = 2
+
+    def note(step: str) -> None:
+        trace.append(
+            f"{step}: followers={hub.followers(settled.tenant_iri)}, backlog={hub.backlog(settled.tenant_iri)}"
+        )
+
+    note("start")
     listener = opening(streams, settled, events=4)
     await listening(hub, settled.tenant_iri)
+    note("listener listening")
     etag = settled.book_etag
     for label in ("One", "Two", "Three", "Four"):
         etag = await replace(settled, settled.book, etag, label)
-    made = [Replace.model_validate_json(e.data) for e in (await listener).events]
+    note("four commits")
+    made = [
+        Replace.model_validate_json(e.data) for e in await heard(listener, "listener", 4, trace)
+    ]
     a1, *missed = made
+    note("listener done")
     bob = opening(streams, settled, events=3)  # more than comes: the stream ends after a1
     await listening(hub, settled.tenant_iri)
+    note("bob listening")
     hub.offer(settled.tenant_iri, a1)
     await drained(hub, settled.tenant_iri)  # the stream took a1 first
+    note("a1 drained")
     for activity in missed:  # in a row: the stream has not read, the queue of two fills
         hub.offer(settled.tenant_iri, activity)
-    assert [e.id for e in (await bob).events] == [a1.id], "it got a1, then the stream ended"
-    again = opening(streams, settled, events=3, **{"Last-Event-ID": a1.id})
-    assert [e.id for e in (await again).events] == [a.id for a in missed], (
-        "a resume gets every missed activity in order"
+    note("missed offered")
+    assert [e.id for e in await heard(bob, "bob", 1, trace)] == [a1.id], (
+        f"it got a1, then the stream ended; trace: {trace}"
     )
+    note("bob done")
+    again = opening(streams, settled, events=3, **{"Last-Event-ID": a1.id})
+    note("again opened")
+    assert [e.id for e in await heard(again, "again", len(missed), trace)] == [
+        a.id for a in missed
+    ], f"a resume gets every missed activity in order; trace: {trace}"
 
 
 async def test_a_stream_ends_after_its_lifetime_and_a_resume_gets_what_came_after(
