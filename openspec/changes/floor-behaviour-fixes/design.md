@@ -38,7 +38,15 @@ PD-n are planning decisions taken here; each cites the DEC it implements.
   only for a module whose package is in `toolkit_packages`, and fails when the module's name is not
   in the set. `steps._generated_by(run)` builds it from `read_targets(run.base / PYPROJECT)`,
   memoised per package within one call of `_hard_problems` (a dict local to the call). On an
-  application's run `toolkit_packages` is empty, so `generated_by` is never called.
+  application's run `toolkit_packages` is empty, so `generated_by` is never called. The new
+  parameter breaks the one direct call outside `steps.py`,
+  `tests/generator/unit/test_ext_pydantic_split.py:992`
+  (`python_package_problems(view, beside, ROOT_PACKAGE, ())`): it passes a `generated_by` that
+  fails the test if called (a consumer's run never asks). The new failure text is
+  `<module> names python_package <package>, whose target <root file name> does not generate it`.
+  `rp_access` has its own target, so a mismatch naming `rp_access` is reported today already: the
+  red test asserts that exact text (`rp_access names python_package <files package>, whose target
+  rp_files.yaml does not generate it`), never only a line naming `rp_access`.
 - **PD-7 (DEC-5, DEC-6)** `_refusal_components` keeps its signature and uses
   `FASTAPI_COMPONENTS = ("HTTPValidationError", "ValidationError")`; the algorithm is below. The
   docs (`architecture/api.adoc:217`, `user-manual/access.adoc:337`) say: a clash with a toolkit or
@@ -64,8 +72,17 @@ PD-n are planning decisions taken here; each cites the DEC it implements.
 - **PD-11 (#459 S-6)** A test rule `always_held` in `tests/toy_service.py` refuses every write
   with `HeldKeyProblem` at 409; registered for `Author`, a replace of a stored author through the
   generic route answers 409 and conforms to the widened document.
-- **PD-12 (DEC-7)** `GuardContext` gains `rely_on_absent: Callable[[str, Sequence[tuple[URIRef,
-  Node]]], None]`, `(class IRI, statements)`: the commit fails if, when its request starts, an
+- **PD-12 (DEC-7)** `GuardContext` (a frozen dataclass whose `removed` and `read_cache` have
+  defaults) gains, as its last field after `read_cache`, `rely_on_absent: Callable[[str,
+  Sequence[tuple[URIRef, Node]]], None] = _no_absence_guard` (a module-level no-op), so the four
+  direct constructions, all by keyword, keep working unchanged:
+  `tests/unit/collaboration/test_aggregate_validators.py:483`,
+  `tests/unit/testkit/test_reader_conformance.py:92`,
+  `tests/unit/collaboration/test_write_guards.py:190`,
+  `tests/unit/collaboration/test_find_adversarial.py:103`. (Placed after `rely_on` without a
+  default it would fail at import; with no default at the end it would break those four.) The
+  default is safe only because `Transaction._context` always passes its own: a unit test asserts
+  that it does. The call is `(class IRI, statements)`: the commit fails if, when its request starts, an
   aggregate graph other than those the transaction writes holds a root typed with that class
   stating every `(predicate, object)`. `Transaction` keeps them in `self._absences` and renders
   them at commit, like `_late_part_guards`, with the transaction's written graphs (every graph in
@@ -91,15 +108,20 @@ PD-n are planning decisions taken here; each cites the DEC it implements.
   per nested collection) and raises `StoredDataInvalid(f"the collection {collection} names a
   nested collection of another member class")` before the transaction opens. The nested
   collection is not named: the caller may not read it.
-- **PD-15 (DEC-8, T-6)** `_walk_from` is breadth first: a `collections.deque` of `(node, origin,
-  depth)`, `popleft`, the same `reached` set; the first time `root` is met is on a shortest way.
+- **PD-15 (DEC-8, T-6)** `_walk_from` is one multi-source breadth-first walk: a single
+  `collections.deque` seeded with `(m, m, 0)` for every `new` member `m`, in order, then
+  `popleft` and the one shared `reached` set. A walk per start would still return the first
+  start's way, not the shortest over all starts; with one queue, the first time `root` is met is on
+  a shortest way from any new member, and `origin` names the member that way starts from.
   The 100 000-deep chain tests stay green (iterative, no recursion).
 - **PD-16 (DEC-9)** `EventHub.followers(tenant) -> int` returns `len(self._queues.get(tenant,
   ()))`; `EventHub.backlog(tenant) -> int` returns `sum(q.qsize() for q in
   self._queues.get(tenant, ()))`. Neither inserts into the `defaultdict` (use `.get`).
   `tests/events_follow.py`: `listening(hub, tenant, n=1)` and `drained(hub, tenant)` wait with
-  `wait_until_async(..., timeout=TIMEOUT, poll_seconds=0.001)` on those reads; every caller passes
-  the tenant (`scene.tenant_iri`). `test_open_event_stream.py:41`, `test_event_stream.py:107,369`,
+  `wait_until_async(..., timeout=TIMEOUT, poll_seconds=0.001)` on those reads; every caller of
+  `listening`/`drained` (found by grep: about twenty today, in `tests/unit/api/test_events_route.py`,
+  `tests/unit/api/test_service_view_guard.py`, the other `tests/unit/api` files and the feature
+  steps) passes the tenant (`scene.tenant_iri`). `test_open_event_stream.py:41`, `test_event_stream.py:107,369`,
   `test_event_hub.py:96,109` move to the public reads. `test_events_route.py:166` builds its hub as
   the first TC-36 test does (`EventHub(events=EventSettings(hub_queue_size=2))` set on the kit).
   The private `_max_queue` read in `test_toolkit_wiring_adversarial.py:44` stays: it checks the
@@ -148,15 +170,16 @@ is refused with `InvalidBody` (today's message). In the other order T2 conflicts
 stored P does not fail the guard, and the overlay already sees P without S.
 
 **#271, the investigation (task 2.6)**, by `superpowers:systematic-debugging`:
-1. Reproduce: 50 runs of the test under load: the lead runs, in the background, a shell loop of
-   50 `uv run pytest tests/unit/api/test_events_route.py tests/unit/events -n 8` (xdist on,
-   `pytest-randomly` left on, so random order), while one other unit lane runs beside it for
-   load; the exact command and the machine's load are recorded in
-   `evidence/tc36-debugging.md`. Record the failure rate before any change. (The loop is the
-   lead's: a builder never runs a full lane.)
-2. Discriminate: give each of the three streams of the test its own failure message (wrap each
-   `await` in a check that names `listener`, `bob` or `again`), and log `followers`/`backlog` at
-   each step. Re-run until a failure names the stream.
+1. Discriminate first: give each of the three streams of the test its own failure message (wrap
+   each `await` in a check that names `listener`, `bob` or `again`), and log `followers`/`backlog`
+   at each step, so any failure of step 2 names its stream.
+2. Reproduce, bounded: the lead runs `make test-unit` in the background for the whole loop
+   (restarted whenever it ends before the loop does; the one sanctioned load: never `make test`,
+   `make test-fast`, `make check-all` or `pytest --testmon`), and beside it a shell loop of
+   `uv run pytest tests/unit/api/test_events_route.py -n 8` (xdist on, `pytest-randomly` on, so
+   random order). Stop at the first of: 200 runs, 2 hours, or enough failures to name a stream.
+   The command, the run count, the failures and the rate go in `evidence/tc36-debugging.md`.
+   **If nothing fails by the cap**, stop the loop and go to step 3b: record "not reproduced".
 3. Hypotheses, one at a time, each with the evidence that confirms or refutes it:
    - H1: `listening` counts every follower of every tenant, so it can pass on a follower that is
      not `bob` (a stream still leaving); `a1` then goes nowhere and `bob` gets `0 of 3`.
@@ -167,13 +190,24 @@ stored P does not fail the guard, and the overlay already sees P without S.
      live events that never come. Evidence: the failure names `again`.
    - H4: the listener's own queue (size 2) fills under load, so `a1, *missed` is short and a
      later stream waits for events that never come. Evidence: the listener got fewer than 4.
+   3a. With failures: the stream named picks the hypothesis to test first; confirm or refute
+   each with its evidence, one at a time.
+   3b. Not reproduced: write one deterministic test per testable hypothesis that forces its
+   state, no sleeps: H1, a second follower of the tenant kept subscribed while `bob` opens (the
+   test asserts `bob` still gets `a1`); H4, the listener's queue filled before it reads (the test
+   asserts the outcome the test then relies on). Fix what a test shows; if none fails, record "not
+   reproduced" and leave #271 open with that evidence.
 4. Fix at the cause in the test (for H1: wait until `followers(t) == 0` before a stream opens,
    then until `followers(t) == 1`; not `>= before + 1`, which a stale stream leaving while the new
    one joins keeps at `before` for ever, attack A-10); if the cause is in the hub, the route or
    `relayed_since`, stop and record a new PD in this file before changing product code (the
    rabbit-hole of the proposal).
-5. Accept: 50 consecutive runs pass under the same load; the evidence file holds the before and
-   after rates and the confirmed hypothesis.
+5. Accept: the deterministic tests of 3b pass (they are kept); and, after the fix, a loop under
+   the same load passes `N` consecutive runs, `N = max(50, ceil(3 / rate))`, `rate` the failure
+   rate measured in step 2 (with no failure measured, `N = 50` after the 3b tests). The evidence
+   file holds the before and after counts and the hypothesis confirmed or "not reproduced".
+   Builder acceptance for a fix in the test: `uv run pytest tests/unit/api/test_events_route.py`
+   and `make test-changed check-quality`; the loop is the lead's.
 
 ### Anti-patterns
 
@@ -209,7 +243,8 @@ stored P does not fail the guard, and the overlay already sees P without S.
 | `followers`/`backlog` of an unknown tenant | `.get` | 0, no key inserted |
 | A holder whose `nests` is stored in another lexical form than `Literal(True)` | not matched | the mapper writes `Literal(True)`, the form `_skeleton`'s `graphs_with` already relies on; a raw write is out of contract |
 | A toolkit module that passed E-2 only because it was weak | `make check-generated` in task 1.4 | RISK-8 |
-| TC-36 still flaky after the fix | the 50-run loop | the task is not done; next hypothesis |
+| TC-36 still flaky after the fix | the `N`-run loop (step 5) | the task is not done; the next hypothesis, within the step-2 cap |
+| TC-36 not reproduced in 200 runs or 2 hours | step 2's cap | the deterministic tests of step 3b; "not reproduced" recorded |
 
 ## Risks / Trade-offs
 
@@ -271,7 +306,8 @@ Each line: spec or feature scenario → test (tier, file) → what fails first.
 
 **Tests moved or rewritten** (each stays in its lane, `make test-fast`/`make check-all` unit lane
 unless stated): the three xfail tests (unit, now proving the fix, not the defect);
-`tests/events_follow.py` helpers and their six callers (unit and feature lanes: still prove the
+`tests/events_follow.py` helpers and every caller of `listening`/`drained` (grep) (unit and
+feature lanes: still prove the
 same event outcomes, now waiting on the tenant's own follower); `test_events_route.py` TC-36 (unit
 lane: still proves a full queue ends the stream and a resume gets every missed activity once);
 `test_event_hub.py:96,109`, `test_event_stream.py:107,369`, `test_open_event_stream.py:41` (unit:

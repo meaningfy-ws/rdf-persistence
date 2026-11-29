@@ -26,11 +26,14 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
   matches (one module).
 - [ ] 1.4 192-a (PD-6). Layer: generator checks and `steps.py`. Unit first in
   `tests/generator/unit/test_python_package_rule.py`: spec scenario "a package whose target does
-  not generate the module" (`rp_access` naming `FILES_PACKAGE`: fails today by passing); the
+  not generate the module" (`rp_access` naming `FILES_PACKAGE`), asserting the exact text
+  `rp_access names python_package <FILES_PACKAGE>, whose target rp_files.yaml does not generate it`
+  (a mismatch naming `rp_access` is reported today, so only the exact text is red); the
   existing "naming another toolkit target's package passes" test kept as the positive case; and a
   unit test of `python_package_problems` with a stub `generated_by` that records its calls: it is
-  called once per named package, never on an application's run. Then the check and
-  `steps._generated_by`. Lead: time `make generate` before and after (RISK-3), in the PR. Accept:
+  called once per named package, never on an application's run; the existing call at
+  `tests/generator/unit/test_ext_pydantic_split.py:992` gains a `generated_by` that fails if
+  called. Then the check and `steps._generated_by`. Lead: time `make generate` before and after (RISK-3), in the PR. Accept:
   the tests pass; `make check-generated` clean (the toolkit's own targets all pass E-2).
 - [ ] 1.5 W-1, W-2 (PD-7). Layer: api/entrypoints. Unit first in `tests/unit/api/test_openapi.py`:
   the five new rp-service-api scenarios (equal `Status` starts and is listed once; different
@@ -64,27 +67,42 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
   fragment, rendering at commit), collaboration/services (`_check_held_member_class`). Unit first
   in `tests/unit/persistence/` (a new `test_session_absence_guard.py`): the guard fails a commit on
   a stored graph that matches, passes when none matches, passes when the matching graph is one the
-  transaction writes, and two absence guards in one commit do not join. Then the collection
+  transaction writes, and two absence guards in one commit do not join; and
+  `Transaction._context` passes its own `rely_on_absent`, not the default. `rely_on_absent` is
+  `GuardContext`'s last field, with a no-op default (PD-12), so the four direct constructions
+  stay unchanged and must pass as they are:
+  `tests/unit/collaboration/test_aggregate_validators.py:483`,
+  `tests/unit/testkit/test_reader_conformance.py:92`,
+  `tests/unit/collaboration/test_write_guards.py:190`,
+  `tests/unit/collaboration/test_find_adversarial.py:103`. Then the collection
   scenarios in `test_collaboration_nesting_adversarial.py` with two transactions read before
   either commits: "a member-class change races a new holder" (`Conflict`, no IRI of P in the text),
-  "with no holder", "in the transaction that frees it". Then the code. Accept: the unit tests pass
-  on the fakes.
+  "with no holder", "in the transaction that frees it". Then the code. Docs:
+  `architecture/data-flows.adoc` at lines 565 and 682 (they describe `GuardContext`) name the
+  absence guard. Accept: the unit tests and the four constructions above pass on the fakes;
+  `make check-docs` passes.
 - [ ] 2.4 235-k on Fuseki, after 2.3. `tests/integration/store/test_collaboration.py`: the race
   scenario on the real store. Accept: `make test-containers` passes it (the lead runs it).
 - [ ] 2.5 214-f (PD-16, PD-18). Layers: events/services, tests, docs. Unit first in
   `tests/unit/events/test_event_hub.py`: the four rp-events scenarios. Then `followers` and
-  `backlog`; then `tests/events_follow.py`'s `listening`/`drained` on them, every caller passing
-  the tenant, and the five other private reads moved (PD-16). Docs: `user-manual/test.adoc`
+  `backlog`; then `tests/events_follow.py`'s `listening`/`drained` on them, every caller of
+  `listening`/`drained` (grep `listening(\|drained(` under `tests/`) passing the tenant, and the
+  five other private reads moved (PD-16). Docs: `user-manual/test.adoc`
   "Hear a commit" per PD-18; `howto/reference-collections.adoc` gains the member-class race line
   and "k counts the shortest way back". Accept: the four tests pass;
   `grep -rn "_queues\|_max_queue =" tests` finds only `test_toolkit_wiring_adversarial.py:44`;
   every events test passes; `make check-docs` passes.
 - [ ] 2.6 #271 (PD-17, DEC-10), after 2.5. Lead-driven, by `superpowers:systematic-debugging`:
-  step 1 (reproduce, failure rate) and step 2 (each stream named in its failure) of design.md's
-  investigation, then H1 to H4 one at a time; the confirmed one and the fix go in
-  `evidence/tc36-debugging.md`. A builder may write the fix in the test once the cause is named.
-  Accept: 50 consecutive runs under load pass; the test reads no private hub state; if the cause
-  is in product code, a new PD is recorded here before the fix (RISK-7).
+  design.md's investigation: step 1 (each stream named in its failure), step 2 (the bounded
+  loop: `make test-unit` in the background as the load, at most 200 runs or 2 hours), then 3a (the
+  hypotheses, one at a time) or, if nothing failed, 3b (one deterministic test per hypothesis:
+  H1 a second follower kept subscribed while `bob` opens, H4 the listener's queue filled; fix what
+  they show; else record "not reproduced"). Everything goes in `evidence/tc36-debugging.md`. A
+  builder writes the step-1 messages, the 3b tests and a fix in the test; builder acceptance:
+  `uv run pytest tests/unit/api/test_events_route.py` and `make test-changed check-quality`.
+  Accept (lead): the 3b tests pass and are kept; `N = max(50, ceil(3 / rate))` consecutive runs
+  pass under the same load after the fix; the test reads no private hub state; if the cause is in
+  product code, a new PD is recorded in design.md before the fix (RISK-7).
 - [ ] 2.7 Feature, after 2.3 and 1.5: copy `features/floor_behaviour_fixes.feature` verbatim to
   `tests/feature/floor_behaviour_fixes.feature`, steps in
   `tests/feature/test_floor_behaviour_fixes.py`. Accept: every scenario passes and names its spec
@@ -103,4 +121,4 @@ merges). 2.1 and 2.2 before 2.3 (same file); 2.5 before 2.6.
 ## Verification
 
 `openspec validate floor-behaviour-fixes --strict`; per stage `make check-all` (and
-`make test-containers` in stage 2); TC-36's 50-run loop; the clarity gate in `evidence/clarity-gate.md`.
+`make test-containers` in stage 2); TC-36's bounded loop and its `N`-run acceptance (task 2.6); the clarity gate in `evidence/clarity-gate.md`.

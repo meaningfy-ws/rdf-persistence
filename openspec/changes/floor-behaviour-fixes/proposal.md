@@ -73,8 +73,10 @@ evidence is the question named in `inputs/qa.md`; revisit at sign-off.
   public reads; no new testkit waiter: `wait_until_async` polls them (Q2.3). — rejected: a testkit
   `until_following` (a second waiting contract, and it would still need the reads).
 - **DEC-10**: #271 is debugged before it is fixed (systematic debugging: reproduce, discriminate,
-  one hypothesis at a time); its acceptance is 50 passing runs under load, xdist on, random order
-  on (Q2.4). — rejected: a longer timeout or a flaky marker.
+  one hypothesis at a time), bounded at 200 runs or 2 hours under `make test-unit` as the load,
+  with one deterministic test per hypothesis if it does not reproduce; its acceptance is those
+  tests plus `max(50, ceil(3 / measured failure rate))` passing runs, xdist on, random order on
+  (Q2.4; the bound and the count from the clarity gate's run 1, 2026-11-29). — rejected: a longer timeout or a flaky marker.
 
 ## Rabbit-holes
 
@@ -119,7 +121,8 @@ evidence is the question named in `inputs/qa.md`; revisit at sign-off.
 - `EventHub.followers`, `EventHub.backlog`; `tests/events_follow.py` and every test reading
   `hub._queues` or writing `hub._max_queue` move to public API; the how-to's fixture becomes code
   (214-f); TC-36 fixed at its cause (#271).
-- Docs: `architecture/api.adoc`, `user-manual/access.adoc`, `user-manual/test.adoc`,
+- Docs: `architecture/api.adoc`, `architecture/data-flows.adoc` (`GuardContext`),
+  `user-manual/access.adoc`, `user-manual/test.adoc`,
   `howto/reference-collections.adoc` (if it states the race), CHANGELOG.
 
 ## Capabilities
