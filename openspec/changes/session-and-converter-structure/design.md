@@ -287,3 +287,12 @@ The bet holds; no re-shape.
   else), and `gone_whole` does not (its whole is gone by version, so no query is sent, as PD-2
   says). The lead refreshed `veiled_in_use` in task 1.4's commit after reading its diff. Under
   the floor: the two builders' tests in `test_dependence.py` were written after the functions.
+- <a id="d-12"></a>**D-12 Stage 1 review (one L2+L3 pass, P-0005).** No Critical finding, so no
+  fix pass. Under the floor, carried to the end-of-epic full review (task 2.6):
+  W1 `dependence.no_late_part_ask` has no caller since PD-2 (PD-2 kept it; only `whole_ask`'s
+  reason holds); W2 `test_dependence.py:198` has no negative case for the `rp:version` condition
+  of `holding_wholes_query`; S3 the builder test re-checks query text the S1 golden pins; S4 the
+  gone-whole order "first by whole IRI" is not pinned with two wholes; S5 `dependence_links`
+  reads `RP_DEPENDENT_ON` directly beside `own_pointer`; S6 `Cascade`'s three store callables
+  could be one `Protocol`. Noted for L4: `pointer_of` names two different functions
+  (`dependence` and `schema_structure`).

@@ -8,7 +8,7 @@ purpose and refreshes S1's two diagnosis goldens in its own commit.
 
 ## 0. Before stage 1 (lead)
 
-- [ ] 0.1 Confirm `generic-api-collection-routes`, `floor-behaviour-fixes` and
+- [x] 0.1 Confirm `generic-api-collection-routes`, `floor-behaviour-fixes` and
   `assignee-release-hardening` are merged into `develop` (DEC-9); branch off the fresh `develop`;
   `make reindex`, GitNexus impact on `Transaction`, `Session.__init__`, `is_whole`; a HIGH or
   CRITICAL impact goes to the developer. Reconcile `design.md#pd-1`'s table with the
@@ -16,30 +16,30 @@ purpose and refreshes S1's two diagnosis goldens in its own commit.
 
 ## 1. Stage 1: the transaction's dependence code and the one rule (one PR)
 
-- [ ] 1.1 Characterisation of the commit requests (`design.md#pd-10`, S1). Layer: tests. Files:
+- [x] 1.1 Characterisation of the commit requests (`design.md#pd-10`, S1). Layer: tests. Files:
   `tests/unit/persistence/test_session_cascade_requests.py`,
   `tests/unit/persistence/fixtures/cascade_requests/*.txt`. Record with `RP_REFRESH_GOLDEN=1 uv run
   pytest <file>`, then run plain under two `PYTHONHASHSEED` values: green (a case that differs
   goes to the lead, `design.md` error matrix). Commit alone. Acceptance: seven goldens, a plain run
   writes nothing.
-- [ ] 1.2 Batch rows (S3, S4; `specs/rp-aggregate-store/spec.md`). Layer: tests (feature). Files:
+- [x] 1.2 Batch rows (S3, S4; `specs/rp-aggregate-store/spec.md`). Layer: tests (feature). Files:
   `tests/feature/dependent_aggregates.feature` (the two scenarios of
   `features/dependent_cascade_batches.feature`), `tests/feature/test_dependent_aggregates.py`
   (steps over a session on the fake store and a `UnitOfWork` with the library fixture's audits).
   Acceptance: both green on today's code (they characterise; a red one is a bug for the lead).
-- [ ] 1.3 `Cascade` (`design.md#pd-1`), after 1.1. Layer: services. Files:
+- [x] 1.3 `Cascade` (`design.md#pd-1`), after 1.1. Layer: services. Files:
   `persistence/services/cascade.py` (new), `persistence/services/session.py` (D-1: `_absence_guards` stays). First: a unit test
   `tests/unit/persistence/test_cascade.py` for `note_part`, `named` and `veiled` (positive and
   negative each), red until the module exists. Acceptance: S1 goldens unchanged; every
   `test_session_dependent_*` test green unedited; `make check-architecture` green.
-- [ ] 1.4 One query per diagnosis (`design.md#pd-2`, S2), after 1.3. Layer: services. Files:
+- [x] 1.4 One query per diagnosis (`design.md#pd-2`, S2), after 1.3. Layer: services. Files:
   `persistence/services/dependence.py`, `persistence/services/cascade.py`,
   `tests/unit/persistence/test_dependence.py` (the two builders),
   `tests/unit/persistence/test_session_dependent_diagnosis.py` (query count over three late-part
   roots; the named root; a gone-by-version whole sends no query). Acceptance: S2 green; only the
   diagnosis goldens of S1 change, refreshed in this commit and named in its body; the lead runs
   `make test-containers` (RISK-3).
-- [ ] 1.5 Rename `dependents` (`design.md#pd-3`). Layer: services, tenancy, testkit, entrypoints.
+- [x] 1.5 Rename `dependents` (`design.md#pd-3`). Layer: services, tenancy, testkit, entrypoints.
   Files: `referrers.py`, `session.py`, `discussion.py`, `tenancy.py`, `fakes.py`, `kit.py`, the 15
   test files (D-3), `CHANGELOG.md`, `architecture/index.adoc`, `architecture/data-flows.adoc`. First: a
   test that `open_session(..., dependents=())` raises `TypeError` and `dependent_records=()` opens.
@@ -47,13 +47,13 @@ purpose and refreshes S1's two diagnosis goldens in its own commit.
   `referrers.py`'s `fill(…, dependents=…)` in `referrers_pattern`, which fills the `$dependents`
   placeholder PD-3 keeps; `uv run pytest --collect-only tests/perf/store/test_dependents_cost.py`
   collects (no stage gate runs the perf lane).
-- [ ] 1.6 One rule, one home (`design.md#pd-4`, S5). Layer: schema services, generator, API
+- [x] 1.6 One rule, one home (`design.md#pd-4`, S5). Layer: schema services, generator, API
   entrypoints. Files: `schema/services/schema_structure.py`,
   `rdf_persistence_generation/checks/dependence.py`, `api/entrypoints/{kit,openapi,router}.py`,
   `tests/unit/schema/test_schema_structure_dependence.py`. First: the helper tests (S5).
   Acceptance: `test_dependence_check.py` green unedited but for imports; the served OpenAPI
   golden unchanged; `make check-architecture` green (`library-never-imports-the-generator`).
-- [ ] 1.7 Stage close (lead): `make check-all`, `make test-containers`, review set, PR.
+- [x] 1.7 Stage close (lead): `make check-all`, `make test-containers`, review set, PR.
 
 ## 2. Stage 2: the converter (one PR)
 
@@ -80,11 +80,13 @@ purpose and refreshes S1's two diagnosis goldens in its own commit.
   `is_part_end` (positive and negative each). Acceptance: S6 and `test_uml_own_graph_generated.py`
   green.
 - [ ] 2.6 Stage close (lead): comment on #343 with DEC-8's list of what stays open and why;
-  `make check-all`; review set; PR.
+  `make check-all`; review set; PR. The full review also judges stage 1's findings under the
+  floor (`design.md#d-12`: W1 the dead `no_late_part_ask`, W2 the missing `rp:version` negative
+  case, and the `pointer_of` name clash), since they were left unfixed in stage 1.
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 1.1 ∥ 1.2 · [ ] 1.3 · [ ] 1.4 ∥ 1.6 · [ ] 1.5 · [ ] 1.7 · [ ] 2.1 ∥ 2.2 ·
+- [x] 0.1 · [x] 1.1 ∥ 1.2 · [x] 1.3 ∥ 1.6 (D-7) · [x] 1.4 ∥ 1.5 (D-10) · [x] 1.7 · [ ] 2.1 ∥ 2.2 ·
   [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6
 
 ## Verification
