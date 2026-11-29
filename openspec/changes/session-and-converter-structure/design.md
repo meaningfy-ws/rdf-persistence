@@ -257,3 +257,23 @@ The bet holds; no re-shape.
   (2 direct). The HIGH is the classes' fan-in: stage 1 keeps every public signature but the
   BREAKING rename of PD-3. The developer chose to proceed as planned: characterisation first,
   `make check-all` and `make test-containers` before the PR, the default review set.
+- <a id="d-7"></a>**D-7 Task 1.6 runs beside 1.3.** The roadmap puts 1.6 after 1.3, but they share
+  no file (1.3: `session.py`, `cascade.py`; 1.6: `schema_structure.py`, the generator's
+  `checks/dependence.py`, `api/entrypoints/{kit,openapi,router}.py`), and 1.6 edits a generator
+  input, so it runs in its own worktree (`.worktrees/session-and-converter-structure-1.6`, from
+  1d8e4463) with `make generate` there; the lead brings its commit onto the branch after 1.3.
+- <a id="d-8"></a>**D-8 How 1.3 adapted PD-1.** `Cascade.check_wholes(removed, collected, first)`
+  returns its guards and `Transaction` appends them (index `first + i`, `first` read after
+  `expand`, as before); a whole refused partway no longer leaves the earlier guards in
+  `_guards`, which no one reads since the commit raises. `Transaction._rows` wraps
+  `store.query` and keeps the `ResultRow`s (PD-1's `query`). `whole_graphs()` returns a list;
+  `_versions_found` keeps its insertion order. PD-1's `max_roots` parameter is `root_limit`:
+  `max_roots` is on the package's removed-keyword list (`test_removed_keywords_adversarial.py`);
+  `cascade` joins the persistence services' `created` row of `tests/unit/layout_table.py`
+  (lead-fixed after the task gate). Under the floor: `test_cascade.py` was written
+  after the module, so it was never seen red (the S1 goldens and the unedited session tests are
+  the move's proof).
+- <a id="d-9"></a>**D-9 The worktree's extras.** The change worktree's `.venv` was first created
+  by a bare `uv run` without extras, so 1.3's task gate failed 240 generator, API and settings
+  tests on imports. The lead ran `make install` (`uv sync --all-extras`), re-ran 1.3's gate and
+  re-seeded. A builder's own worktree runs `make install` before its first test.
