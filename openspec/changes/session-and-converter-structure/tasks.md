@@ -79,7 +79,7 @@ purpose and refreshes S1's two diagnosis goldens in its own commit.
   `uml/classes.py`, `uml/convert.py`, `uml/context.py`. First: unit tests of `is_whole_end` and
   `is_part_end` (positive and negative each). Acceptance: S6 and `test_uml_own_graph_generated.py`
   green.
-- [ ] 2.6 Stage close (lead): comment on #343 with DEC-8's list of what stays open and why;
+- [x] 2.6 Stage close (lead): comment on #343 with DEC-8's list of what stays open and why;
   `make check-all`; review set; PR. The full review also judges stage 1's findings under the
   floor (`design.md#d-12`: W1 the dead `no_late_part_ask`, W2 the missing `rp:version` negative
   case, and the `pointer_of` name clash), since they were left unfixed in stage 1.
@@ -87,7 +87,7 @@ purpose and refreshes S1's two diagnosis goldens in its own commit.
 ## Roadmap
 
 - [x] 0.1 · [x] 1.1 ∥ 1.2 · [x] 1.3 ∥ 1.6 (D-7) · [x] 1.4 ∥ 1.5 (D-10) · [x] 1.7 · [x] 2.1 ∥ 2.2 ·
-  [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 2.6
+  [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
 
 ## Verification
 

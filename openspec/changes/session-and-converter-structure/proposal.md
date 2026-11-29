@@ -170,6 +170,7 @@ goldens, `late_part` and `veiled_in_use` change in their diagnosis query only, a
 | `Usage.order` as a named tuple (DEC-6, PD-8) | **not delivered**: the model guard refuses a hand-written `NamedTuple`; a LinkML class would not sort as a tuple (D-14). Left to #343's `Usage` decision | — |
 | Pointers returned, not written into `Context` (DEC-6, DEC-8, PD-7) | delivered; `LinkSlots` is a slotted class (D-15, D-16) | stage 2 PR |
 | `_adopt` order pinned (PD-9) | delivered | stage 2 PR |
+| End-of-epic review fixes F-1 to F-9 | delivered; the rest listed under the floor (D-17) | stage 2 PR |
 | #343, the rest (DEC-8) | stays open, with the reason commented on the issue | — |
 
-Delivery decisions D-1 to D-16 in [`design.md`](design.md).
+Delivery decisions D-1 to D-17 in [`design.md`](design.md).
