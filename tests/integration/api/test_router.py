@@ -8,9 +8,12 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from rdflib import Graph
+from rdflib.compare import isomorphic
 
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    InUseProblem,
     MemberPage,
     ReferrerPage,
 )
@@ -290,3 +293,44 @@ async def test_referrers_hide_what_the_reader_may_not_read_and_count_it(
     )
     assert (page.total, page.hidden_count) == (2, 1), "the hidden book is counted"
     assert iris["b2"] not in response.text, "the hidden book's IRI is nowhere in the answer"
+
+
+async def test_a_cascade_refused_in_use_leaves_the_shelf_the_author_and_the_book_as_they_were(
+    toy, client
+) -> None:  # PD-7, D-6
+    scene = await Scene.set_up(toy, client)
+    headers = scene.headers("ada")
+
+    async def post(path: str, body: dict) -> str:
+        made = await client.post(f"{scene.tenant}/{path}", json=body, headers=headers)
+        assert made.status_code == 201, made.text
+        return str(made.json()["id"])
+
+    async def stored(*iris: str) -> dict[str, Graph]:
+        async with scene.service.kit.session(scene.tenant_iri, principal_of("ada")) as session:
+            return {
+                head.head_iri: (await session.get_graph(head.head_iri))[0]
+                for head in await session.heads(list(iris))
+            }
+
+    a1 = await post("authors", {"label": "Herbert", "description": "An author."})
+    s2 = await post(
+        "shelves",
+        {"label": "Shelf", "description": "A shelf.", "member_class": "Author", "has_part": [a1]},
+    )
+    b9 = await post("books", {**DUNE_BODY, "written_by": a1})
+    before = await stored(s2, a1, b9)
+    shelf_url = f"{scene.tenant}/shelves/{s2.rsplit('/', 1)[1]}"
+    version = (await client.get(shelf_url, headers=headers)).headers["etag"]
+
+    answer = await client.delete(
+        f"{shelf_url}?cascade=members", headers={**headers, "If-Match": version}
+    )
+
+    assert answer.status_code == 409, answer.text
+    problem = InUseProblem.model_validate(answer.json())
+    assert problem.type.endswith("problems/in-use"), f"the problem type: {problem.type}"
+    assert [r.referrer for r in problem.referrers or []] == [b9], "the outside book is named"
+    after = await stored(s2, a1, b9)
+    assert after.keys() == before.keys() == {s2, a1, b9}, "the three aggregates are still stored"
+    assert all(isomorphic(before[iri], after[iri]) for iri in before), "none of them changed"
