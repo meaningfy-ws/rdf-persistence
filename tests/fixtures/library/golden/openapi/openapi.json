@@ -15666,6 +15666,10 @@
         },
         "additionalProperties": false,
         "type": "object",
+        "required": [
+          "limit",
+          "offset"
+        ],
         "title": "ListRequest",
         "description": "The query of a listing, as the caller sent it: the filters, the position and size of the page and the key to sort by."
       },
