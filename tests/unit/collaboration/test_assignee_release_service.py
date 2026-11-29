@@ -209,6 +209,28 @@ async def test_a_conflict_is_retried_once_and_a_second_one_leaves_the_root(
         assert all(r.exc_info is None for r in records), "no traceback on the record of one root"
 
 
+async def test_a_retry_that_finds_nothing_to_release_stores_no_record_and_warns_nothing(
+    store, world, caplog
+):  # error matrix: two grant changes release the same root at once
+    async with tenant(store, world) as session:
+        await seeded(world, session, B1)
+        rival = releaser(world, session)
+        before = len(await rival.assignments(B1))
+
+        async def the_other_release() -> None:
+            async with tenant(store, world) as other:
+                await releaser(world, other).release_unreadable()
+
+        store.after_read(B1, the_other_release)
+
+        with caplog.at_level(logging.WARNING):
+            await rival.release_unreadable()
+
+        assert await assignees_of(session, B1) == frozenset({P2}), "released once"
+        assert len(await rival.assignments(B1)) == before + 1, "one record, the other release's"
+        assert warned(caplog) == [], "no WARNING for a race that was won by the other"
+
+
 # -- T3: what leaves a root, what skips it, what stops the release -----------------------------------
 
 
@@ -283,6 +305,68 @@ async def test_a_root_the_validator_refuses_is_left_and_the_next_is_released(
         span = release_span(spans)
         assert span.status.status_code == StatusCode.ERROR, "the span ends in error"
         assert span.attributes["error.type"] == spelling, "named for the first root left"
+
+
+FIRST, SECOND = "Alpha", "Beta"
+SECRET = "SECRET-TENANT-DATA"
+
+
+def refusing_by_label() -> tuple[AggregateValidators, list[bool]]:
+    """Validators that refuse FIRST with an ``InvalidBody`` and SECOND with a ``ValidationError``."""
+    on: list[bool] = []
+
+    def rule(old: Any, new: Any, who: Any, reader: AggregateReader) -> None:
+        if on and new.label == FIRST:
+            raise InvalidBody(f"the book {SECRET} may not be stored")
+        if on and new.label == SECOND:
+            raise a_validation_error()
+
+    return AggregateValidators(VIEW, {"Book": [rule]}, TOY_SCHEMA.parent), on
+
+
+async def test_two_refused_roots_are_both_left_and_the_span_names_the_first(
+    store, world, spans, caplog
+):  # T3, D-5: every root left is warned, the span's error.type is the first one's
+    validators, armed = refusing_by_label()
+    async with tenant(store, world, validators) as session:
+        await seeded(world, session, B1, B2, labels={B1: FIRST, B2: SECOND})
+        armed.append(True)
+
+        with caplog.at_level(logging.WARNING):
+            await releaser(world, session).release_unreadable()
+
+        assert await assignees_of(session, B1) == TWO, "the first stays as it was"
+        assert await assignees_of(session, B2) == TWO, "the second stays as it was"
+        records = warned(caplog)
+        assert [r.__dict__.get("rp.resource") for r in records] == [B1, B2], "both are named"
+        span = release_span(spans)
+        assert span.status.status_code == StatusCode.ERROR, "the span ends in error"
+        assert span.attributes["error.type"] == (
+            "rdf_persistence.core.domain.exceptions.InvalidBody"
+        ), "named for the first root left, not the last"
+
+
+async def test_the_warning_has_no_traceback_and_no_tenant_data(store, world, spans, caplog):
+    # rp-observability: a validator's text can quote tenant data; neither log nor span may carry it
+    validators, armed = refusing_by_label()
+    async with tenant(store, world, validators) as session:
+        await seeded(world, session, B1, labels={B1: FIRST})
+        armed.append(True)
+
+        with caplog.at_level(logging.WARNING):
+            await releaser(world, session).release_unreadable()
+
+        [record] = warned(caplog)
+        assert record.exc_info is None, "no exc_info"
+        assert record.exc_text is None, "no rendered traceback"
+        assert record.levelno == logging.WARNING, "a WARNING"
+        assert SECRET not in record.getMessage(), "the message is constant"
+        assert not any(SECRET in str(value) for value in record.__dict__.values()), (
+            "no field of the record carries the error's text"
+        )
+        span = release_span(spans)
+        assert SECRET not in str(dict(span.attributes or {})), "nor an attribute of the span"
+        assert SECRET not in str([dict(e.attributes or {}) for e in span.events]), "nor its events"
 
 
 async def test_a_key_conflict_leaves_the_root_without_a_retry(store, world, caplog):  # T3
