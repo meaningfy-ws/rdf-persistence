@@ -6,10 +6,8 @@ one transaction, whose activity is the ``Transition``. ``Transitions`` holds one
 ``Collaboration`` hands ``transition`` and ``transitions`` over to it.
 """
 
-from typing import cast
-
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, Graph, URIRef
+from rdflib import Graph, URIRef
 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.access import AccessRules
@@ -23,22 +21,25 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Workflow,
     WorkflowTransition,
 )
-from rdf_persistence.collaboration.services.aggregate_activities import activities_about
-from rdf_persistence.collaboration.services.discussion import mint_iri
-from rdf_persistence.collaboration.services.workflows import Workflows, current_state, state_iri
-from rdf_persistence.core.domain.exceptions import (
-    Conflict,
-    Forbidden,
-    InvalidBody,
-    NotFound,
-    StoredDataInvalid,
+from rdf_persistence.collaboration.services.aggregate_activities import (
+    activities_about,
+    activity_record,
 )
+from rdf_persistence.collaboration.services.discussion import mint_iri
+from rdf_persistence.collaboration.services.workflows import (
+    Workflows,
+    assignees_of,
+    current_state,
+    state_iri,
+    with_root_values,
+    workflow_of,
+)
+from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidBody, NotFound
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.core.services.yaml_files import SHOWN
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session, changed_text
-from rdf_persistence.provenance.services.provenance import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
 
 TRANSITION_CLASS = "Transition"
@@ -114,7 +115,7 @@ class Transitions:
         graph, _, held = await self._session.get_graph(iri)
         if held != if_version:  # the caller read an older state: say so before anything about it
             raise Conflict(changed_text(iri, held), iris=(iri,))
-        workflow = self._workflow_of(iri, graph)
+        workflow = workflow_of(self._workflows, iri, graph)
         current = current_state(workflow, iri, graph)
         edge = self._edge(workflow, iri, current, to)
         if edge.comment_required and comment is None:
@@ -142,18 +143,6 @@ class Transitions:
     def _require_module(self) -> None:
         if self._view.get_class(TRANSITION_CLASS) is None:
             raise LookupError("the schema does not import the module rp_workflow")
-
-    def _workflow_of(self, iri: str, graph: Graph) -> Workflow:
-        found = (
-            self._workflows.of_types(graph.objects(URIRef(iri), RDF.type))
-            if self._workflows is not None
-            else []
-        )
-        if not found:
-            raise InvalidBody(f"{iri} is not under a workflow")
-        if len(found) > 1:
-            raise StoredDataInvalid(f"{iri} has classes under more than one workflow")
-        return found[0]
 
     def _edge(self, workflow: Workflow, iri: str, current: str, to: str) -> WorkflowTransition:
         """The edge from ``current`` to the state ``to`` that the caller may take."""
@@ -188,23 +177,15 @@ class Transitions:
     ) -> str:
         entered = state_iri(workflow, edge.to_state)
         posted = self._mint(COMMENT) if comment else None
-        root = URIRef(iri)
-        released = (
-            sorted(str(p) for p in graph.objects(root, v.WORKFLOW_ASSIGNEES))
-            if edge.clears_assignees
-            else []
-        )
-        computed = {  # the slots the toolkit fills, over any a command carries (D-3)
-            "used_resource": iri,
-            "from_state_iri": current,
-            "to_state_iri": entered,
-            "transition_comment": posted,
-            "released_principals": released or None,
-        }
-        record = (
-            Transition(id=new_activity_id(), **computed)
-            if command is None
-            else command.replaced(**computed)
+        released = sorted(assignees_of(graph, iri)) if edge.clears_assignees else []
+        record = activity_record(  # the slots the toolkit fills, over any a command carries (D-3)
+            Transition,
+            command,
+            used_resource=iri,
+            from_state_iri=current,
+            to_state_iri=entered,
+            transition_comment=posted,
+            released_principals=released or None,
         )
         models: list[Comment] = []
         if comment:
@@ -235,7 +216,7 @@ class Transitions:
 
 def _moved(iri: str, graph: Graph, entered: str, *, clear: bool = False) -> list[Triple]:
     """The stored triples with the state ``entered`` in place of the one held, and, with ``clear``, no assignee."""
-    root = URIRef(iri)
     dropped = {v.WORKFLOW_STATUS, v.WORKFLOW_ASSIGNEES} if clear else {v.WORKFLOW_STATUS}
-    kept = cast(list[Triple], [t for t in graph if not (t[0] == root and t[1] in dropped)])
-    return [*kept, (root, v.WORKFLOW_STATUS, URIRef(entered))]
+    return with_root_values(
+        graph, iri, dropped, [(URIRef(iri), v.WORKFLOW_STATUS, URIRef(entered))]
+    )

@@ -197,8 +197,6 @@ TO_STATE = predicate("to_state_iri")
 TRANSITION_COMMENT = predicate("transition_comment")
 # A change of the assignees is an activity too: the principals it added and removed (workflow-assignees DEC-8).
 ASSIGNMENT = class_iri("Assignment")
-ASSIGNED_PRINCIPALS = predicate("assigned_principals")
-RELEASED_PRINCIPALS = predicate("released_principals")
 
 # Posting a comment, replying to one and deleting a file are activities too (message-bus PD-18, PD-19).
 POST_COMMENT = class_iri("PostComment")

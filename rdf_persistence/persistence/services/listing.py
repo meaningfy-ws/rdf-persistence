@@ -21,12 +21,12 @@ from rdflib import Graph, Literal, URIRef
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.generated.rp_core import DatabaseKind
 from rdf_persistence.core.domain.sparql import (
-    FORBIDDEN_IRI_CHARS,
     SparqlTerm,
     contains_patterns,
     count,
     fill_terms,
     hop_patterns,
+    is_absolute_iri,
     join,
     match_patterns,
     no_value_patterns,
@@ -70,7 +70,6 @@ PATH = "."
 # The most references a filter crosses.
 MAX_HOPS = 3
 _DIGITS = re.compile(r"[0-9]+")
-_SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:\S+")
 
 # The aggregates of the class whose graphs are registered, that hold every filter's statement and are
 # not hidden from the caller. Used by the count and by the page, which differ in what they select.
@@ -217,11 +216,7 @@ def typed_value(view: SchemaView, slot: SlotDefinition, text: str) -> URIRef | L
     _refuse_lang_string(view, slot)
     range_ = slot.range or str(view.schema.default_range)
     is_enum = range_ in view.all_enums()
-    if (
-        not is_enum
-        and holds_iri(view, slot)
-        and (not _SCHEME.fullmatch(text) or FORBIDDEN_IRI_CHARS.search(text))
-    ):
+    if not is_enum and holds_iri(view, slot) and not is_absolute_iri(text):
         raise BadQuery(f"{text!r} is not an IRI")
     try:
         term = rdf_term(view, slot, text)

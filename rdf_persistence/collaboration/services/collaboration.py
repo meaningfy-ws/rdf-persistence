@@ -95,7 +95,6 @@ class Collaboration:
             session,
             view=view,
             rules=rules,
-            iris=iris,
             mapper=mapper,
             caller=caller,
             access=access,

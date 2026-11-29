@@ -9,7 +9,7 @@ aggregate and the record of the change (an ``Assignment``) are written in one tr
 
 import logging
 from collections.abc import Awaitable, Callable
-from typing import cast
+from dataclasses import dataclass
 
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import RDF, Graph, URIRef
@@ -21,27 +21,25 @@ from rdf_persistence.access.services.generated.rp_access_services import (
     VerifiedCaller,
 )
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Workflow
-from rdf_persistence.collaboration.services.aggregate_activities import activities_about
+from rdf_persistence.collaboration.services.aggregate_activities import (
+    activities_about,
+    activity_record,
+)
 from rdf_persistence.collaboration.services.workflows import (
     Workflows,
+    assignees_of,
     current_state,
     state_iri,
+    with_root_values,
+    workflow_of,
 )
-from rdf_persistence.core.domain.exceptions import (
-    Conflict,
-    Forbidden,
-    InvalidBody,
-    NotFound,
-    StoredDataInvalid,
-)
+from rdf_persistence.core.domain.exceptions import Conflict, Forbidden, InvalidBody, NotFound
 from rdf_persistence.core.domain.sparql import Triple, is_absolute_iri
 from rdf_persistence.core.services.generated.rp_core_services import LogContext
 from rdf_persistence.core.services.telemetry import error_type, log_extra
 from rdf_persistence.core.services.yaml_files import SHOWN
-from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session, changed_text
-from rdf_persistence.provenance.services.provenance import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
 
 log = logging.getLogger(__name__)
@@ -54,13 +52,12 @@ AccessOf = Callable[[str], Awaitable[CallerAccess]]
 class Assignments:
     """What a caller may ask of the assignees of the aggregates of a tenant."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- the collaborators of one tenant's session, wired by Collaboration
         self,
         session: Session,
         *,
         view: SchemaView,
         rules: AccessRules,
-        iris: Iris,
         mapper: Mapper,
         caller: VerifiedCaller,
         access: CallerAccess,
@@ -70,7 +67,6 @@ class Assignments:
         self._session = session
         self._view = view
         self._rules = rules
-        self._iris = iris
         self._mapper = mapper
         self._caller = caller
         self._access = access
@@ -121,16 +117,16 @@ class Assignments:
         for principal in sorted(wanted):
             if not is_absolute_iri(principal):
                 raise InvalidBody(f"{principal[:SHOWN]!r} is not an absolute IRI")
-        workflow = self._workflow_of(iri, graph)
+        workflow = workflow_of(self._workflows, iri, graph)
         if wanted and not workflow.assignable:
             raise InvalidBody(f"the workflow {workflow.workflow_name} is not assignable")
-        stored = {str(o) for o in graph.objects(URIRef(iri), v.WORKFLOW_ASSIGNEES)}
+        stored = assignees_of(graph, iri)
         added, removed = wanted - stored, stored - wanted
         if not added and not removed:
             return held
         self._require_authority(iri, graph, workflow, added, removed)
         await self._require_readers(iri, added)
-        return await self._store(iri, graph, wanted, added, removed, if_version, command)
+        return await self._store(_Change(iri, graph, if_version, added, removed), command)
 
     async def assignments(self, iri: str) -> list[Assignment]:
         """The changes of the assignees of the aggregate ``iri``, oldest first, ties by IRI.
@@ -177,7 +173,7 @@ class Assignments:
         """The assignees of ``iri`` in ``graph`` who may not read it by ``record``."""
         return {
             principal
-            for principal in (str(o) for o in graph.objects(URIRef(iri), v.WORKFLOW_ASSIGNEES))
+            for principal in assignees_of(graph, iri)
             if not self._rules.may(
                 VerifiedCaller(principal=principal, global_roles=[]), record, iri, Action.READ
             )
@@ -186,14 +182,13 @@ class Assignments:
     async def _release_root(self, iri: str, record: CallerAccess) -> None:
         """Store ``iri`` without the assignees who may not read it; once more after a conflict."""
         reason = ""
-        for _ in range(2):
+        for attempt in range(2):  # noqa: B007 -- one retry after a conflict
             try:
                 graph, _, version = await self._session.get_graph(iri)
                 dropped = self._unreadable(iri, graph, record)
                 if not dropped:  # released meanwhile
                     return
-                stored = {str(o) for o in graph.objects(URIRef(iri), v.WORKFLOW_ASSIGNEES)}
-                await self._store(iri, graph, stored - dropped, set(), dropped, version, None)
+                await self._store(_Change(iri, graph, version, set(), dropped), None)
                 return
             except Conflict as error:
                 reason = error_type(error)
@@ -208,18 +203,6 @@ class Assignments:
     def _require_module(self) -> None:
         if self._view.get_class(ASSIGNMENT_CLASS) is None:
             raise LookupError("the schema does not import the module rp_workflow")
-
-    def _workflow_of(self, iri: str, graph: Graph) -> Workflow:
-        found = (
-            self._workflows.of_types(graph.objects(URIRef(iri), RDF.type))
-            if self._workflows is not None
-            else []
-        )
-        if not found:
-            raise InvalidBody(f"{iri} is not under a workflow")
-        if len(found) > 1:
-            raise StoredDataInvalid(f"{iri} has classes under more than one workflow")
-        return found[0]
 
     def _require_authority(
         self, iri: str, graph: Graph, workflow: Workflow, added: set[str], removed: set[str]
@@ -252,38 +235,42 @@ class Assignments:
             if not self._rules.may(reader, access, iri, Action.READ):
                 raise InvalidBody(f"{principal[:SHOWN]!r} may not read {iri}")
 
-    async def _store(
-        self,
-        iri: str,
-        graph: Graph,
-        wanted: set[str],
-        added: set[str],
-        removed: set[str],
-        if_version: str,
-        command: Assignment | None,
-    ) -> str:
-        slots = {
-            "used_resource": iri,
-            "assigned_principals": sorted(added) or None,
-            "released_principals": sorted(removed) or None,
-        }
-        record = (
-            Assignment(id=new_activity_id(), **slots)
-            if command is None
-            else command.replaced(**slots)
+    async def _store(self, change: "_Change", command: Assignment | None) -> str:
+        """Store ``change`` with its ``Assignment``; the set written is the stored one, plus the added, less the removed."""
+        iri = change.iri
+        wanted = (assignees_of(change.graph, iri) | change.added) - change.removed
+        record = activity_record(
+            Assignment,
+            command,
+            used_resource=iri,
+            assigned_principals=sorted(change.added) or None,
+            released_principals=sorted(change.removed) or None,
         )
         async with self._session.transaction(served=self._mapper.served(record)) as transaction:
             transaction._allow_assignees(iri, frozenset(wanted))
             version = await transaction.replace_graph(
-                iri, _assigned(iri, graph, wanted), if_version
+                iri, _assigned(iri, change.graph, wanted), change.version
             )
         return version
+
+
+@dataclass(frozen=True)
+class _Change:
+    """One change of the assignees of ``iri``, as read at ``version`` in ``graph``."""
+
+    iri: str
+    graph: Graph
+    version: str
+    added: set[str]
+    removed: set[str]
 
 
 def _assigned(iri: str, graph: Graph, wanted: set[str]) -> list[Triple]:
     """The stored triples with the assignees ``wanted`` in place of the ones held."""
     root = URIRef(iri)
-    kept = cast(
-        list[Triple], [t for t in graph if not (t[0] == root and t[1] == v.WORKFLOW_ASSIGNEES)]
+    return with_root_values(
+        graph,
+        iri,
+        {v.WORKFLOW_ASSIGNEES},
+        [(root, v.WORKFLOW_ASSIGNEES, URIRef(p)) for p in sorted(wanted)],
     )
-    return [*kept, *((root, v.WORKFLOW_ASSIGNEES, URIRef(p)) for p in sorted(wanted))]
