@@ -115,6 +115,9 @@ run `S − 4` = 13.
   wide run is no longer protected against narrow runs arriving after it. What remains: it starts
   as soon as 4 + 2 slots are free at one attempt; starving it needs fixed runs holding more than
   `S − 6` slots without pause, `⌈(S − 5) / 2⌉` container runs at once (6 on 20 cores). Accepted.
+  With D-12 a container run takes up to 6 slots, reserved ones included: two at once (12 of 17)
+  already starve a wide run, and a later narrow run can find no slot, each for one lane run.
+  Accepted (D-14).
 - **RISK-3** (possible, low): a run admitted before the previous run's workers allocate
   overestimates memory; PD-9's headroom and `earlyoom` remain.
 - **RISK-4** (unlikely, low): a PID reused within one boot keeps an orphan until the next run.
@@ -225,7 +228,16 @@ the unit lane (`make test-unit`, `test-fast`).
   (`<n>-<n>`). Beside a wide lane it starts at once on the two reserved slots; on a quiet machine
   it takes up to 6. Supersedes D-11's fixed default.
 
+- **D-14 D-12's review** (one L1+L2 pass, no Critical): RISK-2 restated above and the durations
+  row updated (lead); the rest is under the floor.
+
 ### Under the floor
+
+- D-12 L1-W1: a ranged run records one `TEST_QUEUE_MB` (3072), not `count × 3072`: while its
+  stacks start, a run admitted beside it overestimates memory (RISK-3's window, wider).
+- D-12 L1-W2: `TEST_QUEUE_SLOTS=<min>-<max>` without `@workers` is a fixed run of `max`.
+- D-12 L2: no `admit` row for a ranged run with unknown memory; one duplicate row; PD-3's and the
+  error matrix's usage line, and the spec delta, do not name the `<min>-<max>` form.
 
 - L1-W2: a fixed run with `PYTEST_N` above `S − 2` waits until nearly every slot is free; same
   nature as RISK-2, accepted.
