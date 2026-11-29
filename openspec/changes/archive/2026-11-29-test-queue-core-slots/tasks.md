@@ -48,13 +48,13 @@ No task edits an `rp-manifest.json` input, so no `make generate`. A builder test
   lane until green, grouping (never skipping) what needs a stack to itself; docs line in
   `develop/testing.adoc` and the durations table. Accept: `make test-containers` green with 4
   workers, wall time recorded, no `rp-test-*` stack left.
-- [ ] 1.6 Acceptance (TC-10, the lead, after merge): run the three scenarios of
+- [x] 1.6 Acceptance (TC-10, the lead, after merge): run the three scenarios of
   `features/test_queue_core_slots.feature` (`@manual`) on this machine and record each outcome
   in `evidence/acceptance.md`. First D-1's reset: once no old-version run is live, remove
   `~/.cache/meaningfy/pytest.lock` and every old-style `rp-test-<8 hex>` stack by hand.
 
 ## 2. Follow-up outside this repository (named, not planned)
 
-- [ ] 2.1 MWBv2 change `mwb2-test-queue-slots` (DEC-8): after the release carrying this change,
+- [x] 2.1 MWBv2 change `mwb2-test-queue-slots` (DEC-8): after the release carrying this change,
   the lead opens an issue on MWBv2 naming this change id; MWBv2 pins it, replaces `tests.queue`
   by `rdf_persistence.testkit.run_queue` (`Makefile:106-117`) and deletes `tests/queue.py`.
