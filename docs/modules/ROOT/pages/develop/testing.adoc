@@ -171,7 +171,7 @@ The mechanisms, from `agent-test-control` and the changes after it:
   ** A run that cannot start holds nothing while it waits and retries every second. It prints
      `waiting for the test queue: <folder> <target> <pid> <time>` once, naming a holder and when it
      started, and `test queue: waited <N>s` when it starts. Slots are released when the run ends,
-     however it ends, and a reaper frees those of a dead run, so a killed run leaves nothing to
+     however it ends (the kernel frees a dead run's locks), so a killed run leaves nothing to
      clean up. There is no maximum wait. A run held far longer than its line in the
      xref:develop/index.adoc#how-long-the-checks-take[durations table] is stuck: a builder reports
      the waiting line to the lead, and the lead kills that pid.
@@ -185,7 +185,8 @@ The mechanisms, from `agent-test-control` and the changes after it:
   when the run leaves the queue by the number of slots the run holds, capped by the available
   memory, less the memory other runs reserved with `TEST_QUEUE_MB`, divided by `PYTEST_WORKER_MB`
   (default 1536), at least 1. It prints
-  `test queue: <N> workers (<cores> cores, <MB> MB available)`. `PYTEST_N=<n>` fixes the count for
+  `test queue: <N> workers (<cores> cores, <free> free, <MB> MB available)`, or
+  `memory unknown)` without `/proc/meminfo`. `PYTEST_N=<n>` fixes the count for
   the queued lanes; it does not apply to `make test-changed`.
 * *Container stacks are named and reaped.* A container session names its stack
   `rp-test-<boot>-<ns>-<pid>-<hex4>` and, before its first container, removes the stacks of the

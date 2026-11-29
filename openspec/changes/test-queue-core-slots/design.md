@@ -184,3 +184,40 @@ the unit lane (`make test-unit`, `test-fast`).
   worker's). The lane holds `CONTAINERS_N` slots and reserves `CONTAINERS_N × 3072` MB (PD-8
   changes accordingly). A test that needs a stack to itself, or a group that shares state across
   tests, is grouped with `xdist_group`, never serialised for the whole lane. Task 1.7.
+- **D-8 Review set.** A one-stage MEDIUM epic: the full review ran once (L1, L2, L3 apart; L4
+  with L5), which also serves as the stage's L2+L3 pass (P-0005); task 1.7 gets its own L2+L3
+  pass. MWBv2's TINY change got one L2+L3 pass.
+- **D-9 Accepted findings** (re-labelled Critical: a regression, or operating text that is
+  wrong). F-1 (L1-W1) `make test PYTEST_N=0` exits 2 on `TEST_QUEUE_SLOTS`: the Makefile maps 0
+  to 1 (fixer: the 1.7 builder, who owns the Makefile). F-2 (L2-W2) `testing.adoc` named a slot
+  reaper that does not exist; F-3 (L2-W3) its worker line lacked `<free> free`: both
+  lead-fixed. In MWBv2, three stale lines (the "machine-wide test lock", "17 workers", the
+  xfail docstring): lead-fixed there.
+- **D-10 MWBv2 pins the merge commit** (developer, 2026-11-29: "Pin merge commit"): MWBv2's
+  `rdf-persistence` pin is this change's merge commit on `develop` (`rev`), not a release tag,
+  against its `develop/rdf-persistence.adoc` rule; it is re-pinned at the next release.
+
+### Under the floor
+
+- L1-W2: a fixed run with `PYTEST_N` above `S − 2` waits until nearly every slot is free; same
+  nature as RISK-2, accepted.
+- L1-S3: the reaper's pid pattern should be ASCII and bounded (`OverflowError` only on a forged
+  label of our own boot and namespace).
+- L1-S4: the folder descriptor leaks on an error path in `_collect`; the process exits next.
+- L2-W1: the full-gates re-run after D-6 was pending at review; it is the T3 run.
+- L2-W4: TC-2's child runs read the host's real `MemAvailable`; they bind only below ~3 GB.
+- L2-S5: no unit test that `_compose_project` calls `reap()` first; the container lane runs it.
+- L3-W1, W2: split `_attempt` into probe and commit; a `_queue_path` helper.
+- L3-W3: `selection_data.py` repeats the queue folder; a test or an import would tie them.
+- L3-S6: `reaper` is not in `test_test_control_imports.py`'s stdlib-only table.
+- L4-W1: `cannot open the test queue lock` names `pytest.lock`, not the file that failed.
+- L4-W2: a millisecond gate contention prints `holder unknown` and `waited 0s`.
+- L4-W3: a wait on memory alone says `holder unknown`, not what is missing.
+- L4-W4: every container session (each worker under D-7) reaps; concurrent reaps of one dead
+  stack print a spurious `could not reap`; `down` may need more than 30 s.
+- L4-W5: without `/proc` nothing is reaped, silently.
+- L5-S: polling cost on a networked cache folder; a periodic waiting reminder; one `Slots`
+  value for `slot_count` and `wide_max`.
+- MWBv2 L2-S: `test_lanes.py`'s export test reads the Makefile text rather than `make`'s output;
+  the per-worktree rule has no MWBv2 scenario; the docs' "at least 4" lacks "fewer on a small
+  machine".
