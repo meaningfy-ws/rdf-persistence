@@ -155,6 +155,20 @@ async def test_no_aggregate_of_the_route_s_class_is_not_found(
     assert_problem(response, 404, "not-found")
 
 
+@pytest.mark.parametrize("target", ["a1", "missing"])
+async def test_a_caller_who_sees_nothing_learns_nothing_of_existence(
+    authored: Authored, target: str
+) -> None:
+    """probe of the matrix row 'Referrers: caller sees nothing of the aggregate' (404 against 403)."""
+    authored.iris["missing"] = (
+        authored.iris["a1"].rsplit("/", 1)[0] + "/00000000-0000-0000-0000-000000000000"
+    )
+    response = await authored.read(target, who="omar")
+    problem = assert_problem(response, 404, "not-found")
+    assert authored.iris["b1"] not in response.text, "no referrer is named"
+    assert "total" not in response.json(), f"no counts in the refusal: {problem.type}"
+
+
 @pytest.mark.parametrize(
     "query",
     [

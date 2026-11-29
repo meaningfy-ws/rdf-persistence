@@ -84,7 +84,10 @@ def _flag_lines(class_name: str, slot: SlotShape, field: FieldInfo) -> list[str]
 
 def _is_required(field: FieldInfo) -> bool:
     """A required slot with an ``ifabsent`` default is still required: the annotation, not the
-    default, decides (D-5)."""
+    default, decides (D-5); a default factory, which the generator writes for a ``default_instance``
+    slot, makes the field not required (D-11)."""
+    if field.default_factory is not None:
+        return False
     return field.is_required() or type(None) not in _members(field)
 
 

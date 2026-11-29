@@ -341,9 +341,19 @@ class _DefaultedOptional(BaseModel):
     limit: int | None = Field(default=None)
 
 
+class _FactoryDefault(BaseModel):
+    limit: list[int] = Field(default_factory=list)
+
+
 @pytest.mark.parametrize(
     ("model", "in_schema", "expected"),
     [
+        (_FactoryDefault, False, []),
+        (
+            _FactoryDefault,
+            True,
+            ["required differs: _FactoryDefault.limit: required False in code, True in schema"],
+        ),
         (_DefaultedRequired, True, []),
         (
             _DefaultedRequired,
@@ -358,6 +368,8 @@ class _DefaultedOptional(BaseModel):
         ),
     ],
     ids=[
+        "factory default agrees with optional schema",
+        "factory default vs required schema",
         "required with default agrees",
         "required with default vs optional schema",
         "optional with default agrees",

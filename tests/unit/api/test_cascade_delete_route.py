@@ -13,9 +13,14 @@ import httpx
 import pytest
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import InUseProblem
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.router import DocumentApi
+from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
+from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
+    LimitSettings,
+)
 from tests.scene import PROBLEMS, Scene
-from tests.toy_service import assert_problem
+from tests.toy_service import ToyService, assert_problem
 from tests.unit.api.cascade_shelves import (
     AUTHOR_BODY,
     Shelves,
@@ -142,6 +147,96 @@ async def test_the_cascade_needs_the_current_version(
 
     assert_problem(answer, status, slug)
     same(before, await shelves.stored(s, b1), "the refused cascade")
+
+
+async def test_a_member_shelf_goes_and_its_own_members_stay(shelves: Shelves) -> None:
+    """probe of PD-7 (not deep): a member that is itself a collection."""
+    b1 = await shelves.book()
+    inner = await shelves.shelf(b1)
+    outer = await shelves.shelf(inner, member_class="Shelf")
+
+    answer = await shelves.cascade(outer)
+
+    assert answer.status_code == 204, answer.text
+    assert list(await shelves.stored(outer, inner, b1)) == [b1], "only the grandchild stays"
+
+
+@pytest.mark.parametrize(
+    ("who", "status", "slug"),
+    [
+        pytest.param("omar", 404, "not-found", id="sees-nothing"),
+        pytest.param("rita", 403, "forbidden", id="may-see-not-delete"),
+    ],
+)
+async def test_the_404_and_403_split_on_the_collection(
+    shelves: Shelves, who: str, status: int, slug: str
+) -> None:
+    """probe of the matrix row 'Cascade: caller may not delete the collection'."""
+    b1 = await shelves.book()
+    s = await shelves.shelf(b1)
+    before = await shelves.stored(s, b1)
+
+    answer = await shelves.cascade(s, who=who)
+
+    assert_problem(answer, status, slug)
+    assert b1 not in answer.text, "no member is named"
+    same(before, await shelves.stored(s, b1), "the refused cascade")
+
+
+@pytest.fixture
+async def small_commits() -> AsyncIterator[Shelves]:
+    """A service whose commits hold at most three roots."""
+    toy = ToyService(toolkit=ToolkitSettings(limits=LimitSettings(max_roots=3)))
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        yield Shelves(await Scene.set_up(toy, http))
+
+
+@pytest.mark.parametrize(
+    ("members", "status"),
+    [
+        pytest.param(2, 204, id="at-the-limit"),
+        pytest.param(3, 413, id="one-over"),
+    ],
+)
+async def test_more_roots_than_max_roots_delete_nothing(
+    small_commits: Shelves, members: int, status: int
+) -> None:
+    """probe of the matrix row 'Cascade: more members than max_roots' (the shelf is a root too)."""
+    books = [await small_commits.book() for _ in range(members)]
+    s = await small_commits.shelf(*books)
+    before = await small_commits.stored(s, *books)
+
+    answer = await small_commits.cascade(s)
+
+    assert answer.status_code == status, answer.text
+    if status == 413:
+        same(before, await small_commits.stored(s, *books), "the refused cascade")
+    else:
+        assert await small_commits.stored(s, *books) == {}, "all went"
+
+
+@pytest.mark.parametrize(
+    "iri_policy",
+    [
+        pytest.param(None, id="the-path-is-in-the-iri"),
+        pytest.param(IriPolicy(aggregate_template="{tenant}/{id}"), id="the-iri-names-no-class"),
+    ],
+)
+async def test_a_cascade_on_the_id_of_another_class_is_not_found_and_deletes_nothing(
+    iri_policy: IriPolicy | None,
+) -> None:
+    """D-10: a book's id under ``shelves`` is not found, whether the IRI holds the path or not."""
+    toy = ToyService(iri_policy=iri_policy)
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        shelves = Shelves(await Scene.set_up(toy, http))
+        b1 = await shelves.book()
+        s = await shelves.shelf(b1)
+        before = await shelves.stored(s, b1)
+
+        answer = await shelves.cascade(b1, collection="shelves", if_match='"any"')
+
+        assert_problem(answer, 404, "not-found")
+        same(before, await shelves.stored(s, b1), "the refused cascade")
 
 
 # --- a member the service writes (DEC-13) -------------------------------------------------------
