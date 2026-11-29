@@ -1,0 +1,179 @@
+# problems
+# report
+implicit_meaning | Genre.Fiction: written without a prefix; meaning lib:Fiction
+implicit_meaning | Genre.Poetry: written without a prefix; meaning lib:Poetry
+no_note | Book.related: no note, so no description
+root | Author: no parts
+root | Book: no parts
+root | Shelf: no parts
+unspecified_multiplicity | Shelf.neighbours: read as 0..*
+unspecified_multiplicity | Shelf.next: read as 0..*
+# schema app
+name: app
+description: The app model, converted from UML.
+title: App
+id: https://example.org/ns/library/app
+version: '1'
+imports:
+- linkml:types
+- app_library
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+# schema app_library
+name: app_library
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The library package of the app model, converted from UML.
+title: Library
+id: https://example.org/ns/library/app_library
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+enums:
+  Genre:
+    name: Genre
+    description: A class.
+    title: Genre
+    permissible_values:
+      fiction:
+        text: fiction
+        description: The Fiction.
+        meaning: lib:Fiction
+        title: Fiction
+      poetry:
+        text: poetry
+        description: The Poetry.
+        meaning: lib:Poetry
+        title: Poetry
+slots:
+  genre:
+    name: genre
+    description: A connector.
+    title: Genre
+    slot_uri: lib:genre
+    range: Genre
+  holds:
+    name: holds
+    description: A connector.
+    title: Holds
+    slot_uri: lib:holds
+    range: Shelf
+    multivalued: true
+  in_library:
+    name: in_library
+    description: A connector.
+    title: In library
+    slot_uri: lib:inLibrary
+    range: Shelf
+    required: true
+  mentor:
+    name: mentor
+    description: A connector.
+    title: Mentor
+    slot_uri: lib:mentor
+    range: Author
+  neighbours:
+    name: neighbours
+    description: A connector.
+    title: Neighbours
+    slot_uri: lib:neighbours
+    range: Shelf
+    multivalued: true
+  next:
+    name: next
+    description: A connector.
+    title: Next
+    slot_uri: lib:next
+    range: Shelf
+    multivalued: true
+  on_shelf:
+    name: on_shelf
+    description: A connector.
+    title: On shelf
+    slot_uri: lib:onShelf
+    range: Book
+  related:
+    name: related
+    title: Related
+    slot_uri: lib:related
+    range: Book
+    multivalued: true
+  written_by:
+    name: written_by
+    description: A connector.
+    title: Written by
+    slot_uri: lib:writtenBy
+    range: Author
+    required: true
+    multivalued: true
+  wrote:
+    name: wrote
+    description: A connector.
+    title: Wrote
+    slot_uri: lib:wrote
+    range: Book
+    multivalued: true
+classes:
+  Author:
+    name: Author
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: authors
+    description: A class.
+    title: Author
+    mixins:
+    - AggregateRoot
+    slots:
+    - mentor
+    - wrote
+  Book:
+    name: Book
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: books
+    description: A class.
+    title: Book
+    mixins:
+    - AggregateRoot
+    slots:
+    - genre
+    - holds
+    - in_library
+    - related
+    - written_by
+  Shelf:
+    name: Shelf
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: shelfs
+    description: A class.
+    title: Shelf
+    mixins:
+    - AggregateRoot
+    slots:
+    - neighbours
+    - next
+    - on_shelf
+# files
