@@ -283,6 +283,38 @@ async def test_a_shelf_reached_through_a_collected_one_is_still_guarded_against_
             await replace(session, nesting(Y, W), nesting(X, Y))
 
 
+async def member_class_of(session, iri: str) -> set[str]:
+    return {str(c) for c in (await session.root_values(iri, [v.MEMBER_CLASS]))[v.MEMBER_CLASS]}
+
+
+async def test_a_member_class_change_races_a_new_holder_and_loses_without_naming_it():
+    """T1 changes X's member class (no holder yet); T2 makes Y hold X and commits first (PD-12)."""
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, a_shelf(X))
+        with pytest.raises(Conflict) as refused:
+            async with session.transaction() as t:
+                await replace_in(session, t, a_shelf(X, member_class="Author"))
+                await save(session, nesting(Y, X))
+        assert Y not in str(refused.value), "the holder may be hidden from the saver"
+        assert Y not in refused.value.iris, "no root is named"
+        assert await member_class_of(session, X) == {"Book"}, "X keeps its member class"
+
+
+async def test_a_member_class_change_with_no_holder_is_stored():
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, a_shelf(X))
+        await replace(session, a_shelf(X, member_class="Author"))
+        assert await member_class_of(session, X) == {"Author"}, "the change was stored"
+
+
+async def test_a_member_class_change_in_the_transaction_that_frees_the_shelf_is_stored():
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, a_shelf(X))
+        await save(session, nesting(Y, X))
+        await replace(session, nesting(Y), a_shelf(X, member_class="Author"))
+        assert await member_class_of(session, X) == {"Author"}, "both were stored"
+
+
 # --- reads of a stored tree that bypassed the guard -------------------------------------------
 
 L1, L2, L3 = (shelf_iri(n) for n in (11, 12, 13))

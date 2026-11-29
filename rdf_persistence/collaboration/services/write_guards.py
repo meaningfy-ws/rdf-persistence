@@ -268,7 +268,8 @@ class WriteGuards:
         The holder's member class is the stored one of ``iri``: a nested member is checked against it
         when the holder is saved, so it must not drift after. The holders are the stored ones, the
         collected ones of the transaction overlaying them (as in ``_skeleton``). The text names no
-        holder: it may be hidden.
+        holder: it may be hidden. A change of member class also relies on no holder being stored
+        when the request starts (PD-12): a holder saved meanwhile makes the commit a ``Conflict``.
         """
         iri = check.iri
         for other in await self._holders(check.session, iri, check.name, check.context):
@@ -276,6 +277,10 @@ class WriteGuards:
                 raise InvalidBody(
                     f"the member class of {iri} cannot change while a nesting collection holds it"
                 )
+        stored = await check.session.root_values(iri, [v.MEMBER_CLASS])
+        if {str(c) for c in stored[v.MEMBER_CLASS]} != {check.collection.member_class}:
+            own = self._mapper.view.get_uri(check.name, expand=True)
+            check.context.rely_on_absent(own, [(v.HAS_PART, URIRef(iri)), (v.NESTS, Literal(True))])
 
     async def _holders(
         self, session: Session, iri: str, name: str, context: GuardContext
