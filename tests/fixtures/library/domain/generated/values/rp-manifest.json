@@ -247,7 +247,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/aggregates.py",
-      "sha256": "fa4b42ea619ecafa2442dacccfb9800e3a1dfa4ed023b3c6f4eaa1aea49ef37b"
+      "sha256": "ae3d8f90fa710832dcb262bf276e34eb8036145059eee11bdd4832df2430522f"
     },
     {
       "path": "rdf_persistence_generation/uml/classes.py",

@@ -8,15 +8,10 @@ them to the oracles.
 
 from collections.abc import Callable
 
-import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
 Successors = dict[int, list[int]]
-
-UNTIL_2_4 = pytest.mark.xfail(
-    strict=True, reason="until 2.4 adds the module functions", raises=ImportError
-)
 
 
 def oracle_walk(top: int, successors: Successors) -> list[int]:
@@ -77,7 +72,6 @@ def graphs(draw: st.DrawFn) -> Successors:
     return {node: draw(st.lists(nodes, max_size=5)) for node in range(size)}
 
 
-@UNTIL_2_4
 @settings(max_examples=200, deadline=None)
 @given(graph=graphs(), data=st.data())
 def test_walk_matches_its_oracle(graph: Successors, data: st.DataObject) -> None:
@@ -87,7 +81,6 @@ def test_walk_matches_its_oracle(graph: Successors, data: st.DataObject) -> None
     assert walk(top, graph.__getitem__) == oracle_walk(top, graph), "same order as the recursion"
 
 
-@UNTIL_2_4
 @settings(max_examples=200, deadline=None)
 @given(graph=graphs(), data=st.data())
 def test_cycle_through_matches_its_oracle(graph: Successors, data: st.DataObject) -> None:
@@ -105,7 +98,6 @@ def test_cycle_through_matches_its_oracle(graph: Successors, data: st.DataObject
 DEEP = 3000
 
 
-@UNTIL_2_4
 def test_a_chain_of_3000_classes_needs_no_recursion() -> None:
     from rdf_persistence_generation.uml.aggregates import (
         cycle_through,
