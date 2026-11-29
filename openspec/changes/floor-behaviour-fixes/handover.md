@@ -1,26 +1,36 @@
-# Hand-over: floor-behaviour-fixes, after stage 1
+# Hand-over: floor-behaviour-fixes, after stage 2
 
 ## Done
-Stage 1 (tasks 1.1 to 1.7), PR #511 (merged by the watch-and-merge command after this note).
+Stage 1 (tasks 1.1 to 1.7), PR #511, merged. Stage 2 (tasks 2.1 to 2.7 and 2.8's gates, review
+and check), PR #519 (merged by the lead after this note).
 
 ## Decided since the PLAN
-D-1 to D-5; the stage-1 review's F1 and F6 accepted, F2 to F5 and F7 to F11 under the floor
-(design.md, Delivery decisions).
+D-1 to D-8 (design.md, Delivery decisions); the stage-1 review's F1 and F6 and the full review's
+G1 accepted and fixed; every other finding listed under the floor. The checker's two notes were
+lead-fixed. #271: not reproduced in 200 runs; H1 confirmed and fixed in the test (D-8 closes it).
 
 ## Open
-- `detect_changes` against develop rated the stage CRITICAL: 21 flows start at `install_service`
-  or `install_openapi`, whose change is docstrings and the PD-7/PD-8 helpers; every symbol's own
-  impact was LOW and both `make check-all` runs were green. Brought to the developer.
-- The stage merges after `generic-api-collection-routes` (session 1), which shares
-  `api/entrypoints/openapi.py`.
+- For the developer: `GuardContext` impact HIGH and stage 2's `detect_changes` CRITICAL (the
+  write path, where PD-12 puts the absence guard); stage 1's `detect_changes` CRITICAL (flow count
+  only); #271 closed against the PLAN's "leave open" (D-8); D-1 to D-8 to validate.
+- Follow-up #517 (L1-2): `_require_nested_alike` does not `rely_on` the nested heads it reads.
+- Owed doc F2: `architecture/generation.adoc` does not show E-2's new failure text.
 
 ## Next
-Stage 2, already built in `.worktrees/floor-behaviour-fixes-s2` on
-`feat/floor-behaviour-fixes-stage-2` by the same epic session: tasks 2.1 to 2.7 committed but for
-2.6's acceptance (the N = 50 loop), then 2.8. Read first: tasks.md §2, design.md D-6, PD-12 to
-PD-18, evidence/tc36-debugging.md.
+Acceptance demo skipped by the developer (`evidence/acceptance.md`); `evidence/docs-owed.md`
+written, both committed. Gates on the head rebased on origin/develop `c42034ba` (with #520):
+`make check-all` exit 0 (quality 29/29; unit 10007 passed, 1 xfailed; feature 207 passed;
+generator 2394 passed, 1 xfailed); `make test-containers` exit 0 (394 passed). An earlier run
+beside another lane failed `test_sparql.py`'s "too long for the parser" (order-dependent, outside
+this change) and timed out TC-50; both pass alone (PR #519's gate report). 2.8's close: the proposal reconciled (P-0004), the archive with the specs synced, row 27 of
+`openspec/changes/README.md` set to "delivered", one docs PR; the comments on #235, #214, #271
+(#252, #189, #192 and #459 are done).
 
 ## Prompt
-Act as the team lead. Deliver stage 2 of openspec/changes/floor-behaviour-fixes from handover.md:
-rebase `feat/floor-behaviour-fixes-stage-2` on develop after PR #511 merges, finish task 2.6's
-acceptance, then task 2.8.
+Act as the team lead. Close floor-behaviour-fixes from handover.md, in
+`.worktrees/floor-behaviour-fixes-s2`: read `temp/containers-s2d.log` (re-run `make
+test-containers` once in the background only if it is incomplete; re-run the full gates only if
+origin/develop moved past `212f5f03`), replace PR #519's "running" gate line with the report,
+commit this note last, push and merge; then the archive and its docs PR, the comments on #235,
+#214 and #271 (drafts listed in the session prompt), and D-1 to D-8 with the open points for the
+developer.

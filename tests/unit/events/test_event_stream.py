@@ -104,7 +104,7 @@ async def next_of(stream) -> object:
 
 
 async def until_subscribed(hub: EventHub) -> None:
-    while not hub._queues:
+    while not hub.followers(TENANT):
         await asyncio.sleep(0)
 
 
@@ -366,4 +366,4 @@ async def test_the_subscription_ends_with_the_stream():
     stream = streaming(hub, keep_alive=0.01)
     await next_of(stream)
     await stream.aclose()
-    assert not hub._queues, "the subscription ends with the stream"
+    assert hub.followers(TENANT) == 0, "the subscription ends with the stream"

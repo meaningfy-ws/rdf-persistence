@@ -59,6 +59,7 @@ from rdf_persistence.core.domain.sparql import (
     fill_terms,
     fragment,
     join,
+    match_patterns,
     term,
     term_list,
     triples_block,
@@ -189,6 +190,15 @@ _RECORD = (
 )
 _ID_FREE = "FILTER NOT EXISTS { GRAPH $provenance { $id ?taken_p ?taken_o } }"
 _RECORDED = "GRAPH $provenance { $id a $activity_class }"
+# no stored aggregate graph outside ``$written`` holds a root of ``$cls`` stating ``$statements``;
+# the variables end in ``$n``, the guard's index, so two guards of one request do not join (PD-12)
+_NO_HOLDER = """
+FILTER NOT EXISTS {
+  GRAPH ?g$n { ?holder$n a $cls . $statements }
+  GRAPH $registry { ?g$n $p_kind $aggregate ; $p_owned_by ?holder$n }
+  FILTER (?g$n NOT IN ($written))
+}
+"""
 ID_TAKEN = "ASK { GRAPH $provenance { $id ?p ?o } }"
 _LOADED_ENTRY = "GRAPH $registry { ?lg $p_owned_by $root ; $p_kind $loaded }"
 _DROP_LOADED = """
@@ -541,6 +551,15 @@ def remove_parts(
     return _at_version(graph, old_version), operations
 
 
+Node = (
+    URIRef | Literal
+)  # a statement of an absence guard names an IRI or a literal, never a blank node
+
+
+def _no_absence_guard(class_iri: str, statements: Sequence[tuple[URIRef, Node]]) -> None:
+    """The absence guard of a context built by hand: it guards nothing (PD-12)."""
+
+
 @dataclass(frozen=True)
 class GuardContext:
     """What a write guard may use of the transaction collecting the change.
@@ -550,7 +569,9 @@ class GuardContext:
     the graph of ``iri`` no longer has ``version`` when the request starts. ``removed`` holds the roots
     the transaction has collected as removals so far. ``read_cache`` holds the models a reader has
     handed over in this transaction, by root IRI; the transaction drops an entry when it collects a
-    change of that root.
+    change of that root. ``rely_on_absent(class IRI, statements)`` makes the commit fail, naming no
+    root, if when the request starts a graph the transaction does not write holds a root of that
+    class stating every ``(predicate, object)`` of ``statements``.
     """
 
     collected: Mapping[str, tuple[Triple, ...]]  # root IRI -> triples collected before this change
@@ -559,6 +580,8 @@ class GuardContext:
     read_cache: MutableMapping[str, BaseModel] = field(
         default_factory=dict
     )  # root IRI -> model read
+    # (class IRI, statements) -> None; last, with a default, so a context built by hand still works
+    rely_on_absent: Callable[[str, Sequence[tuple[URIRef, Node]]], None] = _no_absence_guard
 
 
 class WriteGuard(Protocol):
@@ -1373,6 +1396,8 @@ class Transaction:
         self._collected: dict[str, tuple[Triple, ...]] = {}
         self._removed: set[str] = set()  # the roots this transaction removes, for the readers
         self._read_cache: dict[str, BaseModel] = {}  # root -> the model a reader handed over
+        # (class IRI, statements) of each ``_rely_on_absent``, rendered at commit (PD-12)
+        self._absences: list[tuple[str, tuple[tuple[URIRef, Node], ...]]] = []
         self._key_claims: list[KeyClaim] = []  # what the changes claim of the session's keys (PD-6)
         self._allowed: dict[str, str] = {}  # root -> the one state this transaction may set (PD-19)
         # root -> the exact assignees this transaction may leave on it (workflow-assignees D-2)
@@ -1434,7 +1459,34 @@ class Transaction:
             rely_on=self._rely_on,
             removed=frozenset(self._removed),
             read_cache=self._read_cache,
+            rely_on_absent=self._rely_on_absent,
         )
+
+    def _rely_on_absent(self, class_iri: str, statements: Sequence[tuple[URIRef, Node]]) -> None:
+        """Make the commit fail, naming no root, if a graph this transaction does not write holds a
+        root of ``class_iri`` stating every ``(predicate, object)`` of ``statements`` (PD-12)."""
+        self._require_open()
+        self._absences.append((class_iri, tuple(statements)))
+
+    def _absence_guards(self) -> list[SparqlTerm]:
+        """One guard per ``_rely_on_absent``, each with its own index in its variables, none of
+        them matching a graph of ``_roots`` (adds, replaces and removes)."""
+        session = self._session
+        written = term_list(sorted(self._roots))
+        return [
+            fragment(
+                _NO_HOLDER,
+                n=count(n),
+                cls=term(URIRef(class_iri)),
+                statements=match_patterns(f"holder{n}", statements),
+                registry=term(session._registry),
+                p_kind=term(v.REGISTRY_KIND),
+                aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
+                p_owned_by=term(v.REGISTRY_OWNED_BY),
+                written=written,
+            )
+            for n, (class_iri, statements) in enumerate(self._absences)
+        ]
 
     def _rely_on(self, iri: str, version: str) -> None:
         """Make the commit fail, naming ``iri``, if its graph no longer has ``version`` (PD-5).
@@ -1727,7 +1779,13 @@ class Transaction:
         referrer_guarded = referrer_guards(
             self._removed_graphs(), self._refusing, session._registry, session._dependents
         )
-        guards = [*self._guards, *key_guards, *referrer_guarded, *self._late_part_guards()]
+        guards = [
+            *self._guards,
+            *key_guards,
+            *referrer_guarded,
+            *self._late_part_guards(),
+            *self._absence_guards(),
+        ]
         operations = list(self._operations)
         done = self._completed()
         confirm = list(self._confirm)

@@ -111,11 +111,6 @@ def test_walk_from_never_enters_the_root_so_its_stored_members_are_not_followed(
     assert "old" not in reached, "the root's stale stored edge is never followed"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the walk is depth first, so between counts the path it met first, not the shortest: "
-    "the refusal says '(3 more)' where one collection stands between",
-)
 def test_walk_from_counts_the_shortest_way_back_when_there_are_two():
     skeleton = {"a": ["root", "b"], "b": ["c"], "c": ["d"], "d": ["root"]}
     assert _walk_from("root", ["a"], skeleton)[1] == ("a", 0)
@@ -182,11 +177,6 @@ async def test_three_replaces_of_one_transaction_close_a_cycle_whatever_their_or
         assert [await version_of(session, i) for i in (X, Y, Z)] == versions
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the overlay of context.collected ignores removes: a shelf removed earlier in the "
-    "transaction still carries its edges in the walk, so a false cycle is refused (low: conservative)",
-)
 async def test_a_replace_after_a_remove_of_a_shelf_on_the_path_is_not_refused_for_the_removed_edge():
     """Y nests X and N nests Y; the transaction removes Y, then lets X name N: no cycle remains."""
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
@@ -293,6 +283,38 @@ async def test_a_shelf_reached_through_a_collected_one_is_still_guarded_against_
             await replace(session, nesting(Y, W), nesting(X, Y))
 
 
+async def member_class_of(session, iri: str) -> set[str]:
+    return {str(c) for c in (await session.root_values(iri, [v.MEMBER_CLASS]))[v.MEMBER_CLASS]}
+
+
+async def test_a_member_class_change_races_a_new_holder_and_loses_without_naming_it():
+    """T1 changes X's member class (no holder yet); T2 makes Y hold X and commits first (PD-12)."""
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, a_shelf(X))
+        with pytest.raises(Conflict) as refused:
+            async with session.transaction() as t:
+                await replace_in(session, t, a_shelf(X, member_class="Author"))
+                await save(session, nesting(Y, X))
+        assert Y not in str(refused.value), "the holder may be hidden from the saver"
+        assert Y not in refused.value.iris, "no root is named"
+        assert await member_class_of(session, X) == {"Book"}, "X keeps its member class"
+
+
+async def test_a_member_class_change_with_no_holder_is_stored():
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, a_shelf(X))
+        await replace(session, a_shelf(X, member_class="Author"))
+        assert await member_class_of(session, X) == {"Author"}, "the change was stored"
+
+
+async def test_a_member_class_change_in_the_transaction_that_frees_the_shelf_is_stored():
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, a_shelf(X))
+        await save(session, nesting(Y, X))
+        await replace(session, nesting(Y), a_shelf(X, member_class="Author"))
+        assert await member_class_of(session, X) == {"Author"}, "both were stored"
+
+
 # --- reads of a stored tree that bypassed the guard -------------------------------------------
 
 L1, L2, L3 = (shelf_iri(n) for n in (11, 12, 13))
@@ -360,12 +382,6 @@ async def test_a_cascade_refuses_a_stored_shelf_naming_a_shelf_without_nests(
     assert await cascade_stored(toy_session, L2)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="_require_of_member_class checks the class of a nested member, not its member class: "
-    "a stored nested shelf of authors is deleted by the cascade, while a deep read of the same "
-    "tree is StoredDataInvalid (low: only reachable past the write guard)",
-)
 async def test_a_cascade_refuses_a_stored_nested_shelf_of_another_member_class(
     toy_session, collaboration
 ):
@@ -373,8 +389,11 @@ async def test_a_cascade_refuses_a_stored_nested_shelf_of_another_member_class(
     await collections_put(toy_session, a_shelf(L2, member_class="Author"))
     await collections_put(toy_session, tree(L1, L2))
     version = (await toy_session.get_graph(L1))[2]
-    with pytest.raises(StoredDataInvalid):
+    with pytest.raises(StoredDataInvalid) as refused:
         await as_ada(collaboration, toy_session).delete_cascade(L1, version)
+    assert L1 in str(refused.value), "the refusal names the collection"
+    assert L2 not in str(refused.value), "the nested collection is not named"
+    assert await cascade_stored(toy_session, L1), "the collection is still stored"
     assert await cascade_stored(toy_session, L2), "nothing is deleted"
 
 

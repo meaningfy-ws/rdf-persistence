@@ -47,6 +47,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Two refusal problems that bring an equal `$defs` entry (a shared enum) no longer stop start-up:
   the entry is listed once. A different body, a class named like a component or another class,
   and FastAPI's `HTTPValidationError` or `ValidationError` stop it, naming the clash (#459).
+- The generator's hard check refuses a module whose `python_package` names a toolkit target that
+  does not generate it (#192 a).
+- A commit adding an untyped root that links a root the same commit removes now applies; it was
+  refused with `InUse` (#252 a).
+- A change of a collection's member class that races a save making a nesting collection hold it
+  now loses with a `Conflict` naming no root, instead of leaving a held collection of another
+  member class (#235 k).
+- A cascade delete over a stored nested collection of another member class is refused with
+  `StoredDataInvalid` before anything is deleted (#235 l, T-5).
+- The nesting check counts the shortest way back from any new member, and a collection removed
+  earlier in the transaction is no longer a way back (#235 l, T-4, T-6).
+
+### Added
+- `EventHub.followers(tenant)` and `EventHub.backlog(tenant)`: public reads a test waits on
+  instead of the hub's private queues (#214 f).
 
 ## [0.18.0] - 2026-11-28
 

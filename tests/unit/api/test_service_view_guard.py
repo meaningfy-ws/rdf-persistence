@@ -67,7 +67,7 @@ async def drive_the_scene(scene: Scene, streams: set[asyncio.Task]) -> None:
     prefix = mount(scene.service, "/fast")
     await kit.relay.run_once()
     follower = opening(streams, scene, "rita", prefix, events=1)
-    await listening(kit.hub)
+    await listening(kit.hub, scene.tenant_iri)
     assert (await http.get(scene.book, headers=ada)).status_code == 200, "read"
     listed = await http.get(f"{scene.tenant}/books", headers=ada)
     assert listed.status_code == 200, "list"

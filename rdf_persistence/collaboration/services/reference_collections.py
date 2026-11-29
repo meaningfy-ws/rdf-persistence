@@ -266,6 +266,7 @@ class ReferenceCollections:
         self._require_deletable(held)
         heads = await self._session.heads(sorted(held[0] | held[1]))
         self._require_of_member_class(collection, stored, heads)
+        await self._require_nested_alike(collection, stored, heads)
         by_rule = held[1]
         plan = self._plan(collection, stored) if by_rule else None
         async with self._session.transaction(readable=readable) as transaction:
@@ -288,6 +289,25 @@ class ReferenceCollections:
                 f"the collection {collection} names an aggregate that is not of its member class "
                 f"{stored.member_class}"
             )
+
+    async def _require_nested_alike(
+        self, collection: str, stored: ReferenceCollection, heads: list[AggregateHead]
+    ) -> None:
+        """A nesting collection's nested collections must have its member class (PD-14).
+
+        The nested collection is not named: the caller may not read it.
+        """
+        if not stored.nests:
+            return
+        own = self._view.get_uri(type(stored).__name__, expand=True)
+        for head in heads:
+            if own not in (head.head_types or []):
+                continue
+            read = await self._session.root_values(str(head.head_iri), [v.MEMBER_CLASS])
+            if {str(c) for c in read[v.MEMBER_CLASS]} != {stored.member_class}:
+                raise StoredDataInvalid(
+                    f"the collection {collection} names a nested collection of another member class"
+                )
 
     def _require_room(self, held: Held) -> None:
         """Only ``UnitOfWork.commit`` enforces the limit, so a cascade counts before it reads more, against

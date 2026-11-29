@@ -158,14 +158,26 @@ task:
 ----
 import asyncio
 
+from rdf_persistence.testkit import wait_until_async
+
 stream = asyncio.ensure_future(
     open_event_stream(app, url, headers=headers, events=1)
 )
-# wait until the stream is subscribed (your fixture, never a fixed sleep)
+
+
+async def following():
+    return kit.hub.followers(tenant) >= 1
+
+
+await wait_until_async(following, "the stream follows", timeout=3, poll_seconds=0.01)
 await commit_a_change()
 opened = await stream
 assert opened.events[0].id == activity_iri
 ----
+
+Wait on `kit.hub.followers(tenant)` and never on a fixed sleep: a follower hears only what follows
+its subscription, so a commit made before it is subscribed is lost to it. A test that must know the
+stream took what was offered waits on `kit.hub.backlog(tenant)` being 0.
 
 The `timeout` counts from the call, so when the test commits after starting the task, give it room
 for those commits (a few seconds more than the commits take); the call still returns as soon as the

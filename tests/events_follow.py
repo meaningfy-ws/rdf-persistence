@@ -16,7 +16,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import S
 from rdf_persistence.api.entrypoints.sse import add_events_route
 from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.testkit import OpenedStream, open_event_stream
+from rdf_persistence.testkit import OpenedStream, open_event_stream, wait_until_async
 from tests.scene import Scene
 from tests.toy_service import DUNE_BODY, ToyService, principal_of
 
@@ -28,24 +28,24 @@ WEEK = timedelta(days=7)
 KEEP_ALIVE = 0.05
 
 
-async def listening(hub: EventHub, n: int = 1) -> None:
-    """Until ``n`` followers are subscribed to ``hub``: the stream is reading from now on."""
+async def listening(hub: EventHub, tenant: str, n: int = 1) -> None:
+    """Until ``n`` followers are subscribed to ``tenant`` on ``hub``: the stream is reading from now on."""
 
-    async def subscribed() -> None:
-        while sum(len(queues) for queues in hub._queues.values()) < n:
-            await asyncio.sleep(0)
+    async def subscribed() -> bool:
+        return hub.followers(tenant) >= n
 
-    await asyncio.wait_for(subscribed(), TIMEOUT)
+    await wait_until_async(subscribed, "the stream follows", timeout=TIMEOUT, poll_seconds=0.001)
 
 
-async def drained(hub: EventHub) -> None:
-    """Until every follower of ``hub`` has taken what was offered: its first item is dequeued first."""
+async def drained(hub: EventHub, tenant: str) -> None:
+    """Until every follower of ``tenant`` has taken what was offered: its first item is dequeued first."""
 
-    async def empty() -> None:
-        while any(queue.qsize() for queues in hub._queues.values() for queue in queues):
-            await asyncio.sleep(0)
+    async def empty() -> bool:
+        return hub.backlog(tenant) == 0
 
-    await asyncio.wait_for(empty(), TIMEOUT)
+    await wait_until_async(
+        empty, "the stream took what was offered", timeout=TIMEOUT, poll_seconds=0.001
+    )
 
 
 def opening(

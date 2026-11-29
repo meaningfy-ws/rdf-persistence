@@ -273,7 +273,7 @@ class Following:
                 timeout=FOLLOW_TIMEOUT,
             )
         )
-        await listening(scene.service.kit.hub)
+        await listening(scene.service.kit.hub, scene.tenant_iri)
 
     async def opened(self) -> OpenedStream:
         assert self.pending is not None, "a stream was started"

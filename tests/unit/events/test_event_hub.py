@@ -93,7 +93,7 @@ def test_a_subscriber_is_removed_on_exit():
     empty, hub = asyncio.run(scenario())
 
     assert empty, "an offer after the exit does not reach the subscriber's queue"
-    assert not hub._queues.get(TENANT), "the subscriber is removed on exit"
+    assert hub.followers(TENANT) == 0, "the subscriber is removed on exit"
 
 
 def test_a_subscriber_is_removed_when_the_reader_fails():
@@ -106,6 +106,47 @@ def test_a_subscriber_is_removed_when_the_reader_fails():
             pass
         return hub
 
-    assert not asyncio.run(scenario())._queues.get(TENANT), (
+    assert asyncio.run(scenario()).followers(TENANT) == 0, (
         "the subscriber is removed when its reader fails"
     )
+
+
+def test_a_stream_follows_a_tenant_and_no_other():
+    async def scenario():
+        hub = EventHub()
+        async with hub.subscribe(TENANT):
+            return hub.followers(TENANT), hub.followers(OTHER), hub
+
+    followed, elsewhere, hub = asyncio.run(scenario())
+
+    assert followed == 1, "the subscribed stream is counted for its tenant"
+    assert elsewhere == 0, "another tenant has no follower"
+    assert hub.followers(TENANT) == 0, "the stream that left is no longer counted"
+
+
+def test_the_backlog_is_what_was_offered_and_not_taken():
+    async def scenario():
+        hub = EventHub()
+        async with hub.subscribe(TENANT) as queue:
+            hub.offer(TENANT, _activity(1))
+            hub.offer(TENANT, _activity(2))
+            offered = hub.backlog(TENANT), hub.backlog(OTHER)
+            _drain(queue)
+            return offered, hub.backlog(TENANT)
+
+    (offered, elsewhere), taken = asyncio.run(scenario())
+
+    assert offered == 2, "two offered activities are two in the backlog"
+    assert elsewhere == 0, "another tenant has no backlog"
+    assert taken == 0, "the backlog is empty once the stream took both"
+
+
+def test_a_closed_follower_is_neither_a_follower_nor_a_backlog():
+    async def scenario():
+        hub = EventHub(events=EventSettings(hub_queue_size=2))
+        async with hub.subscribe(TENANT):
+            for n in range(3):
+                hub.offer(TENANT, _activity(n))
+            return hub.followers(TENANT), hub.backlog(TENANT)
+
+    assert asyncio.run(scenario()) == (0, 0), "a closed queue is removed and counts nothing"

@@ -170,7 +170,7 @@ async def test_a_follower_hears_the_removal_without_the_parts_it_may_not_read(
     await tree.scene.service.kit.relay.run_once()
     await reshape_grants(tree.scene, with_carol(hide=tree.r1 if hidden else None))
     carol = opening(streams, tree.scene, "carol", events=1)
-    await listening(tree.scene.service.kit.hub)
+    await listening(tree.scene.service.kit.hub, tree.scene.tenant_iri)
 
     answer = await tree.delete("ada", tree.a1, "audits")
     await tree.scene.service.kit.relay.run_once()

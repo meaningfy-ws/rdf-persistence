@@ -218,6 +218,11 @@ A shelf with `nests` false that names a shelf is refused as before. So is a repl
 In the cycle message, C is the shelf you save and N is the member of C that you added and that leads
 back to C. The number k counts the other shelves on the way from N back to C (0 when N names C
 itself). The message names no shelf between them, because you may not be allowed to read them.
+k counts the shortest way back: when C also leads back to N by a longer way, the shortest is counted.
+
+A change of a shelf's member class that races a new holder loses with a `Conflict`: a nesting
+shelf began to hold it after you read it. Read again and save again: the save is then refused
+with `InvalidBody`.
 
 Two saves made at the same moment that together close a cycle are not both accepted. The second
 raises `Conflict`, naming a collection that changed meanwhile. Read again and save again: the save

@@ -288,6 +288,55 @@ async def test_two_saves_that_together_close_a_cycle_commit_one_and_conflict_the
                 )
 
 
+async def member_class_of(session: Session, iri: str) -> set[str]:
+    values = await session.root_values(iri, [v.MEMBER_CLASS])
+    return {str(c) for c in values[v.MEMBER_CLASS]}
+
+
+@pytest.mark.parametrize(
+    ("scenario", "member_class"),
+    [
+        pytest.param(
+            "races-a-new-holder", "Book", id="a-new-holder-commits-first-and-the-change-loses"
+        ),
+        pytest.param("no-holder", "Author", id="no-holder-and-the-change-is-stored"),
+        pytest.param(
+            "frees-the-shelf", "Author", id="the-transaction-that-frees-the-shelf-stores-it"
+        ),
+    ],
+)
+async def test_a_member_class_change_races_a_new_holder_on_the_real_store(
+    session, scenario, member_class
+):  # PD-12 on Fuseki: the FILTER NOT EXISTS guard
+    await put(session, nesting(A))
+    await put(session, a_shelf(B, member_class="Book"))
+    if scenario == "frees-the-shelf":
+        await session.replace_graph(
+            A, toy_mapper().to_triples(nesting(A, B)), await version_of(session, A)
+        )
+    changed = a_shelf(B, member_class="Author")
+    triples = toy_mapper().to_triples(changed)
+    if scenario == "races-a-new-holder":
+        with pytest.raises(Conflict) as refused:
+            async with session.transaction() as t:
+                await t.replace_graph(B, triples, await version_of(session, B))
+                await session.replace_graph(
+                    A,
+                    toy_mapper().to_triples(nesting(A, B)),
+                    await version_of(session, A),
+                )  # the other writer commits first
+        assert A not in str(refused.value), "the holder is not named in the text"
+        assert A not in refused.value.iris, "no root of the other writer is named"
+    else:
+        async with session.transaction() as t:
+            if scenario == "frees-the-shelf":
+                await t.replace_graph(
+                    A, toy_mapper().to_triples(nesting(A)), await version_of(session, A)
+                )
+            await t.replace_graph(B, triples, await version_of(session, B))
+    assert await member_class_of(session, B) == {member_class}, "B's member class is as expected"
+
+
 async def test_a_deep_read_of_shelves_that_hold_each_other_ends(session, collaboration):  # TC-27
     await put(session, a_shelf(A, member_class="Shelf"))
     await put(session, a_shelf(B, member_class="Shelf", has_part=[A]))

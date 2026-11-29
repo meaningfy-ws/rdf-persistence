@@ -9,6 +9,7 @@ by trying member classes, the class of a hidden aggregate whose IRI it holds, ne
 (RISK-8, accepted). What a collection is lives in ``reference_collections``.
 """
 
+import collections
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
@@ -49,22 +50,22 @@ def _walk_from(
 ) -> tuple[frozenset[str], tuple[str, int] | None]:
     """Follow ``skeleton`` (``{collection: members}``) from each of the ``new`` members of ``root``.
 
-    Depth first, iterative, so the depth of a tree costs nothing. A node not in ``skeleton`` is
-    reached and not entered. Returns ``(reached, cycle)``: ``reached`` is every node the walk
+    One multi-source breadth first walk, iterative, so the depth of a tree costs nothing: the first
+    time ``root`` is met is on a shortest way back from any new member. A node not in ``skeleton``
+    is reached and not entered. Returns ``(reached, cycle)``: ``reached`` is every node the walk
     reached (never ``root``); ``cycle`` is ``None``, or ``(closing, between)`` when ``root`` was
-    reached: the new member it was reached from and the number of other collections on the way.
+    reached: the new member that way starts from and the number of other collections on the way.
     """
     reached: set[str] = set()
-    for start in new:
-        stack = [(start, start, 0)]  # (node, the new member it was reached from, depth)
-        while stack:
-            node, origin, depth = stack.pop()
-            if node == root:
-                return frozenset(reached), (origin, max(depth - 1, 0))
-            if node in reached:
-                continue
-            reached.add(node)
-            stack.extend((member, origin, depth + 1) for member in skeleton.get(node, ()))
+    queue = collections.deque((member, member, 0) for member in new)  # (node, origin, depth)
+    while queue:
+        node, origin, depth = queue.popleft()
+        if node == root:
+            return frozenset(reached), (origin, max(depth - 1, 0))
+        if node in reached:
+            continue
+        reached.add(node)
+        queue.extend((member, origin, depth + 1) for member in skeleton.get(node, ()))
     return frozenset(reached), None
 
 
@@ -267,7 +268,8 @@ class WriteGuards:
         The holder's member class is the stored one of ``iri``: a nested member is checked against it
         when the holder is saved, so it must not drift after. The holders are the stored ones, the
         collected ones of the transaction overlaying them (as in ``_skeleton``). The text names no
-        holder: it may be hidden.
+        holder: it may be hidden. A change of member class also relies on no holder being stored
+        when the request starts (PD-12): a holder saved meanwhile makes the commit a ``Conflict``.
         """
         iri = check.iri
         for other in await self._holders(check.session, iri, check.name, check.context):
@@ -275,6 +277,10 @@ class WriteGuards:
                 raise InvalidBody(
                     f"the member class of {iri} cannot change while a nesting collection holds it"
                 )
+        stored = await check.session.root_values(iri, [v.MEMBER_CLASS])
+        if {str(c) for c in stored[v.MEMBER_CLASS]} != {check.collection.member_class}:
+            own = self._mapper.view.get_uri(check.name, expand=True)
+            check.context.rely_on_absent(own, [(v.HAS_PART, URIRef(iri)), (v.NESTS, Literal(True))])
 
     async def _holders(
         self, session: Session, iri: str, name: str, context: GuardContext
@@ -283,6 +289,8 @@ class WriteGuards:
         graphs = dict(await session.graphs_with(v.HAS_PART, URIRef(iri)))
         for holder, triples in context.collected.items():
             graphs[holder] = self._graph_of(triples)  # the collected state replaces the stored one
+        for gone in context.removed:  # a collection removed earlier holds nothing
+            graphs.pop(gone, None)
         decoded = (self._decoded_if_nesting(name, h, g) for h, g in graphs.items())
         return [d for d in decoded if d is not None and iri in {str(m) for m in d.has_part or []}]
 
@@ -406,6 +414,8 @@ class WriteGuards:
                 skeleton.pop(iri, None)
             else:
                 skeleton[iri] = (None, members)
+        for gone in context.removed:  # a collection removed earlier is no way back
+            skeleton.pop(gone, None)
         return skeleton
 
     def _members_if_alike(

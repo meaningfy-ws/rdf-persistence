@@ -38,7 +38,7 @@ async def listening(scene: Scene) -> None:
     """Until one follower is subscribed to the hub: the stream is reading from now on."""
 
     async def subscribed() -> None:
-        while not any(scene.service.kit.hub._queues.values()):
+        while not scene.service.kit.hub.followers(scene.tenant_iri):
             await asyncio.sleep(0)
 
     await asyncio.wait_for(subscribed(), TIMEOUT)

@@ -49,6 +49,14 @@ class EventHub:
             except asyncio.QueueFull:
                 self._close(tenant, queue)
 
+    def followers(self, tenant: str) -> int:
+        """The streams subscribed to ``tenant`` now; 0 for a tenant no stream follows."""
+        return len(self._queues.get(tenant, ()))
+
+    def backlog(self, tenant: str) -> int:
+        """The activities offered to ``tenant``'s streams that they have not taken yet, summed."""
+        return sum(queue.qsize() for queue in self._queues.get(tenant, ()))
+
     def _close(self, tenant: str, queue: asyncio.Queue) -> None:
         self._discard(tenant, queue)
         # drop all: a reader's last id then precedes everything it missed (D-14)
