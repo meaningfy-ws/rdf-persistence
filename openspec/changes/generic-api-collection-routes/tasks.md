@@ -69,7 +69,7 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   Accept: every scenario passes; each names its spec scenario.
 - [x] 1.9 Docs (PD-9: `howto/reverse-references.adoc`, `howto/reference-collections.adoc`,
   `reference/http-api.adoc`, `user-manual/serve.adoc`), in parallel with 1.4–1.8. Accept: `make check-docs` passes.
-- [ ] 1.10 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
+- [x] 1.10 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
   tester on 1.4 and 1.6), the fix pass, the PR into `develop`.
 
 ## 2. Stage 2: batch writes (PR 2: #487)
@@ -113,8 +113,9 @@ generic-api-collection-routes <task> <PD>`. Builders never commit, never run `ma
   `make test-containers` passes them.
 - [x] 2.7 Docs (PD-15: `user-manual/serve.adoc`, `reference/http-api.adoc`,
   `user-manual/store-and-read.adoc`), in parallel with 2.3–2.6. Accept: `make check-docs` passes.
-- [ ] 2.8 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
+- [x] 2.8 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
   tester on 2.3), the fix pass, the PR; acceptance by the developer; archive after the last PR.
+  (Acceptance offered, the verdict pending: `evidence/acceptance.md`.)
 
 ## Roadmap
 
