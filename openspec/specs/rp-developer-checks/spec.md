@@ -42,6 +42,12 @@ their own lane (`make test-perf`), outside `make check-all` and CI.
 - **THEN** it reads the count once, from `PARALLEL`, and passes whenever that count is a whole
   number within the worker bounds
 
+#### Scenario: the pattern length test after a raised recursion limit
+- **GIVEN** an earlier test in the same worker left Python's recursion limit raised
+- **WHEN** `test_a_pattern_too_long_for_the_parser_is_refused_with_the_advice_to_split` runs
+- **THEN** a pattern of more than `MAX_TRIPLE_PATTERNS` triple patterns is refused as too long to
+  check, as it is at the default limit
+
 ### Requirement: The unit and feature tests run in parallel
 
 `make test` SHALL run the unit and feature tests on several worker processes (`pytest-xdist`) with
