@@ -28,7 +28,7 @@ purpose and refreshes S1's two diagnosis goldens in its own commit.
   (steps over a session on the fake store and a `UnitOfWork` with the library fixture's audits).
   Acceptance: both green on today's code (they characterise; a red one is a bug for the lead).
 - [ ] 1.3 `Cascade` (`design.md#pd-1`), after 1.1. Layer: services. Files:
-  `persistence/services/cascade.py` (new), `persistence/services/session.py`. First: a unit test
+  `persistence/services/cascade.py` (new), `persistence/services/session.py` (D-1: `_absence_guards` stays). First: a unit test
   `tests/unit/persistence/test_cascade.py` for `note_part`, `named` and `veiled` (positive and
   negative each), red until the module exists. Acceptance: S1 goldens unchanged; every
   `test_session_dependent_*` test green unedited; `make check-architecture` green.
@@ -40,8 +40,8 @@ purpose and refreshes S1's two diagnosis goldens in its own commit.
   diagnosis goldens of S1 change, refreshed in this commit and named in its body; the lead runs
   `make test-containers` (RISK-3).
 - [ ] 1.5 Rename `dependents` (`design.md#pd-3`). Layer: services, tenancy, testkit, entrypoints.
-  Files: `referrers.py`, `session.py`, `discussion.py`, `tenancy.py`, `fakes.py`, `kit.py`, the 14
-  test files, `CHANGELOG.md`, `architecture/index.adoc`, `architecture/data-flows.adoc`. First: a
+  Files: `referrers.py`, `session.py`, `discussion.py`, `tenancy.py`, `fakes.py`, `kit.py`, the 15
+  test files (D-3), `CHANGELOG.md`, `architecture/index.adoc`, `architecture/data-flows.adoc`. First: a
   test that `open_session(..., dependents=())` raises `TypeError` and `dependent_records=()` opens.
   Acceptance: S1 goldens unchanged; `grep -rn "dependents="` finds no keyword use except
   `referrers.py`'s `fill(…, dependents=…)` in `referrers_pattern`, which fills the `$dependents`

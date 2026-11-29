@@ -78,9 +78,11 @@ the items of DEC-1 done; S2 to S5 and S7 to S9 hold.
   frozenset[str]` is the union of `whole_classes`; `is_whole` is deleted. `ServiceKit.__init__`
   adds `self.dependence = tuple(dependence_links(view))` (today `kit.py` passes
   `dependence_links(view)` inline to `Tenancy`) and passes it to `Tenancy`, and adds
-  `self.wholes = whole_class_iris(self.dependence)`, computed once; `router.py` builds
-  `AggregateOpenApi(view, cls, rp_path, kit.wholes)` per class, and `remove()` tests
-  `view.get_uri(cls.name, expand=True) in self._wholes`.
+  `self.wholes = whole_class_iris(self.dependence)`, computed once; `AggregateOpenApi.__init__`
+  takes `(view, cls, rp_path, *, cascades, wholes)` and `router.py` builds
+  `AggregateOpenApi(kit.view, cls, rp_path, cascades=is_collection, wholes=kit.wholes)` per class;
+  `openapi.py`'s `AggregateOpenApi.remove()` tests
+  `view.get_uri(cls.name, expand=True) in self._wholes` (D-2).
 - <a id="pd-5"></a>**PD-5 Split `_Pass` (DEC-6).** In `aggregates.py`, every method of `_Pass`
   lands in one class:
 
@@ -219,8 +221,8 @@ of work removes A1, A2, A3 and commits in batches: [A1, A2] commits; [A3] cascad
 | S8 | PD-9 | `tests/generator/unit/test_uml_aggregates.py` (generator) |
 | S9 | No module defines a constant of `ea_terms.py`; `conventions.py` and `classes.py` import nothing from `qea.py` | `tests/generator/unit/test_uml_ea_terms.py` (generator) |
 
-**Tests moved or rewritten.** None moved. Rewritten only by the keyword rename (PD-3: the 14 test
-files passing `dependents=`, same lanes, same assertions) and by moved imports in
+**Tests moved or rewritten.** None moved. Rewritten only by the keyword rename (PD-3: the 15 test
+files passing `dependents=` (D-3), same lanes, same assertions) and by moved imports in
 `test_schema_structure_dependence.py` and `test_dependence_check.py` (unit and generator lanes,
 same assertions). S1's two diagnosis goldens change once, in PD-2's commit (task 1.4), and only
 there; S2 has no golden.
@@ -228,3 +230,25 @@ there; S2 has no golden.
 ## Open Questions
 
 None. Every question was decided for the owner (`inputs/qa.md`).
+
+## Delivery decisions
+
+PLAN fixes after the rebase on `develop` 9eed2ea1 (after #512, #520, #519), task 0.1, by the lead.
+The bet holds; no re-shape.
+
+- <a id="d-1"></a>**D-1 PD-1, the absence guards.** #520 (PD-12 there) added `_rely_on_absent` and
+  `_absence_guards()`; `_send_and_confirm` now builds its guards as `[*self._guards, *key_guards,
+  *referrer_guarded, *self._late_part_guards(), *self._absence_guards()]`. The absence guards stay
+  in `Transaction` (they are no dependence code); `Cascade.late_part_guards` keeps its place before
+  them, so the guard order and every request text are unchanged. Every other symbol of PD-1's table
+  is where the table says.
+- <a id="d-2"></a>**D-2 PD-4, the OpenAPI call site.** #520 made `AggregateOpenApi` take
+  `cascades` keyword-only, and `is_whole` is called in `openapi.py` `AggregateOpenApi.remove()`,
+  not in the router. `wholes` joins `cascades` as a keyword; PD-4 is rewritten so.
+- <a id="d-3"></a>**D-3 PD-3, the test count.** 15 test files pass `dependents=`, not 14: #512 added
+  `tests/unit/collaboration/test_assignee_release_service.py`. Task 1.5 renames all of them.
+- <a id="d-4"></a>**D-4 S3, S4, where batch mode lives.** The batches are cut and counted in
+  `persistence/services/mapper.py` ("… of … batches committed before it"); the task 1.2 brief
+  names it. No production change in 1.2.
+- <a id="d-5"></a>**D-5 The developer's grant (2026-11-29).** Commit, push, PR and merge into
+  `develop` for this change once `make check-all` is green locally, without waiting for GitHub CI.
