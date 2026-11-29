@@ -1,9 +1,8 @@
 """Task 2.2: the oracles of the two walks of the composition tree (PD-6, S7, D-13).
 
-``walk`` and ``cycle_through`` of ``_Pass`` are recursive today. The oracles below are those
-recursive versions over a plain ``dict[int, list[int]]`` of successors; task 2.4 adds the iterative
-module functions of the same names, and the comparison tests (marked strict xfail until then) hold
-them to the oracles.
+The oracles below are the former recursive versions of ``walk`` and ``cycle_through`` over a plain
+``dict[int, list[int]]`` of successors; the comparison tests hold the iterative module functions of
+the same names to them.
 """
 
 from collections.abc import Callable
@@ -15,7 +14,7 @@ Successors = dict[int, list[int]]
 
 
 def oracle_walk(top: int, successors: Successors) -> list[int]:
-    """Today's ``_Pass.walk``: recursive preorder, each class once; a cycle back to the top appends it."""
+    """The former recursive ``walk``: recursive preorder, each class once; a cycle back to the top appends it."""
     seen: list[int] = []
 
     def enter(whole: int) -> None:
@@ -34,7 +33,7 @@ def oracle_cycle_through(
     successors: Successors,
     key: Callable[[int], object],
 ) -> list[int] | None:
-    """Today's ``_Pass.cycle_through``: the first path back to ``start`` through ``allowed``."""
+    """The former recursive ``cycle_through``: the first path back to ``start`` through ``allowed``."""
 
     def go(node: int, path: list[int]) -> list[int] | None:
         for following in sorted(successors.get(node, []), key=key):

@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### ⚠ BREAKING
 - **`dependents=` is now `dependent_records=`** (`session-and-converter-structure`, PD-3) in
   `Session`, `open_session`, `Tenancy` and `fake_session`; rename the keyword.
+- **`referrers.Dependents` is now `DependentRecords`** (`session-and-converter-structure`, PD-3);
+  rename the import.
+- **`discussion.dependents` is now `discussion.dependent_records`** (`session-and-converter-structure`,
+  PD-3); rename the use.
+- **`schema_structure.is_whole` is removed** (`session-and-converter-structure`, PD-4); use
+  `whole_class_iris(links)`.
+- **`AggregateOpenApi` takes `wholes=`**, required (`session-and-converter-structure`, PD-4); pass
+  `whole_class_iris(links)`.
 - **`Aggregates.remove` takes `readable` and `may_read` keyword-only** (`floor-behaviour-fixes`,
   252-d). A caller that passed them positionally gets a `TypeError`; name them
   (`readable=...`, `may_read=...`).

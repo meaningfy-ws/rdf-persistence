@@ -82,7 +82,7 @@ def pair_values(pairs: DependentRecords) -> SparqlTerm:
     return join(fragment("($cls $link)", cls=term(c), link=term(p)) for c, p in pairs)
 
 
-def _without_dependents(pairs: DependentRecords, n: SparqlTerm) -> SparqlTerm:
+def _without_dependent_records(pairs: DependentRecords, n: SparqlTerm) -> SparqlTerm:
     """The clause that drops the links of ``(class, predicate)`` ``pairs``; none at all when there are none."""
     return fragment(_NOT_DEPENDENT, pairs=pair_values(pairs), n=n) if pairs else SparqlTerm("")
 
@@ -99,7 +99,7 @@ def referrers_pattern(
         aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
         p_owned_by=term(v.REGISTRY_OWNED_BY),
         rdf_type=term(RDF.type),
-        dependents=_without_dependents(dependent_records, n),
+        dependents=_without_dependent_records(dependent_records, n),
         n=n,
     )
 
@@ -189,7 +189,7 @@ def referrer_links(
 
 def dependent_targets(iri: str, triples: Sequence[Triple], pairs: DependentRecords) -> set[str]:
     """The roots the record ``iri`` depends on: the objects of its links of a ``(class, predicate)``
-    pair whose class it has, as the removal's drop of the dependents matches them (#226)."""
+    pair whose class it has, as the removal's drop of the dependent records matches them (#226)."""
     own = URIRef(iri)
     types = {o for s, p, o in triples if s == own and p == RDF.type}
     links = {link for cls, link in pairs if cls in types}

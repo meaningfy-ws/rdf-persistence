@@ -19,6 +19,7 @@ EA_TERMS = {
     "CLASS_TYPE",
     "ENUMERATION_TYPE",
     "STATECHART_TYPE",
+    "ASSOCIATION_CLASS",
 }
 MODULES = sorted(path for path in UML_DIR.glob("*.py") if path.stem != HOME)
 

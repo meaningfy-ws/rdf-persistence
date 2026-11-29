@@ -41,6 +41,7 @@ from rdf_persistence_generation.generated.rp_generation import (
 )
 from rdf_persistence_generation.problems import format_problem
 from rdf_persistence_generation.uml.ea_terms import (
+    ASSOCIATION_CLASS,
     CLASS_TYPE,
     ENUMERATION_TYPE,
     STATECHART_TYPE,
@@ -135,7 +136,6 @@ AGGREGATION_TYPE = "Aggregation"  # read as a UmlComposition, never a UmlLink (P
 REALISATION_TYPES = frozenset({"Realisation", "Realization"})  # read into UmlObject.realised_ids
 OWN_GRAPH_STEREOTYPE = "own graph"
 NOT_MARKED, SHARED_MARK, COMPOSITE_MARK = 0, 1, 2  # the values of an end's ``IsAggregate`` column
-ASSOCIATION_CLASS_SUB_TYPE = "class"
 MEMO = "<memo>"
 NO_CLASS = "0"  # what EA writes in `PDATA1` when no class backs the association
 MULTIPLE_STEREOTYPES = 2
@@ -684,7 +684,7 @@ class _Reading:
         named = _text(row["PDATA1"])
         if named is not None and named.strip() != NO_CLASS:
             return named
-        return _text(row["SubType"]) if sub_type == ASSOCIATION_CLASS_SUB_TYPE else None
+        return _text(row["SubType"]) if sub_type == ASSOCIATION_CLASS.lower() else None
 
     def _link_label(self, row: sqlite3.Row) -> str:
         role = _text(row["DestRole"]) or _text(row["SourceRole"])

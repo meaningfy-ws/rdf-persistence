@@ -224,7 +224,7 @@ REMOVE = ";\n".join((_DROP_ALL_LOADED, _DROP_ENTRIES, _DROP_GRAPH))
 # entry of each registered aggregate whose root has one of the types $pairs with that link to $root.
 # One operation whatever their number, and no version guard of theirs: they are never edited. It
 # starts from the link to $root, so a tenant with no comment costs next to nothing (PD-30 item 6).
-_DROP_DEPENDENTS = f"""
+_DROP_DEPENDENT_RECORDS = f"""
 DELETE {{ GRAPH ?d {{ ?s ?p ?o }} GRAPH $registry {{ ?d ?ep ?eo }} }}
 WHERE {{ {_MARKED}
   VALUES (?type ?link) {{ $pairs }}
@@ -530,7 +530,7 @@ def remove_parts(
     operations = _fill_marked(REMOVE, graph, registry, marker, v.owner_terms(root))
     if dependent_records:
         operations += ";\n" + fill_terms(
-            _DROP_DEPENDENTS,
+            _DROP_DEPENDENT_RECORDS,
             v.registry_terms(registry),
             marker=term(marker),
             commit_marker=term(v.COMMIT_MARKER),
@@ -1765,7 +1765,7 @@ class Transaction:
         if clash := same_value(self._key_claims):
             raise key_conflict(clash, within_commit=True)
         await self._refuse_links_to_removed()
-        self._refuse_dependents_of_removed()
+        self._refuse_dependent_records_of_removed()
         self._cascade.note_unlated(set(self._removed_graphs().values()))
         excluded = self._excluded()
         key_guards = [guard(c, session._registry, excluded) for c in self._key_claims]
@@ -1930,7 +1930,7 @@ class Transaction:
             refusal = await removals.in_use(tuple(refused), root, ordered, self._readable)
             raise self._cascade.veil_in_use(refusal)
 
-    def _refuse_dependents_of_removed(self) -> None:
+    def _refuse_dependent_records_of_removed(self) -> None:
         """An add or replace of this commit whose root is a dependent record (a ``dependent_records`` pair)
         of a root the commit removes is refused before anything is sent (#226): the removal's
         cascade would drop the record in the same request, or it would dangle.

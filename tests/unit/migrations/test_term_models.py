@@ -330,7 +330,7 @@ def test_no_stale_class_from_or_schema_placeholder_remains_in_a_migrated_templat
         "migrations._STAMP_MOVE": migrations._STAMP_MOVE,
         "session.REPLACE": session.REPLACE,
         "session.REMOVE": session.REMOVE,
-        "session._DROP_DEPENDENTS": session._DROP_DEPENDENTS,
+        "session._DROP_DEPENDENT_RECORDS": session._DROP_DEPENDENT_RECORDS,
         "unique_keys.KEY_HELD": unique_keys.KEY_HELD,
         "unique_keys._GUARD": unique_keys._GUARD,
         "unique_keys._BRANCH": unique_keys._BRANCH,

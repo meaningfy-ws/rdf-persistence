@@ -1,8 +1,9 @@
-"""The Enterprise Architect terms the converter reads and writes: one home for them (PD-8).
+"""The Enterprise Architect terms the converter compares, and the report's shared strings: one home (PD-8).
 
-The connector directions and object and diagram types EA writes, the ``module_kind`` annotation and its
-default, and the two phrases the report repeats. Every module of the converter imports them from here
-and defines none.
+It holds the strings EA writes and the converter compares (the connector directions, the object and
+association-class types), the two phrases the report repeats, and the module-kind terms bound from the
+generated enums (the ``module_kind`` annotation name and its ``domain`` default). Every module of the
+converter imports them from here and defines none.
 """
 
 from typing import Final
@@ -18,3 +19,4 @@ DOMAIN: Final = ModuleKind.DOMAIN.value
 CLASS_TYPE: Final = "Class"
 ENUMERATION_TYPE: Final = "Enumeration"
 STATECHART_TYPE: Final = "Statechart"
+ASSOCIATION_CLASS: Final = "Class"  # the type of an association's class; qea compares it case-blind

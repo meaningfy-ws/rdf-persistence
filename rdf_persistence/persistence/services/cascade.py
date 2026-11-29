@@ -28,7 +28,7 @@ from rdf_persistence.persistence.services.dependence import (
     late_part_roots_query,
     link_of,
     no_late_part_guard,
-    pointer_of,
+    pointed_whole,
     whole_ask,
     whole_guard,
 )
@@ -66,7 +66,7 @@ class Cascade:
         asked: Callable[[str], Awaitable[bool]],
     ) -> None:
         self._links = tuple(links)
-        self._max_roots = root_limit  # the session's ``max_roots``, a keyword the package dropped
+        self._root_limit = root_limit  # the most roots a commit may hold (the session's limit)
         self._registry = registry
         self._may_read = may_read
         self._graph_of = graph_of
@@ -89,7 +89,7 @@ class Cascade:
         """
         types = (o for s, p, o in triples if s == URIRef(iri) and p == RDF.type)
         if (link := link_of(types, self._links)) is not None:
-            self._parts[str(iri)] = (str(pointer_of(iri, triples, link)), link)
+            self._parts[str(iri)] = (str(pointed_whole(iri, triples, link)), link)
         return link
 
     def whole_of(self, part: str) -> str:
@@ -115,7 +115,7 @@ class Cascade:
         no links discovers nothing. ``remove_read(part, version, class_iri)`` collects a removal.
 
         Raises:
-            CommitTooLarge: The roots removed and found are more than ``max_roots`` (PD-6).
+            CommitTooLarge: The roots removed and found are more than the session's root limit (PD-6).
         """
         if self._links and roots:
             for part, (whole, class_iri, version) in (await self._discover(roots)).items():
@@ -132,7 +132,7 @@ class Cascade:
     async def _discover(self, roots: set[str]) -> dict[str, tuple[str, str, str]]:
         """Part -> ``(its whole, class, version)`` of every part under ``roots``, in the order of the
         levels, one query per level, each root read once (PD-6, A-7)."""
-        limit = self._max_roots
+        limit = self._root_limit
         seen, found, level = set(roots), {}, sorted(roots)
         while level:
             text = discovery_query([URIRef(w) for w in level], self._links, self._registry, limit)
