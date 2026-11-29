@@ -341,6 +341,83 @@ The generated TypeScript types describe the plain JSON a client sends and receiv
 sends `Accept` with another type gets the aggregate as JSON-LD, Turtle, N-Triples, N-Quads, TriG or
 RDF/XML (see xref:architecture/api.adoc#representations[Representations]).
 
+[#transactions]
+=== Write several aggregates at once
+
+`POST /{tenant_segment}/{t}/rp-transactions` creates, replaces and deletes several aggregates in
+one request and one transaction: all of them are written, or none. The caller needs `read` on the
+tenant to call the route, and each operation needs what its own route needs: `modify` on the tenant
+for a create, `modify` on the aggregate for a replace, `delete` on it for a delete.
+
+The body is a `WriteBatch`: `operations`, a list of one or more operations. An operation has:
+
+* `method`: `POST`, `PUT` or `DELETE`.
+* `rp_path`: the path of the aggregate's class (`shelves`).
+* `id`: the aggregate's id, for `PUT` and `DELETE`; never for `POST`.
+* `if_match`: the `ETag` you read, for `PUT` and `DELETE`, as the `If-Match` header of the single route.
+* `body`: the aggregate as plain JSON, for `POST` and `PUT`; never for `DELETE`.
+
+To move a book between the shelves `a` and `b`, replace both shelves in one request:
+
+[source,json]
+----
+{"operations": [
+  {"method": "PUT", "rp_path": "shelves", "id": "b", "if_match": "\"<version of b>\"",
+   "body": {"label": "Fiction", "has_part": ["https://example.org/books/dune"]}},
+  {"method": "PUT", "rp_path": "shelves", "id": "a", "if_match": "\"<version of a>\"",
+   "body": {"label": "Classics", "has_part": []}}]}
+----
+
+The answer is 200 with a `WriteBatchResult`: `results`, one entry per operation in the order sent,
+each with `status` (201, 200 or 204), `iri`, `rp_path`, `id` and `version` (the new `ETag`; absent
+for a delete).
+
+*Every operation is checked as its own route checks it:* the permission, the `If-Match` (428 when
+missing or malformed, 409 when stale), the body (422), the key and reference rules, and the
+toolkit's write guards. Nothing is written until all the operations pass; if one is refused, the
+whole batch is.
+
+*A refusal is the failing operation's own problem.* It has the status and the body that the single
+route would answer. When one operation is at fault, the response also carries the `Operation-Index`
+header: the position of that operation in `operations`, counted from 0. The header is absent when no
+single operation is at fault: a batch of too many operations (413), a body that is not a
+`WriteBatch` (415, 413, 422), or a commit refusal that names none of the batch's aggregates.
+
+*The limits:*
+
+* From 1 to `max_roots` operations; more answers 413.
+* The body stays within the body limit (`max_body_bytes`); more answers 413.
+* An aggregate appears once in a batch. Naming it twice answers 422 at the second operation.
+* Only classes the generic routes write. A class the service writes itself (`rp_writes: service`)
+  or a file record answers 422.
+* Never the tenant root: it has no `rp_path`, so no operation can name it.
+* Bodies are JSON. A create or a replace follows the same strict rules as the single route.
+
+*One activity per batch.* The batch is one commit, so the provenance graph records one activity for
+it, as for any commit, not one per operation.
+
+*What the guards see.* The toolkit's guards on the shape of the data, for example the one that
+refuses a cycle in nested shelves, see the whole batch. With shelves `x` and `y`, a `PUT` of `x`
+naming `y` followed by a `PUT` of `y` naming `x` is refused at the second operation (422,
+`Operation-Index: 1`). The guard that refuses to delete an aggregate that something still refers
+to, and a rule the application adds, read the data already stored, not the batch. So "remove it
+from its holders and delete it" is a batch of the unlinks followed by the `DELETE`: a shelf `h`
+names the author `a1`, and a batch of `PUT h` without the link and `DELETE a1` answers 409
+`in-use` naming `h`, and nothing is written. Send the `PUT`, wait for its answer, then send the
+`DELETE`.
+
+*No operation can name the new IRI of another.* The service mints the IRI of a created aggregate
+while it writes the batch, after the client has written every body. A body that names an aggregate
+which is not stored is checked as the single routes check it.
+
+*A retry.* A batch of replaces and deletes is guarded by the versions: a retry after a success
+answers 409 or 404 and writes nothing twice, and a retry after a refusal is safe, since nothing was
+written. A batch of creates is not idempotent: if the answer is lost after the commit, a retry
+creates the aggregates again, as a retried `POST` does. Read first, then decide.
+
+The same in code is xref:user-manual/store-and-read.adoc#transaction[Save several aggregates at once];
+the route and its headers are in xref:reference/http-api.adoc#routes[The HTTP API].
+
 [#etag-proxy]
 === Behind a reverse proxy
 

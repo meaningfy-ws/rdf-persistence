@@ -55,6 +55,7 @@ an `rp_path` has these routes.
 | |`DELETE` |remove it; with `?cascade=members`, on the classes that mix in `ReferenceCollection`, remove its members too, all or nothing (xref:howto/reference-collections.adoc#cascade-over-http[Delete with its members over HTTP]) |`delete` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/referrers` |`GET` |one page of the aggregates that refer to it, those the caller may read, with the count of those it may not (xref:howto/reverse-references.adoc#over-http[Read the referrers over HTTP]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection` (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it
+|`{prefix}/{tenant_segment}/{t}/rp-transactions` |`POST` |write several aggregates (creates, replaces, deletes) in one transaction, all or nothing; answers the `WriteBatchResult` (xref:user-manual/serve.adoc#transactions[Write several aggregates at once]) |`read` on the tenant, and each operation's own permission
 |`{prefix}/{tenant_segment}/{t}/rp-events` |`GET` |the tenant's changes as server-sent events (<<events>>) |`read` on the tenant
 |`{prefix}/context.jsonld` |`GET` |the generated JSON-LD context |nothing
 |`/openapi.json` |`GET` |the OpenAPI document, completed from the schema (FastAPI's path, not under `{prefix}`) |nothing
@@ -98,6 +99,9 @@ see xref:user-manual/tenants.adoc#show-only-what-the-caller-may-do[Show only wha
 |`Content-Type` |The body's type: `application/json` or `application/ld+json` for an aggregate and
 the tenant's root, `application/json` for the tenant create, label and grants; another type
 answers 415.
+|`Operation-Index` |Answered with a problem from `rp-transactions` when one operation is at fault: its
+position in `operations`, from 0. Absent when no single operation is at fault (too many operations,
+a body that is not a `WriteBatch`, a commit refusal naming none of the batch's aggregates).
 |`Last-Event-ID` |On the event stream: where to resume (<<events>>).
 |===
 
@@ -149,6 +153,12 @@ the label, and in `root` the slots of the tenant's root object. Answers 201 with
 IRI), a `target` (the tenant IRI, or an aggregate's graph IRI `{root}/graph`) and a `role` or an
 `action`. Answers the set and the record's new `ETag`; see
 xref:user-manual/access.adoc#grant-and-prohibit[Grant and prohibit].
+|`POST …/{t}/rp-transactions` |A `WriteBatch`: `{"operations": [{"method": "PUT", "rp_path": "shelves", "id": "a", "if_match": "\"<version>\"", "body": {…}}]}`.
+Each operation has a `method` (`POST`, `PUT` or `DELETE`), an `rp_path`, an `id` (`PUT` and `DELETE`
+only), an `if_match` (`PUT` and `DELETE`) and a `body` (`POST` and `PUT`). From 1 to `max_roots`
+operations; an aggregate once. Answers 200 with the `WriteBatchResult`: `results`, each with
+`status`, `iri`, `rp_path`, `id` and `version`; see
+xref:user-manual/serve.adoc#transactions[Write several aggregates at once].
 |===
 
 A `DELETE` has no body and answers 204.
