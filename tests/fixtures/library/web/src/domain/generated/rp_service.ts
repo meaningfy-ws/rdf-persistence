@@ -143,9 +143,9 @@ export interface Contains {
 /** The query of a listing, as the caller sent it: the filters, the position and size of the page and the key to sort by. */
 export interface ListRequest {
   /** The most objects the page can hold. */
-  limit?: number;
+  limit: number;
   /** The position of the page's first object in the whole listing. */
-  offset?: number;
+  offset: number;
   /** The slot a listing is ordered by, ascending, or descending when its name starts with a minus sign; absent, the listing is ordered by IRI. */
   sort?: string;
   /** The filters of a listing; all of them must hold. */
@@ -191,11 +191,11 @@ export interface ListPlan {
 /** The IRI, the types and the version token of one stored aggregate, without its content. */
 export interface AggregateHead {
   /** The IRI of the stored aggregate. */
-  head_iri?: string;
+  head_iri: string;
   /** The class IRIs the stored aggregate is typed with. */
-  head_types?: string[];
+  head_types: string[];
   /** The version token of the stored aggregate's graph. */
-  head_version?: string;
+  head_version: string;
 }
 
 /** One step of a migration: three group graph patterns, as text, that the toolkit wraps into one update request over the graphs of a database. A step with `unresolved` is a draft and does not load. */
@@ -434,6 +434,20 @@ export interface MemberPage {
   limit: number;
   /** The position of the page's first object in the whole listing. */
   offset: number;
+}
+
+/** One page of the aggregates that refer to one aggregate and that the caller may read, and the number of referrer aggregates left out because the caller may not read them. */
+export interface ReferrerPage {
+  /** The aggregates that point at the resource, ordered by IRI and slot. */
+  referrers: Referrer[];
+  /** The number of objects in the whole listing. */
+  total: number;
+  /** The most objects the page can hold. */
+  limit: number;
+  /** The position of the page's first object in the whole listing. */
+  offset: number;
+  /** The number of referrers or members the caller may not read, so are not listed. */
+  hidden_count: number;
 }
 
 /** A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with. */

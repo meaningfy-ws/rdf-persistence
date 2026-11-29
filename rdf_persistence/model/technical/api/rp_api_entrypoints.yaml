@@ -107,6 +107,31 @@ classes:
       hidden_count:
         required: true
 
+  ReferrerPage:
+    title: Referrer page
+    description: >-
+      One page of the aggregates that refer to one aggregate and that the caller may read, and the
+      number of referrer aggregates left out because the caller may not read them.
+    class_uri: rp:ReferrerPage
+    slots:
+      - referrers
+      - total
+      - limit
+      - offset
+      - hidden_count
+    slot_usage:
+      referrers:
+        required: true
+        inlined_as_list: true
+      total:
+        required: true
+      limit:
+        required: true
+      offset:
+        required: true
+      hidden_count:
+        required: true
+
   ProblemKind:
     title: Problem kind
     description: >-

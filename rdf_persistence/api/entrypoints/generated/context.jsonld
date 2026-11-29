@@ -461,6 +461,9 @@
       "ReferrerList": {
          "@id": "ReferrerList"
       },
+      "ReferrerPage": {
+         "@id": "ReferrerPage"
+      },
       "RegistryEntry": {
          "@id": "RegistryEntry"
       },
