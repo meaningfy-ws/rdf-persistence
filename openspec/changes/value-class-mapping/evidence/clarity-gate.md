@@ -27,3 +27,5 @@ Accepted gaps (`DEC-` ids): none.
   test dropped): D-1, D-2, D-5, the error matrix, RISK-1, T1, T2, T5, T8, the spec delta, the
   feature and tasks 1.1 to 1.4 revised to match. Not re-gated, on the coordinator's instruction
   (R-0005); the changed parts are written to the same level of detail as run 1 scored.
+- 2026-11-30, sign-off: the owner accepted every scenario (`features/value_class_mapping.feature`
+  and the spec deltas) and RISK-1 to RISK-3. No gate re-run.

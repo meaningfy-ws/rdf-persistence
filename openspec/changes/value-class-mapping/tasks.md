@@ -44,8 +44,8 @@ Each is a todo, what is to be done and why (R-0012).
 - [x] The developer confirms or changes DEC-1 to DEC-8. Done 2026-11-29: DEC-1 and DEC-3 to
   DEC-8 accepted, DEC-2 changed to a required named root (proposal.md, `inputs/qa.md` round 2);
   the PLAN follows it.
-- [ ] The developer signs off `features/value_class_mapping.feature`. Why: the scenarios were
-  proposed by the planner (epic-planning step 8).
+- [x] The developer signs off `features/value_class_mapping.feature`. Done 2026-11-30: the owner
+  accepted every scenario, the spec deltas and RISK-1 to RISK-3.
 - [ ] The lead comments on #530 with this change id, and confirms the consumer change
   `v2-05-target-and-fragments` names it (D-12). Why: the golden thread runs both ways.
 - [ ] Reading a graph another tool wrote (a blank root, LinkML's dumper) stays a No-go. Why: the

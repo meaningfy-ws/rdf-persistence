@@ -119,7 +119,8 @@ docs (D-4) say so. The id T8 stays unused so the other test ids keep their meani
 
 ## Risks
 
-R-0002's questions, answered for this change.
+R-0002's questions, answered for this change. RISK-1 to RISK-3, with what each accepts, were
+accepted by the owner on 2026-11-30.
 
 - **RISK-1. What outside the work could change?** A triple store hands the nested blank nodes of
   a loaded graph back relabelled or skolemised. *Who is hurt, how badly:* the consumer, whose

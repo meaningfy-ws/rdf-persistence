@@ -1,5 +1,5 @@
 # Proposed by the planner, 2026-11-29, after the owner's decisions (DEC-2: the root is a named IRI);
-# the developer signs the scenarios off.
+# signed off by the owner, 2026-11-30.
 # Task 1.2 copies this file into tests/feature/value_class_mapping.feature, with its steps.
 # The other new spec scenarios are proven by unit tests (design.md#tests).
 
