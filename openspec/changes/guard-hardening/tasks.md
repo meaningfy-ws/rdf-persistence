@@ -64,6 +64,8 @@ DEC-4 option 1, accepted by the owner. Starts on a fresh branch off `develop` af
 
 - [x] TODO owner: confirm DEC-4. Done 2026-11-29: option 1 (fail closed); DEC-2 and DEC-3 decided
   the same day.
+- [x] TODO owner: sign off the scenarios, spec deltas and risks. Done 2026-11-30
+  (`evidence/signoff.md`), with the cascade as the second allowed caller of the private `_rely_on`.
 - [ ] TODO lead: comment on #517 with the finding, then close it with the stage-1 PR and T2's
   red-then-green evidence; tick #516's first box. Why: the race the issue describes sits in
   `_unlike_nested`, not in `_require_nested_alike`, which it names (that one is guarded by its

@@ -1,6 +1,6 @@
-# Provisionally signed off by the planner for the developer (owner away), 2026-11-29; the owner's
-# decisions of 2026-11-29 (DEC-2 changed: the cascade relies on its nested reads too) change no
-# scenario: the cascade's is a pin, green before and after.
+# Signed off by the owner, 2026-11-30 (evidence/signoff.md). The owner's decisions of 2026-11-29
+# (DEC-2 changed: the cascade relies on its nested reads too) change no scenario: the cascade's is
+# a pin, green before and after.
 # Sign-off record of the new spec scenarios. Each is proven by the unit or integration test named
 # in design.md#tests; no step definitions are written (no tier overlap).
 

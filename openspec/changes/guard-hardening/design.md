@@ -194,7 +194,8 @@ deleted. Over HTTP the same refusal is the 400 `bad-query` of today.
 
 ## Risks / Trade-offs
 
-Planner's answers to the general questions (owner away), revisited at sign-off.
+Planner's answers to the general questions (owner away); accepted by the owner at sign-off,
+2026-11-30 (`evidence/signoff.md`).
 
 - **RISK-1** What outside the work could change: the consumer builds a `GuardContext` by hand (its
   own write guard tests). Who is hurt: its tests, only where a member-class change runs through
@@ -213,7 +214,8 @@ Planner's answers to the general questions (owner away), revisited at sign-off.
 - **RISK-6** D-2 widens who may call the private `_rely_on` (the pin of
   `test_private_transaction_pieces.py`). Who: the next reader of the transaction's private pieces;
   how badly: a guard reached by a second path. What we do: the widened pin names DEC-2, and the
-  private-pieces table of `data-flows.adoc` lists it. Accepted (the owner's belt and braces).
+  private-pieces table of `data-flows.adoc` lists it; `_rely_on` stays private. Accepted by the
+  owner, 2026-11-30.
 
 ## Tests
 
