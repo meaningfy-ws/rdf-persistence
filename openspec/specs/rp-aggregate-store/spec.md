@@ -507,7 +507,9 @@ SHALL make the removal a `Conflict` naming the whole; a caller retries it. A par
 that an aggregate outside the cascade refers to SHALL refuse the whole removal with `InUse`; the
 pointers of the cascade's own parts SHALL NOT count. The commit SHALL record one activity with one
 invalidation per removed aggregate. An error SHALL name a cascaded part only when the caller may
-read it.
+read it. A unit of work committed in batches SHALL cascade each batch within its own limit, as one
+transaction: a batch that fails SHALL raise its own error, its message saying how many batches were
+committed before it, and SHALL leave the earlier batches committed.
 
 #### Scenario: a whole with parts on two levels
 - **GIVEN** audit A1 with results R1 and R2, R1 with finding F1 and a loaded graph L1
@@ -543,3 +545,15 @@ read it.
 - **GIVEN** `AuditFinding` annotated `refuse`
 - **WHEN** a transaction removes A1 and adds audit A2 citing F1
 - **THEN** `InUse` is raised and nothing is sent
+
+#### Scenario: a later batch whose cascade is too large
+- **GIVEN** `max_roots` 2, audits A1 and A2 without results, and audit A3 with results R1 and R2
+- **WHEN** a unit of work removes A1, A2 and A3 and commits in batches
+- **THEN** `CommitTooLarge` gives the limit 2 and says 1 of 2 batches was committed before it
+- **AND** A1 and A2 are removed, and A3, R1 and R2 remain
+
+#### Scenario: a part written in a batch after its whole's batch
+- **GIVEN** `max_roots` 1 and audit A1
+- **WHEN** a unit of work removes A1, then adds result R3 of A1, and commits in batches
+- **THEN** `NotFound` names A1 and says 1 of 2 batches was committed before it
+- **AND** A1 is removed and R3 is not stored
