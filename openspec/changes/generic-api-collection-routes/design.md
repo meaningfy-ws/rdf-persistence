@@ -465,6 +465,16 @@ Taken by the lead during delivery (R-0007), shown to the developer at the end.
   in the settings schema, which it does not scan). Fixed in task 1.1's brief: a field whose
   annotation does not admit `None` counts as required, in `_flag_lines` and `_required_lines`, with
   a positive and a negative case.
+- **D-6 The cascade's in-use and service-written tests use schema copies.** The *Cascade* worked
+  example's shelf naming author `a1` cannot be stored: a shelf's members are checked against its
+  `member_class`. Task 1.6 proves the in-use refusal on a copy of the toy where `Book` refuses
+  deletion while referenced (`b2.sequel_of = b1`, both on the shelf, an outside book referring), and
+  the service-written refusal on a copy where a shelf of `Author`s holds one and `Author` is
+  `rp_writes: service`. The behaviour is PD-7's; only the fixture differs from the example.
+- **D-7 Task gates starved by the shared queue are not re-run.** Task 1.6's `make test-changed`
+  was stopped at the background limit while waiting behind another worktree's run. Its narrow
+  checks (33 passed), the red-first run and the lead's `make check-quality` stand; the tests run in
+  the stage's `make check-all` (P-0049).
 
 ## Open Questions
 

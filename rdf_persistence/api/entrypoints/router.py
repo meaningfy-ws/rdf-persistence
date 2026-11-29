@@ -83,6 +83,8 @@ from rdf_persistence.tenancy.services.generated.rp_tenancy_services import Tenan
 log = logging.getLogger(__name__)
 
 CONTEXT_ROUTE = "context"
+CASCADE = "cascade"
+CASCADE_MEMBERS = "members"
 REFERRERS_REFUSAL = (
     "the referrers of an aggregate are listed by IRI and slot; only limit and offset are taken"
 )
@@ -136,6 +138,22 @@ def member_query(params: Iterable[tuple[str, str]]) -> tuple[bool, int, int]:
     return deep == ["true"], request.limit, request.offset
 
 
+def cascade_of(params: Iterable[tuple[str, str]]) -> bool:
+    """Whether the query string of a delete asks for the members to go too (PD-7).
+
+    Absent is ``False``; ``cascade=members`` given once is ``True``.
+
+    Raises:
+        BadQuery: ``cascade`` is given twice or with another value.
+    """
+    values = [value for name, value in params if name == CASCADE]
+    if not values:
+        return False
+    if values != [CASCADE_MEMBERS]:
+        raise BadQuery("cascade is members")
+    return True
+
+
 async def read_model[M: BaseModel](request: Request, model: type[M], limit: int) -> M:
     """The JSON body of the request as a ``model``.
 
@@ -151,9 +169,10 @@ async def read_model[M: BaseModel](request: Request, model: type[M], limit: int)
 class DocumentApi:
     """Reads, creates, replaces and removes the documents of one class of the schema (PD-14)."""
 
-    def __init__(self, kit: ServiceKit, cls: ClassDefinition) -> None:
+    def __init__(self, kit: ServiceKit, cls: ClassDefinition, *, cascades: bool = False) -> None:
         self._kit = kit
         self._cls = cls
+        self._cascades = cascades
 
     def _response(
         self,
@@ -354,13 +373,21 @@ class DocumentApi:
         Raises:
             InUse: (a ``Conflict``, answered 409 ``in-use``) The class refuses deletion while referred
                 to and another aggregate refers to it; the referrers the caller may read are named.
+            BadQuery: ``cascade`` is not ``members`` given once, the class is no collection, or a
+                member is of a class the service writes (PD-7, DEC-13).
         """
         tenant, iri = checked.caller_access.tenant, checked.checked_target
         principal = Principal(id=caller.principal)
 
+        cascade = cascade_of(request.query_params.multi_items())
+        if cascade and not self._cascades:
+            raise BadQuery("only a collection deletes its members")
         expected = await matched_version(
             request.headers.get(IF_MATCH), self._version_of(tenant, principal, iri)
         )
+        if cascade:
+            await self._remove_with_members(checked, iri, expected)
+            return Response(status_code=HTTPStatus.NO_CONTENT)
         async with self._kit.collaboration(checked) as collaboration:
             await self._kit.aggregates.remove(
                 tenant,
@@ -372,6 +399,24 @@ class DocumentApi:
                 may_read=self._kit.readable_by(caller, checked.caller_access),
             )
         return Response(status_code=HTTPStatus.NO_CONTENT)
+
+    async def _remove_with_members(self, checked: Authorised, iri: str, expected: str) -> None:
+        """Delete the collection ``iri`` and its members, unless one is written by the service (DEC-13).
+
+        Raises:
+            BadQuery: A member is of a class the service writes; nothing is deleted.
+        """
+        view = self._kit.view
+        stored_file = stored_file_class(view)
+        async with self._kit.collaboration(checked) as collaboration:
+            listed = await collaboration.members(iri)
+            for head in await collaboration.session.heads(listed.member_iris or []):
+                item_cls = self._kit.documents.served_class(head.head_types)
+                if is_service_written(view, item_cls, stored_file=stored_file):
+                    raise BadQuery(
+                        f"a cascade deletes no {item_cls.name}: it is written by the service"
+                    )
+            await collaboration.delete_cascade(iri, expected)
 
 
 class TenantApi:
@@ -555,7 +600,8 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates (PD-6).
     """
-    api = DocumentApi(kit, cls)
+    is_collection = cls.name in collection_classes(kit.view).values()
+    api = DocumentApi(kit, cls, cascades=is_collection)
     collection = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}"
     member = f"{collection}/{{aggregate_id}}"
     as_caller = Depends(gate.caller)
@@ -614,7 +660,7 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     docs.listing().add_to(router, collection, HTTPMethod.GET, listing)
     docs.read().add_to(router, member, HTTPMethod.GET, read)
     # a collection class lists its members, also one the consumer writes (PD-2, DEC-4)
-    if cls.name in collection_classes(kit.view).values():
+    if is_collection:
         docs.members().add_to(router, f"{member}/members", HTTPMethod.GET, members)
     docs.referrers().add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
     # the consumer writes it through a session (PD-3)
