@@ -252,3 +252,8 @@ The bet holds; no re-shape.
   names it. No production change in 1.2.
 - <a id="d-5"></a>**D-5 The developer's grant (2026-11-29).** Commit, push, PR and merge into
   `develop` for this change once `make check-all` is green locally, without waiting for GitHub CI.
+- <a id="d-6"></a>**D-6 The HIGH impact (developer, 2026-11-29).** GitNexus rates `Session` and
+  `Transaction` HIGH (22 to 23 direct importers, 51 to 52 symbols within three hops), `_Pass` LOW
+  (2 direct). The HIGH is the classes' fan-in: stage 1 keeps every public signature but the
+  BREAKING rename of PD-3. The developer chose to proceed as planned: characterisation first,
+  `make check-all` and `make test-containers` before the PR, the default review set.
