@@ -1,0 +1,149 @@
+> Derives from: the EPIC `test-queue-core-slots` (proposal.md, DEC-1 to DEC-9; OPEN-1 to OPEN-5
+> answered 2026-11-29). Worked examples: `evidence/worked-examples.md`.
+
+# Design: test-queue-core-slots
+
+## Context
+
+Verified on `develop` d2becc4f. `run_queue.main` (`run_queue.py:115-144`) takes one exclusive
+`flock` in `_acquire` (`:65-78`) on `lock_path` (`:55-57`) or `TEST_QUEUE`, writes the holder line
+(`_holder_line` `:60-62`, `_announce` `:81-84`), marks it inheritable and execs (`_hand_over`
+`:157-163`); `_with_workers` (`:147-154`) replaces `@workers` by `workers(...)` (`:30-37`).
+`PARALLEL` (`Makefile:68`) passes `-n $(PYTEST_N)` or `-n @workers`; `test-containers` (`:229`) has
+neither. `_compose_project` (`fixtures.py:92-96`) names the stack `rp-test-<uuid8>`.
+`selection_data.seed` runs its command with `close_fds=False` (`selection_data.py:271`).
+
+Figures use `S` = slots = `cores − CORE_RESERVE` above 6 cores (`CORE_RESERVE` 3, DEC-3, kept by
+the developer): 20 cores give `S` 17, a lone wide run `S − 2` = 15, a wide run beside a container
+run `S − 4` = 13.
+
+## Decisions
+
+- **PD-1 Layout** (DEC-1, DEC-3, DEC-7). `Q` = the lock file's folder. Files opened
+  `O_RDWR|O_CREAT|O_CLOEXEC`, never truncated by open, never unlinked: `Q/pytest.lock`,
+  `Q/cores/gate`, `Q/cores/<n>` for `n` in `0..S-1`, `Q/folders/<sha256(realpath(cwd))[:16]>`.
+  `S = slot_count(cpus) = workers(cpus, None, 1)`; files of `n >= S` ignored.
+  `RESERVED_SLOTS = 2`; `wide_max = max(1, S − 2)`.
+- **PD-2 Collecting** (DEC-2, DEC-5, DEC-7). (1) folder `LOCK_EX`, write its record; (2) old lock
+  `LOCK_SH`; (3) one attempt, PD-4; on admission (4) write each kept slot's record, close the gate,
+  `os.set_inheritable(fd, True)` on folder, old-lock and slot descriptors only, exec. Steps 1, 2
+  and the gate try `LOCK_NB` first; the first time anything blocks or an attempt is refused, print
+  once `waiting for the test queue: <holders>`. Fixed lock order: no cycle.
+- **PD-3 Demand** (DEC-3). `@workers` in the command: elastic, `floor = min(4, wide_max)`.
+  Else fixed: `TEST_QUEUE_SLOTS` capped at `S`, or 1. `TEST_QUEUE_SLOTS` ≥ 1, `TEST_QUEUE_MB` ≥ 0,
+  `TEST_QUEUE_CORES` ≥ 1 (replaces `os.cpu_count()` everywhere in `main`, `--workers` and
+  `TEST_QUEUE=off` included; the tests' seam): unset or empty is the
+  default; else exit 2 with `<NAME> must be a positive integer, got '<v>'` (`a non-negative`
+  for `_MB`), before any lock, as `_worker_mb` (`:105-112`).
+- **PD-4 One attempt** (DEC-2, DEC-4). Take the gate (blocking, held for this attempt only); try
+  `LOCK_EX|LOCK_NB` on every slot; read the others' records; `budget = MemAvailable − Σ
+  reserve_mb of distinct other holders` (`None` without meminfo); `others` = whether any slot is
+  held by another run. Then `admit(free, others, budget, demand, per_worker_mb, S)`, pure:
+  elastic `keep = wide_max if not others else min(wide_max, free − 2)`,
+  `count = keep if budget is None else min(keep, budget // per_worker_mb)`; admitted when
+  `count >= floor` or not `others`, with `count = max(1, count)`. Fixed: admitted when
+  `free >= fixed` and (`budget is None` or `budget >= reserve_mb`), or not `others`; keeps
+  `min(fixed, free)`, any slot. Admitted: release unkept slots, go to PD-2 (4). Refused: release
+  every slot taken and the gate, `sleep(1)` outside the gate, retry. No gate and no slot is
+  held while waiting (the folder lock and the shared hold on the old lock stay), so a waiting run
+  never blocks another that fits.
+- **PD-5 Workers.** `@workers` becomes `count`; the line `test queue: <N> workers (<cpus> cores,
+  <free> free, <MB> MB available)`, or `memory unknown)`. `TEST_QUEUE=off` and `--workers`:
+  `workers(cpus, MemAvailable, per_worker_mb)` as today.
+- **PD-6 Records** (DEC-9). Line 1 `_holder_line` (format unchanged); line 2 `reserve_mb=<n>` in a
+  run's first slot, `0` elsewhere. The old lock gets the constant `core slots: <Q>/cores`.
+  `<holders>`: the distinct record lines of what refused it, joined by `; `, or `holder unknown`.
+  `test queue: waited <N>s` once admitted after a wait.
+- **PD-7 Stack name and reaper** (DEC-6). `stack_name() = rp-test-<boot>-<ns>-<pid>-<hex4>`:
+  `boot` the first 8 hex of `/proc/sys/kernel/random/boot_id`, `ns` = `os.stat("/proc/self/ns/pid").st_ino`,
+  `pid` = `os.getpid()`; lowercase, digits and dashes, under 45 characters, valid as a compose
+  project name. Without `/proc` (macOS too), `boot` and `ns` are `0`; `dead()` then returns no
+  new-style project, since `0` would match every other `0` stack.
+  `rdf_persistence/testkit/containers/reaper.py`: `parse(name)`; `dead(projects, boot, ns, alive,
+  now)`, pure: a new-style project whose `boot` and `ns` equal ours exactly and whose `pid` fails
+  `alive`; an old-style one (`rp-test-<8 hex>`) whose oldest container was created more than 6 h
+  before `now`. `reap(run)`: `docker ps -a --filter label=com.docker.compose.project --format
+  '{{.Label "com.docker.compose.project"}}\t{{.CreatedAt}}'`; `CreatedAt` parsed from its first
+  three fields with `%Y-%m-%d %H:%M:%S %z`; a project's age is its oldest container's. Per dead
+  project: `docker compose -p <name> down -v --remove-orphans`, then `docker volume rm` and
+  `docker network rm` of what `ls -q --filter label=com.docker.compose.project=<name>` still lists.
+  Each call: `timeout=30`. `alive(pid)`: `os.kill(pid, 0)` succeeds or raises `PermissionError`.
+  `_compose_project` calls `reap()` first. Docker absent, a timeout or a non-zero exit: print
+  `could not reap <name or "stacks">: <reason>`, skip, never fail the session.
+- **PD-8 Makefile** (DEC-3). Non-CI branch: `export TEST_QUEUE_SLOTS = $(PYTEST_N)`;
+  `test-containers: export TEST_QUEUE_SLOTS = 2`, `test-containers: export TEST_QUEUE_MB = 3072`
+  (as `test-seed`'s export, `:295`); recipe lines unchanged.
+- **PD-9 Container memory counted twice, on purpose** (DEC-4). Once a stack is up, `MemAvailable`
+  has lost it and its `TEST_QUEUE_MB` is still subtracted: at most 3072 MB per live container run,
+  2 workers at 1536 MB. Kept as headroom: the stack grows during the run (Fuseki's heap), and
+  `earlyoom` kills pytest first. DEC-4's rejected option would count `S − 2` workers twice
+  (23 GB on 20 cores).
+
+## Anti-patterns
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Keep the gate or partial slots while waiting | release all, sleep outside (PD-4) | a container run that fits would wait behind a wide run |
+| Block on the folder or old lock holding the gate | take them first (PD-2) | one worktree's wait would stall all |
+| Reserve every worker's memory | reserve `TEST_QUEUE_MB` only (PD-9) | counted twice once allocated |
+| Unlink or truncate queue files | `O_CREAT`, `pwrite` + `ftruncate` | holders split onto two inodes |
+| Reap on hostname or a PID alone | match `boot` and `ns` exactly (PD-7) | a `--network host` container shares the hostname, not the PID namespace |
+| Pass the gate to the command | `O_CLOEXEC`, closed before exec | the next run would wait for the whole command |
+
+## Error matrix
+
+| Failure | Detected by | Response | Fallback |
+|---|---|---|---|
+| `Q` or a file cannot be opened | `OSError` | `cannot open the test queue lock <path>: <error>`, exit 2 | `TEST_QUEUE=off` |
+| bad `TEST_QUEUE_SLOTS`, `_MB`, `_CORES`, `PYTEST_WORKER_MB` | PD-3 | usage line, exit 2, no lock | fix the value |
+| `budget // per_worker_mb` is 0 or negative | `admit` | not admitted while others hold; alone, `count = max(1, …)` | none |
+| no `/proc/meminfo` | `None` | no memory cap | none |
+| reservation never fits | PD-4 | retries until the others end | admitted alone |
+| killed while waiting or running | kernel | every lock freed | none |
+| command cannot exec | `OSError` | `cannot run …`, exit 127, locks freed | none |
+| record empty | `pread` → `""` | `reserve_mb=0`, `holder unknown` | none |
+| grandchild started with `close_fds=False` outlives the run | the record names the run's pid, the slot stays held | the lead kills the grandchild | none |
+| docker absent, timeout, `down` fails | `OSError`, `TimeoutExpired`, exit code | `could not reap …`, skip | `docker compose -p <name> down -v` by hand |
+
+## Risks / Trade-offs
+
+- **RISK-1** (likely during rollout, medium): an old-version exclusive waiter starves while new
+  runs overlap. Accepted: DEC-8; leads rebase old worktrees.
+- **RISK-2** (possible, low): no FIFO; since a waiting run holds no gate and no slot (PD-4), a
+  wide run is no longer protected against narrow runs arriving after it. What remains: it starts
+  as soon as 4 + 2 slots are free at one attempt; starving it needs fixed runs holding more than
+  `S − 6` slots without pause, `⌈(S − 5) / 2⌉` container runs at once (6 on 20 cores). Accepted.
+- **RISK-3** (possible, low): a run admitted before the previous run's workers allocate
+  overestimates memory; PD-9's headroom and `earlyoom` remain.
+- **RISK-4** (unlikely, low): a PID reused within one boot keeps an orphan until the next run.
+- **RISK-5** (certain, low): a lone wide lane runs `S − 2` workers, not `S`; up to about 13 %
+  longer on 20 cores. Accepted (OPEN-1); the developer kept `CORE_RESERVE` at 3 (DEC-3).
+
+## Test cases
+
+`TEST_QUEUE_CORES=20` in every child-process case; expectations in `S`.
+
+| TC | Tier, file | Proves |
+|---|---|---|
+| TC-0 | unit, `test_run_queue.py` | characterisation before 1.2: alone `@workers` = `workers(...)`; `off` opens nothing; exits 0/2/127 |
+| TC-1 | unit, same | `admit` table: floor, `wide_max` at 20, 8, 4, 2, 1 cores, the two reserved slots, fixed takes a reserved slot, budget 0 and negative → `max(1, …)` alone, `None` meminfo |
+| TC-2 | unit, same, child processes | a 2-slot 3072 MB holder; a `@workers` run starts with `S − 4` and two slots stay lockable |
+| TC-2a | same | a lone wide run; a fixed 2-slot run starts at once; a second `@workers` run waits |
+| TC-2b | same | a wide run waiting (short of its floor); a fixed 2-slot run starts at once |
+| TC-3 | same | all slots held: the waiting line once, start when the holder dies, `waited` |
+| TC-4 | same | the same folder waits; another folder does not |
+| TC-5 | same | an old-style exclusive holder blocks a new run and the reverse |
+| TC-6 | same | the command holds folder, old-lock and slot locks, not the gate; a grandchild started by `subprocess.Popen` (default `close_fds`) holds none; SIGTERM frees all |
+| TC-7 | unit, `test_reaper.py` | `parse`, `dead`: dead and live pid, other `boot`, other `ns`, our `boot` `0` (no `/proc`) reaps no new-style project, old name under and over 6 h by its oldest container, foreign project, `CreatedAt` parsing |
+| TC-8 | unit, same | `reap` with a fake `run`: the PD-7 calls per dead project with `timeout=30`; docker missing, timeout, failure: warn and go on |
+| TC-9 | unit, `test_lanes.py` | PD-8 exports; recipe prefixes unchanged |
+| TC-10 | `@manual`, `features/test_queue_core_slots.feature` | the lead, on this machine |
+
+Rewritten: `test_the_holder_line_carries_the_label`, `test_a_shorter_holder_line_leaves_no_residue`
+(record read from slot 0), `test_the_workers_token_is_replaced_and_announced`,
+`test_the_count_line_says_memory_unknown_without_meminfo` (PD-5's line, `wide_max`). All stay in
+the unit lane (`make test-unit`, `test-fast`).
+
+## Delivery decisions
+
+None yet.
