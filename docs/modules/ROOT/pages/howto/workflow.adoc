@@ -424,19 +424,24 @@ assignees as they are.
 When a grant change removes the read access of an assignee, the toolkit releases it: the principal
 leaves the assignees of every aggregate it can no longer read, and an `Assignment` records it in
 `released_principals`, with the caller who changed the grants as its agent. It runs after the
-route that replaces the grants (`PUT …/grants`) has stored them, in the same request. A failure
-does not undo the grants: the route answers as before, a warning is logged, and a root that is
-refused (a validator of your own, a write guard) is logged and does not stop the others. The
-release recomputes from the grants as they are, so the next grant change finishes one that was
-interrupted.
+`ServiceKit.set_grants` has stored the grants (the route `PUT …/grants` calls it), in the same
+request, and after a start-up that applied a migration holding `grant_roles`. A failure does not
+undo the grants: the route answers as before, an ERROR record with its traceback is logged (step
+`release-assignees-after-grants`; at start-up `release-assignees-at-start-up`, which never stops
+the start-up and goes on to the next tenant), and the span `rp.assignees.release` of the tenant
+ends in error, as it does when the release leaves a root. A tenant that is not `active` is left
+as it is. A root that is refused (a validator of your own, a write
+guard) is logged and does not stop the others. The release recomputes from the grants as they are,
+so the next grant change finishes one that was interrupted.
 
 Two limits follow.
 
-* Only that route releases. A migration that renames or drops a role, or a direct call to
-  `Tenancy.set_grants`, releases nothing. A consumer that changes grants this way calls
-  `await kit.release_assignees(tenant, caller)`, which is public, once after the change.
+* A direct call to `Tenancy.set_grants`, a change of the roles file and a restore release nothing.
+  A consumer that changes grants this way calls `await kit.release_assignees(tenant, caller)`,
+  which is public, once after the change. It checks no right: authorise the caller first.
 * The release is not atomic with the grants, and a call to `assign` that races a grant change can
-  leave an assignee without access until the next grant change.
+  leave an assignee without access until the next grant change. The toolkit documents this race
+  and does not close it.
 
 Each released aggregate is a commit: it changes the version of the aggregate, and a client that
 was editing it gets a `Conflict`.
@@ -518,7 +523,8 @@ assignable. It is also a `ValueError`.
 * *Deleting an aggregate keeps its history, and code that holds a session can store it again.*
   The generic API mints a new IRI for every new aggregate, so a caller cannot bring a deleted book
   back. Application code with a session can add an aggregate at the same IRI: it starts in the
-  initial state, and `transitions` shows the old history, because the records name the IRI.
+  initial state, and `transitions` and `assignments` show the old history, because the records
+  name the IRI.
   Guard such a route as you would guard a transition.
 * *Two transitions racing from one version:* one wins; the other gets `Conflict` and stores
   nothing, neither record nor comment.
