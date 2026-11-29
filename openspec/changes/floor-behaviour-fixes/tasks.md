@@ -113,7 +113,7 @@ body `Refs: floor-behaviour-fixes <task> <PD>`. Builders never commit, never run
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 2.8
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [ ] 2.8
 
 1.1 to 1.6 are independent (parallel builders, disjoint files except the CHANGELOG, which the lead
 merges). 2.1 and 2.2 before 2.3 (same file); 2.5 before 2.6.
