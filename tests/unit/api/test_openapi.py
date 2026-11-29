@@ -2,12 +2,14 @@
 
 import json
 import shutil
+from enum import Enum
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
 import pytest
 from openapi_spec_validator import validate
+from pydantic import create_model
 
 from rdf_persistence import Problem
 from rdf_persistence.api.entrypoints.openapi import PATH_FILTER_DESCRIPTION
@@ -730,3 +732,58 @@ def test_a_class_registered_twice_is_listed_once() -> None:
 def test_the_base_problem_alone_leaves_the_document_as_it_is(document) -> None:
     """TC-3b."""
     assert ToyService(refusal_problems=[Problem]).app.openapi() == document, "no change"
+
+
+def problem_bringing(name: str, definition: str, values: tuple[str, ...]) -> type[Problem]:
+    """A test-only ``Problem`` named ``name`` whose ``$defs`` hold an enum ``definition``."""
+    enum = Enum(definition, {value: value for value in values})
+    return create_model(name, __base__=Problem, kind=(enum, ...))
+
+
+def test_two_problems_with_an_equal_definition_list_it_once() -> None:
+    """TC-3c: an equal shared ``$defs`` entry is one component both classes refer to."""
+    first = problem_bringing("FirstProblem", "Status", ("x",))
+    second = problem_bringing("SecondProblem", "Status", ("x",))
+    doc = ToyService(refusal_problems=[first, second]).app.openapi()
+    schemas = doc["components"]["schemas"]
+    status_ref = {"$ref": f"{COMPONENT}Status"}
+    assert schemas["Status"]["enum"] == ["x"], "Status is a component, once"
+    for name in ("FirstProblem", "SecondProblem"):
+        assert schemas[name]["properties"]["kind"] == status_ref, f"{name} refers to Status"
+
+
+@pytest.mark.parametrize(
+    ("registered", "match"),
+    [
+        pytest.param(
+            [
+                problem_bringing("FirstProblem", "Status", ("x",)),
+                problem_bringing("SecondProblem", "Status", ("y",)),
+            ],
+            r"SecondProblem brings Status.*another body",
+            id="different-bodies",
+        ),
+        pytest.param(
+            [problem_bringing("FirstProblem", "Book", ("x",))],
+            r"FirstProblem brings Book",
+            id="definition-named-like-an-aggregate",
+        ),
+        pytest.param(
+            [
+                problem_bringing("HeldKeyProblem", "Status", ("x",)),
+                problem_bringing("HeldKeyProblem", "Status", ("y",)),
+            ],
+            r"HeldKeyProblem is already a component",
+            id="two-classes-one-name",
+        ),
+        pytest.param(
+            [problem_bringing("HTTPValidationError", "Status", ("x",))],
+            r"HTTPValidationError is already a component",
+            id="fastapi-name",
+        ),
+    ],
+)
+def test_a_clashing_refusal_problem_stops_the_service(registered, match: str) -> None:
+    """TC-3d: a differing definition, a clash with a component, a twin class or a FastAPI name."""
+    with pytest.raises(ValueError, match=match):
+        ToyService(refusal_problems=registered)

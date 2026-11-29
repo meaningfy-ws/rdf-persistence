@@ -673,23 +673,42 @@ def _listed(registered: Iterable[type[BaseModel]]) -> list[type[BaseModel]]:
     return listed
 
 
+# The two component names FastAPI writes itself.
+FASTAPI_COMPONENTS = ("HTTPValidationError", "ValidationError")
+
+
 def _refusal_components(
     listed: list[type[BaseModel]], taken: dict[str, JsonSchema]
 ) -> dict[str, JsonSchema]:
     """The component schema of each listed class, its ``$defs`` beside it.
 
+    A definition several classes bring is listed once when its bodies are equal.
+
     Raises:
-        ValueError: A class, or a definition it brings, has the name of a component already
-            there or of another listed class.
+        ValueError: A class has the name of a component already there, of another listed class
+            or of one FastAPI names; or a definition it brings is one FastAPI names, or has
+            the name of a component already there with another body.
     """
     found: dict[str, JsonSchema] = {}
     for cls in listed:
         schema = cls.model_json_schema(ref_template=f"{COMPONENT_REFERENCES}{{model}}")
-        brought = {cls.__name__: schema, **schema.pop("$defs", {})}
-        for name in brought:
-            if name in taken or name in found:
-                raise ValueError(f"refusal problem {name} is already a component schema")
-        found.update(brought)
+        defs = schema.pop("$defs", {})
+        name = cls.__name__
+        if name in taken or name in found or name in FASTAPI_COMPONENTS:
+            raise ValueError(f"refusal problem {name} is already a component schema")
+        found[name] = schema
+        for entry, body in defs.items():
+            if entry in FASTAPI_COMPONENTS:
+                raise ValueError(
+                    f"refusal problem {name} brings {entry}, a component FastAPI names"
+                )
+            held = taken.get(entry, found.get(entry))
+            if held is None:
+                found[entry] = body
+            elif held != body:
+                raise ValueError(
+                    f"refusal problem {name} brings {entry}, already a component schema with another body"
+                )
     return found
 
 
