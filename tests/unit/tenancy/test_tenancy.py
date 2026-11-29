@@ -667,6 +667,18 @@ async def test_the_visible_tenants_are_those_the_caller_may_read_paged_by_iri(te
     assert [t.id for t in mine.items] == sorted(t.id for t in made)[1:3], "ordered by IRI"
 
 
+async def test_caller_access_is_what_the_record_holds(tenancy):  # T1
+    made = await tenancy.create("Ghent", library_slots(), CREATOR)
+    record, _ = await tenancy.get(made.id)
+    access = tenancy.caller_access(record)
+    assert access.tenant == tenancy.tenant_of(record), "the tenant the record belongs to"
+    assert access.state == record.state, "the state of the record"
+    assert access.grants == record.grants, "the grants of the record"
+    assert access.prohibitions == record.prohibitions, "the prohibitions of the record"
+    page = await tenancy.visible_tenants(caller(), rules(), limit=50, offset=0)
+    assert [t.id for t in page.items] == [access.tenant], "visible_tenants is unchanged"
+
+
 async def test_a_listed_tenant_carries_the_actions_its_read_lists(tenancy):
     made = await tenancy.create("Ghent", library_slots(), CREATOR)
     page = await tenancy.visible_tenants(caller(), rules(), limit=50, offset=0)
