@@ -320,3 +320,21 @@ same assertions through `followers`); `test_a_generic_write_answers_the_refusal_
 ## Open Questions
 
 None blocking. The cause of #271 is unknown by design: task 2.6 finds it (PD-17, RISK-7).
+
+## Delivery decisions
+
+The lead's, recorded for the developer's validation at the end (R-0007).
+
+- **D-1** Tasks 1.3 and 1.4 edit generator inputs (`boundary.py`, `python_package.py`,
+  `steps.py`), so they run one after the other in their own worktree,
+  `.worktrees/floor-behaviour-fixes-gen` (P-0047), whose commits the lead cherry-picks onto
+  `feat/floor-behaviour-fixes`. Serena is active on the main worktree only, so those builders
+  read and edit with absolute paths and no Serena (`develop/agents.adoc#serena-worktree`).
+- **D-2** The review set follows P-0005 over the workflow's MEDIUM default: stage 1 gets one pass
+  of L2 and L3 together; stage 2, the last, gets the full review (L1, L2, L3 as separate passes,
+  L4 and L5 as one), which covers its L2 and L3 pass. A checker runs after each stage's fix pass.
+- **D-3** Tester: no. The PLAN has no `## Invariants` section and no stage risk asks for one; the
+  error matrix rows are each proven by a builder's failing-first test.
+- **D-4** Task 1.4's run of the stronger E-2 over the toolkit's own targets (RISK-8) is the
+  builder's `make generate` in the generator worktree, then the lead's `make check-generated`
+  after the commit; `make generate` is timed before (46 s, no diff) and after (RISK-3).
