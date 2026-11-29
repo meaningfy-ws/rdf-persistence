@@ -30,9 +30,10 @@ Feature: A collection is deleted together with its members
 
   # error matrix: a member held only from inside the cascade
   Scenario: A member held only by another member does not stop it
-    Given the shelf "s3" holds the author "a2" and the book "b7" written by "a2"
+    Given books refuse deletion while another aggregate refers to them
+    And the shelf "s3" holds the book "b7" and its sequel "b8"
     When Ada deletes the shelf "s3" with its members at its current version
-    Then the shelf "s3", the author "a2" and the book "b7" are gone
+    Then the shelf "s3" and the books "b7" and "b8" are gone
 
   # spec scenario: a member the caller may not delete
   Scenario: A member the caller may not delete stops everything
@@ -43,10 +44,11 @@ Feature: A collection is deleted together with its members
 
   # spec scenario: a member the service writes
   Scenario: A member only the service writes stops everything
-    Given the shelf "s" also holds a record that only the service writes
-    When Ada deletes the shelf "s" with its members at its current version
-    Then the answer is a bad query naming the record's class
-    And the shelf "s" and the books "b1" and "b2" are still stored
+    Given authors are written only by the service
+    And the shelf "s4" holds the author "a3"
+    When Ada deletes the shelf "s4" with its members at its current version
+    Then the answer is a bad query naming the class "Author"
+    And the shelf "s4" and the author "a3" are still stored
 
   # spec scenario: an unknown cascade; error matrix rows for the version
   Scenario Outline: A delete with members that is not well asked deletes nothing

@@ -471,6 +471,13 @@ Taken by the lead during delivery (R-0007), shown to the developer at the end.
   deletion while referenced (`b2.sequel_of = b1`, both on the shelf, an outside book referring), and
   the service-written refusal on a copy where a shelf of `Author`s holds one and `Author` is
   `rp_writes: service`. The behaviour is PD-7's; only the fixture differs from the example.
+- **D-8 Two cascade scenarios reworded (developer, 2026-11-29).** A shelf's members are all of its
+  one `member_class`, so no shelf can name a book and an author. The spec scenario "a member the
+  service writes" now names a shelf whose members are of a service-written class; the feature
+  scenario "A member held only by another member" uses books that refuse deletion (a schema copy)
+  and a shelf holding a book and its sequel; "A member only the service writes" uses shelf `s4`
+  holding author `a3` with authors service-written. Intent unchanged; re-signed in
+  `evidence/signoff.md`.
 - **D-7 Task gates starved by the shared queue are not re-run.** Task 1.6's `make test-changed`
   was stopped at the background limit while waiting behind another worktree's run. Its narrow
   checks (33 passed), the red-first run and the lead's `make check-quality` stand; the tests run in

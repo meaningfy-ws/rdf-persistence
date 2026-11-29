@@ -71,7 +71,7 @@ route of every collection class.
 - **THEN** the answer is 403 and nothing is deleted
 
 #### Scenario: a member the service writes
-- **GIVEN** a shelf naming a book and an aggregate of a class written by the service
+- **GIVEN** a shelf whose members are of a class written by the service, naming one of them
 - **WHEN** the caller deletes the shelf with `cascade=members`
 - **THEN** the answer is 400 `bad-query` naming that class, and nothing is deleted
 
