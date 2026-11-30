@@ -22,7 +22,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlModel,
     UmlRule,
 )
-from rdf_persistence_generation.uml.classes import description_of
+from rdf_persistence_generation.uml.definitions import has_note
 from rdf_persistence_generation.uml.ea_terms import (
     ARROW,
     BIDIRECTIONAL,
@@ -31,7 +31,7 @@ from rdf_persistence_generation.uml.ea_terms import (
 )
 from rdf_persistence_generation.uml.naming import CURIE_SEPARATOR, check_local_name, local_of
 from rdf_persistence_generation.uml.roles import TOOLKIT_CLASS
-from rdf_persistence_generation.uml.slots import FROM_ATTRIBUTE, Usage, is_owned
+from rdf_persistence_generation.uml.shapes import FROM_ATTRIBUTE, Usage, is_owned
 
 # The report kinds whose lines fail ``--check``: exactly the eleven of PD-13. ``deprecated_root`` and
 # ``toolkit_slot_kept`` are informational, so a model that still draws an agreeing «root», or follows
@@ -69,7 +69,7 @@ def _noteless_literals(element: UmlElement) -> list[str]:
     for literal in element.uml_class.uml_attributes or []:
         name = f"{element.label}.{local_of(literal.name)}"
         valid = check_local_name(local_of(literal.name), name, UmlRule.CLASS_IRI) is None
-        if valid and description_of(literal.note) is None:
+        if valid and not has_note(literal.note):
             found.append(name)
     return found
 
@@ -95,9 +95,7 @@ def missing_notes(
         The lines, each naming its element as the report always did; a role object, a state and a
         transition are no element here and are never named.
     """
-    names = [
-        element.label for element in elements if description_of(element.uml_class.note) is None
-    ]
+    names = [element.label for element in elements if not has_note(element.uml_class.note)]
     names += [
         name for element in elements if element.is_enum for name in _noteless_literals(element)
     ]

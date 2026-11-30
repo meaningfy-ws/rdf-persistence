@@ -30,6 +30,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
     UmlTaggedValue,
 )
+from rdf_persistence_generation.uml.definitions import has_note
 from rdf_persistence_generation.uml.ea_terms import (
     ARROW,
     BIDIRECTIONAL,
@@ -39,7 +40,7 @@ from rdf_persistence_generation.uml.ea_terms import (
     NO_RULE_TAIL,
 )
 from rdf_persistence_generation.uml.naming import local_of
-from rdf_persistence_generation.uml.slots import Usage, is_owned
+from rdf_persistence_generation.uml.shapes import Usage, is_owned
 
 
 def package_kinds(packages: list[UmlPackage], tags: list[UmlTaggedValue]) -> dict[int, str]:
@@ -565,7 +566,7 @@ class _OwnedEnds:
                 for end in self.ends
                 if end.holder_id == each.whole_id and end.other_id == each.part_id
             ]
-            if (each.note or "").strip():
+            if has_note(each.note):
                 self.findings.note(
                     ReportKind.COMPOSITION_NAMED,
                     self.findings.pair(each),

@@ -13,7 +13,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 
 ## 0. Before stage 1 (lead)
 
-- [ ] 0.1 Branch `feat/uml-converter-restructure-stage-1` off a fresh `develop`; check that no
+- [x] 0.1 Branch `feat/uml-converter-restructure-stage-1` off a fresh `develop`; check that no
   change merged since 6d5187e5 edits `rdf_persistence_generation/uml/` (`design.md#risk-1`) and, if
   one did, reconcile `design.md#pd-3` to `#pd-9` as a delivery decision; `make reindex`, GitNexus
   impact on `convert`, `collect_elements`, `package_paths`, `Composed` (HIGH or CRITICAL goes to
@@ -24,34 +24,40 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 
 ## 1. Stage 1: homes for code that lacks one (one PR)
 
-- [ ] 1.1 Characterisation (`design.md#pd-1`, S1, S2). Layer: tests. Files:
+- [x] 1.1 Characterisation (`design.md#pd-1`, S1, S2). Layer: tests. Files:
   `tests/generator/unit/test_uml_qea_characterisation.py` (new),
   `tests/generator/unit/test_uml_characterisation.py` (six drawings added),
   `tests/generator/fixtures/uml/characterisation/*.txt`. Commit alone. Acceptance: eight new
-  goldens (two reader, six drawings); a plain run writes nothing.
-- [ ] 1.2 `uml/definitions.py` (`design.md#pd-2`, S4), after 1.1. Files: `definitions.py` (new),
+  goldens (two reader, six drawings; ten as delivered, `design.md#d-4`); a plain run writes nothing.
+- [x] 1.2 `uml/definitions.py` (`design.md#pd-2`, S4), after 1.1. Files: `definitions.py` (new),
   `classes.py`, `slots.py`, `links.py`, `conventions.py`, `convert.py`, `aggregates.py`,
   `tests/generator/unit/test_uml_definitions.py` (first, red). Acceptance: S1, S2, S4 and every
   `test_uml_*.py` green; the `\r\n` normalisation of a note is written in `definitions.py` only.
-- [ ] 1.3 Split `slots.py` (`design.md#pd-3`), after 1.2. Files: `multiplicity.py`, `shapes.py`,
+- [x] 1.3 Split `slots.py` (`design.md#pd-3`), after 1.2. Files: `multiplicity.py`, `shapes.py`,
   `xsd_types.py`, `shared_slots.py`, `toolkit_slots.py` (new), `slots.py`, `convert.py`,
   `links.py`, `aggregates.py`, `conventions.py`, the three test files of
   `design.md#test-design`. First: S2 green on the unsplit code (it is the move's test).
   Acceptance: S1, S2 green; no module imports a moved name from `slots.py`.
-- [ ] 1.4 `uml/layout.py` (`design.md#pd-4`), after 1.3 (it imports `shared_slots`). Files:
+- [x] 1.4 `uml/layout.py` (`design.md#pd-4`), after 1.3 (it imports `shared_slots`). Files:
   `layout.py` (new), `convert.py`. Acceptance: S1, S2, `test_uml_golden.py` green; `convert.py`
   defines none of PD-4's names.
-- [ ] 1.5 Purity (`design.md#pd-8`, S5), after 1.4. Files: `.importlinter`,
+- [x] 1.5 Purity (`design.md#pd-8`, S5), after 1.4. Files: `.importlinter`,
   `tests/generator/unit/test_uml_passes_pure.py` (first: red until the contract exists).
   Acceptance: S5 green; `make check-architecture` green.
-- [ ] 1.6 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`,
+- [x] 1.6 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`,
   every row of `#test-design` so far), review set, PR.
 
 ## 2. Stage 2: one owner per rule, `UmlBases`, indexes (one PR)
 
-- [ ] 2.1 `uml/packages.py` (`design.md#pd-5`, S3), on the stage-2 branch from the merged
-  `develop`, after re-running S1 and S2 there. Files: `packages.py` (new), `qea.py`, `modules.py`,
-  `convert.py`, `.importlinter`, `test_uml_passes_pure.py` (`PASS_MODULES`),
+- [ ] 2.0 Stronger characterisation (`design.md#d-7`), on the stage-2 branch from the merged
+  `develop`, before 2.1, committed alone. W3: `reader_excluded` gains a second package named `b`
+  elsewhere in the tree (e.g. `Lib/c/b`) so the readings with `("a/b",)` and `("b",)` differ. W2:
+  `toolkit_slots` gains a lone self role on a collection (a class with the reference-collection
+  mixin) and an attribute on a real toolkit slot IRI. Golden refreshed on unchanged code only.
+- [ ] 2.1 `uml/packages.py` (`design.md#pd-5`, S3), after 2.0. Files: `packages.py` (new), `qea.py`, `modules.py`,
+  `convert.py` (and its module docstring, which still names `slots` and `modules` for the passes
+  now in `shapes`, `shared_slots`, `toolkit_slots`, `layout`: `design.md#d-7` W5), `.importlinter`,
+  `test_uml_passes_pure.py` (`PASS_MODULES`),
   `tests/generator/unit/test_uml_packages.py` (first, red). Acceptance: S1, S2, S3, S5 green;
   `is_within` defined once under `uml/`.
 - [ ] 2.2 `uml/connectors.py` (`design.md#pd-5`, S3), beside 2.1 (shared files: the two purity
@@ -67,7 +73,8 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 - [ ] 2.4 Indexes (`design.md#pd-7`), after 2.1 and 2.2. Files: `aggregates.py`, `convert.py`,
   `layout.py`, `slots.py`, `xsd_types.py`, `qea.py`. First: S1, S2, `test_uml_aggregates*.py`
   green on the code before. Acceptance: the same green after; each index of PD-7's table built
-  once per pass.
+  once per pass. Also (`design.md#d-7` W1): `xsd_types._typed`, whose only caller is `slots.py`,
+  becomes public (`attribute_range`), since 2.4 changes its signature anyway.
 - [ ] 2.5 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`),
   review set, PR.
 
@@ -87,7 +94,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 
 ## Roadmap
 
-- [ ] 0.1 · [x] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 ∥ 2.2 ·
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 2.0 · [ ] 2.1 ∥ 2.2 ·
   [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification

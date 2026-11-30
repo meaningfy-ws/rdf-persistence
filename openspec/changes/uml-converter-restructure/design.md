@@ -166,7 +166,7 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
 
 | Id | Proves | Where (lane `make test-generator`) |
 |---|---|---|
-| S1 | The reader's output: two files, three readings, two goldens | `tests/generator/unit/test_uml_qea_characterisation.py` |
+| S1 | The reader's output: one file, three readings, two goldens | `tests/generator/unit/test_uml_qea_characterisation.py` |
 | S2 | Six more drawings convert identically (PD-1) | `tests/generator/unit/test_uml_characterisation.py` |
 | S3 | `packages.is_within`, `chain` (a parent loop ends), `is_excluded`, `is_converted`; `connectors.is_association_class`, `wrong_direction`: a positive and a negative case each | `tests/generator/unit/test_uml_packages.py`, `test_uml_connectors.py` |
 | S4 | `has_note`: `None`, `""`, `" \r\n "` are no note; `"x"` is one | `tests/generator/unit/test_uml_definitions.py` |
@@ -176,6 +176,52 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
 
 **Tests moved or rewritten:** only the imports of `test_uml_rules.py`, `test_uml_conventions.py`,
 `test_uml_aggregates.py` (PD-3) change; same lane, same assertions.
+
+## Delivery decisions
+
+- <a id="d-1"></a>**D-1** Builders do not use Serena: each building task runs in its own worktree
+  (`tasks.md` preamble) and the session's Serena is rooted at the main checkout, so builders read
+  and edit with absolute worktree paths (Read, Grep, Edit, `ast-grep`)
+  (`develop/agents.adoc#serena-worktree`).
+- <a id="d-2"></a>**D-2** Branches are `feat/uml-converter-restructure` (stage 1),
+  `feat/uml-converter-restructure-stage-2` and `-stage-3`, as the owner named them at the session
+  start; task 0.1's `-stage-1` suffix is dropped.
+- <a id="d-3"></a>**D-3** Review set per stage is one L2+L3 pass (P-0005, which overrides the
+  MEDIUM default of two grouped runs); the full review (L1, L2, L3 single, L4+L5 one) runs once,
+  on stage 3. Tester: no (the PLAN has no `## Invariants` row asking for one; the goldens are the
+  proof).
+- <a id="d-4"></a>**D-4** PD-1 as recorded (task 1.1): `a/x` and `b/x` give two module names
+  (`app_a__x`, `app_b__x`), so `module_clash` draws `a/x` and `A/x`, which give one; `shared_slots`
+  links its three packages (`genre→book`, `chapter→genre`) so a home is chosen rather than the
+  `shared_slot_across_packages` problem; multiplicity `3` is drawn `3..3`. A conversion problem
+  suppresses every schema, so two clean drawings were added to record what the problem drawings
+  cannot: `typed_accepted` (the accepted types, ranges and multiplicities) and `module_twins` (two
+  sibling packages of one name, the second with a note). Ten goldens, not eight.
+- <a id="d-5"></a>**D-5** The pure split of PD-3 leaves `slots.py` (two functions of rank B) and
+  `toolkit_slots.py` (three of rank B) at module rank B, which `make clean-code` (`xenon
+  --max-modules A`) refuses; the 780-line `slots.py` passed only because its many small functions
+  diluted them. Kept: PD-3's homes and the gate. Changed: "bodies unchanged" is relaxed for
+  `_attribute_usage`, `attribute_usages` and `_member_roles` (the fewest that reach rank A; the
+  other two B functions are unchanged), which give statements to the private helpers
+  `_note_stereotype`, `_in_position_order` and `_is_member_candidate` beside them;
+  `_is_member_candidate` reads `usage.shape.range` before the slot lookup, both side-effect free. Rejected: relaxing the gate for these modules (it weakens a
+  check for every later change); moving `attribute_usages` elsewhere (against DEC-5). S1, S2 and
+  the existing goldens prove the output unchanged.
+- <a id="d-6"></a>**D-6** GitNexus `detect_changes` rates stage 1 CRITICAL (140 symbols, 355
+  processes). The rating comes from moving whole modules: every moved symbol counts as changed. The
+  library processes it lists (`Members`, `Referrers`, `Create` …) reach `uml/` only by name, such as
+  `MULTIPLICITY`, and the library never imports the generator (`library-never-imports-the-generator`).
+  No behaviour moved: S1, S2, the existing goldens and `make check-generated` prove the output
+  unchanged. So the stage proceeds within the owner's grant for this epic, and the rating is shown
+  to the owner in the final report rather than held for a question.
+- <a id="d-7"></a>**D-7** Stage 1's review (L2+L3) found no Critical. Two Warnings weaken stage 2's
+  own proof, so they are taken up as a stage-2 characterisation task (2.0), committed alone before
+  2.1. Under DEC-10 they are new goldens on unchanged code, not a fix pass. W2: `toolkit_slots`
+  misses a lone self role on a collection and an attribute on a real toolkit slot IRI. W3: S1's
+  two exclusion forms give the same model, so it cannot catch an over-matching `is_within`. W1
+  (`slots.py` imports the private `xsd_types._typed`) goes to 2.4, which edits `xsd_types.py`.
+  W5 (`convert.py`'s module docstring names the old homes) goes to 2.1, which edits `convert.py`.
+  W4 and S9 were wrong statements in this file, fixed by the lead (`lead-fixed`).
 
 ## Open Questions
 

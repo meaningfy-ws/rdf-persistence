@@ -34,7 +34,6 @@ from rdf_persistence_generation.uml.aggregates import (
     package_kinds,
 )
 from rdf_persistence_generation.uml.classes import (
-    annotation,
     build_class,
     build_enum,
     check_root_paths,
@@ -49,58 +48,36 @@ from rdf_persistence_generation.uml.context import (
     path_of,
 )
 from rdf_persistence_generation.uml.conventions import convention_lines, missing_notes
+from rdf_persistence_generation.uml.definitions import annotation, description_of
 from rdf_persistence_generation.uml.ea_terms import DOMAIN, MODULE_KIND
+from rdf_persistence_generation.uml.layout import Layout, lay_out
 from rdf_persistence_generation.uml.links import link_usages, tree_parts
 from rdf_persistence_generation.uml.mixins import check_default_mixins
 from rdf_persistence_generation.uml.modules import (
     PATH_SEPARATOR,
     ModulePath,
-    module_name,
     package_paths,
-    reachable,
 )
 from rdf_persistence_generation.uml.naming import title_for
 from rdf_persistence_generation.uml.roles import role_entries, roles_file_text
-from rdf_persistence_generation.uml.slots import (
+from rdf_persistence_generation.uml.shapes import Usage
+from rdf_persistence_generation.uml.shared_slots import (
     SharedSlots,
-    Usage,
-    attribute_usages,
-    choose_homes,
+)
+from rdf_persistence_generation.uml.slots import attribute_usages
+from rdf_persistence_generation.uml.tags import package_kind
+from rdf_persistence_generation.uml.toolkit import Toolkit
+from rdf_persistence_generation.uml.toolkit_slots import (
     name_slots,
-    share,
-    shared_edges,
     split_toolkit,
     use_toolkit_slots,
 )
-from rdf_persistence_generation.uml.tags import package_kind
-from rdf_persistence_generation.uml.toolkit import Toolkit
 from rdf_persistence_generation.uml.workflows import workflow_entries, workflow_files
 
 LINKML_TYPES: Final = "linkml:types"
 LINKML_PREFIX: Final = ("linkml", "https://w3id.org/linkml/")
 ANNOTATIONS_IMPORT: Final = "rdf_persistence/model/rp_annotations"
 DEFAULT_RANGE: Final = "string"
-
-
-class Layout:
-    """The generated elements, the packages' references and the module of each package (PD-8)."""
-
-    def __init__(
-        self,
-        elements: list[UmlElement],
-        edges: Mapping[ModulePath, set[ModulePath]],
-        names: Mapping[ModulePath, str],
-    ) -> None:
-        self.elements = elements
-        self.edges = edges
-        self.names = names
-
-    def members(self, path: ModulePath) -> list[UmlElement]:
-        return [each for each in self.elements if path_of(each) == path]
-
-    def refers_to(self, path: ModulePath) -> set[str]:
-        """The modules the module at ``path`` imports."""
-        return {self.names[target] for target in self.edges.get(path, ())}
 
 
 def _generated(ctx: Context) -> list[UmlElement]:
@@ -125,70 +102,6 @@ def _usages(
     links = link_usages(ctx, model, aggregates)
     usages.extend(links.usages)
     return usages, links.pointers
-
-
-def _references(
-    elements: list[UmlElement], usages: list[Usage], parent_of: Mapping[int, str]
-) -> dict[ModulePath, set[ModulePath]]:
-    """For each package path, the package paths its classes refer to (``is_a``, slot ranges)."""
-    by_label = {element.label: element for element in elements}
-    edges: dict[ModulePath, set[ModulePath]] = {path_of(element): set() for element in elements}
-    for child_id, parent in parent_of.items():
-        child = next(each for each in elements if each.uml_class.object_id == child_id)
-        edges[path_of(child)].add(path_of(by_label[parent]))
-    for usage in usages:
-        target = by_label.get(usage.shape.range)
-        if target is not None:
-            edges[path_of(usage.holder)].add(path_of(target))
-    for path, targets in edges.items():
-        targets.discard(path)
-    return edges
-
-
-Edges = dict[ModulePath, set[ModulePath]]
-
-
-def _grown(
-    edges: Mapping[ModulePath, set[ModulePath]], added: Mapping[ModulePath, set[ModulePath]]
-) -> Edges:
-    grown: Edges = {path: set(targets) for path, targets in edges.items()}
-    for path, targets in added.items():
-        grown.setdefault(path, set()).update(targets)
-        grown[path].discard(path)
-    return grown
-
-
-def _settle(
-    usages: list[Usage], edges: Edges, by_label: Mapping[str, UmlElement]
-) -> tuple[Edges, dict[str, ModulePath | None]]:
-    """The imports once the shared slots are placed, and the homes that agree with them (PD-16).
-
-    A shared slot's home is chosen from the imports there are, and its placing adds imports, which can
-    change what a module reaches: so the choice is repeated, the imports only growing, until they stop.
-    """
-    while True:
-        homes = choose_homes(usages, reachable(edges))
-        grown = _grown(edges, shared_edges(usages, homes, by_label))
-        if grown == edges:
-            return edges, homes
-        edges = grown
-
-
-def _module_names(ctx: Context, paths: set[ModulePath]) -> dict[ModulePath, str]:
-    """The module name of each path; two paths with one name are a problem naming both (PD-5)."""
-    names: dict[ModulePath, str] = {}
-    owner: dict[str, ModulePath] = {}
-    for path in sorted(paths):
-        name = module_name(ctx.settings.root_name, path)
-        names[path] = name
-        first = owner.setdefault(name, path)
-        if first != path:
-            ctx.findings.problem(
-                UmlRule.PACKAGE_MODULE,
-                name,
-                f"the packages {'/'.join(first) or 'main'} and {'/'.join(path)} both give the module {name}",
-            )
-    return names
 
 
 def _prefixes_of(ctx: Context, schema: SchemaDefinition) -> None:
@@ -340,7 +253,7 @@ def _write_module(
         id=settings.schema_base + name,
         name=name,
         title=title_for(first),
-        description=(note or "").replace("\r\n", "\n").strip()
+        description=description_of(note)
         or f"The {first} package of the {settings.root_name} model, converted from UML.",
         annotations={MODULE_KIND: annotation(MODULE_KIND, built.kinds.get(path, DOMAIN))},
     )
@@ -419,19 +332,6 @@ def _classes(
     }
 
 
-def _lay_out(
-    ctx: Context, elements: list[UmlElement], usages: list[Usage], parent_of: Mapping[int, str]
-) -> tuple[Layout, SharedSlots]:
-    """The modules the packages are written as, and the slots each of them defines or shares (R-24, PD-8)."""
-    by_label = {element.label: element for element in elements}
-    edges, homes = _settle(usages, _references(elements, usages, parent_of), by_label)
-    names = _module_names(ctx, {path_of(element) for element in elements})
-    module_of = {element.uml_class.object_id: names[path_of(element)] for element in elements}
-    named_homes = {name: names[path] if path else None for name, path in homes.items()}
-    lineage = (parent_of, {element.label: element.uml_class.object_id for element in elements})
-    return Layout(elements, edges, names), share(ctx, usages, module_of, named_homes, lineage)
-
-
 def convert(
     model: UmlModel, settings: UmlSettings, toolkit: Toolkit
 ) -> tuple[list[SchemaDefinition], list[ReportLine], list[CheckProblem], dict[str, str]]:
@@ -458,7 +358,7 @@ def convert(
             settings.subtree_package,
             "the package holds no class or enumeration to convert",
         )
-    layout, shared = _lay_out(ctx, elements, usages, parent_of)
+    layout, shared = lay_out(ctx, elements, usages, parent_of)
     mark_abstract_roots(ctx, {usage.shape.range for usage in usages}, parent_of)
     classes = _classes(ctx, elements, _parts(ctx, aggregates, parent_of), parent_of, pointers)
     kinds = _module_kinds(ctx, model, layout)

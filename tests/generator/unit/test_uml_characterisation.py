@@ -15,7 +15,10 @@ from linkml_runtime.dumpers import yaml_dumper
 
 from rdf_persistence_generation.generated.rp_generation import UmlModel, UmlPackage
 from tests.generator.uml_model import (
+    CATALOGUE_PKG,
+    LIBRARY_PKG,
     MODEL_PKG,
+    SHELVES_PKG,
     Converted,
     attribute,
     composition,
@@ -200,6 +203,214 @@ def associations() -> UmlModel:
     )
 
 
+RARE_PKG, VAULT_PKG, EXTERN_PKG, LIBRARY_TAG, SHELVES_TAG = 5, 6, 7, 2002, 2004
+
+
+def packages_drawing() -> UmlModel:
+    """(7) Nested paths, an excluded package's class and an outside class reached by links, two kinds."""
+    book, folio, index, vaulted, foreign = 90, 91, 92, 93, 94
+    return model(
+        klass(book, "lib:Book"),
+        klass(folio, "lib:Folio", RARE_PKG),
+        klass(index, "lib:Index", CATALOGUE_PKG),
+        links=(
+            link(1, book, folio, target_role="lib:hasFolio", target_card="0..*"),
+            link(2, book, index, target_role="lib:indexedIn", target_card="0..1"),
+            link(3, book, vaulted, target_role="lib:keptIn", target_card="0..1"),
+            link(4, book, foreign, target_role="lib:citedBy", target_card="0..*"),
+        ),
+        tags=(tag(LIBRARY_TAG, "module_kind", "access"), tag(SHELVES_TAG, "module_kind", "domain")),
+        packages=(
+            UmlPackage(package_id=MODEL_PKG, name="model"),
+            UmlPackage(
+                package_id=LIBRARY_PKG, name="library", parent_id=MODEL_PKG, object_id=LIBRARY_TAG
+            ),
+            UmlPackage(package_id=CATALOGUE_PKG, name="catalogue", parent_id=MODEL_PKG),
+            UmlPackage(
+                package_id=SHELVES_PKG, name="shelves", parent_id=MODEL_PKG, object_id=SHELVES_TAG
+            ),
+            UmlPackage(package_id=RARE_PKG, name="rare-books", parent_id=LIBRARY_PKG),
+        ),
+        outside=(
+            klass(vaulted, "lib:Vaulted", VAULT_PKG),
+            klass(foreign, "lib:Foreign", EXTERN_PKG),
+        ),
+        outside_packages=(
+            UmlPackage(package_id=VAULT_PKG, name="vault", parent_id=MODEL_PKG),
+            UmlPackage(package_id=EXTERN_PKG, name="extern"),
+        ),
+    )
+
+
+def module_clash() -> UmlModel:
+    """(8) Two paths with one module name, two sibling packages of one name, a module of two kinds."""
+    a_x, a_upper_x, first, second = 100, 101, 102, 103
+    low, up, twin_a, twin_b, kind_a, kind_b = 10, 11, 12, 13, 14, 15
+    group_a, group_b = 3001, 3002
+    return model(
+        klass(a_x, "lib:Lower", low + 10),
+        klass(a_upper_x, "lib:Upper", up + 10),
+        klass(first, "lib:Twin", twin_a),
+        klass(second, "lib:Sibling", twin_b),
+        klass(104, "lib:Kinded", kind_a),
+        klass(105, "lib:Kindly", kind_b),
+        tags=(tag(group_a, "module_kind", "access"), tag(group_b, "module_kind", "domain")),
+        packages=(
+            UmlPackage(package_id=MODEL_PKG, name="model"),
+            UmlPackage(package_id=low, name="a", parent_id=MODEL_PKG),
+            UmlPackage(package_id=up, name="A", parent_id=MODEL_PKG),
+            UmlPackage(package_id=low + 10, name="x", parent_id=low),
+            UmlPackage(package_id=up + 10, name="x", parent_id=up),
+            UmlPackage(package_id=twin_a, name="twin", parent_id=MODEL_PKG),
+            UmlPackage(
+                package_id=twin_b, name="twin", parent_id=MODEL_PKG, note="The second twin."
+            ),
+            UmlPackage(package_id=kind_a, name="kinded", parent_id=MODEL_PKG, object_id=group_a),
+            UmlPackage(package_id=kind_b, name="kinded", parent_id=MODEL_PKG, object_id=group_b),
+        ),
+    )
+
+
+def module_twins() -> UmlModel:
+    """(8b) Two sibling packages of one name, the first with no note, the second with one, no problem."""
+    first, second = 150, 151
+    return model(
+        klass(first, "lib:Book", 10),
+        klass(second, "lib:Shelf", 11),
+        packages=(
+            UmlPackage(package_id=MODEL_PKG, name="model"),
+            UmlPackage(package_id=10, name="twin", parent_id=MODEL_PKG),
+            UmlPackage(package_id=11, name="twin", parent_id=MODEL_PKG, note="The second twin."),
+        ),
+    )
+
+
+def shared_slots() -> UmlModel:
+    """(9) One slot name on classes of three packages: a home is chosen, the imports grow once."""
+    book, chapter, shelf, genre = 110, 111, 112, 113
+    return model(
+        klass(
+            book,
+            "lib:Book",
+            CATALOGUE_PKG,
+            attributes=(attribute(1, book, "lib:hasParent", lower="0", upper="1"),),
+        ),
+        klass(
+            chapter,
+            "lib:Chapter",
+            LIBRARY_PKG,
+            attributes=(attribute(2, chapter, "lib:hasParent", lower="1", upper="1"),),
+        ),
+        klass(
+            shelf,
+            "lib:Shelf",
+            SHELVES_PKG,
+            attributes=(attribute(3, shelf, "lib:hasParent", lower="0", upper="*"),),
+        ),
+        klass(genre, "lib:Genre", SHELVES_PKG),
+        links=(
+            link(1, genre, book, target_role="lib:of", target_card="1"),
+            link(2, chapter, genre, target_role="lib:inGenre", target_card="0..1"),
+        ),
+    )
+
+
+def toolkit_slots() -> UmlModel:
+    """(10) A toolkit slot IRI on an attribute, a collection's has_part role, a lone self role, a narrowed parent."""
+    shelf, book, resource, collection, chapter = 120, 121, 122, 123, 124
+    return model(
+        klass(shelf, "lib:Shelf", stereotype="root"),
+        klass(
+            book,
+            "lib:Book",
+            stereotype="root",
+            attributes=(attribute(1, book, "dct:title", lower="0", upper="1"),),
+        ),
+        klass(resource, "lib:Resource", abstract=True),
+        klass(collection, "lib:Collection", abstract=True),
+        klass(chapter, "lib:Chapter", stereotype="root"),
+        links=(
+            link(1, shelf, book, target_role="dct:hasPart", target_card="0..*"),
+            link(2, collection, resource, target_role="dct:hasPart", target_card="0..*"),
+            generalisation(3, shelf, collection),
+            generalisation(4, book, resource),
+            link(5, chapter, chapter, target_role="dct:hasPart", target_card="0..*"),
+        ),
+        tags=(tag(collection, "rp_mixins", "ReferenceCollection"),),
+    )
+
+
+ACCEPTED_TYPES = (
+    ("lib:title", "xsd:string", "0", "1"),
+    ("lib:pages", "xsd:integer", "1", "*"),
+    ("lib:published", "xsd:dateTime", "3", "3"),
+    ("lib:price", "xsd:decimal", None, None),
+    ("lib:genre", "lib:Genre", "0", "1"),
+    ("lib:nothing", "lib:Empty", "0", "1"),
+    ("lib:loaded", "lib:Loaded", "0", "1"),
+)
+REFUSED_TYPES = (
+    ("lib:flag", "xsd:boolean", "x", "y"),
+    ("lib:blurb", "rdf:PlainLiteral", "0", "1"),
+    ("lib:unknown", "xsd:madeUp", "0", "1"),
+)
+
+
+def typed_attributes() -> UmlModel:
+    """(11) The refused types and multiplicity beside the accepted ones: any problem stops the schemas."""
+    return typed(ACCEPTED_TYPES + REFUSED_TYPES)
+
+
+def typed_accepted() -> UmlModel:
+    """(11b) The accepted types and multiplicities alone, so that the schemas are written and recorded."""
+    return typed(ACCEPTED_TYPES)
+
+
+def typed(kinds: tuple[tuple[str, str, str | None, str | None], ...]) -> UmlModel:
+    """XSD types, a plain literal, an empty and a not-generated enumeration, every multiplicity."""
+    book, genre, empty, loaded = 130, 131, 132, 133
+    classifiers = {"lib:genre": genre, "lib:nothing": empty, "lib:loaded": loaded}
+    return model(
+        klass(
+            book,
+            "lib:Book",
+            attributes=tuple(
+                attribute(
+                    n,
+                    book,
+                    name,
+                    declared,
+                    lower=lower,
+                    upper=upper,
+                    position=n,
+                    classifier=classifiers.get(name),
+                )
+                for n, (name, declared, lower, upper) in enumerate(kinds, start=1)
+            ),
+        ),
+        enumeration(genre, "lib:Genre", ("Fiction", "Poetry")),
+        enumeration(empty, "lib:Empty", ()),
+        klass(loaded, "lib:Loaded", object_type="Enumeration", stereotype=NOT_GENERATED),
+    )
+
+
+def association_class() -> UmlModel:
+    """(12) A link with sub_type Class and no association_class, whose end a composition would own."""
+    shelf, book = 140, 141
+    pair = part(1, shelf, book, "holds")
+    return model(
+        klass(shelf, "lib:Shelf"),
+        klass(book, "lib:Book"),
+        links=(
+            pair[1],
+            link(2, shelf, book, target_role="lib:loans", target_card="0..*").model_copy(
+                update={"sub_type": "Class"}
+            ),
+        ),
+        compositions=(pair[0],),
+    )
+
+
 DRAWINGS: dict[str, Callable[[], UmlModel]] = {
     "composition_tree": composition_tree,
     "own_graph_not_generated": own_graph_not_generated,
@@ -207,7 +418,16 @@ DRAWINGS: dict[str, Callable[[], UmlModel]] = {
     "refusals": refusals,
     "disagreeing_roots": disagreeing_roots,
     "associations": associations,
+    "packages": packages_drawing,
+    "module_clash": module_clash,
+    "shared_slots": shared_slots,
+    "toolkit_slots": toolkit_slots,
+    "typed_attributes": typed_attributes,
+    "typed_accepted": typed_accepted,
+    "module_twins": module_twins,
+    "association_class": association_class,
 }
+SETTINGS: dict[str, dict[str, object]] = {"packages": {"exclude_packages": ["vault"]}}
 
 
 def dump(out: Converted) -> str:
@@ -225,7 +445,7 @@ def dump(out: Converted) -> str:
 
 @pytest.mark.parametrize("name", DRAWINGS)
 def test_the_converter_gives_the_recorded_output(name: str) -> None:
-    produced = dump(run(DRAWINGS[name]()))
+    produced = dump(run(DRAWINGS[name](), **SETTINGS.get(name, {})))
     golden = GOLDEN / f"{name}.txt"
     if os.environ.get(REFRESH_VARIABLE):
         golden.parent.mkdir(parents=True, exist_ok=True)

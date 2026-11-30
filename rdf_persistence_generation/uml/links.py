@@ -23,19 +23,18 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlName,
     UmlRule,
 )
-from rdf_persistence_generation.uml.classes import description_of
 from rdf_persistence_generation.uml.context import Context, literals_of
+from rdf_persistence_generation.uml.definitions import description_of
 from rdf_persistence_generation.uml.ea_terms import ASSOCIATION_CLASS, BIDIRECTIONAL, DIRECTED
+from rdf_persistence_generation.uml.multiplicity import UNSPECIFIED, check_bounds
 from rdf_persistence_generation.uml.naming import slot_name
-from rdf_persistence_generation.uml.slots import (
+from rdf_persistence_generation.uml.shapes import (
     COMPOSITE,
     FROM_LINK,
     LOADED_GRAPH,
     OWNED,
-    UNSPECIFIED,
     URI,
     Usage,
-    check_bounds,
     shape_of,
     slot_identity,
 )

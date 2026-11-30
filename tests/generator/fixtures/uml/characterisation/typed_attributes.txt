@@ -1,0 +1,13 @@
+# problems
+[no_rule] Book.blurb: rdf:PlainLiteral has no toolkit range, use lang_string (rdf:langString): no rule converts it
+[no_rule] Book.flag: multiplicity x..y: no rule converts it
+[no_rule] Book.unknown: type xsd:madeUp: no rule converts it
+# report
+external_list | Empty: no literals; its list is kept outside the model, so slots range over a URI
+implicit_meaning | Genre.Fiction: written without a prefix; meaning lib:Fiction
+implicit_meaning | Genre.Poetry: written without a prefix; meaning lib:Poetry
+not_generated | Book.loaded: typed by lib:Loaded, which is not generated, so no slot (R-30)
+not_generated | Loaded: stereotype loaded graph, not generated
+root | Book: no parts
+unspecified_multiplicity | Book.price: read as 0..*
+# files

@@ -27,6 +27,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
 )
 from rdf_persistence_generation.uml.context import Context, below_of
+from rdf_persistence_generation.uml.definitions import annotation, description_of
 from rdf_persistence_generation.uml.ea_terms import CLASS_TYPE, ENUMERATION_TYPE
 from rdf_persistence_generation.uml.mixins import compose
 from rdf_persistence_generation.uml.naming import (
@@ -48,16 +49,6 @@ RP_PATH: Final = RpAnnotation.RP_PATH.value
 RP_DEPENDENT_ON: Final = RpAnnotation.RP_DEPENDENT_ON.value
 META: Final = GraphKind.META.value
 EMPTY_LIST_NOTE = "no literals; its list is kept outside the model, so slots range over a URI"
-
-
-def description_of(note: str | None) -> str | None:
-    """A note as a description: line ends as ``\\n``, outer whitespace stripped, nothing when empty (PD-11)."""
-    text = (note or "").replace("\r\n", "\n").strip()
-    return text or None
-
-
-def annotation(tag: str, value: str) -> Annotation:
-    return Annotation(tag=tag, value=value)
 
 
 def _stereotype(uml: UmlClass) -> str:
