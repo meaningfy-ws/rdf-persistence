@@ -164,7 +164,11 @@ async with kit.session(tenant, principal) as session:
         book_iri, graph.serialize(format="turtle").encode(), rdf_format=RdfFormat.TURTLE
     )
     _, _, version = await session.get_graph(book_iri)
-    await session.replace_graph(book_iri, book_triples, version, loaded_graphs=[loaded])
+    # a list replaces the loaded graphs: keep the ones already there, add the new one
+    kept = await session.loaded_graphs(book_iri)
+    await session.replace_graph(
+        book_iri, book_triples, version, loaded_graphs=[*kept, loaded]
+    )
 
 # later, in a new session
 async with kit.session(tenant, principal) as session:
@@ -176,8 +180,9 @@ The rules:
 
 * *The caller names the root.* It is an IRI (`URIRef`): a `urn:uuid:` IRI, or one under the
   aggregate's IRI. A blank node, a plain string or `None` raises `TypeError`. The reader does not
-  search the graph for a root, so keep the root you minted to read the value back. A graph may hold several values, each read from its own root. A root the
-  graph says nothing about raises `ValueError`.
+  search the graph for a root, so keep the root you minted to read the value back. A graph may
+  hold several values, each read from its own root. A root the graph says nothing about raises
+  `ValueError`.
 * *Nested values are blank nodes.* A slot whose range class has no identifier slot is written as a
   nested node and read back as an object; an enum value is written as its meaning IRI when it has
   one. The reader follows the nested nodes from the root and never relies on their labels, so a

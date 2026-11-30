@@ -428,7 +428,7 @@ clean-code: ## Xenon threshold checks
 #-----------------------------------------------------------------------------
 # Docs (Antora) — see references/antora-docs.md. Remove this block if --no-docs.
 #-----------------------------------------------------------------------------
-.PHONY: install-antora build-docs preview-docs clean-docs check-docs check-diagrams
+.PHONY: install-antora build-docs preview-docs clean-docs check-docs fix-spec-links check-diagrams
 
 DOCS_DIR  = $(REPO_ROOT)/docs
 DOCS_SITE = $(DOCS_DIR)/build/site
@@ -454,6 +454,9 @@ preview-docs: build-docs ## Build then serve docs at http://localhost:$(DOCS_POR
 check-docs: ## No consumer terms in architecture pages, the package or the tests; every page in the nav; one mermaid version; every link resolves; the generated reference is fresh
 	@ python3 -I docs/tools/check_docs.py
 	@ uv run python docs/tools/reference.py --check
+
+fix-spec-links: ## Rewrite the relative links of openspec/specs that a change's archive left pointing at a moved or renamed file
+	@ python3 -I docs/tools/check_docs.py --fix-spec-links
 
 docs-reference: ## Rewrite the generated reference partials (public API, rp-generate usage) of the docs
 	@ uv run python docs/tools/reference.py
