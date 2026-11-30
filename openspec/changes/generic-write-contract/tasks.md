@@ -54,7 +54,7 @@ into the stage branch. Two stages, one PR each (DEC-1).
 
 ## 2. Stage 2: write transformers (PR 2: #528)
 
-- [ ] 2.0 Models (PD-10). Lead, own worktree: `BodyMediaType`, `WriteOperation.content_type`,
+- [x] 2.0 Models (PD-10). Lead, own worktree: `BodyMediaType`, `WriteOperation.content_type`,
   `PlannedWrite.planned_media_type`, then `make generate`. Builder, unit first,
   `tests/unit/api/test_write_batch.py`: an operation without `content_type` reads as `None`;
   `application/json` and `application/ld+json` are taken; `text/turtle` fails validation; the JSON
@@ -70,7 +70,7 @@ into the stage branch. Two stages, one PR each (DEC-1).
   `RuleRefusal` pass, `KeyError` → `RuntimeError` naming the rule, a list result → `TypeError`, a key
   `nope`/`id`/`type`/an internal slot → `RuntimeError` naming rule and key, the caller's body and old
   model unchanged. Then the code. Accept: the tests pass; `test_aggregate_validators.py` unchanged.
-- [ ] 2.2 `Documents` (PD-5), in parallel with 2.1. Services. Unit first, `tests/unit/api/test_documents.py`:
+- [x] 2.2 `Documents` (PD-5), in parallel with 2.1. Services. Unit first, `tests/unit/api/test_documents.py`:
   `plain_body` refuses a list and a non-JSON body (422) and an over-large one (413); `body_class` of
   a body without `type` → the route class, with a subclass name → the subclass, with an unrelated
   one → 422; `field_names(Book)` holds `label`, `written_by`, `chapters`, not the internal slots.
@@ -83,12 +83,12 @@ into the stage branch. Two stages, one PR each (DEC-1).
   triples as the JSON-LD body, part IRIs aside (graphs compared up to the minted IRIs). Then
   `framed_body` and the private helper `_settled` shares. Accept: the tests pass, the existing ones
   (including `test_documents_strict.py`) unchanged.
-- [ ] 2.3 Wiring (PD-6), after 2.1. Entrypoints. Unit first, `tests/unit/api/test_write_transformers_route.py`:
+- [x] 2.3 Wiring (PD-6), after 2.1. Entrypoints. Unit first, `tests/unit/api/test_write_transformers_route.py`:
   `ToyService(write_transformers={"Library": [f]})` and `{"Scan": [f]}` refuse to start, naming the
   key; `{"Book": [f]}` starts. Then `ServiceKit`, `install_service`, `ToyService`, the export.
   Lead: `make refresh-surface`, reads the diff (only `WriteTransformer`). Accept: the tests pass;
   `test_public_api.py` passes.
-- [ ] 2.4 `Aggregates` (PD-7), after 2.2 and 2.3. Services. Unit first, in
+- [x] 2.4 `Aggregates` (PD-7), after 2.2 and 2.3. Services. Unit first, in
   `tests/unit/api/test_write_transformers_route.py`, fixture = design.md's transformer example: one
   test per spec scenario of "A consumer derives slots on the generic writes", the three JSON-LD ones
   included (a recording transformer asserts the body it was given, or that it was not called); plus
@@ -116,7 +116,7 @@ into the stage branch. Two stages, one PR each (DEC-1).
   change is expected; a red test is a finding for the lead. Also: the `WriteBatch` component's
   operation shows `content_type` with its two values (DEC-11). Accept: the tests pass;
   `test_contract.py` and `test_openapi_served.py` pass with the goldens 2.0 refreshed.
-- [ ] 2.6 Integration on Fuseki, after 2.4, `tests/integration/api/test_router.py`: a book created
+- [x] 2.6 Integration on Fuseki, after 2.4, `tests/integration/api/test_router.py`: a book created
   without `label` under the example transformer, once as JSON and once as JSON-LD, is stored with the
   derived label, and the two books' graphs are equal up to their IRIs. Accept: `make test-containers`
   passes it.
@@ -124,7 +124,7 @@ into the stage branch. Two stages, one PR each (DEC-1).
   `features/batch_json_ld.feature` verbatim to `tests/feature/`, steps in
   `tests/feature/test_write_transformers.py` and `tests/feature/test_batch_json_ld.py`. Accept: every
   scenario passes.
-- [ ] 2.8 Docs (PD-9), in parallel with 2.4–2.7. Also D-5 S1-4: in
+- [x] 2.8 Docs (PD-9), in parallel with 2.4–2.7. Also D-5 S1-4: in
   `docs/modules/ROOT/partials/reference/public-api.adoc` (line ~132) and
   `user-manual/generated-classes.adoc` (line ~56), say `RpModel` refuses unknown fields except a
   read body's own `type`. Accept: `make check-docs` passes.

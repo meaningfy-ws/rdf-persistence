@@ -498,6 +498,14 @@ transformer.
       bypasses it, which the toolkit never does.
     - S2-L4L5-S7, -S8, S2-L3 suggestions: the written-classes check in four places, a public
       `transforms`, a `Transforming` collaborator, dict versus model at `Documents`.
+- **D-11 (stage 1 regression, lead)** The stage's first `make test-containers` errored in 30
+  Zitadel and e2e tests: stage 1's `RpModel._read_type` (#549, already in develop) refused
+  Zitadel's key file, which carries `"type": "serviceaccount"`. A class that allows extra fields
+  models an outside answer, so it now keeps a foreign `type` as an extra (`_keeps_type`, one unit
+  test, the Zitadel file on containers). Fixed on its own branch and merged as #565 so develop
+  healed at once; this branch rebased on it. No unit test had a class with `extra="allow"`.
+- **D-12 (owner, 2026-11-30: "skip cis, dont wait for them ever")** The lead merges on the local
+  gates and does not wait for CI; this supersedes D-8's watch-and-merge command.
 
 ## Open Questions
 
