@@ -475,6 +475,13 @@ ROW_CASES = [
         ("scenario", "cap", "Req A", "sc", "high", ""), INCONSISTENT, id="mapped-no-evidence"
     ),
     pytest.param(
+        ("scenaro", "cap", "Req A", "sc", "high", "name"), INCONSISTENT, id="misspelt-level"
+    ),
+    pytest.param(("", "cap", "Req A", "sc", "high", "name"), INCONSISTENT, id="empty-level"),
+    pytest.param(
+        ("scenario", "cap", "Req A", "sc", "hgh", "name"), INCONSISTENT, id="misspelt-confidence"
+    ),
+    pytest.param(
         ("scenario", "cap", "Req Z", "sc", "high", "name"), UNKNOWN, id="unknown-requirement"
     ),
     pytest.param(

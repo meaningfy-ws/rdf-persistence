@@ -177,6 +177,10 @@ def spec_names(openspec: Path) -> dict[str, tuple[set[str], set[str]]]:
 def _inconsistency(row: dict[str, str]) -> str | None:
     """What is wrong with a row's level, named columns and confidence, or None when it is sound."""
     level, requirement, scenario = row["level"], row["requirement"], row["scenario"]
+    if level not in ("scenario", "requirement", "capability", "none"):
+        return f"level {level!r} is not scenario, requirement, capability or none"
+    if row["confidence"] not in ("high", "medium", "none"):
+        return f"confidence {row['confidence']!r} is not high, medium or none"
     if level == "scenario" and not scenario:
         return "level scenario without a scenario"
     if level == "requirement" and (not requirement or scenario):
