@@ -61,19 +61,21 @@ from rdf_persistence_generation.uml.modules import (
 )
 from rdf_persistence_generation.uml.naming import title_for
 from rdf_persistence_generation.uml.roles import role_entries, roles_file_text
-from rdf_persistence_generation.uml.slots import (
+from rdf_persistence_generation.uml.shapes import Usage
+from rdf_persistence_generation.uml.shared_slots import (
     SharedSlots,
-    Usage,
-    attribute_usages,
     choose_homes,
-    name_slots,
     share,
     shared_edges,
+)
+from rdf_persistence_generation.uml.slots import attribute_usages
+from rdf_persistence_generation.uml.tags import package_kind
+from rdf_persistence_generation.uml.toolkit import Toolkit
+from rdf_persistence_generation.uml.toolkit_slots import (
+    name_slots,
     split_toolkit,
     use_toolkit_slots,
 )
-from rdf_persistence_generation.uml.tags import package_kind
-from rdf_persistence_generation.uml.toolkit import Toolkit
 from rdf_persistence_generation.uml.workflows import workflow_entries, workflow_files
 
 LINKML_TYPES: Final = "linkml:types"

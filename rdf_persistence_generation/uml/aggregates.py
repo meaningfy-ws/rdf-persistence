@@ -40,7 +40,7 @@ from rdf_persistence_generation.uml.ea_terms import (
     NO_RULE_TAIL,
 )
 from rdf_persistence_generation.uml.naming import local_of
-from rdf_persistence_generation.uml.slots import Usage, is_owned
+from rdf_persistence_generation.uml.shapes import Usage, is_owned
 
 
 def package_kinds(packages: list[UmlPackage], tags: list[UmlTaggedValue]) -> dict[int, str]:

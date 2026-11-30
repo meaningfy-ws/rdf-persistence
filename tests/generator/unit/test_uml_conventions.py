@@ -26,13 +26,13 @@ from rdf_persistence_generation.uml.conventions import (
     convention_lines,
     missing_notes,
 )
+from rdf_persistence_generation.uml.multiplicity import parse_bounds
 from rdf_persistence_generation.uml.naming import local_of
-from rdf_persistence_generation.uml.slots import (
+from rdf_persistence_generation.uml.shapes import (
     FROM_ATTRIBUTE,
     FROM_LINK,
     OWNED,
     Usage,
-    parse_bounds,
     shape_of,
 )
 from tests.generator.uml_model import (
