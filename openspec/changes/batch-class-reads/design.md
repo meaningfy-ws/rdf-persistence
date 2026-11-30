@@ -1,6 +1,7 @@
 # Design: batch-class-reads
 
 > Derives from: EPIC `batch-class-reads` (proposal.md, DEC-1 to DEC-3). Issue #594.
+> DEC-1, DEC-2 and DEC-3 accepted by the owner as recommended, 2026-11-30 (inputs/qa.md).
 
 ## Context
 

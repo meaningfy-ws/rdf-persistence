@@ -37,3 +37,13 @@ question and holds on a slower or faster machine. The count becomes the unit gua
 Read, not asked: the limit is `mapper.max_roots` (`LimitSettings.max_roots`, default 500;
 `TenantApi.transactions` refuses more). Unit guard at N = 1 and 10 (cost linear, unit lane kept
 fast); Fuseki at N = 1, 10, 100.
+
+## The owner's answers (2026-11-30, through the coordinator)
+
+- **Q-2 → DEC-1: accepted as recommended.** Measure first; build (b) only above the threshold,
+  otherwise (a).
+- **Q-3 → DEC-2: accepted as recommended.** Ratio 1.25 on Fuseki, median of 5 rounds; a ratio
+  between 1.25 and 1.35 is run once more, then the owner decides.
+- **DEC-3: accepted as recommended.** Aggregates with a write transformer keep today's path.
+
+No gate re-run: the PLAN already defaulted to these answers.

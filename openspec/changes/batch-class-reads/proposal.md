@@ -33,7 +33,7 @@ Tests, anti-patterns, the error matrix and the risks are in the PLAN:
 
 ## Key decisions
 
-- **DEC-1 What to do about the N class reads** (recommended by the planner; owner to confirm).
+- **DEC-1 What to do about the N class reads** (accepted by the owner as recommended, 2026-11-30, as are DEC-2 and DEC-3).
   Context: the reads are linear and bounded by `max_roots` (500); a session is free, a query is
   not; generic-write-contract already accepted "a planning session per transformed batch
   operation" (its PD-7). Options: (a) close #594 as acceptable, the measurement kept as a guard;
