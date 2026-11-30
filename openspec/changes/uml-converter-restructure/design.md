@@ -222,6 +222,16 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
   (`slots.py` imports the private `xsd_types._typed`) goes to 2.4, which edits `xsd_types.py`.
   W5 (`convert.py`'s module docstring names the old homes) goes to 2.1, which edits `convert.py`.
   W4 and S9 were wrong statements in this file, fixed by the lead (`lead-fixed`).
+- <a id="d-8"></a>**D-8** The error-matrix fallback of PD-5 applied in task 2.2.
+  `aggregates._accepted` calling `connectors.is_association_class` (field *or* `sub_type == "Class"`)
+  removed a `[boundary_owned]` problem from S2's `association_class` golden, which is a behaviour
+  change. PD-5 had assumed `links.py`'s refusal would mask it, but the composition check runs on
+  its own. So `_accepted` keeps its own association-class test (the field only), and
+  `links._refusal` alone uses `is_association_class`. The direction rule still gets one owner:
+  for an association, `_accepted`'s direction clause equals `wrong_direction(link) is None`, so it
+  calls `connectors.wrong_direction` (`lead-fixed`, three lines). That closes
+  `session-and-converter-structure` D-17's floor: the direction rule is no longer written in two
+  homes.
 
 ## Open Questions
 
