@@ -185,14 +185,17 @@ print(found.hidden_count)    # the hidden members the collection names; never th
 print(collab.tenant)         # the tenant IRI, so a service you hand the collaboration to needs no second argument
 ----
 
-`tenant` is the tenant IRI and `principal` the member's IRI. The call checks the principal's stored
-grants and prohibitions at the time of the call, as a request does, and answers `NotFound` for a
-principal who has lost access since the job was queued. It verifies no token and gives no global
-role: a principal who reads only through a role of its token is refused.
+`tenant` is the tenant IRI and `principal` the member's IRI, both strings. The call checks the
+principal's stored grants and prohibitions at the time of the call, as a request does, and raises
+`NotFound` (`rdf_persistence.core.domain.exceptions`) for a principal who has lost access since the
+job was queued: the job then reads nothing and should end. It verifies no token, so a role the
+member's token carried does not count: a member who reads the tenant only through such a role, and
+holds no stored grant, is refused.
 
-Take the principal from the request that queued the job, after that request was authorised, and
-carry it in the job record your own code wrote. Never take it from a message body or any input
-the sender chooses: the method trusts its caller. No route of the toolkit calls it.
+When the authorised request queues the job, store its tenant and its principal in the job record
+your own code writes, and read them from there. Never take either from a message body or any input
+the sender chooses: the method trusts its caller, so a principal forged there would read as
+someone else.
 
 [#nesting]
 == Nesting collections
