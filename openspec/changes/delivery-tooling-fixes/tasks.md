@@ -49,13 +49,13 @@ Stage 1 close: review (one pass, `mapper.py` read for RISK-3) ∥ checker; fix t
 
 Wave A: 2.1 ∥ 2.2 ∥ 2.3 (one chunk each, read-only mappers). Wave B: 2.4. Wave C: 2.5.
 
-- [ ] 2.1 Map chunk A, `tests/generator/**` and `tests/feature/**` ([D-2](design.md#d-2), DEC-9).
+- [x] 2.1 Map chunk A, `tests/generator/**` and `tests/feature/**` ([D-2](design.md#d-2), DEC-9).
   The lead collects once at stage start and hands each mapper its unmapped ids and the rule.
   Output: rows only, returned to the lead. Accept: one row per given id; every `none` row has
   one of the four reasons.
-- [ ] 2.2 Map chunk B, `tests/unit/api` and `tests/unit/testkit` (as 2.1).
-- [ ] 2.3 Map chunk C, the rest (as 2.1).
-- [ ] 2.4 Check the mapping ([D-3](design.md#d-3), DEC-8), after 2.1 to 2.3. The lead merges the
+- [x] 2.2 Map chunk B, `tests/unit/api` and `tests/unit/testkit` (as 2.1).
+- [x] 2.3 Map chunk C, the rest (as 2.1).
+- [x] 2.4 Check the mapping ([D-3](design.md#d-3), DEC-8), after 2.1 to 2.3. The lead merges the
   rows into `tests/audit/scenario-map.csv`; a second mapper per chunk maps 30 drawn ids blind;
   the lead compares and settles, logging `evidence/map-agreement.md` (per chunk: agreed, settled,
   re-mapped); no owner's sample (DEC-8). Accept: each chunk at least 27 of 30, or re-mapped once
@@ -83,7 +83,8 @@ Each is a todo: what is to be done, and why (R-0012).
 - [x] **Owner confirms DEC-8 and DEC-9**: done 2026-11-30; DEC-8 differs from the planner's
   recommendation (no owner's sample). Why: they set how the mapping is judged right and how a
   test with no scenario is marked.
-- [ ] **The `no requirement yet` rows** (RISK-6): after 2.4, list them for the owner, grouped by
+- [x] **The `no requirement yet` rows** (RISK-6): done in `evidence/map-agreement.md`, "For the
+  owner" (2 rows, no capability). After 2.4, list them for the owner, grouped by
   capability. Why: each is a behaviour the specs do not state.
 - [ ] **#560**: when stage 2 merges, comment with the root cause, the 17 rows' fate, `check-map`
   and the mapped backlog; let that PR close it. Why: the issue asks for the cause and the backlog.
