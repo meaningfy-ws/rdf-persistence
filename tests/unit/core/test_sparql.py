@@ -1,6 +1,8 @@
 """Spec rp-aggregate-store, SPARQL is never built by concatenating input (PD-3)."""
 
 import re
+import sys
+from collections.abc import Iterator
 
 import pytest
 from hypothesis import example, given
@@ -13,6 +15,7 @@ from rdflib.plugins.sparql import prepareQuery, prepareUpdate
 from rdf_persistence.core.domain.base import RpModel
 from rdf_persistence.core.domain.exceptions import SparqlError
 from rdf_persistence.core.domain.sparql import (
+    MAX_TRIPLE_PATTERNS,
     SparqlTerm,
     absent_patterns,
     checked_group,
@@ -732,10 +735,54 @@ def test_a_template_with_a_filter_is_refused_because_a_template_is_read_as_one()
         checked_group(text, template=True)
 
 
-def test_a_pattern_too_long_for_the_parser_is_refused_with_the_advice_to_split():
-    text = " ".join(f"?s <urn:p{n}> ?o{n} ." for n in range(400))
-    with pytest.raises(SparqlError, match="too long to check"):
-        checked_group(text, template=False)
+DEFAULT_RECURSION_LIMIT = 1000
+RAISED_RECURSION_LIMIT = 20000  # as a property test or another module may leave it (#534)
+
+
+@pytest.fixture
+def recursion_limit(request: pytest.FixtureRequest) -> Iterator[int]:
+    """Run the test under the recursion limit it is parametrized with, the previous one restored."""
+    previous = sys.getrecursionlimit()
+    sys.setrecursionlimit(request.param)
+    try:
+        yield request.param
+    finally:
+        sys.setrecursionlimit(previous)
+
+
+def _triples(number: int) -> str:
+    return " ".join(f"?s <urn:p{n}> ?o{n} ." for n in range(number))
+
+
+@pytest.mark.parametrize(
+    "recursion_limit",
+    [DEFAULT_RECURSION_LIMIT, RAISED_RECURSION_LIMIT],
+    ids=["default-limit", "raised-limit"],
+    indirect=True,
+)
+@pytest.mark.parametrize("template", [False, True], ids=["where", "template"])
+@pytest.mark.parametrize(
+    ("number", "refused"),
+    [
+        (MAX_TRIPLE_PATTERNS, False),
+        (MAX_TRIPLE_PATTERNS + 1, True),
+        (400, True),  # Class: a pattern the parser cannot read at the default limit
+    ],
+    ids=["at-the-limit", "one-above", "far-above"],
+)
+def test_a_pattern_too_long_for_the_parser_is_refused_with_the_advice_to_split(
+    recursion_limit, template, number, refused
+):
+    """The refusal rests on the named limit, not on the ambient recursion limit (#534)."""
+    try:
+        checked_group(_triples(number), template=template)
+        message = None
+    except SparqlError as error:
+        message = str(error)
+    expected = "is too long to check; split the step into smaller steps" if refused else None
+    assert message == expected, (
+        f"{number} triple patterns at recursion limit {recursion_limit}: refused is {refused}"
+    )
 
 
 # -- term models: a bundle of SparqlTerm fields (PD-4, DEC-7) ---------------------------------------

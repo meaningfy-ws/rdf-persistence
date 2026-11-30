@@ -350,9 +350,11 @@ _RESERVED_PREFIX = "rp_"
 # GRAPH block of a template.
 _GRAPH_NODES = frozenset({"GraphGraphPattern", "ServiceGraphPattern", "QuadsNotTriples"})
 _PREFIXED_NAME = "pname"
-_TOO_LONG = (
-    "is too long to check; split the step into smaller steps"  # rdflib gives up at ~100 triples
-)
+_TRIPLES = "triples"  # the key of a block's triple patterns in a TriplesBlock or Quads node
+_TOO_LONG = "is too long to check; split the step into smaller steps"
+# The most triple patterns a pattern may hold (#534): below the ~80 rdflib's parser reads in a
+# where pattern at the default recursion limit, so the refusal never rests on the ambient limit.
+MAX_TRIPLE_PATTERNS = 64
 
 
 def checked_group(text: str, *, template: bool, forbidden: Collection[URIRef] = ()) -> SparqlTerm:
@@ -371,6 +373,8 @@ def checked_group(text: str, *, template: bool, forbidden: Collection[URIRef] = 
         raise SparqlError("has a codepoint escape (\\u or \\U); write the character itself")
     tree = _parsed(text, template)
     try:
+        if _triple_patterns(tree) > MAX_TRIPLE_PATTERNS:
+            raise SparqlError(_TOO_LONG)
         problems = (_node_problem(node, template, forbidden) for node in _nodes(tree))
         problem = next(filter(None, problems), None)
     except RecursionError as error:
@@ -391,6 +395,18 @@ def _parsed(text: str, template: bool) -> object:
         raise SparqlError(_TOO_LONG) from error
     except ParseBaseException as error:
         raise SparqlError("does not parse alone as a group graph pattern") from error
+
+
+def _triple_patterns(tree: object) -> int:
+    """The triple patterns in the parse tree: the parser keeps each block's as a flat list of
+    groups of terms, three terms per triple pattern."""
+    terms = sum(
+        len(group)
+        for node in _nodes(tree)
+        if isinstance(node, CompValue) and _TRIPLES in node
+        for group in node[_TRIPLES]
+    )
+    return terms // 3
 
 
 def _nodes(node: object) -> Iterator[object]:

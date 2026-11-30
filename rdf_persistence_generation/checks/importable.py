@@ -12,7 +12,9 @@ import json
 import os
 import subprocess
 import sys
-from collections.abc import Iterable, Sequence
+import tempfile
+from collections.abc import Iterable, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 
 from rdf_persistence_generation.config import python_folder
@@ -23,7 +25,7 @@ TYPE_STEP = "type check"
 MYPY_CONFIG = Path(__file__).parents[1] / "mypy-generated.ini"
 MYPY_MISSING = "mypy is not installed: install rdf-persistence[generate]"
 MYPY_ERROR = ": error: "
-MYPY_CACHES = "rp-generate-mypy"  # in the user's cache folder, one per project
+MYPY_CACHES = "rp-generate-mypy"  # in the user's cache folder, one per git repository
 INIT = "__init__.py"
 # argv: the search path to put first, a JSON object {package: folder}, the modules to import.
 # A package the path does not find in its folder is loaded from the folder, so a target whose
@@ -138,13 +140,39 @@ def _outermost_folders(listed: Sequence[Path]) -> list[str]:
     return [str(f) for f in unique if not any(other in f.parents for other in unique)]
 
 
-def _cache_dir(base: Path) -> Path:
-    """mypy's cache for the project: in the user's own cache folder, so a check writes nothing into
-    the project, and no other user of a shared temporary folder can plant a cache that hides errors."""
+def _repository(base: Path) -> str | None:
+    """The common git folder of the repository ``base`` is in, the same for all its worktrees."""
+    try:
+        found = subprocess.run(
+            ["git", "-C", str(base), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:  # no git on the path
+        return None
+    if found.returncode != 0:  # not in a repository
+        return None
+    return found.stdout.strip() or None
+
+
+@contextmanager
+def _mypy_cache(base: Path) -> Iterator[Path]:
+    """mypy's cache for the check, bounded (#537): one per git repository, kept in the user's own
+    cache folder, so a check writes nothing into the project and no other user of a shared
+    temporary folder can plant a cache that hides errors; for a project in no repository (a
+    temporary folder) a fresh cache, removed when the check ends."""
+    repository = _repository(base)
+    if repository is None:
+        with tempfile.TemporaryDirectory(prefix=f"{MYPY_CACHES}-") as throwaway:
+            yield Path(throwaway)
+        return
     import platformdirs  # lazy: linkml brings it with the `generate` extra, which this check needs
 
-    key = hashlib.sha256(str(base.resolve()).encode()).hexdigest()[:16]
-    return platformdirs.user_cache_path(MYPY_CACHES) / key
+    key = hashlib.sha256(repository.encode()).hexdigest()[:16]
+    cache = platformdirs.user_cache_path(MYPY_CACHES) / key
+    cache.mkdir(parents=True, exist_ok=True)
+    yield cache
 
 
 def _mypy(checked: Sequence[GenerationTarget], base: Path) -> subprocess.CompletedProcess[str]:
@@ -154,14 +182,15 @@ def _mypy(checked: Sequence[GenerationTarget], base: Path) -> subprocess.Complet
     import root; targets imported from two different folders would need MYPYPATH, so far none do.
     """
     roots = _roots(checked, base)
-    return subprocess.run(
-        [sys.executable, "-m", "mypy", "--config-file", str(MYPY_CONFIG), "--no-error-summary"]
-        + ["--cache-dir", str(_cache_dir(base)), *_mypy_targets(checked, base)],
-        cwd=roots[0] if roots else base,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    with _mypy_cache(base) as cache:
+        return subprocess.run(
+            [sys.executable, "-m", "mypy", "--config-file", str(MYPY_CONFIG), "--no-error-summary"]
+            + ["--cache-dir", str(cache), *_mypy_targets(checked, base)],
+            cwd=roots[0] if roots else base,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
 
 
 def type_problems(targets: Sequence[GenerationTarget], base: Path) -> list[CheckProblem]:

@@ -43,7 +43,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/importable.py",
-      "sha256": "b187cca9ec2993488a90c4833f663a42fe5a376fa86501a75e4e66b1289e8448"
+      "sha256": "0d2150f366a738c4ae858198bce090e66b82b4fb0067699169a51fe3c31416b9"
     },
     {
       "path": "rdf_persistence_generation/checks/python_package.py",
