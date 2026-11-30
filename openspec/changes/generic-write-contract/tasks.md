@@ -32,25 +32,25 @@ into the stage branch. Two stages, one PR each (DEC-1).
 
 ## 1. Stage 1: a read body goes back (PR 1: #538)
 
-- [ ] 1.1 Round trip (PD-1). Entrypoints. Unit first, on the toy service and the fakes,
+- [x] 1.1 Round trip (PD-1). Entrypoints. Unit first, on the toy service and the fakes,
   `tests/unit/api/test_read_body_round_trip.py`: one parametrized test over the client-written
   classes enumerated from the kit (a class with no builder fails the test, naming it): GET, PUT of
   the same bytes with its `ETag` → 200, same triples; the tenant root; a batch `PUT` of the read
   body → 200; a body whose `type` names an unrelated class → 422 (negative). Expected green; a red
   class is fixed in `Documents._type_of` with `expand_iri` (PD-1) and reported to the lead. Accept:
   the tests pass; `test_documents.py` and `test_documents_strict.py` pass unchanged.
-- [ ] 1.2 `RpModel` (PD-2), in parallel with 1.1. Domain. Unit first, `tests/unit/core/test_rp_model.py`:
+- [x] 1.2 `RpModel` (PD-2), in parallel with 1.1. Domain. Unit first, `tests/unit/core/test_rp_model.py`:
   a class validates a dict with `type` equal to its name, and the model has no `type`; a `type`
   naming another class (and a subclass's name) → `ValidationError` naming it; a class with a field
   aliased `type` keeps it (a `Problem`); a part's `type` is checked by the part's class; the input
   dict still holds `type` after validation; a toy `Book` read body (from a JSON fixture of a GET
   answer) validates as `Book`. Then `_read_type`. Accept: the tests pass; the existing tests of
   `test_rp_model.py` and `tests/unit/testkit/` (model shape) pass unchanged.
-- [ ] 1.3 Features, after 1.1 and 1.2: copy `features/read_body_round_trip.feature` verbatim to
+- [x] 1.3 Features, after 1.1 and 1.2: copy `features/read_body_round_trip.feature` verbatim to
   `tests/feature/`, steps in `tests/feature/test_read_body_round_trip.py`. Accept: every scenario
   passes and names its spec scenario.
-- [ ] 1.4 Docs (PD-3), in parallel with 1.1–1.3. Accept: `make check-docs` passes.
-- [ ] 1.5 Lead: `make check-all`, the MEDIUM review set, the fix pass, the PR into `develop`.
+- [x] 1.4 Docs (PD-3), in parallel with 1.1–1.3. Accept: `make check-docs` passes.
+- [x] 1.5 Lead: `make check-all`, the MEDIUM review set, the fix pass, the PR into `develop`.
 
 ## 2. Stage 2: write transformers (PR 2: #528)
 
@@ -124,7 +124,10 @@ into the stage branch. Two stages, one PR each (DEC-1).
   `features/batch_json_ld.feature` verbatim to `tests/feature/`, steps in
   `tests/feature/test_write_transformers.py` and `tests/feature/test_batch_json_ld.py`. Accept: every
   scenario passes.
-- [ ] 2.8 Docs (PD-9), in parallel with 2.4–2.7. Accept: `make check-docs` passes.
+- [ ] 2.8 Docs (PD-9), in parallel with 2.4–2.7. Also D-5 S1-4: in
+  `docs/modules/ROOT/partials/reference/public-api.adoc` (line ~132) and
+  `user-manual/generated-classes.adoc` (line ~56), say `RpModel` refuses unknown fields except a
+  read body's own `type`. Accept: `make check-docs` passes.
 - [ ] 2.9 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
   tester on 2.2, 2.4 and 2.4b: RISK-1, RISK-9, DEC-8, DEC-11), the fix pass, the PR; acceptance by the developer; archive after
   the last PR.

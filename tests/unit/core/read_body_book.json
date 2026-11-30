@@ -1,0 +1,9 @@
+{
+  "id": "https://example.org/libraries/t/books/b1",
+  "type": "Book",
+  "label": "Dune",
+  "isbn": "0441013597",
+  "chapters": [
+    {"id": "https://example.org/libraries/t/books/b1/c1", "type": "Chapter", "number": 1}
+  ]
+}

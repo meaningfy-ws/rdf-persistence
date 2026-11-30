@@ -400,6 +400,44 @@ positive and a negative case per guard; no real sleeps.
 validators and `RpModel` stays where it is and runs in its lane, proving nothing changes without a
 transformer.
 
+## Delivery decisions
+
+- **D-1 (stage 1, owner, 2026-11-30)** GitNexus rates `RpModel` CRITICAL at stage start (219
+  direct dependants, 378 in all, every one a generated class; RISK-4). Task 1.2 is built in its
+  own worktree (`.worktrees/gwc-rpmodel`, branch `feat/gwc-rpmodel` from `b0a75b56`) and the lead
+  runs `make check-all` there before merging it into the stage branch, so a break is pinned on 1.2
+  alone.
+- **D-2 (stage 1, lead)** Task 1.1 found no red class: F-1 and F-2 hold, `Documents._type_of` is
+  unchanged (PD-1's fallback not needed). The round trip is two parametrized tests (single `PUT`,
+  batch `PUT`) over the 12 client-written toy classes, plus the tenant root and one negative.
+- **D-3 (stage 1, lead)** No `make test-seed` this stage: the shared machine's test queue held
+  the seed for about 27 minutes behind another session and the run hit the 30-minute limit at 1 %.
+  Task 1.3 adds only a feature test file, so its gate is that file (`uv run pytest`) plus
+  `make check-quality`; `make check-all` before the PR runs every test (P-0022, P-0049).
+- **D-4 (each stage, lead, per the owner's rule P-0005)** Each stage's review is one grouped pass
+  of L2 and L3 together (`develop/agents.adoc#challenge`); the full review (L1, L2 and L3 as
+  separate passes, L4 and L5 as one) runs once, at the end of stage 2.
+- **D-5 (stage 1 review, L2+L3, 5 findings, 0 Critical as given)** The floor:
+  - S1-1 (Warning → **Critical**, lead): the spec scenario "in a batch" says "200 with one
+    result of status 200"; no test asserted the result. Re-labelled because a THEN clause of this
+    change's own scenario was unproven. Lead-fixed: the feature step asserts one result of
+    status 200 (`WriteBatchResult`).
+  - S1-2 (Warning) under the floor: the unit and feature tiers overlap, and the unit batch test
+    runs per class. Both files are the PLAN's Test design (PD-1, task 1.3), signed off; P-0048
+    is weighed there, not re-planned here.
+  - S1-3 (Suggestion) under the floor: `a-parent-class` repeats the refusal branch of
+    `test_rp_model.py`'s table.
+  - S1-4 (Suggestion) under the floor: `public-api.adoc` and `generated-classes.adoc` say
+    `RpModel` refuses unknown fields with no mention of a read body's `type`; the new paragraph
+    of `generated-classes.adoc` says it. Carried to the stage 2 docs (PD-9) for one line each.
+  - S1-5 (Suggestion) under the floor: `tests/read_bodies.py` imports two bodies from
+    `tests/unit/api/cascade_shelves.py`, as `tests/feature/test_write_transactions.py` already does.
+- **D-6 (stage 1 merge, lead, under the owner's grant of 2026-11-30: "You merge always")** The
+  lead merges each stage's PR on green CI. Stage 1 (#549) merges now, before value-class-mapping,
+  member-reads-for-jobs and guard-hardening: it shares no file with any of them (checked against
+  their branches), and the merge order exists for `kit.py` and `router.py`, which only stage 2
+  touches. Stage 2's PR keeps the order: it merges after the three.
+
 ## Open Questions
 
 None. The owner decided DEC-1 to DEC-10 on 2026-11-29 and DEC-11 on 2026-11-30, and signed off

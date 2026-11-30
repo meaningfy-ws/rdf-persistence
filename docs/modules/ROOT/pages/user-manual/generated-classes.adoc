@@ -41,6 +41,10 @@ everywhere, an aggregate root included; a class annotated `rp_unlabelled: true` 
 `Tracked` mixin adds `created`, `modified`, `creator` and `contributor`: the session sets them
 when it commits, never you. `AggregateRoot` adds no field; it marks the class as an aggregate root.
 
+A body the service answered on a read validates as its class: `Book.model_validate(response.json())`.
+The body carries a `type`; the class checks it and drops it, so the `Book` has no `type` field and
+`model_dump` gives none. A `type` that names another class is refused with a `ValidationError`.
+
 The class takes any text as an `id`, so the ids above show the checks, not what you can store: the
 session refuses an aggregate IRI the toolkit would not mint, such as
 `https://example.org/library/books/1`. Mint one with `kit.iris.mint_aggregate`: the kit comes from
