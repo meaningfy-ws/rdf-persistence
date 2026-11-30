@@ -68,6 +68,7 @@ async def test_a_result_posted_for_a_missing_audit_is_404_naming_nothing_but_the
 
     assert refused.status_code == 404, refused.text
     assert refused.json()["type"] == f"{PROBLEMS}not-found", "the problem is a not-found"
+    assert "detail" not in refused.json(), "the 404 names nothing but the kind: no detail"
 
 
 async def test_a_result_posted_for_an_existing_audit_is_created(service, client):
