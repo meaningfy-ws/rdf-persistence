@@ -26,7 +26,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlName,
     UmlRule,
 )
-from rdf_persistence_generation.uml.context import Context, below_of
+from rdf_persistence_generation.uml.context import Classified, Context, below_of
 from rdf_persistence_generation.uml.definitions import annotation, description_of
 from rdf_persistence_generation.uml.ea_terms import CLASS_TYPE, ENUMERATION_TYPE
 from rdf_persistence_generation.uml.mixins import compose
@@ -55,7 +55,7 @@ def _stereotype(uml: UmlClass) -> str:
     return (uml.uml_stereotype or "").strip()
 
 
-def _admit(ctx: Context, uml: UmlClass, path: tuple[str, ...]) -> None:
+def _admit(ctx: Context, found: Classified, uml: UmlClass, path: tuple[str, ...]) -> None:
     """Admit one class by its object type, stereotypes and toolkit name, or report why not.
 
     The object-type branch stays as the guard for a hand-built model: the reader already admits
@@ -67,35 +67,35 @@ def _admit(ctx: Context, uml: UmlClass, path: tuple[str, ...]) -> None:
     elif uml.multiple_stereotypes:
         ctx.findings.no_rule(label, "more than one stereotype")
     elif uml.object_type == CLASS_TYPE and ctx.toolkit_name(uml.name) is not None:
-        _use_drawn_toolkit_class(ctx, uml, label)
+        _use_drawn_toolkit_class(ctx, found, uml, label)
     elif stereotype in (ctx.settings.not_generated_stereotypes or []):
-        _leave_out(ctx, uml, LeftOutReason.NOT_GENERATED)
+        _leave_out(found, uml, LeftOutReason.NOT_GENERATED)
         ctx.findings.note(
             ReportKind.NOT_GENERATED, label, f"stereotype {stereotype}, not generated"
         )
     elif stereotype.lower() not in ("", ROOT_STEREOTYPE, TENANT_STEREOTYPE, ABSTRACT_STEREOTYPE):
         ctx.findings.no_rule(label, f"stereotype {stereotype}")
     else:
-        _register(ctx, uml, path)
+        _register(ctx, found, uml, path)
 
 
-def _use_drawn_toolkit_class(ctx: Context, uml: UmlClass, label: str) -> None:
+def _use_drawn_toolkit_class(ctx: Context, found: Classified, uml: UmlClass, label: str) -> None:
     """A toolkit class drawn inside the subtree is the toolkit's, not generated; a parent only (PD-17, R-28)."""
     toolkit_class = str(ctx.toolkit_name(uml.name))
-    _leave_out(ctx, uml, LeftOutReason.NOT_GENERATED)
-    ctx.drawn_toolkit[uml.object_id] = toolkit_class
+    _leave_out(found, uml, LeftOutReason.NOT_GENERATED)
+    found.drawn_toolkit[uml.object_id] = toolkit_class
     ctx.findings.note(
         ReportKind.NOT_GENERATED, label, f"drawn as the toolkit's {toolkit_class}, not generated"
     )
 
 
-def _leave_out(ctx: Context, uml: UmlClass, why: LeftOutReason) -> None:
-    ctx.left_out[uml.object_id] = why
+def _leave_out(found: Classified, uml: UmlClass, why: LeftOutReason) -> None:
+    found.left_out[uml.object_id] = why
     if why == LeftOutReason.NOT_GENERATED and uml.object_type == ENUMERATION_TYPE:
-        ctx.left_out_enums.add(uml.object_id)
+        found.left_out_enums.add(uml.object_id)
 
 
-def _register(ctx: Context, uml: UmlClass, path: tuple[str, ...]) -> None:
+def _register(ctx: Context, found: Classified, uml: UmlClass, path: tuple[str, ...]) -> None:
     name = ctx.resolve(uml.name, uml.name)
     if name is None:
         return
@@ -104,7 +104,7 @@ def _register(ctx: Context, uml: UmlClass, path: tuple[str, ...]) -> None:
         ctx.findings.add(problem)
         return
     stereotype = _stereotype(uml).lower()
-    ctx.elements[uml.object_id] = UmlElement(
+    found.elements[uml.object_id] = UmlElement(
         uml_class=uml,
         resolved_name=name,
         label=name.name,
@@ -116,54 +116,56 @@ def _register(ctx: Context, uml: UmlClass, path: tuple[str, ...]) -> None:
     )
 
 
-def _collect_outside(ctx: Context, model: UmlModel) -> None:
+def _collect_outside(ctx: Context, found: Classified, model: UmlModel) -> None:
     """The classes the reader found at a link's far end: excluded when their package is, else outside (D-17)."""
     for uml in model.uml_outside_classes or []:
         path = ctx.paths.get(uml.package_id)
         _leave_out(
-            ctx,
+            found,
             uml,
             LeftOutReason.EXCLUDED
             if path is not None and path.is_excluded
             else LeftOutReason.OUTSIDE,
         )
-        ctx.class_names[uml.object_id] = local_of(uml.name)
+        found.class_names[uml.object_id] = local_of(uml.name)
         toolkit_class = ctx.toolkit_name(uml.name)
         if toolkit_class is not None:
-            ctx.drawn_toolkit[uml.object_id] = toolkit_class  # R-28: not generated, a parent only
+            found.drawn_toolkit[uml.object_id] = toolkit_class  # R-28: not generated, a parent only
 
 
-def collect_elements(ctx: Context, model: UmlModel) -> None:
+def collect_elements(ctx: Context, model: UmlModel) -> Classified:
     """Classify every class of the subtree: generated, left out, or a problem; check names for clashes."""
+    found = Classified()
     for tagged in model.uml_tagged_values or []:
-        held = ctx.tags.setdefault(tagged.owner_id, {})
+        held = found.tags.setdefault(tagged.owner_id, {})
         value = tagged.tag_value or ""
         held[tagged.name] = (
             f"{held[tagged.name]},{value}"
             if tagged.name == RP_MIXINS and tagged.name in held
             else value
         )
-        ctx.tag_values.setdefault(tagged.owner_id, {}).setdefault(tagged.name, []).append(value)
-    _collect_outside(ctx, model)
+        found.tag_values.setdefault(tagged.owner_id, {}).setdefault(tagged.name, []).append(value)
+    _collect_outside(ctx, found, model)
     for uml in sorted(model.uml_classes or [], key=lambda each: (each.name, each.object_id)):
-        ctx.class_names[uml.object_id] = local_of(uml.name)
+        found.class_names[uml.object_id] = local_of(uml.name)
         path = ctx.paths.get(uml.package_id)
         if path is None:
             continue
         if path.is_excluded:
-            _leave_out(ctx, uml, LeftOutReason.EXCLUDED)
+            _leave_out(found, uml, LeftOutReason.EXCLUDED)
         else:
-            _admit(ctx, uml, below_of(path))
-    _check_clashes(ctx)
+            _admit(ctx, found, uml, below_of(path))
+    _check_clashes(ctx, found)
+    return found
 
 
 def _iri_of(ctx: Context, name: UmlName) -> str:
     return name.iri or ctx.default_namespace() + name.name
 
 
-def _check_clashes(ctx: Context) -> None:
+def _check_clashes(ctx: Context, found: Classified) -> None:
     seen: dict[str, UmlElement] = {}
-    for element in sorted(ctx.elements.values(), key=lambda each: each.uml_class.object_id):
+    for element in sorted(found.elements.values(), key=lambda each: each.uml_class.object_id):
         first = seen.setdefault(element.label, element)
         if first is not element:
             iris = sorted((_iri_of(ctx, first.resolved_name), _iri_of(ctx, element.resolved_name)))
@@ -172,12 +174,12 @@ def _check_clashes(ctx: Context) -> None:
                 element.label,
                 f"{iris[0]} and {iris[1]} both map to {element.label}",
             )
-    _check_toolkit_names(ctx)
+    _check_toolkit_names(ctx, found)
 
 
-def _check_toolkit_names(ctx: Context) -> None:
+def _check_toolkit_names(ctx: Context, found: Classified) -> None:
     """A domain class named like a toolkit class, with another IRI, is a problem naming both (PD-6, S-11)."""
-    for element in sorted(ctx.elements.values(), key=lambda each: each.uml_class.object_id):
+    for element in sorted(found.elements.values(), key=lambda each: each.uml_class.object_id):
         if element.is_enum or ctx.toolkit.class_by_name(element.label) is None:
             continue
         iris = sorted((_iri_of(ctx, element.resolved_name), ctx.toolkit.class_uri(element.label)))
@@ -273,12 +275,14 @@ def _check_tenant_graph(ctx: Context, element: UmlElement) -> None:
         )
 
 
-def parents(ctx: Context, model: UmlModel) -> dict[int, str]:
+def parents(ctx: Context, model: UmlModel) -> tuple[dict[int, str], dict[int, list[str]]]:
     """The domain parent of each class (PD-9, PD-30); others are problems.
 
-    A generalisation to a drawn toolkit class is kept in ``ctx.drawn_parents`` for the mixins (R-28).
+    A generalisation to a drawn toolkit class is returned second, as the class's drawn parents for the
+    mixins (R-28); ``convert`` stores it in ``ctx.drawn_parents``.
     """
     found: dict[int, list[int]] = {}
+    drawn_parents: dict[int, list[str]] = {}
     for each in sorted(model.uml_links or [], key=lambda link: link.connector_id):
         if each.link_kind != UmlLinkKind.GENERALISATION or each.source_id not in ctx.elements:
             continue
@@ -286,16 +290,15 @@ def parents(ctx: Context, model: UmlModel) -> dict[int, str]:
         if child.is_enum:
             ctx.findings.no_rule(child.label, "generalisation from an enumeration")
         elif each.target_id in ctx.drawn_toolkit:
-            ctx.drawn_parents.setdefault(each.source_id, []).append(
-                ctx.drawn_toolkit[each.target_id]
-            )
+            drawn_parents.setdefault(each.source_id, []).append(ctx.drawn_toolkit[each.target_id])
         else:
             found.setdefault(each.source_id, []).append(each.target_id)
-    return {
+    parent_of = {
         child: name
         for child, targets in found.items()
         if (name := _one_parent(ctx, ctx.elements[child], targets)) is not None
     }
+    return parent_of, drawn_parents
 
 
 def _concrete_below(
@@ -311,12 +314,14 @@ def _concrete_below(
     return found
 
 
-def mark_abstract_roots(ctx: Context, ranges: set[str], parent_of: Mapping[int, str]) -> None:
-    """Mark the abstract roots (R-23, PD-19).
+def abstract_roots(ctx: Context, ranges: set[str], parent_of: Mapping[int, str]) -> dict[int, bool]:
+    """Whether each abstract class that is not a root is an abstract root (R-23, PD-19), by class id.
 
     An abstract class is one when it is the range of a generated slot (``ranges``), has concrete descendants
-    and all of them are «root».
+    and all of them are «root». A class not decided here is not in the result; ``convert`` sets the flag of
+    those in it.
     """
+    decided: dict[int, bool] = {}
     children: dict[str, list[UmlElement]] = {}
     for element in ctx.elements.values():
         parent = parent_of.get(element.uml_class.object_id)
@@ -326,9 +331,10 @@ def mark_abstract_roots(ctx: Context, ranges: set[str], parent_of: Mapping[int, 
         if element.is_enum or not element.is_abstract or element.is_root:
             continue
         below = _concrete_below(element.label, children, {element.label})
-        element.is_abstract_root = (
+        decided[element.uml_class.object_id] = (
             element.label in ranges and bool(below) and all(each.is_root for each in below)
         )
+    return decided
 
 
 def _parent_label(ctx: Context, target: int) -> str | None:

@@ -92,7 +92,6 @@ def test_the_guard_flags_a_write_of_the_context_and_only_that(source: str, count
     assert len(offences(source)) == count, f"{source!r} should give {count} offence(s)"
 
 
-@pytest.mark.xfail(strict=True, reason="until 3.2")
 def test_no_pass_writes_the_context() -> None:
     found = [
         f"{path.name}:{line}"
