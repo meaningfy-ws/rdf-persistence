@@ -41,7 +41,7 @@ known gaps, and each gets harder to close as more code builds on them.
   raises instead of doing nothing, so a guard offered to a context no transaction wired is a loud
   programming error, not a silent pass (#533).
 
-The PLAN: [`design.md`](design.md) (decisions D-1 to D-6, the error matrix, the risks) and
+The PLAN: [`design.md`](design.md) (decisions D-1 to D-6, delivery decisions D-7 to D-11, the error matrix, the risks) and
 [`tasks.md`](tasks.md).
 
 ## Key decisions
@@ -155,6 +155,7 @@ Reconciled by the lead on 2026-11-30 (P-0004), against the code merged.
 | Docs, CHANGELOG, scenario map (D-5) | As shaped, plus the refusal order of D-7 in the how-to and the CHANGELOG | #566, #569, #571 |
 | Stage 2 after stage 1 merges (DEC-5) | Built in parallel on its own branch while stage 1 was reviewed (D-8); merged after it | #571 |
 | Merge on green CI (the method) | Merged on the local gates at the owner's request (D-9) | all |
+| Merge third of four, before generic-write-contract | generic-write-contract merged first. It added a sixth `GuardContext` construction, in production (`WriteTransformers.reader`), a read-only snapshot that never reaches `rely_on_absent`; its tests pass against DEC-4's fail-closed default (D-11). The shape's "five constructions" (Rabbit-holes) is five plus this one | #571 |
 
 What Changes, Capabilities and Impact above hold as delivered; the spec deltas are true of the
 code. Not delivered, and why: nothing the shape promised. Left under the floor and recorded in
