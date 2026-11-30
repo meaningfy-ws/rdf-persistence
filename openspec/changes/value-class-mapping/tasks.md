@@ -11,7 +11,7 @@ model or fixture schema), so no task needs its own worktree or `make generate`. 
 
 Wave A: 1.1. Wave B: 1.2 ∥ 1.3 (disjoint files). Wave C: 1.4.
 
-- [ ] 1.1 The value path of the mapper (services; [D-1](design.md#d-1), [D-2](design.md#d-2),
+- [x] 1.1 The value path of the mapper (services; [D-1](design.md#d-1), [D-2](design.md#d-2),
   [D-3](design.md#d-3)). Files: `rdf_persistence/persistence/services/mapper.py`,
   `tests/unit/persistence/test_mapper_values.py` (new), `tests/toy.py` (`value_mapper()`, beside
   `toy_mapper()`, so 1.2 imports it from there). Signatures: `value_to_graph(obj, root: URIRef)`,
@@ -46,8 +46,10 @@ Each is a todo, what is to be done and why (R-0012).
   the PLAN follows it.
 - [x] The developer signs off `features/value_class_mapping.feature`. Done 2026-11-30: the owner
   accepted every scenario, the spec deltas and RISK-1 to RISK-3.
-- [ ] The lead comments on #530 with this change id, and confirms the consumer change
-  `v2-05-target-and-fragments` names it (D-12). Why: the golden thread runs both ways.
+- [x] The lead comments on #530 with this change id, and confirms the consumer change
+  `v2-05-target-and-fragments` names it (D-12). Why: the golden thread runs both ways. Done
+  2026-11-30: commented on #530; the consumer change names it in its `design.md` (on the
+  consumer's working branch, not yet on its `develop`).
 - [ ] Reading a graph another tool wrote (a blank root, LinkML's dumper) stays a No-go. Why: the
   named root of DEC-2 leaves it no IRI to read from; reopen when a consumer must read such graphs.
 - [ ] Ordered lists stay a No-go. Why: no consumer needs order yet; reopen when one does.

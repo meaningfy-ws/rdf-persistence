@@ -54,9 +54,11 @@ from tests.fixtures.library.domain.generated.books_activities import ShelveBooks
 from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.fixtures.library.domain.generated.templates import Template
+from tests.fixtures.library.domain.generated.values import loan_checks
 
 SCANS = "scans"  # the rp_path of the scan roots
 TOY_SCHEMA = Path(__file__).parent / "fixtures" / "library" / "library.yaml"
+VALUE_SCHEMA = Path(__file__).parent / "fixtures" / "library" / "values" / "loan_checks.yaml"
 GENERATED = Path(__file__).parent / "fixtures" / "library" / "domain" / "generated"
 TOY_MIGRATIONS = Path(__file__).parent / "fixtures" / "library" / "migrations"
 TENANT = "https://example.org/libraries/6f1c0c1e"
@@ -91,6 +93,12 @@ def toy_rules() -> AccessRules:
 @cache
 def toy_mapper() -> Mapper:
     return Mapper(load_schema(TOY_SCHEMA), generated_models(*MODULES))
+
+
+@cache
+def value_mapper() -> Mapper:
+    """A mapper over the toy's value module (``loan_checks``): classes with no identifier."""
+    return Mapper(load_schema(VALUE_SCHEMA), generated_models(loan_checks))
 
 
 def toy_mapper_limited(max_roots: int) -> Mapper:

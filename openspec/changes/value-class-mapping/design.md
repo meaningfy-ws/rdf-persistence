@@ -155,3 +155,13 @@ helper in `tests/toy.py` beside `toy_mapper()`. No existing test moves or is rew
 | T9 | unit, existing `test_mapper*.py` | unchanged and green: the aggregate path holds (RISK-3) |
 | T10 | feature, `value_class_mapping.feature` | a check loaded for a book and committed, read back by a new session with `loaded_graph`, equals it (FakeStore) |
 | T11 | integration, `tests/integration/store/test_loading.py` | T10 on the real store (RISK-1) |
+
+## Delivery decisions
+
+The lead's, recorded during delivery (R-0007); the developer may overrule any.
+
+- **D-6. A CRITICAL impact on `Mapper._read` is RISK-3, not a new risk.** GitNexus at stage start
+  rates `_read` CRITICAL (25 symbols, 35 processes: every aggregate read). That is the shared path
+  RISK-3 names, accepted by the owner on 2026-11-30 with its mitigation (`values=False` by
+  default, T9 unchanged and green). The stage proceeds; the mark carries `risk=recorded`, and the
+  review pass names RISK-3 as its focus. `_write` is LOW (19 symbols).
