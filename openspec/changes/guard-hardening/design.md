@@ -181,6 +181,21 @@ local must pass green"). For this EPIC the lead merges a stage once `make check-
 `make test-containers` pass on the PR's head (or on a head that differs from it only by `develop`'s
 own gated commits and the hand-over note); CI's light lint (R-0001) is not waited for.
 
+### D-11
+
+**Stage 2 merges after generic-write-contract, which merged first** (the lead, 2026-11-30). The
+planned order put this change before it; generic-write-contract merged (#568, #570) while stage 2
+was gated. Its code adds a sixth construction of `GuardContext`, in production:
+`WriteTransformers.reader` (`collaboration/services/aggregate_validators.py`), a read-only
+snapshot "relying on nothing" (its DEC-6). It never reaches `rely_on_absent`, whose one caller is
+still `WriteGuards._check_held_member_class` with the transaction's own context, so DEC-4's
+fail-closed default does not reach it. Checked on the rebased head: the transformer and batch
+tests (`tests/feature/test_write_transformers.py`, `test_batch_json_ld.py`,
+`tests/unit/api/test_write_transformers_*.py`, `test_transactions_route.py`, `test_write_all.py`,
+`tests/unit/collaboration/test_write_transformers.py`, `test_public_surface.py`) and this stage's
+four test files all pass; `make check-quality` passes. `make check-all` and `make test-containers`
+ran green on the pre-rebase head `93ff409b` (D-9).
+
 ### Stage 1 challenge
 
 Review (L2+L3, one pass, P-0005), checker and cold reader; no Critical finding.
