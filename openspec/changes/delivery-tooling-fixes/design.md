@@ -238,3 +238,40 @@ same lane).
 | T8 | same | S4: one parametrized table per rule |
 | T9 | `make check-map`, `make refresh-map` on `develop`'s rebased head | exit 0; no row changed (#560 done) |
 | T10 | `tests/unit/persistence/test_mapper_read_walk.py` (new) | before D-6: `from_graph` of the toy book with chapters, a `lang_string` title, an enum and tracking slots equals a recorded model, and a cycle of owned parts raises; green before and after |
+
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), shown to the owner at the end.
+
+- **D-7. Stage 1 builders run in parallel in one worktree.** Wave A (1.1, 1.2, 1.3, 1.5) touches
+  disjoint files; the builders share `.worktrees/delivery-tooling-fixes` and run their narrow
+  checks (the test files they edit, `make lint`) and `make check-quality`, not `make
+  test-changed`; so no `make test-seed` (P-0022). `make check-all` at Challenge runs every test
+  once. Task 1.5 also runs the unchanged `tests/unit/persistence/test_mapper*.py` files by name,
+  its acceptance proof (RISK-3).
+- **D-8. GitNexus rates `Mapper._read` CRITICAL** (2 direct callers, 35 flows: every aggregate
+  read). This is RISK-3, already accepted with DEC-6 and its mitigation (T10 first, the mapper
+  tests unchanged); the stage runs with `risk=recorded`, and the review pass names `mapper.py` as
+  its focus. Not re-asked.
+- **D-10. `_Walk` is a frozen dataclass listed in the model guard's `HAND_WRITTEN`.** `make
+  check-all` failed on the repository's model guard (`test_model_guard`: a `@dataclass` outside
+  the generated code must be declared in LinkML). The read state holds an rdflib `Graph`, not
+  model data; the guard's sanctioned exception for records holding a foreign runtime object is
+  its `HAND_WRITTEN` list (as `GuardContext`, `_CollectionCheck`). A first fix made it a plain
+  `__slots__` class, which lost D-6's immutability; the review (stage 1, finding 2, re-labelled
+  Critical: a departure from accepted D-6 with a sanctioned path at hand) restored
+  `@dataclass(frozen=True, slots=True)` plus one `HAND_WRITTEN` entry. Lead-fixed.
+- **D-11. Stage 1 review: decided.** Finding 1 (no green full gate on HEAD): met by the T3 run.
+  Finding 4 re-labelled Critical (DEC-8 relies on the strict `check-map` to judge stage 2's rows,
+  and a misspelt level or confidence passes it): `--check` rejects a level outside `scenario`,
+  `requirement`, `capability`, `none` and a confidence outside `high`, `medium`, `low`, `none`; one
+  fixer. `low` is not in the mapping method, but 28 earlier rows hold it; re-grading them is the
+  EPIC's rabbit-hole (only the stale rows are touched), so the check accepts it and stage 2's
+  mappers write only `high`, `medium` or `none`. Under the floor: 3 (T10 green on the unchanged code is the builder's recorded run), 5 and
+  6 (rows of the delta scenarios and of the equal-literals test: stage 2 maps every test and its
+  blind re-map re-judges them), 7 (minimal-set trims), 8 (extra exit-code rows), 9 (REMOVED
+  requirements counted as known, scenario matched per capability, titled links skipped: no spec
+  holds such a case), 10 (the "until stage 2" wording, replaced by task 2.5; a one-line pass
+  message).
+- **D-9. No Serena project switch.** The lead does not activate the worktree in Serena from this
+  session; builders read and edit with Read, Edit and Grep on absolute worktree paths.

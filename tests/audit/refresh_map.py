@@ -11,6 +11,11 @@ with 2 when the collection failed (pytest status other than 0 or 5, or no node i
 than 20 % of the rows would be removed, and 4 when the map itself is malformed (no `test` column,
 or a row shorter than the header). The rewrite goes through a temporary file, so the map is
 replaced whole or not at all.
+
+`--check` writes nothing: it lists the stale rows, the unmapped ids (unless `--allow-unmapped`),
+the names no spec holds and the rows whose level, columns and confidence disagree, each under its
+heading, and exits 5 when any list is not empty (2 when the collection failed, 4 when the map is
+malformed).
 """
 
 import argparse
@@ -27,6 +32,7 @@ EXIT_NEW_IDS = 1
 EXIT_COLLECTION_FAILED = 2
 EXIT_REFUSED = 3
 EXIT_MALFORMED_MAP = 4
+EXIT_MAP_UNSOUND = 5
 PYTEST_OK = 0
 PYTEST_NO_TESTS = 5
 COLLECT_STATUSES = (PYTEST_OK, PYTEST_NO_TESTS)
@@ -43,6 +49,16 @@ TEST_COLUMN = "test"
 TEMP_SUFFIX = ".tmp"
 STDIN_MARKER = "-"
 DEFAULT_MAP = Path(__file__).with_name("scenario-map.csv")
+DEFAULT_OPENSPEC = Path(__file__).resolve().parents[2] / "openspec"
+ARCHIVE_FOLDER = "archive"
+REQUIREMENT_HEADING = "### Requirement:"
+SCENARIO_HEADING = "#### Scenario:"
+STALE_HEADING = "Stale rows"
+UNMAPPED_HEADING = "Unmapped ids"
+UNKNOWN_HEADING = "Unknown names"
+INCONSISTENT_HEADING = "Inconsistent rows"
+CHECK_HEADINGS = (STALE_HEADING, UNMAPPED_HEADING, UNKNOWN_HEADING, INCONSISTENT_HEADING)
+CHECKED_COLUMNS = ("level", "capability", "requirement", "scenario", "confidence", "evidence")
 # --verbosity sets the level outright, so the `-q` of pytest.ini's addopts cannot push it to the
 # per-file counts a relative `-qq` gives (one node id per line needs exactly -1).
 COLLECT_COMMAND = (
@@ -125,6 +141,99 @@ def function_ids(collect_output: str) -> set[str]:
     return ids
 
 
+def read_map(map_text: str) -> tuple[list[str], list[list[str]]]:
+    """The header and the non-empty rows of the map; raises `MalformedMapError` when it is no table."""
+    reader = csv.reader(io.StringIO(map_text))
+    header = next(reader, None)
+    if header is None or TEST_COLUMN not in header:
+        raise MalformedMapError(f"no `{TEST_COLUMN}` column in the header")
+    rows = [row for row in reader if row]
+    for number, row in enumerate(rows, start=2):
+        if len(row) < len(header):
+            raise MalformedMapError(f"row {number} has {len(row)} of {len(header)} columns")
+    return header, rows
+
+
+def spec_names(openspec: Path) -> dict[str, tuple[set[str], set[str]]]:
+    """Per capability, the requirement and scenario names of the living specs and of open changes.
+
+    Read from the `### Requirement:` and `#### Scenario:` lines of `specs/<cap>/spec.md` and of
+    `changes/<id>/specs/<cap>/spec.md`; the archive is not read.
+    """
+    files = [*openspec.glob("specs/*/spec.md"), *openspec.glob("changes/*/specs/*/spec.md")]
+    names: dict[str, tuple[set[str], set[str]]] = {}
+    for path in files:
+        if path.relative_to(openspec).parts[:2] == ("changes", ARCHIVE_FOLDER):
+            continue
+        requirements, scenarios = names.setdefault(path.parent.name, (set(), set()))
+        for line in path.read_text().splitlines():
+            if line.startswith(REQUIREMENT_HEADING):
+                requirements.add(line.removeprefix(REQUIREMENT_HEADING).strip())
+            elif line.startswith(SCENARIO_HEADING):
+                scenarios.add(line.removeprefix(SCENARIO_HEADING).strip())
+    return names
+
+
+def _inconsistency(row: dict[str, str]) -> str | None:
+    """What is wrong with a row's level, named columns and confidence, or None when it is sound."""
+    level, requirement, scenario = row["level"], row["requirement"], row["scenario"]
+    if level not in ("scenario", "requirement", "capability", "none"):
+        return f"level {level!r} is not scenario, requirement, capability or none"
+    # `low` is not in the mapping method, but 28 earlier rows hold it; not re-graded (D-11)
+    if row["confidence"] not in ("high", "medium", "low", "none"):
+        return f"confidence {row['confidence']!r} is not high, medium, low or none"
+    if level == "scenario" and not scenario:
+        return "level scenario without a scenario"
+    if level == "requirement" and (not requirement or scenario):
+        return "level requirement without a requirement or with a scenario"
+    if level == "capability" and (requirement or scenario):
+        return "level capability with a requirement or a scenario"
+    if level == "none":
+        if row["capability"] or row["confidence"] != "none":
+            return "level none with a capability or a confidence other than none"
+    elif row["confidence"] == "none" or not row["evidence"]:
+        return "a mapped row with confidence none or no evidence"
+    return None
+
+
+def _unknown_names(row: dict[str, str], names: dict[str, tuple[set[str], set[str]]]) -> list[str]:
+    """The capability, requirement or scenario of a row that no spec holds."""
+    capability = row["capability"]
+    if not capability:
+        return []
+    if capability not in names:
+        return [f"capability {capability!r}"]
+    requirements, scenarios = names[capability]
+    unknown = []
+    if row["requirement"] and row["requirement"] not in requirements:
+        unknown.append(f"requirement {row['requirement']!r} of {capability}")
+    if row["scenario"] and row["scenario"] not in scenarios:
+        unknown.append(f"scenario {row['scenario']!r} of {capability}")
+    return unknown
+
+
+def check(
+    map_text: str, collected: set[str], names: dict[str, tuple[set[str], set[str]]]
+) -> dict[str, list[str]]:
+    """What is wrong with the map, listed under CHECK_HEADINGS; an empty list is a sound aspect."""
+    header, rows = read_map(map_text)
+    missing = [column for column in CHECKED_COLUMNS if column not in header]
+    if missing:
+        raise MalformedMapError(f"no {', '.join(f'`{column}`' for column in missing)} column")
+    records = [dict(zip(header, row, strict=False)) for row in rows]
+    report: dict[str, list[str]] = {heading: [] for heading in CHECK_HEADINGS}
+    held = {record[TEST_COLUMN] for record in records}
+    report[STALE_HEADING] = [test for test in sorted(held) if test not in collected]
+    report[UNMAPPED_HEADING] = sorted(collected - held)
+    for record in records:
+        test = record[TEST_COLUMN]
+        report[UNKNOWN_HEADING] += [f"{test}: {name}" for name in _unknown_names(record, names)]
+        problem = _inconsistency(record)
+        if problem:
+            report[INCONSISTENT_HEADING].append(f"{test}: {problem}")
+    return report
+
+
 def refresh(map_text: str, collected: set[str], moves: dict[str, str] | None = None) -> Refresh:
     """Re-key the rows of moved tests, drop those of functions not in `collected`, list new ids.
 
@@ -132,15 +241,8 @@ def refresh(map_text: str, collected: set[str], moves: dict[str, str] | None = N
     function is collected (and no row holds that id already); otherwise it is dropped.
     """
     moves = moves or {}
-    reader = csv.reader(io.StringIO(map_text))
-    header = next(reader, None)
-    if header is None or TEST_COLUMN not in header:
-        raise MalformedMapError(f"no `{TEST_COLUMN}` column in the header")
+    header, rows = read_map(map_text)
     column = header.index(TEST_COLUMN)
-    rows = [row for row in reader if row]
-    for number, row in enumerate(rows, start=2):
-        if len(row) < len(header):
-            raise MalformedMapError(f"row {number} has {len(row)} of {len(header)} columns")
     held = {row[column] for row in rows}
     kept: list[list[str]] = []
     removed: list[str] = []
@@ -186,6 +288,22 @@ def _write_whole(path: Path, text: str) -> None:
         raise
 
 
+def _check_main(map_text: str, collected: set[str], args: argparse.Namespace) -> int:
+    """`--check`: print what is wrong with the map under its headings; write nothing."""
+    try:
+        report = check(map_text, collected, spec_names(args.openspec))
+    except MalformedMapError as error:
+        print(f"The map {args.map} is malformed ({error})")
+        return EXIT_MALFORMED_MAP
+    if args.allow_unmapped:
+        report[UNMAPPED_HEADING] = []
+    for heading, lines in report.items():
+        if lines:
+            print(f"{heading} ({len(lines)}):")
+            print("\n".join(f"  {line}" for line in lines))
+    return EXIT_MAP_UNSOUND if any(report.values()) else EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--map", type=Path, default=DEFAULT_MAP, help="the scenario map CSV")
@@ -207,14 +325,34 @@ def main(argv: Sequence[str] | None = None) -> int:
         metavar="OLD=NEW",
         help="a moved file or folder prefix, re-keying its rows; repeatable",
     )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="write nothing; list stale, unmapped, unknown-name and inconsistent rows, exit 5 if any",
+    )
+    parser.add_argument(
+        "--allow-unmapped",
+        action="store_true",
+        help="with --check, do not fail on collected ids that have no row yet",
+    )
+    parser.add_argument(
+        "--openspec",
+        type=Path,
+        default=DEFAULT_OPENSPEC,
+        help="the openspec folder whose specs name the capabilities, requirements and scenarios",
+    )
     args = parser.parse_args(argv)
-    with args.map.open(newline="") as handle:
+    with args.map.open("r", newline="") as handle:
         map_text = handle.read()
     collect_output, pytest_status = _collect(args.collect)
     collected = function_ids(collect_output)
     if pytest_status not in COLLECT_STATUSES or not collected:
         print(f"Collection failed (pytest status {pytest_status}, {len(collected)} ids): map kept")
+        if args.check:
+            print("Install the extras the tests need (make install), then run it again")
         return EXIT_COLLECTION_FAILED
+    if args.check:
+        return _check_main(map_text, collected, args)
     moves: dict[str, str] = {}
     try:
         moves.update(git_renames(args.base))

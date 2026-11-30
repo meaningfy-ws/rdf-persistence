@@ -38,6 +38,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   values with no identifier become blank nodes; an absent list reads back empty; a list comes back
   in one fixed order. `value_to_graph` is the only supported producer of what the reader takes.
   `to_graph`, `to_triples` and `from_graph` are unchanged.
+- **`make check-map`** (`delivery-tooling-fixes`, DEC-1): fails when the scenario map is out of step
+  with the collected tests and the specs; `make check-all` runs it. Until stage 2 it allows tests
+  with no row.
+- **A spec-link check in `make check-docs`** and **`make fix-spec-links`** (`delivery-tooling-fixes`,
+  DEC-4): `check-docs` fails on a broken relative link in `openspec/specs`; `fix-spec-links`
+  rewrites each broken link whose target is unique and lists the others.
+- Unit tests of the mapper's value mapping (`value_to_graph`, `value_from_graph`): the scenarios and
+  the error rows (`delivery-tooling-fixes`, DEC-5).
 - **`ServiceKit.require_principal(tenant, principal, action)`** (`member-reads-for-jobs`, DEC-1): an
   `Authorised` for trusted code, such as a background job, acting as a principal without a token. It
   runs the request's check on the principal's stored grants, with no global role, and verifies no
@@ -73,8 +81,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   space other than the ASCII ones is queried, no longer refused.
 - The docs of the assignees say who authorises the kit calls, the token-role case and the
   `assign` and grants race.
+- The mapper carries its read state in one object; no behaviour change (`delivery-tooling-fixes`).
 
 ### Fixed
+- The user manual's snippet for a loaded graph (`files.adoc`) emptied the aggregate's other loaded
+  graphs on `replace_graph`; it now keeps them with `*await session.loaded_graphs(iri)`
+  (`delivery-tooling-fixes`, DEC-7).
 - A nesting save stored a nested collection whose member class changed between its two reads; it
   is now a `Conflict` naming that collection (`guard-hardening`, D-1, #517).
 - A `GuardContext` built outside a transaction raises `RuntimeError` on an absence guard

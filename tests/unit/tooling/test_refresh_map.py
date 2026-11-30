@@ -10,6 +10,7 @@ from tests.audit import refresh_map
 from tests.audit.refresh_map import (
     EXIT_COLLECTION_FAILED,
     EXIT_MALFORMED_MAP,
+    EXIT_MAP_UNSOUND,
     EXIT_NEW_IDS,
     EXIT_OK,
     EXIT_REFUSED,
@@ -389,3 +390,184 @@ def test_a_failed_replace_leaves_the_map_whole_and_no_temporary_file(
     assert sorted(p.name for p in tmp_path.iterdir()) == ["collect.txt", "map.csv"], (
         "the temporary file is removed when the replace fails"
     )
+
+
+# --- `--check` (delivery-tooling-fixes D-1, T1, T2) ---------------------------------------------
+
+CHECKED_TEST = "tests/unit/test_c.py::test_c"
+STALE = "Stale rows"
+UNMAPPED = "Unmapped ids"
+UNKNOWN = "Unknown names"
+INCONSISTENT = "Inconsistent rows"
+
+
+def _spec(*requirements: str, scenarios: tuple[str, ...] = ()) -> str:
+    lines = [f"### Requirement: {name}" for name in requirements]
+    lines += [f"#### Scenario: {name}" for name in scenarios]
+    return "\n\n".join(lines) + "\n"
+
+
+@pytest.fixture
+def openspec_dir(tmp_path: Path) -> Path:
+    """A living spec, an open change's delta spec and an archived one."""
+    root = tmp_path / "openspec"
+    files = {
+        "specs/cap/spec.md": _spec("Req A", scenarios=("sc",)),
+        "changes/open-change/specs/cap2/spec.md": _spec("Req Open", scenarios=("sc open",)),
+        "changes/archive/2025-old/specs/cap3/spec.md": _spec("Req Old"),
+    }
+    for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text)
+    return root
+
+
+def _check(
+    tmp_path: Path,
+    openspec_dir: Path,
+    rows: tuple[str, ...],
+    collected: str,
+    *flags: str,
+) -> int:
+    """Run `--check` and return its status, after asserting the map's bytes did not change."""
+    csv_path = tmp_path / "map.csv"
+    original = _map_text(*rows)
+    csv_path.write_bytes(original.encode())
+    collect_path = tmp_path / "collect.txt"
+    collect_path.write_text(collected)
+    args = ["--check", "--map", str(csv_path), "--collect", str(collect_path)]
+    args += ["--openspec", str(openspec_dir), *flags]
+    status = main(args)
+    assert csv_path.read_bytes() == original.encode(), "--check writes nothing"
+    assert not (tmp_path / "map.csv.tmp").exists(), "--check leaves no temporary file"
+    return status
+
+
+def _one_row(*fields: str) -> tuple[str, ...]:
+    return (",".join([CHECKED_TEST, *fields]),)
+
+
+# level, capability, requirement, scenario, confidence, evidence -> the heading it is listed under
+SOUND_SCENARIO = ("scenario", "cap", "Req A", "sc", "high", "name")
+ROW_CASES = [
+    pytest.param(SOUND_SCENARIO, None, id="sound-scenario"),
+    pytest.param(("requirement", "cap", "Req A", "", "high", "name"), None, id="sound-requirement"),
+    pytest.param(("capability", "cap", "", "", "medium", "name"), None, id="sound-capability"),
+    pytest.param(("none", "", "", "", "none", "tooling"), None, id="sound-none"),
+    pytest.param(("scenario", "cap2", "Req Open", "sc open", "high", "n"), None, id="open-change"),
+    pytest.param(("scenario", "cap", "Req A", "", "high", "name"), INCONSISTENT, id="no-scenario"),
+    pytest.param(("requirement", "cap", "", "", "high", "name"), INCONSISTENT, id="no-requirement"),
+    pytest.param(
+        ("requirement", "cap", "Req A", "sc", "high", "name"), INCONSISTENT, id="req-with-scenario"
+    ),
+    pytest.param(
+        ("capability", "cap", "Req A", "", "high", "name"), INCONSISTENT, id="cap-with-requirement"
+    ),
+    pytest.param(
+        ("capability", "cap", "", "sc", "high", "name"), INCONSISTENT, id="cap-with-scenario"
+    ),
+    pytest.param(("none", "cap", "", "", "none", "tooling"), INCONSISTENT, id="none-with-cap"),
+    pytest.param(("none", "", "", "", "high", "tooling"), INCONSISTENT, id="none-with-confidence"),
+    pytest.param(
+        ("scenario", "cap", "Req A", "sc", "none", "name"), INCONSISTENT, id="mapped-no-confidence"
+    ),
+    pytest.param(
+        ("scenario", "cap", "Req A", "sc", "high", ""), INCONSISTENT, id="mapped-no-evidence"
+    ),
+    pytest.param(
+        ("scenaro", "cap", "Req A", "sc", "high", "name"), INCONSISTENT, id="misspelt-level"
+    ),
+    pytest.param(("", "cap", "Req A", "sc", "high", "name"), INCONSISTENT, id="empty-level"),
+    pytest.param(
+        ("scenario", "cap", "Req A", "sc", "hgh", "name"), INCONSISTENT, id="misspelt-confidence"
+    ),
+    pytest.param(
+        ("scenario", "cap", "Req Z", "sc", "high", "name"), UNKNOWN, id="unknown-requirement"
+    ),
+    pytest.param(
+        ("scenario", "cap", "Req A", "nope", "high", "name"), UNKNOWN, id="unknown-scenario"
+    ),
+    pytest.param(("capability", "cap9", "", "", "high", "name"), UNKNOWN, id="unknown-capability"),
+    pytest.param(
+        ("requirement", "cap3", "Req Old", "", "high", "name"), UNKNOWN, id="archive-excluded"
+    ),
+]
+
+
+@pytest.mark.parametrize(("fields", "heading"), ROW_CASES)
+def test_check_judges_each_row_and_writes_nothing(
+    tmp_path: Path,
+    openspec_dir: Path,
+    capsys: pytest.CaptureFixture[str],
+    fields: tuple[str, ...],
+    heading: str | None,
+) -> None:
+    status = _check(tmp_path, openspec_dir, _one_row(*fields), f"{CHECKED_TEST}\n")
+
+    out = capsys.readouterr().out
+    assert status == (EXIT_OK if heading is None else EXIT_MAP_UNSOUND), "exit follows soundness"
+    for name in (STALE, UNMAPPED, UNKNOWN, INCONSISTENT):
+        assert (f"{name} (" in out) is (name == heading), (
+            f"{name!r} is listed only for its own failure"
+        )
+    if heading:
+        assert CHECKED_TEST in out, "the row is named"
+
+
+def test_check_names_a_renamed_test_as_stale_and_as_unmapped(
+    tmp_path: Path, openspec_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    old = "tests/unit/test_c.py::test_x"
+    rows = (f"{old},{','.join(SOUND_SCENARIO)}",)
+
+    status = _check(tmp_path, openspec_dir, rows, "tests/unit/test_c.py::test_y\n")
+
+    out = capsys.readouterr().out
+    assert status == EXIT_MAP_UNSOUND, "a stale row fails the check"
+    stale_part = out.split(STALE, 1)[1].split(UNMAPPED, 1)[0]
+    assert old in stale_part, "the old id is under the stale heading"
+    assert "test_y" in out.split(UNMAPPED, 1)[1], "the new id is under the unmapped heading"
+
+
+@pytest.mark.parametrize(
+    ("rows", "allow", "code"),
+    [
+        (_one_row(*SOUND_SCENARIO), True, EXIT_OK),
+        (_one_row(*SOUND_SCENARIO), False, EXIT_MAP_UNSOUND),
+        ((f"tests/unit/test_c.py::test_gone,{','.join(SOUND_SCENARIO)}",), True, EXIT_MAP_UNSOUND),
+    ],
+    ids=["unmapped-allowed", "unmapped-refused", "stale-still-fails"],
+)
+def test_allow_unmapped_passes_an_unmapped_id_and_nothing_else(
+    tmp_path: Path, openspec_dir: Path, rows: tuple[str, ...], allow: bool, code: int
+) -> None:
+    collected = f"{CHECKED_TEST}\ntests/unit/test_c.py::test_extra\n"
+    flags = ("--allow-unmapped",) if allow else ()
+
+    status = _check(tmp_path, openspec_dir, rows, collected, *flags)
+
+    assert status == code, "the flag excuses unmapped ids only"
+
+
+def test_check_on_an_interrupted_collection_exits_two_naming_make_install(
+    tmp_path: Path,
+    openspec_dir: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    csv_path = tmp_path / "map.csv"
+    original = _map_text(*_one_row(*SOUND_SCENARIO))
+    csv_path.write_text(original)
+
+    def interrupted(command: list, **_: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(command, 2, f"{CHECKED_TEST}\n", "ImportError")
+
+    monkeypatch.setattr(refresh_map.subprocess, "run", interrupted)
+
+    status = main(["--check", "--map", str(csv_path), "--openspec", str(openspec_dir)])
+
+    out = capsys.readouterr().out
+    assert status == EXIT_COLLECTION_FAILED, "a failed collection is not a bad row"
+    assert "make install" in out, "the message says how to get the extras"
+    assert STALE not in out, "no row is judged"
+    assert csv_path.read_text() == original, "the map is unchanged"

@@ -240,6 +240,101 @@ def test_a_broken_link_in_the_nav_is_reported(tmp_path, monkeypatch):
     assert "nav.adoc" in errors[0], "the nav is named"
 
 
+def _specs(tmp_path, monkeypatch, files: dict[str, str]) -> Path:
+    """A tmp repo: `files` (path from the root -> text); the specs root is openspec/specs."""
+    monkeypatch.setattr(check_docs, "ROOT", tmp_path)
+    monkeypatch.setattr(check_docs, "SPECS", tmp_path / "openspec/specs")
+    (tmp_path / "openspec/specs").mkdir(parents=True, exist_ok=True)
+    for path, text in files.items():
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text)
+    return tmp_path / "openspec/specs/rp-x/spec.md"
+
+
+@pytest.mark.parametrize(
+    ("link", "broken"),
+    [
+        ("[a](../../../../docs/a.adoc)", True),
+        ("[a](../../../../docs/a.adoc#sec)", True),
+        ("[a](../../../docs/a.adoc)", False),
+        ("[a](../../../docs/a.adoc#sec)", False),
+        ("[a](../other/spec.md)", False),
+        ("[a](https://example.org/gone.md)", False),
+        ("[a](#here)", False),
+        ("[a](mailto:x@y.z)", False),
+        ("```\n[a](gone.md)\n```", False),
+        ("see `[a](gone.md)` here", False),
+    ],
+)
+def test_a_spec_link_is_checked_against_the_spec_folder(tmp_path, monkeypatch, link, broken):
+    spec = _specs(
+        tmp_path,
+        monkeypatch,
+        {
+            "docs/a.adoc": "",
+            "openspec/specs/other/spec.md": "",
+            "openspec/specs/rp-x/spec.md": link,
+        },
+    )
+
+    errors = check_docs.check_spec_links()
+
+    assert len(errors) == (1 if broken else 0), errors
+    assert all(
+        e.startswith(f"{spec.relative_to(tmp_path)}: links to a file that does not exist: ")
+        for e in errors
+    ), "the file and the target are named"
+
+
+_DEEP = "[d](../../../../docs/a.adoc#sec) and `[k](../../x.md)`\n"
+
+
+def test_fix_spec_links_rewrites_a_unique_target_and_is_idempotent(tmp_path, monkeypatch):
+    spec = _specs(tmp_path, monkeypatch, {"docs/a.adoc": "", "openspec/specs/rp-x/spec.md": _DEEP})
+
+    first = check_docs.fix_spec_links()
+    fixed = spec.read_text()
+    second = check_docs.fix_spec_links()
+
+    assert first == [], "nothing is left unfixed"
+    assert fixed == "[d](../../../docs/a.adoc#sec) and `[k](../../x.md)`\n", (
+        "the link is relative from the spec folder, anchor kept, code untouched"
+    )
+    assert second == [], "the second run has nothing left"
+    assert spec.read_text() == fixed, "a second run changes nothing"
+    assert check_docs.check_spec_links() == [], "the fixed link resolves"
+
+
+@pytest.mark.parametrize(
+    ("files", "target"),
+    [
+        ({}, "../../../../gone.adoc"),
+        ({"a.adoc": "", "openspec/a.adoc": ""}, "../../../../a.adoc"),
+    ],
+    ids=["no target", "two targets"],
+)
+def test_fix_spec_links_leaves_a_link_with_no_or_several_targets(
+    tmp_path, monkeypatch, files, target
+):
+    link = f"[d]({target})\n"
+    spec = _specs(tmp_path, monkeypatch, {**files, "openspec/specs/rp-x/spec.md": link})
+
+    left = check_docs.fix_spec_links()
+
+    assert left == [f"cannot fix openspec/specs/rp-x/spec.md: {target} (no or several targets)"], (
+        left
+    )
+    assert spec.read_text() == link, "the link is left as it was"
+
+
+def test_main_fix_spec_links_exits_one_when_a_link_is_left(tmp_path, monkeypatch, capsys):
+    _specs(tmp_path, monkeypatch, {"openspec/specs/rp-x/spec.md": "[d](../../../gone.md)\n"})
+    monkeypatch.setattr(check_docs.sys, "argv", ["check_docs.py", "--fix-spec-links"])
+
+    assert check_docs.main() == 1, "a link left makes the exit 1"
+    assert "cannot fix" in capsys.readouterr().out, "the link is printed"
+
+
 def test_links_in_listings_and_comments_are_ignored(tmp_path, monkeypatch):
     page = "= A\n\n----\nxref:x.adoc[] <<y>>\n----\n\n// xref:z.adoc[]\n\n....\n<<w>>\n....\n"
     _site(tmp_path, monkeypatch, {"a.adoc": page})
