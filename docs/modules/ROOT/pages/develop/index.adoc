@@ -182,7 +182,7 @@ f2531a1 |
 
 _How much code is there, and how many tests guard it?_
 
-Counted at version 0.15.0 (`develop` at 5b58b624, 2026-11-25). Lines are physical lines of the
+Counted at version 0.21.0 (`develop` at 05832810, 2026-11-30). Lines are physical lines of the
 `.py` files; statements are the `ast.stmt` nodes Python's parser finds, which ignore blank lines,
 comments and line wrapping. The figures go stale with every stage: recount them at a release and
 say which version they belong to.
@@ -191,33 +191,34 @@ say which version they belong to.
 |===
 |Package |Files |Lines |Statements
 
-|`rdf_persistence/` |189 |26,112 |12,567
-|of which `generated/` |53 |3,397 |1,925
-|`rdf_persistence_generation/` |54 |11,102 |6,143
-|of which `generated/` |2 |880 |712
-|*Production code* |*243* |*37,214* |*18,710*
-|`tests/` |499 |107,225 |–
+|`rdf_persistence/` |201 |32,147 |15,341
+|of which `generated/` |53 |3,581 |2,067
+|`rdf_persistence_generation/` |61 |14,591 |7,975
+|of which `generated/` |2 |1,120 |914
+|*Production code* |*262* |*46,738* |*23,316*
+|`tests/` |614 |138,609 |–
 |===
 
-The library's themes, by statements: `persistence` 1,944, `api` 1,824, `testkit` 1,761,
-`collaboration` 1,471, `tenancy` 1,144, `access` 1,079, `iris` 700, `core` 690, `schema` 609,
-`events` 373, `migrations` 320, `provenance` 203, `files` 196, `messaging` 163.
+The library's themes, by statements: `testkit` 2,820, `api` 2,454, `persistence` 2,318,
+`collaboration` 1,901, `tenancy` 1,153, `access` 1,105, `iris` 777, `core` 772, `schema` 689,
+`events` 379, `migrations` 320, `provenance` 203, `files` 196, `messaging` 163.
 
 [cols="2,1,1",options="header"]
 |===
 |Test tier |Files |`def test_` functions
 
-|`tests/unit/` |296 |4,156
-|`tests/generator/` |101 |847
-|`tests/integration/` |42 |198
+|`tests/unit/` |362 |4,880
+|`tests/generator/` |128 |1,091
+|`tests/integration/` |45 |218
 |`tests/e2e/` |5 |13
 |`tests/perf/` |7 |7
-|`tests/feature/` |13 (14 `.feature` files) |107 scenarios
+|`tests/feature/` |29 (28 `.feature` files) |180 scenarios
 |===
 
-About 5,200 test functions become about 10,300 test runs (`make check-all` above, 2026-11-25),
-mostly through 968 `@pytest.mark.parametrize` decorators. That is about 280 test functions per
-1,000 statements, and 2.9 lines of test code per line of production code. Whether a test earns its
+About 6,200 test functions and 180 scenarios are collected as 13,249 tests (unit 10,238,
+generator 2,445, integration 307, feature 236, e2e 13, perf 10; `pytest --collect-only` per tier,
+2026-11-30), mostly through 1,276 `@pytest.mark.parametrize` decorators. That is about 270 test
+functions per 1,000 statements, and 3.0 lines of test code per line of production code. Whether a test earns its
 place is answered by an audit of the suite (the `test-suite-care` skill), not by these ratios.
 
 To recount: `find <dir> -name '*.py' | wc -l` and `find <dir> -name '*.py' -exec cat {} + | wc -l`

@@ -515,8 +515,8 @@ adapters or containers (about 3.5 minutes, needs Docker). See
 xref:develop/index.adoc#how-long-the-checks-take[How long the checks take].
 
 *How much code is there, and how many tests guard it?*::
-At 0.15.0, about 37,000 lines (18,700 statements) of production code and 107,000 lines of tests:
-about 5,200 test functions, run as about 10,300 tests. See
+At 0.21.0, about 47,000 lines (23,300 statements) of production code and 139,000 lines of tests:
+about 6,200 test functions and 180 scenarios, collected as about 13,200 tests. See
 xref:develop/index.adoc#size[How big the code and the test suite are].
 
 *How is a release cut?*::
