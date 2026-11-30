@@ -318,9 +318,10 @@ class Documents:
         graph, _, minted = await self._parsed(data, JSON_LD, cls, iri, creating, tenant)
         if creating:
             minted = {*minted, URIRef(iri)}
-        framed = await anyio.to_thread.run_sync(self.frame, graph, cls)
+        kind = self.stored_class(cls, (str(t) for t in graph.objects(URIRef(iri), RDF.type)))
+        framed = await anyio.to_thread.run_sync(self.frame, graph, kind)
         framed.pop(CONTEXT_KEY, None)
-        plain = self._without_languages(framed, cls.name)
+        plain = self._without_languages(framed, kind.name)
         return cast(dict, self._without_ids(plain, {str(m) for m in minted}))
 
     def _without_ids(self, value: Any, minted: set[str]) -> Any:
@@ -382,7 +383,9 @@ class Documents:
             key: value for key, value in body.items() if key != CONTEXT_KEY
         }  # ours is the only one
         try:
-            return {**self._typed(body, cls.name), CONTEXT_KEY: self.context}
+            # the root's keys are the slots of the class it names, the route's class or a subclass
+            root = self._named_class(body, cls.name)
+            return {**self._typed(body, root), CONTEXT_KEY: self.context}
         except RecursionError as error:
             raise InvalidBody("the body is nested too deeply") from error
 
@@ -579,7 +582,13 @@ class Documents:
         """``graph`` rooted at ``iri``, its parts named, without the bookkeeping, the subjects the
         body named itself (flat parts only) and the part IRIs minted now, or the refusal."""
         root = self._root(graph, iri, creating)
-        if (root, RDF.type, self._iri_of(cls)) not in graph:
+        # a create may name any class of the route's family (D-4); a replace keeps the route's own
+        accepted = self._family[cls.name] if creating else {self._iri_of(cls)}
+        if not any((root, RDF.type, accepted_type) in graph for accepted_type in accepted):
+            raise InvalidBody(f"the body must be a {cls.name}")
+        if not creating and any(
+            (root, RDF.type, other) in graph for other in self._family[cls.name] - accepted
+        ):
             raise InvalidBody(f"the body must be a {cls.name}")
         names: dict[Node, URIRef] = {}
 
