@@ -199,3 +199,19 @@ service builder, the public surface, the two technical schemas, docs. The served
 only by `WriteOperation.content_type` and `BodyMediaType` (stage 2; the toy registers no
 transformer). Consumer: v2-05-target-and-fragments drops its strip-`type` code after stage 1's
 release; v2-06-conceptual-mapping registers a transformer and drops its own routes after stage 2's.
+
+## Reconciliation with the shape (2026-11-30)
+
+Both stages merged: stage 1 as #549 (with #565), stage 2 as #568; archived in #570. Each row is a
+recorded decision in [design.md](design.md) (*Delivery decisions*); the text above "What Changes"
+is left as shaped, apart from the DEC-3 note "As built (D-11)". Everything not listed was built as
+shaped: the appetite (no store, port, migration or generator change), DEC-1, DEC-2, DEC-4 to
+DEC-11, the no-gos, and every spec scenario, each traced to a test by the stage checker.
+
+| The shape said | What was built | Why | Decision | State |
+|---|---|---|---|---|
+| DEC-3: `RpModel` refuses a `type` that names another class | A class that allows extra fields (an outside service's answer) keeps any `type` as an extra; every other class refuses as shaped | Zitadel's key file carries `"type": "serviceaccount"`: the shaped rule broke machine-user provisioning on develop (30 container tests) | D-11 | built (#565) |
+| DEC-2: "a class found red is fixed in `Documents._type_of`" | No class was red; `_type_of` unchanged | The parse already took every read body | D-2 | held (#549) |
+| What Changes: a `BodyMediaType` enum | Its permissible values are named by the media types themselves (`application/json`, `application/ld+json`); the wire is as shaped | LinkML refused a value whose text differs from its key | D-7 | built (#568) |
+| DEC-11: "a refused operation refuses the whole batch with its `Operation-Index`" | Also a 500 (a transformer's or a validator's bug) in a batch carries `Operation-Index` | The adversarial tester found the 500 unmarked, against the error matrix | D-10 (S2-T1) | built (#568) |
+| Not in the shape: the quality floor | Duplication across the three registries, `transformers \| None` instead of a null object, a framing cost per JSON-LD body bounded by the body limit, test-tier overlap | Below the Critical bar of the stage review | D-5, D-10 | accepted |
