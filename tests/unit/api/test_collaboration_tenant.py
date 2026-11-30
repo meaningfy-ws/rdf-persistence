@@ -28,7 +28,15 @@ async def checked_by_require_aggregate(scene: Scene):
     )
 
 
-@pytest.mark.parametrize("check", [checked_by_require, checked_by_require_aggregate])
+async def checked_by_require_principal(scene: Scene):
+    return await scene.service.kit.require_principal(
+        scene.tenant_iri, principal_of("ada"), Action.READ
+    )
+
+
+@pytest.mark.parametrize(
+    "check", [checked_by_require, checked_by_require_aggregate, checked_by_require_principal]
+)
 async def test_a_collaboration_names_the_tenant_the_check_was_made_for(scene, check) -> None:
     checked = await check(scene)
     async with scene.service.kit.collaboration(checked) as collaboration:
