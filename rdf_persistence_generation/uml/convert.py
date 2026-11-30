@@ -1,8 +1,9 @@
 """The conversion (PD-5, PD-14 as D-5 amends it, PD-22 order): a ``UmlModel`` to LinkML schemas.
 
 ``convert`` is pure: no file is read or written. Passes, in order: classify the classes (``classes``),
-read the slots (``shapes``, ``shared_slots``, ``toolkit_slots``, ``links``), lay the packages out
-(``packages``) as modules, one each, that may import each other (``modules``, ``layout``), then write
+read the slots (``shapes``, ``shared_slots``, ``toolkit_slots``, ``links``), place the packages
+(``packages``) and lay them out as modules, one each, that may import each other (``modules``,
+``layout``), then write
 each module as a ``SchemaDefinition``. When any problem was found
 the schemas are not built: the caller prints the problems and writes nothing.
 """
@@ -35,14 +36,15 @@ from rdf_persistence_generation.uml.aggregates import (
     package_kinds,
 )
 from rdf_persistence_generation.uml.classes import (
+    abstract_roots,
     build_class,
     build_enum,
     check_root_paths,
     collect_elements,
-    mark_abstract_roots,
     parents,
 )
 from rdf_persistence_generation.uml.context import (
+    Classified,
     Context,
     below_of,
     literals_of,
@@ -191,12 +193,29 @@ def _adopt(
     check_root_paths(ctx)
 
 
+def _store_classified(ctx: Context, found: Classified) -> None:
+    """Keep what ``collect_elements`` decided: the only write of these indexes (PD-9)."""
+    ctx.elements = found.elements
+    ctx.left_out = found.left_out
+    ctx.left_out_enums = found.left_out_enums
+    ctx.class_names = found.class_names
+    ctx.tags = found.tags
+    ctx.tag_values = found.tag_values
+    ctx.drawn_toolkit = found.drawn_toolkit
+
+
+def _store_abstract_roots(ctx: Context, decided: Mapping[int, bool]) -> None:
+    """Set ``is_abstract_root`` of the classes ``abstract_roots`` decided; the others keep ``None`` (PD-9)."""
+    for key, is_abstract_root in decided.items():
+        ctx.elements[key].is_abstract_root = is_abstract_root
+
+
 def _build(
     ctx: Context, model: UmlModel
 ) -> tuple[list[UmlElement], list[Usage], dict[int, str], UmlAggregates, dict[int, str]]:
     """The classes, the composition tree and the slots, in the order of design.md's Algorithm (PD-19)."""
-    collect_elements(ctx, model)
-    parent_of = parents(ctx, model)
+    _store_classified(ctx, collect_elements(ctx, model))
+    parent_of, ctx.drawn_parents = parents(ctx, model)
     kinds = package_kinds(model.uml_packages or [], model.uml_tagged_values or [])
     found = derive_aggregates(
         sorted(ctx.elements.values(), key=lambda each: each.uml_class.object_id),
@@ -372,7 +391,7 @@ def convert(
     _merge_lines(ctx, convention_lines(model, elements, aggregates, every_slot, ctx.drawn_toolkit))
     for problem in check_pointers(usages, toolkit_usages, aggregates, elements):
         ctx.findings.add(problem)
-    name_slots(ctx, usages, toolkit_usages)
+    ctx.slot_aliases = name_slots(ctx, usages, toolkit_usages)
     if not ctx.elements and not ctx.findings.problems():
         ctx.findings.problem(
             UmlRule.PACKAGE_MODULE,
@@ -380,7 +399,9 @@ def convert(
             "the package holds no class or enumeration to convert",
         )
     layout, shared = lay_out(ctx, elements, usages, parent_of)
-    mark_abstract_roots(ctx, {usage.shape.range for usage in usages}, parent_of)
+    _store_abstract_roots(
+        ctx, abstract_roots(ctx, {usage.shape.range for usage in usages}, parent_of)
+    )
     classes = _classes(ctx, elements, _parts(ctx, aggregates, parent_of), parent_of, pointers)
     kinds = _module_kinds(ctx, model, layout)
     built = Built((classes, _enums(ctx)), shared, _slot_names(usages, ctx), kinds)

@@ -231,11 +231,11 @@
     },
     {
       "path": "rdf_persistence_generation/uml/aggregates.py",
-      "sha256": "a4cc75e37afd57d0d0b9ac9cc68e87b45121935f7de4128dbfd86aaac5f230e6"
+      "sha256": "417e633537d34775d792cc9e0f7973759e09883e147737812e17fe12ec72b4a0"
     },
     {
       "path": "rdf_persistence_generation/uml/classes.py",
-      "sha256": "e3714245cab5c867442a3abce63169fbdbe13572bbaa5eebfd9ff55d109bcc99"
+      "sha256": "0f687721fdd914b334994a709706792d0a7a8e6ff71e3ad421b3a6b4a923b53a"
     },
     {
       "path": "rdf_persistence_generation/uml/cli.py",
@@ -247,7 +247,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/context.py",
-      "sha256": "57466e0126a5c5d8ddce8e9d34aad1037b28d09653568648b2cbc25fed570734"
+      "sha256": "ff08d1bbdee851e848d26f9d82668afe0d9f97bdd0b921d60a9cc29c9b9cf9da"
     },
     {
       "path": "rdf_persistence_generation/uml/conventions.py",
@@ -255,7 +255,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/convert.py",
-      "sha256": "6dcafecfa8d7b9749e6bc39def6c041c34b75097f76ad2214e2ec6d8a781a63f"
+      "sha256": "58417972595e7128d1ffcf2e99866ba9374ae3fac989c03dc9d6f98f50a3be6c"
     },
     {
       "path": "rdf_persistence_generation/uml/definitions.py",
@@ -283,7 +283,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/modules.py",
-      "sha256": "351a25672940947b0f42224206d4cf49eda475fc487518b03d1b990b8cbd6221"
+      "sha256": "172cffe5875e8805d69382b166b14121f1e09bd6b058fc8bb728e3574a663568"
     },
     {
       "path": "rdf_persistence_generation/uml/multiplicity.py",
@@ -299,7 +299,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/qea.py",
-      "sha256": "2c3b285d013d4cc56e02ee320ee4fbdda8264744a855e851c0dea8c48e5524f7"
+      "sha256": "300286d70bfe7f662a28e9b7c105e135e7e1f00dc2323327ec578dde3e06fded"
     },
     {
       "path": "rdf_persistence_generation/uml/roles.py",
@@ -327,7 +327,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/toolkit_slots.py",
-      "sha256": "b6d166b4dc13fbc0628473d6773b0a00ce013b73f0378fb618882f462ed2180d"
+      "sha256": "33bea1373fe0d2b9c92bdf6edc7484605639211c2d86abdd8dc2fe4e8c7a0eaa"
     },
     {
       "path": "rdf_persistence_generation/uml/workflows.py",

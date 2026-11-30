@@ -24,22 +24,26 @@ def split_toolkit(ctx: Context, usages: list[Usage]) -> tuple[list[Usage], list[
     return known, [each for each in usages if each not in known]
 
 
-def name_slots(ctx: Context, generated: list[Usage], toolkit: list[Usage]) -> None:
-    """Record, for each class, the slot each name a modeller wrote stands for (PD-21).
+def name_slots(
+    ctx: Context, generated: list[Usage], toolkit: list[Usage]
+) -> dict[int, dict[str, str]]:
+    """The slot each name a modeller wrote stands for, for each class by id (PD-21); ``convert`` stores it.
 
     A slot is known by its slot name and by its UML name; a usage that reuses a toolkit slot stands for
     the toolkit's slot.
     """
+    aliases: dict[int, dict[str, str]] = {}
     for usage in generated:
-        _alias(ctx, usage, usage.name)
+        _alias(aliases, usage, usage.name)
     for usage in toolkit:
         found = ctx.toolkit.slot_by_uri(usage.iri)
         if found is not None:
-            _alias(ctx, usage, str(found.name))
+            _alias(aliases, usage, str(found.name))
+    return aliases
 
 
-def _alias(ctx: Context, usage: Usage, slot: str) -> None:
-    held = ctx.slot_aliases.setdefault(usage.holder.uml_class.object_id, {})
+def _alias(aliases: dict[int, dict[str, str]], usage: Usage, slot: str) -> None:
+    held = aliases.setdefault(usage.holder.uml_class.object_id, {})
     held[slot] = held[usage.name] = slot
     if usage.written.name:
         held[usage.written.name] = slot

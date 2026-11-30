@@ -78,6 +78,41 @@ def literals_of(element: UmlElement) -> int:
     return len(element.uml_class.uml_attributes or [])
 
 
+class Classified:
+    """What ``collect_elements`` decided about the classes of a run, which ``convert`` stores in the Context (PD-9).
+
+    Hand-written, not generated (P-0007's index exception): it is a bag of run-local indexes keyed by
+    element id over generated records, which a LinkML class would only re-key; ``Context`` is one too.
+    """
+
+    __slots__ = (
+        "class_names",
+        "drawn_toolkit",
+        "elements",
+        "left_out",
+        "left_out_enums",
+        "tag_values",
+        "tags",
+    )
+
+    def __init__(self) -> None:
+        self.elements: dict[int, UmlElement] = {}
+        self.left_out: dict[int, LeftOutReason] = {}
+        self.left_out_enums: set[int] = (
+            set()
+        )  # left out as not generated, and an enumeration (R-30)
+        self.class_names: dict[
+            int, str
+        ] = {}  # every class the model lists, converted or not (D-17)
+        self.tags: dict[int, dict[str, str]] = {}
+        self.tag_values: dict[
+            int, dict[str, list[str]]
+        ] = {}  # every value of a tag a class may repeat (R-21)
+        self.drawn_toolkit: dict[
+            int, str
+        ] = {}  # drawn classes that are toolkit classes: id -> name (R-28)
+
+
 class Context:
     """The inputs of a run with the indexes the passes read."""
 
