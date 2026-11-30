@@ -52,7 +52,8 @@ PLAN = `design.md` + `tasks.md`, with the spec deltas and
   manual acceptance run (task 1.7); DEC-8 superseded; RISK-4 moved to #597. Kept: every route and
   `file_key` test; the feature scenarios now run on the test toy. Added with it, at the owner's
   request: T8 (a stored subclass on its parent's route, the stored class deciding the workflow) and
-  one spec scenario; one open question for the owner (design.md, *Open Questions*). Record:
+  one spec scenario; one question, decided by the owner the same day (kept as planned, a No-go
+  of the EPIC). Record:
   `inputs/qa.md`, *Re-scope*.
 
 Accepted gaps (`DEC-` ids): none. Scenario sign-off: pending, by the owner.

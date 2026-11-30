@@ -16,7 +16,8 @@ builder starts 1.2 in that worktree. No other task edits a manifest input (the g
 
 ## 0. Before the stage
 
-- [ ] 0.1 Wait for `generic-write-contract` stage 2 to merge into `develop` (RISK-1). Then branch
+- [x] 0.1 (met 2026-11-30: `generic-write-contract` archived, `replace-keeps-its-class` merged in
+  v0.22.0) Wait for `generic-write-contract` stage 2 to merge into `develop` (RISK-1). Then branch
   `feature/toy-service-without-workarounds` from `develop`, re-read the line anchors of
   [design.md#context](design.md#context) on it, `make reindex`, `make test-seed` in the background.
   Accept: `git log develop` holds stage 2's merge; `router.py` and `rp_api_entrypoints.yaml` are
@@ -84,9 +85,9 @@ after 1.1. Wave C: 1.5 after 1.3 and 1.4. Wave D: 1.6 after 1.5.
 
 ## Roadmap
 
-- [x] owner decides DEC-1 to DEC-9 · [x] owner confirms DEC-10 and RISK-1 to RISK-6 · [ ] 0.1 ·
-  [x] owner re-scopes to the routes and the key file (2026-11-30) · [ ] owner decides the
-  parent-without-workflow question (design.md, *Open Questions*) ·
+- [x] owner decides DEC-1 to DEC-9 · [x] owner confirms DEC-10 and RISK-1 to RISK-6 · [x] 0.1 ·
+  [x] owner re-scopes to the routes and the key file (2026-11-30) · [x] owner decides the
+  parent-without-workflow case (kept as planned, a No-go) ·
   [ ] 1.1 ∥ 1.4 · [ ] 1.2 · [ ] 1.3 · [ ] 1.5 · [ ] 1.6 · [ ] review (SMALL: one pass)
   ∥ checker · [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] the issue todos below
 
@@ -100,7 +101,7 @@ Each is a todo: what is to be done, and why.
   the risks as written. Why it was asked: DEC-10 (the
   history's response model) and RISK-6 (who moved is visible to every reader over HTTP) follow from
   DEC-9's change, which the planner could not put to the owner first.
-- [ ] **`generic-write-contract` stage 2 merged** (task 0.1). Why: it edits `router.py`,
+- [x] **`generic-write-contract` stage 2 merged** (task 0.1; the change is archived, 2026-11-30). Why: it edits `router.py`,
   `rp_api_entrypoints.yaml` and the goldens; building first would regenerate them twice (RISK-1).
 - [ ] **#552**: when the PR merges, comment that the move is `POST .../{id}/transitions` with
   `{"target_state", "comment"}` (DEC-1: a workflow file names no transition, so the issue's
@@ -116,9 +117,11 @@ Each is a todo: what is to be done, and why.
 - [ ] **The tutorial drops its workarounds in the examples/toy-library epic (#597)** (R-0012).
   Why: this change no longer rewrites `tutorials/toy-service.adoc`; #597 builds a tested
   `examples/toy-library/` the tutorial includes, using the routes and `file_key` delivered here.
-- [ ] **Owner decides: a served parent under no workflow whose subclass names one** (design.md,
-  *Open Questions*), before task 1.2. Why: D-2 registers the routes on the route class's
-  workflow; `replace-keeps-its-class` made the parent's route serve subclasses.
+- [x] **Owner decides: a served parent under no workflow whose subclass names one**: decided on
+  2026-11-30, kept as planned (D-2) and recorded as a No-go of the EPIC (trigger: a consumer
+  stores a subclass under a workflow behind a parent with none). Why it was asked: D-2 registers
+  the routes on the route class's workflow; `replace-keeps-its-class` made the parent's route
+  serve subclasses.
 - [ ] **#344** (the tutorial): when the PR merges, comment that the toolkit now serves the move,
   the history and the key file, and that the page drops its workarounds in #597. Why: both issues
   were found while writing it.

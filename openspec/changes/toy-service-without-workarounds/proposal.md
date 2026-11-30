@@ -158,6 +158,9 @@ DEC-10 follows from DEC-9's change: proposed by the planner and **accepted by th
   stored data or the access rules.
 - No consumer terms in the toolkit, its tests or its docs.
 - Any edit of `tutorials/toy-service.adoc` or an `examples/` tree: #597 (*Re-scope*).
+- The routes on a served parent under no workflow whose subclass names one (owner, 2026-11-30):
+  the routes are registered on the route class's workflow only (design.md D-2). Trigger: a
+  consumer stores a subclass under a workflow behind a parent with none.
 
 ---
 

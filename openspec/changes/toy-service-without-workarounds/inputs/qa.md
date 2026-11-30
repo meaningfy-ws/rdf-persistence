@@ -135,5 +135,8 @@ committed or reused; a second process racing the first write; the tutorial drift
   stored subclass under a workflow, the stored class deciding the workflow: design.md T8 and a
   scenario of the move requirement. It raised one question, put to the owner in design.md, *Open
   Questions* (a served parent under no workflow whose subclass names one).
+  **Owner's answer (2026-11-30): keep as planned.** The routes stay registered on the route
+  class's workflow; the case is a No-go of the EPIC (trigger: a consumer stores a subclass under a
+  workflow behind a parent with none).
 - **No clarity-gate re-run** (R-0005): the cut only removes scope; noted in
   `evidence/clarity-gate.md`.

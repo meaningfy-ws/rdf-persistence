@@ -136,7 +136,8 @@ the workflow from the stored aggregate's types: a `SpecialIssue` stored under `m
 its own workflow (its parent's, or one it names itself), with no code in the route (T8). The answer
 renders the stored class, as the parent's read does. Registration stays on the route's class
 (`for_class(cls.name)` above): a route class under no workflow has no `…/transitions` path, even if
-a subclass it serves names a workflow (*Open Questions*).
+a subclass it serves names a workflow (decided by the owner on 2026-11-30: a No-go of the EPIC,
+with its trigger).
 
 ### D-3
 
@@ -337,13 +338,7 @@ spec scenario.
 
 ## Open Questions
 
-DEC-1 to DEC-9 were decided by the owner on 2026-11-30 (DEC-9 changed; DEC-8 later superseded by
-the re-scope); DEC-10 (option a) and RISK-1 to RISK-6 were accepted the same day.
-
-- **A served parent under no workflow whose subclass names one** (raised by the re-scope's
-  subclass row, 2026-11-30). D-2 registers the routes on the route class's workflow, so such a
-  subclass gets no move over HTTP. The toy has no such class. Recommended: keep it so in this
-  change and add the case as a No-go with its trigger (a consumer stores a subclass under a
-  workflow behind a parent that has none); the other option, registering the routes when the route
-  class **or a descendant** follows a workflow (an aggregate under none then answers 422 as in
-  process), widens DEC-5 and the OpenAPI document. Owner to decide before task 1.2.
+None. DEC-1 to DEC-9 were decided by the owner on 2026-11-30 (DEC-9 changed; DEC-8 later
+superseded by the re-scope); DEC-10 (option a) and RISK-1 to RISK-6 were accepted the same day.
+The case of a served parent under no workflow whose subclass names one, raised by the re-scope,
+was decided by the owner the same day: kept as planned (D-2), a No-go of the EPIC with its trigger.
