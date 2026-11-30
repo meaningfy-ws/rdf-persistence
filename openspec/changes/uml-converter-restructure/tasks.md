@@ -28,7 +28,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
   `tests/generator/unit/test_uml_qea_characterisation.py` (new),
   `tests/generator/unit/test_uml_characterisation.py` (six drawings added),
   `tests/generator/fixtures/uml/characterisation/*.txt`. Commit alone. Acceptance: eight new
-  goldens (two reader, six drawings); a plain run writes nothing.
+  goldens (two reader, six drawings; ten as delivered, `design.md#d-4`); a plain run writes nothing.
 - [x] 1.2 `uml/definitions.py` (`design.md#pd-2`, S4), after 1.1. Files: `definitions.py` (new),
   `classes.py`, `slots.py`, `links.py`, `conventions.py`, `convert.py`, `aggregates.py`,
   `tests/generator/unit/test_uml_definitions.py` (first, red). Acceptance: S1, S2, S4 and every
@@ -44,7 +44,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 - [x] 1.5 Purity (`design.md#pd-8`, S5), after 1.4. Files: `.importlinter`,
   `tests/generator/unit/test_uml_passes_pure.py` (first: red until the contract exists).
   Acceptance: S5 green; `make check-architecture` green.
-- [ ] 1.6 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`,
+- [x] 1.6 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`,
   every row of `#test-design` so far), review set, PR.
 
 ## 2. Stage 2: one owner per rule, `UmlBases`, indexes (one PR)
@@ -94,7 +94,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6 · [ ] 2.0 · [ ] 2.1 ∥ 2.2 ·
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 2.0 · [ ] 2.1 ∥ 2.2 ·
   [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification
