@@ -166,6 +166,38 @@ unchanged and green). The check moves one step: after the member-class check, be
 undeletable member is `Forbidden` first (T5); nothing is deleted on either refusal. No scenario or
 spec delta changes.
 
+### D-8
+
+**Stage 2 is built while stage 1 is in review** (the lead, 2026-11-30, the owner's "advance with
+subagents in parallel"). `tasks.md` starts stage 2 after stage 1 merges; its files are disjoint
+from stage 1's, so it is built on its own branch (`feat/guard-hardening-stage-2`, worktree
+`.worktrees/guard-hardening-2`) off `develop`, rebased on `develop` after stage 1 merges, and gated
+and reviewed there. The merge order is unchanged: stage 1 first.
+
+### Stage 1 challenge
+
+Review (L2+L3, one pass, P-0005), checker and cold reader; no Critical finding.
+`result: stage=1 role=reviewer lens=L2+L3 findings=5 accepted=0`;
+`result: stage=1 role=checker verdict=pass findings=2 accepted=0`; the cold reader of
+`howto/reference-collections.adoc` named 9 gaps.
+
+Applied as light chores (wording only, no behaviour): two code comments of the lead's that said
+more than the code (L2-W2); the D-7 order stated in the how-to and the CHANGELOG (L2-S1, and the
+cold reader's "delete checks" gap); a sentence of `data-flows.adoc` put back after the cycle
+sentence it had split from its "therefore" (checker 1). The stage's gates run on the head that
+carries them, after the rebase (L2-W1).
+
+Under the floor:
+
+- L2-S2: no test fails if the D-2 loop is deleted; T3 is a pin by the owner's choice (DEC-2, no
+  race claimed); the error-matrix row "class changes back, newer version" stays untested.
+- L3-S3: `_service_written_classes` is rebuilt per `ReferenceCollections`, which `Collaboration`
+  builds per request; cheap, lift it to the kit only if a profile asks.
+- Checker 2: a long table cell in `data-flows.adoc` (source only).
+- Cold reader, 8 gaps older than this change in `howto/reference-collections.adoc` (no full order
+  of the cascade's refusals, `max_roots` against "500", "skipped" against "skipped or named in a
+  `Conflict`", terms used before they are explained): a docs follow-up, in the hand-over note.
+
 ## Algorithm / approach
 
 Worked example 1 (D-1): shelf S (`Book`, nests false) is stored. T2 replaces nesting shelf P to

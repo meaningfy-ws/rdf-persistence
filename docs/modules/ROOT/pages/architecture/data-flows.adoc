@@ -578,10 +578,10 @@ collection has `nests: true`, a member may be a collection of exactly the same c
 class, and its member class must not itself be a collection class (`InvalidBody`). The rule also refuses a cycle
 (`InvalidBody`, naming it): it walks the nested collections from the new members, over the stored
 ones overlaid by those collected earlier in the transaction, and relies on the version of each
-collection it reached. The check that a nested collection has the right member class relies on the
-version of the graph it read, so a member-class change committed after that read is a `Conflict`
-naming the nested collection too. Two saves that would together close a cycle therefore cannot both commit: the
-second fails with a `Conflict` naming the collection that changed. A refused
+collection it reached. Two saves that would together close a cycle therefore cannot both commit: the
+second fails with a `Conflict` naming the collection that changed. The check that a nested
+collection has the right member class relies on the version of the graph it read, so a
+member-class change committed after that read is a `Conflict` naming the nested collection too. A refused
 change is not collected, so nothing of the transaction is sent. A member must therefore be stored
 before the commit that names it. The second keeps the state of an aggregate under a workflow
 (`Workflows.keep_state`, `collaboration/services/workflows.py`), through the class in both directions. With S the

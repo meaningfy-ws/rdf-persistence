@@ -268,12 +268,12 @@ class ReferenceCollections:
         self._require_deletable(held)
         heads = await self._session.heads(sorted(held[0] | held[1]))
         self._require_of_member_class(collection, stored, heads)
-        self._require_not_service_written(heads)  # after the store is known valid (D-7)
+        self._require_not_service_written(heads)  # after the member-class check (D-7)
         nested = await self._require_nested_alike(collection, stored, heads)
         by_rule = held[1]
         plan = self._plan(collection, stored) if by_rule else None
         async with self._session.transaction(readable=readable) as transaction:
-            # DEC-2: the nested collection's class was read at the version removed
+            # DEC-2: rely on the version each nested collection's member class was read at
             for nested_iri, nested_version in nested:
                 transaction._rely_on(nested_iri, nested_version)
             await transaction.remove(collection, if_version)
