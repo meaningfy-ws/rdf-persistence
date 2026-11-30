@@ -1,144 +1,182 @@
 # Design: delivery-tooling-fixes
 
-> Derives from: EPIC `delivery-tooling-fixes` (`proposal.md`; issues #560, #558, #557). Open
-> decisions are DEC-n (below, each with options and a recommendation, R-0014); planning decisions
-> are D-n. Status of every DEC: **proposed — owner to confirm**; the PLAN follows the recommended
-> option, so a different answer re-opens the PLAN, not the EPIC.
+> Derives from: EPIC `delivery-tooling-fixes` (`proposal.md`; issues #560, #558, #557). Decisions
+> are DEC-n (context, options, the owner's choice, R-0014); planning decisions are D-n. DEC-1 to
+> DEC-7: **accepted by the owner on 2026-11-30**; DEC-3, DEC-4 and DEC-6 differ from the planner's
+> recommendation, which is kept below for the record. DEC-8 and DEC-9 are new with the re-shape:
+> **proposed — owner to confirm**; the PLAN follows their recommendation.
 
 ## Context
 
 Code facts on `develop` at `6d5187e5`; the investigation is in `inputs/qa.md`.
 
 - `tests/audit/refresh_map.py`: `refresh()` (l.128-164) keeps a row whose id is collected, re-keys
-  it when `git_renames` (l.89-98) or `--moved` gives its *file* a new path, and drops it
-  otherwise. `main()` (l.189-239) exits 2 on a failed collection, 3 above 20 % removed, 4 on a
-  malformed map, else 1 when any collected id has no row. `COLLECT_COMMAND` (l.48-57).
+  it when `git_renames` (l.89-98) or `--moved` gives its *file* a new path, else drops it.
+  `main()` (l.189-239): exit 2 failed collection, 3 above 20 % removed, 4 malformed map, 1 when a
+  collected id has no row.
 - **Root cause of #560:** the 17 rows name tests renamed inside their file (4) or removed (13) by
-  earlier changes that left the map as it was; nothing compares the map with the suite, so the
-  drift reaches whoever next runs `refresh-map`. The script is right to drop them.
-- `docs/tools/check_docs.py` (run as `python3 -I`, standard library only): `main()` (l.238) sums
-  the error lists of `check_forbidden_terms`, `check_nav`, `check_links`, ….
-- `openspec/specs/**/*.md` holds no relative Markdown link (`inputs/qa.md`).
-- `Mapper._check_value` (`persistence/services/mapper.py` l.223-230) raises
-  `"{cls} has an identifier: write it with to_graph"` / `"… read it with from_graph"`;
-  `value_from_graph` raises `"the graph has no statements about {root}"` (l.296);
-  `GeneratedModels.named` raises `LookupError("no generated class for …")` (l.96-101).
-- `tests/toy.py`: `value_mapper()` (l.99), `toy_mapper()`; `Book.authors` is a multivalued
-  `string` (`tests/fixtures/library/books.yaml` l.151-156). `testkit.assert_isomorphic` exists.
+  earlier changes that left the map as it was; nothing compares the map with the suite.
+- The map (5447 rows): levels `scenario` 1067, `requirement` 3642, `capability` 721, `none` 17;
+  2 rows name a scenario the spec does not hold. About 990 collected tests have no row: by folder
+  (a partial collection, `inputs/qa.md`) `tests/generator/unit` 219, `tests/unit/api` 172,
+  `tests/unit/testkit` 148, `tests/unit/persistence` 104, other `tests/unit` 168, `tests/feature`
+  and `tests/generator/feature` 83, the rest in modules that need every extra.
+- The mapping method is `test-suite-care`'s (`references/scenario-map.md`): one row per test
+  function, levels, the evidence each confidence needs, chunks of 300 to 500 tests.
+- `docs/tools/check_docs.py` runs as `python3 -I` (no sibling import), standard library only;
+  `main()` (l.238) sums the check lists; `--mermaid-markdown` is a mode flag. `openspec/specs/`
+  holds no relative link today.
+- `Mapper._read(cls, node, graph, tracked_by, path, *, values)` (`persistence/services/mapper.py`
+  l.299) and `_value(owner, slot, term, graph, path, *, values)` (l.352) carry `# noqa: PLR0913`
+  (max 5, `ruff.toml` l.29); callers: `from_graph` l.282, `value_from_graph` l.297, each other.
+- `Book.authors` is a multivalued `string` (`tests/fixtures/library/books.yaml` l.151-156).
 
 ## Goals / Non-Goals
 
-**Goals:** the three ADDED requirements of `specs/rp-developer-checks/spec.md`; #560's "done when"
-(`make refresh-map` on a clean `develop` changes no row); every #557 finding closed; one stage.
+**Goals:** the three ADDED requirements of `specs/rp-developer-checks/spec.md`; #560 done
+(`make refresh-map` on `develop` exits 0, changes no row); every #557 finding closed.
 
-**Non-Goals:** the EPIC's No-gos; mapping the unmapped backlog; any production behaviour change.
+**Non-Goals:** the EPIC's No-gos; dropping or changing any test to fit the map; any behaviour
+change of the mapper.
 
 ## Decisions
 
 ### DEC-1
 
-**Where the map check runs.** Collecting the whole suite takes about 40 s and needs every extra.
-*Options:* a. `make check-all` (the lead, once per stage and after the fix pass); b. `make
-check-quality` (every builder task gate, 40 s each, on a shared machine); c. a CI job (CI installs
-only some extras, so collection is interrupted). **Recommended: a**, because the stage that
-renames a test is the one whose gate must fail, and the lead already runs `check-all` with the
-full extras; b taxes every task for a once-per-stage fact.
+**Where the map check runs** (collection: about 40 s, every extra). *Options:* a. `make check-all`;
+b. `make check-quality`; c. a CI job. **Accepted: a** (as recommended): the stage that renames a
+test is the one whose gate fails.
 
 ### DEC-2
 
-**The 17 stale rows.** *Options:* a. re-key the 4 renamed (`inputs/qa.md` lists them) and drop the
-13 removed; where a dropped row leaves its (capability, requirement, scenario) with no row, map the
-test that now proves it; b. drop all 17; c. restore them by hand, as #547 did. **Recommended: a**:
-b loses 4 true mappings, c keeps rows of tests that do not exist.
+**The 17 stale rows.** *Options:* a. re-key the 4 renamed, drop the 13 removed, map the replacing
+test where a scenario would be left with none; b. drop all 17; c. restore them. **Accepted: a**
+(as recommended).
 
 ### DEC-3
 
-**The ~990 unmapped tests.** *Options:* a. a known backlog: `refresh-map` lists and fails on only
-the unmapped tests of the test files changed against `BASE` (and untracked ones), printing the
-others as one count; b. unchanged (exit 1 on any unmapped test, so always on `develop`); c. map
-them all here. **Recommended: a**: the exit status then speaks about the change at hand; c is a
-grooming effort beyond SMALL (Rabbit-holes).
+**The ~990 unmapped tests.** *Options:* a. a known backlog, `refresh-map` scoped to the changed
+files (the planner's recommendation); b. unchanged; c. map them all now. **Accepted: c, differs
+from the recommendation.** The owner's reason: then `refresh-map` exits 0 on `develop` and
+`check-map` can be strict, failing on any unmapped or stale row. Consequences: appetite MEDIUM,
+two stages (proposal.md); the method is D-2, its correctness check D-3.
 
 ### DEC-4
 
-**#558: fixer or check.** *Options:* a. a check in `check-docs` that fails on a relative Markdown
-link in `openspec/specs/**/*.md` that does not resolve, and a skillery issue asking that
-`spec-stewardship` run `fix-spec-links` only where the specs hold relative links; b. a
-`fix-spec-links` target; c. both; d. the skillery issue only. **Recommended: a** (the owner's
-lean): the specs hold no relative link, so a fixer fixes nothing, while the check costs
-milliseconds and catches the one failure the archive step guards against.
+**#558, fixer or check.** *Options:* a. a check in `check-docs` and a skillery issue (the planner's
+recommendation); b. a `fix-spec-links` target; c. both; d. the skillery issue only. **Accepted: c
+without the skillery issue, differs from the recommendation**: `make fix-spec-links` (D-5) and
+the check (D-4).
 
 ### DEC-5
 
-**W3's "two equal literals in a list come back as one".** The value fixture has no multivalued
-literal slot. *Options:* a. prove it in `test_mapper_values.py` on the shared `_write`/`_read`
-literal branch with `toy_mapper()` and a `Book` whose `authors` are `["Ann", "Ann"]`; b. add a
-literal list slot to `loan_checks.yaml` (a `make generate` input: own worktree, regenerated
-fixture); c. accept it untested. **Recommended: a**: same code path, no fixture change.
+**W3's "two equal literals in a list come back as one"** (no literal list in the value fixture).
+*Options:* a. prove it with `toy_mapper()` and `Book.authors` `["Ann", "Ann"]` on the shared
+literal branch; b. a new fixture slot (`make generate`); c. untested. **Accepted: a** (as
+recommended).
 
 ### DEC-6
 
-**S6, the two `# noqa: PLR0913`** (`Mapper._read` l.299, `Mapper._value` l.352). *Options:* a. keep
-them, record the reason as D-3 below and cite `delivery-tooling-fixes D-3` in both comments
-(`value-class-mapping`'s D-3 is archived); b. pass the read state as one object (touches the
-aggregate path); c. close the finding. **Recommended: a**: the archive is history, the refactor
-risks the aggregate path for a lint count.
+**S6, the two `# noqa: PLR0913`.** *Options:* a. keep, record the reason (the planner's
+recommendation); b. pass the read state as one object; c. close. **Accepted: b, differs from the
+recommendation**: D-6, test first, the aggregate path proven unchanged (RISK-3).
 
 ### DEC-7
 
-**S5, the snippet** (`user-manual/files.adoc` l.167) passes `loaded_graphs=[loaded]`, which
-empties the book's other loaded graphs. *Options:* a. pass
-`[*await session.loaded_graphs(book_iri), loaded]`; b. keep it, with a warning beside it.
-**Recommended: a**: a copied snippet should be safe as it stands.
+**S5, the snippet** (`user-manual/files.adoc` l.167, `loaded_graphs=[loaded]` empties the other
+loaded graphs). *Options:* a. `[*await session.loaded_graphs(book_iri), loaded]`; b. a warning.
+**Accepted: a** (as recommended).
+
+### DEC-8
+
+**How the mapping is checked to be right** (new; DEC-3). *Options:* a. three checks: the strict
+`check-map` (names exist in the specs, level and confidence agree, D-1); a blind re-map of 30
+random rows per chunk by a second mapper, agreement on (capability, requirement) at least 27 of 30
+and on the scenario of every `scenario` row both chose; and the owner's sample of
+`test-suite-care` (ten rows per confidence); b. a and no owner's sample; c. the strict check only.
+**Recommended: a**: the check proves the rows are well formed, the blind re-map that they agree
+with an independent reading, the owner's sample that they agree with the owner.
+
+### DEC-9
+
+**A test that serves no scenario** (new; DEC-3). *Options:* a. level `none`, confidence `none`, the
+evidence naming why in one of four fixed reasons (`tooling`, `design decision <id>`, `test
+helper`, `no requirement yet`); b. free-text evidence; c. force it onto the nearest capability.
+**Recommended: a**: fixed reasons can be counted, and a forced row makes a later drop look safe
+(`test-suite-care`, anti-patterns). A `no requirement yet` row is a spec gap, listed for the owner.
 
 ### D-1
 
-**`check-map`.** `refresh_map.py` gains `--check`: collect as today; on a failed collection exit 2
-with the message, plus "install the extras (make install)"; compute `stale` = map rows whose id is
-not collected (no re-keying: a renamed file's rows are stale until `refresh-map` runs); print
-`Stale rows (n):` and each id, and exit 5 (`EXIT_STALE_ROWS`) when there is one, else 0. It never
-writes the map. Makefile: `check-map: ## …` runs `uv run python -m tests.audit.refresh_map
---check`; `check-all: check-quality check-map test`.
+**`check-map`.** `refresh_map.py --check` collects as today and writes nothing. Exit 2 on a failed
+collection, with "install the extras (make install)". Else it lists, each under its heading:
+*stale* (a row not collected), *unmapped* (a collected id with no row), *unknown names* (a
+`capability`, `requirement` or `scenario` found neither in `openspec/specs/<capability>/spec.md`
+nor in an open change's `openspec/changes/<id>/specs/<capability>/spec.md`, archive excluded, read
+from the `### Requirement:` and `#### Scenario:` lines, so a change maps its tests before it
+archives), *inconsistent* (level `scenario` without a
+scenario, `requirement` without a requirement or with a scenario, `capability` with either,
+`none` with a capability or a confidence other than `none`, a non-`none` row with confidence
+`none` or empty evidence). Exit 5 when any list is non-empty, else 0. Stage 1 runs it with
+`--allow-unmapped` (the backlog); task 2.5 removes the flag. Makefile: `check-map`, and
+`check-all: check-quality check-map test`.
 
 ### D-2
 
-**`refresh-map` scope** (DEC-3). `git_changed_tests(base)`: `git diff --name-only <base> -- tests`
-plus `git ls-files --others --exclude-standard tests`; `GitUnavailableError` as for renames (then
-every unmapped id is listed, with the warning). `New ids with no row` lists ids whose file is in
-that set; a line `Other unmapped ids: n (the backlog; --all lists them)` follows; `--all` lists
-every one. Exit 1 only when a listed id is unmapped. Tests replace `git_changed_tests` with
-`monkeypatch`, as they replace `git_renames` today; an autouse fixture of
-`test_refresh_map.py` answers "every file changed", so the existing tests keep their exit codes
-whatever the checkout's git state.
+**The mapping rule** (DEC-3, DEC-9), per test function, by `test-suite-care`: read the test, its
+module docstring, the code it covers and the specs. The most specific level that holds:
+`scenario` when the test proves a spec scenario's THEN, whole or in part (`part` in the evidence),
+else `requirement`, else `capability`, else `none` (DEC-9). A test of a `.feature` file takes its
+scenario, `high`. `high` needs two of: the name or docstring says it, the covered code implements
+it, a feature file or spec id names it; `medium` one. A test serving several scenarios takes the
+one its assertions are about. Chunks (sizes fixed by the lead's collection at stage-2 start): A
+`tests/generator/**` and `tests/feature/**`; B `tests/unit/api` and `tests/unit/testkit`; C the
+rest. Each mapper is read-only and returns its rows; the lead merges them.
 
 ### D-3
 
-**`Mapper._read` and `_value` take six parameters** (DEC-6): `values` selects the value path
-inside the shared walk, so both paths keep one reader. The comments read `# noqa: PLR0913 -
-``values`` is the keyword of the value path (delivery-tooling-fixes D-3)`.
+**The mapping's correctness** (DEC-8). Per chunk: a second mapper, given the rule and 30 test ids
+drawn with a seeded random choice (seed = the chunk letter), maps them blind; the lead compares.
+Below 27 of 30 on (capability, requirement): the chunk is mapped again once, then to the owner.
+Each disagreement is settled by the lead reading the test, recorded in
+`evidence/map-agreement.md`. Then the owner's sample (ten rows per confidence, D-2 rows only).
 
 ### D-4
 
-**Spec links** (DEC-4). `check_spec_links()` in `check_docs.py`: for each `openspec/specs/**/*.md`,
-outside fenced blocks and inline code, each `](target)` whose target has no scheme and does not
-start with `#`: strip the `#anchor`, resolve against the file's folder; a missing file gives
-`<path>: links to a file that does not exist: <target>`. Added to `main()`'s sum.
+**Spec links** (DEC-4). `check_spec_links()` in `check_docs.py`: in each `openspec/specs/**/*.md`,
+outside fenced blocks and inline code, each `](target)` with no scheme and not starting with `#`:
+strip the `#anchor`, resolve against the file's folder; a missing file gives `<path>: links to a
+file that does not exist: <target>`. Added to `main()`'s sum.
+
+### D-5
+
+**`make fix-spec-links`** (DEC-4): `python3 -I docs/tools/check_docs.py --fix-spec-links`. For each
+link D-4 finds broken: strip the leading `../` segments to the tail; resolve the tail against the
+repository root and against `openspec/`; when exactly one existing file results, rewrite the link
+as the relative path from the spec's folder to it (anchor kept); otherwise leave it and print
+`cannot fix <path>: <target> (no or several targets)`. A resolving link is never touched, so a
+second run changes nothing. Exit 0 when every broken link was fixed, 1 otherwise.
+
+### D-6
+
+**The read state** (DEC-6). A private frozen dataclass `_Walk(graph: Graph, path: frozenset,
+values: bool)` in `mapper.py`, with `def into(self, node) -> _Walk` (the path plus `node`).
+`_read(self, cls, node, tracked_by, walk)` and `_value(self, owner, slot, term, walk)`; `_keep`,
+`_in_order` and `_nests` take `walk.values`. `from_graph` passes `_Walk(graph, frozenset(), False)`,
+`value_from_graph` `_Walk(graph, frozenset(), True)`. The two `noqa` comments go.
 
 ## Algorithm / approach
 
-Worked example (D-1). A stage renames `test_x` to `test_y` in `tests/unit/a/test_a.py` and leaves
-the row. The lead's `make check-all` reaches `check-map`: collected ids lack
-`tests/unit/a/test_a.py::test_x`; it prints `Stale rows (1)` and that id, exits 5, the gate is red.
-The lead re-keys the row by hand; `check-map` exits 0. `refresh-map` would have dropped the row:
-the rename is a person's call.
+Worked example (D-1, stage 2 done). A change renames `test_x` to `test_y` and adds `test_z`, no
+row touched. `make check-all` reaches `check-map`: *stale* `…::test_x`, *unmapped* `…::test_y`,
+`…::test_z`; exit 5. The author re-keys the row and maps `test_z` (D-2); exit 0.
 
-Worked example (D-2). On a branch that adds `tests/unit/b/test_b.py` (two tests, no row),
-`refresh-map` prints `New ids with no row (2)`, the two ids, `Other unmapped ids: 887 (the backlog;
---all lists them)`, exits 1. After the rows are added: exit 0, and on a clean `develop`, exit 0
-with no row changed (#560 done).
+Worked example (D-5). After an archive, `openspec/specs/rp-x/spec.md` holds
+`[design](../../../../docs/modules/ROOT/pages/a.adoc)` (the delta's depth). The tail
+`docs/modules/ROOT/pages/a.adoc` exists from the root, once: the link becomes
+`../../../docs/modules/ROOT/pages/a.adoc`; a second run leaves it.
 
-Both commands are safe to re-run: `--check` writes nothing; `refresh-map` rewrites whole or not at
-all (`_write_whole`).
+Worked example (D-3). Chunk B, 30 drawn ids; the second mapper agrees on 28 (capability,
+requirement) pairs; the 2 others are settled by the lead and logged; pass.
 
 ### Anti-patterns
 
@@ -146,50 +184,57 @@ all (`_write_whole`).
 |---|---|---|
 | Restore stale rows by hand in an unrelated change | Re-key or drop them in the change that renamed the test | The map stays true of the suite |
 | Check the map statically (`def` names) | Collect | pytest-bdd ids have no `def` |
+| Force a test onto a scenario | Level `none` with a fixed reason (DEC-9) | A forced row makes a drop look safe |
+| Let the mapper check its own chunk | A second, blind mapper (D-3) | Agreement with oneself proves nothing |
+| Rewrite a spec link to a guessed target | Rewrite only a unique target (D-5) | A wrong link passes the check |
+| Change a mapper test to fit the refactor | Keep `tests/unit/persistence/test_mapper*.py` unchanged (D-6) | They are the proof the path is unchanged |
 | `pytest.raises(match=str(ROOT))` | `match=re.escape(str(ROOT))` | An IRI holds `.` and `?` |
-| Assert the written graph triple by triple (W1) | `assert_isomorphic(graph, expected)` | It checks every node, blank ones too |
 
 ## Error matrix
 
 | Failure mode | How it is detected | Expected handling |
 |---|---|---|
-| A row names a test not collected | `check-map` | exit 5, each stale id listed; map untouched |
-| Collection interrupted (missing extra, import error) | pytest status not 0/5, or no ids | exit 2, "install the extras"; map untouched (both commands) |
-| Map malformed | `MalformedMapError` | exit 4, as today |
-| A file renamed, rows not yet re-keyed | `check-map` | stale (exit 5); `refresh-map` re-keys them |
-| git unavailable or `BASE` unknown | `GitUnavailableError` | warning; `refresh-map` lists every unmapped id |
+| A row names a test not collected | `check-map` *stale* | exit 5; map untouched |
+| A collected test has no row | `check-map` *unmapped* | exit 5 (from task 2.5; before, allowed) |
+| A row names a requirement or scenario the spec lacks | *unknown names* | exit 5 |
+| Level, confidence and columns disagree | *inconsistent* | exit 5 |
+| Collection interrupted (missing extra, import error) | pytest status not 0/5, or no ids | exit 2, "install the extras"; map untouched |
 | A spec links to a missing file | `check_spec_links` | `check-docs` fails naming file and target |
-| A link inside a code block, a URL, an anchor | skipped by D-4 | no error |
-| A test of `main()` reads the real checkout's git state | the autouse fixture of D-2 | the changed set is injected; the result does not depend on the branch |
-| The IRI in a refusal message contains regex characters | test | `re.escape` |
+| A broken link with no or several candidate targets | `--fix-spec-links` | left, printed, exit 1 |
+| A chunk's blind agreement below 27 of 30 | D-3 | mapped again once, then the owner |
+| The refactor changes what the aggregate path reads | the unchanged `test_mapper*.py` and T10 | red: the refactor is wrong, never the test |
+| The IRI in a refusal message holds regex characters | T5 | `re.escape` |
 
 ## Risks / Trade-offs
 
-- **RISK-1. A stage merges with a stale row** because its lead skipped `check-all` (CI does not
-  run `check-map`, DEC-1). Likely low (the gates table makes `check-all` mandatory); impact: the
-  next stage's `check-map` fails on a row it did not touch. *Accept;* the trigger in No-gos.
-- **RISK-2. `check-map` fails in a worktree without the extras** and reads as a stale map.
-  Medium likelihood (this planner's worktree had none). *Mitigate:* exit 2 is distinct and says
-  "install the extras"; T2.
-- **RISK-3. The DEC-3 scope hides an unmapped test** of a file changed on another branch already
-  merged into `BASE`. Low; *accept*: `--all` lists every one.
-- **RISK-4. The successor of a removed boundary test is not obvious** (DEC-2). *Mitigate:* the
-  builder lists, per dropped row, whether its pair keeps another row; a pair left bare goes to the
-  lead, not guessed.
+- **RISK-1. A stage merges with a bad map** because its lead skipped `check-all` (CI does not run
+  `check-map`). Low; *accept*; the trigger in No-gos.
+- **RISK-2. `check-map` fails in a worktree without the extras.** Medium. *Mitigate:* exit 2 is
+  distinct and says "install the extras"; T2.
+- **RISK-3. The refactor alters the aggregate read path** shared by every read. Low, high impact.
+  *Mitigate:* T10 first; the 107 tests of `test_mapper*.py` unchanged and green; reviewer lens on
+  `mapper.py`.
+- **RISK-4. Plausible but wrong mapping rows** (990 judgements, by agents). Medium. *Mitigate:*
+  D-3; `medium` where only one piece of evidence holds.
+- **RISK-5. Strictness taxes every later change:** each new test needs a row in its stage. Certain,
+  small. *Accept* (the owner's DEC-3); the brief checklist says so (task 2.5).
+- **RISK-6. A `no requirement yet` row hides a spec gap.** *Mitigate:* the list goes to the owner
+  (tasks.md, Open issues).
 
 ## Tests
 
-How the work succeeds and fails, test-first (R-0003). Unit tier; no test moves or is rewritten
-except T8 (T6 split; it stays in the unit lane, proving the same two rules).
+Test-first (R-0003). Unit tier; no test moves; T8 rewrites one test as two tables (same rules,
+same lane).
 
 | Id | File | Proves |
 |---|---|---|
-| T1 | `tests/unit/tooling/test_refresh_map.py` | `--check` with a stale row exits 5 and lists it; a complete map exits 0; the map's bytes are unchanged in both |
-| T2 | same | `--check` on an interrupted collection exits 2, names `make install`, writes nothing |
-| T3 | same | the scope of D-2: an unmapped id in a changed or untracked file is listed (exit 1); one in an unchanged file is counted only (exit 0); `--all` lists both |
-| T4 | `tests/unit/tooling/test_check_docs.py` | a broken relative spec link fails; a resolving one, a URL, an anchor and a link in a code block pass |
-| T5 | `tests/unit/persistence/test_mapper_values.py` | W2: the refusals match `re.escape(str(OTHER))` and `write it with to_graph` / `read it with from_graph` |
-| T6 | same | W3: a mapper whose `GeneratedModels` lack `LoanFinding` raises `LookupError` reading a check; a root naming a node of another class raises `ValidationError`; `Book.authors` `["Ann","Ann"]` reads back `["Ann"]` (DEC-5) |
-| T7 | same | W1: T1's graph is isomorphic to an expected graph with typed finding nodes and their codes |
-| T8 | same | S4: the class-refusal test becomes one table per rule, each a parametrized test |
-| T9 | `make check-map`, `make refresh-map` on the branch | no stale row; no row changed (#560 done) |
+| T1 | `tests/unit/tooling/test_refresh_map.py` | `--check`: a stale row, an unmapped id, an unknown requirement, each inconsistency exits 5 under its heading; a sound map exits 0; `--allow-unmapped` passes an unmapped id only; the map's bytes unchanged |
+| T2 | same | `--check` on an interrupted collection exits 2, names `make install` |
+| T3 | `tests/unit/tooling/test_check_docs.py` | D-4: broken relative link fails; resolving link, URL, anchor, link in code pass |
+| T4 | same | D-5: a too-deep link is rewritten to its unique target; a second run changes nothing; no or two targets: left, exit 1 |
+| T5 | `tests/unit/persistence/test_mapper_values.py` | W2: refusals match `re.escape(str(OTHER))` and `write it with to_graph` / `read it with from_graph` |
+| T6 | same | W3: `GeneratedModels` without `LoanFinding` → `LookupError`; a root naming another class's node → `ValidationError`; `Book.authors` `["Ann","Ann"]` → `["Ann"]` (DEC-5) |
+| T7 | same | W1: T1's graph is isomorphic to an expected graph with typed finding nodes and codes |
+| T8 | same | S4: one parametrized table per rule |
+| T9 | `make check-map`, `make refresh-map` on `develop`'s rebased head | exit 0; no row changed (#560 done) |
+| T10 | `tests/unit/persistence/test_mapper_read_walk.py` (new) | before D-6: `from_graph` of the toy book with chapters, a `lang_string` title, an enum and tracking slots equals a recorded model, and a cycle of owned parts raises; green before and after |

@@ -7,12 +7,17 @@
 
 ## Appetite
 
-SMALL. One stage, one PR. It touches one audit script (`tests/audit/refresh_map.py`), one docs
-check (`docs/tools/check_docs.py`), the Makefile, one test file of the mapper, the scenario map and
-two docs pages; it reuses the collection, rename and rewrite logic of `refresh_map` as they are.
-No model change, no `make generate`, no production behaviour change, no file under an
-`rp-manifest.json` `inputs`. Golden-thread parents: the issues and requirements named above.
-Seeds: `inputs/seed.md`; questions and the root-cause investigation: `inputs/qa.md`.
+MEDIUM (re-shaped from SMALL on 2026-11-30, below). Two stages, one PR each. Stage 1: the map
+and spec-link checks, the link fixer, the mapper's read-state refactor and the value tests. Stage
+2: every unmapped test mapped, its correctness checked, then the map check made strict. No model
+change, no `make generate`, no behaviour change of the mapper, no file under an `rp-manifest.json`
+`inputs`. Golden-thread parents: the issues and requirements named above. Seeds:
+`inputs/seed.md`; questions and the root-cause investigation: `inputs/qa.md`.
+
+**Re-shape, 2026-11-30.** Shaped SMALL, one stage. The owner's decisions changed the bet: DEC-3
+maps the ~990 unmapped tests now (a mapping stage of its own), DEC-4 adds the link fixer, DEC-6
+refactors the mapper's read walk. The problem and the parents are unchanged; the scope grew by the
+owner's choice, so the appetite moved to MEDIUM and the PLAN to two stages.
 
 ## Why
 
@@ -25,78 +30,76 @@ and finds 17 deletions it did not cause (#560, put back by hand in #547). The sa
 about 990 tests that never had a row, so its exit status says nothing about the change at hand.
 
 The archive step of skillery's `spec-stewardship` runs `make fix-spec-links`, which this
-repository lacks (#558). The specs here hold no relative link at all, so a fixer would fix
-nothing; what is missing is the guard that would tell us if one ever broke.
+repository lacks (#558); and nothing would tell us if an archive broke a relative link.
 
 The review of `value-class-mapping` left seven findings under the floor (#557): the refusal tests
-do not prove what the scenarios promise (the root IRI, the call to use), three error-matrix rows
-have no test, and the user manual's snippet silently drops a book's earlier loaded graphs.
+do not prove what the scenarios promise, three error-matrix rows have no test, the user manual's
+snippet silently drops a book's earlier loaded graphs, and two methods carry a lint exception.
 
 ## Solution outline
 
-- **The map is checked against the suite.** `make check-map` collects the suite and fails, naming
-  each row whose test is no longer collected; it writes nothing. `make check-all` runs it, so
-  every stage's gate catches the drift of the stage that caused it (DEC-1).
-- **The map is groomed once.** The 4 renamed rows are re-keyed and the 13 removed ones dropped,
-  keeping every (requirement, scenario) pair mapped (DEC-2).
-- **`refresh-map` speaks about the change at hand.** It lists, and fails on, only the unmapped tests
-  of the files changed against `BASE`; the backlog is printed as a count (DEC-3).
-- **Relative links in the living specs are checked, not fixed.** `make check-docs` fails on a
-  relative link in `openspec/specs/` that does not resolve; skillery is asked to make its archive
-  step conditional (DEC-4).
-- **The value-mapping tests prove the scenarios.** The refusals match the IRI and the advice, the
-  three untested rows get tests, the written graph is compared whole, and the docs snippet keeps
-  earlier loads (DEC-5 to DEC-7).
+- **The map is checked against the suite and the specs.** `make check-map` collects the suite and
+  fails on a stale row, an unmapped test, a name the specs do not hold, or a row whose level and
+  confidence disagree; `make check-all` runs it (DEC-1).
+- **The map is groomed, then completed.** The 17 stale rows are re-keyed or dropped (DEC-2); every
+  unmapped test is mapped by one rule, and the mapping is checked to be right by a blind second
+  mapping and the owner's sample (DEC-3, DEC-8, DEC-9). Then `check-map` is strict.
+- **Spec links are checked and fixed.** `make check-docs` fails on a broken relative link in
+  `openspec/specs/`; `make fix-spec-links` repairs the `../` depth an archive leaves (DEC-4).
+- **The value-mapping tests prove the scenarios, and the read walk carries one state object**
+  (DEC-5 to DEC-7).
 
-The PLAN: [`design.md`](design.md) (DEC-1 to DEC-7, D-1 to D-4, error matrix, risks, tests) and
+The PLAN: [`design.md`](design.md) (DEC-1 to DEC-9, D-1 to D-6, error matrix, risks, tests) and
 [`tasks.md`](tasks.md).
 
 ## Key decisions
 
-Proposed by the planner (owner away), each with its options and reason in `design.md`; the PLAN is
-built on the recommended option. Status: **proposed — owner to confirm**.
+Options and reasons in `design.md`. DEC-1 to DEC-7 accepted by the owner on 2026-11-30; DEC-8
+and DEC-9 proposed with the re-shape.
 
-- **DEC-1** `make check-map` runs in `make check-all`, not in the builders' task gate or CI.
-- **DEC-2** Re-key the 4 renamed rows, drop the 13 removed, map a successor where a pair would go
-  unmapped.
-- **DEC-3** The unmapped backlog is known: `refresh-map` fails only on unmapped tests of changed files.
-- **DEC-4** A link check in `check-docs` and a skillery issue, no `fix-spec-links` target.
-- **DEC-5** The equal-literals row is proven on the shared write path with the toy's `Book.authors`.
-- **DEC-6** The two `# noqa: PLR0913` stay, their reason recorded here and cited in the comments.
+- **DEC-1** `make check-map` runs in `make check-all`.
+- **DEC-2** Re-key the 4 renamed rows, drop the 13 removed, map the replacing test where a scenario
+  would be left with none.
+- **DEC-3** Map all the unmapped tests now; `check-map` strict (differs from the recommendation).
+- **DEC-4** `make fix-spec-links` and the `check-docs` link check; no skillery issue (differs).
+- **DEC-5** The equal-literals row is proven with the toy's `Book.authors`.
+- **DEC-6** The read state becomes one object; the two `noqa` go (differs).
 - **DEC-7** The docs snippet passes the registered loaded graphs plus the new one.
+- **DEC-8** (proposed) The mapping is judged right by the strict check, a blind re-map of 30 rows
+  per chunk (27 of 30 to pass) and the owner's sample.
+- **DEC-9** (proposed) A test that serves no scenario is level `none` with one of four reasons.
 
 ## Rabbit-holes
 
-- Mapping the ~990 unmapped tests: a grooming effort of its own (`test-suite-care`), not this
-  stage (DEC-3).
-- Detecting a function renamed inside its file and re-keying it automatically: guessing a rename
-  from two names is unreliable; `check-map` makes the author re-key it while the rename is fresh.
-- A static (no-collection) map check: pytest-bdd scenarios have no `def`; only collection knows
-  their ids (`inputs/qa.md`).
-- Refactoring `Mapper._read` / `_value` to shed a parameter touches the aggregate path (DEC-6).
+- Re-grooming the 5447 existing rows: only the 17 stale and 2 unknown-name rows are touched; the
+  rest are checked for form by `check-map`, not re-judged.
+- Detecting a function renamed inside its file automatically: `check-map` makes the author re-key
+  it while the rename is fresh.
+- A static (no-collection) map check: pytest-bdd scenarios have no `def` (`inputs/qa.md`).
+- Writing spec requirements for the `no requirement yet` tests: listed for the owner, not written.
+- Widening the read-state refactor to `_write` or the public `Mapper` API.
 
 ## No-gos
 
-- A `fix-spec-links` target (DEC-4). Trigger: a spec in `openspec/specs/` gains a relative link and
-  an archive breaks it.
-- `check-map` in the builders' task gate or CI (DEC-1). Trigger: a stage merges with a stale row
+- `check-map` in the builders' task gate or CI (DEC-1). Trigger: a stage merges with a bad map
   because its lead skipped `check-all`.
-- Mapping the unmapped backlog (DEC-3).
-- Any change to what the mapper does; #557 is tests, a comment and docs.
+- Dropping, merging or changing a test to make it easier to map.
+- A fixer that guesses among several targets (D-5).
+- Any change to what the mapper reads or writes; any change to `Mapper`'s public signatures.
 - Changing the value fixture schema (DEC-5).
 
 ---
 
 ## What Changes
 
-- `make check-map` (new): fails on a scenario-map row whose test is not collected; part of
-  `make check-all`.
-- `make refresh-map`: lists, and exits 1 on, only the unmapped tests of files changed against
-  `BASE`; prints the count of the others.
-- `make check-docs`: fails on a relative link in `openspec/specs/` that does not resolve.
-- `tests/audit/scenario-map.csv`: 17 stale rows re-keyed or dropped; rows for the new mapper tests.
+- `make check-map` (new): fails on a stale, unmapped, unknown-name or inconsistent map row; part
+  of `make check-all`; strict from stage 2.
+- `make fix-spec-links` (new): repairs the `../` depth of relative links in `openspec/specs/`.
+- `make check-docs`: fails on a broken relative link in `openspec/specs/`.
+- `tests/audit/scenario-map.csv`: the 17 stale rows re-keyed or dropped, about 990 rows added.
+- `Mapper._read` and `_value` take one read-state object (private; no behaviour change).
 - `tests/unit/persistence/test_mapper_values.py`: tighter refusals, three new error rows, T6 split.
-- Docs: `user-manual/files.adoc` (snippet, one line), `develop/index.adoc` (the two targets).
+- Docs: `user-manual/files.adoc`, `develop/index.adoc`, `develop/agents.adoc`.
 
 ## Capabilities
 
@@ -106,15 +109,15 @@ None.
 
 ### Modified Capabilities
 
-- `rp-developer-checks`: three ADDED requirements, "The scenario map names only collected tests",
-  "Refreshing the map reports the unmapped tests of the change" and "Relative links in the living
-  specs resolve".
+- `rp-developer-checks`: three ADDED requirements, "The scenario map is in step with the suite and
+  the specs", "Every test is mapped to what it serves" and "Relative links in the living specs
+  resolve".
 
 ## Impact
 
 `tests/audit/refresh_map.py`, `tests/audit/scenario-map.csv`, `Makefile`,
-`docs/tools/check_docs.py`; tests `tests/unit/tooling/test_refresh_map.py`,
-`tests/unit/tooling/test_check_docs.py`, `tests/unit/persistence/test_mapper_values.py`;
-`rdf_persistence/persistence/services/mapper.py` (two comments only); docs
-`develop/index.adoc`, `user-manual/files.adoc`; `CHANGELOG.md`. No model change, no
-`make generate`, no adapter change.
+`docs/tools/check_docs.py`, `rdf_persistence/persistence/services/mapper.py`; tests
+`tests/unit/tooling/test_refresh_map.py`, `tests/unit/tooling/test_check_docs.py`,
+`tests/unit/persistence/test_mapper_values.py`, `tests/unit/persistence/test_mapper_read_walk.py`
+(new); docs `develop/index.adoc`, `develop/agents.adoc`, `user-manual/files.adoc`; `CHANGELOG.md`.
+No model change, no `make generate`, no adapter change.

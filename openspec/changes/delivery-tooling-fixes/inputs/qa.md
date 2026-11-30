@@ -61,3 +61,21 @@ object; c. close the finding. **Recommended: a.** → DEC-6.
 
 **Q-7 S5, the snippet that replaces earlier loads?** a. pass the registered graphs plus the new
 one; b. keep the snippet, add a warning beside it. **Recommended: a.** → DEC-7.
+
+## Round 2 (2026-11-30): the owner's answers
+
+The owner decided Q-1 to Q-7 (relayed by the coordinator):
+
+- Q-1 → a, as recommended (DEC-1). Q-2 → a, as recommended (DEC-2). Q-5 → a, `Book.authors`
+  (DEC-5). Q-7 → a, existing graphs plus the new one (DEC-7).
+- **Q-3 → c, differs:** map all ~990 unmapped tests now, so `refresh-map` exits 0 on `develop` and
+  the check can be strict (fail on any unmapped or stale row); re-shape the appetite and stages,
+  with a rule for which scenario a test serves, how to mark a test that serves none, and how the
+  mapping is checked to be right, not only complete (DEC-3).
+- **Q-4 → c without the skillery issue, differs:** a `make fix-spec-links` target (recompute the
+  `../` depth after an archive) and the `check-docs` check (DEC-4).
+- **Q-6 → b, differs:** pass the read state as one object so `_read` and `_value` lose the `noqa`,
+  with a test-first task proving the aggregate read path unchanged (DEC-6).
+
+The re-shape raised two new questions, proposed with recommendations in `design.md`: DEC-8 (how
+the mapping is judged right) and DEC-9 (how a test that serves no scenario is marked).

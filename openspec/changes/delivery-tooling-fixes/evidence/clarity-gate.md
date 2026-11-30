@@ -23,4 +23,25 @@ PLAN = `design.md` + `tasks.md`, with the spec delta `specs/rp-developer-checks/
   options the owner must read); every DEC is `proposed` until the owner confirms (tasks.md, Open
   issues).
 
-Accepted gaps (`DEC-` ids): none. Scenario sign-off: owed by the owner, with DEC-1 to DEC-7.
+- run 2 (planner, full 13-item checklist, after the owner's decisions and the re-shape to MEDIUM,
+  two stages), 2026-11-30, 8.9/10, pass (accepted from 8.8 by R-0005, not re-run)
+  Rubric: actionability 9 (D-1 names the four lists and exit codes, D-5 the fixer's rule, D-6 the
+  state object and its signatures; every task has files, a test-first step and acceptance);
+  specificity 9 (27 of 30, 30 drawn ids with a seed, four `none` reasons, chunk folders; the
+  unmapped count is approximate until the lead's collection at stage 2 start); consistency 8.5
+  (each DEC once in `design.md`, one line in the EPIC; owner's choice and the planner's
+  recommendation both recorded where they differ); structure 8.5 (tables; `design.md` 15 KB, over
+  the MEDIUM budget of 12 KB); disambiguation 9 (stale, unmapped, unknown name, inconsistent and
+  failed collection are exclusive outcomes; the four levels and the four `none` reasons are
+  exhaustive; fixer: fixed / left); reference clarity 9 (line-anchored facts at `6d5187e5`; each
+  task links its `design.md#d-n` or `#dec-n`).
+  Minimums for MEDIUM met: 7 anti-pattern rows (4), 10 error rows (4), 3 worked examples (2).
+  Attack (planner, inline): Makefile edited by two wave-A tasks (→ the fixer's target moved to
+  1.6); rows of an open change's new requirements flagged as unknown names (→ D-1 reads open
+  deltas too); a mapper agreeing with itself (→ a second, blind mapper, D-3); a forced mapping
+  (→ DEC-9, anti-pattern); the refactor changing the aggregate path (→ T10 before, the mapper
+  tests unchanged, RISK-3); a fixer guessing among targets (→ D-5 rewrites a unique target only).
+  Known gaps, folded in, not re-gated (R-0005): the byte budget; DEC-8 and DEC-9 are proposed,
+  the owner confirms them before stage 2.
+
+Accepted gaps (`DEC-` ids): none. Scenario sign-off: owed by the owner, with DEC-8 and DEC-9.
