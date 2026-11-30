@@ -22,12 +22,12 @@ Every code task: the failing test first; builders run only the test files they e
 
 ## 3. Generator and schema layer (builder C, own worktree, `make generate`)
 
-- [ ] 3.1 One family helper in `schema_structure.py` with one mixin rule; its six callers use it
+- [x] 3.1 One family helper in `schema_structure.py` with one mixin rule; its six callers use it
   (D-15, F-W20, F-W23, F-S1).
-- [ ] 3.2 F-S23 `families()` computed once per generator run.
-- [ ] 3.3 D-27 the generator bootstrap: the two-step order in `develop/generator.adoc` (or a first
+- [x] 3.2 F-S23 `families()` computed once per generator run.
+- [x] 3.3 D-27 the generator bootstrap: the two-step order in `develop/generator.adoc` (or a first
   pass in `make generate`).
-- [ ] 3.4 S1-W5 a make target that refreshes the term-models listing golden.
+- [x] 3.4 S1-W5 a make target that refreshes the term-models listing golden.
 
 ## 4. Lead
 
