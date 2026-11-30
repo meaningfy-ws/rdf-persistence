@@ -170,3 +170,7 @@ The lead's, recorded during delivery (R-0007); the developer may overrule any.
   `clean-code` refuses it (the builder's task gate had stopped at the time limit, so it was not seen
   earlier). Fix: split `_read` so that each block is rank B or better, behaviour unchanged on both
   paths (T1 to T7, T9 green); no `noqa`, no Xenon exclusion, no change to the thresholds.
+- **D-8. The review set is one L2+L3 pass and the checker.** P-0005's stage pass is one pass of
+  L2 and L3; its full review (L1, L2, L3 apart, L4+L5 together) is scoped to MEDIUM and above
+  (`develop/agents.adoc#challenge`), and this EPIC is SMALL with one stage, as `tasks.md` plans.
+  The checker reads the lead's `make check-all` and does not re-run tests.
