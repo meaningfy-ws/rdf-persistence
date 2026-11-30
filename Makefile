@@ -105,7 +105,7 @@ help: ## Display available targets
 #-----------------------------------------------------------------------------
 # Install / build (mutating)
 #-----------------------------------------------------------------------------
-.PHONY: install-uv install lock generate check-freshness check-generated refresh-snapshot refresh-surface refresh-golden refresh-served-golden refresh-map check-map build
+.PHONY: install-uv install lock generate check-freshness check-generated refresh-snapshot refresh-surface refresh-golden refresh-served-golden refresh-term-models-golden refresh-map check-map build
 
 install-uv: ## Install uv if not present
 	@ command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -158,6 +158,9 @@ refresh-golden: ## Rewrite the golden files of the extensions' schemas that are 
 refresh-served-golden: ## Rewrite the served OpenAPI and TypeScript goldens; this resets the baseline that guards the thematic move (review the diff)
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/unit/api/test_openapi_served.py -q
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/generator/unit/test_ext_typescript.py -k "test_the_toy_typescript_equals_the_golden_files" -q
+
+refresh-term-models-golden: ## Rewrite the term-models query-text golden (tests/unit/migrations/golden/term_models_sparql.json) after a deliberate change of a listing, guard or migration query (review the diff)
+	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/unit/migrations/test_term_models.py -k test_the_query_text_is_what_it_was_before_the_term_models -q
 
 build: generate ## Build the package distribution (generates first)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Building package$(END_BUILD_PRINT)"

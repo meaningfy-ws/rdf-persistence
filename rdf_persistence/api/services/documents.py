@@ -71,6 +71,7 @@ from rdf_persistence.persistence.services.jsonld import (
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (
     annotation_text,
+    family,
     holds_lang_string,
     holds_owned_part,
     internal_predicates,
@@ -134,8 +135,7 @@ class Documents:
             for name, slots in self._slots.items()
         }
         self._family = {
-            name: {self._iri_of(view.get_class(c)) for c in view.class_descendants(name)}
-            for name in view.all_classes()
+            name: {self._iri_of(kind) for kind in family(view, name)} for name in view.all_classes()
         }
         self._internal = internal_predicates(view)
         self._parts = self._part_predicates()

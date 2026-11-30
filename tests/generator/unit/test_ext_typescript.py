@@ -241,6 +241,53 @@ def test_a_served_class_with_a_subclass_has_a_family_type(staged: Path) -> None:
     assert "BookFamily" not in books, "a class without descendants has no family type"
 
 
+MIXIN_FAMILY_SCHEMA = """
+id: https://example.org/ns/kin
+name: kin
+title: Kin
+version: "1"
+description: A served class and a class that takes it as a mixin.
+prefixes:
+  ki: https://example.org/ns/kin#
+  linkml: https://w3id.org/linkml/
+default_prefix: ki
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+classes:
+  Parent:
+    title: Parent
+    description: A served class.
+    mixins: [AggregateRoot, Described]
+    annotations:
+      rp_path: parents
+  Borrower:
+    title: Borrower
+    description: A served class that takes Parent as a mixin.
+    mixins: [Parent]
+    annotations:
+      rp_path: borrowers
+"""
+
+
+def test_a_class_that_takes_a_served_class_as_a_mixin_joins_its_family_type(
+    tmp_path: Path,
+) -> None:  # D-9, the mixin rule
+    schema = tmp_path / "kin.yaml"
+    schema.write_text(MIXIN_FAMILY_SCHEMA, encoding="utf-8")
+    files = {f.name: f.text for f in typescript.render(schema, folder=Path("ts"))}
+    assert "export type ParentFamily = Parent | Borrower;" in files["kin.ts"], (
+        "the mixin user is a member of the family of the class it takes as a mixin"
+    )
+
+
+def test_the_families_are_computed_once_per_generator_run() -> None:  # F-S23
+    generator = typescript._generator(MEASURES)
+    assert generator.families is generator.families, "a second read recomputed the families"
+
+
 def test_a_declared_name_equal_to_a_family_type_is_refused(toy_copy: Path) -> None:  # T12, D-9
     books = toy_copy / "books.yaml"
     books.write_text(

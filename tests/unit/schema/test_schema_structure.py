@@ -23,6 +23,7 @@ from rdf_persistence.schema.services.schema_structure import (
     UnsupportedRuleError,
     annotation,
     apply_defaults,
+    family,
     flag,
     generation_view,
     holds_iri,
@@ -713,6 +714,57 @@ def test_a_refuse_value_in_any_case_refuses_deletion_as_the_generator_accepts_it
     assert refusing_classes(SchemaView(CASED_REFUSING)) == frozenset(
         URIRef(R + name) for name in ("Capitalised", "Shouting")
     )
+
+
+FAMILY = (
+    HEAD
+    + """
+classes:
+  Root:
+    title: Root
+    description: The class whose family is asked for.
+    class_uri: r:Root
+  Child:
+    title: Child
+    description: A concrete is_a child.
+    is_a: Root
+    class_uri: r:Child
+  Hollow:
+    title: Hollow
+    description: An abstract is_a child.
+    is_a: Root
+    abstract: true
+    class_uri: r:Hollow
+  User:
+    title: User
+    description: A class that takes the root as a mixin.
+    mixins: [Root]
+    class_uri: r:User
+  Aside:
+    title: Aside
+    description: A class apart.
+    class_uri: r:Aside
+"""
+)
+
+
+@pytest.mark.parametrize(
+    ("concrete", "expected"),
+    [
+        pytest.param(False, ["Root", "Child", "Hollow", "User"], id="all-kinds"),
+        pytest.param(True, ["Root", "Child", "User"], id="concrete-only"),
+    ],
+)
+def test_a_family_is_the_class_then_its_descendants_by_name_a_mixin_user_included(
+    concrete: bool, expected: list[str]
+) -> None:
+    """The mixin rule: a class that takes a served class as a mixin is in its family."""
+    members = family(SchemaView(FAMILY), "Root", concrete=concrete)
+    assert [c.name for c in members] == expected, "the class first, then its descendants by name"
+
+
+def test_a_class_without_descendants_is_its_own_family() -> None:
+    assert [c.name for c in family(SchemaView(FAMILY), "Aside")] == ["Aside"], "only itself"
 
 
 def test_a_root_under_a_system_database_ancestor_is_no_served_root() -> None:

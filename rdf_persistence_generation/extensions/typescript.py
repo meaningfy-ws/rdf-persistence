@@ -14,7 +14,7 @@ service types; its module and type names are reserved.
 import json
 import posixpath
 from collections.abc import Mapping, Sequence
-from functools import cache
+from functools import cache, cached_property
 from pathlib import Path
 
 from linkml.generators.typescriptgen import TypescriptGenerator
@@ -28,7 +28,7 @@ from rdf_persistence.schema.services.schema import (
 )
 from rdf_persistence.schema.services.schema_structure import (
     apply_defaults,
-    concrete_class_names,
+    family,
     is_internal,
     is_lang_range,
     is_owned,
@@ -167,17 +167,19 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
             TsImport(module=source, names=sorted(names)) for source, names in sorted(wanted.items())
         ]
 
+    @cached_property
     def families(self) -> dict[str, list[str]]:
         """The members of the family type of each served root with concrete descendants, by root name.
 
-        A family is the root, then its concrete descendants by name (D-9); a root with none has no family.
+        A family is the root, then its concrete descendants by name, a class that takes the root as a
+        mixin among them (D-9); a root with none has no family. Computed once per generator run (F-S23).
         """
         view = self.schemaview
         found = {}
         for root in served_roots(view):
-            kinds = concrete_class_names(view, root.name)
+            kinds = family(view, root.name, concrete=True)
             if len(kinds) > 1:
-                found[root.name] = [root.name, *(kind for kind in kinds if kind != root.name)]
+                found[root.name] = [str(kind.name) for kind in kinds]
         return found
 
     def _unions(self, schema: SchemaDefinition) -> list[TsUnion]:
@@ -187,7 +189,7 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
                 name=family_name(self.name(self.schemaview.get_class(root))),
                 members=[self.name(self.schemaview.get_class(kind)) for kind in kinds],
             )
-            for root, kinds in self.families().items()
+            for root, kinds in self.families.items()
             if root in schema.classes
         ]
 
@@ -272,7 +274,7 @@ def _family_clashes(generator: ToolkitTypescriptGenerator) -> list[str]:
     }
     return [
         f"{name} ({declared[name]}) is the family type of {root}"
-        for root in generator.families()
+        for root in generator.families
         if (name := family_name(generator.name(view.get_class(root)))) in declared
     ]
 

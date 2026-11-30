@@ -45,6 +45,7 @@ from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (
     AGGREGATE_ROOT,
     database_of,
+    family,
     holds_iri,
     holds_iri_value,
     holds_lang_string,
@@ -189,11 +190,7 @@ def listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefi
 
 def family_kinds(view: SchemaView, cls: ClassDefinition) -> list[ClassDefinition]:
     """The concrete, non-mixin classes of ``cls``'s family a route of ``cls`` may carry: ``cls`` first, then by name (D-8)."""
-    others = sorted(
-        (view.get_class(name) for name in view.class_descendants(cls.name) if name != cls.name),
-        key=lambda descendant: descendant.name,
-    )
-    return [cls, *(c for c in others if not (c.abstract or c.mixin))]
+    return [cls, *family(view, cls.name, concrete=True)[1:]]
 
 
 def family_listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefinition]:
@@ -509,8 +506,7 @@ class Listings:
         """The IRIs of ``cls`` and of the classes derived from it, sorted: the types a listed root may carry (D-3)."""
         if cls.name not in self._families:
             self._families[cls.name] = sorted(
-                self._view.get_uri(self._view.get_class(name), expand=True)
-                for name in self._view.class_descendants(cls.name)
+                self._view.get_uri(kind, expand=True) for kind in family(self._view, cls.name)
             )
         return list(self._families[cls.name])
 

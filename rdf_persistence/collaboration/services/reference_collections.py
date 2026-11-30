@@ -45,7 +45,11 @@ from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import is_service_written, stored_file_class
+from rdf_persistence.schema.services.schema_structure import (
+    family,
+    is_service_written,
+    stored_file_class,
+)
 
 COLLECTION_MIXIN = "ReferenceCollection"
 
@@ -76,7 +80,7 @@ def collection_class(classes: dict[URIRef, str], iri: str, graph: Graph) -> str 
 
 def member_class_iris(view: SchemaView, member_class: str) -> set[str]:
     """The IRIs of the classes whose aggregates are members of a collection of ``member_class``: it and its descendants."""
-    return {view.get_uri(c, expand=True) for c in view.class_descendants(member_class)}
+    return {view.get_uri(kind, expand=True) for kind in family(view, member_class)}
 
 
 def accepted_members(

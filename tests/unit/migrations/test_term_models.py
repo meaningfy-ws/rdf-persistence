@@ -7,6 +7,7 @@ was): the rendered text must not change, whatever the placeholders are called in
 
 import ast
 import json
+import os
 from contextlib import suppress
 from pathlib import Path
 from string import Template
@@ -64,6 +65,7 @@ from rdf_persistence.schema.services.vocabulary import (
 )
 
 GOLDEN = Path(__file__).parent / "golden" / "term_models_sparql.json"
+REFRESH_VARIABLE = "RP_REFRESH_GOLDEN"
 EX = "https://example.org/"
 REGISTRY = URIRef(EX + "registry")
 KEY = AggregateKey(
@@ -258,8 +260,10 @@ def test_the_query_text_is_what_it_was_before_the_term_models():
 
     Passes on the code before the change by design: it is the golden the change must not move.
     """
-    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
     now = rendered()
+    if os.environ.get(REFRESH_VARIABLE):  # only make refresh-term-models-golden sets it
+        GOLDEN.write_text(json.dumps(now, indent=2) + "\n", encoding="utf-8")
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
 
     assert now.keys() == golden.keys()
     assert {name: text for name, text in now.items() if text != golden[name]} == {}
