@@ -39,7 +39,7 @@ from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdS
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris, draw_id
 from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator
 from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore, TokenSigner
-from rdf_persistence.testkit.tokens import ISSUER, shared_key
+from rdf_persistence.testkit.tokens import ISSUER, SigningKey, shared_key
 from tests.fixtures.library.domain import generated
 from tests.fixtures.library.domain.generated.books import Book, Chapter, Genre, Note, Shelf
 from tests.fixtures.library.domain.generated.library import Library
@@ -233,8 +233,9 @@ class ToyService:
         public_url: str | None = None,
         toolkit: ToolkitSettings | None = None,
         refusal_problems: Sequence[type[BaseModel]] = (),
+        signing_key: SigningKey | None = None,
     ) -> None:
-        self.signer = TokenSigner(key=shared_key())
+        self.signer = TokenSigner(key=shared_key() if signing_key is None else signing_key)
         self.store = store or FakeStore()
         self.files = files or FakeFileStore()
         self.mount = mount
