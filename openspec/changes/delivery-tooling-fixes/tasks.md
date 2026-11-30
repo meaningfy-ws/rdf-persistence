@@ -24,7 +24,7 @@ Wave C: 1.6.
   `tests/unit/persistence/test_mapper_values.py`. Test first: T5 to T8 (they pass at once: the
   code already behaves; a red one goes to the lead, never a production change). Accept: the
   builder lists the ids T8 removed and added, for 1.4.
-- [ ] 1.4 Groom the map (lead or builder; [DEC-2](design.md#dec-2)), after 1.1, 1.3, 1.5. File:
+- [x] 1.4 Groom the map (lead or builder; [DEC-2](design.md#dec-2)), after 1.1, 1.3, 1.5. File:
   `tests/audit/scenario-map.csv`. Re-key the 4 renamed rows and drop the 13 removed
   (`inputs/qa.md`); a scenario left with no row gets the replacing test, or goes to the lead; fix
   the 2 rows naming an unknown scenario; rows for T8's, T10's and 1.1's and 1.2's new tests by the
@@ -36,7 +36,7 @@ Wave C: 1.6.
   Accept: T10 and every test of `tests/unit/persistence/test_mapper*.py` pass with those files
   unchanged (`git diff` empty on them); `make lint` green with no `noqa` on `_read` or `_value`;
   public signatures of `Mapper` unchanged (`make check-quality`'s public-surface test).
-- [ ] 1.6 Docs and CHANGELOG (lead or docs builder; [DEC-7](design.md#dec-7)), after 1.1, 1.2.
+- [x] 1.6 Docs and CHANGELOG (lead or docs builder; [DEC-7](design.md#dec-7)), after 1.1, 1.2.
   Files: `Makefile` (`fix-spec-links: ##` running `python3 -I docs/tools/check_docs.py
   --fix-spec-links`), `user-manual/files.adoc` (S5: l.167 per DEC-7; C1: rewrap l.179 under 100 columns),
   `develop/index.adoc` (rows for `check-map`, `fix-spec-links`; `check-all` = `check-quality`,
