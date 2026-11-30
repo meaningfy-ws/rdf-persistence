@@ -77,6 +77,9 @@ HAND_WRITTEN = (
     # holds a Session and a GuardContext, what one collection check of the write guard reads
     # (review-floors PD-5, D-11)
     "rdf_persistence/collaboration/services/write_guards.py:_CollectionCheck",
+    # holds an rdflib Graph, the read state the mapper carries down a walk
+    # (delivery-tooling-fixes DEC-6, D-10)
+    "rdf_persistence/persistence/services/mapper.py:_Walk",
     # stdlib only, so a consumer runs them without the toolkit's dependencies
     # (test_test_control_imports.py; test-queue-core-slots D-6): no generated model can be imported
     "rdf_persistence/testkit/run_queue.py:Demand",

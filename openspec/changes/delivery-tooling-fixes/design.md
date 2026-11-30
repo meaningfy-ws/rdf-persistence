@@ -253,10 +253,23 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
   read). This is RISK-3, already accepted with DEC-6 and its mitigation (T10 first, the mapper
   tests unchanged); the stage runs with `risk=recorded`, and the review pass names `mapper.py` as
   its focus. Not re-asked.
-- **D-10. `_Walk` is a plain `__slots__` class, not a dataclass.** `make check-all` failed on the
-  repository's model guard (`test_model_guard`: a `@dataclass` outside the generated code must be
-  declared in LinkML). The read state is a traversal cursor, not model data, so the guard's
-  remedy does not fit; a plain class with `__slots__` keeps DEC-6 (one state object, `into`
-  returns a new walk) and passes the guard. Lead-fixed, under ten lines.
+- **D-10. `_Walk` is a frozen dataclass listed in the model guard's `HAND_WRITTEN`.** `make
+  check-all` failed on the repository's model guard (`test_model_guard`: a `@dataclass` outside
+  the generated code must be declared in LinkML). The read state holds an rdflib `Graph`, not
+  model data; the guard's sanctioned exception for records holding a foreign runtime object is
+  its `HAND_WRITTEN` list (as `GuardContext`, `_CollectionCheck`). A first fix made it a plain
+  `__slots__` class, which lost D-6's immutability; the review (stage 1, finding 2, re-labelled
+  Critical: a departure from accepted D-6 with a sanctioned path at hand) restored
+  `@dataclass(frozen=True, slots=True)` plus one `HAND_WRITTEN` entry. Lead-fixed.
+- **D-11. Stage 1 review: decided.** Finding 1 (no green full gate on HEAD): met by the T3 run.
+  Finding 4 re-labelled Critical (DEC-8 relies on the strict `check-map` to judge stage 2's rows,
+  and a misspelt level or confidence passes it): `--check` rejects a level outside `scenario`,
+  `requirement`, `capability`, `none` and a confidence outside `high`, `medium`, `none`; one
+  fixer. Under the floor: 3 (T10 green on the unchanged code is the builder's recorded run), 5 and
+  6 (rows of the delta scenarios and of the equal-literals test: stage 2 maps every test and its
+  blind re-map re-judges them), 7 (minimal-set trims), 8 (extra exit-code rows), 9 (REMOVED
+  requirements counted as known, scenario matched per capability, titled links skipped: no spec
+  holds such a case), 10 (the "until stage 2" wording, replaced by task 2.5; a one-line pass
+  message).
 - **D-9. No Serena project switch.** The lead does not activate the worktree in Serena from this
   session; builders read and edit with Read, Edit and Grep on absolute worktree paths.
