@@ -266,6 +266,25 @@ async def test_a_nested_collection_whose_member_class_changes_after_the_read_is_
     assert await cascade_stored(toy_session, nested), "and the nested one: nothing is deleted"
 
 
+async def test_a_nested_collection_that_goes_after_the_heads_is_skipped(
+    toy_session, collaboration
+):  # FR-1, D-10: a member already gone is skipped, a nested collection too
+    nested, nesting = shelf_iri(22), shelf_iri(21)
+    await cascade_put(toy_session, a_shelf(nested))
+    await cascade_put(toy_session, a_shelf(nesting, nests=True, has_part=[nested]))
+    read_of_nested = (
+        f"GRAPH <{graph_of(nested)}> {{ ?s ?p ?o }}"  # READ_GRAPH, not the heads' query
+    )
+    before(
+        toy_session._store, "query", lambda: gone(toy_session._store, nested), when=read_of_nested
+    )
+    await as_ada(collaboration, toy_session).delete_cascade(
+        nesting, await version(toy_session, nesting)
+    )
+    assert not await cascade_stored(toy_session, nesting), "the nesting collection is gone"
+    assert not await cascade_stored(toy_session, nested), "and the nested one stays gone"
+
+
 async def test_more_members_than_one_commit_holds_is_refused_before_any_other_read(
     toy_session, collaboration
 ):  # TC-36c

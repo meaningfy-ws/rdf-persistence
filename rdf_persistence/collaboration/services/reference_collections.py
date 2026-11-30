@@ -318,8 +318,9 @@ class ReferenceCollections:
     ) -> list[tuple[str, str]]:
         """A nesting collection's nested collections must have its member class (PD-14).
 
-        The nested collection is not named: the caller may not read it. Returns the ``(iri, version)``
-        of each nested collection checked, for the cascade to rely on (D-2).
+        No ``StoredDataInvalid`` text names the nested collection. A nested collection whose graph is
+        gone when it is read is skipped, as is any member already gone (D-10). Returns the
+        ``(iri, version)`` of each nested collection checked, for the cascade to rely on (D-2).
         """
         if not stored.nests:
             return []
@@ -329,7 +330,10 @@ class ReferenceCollections:
             if own not in (head.head_types or []):
                 continue
             iri = str(head.head_iri)
-            graph, _, version = await self._session.get_graph(iri)
+            try:
+                graph, _, version = await self._session.get_graph(iri)
+            except NotFound:  # went since the heads were read: nothing to check or rely on
+                continue
             if {str(c) for c in graph.objects(URIRef(iri), v.MEMBER_CLASS)} != {
                 stored.member_class
             }:

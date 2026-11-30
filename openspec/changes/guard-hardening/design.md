@@ -181,6 +181,21 @@ local must pass green"). For this EPIC the lead merges a stage once `make check-
 `make test-containers` pass on the PR's head (or on a head that differs from it only by `develop`'s
 own gated commits and the hand-over note); CI's light lint (R-0001) is not waited for.
 
+### D-11
+
+**Stage 2 merges after generic-write-contract, which merged first** (the lead, 2026-11-30). The
+planned order put this change before it; generic-write-contract merged (#568, #570) while stage 2
+was gated. Its code adds a sixth construction of `GuardContext`, in production:
+`WriteTransformers.reader` (`collaboration/services/aggregate_validators.py`), a read-only
+snapshot "relying on nothing" (its DEC-6). It never reaches `rely_on_absent`, whose one caller is
+still `WriteGuards._check_held_member_class` with the transaction's own context, so DEC-4's
+fail-closed default does not reach it. Checked on the rebased head: the transformer and batch
+tests (`tests/feature/test_write_transformers.py`, `test_batch_json_ld.py`,
+`tests/unit/api/test_write_transformers_*.py`, `test_transactions_route.py`, `test_write_all.py`,
+`tests/unit/collaboration/test_write_transformers.py`, `test_public_surface.py`) and this stage's
+four test files all pass; `make check-quality` passes. `make check-all` and `make test-containers`
+ran green on the pre-rebase head `93ff409b` (D-9).
+
 ### Stage 1 challenge
 
 Review (L2+L3, one pass, P-0005), checker and cold reader; no Critical finding.
@@ -204,6 +219,56 @@ Under the floor:
 - Cold reader, 8 gaps older than this change in `howto/reference-collections.adoc` (no full order
   of the cascade's refusals, `max_roots` against "500", "skipped" against "skipped or named in a
   `Conflict`", terms used before they are explained): a docs follow-up, in the hand-over note.
+
+### Full review
+
+Over both stages at the end of the epic (P-0005: L1, L2, L3 apart, L4+L5 as one), started while
+stage 1 was gated (D-8) and decided on stage 2's branch.
+
+```text
+result: stage=1+2 role=reviewer lens=L1 findings=4 accepted=1
+result: stage=1+2 role=reviewer lens=L2 findings=7 accepted=2
+result: stage=1+2 role=reviewer lens=L3 findings=5 accepted=0
+result: stage=1+2 role=reviewer lens=L4+L5 findings=6 accepted=0
+result: stage=2 role=checker verdict=pass findings=1 accepted=1
+```
+
+The checker's one finding (the Roadmap line of `tasks.md` behind the ticked tasks) was a lead
+light chore.
+
+#### D-10
+
+**Accepted, one fix pass (one fixer).**
+
+- **FR-1 (L1-W1, re-labelled Critical: a defect stage 1 added, against the method's contract).**
+  `_require_nested_alike` now reads each nested collection with `get_graph`, which raises
+  `NotFound` for a graph that is gone; before, `root_values` returned nothing. A nested collection
+  deleted between `heads` and that read aborts the cascade with `NotFound`, where
+  `Collaboration.delete_cascade` says a member already gone is skipped. Fix: a gone nested
+  collection is skipped (not checked, not relied on), test first. The method's docstring, which
+  says the caller may not read the nested collection (false since `_require_deletable` runs
+  first, L4+L5-S5), is corrected in the same edit.
+- **FR-2 (L2-W1).** The stage-2 row of `tests/audit/scenario-map.csv` quotes the feature's
+  scenario name; it quotes the spec's, as every other row does.
+- **FR-3 (L2-W2, Critical for L2: a spec scenario of the ADDED requirement without a test that
+  proves it).** "a transaction's context takes an absence guard" has no map row, and its only
+  candidate test compares the default by identity. Fix: map the existing test that relies on an
+  absence through `t._context()` and commits to a `Conflict`, or, if none proves the scenario,
+  make the identity test call it and assert nothing is raised; one map row.
+
+**Rejected.**
+
+- L1-W2: the commit's `Conflict` may name a nested collection the caller may not read. Moot:
+  `_require_deletable` runs first and every action implies `read` (`access.py`), D-3.
+- Under the floor: L1-S1 and L4+L5-S5b (a full `get_graph` per nested collection; capped by
+  `max_roots`); L2-W3 (the write-guard T7 test is the negative case; the positive is mapped by
+  FR-3); L2-S4 (`rely_on` has no default, docstring); L2-S5, L2-S6, L2-S7 (merge notes, the
+  cascade's relied reads unnamed in the CHANGELOG, the impact re-read, which the lead runs);
+  L3-W1 and L4+L5-S5a (`_require_nested_alike` returns versions under a `_require_` name),
+  L3-W2 (RISK-6), L3-W3 (`_collected_or_stored`'s `None`), L3-S1, L3-S2; L4+L5-W1 (the
+  `RuntimeError` text could also say "or pass `rely_on_absent=` in a test"), L4+L5-S1 (the #533
+  entry under `Fixed`, not `Changed`), L4+L5-S2 (the RISK-2 way out in the CHANGELOG),
+  L4+L5-S3 (a second sort of heads already in IRI order).
 
 ## Algorithm / approach
 

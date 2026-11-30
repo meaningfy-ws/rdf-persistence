@@ -77,6 +77,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A nesting save stored a nested collection whose member class changed between its two reads; it
   is now a `Conflict` naming that collection (`guard-hardening`, D-1, #517).
+- A `GuardContext` built outside a transaction raises `RuntimeError` on an absence guard
+  (`rely_on_absent`) instead of checking nothing (#533, `guard-hardening`, DEC-4). A consumer that
+  builds one by hand in its tests and changes a collection's member class through it now gets the
+  error; use the context the transaction hands the guard.
 - Two refusal problems that bring an equal `$defs` entry (a shared enum) no longer stop start-up:
   the entry is listed once. A different body, a class named like a component or another class,
   and FastAPI's `HTTPValidationError` or `ValidationError` stop it, naming the clash (#459).
