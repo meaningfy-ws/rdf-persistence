@@ -373,6 +373,9 @@ class _Reading:
         self.package_ids = {row["Package_ID"] for row in self.package_rows}
         self._load_objects(self._select("t_object"))
         self.connector_rows = self._select("t_connector")  # read once, for the three readers
+        self.diagram_object_rows = self._select(
+            "t_diagramobjects"
+        )  # read once, for the two placers
 
     def _check_excluded(
         self, excluded: tuple[str, ...], root: str, package_rows: Sequence[sqlite3.Row]
@@ -396,6 +399,7 @@ class _Reading:
         self.class_rows = _of_types(in_subtree, CONVERTED_TYPES)
         self.unexpected_rows = _unexpected(in_subtree)
         self.object_instance_rows = _of_types(in_subtree, (OBJECT_TYPE,))
+        self.object_instance_ids = {row["Object_ID"] for row in self.object_instance_rows}
         self.state_rows = _of_types(in_subtree, STATE_TYPES)
         self.state_ids = {row["Object_ID"] for row in self.state_rows}
         self.class_ids = {row["Object_ID"] for row in self.class_rows}
@@ -606,7 +610,7 @@ class _Reading:
         target = ends[0] if ends[1] == obj else ends[1]
         if self.object_types.get(target) not in CONVERTED_TYPES:
             return False
-        if obj in {each["Object_ID"] for each in self.object_instance_rows}:
+        if obj in self.object_instance_ids:
             self.realised[obj].add(target)
         return True
 
@@ -681,7 +685,7 @@ class _Reading:
         shows it, with the first such diagram.
         """
         diagrams: dict[int, int] = {}
-        for row in self._select("t_diagramobjects"):
+        for row in self.diagram_object_rows:
             diagrams[row["Object_ID"]] = min(
                 diagrams.get(row["Object_ID"], row["Diagram_ID"]), row["Diagram_ID"]
             )
@@ -699,7 +703,7 @@ class _Reading:
     def _placed(self) -> defaultdict[int, set[int]]:
         """The objects each diagram shows, by diagram id, drawing furniture aside."""
         placed: defaultdict[int, set[int]] = defaultdict(set)
-        for row in self._select("t_diagramobjects"):
+        for row in self.diagram_object_rows:
             if self.object_types.get(row["Object_ID"]) not in FURNITURE_TYPES:
                 placed[row["Diagram_ID"]].add(row["Object_ID"])
         return placed
@@ -860,7 +864,7 @@ class _StateMachines:
     def _placed(self) -> dict[int, set[int]]:
         """The converted state objects each diagram shows: diagram id -> object ids."""
         placed: dict[int, set[int]] = defaultdict(set)
-        for row in self.reading._select("t_diagramobjects"):
+        for row in self.reading.diagram_object_rows:
             if row["Object_ID"] in self.reading.state_ids:
                 placed[row["Diagram_ID"]].add(row["Object_ID"])
         return placed

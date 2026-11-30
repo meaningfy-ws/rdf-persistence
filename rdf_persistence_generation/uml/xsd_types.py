@@ -1,5 +1,6 @@
 """XSD types (PD-7, D-10, D-12): the range and ``minimum_value`` an attribute's declared type gives."""
 
+from collections.abc import Mapping
 from typing import Final
 
 from rdf_persistence_generation.generated.rp_generation import (
@@ -46,15 +47,21 @@ def _typed_by_not_generated(
     return True
 
 
-def _typed(
-    ctx: Context, holder: UmlElement, attribute: UmlAttribute
+def attribute_range(
+    ctx: Context,
+    holder: UmlElement,
+    attribute: UmlAttribute,
+    enumerations: Mapping[str, UmlElement],
 ) -> tuple[str, int | None] | None:
-    """The range and ``minimum_value`` an attribute's type gives (PD-7, D-10, D-12), or None with a problem."""
+    """The range and ``minimum_value`` an attribute's type gives (PD-7, D-10, D-12), or None with a problem.
+
+    ``enumerations`` holds the generated enumerations by label, the first of a label (built once, PD-7).
+    """
     element = f"{holder.label}.{local_of(attribute.name)}"
     declared = (attribute.declared_type or "").strip()
     if _typed_by_not_generated(ctx, element, attribute, declared):
         return None
-    target = ctx.elements.get(attribute.classifier_id or -1) or _enum_named(ctx, declared)
+    target = ctx.elements.get(attribute.classifier_id or -1) or enumerations.get(declared)
     if target is not None and target.is_enum:
         return (target.label if literals_of(target) else URI), None
     return _plain_type(ctx, element, declared)
@@ -70,7 +77,3 @@ def _plain_type(ctx: Context, element: str, declared: str) -> tuple[str, int | N
     else:
         ctx.findings.no_rule(element, f"type {declared or 'none'}")
     return None
-
-
-def _enum_named(ctx: Context, declared: str) -> UmlElement | None:
-    return next((e for e in ctx.elements.values() if e.is_enum and e.label == declared), None)

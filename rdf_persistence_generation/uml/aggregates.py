@@ -10,6 +10,7 @@ classes left out are the toolkit's, PD-8 refuses them as an end) and ``class_nam
 class that is no element, for a message).
 """
 
+from collections import deque
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
@@ -236,6 +237,9 @@ class _Screening:
         self.inside: dict[
             int, int
         ] = {}  # a class left inside an own graph -> the class that is its whole
+        self.parts_by_whole: dict[int, list[int]] = {}  # the part ids of each whole, in order
+        for each in compositions:
+            self.parts_by_whole.setdefault(each.whole_id, []).append(each.part_id)
 
     def not_generated(self, object_id: int) -> bool:
         """A class left out by a not-generated stereotype (a drawn toolkit class is not one)."""
@@ -258,22 +262,20 @@ class _Screening:
     def unmarked_parts_of(self, whole: int) -> list[int]:
         """The generated parts of a class that are not yet left inside."""
         return [
-            each.part_id
-            for each in self.compositions
-            if each.whole_id == whole
-            and each.part_id in self.element
-            and each.part_id not in self.inside
+            part
+            for part in self.parts_by_whole.get(whole, [])
+            if part in self.element and part not in self.inside
         ]
 
     def fill_inside(self) -> None:
         """Mark every generated class below a not-generated own-graph part (A-8)."""
-        queue = [
+        queue = deque(
             each.part_id
             for each in self.compositions
             if is_own_graph(each) and self.not_generated(each.part_id)
-        ]
+        )
         while queue:
-            whole = queue.pop(0)
+            whole = queue.popleft()
             for part in dict.fromkeys(self.unmarked_parts_of(whole)):
                 self.inside[part] = whole
                 queue.append(part)
@@ -406,6 +408,32 @@ class _Reach:
         self.findings = findings
         self._ancestors = {key: self._above(key, screened.parent) for key in self.element}
         self._part_ids = {each.part_id for each in self.live if each.part_id in self.element}
+        self._descendants = self._below()
+        self._applicable = self._held()
+
+    def _below(self) -> dict[int, list[int]]:
+        """The classes below each class, sorted by name, built once from the ancestors (PD-7)."""
+        found: dict[int, list[int]] = {}
+        for key in self.element:
+            for above in self._ancestors[key]:
+                found.setdefault(above, []).append(key)
+        for classes in found.values():
+            classes.sort(key=self.findings.name)
+        return found
+
+    def _held(self) -> dict[int, list[UmlComposition]]:
+        """The compositions each class holds, its own and those above it, in the order of ``live`` (PD-7)."""
+        by_whole: dict[int, list[tuple[int, UmlComposition]]] = {}
+        for position, each in enumerate(self.live):
+            if each.part_id in self.element:
+                by_whole.setdefault(each.whole_id, []).append((position, each))
+        found: dict[int, list[UmlComposition]] = {}
+        for key in self.element:
+            rows = [
+                row for whole in (key, *self._ancestors[key]) for row in by_whole.get(whole, [])
+            ]
+            found[key] = [each for _, each in sorted(rows, key=lambda row: row[0])]
+        return found
 
     @staticmethod
     def _above(object_id: int, parent: Mapping[int, int]) -> list[int]:
@@ -422,10 +450,7 @@ class _Reach:
 
     def descendants(self, object_id: int) -> list[int]:
         """The classes below one, sorted by name, each once."""
-        return sorted(
-            (key for key in self.element if object_id in self.ancestors(key)),
-            key=self.findings.name,
-        )
+        return self._descendants.get(object_id, [])
 
     def kind_of(self, object_id: int) -> str:
         return self.kinds.get(self.element[object_id].uml_class.package_id, DOMAIN)
@@ -437,10 +462,7 @@ class _Reach:
 
     def applicable(self, object_id: int) -> list[UmlComposition]:
         """The compositions a class holds, its own and those of the classes above it."""
-        held = {object_id, *self.ancestors(object_id)}
-        return [
-            each for each in self.live if each.whole_id in held and each.part_id in self.element
-        ]
+        return self._applicable.get(object_id, [])
 
     def derived_roots(self) -> list[int]:
         """The concrete classes of domain modules that are no part, no enumeration, no tenant root (PD-5)."""
@@ -503,10 +525,11 @@ class _Reach:
         name = self.findings.name
         lost = sorted((k for k in self.element if self.is_part(k) and not reach.get(k)), key=name)
         reported: set[int] = set()
+        lost_set = set(lost)
         for key in lost:
             if key in reported:
                 continue
-            cycle = cycle_through(key, set(lost), self.successors, name)
+            cycle = cycle_through(key, lost_set, self.successors, name)
             if cycle is not None:
                 reported.update(cycle)
                 path = f" {ARROW} ".join(name(each) for each in [*cycle, cycle[0]])
