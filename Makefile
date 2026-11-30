@@ -105,7 +105,7 @@ help: ## Display available targets
 #-----------------------------------------------------------------------------
 # Install / build (mutating)
 #-----------------------------------------------------------------------------
-.PHONY: install-uv install lock generate check-freshness check-generated refresh-snapshot refresh-surface refresh-golden refresh-served-golden refresh-map build
+.PHONY: install-uv install lock generate check-freshness check-generated refresh-snapshot refresh-surface refresh-golden refresh-served-golden refresh-map check-map build
 
 install-uv: ## Install uv if not present
 	@ command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -148,6 +148,9 @@ refresh-surface: ## Rewrite public-surface.json; this resets the move's public-s
 
 refresh-map: ## Re-key the scenario-map rows of renamed test files (against BASE, default develop), drop those of vanished tests and list the collected tests with no row (exit 1 while some are unmapped)
 	@ uv run python -m tests.audit.refresh_map --base $(BASE)
+
+check-map: ## Fail when the scenario map is out of step with the collected tests and the specs (writes nothing; collects the suite, about 40 s)
+	@ uv run python -m tests.audit.refresh_map --check --allow-unmapped
 
 refresh-golden: ## Rewrite the golden files of the extensions' schemas that are not the toy (the toy's golden is the committed tree: make generate; the served goldens: make refresh-served-golden)
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/generator/unit -k "(ext_ or uml_) and not test_the_toy_typescript_equals_the_golden_files" -q
@@ -368,7 +371,7 @@ reindex: ## Re-index GitNexus (the lead, at stage start and before the stage's l
 check-quality: check-style check-types check-architecture check-bindings check-spec-docs check-freshness ## All static checks: the groups above, without the slower check-generated
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) All quality checks passed$(END_BUILD_PRINT)"
 
-check-all: check-quality test ## Full suite: quality + unit and feature tests (containers, locally only: make test-containers)
+check-all: check-quality check-map test ## Full suite: quality + unit and feature tests (containers, locally only: make test-containers)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
 
 #-----------------------------------------------------------------------------
