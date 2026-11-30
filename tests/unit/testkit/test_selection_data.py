@@ -607,11 +607,6 @@ def test_the_cache_is_the_seeds_folder_beside_the_queue_lock(
     )
 
 
-@pytest.mark.parametrize("name", ["check_file", "default_cache_dir"])
-def test_the_names_restore_and_the_tests_use_are_public(name: str) -> None:
-    assert name in testmon_data.__all__, f"{name} is missing from __all__"
-
-
 def plant_vanished(cache: Path) -> None:
     """An entry another store evicted between the glob and the stat: a link to nothing."""
     (cache / f"gone{ENTRY}").symlink_to(cache / "nothing")

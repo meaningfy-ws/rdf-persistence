@@ -432,6 +432,9 @@ PUBLIC_NAMES = {
         "restore",
         "entry_name",
         "MISS_EXIT",
+        # Used by restore and the tests (test-tooling-hygiene PD-3).
+        "check_file",
+        "default_cache_dir",
     },
     "run_queue": {"workers", "main"},
 }
