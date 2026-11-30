@@ -31,6 +31,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 )
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.session import Transaction
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import fake_session
 from tests.fixtures.library.domain.generated.books import Author, Genre
@@ -264,6 +265,62 @@ async def test_a_nested_collection_whose_member_class_changes_after_the_read_is_
     assert refused.value.iris == (nested,), "the changed nested collection is named"
     assert await cascade_stored(toy_session, nesting), "the nesting collection is kept"
     assert await cascade_stored(toy_session, nested), "and the nested one: nothing is deleted"
+
+
+async def test_a_nested_collection_rewritten_alike_after_the_read_is_a_conflict_at_the_newer_version(
+    toy_session, collaboration, monkeypatch: pytest.MonkeyPatch
+):  # T1, DEC-1, DEC-3: pin
+    nested, nesting = shelf_iri(32), shelf_iri(31)
+    await cascade_put(toy_session, a_shelf(nested))
+    await cascade_put(toy_session, a_shelf(nesting, nests=True, has_part=[nested]))
+    read_of_nested = (
+        f"GRAPH <{graph_of(nested)}> {{ ?s ?p ?o }}"  # READ_GRAPH, not the heads' query
+    )
+    head_version = await version(toy_session, nested)
+
+    async def rewrite() -> None:
+        """Another writer rewrites the nested collection alike: same member class, another label."""
+        async with fake_session(toy_session._store, tenant_iri=TENANT) as other:
+            model = a_shelf(nested, label="Renamed")
+            await other.replace_graph(
+                nested, toy_mapper().to_triples(model), await version(other, nested)
+            )
+
+    before(toy_session._store, "query", rewrite, when=read_of_nested)
+    relied: list[tuple[str, str]] = []
+    real = Transaction._rely_on
+
+    def recording(self: Transaction, iri: str, version_: str) -> None:
+        relied.append((iri, version_))
+        real(self, iri, version_)
+
+    monkeypatch.setattr(Transaction, "_rely_on", recording)  # X2
+    with pytest.raises(Conflict) as refused:
+        await as_ada(collaboration, toy_session).delete_cascade(
+            nesting, await version(toy_session, nesting)
+        )
+    newer_version = await version(toy_session, nested)
+    assert newer_version != head_version, "the rewrite changed the nested collection's version"
+    assert (nested, newer_version) in relied, "the cascade relied on the version it read last"
+    assert (nested, head_version) not in relied, "and not on the head's older version"
+    assert refused.value.iris == (nested,), "the rewritten nested collection is named"
+    assert await cascade_stored(toy_session, nesting), "the nesting collection is kept"
+    assert await cascade_stored(toy_session, nested), "and the nested one: nothing is deleted"
+
+
+async def test_a_member_removed_after_the_cascade_read_it_is_a_conflict(
+    guarded, collaboration
+):  # T2, DEC-1: pin
+    await put_book(guarded, B1)
+    await put_book(guarded, B2)
+    await cascade_put(guarded, a_shelf(S1, has_part=[B1, B2]))
+    before(guarded._store, "update", lambda: gone(guarded._store, B2))
+    with pytest.raises(Conflict) as refused:
+        await as_ada(collaboration, guarded).delete_cascade(S1, await version(guarded, S1))
+    assert refused.value.iris == (B2,), "the removed member is named"
+    assert "removed" in str(refused.value), "and the text says it was removed"
+    assert await cascade_stored(guarded, S1), "the shelf is kept"
+    assert await cascade_stored(guarded, B1), "and b1: nothing is deleted"
 
 
 async def test_a_nested_collection_that_goes_after_the_heads_is_skipped(
