@@ -232,6 +232,13 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
   calls `connectors.wrong_direction` (`lead-fixed`, three lines). That closes
   `session-and-converter-structure` D-17's floor: the direction rule is no longer written in two
   homes.
+- <a id="d-9"></a>**D-9** Task 2.4 dropped `convert.py` to Xenon rank B. Under D-5's rule it gains
+  the helpers `_enumerations` (PD-7's enumerations by label) and `_module_notes` (the first note by
+  `below`), which `_usages` and `_assemble` call. `_write_module` takes the notes index as a sixth
+  parameter, under one `# noqa: PLR0913` that gives the reason. Every PD-7 row is in and none was
+  dropped. Task 2.3's `make generate` renumbers `shapes.ttl`'s canonical blank nodes around the
+  new `UmlBases` shape. That is the generated model change RISK-4 accepts, not a separate
+  change.
 
 ## Open Questions
 
