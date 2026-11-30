@@ -433,6 +433,9 @@
       "text": {
          "@id": "schema:text"
       },
+      "theme": {
+         "@id": "theme"
+      },
       "titles": {
          "@container": "@set",
          "@id": "dcterms:title"
@@ -674,6 +677,9 @@
       },
       "SlotEquality": {
          "@id": "rp:SlotEquality"
+      },
+      "SpecialIssue": {
+         "@id": "SpecialIssue"
       },
       "StoredFile": {
          "@id": "rp:StoredFile"

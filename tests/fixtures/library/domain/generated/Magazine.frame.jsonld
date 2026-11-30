@@ -3,7 +3,10 @@
   "@omitGraph": true,
   "@embed": "@always",
   "@omitDefault": true,
-  "@type": "Magazine",
+  "@type": [
+    "Magazine",
+    "SpecialIssue"
+  ],
   "creator": {
     "@embed": "@never",
     "@omitDefault": true

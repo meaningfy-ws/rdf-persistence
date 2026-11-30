@@ -174,6 +174,22 @@ IRI:: `lib:Shelf`
 Mixins:: `AggregateRoot`, `Described`, `Tracked`, `ReferenceCollection`
 Aggregate role:: root; path `shelves`
 
+[#lib_SpecialIssue]
+== SpecialIssue
+
+A magazine issue on one theme; a subclass with no path of its own, so its parent's route serves it.
+
+[horizontal]
+IRI:: `lib:SpecialIssue`
+Parent:: <<lib_Magazine,Magazine>>
+Aggregate role:: root
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`theme` |`lib:theme` |`string` |0..1 |The theme of a special issue.
+|===
+
 [#lib_Genre]
 == Genre
 

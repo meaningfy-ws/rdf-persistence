@@ -156,6 +156,26 @@ export interface Magazine {
   contributor?: string[];
 }
 
+/** A magazine issue on one theme; a subclass with no path of its own, so its parent's route serves it. */
+export interface SpecialIssue {
+  /** The theme of a special issue. */
+  theme?: string;
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
 /** A pamphlet the library lends; a concrete kind of item. */
 export interface Pamphlet {
   /** The IRI that identifies the object. */

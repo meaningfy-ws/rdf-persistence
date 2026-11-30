@@ -2312,6 +2312,40 @@
       "title": "SlotEquality",
       "type": "object"
     },
+    "SpecialIssue": {
+      "additionalProperties": false,
+      "description": "A magazine issue on one theme; a subclass with no path of its own, so its parent's route serves it.",
+      "properties": {
+        "description": {
+          "description": "A free-text description of the object.",
+          "type": "string"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "label": {
+          "description": "The preferred label of the object.",
+          "type": "string"
+        },
+        "theme": {
+          "description": "The theme of a special issue.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "SpecialIssue",
+      "type": "object"
+    },
     "StoredFile": {
       "additionalProperties": false,
       "description": "A mixin for the current content of a kept file; the bytes live in the tenant's bucket under the file key.",

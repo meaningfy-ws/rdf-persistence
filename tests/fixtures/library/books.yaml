@@ -93,6 +93,14 @@ classes:
     annotations:
       rp_path: magazines
       database: tenant
+  SpecialIssue:
+    title: Special issue
+    description: A magazine issue on one theme; a subclass with no path of its own, so its parent's route serves it.
+    class_uri: lib:SpecialIssue
+    is_a: Magazine
+    slots: [theme]
+    annotations:
+      database: tenant
   Pamphlet:
     title: Pamphlet
     description: A pamphlet the library lends; a concrete kind of item.
@@ -221,6 +229,11 @@ slots:
     title: Text
     description: The text of a note.
     slot_uri: schema:text
+    range: string
+  theme:
+    title: Theme
+    description: The theme of a special issue.
+    slot_uri: lib:theme
     range: string
 
 enums:

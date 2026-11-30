@@ -25,6 +25,10 @@ classDiagram
     class Magazine {
         <<root>>
     }
+    class SpecialIssue {
+        <<root>>
+        +string theme
+    }
     class Pamphlet {
         <<root>>
     }
@@ -46,6 +50,7 @@ classDiagram
     Book "1" --> "0..1" Author : written_by
     Display "1" --> "1..*" Book : features
     LendingItem <|-- Magazine
+    Magazine <|-- SpecialIssue
     LendingItem <|-- Pamphlet
     Loan "1" --> "1" LendingItem : lends
     Chapter "1" *-- "*" Note : notes
