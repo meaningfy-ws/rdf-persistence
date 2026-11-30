@@ -17,9 +17,9 @@ Every code task: the failing test first; builders run only the test files they e
 - [x] 2.3 S2-S1 T8 through a public route: a replace on books opens no extra session.
 - [x] 2.4 F-S21 `_replace_class` hands its read graph to the transformer, so a family replace with
   a transformer reads the stored graph as one without (tested).
-- [ ] 2.4b A batch plans its replaces' class reads in one session. Not done: `_plan` opens the
-  transformer's session per operation, so one planning session would nest sessions and hold one
-  across every operation's validation; a design question, left open (#587).
+- [x] 2.4b A batch plans its replaces' class reads in one session. Not done here, moved to #594:
+  `_plan` opens the transformer's session per operation, so one planning session would nest
+  sessions and hold one across every operation's validation; a design question.
 - [x] 2.5 S1-W6 one `Documents` method chooses the rendered class for the three entrypoint sites.
 - [x] 2.6 S2-S2 `http-api.adoc`: "a JSON body with no `type`".
 
@@ -34,4 +34,4 @@ Every code task: the failing test first; builders run only the test files they e
 
 ## 4. Lead
 
-- [ ] 4.1 Merge, `make check-all`, one review pass, the fix pass, archive with the PR, close #587.
+- [x] 4.1 Merge, `make check-all`, one review pass, the fix pass, archive with the PR, close #587.
