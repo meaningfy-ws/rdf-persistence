@@ -177,6 +177,27 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
 **Tests moved or rewritten:** only the imports of `test_uml_rules.py`, `test_uml_conventions.py`,
 `test_uml_aggregates.py` (PD-3) change; same lane, same assertions.
 
+## Delivery decisions
+
+- <a id="d-1"></a>**D-1** Builders do not use Serena: each building task runs in its own worktree
+  (`tasks.md` preamble) and the session's Serena is rooted at the main checkout, so builders read
+  and edit with absolute worktree paths (Read, Grep, Edit, `ast-grep`)
+  (`develop/agents.adoc#serena-worktree`).
+- <a id="d-2"></a>**D-2** Branches are `feat/uml-converter-restructure` (stage 1),
+  `feat/uml-converter-restructure-stage-2` and `-stage-3`, as the owner named them at the session
+  start; task 0.1's `-stage-1` suffix is dropped.
+- <a id="d-3"></a>**D-3** Review set per stage is one L2+L3 pass (P-0005, which overrides the
+  MEDIUM default of two grouped runs); the full review (L1, L2, L3 single, L4+L5 one) runs once,
+  on stage 3. Tester: no (the PLAN has no `## Invariants` row asking for one; the goldens are the
+  proof).
+- <a id="d-4"></a>**D-4** PD-1 as recorded (task 1.1): `a/x` and `b/x` give two module names
+  (`app_a__x`, `app_b__x`), so `module_clash` draws `a/x` and `A/x`, which give one; `shared_slots`
+  links its three packages (`genre→book`, `chapter→genre`) so a home is chosen rather than the
+  `shared_slot_across_packages` problem; multiplicity `3` is drawn `3..3`. A conversion problem
+  suppresses every schema, so two clean drawings were added to record what the problem drawings
+  cannot: `typed_accepted` (the accepted types, ranges and multiplicities) and `module_twins` (two
+  sibling packages of one name, the second with a note). Ten goldens, not eight.
+
 ## Open Questions
 
 None. DEC-1 to DEC-10 ([`inputs/qa.md`](inputs/qa.md#questions-decided-for-the-owner)) and the
