@@ -6,7 +6,7 @@ design D-1); builders run only the test files they edit and `make lint`, then th
 and `make test-perf` for TC-2 (Fuseki). No file of this change is a generator input: no
 `make generate`.
 
-## 1. Measure — branch `perf/batch-class-reads`, one PR
+## 1. Measure — branch `feat/batch-class-reads`, one PR
 
 - [x] 1.1 **unit: the batch read guard** — [PD-1](design.md#pd-1), [TC-1](design.md#test-plan). Files:
   `tests/unit/api/subclass_issue.py` (`batch_graph_reads`), `tests/unit/api/test_subclass_under_parent_path.py`

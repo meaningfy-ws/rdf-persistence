@@ -32,6 +32,11 @@ N on `books` (design D-1).
 DEC-2 compares the medians at N = 100: **1.11, under 1.25**, so DEC-1 (a) holds: no production code
 changes, tasks 2.1 to 2.3 are struck, the TC-1 guard and this test stay, and #594 closes.
 
-N = 1 and 10 are recorded only (PD-2). The 1.60 at N = 10 sits on batches under one second, where
-one slow round on a shared machine moves a median of 5 (RISK-1); at N = 100 the N extra reads add
-about 11 % to a batch that already sends N reads, N writes and the validation of N bodies.
+N = 1 and 10 are recorded only (PD-2). The 1.60 at N = 10 is unexplained: moving a median of 5
+takes at least three slow rounds, and the run discards no warm-up round, so the first sizes run on
+a colder store than N = 100. At N = 100 the N extra reads add about 11 % to a batch that already
+sends N reads, N writes and the validation of N bodies.
+
+The ratio is biased low (RISK-2): a book body carries two more slots than a magazine body, so the
+books batch, the denominator, validates and writes more. The size of that effect was not measured;
+the 0.14 margin to 1.25 is what it would have to exceed to change the decision.
