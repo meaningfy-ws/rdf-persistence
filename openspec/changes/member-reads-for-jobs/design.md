@@ -200,6 +200,11 @@ The lead's, taken during delivery (R-0007); the owner may overrule any.
 - **D-9** Task 1.5's pages and CHANGELOG run in parallel with 1.4 (disjoint files; they depend on
   the committed API, not on 1.4's tests). The `scenario-map.csv` rows are keyed by test id, so the
   lead adds them after 1.4.
+- **D-10** Impact before the stage's last commit: the GitNexus server answered from an index 212
+  commits behind, so `detect_changes` mapped the new hunks onto neighbouring methods
+  (`sweep_tenant`, `store_of`, `Session.now`) and called the risk high. The diff against `develop`
+  is 82 added lines and one changed docstring (`kit.collaboration`): every symbol is new, no
+  existing behaviour moves. Not a HIGH impact; not sent to the owner.
 
 ## Open Questions
 
