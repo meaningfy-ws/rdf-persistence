@@ -268,9 +268,7 @@ class DocumentApi:
                     graph, member_graph, _ = await session.get_graph(member.head_iri)
                 except NotFound:  # deleted since the heads were read
                     continue
-                item_cls = documents.stored_class(
-                    documents.served_class(member.head_types), member.head_types
-                )
+                item_cls = documents.rendered_class(member.head_types)
                 items.append(
                     json.loads(await documents.render(graph, member_graph, item_cls, media_type))
                 )
@@ -323,7 +321,7 @@ class DocumentApi:
 
     async def _item(self, root: URIRef, graph: Graph, media_type: str) -> object:
         documents = self._kit.documents
-        served = documents.stored_class(self._cls, map(str, graph.objects(root, RDF.type)))
+        served = documents.rendered_class(map(str, graph.objects(root, RDF.type)), self._cls)
         body = await documents.render(graph, graph_iri(root), served, media_type)
         return json.loads(body)
 
