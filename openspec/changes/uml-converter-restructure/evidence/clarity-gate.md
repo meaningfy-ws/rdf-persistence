@@ -23,6 +23,6 @@ pins nothing; PD-7's first-match rule and review cover it); `MANY` made public i
 `multiplicity.py` (PD-3's own rule); four budget cuts (PD-5's restated expression, an
 anti-pattern row repeating PD-7, the risks to one line each).
 
-Accepted gap for the owner: `design.md` is 14.8 KB against the 12 KB MEDIUM budget
+Accepted gap, accepted by the owner on 2026-11-30 (`signoff.md`), no re-run: `design.md` is 14.8 KB against the 12 KB MEDIUM budget
 (`design-budgets.json`), as `session-and-converter-structure`'s was (17 KB). The PD-3, PD-7 and
 PD-9 tables carry it; cutting them would move the symbol lists into the builders' briefs.

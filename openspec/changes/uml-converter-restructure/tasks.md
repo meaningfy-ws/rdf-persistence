@@ -18,7 +18,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
   one did, reconcile `design.md#pd-3` to `#pd-9` as a delivery decision; `make reindex`, GitNexus
   impact on `convert`, `collect_elements`, `package_paths`, `Composed` (HIGH or CRITICAL goes to
   the owner).
-- [ ] 0.2 Comment on #343 (R-0012): the items already done and by which PR
+- [x] 0.2 Comment on #343 (R-0012): the items already done and by which PR
   (`inputs/qa.md#what-the-code-check-found-item-by-item-develop-6d5187e5`, `proposal.md#key-decisions`
   DEC-1), and that this change plans the rest.
 
@@ -87,7 +87,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 ∥ 2.2 ·
+- [ ] 0.1 · [x] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 ∥ 2.2 ·
   [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification

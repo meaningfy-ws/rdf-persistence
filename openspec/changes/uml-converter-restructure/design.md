@@ -179,6 +179,6 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
 
 ## Open Questions
 
-None blocking. DEC-1 to DEC-10 were decided by the planner for the owner
-([`inputs/qa.md`](inputs/qa.md#questions-decided-for-the-owner)); the owner may revisit any at
-sign-off, and the PLAN defaults to them.
+None. DEC-1 to DEC-10 ([`inputs/qa.md`](inputs/qa.md#questions-decided-for-the-owner)) and the
+`design.md` size gap were accepted by the owner on 2026-11-30
+([`evidence/signoff.md`](evidence/signoff.md)).

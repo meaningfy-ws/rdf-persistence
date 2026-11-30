@@ -40,8 +40,8 @@ What the PLAN builds and how it is checked: [`design.md`](design.md), [`tasks.md
 
 ## Key decisions
 
-Each decision was taken by the planner for the owner on 2026-11-30 (a delegated planning session);
-the owner revisits them at sign-off. Evidence is in [`inputs/qa.md`](inputs/qa.md) under the
+Each decision was proposed by the planner on 2026-11-30 and **accepted by the owner** at sign-off
+the same day, all as recommended ([`evidence/signoff.md`](evidence/signoff.md)). Evidence is in [`inputs/qa.md`](inputs/qa.md) under the
 question named; what of #343 is already done is its first table.
 
 - **DEC-1**: Every open item of #343 is in, except dissolving `Context` (DEC-3). Recorded as done
