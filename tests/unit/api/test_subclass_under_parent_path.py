@@ -16,7 +16,7 @@ from rdf_persistence.core.domain.media import JSON_LD, TURTLE
 from rdf_persistence.testkit import assert_isomorphic
 from tests.scene import Scene
 from tests.toy_service import DUNE_BODY, assert_problem, body_of, nesting_shelf
-from tests.unit.api.subclass_issue import Issue, store, stored_graph_reads
+from tests.unit.api.subclass_issue import Issue, batch_graph_reads, store, stored_graph_reads
 
 LABELLED = {"label": "Spring", "description": "Described."}
 STORED = {"label": "Winter", "description": "Described.", "theme": "snow"}
@@ -291,6 +291,52 @@ async def test_a_replace_opens_a_class_read_session_only_for_a_family(
         response = await plain.put(LABELLED)
     assert response.status_code == 200, response.text
     assert stored_graph_reads(scene, iri) - before == reads, "reads of the stored graph"
+
+
+@pytest.mark.parametrize("size", [1, 10], ids=["one", "ten"])
+@pytest.mark.parametrize(
+    ("route", "per_replace"),
+    [("magazines", 2), ("books", 1)],  # a family reads the stored graph twice, a lone class once
+    ids=["family", "no-descendant"],
+)
+async def test_a_batch_of_replaces_reads_the_stored_graphs_per_replace(
+    scene: Scene, route: str, per_replace: int, size: int
+) -> None:
+    """Guard of today's cost (batch-class-reads PD-1, TC-1): the reads of the stored graphs of N replaces."""
+    operations: list[dict[str, Any]] = []
+    iris: list[str] = []
+    for index in range(size):
+        if route == "magazines":
+            issue = await store(scene, "Magazine", {"label": f"M{index}", "description": "d"})
+            iri, version = issue.iri, issue.version
+            body = {**LABELLED}
+        else:
+            made = await scene.http.post(
+                f"{scene.tenant}/books", json=DUNE_BODY, headers=scene.headers("ada")
+            )
+            assert made.status_code == 201, made.text
+            iri, version = made.json()["id"], made.headers["etag"].strip('"')
+            body = {**DUNE_BODY}
+        iris.append(iri)
+        operations.append(
+            {
+                "method": "PUT",
+                "rp_path": route,
+                "id": iri.rsplit("/", 1)[1],
+                "if_match": f'"{version}"',
+                "body": {**body, "id": iri},
+            }
+        )
+    before = batch_graph_reads(scene, iris)
+    response = await scene.http.post(
+        f"{scene.tenant}/rp-transactions",
+        json={"operations": operations},
+        headers=scene.headers("ada"),
+    )
+    assert response.status_code == 200, response.text
+    assert batch_graph_reads(scene, iris) - before == per_replace * size, (
+        "reads of the stored graphs"
+    )
 
 
 # -- T10: filters and sort on the family's slots (spec: a filter, absent and a sort on the subclass's own slot) --

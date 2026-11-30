@@ -53,6 +53,11 @@ def stored_graph_reads(scene: Scene, iri: str) -> int:
     return scene.service.store.sent("query").count(text)  # type: ignore[attr-defined]
 
 
+def batch_graph_reads(scene: Scene, iris: list[str]) -> int:
+    """How many times the store was asked for the graphs of ``iris``, summed over them."""
+    return sum(stored_graph_reads(scene, iri) for iri in iris)
+
+
 async def store(scene: Scene, cls_name: str, body: dict[str, Any]) -> Issue:
     """Write an aggregate of ``cls_name`` under the magazines' path, straight to the store."""
     kit = scene.service.kit
