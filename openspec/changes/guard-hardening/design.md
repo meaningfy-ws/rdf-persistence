@@ -205,6 +205,52 @@ Under the floor:
   of the cascade's refusals, `max_roots` against "500", "skipped" against "skipped or named in a
   `Conflict`", terms used before they are explained): a docs follow-up, in the hand-over note.
 
+### Full review
+
+Over both stages at the end of the epic (P-0005: L1, L2, L3 apart, L4+L5 as one), started while
+stage 1 was gated (D-8) and decided on stage 2's branch.
+
+```text
+result: stage=1+2 role=reviewer lens=L1 findings=4 accepted=1
+result: stage=1+2 role=reviewer lens=L2 findings=7 accepted=2
+result: stage=1+2 role=reviewer lens=L3 findings=5 accepted=0
+result: stage=1+2 role=reviewer lens=L4+L5 findings=6 accepted=0
+```
+
+#### D-10
+
+**Accepted, one fix pass (one fixer).**
+
+- **FR-1 (L1-W1, re-labelled Critical: a defect stage 1 added, against the method's contract).**
+  `_require_nested_alike` now reads each nested collection with `get_graph`, which raises
+  `NotFound` for a graph that is gone; before, `root_values` returned nothing. A nested collection
+  deleted between `heads` and that read aborts the cascade with `NotFound`, where
+  `Collaboration.delete_cascade` says a member already gone is skipped. Fix: a gone nested
+  collection is skipped (not checked, not relied on), test first. The method's docstring, which
+  says the caller may not read the nested collection (false since `_require_deletable` runs
+  first, L4+L5-S5), is corrected in the same edit.
+- **FR-2 (L2-W1).** The stage-2 row of `tests/audit/scenario-map.csv` quotes the feature's
+  scenario name; it quotes the spec's, as every other row does.
+- **FR-3 (L2-W2, Critical for L2: a spec scenario of the ADDED requirement without a test that
+  proves it).** "a transaction's context takes an absence guard" has no map row, and its only
+  candidate test compares the default by identity. Fix: map the existing test that relies on an
+  absence through `t._context()` and commits to a `Conflict`, or, if none proves the scenario,
+  make the identity test call it and assert nothing is raised; one map row.
+
+**Rejected.**
+
+- L1-W2: the commit's `Conflict` may name a nested collection the caller may not read. Moot:
+  `_require_deletable` runs first and every action implies `read` (`access.py`), D-3.
+- Under the floor: L1-S1 and L4+L5-S5b (a full `get_graph` per nested collection; capped by
+  `max_roots`); L2-W3 (the write-guard T7 test is the negative case; the positive is mapped by
+  FR-3); L2-S4 (`rely_on` has no default, docstring); L2-S5, L2-S6, L2-S7 (merge notes, the
+  cascade's relied reads unnamed in the CHANGELOG, the impact re-read, which the lead runs);
+  L3-W1 and L4+L5-S5a (`_require_nested_alike` returns versions under a `_require_` name),
+  L3-W2 (RISK-6), L3-W3 (`_collected_or_stored`'s `None`), L3-S1, L3-S2; L4+L5-W1 (the
+  `RuntimeError` text could also say "or pass `rely_on_absent=` in a test"), L4+L5-S1 (the #533
+  entry under `Fixed`, not `Changed`), L4+L5-S2 (the RISK-2 way out in the CHANGELOG),
+  L4+L5-S3 (a second sort of heads already in IRI order).
+
 ## Algorithm / approach
 
 Worked example 1 (D-1): shelf S (`Book`, nests false) is stored. T2 replaces nesting shelf P to
