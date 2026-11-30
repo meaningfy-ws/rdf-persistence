@@ -1,7 +1,7 @@
 """Steps of ``read_body_round_trip.feature``: a read body goes back unchanged (generic-write-contract PD-1, PD-2).
 
-One toy service on the fakes, one event loop for the whole scenario. The unit tier's ``Reads`` and body builders
-(``tests/unit/api/test_read_body_round_trip.py``) read and write the toy over HTTP; the steps only say what the
+One toy service on the fakes, one event loop for the whole scenario. The shared ``Reads`` and body builders
+(``tests/read_bodies.py``) read and write the toy over HTTP; the steps only say what the
 scenario says.
 """
 
@@ -17,9 +17,9 @@ from rdflib import Graph
 
 from rdf_persistence.testkit import assert_isomorphic
 from tests.fixtures.library.domain.generated.books import Author, Book
+from tests.read_bodies import BUILDERS, CLASSES, Reads
 from tests.scene import Scene
 from tests.toy_service import ToyService, assert_problem
-from tests.unit.api.test_read_body_round_trip import BUILDERS, CLASSES, Reads
 
 scenarios("read_body_round_trip.feature")
 
