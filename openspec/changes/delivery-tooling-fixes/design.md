@@ -298,7 +298,13 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
   helper` (they test a test fixture). L2's warning 1 (B and C passed on rule-tuned samples):
   the evidence now says so, and an owner's sample is offered at the end. Under the floor: L2's
   suggestions (one `test_lanes` row; `low` not named in `develop/index.adoc`); L3's suggestion
-  (the link check accepts a directory, the fixer only files; an absolute target). L1 and L4+L5:
-  recorded in the PR.
+  is folded into F-1 below. **F-1** (L4+L5 W1 with L1 S1 and L3's suggestion, one defect,
+  re-labelled Critical: in a worktree, where all work here happens, a link an archive left too
+  deep resolves into the main checkout, so `check-docs` passes it and `fix-spec-links` leaves it,
+  which defeats DEC-4): a link target counts as present only when it resolves to a file under the
+  repository root; `unique_target` refuses an absolute target and a candidate outside the root;
+  one fixer. Under the floor: L4+L5 W2 (level and confidence strings as constants) and S1 to S6
+  (one link-target walker, a `SpecNames` tuple, argparse combinations, `check-map`'s Makefile
+  section, the mermaid flag constant, `frozenset[Node]`); L1 S2 (a target holding parentheses).
 - **D-9. No Serena project switch.** The lead does not activate the worktree in Serena from this
   session; builders read and edit with Read, Edit and Grep on absolute worktree paths.
