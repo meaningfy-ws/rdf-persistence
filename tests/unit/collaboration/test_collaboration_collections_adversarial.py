@@ -239,18 +239,6 @@ async def test_a_named_member_removed_and_added_again_before_the_heads_is_delete
     assert not await cascade_stored(guarded, B2), "the new B2 is deleted with the shelf"
 
 
-async def test_a_named_member_removed_after_the_heads_is_a_conflict_not_a_skip(
-    guarded, collaboration
-):  # TC-36, Error matrix: a member changed since resolved; its removal is a change
-    ver = await shelve(guarded, B1, B2)
-    old = await heads_of(guarded, [S1, B1])
-    before(guarded._store, "update", lambda: gone(guarded._store, B2))
-    with pytest.raises(Conflict) as refused:
-        await as_ada(collaboration, guarded).delete_cascade(S1, ver)
-    assert refused.value.iris == (B2,), "the removed member is named"
-    assert drifted(old, await heads_of(guarded, old)) == [], "the shelf and b1 stay"
-
-
 async def test_a_named_member_removed_and_added_again_after_the_heads_is_a_conflict(
     guarded, collaboration
 ):

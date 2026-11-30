@@ -310,7 +310,7 @@ async def test_a_nested_collection_rewritten_alike_after_the_read_is_a_conflict_
 
 async def test_a_member_removed_after_the_cascade_read_it_is_a_conflict(
     guarded, collaboration
-):  # T2, DEC-1: pin
+):  # T2, DEC-1, TC-36: pin
     await put_book(guarded, B1)
     await put_book(guarded, B2)
     await cascade_put(guarded, a_shelf(S1, has_part=[B1, B2]))
