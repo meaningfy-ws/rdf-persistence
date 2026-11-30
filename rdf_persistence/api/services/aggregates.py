@@ -5,17 +5,22 @@ and the aggregate is read back so the caller can answer with what was stored. Wh
 for itself is HTTP: negotiation, headers and status.
 """
 
+import json
 from collections.abc import Callable
 from typing import NamedTuple, cast
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
+from pydantic import BaseModel
 from rdflib import RDF, URIRef
 
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.collaboration.services.aggregate_validators import WriteTransformers
+from rdf_persistence.collaboration.services.aggregate_validators import (
+    WriteTransformers,
+    run_write_transformers,
+)
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.core.domain.media import JSON, JSON_LD
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -72,6 +77,77 @@ class Aggregates:
         if not self._documents.serves(cls, (str(t) for t in graph.objects(URIRef(iri), RDF.type))):
             raise NotFound(f"no graph {graph_iri}")
 
+    def transforms(self, cls: ClassDefinition) -> bool:
+        """Whether a write transformer applies to an aggregate of ``cls`` (the class, an ancestor or a descendant)."""
+        return self._transformers is not None and self._transformers.applies_to(cls.name)
+
+    async def _transformed(
+        self,
+        tenant: str,
+        principal: Principal,
+        cls: ClassDefinition,
+        iri: str,
+        data: bytes,
+        media_type: str,
+        *,
+        creating: bool,
+        may_read: Callable[[str], bool] | None,
+    ) -> tuple[bytes, str]:
+        """The body and its media type after the write transformers of ``cls`` (PD-7, DEC-5 to DEC-7).
+
+        A class without a transformer is left as it is: nothing is read, no session opened. Else the
+        body is the plain JSON (a JSON-LD one framed first) and the answer is that body with the
+        derived slots set, as JSON.
+        """
+        transformers = self._transformers
+        if transformers is None or not self.transforms(cls):
+            return data, media_type
+        body = await self._plain(tenant, cls, iri, data, media_type, creating=creating)
+        named = self._documents.body_class(body, cls)
+        rules = transformers.select(named.name)
+        if not rules:
+            return data, media_type
+        async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
+            old = None if creating else await self._stored_model(transformers, session, cls, iri)
+            body = await run_write_transformers(
+                rules,
+                old,
+                body,
+                principal,
+                transformers.reader(session),
+                fields=self._documents.field_names(named) - {"id", "type"},
+            )
+        return json.dumps(body).encode(), JSON
+
+    async def _plain(
+        self,
+        tenant: str,
+        cls: ClassDefinition,
+        iri: str,
+        data: bytes,
+        media_type: str,
+        *,
+        creating: bool,
+    ) -> dict:
+        """The plain JSON body of a write: JSON as sent, JSON-LD framed as a read gives it (DEC-7)."""
+        if media_type == JSON_LD:
+            return await self._documents.framed_body(
+                data, cls, iri, creating=creating, tenant=tenant
+            )
+        return self._documents.plain_body(data)
+
+    async def _stored_model(
+        self, transformers: WriteTransformers, session: Session, cls: ClassDefinition, iri: str
+    ) -> BaseModel:
+        """The stored aggregate ``iri`` as its class, for a transformer's ``old``.
+
+        Raises:
+            NotFound: The aggregate has no graph, or is not of ``cls``.
+        """
+        stored = await session.get_graph(iri)
+        self._require_class(stored, iri, cls)
+        return transformers.decode_stored(iri, stored)
+
     async def read(
         self, tenant: str, principal: Principal, iri: str, cls: ClassDefinition
     ) -> Stored:
@@ -109,6 +185,9 @@ class Aggregates:
                 with parts beside their root, names a part (PD-7).
         """
         iri = str(self._iris.mint_aggregate(tenant, iri_type_of(cls), rp_path))
+        data, media_type = await self._transformed(
+            tenant, principal, cls, iri, data, media_type, creating=True, may_read=may_read
+        )
         triples, named = await self._triples(tenant, data, media_type, cls, iri, creating=True)
         if named:
             raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
@@ -146,6 +225,9 @@ class Aggregates:
             NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
             Conflict: Its version is not ``if_version``; nothing changed.
         """
+        data, media_type = await self._transformed(
+            tenant, principal, cls, iri, data, media_type, creating=False, may_read=may_read
+        )
         triples, named = await self._triples(tenant, data, media_type, cls, iri, creating=False)
         self._documents.require_form(triples, represented_as)
         if iri == tenant:
@@ -216,7 +298,7 @@ class Aggregates:
         planned: list[_Planned] = []
         for i, write in enumerate(writes):
             at(i)
-            planned.append(await self._plan(tenant, write))
+            planned.append(await self._plan(tenant, principal, write, may_read))
         done: list[PlannedWrite] = []
         committing = False
         try:
@@ -237,7 +319,13 @@ class Aggregates:
             raise
         return done
 
-    async def _plan(self, tenant: str, write: PlannedWrite) -> "_Planned":
+    async def _plan(
+        self,
+        tenant: str,
+        principal: Principal,
+        write: PlannedWrite,
+        may_read: Callable[[str], bool] | None,
+    ) -> "_Planned":
         """The IRI (minted for a create) and the validated triples of one write (PD-12 step 1)."""
         cls = self._documents.aggregates[write.planned_rp_path]
         creating = write.planned_method == WriteMethod.POST
@@ -246,8 +334,17 @@ class Aggregates:
             iri = str(self._iris.mint_aggregate(tenant, iri_type_of(cls), write.planned_rp_path))
         if write.planned_method == WriteMethod.DELETE:
             return _Planned(write, iri, cls, [], set())
-        body = (write.planned_body or "").encode()
-        triples, named = await self._triples(tenant, body, JSON, cls, iri, creating=creating)
+        body, media_type = await self._transformed(
+            tenant,
+            principal,
+            cls,
+            iri,
+            (write.planned_body or "").encode(),
+            JSON,
+            creating=creating,
+            may_read=may_read,
+        )
+        triples, named = await self._triples(tenant, body, media_type, cls, iri, creating=creating)
         if creating and named:
             raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
         return _Planned(write, iri, cls, triples, named)
