@@ -20,7 +20,12 @@ from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import assert_isomorphic
-from tests.toy import TITLE
+from tests.fixtures.library.domain.generated.values.loan_checks import (
+    LoanCheck,
+    LoanFinding,
+    LoanStatus,
+)
+from tests.toy import TITLE, value_mapper
 
 TENANT = "https://example.org/libraries/6f1c0c1e"
 BOOK = f"{TENANT}/books/{UUID(int=1)}"
@@ -179,6 +184,26 @@ async def test_a_later_session_lists_the_loaded_graph_and_reads_it(store, databa
     assert_isomorphic(read, expected)
     with pytest.raises(NotFound):
         await later.loaded_graphs(SECOND_BOOK)
+
+
+async def test_t11_a_value_with_nested_blank_nodes_reads_back_from_the_store(
+    store, database, session
+):
+    check = LoanCheck(  # findings in the order the reader returns them (sorted, mapper docstring)
+        check_status=LoanStatus.OVERDUE,
+        check_findings=[
+            LoanFinding(finding_code="fine"),
+            LoanFinding(finding_code="late", finding_message="due on the 1st"),
+        ],
+    )
+    root = URIRef("https://example.org/checks/1")
+    data = value_mapper().value_to_graph(check, root).serialize(format="turtle").encode()
+    loaded = await session.load_graph(BOOK, data, rdf_format=RdfFormat.TURTLE)
+    await session.add_graph(BOOK, [(URIRef(BOOK), TITLE, Literal("x"))], [loaded])
+    later = Session(store, database=database, tenant_iri=TENANT, principal=ADA, clock=lambda: NOW)
+    (listed,) = await later.loaded_graphs(BOOK)
+    read = value_mapper().value_from_graph(LoanCheck, await later.loaded_graph(BOOK, listed), root)
+    assert read == check, "the value read from the store equals the one written, findings included"
 
 
 # --- the tenant root's loaded graphs on Fuseki (tenant-root-loads, issue #73) -------------------

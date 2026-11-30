@@ -27,7 +27,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3 (disjoint files). Wave C: 1.4.
   check is written at `https://example.org/checks/1`, serialised as Turtle and loaded with
   `RdfFormat.TURTLE`; the findings `none` are an empty list). Test first: T10. Accept: both
   examples pass.
-- [ ] 1.3 The real store (integration; RISK-1), after 1.1. Files:
+- [x] 1.3 The real store (integration; RISK-1), after 1.1. Files:
   `tests/integration/store/test_loading.py`. Test first: T11, the round trip of T10 with two
   findings (nested blank nodes) at a named root. Accept: it passes under `make test-containers`,
   which the lead runs once for the stage (the builder runs none).
