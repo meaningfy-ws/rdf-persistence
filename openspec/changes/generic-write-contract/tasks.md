@@ -50,7 +50,7 @@ into the stage branch. Two stages, one PR each (DEC-1).
   `tests/feature/`, steps in `tests/feature/test_read_body_round_trip.py`. Accept: every scenario
   passes and names its spec scenario.
 - [x] 1.4 Docs (PD-3), in parallel with 1.1–1.3. Accept: `make check-docs` passes.
-- [ ] 1.5 Lead: `make check-all`, the MEDIUM review set, the fix pass, the PR into `develop`.
+- [x] 1.5 Lead: `make check-all`, the MEDIUM review set, the fix pass, the PR into `develop`.
 
 ## 2. Stage 2: write transformers (PR 2: #528)
 
