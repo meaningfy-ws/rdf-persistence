@@ -46,6 +46,7 @@ from rdf_persistence_generation.uml.ea_terms import (
     ENUMERATION_TYPE,
     STATECHART_TYPE,
 )
+from rdf_persistence_generation.uml.modules import PATH_SEPARATOR
 from rdf_persistence_generation.uml.packages import chain, is_converted, is_within
 
 # The tables and the columns read from them (PD-3, with `t_connector.Direction` from D-14).
@@ -144,7 +145,6 @@ STEREOTYPES_XREF = "Stereotypes"
 XREF_STEREOTYPE_NAME = re.compile(r"Name=([^;]+);")
 ASSIGNMENT = "="  # splits `Key=value` at the first one, so `Op==` has the value `=`
 RUN_STATE_BLOCK = re.compile(r"@VAR;(?P<body>.*?)@ENDVAR;", re.DOTALL)
-PATH_SEPARATOR = "/"
 SQLITE_HEADER = b"SQLite format 3\x00"
 
 

@@ -1,8 +1,9 @@
 """The conversion (PD-5, PD-14 as D-5 amends it, PD-22 order): a ``UmlModel`` to LinkML schemas.
 
 ``convert`` is pure: no file is read or written. Passes, in order: classify the classes (``classes``),
-read the slots (``shapes``, ``shared_slots``, ``toolkit_slots``, ``links``), lay the packages out
-(``packages``) as modules, one each, that may import each other (``modules``, ``layout``), then write
+read the slots (``shapes``, ``shared_slots``, ``toolkit_slots``, ``links``), place the packages
+(``packages``) and lay them out as modules, one each, that may import each other (``modules``,
+``layout``), then write
 each module as a ``SchemaDefinition``. When any problem was found
 the schemas are not built: the caller prints the problems and writes nothing.
 """

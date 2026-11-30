@@ -1,7 +1,8 @@
 """Classes and enumerations (R-2, R-3, R-4, R-7, R-9, R-10, R-12, R-19; PD-6, PD-9..PD-12, PD-15; D-10, D-13, D-14).
 
 ``collect_elements`` decides which UML classes are generated; ``build_class`` and ``build_enum`` write
-their LinkML definitions; ``parents`` reads the generalisations. Slots are in ``slots``.
+their LinkML definitions; ``parents`` reads the generalisations. Slots are in ``slots``, ``shapes``, ``shared_slots``,
+``toolkit_slots`` and ``xsd_types``.
 """
 
 from collections.abc import Mapping

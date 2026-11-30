@@ -5746,7 +5746,6 @@ tests/generator/unit/test_uml_aggregates_walks.py::test_a_chain_of_3000_classes_
 tests/generator/unit/test_uml_aggregates_walks.py::test_cycle_through_matches_its_oracle,requirement,rp-uml-import,Aggregates are drawn as compositions,,medium,docstring PD-6 D-13 (cycle detection); covered code (uml aggregates walks)
 tests/generator/unit/test_uml_aggregates_walks.py::test_the_oracles_follow_pd_6_example_2,none,,,,none,test helper
 tests/generator/unit/test_uml_aggregates_walks.py::test_walk_matches_its_oracle,requirement,rp-uml-import,Aggregates are drawn as compositions,,medium,docstring PD-6 D-13 (tree walk); covered code (uml aggregates walks)
-tests/generator/unit/test_uml_characterisation.py::test_the_converter_gives_the_recorded_output,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; docstring PD-10; covered code (uml_model.run)
 tests/generator/unit/test_uml_cli.py::test_a_converter_problem_stops_the_check_and_no_convention_line_is_printed,requirement,rp-uml-import,The conventions check,,high,name; docstring D-15; spec requirement text (a problem stops the check)
 tests/generator/unit/test_uml_cli.py::test_a_normal_run_with_a_convention_line_exits_zero_and_writes,requirement,rp-uml-import,The conventions check,,high,name; spec requirement text (a normal run writes on convention lines)
 tests/generator/unit/test_uml_cli.py::test_a_reader_problem_short_circuits_check_and_is_the_only_output,requirement,rp-uml-import,The conventions check,,high,name; spec requirement text (reader problems alone)

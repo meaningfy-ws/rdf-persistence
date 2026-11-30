@@ -79,7 +79,11 @@ def literals_of(element: UmlElement) -> int:
 
 
 class Classified:
-    """What ``collect_elements`` decided about the classes of a run, which ``convert`` stores in the Context (PD-9)."""
+    """What ``collect_elements`` decided about the classes of a run, which ``convert`` stores in the Context (PD-9).
+
+    Hand-written, not generated (P-0007's index exception): it is a bag of run-local indexes keyed by
+    element id over generated records, which a LinkML class would only re-key; ``Context`` is one too.
+    """
 
     __slots__ = (
         "class_names",
