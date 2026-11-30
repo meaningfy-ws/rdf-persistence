@@ -49,14 +49,14 @@ Starts at once. 1.1 ∥ 1.2 (disjoint files), then 1.3.
 
 DEC-4 option 1, accepted by the owner. Starts on a fresh branch off `develop` after stage 1 merges.
 
-- [ ] 2.1 The unwired absence guard (services; [D-4](design.md#d-4) option 1, DEC-4). Files:
+- [x] 2.1 The unwired absence guard (services; [D-4](design.md#d-4) option 1, DEC-4). Files:
   `rdf_persistence/persistence/services/session.py` (l.559, l.583-584, the docstring),
   `tests/unit/persistence/test_session_absence_guard.py`,
   `tests/unit/collaboration/test_write_guards.py` (T7). Test first: T7 red. Accept: T7 passes; the
   four hand-built contexts' tests unchanged and green; the lead re-reads GitNexus impact on
   `GuardContext` after `make reindex` (any symbol beyond the five construction sites goes to the
   developer).
-- [ ] 2.2 Docs and CHANGELOG (D-5), after 2.1. Files: `architecture/data-flows.adoc`
+- [x] 2.2 Docs and CHANGELOG (D-5), after 2.1. Files: `architecture/data-flows.adoc`
   (l.565-572, l.691-696), `CHANGELOG.md` (`### Fixed` #533), `tests/audit/scenario-map.csv`.
   Accept: `make check-docs`.
 

@@ -569,7 +569,9 @@ the request is applied, the commit fails with a `Conflict` naming it (PD-5, PD-9
 carries `rely_on_absent(class, statements)`, the absence guard: the request fails, with a
 `Conflict` that names no root, if a graph the transaction does not write then holds a root of that
 class stating every statement. A change of a collection's member class uses it, so a nesting
-collection that holds the collection by a racing commit is not missed. There are two
+collection that holds the collection by a racing commit is not missed. A `GuardContext` built
+by hand, outside a transaction, checks no absence guard: its `rely_on_absent` raises a
+`RuntimeError` rather than pass silently. There are two
 rules. The first is for a root whose
 class mixes in `ReferenceCollection`: its member class is a served aggregate root (`InvalidBody`),
 every member is an aggregate IRI of the tenant (`InvalidIri`) and a stored aggregate of that class
@@ -694,7 +696,9 @@ too, when the same graph is relied on at another version in one transaction.
 |`_rely_on_absent(class, statements)` (absence guard)
 |Adds a guard to the request: no graph outside those the transaction writes holds a root of
 `class` stating every `(predicate, object)` of `statements` when the request is applied. Each call
-is its own guard. Reached only through the `GuardContext` that `Transaction._context` builds.
+is its own guard. Reached only through the `GuardContext` that `Transaction._context` builds: a
+context built by hand raises `RuntimeError` ("built outside a transaction and checks no absence
+guard") instead.
 |`WriteGuards` (`collaboration/services/write_guards.py`), when a collection's member class changes
 |`Conflict` that names no root: "the commit lost a race with another writer; read again and retry".
 
