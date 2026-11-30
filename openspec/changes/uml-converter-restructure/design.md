@@ -1,0 +1,184 @@
+# Design: uml-converter-restructure
+
+> Derives from: EPIC `uml-converter-restructure` ([proposal.md](proposal.md), DEC-1 to DEC-10);
+> issue #343.
+
+## Context
+
+Code at `develop` 6d5187e5, as [`inputs/qa.md`](inputs/qa.md#what-the-code-check-found-item-by-item-develop-6d5187e5)
+lists it; symbols are the reference. Every generator module is an `rp-manifest.json` input: the
+worktree rule is in [`tasks.md`](tasks.md) (preamble). Record shapes the model guard accepts are
+plain slotted classes ([`session-and-converter-structure` D-15](../archive/2026-11-30-session-and-converter-structure/design.md#d-15)).
+
+## Goals / Non-Goals
+
+**Goals:** DEC-1's items done; S1, S2, the six #545 goldens
+(`tests/generator/fixtures/uml/characterisation/*.txt`), `test_uml_golden.py` and every generator
+test green after each move; S3 to S7 hold. **Non-Goals:** [`proposal.md#no-gos`](proposal.md#no-gos).
+
+## Decisions
+
+- <a id="pd-1"></a>**PD-1 Characterisation first (DEC-10).** Recorded before any move, into
+  `tests/generator/fixtures/uml/characterisation/`:
+  - **S1, the reader** (`test_uml_qea_characterisation.py`, two goldens): `QeaBuilder` files dumped
+    with `dump.yaml_text(read_qea(...))`. `reader_nested`: subtree `Lib` with `Lib/a`, `Lib/a/b`, a
+    package `x` outside `Lib` whose class an association reaches. `reader_excluded`: the same file
+    read with `excluded=("a/b",)` and with `("b",)`, both dumps in one golden.
+  - **S2, the converter** (six drawings added to `test_uml_characterisation.py`, built with
+    `tests/generator/uml_model.py`): `packages` (nested paths, an excluded package's class reached
+    by a link, an outside class, `module_kind` tags of two kinds); `module_clash` (packages `a/x`
+    and `b/x` giving one module name; two sibling packages of one name under one parent, the first
+    with no note, the second with one; a module whose packages' kinds disagree); `shared_slots`
+    (one slot name on classes of three packages, so a home is chosen and the imports grow once);
+    `toolkit_slots` (an attribute on a toolkit slot IRI, a collection's `has_part` member role, a
+    lone self role, a narrowed parent); `typed_attributes` (XSD types, `rdf:PlainLiteral`, an empty
+    and a not-generated enumeration, multiplicities
+    `0..1`, `1..*`, `3`, none, `x..y`); `association_class` (a link with `sub_type="Class"` and no
+    `association_class`, whose end a composition would own).
+  Recorded with `RP_REFRESH_GOLDEN=1 uv run pytest <file>`, then run plain twice, once under
+  `PYTHONHASHSEED=1`.
+- <a id="pd-2"></a>**PD-2 `uml/definitions.py` (DEC-7).** `annotation`, `description_of` (moved
+  from `classes.py`, bodies unchanged) and `has_note(note) = description_of(note) is not None`.
+  `convert._write_module` writes `description_of(note) or f"The {first} package …"`;
+  `aggregates._OwnedEnds.owned_ends` tests `has_note(each.note)`: equal to today, since replacing
+  `\r\n` cannot make a stripped text empty or not. Importers: `classes`, `slots`, `shapes`, `links`,
+  `conventions`, `convert`, `aggregates`.
+- <a id="pd-3"></a>**PD-3 Split `slots.py` (DEC-5).** Bodies unchanged; a private helper goes with
+  its only caller; a name with two callers in two modules becomes public in the first row that
+  holds it.
+
+  | Module | Takes from `slots.py` | Imports (new modules) |
+  |---|---|---|
+  | `multiplicity.py` | `MULTIPLICITY`, `UNSPECIFIED`, the bound regexes, `MANY` (was `_MANY`), `MINIMUM`, `MAXIMUM` (were `_MINIMUM`, `_MAXIMUM`), `parse_bounds`, `_bounds`, `own_minimum`, `own_maximum`, `attribute_bounds`, `check_bounds` | — |
+  | `shapes.py` | `URI`, `OWNED`, `LOADED_GRAPH`, `ANNOTATED`, `COMPOSITE`, `FROM_ATTRIBUTE`, `FROM_LINK`, `SHAPE_FIELDS`, `LIMIT_FIELDS`, `EXPLICIT_FLAGS`, `Usage`, `shape_of`, `is_owned`, `differing_fields`, `slot_of`, `usage_of`, `slot_identity` | `multiplicity`, `definitions` |
+  | `xsd_types.py` | `PLAIN_LITERAL`, `XSD_RANGES`, `_typed`, `_typed_by_not_generated`, `_plain_type`, `_enum_named` | `shapes` |
+  | `shared_slots.py` | `SharedSlots`, `choose_homes`, `shared_edges`, `share` and their helpers | `shapes`, `multiplicity`, `modules` |
+  | `toolkit_slots.py` | `HAS_PART`, `MEMBER_CLASS`, `split_toolkit`, `name_slots`, `use_toolkit_slots`, `_cardinality_text` and their helpers | `shapes`, `multiplicity`, `shared_slots` |
+  | `slots.py` | `attribute_usages`, `_attribute_usage` | `shapes`, `multiplicity`, `xsd_types`, `definitions` |
+
+  No edge points back up the table, so there is no cycle. Callers (`convert`, `links`,
+  `aggregates`, `conventions`) and three test files (`test_uml_rules.py`,
+  `test_uml_conventions.py`, `test_uml_aggregates.py`) import from the new homes.
+- <a id="pd-4"></a>**PD-4 `uml/layout.py` (DEC-6).** Takes `Layout`, `Edges`, `_references`,
+  `_grown`, `_settle`, `_module_names` and `_lay_out` (public as `lay_out`) from `convert.py`,
+  bodies unchanged; imports `modules` and `shared_slots`.
+- <a id="pd-5"></a>**PD-5 One owner per rule (DEC-2).** `uml/packages.py` (pure) holds
+  `chain(package_id, parent_of, name_of)` (today's `modules._chain`, loop guard kept),
+  `is_within(path, base)`, `is_excluded(full, below, excluded)`, `is_converted(path, root,
+  excluded)`, `subtree_root`, and `package_paths` with its helpers `_all_packages`, `_path_below`;
+  it imports `PATH_SEPARATOR` from `modules.py`, which keeps the module names and `reachable`.
+  `qea._package_paths` joins `chain(...)` over its rows; `qea._is_within` and
+  `qea._Reading._is_converted` are deleted, and `_Reading.__init__` and `_check_excluded` call
+  `packages.is_converted` and `packages.is_within`. The reader's and the converter's exclusion
+  tests stay two functions on one `is_within`. `uml/connectors.py` (pure) holds
+  `is_association_class(link) = bool(link.association_class) or link.sub_type ==
+  ASSOCIATION_CLASS` and `wrong_direction(link)` (today's `links._wrong_direction`);
+  `links._refusal` and `aggregates._accepted` call both; `_accepted` stays equal to today for every
+  link the reader writes, and differs only for S2's `association_class` drawing, which `links.py`
+  already refuses. `classes._admit`'s object-type branch stays, documented as the
+  guard for a hand-built model; the reader admits object types (`CONVERTED_TYPES`).
+- <a id="pd-6"></a>**PD-6 `UmlBases` and `Usage` (DEC-4).** `rp_generation.yaml` gains `UmlBases`
+  (`class_uri: rp:UmlBases`; new slots `base_class`, a string, and `mixin_names`, a multivalued
+  string). `mixins.compose` returns it; `classes.build_class` reads it; `Composed` is deleted.
+  `Usage`'s docstring states DEC-4's reason.
+- <a id="pd-7"></a>**PD-7 Indexes (DEC-1).** Each built once, before the loop that reads it; each
+  result keeps today's order, and an index that replaces a `next(...)` scan keeps the first match
+  (built with `setdefault`, in the order of the scan it replaces).
+
+  | Scan today | Index |
+  |---|---|
+  | `_Reach.descendants` over every element per call | `_descendants` per class, computed with `_ancestors`, sorted by name |
+  | `_Reach.applicable` over the compositions per call | `_applicable` per class |
+  | `_Screening.unmarked_parts_of` over the compositions per whole; `fill_inside`'s `pop(0)` | compositions by whole; a `deque`; the filters `part_id in element`, `not in inside` still applied at each read, since `inside` grows |
+  | `check_reach`'s `set(lost)` per loop pass | one set per pass |
+  | `convert._references`' `next(...)` per child | a `by_id` map |
+  | `Layout.members` over every element per module | members by path |
+  | `_write_module`'s note scan of `ctx.paths` per module | first note by `below` |
+  | `xsd_types._enum_named` over every element per attribute | enumerations by label, built once in `convert._usages`, passed to `attribute_usages` and `_typed` |
+  | `qea._realisation`'s object-id set per row | a set built in `_load_objects` |
+  | `t_diagramobjects` selected by `_boundaries` and `_placed` | selected once in `__init__` |
+- <a id="pd-8"></a>**PD-8 Purity (DEC-8).** `test_uml_passes_pure.py` holds `PASS_MODULES` and
+  asserts (a) it equals every `uml/*.py` stem but `qea`, `write`, `cli`, `toolkit`, `__init__`;
+  (b) `.importlinter`'s new `uml-passes-are-pure` contract (`type = forbidden`, forbidding
+  `rdf_persistence_generation.uml.qea`, `.write`, `.cli`) lists exactly them as `source_modules`;
+  (c) by `ast`, none imports `sqlite3`, `os`, `pathlib`, `shutil`, `tempfile`, `io` or calls
+  `open`. A new module of `uml/` then fails (a) until both lists name it.
+- <a id="pd-9"></a>**PD-9 Passes return values (DEC-3).** `context.py` gains `Classified`, a plain
+  slotted class. Each result is stored by `convert.py` on the line after the call:
+
+  | Function (module) | Returns | `convert.py` stores |
+  |---|---|---|
+  | `collect_elements(ctx, model)` (`classes`), helpers and clash checks take the `Classified` | `Classified(elements, left_out, left_out_enums, class_names, tags, tag_values, drawn_toolkit)` | the seven attributes |
+  | `parents(ctx, model)` (`classes`) | `(parent_of, drawn_parents)` | `drawn_parents` |
+  | `name_slots(ctx, generated, toolkit)` (`toolkit_slots`) | `dict[int, dict[str, str]]` | `slot_aliases` |
+  | `abstract_roots(ctx, ranges, parent_of)` (`classes`, was `mark_abstract_roots`) | `dict[int, bool]`: the value assigned today for each class it decides | `is_abstract_root` of those classes only (an undecided one keeps `None`) |
+
+  `Context.resolve`'s `unknown_prefixes` and every `ctx.findings` call stay: they are the run's
+  collector, sorted on output.
+
+## Algorithm / approach
+
+**Example 1, one owner for the path (PD-5).** Packages `Model(1)`, `Lib(2, parent 1)`,
+`a(3, parent 2)`, `b(4, parent 3)`; `--package Lib --exclude-package b`. `chain(4)` = `(Model,
+Lib, a, b)`. The reader joins it to `Model/Lib/a/b`, resolves `Lib` by its tail, and
+`is_converted` drops `b` (`/b/` is in `/Model/Lib/a/b/`). The converter's `package_paths` has
+`root = (Model, Lib)` and gives `b`, when an outside class sits in it, `below = (a, b)`,
+`is_excluded = True`: the class is left out `excluded`. Today's results, from one `chain` and one
+`is_within`.
+
+**Example 2, the return values (PD-9).** Today `_build` calls `collect_elements(ctx, model)`, which
+fills `ctx.elements`, then `parents(ctx, model)`, which reads it. After: `found =
+collect_elements(ctx, model)`, then `ctx` stores `found`'s attributes, then `parent_of, drawn =
+parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order of lines in
+`_build`, and S7 fails if `classes.py` writes `ctx.drawn_parents` again.
+
+### Anti-patterns
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Leave `slots.py` re-exporting the moved names | Update callers and tests (PD-3) | A shim keeps two homes |
+| Make the reader's and the converter's exclusion texts agree | Two functions on one `is_within` (PD-5) | A behaviour change, a no-go |
+| Generate `Usage` or a `NamedTuple` for its order | Keep it, reason in its docstring (DEC-4) | The model guard refuses it; a generated model does not sort as a tuple |
+| Key an index by a value two elements share with a plain `dict[...] = ...` | `setdefault`, in the scan's order (PD-7) | The last match would replace today's first |
+
+## Error matrix
+
+| Failure mode | Detected by | Response | Fallback |
+|---|---|---|---|
+| A move changes an output byte | S1, S2, the six #545 goldens, `test_uml_golden.py` | the builder's task gate fails; fix the move | revert the move |
+| A golden differs between two runs (hash order) | PD-1's second run | the case goes to the lead; its dump sorts that list | drop the case, record why |
+| A new module imports in a cycle | Python at import; `make check-architecture` | follow PD-3's import column | keep the helper in its caller |
+| `association_class` (S2) differs after PD-5 | S2 | stop; `aggregates._accepted` keeps its own test, recorded as a delivery decision | `links.py` alone uses the predicate |
+| `make generate` changes a generated output other than PD-6's | `make check-generated` | stop; the change is not a move | revert |
+| An index changes an order or a match | S2, `test_uml_aggregates*.py` | sort or match as today | drop that index, record it |
+| A module of `uml/` is missing from the purity lists | S5 (a), (b) | add it to both | none |
+| A pass still writes `Context` after stage 3 | S7 | move the write to `convert.py` | none |
+| Another change edited `uml/` before a stage starts | `git log` on the stage's base (task 0.1) | re-record S1, S2 on the new head first | none |
+
+## Risks / Trade-offs
+
+- <a id="risk-1"></a>**RISK-1** (low, medium) another change edits `uml/` meanwhile: fresh `develop` per stage, S1 and S2 recorded there.
+- <a id="risk-2"></a>**RISK-2** (low, low) the unified predicate changes a hand-built model's problems: S2, the error-matrix fallback.
+- <a id="risk-3"></a>**RISK-3** (medium, medium) `make generate` in a shared worktree stops other sessions: `tasks.md`'s preamble.
+- <a id="risk-4"></a>**RISK-4** (low, low) `UmlBases` changes the generation model's files: accepted (DEC-4); the diff holds that class only.
+
+## Test design
+
+| Id | Proves | Where (lane `make test-generator`) |
+|---|---|---|
+| S1 | The reader's output: two files, three readings, two goldens | `tests/generator/unit/test_uml_qea_characterisation.py` |
+| S2 | Six more drawings convert identically (PD-1) | `tests/generator/unit/test_uml_characterisation.py` |
+| S3 | `packages.is_within`, `chain` (a parent loop ends), `is_excluded`, `is_converted`; `connectors.is_association_class`, `wrong_direction`: a positive and a negative case each | `tests/generator/unit/test_uml_packages.py`, `test_uml_connectors.py` |
+| S4 | `has_note`: `None`, `""`, `" \r\n "` are no note; `"x"` is one | `tests/generator/unit/test_uml_definitions.py` |
+| S5 | PD-8's (a), (b), (c); `make check-architecture` runs the contract | `tests/generator/unit/test_uml_passes_pure.py` |
+| S6 | `compose` returns `UmlBases`; a domain parent and two mixins keep their order | `tests/generator/unit/test_uml_toolkit.py` |
+| S7 | Outside `convert.py` and `context.py`, no module of `uml/` has an `Assign`, `AugAssign` or `Delete` whose target is `ctx.<attr>` or a subscript of it, or a call of `setdefault`, `add`, `append`, `update`, `pop`, `extend`, `clear` on `ctx.<attr>`, for `<attr>` other than `findings`; nor assigns `<x>.is_root` or `<x>.is_abstract_root` | `tests/generator/unit/test_uml_context_writes.py` |
+
+**Tests moved or rewritten:** only the imports of `test_uml_rules.py`, `test_uml_conventions.py`,
+`test_uml_aggregates.py` (PD-3) change; same lane, same assertions.
+
+## Open Questions
+
+None. DEC-1 to DEC-10 ([`inputs/qa.md`](inputs/qa.md#questions-decided-for-the-owner)) and the
+`design.md` size gap were accepted by the owner on 2026-11-30
+([`evidence/signoff.md`](evidence/signoff.md)).
