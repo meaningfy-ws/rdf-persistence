@@ -197,6 +197,15 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
   suppresses every schema, so two clean drawings were added to record what the problem drawings
   cannot: `typed_accepted` (the accepted types, ranges and multiplicities) and `module_twins` (two
   sibling packages of one name, the second with a note). Ten goldens, not eight.
+- <a id="d-5"></a>**D-5** The pure split of PD-3 leaves `slots.py` (two functions of rank B) and
+  `toolkit_slots.py` (three of rank B) at module rank B, which `make clean-code` (`xenon
+  --max-modules A`) refuses; the 780-line `slots.py` passed only because its many small functions
+  diluted them. Kept: PD-3's homes and the gate. Changed: "bodies unchanged" is relaxed for
+  `_attribute_usage`, `attribute_usages`, `_member_roles`, `_without_narrowed_parents` and
+  `_use_toolkit_slot`, which give statements, unchanged and in order, to private helpers beside
+  them until each module ranks A. Rejected: relaxing the gate for these modules (it weakens a
+  check for every later change); moving `attribute_usages` elsewhere (against DEC-5). S1, S2 and
+  the existing goldens prove the output unchanged.
 
 ## Open Questions
 
