@@ -19,6 +19,7 @@ imports:
   - rdf_persistence/model/rp_core
   - rdf_persistence/model/rp_access
   - rdf_persistence/model/rp_tenancy
+  - rdf_persistence/model/rp_workflow
   - ../persistence/rp_persistence_services
   - ../access/rp_access_services
   - ../collaboration/rp_collaboration_services
@@ -130,6 +131,37 @@ classes:
       offset:
         required: true
       hidden_count:
+        required: true
+
+  TransitionRequest:
+    title: Transition request
+    description: The body of a move of an aggregate along its workflow.
+    class_uri: rp:TransitionRequest
+    slots:
+      - target_state
+      - comment
+    slot_usage:
+      target_state:
+        required: true
+
+  TransitionPage:
+    title: Transition page
+    description: One page of the recorded moves of an aggregate, oldest first.
+    class_uri: rp:TransitionPage
+    slots:
+      - transitions
+      - total
+      - limit
+      - offset
+    slot_usage:
+      transitions:
+        required: true
+        inlined_as_list: true
+      total:
+        required: true
+      limit:
+        required: true
+      offset:
         required: true
 
   WriteOperation:
@@ -346,6 +378,23 @@ slots:
     description: One result per write, in the order of the operations.
     slot_uri: rp:results
     range: WriteResult
+    multivalued: true
+  target_state:
+    title: Target state
+    description: The name of the state the aggregate moves to.
+    slot_uri: rp:targetState
+    range: string
+    pattern: "^[a-z][a-z0-9_-]*$"
+  comment:
+    title: Comment
+    description: A comment posted with the move; blank is none.
+    slot_uri: rp:comment
+    range: string
+  transitions:
+    title: Transitions
+    description: The recorded moves of the aggregate on this page, oldest first.
+    slot_uri: rp:transitions
+    range: Transition
     multivalued: true
 
 enums:

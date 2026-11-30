@@ -342,3 +342,34 @@ None. DEC-1 to DEC-9 were decided by the owner on 2026-11-30 (DEC-9 changed; DEC
 superseded by the re-scope); DEC-10 (option a) and RISK-1 to RISK-6 were accepted the same day.
 The case of a served parent under no workflow whose subclass names one, raised by the re-scope,
 was decided by the owner the same day: kept as planned (D-2), a No-go of the EPIC with its trigger.
+
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), for the owner's validation at the end.
+
+### D-7
+
+**Frames of the imported activity classes in the API package.** Importing `rp_workflow` into
+`rp_api_entrypoints.yaml` makes `make generate` write one JSON-LD frame per activity class the
+schema now reaches (`Activity`, `Add`, `Assignment`, `PostComment`, `PostReply`, `Remove`,
+`Replace`, `Transition`) into `rdf_persistence/api/entrypoints/generated/` and the toy's services
+package, and their shapes into `shapes.ttl`. The Python module imports `Transition` from
+`rdf_persistence.collaboration.domain.generated` and defines no copy, so D-1's stop condition does
+not fire. The frames follow the generator's existing rule (one frame per activity class in every
+package whose schema reaches it, as `core`, `collaboration`, `files` and `provenance` already
+have); changing that rule is out of this change's scope.
+
+### D-8
+
+**The builders' gate is P-0049's, not `AGENTS.md`'s.** `AGENTS.md` names `make test-changed
+check-quality` as the task gate with a lead seed; rule P-0049 has a builder run only the test files
+it edits (red, then green) and `make lint check-quality` once, with no `make test-changed` and no
+seed. The lead follows P-0049 and runs no `make test-seed` (P-0022: the seed only feeds
+`make test-changed`); `make check-all` before the PR runs every test.
+
+### D-9
+
+**The route checks the stored class in the collaboration's session.** D-2's sketch calls
+`_require_stored(collaboration.session, iri)`; on `develop` the referrers route opens a separate
+`kit.session` for it. Either answers the same; the move uses the collaboration's own session
+(`Collaboration.session`) so the check and the move share one session.

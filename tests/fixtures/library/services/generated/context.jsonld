@@ -1,10 +1,12 @@
 {
    "@context": {
       "xsd": "http://www.w3.org/2001/XMLSchema#",
+      "ADMS": "http://www.w3.org/ns/adms#",
       "ODRL": "http://www.w3.org/ns/odrl/2/",
       "dcterms": "http://purl.org/dc/terms/",
       "lib": "https://example.org/ns/library#",
       "linkml": "https://w3id.org/linkml/",
+      "oa": "http://www.w3.org/ns/oa#",
       "owl": "http://www.w3.org/2002/07/owl#",
       "prov": "http://www.w3.org/ns/prov#",
       "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
@@ -44,13 +46,37 @@
       "active": {
          "@id": "rp:accountActive"
       },
+      "activity": {
+         "@type": "@id",
+         "@id": "prov:activity"
+      },
+      "assignable": {
+         "@id": "rp:assignable"
+      },
+      "assigned_principals": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:assignedPrincipal"
+      },
+      "assigned_to": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:assignedTo"
+      },
       "assignee": {
          "@type": "@id",
          "@id": "ODRL:assignee"
       },
+      "at_time": {
+         "@type": "xsd:dateTime",
+         "@id": "prov:atTime"
+      },
       "blobs": {
          "@container": "@set",
          "@id": "rp:sweptBlob"
+      },
+      "body_value": {
+         "@id": "oa:bodyValue"
       },
       "caller_access": {
          "@type": "@id",
@@ -78,9 +104,25 @@
          "@container": "@set",
          "@id": "checks"
       },
-      "id": {
-         "@id": "rp:resultId"
+      "clears_assignees": {
+         "@id": "rp:clearsAssignees"
       },
+      "comment": {
+         "@id": "rp:comment"
+      },
+      "comment_audience": {
+         "@container": "@set",
+         "@id": "rp:audience"
+      },
+      "comment_references": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "dcterms:references"
+      },
+      "comment_required": {
+         "@id": "rp:commentRequired"
+      },
+      "id": "@id",
       "datatype": {
          "@type": "@id",
          "@id": "rp:conditionDatatype"
@@ -133,6 +175,24 @@
       "email": {
          "@id": "rp:email"
       },
+      "ended_at_time": {
+         "@type": "xsd:dateTime",
+         "@id": "prov:endedAtTime"
+      },
+      "entity": {
+         "@type": "@id",
+         "@id": "rp:entity"
+      },
+      "entity_class": {
+         "@type": "@id",
+         "@id": "rp:entityClass"
+      },
+      "entity_version": {
+         "@id": "rp:entityVersion"
+      },
+      "expected_version": {
+         "@id": "rp:expectedVersion"
+      },
       "absent": {
          "@id": "rp:filterAbsent"
       },
@@ -153,6 +213,22 @@
       "finding_message": {
          "@id": "findingMessage"
       },
+      "from_state": {
+         "@id": "rp:fromStateName"
+      },
+      "from_state_iri": {
+         "@type": "@id",
+         "@id": "rp:fromState"
+      },
+      "generated_at_time": {
+         "@type": "xsd:dateTime",
+         "@id": "prov:generatedAtTime"
+      },
+      "generations": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:generation"
+      },
       "global_roles": {
          "@container": "@set",
          "@id": "rp:globalRole"
@@ -165,6 +241,10 @@
       "graph": {
          "@type": "@id",
          "@id": "rp:graph"
+      },
+      "has_target": {
+         "@type": "@id",
+         "@id": "oa:hasTarget"
       },
       "head_iri": {
          "@type": "@id",
@@ -189,6 +269,14 @@
       "holder": {
          "@type": "@id",
          "@id": "holder"
+      },
+      "initial_state": {
+         "@id": "rp:initialState"
+      },
+      "invalidations": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:invalidation"
       },
       "items": {
          "@type": "@id",
@@ -266,6 +354,14 @@
       },
       "more_count": {
          "@id": "rp:moreCount"
+      },
+      "motivated_by": {
+         "@id": "oa:motivatedBy",
+         "@type": "@vocab",
+         "@context": {
+            "commenting": "http://www.w3.org/ns/oa#commenting",
+            "replying": "http://www.w3.org/ns/oa#replying"
+         }
       },
       "offset": {
          "@id": "rp:offset"
@@ -411,11 +507,20 @@
             "loaded_graph": "https://meaningfy.ws/ns/rdf-persistence#LoadedGraph"
          }
       },
+      "released_principals": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:releasedPrincipal"
+      },
       "removed_blobs": {
          "@id": "rp:removedBlobs"
       },
       "removed_loaded_graphs": {
          "@id": "rp:removedLoadedGraphs"
+      },
+      "replies_to": {
+         "@type": "@id",
+         "@id": "rp:repliesTo"
       },
       "iri": {
          "@type": "@id",
@@ -451,6 +556,10 @@
          "@type": "xsd:dateTime",
          "@id": "rp:startedAt"
       },
+      "started_at_time": {
+         "@type": "xsd:dateTime",
+         "@id": "prov:startedAtTime"
+      },
       "state": {
          "@id": "rp:state",
          "@type": "@vocab",
@@ -459,27 +568,94 @@
             "deleting": "https://meaningfy.ws/ns/rdf-persistence#Deleting"
          }
       },
+      "target_state": {
+         "@id": "rp:targetState"
+      },
       "tenant": {
          "@type": "@id",
          "@id": "rp:tenant"
       },
+      "to_state": {
+         "@id": "rp:toStateName"
+      },
+      "to_state_iri": {
+         "@type": "@id",
+         "@id": "rp:toState"
+      },
       "total": {
          "@id": "rp:total"
+      },
+      "transition_comment": {
+         "@type": "@id",
+         "@id": "rp:transitionComment"
+      },
+      "transition_roles": {
+         "@container": "@set",
+         "@id": "rp:transitionRole"
+      },
+      "transitions": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:transitions"
       },
       "url_segment": {
          "@id": "rp:urlSegment"
       },
+      "used_resource": {
+         "@type": "@id",
+         "@id": "prov:used"
+      },
       "user_name": {
          "@id": "rp:userName"
+      },
+      "was_associated_with": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "prov:wasAssociatedWith"
+      },
+      "was_attributed_to": {
+         "@type": "@id",
+         "@id": "prov:wasAttributedTo"
+      },
+      "was_derived_from": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "prov:wasDerivedFrom"
+      },
+      "was_generated_by": {
+         "@type": "@id",
+         "@id": "prov:wasGeneratedBy"
       },
       "whole_classes": {
          "@type": "@id",
          "@container": "@set",
          "@id": "rp:wholeClass"
       },
+      "workflow_name": {
+         "@id": "rp:workflowName"
+      },
+      "workflow_states": {
+         "@container": "@set",
+         "@id": "rp:workflowState"
+      },
+      "workflow_status": {
+         "@type": "@id",
+         "@id": "ADMS:status"
+      },
+      "workflow_transitions": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:workflowTransition"
+      },
       "@version": 1.1,
       "AccountSummary": {
          "@id": "rp:AccountSummary"
+      },
+      "Activity": {
+         "@id": "prov:Activity"
+      },
+      "Add": {
+         "@id": "rp:Add"
       },
       "AggregateHead": {
          "@id": "rp:AggregateHead"
@@ -493,11 +669,17 @@
       "Any": {
          "@id": "linkml:Any"
       },
+      "Assignment": {
+         "@id": "rp:Assignment"
+      },
       "Authorised": {
          "@id": "rp:Authorised"
       },
       "CallerAccess": {
          "@id": "rp:CallerAccess"
+      },
+      "Comment": {
+         "@id": "oa:Annotation"
       },
       "CommitMarker": {
          "@id": "rp:CommitMarker"
@@ -517,6 +699,9 @@
       "Filter": {
          "@id": "rp:Filter"
       },
+      "Generation": {
+         "@id": "prov:Generation"
+      },
       "Grant": {
          "@id": "ODRL:Permission"
       },
@@ -528,6 +713,9 @@
       },
       "InUseProblem": {
          "@id": "rp:InUseProblem"
+      },
+      "Invalidation": {
+         "@id": "prov:Invalidation"
       },
       "KeyDuplicate": {
          "@id": "rp:KeyDuplicate"
@@ -568,6 +756,12 @@
       "Policy": {
          "@id": "ODRL:Set"
       },
+      "PostComment": {
+         "@id": "rp:PostComment"
+      },
+      "PostReply": {
+         "@id": "rp:PostReply"
+      },
       "Principal": {
          "@id": "prov:Agent"
       },
@@ -580,6 +774,9 @@
       "Prohibition": {
          "@id": "ODRL:Prohibition"
       },
+      "Provenanced": {
+         "@id": "rp:Provenanced"
+      },
       "Referrer": {
          "@id": "rp:Referrer"
       },
@@ -591,6 +788,12 @@
       },
       "RegistryEntry": {
          "@id": "rp:RegistryEntry"
+      },
+      "Remove": {
+         "@id": "rp:Remove"
+      },
+      "Replace": {
+         "@id": "rp:Replace"
       },
       "RoleDefinition": {
          "@id": "rp:RoleDefinition"
@@ -613,8 +816,26 @@
       "Tracked": {
          "@id": "rp:Tracked"
       },
+      "Transition": {
+         "@id": "rp:Transition"
+      },
+      "TransitionPage": {
+         "@id": "rp:TransitionPage"
+      },
+      "TransitionRequest": {
+         "@id": "rp:TransitionRequest"
+      },
+      "UnderWorkflow": {
+         "@id": "rp:UnderWorkflow"
+      },
       "VerifiedCaller": {
          "@id": "rp:VerifiedCaller"
+      },
+      "Workflow": {
+         "@id": "rp:Workflow"
+      },
+      "WorkflowTransition": {
+         "@id": "rp:WorkflowTransition"
       },
       "WriteBatch": {
          "@id": "rp:WriteBatch"

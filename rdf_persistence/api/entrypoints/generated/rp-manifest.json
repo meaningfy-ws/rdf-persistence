@@ -14,8 +14,20 @@
       "sha256": "a119c13eaf725f2e3b51b87cf7b3783aa719a68f4e0e0d56fbf49d4f6420ca21"
     },
     {
+      "path": "rdf_persistence/model/rp_discussion.yaml",
+      "sha256": "1c287d17a3544324c3ed073447ec0f20c732e99f73af4b89c95eb2d002fe3562"
+    },
+    {
+      "path": "rdf_persistence/model/rp_provenance.yaml",
+      "sha256": "c5da20673f40861a40dfaa20653bc98d95b03dd0aefda57a89dea6730b110b9d"
+    },
+    {
       "path": "rdf_persistence/model/rp_tenancy.yaml",
       "sha256": "6083378017ab85339c16be67534888eff77b8f7534115ceae5ef9ac9a2e9126f"
+    },
+    {
+      "path": "rdf_persistence/model/rp_workflow.yaml",
+      "sha256": "f05340c46342136271e79fe836300614c5e4ad6840981eba85b8aea7abe51f8d"
     },
     {
       "path": "rdf_persistence/model/technical/access/rp_access_services.yaml",
@@ -23,7 +35,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",
-      "sha256": "2a139bf84895c6fab7332b0f535c7e690a58f16d322720efb3277f7ed349d094"
+      "sha256": "bf0b1a319ef8649204626909990e6c322a3f8cdf2868e5a1810608c4f13296f0"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
@@ -344,24 +356,56 @@
   ],
   "outputs": [
     {
+      "path": "rdf_persistence/api/entrypoints/generated/Activity.frame.jsonld",
+      "sha256": "217feb3fa74098821fe244fc4710724d8ca2d38b98fb10849047737ca6eefac7"
+    },
+    {
+      "path": "rdf_persistence/api/entrypoints/generated/Add.frame.jsonld",
+      "sha256": "1d607fa57a487089c2bc7eaddc8e42ccfa7db1d46bb14546ad33d7d1e0d0ecac"
+    },
+    {
+      "path": "rdf_persistence/api/entrypoints/generated/Assignment.frame.jsonld",
+      "sha256": "2ffb5cdf8e1dc8e84e949263f726aff74684c4a41dd5e5d68b0c602285d1ffab"
+    },
+    {
+      "path": "rdf_persistence/api/entrypoints/generated/PostComment.frame.jsonld",
+      "sha256": "59f66ec069b6caad5ba739d6cdac142467e8f4a9287b51927c8e35f870fdbef8"
+    },
+    {
+      "path": "rdf_persistence/api/entrypoints/generated/PostReply.frame.jsonld",
+      "sha256": "baf7bd5caf2b40099a69387ed69daf86fe8e28d8be4e1ca869e2235c4207286f"
+    },
+    {
+      "path": "rdf_persistence/api/entrypoints/generated/Remove.frame.jsonld",
+      "sha256": "9f0be40601b5cf509e93bf10eff5c334905062c6c63647b0651d97d8fda124fc"
+    },
+    {
+      "path": "rdf_persistence/api/entrypoints/generated/Replace.frame.jsonld",
+      "sha256": "abf81280ba313c5953ff7ea7461a135d614cd25e6a6dcb1b2b13b6bc25b50222"
+    },
+    {
+      "path": "rdf_persistence/api/entrypoints/generated/Transition.frame.jsonld",
+      "sha256": "7e6cd910919e7dd94f2d381d70d194b9e99730fa266d15111a3144520ed5a6a6"
+    },
+    {
       "path": "rdf_persistence/api/entrypoints/generated/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/context.jsonld",
-      "sha256": "fd6526f6459af1fcee818f1e6e2e2ecec326915f870cab326a5a033ad1ec096d"
+      "sha256": "9b2bdce20b1ed7eb3d79175bc5227326697132430945d792bceaedd0a4e44f4c"
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/openapi-components.json",
-      "sha256": "92adbe79abc2acc3a6a8e6a1664d47bc70244e90f1c9d51ca8f68838a25b148e"
+      "sha256": "0121c477a5e26af8418edf1842b7f2ace42d9ab7b1c04b2da909e52c0f5489d2"
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/rp_api_entrypoints.py",
-      "sha256": "7fc7f253645f26cf1a43411e918f197f9c5ebe7c381743fad52bb275b6a41239"
+      "sha256": "c34d07839c77e2241be4dd8ef06241a6ba5f5050baad792a40e388573a4aca48"
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/shapes.ttl",
-      "sha256": "ef8ed369e2d43cfdddb7ade119710be84559e55b45292a2c68444e0ef8b41124"
+      "sha256": "9e1f1fc363b3593fb659eba78424b652639e8d4bc05fbe42ba6953faff2293ee"
     }
   ]
 }
