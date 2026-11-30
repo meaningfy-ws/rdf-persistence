@@ -137,3 +137,26 @@ None: the converter's requirements in `rp-uml-import` hold unchanged.
 its generated files, `.importlinter`, `tests/generator/unit/test_uml_*.py`,
 `tests/generator/fixtures/uml/characterisation/`, the regenerated `rp-manifest.json` files. No docs page names a converter module. No library code, no
 consumer change, no migration.
+
+## Reconciliation with the shape (2026-11-30)
+
+Delivered in three stages: PR #580 (moves), PR #585 (one owner per rule, `UmlBases`, indexes)
+and PR #589 (passes return values). What Changes, Capabilities (none) and Impact hold as
+delivered, with one addition: Impact also takes `tests/audit/scenario-map.csv` (the rows of the
+new tests) and `rp_generation.yaml`'s generated `shapes.ttl`, `context.jsonld` and
+`rp_generation.py` (the `UmlBases` shape). There are no spec deltas, and `rp-uml-import` holds
+unchanged. Every characterisation golden was recorded before the code it pins moved, and
+`make check-generated` was green at each stage close. The text above "What Changes" is left as
+shaped. Each row below is a place where the delivery differs from the shape, with its decision in
+[design.md](design.md).
+
+| The shape said | What was built | Why | Decision | State |
+|---|---|---|---|---|
+| Eight characterisation goldens (PD-1) | Ten, then two sharpened before stage 2 | A problem drawing suppresses every schema; the stage-1 review found two goldens too weak for stage 2's moves | D-4, D-7 | built (#580, #585) |
+| `slots.py` and `convert.py` move with bodies unchanged | Three functions in stage 1 and two in 2.4 give statements, in order, to private helpers beside them | `make clean-code` refuses a module at Xenon rank B | D-5, D-9 | built (#580, #585) |
+| `aggregates._accepted` calls the one association-class predicate (PD-5) | It calls `wrong_direction` only and keeps its own association-class test | The shared predicate removed a `boundary_owned` problem from a golden, a behaviour change (the error-matrix fallback) | D-8 | built (#585) |
+| The direction rule in two homes (`session-and-converter-structure` D-17's floor) | One home, `connectors.wrong_direction` | The fallback above still let `_accepted` call it | D-8 | built (#585) |
+| Each pass result stored "on the line after the call" (PD-9) | One store per pass in `convert.py`, two of them through small helpers | Xenon and readability of `_build` | D-11 | built (#589) |
+| A pass-signature test binds stage 3 | S7 and the goldens bind it; the signature test pins the older passes | The signature test never listed these four passes | D-11 | built (#589) |
+| GitNexus `detect_changes` before each stage commit | Run at stage 1 (CRITICAL by moved-symbol count only); skipped at stages 2 and 3 | The re-index could not take the graph DB that the session's GitNexus server held | D-6 | open: #590 |
+| Review findings below Critical | Light chores fixed by the lead; the rest listed | The floor (only a Critical is fixed in a stage) | D-7, D-10, D-11 | open: follow-up #590 |

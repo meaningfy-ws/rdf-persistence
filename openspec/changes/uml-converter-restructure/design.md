@@ -245,6 +245,18 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
   docstring still says "where a package sits"). These three are docstring-only and go to stage 3's
   close (3.3) as light chores. S3 (`wrong_direction`'s non-association branch has no row) is
   rejected: every connector golden reaches that branch through `links._refusal`.
+- <a id="d-11"></a>**D-11** The full review on stage 3 (L1, L2, L3 single, L4+L5 one; P-0005) found
+  no Critical. Three items are light chores (`lead-fixed`):
+  - `qea.py` takes `PATH_SEPARATOR` from `modules`, so the reader and `packages` share one
+    separator (L4+L5 W1, DEC-2).
+  - `Classified`'s docstring gives the reason it is hand-written (L3 W1).
+  - `classes.py` and `convert.py` name the current homes (L2 S4, S5), and the duplicate
+    scenario-map row of `test_uml_characterisation.py` is gone (L2 W1).
+
+  PD-9's "on the line after the call" is delivered as one store per pass in `convert.py`: a
+  tuple unpack for `parents` and `name_slots`, and the helpers `_store_classified` and
+  `_store_abstract_roots` (L2 S6). `test_uml_pass_signatures.py` pins the older passes only, so
+  stage 3 is bound by S7 and the goldens (L2 W3). Everything else under the floor is #590.
 
 ## Open Questions
 
