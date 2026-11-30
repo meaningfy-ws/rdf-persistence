@@ -62,7 +62,7 @@ into the stage branch. Two stages, one PR each (DEC-1).
   `make refresh-served-golden`, reading each diff (RISK-8). Accept: the tests pass;
   `make check-generated` clean.
 
-- [ ] 2.1 Registry (PD-4). Services. Unit first, `tests/unit/collaboration/test_write_transformers.py`
+- [x] 2.1 Registry (PD-4). Services. Unit first, `tests/unit/collaboration/test_write_transformers.py`
   on the toy view: a key that is no root or parent, the tenant root `Library`, a service-written
   class (`Scan`) → `ValueError` naming it; a non-callable → `TypeError`; `select` gives a parent's
   rule before the class's; `applies_to` for the class, a parent and a child; `run_write_transformers`

@@ -10,6 +10,7 @@ on every removal of a root through a transaction; they refuse by raising ``Refus
 with the message as its ``detail``.
 """
 
+import copy
 import functools
 import inspect
 import reprlib
@@ -34,7 +35,7 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Contains
-from rdf_persistence.persistence.services.session import GuardContext, Session
+from rdf_persistence.persistence.services.session import GuardContext, Session, Stored
 from rdf_persistence.schema.services.schema_structure import (
     own_classes,
     own_schemas,
@@ -528,6 +529,166 @@ async def run_delete_validators(
             ) from error
         if result is not None:
             raise TypeError(f"delete validator {name} returns None or raises, not {result!r}")
+
+
+# old (None on create), a copy of the plain JSON body, who, reader; returns None, or a mapping of
+# JSON slot names to JSON values (or an awaitable of either)
+WriteTransformer = Callable[
+    [BaseModel | None, dict[str, Any], Principal, AggregateReader],
+    Mapping[str, Any] | None | Awaitable[Mapping[str, Any] | None],
+]
+
+
+def _ignore(iri: str, version: str) -> None:
+    """The ``rely_on`` of a transformer's reader: it relies on nothing, its reads are a snapshot (DEC-6)."""
+
+
+class WriteTransformers:
+    """The write transformers of a service, keyed by class, checked against the schema and the classes
+    written through the generic routes (generic-write-contract PD-4, DEC-9).
+
+    Raises:
+        ValueError: A key is not a class, is a mixin, is a toolkit class, no root derives from it, is
+            the tenant root, or no class in ``written`` is or derives from it; the message names the key.
+        TypeError: A rule is not callable; the message names the key.
+    """
+
+    def __init__(  # noqa: PLR0913 - the signature PD-4 fixes
+        self,
+        view: SchemaView,
+        mapping: Mapping[str, Sequence[WriteTransformer]],
+        folder: Path,
+        *,
+        decode: Decode,
+        written: Iterable[str],
+        tenant_root: str,
+    ) -> None:
+        roots = _checked_roots(view, mapping, folder, "write transformer")
+        _check_served(view, mapping, tuple(written), tenant_root)
+        self._view = view
+        self._mapping = mapping
+        self._decode = decode
+        self._names = {_iri(view, name): name for name in roots}
+        self._class_names = {_iri(view, name): name for name in view.all_classes()}
+        self._lines = {
+            _iri(view, name): frozenset(_iri(view, kin) for kin in _chain(view, name))
+            for name in roots
+        }
+
+    def applies_to(self, cls_name: str) -> bool:
+        """Whether a key is the class, one of its ancestors or one of its descendants."""
+        view = self._view
+        kin = {*view.class_ancestors(cls_name, mixins=False)}
+        kin.update(view.class_descendants(cls_name, mixins=False))
+        return any(key in kin for key in self._mapping)
+
+    def select(self, cls_name: str) -> tuple[WriteTransformer, ...]:
+        """The transformers for ``cls_name``, most general class first; empty when none applies."""
+        return _gather(_chain(self._view, cls_name), self._mapping)
+
+    def reader(self, session: Session) -> AggregateReader:
+        """The reader of one write: a snapshot for ``session``'s caller, relying on nothing (DEC-6)."""
+        context = GuardContext(collected={}, rely_on=_ignore)
+        return _Reader(session, context, self._class_names, self._decode, self.model_class)
+
+    def model_class(self, type_iris: Iterable[str]) -> str | None:
+        """The class name to decode a root typed ``type_iris`` as; None when they name none."""
+        return _model_class(type_iris, self._names, self._lines)
+
+    def decode_stored(self, iri: str, stored: Stored) -> BaseModel:
+        """The stored root as its class, tracking included.
+
+        Raises:
+            RuntimeError: It does not decode; the client cannot fix it.
+        """
+        graph, tracked_in, _ = stored
+        name = self.model_class(str(t) for t in graph.objects(URIRef(iri), RDF.type))
+        try:
+            if name is None:
+                raise ValueError("it has no single root class")
+            return self._decode(name, iri, graph, tracked_in)
+        except ValueError as error:
+            raise RuntimeError(f"the stored {iri} does not decode: {error}") from error
+
+
+def _check_served(
+    view: SchemaView,
+    mapping: Mapping[str, Sequence[WriteTransformer]],
+    written: tuple[str, ...],
+    tenant_root: str,
+) -> None:
+    """Refuse a key that would never run: the tenant root, or a class no written class derives from."""
+    for key in mapping:
+        if key == tenant_root:
+            raise ValueError(
+                f"{key}: the tenant root is not written through the generic aggregate routes"
+            )
+        if not any(key in view.class_ancestors(name) for name in written):
+            raise ValueError(
+                f"{key}: no class written through the generic routes is or derives from it"
+            )
+
+
+async def run_write_transformers(  # noqa: PLR0913 - the signature PD-4 fixes
+    rules: Iterable[WriteTransformer],
+    old: BaseModel | None,
+    body: dict[str, Any],
+    principal: Principal,
+    reader: AggregateReader,
+    *,
+    fields: frozenset[str],
+) -> dict[str, Any]:
+    """Run ``rules`` in order, each on copies of ``old`` and ``body``; answer the body with their slots set.
+
+    A rule returns None or a mapping of JSON slot names to values, set on the body before the next rule
+    (DEC-5). The refusals ``run_aggregate_validators`` passes pass here too; any other error a rule
+    raises, a result that is no mapping, or a key not in ``fields`` is a bug in it (DEC-8):
+    ``RuntimeError`` naming the rule (``TypeError`` for the result), chained to the error.
+    """
+    body = copy.deepcopy(body)
+    for rule in rules:
+        name = getattr(rule, "__qualname__", repr(rule))
+        result = await _call_transformer(rule, old, body, principal, reader)
+        if result is not None:
+            body.update(_checked_result(name, result, fields))
+    return body
+
+
+async def _call_transformer(
+    rule: WriteTransformer,
+    old: BaseModel | None,
+    body: dict[str, Any],
+    principal: Principal,
+    reader: AggregateReader,
+) -> object:
+    name = getattr(rule, "__qualname__", repr(rule))
+    try:
+        result: object = rule(
+            None if old is None else old.model_copy(deep=True),
+            copy.deepcopy(body),
+            principal,
+            reader,
+        )
+        if inspect.isawaitable(result):
+            result = await result
+    except (InvalidBody, ValidationError, StoreUnavailable, DatabaseGone, Conflict, RuleRefusal):
+        raise
+    except Exception as error:
+        raise RuntimeError(
+            f"write transformer {name} raised {type(error).__name__}: {error}"
+        ) from error
+    return result
+
+
+def _checked_result(name: str, result: object, fields: frozenset[str]) -> Mapping[str, Any]:
+    if not isinstance(result, Mapping):
+        raise TypeError(f"write transformer {name} returns a mapping or None, not {result!r}")
+    for key in result:
+        if key not in fields:
+            raise RuntimeError(
+                f"write transformer {name} sets {key!r}, which is not a field a client writes"
+            )
+    return result
 
 
 def _checked_roots(
