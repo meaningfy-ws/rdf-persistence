@@ -238,7 +238,9 @@ class Mapper:
             for value in _listed(getattr(obj, underscore(slot.name))):
                 graph.add((subject, predicate, self._term(slot, value, graph, values=values)))
 
-    def _term(self, slot: SlotDefinition, value: Any, graph: Graph, *, values: bool = False) -> Node:
+    def _term(
+        self, slot: SlotDefinition, value: Any, graph: Graph, *, values: bool = False
+    ) -> Node:
         if self._nests(slot, values):
             return self._write_part(value, graph, values=values)
         if isinstance(value, BaseModel):

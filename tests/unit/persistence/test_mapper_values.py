@@ -18,14 +18,18 @@ OTHER = URIRef("https://example.org/checks/2")
 
 
 def _check(*codes: str, status: LoanStatus = LoanStatus.OVERDUE) -> LoanCheck:
-    return LoanCheck(check_status=status, check_findings=[LoanFinding(finding_code=c) for c in codes])
+    return LoanCheck(
+        check_status=status, check_findings=[LoanFinding(finding_code=c) for c in codes]
+    )
 
 
 def test_a_value_is_written_at_its_root_and_read_back() -> None:
     check = _check("a", "b")
     graph = value_mapper().value_to_graph(check, ROOT)
     findings = list(graph.objects(ROOT, URIRef(LIB + "checkFindings")))
-    assert (ROOT, RDF.type, URIRef(LIB + "LoanCheck")) in graph, "the root is typed with the class IRI"
+    assert (ROOT, RDF.type, URIRef(LIB + "LoanCheck")) in graph, (
+        "the root is typed with the class IRI"
+    )
     assert (ROOT, URIRef(LIB + "checkStatus"), URIRef(LIB + "LoanStatusOverdue")) in graph, (
         "the status is its meaning IRI"
     )
@@ -36,9 +40,13 @@ def test_a_value_is_written_at_its_root_and_read_back() -> None:
 
 def test_two_values_in_one_graph_are_read_one_root_at_a_time() -> None:
     first, second = _check("a"), _check("b", status=LoanStatus.OK)
-    graph = value_mapper().value_to_graph(first, ROOT) + value_mapper().value_to_graph(second, OTHER)
+    graph = value_mapper().value_to_graph(first, ROOT) + value_mapper().value_to_graph(
+        second, OTHER
+    )
     assert value_mapper().value_from_graph(LoanCheck, graph, ROOT) == first, "the first is its own"
-    assert value_mapper().value_from_graph(LoanCheck, graph, OTHER) == second, "the second is its own"
+    assert value_mapper().value_from_graph(LoanCheck, graph, OTHER) == second, (
+        "the second is its own"
+    )
 
 
 @pytest.mark.parametrize("findings", [[], None], ids=["empty", "none"])
@@ -63,7 +71,9 @@ def test_nested_values_come_back_in_a_fixed_order_and_duplicates_stay() -> None:
     assert len(twice.check_findings or []) == 2, "two equal nested values are two blank nodes"
 
 
-@pytest.mark.parametrize("root", [None, BNode(), "https://example.org/checks/1"], ids=["none", "bnode", "str"])
+@pytest.mark.parametrize(
+    "root", [None, BNode(), "https://example.org/checks/1"], ids=["none", "bnode", "str"]
+)
 def test_a_root_that_is_not_an_iri_is_refused(root: object) -> None:
     graph = value_mapper().value_to_graph(_check("a"), ROOT)
     with pytest.raises(TypeError, match="root must be an IRI"):
