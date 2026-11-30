@@ -15,8 +15,11 @@ Every code task: the failing test first; builders run only the test files they e
 - [x] 2.1 S2-W2 a replace of an unknown magazine answers 404 before the body is parsed.
 - [x] 2.2 S2-W3 the batch replace rows assert `results[0].status` and the refused index.
 - [x] 2.3 S2-S1 T8 through a public route: a replace on books opens no extra session.
-- [x] 2.4 F-S21 `_replace_class` hands its read graph to `_stored_model`; a batch plans its
-  replaces' reads in one session (not done: see the report).
+- [x] 2.4 F-S21 `_replace_class` hands its read graph to the transformer, so a family replace with
+  a transformer reads the stored graph as one without (tested).
+- [ ] 2.4b A batch plans its replaces' class reads in one session. Not done: `_plan` opens the
+  transformer's session per operation, so one planning session would nest sessions and hold one
+  across every operation's validation; a design question, left open (#587).
 - [x] 2.5 S1-W6 one `Documents` method chooses the rendered class for the three entrypoint sites.
 - [x] 2.6 S2-S2 `http-api.adoc`: "a JSON body with no `type`".
 

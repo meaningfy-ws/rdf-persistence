@@ -23,7 +23,8 @@ class it is stored as, the most specific class of the route's class and its desc
 stored types: a read, the answer of a create or a replace, a listing item and a collection's member
 SHALL carry that class's `type` and slots. A listing of a class SHALL include the aggregates of its
 descendants. Its filters and sort SHALL take every listable slot of the class, as the class
-declares it, and any other slot listable on a concrete descendant that every concrete class of the
+declares it, unless a concrete class of the family holds it as not listable (internal,
+bookkeeping or an owned part), and any other slot listable on a concrete descendant that every concrete class of the
 family inducing it induces as listable with the same predicate, range and multiplicity; any other
 slot SHALL answer 400 `bad-query`. A filter through references SHALL take these slots on its first
 hop only. An equality or contains filter SHALL never match an aggregate without a value for the
@@ -76,3 +77,8 @@ other route it SHALL be unchanged.
 - **GIVEN** a class whose descendant declares one of the class's own slots with another range
 - **WHEN** its listing is filtered or sorted on that slot
 - **THEN** the filter and the sort apply, typed by the class
+
+#### Scenario: a slot a descendant hides is not filterable
+- **GIVEN** a class whose concrete descendant holds one of the class's own slots as internal
+- **WHEN** its listing is filtered on that slot
+- **THEN** the answer is 400 `bad-query`

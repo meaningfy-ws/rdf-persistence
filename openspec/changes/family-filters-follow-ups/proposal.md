@@ -12,7 +12,7 @@ Appetite: SMALL. One PR, one review pass.
 ## What changes
 
 - **F-W1** (owner, 2026-11-30): a listing takes every listable slot of the route's class, typed by
-  that class, always; a slot only descendants have is kept when every concrete class of the family
+  that class, unless a concrete class of the family hides it (F-W2 stays closed); a slot only descendants have is kept when every concrete class of the family
   inducing it agrees (DEC-7 unchanged for those).
 - **F-S2** the base requirement "Listings are filtered and paged" says the listing's slots, not "the
   type's slots".

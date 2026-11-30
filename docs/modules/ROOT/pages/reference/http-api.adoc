@@ -219,9 +219,11 @@ default is stored.
 Filters, `absent` and `sort` take the slots of the listed class and of its subclasses (its family):
 `GET …/magazines?theme=snow` filters on the `theme` that only a `SpecialIssue` has. On an aggregate
 whose class lacks the slot, an equality or contains filter never matches, `absent` does, and `sort`
-puts it first when ascending. A slot that two classes of the family declare differently (another
-`slot_uri`, range or `multivalued`) is not filterable and answers 400, and the OpenAPI document does
-not list it.
+puts it first when ascending. The class's own slots stay filterable, typed by the class, whatever a
+subclass declares, unless a subclass hides one (internal, bookkeeping or an owned part). A slot only
+subclasses have, which two of them declare differently (another `slot_uri`, range or
+`multivalued`), is not filterable and answers 400, and the OpenAPI document does not list it. A
+filter through references takes the family's slots on its first step only.
 
 The names `limit`, `offset`, `sort` and `absent` are reserved: a slot with one of these names
 cannot be filtered or sorted on, and has no parameter in the OpenAPI document. `?s=` (an empty
