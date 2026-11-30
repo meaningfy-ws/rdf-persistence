@@ -75,7 +75,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
   green on the code before. Acceptance: the same green after; each index of PD-7's table built
   once per pass. Also (`design.md#d-7` W1): `xsd_types._typed`, whose only caller is `slots.py`,
   becomes public (`attribute_range`), since 2.4 changes its signature anyway.
-- [ ] 2.5 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`),
+- [x] 2.5 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`),
   review set, PR.
 
 ## 3. Stage 3: passes return values (one PR)
@@ -95,7 +95,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 ## Roadmap
 
 - [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 2.0 · [x] 2.1 ∥ 2.2 ·
-  [x] 2.3 · [x] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+  [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification
 
