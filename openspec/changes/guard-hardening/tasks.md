@@ -66,20 +66,22 @@ DEC-4 option 1, accepted by the owner. Starts on a fresh branch off `develop` af
   the same day.
 - [x] TODO owner: sign off the scenarios, spec deltas and risks. Done 2026-11-30
   (`evidence/signoff.md`), with the cascade as the second allowed caller of the private `_rely_on`.
-- [ ] TODO lead: comment on #517 with the finding, then close it with the stage-1 PR and T2's
+- [x] TODO lead: comment on #517 with the finding, then close it with the stage-1 PR and T2's
   red-then-green evidence; tick #516's first box. Why: the race the issue describes sits in
   `_unlike_nested`, not in `_require_nested_alike`, which it names (that one is guarded by its
   removes, and is relied on too by the owner's choice, DEC-2); a reader of #517 must not be misled.
-- [ ] TODO lead: leave #516 open for its other items (No-gos). Why: DEC-1 takes only its first item.
+  Done 2026-11-30: commented, closed after #566; #516's first box ticked.
+- [x] TODO lead: leave #516 open for its other items (No-gos). Why: DEC-1 takes only its first item.
+  Done: #516 stays open.
 - [ ] TODO lead, after stage 2: close #533 naming option 1 (fail closed). Why: the issue offered
   three options; its record should say which the owner took.
 
 ## Roadmap
 
-- [ ] 1.1 ∥ 1.2 · [ ] 1.3 · [ ] review (SMALL: one pass) ∥ checker · [ ] fix to the floor ·
-  [ ] `make check-all`, `make test-containers` (T4) · [ ] PR stage 1
-- [x] DEC-4 confirmed · [ ] 2.1 · [ ] 2.2 · [ ] review ∥ checker · [ ] `make check-all` ·
-  [ ] PR stage 2
+- [x] 1.1 ∥ 1.2 · [x] 1.3 · [x] review (L2+L3, one pass) ∥ checker · [x] fix to the floor ·
+  [x] `make check-all`, `make test-containers` (T4) · [x] PR stage 1 (#566, #569)
+- [x] DEC-4 confirmed · [x] 2.1 · [x] 2.2 · [x] full review of the epic (D-10) ∥ checker ·
+  [x] fix to the floor (FR-1..FR-3) · [ ] `make check-all`, `make test-containers` · [ ] PR stage 2
 
 ## Verification
 

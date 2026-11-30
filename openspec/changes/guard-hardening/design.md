@@ -215,7 +215,11 @@ result: stage=1+2 role=reviewer lens=L1 findings=4 accepted=1
 result: stage=1+2 role=reviewer lens=L2 findings=7 accepted=2
 result: stage=1+2 role=reviewer lens=L3 findings=5 accepted=0
 result: stage=1+2 role=reviewer lens=L4+L5 findings=6 accepted=0
+result: stage=2 role=checker verdict=pass findings=1 accepted=1
 ```
+
+The checker's one finding (the Roadmap line of `tasks.md` behind the ticked tasks) was a lead
+light chore.
 
 #### D-10
 

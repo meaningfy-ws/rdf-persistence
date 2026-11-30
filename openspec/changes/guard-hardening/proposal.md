@@ -141,3 +141,23 @@ None.
 `architecture/data-flows.adoc`, `howto/reference-collections.adoc`; `CHANGELOG.md`. No model
 change, no `make generate` (no file under an `rp-manifest.json` `inputs` is edited: the code only
 imports `schema_structure`), no adapter change.
+
+## Delivered
+
+Reconciled by the lead on 2026-11-30 (P-0004), against the code merged.
+
+| Shaped | Delivered | PR |
+|---|---|---|
+| #517: the nesting save relies on its nested reads (DEC-2, D-1) | As shaped; T1, T2 (red first), T4 on Fuseki | #566 |
+| #517: the cascade relies on its nested reads (DEC-2, D-2) | As shaped, the cascade a second caller of the private `_rely_on`; T3 a pin. The full review found that the new `get_graph` read made a nested collection gone mid-cascade a `NotFound`; it is skipped, as any member already gone (D-10 FR-1) | #566, STAGE2_PR |
+| #516 item 1: the cascade refuses service-written members itself (DEC-3, D-3) | As shaped, with one difference: the check runs after the member-class check too, not only after `max_roots` and `_require_deletable`, so an invalid store still answers `StoredDataInvalid` (D-7). T5, T6 (red first) | #566 |
+| #533: a hand-built context fails closed (DEC-4 option 1, D-4) | As shaped; T7 (red first), the spec's positive scenario mapped (D-10 FR-3) | STAGE2_PR |
+| Docs, CHANGELOG, scenario map (D-5) | As shaped, plus the refusal order of D-7 in the how-to and the CHANGELOG | #566, #569, STAGE2_PR |
+| Stage 2 after stage 1 merges (DEC-5) | Built in parallel on its own branch while stage 1 was reviewed (D-8); merged after it | STAGE2_PR |
+| Merge on green CI (the method) | Merged on the local gates at the owner's request (D-9) | all |
+
+What Changes, Capabilities and Impact above hold as delivered; the spec deltas are true of the
+code. Not delivered, and why: nothing the shape promised. Left under the floor and recorded in
+`design.md` (*Stage 1 challenge*, *Full review*): eight older gaps of
+`howto/reference-collections.adoc`, the untested error-matrix row "class changes back, newer
+version", and the review's Warnings and Suggestions below Critical.
