@@ -1,7 +1,9 @@
 # Design: tooling-and-changelog-hygiene
 
 > Derives from: EPIC `tooling-and-changelog-hygiene` (`proposal.md`; issues #584, #602). DEC-1 to
-> DEC-9 are cited, not restated (`inputs/qa.md` holds their evidence). Planning decisions are D-n,
+> DEC-9 are cited, not restated (`inputs/qa.md` holds their evidence). **Decided by the owner on
+> 2026-12-01**: all as recommended except DEC-2, local only (no CI step), which differs from the
+> recommendation. Planning decisions are D-n,
 > each a heading (`design.md#d-1`, …).
 
 ## Context
@@ -55,7 +57,7 @@ Every item is still open on `origin/develop` (each checked in the file named).
 | 18 | 23 capability-level rows | DEC-5, task 1.8 |
 | 19 | rp-testkit / rp-developer-checks overlap | DEC-6, task 1.8 |
 | 20 | the 404 test against its scenario | DEC-7, spec delta |
-| 21 | CI runs `check-map` (comment) | DEC-2, [D-4](#d-4) |
+| 21 | CI runs `check-map` (comment) | DEC-2: **no** (the owner), stays local |
 | 22 | `make lint` misses formatting (comment) | DEC-3, [D-4](#d-4) |
 
 ## Decisions
@@ -90,10 +92,9 @@ The map is read and validated (`read_map`, and the checked columns under `--chec
 
 ### D-4
 
-**Makefile and CI.** `check-map` moves to *Validation — non-mutating*, after `check-quality`;
+**Makefile.** `check-map` moves to *Validation — non-mutating*, after `check-quality`;
 `refresh-map` stays. `lint` runs `ruff format --check $(PYTHON_PATHS)` then `ruff check` (DEC-3).
-`ci.yaml` job `spec-docs-generation` gains a step `make check-map` after `make check-generation`
-(DEC-2); the job list is unchanged.
+`ci.yaml` is not touched: `check-map` runs only in `make check-all` (DEC-2).
 
 ### D-5
 
@@ -159,12 +160,12 @@ section for 0.23.0: rename [Unreleased] to [0.23.0] - <date> (develop/index.adoc
 | A scenario of another requirement | `_unknown_names` (T2) | exit 5, named |
 | A requirement a merged PLAN's delta REMOVES | stays known (D-2) | `develop` stays green; the delivery re-maps |
 | The cut PR merged, the release PR not yet (`T` > `V`) | `check_changelog` (T6) | passes: `[V]` and `[T]` both present |
-| `check-map` fails in CI only (an environment difference) | the PR's `spec-docs-generation` job | the lead fixes the cause; never removes the step |
+| A stage merges with a stale map (its lead skipped `make check-all`) | the next lead's `make check-all` | that lead re-maps the rows; accepted risk (DEC-2) |
 | `--allow-unmapped` alone, `--moved` with `--check` | `parser.error` (T3) | exit 2, usage; nothing collected |
 | A malformed map | `read_map` before `_collect` (T3) | exit 4; nothing collected |
 | A titled link, a target with `(…)` | `spec_links` (T5) | checked; fixer keeps the title |
 | `VERSION` without its section, a repeated heading, a missing foot link | `check_changelog` (T6) | `check-docs` fails, naming it |
-| An existing row fails a new rule on first run | task 1.4's `make check-map` | re-judged in this change |
+| An existing row fails a new rule on first run | task 1.6's `make check-map` | re-judged in this change |
 | Another PR adds an *Unreleased* line during the clean-up | rebase (RISK-1) | the line stays in *Unreleased* |
 
 ## Risks / Trade-offs
@@ -178,8 +179,10 @@ section for 0.23.0: rename [Unreleased] to [0.23.0] - <date> (develop/index.adoc
   it keeps both sides' rows, then `make check-map` exits 0.
 - **RISK-2** After a release, `check-docs` fails every PR until someone cuts the section. Likely,
   small; *accept*: that is the forcing the cut lacked (DEC-1).
-- **RISK-3** The per-requirement scenario rule or D-1 fails existing rows. Medium; task 1.4 runs the
+- **RISK-3** The per-requirement scenario rule or D-1 fails existing rows. Medium; task 1.6 runs the
   check and re-judges each row it names.
+- **RISK-5** A stage merges with a stale map because its lead skipped `make check-all` (CI does
+  not run `check-map`, DEC-2). Low; *accepted by the owner*; the next `make check-all` names it.
 - **RISK-4** The owner does not answer DEC-4 before the PR. *Mitigate:* the sample is prepared in
   `evidence/owner-sample.md`; the PR merges without it, #584 stays open on that item only.
 
@@ -195,7 +198,6 @@ Tier unit; test-first; no test moves.
 | T4 | #584 item 7: `EXIT_MAP_UNSOUND` among the distinct codes; `--check` on a malformed map exits 4; a map without `evidence` exits 4 | same |
 | T5 | D-5: `[a](gone.md "t")` and `[a](a(b).md)` broken are reported; resolving ones pass; the fixer rewrites the target and keeps the title | `tests/unit/tooling/test_check_docs.py` |
 | T6 | D-6: a sound CHANGELOG passes, also with a cut section above `V`; no `[V]` section, no release link, a repeated `### Added` (in *Unreleased* too), no `[V]` link, an `[Unreleased]` link not from the topmost section each fail, naming it | same |
-| T7 | DEC-2: the `spec-docs-generation` job runs `make check-map` | `tests/unit/tooling/test_lanes.py` |
 | T8 | DEC-7: the 404 body has no `detail`; green on arrival (a pin), its failure shown by a mutation (404 added to `_EXPLAINED`: red), reverted | `tests/unit/api/test_dependent_routes.py` |
 
 Every new test gets its row in `tests/audit/scenario-map.csv`.

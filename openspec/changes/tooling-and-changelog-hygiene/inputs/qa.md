@@ -92,4 +92,11 @@ nothing, which DEC-9 exists to prevent. → DEC-9.
 
 ## The owner's answers
 
-Pending. Until answered, the PLAN follows the recommendations.
+Given on 2026-12-01, through the coordinator:
+
+- **DEC-1: a**, as recommended: keep the hand-written CHANGELOG and enforce the cut.
+- **DEC-2: c, differs from the recommendation (a).** `check-map` stays local only (`make
+  check-all`); no CI step. RISK-1 of delivery-tooling-fixes (a stage merges with a bad map because
+  its lead skipped `make check-all`) stays accepted.
+- **DEC-3 to DEC-8: as recommended**, including the owner's 20-row sample (DEC-4).
+- **DEC-9: a**, as recommended: each of the 19 rows is re-judged.

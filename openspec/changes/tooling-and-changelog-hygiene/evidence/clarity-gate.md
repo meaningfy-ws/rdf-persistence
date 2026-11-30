@@ -38,3 +38,7 @@ Attack (planner, inline: SMALL appetite), before run 1. Each counterexample went
   disambiguation 9 (11 error rows, 4 anti-patterns, 1 worked example; the option combinations of
   D-3 exhaustive for the two modes); reference clarity 9 (`design.md#d-n` or the ledger on every
   task; code lines anchored at `f3f2819b3`). Known gap, not re-gated (R-0005): the byte budget.
+
+Owner's decisions recorded 2026-12-01 (`inputs/qa.md`): all as recommended except DEC-2 (local
+only); the CI step, T7, its spec requirement and its error row removed, RISK-5 added. Not
+re-gated, at the owner's instruction.

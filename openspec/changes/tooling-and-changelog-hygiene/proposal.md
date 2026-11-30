@@ -30,7 +30,7 @@ no GitHub release note, so the file is the only place a consumer reads them.
   row's evidence starts with one of DEC-9's four reasons (19 earlier rows re-judged, DEC-9); spec
   names per requirement (`SpecNames`); a flag
   combination that would be ignored refused before the collection; a one-line pass;
-  `check-map` beside `check-quality` in the Makefile; the PR gate runs it (DEC-2).
+  `check-map` beside `check-quality` in the Makefile; it stays local, no CI step (DEC-2).
 - **Spec links** (D-5): one walker and one broken-link test shared by the check and the fixer;
   titled links and targets with parentheses parsed; the mermaid flag a constant.
 - **Narrow check covers formatting** (DEC-3): `make lint` runs `ruff format --check`.
@@ -48,13 +48,15 @@ Outcome: `make check-map` and `make check-docs` pass on the PR's head with every
 
 ## Key decisions
 
-Recommended by the planner (`inputs/qa.md`, round 1), pending the owner; the PLAN follows them.
+Recommended by the planner (`inputs/qa.md`, round 1); decided by the owner on 2026-12-01, all as
+recommended except DEC-2 (`inputs/qa.md`, *The owner's answers*).
 
 - **DEC-1**: The hand-written CHANGELOG stays; the cut is enforced by a check — the step exists and
   worked to 0.18.0; 7 of 12 breaking notes are in no release note; rejected: release-please writes
   it (loses them, duplicates subjects), no file (loses them).
-- **DEC-2**: The PR gate runs `make check-map` in the `spec-docs-generation` job — parallel epics;
-  rejected: nightly (after the merge), local only.
+- **DEC-2**: `make check-map` stays local only (`make check-all`), no CI step — **the owner's
+  choice, differs from the recommendation** (a step in the `spec-docs-generation` job, for parallel
+  epics); rejected: that CI step, nightly. RISK-1 of delivery-tooling-fixes stays accepted.
 - **DEC-3**: `make lint` runs the format check — one target briefs already name; rejected: a brief
   line, nothing.
 - **DEC-4**: The owner judges 10 seeded rows each of chunks B and C — B passed on a boundary the
@@ -94,8 +96,7 @@ Recommended by the planner (`inputs/qa.md`, round 1), pending the owner; the PLA
 
 - `tests/audit/refresh_map.py`, `tests/unit/tooling/test_refresh_map.py`: D-1 to D-4.
 - `docs/tools/check_docs.py`, `tests/unit/tooling/test_check_docs.py`: D-5, D-6's check.
-- `Makefile`: `check-map` moved, `lint` with the format check. `.github/workflows/ci.yaml`: one step;
-  `tests/unit/tooling/test_lanes.py`: its pin.
+- `Makefile`: `check-map` moved, `lint` with the format check.
 - `tests/unit/persistence/test_mapper_values.py`: one trim. `tests/unit/api/test_dependent_routes.py`:
   one assertion (DEC-7). `tests/audit/scenario-map.csv`: rows.
 - `CHANGELOG.md`; `docs/modules/ROOT/pages/develop/index.adoc` (*Cutting a release*, `check-map`).
@@ -108,8 +109,8 @@ Recommended by the planner (`inputs/qa.md`, round 1), pending the owner; the PLA
 
 ### Modified Capabilities
 
-- `rp-developer-checks`: the map check's names and option rules; titled spec links; the PR gate runs
-  `check-map`; a new requirement, the CHANGELOG has a section for the released version.
+- `rp-developer-checks`: the map check's names and option rules; titled spec links; a new
+  requirement, the CHANGELOG has a section for the released version.
 - `rp-service-api`: the dependent-part 404 names nothing (wording; no behaviour change).
 
 ## Impact

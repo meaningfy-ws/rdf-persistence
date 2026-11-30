@@ -5,7 +5,7 @@ the test first, red for the reason it names, in the unit tier; narrow checks
 `uv run pytest <the edited test file>` and `make lint`; task gate `make test-changed check-quality`,
 in the background; commit body `Refs: tooling-and-changelog-hygiene <task> <DEC-n or D-n>`.
 Builders never commit. No file of this change is an input of an `rp-manifest.json` (checked:
-`tests/audit/`, `docs/tools/`, `Makefile`, `.github/`), so no `make generate`.
+`tests/audit/`, `docs/tools/`, `Makefile`), so no `make generate`.
 
 **Guards for builders** (from `AGENTS.md`, word for word): never run by hand `make test-fast` (it
 runs only as `make test-changed`'s fallback), `make test`, `make check-all`, `make test-seed` or
@@ -38,11 +38,10 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   after 1.2. Success: T6 red (no `check_changelog`), green after on fixtures in `tmp_path`. On the
   real tree `make check-docs` now fails, naming the missing `[0.22.0]` section: expected until
   1.5, quoted in the report as the check's proof on real data.
-- [ ] 1.4 **Makefile and CI** — [D-4](design.md#d-4), DEC-2, DEC-3; T7 first in
-  `tests/unit/tooling/test_lanes.py` (red), then `Makefile` and `.github/workflows/ci.yaml`.
-  Success: T7 green; `test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only` green
-  unchanged; `make lint` on a file with a formatting fault (made in `temp/`, then removed) fails,
-  on the clean tree passes. Accept: `make help` lists `check-map` under the validation targets.
+- [ ] 1.4 **Makefile** — [D-4](design.md#d-4), DEC-3; `Makefile` only (no CI step: DEC-2, the
+  owner's choice). Success: `make lint` on a file with a formatting fault (made in `temp/`, then
+  removed) fails, on the clean tree passes; `git diff .github` empty. Accept: `make help` lists
+  `check-map` under the validation targets.
 - [ ] 1.5 **lead: the CHANGELOG** — [D-6](design.md#d-6) (*Clean-up*, *Procedure*), DEC-1, DEC-8,
   after 1.3. First re-check each row of `evidence/changelog-attribution.md` against
   `gh release view vX.Y.Z` (a change is recorded there). Then `CHANGELOG.md`: sections 0.22.0,
@@ -96,9 +95,10 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
 
 Each is a todo: what is to be done, and why (R-0012).
 
-- [ ] **Owner decides DEC-1 to DEC-9** (`inputs/qa.md`). Why: the planner recommended without the
-  owner; the PLAN follows the recommendations until answered.
-- [ ] **Owner confirms RISK-1 to RISK-4**. Why: RISK-2 accepts that a skipped cut blocks every PR.
+- [x] **Owner decides DEC-1 to DEC-9**: decided 2026-12-01, all as recommended except DEC-2 (local
+  only, no CI step; differs from the recommendation) (`inputs/qa.md`, *The owner's answers*).
+- [ ] **Owner confirms RISK-1 to RISK-5**. Why: RISK-2 accepts that a skipped cut blocks every PR;
+  RISK-5 follows from DEC-2.
 - [ ] **Owner judges the 20 rows of DEC-4** (`evidence/owner-sample.md`). Why: chunks B and C
   passed on rule-tuned samples.
 - [ ] **Owner approves the spec-grooming issue** (task 1.8). Why: DEC-5 and DEC-6 hand the grooming
@@ -112,7 +112,7 @@ Each is a todo: what is to be done, and why (R-0012).
 
 ## Verification
 
-T1 to T8 green, their red runs and the mutation of 1.1 recorded; `make check-map` exits 0 with the
+T1 to T6 and T8 green, their red runs and the mutation of 1.1 recorded; `make check-map` exits 0 with the
 pass line; `make check-docs` passes with the CHANGELOG check on; the CHANGELOG diff is moves only
 (task 1.5); `make check-all` green; `openspec validate tooling-and-changelog-hygiene --strict`
 passes.
