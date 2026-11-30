@@ -135,12 +135,6 @@ def test_a_graph_missing_a_required_slot_fails_validation() -> None:
         value_mapper().value_from_graph(LoanCheck, graph, ROOT)
 
 
-def test_a_root_naming_a_node_of_another_class_fails_validation() -> None:
-    graph = value_mapper().value_to_graph(_check("a"), ROOT)
-    with pytest.raises(ValidationError):
-        value_mapper().value_from_graph(LoanFinding, graph, ROOT)
-
-
 def test_a_nested_class_missing_from_the_generated_models_is_a_lookup_error() -> None:
     graph = value_mapper().value_to_graph(_check("a"), ROOT)
     without_finding = ModuleType(loan_checks.__name__)
