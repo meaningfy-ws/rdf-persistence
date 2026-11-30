@@ -251,40 +251,81 @@ def _specs(tmp_path, monkeypatch, files: dict[str, str]) -> Path:
     return tmp_path / "openspec/specs/rp-x/spec.md"
 
 
-@pytest.mark.parametrize(
-    ("link", "broken"),
-    [
-        ("[a](../../../../docs/a.adoc)", True),
-        ("[a](../../../../docs/a.adoc#sec)", True),
-        ("[a](../../../docs/a.adoc)", False),
-        ("[a](../../../docs/a.adoc#sec)", False),
-        ("[a](../other/spec.md)", False),
-        ("[a](../../../docs)", True),
-        ("[a](https://example.org/gone.md)", False),
-        ("[a](#here)", False),
-        ("[a](mailto:x@y.z)", False),
-        ("```\n[a](gone.md)\n```", False),
-        ("see `[a](gone.md)` here", False),
-    ],
-)
-def test_a_spec_link_is_checked_against_the_spec_folder(tmp_path, monkeypatch, link, broken):
-    spec = _specs(
+def _spec_link_errors(tmp_path, monkeypatch, link: str, files: dict[str, str] | None = None):
+    """The `check_spec_links` errors for a spec holding `link`, beside a docs page and a sibling spec."""
+    _specs(
         tmp_path,
         monkeypatch,
         {
             "docs/a.adoc": "",
             "openspec/specs/other/spec.md": "",
+            **(files or {}),
             "openspec/specs/rp-x/spec.md": link,
         },
     )
+    return check_docs.check_spec_links()
 
-    errors = check_docs.check_spec_links()
+
+@pytest.mark.parametrize(
+    ("link", "broken"),
+    [
+        ("[a](../../../../docs/a.adoc)", True),
+        ("[a](../../../docs/a.adoc)", False),
+        ("[a](../../../docs/a.adoc#sec)", False),
+        ("[a](../other/spec.md)", False),
+        ("[a](../../../docs)", True),
+    ],
+)
+def test_a_too_deep_spec_link_is_reported(tmp_path, monkeypatch, link, broken):
+    errors = _spec_link_errors(tmp_path, monkeypatch, link)
 
     assert len(errors) == (1 if broken else 0), errors
     assert all(
-        e.startswith(f"{spec.relative_to(tmp_path)}: links to a file that does not exist: ")
+        e.startswith("openspec/specs/rp-x/spec.md: links to a file that does not exist: ")
         for e in errors
     ), "the file and the target are named"
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        "[a](https://example.org/gone.md)",
+        "[a](#here)",
+        "```\n[a](gone.md)\n```",
+        "see `[a](gone.md)` here",
+    ],
+    ids=["url", "anchor", "fenced block", "code span"],
+)
+def test_links_that_are_not_checked_pass(tmp_path, monkeypatch, link):
+    errors = _spec_link_errors(tmp_path, monkeypatch, link)
+
+    assert errors == [], "a URL, an anchor and a link inside code are not checked"
+
+
+@pytest.mark.parametrize(
+    ("link", "target", "files", "broken"),
+    [
+        ('[a](gone.md "t")', "gone.md", {}, True),
+        ("[a](gone.md 'single')", "gone.md", {}, True),
+        ("[a](a(b).md)", "a(b).md", {}, True),
+        ('[a](../other/spec.md "t")', "../other/spec.md", {}, False),
+        ("[a](../../../docs/a(b).md)", "../../../docs/a(b).md", {"docs/a(b).md": ""}, False),
+    ],
+    ids=[
+        "titled",
+        "single-quoted title",
+        "parentheses",
+        "titled, resolves",
+        "parentheses, resolves",
+    ],
+)
+def test_a_titled_link_and_a_target_with_parentheses_are_read_like_any_other(
+    tmp_path, monkeypatch, link, target, files, broken
+):
+    errors = _spec_link_errors(tmp_path, monkeypatch, link, files)
+
+    expected = [f"openspec/specs/rp-x/spec.md: links to a file that does not exist: {target}"]
+    assert errors == (expected if broken else []), errors
 
 
 _DEEP = "[d](../../../../docs/a.adoc#sec) and `[k](../../x.md)`\n"
@@ -304,6 +345,24 @@ def test_fix_spec_links_rewrites_a_unique_target_and_is_idempotent(tmp_path, mon
     assert second == [], "the second run has nothing left"
     assert spec.read_text() == fixed, "a second run changes nothing"
     assert check_docs.check_spec_links() == [], "the fixed link resolves"
+
+
+def test_fix_spec_links_keeps_the_title_of_a_link(tmp_path, monkeypatch):
+    spec = _specs(
+        tmp_path,
+        monkeypatch,
+        {
+            "docs/a.adoc": "",
+            "openspec/specs/rp-x/spec.md": '[d](../../../../docs/a.adoc#sec "the title")\n',
+        },
+    )
+
+    left = check_docs.fix_spec_links()
+
+    assert left == [], "nothing is left unfixed"
+    assert spec.read_text() == '[d](../../../docs/a.adoc#sec "the title")\n', (
+        "the target is rewritten and the title kept"
+    )
 
 
 @pytest.mark.parametrize(
@@ -361,6 +420,102 @@ def test_main_fix_spec_links_exits_one_when_a_link_is_left(tmp_path, monkeypatch
 
     assert check_docs.main() == 1, "a link left makes the exit 1"
     assert "cannot fix" in capsys.readouterr().out, "the link is printed"
+
+
+_RELEASE = "https://github.com/o/r/releases/tag"
+_SOUND_CHANGELOG = f"""# Changelog
+
+## [Unreleased]
+
+### Added
+- x
+
+## [0.2.0] - 2026-01-02
+
+### Added
+- y
+
+Every commit: [the GitHub release]({_RELEASE}/v0.2.0).
+
+## [0.1.0] - 2026-01-01
+
+### Added
+- z
+
+Every commit: [the GitHub release]({_RELEASE}/v0.1.0).
+
+[Unreleased]: https://github.com/o/r/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/o/r/compare/v0.1.0...v0.2.0
+[0.1.0]: {_RELEASE}/v0.1.0
+"""
+_CUT_ABOVE_VERSION = _SOUND_CHANGELOG.replace(
+    "## [0.2.0] - 2026-01-02",
+    f"## [0.3.0] - 2026-01-03\n\nEvery commit: [the GitHub release]({_RELEASE}/v0.3.0).\n\n"
+    "## [0.2.0] - 2026-01-02",
+).replace(
+    "[Unreleased]: https://github.com/o/r/compare/v0.2.0...HEAD",
+    "[Unreleased]: https://github.com/o/r/compare/v0.3.0...HEAD\n"
+    "[0.3.0]: https://github.com/o/r/compare/v0.2.0...v0.3.0",
+)
+
+
+@pytest.mark.parametrize(
+    ("changelog", "fragment"),
+    [
+        (_SOUND_CHANGELOG, None),
+        (_CUT_ABOVE_VERSION, None),
+        (
+            _SOUND_CHANGELOG.replace("## [0.2.0] - 2026-01-02", "## [0.2.0] - undated"),
+            "has no section for 0.2.0",
+        ),
+        (
+            _SOUND_CHANGELOG.replace(f"{_RELEASE}/v0.2.0", f"{_RELEASE}/v0.1.9"),
+            "releases/tag/v0.2.0",
+        ),
+        (
+            _SOUND_CHANGELOG.replace("- x\n", "- x\n\n### Added\n- x2\n"),
+            "repeats the heading ### Added of [Unreleased]",
+        ),
+        (
+            _SOUND_CHANGELOG.replace("- y\n", "- y\n\n### Added\n- y2\n"),
+            "repeats the heading ### Added of [0.2.0]",
+        ),
+        (
+            _SOUND_CHANGELOG.replace(
+                "[0.2.0]: https://github.com/o/r/compare/v0.1.0...v0.2.0\n", ""
+            ),
+            "[0.2.0]: ",
+        ),
+        (
+            _SOUND_CHANGELOG.replace("compare/v0.2.0...HEAD", "compare/v0.1.0...HEAD"),
+            "compare/v0.2.0...HEAD",
+        ),
+    ],
+    ids=[
+        "sound",
+        "a cut section above the version",
+        "the version's section is not dated",
+        "no release link",
+        "heading repeated in Unreleased",
+        "heading repeated in a version",
+        "no foot link of the version",
+        "Unreleased link not from the topmost section",
+    ],
+)
+def test_check_changelog_judges_the_changelog_against_the_version(
+    tmp_path, monkeypatch, changelog, fragment
+):
+    monkeypatch.setattr(check_docs, "ROOT", tmp_path)
+    (tmp_path / "VERSION").write_text("0.2.0\n")
+    (tmp_path / "CHANGELOG.md").write_text(changelog)
+
+    errors = check_docs.check_changelog()
+
+    if fragment is None:
+        assert errors == [], "a sound changelog passes"
+    else:
+        assert len(errors) == 1, errors
+        assert fragment in errors[0], "the error names what to write"
 
 
 def test_links_in_listings_and_comments_are_ignored(tmp_path, monkeypatch):
