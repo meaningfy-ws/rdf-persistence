@@ -120,7 +120,7 @@ into the stage branch. Two stages, one PR each (DEC-1).
   without `label` under the example transformer, once as JSON and once as JSON-LD, is stored with the
   derived label, and the two books' graphs are equal up to their IRIs. Accept: `make test-containers`
   passes it.
-- [ ] 2.7 Features, after 2.4b and 2.5: copy `features/write_transformers.feature` and
+- [x] 2.7 Features, after 2.4b and 2.5: copy `features/write_transformers.feature` and
   `features/batch_json_ld.feature` verbatim to `tests/feature/`, steps in
   `tests/feature/test_write_transformers.py` and `tests/feature/test_batch_json_ld.py`. Accept: every
   scenario passes.
