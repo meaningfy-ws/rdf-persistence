@@ -44,9 +44,9 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 (disjoint files). Wave B: 1.4. Wave C: 1.5.
 
 ## Roadmap
 
-- [x] owner confirms DEC-1 to DEC-6 · [x] 1.1 ∥ 1.2 ∥ 1.3 · [x] 1.4 · [x] 1.5 · [ ] review (SMALL:
-  one pass) ∥ checker · [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] the issue todos
-  below
+- [x] owner confirms DEC-1 to DEC-6 · [x] 1.1 ∥ 1.2 ∥ 1.3 · [x] 1.4 · [x] 1.5 · [x] review (SMALL:
+  one pass) ∥ checker · [x] fix to the floor · [x] `make check-all` · [x] PR · [x] the issue todos
+  below (the comments; the consumer trace waits for a release)
 
 ## Open issues
 
@@ -55,15 +55,15 @@ Each is a todo: what is to be done, and why.
 - [x] **Owner confirms DEC-1 to DEC-6**, before the first brief: accepted by the owner on
   2026-11-29, as recommended. Why: the planner chose them without the owner; DEC-1 and DEC-2 set
   how a job proves its principal, a trust decision only the owner takes.
-- [ ] **#527**: when the PR merges, comment that its first acceptance is restated by DEC-4 (a
+- [x] **#527** (commented when PR #547 opened, at the owner's word): when the PR merges, comment that its first acceptance is restated by DEC-4 (a
   hidden member the rule only selects is neither listed nor counted; the scenario counts a hidden
   *named* member), name `kit.require_principal`, and let the PR close it. Why: the issue as written
   expects a `hidden_count` the toolkit's truth (`rp-reference-collections`) forbids; the consumer's
   test would follow the issue.
-- [ ] **#536**: when the PR merges, comment naming `rdf_persistence.testkit.prohibit` and that the
+- [x] **#536** (commented when PR #547 opened): when the PR merges, comment naming `rdf_persistence.testkit.prohibit` and that the
   members of a prohibited collection answer `Forbidden`, and let the PR close it. Why: the issue
   left that answer open ("refused or hidden").
-- [ ] **#529**: when the PR merges, comment that the acceptance holds as
+- [x] **#529** (commented when PR #547 opened): when the PR merges, comment that the acceptance holds as
   `collaboration.tenant == checked.caller_access.tenant` (equal to `checked_target` only for
   `require`), and let the PR close it. Why: for `require_aggregate`, `checked_target` is the
   aggregate.
