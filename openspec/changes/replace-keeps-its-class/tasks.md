@@ -72,7 +72,7 @@ mark left on a passing row fails, `strict=True`).
   `tests/unit/api/test_subclass_under_parent_path.py` (T8, test first),
   `tests/unit/api/test_write_transformers_route.py` (T9's replace row). Accept: T7, T8 green;
   `_settled`'s replace branch, `_typed`, `_type_of` unchanged in `git diff`.
-- [ ] 2.3 Docs, CHANGELOG, map for stage 2 ([D-10](design.md#d-10): the create, the replace, the
+- [x] 2.3 Docs, CHANGELOG, map for stage 2 ([D-10](design.md#d-10): the create, the replace, the
   BREAKING line). Accept: `make check-docs`; no consumer term.
 - [ ] 2.4 Lead: `make check-all`; review (MEDIUM set); the fix pass; validate; PR 2.
 

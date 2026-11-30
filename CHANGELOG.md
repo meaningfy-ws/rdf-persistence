@@ -63,6 +63,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a root.
 - **`Tenancy.caller_access(record)`**, the public way to build a `CallerAccess` from a tenant
   record.
+- **A replace body that names a class other than the stored one is refused with 422**
+  (`replace-keeps-its-class`, D-5, D-10): for example the parent's `type`, to re-type a stored
+  subclass. Delete the aggregate and create it again as the other class.
 
 ### Changed
 - **A cascade refuses service-written members itself** (`guard-hardening`, D-2, D-3):
@@ -91,6 +94,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   collection member as that subclass, with its `type` and slots, through its parent's route; a
   listing of the parent holds it and counts it in the total (`replace-keeps-its-class`, D-10, #540,
   the reads).
+- A create through a parent's route may name a subclass with no path of its own (`type`, or
+  `@type` in JSON-LD): it is stored as that subclass at the parent's path and answered as it. A
+  replace keeps the class the aggregate is stored as: a body with no `type` stays that class; it
+  used to re-type a stored subclass as the parent (`replace-keeps-its-class`, D-4, D-5, D-10,
+  closes #540).
 - A nesting save stored a nested collection whose member class changed between its two reads; it
   is now a `Conflict` naming that collection (`guard-hardening`, D-1, #517).
 - A `GuardContext` built outside a transaction raises `RuntimeError` on an absence guard

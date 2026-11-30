@@ -135,13 +135,21 @@ A replace sends the whole aggregate with its `id`, and keeps the parts' `id` val
 so their stored internal values are kept.
 
 *A read goes back as it is.* A replace, single or in a batch, takes the JSON a read answered, `id`
-and `type` included. The `type` names the class or one of its subclasses; send it unchanged.
+and `type` included. The `type` names the class the aggregate is stored as; send it unchanged. A
+body with no `type` is read as that class (see the next paragraph).
 
 *A route serves its subclasses as themselves.* A subclass with no path of its own is served by its
 parent's route. An aggregate stored as that subclass is read as that subclass: the body carries the
 subclass's `type` and its slots, those of the parent and its own. In the toy, a `SpecialIssue` is a
 `Magazine` with no path of its own, so `GET …/magazines/{id}` on one answers `"type": "SpecialIssue"`
 and its `theme`. The same holds for a listing item and for a member of a collection.
+The writes follow the same rule. A create through the parent's route may name the subclass in
+`type` (`@type` in JSON-LD): `POST …/magazines` with `"type": "SpecialIssue"` stores a
+`SpecialIssue` at the magazines' path and answers it as that subclass; with no `type` it stores the
+route's class. A replace keeps the class the aggregate is stored as: a body with no `type` stays
+that class, so a `PUT` of a `SpecialIssue` with no `type` leaves a `SpecialIssue` and may set its
+`theme`. A body that names another class of the family, the parent `Magazine` included, answers 422
+and changes nothing; to change the class, delete the aggregate and create it again.
 
 *Bodies are strict.* A key that is not a slot of its class, an `internal` slot, or a subject that is
 not the root or one of its owned parts answers 422. A body over `max_body_bytes` (1 MiB by default)

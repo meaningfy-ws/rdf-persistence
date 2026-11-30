@@ -198,6 +198,17 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
   as two classes of the family fills two rows of `LIMIT`, so a page is short and an aggregate falls
   between pages while `total` counts it. Fix: `SELECT DISTINCT` in that page query, and a
   `test_listing_query` row for a root with two family types.
+- **D-20** (stage 2 impact) GitNexus rates `Aggregates.replace` HIGH upstream: every replace route
+  reaches it. It is D-5's planned change; the unit lane covers those routes. Proceeding under the
+  owner's merge grant; reported in the final report.
+- **D-21** (task 2.1) D-4 alone left a JSON create naming `SpecialIssue` refused: a JSON body's
+  root keys were resolved on the route's class (`Documents._plain_document`). The root now takes
+  the slots of the class its `type` names (`_named_class`), which `_type_of` still holds to the
+  route's family; a replace naming a class other than the stored one is refused by `_settle` or
+  `_type_of`, as DEC-3 says.
+- **D-22** (owner, stage 2) Test runs kept to what can tell something new: builders run only the
+  test files they edit, then `make lint check-quality`; no `make test-changed`, no `make test-seed`.
+  The lead's `make check-all` per stage stays; a fix pass re-runs only the tests it touches.
 
 ### Stage 1 findings under the floor
 
