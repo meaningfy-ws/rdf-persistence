@@ -377,6 +377,10 @@
       "machine_name": {
          "@id": "umlMachineName"
       },
+      "members": {
+         "@container": "@set",
+         "@id": "unionMembers"
+      },
       "message": {
          "@id": "message"
       },
@@ -845,6 +849,11 @@
          "@container": "@set",
          "@id": "umlTaggedValues"
       },
+      "unions": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "tsUnions"
+      },
       "upper_bound": {
          "@id": "umlUpperBound"
       },
@@ -996,6 +1005,9 @@
       },
       "TsModule": {
          "@id": "TsModule"
+      },
+      "TsUnion": {
+         "@id": "TsUnion"
       },
       "UmlAggregates": {
          "@id": "UmlAggregates"

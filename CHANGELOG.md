@@ -43,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   class with concrete subclasses, its create and replace bodies, answers and listing items are `anyOf`
   the concrete classes, and its listing takes the subclasses' filters. A client generated from the
   document sees a union for such a route; a route without subclasses is unchanged.
+- **A TypeScript family type, `<Class>Family`** (`replace-keeps-its-class`, DEC-9): for each served
+  class with concrete subclasses, the module that declares it gets
+  `export type MagazineFamily = Magazine | SpecialIssue;`, the class first, then its subclasses by
+  name. A schema that declares a class or an enum with such a name is refused, naming both.
 - **`Mapper.value_to_graph(obj, root)` and `Mapper.value_from_graph(cls, graph, root)`**
   (`value-class-mapping`, #530): write a value (a class with no identifier) at an IRI the caller
   names, such as into a graph loaded for an aggregate, and read it back from that IRI. Nested

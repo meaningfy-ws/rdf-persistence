@@ -21,3 +21,7 @@ export interface {{ interface.name }} {
 {% endfor %}
 }
 {% endfor %}
+{% for union in module.unions %}
+
+export type {{ union.name }} = {{ union.members | join(" | ") }};
+{% endfor %}

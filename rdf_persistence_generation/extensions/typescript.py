@@ -28,11 +28,13 @@ from rdf_persistence.schema.services.schema import (
 )
 from rdf_persistence.schema.services.schema_structure import (
     apply_defaults,
+    concrete_class_names,
     is_internal,
     is_lang_range,
     is_owned,
     own_schemas,
     python_package_of,
+    served_roots,
 )
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.config import toolkit_roots
@@ -46,6 +48,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     TsImport,
     TsInterface,
     TsModule,
+    TsUnion,
 )
 from rdf_persistence_generation.templating import environment
 
@@ -66,6 +69,11 @@ LANG_STRING_TYPE = '{ "@value": string; "@language": string }'
 def _has_interface(cls: ClassDefinition) -> bool:
     """Mixins fold into their users and ``linkml:Any`` is ``unknown``; neither is an interface."""
     return not cls.mixin and cls.class_uri != ANY_CLASS_URI
+
+
+def family_name(class_name: str) -> str:
+    """The name of the type that is the family of the class ``class_name`` (D-9)."""
+    return f"{class_name}Family"
 
 
 def doc(text: str | None) -> str:
@@ -141,28 +149,58 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         ]
         return TsEnum(name=self.name(enum), doc=doc(enum.description), values=values)
 
-    def _imports(self, module: str, interfaces: list[TsInterface]) -> list[TsImport]:
-        """The classes and enums the module's fields name that another module defines."""
+    def _imports(
+        self, module: str, interfaces: list[TsInterface], unions: list[TsUnion]
+    ) -> list[TsImport]:
+        """The classes and enums the module's fields and unions name that another module defines."""
         defined_in = self.module_of_type()
         wanted: dict[str, set[str]] = {}
-        for interface in interfaces:
-            for item in interface.fields:
-                name = item.type.removesuffix("[]")
-                source = defined_in.get(name)
-                if source and source != module:
-                    wanted.setdefault(source, set()).add(name)
+        names = [
+            item.type.removesuffix("[]") for interface in interfaces for item in interface.fields
+        ]
+        names += [member for union in unions for member in union.members]
+        for name in names:
+            source = defined_in.get(name)
+            if source and source != module:
+                wanted.setdefault(source, set()).add(name)
         return [
             TsImport(module=source, names=sorted(names)) for source, names in sorted(wanted.items())
+        ]
+
+    def families(self) -> dict[str, list[str]]:
+        """The members of the family type of each served root with concrete descendants, by root name.
+
+        A family is the root, then its concrete descendants by name (D-9); a root with none has no family.
+        """
+        view = self.schemaview
+        found = {}
+        for root in served_roots(view):
+            kinds = concrete_class_names(view, root.name)
+            if len(kinds) > 1:
+                found[root.name] = [root.name, *(kind for kind in kinds if kind != root.name)]
+        return found
+
+    def _unions(self, schema: SchemaDefinition) -> list[TsUnion]:
+        """The family type of each served root the schema declares."""
+        return [
+            TsUnion(
+                name=family_name(self.name(self.schemaview.get_class(root))),
+                members=[self.name(self.schemaview.get_class(kind)) for kind in kinds],
+            )
+            for root, kinds in self.families().items()
+            if root in schema.classes
         ]
 
     def module(self, schema: SchemaDefinition) -> TsModule:
         classes = [cls for cls in schema.classes.values() if _has_interface(cls)]
         interfaces = [self._interface(self.schemaview.get_class(cls.name)) for cls in classes]
+        unions = self._unions(schema)
         return TsModule(
             name=schema.name,
             enums=[self._enum(name) for name in schema.enums],
             interfaces=interfaces,
-            imports=self._imports(schema.name, interfaces),
+            unions=unions,
+            imports=self._imports(schema.name, interfaces, unions),
         )
 
     def modules(self) -> list[TsModule]:
@@ -222,6 +260,33 @@ def _clashes(generator: ToolkitTypescriptGenerator, folder: Path) -> list[str]:
             if name in reserved
         ]
     return found
+
+
+def _family_clashes(generator: ToolkitTypescriptGenerator) -> list[str]:
+    """The declared classes and enums named like the family type of a served root (D-9)."""
+    view = generator.schemaview
+    declared = {
+        generator.name(element): schema.name
+        for schema in view.schema_map.values()
+        for element in (*schema.classes.values(), *schema.enums.values())
+    }
+    return [
+        f"{name} ({declared[name]}) is the family type of {root}"
+        for root in generator.families()
+        if (name := family_name(generator.name(view.get_class(root)))) in declared
+    ]
+
+
+def _refuse_clashes(generator: ToolkitTypescriptGenerator, schema_path: Path) -> None:
+    """Raise when a declared name is one the served types or a family type reserve."""
+    if not _is_served(schema_path) and (
+        clashes := _clashes(generator, schema_path.resolve().parent)
+    ):
+        raise SchemaGenerationError(
+            f"{', '.join(clashes)}: reserved by the served types ({SERVICE_MODULE}.ts and its kin); rename"
+        )
+    if clashes := _family_clashes(generator):
+        raise SchemaGenerationError(f"{'; '.join(clashes)}; rename the declared name")
 
 
 def _is_served(schema_path: Path) -> bool:
@@ -348,12 +413,7 @@ def render(
             schemas, which both would be exported by ``index.ts``.
     """
     generator = _generator(schema_path)
-    if not _is_served(schema_path) and (
-        clashes := _clashes(generator, schema_path.resolve().parent)
-    ):
-        raise SchemaGenerationError(
-            f"{', '.join(clashes)}: reserved by the served types ({SERVICE_MODULE}.ts and its kin); rename"
-        )
+    _refuse_clashes(generator, schema_path)
     modules = generator.modules()
     if folder is not None and owners:  # no folder or no owner: every module is copied
         modules = _importing(modules, _imported_from_owners(generator, owners, folder))
@@ -426,17 +486,23 @@ def _pointing_at_merged(module: TsModule, served_names: Sequence[str]) -> TsModu
 
 def _merged(modules: list[TsModule], served_names: Sequence[str]) -> TsModule:
     """One module named ``SERVICE_MODULE``, with the enums and interfaces of all in order."""
-    imports: dict[str, set[str]] = {}
-    for module in modules:
-        for item in module.imports:
-            imports.setdefault(item.module, set()).update(item.names)
     return TsModule(
         name=SERVICE_MODULE,
         enums=[e for module in modules for e in module.enums],
         interfaces=[i for module in modules for i in module.interfaces],
-        imports=[
-            TsImport(module=source, names=sorted(names))
-            for source, names in sorted(imports.items())
-            if source not in served_names
-        ],
+        unions=[u for module in modules for u in module.unions],
+        imports=_merged_imports(modules, served_names),
     )
+
+
+def _merged_imports(modules: list[TsModule], served_names: Sequence[str]) -> list[TsImport]:
+    """The imports of all ``modules`` in one list, without those of the served schemas' own modules."""
+    imports: dict[str, set[str]] = {}
+    for module in modules:
+        for item in module.imports:
+            imports.setdefault(item.module, set()).update(item.names)
+    return [
+        TsImport(module=source, names=sorted(names))
+        for source, names in sorted(imports.items())
+        if source not in served_names
+    ]
