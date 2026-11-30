@@ -586,6 +586,10 @@ class Documents:
         accepted = self._family[cls.name] if creating else {self._iri_of(cls)}
         if not any((root, RDF.type, accepted_type) in graph for accepted_type in accepted):
             raise InvalidBody(f"the body must be a {cls.name}")
+        if not creating and any(
+            (root, RDF.type, other) in graph for other in self._family[cls.name] - accepted
+        ):
+            raise InvalidBody(f"the body must be a {cls.name}")
         names: dict[Node, URIRef] = {}
 
         def named(node: Node) -> Node:

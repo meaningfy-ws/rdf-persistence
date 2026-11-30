@@ -209,6 +209,25 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
 - **D-22** (owner, stage 2) Test runs kept to what can tell something new: builders run only the
   test files they edit, then `make lint check-quality`; no `make test-changed`, no `make test-seed`.
   The lead's `make check-all` per stage stays; a fix pass re-runs only the tests it touches.
+- **D-23** (stage 2 review, S2-C1, Critical) A JSON-LD replace whose root carries both the stored
+  class and a descendant (`@type: [Magazine, SpecialIssue]` on a stored `Magazine`) passed
+  `_settle` and `_reached` and re-typed the aggregate, against DEC-3. Fix: the replace branch of
+  `_settle` also refuses a root carrying any other type of `family(kind)` (422), with its T7 row.
+  This touches the replace branch D-5 meant to leave alone; the check only narrows it.
+- **D-24** (stage 2 review, S2-W1) The BREAKING line sat under *Added*; moved under *⚠ BREAKING*
+  (`lead-fixed: S2-W1`), since D-10 asks for it there.
+
+### Stage 2 findings under the floor
+
+- S2-W2 no row for the 404-before-parse of `_replace_class` on a route with descendants.
+- S2-W3 the batch replace rows assert the top status and class only, not `results[0].status` nor
+  the refused operation's index.
+- S2-S1 T8 calls the private `_replace_class`; a route-level read count would test the requirement
+  through the public interface.
+- S2-S2 `http-api.adoc` says a body with no `type` is read as the stored class: true of JSON; a
+  JSON-LD body always carries `@type`.
+- S2-S3 `test_write_transformers_route.py` imports `store` from another test module; a shared
+  helper module is the repository's habit.
 
 ### Stage 1 findings under the floor
 

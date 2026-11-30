@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The grants route's failed-release record moves from WARNING to ERROR**
   (`release-assignees-after-grants`, RISK-6). Its step and the 200 answer are unchanged; change an
   alert that matched the WARNING.
+- **A replace body that names a class other than the stored one is refused with 422**
+  (`replace-keeps-its-class`, D-5, D-10): for example the parent's `type`, to re-type a stored
+  subclass. Delete the aggregate and create it again as the other class.
 
 ### Added
 - **`Mapper.value_to_graph(obj, root)` and `Mapper.value_from_graph(cls, graph, root)`**
@@ -63,9 +66,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a root.
 - **`Tenancy.caller_access(record)`**, the public way to build a `CallerAccess` from a tenant
   record.
-- **A replace body that names a class other than the stored one is refused with 422**
-  (`replace-keeps-its-class`, D-5, D-10): for example the parent's `type`, to re-type a stored
-  subclass. Delete the aggregate and create it again as the other class.
 
 ### Changed
 - **A cascade refuses service-written members itself** (`guard-hardening`, D-2, D-3):

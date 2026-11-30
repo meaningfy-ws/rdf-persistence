@@ -267,6 +267,23 @@ async def test_a_replace_of_a_plain_magazine_is_as_before(
     assert (await describe(plain))[0] == "Magazine", "it is still a magazine"
 
 
+async def test_a_replace_of_a_plain_magazine_refuses_a_type_naming_another_class_of_the_family(
+    plain: Issue,
+) -> None:
+    body = {
+        "@context": plain.scene.service.kit.documents.context,
+        "id": plain.iri,
+        **LABELLED,
+        "type": ["Magazine", "SpecialIssue"],
+    }
+    headers = plain.scene.headers(
+        "ada", **{"If-Match": f'"{plain.version}"', "Content-Type": JSON_LD}
+    )
+    response = await plain.scene.http.put(plain.url, content=json.dumps(body), headers=headers)
+    assert_problem(response, 422, "invalid-body")
+    assert (await describe(plain))[0] == "Magazine", "the magazine was not re-typed"
+
+
 @pytest.mark.parametrize(
     ("extra", "status"),
     [
