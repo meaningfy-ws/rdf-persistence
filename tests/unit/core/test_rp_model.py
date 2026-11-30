@@ -5,7 +5,7 @@ from importlib import import_module
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
+from pydantic import ConfigDict, ValidationError
 
 from rdf_persistence import IdKind, IdSpec, Principal, Problem, RpModel, TenantAccess
 from tests.fixtures.library.domain.generated.books import Book
@@ -152,6 +152,17 @@ def test_a_class_takes_a_type_equal_to_its_own_name_only(
 def test_a_class_with_a_type_field_keeps_it() -> None:
     problem = Problem.model_validate({"type": "https://example.org/p", "title": "t", "status": 400})
     assert problem.type == "https://example.org/p", "the field holds the value, whatever it is"
+
+
+class _OutsideAnswer(RpModel):
+    model_config = ConfigDict(extra="allow")
+
+    key: str
+
+
+def test_a_class_that_allows_extra_fields_keeps_a_foreign_type() -> None:
+    answer = _OutsideAnswer.model_validate({"type": "serviceaccount", "key": "pem"})
+    assert answer.model_extra == {"type": "serviceaccount"}, "an outside answer's type is its own"
 
 
 def test_a_part_type_is_checked_by_the_part_class() -> None:

@@ -5,11 +5,17 @@ from typing import Any, Self
 from pydantic import BaseModel, ConfigDict, model_validator
 
 _TYPE = "type"  # the key a read body names its class under
+_ALLOW = "allow"  # the extra setting of a class that models an outside service's answer
 
 
 def _field_keys(cls: type[BaseModel]) -> set[str | None]:
     """The names and aliases of the fields of ``cls``."""
     return {*cls.model_fields, *(field.alias for field in cls.model_fields.values())}
+
+
+def _keeps_type(cls: type[BaseModel]) -> bool:
+    """Whether ``cls`` holds a ``type`` key itself: as a field, or as an allowed extra."""
+    return cls.model_config.get("extra") == _ALLOW or _TYPE in _field_keys(cls)
 
 
 class RpModel(BaseModel):
@@ -36,9 +42,10 @@ class RpModel(BaseModel):
         """Take a read body's ``type`` when it names this class, and refuse any other.
 
         A read answer carries the class name under ``type``, which the model does not hold. A class
-        with a field named or aliased ``type`` keeps it as its own. The caller's dict is not changed.
+        with a field named or aliased ``type`` keeps it as its own, and so does a class that allows
+        extra fields (an outside service's answer). The caller's dict is not changed.
         """
-        if not isinstance(data, dict) or _TYPE not in data or _TYPE in _field_keys(cls):
+        if not isinstance(data, dict) or _TYPE not in data or _keeps_type(cls):
             return data
         if data[_TYPE] != cls.__name__:
             raise ValueError(f"a {cls.__name__} cannot be typed {data[_TYPE]!r}")
