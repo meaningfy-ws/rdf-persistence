@@ -445,16 +445,18 @@ class WriteGuards:
             iri = str(head.head_iri)
             if iri in stored:
                 continue
-            graph = await self._collected_or_stored(check.session, iri, check.context)
+            graph, version = await self._collected_or_stored(check.session, iri, check.context)
+            if version is not None:
+                check.context.rely_on(iri, version)
             if self._decoded(check.name, iri, graph).member_class != check.collection.member_class:
                 wrong.append(iri)
         return wrong
 
     async def _collected_or_stored(
         self, session: Session, iri: str, context: GuardContext
-    ) -> Graph:
-        """The graph of ``iri`` as the transaction collected it, else as stored."""
+    ) -> tuple[Graph, str | None]:
+        """The graph of ``iri`` as the transaction collected it (no version), else as stored with its version."""
         if iri in context.collected:
-            return self._graph_of(context.collected[iri])
-        graph, _, _ = await session.get_graph(iri)
-        return graph
+            return self._graph_of(context.collected[iri]), None
+        graph, _, version = await session.get_graph(iri)
+        return graph, version

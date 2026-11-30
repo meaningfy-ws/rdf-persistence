@@ -22,7 +22,8 @@ CALLERS = {
     "_require_match": {"collaboration/services/reference_collections.py"},
     "_require_present": {"collaboration/services/discussion.py"},
     # ``_rely_on`` is handed out as ``GuardContext.rely_on``, built only in ``Transaction._context``
-    "_rely_on": {DEFINED_IN},
+    # and ``ReferenceCollections.delete_cascade`` relies on the nested collections it read (DEC-2)
+    "_rely_on": {DEFINED_IN, "collaboration/services/reference_collections.py"},
 }
 
 

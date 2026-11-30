@@ -17,6 +17,7 @@ from rdflib.compare import isomorphic
 
 from rdf_persistence import GrantSet, UnitOfWork
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.iris.domain.layout import graph_iri
 from tests.events_follow import reshape_grants
 from tests.fixtures.library.domain.generated.books import Author
@@ -122,8 +123,8 @@ def books_that_refuse_schema(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @asynccontextmanager
-async def served(schema: Path) -> AsyncIterator[Shelves]:
-    toy = ToyService(schema=schema)
+async def served(schema: Path, *, toolkit: ToolkitSettings | None = None) -> AsyncIterator[Shelves]:
+    toy = ToyService(schema=schema, toolkit=toolkit)
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
         yield Shelves(await Scene.set_up(toy, http))
 

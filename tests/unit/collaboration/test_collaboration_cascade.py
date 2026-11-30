@@ -241,6 +241,31 @@ async def test_a_rule_member_regenred_before_the_heads_fails_the_match_guard(
     assert await cascade_stored(guarded, B3), "and b3: nothing is deleted"
 
 
+async def test_a_nested_collection_whose_member_class_changes_after_the_read_is_a_conflict(
+    toy_session, collaboration
+):  # T3, D-2: pin, no race claimed
+    nested, nesting = shelf_iri(12), shelf_iri(11)
+    await cascade_put(toy_session, a_shelf(nested))
+    await cascade_put(toy_session, a_shelf(nesting, nests=True, has_part=[nested]))
+
+    async def regrow() -> None:
+        """Another writer, past the guard, makes the nested collection one of authors."""
+        async with fake_session(toy_session._store, tenant_iri=TENANT) as other:
+            model = a_shelf(nested, member_class="Author")
+            await other.replace_graph(
+                nested, toy_mapper().to_triples(model), await version(other, nested)
+            )
+
+    before(toy_session._store, "update", regrow)
+    with pytest.raises(Conflict) as refused:
+        await as_ada(collaboration, toy_session).delete_cascade(
+            nesting, await version(toy_session, nesting)
+        )
+    assert refused.value.iris == (nested,), "the changed nested collection is named"
+    assert await cascade_stored(toy_session, nesting), "the nesting collection is kept"
+    assert await cascade_stored(toy_session, nested), "and the nested one: nothing is deleted"
+
+
 async def test_more_members_than_one_commit_holds_is_refused_before_any_other_read(
     toy_session, collaboration
 ):  # TC-36c

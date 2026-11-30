@@ -315,6 +315,34 @@ async def test_a_member_class_change_in_the_transaction_that_frees_the_shelf_is_
         assert await member_class_of(session, X) == {"Author"}, "both were stored"
 
 
+async def test_a_new_holder_loses_to_a_member_class_change_committed_before_its_own_commit():
+    """The race of #517: Y collects its hold on X, then another writer changes X's member class."""
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, a_shelf(X), nesting(Y))
+        with pytest.raises(Conflict) as refused:
+            async with session.transaction() as t:
+                await replace_in(session, t, nesting(Y, X))
+                await replace(session, a_shelf(X, member_class="Author"))
+        assert refused.value.iris == (X,), "the member whose class changed is named"
+        assert await member_class_of(session, X) == {"Author"}, "X keeps the other writer's class"
+        assert not (await session.root_values(Y, [v.HAS_PART]))[v.HAS_PART], "Y does not hold X"
+
+
+async def test_a_new_holder_relies_on_the_version_of_the_member_graph_it_decoded():
+    """The change lands right after ``_unlike_nested`` read X, before the walk reads X's head."""
+    store = FakeStore()
+    async with (
+        fake_session(store, tenant_iri=TENANT, guards=guards()) as session,
+        fake_session(store, tenant_iri=TENANT, guards=guards()) as other,
+    ):
+        await save(session, a_shelf(X), nesting(Y))
+        store.after_read(X, lambda: replace(other, a_shelf(X, member_class="Author")))
+        with pytest.raises(Conflict) as refused:
+            await replace(session, nesting(Y, X))
+        assert refused.value.iris == (X,), "the member whose class changed is named"
+        assert not (await session.root_values(Y, [v.HAS_PART]))[v.HAS_PART], "Y does not hold X"
+
+
 # --- reads of a stored tree that bypassed the guard -------------------------------------------
 
 L1, L2, L3 = (shelf_iri(n) for n in (11, 12, 13))

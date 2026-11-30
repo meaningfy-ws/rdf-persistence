@@ -16,14 +16,14 @@ the PLAN).
 
 Starts at once. 1.1 ∥ 1.2 (disjoint files), then 1.3.
 
-- [ ] 1.1 The nesting save relies on what it read (services; [D-1](design.md#d-1), DEC-2).
+- [x] 1.1 The nesting save relies on what it read (services; [D-1](design.md#d-1), DEC-2).
   Files: `rdf_persistence/collaboration/services/write_guards.py`
   (`_unlike_nested`, `_collected_or_stored`),
   `tests/unit/collaboration/test_collaboration_nesting_adversarial.py` (T1, T2),
   `tests/integration/store/test_collaboration.py` (T4: one parameter of the existing race test).
   Test first: T2 red; T1 green. Accept: T1 and T2 pass; every existing nesting test unchanged
   and green (RISK-3); T4 written, run by the lead in `make test-containers`.
-- [ ] 1.2 The cascade relies on its nested reads and refuses service-written members itself
+- [x] 1.2 The cascade relies on its nested reads and refuses service-written members itself
   (services, entrypoints; [D-2](design.md#d-2), [D-3](design.md#d-3), DEC-2, DEC-3). Files:
   `rdf_persistence/collaboration/services/reference_collections.py`
   (`_require_nested_alike`, `delete_cascade`, the service-written check),
@@ -39,7 +39,7 @@ Starts at once. 1.1 ∥ 1.2 (disjoint files), then 1.3.
   schema: TC-28). Accept: T3, T5 and T6 pass; every existing cascade test, the nested one of
   `test_collaboration_nesting_adversarial.py` l.385 included, unchanged and green; the DEC-13 route tests and `test_more_members_than_one_commit_holds_is_refused_before_any_other_read`
   unchanged and green; `make check-architecture` passes (the new import is services → services).
-- [ ] 1.3 Docs, map, CHANGELOG (lead or docs builder; [D-5](design.md#d-5)), after 1.1 and 1.2.
+- [x] 1.3 Docs, map, CHANGELOG (lead or docs builder; [D-5](design.md#d-5)), after 1.1 and 1.2.
   Files: `docs/modules/ROOT/pages/howto/reference-collections.adoc` (l.381, l.407),
   `docs/modules/ROOT/pages/architecture/data-flows.adoc` (l.686-689, `_rely_on`'s second caller),
   `CHANGELOG.md` (`### Changed` the cascade, `### Fixed` #517), `tests/audit/scenario-map.csv`.

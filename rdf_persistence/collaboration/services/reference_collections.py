@@ -45,6 +45,7 @@ from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.referrers import Readable
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.schema.services.schema_structure import is_service_written, stored_file_class
 
 COLLECTION_MIXIN = "ReferenceCollection"
 
@@ -236,7 +237,8 @@ class ReferenceCollections:
             NotFound: The caller can see nothing of ``collection``, or it has no graph.
             Forbidden: The caller may not delete ``collection``, or a member; the message names the
                 members it may read and counts the others, which the collection names.
-            BadQuery: ``collection`` is not a reference collection.
+            BadQuery: ``collection`` is not a reference collection, or a member is of a class the
+                service writes; nothing is deleted.
             StoredDataInvalid: The collection cannot be decoded, or its member class is not a
                 served root, or its rule is no longer one the schema accepts, or it names a stored
                 aggregate that is not of its member class (the message names the collection, not
@@ -266,10 +268,14 @@ class ReferenceCollections:
         self._require_deletable(held)
         heads = await self._session.heads(sorted(held[0] | held[1]))
         self._require_of_member_class(collection, stored, heads)
-        await self._require_nested_alike(collection, stored, heads)
+        self._require_not_service_written(heads)  # after the member-class check (D-7)
+        nested = await self._require_nested_alike(collection, stored, heads)
         by_rule = held[1]
         plan = self._plan(collection, stored) if by_rule else None
         async with self._session.transaction(readable=readable) as transaction:
+            # DEC-2: rely on the version each nested collection's member class was read at
+            for nested_iri, nested_version in nested:
+                transaction._rely_on(nested_iri, nested_version)
             await transaction.remove(collection, if_version)
             for head in heads:
                 iri, version = str(head.head_iri), str(head.head_version)
@@ -277,6 +283,23 @@ class ReferenceCollections:
                     await transaction.remove(iri, version)
                     if plan is not None and iri in by_rule:
                         transaction._require_match(iri, plan.target, plan.conditions or [])
+
+    @cached_property
+    def _service_written_classes(self) -> dict[str, str]:
+        """The name of each class the service writes, by class IRI (D-3)."""
+        stored_file = stored_file_class(self._view)
+        return {
+            self._view.get_uri(name, expand=True): name
+            for name, cls in self._view.all_classes().items()
+            if is_service_written(self._view, cls, stored_file=stored_file)
+        }
+
+    def _require_not_service_written(self, heads: list[AggregateHead]) -> None:
+        """A cascade deletes no aggregate the service writes (DEC-13, DEC-3): the first in IRI order is named."""
+        for head in sorted(heads, key=lambda h: str(h.head_iri)):
+            for type_iri in head.head_types or []:
+                if (name := self._service_written_classes.get(str(type_iri))) is not None:
+                    raise BadQuery(f"a cascade deletes no {name}: it is written by the service")
 
     def _require_of_member_class(
         self, collection: str, stored: ReferenceCollection, heads: list[AggregateHead]
@@ -292,22 +315,29 @@ class ReferenceCollections:
 
     async def _require_nested_alike(
         self, collection: str, stored: ReferenceCollection, heads: list[AggregateHead]
-    ) -> None:
+    ) -> list[tuple[str, str]]:
         """A nesting collection's nested collections must have its member class (PD-14).
 
-        The nested collection is not named: the caller may not read it.
+        The nested collection is not named: the caller may not read it. Returns the ``(iri, version)``
+        of each nested collection checked, for the cascade to rely on (D-2).
         """
         if not stored.nests:
-            return
+            return []
         own = self._view.get_uri(type(stored).__name__, expand=True)
+        checked: list[tuple[str, str]] = []
         for head in heads:
             if own not in (head.head_types or []):
                 continue
-            read = await self._session.root_values(str(head.head_iri), [v.MEMBER_CLASS])
-            if {str(c) for c in read[v.MEMBER_CLASS]} != {stored.member_class}:
+            iri = str(head.head_iri)
+            graph, _, version = await self._session.get_graph(iri)
+            if {str(c) for c in graph.objects(URIRef(iri), v.MEMBER_CLASS)} != {
+                stored.member_class
+            }:
                 raise StoredDataInvalid(
                     f"the collection {collection} names a nested collection of another member class"
                 )
+            checked.append((iri, version))
+        return checked
 
     def _require_room(self, held: Held) -> None:
         """Only ``UnitOfWork.commit`` enforces the limit, so a cascade counts before it reads more, against
