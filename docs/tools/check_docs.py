@@ -10,6 +10,7 @@
 """
 
 import ast
+import os
 import re
 import sys
 from pathlib import Path
@@ -235,16 +236,112 @@ def mermaid_markdown() -> str:
     )
 
 
+SPECS = ROOT / "openspec/specs"
+MD_LINK = re.compile(r"(\]\()([^)\s]+)(\))")
+MD_FENCE = re.compile(r"^\s*(```|~~~)")
+MD_CODE_SPAN = re.compile(r"(`[^`]*`)")
+SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+FIX_FLAG = "--fix-spec-links"
+
+
+def map_spec_links(text: str, rewrite) -> str:
+    """The Markdown `text` with each link target outside fenced blocks and inline code passed through `rewrite`."""
+    lines, fenced = [], False
+    for line in text.splitlines(keepends=True):
+        if MD_FENCE.match(line):
+            fenced = not fenced
+        elif not fenced:
+            line = "".join(
+                part
+                if part.startswith("`")
+                else MD_LINK.sub(lambda m: m[1] + rewrite(m[2]) + m[3], part)
+                for part in MD_CODE_SPAN.split(line)
+            )
+        lines.append(line)
+    return "".join(lines)
+
+
+def local_target(target: str) -> str | None:
+    """The file part of a link target, or None when it is a URL or an anchor of the same page."""
+    if SCHEME.match(target) or target.startswith("#"):
+        return None
+    return target.partition("#")[0] or None
+
+
+def spec_files() -> list[Path]:
+    return sorted(SPECS.rglob("*.md"))
+
+
+def check_spec_links() -> list[str]:
+    """Every relative link of a living spec names a file that exists (D-4)."""
+    errors = []
+    for spec in spec_files():
+        broken: list[str] = []
+
+        def look(target: str, spec: Path = spec, broken: list[str] = broken) -> str:
+            path = local_target(target)
+            if path and not (spec.parent / path).exists():
+                broken.append(target)
+            return target
+
+        map_spec_links(spec.read_text(), look)
+        errors += [
+            f"{spec.relative_to(ROOT)}: links to a file that does not exist: {t}" for t in broken
+        ]
+    return errors
+
+
+def unique_target(spec: Path, path: str) -> Path | None:
+    """The one existing file that the link's tail names from the root or from `openspec/`, if exactly one."""
+    tail = path
+    while tail.startswith(("../", "./")):
+        tail = tail.split("/", 1)[1]
+    found = {c.resolve() for c in (ROOT / tail, ROOT / "openspec" / tail) if tail and c.is_file()}
+    return found.pop() if len(found) == 1 else None
+
+
+def fix_spec_links() -> list[str]:
+    """Rewrite each broken spec link whose target is unique (D-5); return the `cannot fix` lines of the others."""
+    left = []
+    for spec in spec_files():
+        text = spec.read_text()
+
+        def fix(target: str, spec: Path = spec) -> str:
+            path = local_target(target)
+            if not path or (spec.parent / path).exists():
+                return target
+            found = unique_target(spec, path)
+            if found is None:
+                left.append(
+                    f"cannot fix {spec.relative_to(ROOT)}: {target} (no or several targets)"
+                )
+                return target
+            anchor = target.partition("#")[1:]
+            return os.path.relpath(found, spec.parent.resolve()).replace(os.sep, "/") + "".join(
+                anchor
+            )
+
+        fixed = map_spec_links(text, fix)
+        if fixed != text:
+            spec.write_text(fixed)
+    return left
+
+
 def main() -> int:
     if sys.argv[1:2] == ["--mermaid-markdown"]:
         Path(sys.argv[2]).write_text(mermaid_markdown())
         return 0
+    if sys.argv[1:2] == [FIX_FLAG]:
+        left = fix_spec_links()
+        print("\n".join(left) if left else "spec links fixed")
+        return 1 if left else 0
     errors = (
         check_forbidden_terms()
         + check_nav()
         + check_testkit_names()
         + check_mermaid_pin()
         + check_links()
+        + check_spec_links()
     )
     for e in errors:
         print(f"FAIL {e}")
