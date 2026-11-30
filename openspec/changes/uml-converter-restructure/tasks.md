@@ -80,11 +80,11 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 
 ## 3. Stage 3: passes return values (one PR)
 
-- [ ] 3.1 Guard first (`design.md#pd-9`, S7), on the stage-3 branch from the merged `develop`.
+- [x] 3.1 Guard first (`design.md#pd-9`, S7), on the stage-3 branch from the merged `develop`.
   File: `tests/generator/unit/test_uml_context_writes.py`, committed `xfail(strict=True,
   reason="until 3.2")` (red today: `classes.py` and `toolkit_slots.py` write `Context`, and
   `classes.mark_abstract_roots` sets `is_abstract_root`).
-- [ ] 3.2 Return values (`design.md#pd-9`), after 3.1. Files: `context.py` (`Classified`),
+- [x] 3.2 Return values (`design.md#pd-9`), after 3.1. Files: `context.py` (`Classified`),
   `classes.py`, `toolkit_slots.py`, `convert.py`, `mixins.py` if it reads a renamed name; remove
   3.1's mark. Acceptance: S1, S2, S7, `test_uml_pass_signatures.py` and every `test_uml_*.py`
   green.
@@ -95,7 +95,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 ## Roadmap
 
 - [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 2.0 · [x] 2.1 ∥ 2.2 ·
-  [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+  [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 3.1 · [x] 3.2 · [ ] 3.3
 
 ## Verification
 
