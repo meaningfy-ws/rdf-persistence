@@ -124,7 +124,10 @@ into the stage branch. Two stages, one PR each (DEC-1).
   `features/batch_json_ld.feature` verbatim to `tests/feature/`, steps in
   `tests/feature/test_write_transformers.py` and `tests/feature/test_batch_json_ld.py`. Accept: every
   scenario passes.
-- [ ] 2.8 Docs (PD-9), in parallel with 2.4–2.7. Accept: `make check-docs` passes.
+- [ ] 2.8 Docs (PD-9), in parallel with 2.4–2.7. Also D-5 S1-4: in
+  `docs/modules/ROOT/partials/reference/public-api.adoc` (line ~132) and
+  `user-manual/generated-classes.adoc` (line ~56), say `RpModel` refuses unknown fields except a
+  read body's own `type`. Accept: `make check-docs` passes.
 - [ ] 2.9 Lead: `make check-all`, `make test-containers`, the MEDIUM review set (the adversarial
   tester on 2.2, 2.4 and 2.4b: RISK-1, RISK-9, DEC-8, DEC-11), the fix pass, the PR; acceptance by the developer; archive after
   the last PR.
