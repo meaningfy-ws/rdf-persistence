@@ -223,7 +223,9 @@ def _evict(cache: Path) -> None:
     entries = sorted(((m, p) for p, m in timed if m is not None), reverse=True)
     _delete(*(p for _, p in entries[KEPT_ENTRIES:]))
     oldest_in_progress = time.time() - TEMPORARY_MAX_AGE
-    stale = [p for p in cache.glob(f"*{ENTRY_SUFFIX}.*.tmp") if (_mtime(p) or 0) < oldest_in_progress]
+    stale = [
+        p for p in cache.glob(f"*{ENTRY_SUFFIX}.*.tmp") if (_mtime(p) or 0) < oldest_in_progress
+    ]
     _delete(*stale)
 
 
