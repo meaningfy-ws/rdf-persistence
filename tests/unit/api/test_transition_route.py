@@ -1,8 +1,5 @@
 """The move of an aggregate along its workflow over HTTP (toy-service-without-workarounds, D-1, D-2)."""
 
-import shutil
-from collections.abc import AsyncIterator, Sequence
-from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pytest
@@ -15,37 +12,22 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 )
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from tests.scene import Scene
-from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA
+from tests.toy import REVIEW_WORKFLOW
 from tests.toy_service import DUNE_BODY, ToyService, assert_problem, body_of, nesting_shelf
+from tests.unit.api.transition_scene import (
+    BOOK_TAG,
+    ISSUE_WORKFLOW,
+    MAGAZINE_TAG,
+    SPECIAL_ISSUE_TAG,
+    library_with,
+    move,
+    moved_issue,
+    served,
+    written,
+)
 
 BOOK = "https://example.org/books/b1"
 REVIEW = "https://example.org/workflows/review"
-
-# design.md Context: the toy's roles file has no ``reviewer``; ``reader`` (tenant level, read only) stands for it
-REVIEW_FOR_REVIEWERS = """\
-id: https://example.org/ns/library/workflows/review
-workflow_name: review
-workflow_states: [draft, in_review, accepted]
-initial_state: draft
-workflow_transitions:
-  - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
-  - {from_state: in_review, to_state: accepted, transition_roles: [reader]}
-  - {from_state: in_review, to_state: draft, transition_roles: [reader], comment_required: true}
-"""
-# a second workflow, for a subclass: a state (printed) its parent's review lacks, and no way to accepted
-ISSUE_WORKFLOW = """\
-id: https://example.org/ns/library/workflows/issue
-workflow_name: issue
-workflow_states: [draft, in_review, printed]
-initial_state: draft
-workflow_transitions:
-  - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
-  - {from_state: in_review, to_state: printed, transition_roles: [librarian]}
-"""
-MAGAZINE_TAG = "      rp_path: magazines\n      database: tenant\n"
-SPECIAL_ISSUE_TAG = "    slots: [theme]\n    annotations:\n      database: tenant\n"
-BOOK_TAG = "      rp_path: books\n      database: tenant\n      workflow: review\n"
-ISSUE = {"label": "Winter", "description": "Described.", "type": "SpecialIssue", "theme": "snow"}
 
 
 @pytest.mark.parametrize(
@@ -83,53 +65,6 @@ def test_a_transition_page_dumps_the_stored_records():  # D-1, DEC-10
 
 
 # -- the route (D-2, D-3) --
-
-
-@asynccontextmanager
-async def served(
-    schema: Path = TOY_SCHEMA, workflows: Sequence[Path] = (REVIEW_WORKFLOW,)
-) -> AsyncIterator[Scene]:
-    """A tenant with a book, ada the librarian and rita the reader, over the toy served with ``schema``."""
-    service = ToyService(schema=schema, workflows=workflows)
-    async with service.app.router.lifespan_context(service.app), service.client() as http:
-        yield await Scene.set_up(service, http)
-
-
-def written(tmp_path: Path, name: str, text: str) -> Path:
-    path = tmp_path / name
-    path.write_text(text)
-    return path
-
-
-def library_with(tmp_path: Path, *edits: tuple[str, str]) -> Path:
-    """A copy of the toy library whose ``books.yaml`` has each ``(old, new)`` edit made."""
-    project = tmp_path / "library"
-    ignored = shutil.ignore_patterns("generated", "web", "golden", "__pycache__", "pyproject.toml")
-    shutil.copytree(TOY_SCHEMA.parent, project, ignore=ignored)
-    books = (project / "books.yaml").read_text()
-    for old, new in edits:
-        assert old in books, f"the fixture still has {old!r}"
-        books = books.replace(old, new)
-    (project / "books.yaml").write_text(books)
-    return project / "library.yaml"
-
-
-async def move(scene: Scene, who: str, body: dict | str, etag: str | None, url: str | None = None):
-    """``POST …/transitions`` of the scene's book (or ``url``) as ``who``; a ``str`` body is sent as plain text."""
-    headers = scene.headers(who, **({"If-Match": etag} if etag else {}))
-    target = f"{url or scene.book}/transitions"
-    if isinstance(body, str):
-        return await scene.http.post(
-            target, content=body, headers={**headers, "Content-Type": "text/plain"}
-        )
-    return await scene.http.post(target, json=body, headers=headers)
-
-
-@pytest.fixture
-async def reviewed(tmp_path: Path) -> AsyncIterator[Scene]:
-    """The scene over a review workflow whose ``in_review`` edges belong to the reader."""
-    async with served(workflows=[written(tmp_path, "review.yaml", REVIEW_FOR_REVIEWERS)]) as scene:
-        yield scene
 
 
 async def test_a_move_answers_the_moved_document_with_its_new_version(
@@ -234,6 +169,10 @@ async def test_a_class_under_no_workflow_has_no_transitions_route(reviewed: Scen
         reviewed, "ada", {"target_state": "in_review"}, '"v1"', made.headers["location"]
     )
     assert response.status_code == 404, "the shelf has no such path"
+    history = await reviewed.http.get(
+        f"{made.headers['location']}/transitions", headers=reviewed.headers("ada")
+    )
+    assert history.status_code == 404, "the shelf has no history path either"
 
 
 def test_a_service_written_root_under_a_workflow_has_the_move_but_no_write(
@@ -243,31 +182,11 @@ def test_a_service_written_root_under_a_workflow_has_the_move_but_no_write(
     paths = ToyService(schema=schema).app.openapi()["paths"]
     member = "/libraries/{t}/books/{aggregate_id}"
     assert "post" in paths[f"{member}/transitions"], "the move is served"
+    assert "get" in paths[f"{member}/transitions"], "the history is served"
     assert "put" not in paths[member], "the generic writes are not"
 
 
 # -- a stored subclass on its parent's route (T8) --
-
-
-async def moved_issue(scene: Scene, state: str) -> tuple[int, dict]:
-    """Create a ``SpecialIssue`` through ``magazines``, move it to ``in_review``, then to ``state``."""
-    created = await scene.http.post(
-        f"{scene.tenant}/magazines", json=ISSUE, headers=scene.headers("ada")
-    )
-    assert created.status_code == 201, created.text
-    first = await move(
-        scene,
-        "ada",
-        {"target_state": "in_review"},
-        created.headers["etag"],
-        created.headers["location"],
-    )
-    assert first.status_code == 200, first.text
-    assert first.json()["type"] == "SpecialIssue", "the answer renders the stored class"
-    second = await move(
-        scene, "ada", {"target_state": state}, first.headers["etag"], created.headers["location"]
-    )
-    return second.status_code, second.json()
 
 
 async def test_a_special_issue_moves_by_its_parents_workflow(tmp_path: Path) -> None:  # T8
@@ -276,6 +195,19 @@ async def test_a_special_issue_moves_by_its_parents_workflow(tmp_path: Path) -> 
         status, body = await moved_issue(scene, "accepted")
     assert status == 200, body
     assert body["workflow_status"] == "review:accepted", "the parent's edge is taken"
+
+
+async def test_the_history_of_a_special_issue_is_listed_on_its_parents_path(
+    tmp_path: Path,
+) -> None:  # T8
+    schema = library_with(tmp_path, (MAGAZINE_TAG, f"{MAGAZINE_TAG}      workflow: review\n"))
+    async with served(schema) as scene:
+        status, body = await moved_issue(scene, "accepted")
+        assert status == 200, body
+        url = f"{scene.tenant}/magazines/{body['id'].rsplit('/', 1)[1]}/transitions"
+        response = await scene.http.get(url, headers=scene.headers("ada"))
+    assert response.status_code == 200, response.text
+    assert response.json()["total"] == 2, "both moves of the special issue are listed"
 
 
 # (the state moved to, the status): the subclass's workflow has printed and no accepted

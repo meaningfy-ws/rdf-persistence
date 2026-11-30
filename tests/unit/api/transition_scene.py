@@ -1,0 +1,97 @@
+"""A served toy with a review workflow, and the moves of its books, for the transition route tests."""
+
+import shutil
+from collections.abc import AsyncIterator, Sequence
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from tests.scene import Scene
+from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA
+from tests.toy_service import ToyService
+
+# design.md Context: the toy's roles file has no ``reviewer``; ``reader`` (tenant level, read only) stands for it
+REVIEW_FOR_REVIEWERS = """\
+id: https://example.org/ns/library/workflows/review
+workflow_name: review
+workflow_states: [draft, in_review, accepted]
+initial_state: draft
+workflow_transitions:
+  - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
+  - {from_state: in_review, to_state: accepted, transition_roles: [reader]}
+  - {from_state: in_review, to_state: draft, transition_roles: [reader], comment_required: true}
+"""
+# a second workflow, for a subclass: a state (printed) its parent's review lacks, and no way to accepted
+ISSUE_WORKFLOW = """\
+id: https://example.org/ns/library/workflows/issue
+workflow_name: issue
+workflow_states: [draft, in_review, printed]
+initial_state: draft
+workflow_transitions:
+  - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
+  - {from_state: in_review, to_state: printed, transition_roles: [librarian]}
+"""
+MAGAZINE_TAG = "      rp_path: magazines\n      database: tenant\n"
+SPECIAL_ISSUE_TAG = "    slots: [theme]\n    annotations:\n      database: tenant\n"
+BOOK_TAG = "      rp_path: books\n      database: tenant\n      workflow: review\n"
+ISSUE = {"label": "Winter", "description": "Described.", "type": "SpecialIssue", "theme": "snow"}
+
+
+@asynccontextmanager
+async def served(
+    schema: Path = TOY_SCHEMA, workflows: Sequence[Path] = (REVIEW_WORKFLOW,)
+) -> AsyncIterator[Scene]:
+    """A tenant with a book, ada the librarian and rita the reader, over the toy served with ``schema``."""
+    service = ToyService(schema=schema, workflows=workflows)
+    async with service.app.router.lifespan_context(service.app), service.client() as http:
+        yield await Scene.set_up(service, http)
+
+
+def written(tmp_path: Path, name: str, text: str) -> Path:
+    path = tmp_path / name
+    path.write_text(text)
+    return path
+
+
+def library_with(tmp_path: Path, *edits: tuple[str, str]) -> Path:
+    """A copy of the toy library whose ``books.yaml`` has each ``(old, new)`` edit made."""
+    project = tmp_path / "library"
+    ignored = shutil.ignore_patterns("generated", "web", "golden", "__pycache__", "pyproject.toml")
+    shutil.copytree(TOY_SCHEMA.parent, project, ignore=ignored)
+    books = (project / "books.yaml").read_text()
+    for old, new in edits:
+        assert old in books, f"the fixture still has {old!r}"
+        books = books.replace(old, new)
+    (project / "books.yaml").write_text(books)
+    return project / "library.yaml"
+
+
+async def move(scene: Scene, who: str, body: dict | str, etag: str | None, url: str | None = None):
+    """``POST …/transitions`` of the scene's book (or ``url``) as ``who``; a ``str`` body is sent as plain text."""
+    headers = scene.headers(who, **({"If-Match": etag} if etag else {}))
+    target = f"{url or scene.book}/transitions"
+    if isinstance(body, str):
+        return await scene.http.post(
+            target, content=body, headers={**headers, "Content-Type": "text/plain"}
+        )
+    return await scene.http.post(target, json=body, headers=headers)
+
+
+async def moved_issue(scene: Scene, state: str) -> tuple[int, dict]:
+    """Create a ``SpecialIssue`` through ``magazines``, move it to ``in_review``, then to ``state``."""
+    created = await scene.http.post(
+        f"{scene.tenant}/magazines", json=ISSUE, headers=scene.headers("ada")
+    )
+    assert created.status_code == 201, created.text
+    first = await move(
+        scene,
+        "ada",
+        {"target_state": "in_review"},
+        created.headers["etag"],
+        created.headers["location"],
+    )
+    assert first.status_code == 200, first.text
+    assert first.json()["type"] == "SpecialIssue", "the answer renders the stored class"
+    second = await move(
+        scene, "ada", {"target_state": state}, first.headers["etag"], created.headers["location"]
+    )
+    return second.status_code, second.json()

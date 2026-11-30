@@ -93,6 +93,7 @@ ROUTES = [
         "post",
         REPLACE,
     ),  # the one class under a workflow
+    (f"{TENANT}/books/{{aggregate_id}}/transitions", "get", LIST),
     *aggregate_routes("displays"),
     *aggregate_routes("loans"),
     *aggregate_routes("magazines"),
@@ -449,6 +450,23 @@ def test_the_move_operation_takes_a_transition_request_and_answers_the_book(docu
         "a move requires its expected version"
     )
     assert "TransitionRequest" in document["components"]["schemas"], "the body is a component"
+
+
+def test_the_history_operation_pages_the_transition_records_of_a_book_only(document) -> None:  # T3
+    op = operation(document, f"{TENANT}/books/{{aggregate_id}}/transitions", "get")
+    assert op["summary"] == "The moves of a Book", "the summary names the class"
+    params = {p["name"] for p in op["parameters"] if p["in"] == "query"}
+    assert params == {"limit", "offset"}, "only the paging"
+    assert list(op["responses"]["200"]["content"]) == [JSON], "the answer is JSON only"
+    page = schema_of(op["responses"]["200"]["content"][JSON])
+    assert page == {"$ref": f"{COMPONENT}TransitionPage"}, "the answer is a transition page"
+    assert "TransitionPage" in document["components"]["schemas"], "the page is a component"
+    others = [
+        path
+        for path in document["paths"]
+        if path.endswith("/transitions") and path != f"{TENANT}/books/{{aggregate_id}}/transitions"
+    ]
+    assert others == [], "no other class has a history or a move (no class under no workflow)"
 
 
 @pytest.mark.parametrize(

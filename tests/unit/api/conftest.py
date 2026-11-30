@@ -1,6 +1,7 @@
 """The router's unit tests run against fakes and in-process requests: any socket connection is a failure."""
 
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 import httpx
 import pytest
@@ -8,6 +9,7 @@ import pytest
 from rdf_persistence.testkit import no_network  # noqa: F401  (fixture)
 from tests.scene import Scene
 from tests.toy_service import ToyService
+from tests.unit.api.transition_scene import REVIEW_FOR_REVIEWERS, served, written
 
 
 @pytest.fixture(autouse=True)
@@ -31,3 +33,10 @@ async def client(service: ToyService) -> AsyncIterator[httpx.AsyncClient]:
 @pytest.fixture
 async def scene(service: ToyService, client: httpx.AsyncClient) -> Scene:
     return await Scene.set_up(service, client)
+
+
+@pytest.fixture
+async def reviewed(tmp_path: Path) -> AsyncIterator[Scene]:
+    """The scene over a review workflow whose ``in_review`` edges belong to the reader."""
+    async with served(workflows=[written(tmp_path, "review.yaml", REVIEW_FOR_REVIEWERS)]) as scene:
+        yield scene

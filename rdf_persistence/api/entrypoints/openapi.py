@@ -52,6 +52,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ProblemKind,
     ReferrerPage,
     TenantCreate,
+    TransitionPage,
     TransitionRequest,
     WriteBatch,
     WriteBatchResult,
@@ -649,6 +650,17 @@ class AggregateOpenApi:
             parameters=_PAGING,
         )
 
+    def transitions(self) -> RouteDocs:
+        """``GET …/{aggregate_id}/transitions``: a page of the moves of the aggregate, oldest first."""
+        page = _success(_media(_ref(TransitionPage.__name__), JSON))
+        return route_options(
+            f"The moves of a {self._cls.name}",
+            self._tag,
+            (HTTPStatus.OK, page),
+            (*_READS, problems.BAD_QUERY),
+            parameters=_PAGING,
+        )
+
     def replace(self) -> RouteDocs:
         replaced = _success(_document_media(self._schema), versioned=True)
         kinds = (
@@ -723,7 +735,7 @@ def component_roots(kit: ServiceKit) -> list[str]:
     refusing = [InUseProblem.__name__] if refusing_classes(kit.view) else []
     collecting = [MemberPage.__name__] if collection_classes(kit.view) else []
     moving = (
-        [TransitionRequest.__name__]
+        [TransitionRequest.__name__, TransitionPage.__name__]
         if any(
             kit.workflows.for_class(cls.name) is not None
             for cls in kit.documents.aggregates.values()

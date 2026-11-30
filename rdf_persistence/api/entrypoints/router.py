@@ -34,6 +34,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     MemberPage,
     ReferrerPage,
     TenantCreate,
+    TransitionPage,
     TransitionRequest,
     WriteBatch,
     WriteBatchResult,
@@ -96,6 +97,9 @@ CASCADE = "cascade"
 CASCADE_MEMBERS = "members"
 REFERRERS_REFUSAL = (
     "the referrers of an aggregate are listed by IRI and slot; only limit and offset are taken"
+)
+TRANSITIONS_REFUSAL = (
+    "the moves of an aggregate are listed oldest first; only limit and offset are taken"
 )
 
 
@@ -307,6 +311,31 @@ class DocumentApi:
             limit=paging.limit,
             offset=paging.offset,
             hidden_count=listed.hidden_count,
+        )
+        return model_response(page)
+
+    async def transitions(
+        self, request: Request, caller: VerifiedCaller, checked: Authorised
+    ) -> Response:
+        """One page of the recorded moves of the aggregate ``checked`` names, oldest first (DEC-9).
+
+        The records and their order are ``Collaboration.transitions``'s own; ``total`` counts all of
+        them, taken before the page is cut. The answer is JSON, ``Accept`` is not negotiated.
+
+        Raises:
+            BadQuery: The query string is not ``limit`` and ``offset`` in range.
+            NotFound: No aggregate of the route's class is stored at the IRI.
+        """
+        paging = page_request(request.query_params.multi_items(), TRANSITIONS_REFUSAL)
+        iri = checked.checked_target
+        async with self._kit.collaboration(checked) as collaboration:
+            await self._require_stored(collaboration.session, iri)
+            moves = await collaboration.transitions(iri)
+        page = TransitionPage(
+            transitions=moves[paging.offset : paging.offset + paging.limit],
+            total=len(moves),
+            limit=paging.limit,
+            offset=paging.offset,
         )
         return model_response(page)
 
@@ -783,7 +812,15 @@ def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
     ) -> Response:
         return await api.transition(request, caller, checked)
 
+    async def transitions(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.transitions(request, caller, checked)
+
     docs.transition().add_to(router, f"{member}/transitions", HTTPMethod.POST, transition)
+    docs.transitions().add_to(router, f"{member}/transitions", HTTPMethod.GET, transitions)
 
 
 def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the aggregate's path and class, and its stored-file class
