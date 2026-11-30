@@ -70,9 +70,9 @@ Stage 2 close: checker (the merge count, the agreement log) ∥ review of a samp
 
 ## Roadmap
 
-- [x] owner decides DEC-1 to DEC-7 · [ ] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.5 · [ ] 1.4 · [ ] 1.6 · [ ] stage 1
-  close · [x] owner decides DEC-8, DEC-9 · [ ] 2.1 ∥ 2.2 ∥ 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] stage 2
-  close · [ ] the open-issue todos
+- [x] owner decides DEC-1 to DEC-7 · [x] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.5 · [x] 1.4 · [x] 1.6 · [x] stage 1
+  close (#578) · [x] owner decides DEC-8, DEC-9 · [x] 2.1 ∥ 2.2 ∥ 2.3 · [x] 2.4 · [x] 2.5 ·
+  [x] stage 2 close (#581) · [x] archive (#582) · [ ] the follow-ups below
 
 ## Open issues
 
@@ -86,12 +86,35 @@ Each is a todo: what is to be done, and why (R-0012).
 - [x] **The `no requirement yet` rows** (RISK-6): done in `evidence/map-agreement.md`, "For the
   owner" (none left: the 2 first so marked have a requirement, D-14). After 2.4, list them for the owner, grouped by
   capability. Why: each is a behaviour the specs do not state.
-- [ ] **#560**: when stage 2 merges, comment with the root cause, the 17 rows' fate, `check-map`
-  and the mapped backlog; let that PR close it. Why: the issue asks for the cause and the backlog.
-- [ ] **#558**: when stage 1 merges, comment naming `make fix-spec-links` and the check; let the PR
-  close it. Why: the issue offered both, the owner took both (DEC-4).
-- [ ] **#557**: when stage 1 merges, comment mapping W1, W2, W3, S4, S5, S6, C1 to their test or
-  edit and DEC-5 to DEC-7; let the PR close it. Why: the issue lists seven checkboxes.
+- [x] **#560**: closed by hand after the archive (`Closes` does not fire on develop), commenting
+  the root cause, the 17 rows' fate, `check-map` and the mapped backlog, naming #578, #581, #582.
+- [x] **#558**: closed by hand, naming `make fix-spec-links`, the check and F-1 (#578, #581).
+- [x] **#557**: closed by hand, mapping W1 to W3, S4, S5, S6 and C1 to #578.
+
+### Follow-ups (after the archive)
+
+Recorded 2026-11-30 in the reconciliation (`deviations.md`). Each says what is to be done and why.
+
+- [ ] **The owner's sample of chunks B and C** (DV-4): about ten rows per chunk, judged by the
+  owner. Why: B and C passed on rule-tuned samples, and B was decided by the lead where D-3 sends
+  it to the owner. In #584.
+- [ ] **The review findings under the floor** (D-11, D-14): #584. Why: twenty-odd small tooling,
+  test and row improvements, none blocking.
+- [ ] **Spec grooming** (`evidence/map-agreement.md`, "For the owner"): 23 capability-level rows
+  name behaviour no requirement states; rp-testkit and rp-developer-checks overlap on the test
+  queue (D-13); `test_dependent_routes.py` contradicts its scenario. In #584. Why: each is a spec
+  gap or a conflict the map exposed.
+- [ ] **`check-map` outside CI with epics in parallel** (RISK-1, accepted in DEC-1): decide whether
+  CI runs it. Why: since it went strict, an epic whose lead skips `make check-all` leaves develop
+  red for every other epic, and four epics ran in parallel during this one.
+- [ ] **A fixer's narrow check misses formatting** (DV-6): `make lint` does not run the format
+  check, so a fixer's green report can still fail `check-quality`. Why: it cost one full-gates run
+  here; the brief checklist or `make lint` should cover formatting.
+- [ ] **Skillery feedback** (DV-3, DV-4, DV-6): `test-suite-care` gives chunks of 300 to 500 tests
+  per mapper and no output form, while a mapper writing more than about 40 rows in one call
+  exceeds the output limit, and 400 tests do not fit one context; `epic-delivery` has no rule for
+  an escalation the PLAN sends to the owner when the session runs unattended. Why: both cost re-runs here and
+  will recur.
 
 ## Verification
 
