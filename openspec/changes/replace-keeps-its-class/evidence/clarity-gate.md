@@ -68,5 +68,7 @@ PLAN = `design.md` + `tasks.md`, with the spec delta `specs/rp-service-api/spec.
   Known gaps, not re-gated (R-0005): the byte budget; DEC-7 to DEC-10 and every RISK are
   `proposed` (tasks.md 0.1c, 0.2).
 
-Accepted gaps (`DEC-` ids): none. Decided by the owner, 2026-11-30: DEC-1 (changed), DEC-2,
-DEC-3, DEC-4, DEC-5 (changed), DEC-6. Scenario sign-off: pending (tasks.md 0.2).
+Accepted gaps: the `design.md` byte budget (about 18.6 KB against 12 288), accepted by the owner
+on 2026-11-30; no re-run. Decided by the owner, 2026-11-30: DEC-1 (changed), DEC-2 to DEC-4, DEC-5
+(changed), DEC-6, and DEC-7 to DEC-10 as recommended. Scenario and risk sign-off: pending (tasks.md
+0.2).

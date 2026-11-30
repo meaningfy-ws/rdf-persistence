@@ -5,7 +5,7 @@
      on: `generic-write-contract` stage 2, which must be merged first.
      Seeds: inputs/seed.md. Answers: inputs/qa.md (Q-1 to Q-10). Decided by the owner on
      2026-11-30: DEC-1 (changed: TINY → SMALL), DEC-2 to DEC-4, DEC-5 (changed: SMALL → MEDIUM),
-     DEC-6. Proposed by the planner: DEC-7 to DEC-10. -->
+     DEC-6; DEC-7 to DEC-10 accepted as recommended. -->
 
 # EPIC: replace-keeps-its-class
 
@@ -55,10 +55,10 @@ Context, options and reasons in [`design.md#decisions`](design.md#decisions).
 - **DEC-5** (owner, changed): the route's contract is the family's: filters, sort, OpenAPI bodies,
   TypeScript.
 - **DEC-6** (owner): a subclass created through its parent's route gets the route class's IRI `{type}`.
-- **DEC-7** (proposed): a slot the family's classes induce differently is not filterable.
-- **DEC-8** (proposed): the OpenAPI lists the alternatives as `anyOf`, no discriminator.
-- **DEC-9** (proposed): the TypeScript gains `<Class>Family` union types.
-- **DEC-10** (proposed): `absent=<slot>` means no value, whatever the class.
+- **DEC-7** (owner, as recommended): a slot the family's classes induce differently is not filterable.
+- **DEC-8** (owner, as recommended): the OpenAPI lists the alternatives as `anyOf`, no discriminator.
+- **DEC-9** (owner, as recommended): the TypeScript gains `<Class>Family` union types.
+- **DEC-10** (owner, as recommended): `absent=<slot>` means no value, whatever the class.
 
 ## Rabbit-holes
 

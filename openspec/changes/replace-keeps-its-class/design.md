@@ -54,7 +54,7 @@ per stage, `make test-containers` (stage 1), `openspec validate replace-keeps-it
 
 ## Decisions
 
-Owner, 2026-11-30: DEC-1 to DEC-6. Proposed, owner to confirm (tasks.md 0.1c): DEC-7 to DEC-10.
+Owner, 2026-11-30: DEC-1 to DEC-6 as below; DEC-7 to DEC-10 accepted as recommended (tasks.md 0.1c).
 
 | Id | Context | Options | Decided / recommended, and why |
 |---|---|---|---|
