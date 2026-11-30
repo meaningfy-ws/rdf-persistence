@@ -164,6 +164,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         AggregateReader,
         AggregateValidator,
         DeleteValidator,
+        WriteTransformer,
         aggregate_rules,
         delete_rules,
     )
@@ -312,6 +313,7 @@ _LAZY_MODULES = {
     "AggregateReader": f"{_COLLABORATION}.aggregate_validators",
     "AggregateValidator": f"{_COLLABORATION}.aggregate_validators",
     "DeleteValidator": f"{_COLLABORATION}.aggregate_validators",
+    "WriteTransformer": f"{_COLLABORATION}.aggregate_validators",
     "Workflows": f"{_COLLABORATION}.workflows",
     "state_iri": f"{_COLLABORATION}.workflows",
     "state_name": f"{_COLLABORATION}.workflows",
@@ -483,6 +485,7 @@ __all__ = [
     "WriteBatchResult",
     "WriteOperation",
     "WriteResult",
+    "WriteTransformer",
     "WritesKind",
     "ZitadelIdentity",
     "command",

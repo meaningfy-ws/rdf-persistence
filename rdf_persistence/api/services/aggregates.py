@@ -12,6 +12,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from rdflib import RDF, URIRef
 
 from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.collaboration.services.aggregate_validators import WriteTransformers
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
@@ -40,10 +41,18 @@ class _Planned(NamedTuple):
 class Aggregates:
     """Reads, creates, replaces and deletes the aggregates of a tenant on behalf of a principal."""
 
-    def __init__(self, documents: Documents, tenancy: Tenancy, iris: Iris = DEFAULT_IRIS) -> None:
+    def __init__(
+        self,
+        documents: Documents,
+        tenancy: Tenancy,
+        iris: Iris = DEFAULT_IRIS,
+        *,
+        transformers: WriteTransformers | None = None,
+    ) -> None:
         self._documents = documents
         self._tenancy = tenancy
         self._iris = iris
+        self._transformers = transformers
         self._types = {rp_path: iri_type_of(cls) for rp_path, cls in documents.aggregates.items()}
 
     def iri_of(self, tenant: str, rp_path: str, aggregate_id: str) -> str:

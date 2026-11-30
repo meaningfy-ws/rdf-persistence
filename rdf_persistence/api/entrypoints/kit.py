@@ -11,6 +11,7 @@ from typing import BinaryIO, cast
 
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
+from rdflib import Graph, URIRef
 
 from rdf_persistence.access.domain.generated import rp_access, rp_tenancy
 from rdf_persistence.access.domain.generated.rp_access import Action
@@ -43,6 +44,8 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidators,
     DeleteValidator,
     DeleteValidators,
+    WriteTransformer,
+    WriteTransformers,
 )
 from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
@@ -92,7 +95,9 @@ from rdf_persistence.schema.services.schema import service_view
 from rdf_persistence.schema.services.schema_structure import (
     dependence_links,
     iri_types,
+    is_service_written,
     root_paths,
+    stored_file_class,
     tenant_access_class,
     whole_class_iris,
 )
@@ -172,6 +177,7 @@ class ServiceKit:
         root_validators: Sequence[RootValidator] = (),
         aggregate_validators: Mapping[str, Sequence[AggregateValidator]] = {},
         delete_validators: Mapping[str, Sequence[DeleteValidator]] = {},
+        write_transformers: Mapping[str, Sequence[WriteTransformer]] = {},
         workflows: Sequence[Path] | Workflows = (),
         stores: Mapping[str, Store] = {},
         event_bus: EventBus | None = None,
@@ -213,8 +219,9 @@ class ServiceKit:
                 of one (the message names it); or a name in ``stores`` is ``default``, or one raw store
                 is wired under two names (the default store included); ``Tenancy`` raises it and the
                 message names the key.
-                The same for a key of ``delete_validators``.
-            TypeError: A rule of ``aggregate_validators`` or ``delete_validators`` is not callable, or
+                The same for a key of ``delete_validators``, and for one of ``write_transformers``, which
+                is also refused when no class written through the generic routes is or derives from it.
+            TypeError: A rule of ``aggregate_validators``, ``delete_validators`` or ``write_transformers`` is not callable, or
                 a class of ``refusal_problems`` is not a subclass of ``Problem`` (the message names it).
         """
         self.refusal_problems = _checked_refusal_problems(refusal_problems)
@@ -300,7 +307,12 @@ class ServiceKit:
             on_commit=self._publish,
             stores={name: wrapped[id(other)] for name, other in stores.items()},
         )
-        self.aggregates = Aggregates(self.documents, self.tenancy, self.iris)
+        self.aggregates = Aggregates(
+            self.documents,
+            self.tenancy,
+            self.iris,
+            transformers=self._write_transformers(write_transformers, schema.parent),
+        )
         self.event_bus = event_bus
         self.hub = EventHub(events=self.toolkit.events)
         self.relay = Relay(
@@ -313,6 +325,30 @@ class ServiceKit:
             deployment=settings.deployment or "",
             context=context_link(settings.public_url, prefix),
             events=self.toolkit.events,
+        )
+
+    def _write_transformers(
+        self, mapping: Mapping[str, Sequence[WriteTransformer]], folder: Path
+    ) -> WriteTransformers:
+        """The registry over the classes the generic routes write: the served ones the client writes (PD-6)."""
+        view, models, mapper = self.view, self.models, self.mapper
+        stored_file = stored_file_class(view)
+        written = [
+            cls.name
+            for cls in self.documents.aggregates.values()
+            if not is_service_written(view, cls, stored_file=stored_file)
+        ]
+
+        def decode(name: str, iri: str, graph: Graph, tracked_in: URIRef | None) -> BaseModel:
+            return mapper.from_graph(models.named(name), iri, graph, tracked_in)
+
+        return WriteTransformers(
+            view,
+            mapping,
+            folder,
+            decode=decode,
+            written=written,
+            tenant_root=self.documents.tenant_root.name,
         )
 
     async def _publish(self, activity: Activity, session: Session) -> None:

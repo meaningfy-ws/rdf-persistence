@@ -148,6 +148,7 @@
   "WriteBatchResult": "rdf_persistence.api.entrypoints.generated.rp_api_entrypoints",
   "WriteOperation": "rdf_persistence.api.entrypoints.generated.rp_api_entrypoints",
   "WriteResult": "rdf_persistence.api.entrypoints.generated.rp_api_entrypoints",
+  "WriteTransformer": "rdf_persistence.services.aggregate_validators",
   "WritesKind": "rdf_persistence.domain.generated.rp_core",
   "ZitadelIdentity": "rdf_persistence.adapters.zitadel",
   "aggregate_rules": "rdf_persistence.services.aggregate_validators",

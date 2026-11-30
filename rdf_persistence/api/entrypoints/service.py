@@ -22,6 +22,7 @@ from rdf_persistence.api.entrypoints.router import build_router
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
     DeleteValidator,
+    WriteTransformer,
 )
 from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.collaboration.services.workflows import Workflows
@@ -60,6 +61,7 @@ def install_service(
     root_validators: Sequence[RootValidator] = (),
     aggregate_validators: Mapping[str, Sequence[AggregateValidator]] = {},
     delete_validators: Mapping[str, Sequence[DeleteValidator]] = {},
+    write_transformers: Mapping[str, Sequence[WriteTransformer]] = {},
     workflows: Sequence[Path] | Workflows = (),
     bus: MessageBus | None = None,
     stores: Mapping[str, Store] = {},
@@ -104,6 +106,12 @@ def install_service(
     with the message as its ``detail``. They run on
     every removal through a transaction, a cascade's included, and are keyed and checked like
     ``aggregate_validators``.
+
+    ``write_transformers`` maps the name of a class of the schema to the rules that derive fields of the
+    body a client sends to the generic create or replace of a root of that class, or of a class derived
+    from it (see ``WriteTransformer``). A key that is not a root class of the schema, a parent of one,
+    or that no class written through the generic routes is or derives from (the tenant root, a class
+    the consumer writes through a session) stops the start-up (``ValueError``, naming it).
 
     ``workflows`` are the paths of the workflow files, one per workflow, that the classes of the schema
     name with the ``workflow`` annotation. They are checked here, so a bad file stops the service
@@ -152,6 +160,8 @@ def install_service(
             body) or the name of a component already there with another body; the message names
             it. An equal shared definition is listed once.
         ValueError: A key of ``aggregate_validators`` or ``delete_validators`` is not a root class or a parent of one.
+        ValueError: A key of ``write_transformers`` is not a root class or a parent of one, or no class
+            the generic routes write is or derives from it (the message names the key).
         ValueError: ``stores`` has the key ``default``, or one ``Store`` object is wired under two names
             (the default included); the message names the key.
         ValueError: ``event_bus`` is given and ``settings.deployment`` is empty: the deployments
@@ -192,6 +202,7 @@ def install_service(
         root_validators=root_validators,
         aggregate_validators=aggregate_validators,
         delete_validators=delete_validators,
+        write_transformers=write_transformers,
         workflows=workflows,
         stores=stores,
         event_bus=event_bus,

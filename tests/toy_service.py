@@ -31,6 +31,7 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateReader,
     AggregateValidator,
     DeleteValidator,
+    WriteTransformer,
 )
 from rdf_persistence.events.services.events import EventBus
 from rdf_persistence.files.services.files import FileStore
@@ -223,6 +224,7 @@ class ToyService:
         root_validators: Sequence[RootValidator] = (),
         aggregate_validators: Mapping[str, Sequence[AggregateValidator]] = {},
         delete_validators: Mapping[str, Sequence[DeleteValidator]] = {},
+        write_transformers: Mapping[str, Sequence[WriteTransformer]] = {},
         workflows: Sequence[Path] | Workflows = (REVIEW_WORKFLOW,),
         migrations: Path = TOY_MIGRATIONS,
         stores: Mapping[str, Store] = {},
@@ -271,6 +273,7 @@ class ToyService:
             root_validators=root_validators,
             aggregate_validators=aggregate_validators,
             delete_validators=delete_validators,
+            write_transformers=write_transformers,
             workflows=workflows,
             migrations=migrations,
             stores=stores,

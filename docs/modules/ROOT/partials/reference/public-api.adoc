@@ -178,6 +178,7 @@
 |`WriteOperation` |class |One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes.
 |`WriteResult` |class |What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete.
 |`WritesKind` |class |How an aggregate root is written, the values of the rp_writes annotation.
+|`WriteTransformer` |function |
 |`zitadel_roles_claim` |function |The claim that holds a project's roles in a token: Zitadel names it after the project.
 |`ZitadelIdentity` |class |An ``Identity`` over a Zitadel instance, authenticated with a service token.
 |===
