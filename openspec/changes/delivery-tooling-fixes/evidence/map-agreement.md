@@ -15,7 +15,18 @@ also compared on its scenario.
 | B `tests/unit/api`, `tests/unit/testkit` | 390 | 24/30 | 24/30 (same sample) | 27/30 (new sample, D-13) | pass under D-13 |
 | C the rest | 297 | 24/30 | 27/30 (same sample) | — | pass |
 
-1061 rows added: 410 `scenario`, 610 `requirement`, 20 `capability`, 21 `none`. The strict
+**How strong this evidence is.** Only chunk A passed blind on the rule as first written. Chunk C
+passed on its first sample after the rule gained a section written from that sample's
+disagreements, exactly at the bar (27/30); chunk B passed on a fresh sample, exactly at the bar,
+after the lead set the rp-testkit / rp-developer-checks boundary (D-13). The blind mappers also
+ran on a stronger model than the first mappers, so part of the first disagreements may be model
+difference, not rule ambiguity. D-3 sent chunk B to the owner after its re-map; the lead decided
+it in this unattended session. For B and C this is weaker evidence than DEC-8 intended: an
+owner's sample of about ten rows per chunk would settle it (DEC-8 option a), and is offered.
+
+1061 rows added, then 6 corrected by the epic review (L2: 4 `none` rows a capability holds, 2 `no
+requirement yet` rows whose requirement exists). Final: 410 `scenario`, 613 `requirement`, 23
+`capability`, 15 `none` (no `no requirement yet`). The strict
 `check-map` exits 0 on the merged map (no stale, unmapped, unknown-name or inconsistent row).
 
 ## Disagreements and how each was settled (the lead read the test and the spec)
@@ -59,11 +70,10 @@ Chunk B (fresh sample, D-13):
 
 ## For the owner
 
-- `no requirement yet` (RISK-6), by capability: none has a home; both are
-  `tests/unit/schema/test_service_view.py` (a service view parsed once per file content, shared
-  across threads). The nearest capability is rp-workflow, which only says `service_view` is
-  importable.
-- 20 rows at `capability` level name behaviour no requirement states (spec-grooming input), e.g.
+- `no requirement yet` (RISK-6): none left. The two first so marked
+  (`tests/unit/schema/test_service_view.py`) are stated by rp-service-api "Services built from one
+  schema file share one parse" (found by the epic review).
+- 23 rows at `capability` level name behaviour no requirement states (spec-grooming input), e.g.
   the schema-load cache (rp-generation), the find-validation cache (rp-service-api), the read and
   write models `ListRequest`, `AggregateHead`, `ReferrerPage`.
 - A test that contradicts its spec scenario: `tests/unit/api/test_dependent_routes.py::test_a_result_posted_for_a_missing_audit_is_404_naming_nothing_but_the_kind`

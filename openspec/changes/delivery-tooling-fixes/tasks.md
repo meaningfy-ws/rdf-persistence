@@ -84,7 +84,7 @@ Each is a todo: what is to be done, and why (R-0012).
   recommendation (no owner's sample). Why: they set how the mapping is judged right and how a
   test with no scenario is marked.
 - [x] **The `no requirement yet` rows** (RISK-6): done in `evidence/map-agreement.md`, "For the
-  owner" (2 rows, no capability). After 2.4, list them for the owner, grouped by
+  owner" (none left: the 2 first so marked have a requirement, D-14). After 2.4, list them for the owner, grouped by
   capability. Why: each is a behaviour the specs do not state.
 - [ ] **#560**: when stage 2 merges, comment with the root cause, the 17 rows' fate, `check-map`
   and the mapped backlog; let that PR close it. Why: the issue asks for the cause and the backlog.

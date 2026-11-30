@@ -291,5 +291,14 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
   the asserted property), settled the six, and judged the chunk with a fresh blind mapper on 30
   new ids of chunk B under that rule; the bar (27 of 30) applies to it. Shown to the owner at the
   end, with the overlap as a spec-grooming item.
+- **D-14. The epic's full review: decided** (L1, L2, L3 apart, L4+L5 one pass; P-0005). L2's
+  warnings 2 to 4 re-labelled Critical (a `none` row where a capability or a requirement holds is
+  DEC-9's anti-pattern, the one the stage exists to prevent): 6 rows corrected by the lead
+  (`evidence/map-agreement.md`); the two migration-pin rows and the toy-context row stay `test
+  helper` (they test a test fixture). L2's warning 1 (B and C passed on rule-tuned samples):
+  the evidence now says so, and an owner's sample is offered at the end. Under the floor: L2's
+  suggestions (one `test_lanes` row; `low` not named in `develop/index.adoc`); L3's suggestion
+  (the link check accepts a directory, the fixer only files; an absolute target). L1 and L4+L5:
+  recorded in the PR.
 - **D-9. No Serena project switch.** The lead does not activate the worktree in Serena from this
   session; builders read and edit with Read, Edit and Grep on absolute worktree paths.
