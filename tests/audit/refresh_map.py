@@ -15,17 +15,21 @@ replaced whole or not at all.
 `--check` writes nothing: it lists the stale rows, the unmapped ids (unless `--allow-unmapped`),
 the names no spec holds and the rows whose level, columns and confidence disagree, each under its
 heading, and exits 5 when any list is not empty (2 when the collection failed, 4 when the map is
-malformed).
+malformed); a sound map prints one line and exits 0. The map is read and validated before the suite
+is collected, and an option of the other mode (`--allow-unmapped` without `--check`, `--moved` or
+`--base` with it) is a usage error (exit 2) before anything is read.
 """
 
 import argparse
 import csv
 import io
+import re
 import subprocess
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 EXIT_OK = 0
 EXIT_NEW_IDS = 1
@@ -58,6 +62,10 @@ UNMAPPED_HEADING = "Unmapped ids"
 UNKNOWN_HEADING = "Unknown names"
 INCONSISTENT_HEADING = "Inconsistent rows"
 CHECK_HEADINGS = (STALE_HEADING, UNMAPPED_HEADING, UNKNOWN_HEADING, INCONSISTENT_HEADING)
+LEVELS = ("scenario", "requirement", "capability", "none")
+CONFIDENCES = ("high", "medium", "low", "none")
+NONE_REASON = re.compile(r"^(tooling|test helper|no requirement yet|design decision \S+)(;.*)?$")
+PASS_LINE = "scenario map in step: {rows} rows, {ids} collected tests"
 CHECKED_COLUMNS = ("level", "capability", "requirement", "scenario", "confidence", "evidence")
 # --verbosity sets the level outright, so the `-q` of pytest.ini's addopts cannot push it to the
 # per-file counts a relative `-qq` gives (one node id per line needs exactly -1).
@@ -154,33 +162,55 @@ def read_map(map_text: str) -> tuple[list[str], list[list[str]]]:
     return header, rows
 
 
-def spec_names(openspec: Path) -> dict[str, tuple[set[str], set[str]]]:
-    """Per capability, the requirement and scenario names of the living specs and of open changes.
+class SpecNames(NamedTuple):
+    """One capability's requirement names and, per requirement, its scenario names."""
+
+    requirements: set[str]
+    scenarios: dict[str, set[str]]
+
+
+def _records(map_text: str, required: Sequence[str] = ()) -> tuple[list[str], list[dict[str, str]]]:
+    """The header and the rows as dicts; raises `MalformedMapError` when the map is no table or
+    lacks a `required` column."""
+    header, rows = read_map(map_text)
+    missing = [column for column in required if column not in header]
+    if missing:
+        raise MalformedMapError(f"no {', '.join(f'`{column}`' for column in missing)} column")
+    return header, [dict(zip(header, row, strict=False)) for row in rows]
+
+
+def spec_names(openspec: Path) -> dict[str, SpecNames]:
+    """Per capability, the requirements and the scenarios of each, of the living specs and open changes.
 
     Read from the `### Requirement:` and `#### Scenario:` lines of `specs/<cap>/spec.md` and of
-    `changes/<id>/specs/<cap>/spec.md`; the archive is not read.
+    `changes/<id>/specs/<cap>/spec.md`; a scenario belongs to the requirement above it, and a
+    requirement's scenarios are the union over every file. A requirement a delta removes stays known
+    (design D-2); the archive is not read.
     """
     files = [*openspec.glob("specs/*/spec.md"), *openspec.glob("changes/*/specs/*/spec.md")]
-    names: dict[str, tuple[set[str], set[str]]] = {}
+    names: dict[str, SpecNames] = {}
     for path in files:
         if path.relative_to(openspec).parts[:2] == ("changes", ARCHIVE_FOLDER):
             continue
-        requirements, scenarios = names.setdefault(path.parent.name, (set(), set()))
+        capability = names.setdefault(path.parent.name, SpecNames(set(), {}))
+        requirement: str | None = None
         for line in path.read_text().splitlines():
             if line.startswith(REQUIREMENT_HEADING):
-                requirements.add(line.removeprefix(REQUIREMENT_HEADING).strip())
-            elif line.startswith(SCENARIO_HEADING):
-                scenarios.add(line.removeprefix(SCENARIO_HEADING).strip())
+                requirement = line.removeprefix(REQUIREMENT_HEADING).strip()
+                capability.requirements.add(requirement)
+                capability.scenarios.setdefault(requirement, set())
+            elif line.startswith(SCENARIO_HEADING) and requirement is not None:
+                capability.scenarios[requirement].add(line.removeprefix(SCENARIO_HEADING).strip())
     return names
 
 
 def _inconsistency(row: dict[str, str]) -> str | None:
     """What is wrong with a row's level, named columns and confidence, or None when it is sound."""
     level, requirement, scenario = row["level"], row["requirement"], row["scenario"]
-    if level not in ("scenario", "requirement", "capability", "none"):
+    if level not in LEVELS:
         return f"level {level!r} is not scenario, requirement, capability or none"
     # `low` is not in the mapping method, but 28 earlier rows hold it; not re-graded (D-11)
-    if row["confidence"] not in ("high", "medium", "low", "none"):
+    if row["confidence"] not in CONFIDENCES:
         return f"confidence {row['confidence']!r} is not high, medium, low or none"
     if level == "scenario" and not scenario:
         return "level scenario without a scenario"
@@ -191,36 +221,39 @@ def _inconsistency(row: dict[str, str]) -> str | None:
     if level == "none":
         if row["capability"] or row["confidence"] != "none":
             return "level none with a capability or a confidence other than none"
+        if not NONE_REASON.match(row["evidence"]):
+            return "level none without one of the four reasons"
     elif row["confidence"] == "none" or not row["evidence"]:
         return "a mapped row with confidence none or no evidence"
     return None
 
 
-def _unknown_names(row: dict[str, str], names: dict[str, tuple[set[str], set[str]]]) -> list[str]:
-    """The capability, requirement or scenario of a row that no spec holds."""
+def _unknown_names(row: dict[str, str], names: dict[str, SpecNames]) -> list[str]:
+    """The capability, requirement or scenario of a row that no spec holds, or that the row's
+    requirement does not hold."""
     capability = row["capability"]
     if not capability:
         return []
     if capability not in names:
         return [f"capability {capability!r}"]
-    requirements, scenarios = names[capability]
+    spec = names[capability]
+    requirement, scenario = row["requirement"], row["scenario"]
     unknown = []
-    if row["requirement"] and row["requirement"] not in requirements:
-        unknown.append(f"requirement {row['requirement']!r} of {capability}")
-    if row["scenario"] and row["scenario"] not in scenarios:
-        unknown.append(f"scenario {row['scenario']!r} of {capability}")
+    if requirement and requirement not in spec.requirements:
+        unknown.append(f"requirement {requirement!r} of {capability}")
+    belonging = (
+        spec.scenarios.get(requirement, set())
+        if requirement
+        else set().union(*spec.scenarios.values())
+    )
+    if scenario and scenario not in belonging:
+        unknown.append(f"scenario {scenario!r} of {capability}")
     return unknown
 
 
-def check(
-    map_text: str, collected: set[str], names: dict[str, tuple[set[str], set[str]]]
-) -> dict[str, list[str]]:
+def check(map_text: str, collected: set[str], names: dict[str, SpecNames]) -> dict[str, list[str]]:
     """What is wrong with the map, listed under CHECK_HEADINGS; an empty list is a sound aspect."""
-    header, rows = read_map(map_text)
-    missing = [column for column in CHECKED_COLUMNS if column not in header]
-    if missing:
-        raise MalformedMapError(f"no {', '.join(f'`{column}`' for column in missing)} column")
-    records = [dict(zip(header, row, strict=False)) for row in rows]
+    _, records = _records(map_text, CHECKED_COLUMNS)
     report: dict[str, list[str]] = {heading: [] for heading in CHECK_HEADINGS}
     held = {record[TEST_COLUMN] for record in records}
     report[STALE_HEADING] = [test for test in sorted(held) if test not in collected]
@@ -290,18 +323,18 @@ def _write_whole(path: Path, text: str) -> None:
 
 def _check_main(map_text: str, collected: set[str], args: argparse.Namespace) -> int:
     """`--check`: print what is wrong with the map under its headings; write nothing."""
-    try:
-        report = check(map_text, collected, spec_names(args.openspec))
-    except MalformedMapError as error:
-        print(f"The map {args.map} is malformed ({error})")
-        return EXIT_MALFORMED_MAP
+    report = check(map_text, collected, spec_names(args.openspec))
     if args.allow_unmapped:
         report[UNMAPPED_HEADING] = []
     for heading, lines in report.items():
         if lines:
             print(f"{heading} ({len(lines)}):")
             print("\n".join(f"  {line}" for line in lines))
-    return EXIT_MAP_UNSOUND if any(report.values()) else EXIT_OK
+    if any(report.values()):
+        return EXIT_MAP_UNSOUND
+    rows = len(_records(map_text)[1])
+    print(PASS_LINE.format(rows=rows, ids=len(collected)))
+    return EXIT_OK
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -314,8 +347,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument(
         "--base",
-        default=DEFAULT_BASE,
-        help=f"git ref the renamed test files are read against (default {DEFAULT_BASE})",
+        help=f"git ref the renamed test files are read against (default {DEFAULT_BASE}); not with --check",
     )
     parser.add_argument(
         "--moved",
@@ -342,8 +374,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="the openspec folder whose specs name the capabilities, requirements and scenarios",
     )
     args = parser.parse_args(argv)
+    if args.allow_unmapped and not args.check:
+        parser.error("--allow-unmapped applies only with --check")
+    if args.check and (args.moved or args.base is not None):
+        parser.error(f"{'--moved' if args.moved else '--base'} does not apply with --check")
     with args.map.open("r", newline="") as handle:
         map_text = handle.read()
+    try:
+        _records(map_text, CHECKED_COLUMNS if args.check else ())
+    except MalformedMapError as error:
+        print(f"The map {args.map} is malformed ({error}): map kept")
+        return EXIT_MALFORMED_MAP
+    base = args.base or DEFAULT_BASE
     collect_output, pytest_status = _collect(args.collect)
     collected = function_ids(collect_output)
     if pytest_status not in COLLECT_STATUSES or not collected:
@@ -355,15 +397,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _check_main(map_text, collected, args)
     moves: dict[str, str] = {}
     try:
-        moves.update(git_renames(args.base))
+        moves.update(git_renames(base))
     except GitUnavailableError as error:
-        print(f"Warning: no moves from git against {args.base} ({error})")
+        print(f"Warning: no moves from git against {base} ({error})")
     moves.update(args.moved)
-    try:
-        result = refresh(map_text, collected, moves)
-    except MalformedMapError as error:
-        print(f"The map {args.map} is malformed ({error}): map kept")
-        return EXIT_MALFORMED_MAP
+    result = refresh(map_text, collected, moves)
     if len(result.removed) > MAX_REMOVED_SHARE * result.total:
         print(f"Refused: {len(result.removed)} of {result.total} rows would go: map kept")
         return EXIT_REFUSED
