@@ -1,7 +1,9 @@
 """The pytest plugin that stops a session on stale or hand-edited generated output (PD-26)."""
 
 import os
+import shutil
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -20,10 +22,21 @@ from tests.generator.unit.golden import (
 CONFTEST = 'pytest_plugins = ["rdf_persistence_generation.testkit.freshness"]\n'
 
 
+@pytest.fixture(scope="session")
+def generated(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The project, generated once per process before any ``pytester`` (#505).
+
+    ``pytester`` takes the modules out of ``sys.modules`` that a test imported first, and the
+    generator imports linkml's modules lazily; generating inside its window leaves a later run mixing
+    two copies of a linkml module. A session fixture is set up before a function one.
+    """
+    return make_project(tmp_path_factory.mktemp("generated"))
+
+
 @pytest.fixture
-def session(pytester: pytest.Pytester) -> pytest.Pytester:
+def session(pytester: pytest.Pytester, generated: Path) -> pytest.Pytester:
     """A rootdir with a generated project, the plugin enabled and one passing test."""
-    make_project(pytester.path)
+    shutil.copytree(generated, pytester.path, dirs_exist_ok=True)
     pytester.makeconftest(CONFTEST)
     pytester.makepyfile(test_it=TEST)
     return pytester
