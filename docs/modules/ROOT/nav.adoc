@@ -3,6 +3,7 @@
 
 .Tutorial
 * xref:tutorials/getting-started.adoc[Getting started]
+* xref:tutorials/toy-service.adoc[From a UML model to a running service]
 
 .User manual
 * xref:user-manual/index.adoc[Build an application]
