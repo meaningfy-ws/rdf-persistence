@@ -12,9 +12,11 @@ from pathlib import Path
 import httpx
 import pytest
 
+from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import InUseProblem
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.router import DocumentApi
+from rdf_persistence.core.domain.exceptions import BadQuery, Forbidden
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
@@ -30,6 +32,7 @@ from tests.unit.api.cascade_shelves import (
     served,
     stored_author,
 )
+from tests.unit.collaboration.collaboration_data import HEADS
 
 
 @pytest.fixture
@@ -272,6 +275,73 @@ async def test_a_member_the_service_writes_refuses_the_cascade(written: Shelves)
     assert_problem(answer, 400, "bad-query")
     assert "Author" in answer.json()["detail"], "the problem names the class"
     same(before, await written.stored(s, a1), "the refused cascade")
+
+
+async def python_cascade(shelves: Shelves, shelf: str, who: str) -> None:
+    """The cascade as a Python caller runs it: through ``kit.collaboration``, not the route."""
+    kit, scene = shelves.scene.service.kit, shelves.scene
+    checked = await kit.require_aggregate(
+        scene.headers(who)["Authorization"],
+        scene.tenant.rsplit("/", 1)[1],
+        "shelves",
+        shelf.rsplit("/", 1)[1],
+        Action.DELETE,
+    )
+    async with kit.collaboration(checked) as collaboration:
+        version = (await collaboration.session.get_graph(shelf))[2]
+        await collaboration.delete_cascade(shelf, version)
+
+
+@pytest.mark.parametrize(
+    ("who", "refusal"),
+    [
+        pytest.param("ada", BadQuery, id="service-written-member"),
+        pytest.param("bob", Forbidden, id="member-the-caller-may-not-delete-comes-first"),
+    ],
+)
+async def test_a_python_cascade_over_a_service_written_member_is_refused_by_the_cascade(
+    written: Shelves, who: str, refusal: type[Exception]
+) -> None:
+    """T5, D-3: the refusal is the cascade's, whoever calls it."""
+    a1 = await stored_author(written)
+    s = await written.shelf(a1, member_class="Author")
+    await written.grant_delete("bob", s)
+    before = await written.stored(s, a1)
+
+    with pytest.raises(refusal) as refused:
+        await python_cascade(written, s, who)
+
+    if refusal is BadQuery:
+        assert "Author" in str(refused.value), "the refusal names the class"
+    same(before, await written.stored(s, a1), "the refused cascade")
+
+
+async def test_an_oversized_cascade_of_service_written_members_is_413_and_reads_no_head(
+    authors_by_service: Path,
+) -> None:
+    """T6, D-3: the room check comes before the service-written check, which needs the heads."""
+    toolkit = ToolkitSettings(limits=LimitSettings(max_roots=3))
+    async with served(authors_by_service, toolkit=toolkit) as shelves:
+        authors = [await stored_author(shelves) for _ in range(4)]
+        s = await shelves.shelf(*authors, member_class="Author")
+        before = await shelves.stored(s, *authors)
+        if_match = await shelves.version(s)
+        store = shelves.scene.service.store
+
+        def member_heads() -> (
+            int
+        ):  # the route reads the shelf's own head; a member's is the cascade's
+            return len([q for q in store.sent("query") if HEADS in q and authors[0] in q])
+
+        heads_before = member_heads()
+
+        answer = await shelves.cascade(s, if_match=if_match)
+
+        heads_after = member_heads()
+
+        assert_problem(answer, 413, "payload-too-large")
+        assert heads_after == heads_before, "the request read no member's head"
+        same(before, await shelves.stored(s, *authors), "the refused cascade")
 
 
 async def test_members_the_clients_write_go_in_a_schema_that_has_a_service_class(

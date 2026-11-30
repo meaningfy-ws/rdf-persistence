@@ -413,19 +413,11 @@ class DocumentApi:
 
         Raises:
             NotFound: Nothing of the route's class is stored at ``iri`` (D-10).
-            BadQuery: A member is of a class the service writes; nothing is deleted.
+            BadQuery: Raised by ``delete_cascade`` when a member is of a class the service writes;
+                nothing is deleted.
         """
-        view = self._kit.view
-        stored_file = stored_file_class(view)
         async with self._kit.collaboration(checked) as collaboration:
             await self._require_stored(collaboration.session, iri)
-            listed = await collaboration.members(iri)
-            for head in await collaboration.session.heads(listed.member_iris or []):
-                item_cls = self._kit.documents.served_class(head.head_types)
-                if is_service_written(view, item_cls, stored_file=stored_file):
-                    raise BadQuery(
-                        f"a cascade deletes no {item_cls.name}: it is written by the service"
-                    )
             await collaboration.delete_cascade(iri, expected)
 
 

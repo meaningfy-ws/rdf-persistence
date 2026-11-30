@@ -23,7 +23,7 @@ Starts at once. 1.1 ∥ 1.2 (disjoint files), then 1.3.
   `tests/integration/store/test_collaboration.py` (T4: one parameter of the existing race test).
   Test first: T2 red; T1 green. Accept: T1 and T2 pass; every existing nesting test unchanged
   and green (RISK-3); T4 written, run by the lead in `make test-containers`.
-- [ ] 1.2 The cascade relies on its nested reads and refuses service-written members itself
+- [x] 1.2 The cascade relies on its nested reads and refuses service-written members itself
   (services, entrypoints; [D-2](design.md#d-2), [D-3](design.md#d-3), DEC-2, DEC-3). Files:
   `rdf_persistence/collaboration/services/reference_collections.py`
   (`_require_nested_alike`, `delete_cascade`, the service-written check),
