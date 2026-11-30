@@ -2,7 +2,21 @@
 
 import pytest
 
-from rdf_persistence_generation.uml.packages import chain, is_converted, is_excluded, is_within
+from rdf_persistence_generation.uml.packages import (
+    chain,
+    is_converted,
+    is_excluded,
+    is_within,
+    leaf_of,
+)
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [("a/b/c", "c"), ("c", "c"), ("", "")],
+)
+def test_leaf_of(path: str, expected: str) -> None:
+    assert leaf_of(path) == expected, f"leaf_of({path!r})"
 
 
 @pytest.mark.parametrize(

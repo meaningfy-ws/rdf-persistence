@@ -5,6 +5,7 @@ path when it is the path, below it, or (being a tail of a path) below that tail.
 """
 
 from collections.abc import Mapping
+from typing import Final
 
 from rdf_persistence_generation.generated.rp_generation import (
     UmlModel,
@@ -12,7 +13,13 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlPackagePath,
     UmlSettings,
 )
-from rdf_persistence_generation.uml.modules import PATH_SEPARATOR
+
+PATH_SEPARATOR: Final = "/"
+
+
+def leaf_of(path: str) -> str:
+    """The last package name of a path text; the text itself when it has no separator."""
+    return path.rsplit(PATH_SEPARATOR, 1)[-1]
 
 
 def chain(

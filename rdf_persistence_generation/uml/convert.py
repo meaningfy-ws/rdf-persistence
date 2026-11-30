@@ -56,9 +56,9 @@ from rdf_persistence_generation.uml.ea_terms import DOMAIN, MODULE_KIND
 from rdf_persistence_generation.uml.layout import Layout, lay_out
 from rdf_persistence_generation.uml.links import link_usages, tree_parts
 from rdf_persistence_generation.uml.mixins import check_default_mixins
-from rdf_persistence_generation.uml.modules import PATH_SEPARATOR, ModulePath
+from rdf_persistence_generation.uml.modules import ModulePath
 from rdf_persistence_generation.uml.naming import title_for
-from rdf_persistence_generation.uml.packages import package_paths
+from rdf_persistence_generation.uml.packages import leaf_of, package_paths
 from rdf_persistence_generation.uml.roles import role_entries, roles_file_text
 from rdf_persistence_generation.uml.shapes import Usage
 from rdf_persistence_generation.uml.shared_slots import (
@@ -287,7 +287,7 @@ def _write_module(  # noqa: PLR0913 - the notes index (PD-7) is built once in _a
     notes: Mapping[ModulePath, str | None],
 ) -> SchemaDefinition:
     settings = ctx.settings
-    first = path[-1] if path else settings.subtree_package.rsplit(PATH_SEPARATOR, 1)[-1]
+    first = path[-1] if path else leaf_of(settings.subtree_package)
     note = notes.get(path)
     schema = SchemaDefinition(
         id=settings.schema_base + name,

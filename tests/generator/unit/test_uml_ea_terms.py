@@ -20,6 +20,9 @@ EA_TERMS = {
     "ENUMERATION_TYPE",
     "STATECHART_TYPE",
     "ASSOCIATION_CLASS",
+    "NOT_MARKED",
+    "SHARED_MARK",
+    "COMPOSITE_MARK",
 }
 
 
@@ -41,7 +44,8 @@ def _defined_at_module_level(tree: ast.Module) -> set[str]:
     names: set[str] = set()
     for node in tree.body:
         if isinstance(node, ast.Assign):
-            names.update(t.id for t in node.targets if isinstance(t, ast.Name))
+            for target in node.targets:
+                names.update(each.id for each in ast.walk(target) if isinstance(each, ast.Name))
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             names.add(node.target.id)
     return names
@@ -56,6 +60,12 @@ def test_the_collector_sees_a_module_below_a_sub_package(tmp_path: Path) -> None
     (tmp_path / "pkg" / "sub").mkdir(parents=True)
     (tmp_path / "pkg" / "sub" / "x.py").write_text("", encoding="utf-8")
     assert _modules(tmp_path / "pkg") == ["sub/x.py"], "the collector skips a sub-package"
+
+
+def test_the_collector_reads_a_tuple_target() -> None:
+    assert _defined_at_module_level(ast.parse("A, B = 0, 1")) == {"A", "B"}, (
+        "a tuple target is missed"
+    )
 
 
 @pytest.mark.parametrize("name", MODULES)

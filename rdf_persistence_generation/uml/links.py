@@ -26,10 +26,10 @@ from rdf_persistence_generation.generated.rp_generation import (
 from rdf_persistence_generation.uml.connectors import is_association_class, wrong_direction
 from rdf_persistence_generation.uml.context import Context, literals_of
 from rdf_persistence_generation.uml.definitions import description_of
+from rdf_persistence_generation.uml.ea_terms import COMPOSITE_MARK
 from rdf_persistence_generation.uml.multiplicity import UNSPECIFIED, check_bounds
 from rdf_persistence_generation.uml.naming import slot_name
 from rdf_persistence_generation.uml.shapes import (
-    COMPOSITE,
     FROM_LINK,
     LOADED_GRAPH,
     OWNED,
@@ -238,14 +238,14 @@ def _refusal(link: UmlLink) -> str | None:
         return f"connector stereotype {link.uml_stereotype}"
     if is_association_class(link):
         return "association class"
-    if link.target_aggregate == COMPOSITE:
+    if link.target_aggregate == COMPOSITE_MARK:
         return "a composite whose whole is the destination"
     return wrong_direction(link)
 
 
 def _composite_association(ctx: Context, link: UmlLink) -> bool:
     """A composite association whose whole is the source is refused, naming the two-connector form (PD-3)."""
-    if link.link_kind != UmlLinkKind.ASSOCIATION or link.source_aggregate != COMPOSITE:
+    if link.link_kind != UmlLinkKind.ASSOCIATION or link.source_aggregate != COMPOSITE_MARK:
         return False
     whole, part = _name_of(ctx, link.source_id), _name_of(ctx, link.target_id)
     role = slot_name(link.target_role) if link.target_role else ""

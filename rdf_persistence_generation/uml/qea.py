@@ -43,11 +43,19 @@ from rdf_persistence_generation.problems import format_problem
 from rdf_persistence_generation.uml.ea_terms import (
     ASSOCIATION_CLASS,
     CLASS_TYPE,
+    COMPOSITE_MARK,
     ENUMERATION_TYPE,
+    NOT_MARKED,
+    SHARED_MARK,
     STATECHART_TYPE,
 )
-from rdf_persistence_generation.uml.modules import PATH_SEPARATOR
-from rdf_persistence_generation.uml.packages import chain, is_converted, is_within
+from rdf_persistence_generation.uml.packages import (
+    PATH_SEPARATOR,
+    chain,
+    is_converted,
+    is_within,
+    leaf_of,
+)
 
 # The tables and the columns read from them (PD-3, with `t_connector.Direction` from D-14).
 TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
@@ -137,7 +145,6 @@ LINK_KINDS: dict[str, UmlLinkKind] = {
 AGGREGATION_TYPE = "Aggregation"  # read as a UmlComposition, never a UmlLink (PD-1)
 REALISATION_TYPES = frozenset({"Realisation", "Realization"})  # read into UmlObject.realised_ids
 OWN_GRAPH_STEREOTYPE = "own graph"
-NOT_MARKED, SHARED_MARK, COMPOSITE_MARK = 0, 1, 2  # the values of an end's ``IsAggregate`` column
 MEMO = "<memo>"
 NO_CLASS = "0"  # what EA writes in `PDATA1` when no class backs the association
 MULTIPLE_STEREOTYPES = 2
@@ -386,7 +393,7 @@ class _Reading:
             for row in package_rows
             if is_converted(self.paths[row["Package_ID"]], root, ())
         ]
-        root_name = root.rsplit(PATH_SEPARATOR, 1)[-1]
+        root_name = leaf_of(root)
         for base in excluded:
             if not any(is_within(path, base) for path in subtree):
                 raise QeaUsageError(f"no package {base} under {root_name}")
