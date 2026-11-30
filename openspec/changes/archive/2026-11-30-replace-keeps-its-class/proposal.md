@@ -55,7 +55,10 @@ Context, options and reasons in [`design.md#decisions`](design.md#decisions).
 - **DEC-5** (owner, changed): the route's contract is the family's: filters, sort, OpenAPI bodies,
   TypeScript.
 - **DEC-6** (owner): a subclass created through its parent's route gets the route class's IRI `{type}`.
-- **DEC-7** (owner, as recommended): a slot the family's classes induce differently is not filterable.
+- **DEC-7** (owner, as recommended; refined in delivery): a slot only descendants have, which the
+  family's concrete classes induce differently or not as listable, is not filterable (D-31); the
+  route class's own slots stay filterable whatever a descendant declares (owner, F-W1, delivered
+  in `family-filters-follow-ups`); family slots apply to a path filter's first hop only (D-31).
 - **DEC-8** (owner, as recommended): the OpenAPI lists the alternatives as `anyOf`, no discriminator.
 - **DEC-9** (owner, as recommended): the TypeScript gains `<Class>Family` union types.
 - **DEC-10** (owner, as recommended): `absent=<slot>` means no value, whatever the class.
@@ -74,7 +77,7 @@ Context, options and reasons in [`design.md#decisions`](design.md#decisions).
 - Changing an aggregate's class by a replace (DEC-3).
 - A subclass's own `{type}` in an IRI minted through its parent's route (DEC-6).
 - A discriminator, a required `type`, or a `type` field in the TypeScript (DEC-8, DEC-9).
-- Filtering on a slot the family's classes disagree on (DEC-7).
+- Filtering on a descendant-only slot the family's classes disagree on (DEC-7).
 - Any change to the IRI policy, the shapes generator, the component schemas or `RpModel`.
 
 ---
@@ -88,9 +91,11 @@ Context, options and reasons in [`design.md#decisions`](design.md#decisions).
   class answers 422.
 - A listing filters and sorts by any slot of the family (DEC-7, DEC-10).
 - The OpenAPI of a route whose class has descendants gives its bodies and items as `anyOf` the
-  family's classes, and its parameters include the family's slots. **Changes the served document**
-  of such routes only.
-- The generated TypeScript adds `<Class>Family` for each served class with descendants.
+  family's concrete classes, and its parameters include the family's slots; the descendants are
+  published as components (D-28). **BREAKING** for a client generated from the document, for such
+  routes only.
+- The generated TypeScript adds `<Class>Family` for each served class with concrete descendants;
+  **BREAKING (narrow)** a declared class or enum of that name is refused at generate time.
 - The toy gains `SpecialIssue`; docs `reference/http-api.adoc`, `user-manual` TypeScript page;
   `CHANGELOG.md`.
 
@@ -104,14 +109,26 @@ None.
 
 - `rp-service-api`: two ADDED requirements, "A route serves its class's subclasses as themselves"
   and "A replace keeps the class of the aggregate it replaces".
+- `rp-service-api`: one MODIFIED requirement, "A read body goes back unchanged": a create may name a
+  subclass, a replace only the stored class (D-33; `generic-write-contract` was archived first).
 - `rp-generation`: one ADDED requirement, "The TypeScript names the family of a served class".
 
 ## Impact
 
 Library: `api/services/{documents,aggregates}.py`, `api/entrypoints/{router,responses,openapi}.py`,
-`persistence/services/listing.py`, the model `rp_persistence_services.yaml` (one optional `ListPlan`
-slot). Generator: `rdf_persistence_generation/extensions/typescript.py`,
-`templates/typescript/module.ts.jinja`. Toy: `books.yaml`; generated artefacts and goldens
+`persistence/services/listing.py` (the listing query gains `VALUES` and, on the IRI page,
+`DISTINCT`: D-19), the model `rp_persistence_services.yaml` (one optional `ListPlan` slot).
+Generator: `rdf_persistence_generation/extensions/typescript.py`,
+`templates/typescript/module.ts.jinja`, the model `rp_generation.yaml` (`TsUnion`,
+`TsModule.unions`: D-27). Toy: `books.yaml`; generated artefacts and goldens
 (`golden/openapi/openapi.json`, `golden/served_typescript/`). Tests under `tests/unit/{api,
 persistence}`, `tests/generator/unit`, `tests/integration/api`; `tests/audit/scenario-map.csv`; docs;
 `CHANGELOG.md`. No adapter code.
+
+## Delivered (reconciled 2026-11-30)
+
+Stage 1 #577, stage 2 #583 (closed #540), stage 3 #586, archive #588; the owner skipped the demo
+(`evidence/acceptance.md`). Delivery decisions D-12 to D-33 in `design.md`; the findings left
+under the floor went to #587 and are delivered by `family-filters-follow-ups`, with F-W1 decided by
+the owner and the family helper's mixin rule (a class that takes a served class as a mixin is in
+its family everywhere).
