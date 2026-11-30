@@ -83,6 +83,15 @@ names) and the read and write models `ListRequest`, `AggregateHead`.
 |---|
 | `tests/generator/unit/test_uml_records.py::test_a_model_holds_compositions_and_diagrams` |
 
+**Three more, from `tooling-and-changelog-hygiene`'s re-judging** (DEC-9, D-7): two `none`
+rows that a capability holds, and one row moved off the value requirement.
+
+| Capability | Test |
+|---|---|
+| rp-iri-policy | `tests/unit/iris/test_iris.py::test_an_iri_rule_breach_is_an_invalid_iri_and_still_a_value_error` |
+| rp-iri-policy | `tests/unit/iris/test_iris_policy.py::test_an_iris_is_frozen` |
+| rp-aggregate-store | `tests/unit/persistence/test_mapper_values.py::test_two_equal_literals_in_a_list_come_back_as_one_value` |
+
 ### 2. rp-testkit and rp-developer-checks overlap
 
 Both capabilities state parts of the test queue and the test planner, so a test of either can be
@@ -95,7 +104,7 @@ change.
 
 ## Done when
 
-Each of the 23 rows names a requirement or carries a reason in its evidence; the overlap is
+Each of the 26 rows names a requirement or carries a reason in its evidence; the overlap is
 removed from one of the two capabilities; `make check-map` exits 0.
 
 Refs: #584

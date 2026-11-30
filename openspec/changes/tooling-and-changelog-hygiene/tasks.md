@@ -42,7 +42,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   owner's choice). Success: `make lint` on a file with a formatting fault (made in `temp/`, then
   removed) fails, on the clean tree passes; `git diff .github` empty. Accept: `make help` lists
   `check-map` under the validation targets.
-- [ ] 1.5 **lead: the CHANGELOG** — [D-6](design.md#d-6) (*Clean-up*, *Procedure*), DEC-1, DEC-8,
+- [x] 1.5 **lead: the CHANGELOG** — [D-6](design.md#d-6) (*Clean-up*, *Procedure*), DEC-1, DEC-8,
   after 1.3. First re-check each row of `evidence/changelog-attribution.md` against
   `gh release view vX.Y.Z` (a change is recorded there). Then `CHANGELOG.md`: sections 0.22.0,
   0.21.0, 0.20.0, 0.19.0 above 0.18.0, entries moved verbatim, the release links, an empty
@@ -52,7 +52,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   `- ` entry lines before and after is equal (45 in *Unreleased* at `f3f2819b3`, plus any a
   parallel change added). Failure: any entry text that
   differs, or an entry in a version other than the evidence file's.
-- [ ] 1.6 **lead: map rows and the index** — [D-7](design.md#d-7), DEC-9, after 1.1, 1.2 and 1.4.
+- [x] 1.6 **lead: map rows and the index** — [D-7](design.md#d-7), DEC-9, after 1.1, 1.2 and 1.4.
   The 19 `none` rows re-judged (a level where one holds, else a reason first); the rows of D-7; a
   row per new or split test; `test_mapper_values.py` l.138 removed with its row; in
   `develop/index.adoc` the `check-map` entry names confidence `low` for earlier rows. Then `make
@@ -86,7 +86,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9
 
 1.1, 1.2 and 1.4 touch disjoint files and run in parallel; 1.3 follows 1.2; 1.5 follows 1.3;
 1.6 follows 1.1, 1.2 and 1.4; 1.7 and 1.8 any time; 1.9 last.
