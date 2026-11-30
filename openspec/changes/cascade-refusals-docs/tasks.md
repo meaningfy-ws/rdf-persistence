@@ -82,13 +82,13 @@ the generic router and API (`router.py`, `rp_api_entrypoints.yaml`, the generate
 
 Each is a todo: what is to be done, and why.
 
-- [ ] **Owner decides DEC-1 to DEC-7** (`inputs/qa.md`, round 1). The PLAN defaults to each
-  recommendation; a different answer re-opens the PLAN before task 1.2 (DEC-1, DEC-3), 1.3
-  (DEC-4) or 1.4 (DEC-2, DEC-5, DEC-6, DEC-7).
-- [ ] **Owner confirms RISK-1 to RISK-3** (`design.md`). Why: the planner answered them alone.
-- [ ] **Owner decides the stale *Unreleased* section** of `CHANGELOG.md`: it still holds work
-  released up to 0.22.0 (`release-please-config.json` has `skip-changelog: true`). Why: outside
-  this change's scope (Rabbit-holes); DEC-5 only moves one entry within it.
+- [x] **Owner decides DEC-1 to DEC-7**: decided on 2026-11-30, all as recommended (`inputs/qa.md`,
+  *The owner's answers*).
+- [x] **Owner confirms RISK-1 to RISK-3**: accepted as written on 2026-11-30.
+- [ ] **The stale *Unreleased* section** of `CHANGELOG.md` gets its own issue (the owner,
+  2026-11-30): it still holds work released up to 0.22.0 (`release-please-config.json` has
+  `skip-changelog: true`). Why: outside this change's scope (Rabbit-holes); DEC-5 only moves one
+  entry within it.
 - [ ] **#572**: closed by the PR; comment the DEC-1 and DEC-2 answers (the code was right on both).
 
 ## Verification

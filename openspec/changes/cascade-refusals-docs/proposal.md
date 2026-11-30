@@ -43,8 +43,8 @@ page alone (task 1.5); every row of guard-hardening's error matrix has a test.
 
 ## Key decisions
 
-Each was put to the owner as one question round (`inputs/qa.md`) with options; the PLAN defaults
-to the recommendation (R-0014), and a different answer re-opens the PLAN.
+Each was put to the owner as one question round (`inputs/qa.md`) with options; the owner accepted
+all seven as recommended on 2026-11-30 (`inputs/qa.md`, *The owner's answers*).
 
 - **DEC-1**: A member removed by another writer during a cascade is skipped when it went before the
   cascade read it, and refuses the cascade with a `Conflict` naming it when it went after; the code

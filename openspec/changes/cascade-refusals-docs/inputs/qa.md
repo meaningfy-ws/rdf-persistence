@@ -66,3 +66,10 @@ which may be built in parallel. → DEC-6.
 - b. No: the docs alone.
 **Recommended: a.** The spec carries the same vague wording as the docs; the docs must not say
 more than the truth they derive from. No behaviour changes. → DEC-7.
+
+## The owner's answers (2026-11-30)
+
+DEC-1 to DEC-7 accepted, each as recommended (Q-1 a, Q-2 a, Q-3 b, Q-4 a, Q-5 a, Q-6 a, Q-7 a).
+RISK-1 to RISK-3 of `design.md` accepted as written. The stale *Unreleased* section of
+`CHANGELOG.md` stays out of scope and will get its own issue. No gate re-run: the PLAN already
+defaulted to these answers.

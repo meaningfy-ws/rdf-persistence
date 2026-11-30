@@ -142,7 +142,8 @@ it was read"; s1 and b1 stay. A retry deletes s1 and b1.
 
 ## Risks / Trade-offs
 
-Planner's answers (owner away); to be confirmed with the DECs (`tasks.md`, *Open issues*).
+Planner's answers; accepted by the owner as written on 2026-11-30, with DEC-1 to DEC-7
+(`inputs/qa.md`, *The owner's answers*).
 
 - **RISK-1** `toy-service-without-workarounds`, built in parallel, edits `CHANGELOG.md` and
   `tests/audit/scenario-map.csv`. Likelihood medium; impact a rebase conflict in appended lines.
@@ -168,4 +169,4 @@ in the unit lane and get rows in `tests/audit/scenario-map.csv` against the two 
 
 ## Open Questions
 
-None for the build; DEC-1 to DEC-7 await the owner's confirmation (`tasks.md`, *Open issues*).
+None. DEC-1 to DEC-7 and RISK-1 to RISK-3 were accepted by the owner on 2026-11-30.
