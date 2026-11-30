@@ -170,7 +170,19 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
 
 ## Delivery decisions
 
-(none yet)
+- <a id="d-1"></a>**D-1 Task gate (lead, 2026-12-01).** Rule P-0049 overrides `AGENTS.md`'s
+  `make test-changed check-quality` and tasks.md's *Verification*: a builder runs the test files it
+  edits or adds (red, then green), the S1 files when it touches generator code, and
+  `make lint check-quality` once. No builder runs `make test-changed`, so no stage runs
+  `make test-seed` (P-0022).
+- <a id="d-2"></a>**D-2 Review set (lead).** Rule P-0005 overrides the LARGE set of `epic-delivery`:
+  each stage gets one L2+L3 pass and the checker; the full review (L1, L2, L3 single, L4+L5 one)
+  runs once, on stage 7. Tester: no (no invariant row; S1 and the guards are the property).
+- <a id="d-3"></a>**D-3 Branches (lead).** As the owner's delivery prompt names them:
+  `feat/uml-converter-followups` (stage 1) and `feat/uml-converter-followups-stage-<n>`, not
+  tasks.md's `refactor/...`. A task that edits the generator works in
+  `.worktrees/uml-converter-followups-<task>` on a branch from the stage branch; the lead
+  fast-forwards the stage branch to it.
 
 ## Open Questions
 
