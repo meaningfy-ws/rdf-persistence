@@ -39,7 +39,7 @@ Starts at once. 1.1 ∥ 1.2 (disjoint files), then 1.3.
   schema: TC-28). Accept: T3, T5 and T6 pass; every existing cascade test, the nested one of
   `test_collaboration_nesting_adversarial.py` l.385 included, unchanged and green; the DEC-13 route tests and `test_more_members_than_one_commit_holds_is_refused_before_any_other_read`
   unchanged and green; `make check-architecture` passes (the new import is services → services).
-- [ ] 1.3 Docs, map, CHANGELOG (lead or docs builder; [D-5](design.md#d-5)), after 1.1 and 1.2.
+- [x] 1.3 Docs, map, CHANGELOG (lead or docs builder; [D-5](design.md#d-5)), after 1.1 and 1.2.
   Files: `docs/modules/ROOT/pages/howto/reference-collections.adoc` (l.381, l.407),
   `docs/modules/ROOT/pages/architecture/data-flows.adoc` (l.686-689, `_rely_on`'s second caller),
   `CHANGELOG.md` (`### Changed` the cascade, `### Fixed` #517), `tests/audit/scenario-map.csv`.

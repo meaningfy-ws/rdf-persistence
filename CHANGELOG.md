@@ -57,6 +57,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   record.
 
 ### Changed
+- **A cascade refuses service-written members itself** (`guard-hardening`, D-2, D-3):
+  `ReferenceCollections.delete_cascade` raises `BadQuery` naming the class when a member it would
+  delete is of a class the service writes, whoever calls it, Python or HTTP, after its size and
+  delete checks. An oversized cascade of such members answers 413 before any member is read. A
+  Python clean-up job over such members is now refused (RISK-2).
 - The texts of a refused removal agree in number: "`a`, `b` are still referred to" for several
   roots, and "a dependent part of each is still referred to" for several veiled roots (252-g3).
 - The boundary check's theme failure names the target kind ("a technical target's layer folder
@@ -69,6 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `assign` and grants race.
 
 ### Fixed
+- A nesting save stored a nested collection whose member class changed between its two reads; it
+  is now a `Conflict` naming that collection (`guard-hardening`, D-1, #517).
 - Two refusal problems that bring an equal `$defs` entry (a shared enum) no longer stop start-up:
   the entry is listed once. A different body, a class named like a component or another class,
   and FastAPI's `HTTPValidationError` or `ValidationError` stop it, naming the clash (#459).
