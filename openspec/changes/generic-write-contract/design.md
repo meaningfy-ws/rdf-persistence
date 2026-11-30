@@ -414,6 +414,9 @@ transformer.
   the seed for about 27 minutes behind another session and the run hit the 30-minute limit at 1 %.
   Task 1.3 adds only a feature test file, so its gate is that file (`uv run pytest`) plus
   `make check-quality`; `make check-all` before the PR runs every test (P-0022, P-0049).
+- **D-4 (each stage, lead, per the owner's rule P-0005)** Each stage's review is one grouped pass
+  of L2 and L3 together (`develop/agents.adoc#challenge`); the full review (L1, L2 and L3 as
+  separate passes, L4 and L5 as one) runs once, at the end of stage 2.
 
 ## Open Questions
 
