@@ -318,6 +318,11 @@
          "@type": "@id",
          "@id": "ODRL:target"
       },
+      "targets": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:planFamily"
+      },
       "sort_by": {
          "@type": "@id",
          "@id": "rp:planSort"
