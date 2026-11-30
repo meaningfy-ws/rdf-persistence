@@ -199,12 +199,15 @@ def family_kinds(view: SchemaView, cls: ClassDefinition) -> list[ClassDefinition
 def family_listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefinition]:
     """The slots a listing of ``cls`` may filter or sort on: those of ``cls`` and of its kinds (D-7).
 
-    The kinds are ``family_kinds``: an abstract or mixin descendant is never stored, so it adds
-    no slot. A name that two kinds induce with another ``slot_uri``, ``range`` or
-    ``multivalued`` is left out (DEC-7): the same filter would change meaning. So is a name that
-    a kind induces but ``listable_slots`` excludes for it (internal, bookkeeping, an owned part):
-    the filter would probe a value the rendering hides. Otherwise the slot is the one the first
-    kind by name induces. A class without descendants gets ``listable_slots`` as it is.
+    A name some kind induces but ``listable_slots`` excludes for it (internal, bookkeeping, an
+    owned part) is left out, ``cls``'s own included: the filter would probe a value the rendering
+    hides. Every other listable slot of ``cls`` itself is kept, as ``cls`` induces it, whatever
+    its descendants declare about range or multiplicity (F-W1). A name only descendants have is
+    kept only when every kind inducing it induces it with the same ``slot_uri``, ``range`` and
+    ``multivalued`` (DEC-7: the same filter would otherwise change meaning); the slot is then the
+    one the first kind by name induces. The kinds
+    are ``family_kinds``: an abstract or mixin descendant is never stored, so it adds no slot. A
+    class without descendants gets ``listable_slots`` as it is.
     """
     kinds = sorted(family_kinds(view, cls), key=lambda kind: kind.name)
     by_name: dict[str, list[SlotDefinition]] = {}
@@ -226,7 +229,7 @@ def family_listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, S
     return {
         key: own.get(key, slots[0])
         for key, slots in sorted(by_name.items())
-        if key not in hidden and len({shape(slot) for slot in slots}) == 1
+        if key not in hidden and (key in own or len({shape(slot) for slot in slots}) == 1)
     }
 
 
@@ -359,6 +362,7 @@ class Listings:
         self._view = view
         self._database = database
         self._slots: dict[str, Mapping[str, SlotDefinition]] = {}
+        self._families: dict[str, list[str]] = {}
         self._roots: dict[str, ClassDefinition] | None = None
 
     def served_root(self, name: str) -> ClassDefinition:
@@ -503,10 +507,12 @@ class Listings:
 
     def _family(self, cls: ClassDefinition) -> list[str]:
         """The IRIs of ``cls`` and of the classes derived from it, sorted: the types a listed root may carry (D-3)."""
-        return sorted(
-            self._view.get_uri(self._view.get_class(name), expand=True)
-            for name in self._view.class_descendants(cls.name)
-        )
+        if cls.name not in self._families:
+            self._families[cls.name] = sorted(
+                self._view.get_uri(self._view.get_class(name), expand=True)
+                for name in self._view.class_descendants(cls.name)
+            )
+        return list(self._families[cls.name])
 
     def plan(
         self,

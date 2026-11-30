@@ -53,6 +53,18 @@ classes:
     is_a: Base
     attributes:
       hidden: {}
+  Parent:
+    attributes:
+      kept: {range: string}
+      masked: {range: string}
+  Narrowing:
+    is_a: Parent
+    attributes:
+      kept: {range: integer}
+      masked:
+        range: string
+        annotations:
+          internal: "true"
 """
 
 
@@ -86,6 +98,19 @@ def test_a_family_slot_is_listable_when_every_class_that_has_it_agrees(
     assert (name in family_listable_slots(view, view.get_class("Base"))) is listed, (
         f"{name} listable on the family"
     )
+
+
+@pytest.mark.parametrize(
+    ("name", "kept"),
+    [("kept", True), ("masked", False)],
+    ids=["other-range-on-descendant", "internal-on-descendant"],
+)
+def test_the_class_s_own_slot_stays_filterable(view: SchemaView, name: str, kept: bool) -> None:
+    parent = view.get_class("Parent")
+    family = family_listable_slots(view, parent)
+    assert (name in family) is kept, f"{name} a family slot of the class"
+    if kept:
+        assert family[name].range == listable_slots(view, parent)[name].range, "typed by the class"
 
 
 def test_a_class_without_descendants_keeps_its_own_listable_slots(view: SchemaView) -> None:
