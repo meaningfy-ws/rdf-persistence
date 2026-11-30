@@ -34,6 +34,7 @@ import asyncio
 import importlib
 import pkgutil
 from collections.abc import Iterable
+from dataclasses import dataclass
 from types import ModuleType
 from typing import Any, cast
 
@@ -130,6 +131,20 @@ def new_part[M: BaseModel](
     """
     minted = iris.mint_part(tenant, root_iri, kebab_case(cls.__name__))
     return cls(id=str(minted), **fields)
+
+
+@dataclass(frozen=True)
+class _Walk:
+    """What a read carries down the graph: the graph, the nodes on the path (a cycle guard) and
+    whether it is the value path (DEC-6)."""
+
+    graph: Graph
+    path: frozenset
+    values: bool
+
+    def into(self, node: Node) -> "_Walk":
+        """The walk one node deeper."""
+        return _Walk(self.graph, self.path | {node}, self.values)
 
 
 class Mapper:
@@ -279,7 +294,7 @@ class Mapper:
         root = URIRef(iri)
         if (root, None, None) not in graph:
             raise ValueError(f"the graph has no statements about {iri}")
-        return self._read(cls, root, graph, graph_iri, frozenset())
+        return self._read(cls, root, graph_iri, _Walk(graph, frozenset(), False))
 
     def value_from_graph[M: BaseModel](self, cls: type[M], graph: Graph, root: URIRef) -> M:
         """The value of class ``cls`` (no identifier) rooted at the named ``root``.
@@ -294,21 +309,18 @@ class Mapper:
         self._check_value(cls, root, "read it with from_graph")
         if (root, None, None) not in graph:
             raise ValueError(f"the graph has no statements about {root}")
-        return self._read(cls, root, graph, None, frozenset(), values=True)
+        return self._read(cls, root, None, _Walk(graph, frozenset(), True))
 
-    def _read[M: BaseModel](  # noqa: PLR0913 - ``values`` is the keyword of the value path (D-3)
+    def _read[M: BaseModel](
         self,
         cls: type[M],
         node: Node,
-        graph: Graph,
         tracked_by: URIRef | None,
-        path: frozenset,
-        *,
-        values: bool = False,
+        walk: _Walk,
     ) -> M:
-        if node in path:
+        if node in walk.path:
             raise ValueError(f"the owned parts of the graph form a cycle at {node}")
-        path = path | {node}
+        walk = walk.into(node)
         name = self._schema_names[cls.__name__]
         data = self._identity(cls, name, node)
         for slot, predicate in self._slots_of(name):
@@ -318,12 +330,12 @@ class Mapper:
             found = self._in_order(
                 slot,
                 [
-                    self._value(name, slot, o, graph, path, values=values)
-                    for o in sorted(graph.objects(subject, predicate), key=_by_text_and_tag)
+                    self._value(name, slot, o, walk)
+                    for o in sorted(walk.graph.objects(subject, predicate), key=_by_text_and_tag)
                 ],
-                values,
+                walk.values,
             )
-            self._keep(data, slot, found, values)
+            self._keep(data, slot, found, walk.values)
         return cls.model_validate(data)
 
     def _identity(self, cls: type[BaseModel], name: str, node: Node) -> dict[str, Any]:
@@ -349,15 +361,12 @@ class Mapper:
             return sorted(found, key=lambda part: part.model_dump_json())
         return found
 
-    def _value(  # noqa: PLR0913 - ``values`` is the keyword of the value path (D-3)
+    def _value(
         self,
         owner: str,
         slot: SlotDefinition,
         term: Node,
-        graph: Graph,
-        path: frozenset,
-        *,
-        values: bool = False,
+        walk: _Walk,
     ) -> Any:
         """The Python value of ``term`` in ``slot`` of the class ``owner``; a language string keeps its literal.
 
@@ -365,8 +374,8 @@ class Mapper:
             StoredDataInvalid: ``term`` is not a language-tagged literal in a ``lang_string`` slot, or
                 it is a language-tagged literal in any other slot (PD-14); the tag is never dropped.
         """
-        if self._nests(slot, values):
-            return self._read(self._model(slot.range), term, graph, None, path, values=values)
+        if self._nests(slot, walk.values):
+            return self._read(self._model(slot.range), term, None, walk)
         if self._is_enum(slot):
             return self._enum_text(slot.range, term)
         tag = term.language if isinstance(term, Literal) else None
