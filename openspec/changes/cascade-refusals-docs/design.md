@@ -183,3 +183,10 @@ The lead's, taken during delivery (R-0007); the owner may overrule them.
 - **D-8** The builders' task gate is P-0049's (the edited test files, `make lint check-quality`),
   not `AGENTS.md`'s `make test-changed check-quality`; so no `make test-seed` (P-0022). The newer
   owner rule is narrower; `make check-all` runs every test before the PR.
+- **D-9** The cold read (task 1.5) found the page's "removed before/after the cascade read its
+  version" ambiguous: a member removed between the heads and its removal in the commit is skipped
+  too (`suppress(NotFound)`, RC l.286; `test_a_member_that_goes_after_the_heads_is_skipped_too`).
+  The deciding moment is when the cascade adds the member's removal to the commit (DEC-1's three
+  moments). The page and the spec delta's requirement and scenario text say so (DEC-7's wording,
+  no behaviour change); the scenario's name is kept. The page also states which answers carry a
+  `detail` (Q2) and defines `rp_writes: service` and a stored file at first use (Q6, D-4).

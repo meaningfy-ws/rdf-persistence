@@ -382,16 +382,19 @@ something hidden matches it.
 *What is deleted.* The cascade is all or nothing: the collection and every member that is still
 stored are deleted together, or none is and the call raises. Nothing is deleted on any refusal in the
 table below, because the deletion is one request. A book that starts to meet the rule during the
-cascade is not deleted. A member that another writer removes meanwhile goes one of two ways,
+cascade is not deleted. The cascade first reads the head of each member (its current version, all
+members in one query), then builds its commit, adding the removal of each member in turn, and sends
+the commit as one request. A member that another writer removes meanwhile goes one of two ways,
 according to when:
 
-* *Removed before the cascade read its version:* it is skipped, and the collection and the other
-  members are deleted.
-* *Removed after that read:* the cascade is refused with a `Conflict` that names the member ("was
-  removed by someone else since it was read"), and nothing is deleted. Read the collection again and
-  retry.
+* *Removed before the cascade added its removal to the commit* (before the heads were read, or
+  between that read and its turn): it is skipped, and the collection and the other members are
+  deleted.
+* *Removed after that, before the commit is applied:* the cascade is refused with a `Conflict`
+  that names the member ("was removed by someone else since it was read"), and nothing is
+  deleted. Read the collection again and retry.
 
-For a shelf s1 that names b1 and b2, with b2 removed before the read, the cascade deletes s1 and b1.
+For a shelf s1 that names b1 and b2, with b2 removed before its turn, the cascade deletes s1 and b1.
 With b2 removed after it, the cascade raises `Conflict` naming b2, and s1 and b1 stay.
 
 *The order of the refusals.* The cascade runs its checks in this order, and the first that fails is
@@ -411,7 +414,7 @@ the checks the route makes first are under <<cascade-over-http>>.
 |8 |The size |`CommitTooLarge` |The collection and its members are more than `max_roots` (see <<root-limit,The root limit>>). The message gives the limit. |413 `payload-too-large`, with that message as `detail`.
 |9 |The caller's right on the members |`Forbidden` |The caller may not delete a member. The message names the refused members the caller may read and counts the others. |403 `forbidden`, with no `detail`: the names reach only a Python caller.
 |10 |The class of each stored member |`StoredDataInvalid` |A stored member is not of the member class; the message names the collection, not the member. |500
-|11 |Members the service writes |`BadQuery` |A member is of a class that only the service writes (`rp_writes: service`, or a stored file: see xref:user-manual/files.adoc[Keep a file's bytes]). The message names the first such class. |400 `bad-query`, with a `detail` that names the class.
+|11 |Members the service writes |`BadQuery` |A member is of a class that only the service writes: a class the schema marks `rp_writes: service` (see xref:user-manual/serve.adoc#routes[Routes]), or a stored file, a root that includes the `StoredFile` mixin and whose bytes are kept in the tenant's bucket (see xref:user-manual/files.adoc[Keep a file's bytes]). The message names the first such class. |400 `bad-query`, with a `detail` that names the class.
 |12 |Nested collections |`StoredDataInvalid` |A nested collection of a member is of another member class. |500
 |13 |The rule's plan |`StoredDataInvalid` |The rule cannot be planned. |500
 |14 |Remove the collection |`NotFound` |The collection went since step 5. |404
@@ -419,8 +422,13 @@ the checks the route makes first are under <<cascade-over-http>>.
 |===
 
 Two moments are skips, not refusals (see *What is deleted*). After step 9 the cascade reads the head
-of each member, and a member gone by then is skipped. Between steps 14 and 15 it removes each member
-in the commit it is building, and a member that went since the head was read is skipped too.
+of each member, and a member gone by then is skipped. Between steps 14 and 15 it adds the removal of
+each member to the commit it is building, and a member gone by its turn is skipped too. A member
+removed after its turn makes step 15 a `Conflict`.
+
+Over HTTP every refusal is a problem document (`type`, `title`, `status`). Of the answers in the
+table, only 400 and 413 add a `detail`; 404, 403, 409 and 500 carry none, and 409 `in-use` adds its
+referrer fields instead.
 
 *A stale `if_version`.* From Python the version of the collection is checked only at the commit,
 after every other check. A stale `if_version` and a member the caller may not delete therefore give
@@ -446,10 +454,11 @@ members the caller may not read. It is checked before the cascade reads the vers
   such as the tenant's access record, or whose member class is not a served root (even the access
   class itself), makes the cascade refuse with `StoredDataInvalid` naming the collection, not that
   aggregate; nothing is deleted.
-* Each member's version is guarded from the moment the cascade reads it (step 15). A named member
-  changed *before* the cascade read its version is deleted at its new version.
-* For a member that is a stored file, the cascade removes its graph only and leaves its blob;
-  `kit.sweep_tenant` removes it later (see xref:user-manual/files.adoc#sweep-live-tenant[Sweep a live tenant]).
+* Each member's version is guarded from the moment the cascade reads its head (after step 9); a
+  change after that is a `Conflict` at step 15. A named member changed *before* the cascade read
+  its head is deleted at its new version.
+* A cascade never deletes a stored file: a member that is one refuses the cascade (step 11),
+  whoever calls it.
 
 [#cascade-over-http]
 === Delete with its members over HTTP
@@ -482,8 +491,6 @@ collection and its members go together or not at all, and the answer is 204.
   caller.
 * The check of step 11 is the method's, not the route's, so a Python caller of `delete_cascade`
   gets the same `BadQuery`.
-* The blob of a member that is a stored file is not part of the cascade; `kit.sweep_tenant` removes
-  it later (see xref:user-manual/files.adoc#sweep-live-tenant[Sweep a live tenant]).
 
 A `DELETE` without `cascade` is unchanged: it deletes the collection and keeps its members.
 
