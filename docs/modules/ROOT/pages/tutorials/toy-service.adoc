@@ -100,18 +100,26 @@ the toolkit's `TenantAccess`, in a package of kind `access`. None, or two, also 
 `LookupError`.
 |An aggregate root with an `rp_path` |The unit the API serves: `rp_path` is its collection in the
 routes (`/libraries/{t}/books`). The converter derives both: a concrete class that no composition
-makes a part is a root, and its `rp_path` is its plural name (`Book` gives `books`).
+makes a part is a root, and its `rp_path` is its plural name (`Book` gives `books`). The tenant
+root is never one, and neither is a class of an `access` package, so `Book` is the toy's only root.
 |Role definitions |Who may do what. Drawn as Objects of the toolkit class `rp:RoleDefinition`.
 `settings.creator_role` must name one of them.
 |A workflow, and the `workflow` tag that names it |Only because the toy reviews its books: the
 workflow says which role may move a book from which state to which.
 |===
 
-In EA, make a root package `MODEL`, a package `library` under it, and three packages under
-`library`: `catalogue`, `access` and `review`. Give every package, class and attribute a note: the
-generator refuses an element without a description, and the note is where it comes from. Name each
-class and attribute with its prefix (`lib:Book`, `lib:author`), as the
-xref:reference/uml-conventions.adoc[UML conventions] ask.
+In EA, create a project whose root node (the model, at the top of the project browser) is named
+`MODEL`. Under it, add a package `library`, and under `library` three packages: `catalogue`,
+`access` and `review`. The converter finds `library` by its path from the root, `MODEL/library`.
+
+Give every package, class and attribute a note: the generator refuses a class or attribute without
+a description, and the note is where it comes from. The Objects, the StateMachine, the States, the
+state flows and the drawn `rp:RoleDefinition` need none. Name each class and attribute with its
+prefix (`lib:Book`, `lib:author`), as the xref:reference/uml-conventions.adoc[UML conventions]
+ask; a stereotype or a tagged value is typed as plain text, without the « » marks, and a type such
+as `xsd:string` is typed into the attribute's _Type_ field. Where to place things on diagrams does
+not matter, except for the states (below): the converter reads the elements and the connectors,
+not the layout.
 
 *In `catalogue`:*
 
@@ -124,13 +132,14 @@ xref:reference/uml-conventions.adoc[UML conventions] ask.
 *In `access`:*
 
 * Give the package itself the tagged value `module_kind` = `access`.
-* A class `lib:LibraryAccess` with the tagged value `rp_mixins` = `TenantAccess`. That is the access
-  record. Draw no generalisation to a drawn `rp:TenantAccess`: the converter takes it, but
+* A class `lib:LibraryAccess` with no attributes and the tagged value `rp_mixins` = `TenantAccess`.
+  That is the access record: the toolkit's `TenantAccess` gives it every slot it needs. Draw no generalisation to a drawn `rp:TenantAccess`: the converter takes it, but
   `--check` reports it (`drawn-toolkit-parent`) and asks for the tag.
 * A class `rp:RoleDefinition`, with no attributes. It is the toolkit's class, drawn so that the
   Objects below can have it as their classifier; nothing is generated from it.
-* Two Objects whose classifier is `rp:RoleDefinition`, named `librarian` and `reviewer`. In each
-  Object's _Run State_ dialog, set three variables with the operator `=`:
+* Two Objects in `access` whose classifier is `rp:RoleDefinition`, named `librarian` and
+  `reviewer`. In each Object's _Run State_ dialog, set three variables with the operator `=`, the
+  values typed as shown (no quotes; the actions separated by commas):
 +
 [cols="1,1,1,3",options="header"]
 |===
@@ -142,8 +151,11 @@ xref:reference/uml-conventions.adoc[UML conventions] ask.
 *In `review`:*
 
 * A _StateMachine_ element `Review`, and under it a _Statechart_ diagram named `lib:review`. The
-  diagram's name is the workflow's: `review`, under the `lib` prefix.
-* On that diagram, an _Initial_ node and three _State_ elements: `draft`, `in_review`, `accepted`.
+  diagram's name is the workflow's: `review`, under the `lib` prefix. The StateMachine and the
+  states are not classes, so their names take no prefix.
+* In the `review` package, an _Initial_ node and three _State_ elements, `draft`, `in_review` and
+  `accepted`, each placed on the `lib:review` diagram: a state belongs to the workflow of the
+  diagram it is on.
 * _StateFlow_ connectors, with no name, guard or trigger. The one from the Initial node to `draft`
   has no tagged value: it makes `draft` the initial state. The others carry tagged values:
 +
@@ -188,8 +200,9 @@ uv run rp-uml2linkml uml/library.qea --package MODEL/library --prefixes uml/pref
 
 Both print nothing and exit 0. `--package MODEL/library` converts `library` with its three
 packages in one run; it must, because a workflow may name only roles drawn in the same run. The run
-writes `models/` as in step 1, one module per package (`library_catalogue.yaml`,
-`library_access.yaml`), the root schema that imports them, the roles file and the workflow file.
+writes `models/` as in step 1: one module per package that holds a generated class
+(`library_catalogue.yaml`, `library_access.yaml`; `review` holds none, so it gives no module), the
+root schema that imports them, the roles file and the workflow file.
 Open `models/library.uml-report.txt`:
 
 ----
