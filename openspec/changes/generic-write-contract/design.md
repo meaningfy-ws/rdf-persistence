@@ -437,6 +437,19 @@ transformer.
   member-reads-for-jobs and guard-hardening: it shares no file with any of them (checked against
   their branches), and the merge order exists for `kit.py` and `router.py`, which only stage 2
   touches. Stage 2's PR keeps the order: it merges after the three.
+- **D-7 (stage 2, task 2.0, lead)** LinkML requires a permissible value's `text` to equal its
+  key, so `BodyMediaType`'s keys are the media types themselves (`application/json`,
+  `application/ld+json`), excluded from `standard_naming` in `lint.yaml` as `WriteMethod`'s are.
+  The generated Python members read `APPLICATIONSOLIDUSJSON` and the like; code never names them:
+  `RpModel` uses enum values, so `content_type` reads as the string and is compared with the
+  `JSON` and `JSON_LD` constants of `core/domain/media.py`. The generated field is `content_type`
+  (the generator names fields by alias, as `method`).
+- **D-8 (stage 1 merge, lead: a slip)** #549 merged at 07:46 while CI on its head `f4ecc091` was
+  still running: the lead ran `gh pr merge` by hand to read why the watch-and-merge command had
+  stopped, and with no branch protection it merged at once. The previous head `00830f78` had
+  every check green and `f4ecc091` changed only two files of this folder; the run on `f4ecc091`
+  then finished green (CI and Docs). From here the lead runs `gh pr merge` only inside the
+  watch-and-merge command, never alone.
 
 ## Open Questions
 
