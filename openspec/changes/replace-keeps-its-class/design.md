@@ -183,6 +183,9 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
   carries directives its parent's lacks, and stage 2's create and replace answers go through it),
   with no red row of its own. D-2's root is the route's IRI, passed to `document_response`, not
   `root_of_graph(graph_iri)`: a tenant's root is stored in the meta graph.
+- **D-17** (review set, P-0005, `develop/agents.adoc#challenge`) Each stage gets one review pass of
+  lenses L2 and L3 together, in place of MEDIUM's two grouped runs; the full review (L1, L2, L3 as
+  separate passes, L4 with L5) runs once, after stage 3.
 
 ## Algorithm / approach
 
