@@ -356,7 +356,7 @@ The body is a `WriteBatch`: `operations`, a list of one or more operations. An o
 * `rp_path`: the path of the aggregate's class (`shelves`).
 * `id`: the aggregate's id, for `PUT` and `DELETE`; never for `POST`.
 * `if_match`: the `ETag` you read, for `PUT` and `DELETE`, as the `If-Match` header of the single route.
-* `body`: the aggregate as plain JSON, for `POST` and `PUT`; never for `DELETE`.
+* `body`: the aggregate, in the media type `content_type` names (plain JSON when absent), for `POST` and `PUT`; never for `DELETE`.
 * `content_type`: the media type of `body`, `application/json` (also when absent) or
 `application/ld+json`. The body is read as the single route of that class reads that media type.
 A `DELETE` with a `content_type` is refused.

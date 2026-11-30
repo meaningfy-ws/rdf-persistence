@@ -339,9 +339,9 @@ def install_problem_handlers(
         problem = problem_for(base, status_kind(error.status_code))
         return problem_response(problem, error.headers)
 
-    async def server_error(_: Request, __: Exception) -> Response:
+    async def server_error(request: Request, __: Exception) -> Response:
         # not logged here: Starlette re-raises after answering and the server logs it (PD-9)
-        return problem_response(problem_for(base, INTERNAL_ERROR))
+        return marked(request, problem_response(problem_for(base, INTERNAL_ERROR)))
 
     for cls, _ in ERROR_KINDS:
         app.add_exception_handler(cls, toolkit_error)
