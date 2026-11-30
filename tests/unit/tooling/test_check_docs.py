@@ -259,6 +259,7 @@ def _specs(tmp_path, monkeypatch, files: dict[str, str]) -> Path:
         ("[a](../../../docs/a.adoc)", False),
         ("[a](../../../docs/a.adoc#sec)", False),
         ("[a](../other/spec.md)", False),
+        ("[a](../../../docs)", True),
         ("[a](https://example.org/gone.md)", False),
         ("[a](#here)", False),
         ("[a](mailto:x@y.z)", False),
@@ -325,6 +326,33 @@ def test_fix_spec_links_leaves_a_link_with_no_or_several_targets(
         left
     )
     assert spec.read_text() == link, "the link is left as it was"
+
+
+@pytest.mark.parametrize("kind", ["outside the root", "absolute"])
+def test_a_target_outside_the_root_is_broken_and_only_an_inside_one_is_fixed(
+    tmp_path, monkeypatch, kind
+):
+    """A worktree sits inside the main checkout: a link one level too deep must not resolve there."""
+    outside = tmp_path / "docs" / "a.adoc"
+    outside.parent.mkdir()
+    outside.write_text("")
+    target = "../../../../docs/a.adoc" if kind == "outside the root" else str(outside)
+    link = f"[d]({target})\n"
+    repo = tmp_path / "repo"
+    spec = _specs(
+        repo, monkeypatch, {"docs/a.adoc": "", "openspec/specs/rp-x/spec.md": link}
+    )
+
+    errors = check_docs.check_spec_links()
+    left = check_docs.fix_spec_links()
+
+    assert len(errors) == 1, errors
+    if kind == "outside the root":
+        assert left == [], "the unique target inside the root is found"
+        assert spec.read_text() == "[d](../../../docs/a.adoc)\n", "rewritten to the inside target"
+    else:
+        assert left == [f"cannot fix openspec/specs/rp-x/spec.md: {target} (no or several targets)"], left
+        assert spec.read_text() == link, "an absolute link is left as it was"
 
 
 def test_main_fix_spec_links_exits_one_when_a_link_is_left(tmp_path, monkeypatch, capsys):

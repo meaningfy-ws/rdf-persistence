@@ -272,6 +272,12 @@ def spec_files() -> list[Path]:
     return sorted(SPECS.rglob("*.md"))
 
 
+def is_present(candidate: Path) -> bool:
+    """True when `candidate` resolves to a file under the repository root (not a directory, not outside)."""
+    resolved = candidate.resolve()
+    return resolved.is_file() and resolved.is_relative_to(ROOT.resolve())
+
+
 def check_spec_links() -> list[str]:
     """Every relative link of a living spec names a file that exists (D-4)."""
     errors = []
@@ -280,7 +286,7 @@ def check_spec_links() -> list[str]:
 
         def look(target: str, spec: Path = spec, broken: list[str] = broken) -> str:
             path = local_target(target)
-            if path and not (spec.parent / path).exists():
+            if path and not is_present(spec.parent / path):
                 broken.append(target)
             return target
 
@@ -296,8 +302,12 @@ def unique_target(spec: Path, path: str) -> Path | None:
     tail = path
     while tail.startswith(("../", "./")):
         tail = tail.split("/", 1)[1]
-    found = {c.resolve() for c in (ROOT / tail, ROOT / "openspec" / tail) if tail and c.is_file()}
-    return found.pop() if len(found) == 1 else None
+    if not tail or tail.startswith("/"):
+        return None
+    found = {
+        c.resolve(): c for c in (ROOT / tail, ROOT / "openspec" / tail) if is_present(c)
+    }
+    return next(iter(found.values())) if len(found) == 1 else None
 
 
 def fix_spec_links() -> list[str]:
@@ -308,7 +318,7 @@ def fix_spec_links() -> list[str]:
 
         def fix(target: str, spec: Path = spec) -> str:
             path = local_target(target)
-            if not path or (spec.parent / path).exists():
+            if not path or is_present(spec.parent / path):
                 return target
             found = unique_target(spec, path)
             if found is None:
@@ -317,7 +327,7 @@ def fix_spec_links() -> list[str]:
                 )
                 return target
             anchor = target.partition("#")[1:]
-            return os.path.relpath(found, spec.parent.resolve()).replace(os.sep, "/") + "".join(
+            return os.path.relpath(found, spec.parent).replace(os.sep, "/") + "".join(
                 anchor
             )
 
