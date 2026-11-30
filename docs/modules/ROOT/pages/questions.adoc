@@ -167,6 +167,11 @@ to type the rules and test them over `FakeAggregateReader`, see
 xref:user-manual/access.adoc#typed-rules[Type the rules for their class] and
 xref:user-manual/access.adoc#test-a-rule[Unit-test a rule with `FakeAggregateReader`].
 
+*How do I fill a slot the client does not send?*::
+Pass `write_transformers` to `install_service`: a mapping from a class name to functions
+`(old, body, principal, reader)` that return the slots to derive. See
+xref:user-manual/access.adoc#derive-slots[Derive slots on the generic writes].
+
 *How do I refuse a delete?*::
 Pass `delete_validators` to `install_service`: a mapping from a class name to rules, each
 `(old, principal, reader)`, sync or async; a rule raises `Refused` to refuse, the answer is 409 `refused`

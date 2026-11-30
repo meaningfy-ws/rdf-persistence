@@ -84,7 +84,8 @@ alternatives and why they were rejected.
   docs only (no guarantee, no test).
 - **DEC-3 The generated classes take a read body (Q-3).** `RpModel` drops a top-level `type` equal
   to the class's own name when the class has no field named or aliased `type`, and refuses any
-  other value. Rejected: a `type` field on every generated class (a generator change, the model-
+  other value. As built (D-11): a class that allows extra fields (an outside service's answer,
+  such as Zitadel's key file) keeps any `type` as an extra. Rejected: a `type` field on every generated class (a generator change, the model-
   shape check and the mapper would each need an exception); dropping any `type` value (a body
   validated as the wrong class would silently lose its class).
 - **DEC-4 A per-class write transformer, not a public `kit.aggregates` (Q-4).** Rejected:
@@ -162,7 +163,8 @@ alternatives and why they were rejected.
 
 ## What Changes
 
-- `rdf_persistence/core/domain/base.py`: `RpModel` takes a read body's `type` (stage 1).
+- `rdf_persistence/core/domain/base.py`: `RpModel` takes a read body's `type` (stage 1); a class
+  that allows extra fields keeps a foreign `type` (D-11, #565).
 - Tests: the round trip for every client-written class, the tenant root and the batch (stage 1).
 - `collaboration/services/aggregate_validators.py`: `WriteTransformer`, `WriteTransformers`,
   `run_write_transformers` (stage 2).
@@ -174,6 +176,8 @@ alternatives and why they were rejected.
   `rp_persistence_services.yaml`: `PlannedWrite.planned_media_type`; `make generate` regenerates
   the models, components and served TypeScript (stage 2).
 - `rdf_persistence` exports `WriteTransformer`.
+- `api/entrypoints/problems.py`: a 500 in a batch carries its `Operation-Index` (the stage-2
+  tester's finding, D-10).
 - Docs: `reference/http-api.adoc` (bodies), `user-manual/generated-classes.adoc` (a read body),
   `user-manual/access.adoc` (derive slots), `user-manual/serve.adoc` (the keyword),
   `questions.adoc` (one question).

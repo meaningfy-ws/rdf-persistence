@@ -15,6 +15,7 @@ from rdf_persistence.api.services.documents import Documents, dataset_of
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     NotAcceptable,
+    PayloadTooLarge,
     StoredDataInvalid,
 )
 from rdf_persistence.core.domain.media import (
@@ -34,6 +35,9 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
     ServiceSettings,
 )
 from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
+    LimitSettings,
+)
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import iri_types
@@ -45,6 +49,7 @@ from tests.toy import (
     GENERATED,
     TENANT,
     TOY_SCHEMA,
+    author_iri,
     book_iri,
     book_json,
     dune,
@@ -1137,3 +1142,187 @@ def test_serves_says_whether_a_class_or_a_descendant_is_among_the_types(
 ) -> None:
     magazine = nested_documents.aggregates["magazines"]
     assert nested_documents.serves(magazine, types) is expected, "the route's class or below"
+
+
+# -- the plain body of a write: JSON as sent, JSON-LD framed (generic-write-contract PD-5, DEC-7) --
+
+
+@pytest.mark.parametrize(
+    ("data", "error"),
+    [
+        pytest.param(b'{"label": "x"}', None, id="an-object"),
+        pytest.param(b"[1, 2]", InvalidBody, id="a-list"),
+        pytest.param(b"{not json", InvalidBody, id="not-json"),
+        pytest.param(
+            encoded({"a": [{"b": 1}, {"b": 2}, {"b": 3}]}), PayloadTooLarge, id="too-large"
+        ),
+    ],
+)
+def test_a_plain_body_is_a_json_object_within_the_bound(data, error) -> None:
+    documents = Documents(
+        load_schema(TOY_SCHEMA), GENERATED, limits=LimitSettings(max_document_nodes=3)
+    )
+    if error is None:
+        assert documents.plain_body(data) == {"label": "x"}, "the object as sent"
+        return
+    with pytest.raises(error) as refusal:
+        documents.plain_body(data)
+    assert type(refusal.value) is error, "422 for a malformed body, 413 for an over-large one"
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        pytest.param({"label": "x"}, "Magazine", id="no-type-is-the-route-class"),
+        pytest.param({"type": "Pamphlet"}, "Pamphlet", id="a-subclass"),
+        pytest.param({"type": "Magazine"}, "Magazine", id="the-class-itself"),
+    ],
+)
+def test_the_class_of_a_body_is_the_route_class_or_the_subclass_it_names(
+    nested_documents, body, expected
+) -> None:
+    magazine = nested_documents.aggregates["magazines"]
+    assert nested_documents.body_class(body, magazine).name == expected, "read as _type_of reads"
+
+
+def test_the_class_of_a_body_typed_as_an_unrelated_class_is_refused(nested_documents) -> None:
+    magazine = nested_documents.aggregates["magazines"]
+    with pytest.raises(InvalidBody, match="cannot be typed"):
+        nested_documents.body_class({"type": "Book"}, magazine)
+
+
+def test_the_field_names_of_a_class_are_its_json_names_without_the_internal_slots(
+    default_documents,
+) -> None:
+    view = load_schema(TOY_SCHEMA)
+    assert {"label", "written_by", "chapters"} <= default_documents.field_names(
+        view.get_class("Book")
+    ), "the slots a client writes"
+    scan = default_documents.field_names(view.get_class("Scan"))
+    assert "file_key" not in scan, "an internal slot is set by the service"
+    assert "label" in scan, "the others stay"
+
+
+AUTHOR_ID = author_iri(1)
+PART = f"{BOOK}/parts/c1"
+
+
+def ld_book(default_documents: Documents, **fields) -> dict:
+    return {
+        "@context": default_documents.context,
+        "type": "Book",
+        "label": "Dune",
+        "description": "A planet.",
+        "written_by": AUTHOR_ID,
+        **fields,
+    }
+
+
+async def framed(documents: Documents, cls, body: dict, *, creating: bool, iri: str = BOOK) -> dict:
+    return await documents.framed_body(encoded(body), cls, iri, creating=creating, tenant=TENANT)
+
+
+async def test_a_json_ld_create_body_is_framed_to_the_plain_json_a_read_gives(
+    default_documents, book_class
+) -> None:
+    body = ld_book(default_documents, chapters=[{"type": "Chapter", "number": 1}])
+    plain = await framed(default_documents, book_class, body, creating=True)
+    assert plain == {
+        "type": "Book",
+        "label": "Dune",
+        "description": "A planet.",
+        "written_by": AUTHOR_ID,
+        "chapters": [{"type": "Chapter", "number": 1}],
+    }, "plain JSON: typed, the reference an IRI string, no minted id on the root or the part"
+
+
+async def test_a_json_ld_replace_body_keeps_the_ids_it_names(default_documents, book_class) -> None:
+    body = ld_book(
+        default_documents,
+        id=BOOK,
+        chapters=[{"id": PART, "type": "Chapter", "number": 1}],
+    )
+    plain = await framed(default_documents, book_class, body, creating=False)
+    assert plain["id"] == BOOK, "a replace names its root"
+    assert plain["chapters"] == [{"id": PART, "type": "Chapter", "number": 1}], (
+        "a part the body named keeps its id"
+    )
+
+
+async def test_a_language_string_keeps_its_value_object_when_framed(
+    default_documents, book_class
+) -> None:
+    title = {"@value": "Dune", "@language": "en"}
+    plain = await framed(
+        default_documents, book_class, ld_book(default_documents, titles=[title]), creating=True
+    )
+    assert plain["titles"] in (title, [title]), "a lang-string slot is not flattened to a string"
+
+
+def stray_node(documents: Documents) -> dict:
+    other = {"id": book_iri(9), "label": "Other", "description": "d", "type": "Book"}
+    return {"@context": documents.context, "@graph": [ld_book(documents), other]}
+
+
+@pytest.mark.parametrize(
+    ("make", "match"),
+    [
+        pytest.param(stray_node, None, id="a-stray-node"),
+        pytest.param(
+            lambda d: ld_book(d) | {"@context": "http://127.0.0.1:9/ctx.jsonld"},
+            "inline",
+            id="a-remote-context",
+        ),
+        pytest.param(lambda d: ld_book(d) | {"type": "Scan"}, "must be a", id="an-unrelated-type"),
+    ],
+)
+async def test_a_json_ld_body_the_parse_refuses_is_refused_the_same_before_framing(
+    default_documents, book_class, make, match
+) -> None:
+    with pytest.raises(InvalidBody, match=match):
+        await framed(default_documents, book_class, make(default_documents), creating=True)
+
+
+async def test_a_json_ld_body_setting_an_internal_slot_is_refused(default_documents) -> None:
+    scan_class = default_documents.aggregates["scans"]
+    rp = "https://meaningfy.ws/ns/rdf-persistence#"
+    body = {
+        "@context": [default_documents.context, {"rp": rp}],
+        "type": "Scan",
+        "rp:fileKey": "S",
+    }
+    with pytest.raises(InvalidBody, match="file_key"):
+        await framed(default_documents, scan_class, body, creating=True)
+
+
+def _blanked(graph: Graph, root: str) -> Graph:
+    """``graph`` with each IRI under ``root`` but the root itself a blank node: parts compared up to their minted IRIs."""
+    names: dict[URIRef, BNode] = {}
+
+    def term(node):
+        if isinstance(node, URIRef) and node != URIRef(root) and str(node).startswith(f"{root}/"):
+            return names.setdefault(node, BNode())
+        return node
+
+    rewritten = Graph()
+    for s, p, o in graph:
+        rewritten.add((term(s), p, term(o)))
+    return rewritten
+
+
+async def test_the_framed_body_parses_to_the_triples_of_the_json_ld_body(
+    default_documents, book_class
+) -> None:
+    body = ld_book(
+        default_documents,
+        titles=[{"@value": "Dune", "@language": "en"}],
+        chapters=[{"type": "Chapter", "number": 1, "notes": [{"type": "Note", "text": "t"}]}],
+    )
+    as_ld, _ = await parse(
+        default_documents, encoded(body), JSON_LD, book_class, BOOK, creating=True
+    )
+    plain = await framed(default_documents, book_class, body, creating=True)
+    as_json, _ = await parse(
+        default_documents, encoded(plain), JSON, book_class, BOOK, creating=True
+    )
+    assert_same_triples(_blanked(as_json, BOOK), _blanked(as_ld, BOOK))

@@ -1356,6 +1356,10 @@
     required: false
     multivalued: false
     range: uri
+  - name: planned_media_type
+    required: false
+    multivalued: false
+    range: string
   - name: planned_method
     required: true
     multivalued: false
@@ -2328,6 +2332,11 @@
     multivalued: false
     range: Any
     alias: body
+  - name: operation_content_type
+    required: false
+    multivalued: false
+    range: BodyMediaType
+    alias: content_type
   - name: operation_id
     required: false
     multivalued: false

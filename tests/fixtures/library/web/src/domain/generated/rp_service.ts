@@ -18,6 +18,13 @@ export type WriteMethod =
   /** Delete a stored aggregate. */
   | "DELETE";
 
+/** The media types a write body of a batch operation is sent in. */
+export type BodyMediaType =
+  /** Plain JSON, as a read answers it. */
+  | "application/json"
+  /** JSON-LD with its own `@context`. */
+  | "application/ld+json";
+
 /** The kinds of problem the toolkit answers with, by the last segment of their problem type IRI, with the underscores written as hyphens. */
 export type ProblemSlug =
   /** No bearer token, or one the service refuses. */
@@ -219,6 +226,8 @@ export interface PlannedWrite {
   planned_version?: string;
   /** The JSON text of the aggregate the write stores; none for a delete. */
   planned_body?: string;
+  /** The media type of the planned body; none for a delete. */
+  planned_media_type?: string;
 }
 
 /** One step of a migration: three group graph patterns, as text, that the toolkit wraps into one update request over the graphs of a database. A step with `unresolved` is a draft and does not load. */
@@ -485,6 +494,8 @@ export interface WriteOperation {
   if_match?: string;
   /** The JSON body of a `POST` or a `PUT`, as its own route takes it; none for a `DELETE`. */
   body?: unknown;
+  /** The media type of `body`, as the `Content-Type` of its own route; plain JSON when absent. */
+  content_type?: BodyMediaType;
 }
 
 /** The writes a client asks the service to apply in one transaction, all or none. */

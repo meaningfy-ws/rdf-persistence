@@ -277,6 +277,14 @@
          "@type": "@id",
          "@id": "rp:operationBody"
       },
+      "content_type": {
+         "@id": "rp:operationContentType",
+         "@type": "@vocab",
+         "@context": {
+            "application/json": "https://meaningfy.ws/ns/rdf-persistence#BodyMediaTypeJson",
+            "application/ld+json": "https://meaningfy.ws/ns/rdf-persistence#BodyMediaTypeJsonLd"
+         }
+      },
       "if_match": {
          "@id": "rp:operationIfMatch"
       },
@@ -320,6 +328,9 @@
       "planned_iri": {
          "@type": "@id",
          "@id": "rp:plannedIri"
+      },
+      "planned_media_type": {
+         "@id": "rp:plannedMediaType"
       },
       "planned_method": {
          "@id": "rp:plannedMethod",

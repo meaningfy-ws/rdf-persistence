@@ -9,6 +9,10 @@ from rdflib.compare import isomorphic
 
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.collaboration.services.aggregate_validators import (
+    WriteTransformer,
+    WriteTransformers,
+)
 from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
@@ -18,8 +22,10 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     WriteMethod,
 )
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from tests.toy import TOY_SCHEMA
 from tests.unit.api.iri_policy_helpers import TenancyDouble
 
 TENANT = "https://example.org/tenants/t1"
@@ -30,11 +36,15 @@ ADA = Principal(id="https://example.org/people/ada")
 class World:
     """A session on a fake store, the service over it, and the marks ``write_all`` made."""
 
-    def __init__(self, documents: Documents) -> None:
+    def __init__(self, documents: Documents, transformers: WriteTransformers | None = None) -> None:
         self.store = FakeStore()
         self.documents = documents
         self.session: Session | None = None
-        self.aggregates = Aggregates(documents, TenancyDouble(lambda: self.session))  # type: ignore[arg-type]
+        self.aggregates = Aggregates(
+            documents,
+            TenancyDouble(lambda: self.session),  # type: ignore[arg-type]
+            transformers=transformers,
+        )
         self.marks: list[int | None] = []
 
     async def open(self) -> None:
@@ -191,3 +201,65 @@ async def test_a_commit_conflict_names_the_operation_it_lists(
 
     assert same(before, await world.snapshot()), "nothing was stored"
     assert world.marks[-1] == last, "the last mark is the conflicting write, or None"
+
+
+# -- write transformers in a batch (generic-write-contract PD-7) --
+
+
+def label_from_description(old: object, body: dict, who: object, reader: object) -> dict:
+    """A transformer of authors: refuses a description ``refuse``, else derives the label from it."""
+    if body["description"] == "refuse":
+        raise InvalidBody("refused by the transformer")
+    return {"label": f"derived {body['description']}"}
+
+
+def transformed_world(documents: Documents, rule: WriteTransformer) -> World:
+    def undecodable(*args: object) -> None:
+        raise AssertionError("a create decodes no stored book")
+
+    transformers = WriteTransformers(
+        load_schema(TOY_SCHEMA),
+        {"Author": [rule]},
+        TOY_SCHEMA.parent,
+        decode=undecodable,  # type: ignore[arg-type]
+        written=["Author"],
+        tenant_root="Library",
+    )
+    return World(documents, transformers)
+
+
+def author(description: str) -> PlannedWrite:
+    return PlannedWrite(
+        planned_method=WriteMethod.POST,
+        planned_rp_path="authors",
+        planned_body=json.dumps({"description": description}),
+    )
+
+
+async def test_two_creates_in_a_batch_are_each_derived(documents: Documents) -> None:
+    world = transformed_world(documents, label_from_description)
+    await world.open()
+
+    done = await world.write_all([author("one"), author("two")])
+
+    assert world.session is not None
+    stored = [
+        {str(o) for o in (await world.session.get_graph(str(w.planned_iri)))[0].objects()}
+        for w in done
+    ]
+    assert "derived one" in stored[0], "the first create is derived"
+    assert "derived two" in stored[1], "the second create is derived"
+
+
+async def test_a_transformer_refusal_in_the_second_write_names_it_and_stores_nothing(
+    documents: Documents,
+) -> None:
+    world = transformed_world(documents, label_from_description)
+    await world.open()
+    before = await world.snapshot()
+
+    with pytest.raises(InvalidBody, match="refused by the transformer"):
+        await world.write_all([author("one"), author("refuse")])
+
+    assert same(before, await world.snapshot()), "nothing was stored"
+    assert world.marks[-1] == 1, "the refusal names the second write (Operation-Index: 1)"

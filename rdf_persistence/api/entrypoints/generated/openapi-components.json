@@ -38,6 +38,15 @@
       "title": "Authorised",
       "type": "object"
     },
+    "BodyMediaType": {
+      "description": "The media types a write body of a batch operation is sent in.",
+      "enum": [
+        "application/json",
+        "application/ld+json"
+      ],
+      "title": "BodyMediaType",
+      "type": "string"
+    },
     "InUseProblem": {
       "additionalProperties": false,
       "description": "The problem detail of a delete refused because other aggregates still point at the resource: it names up to the configured number of referrers the caller may read, and counts the rest.",
@@ -372,6 +381,10 @@
         "body": {
           "$ref": "#/components/schemas/Any",
           "description": "The JSON body of a `POST` or a `PUT`, as its own route takes it; none for a `DELETE`."
+        },
+        "content_type": {
+          "$ref": "#/components/schemas/BodyMediaType",
+          "description": "The media type of `body`, as the `Content-Type` of its own route; plain JSON when absent."
         },
         "id": {
           "description": "The id of the aggregate a `PUT` replaces or a `DELETE` deletes; none for a `POST`.",

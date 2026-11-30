@@ -144,6 +144,7 @@ classes:
       - operation_id
       - operation_if_match
       - operation_body
+      - operation_content_type
     slot_usage:
       operation_method:
         required: true
@@ -298,6 +299,12 @@ slots:
     slot_uri: rp:operationBody
     alias: body
     range: Any
+  operation_content_type:
+    title: Operation content type
+    description: The media type of `body`, as the `Content-Type` of its own route; plain JSON when absent.
+    slot_uri: rp:operationContentType
+    alias: content_type
+    range: BodyMediaType
   operations:
     title: Operations
     description: The writes of the transaction, applied in this order.
@@ -342,6 +349,18 @@ slots:
     multivalued: true
 
 enums:
+  BodyMediaType:
+    title: Body media type
+    description: The media types a write body of a batch operation is sent in.
+    permissible_values:
+      application/json:
+        title: JSON
+        description: Plain JSON, as a read answers it.
+        meaning: rp:BodyMediaTypeJson
+      application/ld+json:
+        title: JSON-LD
+        description: JSON-LD with its own `@context`.
+        meaning: rp:BodyMediaTypeJsonLd
   ProblemSlug:
     title: Problem slug
     description: >-

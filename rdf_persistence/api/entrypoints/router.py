@@ -102,6 +102,11 @@ def _last_segment(path_or_iri: str) -> str:
     return path_or_iri.rstrip("/").rsplit("/", 1)[-1]
 
 
+def _media_type_of(operation: WriteOperation) -> str | None:
+    """The media type string of an operation's body, as the model carries its enum values (D-7); none when absent."""
+    return None if operation.content_type is None else str(operation.content_type)
+
+
 async def limited_body(request: Request, limit: int) -> bytes:
     """The body of the request, if it is at most ``limit`` bytes.
 
@@ -517,6 +522,7 @@ class TenantApi:
             return PlannedWrite(
                 planned_method=method,
                 planned_rp_path=rp_path,
+                planned_media_type=_media_type_of(operation),
                 planned_body=json.dumps(operation.body),
             )
         assert operation.id is not None, "checked above: a PUT and a DELETE name an id"
@@ -531,6 +537,7 @@ class TenantApi:
             planned_rp_path=rp_path,
             planned_iri=iri,
             planned_version=expected,
+            planned_media_type=None if deleting else _media_type_of(operation),
             planned_body=None if deleting else json.dumps(operation.body),
         )
 
@@ -555,6 +562,8 @@ class TenantApi:
             raise InvalidBody("a POST names no id, a PUT and a DELETE name one")
         if deleting == (operation.body is not None):
             raise InvalidBody("a POST and a PUT carry a body, a DELETE none")
+        if deleting and operation.content_type is not None:
+            raise InvalidBody("a DELETE carries no body")
         return cls
 
     @staticmethod

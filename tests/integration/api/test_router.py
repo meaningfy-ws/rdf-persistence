@@ -2,13 +2,14 @@
 
 import asyncio
 import importlib
+import json
 import shutil
 import sys
 from pathlib import Path
 from types import ModuleType
 
 import pytest
-from rdflib import Graph
+from rdflib import Graph, URIRef
 from rdflib.compare import isomorphic
 
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
@@ -20,6 +21,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     WriteBatchResult,
     WriteOperation,
 )
+from rdf_persistence.core.domain.media import JSON_LD
 from rdf_persistence.persistence.services.generated.rp_persistence_services import WriteMethod
 from rdf_persistence_generation.cli import main as generate
 from tests.integration.api.conftest import make_book, make_tenant
@@ -38,6 +40,7 @@ from tests.toy_service import (
     unique_prefix,
 )
 from tests.unit.api.cascade_shelves import SHELF_BODY, Shelves
+from tests.unit.api.write_transformer_scene import ISBN, NO_LABEL, label_from_author
 
 LIBRARY = TOY_SCHEMA.parent
 PACKAGE = "newsletterlib"
@@ -405,3 +408,73 @@ async def test_a_stale_second_operation_leaves_both_shelves_as_they_were(
     after = await shelves.stored(a, b)
     assert after.keys() == before.keys() == {a, b}, "both shelves are still stored"
     assert all(isomorphic(before[iri], after[iri]) for iri in before), "neither changed"
+
+
+UNLIKE = {"prefLabel", "isbn"}  # the derived label and the key: what differs between the two books
+STAMPS = {"created", "modified", "contributor"} | UNLIKE
+
+
+def shape_of(graph: Graph, iri: str) -> Graph:
+    """``graph`` up to the IRI minted for its aggregate, its head's record, the write's stamps and ``UNLIKE``."""
+    anchor = URIRef("urn:minted")
+    shaped = Graph()
+    for s, p, o in graph:
+        if s == URIRef(f"{iri}/graph") or str(p).rsplit("/", 1)[-1].rsplit("#", 1)[-1] in STAMPS:
+            continue
+        shaped.add((anchor if s == URIRef(iri) else s, p, anchor if o == URIRef(iri) else o))
+    return shaped
+
+
+async def test_a_book_without_a_label_is_derived_and_stored_alike_as_json_and_as_json_ld(
+    store, toolkit
+) -> None:  # PD-7, DEC-7, RISK-9
+    toy = ToyService(
+        store,
+        prefix=unique_prefix(),
+        toolkit=toolkit,
+        write_transformers={"Book": [label_from_author]},
+    )
+    try:
+        async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+            scene = await Scene.set_up(toy, http)
+            author = await http.post(
+                f"{scene.tenant}/authors",
+                json={"label": "Frank Herbert", "description": "An author."},
+                headers=scene.headers("ada"),
+            )
+            plain = {  # no parts: a JSON-LD part must name its type, and its IRI is minted
+                **{k: v for k, v in NO_LABEL.items() if k != "chapters"},
+                "isbn": ISBN,
+                "written_by": author.json()["id"],
+            }
+            as_json = await http.post(
+                f"{scene.tenant}/books", json=plain, headers=scene.headers("ada")
+            )
+            as_ld = await http.post(
+                f"{scene.tenant}/books",
+                content=json.dumps(
+                    {
+                        **plain,
+                        "@context": scene.service.kit.documents.context,
+                        "type": "Book",
+                        "isbn": "0441013598",
+                    }
+                ),
+                headers=scene.headers("ada", **{"Content-Type": JSON_LD}),
+            )
+            assert (as_json.status_code, as_ld.status_code) == (201, 201), as_json.text + as_ld.text
+            iris = [as_json.json()["id"], as_ld.json()["id"]]
+            async with scene.service.kit.session(scene.tenant_iri, principal_of("ada")) as session:
+                stored = {
+                    head.head_iri: (await session.get_graph(head.head_iri))[0]
+                    for head in await session.heads(iris)
+                }
+    finally:
+        await drop_databases(store, toy.settings.prefix)
+    assert [as_json.json()["label"], as_ld.json()["label"]] == [
+        f"{ISBN} by Frank Herbert",
+        "0441013598 by Frank Herbert",
+    ], "each is stored with the label derived from its author"
+    assert isomorphic(shape_of(stored[iris[0]], iris[0]), shape_of(stored[iris[1]], iris[1])), (
+        "the JSON-LD book is stored as the JSON one is, up to its IRI"
+    )

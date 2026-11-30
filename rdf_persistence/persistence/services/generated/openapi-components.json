@@ -299,6 +299,10 @@
           "format": "uri",
           "type": "string"
         },
+        "planned_media_type": {
+          "description": "The media type of the planned body; none for a delete.",
+          "type": "string"
+        },
         "planned_method": {
           "$ref": "#/components/schemas/WriteMethod",
           "description": "Whether the write creates, replaces or deletes the aggregate."

@@ -129,7 +129,7 @@
 |`RoleLevel` |class |The levels at which a role applies.
 |`RootValidator` |function |
 |`RpAnnotation` |class |The annotations the toolkit reads from a schema, one entry per tag; any other tag is left alone.
-|`RpModel` |class |A pydantic model that refuses unknown fields and validates every assignment.
+|`RpModel` |class |A pydantic model that refuses unknown fields, except a read body's own ``type``, and validates every assignment.
 |`Rule` |class |An ODRL rule that gives an assignee a ruling on an action over a target.
 |`RuleRefusal` |class |A write rule of the application refuses a write with a problem of its own (consumer-write-rules PD-5).
 |`S3FileStore` |class |A ``FileStore`` over an S3-compatible endpoint.
@@ -178,6 +178,7 @@
 |`WriteOperation` |class |One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes.
 |`WriteResult` |class |What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete.
 |`WritesKind` |class |How an aggregate root is written, the values of the rp_writes annotation.
+|`WriteTransformer` |function |
 |`zitadel_roles_claim` |function |The claim that holds a project's roles in a token: Zitadel names it after the project.
 |`ZitadelIdentity` |class |An ``Identity`` over a Zitadel instance, authenticated with a service token.
 |===

@@ -21,6 +21,7 @@ from rdf_persistence.schema.services.schema_structure import holds_text, is_inte
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
+from tests.unit.api.write_transformer_scene import label_from_author
 
 COMPONENT = "#/components/schemas/"
 BOOKKEEPING = {
@@ -487,6 +488,30 @@ def test_a_book_is_created_and_replaced_with_the_json_or_json_ld_body(document) 
             "a book body is declared in JSON"
         )
         assert JSON_LD in body["content"], "a book body is declared in JSON-LD"
+
+
+@pytest.fixture(scope="module")
+def transformed_document() -> dict[str, Any]:
+    return ToyService(write_transformers={"Book": [label_from_author]}).app.openapi()
+
+
+def test_a_class_with_a_write_transformer_keeps_its_json_and_json_ld_bodies(  # PD-8
+    transformed_document,
+) -> None:
+    for method, path in (("post", f"{TENANT}/books"), ("put", f"{TENANT}/books/{{aggregate_id}}")):
+        content = operation(transformed_document, path, method)["requestBody"]["content"]
+        assert set(content) == {JSON, JSON_LD}, f"the {method} of a transformed book lists both"
+
+
+def test_a_batch_operation_shows_its_content_type_and_the_two_values(  # DEC-11
+    transformed_document,
+) -> None:
+    schemas = transformed_document["components"]["schemas"]
+    ref = schemas["WriteOperation"]["properties"]["content_type"]["$ref"]
+    assert ref.startswith(COMPONENT), "the operation's content_type is a component"
+    assert set(schemas[ref.removeprefix(COMPONENT)]["enum"]) == {JSON, JSON_LD}, (
+        "content_type takes the two media types"
+    )
 
 
 def test_a_read_answers_every_representation_and_the_version(document) -> None:

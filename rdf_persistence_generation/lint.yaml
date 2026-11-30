@@ -24,5 +24,9 @@ rules:
       - POST
       - PUT
       - DELETE
+      # The media types of a batch operation's body (`BodyMediaType`, generic-write-contract
+      # PD-10): the wire value of `content_type` is the media type itself.
+      - application/json
+      - application/ld+json
   canonical_prefixes:
     level: error
