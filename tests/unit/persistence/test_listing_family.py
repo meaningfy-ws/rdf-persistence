@@ -1,0 +1,76 @@
+"""The slots a listing of a class may filter and sort on take in its descendants' (D-7, DEC-7).
+
+A test-local schema: ``Base`` has two descendants. ``shared`` is declared alike by both, ``only_a`` by one,
+and ``clash`` with another range by each.
+"""
+
+import pytest
+from linkml_runtime.utils.schemaview import SchemaView
+
+from rdf_persistence.persistence.services.listing import (
+    family_listable_slots,
+    listable_slots,
+    sort_keys,
+)
+
+SCHEMA = """
+id: https://example.org/family
+name: family
+prefixes:
+  linkml: https://w3id.org/linkml/
+  ex: https://example.org/family/
+default_prefix: ex
+default_range: string
+imports:
+  - linkml:types
+classes:
+  Base:
+    attributes:
+      label: {}
+  A:
+    is_a: Base
+    attributes:
+      shared: {}
+      only_a: {}
+      clash: {range: string}
+  B:
+    is_a: Base
+    attributes:
+      shared: {}
+      clash: {range: integer}
+"""
+
+
+@pytest.fixture(scope="module")
+def view() -> SchemaView:
+    return SchemaView(SCHEMA)
+
+
+@pytest.mark.parametrize(
+    ("name", "listed"),
+    [
+        ("shared", True),
+        ("only_a", True),
+        ("label", True),
+        ("clash", False),
+    ],
+    ids=["agreed", "one-descendant", "the-class's-own", "disagreed-on-range"],
+)
+def test_a_family_slot_is_listable_when_every_class_that_has_it_agrees(
+    view: SchemaView, name: str, listed: bool
+) -> None:
+    assert (name in family_listable_slots(view, view.get_class("Base"))) is listed, (
+        f"{name} listable on the family"
+    )
+
+
+def test_a_class_without_descendants_keeps_its_own_listable_slots(view: SchemaView) -> None:
+    own = listable_slots(view, view.get_class("A"))
+    assert family_listable_slots(view, view.get_class("A")).keys() == own.keys(), "the same names"
+    assert "clash" in own, "a slot of its own, whatever the siblings declare"
+
+
+def test_the_sort_keys_of_the_family_hold_its_agreed_slots(view: SchemaView) -> None:
+    keys = sort_keys(view, view.get_class("Base"))
+    assert {"only_a", "-only_a"} <= set(keys), "a descendant's slot, both ways"
+    assert "clash" not in keys, "a disagreed slot is no sort key"

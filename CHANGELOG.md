@@ -35,6 +35,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   subclass. Delete the aggregate and create it again as the other class.
 
 ### Added
+- **A listing filters and sorts on the slots of its class's subclasses** (`replace-keeps-its-class`,
+  DEC-5, DEC-7, DEC-10): `?theme=snow`, `theme~=`, `absent=theme` and `sort=theme` on the magazines.
+  A class that lacks the slot never matches an equality or contains filter, matches `absent` and
+  sorts first. A slot the family declares differently stays not filterable (400).
+- **The OpenAPI lists a route's family as `anyOf`** (`replace-keeps-its-class`, DEC-8, RISK-4): for a
+  class with concrete subclasses, its create and replace bodies, answers and listing items are `anyOf`
+  the concrete classes, and its listing takes the subclasses' filters. A client generated from the
+  document sees a union for such a route; a route without subclasses is unchanged.
 - **`Mapper.value_to_graph(obj, root)` and `Mapper.value_from_graph(cls, graph, root)`**
   (`value-class-mapping`, #530): write a value (a class with no identifier) at an IRI the caller
   names, such as into a graph loaded for an aggregate, and read it back from that IRI. Nested

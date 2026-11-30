@@ -150,6 +150,11 @@ route's class. A replace keeps the class the aggregate is stored as: a body with
 that class, so a `PUT` of a `SpecialIssue` with no `type` leaves a `SpecialIssue` and may set its
 `theme`. A body that names another class of the family, the parent `Magazine` included, answers 422
 and changes nothing; to change the class, delete the aggregate and create it again.
+In the OpenAPI document, a route whose class has subclasses describes its create and replace bodies,
+its read, create and replace answers and its listing items as `anyOf` the concrete classes of the
+family (the route's class first, then the others by name), with no discriminator, because `type` is
+optional and a body of the parent is also a valid body of a subclass. A generated client sees a
+union for such a route; a route whose class has no subclass names its class alone.
 
 *Bodies are strict.* A key that is not a slot of its class, an `internal` slot, or a subject that is
 not the root or one of its owned parts answers 422. A body over `max_body_bytes` (1 MiB by default)
@@ -209,6 +214,13 @@ every filter must hold, so `absent=s&s=x` matches nothing. An empty value, or a 
 filterable slot, answers 400. A slot with a default (`ifabsent`) is never absent, because the
 default is stored.
 |===
+
+Filters, `absent` and `sort` take the slots of the listed class and of its subclasses (its family):
+`GET …/magazines?theme=snow` filters on the `theme` that only a `SpecialIssue` has. On an aggregate
+whose class lacks the slot, an equality or contains filter never matches, `absent` does, and `sort`
+puts it first when ascending. A slot that two classes of the family declare differently (another
+`slot_uri`, range or `multivalued`) is not filterable and answers 400, and the OpenAPI document does
+not list it.
 
 The names `limit`, `offset`, `sort` and `absent` are reserved: a slot with one of these names
 cannot be filtered or sorted on, and has no parameter in the OpenAPI document. `?s=` (an empty

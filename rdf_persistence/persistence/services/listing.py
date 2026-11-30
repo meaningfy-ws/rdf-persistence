@@ -187,12 +187,36 @@ def listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefi
     }
 
 
+def family_listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefinition]:
+    """The slots a listing of ``cls`` may filter or sort on: those of ``cls`` and of its descendants (D-7).
+
+    A name that two classes of the family induce with another ``slot_uri``, ``range`` or
+    ``multivalued`` is left out (DEC-7): the same filter would change meaning. Otherwise the
+    slot is the one the first class by name induces. A class without descendants gets
+    ``listable_slots`` as it is.
+    """
+    by_name: dict[str, list[SlotDefinition]] = {}
+    for name in sorted(view.class_descendants(cls.name)):
+        for key, slot in listable_slots(view, view.get_class(name)).items():
+            by_name.setdefault(key, []).append(slot)
+
+    def shape(slot: SlotDefinition) -> tuple[str, str | None, bool]:
+        return (view.get_uri(slot, expand=True), slot.range, bool(slot.multivalued))
+
+    own = listable_slots(view, cls)
+    return {
+        key: own.get(key, slots[0])
+        for key, slots in sorted(by_name.items())
+        if len({shape(slot) for slot in slots}) == 1
+    }
+
+
 def sort_keys(view: SchemaView, cls: ClassDefinition) -> list[str]:
-    """The keys a listing of ``cls`` may be ordered by, ascending then descending: the identifier and the listable slots."""
+    """The keys a listing of ``cls`` may be ordered by, ascending then descending: the identifier and the family's listable slots."""
     identifier = view.get_identifier_slot(cls.name)
     names = [
         *([underscore(identifier.name)] if identifier else []),
-        *sorted(listable_slots(view, cls)),
+        *sorted(family_listable_slots(view, cls)),
     ]
     return [*names, *(f"{DESCENDING}{name}" for name in names)]
 
@@ -332,7 +356,7 @@ class Listings:
 
     def _listable(self, cls: ClassDefinition) -> Mapping[str, SlotDefinition]:
         if cls.name not in self._slots:
-            self._slots[cls.name] = listable_slots(self._view, cls)
+            self._slots[cls.name] = family_listable_slots(self._view, cls)
         return self._slots[cls.name]
 
     def _predicate(self, slot: SlotDefinition) -> URIRef:

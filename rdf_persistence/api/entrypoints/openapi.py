@@ -88,6 +88,7 @@ from rdf_persistence.persistence.services.listing import (
     OFFSET,
     PATH,
     SORT,
+    family_listable_slots,
     listable_slots,
     sort_keys,
 )
@@ -506,6 +507,15 @@ class TenantOpenApi:
         )
 
 
+def family_kinds(view: SchemaView, cls: ClassDefinition) -> list[ClassDefinition]:
+    """The concrete, non-mixin classes of ``cls``'s family a route of ``cls`` may carry: ``cls`` first, then by name (D-8)."""
+    others = sorted(
+        (view.get_class(name) for name in view.class_descendants(cls.name) if name != cls.name),
+        key=lambda descendant: descendant.name,
+    )
+    return [cls, *(c for c in others if not (c.abstract or c.mixin))]
+
+
 def _filter(
     view: SchemaView, cls: ClassDefinition, rp_path: str, name: str, slot: SlotDefinition
 ) -> Parameter:
@@ -551,17 +561,26 @@ class AggregateOpenApi:
         self._view, self._cls, self._tag = view, cls, rp_path
         self._cascades = cascades
         self._wholes = wholes
-        self._schema = _ref(cls.name)
+        self._kinds = family_kinds(view, cls)
+        self._schema = (
+            _ref(cls.name)
+            if len(self._kinds) == 1
+            else Schema(anyOf=[_ref(kind.name) for kind in self._kinds])
+        )
 
     def _filters(self, name: str, slot: SlotDefinition) -> list[Parameter]:
-        """The equality parameter of a slot, then its ``<name>~`` contains one when it holds text."""
-        filters = [_filter(self._view, self._cls, self._tag, name, slot)]
+        """The equality parameter of a slot, then its ``<name>~`` contains one when it holds text.
+
+        The equality parameter is typed by the slot of the first class of the family that has it.
+        """
+        kind = next((k for k in self._kinds if name in listable_slots(self._view, k)), self._cls)
+        filters = [_filter(self._view, kind, self._tag, name, slot)]
         if holds_text(self._view, slot):
             filters.append(_contains(self._tag, name))
         return filters
 
     def _query_parameters(self) -> list[Parameter]:
-        slots = listable_slots(self._view, self._cls)
+        slots = family_listable_slots(self._view, self._cls)
         order = (
             f"The key to order by; a {DESCENDING} sign before it orders descending. "
             "By IRI if absent."
@@ -682,7 +701,14 @@ class AggregateOpenApi:
 
 def component_roots(kit: ServiceKit) -> list[str]:
     """The classes the routes mention: the aggregate types, the tenant root and the toolkit's bodies."""
-    classes = [*kit.documents.aggregates.values(), kit.documents.tenant_root]
+    classes = [
+        *(
+            kind
+            for cls in kit.documents.aggregates.values()
+            for kind in family_kinds(kit.view, cls)
+        ),
+        kit.documents.tenant_root,
+    ]
     refusing = [InUseProblem.__name__] if refusing_classes(kit.view) else []
     collecting = [MemberPage.__name__] if collection_classes(kit.view) else []
     return [

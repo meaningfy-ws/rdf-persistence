@@ -284,3 +284,39 @@ async def test_the_class_a_replace_is_read_as_opens_a_session_only_for_a_family(
     )
     assert tenancy.opened == opened, "sessions opened"
     assert kind.name == read_as, "the class the body is read as"
+
+
+# -- T10: filters and sort on the family's slots (spec: a filter, absent and a sort on the subclass's own slot) --
+
+
+async def ids_of(scene: Scene, query: str) -> list[str]:
+    response = await scene.http.get(
+        f"{scene.tenant}/magazines?{query}", headers=scene.headers("ada")
+    )
+    assert response.status_code == 200, response.text
+    return [item["id"] for item in response.json()["items"]]
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("theme=snow", ["issue"]),
+        ("theme~=SNO", ["issue"]),
+        ("theme=rain", []),
+        ("absent=theme", ["plain"]),
+    ],
+    ids=["equal", "contains", "equal-no-match", "absent"],
+)
+async def test_a_filter_on_the_subclass_slot_matches_only_what_has_it(
+    issue: Issue, plain: Issue, query: str, expected: list[str]
+) -> None:
+    found = await ids_of(issue.scene, query)
+    by_name = {"issue": issue.iri, "plain": plain.iri}
+    assert found == [by_name[name] for name in expected], f"?{query}"
+
+
+async def test_a_sort_on_the_subclass_slot_puts_what_lacks_it_first(
+    issue: Issue, plain: Issue
+) -> None:
+    assert await ids_of(issue.scene, "sort=theme") == [plain.iri, issue.iri], "ascending"
+    assert await ids_of(issue.scene, "sort=-theme") == [issue.iri, plain.iri], "descending"
