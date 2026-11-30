@@ -86,6 +86,7 @@ NOT_INLINE = "a JSON-LD context must be inline: remote contexts are not followed
 ONE_GRAPH = "a body describes one graph"
 MAX_MESSAGES = 5
 TYPE_KEYS = ("type", TYPE_KEY)
+PLAIN_ID = "id"  # the key of a node's IRI in a framed, context-compacted body
 VALUE_KEY = "@value"
 GRAPH_KEY = "@graph"
 LANGUAGE_KEY = "@language"
@@ -248,12 +249,90 @@ class Documents:
                 describes anything but the one node and its parts; or a part needs a ``{type}`` in
                 its IRI and has no ``rdf:type`` that is an owned class of the schema.
         """
+        graph, named, _ = await self._parsed(data, media_type, cls, iri, creating, tenant)
+        return graph, named
+
+    async def _parsed(
+        self,
+        data: bytes,
+        media_type: str,
+        cls: ClassDefinition,
+        iri: str,
+        creating: bool,
+        tenant: str,
+    ) -> tuple[Graph, set[URIRef], set[URIRef]]:
+        """What ``parse`` answers, and the IRIs it minted for the parts."""
         document = self._document(data, media_type, cls)
         graph = await anyio.to_thread.run_sync(self._triples, document)
         refuse_internal(graph, self._internal)
-        return self._settled(graph, cls, URIRef(iri), creating, tenant)
+        return self._settle(graph, cls, URIRef(iri), creating, tenant)
 
-    def _document(self, data: bytes, media_type: str, cls: ClassDefinition) -> dict:
+    async def framed_body(
+        self,
+        data: bytes,
+        cls: ClassDefinition,
+        iri: str,
+        *,
+        creating: bool,
+        tenant: str,
+    ) -> dict:
+        """The plain JSON body that the JSON-LD body ``data`` stands for (DEC-7).
+
+        The body is parsed as JSON-LD first, so it is refused as ``parse`` refuses it; the settled
+        graph is then framed as a JSON read frames it. The ``id`` of every node the parse minted (the
+        parts, and the root of a create) is left out, so that parsing the result as JSON mints them
+        again and a create does not name its parts.
+
+        Raises:
+            InvalidBody: As ``parse`` for a JSON-LD body.
+            PayloadTooLarge: As ``parse``.
+        """
+        graph, _, minted = await self._parsed(data, JSON_LD, cls, iri, creating, tenant)
+        if creating:
+            minted = {*minted, URIRef(iri)}
+        framed = await anyio.to_thread.run_sync(self.frame, graph, cls)
+        framed.pop(CONTEXT_KEY, None)
+        plain = self._without_languages(framed, cls.name)
+        return cast(dict, self._without_ids(plain, {str(m) for m in minted}))
+
+    def _without_ids(self, value: Any, minted: set[str]) -> Any:
+        """``value`` without the ``id`` of each node whose IRI is in ``minted``, at any depth."""
+        if isinstance(value, list):
+            return [self._without_ids(item, minted) for item in value]
+        if not isinstance(value, dict):
+            return value
+        given = value.get(PLAIN_ID)
+        drop = isinstance(given, str) and self.expand_iri(given) in minted
+        return {
+            k: self._without_ids(item, minted)
+            for k, item in value.items()
+            if k != PLAIN_ID or not drop
+        }
+
+    def body_class(self, body: dict, cls: ClassDefinition) -> ClassDefinition:
+        """The class ``body`` says it is, ``cls`` or a subclass of it; ``cls`` when it names none.
+
+        Raises:
+            InvalidBody: The ``type`` names a class that is not ``cls`` or below it.
+        """
+        named = next((body[key] for key in TYPE_KEYS if key in body), None)
+        if named is None:
+            return cls
+        return self._class_of[URIRef(self._type_of(named, cls.name))]
+
+    def field_names(self, cls: ClassDefinition) -> frozenset[str]:
+        """The JSON names of the slots of ``cls`` a client writes: every one but the ``internal`` slots."""
+        return frozenset(
+            name for name, slot in self._slots[cls.name].items() if not is_internal(slot)
+        )
+
+    def plain_body(self, data: bytes) -> dict:
+        """The JSON object ``data`` holds, within the bound on objects and values.
+
+        Raises:
+            InvalidBody: ``data`` is not valid JSON, or not an object.
+            PayloadTooLarge: The body holds more objects and list values than the limit.
+        """
         try:
             body = json.loads(data)
         except (ValueError, RecursionError) as error:  # the second: brackets nested past the parser
@@ -261,6 +340,10 @@ class Documents:
         if not isinstance(body, dict):
             raise InvalidBody("the body must be a JSON object")
         _bound(body, self._max_nodes)
+        return body
+
+    def _document(self, data: bytes, media_type: str, cls: ClassDefinition) -> dict:
+        body = self.plain_body(data)
         if media_type == JSON_LD:
             return dict(self._double_values(body, cls.name))
         return self._plain_document(body, cls)
@@ -462,11 +545,11 @@ class Documents:
             )
         return self._iris.mint_part(tenant, str(root), cls_type)
 
-    def _settled(
+    def _settle(
         self, graph: Graph, cls: ClassDefinition, iri: URIRef, creating: bool, tenant: str
-    ) -> tuple[Graph, set[URIRef]]:
-        """``graph`` rooted at ``iri``, its parts named, without the bookkeeping, and the subjects the
-        body named itself (flat parts only), or the refusal."""
+    ) -> tuple[Graph, set[URIRef], set[URIRef]]:
+        """``graph`` rooted at ``iri``, its parts named, without the bookkeeping, the subjects the
+        body named itself (flat parts only) and the part IRIs minted now, or the refusal."""
         root = self._root(graph, iri, creating)
         if (root, RDF.type, self._iri_of(cls)) not in graph:
             raise InvalidBody(f"the body must be a {cls.name}")
@@ -487,9 +570,10 @@ class Documents:
                 continue
             settled.add((named(s), p, named(o)))
         _refuse_bad_iris(settled)
-        claimed = self._named_subjects(settled, iri, set(names.values()))
+        minted = set(names.values())
+        claimed = self._named_subjects(settled, iri, minted)
         self._refuse_strays(settled, iri, cls)
-        return settled, claimed
+        return settled, claimed, minted
 
     def _named_subjects(self, graph: Graph, iri: URIRef, minted: set[URIRef]) -> set[URIRef]:
         """The subjects the body named itself when parts sit beside their root (none when nested); the
