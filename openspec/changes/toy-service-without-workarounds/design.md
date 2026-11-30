@@ -30,6 +30,13 @@ Code facts, read on `develop` at `6d5187e5` (v0.20.0). Line numbers move when
   collaboration, a slice, `model_response(ReferrerPage(...))`, JSON only. `ReferrerPage` is
   `rp_api_entrypoints.yaml` l.114-135; the schema already imports `rp_core`, `rp_access` and
   `rp_tenancy`.
+- Since `replace-keeps-its-class` (v0.22.0, archived `2026-11-30-replace-keeps-its-class`) the
+  parent's route serves a stored subclass fully, and `_require_stored` admits the route's class or
+  one derived from it (PD-4). A subclass follows the first `workflow` annotation up its `is_a` chain
+  (`workflow_name_of`, `schema/services/schema_structure.py` l.93-102): it inherits its parent's
+  workflow or names its own. `Transitions.transition` takes the workflow from the **stored**
+  aggregate's types (`workflow_of`, `workflows.py` l.114-128), not from the route's class, so a move
+  on the parent's route follows the stored subclass's workflow with no route code of its own.
 - `add_aggregate_routes` (`api/entrypoints/router.py` l.725-806) registers members and referrers
   under `{member}/…` with `may_read = Depends(gate.aggregate(rp_path, Action.READ))`, then returns
   early for a service-written root (l.802) before create, replace and delete.
@@ -46,11 +53,11 @@ Code facts, read on `develop` at `6d5187e5` (v0.20.0). Line numbers move when
 - `tests/toy_service.py` serves the toy library; `ToyService(schema=..., workflows=...)` (l.208-234)
   takes another schema and workflow files. Its `REVIEW_WORKFLOW` (`tests/fixtures/library/
   review.workflow.yaml`) gives every edge to `librarian`, and its roles file
-  (`library.roles.yaml`) defines no `reviewer`; the tutorial gives `in_review → accepted` and
-  `in_review → draft` (comment required) to `reviewer`, a tenant role with `read` only.
-  **The tests of this change** (T1, T6) therefore write the tutorial's workflow into `tmp_path`
-  with the fixture's `reader` (tenant level, `read` only) standing for the tutorial's `reviewer`;
-  the step texts say "reviewer" and the step code grants `reader`. `ToyService` builds its signer
+  (`library.roles.yaml`) defines no `reviewer`. The route's scenarios need `in_review → accepted`
+  and `in_review → draft` (comment required) for a `reviewer`, a tenant role with `read` only.
+  **The tests of this change** (T1, T6) therefore write a review workflow into `tmp_path` with
+  those two edges given to the fixture's `reader` (tenant level, `read` only), standing for
+  `reviewer`; the step texts say "reviewer" and the step code grants `reader`. `ToyService` builds its signer
   as `TokenSigner(key=shared_key())` (l.235) and takes no key: task 1.5 adds a keyword
   `signing_key: SigningKey | None = None` (default `shared_key()`), so a feature step serves the
   toy with `file_key(tmp_path / "toy-key.pem")`. No other caller changes.
@@ -58,11 +65,12 @@ Code facts, read on `develop` at `6d5187e5` (v0.20.0). Line numbers move when
 ## Goals / Non-Goals
 
 **Goals:** the three ADDED requirements of `specs/rp-service-api/spec.md` and
-`specs/rp-testkit/spec.md`, the scenarios of `features/toy_service_without_workarounds.feature`,
-and the tutorial without its two workarounds, in one stage.
+`specs/rp-testkit/spec.md` and the scenarios of `features/toy_service_without_workarounds.feature`,
+in one stage.
 
 **Non-Goals:** the EPIC's No-gos; any change to `Collaboration.transition`,
-`Collaboration.transitions` or to what they refuse.
+`Collaboration.transitions` or to what they refuse; the tutorial's rewrite (#597, the EPIC's
+*Re-scope*).
 
 ## Decisions
 
@@ -122,6 +130,14 @@ with `transition` and `transitions` closures taking `checked: Authorised = may_r
 the replace's: `Accept`, `If-Match`, the body, then the move. The answer's `ETag` is that of the
 read after the move (RISK-5: a write landing in between shows its version).
 
+**A stored subclass on its parent's route** (`replace-keeps-its-class`). The route reads the
+stored class through `_require_stored` and moves through `Collaboration.transition`, which takes
+the workflow from the stored aggregate's types: a `SpecialIssue` stored under `magazines` moves by
+its own workflow (its parent's, or one it names itself), with no code in the route (T8). The answer
+renders the stored class, as the parent's read does. Registration stays on the route's class
+(`for_class(cls.name)` above): a route class under no workflow has no `…/transitions` path, even if
+a subclass it serves names a workflow (*Open Questions*).
+
 ### D-3
 
 **The OpenAPI operation**, `AggregateOpenApi.transition()` in `openapi.py`, as `replace()` is
@@ -154,18 +170,8 @@ in `_LAZY_NAMES`, the name in `__all__` and in the `TYPE_CHECKING` block.
 
 ### D-5
 
-**Docs.**
-- `tutorials/toy-service.adoc`: step 5 builds the signer as `TokenSigner(roles_claim=...,
-  key=file_key("toy-key.pem"))` and says why (one key across processes and restarts; keep the file
-  out of version control); the third part (the `Move` model and the `/moves` route) is removed and
-  the text says the service serves `POST .../{id}/transitions`; step 6's `try_it.py` posts
-  `{"target_state": ...}` to `f"{path}/transitions"`, its printed output unchanged except
-  `ada: in_review 200`; step 7 drops the token printing from `__main__` and adds `token.py`, which
-  builds the same signer from `toy-key.pem` and prints a token for the user named on its command
-  line; the paragraph *Why the tokens come from the server process* and the table row *Tokens*
-  are rewritten (a key file both processes read; the data still goes on restart).
-  `try_it.py` ends with `GET f"{path}/transitions"` and prints the moves' target states
-  (`in_review`, `accepted`).
+**Docs.** `tutorials/toy-service.adoc` is not touched: its rewrite is #597's (the EPIC's
+*Re-scope*).
 - `howto/workflow.adoc`, *Make a transition*: first the HTTP route (body, `If-Match`, the answer,
   the refusals with their statuses), then the in-process call as today; *Read the history*: first
   `GET …/transitions` (paging, the page's fields, that a comment is named by IRI), then the call.
@@ -220,9 +226,9 @@ Worked example (D-6). After those two moves, Rita sends `GET /libraries/L/books/
 only, `total` 2. `?sort=id` answers 400. A caller who sees nothing of B answers 404; after B is
 deleted, 404 (the records stay in the provenance graph).
 
-Worked example (D-4). The server process imports `app.py`: `file_key("toy-key.pem")` finds no
-file, writes a fresh RSA key and returns it. The reader runs `uv run python token.py ada`:
-`file_key("toy-key.pem")` loads the same key; `TokenSigner(roles_claim="roles", key=key)` signs
+Worked example (D-4). A toy server process calls `file_key("toy-key.pem")`: it finds no file,
+writes a fresh RSA key and returns it. A client script in another process calls
+`file_key("toy-key.pem")` and loads the same key; `TokenSigner(roles_claim="roles", key=key)` signs
 with kid `test-key-1`; the server's verifier fetches its own signer's JWKS (the same public key
 under the same kid) and accepts the token. After a restart the server loads the file: tokens
 signed before the restart still verify until they expire.
@@ -290,12 +296,14 @@ a role-filtered history stays out of scope).
 - **RISK-3** A reader commits `toy-key.pem`, or copies the toy's `file_key` set-up to a
   deployment. Impact: a private key in a repository; a forgeable identity if a deployment trusted a
   `TokenSigner`'s JWKS. Likelihood low (the deployment uses `JwksTokenVerifier` against a real
-  issuer, never the signer's transport). We do: the docstring and the tutorial say "tests and toys
-  only; keep it out of version control"; `make check-architecture` keeps the library from
-  importing the testkit.
-- **RISK-4** The tutorial and the toolkit drift again (a route or a body renamed later). We do:
-  the feature test (DEC-8) replays the tutorial's story with its paths and bodies; we accept that
-  the page's code is not executed as written (DEC-8, option b rejected).
+  issuer, never the signer's transport). We do: the docstring and `user-manual/test.adoc` say
+  "tests and toys only; keep it out of version control" (the tutorial says it in #597);
+  `make check-architecture` keeps the library from importing the testkit.
+- **RISK-4** The tutorial and the toolkit drift again (a route or a body renamed later).
+  **Moved to #597 on 2026-11-30** (the EPIC's *Re-scope*, DEC-8 superseded): the tested
+  `examples/toy-library/` the tutorial includes is that epic's answer. Until it lands the tutorial
+  keeps its two workarounds, which still run against the toolkit (the generic route is added, not
+  in place of the tutorial's own route).
 - **RISK-5** A client trusts the answer's `ETag` as "the version my move made" while another write
   landed in between: its next write is refused 409 at worst. Low impact; accepted, as for the
   replace.
@@ -318,7 +326,8 @@ Tier unit unless named. New tests, each written first and red:
 | T7 | the history: two moves answer two records oldest first with their states and agents and `total` 2; `limit=1&offset=1` the second only; no move: `[]`, `total` 0; a move with a comment names its comment's IRI; 400 for `sort`, a filter and a `limit` out of range; 404 for a caller who sees nothing, an IRI of another class and a deleted book; 403 for a caller who sees but may not read; a `reader` with no edge role reads it | `tests/unit/api/test_transitions_route.py` (new; the `ToyService` fixture) |
 | T4 | `file_key` creates a file once and loads it after (same public numbers); mode `0600`; two loads in one test and a load from a fresh interpreter (`subprocess`, `sys.executable -c`) give one JWKS key; a non-PEM file and an encrypted PEM are `ValueError`, file untouched; an EC file for `RS256` is `ValueError`; a race of eight threads yields one key; a missing folder is `FileNotFoundError` | `tests/unit/testkit/test_file_key.py` (new) |
 | T5 | `file_key` is a public, lazily loaded testkit name | `tests/unit/testkit/test_testkit_lazy_import.py` |
-| T6 | the scenarios of `features/toy_service_without_workarounds.feature` (the tutorial's story and its history; the shared key) | feature, `tests/feature/toy_service_without_workarounds.feature`, `tests/feature/test_toy_service_without_workarounds.py` |
+| T6 | the scenarios of `features/toy_service_without_workarounds.feature` on the test toy (`tests/toy_service.py`): the review story over the generic routes and its history, a move back needing its comment, a stale `ETag`, a client signing with the shared key file, a signer from another key refused. It replays no tutorial (DEC-8 superseded) | feature, `tests/feature/toy_service_without_workarounds.feature`, `tests/feature/test_toy_service_without_workarounds.py` |
+| T8 | a stored subclass on its parent's route (`replace-keeps-its-class`), the stored class deciding the workflow: over a copy of the toy schema in `tmp_path` with `Magazine` annotated `workflow: review`, a `SpecialIssue` created through `magazines` moves `draft → in_review` on `POST /…/magazines/{id}/transitions` (200, the answer renders a `SpecialIssue`) and `GET` there lists the move; with `SpecialIssue` naming a second workflow written to `tmp_path` (states its parent's lacks), the move follows the subclass's edges (a state only it has: 200; an edge only the parent's workflow has: 409) | `tests/unit/api/test_transition_route.py` |
 
 No test is moved or rewritten; the goldens (`tests/fixtures/library/golden/openapi/openapi.json`,
 `served_typescript/rp_service.ts`, `web/src/domain/generated/rp_service.ts`) and
@@ -328,5 +337,13 @@ spec scenario.
 
 ## Open Questions
 
-None. DEC-1 to DEC-9 were decided by the owner on 2026-11-30 (DEC-9 changed); DEC-10 (option a)
-and RISK-1 to RISK-6 were accepted the same day.
+DEC-1 to DEC-9 were decided by the owner on 2026-11-30 (DEC-9 changed; DEC-8 later superseded by
+the re-scope); DEC-10 (option a) and RISK-1 to RISK-6 were accepted the same day.
+
+- **A served parent under no workflow whose subclass names one** (raised by the re-scope's
+  subclass row, 2026-11-30). D-2 registers the routes on the route class's workflow, so such a
+  subclass gets no move over HTTP. The toy has no such class. Recommended: keep it so in this
+  change and add the case as a No-go with its trigger (a consumer stores a subclass under a
+  workflow behind a parent that has none); the other option, registering the routes when the route
+  class **or a descendant** follows a workflow (an aggregate under none then answers 422 as in
+  process), widens DEC-5 and the OpenAPI document. Owner to decide before task 1.2.

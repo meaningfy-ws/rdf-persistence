@@ -47,4 +47,12 @@ PLAN = `design.md` + `tasks.md`, with the spec deltas and
   gate scores); DEC-10 and RISK-1 to RISK-6 awaited the owner at the run; accepted on 2026-11-30
   (DEC-10 option a, the risks as written), not re-gated.
 
+- re-scope (owner, 2026-11-30), not re-gated (R-0005: the cut only removes scope). Removed: the
+  tutorial's rewrite, the replay of its story as a feature test and its `@manual` scenario, the
+  manual acceptance run (task 1.7); DEC-8 superseded; RISK-4 moved to #597. Kept: every route and
+  `file_key` test; the feature scenarios now run on the test toy. Added with it, at the owner's
+  request: T8 (a stored subclass on its parent's route, the stored class deciding the workflow) and
+  one spec scenario; one open question for the owner (design.md, *Open Questions*). Record:
+  `inputs/qa.md`, *Re-scope*.
+
 Accepted gaps (`DEC-` ids): none. Scenario sign-off: pending, by the owner.

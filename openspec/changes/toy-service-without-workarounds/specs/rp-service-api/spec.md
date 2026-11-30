@@ -13,8 +13,9 @@ give for the same error: `403` for a missing role of the edge or a Prohibition, 
 caller sees nothing of the aggregate or the IRI holds another class, `409` for a stale version or
 no such edge or state, `415` for a body that is not JSON, `422` for a body that does not fit
 `TransitionRequest` or a required comment missing, `428` without `If-Match`; nothing SHALL change
-on a refusal. A class under no workflow SHALL have no such route. The OpenAPI document SHALL
-describe the operation.
+on a refusal. A class under no workflow SHALL have no such route. On a parent's route, a stored
+aggregate of a subclass SHALL move by the workflow its stored class follows. The OpenAPI document
+SHALL describe the operation.
 
 #### Scenario: a librarian sends a book to review
 - **GIVEN** a book in `draft` and a caller granted `librarian`
@@ -47,6 +48,12 @@ describe the operation.
 - **GIVEN** a book in `in_review`, and the edge back to `draft` requires a comment
 - **WHEN** a caller holding the edge's role posts `{"target_state": "draft"}` with the book's `ETag`
 - **THEN** the answer is 422 and the book stays in `in_review`
+
+#### Scenario: a subclass moved on its parent's route
+- **GIVEN** a served root under a workflow, and an aggregate of a subclass of it stored through the parent's route
+- **WHEN** a caller holding the edge's role posts a move to the parent's route with the aggregate's `ETag`
+- **THEN** the answer is 200 with the aggregate, still of the subclass, in the target state
+- **AND** the move follows the workflow the subclass follows, its own when it names one
 
 #### Scenario: a class under no workflow
 - **GIVEN** a served root whose class follows no workflow
