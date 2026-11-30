@@ -206,6 +206,13 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
   them until each module ranks A. Rejected: relaxing the gate for these modules (it weakens a
   check for every later change); moving `attribute_usages` elsewhere (against DEC-5). S1, S2 and
   the existing goldens prove the output unchanged.
+- <a id="d-6"></a>**D-6** GitNexus `detect_changes` rates stage 1 CRITICAL (140 symbols, 355
+  processes). The rating comes from moving whole modules: every moved symbol counts as changed. The
+  library processes it lists (`Members`, `Referrers`, `Create` …) reach `uml/` only by name, such as
+  `MULTIPLICITY`, and the library never imports the generator (`library-never-imports-the-generator`).
+  No behaviour moved: S1, S2, the existing goldens and `make check-generated` prove the output
+  unchanged. So the stage proceeds within the owner's grant for this epic, and the rating is shown
+  to the owner in the final report rather than held for a question.
 
 ## Open Questions
 
