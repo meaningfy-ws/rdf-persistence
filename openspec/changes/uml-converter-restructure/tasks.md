@@ -49,9 +49,15 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 
 ## 2. Stage 2: one owner per rule, `UmlBases`, indexes (one PR)
 
-- [ ] 2.1 `uml/packages.py` (`design.md#pd-5`, S3), on the stage-2 branch from the merged
-  `develop`, after re-running S1 and S2 there. Files: `packages.py` (new), `qea.py`, `modules.py`,
-  `convert.py`, `.importlinter`, `test_uml_passes_pure.py` (`PASS_MODULES`),
+- [ ] 2.0 Stronger characterisation (`design.md#d-7`), on the stage-2 branch from the merged
+  `develop`, before 2.1, committed alone. W3: `reader_excluded` gains a second package named `b`
+  elsewhere in the tree (e.g. `Lib/c/b`) so the readings with `("a/b",)` and `("b",)` differ. W2:
+  `toolkit_slots` gains a lone self role on a collection (a class with the reference-collection
+  mixin) and an attribute on a real toolkit slot IRI. Golden refreshed on unchanged code only.
+- [ ] 2.1 `uml/packages.py` (`design.md#pd-5`, S3), after 2.0. Files: `packages.py` (new), `qea.py`, `modules.py`,
+  `convert.py` (and its module docstring, which still names `slots` and `modules` for the passes
+  now in `shapes`, `shared_slots`, `toolkit_slots`, `layout`: `design.md#d-7` W5), `.importlinter`,
+  `test_uml_passes_pure.py` (`PASS_MODULES`),
   `tests/generator/unit/test_uml_packages.py` (first, red). Acceptance: S1, S2, S3, S5 green;
   `is_within` defined once under `uml/`.
 - [ ] 2.2 `uml/connectors.py` (`design.md#pd-5`, S3), beside 2.1 (shared files: the two purity
@@ -67,7 +73,8 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 - [ ] 2.4 Indexes (`design.md#pd-7`), after 2.1 and 2.2. Files: `aggregates.py`, `convert.py`,
   `layout.py`, `slots.py`, `xsd_types.py`, `qea.py`. First: S1, S2, `test_uml_aggregates*.py`
   green on the code before. Acceptance: the same green after; each index of PD-7's table built
-  once per pass.
+  once per pass. Also (`design.md#d-7` W1): `xsd_types._typed`, whose only caller is `slots.py`,
+  becomes public (`attribute_range`), since 2.4 changes its signature anyway.
 - [ ] 2.5 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`),
   review set, PR.
 
@@ -87,7 +94,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6 · [ ] 2.1 ∥ 2.2 ·
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6 · [ ] 2.0 · [ ] 2.1 ∥ 2.2 ·
   [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification

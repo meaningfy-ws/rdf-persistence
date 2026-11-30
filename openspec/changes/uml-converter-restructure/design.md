@@ -166,7 +166,7 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
 
 | Id | Proves | Where (lane `make test-generator`) |
 |---|---|---|
-| S1 | The reader's output: two files, three readings, two goldens | `tests/generator/unit/test_uml_qea_characterisation.py` |
+| S1 | The reader's output: one file, three readings, two goldens | `tests/generator/unit/test_uml_qea_characterisation.py` |
 | S2 | Six more drawings convert identically (PD-1) | `tests/generator/unit/test_uml_characterisation.py` |
 | S3 | `packages.is_within`, `chain` (a parent loop ends), `is_excluded`, `is_converted`; `connectors.is_association_class`, `wrong_direction`: a positive and a negative case each | `tests/generator/unit/test_uml_packages.py`, `test_uml_connectors.py` |
 | S4 | `has_note`: `None`, `""`, `" \r\n "` are no note; `"x"` is one | `tests/generator/unit/test_uml_definitions.py` |
@@ -201,9 +201,10 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
   `toolkit_slots.py` (three of rank B) at module rank B, which `make clean-code` (`xenon
   --max-modules A`) refuses; the 780-line `slots.py` passed only because its many small functions
   diluted them. Kept: PD-3's homes and the gate. Changed: "bodies unchanged" is relaxed for
-  `_attribute_usage`, `attribute_usages`, `_member_roles`, `_without_narrowed_parents` and
-  `_use_toolkit_slot`, which give statements, unchanged and in order, to private helpers beside
-  them until each module ranks A. Rejected: relaxing the gate for these modules (it weakens a
+  `_attribute_usage`, `attribute_usages` and `_member_roles` (the fewest that reach rank A; the
+  other two B functions are unchanged), which give statements to the private helpers
+  `_note_stereotype`, `_in_position_order` and `_is_member_candidate` beside them;
+  `_is_member_candidate` reads `usage.shape.range` before the slot lookup, both side-effect free. Rejected: relaxing the gate for these modules (it weakens a
   check for every later change); moving `attribute_usages` elsewhere (against DEC-5). S1, S2 and
   the existing goldens prove the output unchanged.
 - <a id="d-6"></a>**D-6** GitNexus `detect_changes` rates stage 1 CRITICAL (140 symbols, 355
@@ -213,6 +214,14 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
   No behaviour moved: S1, S2, the existing goldens and `make check-generated` prove the output
   unchanged. So the stage proceeds within the owner's grant for this epic, and the rating is shown
   to the owner in the final report rather than held for a question.
+- <a id="d-7"></a>**D-7** Stage 1's review (L2+L3) found no Critical. Two Warnings weaken stage 2's
+  own proof, so they are taken up as a stage-2 characterisation task (2.0), committed alone before
+  2.1. Under DEC-10 they are new goldens on unchanged code, not a fix pass. W2: `toolkit_slots`
+  misses a lone self role on a collection and an attribute on a real toolkit slot IRI. W3: S1's
+  two exclusion forms give the same model, so it cannot catch an over-matching `is_within`. W1
+  (`slots.py` imports the private `xsd_types._typed`) goes to 2.4, which edits `xsd_types.py`.
+  W5 (`convert.py`'s module docstring names the old homes) goes to 2.1, which edits `convert.py`.
+  W4 and S9 were wrong statements in this file, fixed by the lead (`lead-fixed`).
 
 ## Open Questions
 
