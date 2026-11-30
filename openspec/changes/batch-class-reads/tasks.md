@@ -63,6 +63,13 @@ default) leaves working, so whichever merges second rebases on `develop` and rer
 
 - [x] 1.1 · [x] 1.2 · [x] 1.3 · (~~2.1 · 2.2 · 2.3~~, struck by 1.3) · [ ] 3.1
 
+## Hand-over (stage 1, PR #609)
+
+Done: 1.1 to 1.3; 2.x struck (ratio 1.11 at N = 100, design D-2); `make check-all` green. Next:
+merge #609, archive this change in its own PR (`--skip-specs`, PD-5), close #594 by hand naming
+#609 and the ratio, and file the follow-up issue for the findings under the floor (design D-7).
+If `toy-service-without-workarounds` merges first, rebase and re-run TC-1 and TC-2.
+
 ## Verification
 
 TC-1 in the unit lane, TC-2 by `make test-perf`, TC-3 to TC-5 if built; `make check-all`;
