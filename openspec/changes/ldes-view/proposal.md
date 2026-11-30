@@ -9,6 +9,8 @@
 
 # EPIC: A Linked Data Event Stream view of a tenant's history
 
+> **Priority (2026-11-30): low**, set by the developer. Not planned until the developer raises it.
+>
 > Shaped 2026-11-17 by the leader from the manual-revision-notes initiative (improvement H-1,
 > question Q-4). The developer's answer to Q-4: "shape the epic, but this is low priority". Every DEC
 > below is a leader's choice the developer may overrule. **EPIC only, not planned:** the PLAN

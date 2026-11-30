@@ -4,6 +4,8 @@
 
 # EPIC: A read-only GraphQL API
 
+> **Priority (2026-11-30): low**, set by the developer. Not planned until the developer raises it.
+>
 > Candidate EPIC, shaped 2026-11-06 from the v1 future list. Not planned: the PLAN (design.md, tasks.md) waits for the developer's answers in inputs/seed.md.
 >
 > **Backlog position (2026-11-12):** deferred by the developer (2026-11-06); unchanged. See `openspec/changes/README.md`.

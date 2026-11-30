@@ -5,6 +5,8 @@
 
 # EPIC: A second store product behind the Store port
 
+> **Priority (2026-11-30): low**, set by the developer. Not planned until the developer raises it.
+>
 > Shaped 2026-11-06 from the v1 future list; reshaped 2026-11-12 (open questions answered by the
 > leader, inputs/seed.md "Leader's recommendations"; the developer may overrule any DEC marked
 > "leader's choice"). Fourth of the four tenancy candidates. Not planned: the PLAN is derived at the
