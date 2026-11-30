@@ -20,7 +20,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3 (disjoint files). Wave C: 1.4.
   `tests/unit/persistence/test_mapper*.py` test, unchanged and green; `to_graph`, `to_triples`,
   `from_graph` keep their signatures; no `BNode()` minted for a value's root and no root search in
   `mapper.py`.
-- [ ] 1.2 The loaded-graph round trip (feature; [D-2](design.md#d-2)), after 1.1. Files:
+- [x] 1.2 The loaded-graph round trip (feature; [D-2](design.md#d-2)), after 1.1. Files:
   `tests/feature/value_class_mapping.feature` (copied from
   `features/value_class_mapping.feature`), `tests/feature/test_value_class_mapping.py` (new; a
   `fake_session` over `FakeStore`, the toy's `Book`, `value_mapper()` from `tests/toy.py`; the
