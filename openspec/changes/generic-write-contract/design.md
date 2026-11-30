@@ -506,6 +506,11 @@ transformer.
   healed at once; this branch rebased on it. No unit test had a class with `extra="allow"`.
 - **D-12 (owner, 2026-11-30: "skip cis, dont wait for them ever")** The lead merges on the local
   gates and does not wait for CI; this supersedes D-8's watch-and-merge command.
+- **D-13 (owner, 2026-11-30: "merge both, consolidate proceed")** The lead merged
+  guard-hardening's stage 1 (#566, its pushed head) and then this stage, without waiting for
+  guard-hardening's stage 2; the merge order's "last of four" holds for every change but that one
+  stage, which rebases on this change. The gates reran after rebasing on #566 (it shares
+  `router.py`).
 
 ## Open Questions
 
