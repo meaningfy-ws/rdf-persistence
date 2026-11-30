@@ -8340,6 +8340,25 @@
             "in": "query"
           },
           {
+            "description": "Only the magazines whose theme is this value.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "name": "theme",
+            "in": "query"
+          },
+          {
+            "description": "Only the magazines whose theme contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "theme~",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -8370,9 +8389,11 @@
                 "id",
                 "description",
                 "label",
+                "theme",
                 "-id",
                 "-description",
-                "-label"
+                "-label",
+                "-theme"
               ]
             },
             "name": "sort",
@@ -8386,7 +8407,8 @@
                 "type": "string",
                 "enum": [
                   "description",
-                  "label"
+                  "label",
+                  "theme"
                 ]
               },
               "type": "array"
@@ -8409,7 +8431,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/Magazine"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/Magazine"
+                          },
+                          {
+                            "$ref": "#/components/schemas/SpecialIssue"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -8546,7 +8575,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Magazine"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Magazine"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SpecialIssue"
+                    }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -8706,7 +8742,14 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Magazine"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Magazine"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SpecialIssue"
+                  }
+                ]
               }
             },
             "application/ld+json": {
@@ -8773,7 +8816,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Magazine"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Magazine"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SpecialIssue"
+                    }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -8958,7 +9008,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Magazine"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Magazine"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SpecialIssue"
+                    }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -9122,7 +9179,14 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Magazine"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Magazine"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SpecialIssue"
+                  }
+                ]
               }
             },
             "application/ld+json": {
@@ -18677,6 +18741,40 @@
         ],
         "title": "SlotEquality",
         "description": "One condition of a membership rule, a slot of the member class and the value it must equal."
+      },
+      "SpecialIssue": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "theme": {
+            "type": "string",
+            "description": "The theme of a special issue."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "SpecialIssue",
+        "description": "A magazine issue on one theme; a subclass with no path of its own, so its parent's route serves it."
       },
       "TenantCreate": {
         "properties": {
