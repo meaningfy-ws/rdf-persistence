@@ -133,3 +133,28 @@ None.
 docs `howto/reference-collections.adoc`, `user-manual/access.adoc`, `user-manual/test.adoc`;
 `CHANGELOG.md`. No model change, no `make generate`, no adapter change, no file under an
 `rp-manifest.json` `inputs`.
+
+## Delivered
+
+Reconciled with what was built (P-0004), 2026-11-30.
+
+| Shaped | Delivered | PR |
+|---|---|---|
+| `ServiceKit.require_principal` (DEC-1 to DEC-3) | As shaped: `Gate.check` then `Gate.authorised`, `global_roles=[]` | #547 |
+| `Collaboration.tenant`, `Session.tenant` (DEC-5) | As shaped, read-only | #547 |
+| `testkit.prohibit` (DEC-6) | As shaped; a private `_scope` helper resolves the target | #547 |
+| `hidden_count` unchanged (DEC-4) | As shaped; #527 commented | #547 |
+| Docs (D-4) | As shaped, plus the regenerated public-API reference partial | #547 |
+
+**What Changes, Capabilities:** as listed above; the two `rp-service-api` and one `rp-testkit`
+ADDED requirements hold of the code, each scenario mapped to its test in
+`tests/audit/scenario-map.csv`.
+
+**Impact, as delivered:** as listed, except that the tests sit under `tests/unit/{api,persistence,
+testkit}` (none under `tests/unit/collaboration`: `Collaboration.tenant` is tested through the kit
+in `tests/unit/api/test_collaboration_tenant.py`), and
+`docs/modules/ROOT/partials/reference/public-api.adoc` was regenerated for the new public names.
+
+**Promised and not delivered:** none. *It SHALL work over real stores* (`rp-testkit`) holds by
+construction (every write goes through `kit.set_grants`); no container test of `prohibit` was
+planned or added (`design.md`, *Review findings*, under the floor).

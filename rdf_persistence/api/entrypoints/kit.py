@@ -470,6 +470,28 @@ class ServiceKit:
         access = await self.gate.tenant_access(caller, tenant_id, action)
         return self.gate.authorised(caller, access, access.tenant)
 
+    async def require_principal(self, tenant: str, principal: str, action: Action) -> Authorised:
+        """The access of ``principal`` to the tenant, once it may take ``action`` there, for trusted code
+        that acts for a principal without a request, such as a background job.
+
+        No token is verified: the caller is trusted to name a principal that a verified request gave
+        it, never one read from an incoming message. The grants are read at the call, and no global
+        role counts. ``checked_target`` is the tenant IRI.
+
+        Args:
+            tenant: The IRI of the tenant.
+            principal: The IRI of the principal to act for.
+            action: What the principal means to do there.
+
+        Raises:
+            NotFound: The tenant has no access record, is not active, is not a tenant IRI, or the
+                principal sees nothing of it.
+            Forbidden: A Prohibition of ``action`` on the tenant, or ``action`` is not permitted.
+        """
+        caller = VerifiedCaller(principal=principal, global_roles=[])
+        access = await self.gate.check(caller, tenant, tenant, action)
+        return self.gate.authorised(caller, access, tenant)
+
     async def require_aggregate(
         self,
         authorization: str | None,
@@ -675,8 +697,8 @@ class ServiceKit:
     async def collaboration(self, authorised: Authorised) -> AsyncIterator[Collaboration]:
         """A collaboration on the tenant of ``authorised``, acting as its principal with its global roles.
 
-        ``authorised`` must be the answer of ``require`` or ``require_aggregate``, never one built by
-        hand: the collaboration trusts its principal and global roles, and checks access itself on
+        ``authorised`` must be the answer of ``require``, ``require_aggregate``, ``require_principal``
+        or ``authorise``, never one built by hand: the collaboration trusts its principal and global roles, and checks access itself on
         every call.
         """
         caller = VerifiedCaller(

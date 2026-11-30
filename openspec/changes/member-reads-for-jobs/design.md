@@ -177,6 +177,67 @@ Tier unit unless named. New tests, each written first and red:
 
 No test is moved or rewritten. `tests/audit/scenario-map.csv`: one row per new spec scenario.
 
+## Delivery decisions
+
+The lead's, taken during delivery (R-0007); the owner may overrule any.
+
+- **D-5** Wave A (1.1, 1.2, 1.3) runs as three parallel builders in the one worktree, on disjoint
+  files. Each runs its narrow checks and `make check-quality`; the lead runs `make test-changed`
+  once after the wave, since a builder's selection would pick up the others' half-done edits
+  (`stage-loop.md`, step 2).
+- **D-6** At stage start the GitNexus re-index competed with another session's run and was slow;
+  the briefs went out with impact read from the code (every task is additive: two read-only
+  properties, one new method, one new testkit module). The lead runs `make reindex`,
+  `detect_changes` and `impact` before the stage's last commit as planned.
+- **D-7** Review: SMALL appetite, one pass of L2 and L3 together (P-0005; the epic has one stage,
+  but P-0005's full review applies from MEDIUM up). No adversarial tester (SMALL; no `## Invariants`
+  row asks for one). No checker run at SMALL by the workflow; tasks.md asks for one alongside the
+  review, so it runs once, read-only, after the fix pass, and covers the docs gate.
+- **D-8** The fresh worktree's environment lacked the optional extras (mypy failed on
+  `pydantic_settings`, `faststream`, `jinja2`): the lead ran `make install` and seeded again. Wave
+  A's test gate is task 1.4's `make test-changed`, which compares against `develop` and so selects
+  Wave A's changes too; no separate run.
+- **D-9** Task 1.5's pages and CHANGELOG run in parallel with 1.4 (disjoint files; they depend on
+  the committed API, not on 1.4's tests). The `scenario-map.csv` rows are keyed by test id, so the
+  lead adds them after 1.4.
+- **D-10** Impact before the stage's last commit: the GitNexus server answered from an index 212
+  commits behind, so `detect_changes` mapped the new hunks onto neighbouring methods
+  (`sweep_tenant`, `store_of`, `Session.now`) and called the risk high. The diff against `develop`
+  is 82 added lines and one changed docstring (`kit.collaboration`): every symbol is new, no
+  existing behaviour moves. Not a HIGH impact; not sent to the owner.
+
+### Review findings (stage 1, one L2+L3 pass; PR #547)
+
+Accepted, fixed in the one fix pass:
+
+- **F-1** (review W1, re-labelled Critical): the spec scenario *no global role* (DEC-3) is mapped to
+  the no-grant row of T1, whose principal has no system role at all, so nothing proves that a
+  principal who reads only through a token role is refused. Re-label reason: a signed-off scenario
+  carrying an owner's trust decision has no test. Fix: a T1 row where one principal reads the
+  tenant through `kit.require` with a system-role token and `require_principal` answers `NotFound`
+  for it; the scenario-map row points at it.
+- **F-2** (review W2, re-labelled Critical): T4 runs on a `SimpleNamespace` stand-in for the kit
+  (`# type: ignore` at each call), so the signed-off scenarios *grants kept* and *a target outside
+  the tenant* are proven against no toolkit code. Re-label reason: as F-1, a signed-off scenario
+  with no test against the code. Fix: T4 on the real kit over the testkit's fakes (the `scene`
+  fixture), the record read back through `kit.tenancy.get`; *grants kept* with the spec's data
+  (three grants, one aggregate already prohibited).
+
+Under the floor (not fixed in this stage):
+
+- Review W2, second half: no test of `prohibit` over a real store. It writes only through
+  `kit.set_grants`, which the container lane covers; T4 planned no container test.
+- Review W3: error-matrix rows with no test (`prohibit` on a tenant with no record; `InvalidBody`
+  and `Conflict` from `kit.set_grants`; `TenantBehind` on `kit.collaboration`). Each is the
+  unchanged behaviour of the method it propagates from, tested there.
+- Review S4: the feature scenario *a member who has left* repeats T1's removed-grant row; the
+  feature row is the signed-off scenario, the unit row the error-matrix row.
+- Review S5: the T1 refusal table has no positive row or `# Class:` comment (the positive case is
+  its own test).
+- Review S6: `require_principal`'s `Raises` omits `SparqlError` (the design lets it propagate
+  unchanged; T1 pins it).
+- Review S7: `kit.collaboration`'s edited docstring line runs past 100 columns (lint passes).
+
 ## Open Questions
 
 None. DEC-1 to DEC-6 were accepted by the owner on 2026-11-29; RISK-1 to RISK-4, the scenarios

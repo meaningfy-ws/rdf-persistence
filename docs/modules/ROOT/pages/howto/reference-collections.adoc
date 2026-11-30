@@ -167,6 +167,36 @@ instead of repeating it. A nested collection the caller may not read is not read
 aggregate root the schema serves makes a deep read fail with `StoredDataInvalid` naming that
 collection, as a rule that cannot be read does.
 
+[#from-a-job]
+== Read the members from a background job
+
+A job that a member's request queued runs later, in a worker, with no token. It asks for the
+member's access with `require_principal`, then reads as a route does:
+
+[source,python]
+----
+checked = await kit.require_principal(tenant, principal, Action.READ)
+async with kit.collaboration(checked) as collab:
+    found = await collab.members(shelf_iri)
+    shelves = await collab.collections_of(b3_iri)
+
+print(found.member_iris)     # what the principal may read, sorted
+print(found.hidden_count)    # the hidden members the collection names; never those only its rule selects
+print(collab.tenant)         # the tenant IRI, so a service you hand the collaboration to needs no second argument
+----
+
+`tenant` is the tenant IRI and `principal` the member's IRI, both strings. The call checks the
+principal's stored grants and prohibitions at the time of the call, as a request does, and raises
+`NotFound` (`rdf_persistence.core.domain.exceptions`) for a principal who has lost access since the
+job was queued: the job then reads nothing and should end. It verifies no token, so a role the
+member's token carried does not count: a member who reads the tenant only through such a role, and
+holds no stored grant, is refused.
+
+When the authorised request queues the job, store its tenant and its principal in the job record
+your own code writes, and read them from there. Never take either from a message body or any input
+the sender chooses: the method trusts its caller, so a principal forged there would read as
+someone else.
+
 [#nesting]
 == Nesting collections
 

@@ -86,6 +86,18 @@ def test_assert_isomorphic_is_a_public_testkit_name() -> None:
     assert callable(testkit.assert_isomorphic), "the name loads on first use"
 
 
+def test_prohibit_is_a_public_lazily_loaded_testkit_name() -> None:
+    code = (
+        "import sys, rdf_persistence.testkit as t; "
+        "assert 'prohibit' in t.__all__ and "
+        "'rdf_persistence.testkit.access' not in sys.modules; "
+        "assert callable(t.prohibit)"
+    )
+    assert subprocess.run([sys.executable, "-I", "-c", code], check=False).returncode == 0, (
+        "prohibit is in __all__, not loaded with the root, and callable on first use"
+    )
+
+
 def test_an_unknown_testkit_name_is_an_attribute_error() -> None:
     import rdf_persistence.testkit as testkit
 

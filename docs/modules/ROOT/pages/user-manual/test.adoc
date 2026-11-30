@@ -318,6 +318,34 @@ Some reads do not fire. A failed read neither counts nor fires. The tenant root 
 either: its read goes to the meta graph. A hook that never fired is not reported; the test's own
 assertion catches it, because the `Conflict` does not come.
 
+[#prohibit]
+== Hide one aggregate from one principal
+
+To test the branch where a principal may not read one aggregate, forbid it with `prohibit`. A
+prohibition on the aggregate's own IRI forbids nothing: a target is the tenant IRI or the
+aggregate's graph IRI, `{root}/graph`. `prohibit` writes the graph IRI for you, keeps every grant and
+prohibition the record holds, and goes through `kit.set_grants`, so the record's version and the
+release of assignees behave as in production:
+
+[source,python]
+----
+from rdf_persistence.testkit import prohibit
+
+version = await prohibit(kit, tenant, pia, shelf2_iri)   # action defaults to Action.READ
+
+checked = await kit.require_principal(tenant, pia, Action.READ)
+async with kit.collaboration(checked) as collab:
+    found = await collab.collections_of(book_iri)   # book_iri is held by shelf1 and shelf2
+
+print(found.member_iris)     # [shelf1_iri]
+print(found.hidden_count)    # 1
+----
+
+`prohibit` answers the version of the access record. Calling it twice with the same arguments
+writes once. A `target` that is neither the tenant nor one of its aggregates raises `ValueError`
+and writes nothing. `members(shelf2_iri)` for the same principal raises `Forbidden`. To grant, call
+`kit.set_grants`.
+
 [#test-control]
 == Test control for your project
 
