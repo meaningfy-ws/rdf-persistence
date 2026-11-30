@@ -105,7 +105,7 @@ Order: 3.1 → (3.2 → 3.3) ∥ 3.4 → 3.5 → 3.6.
 
 - [x] owner decides DEC-1 to DEC-10 · [x] owner confirms 0.2 · [x] stage 2 of
   `generic-write-contract` merged (D-12) · [x] stage 1 (1.0 – 1.6, PR 1) · [x] stage 2 (2.1 – 2.4, PR 2) ·
-  [x] stage 3 (3.1 – 3.6, PR 3) · [ ] the issue todos below
+  [x] stage 3 (3.1 – 3.6, PR 3) · [x] the issue todos below (the two left open moved to #587)
 
 ## Open issues
 
@@ -117,14 +117,14 @@ Each is a todo: what is to be done, and why.
   archived into `rp-service-api`; as written it would state what the code refuses. Done here
   instead (D-33): `generic-write-contract` was archived first, so this change's delta MODIFIES
   "A read body goes back unchanged" (a create may name a subclass, a replace only the stored class).
-- [ ] **One family helper** (D-15, S1-W7, F-W20, F-S1): lift the family derivation of
+- [x] **One family helper** (moved to #587; D-15, S1-W7, F-W20, F-S1): lift the family derivation of
   `Documents._family`, `Listings._family`, `reference_collections.py` (`member_class_iris`),
   `family_listable_slots`, `openapi.py` `family_kinds` and the TypeScript `families()` into one
   schema-layer function, with one stated rule for classes that take a served root as a mixin (the
   TypeScript excludes them, the others include them). Why: six copies can disagree, and a member
   listed by one would answer 404 through another or be missing from `<Class>Family`. Edits an
   `rp-manifest` input.
-- [ ] **A bootstrap for the generator's own models** (D-27, F-W22): `make generate` fails with an
+- [x] **A bootstrap for the generator's own models** (moved to #587; D-27, F-W22): `make generate` fails with an
   `ImportError` when an extension imports a record just added to `rp_generation.yaml`; generate
   the generator's models first, or document the two-step order in `develop/generator.adoc`. Why:
   the next `Ts*` record repeats the hand workaround.
