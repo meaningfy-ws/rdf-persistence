@@ -174,6 +174,13 @@ from stage 1's, so it is built on its own branch (`feat/guard-hardening-stage-2`
 `.worktrees/guard-hardening-2`) off `develop`, rebased on `develop` after stage 1 merges, and gated
 and reviewed there. The merge order is unchanged: stage 1 first.
 
+### D-9
+
+**Merge on the local gates, without waiting for CI** (the owner, 2026-11-30: "skip the CI, only
+local must pass green"). For this EPIC the lead merges a stage once `make check-all` and
+`make test-containers` pass on the PR's head (or on a head that differs from it only by `develop`'s
+own gated commits and the hand-over note); CI's light lint (R-0001) is not waited for.
+
 ### Stage 1 challenge
 
 Review (L2+L3, one pass, P-0005), checker and cold reader; no Critical finding.
