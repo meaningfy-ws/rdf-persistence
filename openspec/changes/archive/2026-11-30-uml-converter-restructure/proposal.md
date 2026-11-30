@@ -152,7 +152,7 @@ shaped. Each row below is a place where the delivery differs from the shape, wit
 
 | The shape said | What was built | Why | Decision | State |
 |---|---|---|---|---|
-| Eight characterisation goldens (PD-1) | Ten, then two sharpened before stage 2 | A problem drawing suppresses every schema; the stage-1 review found two goldens too weak for stage 2's moves | D-4, D-7 | built (#580, #585) |
+| Eight characterisation goldens (PD-1) | Ten. Before stage 2, `reader_excluded` and `toolkit_slots` were sharpened and `reader_nested` re-recorded, because it shares their drawing (task 2.0, on unchanged code) | A problem drawing suppresses every schema; the stage-1 review found two goldens too weak for stage 2's moves | D-4, D-7 | built (#580, #585) |
 | `slots.py` and `convert.py` move with bodies unchanged | Three functions in stage 1 and two in 2.4 give statements, in order, to private helpers beside them | `make clean-code` refuses a module at Xenon rank B | D-5, D-9 | built (#580, #585) |
 | `aggregates._accepted` calls the one association-class predicate (PD-5) | It calls `wrong_direction` only and keeps its own association-class test | The shared predicate removed a `boundary_owned` problem from a golden, a behaviour change (the error-matrix fallback) | D-8 | built (#585) |
 | The direction rule in two homes (`session-and-converter-structure` D-17's floor) | One home, `connectors.wrong_direction` | The fallback above still let `_accepted` call it | D-8 | built (#585) |
@@ -160,3 +160,9 @@ shaped. Each row below is a place where the delivery differs from the shape, wit
 | A pass-signature test binds stage 3 | S7 and the goldens bind it; the signature test pins the older passes | The signature test never listed these four passes | D-11 | built (#589) |
 | GitNexus `detect_changes` before each stage commit | Run at stage 1 (CRITICAL by moved-symbol count only); skipped at stages 2 and 3 | The re-index could not take the graph DB that the session's GitNexus server held | D-6 | open: #590 |
 | Review findings below Critical | Light chores fixed by the lead; the rest listed | The floor (only a Critical is fixed in a stage) | D-7, D-10, D-11 | open: follow-up #590 |
+| One owner for package paths (DEC-2) | `qea.py` also takes `PATH_SEPARATOR` from `modules`, so the reader and `packages` share one separator. The constant still lives in `modules.py`, not `packages.py` | Found by the full review (L4+L5 W1); moving the constant is a follow-up | D-11 | built (#589); home of the constant open: #590 |
+| Three stages, one PR each (DEC-9) | Three stage PRs, then the archive in its own PR | The close: acceptance demo not offered (no use case changed), no docs owed | `evidence/acceptance.md`, `evidence/docs-owed.md` | built (#591); #343 closed |
+
+**Retrospective (2026-11-30):** one epic session of about 6 h 50 min, with 22 subagents (11 builders,
+10 reviewers and checkers, 1 explorer). Each stage took one review round and one fix pass; no
+review found a Critical. Counts and caveats are in [`evidence/retrospective.md`](evidence/retrospective.md).
