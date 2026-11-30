@@ -339,9 +339,7 @@ def test_a_target_outside_the_root_is_broken_and_only_an_inside_one_is_fixed(
     target = "../../../../docs/a.adoc" if kind == "outside the root" else str(outside)
     link = f"[d]({target})\n"
     repo = tmp_path / "repo"
-    spec = _specs(
-        repo, monkeypatch, {"docs/a.adoc": "", "openspec/specs/rp-x/spec.md": link}
-    )
+    spec = _specs(repo, monkeypatch, {"docs/a.adoc": "", "openspec/specs/rp-x/spec.md": link})
 
     errors = check_docs.check_spec_links()
     left = check_docs.fix_spec_links()
@@ -351,7 +349,9 @@ def test_a_target_outside_the_root_is_broken_and_only_an_inside_one_is_fixed(
         assert left == [], "the unique target inside the root is found"
         assert spec.read_text() == "[d](../../../docs/a.adoc)\n", "rewritten to the inside target"
     else:
-        assert left == [f"cannot fix openspec/specs/rp-x/spec.md: {target} (no or several targets)"], left
+        assert left == [
+            f"cannot fix openspec/specs/rp-x/spec.md: {target} (no or several targets)"
+        ], left
         assert spec.read_text() == link, "an absolute link is left as it was"
 
 

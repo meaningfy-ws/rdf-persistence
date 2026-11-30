@@ -304,9 +304,7 @@ def unique_target(spec: Path, path: str) -> Path | None:
         tail = tail.split("/", 1)[1]
     if not tail or tail.startswith("/"):
         return None
-    found = {
-        c.resolve(): c for c in (ROOT / tail, ROOT / "openspec" / tail) if is_present(c)
-    }
+    found = {c.resolve(): c for c in (ROOT / tail, ROOT / "openspec" / tail) if is_present(c)}
     return next(iter(found.values())) if len(found) == 1 else None
 
 
@@ -327,9 +325,7 @@ def fix_spec_links() -> list[str]:
                 )
                 return target
             anchor = target.partition("#")[1:]
-            return os.path.relpath(found, spec.parent).replace(os.sep, "/") + "".join(
-                anchor
-            )
+            return os.path.relpath(found, spec.parent).replace(os.sep, "/") + "".join(anchor)
 
         fixed = map_spec_links(text, fix)
         if fixed != text:
