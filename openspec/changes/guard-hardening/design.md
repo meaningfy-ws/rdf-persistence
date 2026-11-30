@@ -150,6 +150,22 @@ and `### Fixed` (#517; stage 2 #533). `tests/audit/scenario-map.csv`: one row pe
 **Issues.** After stage 1 merges, #517 closes and #516's first box is ticked with the PR; #516 stays
 open. After stage 2, #533 closes with the option taken.
 
+## Delivery decisions
+
+### D-7
+
+**The service-written check runs after `_require_of_member_class`** (stage 1, the lead,
+2026-11-30). D-3 step 2 placed it before; `make check-all` then failed
+`test_a_member_of_another_class_named_by_an_unguarded_collection_is_refused_and_stays`
+(`test_collaboration_collections_adversarial.py`, PD-27 item 1): a stored `Scan` (service-written
+in the toy schema) under a shelf of books answered `BadQuery` "a cascade deletes no Scan" instead
+of `StoredDataInvalid` naming the shelf, against task 1.2's Accept (every existing cascade test
+unchanged and green). The check moves one step: after the member-class check, before
+`_require_nested_alike`. An invalid store is reported as invalid; the check still follows
+`_require_room` and `_require_deletable`, so an oversized cascade reads no head (T6) and an
+undeletable member is `Forbidden` first (T5); nothing is deleted on either refusal. No scenario or
+spec delta changes.
+
 ## Algorithm / approach
 
 Worked example 1 (D-1): shelf S (`Book`, nests false) is stored. T2 replaces nesting shelf P to

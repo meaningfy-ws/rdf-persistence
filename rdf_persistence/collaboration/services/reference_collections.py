@@ -267,8 +267,8 @@ class ReferenceCollections:
         self._require_room(held)
         self._require_deletable(held)
         heads = await self._session.heads(sorted(held[0] | held[1]))
-        self._require_not_service_written(heads)
         self._require_of_member_class(collection, stored, heads)
+        self._require_not_service_written(heads)  # after the store is known valid (D-7)
         nested = await self._require_nested_alike(collection, stored, heads)
         by_rule = held[1]
         plan = self._plan(collection, stored) if by_rule else None
