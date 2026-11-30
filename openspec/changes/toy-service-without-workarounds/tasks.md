@@ -88,8 +88,8 @@ after 1.1. Wave C: 1.5 after 1.3 and 1.4. Wave D: 1.6 after 1.5.
 - [x] owner decides DEC-1 to DEC-9 · [x] owner confirms DEC-10 and RISK-1 to RISK-6 · [x] 0.1 ·
   [x] owner re-scopes to the routes and the key file (2026-11-30) · [x] owner decides the
   parent-without-workflow case (kept as planned, a No-go) ·
-  [x] 1.1 ∥ 1.4 · [x] 1.2 · [x] 1.3 · [x] 1.5 · [x] 1.6 · [ ] review (SMALL: one pass)
-  ∥ checker · [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] the issue todos below
+  [x] 1.1 ∥ 1.4 · [x] 1.2 · [x] 1.3 · [x] 1.5 · [x] 1.6 · [x] review (SMALL: one pass,
+  no checker) · [x] fix to the floor (none above it; #607) · [x] `make check-all` · [x] PR #606 · [ ] the issue todos below
 
 ## Open issues
 
@@ -122,6 +122,9 @@ Each is a todo: what is to be done, and why.
   stores a subclass under a workflow behind a parent with none). Why it was asked: D-2 registers
   the routes on the route class's workflow; `replace-keeps-its-class` made the parent's route
   serve subclasses.
+- [ ] **#607**: the review's eight findings under the floor (design.md, *Under the floor*): the
+  "another class" and "deleted book" tests, the map rows, the unused `caller`, the refusal table
+  of `howto/workflow.adoc`. Why: no Critical finding, so this PR fixes none of them.
 - [ ] **#344** (the tutorial): when the PR merges, comment that the toolkit now serves the move,
   the history and the key file, and that the page drops its workarounds in #597. Why: both issues
   were found while writing it.

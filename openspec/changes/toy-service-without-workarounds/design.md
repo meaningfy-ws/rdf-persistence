@@ -391,3 +391,29 @@ answer is "JSON and JSON-LD"; the route negotiates `Accept` as `replace` does
 `add_workflow_routes`, which `add_aggregate_routes` calls before the service-written return (it
 went over the complexity limit otherwise); task 1.3 adds the `GET` there. `TransitionRequest` is a
 component of a service only when one of its classes follows a workflow.
+
+### Process notes
+
+- Task 1.3's builder wrote the history route before its tests (no red run). The reviewer checked
+  that the tests fail without the route (a `GET` on the path answered 405 before it), so they were
+  kept.
+- `make check-all` ran once on the rebased head: one failure, the model-shape snapshot, refreshed
+  with `make refresh-snapshot` (two classes added, nothing else) and that test file re-run alone
+  (P-0049).
+
+### Under the floor
+
+The review (L2+L3, one pass, SMALL) found no Critical finding; these are rejected for this PR and
+tracked in #607.
+
+- W1 (L2) the full gate did not run on the final head: answered, the last commit only refreshes
+  the model-shape snapshot and its test re-ran green (P-0049).
+- W2 (L2) the "another class" tests ask an empty IRI, not one holding another class; their map
+  row over-claims.
+- W3 (L2) "a deleted book" deletes a book never moved.
+- W4 (L2) no HTTP case for the move's Prohibition 403 or a caller who sees nothing: rejected, both
+  proven a tier lower (P-0048).
+- W5 (L2) "a role not on the edge" and "no If-Match" have no `scenario` map row.
+- S1 (L2) the history's "reader with no edge role" claim is not proven.
+- S2 (L2) the move's refusal table in `howto/workflow.adoc` omits the gate's 403, 406 and 413.
+- S3 (L3) `DocumentApi.transitions` takes an unused `caller`.
