@@ -30,11 +30,11 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
     UmlTaggedValue,
 )
+from rdf_persistence_generation.uml.connectors import wrong_direction
 from rdf_persistence_generation.uml.definitions import has_note
 from rdf_persistence_generation.uml.ea_terms import (
     ARROW,
     BIDIRECTIONAL,
-    DIRECTED,
     DOMAIN,
     MODULE_KIND,
     NO_RULE_TAIL,
@@ -83,7 +83,7 @@ def _accepted(link: UmlLink) -> bool:
     """Whether an association is plain and its direction is one the converter takes."""
     if link.link_kind != UmlLinkKind.ASSOCIATION or link.uml_stereotype or link.association_class:
         return False
-    return link.direction == BIDIRECTIONAL or (link.direction == DIRECTED and not link.source_role)
+    return wrong_direction(link) is None
 
 
 def _link_ends(link: UmlLink) -> list[_End]:

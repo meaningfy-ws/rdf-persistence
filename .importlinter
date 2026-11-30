@@ -171,6 +171,7 @@ type = forbidden
 source_modules =
     rdf_persistence_generation.uml.aggregates
     rdf_persistence_generation.uml.classes
+    rdf_persistence_generation.uml.connectors
     rdf_persistence_generation.uml.context
     rdf_persistence_generation.uml.conventions
     rdf_persistence_generation.uml.convert

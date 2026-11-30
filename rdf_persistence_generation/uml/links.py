@@ -23,9 +23,9 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlName,
     UmlRule,
 )
+from rdf_persistence_generation.uml.connectors import is_association_class, wrong_direction
 from rdf_persistence_generation.uml.context import Context, literals_of
 from rdf_persistence_generation.uml.definitions import description_of
-from rdf_persistence_generation.uml.ea_terms import ASSOCIATION_CLASS, BIDIRECTIONAL, DIRECTED
 from rdf_persistence_generation.uml.multiplicity import UNSPECIFIED, check_bounds
 from rdf_persistence_generation.uml.naming import slot_name
 from rdf_persistence_generation.uml.shapes import (
@@ -232,30 +232,15 @@ def _card_text(ctx: Context, element: str, card: str | None) -> str:
     return card
 
 
-def _wrong_direction(link: UmlLink) -> str | None:
-    """Why an association's direction is not accepted (D-14), or None when it is.
-
-    ``Source -> Destination`` takes the destination role only; a source role as well asks for
-    ``Bi-Directional``, as the model2owl convention does. ``Bi-Directional`` takes both.
-    """
-    if link.link_kind != UmlLinkKind.ASSOCIATION or link.direction == BIDIRECTIONAL:
-        return None
-    if link.direction != DIRECTED:
-        return f"direction {link.direction}" if link.direction else "no direction"
-    if link.source_role:
-        return f"direction {DIRECTED} with a source role, which needs {BIDIRECTIONAL}"
-    return None
-
-
 def _refusal(link: UmlLink) -> str | None:
     """Why a connector is refused: a stereotype, an association class, a composite whole or a direction."""
     if link.uml_stereotype:
         return f"connector stereotype {link.uml_stereotype}"
-    if link.association_class or link.sub_type == ASSOCIATION_CLASS:
+    if is_association_class(link):
         return "association class"
     if link.target_aggregate == COMPOSITE:
         return "a composite whose whole is the destination"
-    return _wrong_direction(link)
+    return wrong_direction(link)
 
 
 def _composite_association(ctx: Context, link: UmlLink) -> bool:

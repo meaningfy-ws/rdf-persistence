@@ -56,6 +56,11 @@ def _stereotype(uml: UmlClass) -> str:
 
 
 def _admit(ctx: Context, uml: UmlClass, path: tuple[str, ...]) -> None:
+    """Admit one class by its object type, stereotypes and toolkit name, or report why not.
+
+    The object-type branch stays as the guard for a hand-built model: the reader already admits
+    only the object types in ``CONVERTED_TYPES``.
+    """
     label, stereotype = local_of(uml.name), _stereotype(uml)
     if uml.object_type not in (CLASS_TYPE, ENUMERATION_TYPE):
         ctx.findings.no_rule(label, f"object type {uml.object_type}")

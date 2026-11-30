@@ -21,6 +21,7 @@ PASS_MODULES = frozenset(
     {
         "aggregates",
         "classes",
+        "connectors",
         "context",
         "conventions",
         "convert",
