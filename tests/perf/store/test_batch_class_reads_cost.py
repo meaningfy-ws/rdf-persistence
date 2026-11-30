@@ -103,6 +103,7 @@ def table(rows: list[tuple[int, float, float]]) -> str:
 
 
 @pytest.mark.slow
+@pytest.mark.timeout(600)  # about 100 s idle; 30 batches up to N = 100 overrun 120 s under load
 async def test_a_batch_of_replaces_on_a_family_route_costs_at_most_a_quarter_more_than_on_a_plain_one(
     scene: Scene,
 ):

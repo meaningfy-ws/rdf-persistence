@@ -130,6 +130,7 @@ check-quality`; TC-2 by `make test-perf` (Fuseki, the lead).
   `magazines` (2 and 20 at N = 1 and 10) and N times on `books` (1 and 10). The guard pins them.
 - **D-2** TC-2 on Fuseki, medians of 5 rounds: N = 1: 0.236 s against 0.281 s (0.84); N = 10:
   0.972 s against 0.607 s (1.60, recorded only); N = 100: 6.747 s against 6.069 s, **ratio 1.11**.
+  Re-run after the rebase onto the merged `toy-service-without-workarounds`: 0.98, 1.75, **1.08**.
   Under 1.25, so PD-3 gives DEC-1 (a): no production code changes, tasks 2.1 to 2.3 are struck,
   TC-1 and TC-2 stay as the guard. Details: [evidence/measurement.md](evidence/measurement.md).
 - **D-3** The lead ran TC-2 with the flags of `make test-perf` restricted to its file, not the
@@ -148,12 +149,15 @@ check-quality`; TC-2 by `make test-perf` (Fuseki, the lead).
   N = 10 explanation was wrong; now "unexplained"), S1 (branch name in `tasks.md`), S2 (PD-2 points
   at D-4).
 
+- **D-8** After the rebase TC-2 overran pytest-timeout's 120 s default on the busier machine (the
+  first run fitted). The test carries `@pytest.mark.timeout(600)`; it then took 217 s in all.
+
 Under the floor (not fixed, follow-up issue):
 
 - W3: TC-2 hard-fails at 1.25 on a single run, while PD-3 says a ratio between 1.25 and 1.35 is
   re-run, then goes to the owner. A noisy machine can turn `make test-perf` red where PD-3 says
   "run again" (perf lane outside CI, RISK-3).
 - W2, optional part: record the 5 per-round times per cell and discard one warm-up round, so the
-  N = 10 outlier can be judged.
+  N = 10 ratio (1.60 and 1.75 on two runs) can be judged.
 - S3: TC-2 also writes its table to `temp/batch-class-reads-measurement.txt`, duplicating the
   printed table; kept, so the lead can read the numbers without `-s`.
