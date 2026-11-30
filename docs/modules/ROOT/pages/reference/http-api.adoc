@@ -136,7 +136,8 @@ so their stored internal values are kept.
 
 *A read goes back as it is.* A replace, single or in a batch, takes the JSON a read answered, `id`
 and `type` included. The `type` names the class the aggregate is stored as; send it unchanged. A
-body with no `type` is read as that class (see the next paragraph).
+JSON body with no `type` is read as that class (see the next paragraph); a JSON-LD body always
+carries `@type`.
 
 *A route serves its subclasses as themselves.* A subclass with no path of its own is served by its
 parent's route. An aggregate stored as that subclass is read as that subclass: the body carries the
@@ -146,7 +147,7 @@ and its `theme`. The same holds for a listing item and for a member of a collect
 The writes follow the same rule. A create through the parent's route may name the subclass in
 `type` (`@type` in JSON-LD): `POST …/magazines` with `"type": "SpecialIssue"` stores a
 `SpecialIssue` at the magazines' path and answers it as that subclass; with no `type` it stores the
-route's class. A replace keeps the class the aggregate is stored as: a body with no `type` stays
+route's class. A replace keeps the class the aggregate is stored as: a JSON body with no `type` stays
 that class, so a `PUT` of a `SpecialIssue` with no `type` leaves a `SpecialIssue` and may set its
 `theme`. A body that names another class of the family, the parent `Magazine` included, answers 422
 and changes nothing; to change the class, delete the aggregate and create it again.
@@ -218,9 +219,11 @@ default is stored.
 Filters, `absent` and `sort` take the slots of the listed class and of its subclasses (its family):
 `GET …/magazines?theme=snow` filters on the `theme` that only a `SpecialIssue` has. On an aggregate
 whose class lacks the slot, an equality or contains filter never matches, `absent` does, and `sort`
-puts it first when ascending. A slot that two classes of the family declare differently (another
-`slot_uri`, range or `multivalued`) is not filterable and answers 400, and the OpenAPI document does
-not list it.
+puts it first when ascending. The class's own slots stay filterable, typed by the class, whatever a
+subclass declares, unless a subclass hides one (internal, bookkeeping or an owned part). A slot only
+subclasses have, which two of them declare differently (another `slot_uri`, range or
+`multivalued`), is not filterable and answers 400, and the OpenAPI document does not list it. A
+filter through references takes the family's slots on its first step only.
 
 The names `limit`, `offset`, `sort` and `absent` are reserved: a slot with one of these names
 cannot be filtered or sorted on, and has no parameter in the OpenAPI document. `?s=` (an empty

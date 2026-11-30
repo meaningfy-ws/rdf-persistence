@@ -150,8 +150,9 @@ file holds, and the extension that renders it, is in
 xref:architecture/generation.adoc#extensions[Generated artefacts, extensions and where they go].
 
 A served class that has concrete subclasses also gets a family type, `<Class>Family`, in the
-TypeScript module that declares it: the class first, then its concrete subclasses by name, for
-example `export type MagazineFamily = Magazine | SpecialIssue;`. It types what the class's route
+TypeScript module that declares it: the class first, then its concrete subclasses by name, a class
+that takes it as a mixin included, for example
+`export type MagazineFamily = Magazine | SpecialIssue;`. It types what the class's route
 answers, since the route serves the subclasses as themselves. A subclass declared in another module
 is imported as a type. A served class without subclasses gets none, and a module with no such class
 is written as before. A schema that declares a class or an enum named `<Class>Family` beside such a

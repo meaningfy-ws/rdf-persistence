@@ -84,21 +84,22 @@ class Aggregates:
         cls: ClassDefinition,
         iri: str,
         may_read: Callable[[str], bool] | None,
-    ) -> ClassDefinition:
-        """The class a replace body is read as: the class the aggregate ``iri`` is stored as (DEC-2, DEC-3).
+    ) -> tuple[ClassDefinition, Stored | None]:
+        """The class a replace body is read as, the class the aggregate ``iri`` is stored as (DEC-2, DEC-3), and the graph read to find it.
 
-        A class without a descendant is its own stored class: no session is opened.
+        A class without a descendant is its own stored class: no session is opened and no graph is
+        read (``None``).
 
         Raises:
             NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
         """
         if len(self._documents.family(cls)) == 1:
-            return cls
+            return cls, None
         async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
             found = await session.get_graph(iri)
         self._require_class(found, iri, cls)
         types = (str(t) for t in found[0].objects(URIRef(iri), RDF.type))
-        return self._documents.stored_class(cls, types)
+        return self._documents.stored_class(cls, types), found
 
     def transforms(self, cls: ClassDefinition) -> bool:
         """Whether a write transformer applies to an aggregate of ``cls`` (the class, an ancestor or a descendant)."""
@@ -115,12 +116,15 @@ class Aggregates:
         *,
         creating: bool,
         may_read: Callable[[str], bool] | None,
+        stored: Stored | None = None,
     ) -> tuple[bytes, str]:
         """The body and its media type after the write transformers of ``cls`` (PD-7, DEC-5 to DEC-7).
 
         A class without a transformer is left as it is: nothing is read, no session opened. Else the
         body is the plain JSON (a JSON-LD one framed first) and the answer is that body with the
-        derived slots set, as JSON.
+        derived slots set, as JSON. ``stored`` is the aggregate ``iri`` as the caller already read
+        it, already checked to be of ``cls``; the transformers' ``old`` is then decoded from it, not
+        read again.
         """
         transformers = self._transformers
         if transformers is None or not self.transforms(cls):
@@ -131,7 +135,12 @@ class Aggregates:
         if not rules:
             return data, media_type
         async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
-            old = None if creating else await self._stored_model(transformers, session, cls, iri)
+            if creating:
+                old = None
+            elif stored is not None:
+                old = transformers.decode_stored(iri, stored)
+            else:
+                old = await self._stored_model(transformers, session, cls, iri)
             body = await run_write_transformers(
                 rules,
                 old,
@@ -248,9 +257,17 @@ class Aggregates:
             NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
             Conflict: Its version is not ``if_version``; nothing changed.
         """
-        kind = await self._replace_class(tenant, principal, cls, iri, may_read)
+        kind, read = await self._replace_class(tenant, principal, cls, iri, may_read)
         data, media_type = await self._transformed(
-            tenant, principal, kind, iri, data, media_type, creating=False, may_read=may_read
+            tenant,
+            principal,
+            kind,
+            iri,
+            data,
+            media_type,
+            creating=False,
+            may_read=may_read,
+            stored=read,
         )
         triples, named = await self._triples(tenant, data, media_type, kind, iri, creating=False)
         self._documents.require_form(triples, represented_as)
@@ -358,7 +375,11 @@ class Aggregates:
             iri = str(self._iris.mint_aggregate(tenant, iri_type_of(cls), write.planned_rp_path))
         if write.planned_method == WriteMethod.DELETE:
             return _Planned(write, iri, cls, [], set())
-        kind = cls if creating else await self._replace_class(tenant, principal, cls, iri, may_read)
+        kind, read = (
+            (cls, None)
+            if creating
+            else await self._replace_class(tenant, principal, cls, iri, may_read)
+        )
         body, media_type = await self._transformed(
             tenant,
             principal,
@@ -368,6 +389,7 @@ class Aggregates:
             write.planned_media_type or JSON,
             creating=creating,
             may_read=may_read,
+            stored=read,
         )
         triples, named = await self._triples(tenant, body, media_type, kind, iri, creating=creating)
         if creating and named:

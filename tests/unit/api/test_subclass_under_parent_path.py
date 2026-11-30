@@ -12,13 +12,11 @@ import pytest
 from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import MemberPage
-from rdf_persistence.api.services.aggregates import Aggregates
-from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON_LD, TURTLE
 from rdf_persistence.testkit import assert_isomorphic
 from tests.scene import Scene
-from tests.toy_service import assert_problem, body_of, nesting_shelf
-from tests.unit.api.subclass_issue import Issue, store
+from tests.toy_service import DUNE_BODY, assert_problem, body_of, nesting_shelf
+from tests.unit.api.subclass_issue import Issue, store, stored_graph_reads
 
 LABELLED = {"label": "Spring", "description": "Described."}
 STORED = {"label": "Winter", "description": "Described.", "theme": "snow"}
@@ -248,42 +246,51 @@ async def test_a_batch_replace_keeps_the_class_of_the_subclass(
     issue: Issue, extra: dict[str, Any], status: int
 ) -> None:
     response = await issue.batch(issue.operation({**LABELLED, **extra}))
-    assert response.status_code == status, response.text
+    if status == 200:
+        assert response.status_code == 200, response.text
+        assert response.json()["results"][0]["status"] == 200, "the operation replaced it"
+    else:
+        assert_problem(response, status, "invalid-body")
+        assert response.headers["operation-index"] == "0", "the refusal names the operation"
     assert (await describe(issue))[0] == "SpecialIssue", "the aggregate is still a special issue"
+
+
+async def test_a_replace_of_an_unknown_magazine_is_not_found_whatever_its_body(
+    plain: Issue,
+) -> None:
+    scene = plain.scene
+    kit = scene.service.kit
+    unknown = str(kit.iris.mint_aggregate(scene.tenant_iri, "magazine", "magazines"))
+    missing = Issue(scene, unknown, plain.version)
+    response = await missing.put({"label": 1, "theme": []})  # a body no magazine accepts
+    assert_problem(response, 404, "not-found")
 
 
 # -- T8: the class a replace reads its body as (design D-5) --
 
 
-class CountingTenancy:
-    """The real tenancy, counting the sessions it opens."""
-
-    def __init__(self, tenancy: Any) -> None:
-        self._tenancy = tenancy
-        self.opened = 0
-
-    def tenant_session(self, *args: Any, **kwargs: Any) -> Any:
-        self.opened += 1
-        return self._tenancy.tenant_session(*args, **kwargs)
-
-
 @pytest.mark.parametrize(
-    ("route", "opened", "read_as"),
-    [("books", 0, "Book"), ("magazines", 1, "SpecialIssue")],
-    ids=["no-descendant-no-session", "descendant-reads-the-stored-class"],
+    ("route", "reads"),
+    [("books", 2), ("magazines", 3)],  # a replace's own reads, and a family's one more
+    ids=["no-descendant-no-class-read", "descendant-reads-the-stored-class"],
 )
-async def test_the_class_a_replace_is_read_as_opens_a_session_only_for_a_family(
-    issue: Issue, route: str, opened: int, read_as: str
+async def test_a_replace_opens_a_class_read_session_only_for_a_family(
+    plain: Issue, route: str, reads: int
 ) -> None:
-    kit = issue.scene.service.kit
-    tenancy = CountingTenancy(kit.tenancy)
-    aggregates = Aggregates(kit.documents, tenancy, kit.iris)  # type: ignore[arg-type]
-    cls = kit.documents.aggregates[route]
-    kind = await aggregates._replace_class(
-        issue.scene.tenant_iri, Principal(id="ada"), cls, issue.iri, None
-    )
-    assert tenancy.opened == opened, "sessions opened"
-    assert kind.name == read_as, "the class the body is read as"
+    """The replace's own read of the stored graph, and for a family the read of the stored class besides."""
+    scene = plain.scene
+    iri = scene.book_iri if route == "books" else plain.iri
+    before = stored_graph_reads(scene, iri)
+    if route == "books":
+        response = await scene.http.put(
+            scene.book,
+            json=DUNE_BODY,
+            headers=scene.headers("ada", **{"If-Match": scene.book_etag}),
+        )
+    else:
+        response = await plain.put(LABELLED)
+    assert response.status_code == 200, response.text
+    assert stored_graph_reads(scene, iri) - before == reads, "reads of the stored graph"
 
 
 # -- T10: filters and sort on the family's slots (spec: a filter, absent and a sort on the subclass's own slot) --

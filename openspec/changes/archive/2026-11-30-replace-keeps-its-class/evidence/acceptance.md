@@ -1,6 +1,7 @@
 # Acceptance: replace-keeps-its-class
 
-**Status: offered, not yet held.** Validation ends with the owner; no agent marks it done.
+**Status: skipped by the owner, 2026-11-30.** Validation ends with the owner; no agent marks it
+done.
 
 ## The demo offered (worked examples 1 and 2 of design.md, on the toy service)
 
@@ -18,4 +19,5 @@ stage's `make check-all`.
 
 ## Verdict
 
-Owner: _to record — held, skipped, or refused, with the date._
+Owner, 2026-11-30: skipped. 'no need for demo, enough you see that demo' — the tests above stand
+for it.

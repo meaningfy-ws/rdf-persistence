@@ -21,7 +21,7 @@ from tests.toy_service import (
     ToyService,
     principal_of,
 )
-from tests.unit.api.subclass_issue import store
+from tests.unit.api.subclass_issue import store, stored_graph_reads
 from tests.unit.api.write_transformer_scene import (
     ISBN,
     NO_LABEL,
@@ -382,3 +382,18 @@ async def test_a_transformer_on_the_parent_sees_the_stored_subclass_of_a_replace
         assert getattr(old, "theme", None) == "snow", "it sees the stored subclass's slot"
         assert body.get("label") == "Spring", "and the body sent"
         assert response.json()["type"] == "SpecialIssue", "the aggregate stays the subclass"
+
+
+@pytest.mark.parametrize("keyed", [False, True], ids=["no-transformer", "a-transformer"])
+async def test_a_family_replace_with_a_transformer_reads_the_stored_graph_as_without_one(
+    keyed: bool,
+) -> None:
+    """The transformer's ``old`` is the graph the replace already read (F-S21), not a read of its own."""
+    seen = Recorded(derive)
+    async with scene_keyed({"Magazine": [seen]} if keyed else {}) as (scene, _):
+        stored = await store(scene, "SpecialIssue", {"label": "Winter", "theme": "snow"})
+        before = stored_graph_reads(scene, stored.iri)
+        response = await stored.put({"label": "Spring"})
+        assert response.status_code == 200, response.text
+        assert len(seen.calls) == int(keyed), "the transformer ran once, or not at all"
+        assert stored_graph_reads(scene, stored.iri) - before == 3, "reads of the stored graph"

@@ -63,7 +63,7 @@ async def document_response(
         headers[LINK] = _context_link(context_url)
     if location is not None:
         headers[LOCATION] = location
-    served = documents.stored_class(cls, map(str, stored.objects(root, RDF.type)))
+    served = documents.rendered_class(map(str, stored.objects(root, RDF.type)), cls)
     body = await documents.render(stored, graph, served, media_type)
     return Response(body, status_code=status, media_type=media_type, headers=headers)
 

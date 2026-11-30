@@ -673,6 +673,26 @@ def aggregate_keys(view: SchemaView) -> list[AggregateKey]:
     return sorted(keys, key=lambda key: (key.root_class, key.key_name))
 
 
+def family(view: SchemaView, name: str, *, concrete: bool = False) -> list[ClassDefinition]:
+    """The class ``name`` first, then its descendants by name: the family a route serves.
+
+    Its callers are the reads, the listing, the OpenAPI, the reference collections and the
+    TypeScript. ``concrete_class_names`` keeps its own ``is_a``-only rule on purpose: the generator's
+    dependence checks follow the inheritance tree, not what a route serves.
+
+    A descendant is a class derived through ``is_a`` or one that takes ``name`` (or a descendant)
+    as a mixin: a class that takes a served class as a mixin is in its family, everywhere. With
+    ``concrete``, the descendants that are abstract or mixins are left out; the class itself stays.
+    """
+    descendants = sorted(
+        found for found in view.class_descendants(name, mixins=True) if found != name
+    )
+    kinds = [view.get_class(found) for found in descendants]
+    if concrete:
+        kinds = [kind for kind in kinds if not (kind.abstract or kind.mixin)]
+    return [view.get_class(name), *kinds]
+
+
 def concrete_class_names(view: SchemaView, name: str) -> list[str]:
     """The concrete classes of ``name`` and its ``is_a`` descendants, sorted by name."""
     return sorted(

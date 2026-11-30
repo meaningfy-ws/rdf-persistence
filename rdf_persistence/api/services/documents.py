@@ -71,6 +71,7 @@ from rdf_persistence.persistence.services.jsonld import (
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (
     annotation_text,
+    family,
     holds_lang_string,
     holds_owned_part,
     internal_predicates,
@@ -134,8 +135,7 @@ class Documents:
             for name, slots in self._slots.items()
         }
         self._family = {
-            name: {self._iri_of(view.get_class(c)) for c in view.class_descendants(name)}
-            for name in view.all_classes()
+            name: {self._iri_of(kind) for kind in family(view, name)} for name in view.all_classes()
         }
         self._internal = internal_predicates(view)
         self._parts = self._part_predicates()
@@ -203,6 +203,21 @@ class Documents:
         if chosen is None:
             raise NotFound(f"the node is of no class of the family of {cls.name}")
         return chosen
+
+    def rendered_class(
+        self, types: Iterable[str], cls: ClassDefinition | None = None
+    ) -> ClassDefinition:
+        """The class a stored member of the route of ``cls`` is rendered as, from its class IRIs ``types``.
+
+        ``cls`` is the route's class; none for a member of a collection, whose route is the served
+        class its types name (``served_class``).
+
+        Raises:
+            NotFound: None of the types is ``cls`` or a class derived from it.
+            StoredDataInvalid: ``cls`` is none and no type is a class the service serves.
+        """
+        named = [str(t) for t in types]
+        return self.stored_class(cls or self.served_class(named), named)
 
     def _most_specific(self, found: list[ClassDefinition]) -> ClassDefinition | None:
         """Of ``found``, a class none of the others descends from; the first by name; or None."""
