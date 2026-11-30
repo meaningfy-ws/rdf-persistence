@@ -33,8 +33,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A replace body that names a class other than the stored one is refused with 422**
   (`replace-keeps-its-class`, D-5, D-10): for example the parent's `type`, to re-type a stored
   subclass. Delete the aggregate and create it again as the other class.
+- **A route whose class has concrete subclasses describes its bodies, answers and items as
+  `anyOf`** in the OpenAPI (`replace-keeps-its-class`, DEC-8, RISK-4). Regenerate a client built
+  from the document; in TypeScript, type such values with `<Class>Family`.
+- **A schema declaring a class or enum named `<Class>Family` beside a served `<Class>` with
+  subclasses is refused** at generate time (`replace-keeps-its-class`, D-9, RISK-6); rename it.
 
 ### Added
+- **A listing filters and sorts on the slots of its class's subclasses** (`replace-keeps-its-class`,
+  DEC-5, DEC-7, DEC-10): `?theme=snow`, `theme~=`, `absent=theme` and `sort=theme` on the magazines.
+  A class that lacks the slot never matches an equality or contains filter, matches `absent` and
+  sorts first. A slot the family declares differently stays not filterable (400).
+- **The OpenAPI lists a route's family as `anyOf`** (`replace-keeps-its-class`, DEC-8, RISK-4): for a
+  class with concrete subclasses, its create and replace bodies, answers and listing items are `anyOf`
+  the concrete classes, and its listing takes the subclasses' filters. A client generated from the
+  document sees a union for such a route; a route without subclasses is unchanged.
+- **A TypeScript family type, `<Class>Family`** (`replace-keeps-its-class`, DEC-9): for each served
+  class with concrete subclasses, the module that declares it gets
+  `export type MagazineFamily = Magazine | SpecialIssue;`, the class first, then its subclasses by
+  name. A schema that declares a class or an enum with such a name is refused, naming both.
 - **`Mapper.value_to_graph(obj, root)` and `Mapper.value_from_graph(cls, graph, root)`**
   (`value-class-mapping`, #530): write a value (a class with no identifier) at an IRI the caller
   names, such as into a graph loaded for an aggregate, and read it back from that IRI. Nested

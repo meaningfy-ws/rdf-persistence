@@ -490,6 +490,46 @@ def test_a_book_is_created_and_replaced_with_the_json_or_json_ld_body(document) 
         assert JSON_LD in body["content"], "a book body is declared in JSON-LD"
 
 
+# -- T11: a route with subclasses lists its family (spec: the OpenAPI lists the family) --
+
+FAMILY = {"anyOf": [{"$ref": f"{COMPONENT}Magazine"}, {"$ref": f"{COMPONENT}SpecialIssue"}]}
+
+
+def test_the_magazines_bodies_answers_and_items_are_any_of_the_family(document) -> None:
+    magazines, member = f"{TENANT}/magazines", f"{TENANT}/magazines/{{aggregate_id}}"
+    for method, path in (("post", magazines), ("put", member)):
+        body = operation(document, path, method)["requestBody"]["content"]
+        assert schema_of(body[JSON]) == FAMILY, f"the {method} body is any of the family"
+    for method, path, status in (
+        ("post", magazines, "201"),
+        ("get", member, "200"),
+        ("put", member, "200"),
+    ):
+        answer = operation(document, path, method)["responses"][status]["content"]
+        assert schema_of(answer[JSON]) == FAMILY, f"the {method} answer is any of the family"
+    page = schema_of(operation(document, magazines, "get")["responses"]["200"]["content"][JSON])
+    assert page["properties"]["items"]["items"] == FAMILY, "the listing's items are too"
+
+
+def test_the_magazines_listing_filters_and_sorts_on_the_subclass_slot(document) -> None:
+    op = operation(document, f"{TENANT}/magazines", "get")
+    params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
+    theme = document["components"]["schemas"]["SpecialIssue"]["properties"]["theme"]
+    assert params["theme"]["schema"] == {k: v for k, v in theme.items() if k != "description"}, (
+        "the theme filter is typed by the subclass's property"
+    )
+    assert "theme" in params["sort"]["schema"]["enum"], "theme is a sort key"
+    assert "theme" in params["absent"]["schema"]["items"]["enum"], "and an absent key"
+
+
+def test_a_route_without_subclasses_names_its_class_alone(document) -> None:
+    body = operation(document, f"{TENANT}/books", "post")["requestBody"]["content"]
+    assert schema_of(body[JSON]) == {"$ref": f"{COMPONENT}Book"}, "the books' body is Book"
+    assert "theme" not in {
+        p["name"] for p in operation(document, f"{TENANT}/books", "get")["parameters"]
+    }, "and takes no filter of the magazines'"
+
+
 @pytest.fixture(scope="module")
 def transformed_document() -> dict[str, Any]:
     return ToyService(write_transformers={"Book": [label_from_author]}).app.openapi()

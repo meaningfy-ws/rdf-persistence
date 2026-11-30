@@ -243,3 +243,5 @@ export interface Note {
   /** A free-text description of the object. */
   description?: string;
 }
+
+export type MagazineFamily = Magazine | SpecialIssue;

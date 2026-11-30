@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.extensions import typescript
 from rdf_persistence_generation.steps import TYPESCRIPT_STEP
 
@@ -230,6 +231,32 @@ def test_a_module_that_names_a_served_type_imports_the_merged_file(
         "the import points at the merged file"
     )
     assert "./extra_served" not in shelf, "no import of a file that is not written"
+
+
+def test_a_served_class_with_a_subclass_has_a_family_type(staged: Path) -> None:  # T12, D-9
+    books = text(staged, "books")
+    assert "export type MagazineFamily = Magazine | SpecialIssue;" in books, (
+        "the family lists the class, then its descendants"
+    )
+    assert "BookFamily" not in books, "a class without descendants has no family type"
+
+
+def test_a_declared_name_equal_to_a_family_type_is_refused(toy_copy: Path) -> None:  # T12, D-9
+    books = toy_copy / "books.yaml"
+    books.write_text(
+        books.read_text(encoding="utf-8").replace(
+            "  SpecialIssue:\n",
+            "  MagazineFamily:\n    description: A class named like a family type.\n"
+            "  SpecialIssue:\n",
+            1,
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(SchemaGenerationError) as refused:
+        typescript.render(toy_copy / ROOT_SCHEMA)
+    message = str(refused.value)
+    assert "MagazineFamily" in message, "the declared name is named"
+    assert "Magazine" in message.replace("MagazineFamily", ""), "the served class is named"
 
 
 @pytest.mark.parametrize(

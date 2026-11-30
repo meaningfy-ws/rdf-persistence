@@ -131,7 +131,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "238c52fcb418553f05af1c324c5619f13fea75081630c0a977aaae2abcda3e7b"
+      "sha256": "c08d5da649179223c8412d1cb2378243210b8a084b4031efaa3fe8265fa4c214"
     },
     {
       "path": "rdf_persistence_generation/lock.py",
@@ -215,7 +215,7 @@
     },
     {
       "path": "rdf_persistence_generation/templates/typescript/module.ts.jinja",
-      "sha256": "ffefe09958f3d49b23a3f7c8cd233f800864dd319c8dcab24419b7e8643e8dc1"
+      "sha256": "906da19c29cf8449feeff68122b98e78b756fa397e40405c4aab9b708aa76913"
     },
     {
       "path": "rdf_persistence_generation/templating.py",

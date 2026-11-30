@@ -80,44 +80,54 @@ mark left on a passing row fails, `strict=True`).
 
 Order: 3.1 → (3.2 → 3.3) ∥ 3.4 → 3.5 → 3.6.
 
-- [ ] 3.1 The confirming tests (builder): T10's route rows and T11 written and run red; T12 written
+- [x] 3.1 The confirming tests (builder): T10's route rows and T11 written and run red; T12 written
   in 3.4. Files: `tests/unit/persistence/test_listing_family.py` (new),
   `tests/unit/api/test_subclass_under_parent_path.py`, `tests/unit/api/test_openapi.py`. Accept:
   the rows red as `design.md#tests` says.
-- [ ] 3.2 Family slots (services; [D-7](design.md#d-7), DEC-7, DEC-10). Files:
+- [x] 3.2 Family slots (services; [D-7](design.md#d-7), DEC-7, DEC-10). Files:
   `rdf_persistence/persistence/services/listing.py`, `tests/unit/persistence/test_listing_family.py`.
   Accept: T10 green; `listable_slots` unchanged for a class without descendants.
-- [ ] 3.3 OpenAPI (entrypoints; [D-8](design.md#d-8), DEC-8), after 3.2. Files:
+- [x] 3.3 OpenAPI (entrypoints; [D-8](design.md#d-8), DEC-8), after 3.2. Files:
   `rdf_persistence/api/entrypoints/openapi.py`, `tests/unit/api/test_openapi.py`; the lead runs
   `make refresh-served-golden` and reviews the diff of `golden/openapi/openapi.json` (only the
   `magazines` routes change). Accept: T11 green; `tests/unit/api/test_contract.py` green (RISK-5).
-- [ ] 3.4 TypeScript (generator, builder in its own worktree; [D-9](design.md#d-9), DEC-9), in
+- [x] 3.4 TypeScript (generator, builder in its own worktree; [D-9](design.md#d-9), DEC-9), in
   parallel with 3.2–3.3. Files: `rdf_persistence_generation/extensions/typescript.py`,
   `rdf_persistence_generation/templates/typescript/module.ts.jinja`,
   `tests/generator/unit/test_ext_typescript.py` (T12, test first); then `make generate` in that
   worktree (the toy's generated TypeScript) and the served TypeScript golden refreshed by the lead
   after the merge. Accept: T12 green; the generated diff adds `MagazineFamily` only.
-- [ ] 3.5 Docs, CHANGELOG, map for stage 3 ([D-10](design.md#d-10): family filters, `anyOf`,
+- [x] 3.5 Docs, CHANGELOG, map for stage 3 ([D-10](design.md#d-10): family filters, `anyOf`,
   `<Class>Family`). Accept: `make check-docs`.
-- [ ] 3.6 Lead: `make check-all`; review (MEDIUM set); the fix pass; validate; PR 3.
+- [x] 3.6 Lead: `make check-all`; review (MEDIUM set); the fix pass; validate; PR 3.
 
 ## Roadmap
 
-- [x] owner decides DEC-1 to DEC-10 · [x] owner confirms 0.2 · [ ] stage 2 of
+- [x] owner decides DEC-1 to DEC-10 · [x] owner confirms 0.2 · [x] stage 2 of
   `generic-write-contract` merged (D-12) · [x] stage 1 (1.0 – 1.6, PR 1) · [x] stage 2 (2.1 – 2.4, PR 2) ·
-  [ ] stage 3 (3.1 – 3.6, PR 3) · [ ] the issue todos below
+  [x] stage 3 (3.1 – 3.6, PR 3) · [ ] the issue todos below
 
 ## Open issues
 
 Each is a todo: what is to be done, and why.
 
-- [ ] **Tell `generic-write-contract` (its session or its PR) how its spec delta must read**: "a
+- [x] **Tell `generic-write-contract` (its session or its PR) how its spec delta must read**: "a
   write may name the route's class or one of its subclasses" holds for a create only after stage 2
   here (P-2), and never for a replace, which keeps the stored class (DEC-3). Why: that delta is to be
-  archived into `rp-service-api`; as written it would state what the code refuses.
-- [ ] **One family helper** (D-15, S1-W7): lift the family derivation of `Documents`, `Listings`
-  and `reference_collections.py` into one schema-layer function. Why: three copies can disagree,
-  and a member listed by one would answer 404 through another. Edits an `rp-manifest` input.
+  archived into `rp-service-api`; as written it would state what the code refuses. Done here
+  instead (D-33): `generic-write-contract` was archived first, so this change's delta MODIFIES
+  "A read body goes back unchanged" (a create may name a subclass, a replace only the stored class).
+- [ ] **One family helper** (D-15, S1-W7, F-W20, F-S1): lift the family derivation of
+  `Documents._family`, `Listings._family`, `reference_collections.py` (`member_class_iris`),
+  `family_listable_slots`, `openapi.py` `family_kinds` and the TypeScript `families()` into one
+  schema-layer function, with one stated rule for classes that take a served root as a mixin (the
+  TypeScript excludes them, the others include them). Why: six copies can disagree, and a member
+  listed by one would answer 404 through another or be missing from `<Class>Family`. Edits an
+  `rp-manifest` input.
+- [ ] **A bootstrap for the generator's own models** (D-27, F-W22): `make generate` fails with an
+  `ImportError` when an extension imports a record just added to `rp_generation.yaml`; generate
+  the generator's models first, or document the two-step order in `develop/generator.adoc`. Why:
+  the next `Ts*` record repeats the hand workaround.
 - [x] **#540**: when PR 1 opens, comment with T7 r1's result from task 1.1 and DEC-2, DEC-3; let
   PR 2 close it. Why: the issue asked for the test that decides it.
 

@@ -128,7 +128,9 @@ def test_an_importer_of_the_toolkit_imports_a_type_it_uses_from_the_owner(
 
 
 def _module(*imports: typescript.TsImport) -> typescript.TsModule:
-    return typescript.TsModule(name="mine", enums=[], interfaces=[], imports=list(imports))
+    return typescript.TsModule(
+        name="mine", enums=[], interfaces=[], unions=[], imports=list(imports)
+    )
 
 
 def test_an_import_of_a_shared_module_is_pointed_at_the_owner() -> None:  # TC-1

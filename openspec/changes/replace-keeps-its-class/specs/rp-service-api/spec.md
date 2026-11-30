@@ -81,3 +81,43 @@ change nothing. A route whose class has no descendant SHALL read the store no mo
 - **GIVEN** the special issue
 - **WHEN** a batch holds one `PUT` operation of it through the magazines' path, with a body that names no `type`
 - **THEN** the answer is 200 with one result of status 200, and the aggregate is still a special issue
+
+## MODIFIED Requirements
+
+### Requirement: A read body goes back unchanged
+
+For every aggregate class written by clients, and for the tenant root, the JSON body a read
+answers SHALL be accepted unchanged by the generic replace with the read's `ETag` in `If-Match`,
+and as the body of a `PUT` operation of a batch: its `id`, its `type` and the `id` and `type` of
+its parts included. `type` SHALL stay writable: a create may name the route's class or one of its
+subclasses, a replace only the class the aggregate is stored as, by the name or the IRI a read
+gives, and any other `type` SHALL answer 422 `invalid-body`. The generated class of an aggregate
+SHALL validate the body a read of that class answers: a top-level `type` equal to the class's name
+SHALL be accepted and dropped, and any other `type` SHALL be refused, unless the class has a field
+of its own named or aliased `type`.
+
+#### Scenario: a book goes back as it was read
+- **GIVEN** a book with a chapter and a note, read as JSON with its `ETag`
+- **WHEN** the client replaces the book with the same body and that `ETag`
+- **THEN** the answer is 200 and the book describes the same triples as before
+
+#### Scenario: every class written by clients
+- **WHEN** each aggregate class written by clients is read and replaced with the body it was read as
+- **THEN** every replace answers 200
+
+#### Scenario: the tenant root
+- **WHEN** the tenant root is read and replaced with the body it was read as
+- **THEN** the answer is 200
+
+#### Scenario: in a batch
+- **WHEN** a book's read body is sent as the body of a batch `PUT` operation with its version
+- **THEN** the answer is 200 with one result of status 200
+
+#### Scenario: a type of another class
+- **WHEN** a client replaces a book with a body whose `type` names `Author`
+- **THEN** the answer is 422 `invalid-body` and the book is unchanged
+
+#### Scenario: the generated class takes a read body
+- **GIVEN** the body a read of a book answered
+- **WHEN** it is validated as the generated `Book`
+- **THEN** it gives a `Book`, and validating it as the generated `Author` is refused

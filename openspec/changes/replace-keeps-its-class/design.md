@@ -220,6 +220,56 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
   `tests/unit/tooling/test_no_cross_test_imports.py`: a test module imported `store` from another.
   `Issue` and `store` moved to the helper `tests/unit/api/subclass_issue.py` (`lead-fixed: S2-S3`,
   a move, no logic change).
+- **D-26** (stage 3, D-22) Task 3.1 is folded into 3.2/3.3 and 3.4: each builder writes its own
+  confirming tests (T10, T11, T12) and runs them red first; one builder does 3.2 then 3.3, each
+  writes its part of 3.5. Fewer dispatches, the same tests.
+- **D-27** (task 3.4) `TsUnion` and `TsModule.unions` are modelled in `rp_generation.yaml` and
+  generated, as every `Ts*` structure is (models, not dicts). Generating a model the generator
+  imports needs a bootstrap step the builder did by hand (a temporary fallback import, removed):
+  a follow-up.
+- **D-28** (task 3.3) `component_roots` lists the concrete classes of each served family:
+  `SpecialIssue` has no `rp_path`, so without it the `anyOf` refs point at nothing. The golden adds
+  the `SpecialIssue` component; every other golden change is on the `magazines` routes.
+- **D-29** (stage 3 impact) GitNexus rates `listable_slots` HIGH (every listing); D-7 leaves it
+  unchanged and adds `family_listable_slots` beside it.
+- **D-30** (review, replaces D-17's final review) The final review is MEDIUM's two grouped runs
+  (L1+L2, L3+L4+L5) over the whole change (#577, #583, stage 3), not four single passes: the same
+  lenses, fewer runs (D-22).
+- **D-31** (final review, F-W2 and F-W3 re-labelled Critical: both new in stage 3, one leaks
+  hidden values, one stops the service starting) `family_listable_slots` walked every descendant
+  and checked agreement only where the slot was listable: a slot internal on one class and plain on
+  another became a filter over hidden values (F-W2); a slot only an abstract descendant induces
+  became a filter whose `$ref` points at no property, a `KeyError` in `install_openapi` (F-W3).
+  Fix: family slots are computed over the class and its concrete, non-mixin descendants, and a
+  name is dropped when any of them induces it as not listable.
+  F-W4 joins it, re-labelled Critical by the gate: path filters took family slots on every hop, so
+  `lends.label` through the abstract `LendingItem` was accepted, against the existing requirement
+  "A listing filters through references" and its test; family slots apply to the first hop only,
+  as D-7 planned.
+- **D-32** (final review, F-W21) The OpenAPI `anyOf` and the `<Class>Family` name refusal get
+  *⚠ BREAKING* lines with their action (`lead-fixed: F-W21`); F-W20 and F-W22 become todos in
+  `tasks.md` *Open issues* (R-0012).
+- **D-33** (open issue 1, P-0004) `generic-write-contract` was archived before this change, with
+  "a write may name the route's class or one of its subclasses" in `rp-service-api` "A read body
+  goes back unchanged". This change's delta MODIFIES that requirement: a create may name a
+  subclass, a replace only the stored class (DEC-3); its scenarios are unchanged.
+
+### Final review findings under the floor
+
+- F-W1 DEC-7 drops a slot the route's own class has when a subclass declares it differently (for
+  example a range narrowed by `slot_usage`): a filter that worked stops (400). DEC-7 as decided;
+  for the owner: keep the route class's own slots always (recommended), or a BREAKING line.
+- F-W23 `family_kinds` re-implements `concrete_class_names` with another mixin rule (the helper
+  todo).
+- F-S1 / F-W20 the TypeScript family excludes mixin users, the server includes them (the todo).
+- F-S2 the base requirement "Listings are filtered and paged" still says "the type's slots".
+- F-S21 a replace with a transformer reads the graph three times; a batch of N replaces opens N
+  planning sessions.
+- F-S22 `Listings._family` is recomputed per plan, uncached.
+- F-S23 `families()` recomputed per module at generate time.
+- F-S24 the `family_listable_slots` docstring says "first class by name"; the code prefers the
+  class's own slot.
+- F-S25 closed by D-31.
 
 ### Stage 2 findings under the floor
 

@@ -925,11 +925,18 @@ class TsImport(ConfiguredBaseModel):
     names: list[str] = _Field(default=..., title="Names", description="The names imported from a module.")
 
 
+class TsUnion(ConfiguredBaseModel):
+    "A type that is a union of interfaces, such as the family of a served class."
+    name: str = _Field(default=..., title="Name", description="The name of the thing a record describes (a slot, a file, a class, a rule).")
+    members: list[str] = _Field(default=..., title="Members", description="The type names a union type is made of, in order.")
+
+
 class TsModule(ConfiguredBaseModel):
     "One TypeScript file, for one module of the schema."
     name: str = _Field(default=..., title="Name", description="The name of the thing a record describes (a slot, a file, a class, a rule).")
     enums: list[TsEnum] = _Field(default=..., title="Enums", description="The enums a TypeScript module declares.")
     interfaces: list[TsInterface] = _Field(default=..., title="Interfaces", description="The interfaces a TypeScript module declares.")
+    unions: list[TsUnion] = _Field(default=..., title="Unions", description="The union types a TypeScript module declares, after its interfaces.")
     imports: list[TsImport] = _Field(default=..., title="Imports", description="The imports of a TypeScript module.")
 
 
@@ -1110,6 +1117,7 @@ TsInterface.model_rebuild()
 TsEnumValue.model_rebuild()
 TsEnum.model_rebuild()
 TsImport.model_rebuild()
+TsUnion.model_rebuild()
 TsModule.model_rebuild()
 MmdAttribute.model_rebuild()
 MmdClass.model_rebuild()
