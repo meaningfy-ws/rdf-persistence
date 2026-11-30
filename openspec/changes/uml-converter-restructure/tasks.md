@@ -88,7 +88,7 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
   `classes.py`, `toolkit_slots.py`, `convert.py`, `mixins.py` if it reads a renamed name; remove
   3.1's mark. Acceptance: S1, S2, S7, `test_uml_pass_signatures.py` and every `test_uml_*.py`
   green.
-- [ ] 3.3 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`),
+- [ ] 3.3 Stage close (lead): the docstring chores of `design.md#d-10` (W1, S1, S2); `make check-all`, `make check-generated` (`design.md#error-matrix`),
   end-of-epic review set, PR; comment on #343 what each stage delivered and close it when the PR
   merges (R-0012).
 

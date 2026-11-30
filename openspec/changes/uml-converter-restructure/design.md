@@ -239,6 +239,12 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
   dropped. Task 2.3's `make generate` renumbers `shapes.ttl`'s canonical blank nodes around the
   new `UmlBases` shape. That is the generated model change RISK-4 accepts, not a separate
   change.
+- <a id="d-10"></a>**D-10** Stage 2's review (L2+L3) found no Critical. Under the floor: W1 (the
+  docstring of `aggregates._ends` names the removed `links._wrong_direction`), S1 (the comment on
+  `qea`'s diagram rows says "two placers" where three readers use them), S2 (the `modules.py`
+  docstring still says "where a package sits"). These three are docstring-only and go to stage 3's
+  close (3.3) as light chores. S3 (`wrong_direction`'s non-association branch has no row) is
+  rejected: every connector golden reaches that branch through `links._refusal`.
 
 ## Open Questions
 
