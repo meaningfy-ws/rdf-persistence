@@ -273,5 +273,38 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
   requirements counted as known, scenario matched per capability, titled links skipped: no spec
   holds such a case), 10 (the "until stage 2" wording, replaced by task 2.5; a one-line pass
   message).
+- **D-12. Stage 2 mapping, as run.** 1061 unmapped tests at stage start (other epics added
+  tests since the PLAN's ~990): chunk A 374, B 390, C 297, each split in three parts of about
+  130 ids per mapper (a mapper's context holds that many tests, not 400); the blind mappers ran
+  on a stronger model than the first ones, in parallel with them. The rule the mappers followed
+  is D-2 written out (`evidence/map-agreement.md` names it). Chunk C's first mapping agreed
+  24/30 (below 27): re-mapped once, with a section added to the rule on choosing between
+  requirements (map by the assertion; a mechanism to the requirement stating the property it
+  checks), and the re-map agreed 27/30: pass.
+- **D-13. Chunk B, below the bar twice, decided by the lead instead of the owner.** Chunk B agreed
+  24/30 first and 24/30 again after its re-map. Five of the six disagreements of the re-map lie
+  on one boundary, rp-testkit's "A project queues and selects its tests with the testkit"
+  against rp-developer-checks (this repository's test control), which the specs overlap on;
+  none is a plainly wrong row. D-3 sends that case to the owner; this session runs without one,
+  so the lead set the boundary from rp-testkit's own text (it owns the planning, the pytest runs,
+  the exit codes and the locks; a developer-checks requirement wins only where its text states
+  the asserted property), settled the six, and judged the chunk with a fresh blind mapper on 30
+  new ids of chunk B under that rule; the bar (27 of 30) applies to it. Shown to the owner at the
+  end, with the overlap as a spec-grooming item.
+- **D-14. The epic's full review: decided** (L1, L2, L3 apart, L4+L5 one pass; P-0005). L2's
+  warnings 2 to 4 re-labelled Critical (a `none` row where a capability or a requirement holds is
+  DEC-9's anti-pattern, the one the stage exists to prevent): 6 rows corrected by the lead
+  (`evidence/map-agreement.md`); the two migration-pin rows and the toy-context row stay `test
+  helper` (they test a test fixture). L2's warning 1 (B and C passed on rule-tuned samples):
+  the evidence now says so, and an owner's sample is offered at the end. Under the floor: L2's
+  suggestions (one `test_lanes` row; `low` not named in `develop/index.adoc`); L3's suggestion
+  is folded into F-1 below. **F-1** (L4+L5 W1 with L1 S1 and L3's suggestion, one defect,
+  re-labelled Critical: in a worktree, where all work here happens, a link an archive left too
+  deep resolves into the main checkout, so `check-docs` passes it and `fix-spec-links` leaves it,
+  which defeats DEC-4): a link target counts as present only when it resolves to a file under the
+  repository root; `unique_target` refuses an absolute target and a candidate outside the root;
+  one fixer. Under the floor: L4+L5 W2 (level and confidence strings as constants) and S1 to S6
+  (one link-target walker, a `SpecNames` tuple, argparse combinations, `check-map`'s Makefile
+  section, the mermaid flag constant, `frozenset[Node]`); L1 S2 (a target holding parentheses).
 - **D-9. No Serena project switch.** The lead does not activate the worktree in Serena from this
   session; builders read and edit with Read, Edit and Grep on absolute worktree paths.

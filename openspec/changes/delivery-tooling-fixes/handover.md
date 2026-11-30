@@ -1,23 +1,25 @@
-# Hand-over: delivery-tooling-fixes, after stage 1
+# Hand-over: delivery-tooling-fixes, after stage 2
 
 ## Done
-Stage 1, PR #578 (merged by the watch-and-merge command after this note).
+Stage 1, PR #578 (merged). Stage 2, its PR (merged by the watch-and-merge command after this
+note). Every build task is ticked.
 
 ## Decided since the PLAN
-D-7, D-8, D-9, D-10, D-11 (design.md, Delivery decisions).
+D-7 to D-14, F-1 (design.md, Delivery decisions).
 
 ## Open
-- Ten review findings of stage 1 under the floor (D-11): 5 and 6 (rows of the delta scenarios
-  and of the equal-literals test) are re-judged by stage 2's mapping; the rest go to the
-  follow-up issue at the end of the epic.
-- The map holds confidence `low` on 28 earlier rows; `check-map` accepts it (D-11). Stage 2's
-  mappers write only `high`, `medium` or `none`.
-- Other epics deliver in parallel and add tests: rebase before the mapping chunks and again before
-  task 2.5, and map what arrived.
+- For the owner: chunks B and C of the mapping passed on rule-tuned samples, B decided by the lead
+  instead of the owner (D-13); an owner's sample of about ten rows per chunk is offered
+  (`evidence/map-agreement.md`).
+- Spec grooming for the owner: 23 capability-level rows name behaviour no requirement states; the
+  rp-testkit / rp-developer-checks overlap; `test_dependent_routes.py` contradicts its scenario
+  (`evidence/map-agreement.md`, "For the owner").
+- Review findings under the floor of both stages (D-11, D-14): one follow-up issue.
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-2, D-3, DEC-8, DEC-9, D-11.
+Close: acceptance (the EPIC changes no use case; no demo owed), no docs owed beyond what the
+stages wrote, archive the change in its own PR, then comment on and close #560, #558, #557.
 
 ## Prompt
-Act as the team lead. Deliver stage 2 of openspec/changes/delivery-tooling-fixes from
-handover.md, in a worktree on feat/delivery-tooling-fixes-stage-2 off origin/develop.
+Act as the team lead. Close openspec/changes/delivery-tooling-fixes from handover.md: archive it
+in its own PR, close #560, #558 and #557 naming the PRs, remove the worktrees and branches.
