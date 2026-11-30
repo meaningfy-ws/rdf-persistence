@@ -63,6 +63,18 @@ async def test_a_principal_or_tenant_that_cannot_be_read_is_refused(
         await kit.require_principal(named, principal, Action.READ)
 
 
+async def test_a_system_role_of_a_token_does_not_count_for_a_principal_named_by_trusted_code(
+    scene: Scene,
+) -> None:
+    kit = scene.service.kit
+    token = scene.headers("omar", "admin")["Authorization"]
+    tenant_id = scene.tenant_iri.rsplit("/", 1)[-1]
+    through_token = await kit.require(token, tenant_id, Action.READ)
+    assert through_token.global_roles == ["admin"], "the token reads the tenant by its system role"
+    with pytest.raises(NotFound):
+        await kit.require_principal(scene.tenant_iri, principal_of("omar"), Action.READ)
+
+
 def tenant_of(scene: Scene, which: str | None) -> str:
     if which == "application":
         return str(scene.service.kit.iris.application)
