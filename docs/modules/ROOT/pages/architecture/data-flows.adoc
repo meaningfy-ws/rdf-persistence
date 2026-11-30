@@ -271,7 +271,8 @@ tenants check only the token.
 A generic route answers only for an aggregate of its own class (or a class derived from it):
 `Aggregates.read`, `replace` and `remove` give 404, as for a missing aggregate, when the stored
 root has another type. So no route reaches a comment, whatever the IRI policy, and the route of
-one class does not answer for an aggregate of another.
+one class does not answer for an aggregate of another. An aggregate of a derived class is answered
+as that class, with its `type` and slots, and a listing of the class holds it and counts it.
 
 A consumer's own route calls the same gate through `kit.require(authorization, t, action)` or
 `kit.require_aggregate(...)`. Code that opens `kit.session(tenant, principal)` directly is not

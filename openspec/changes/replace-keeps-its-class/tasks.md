@@ -32,10 +32,10 @@ the previous one's merge.
 
 Order: 1.0 → 1.1 → 1.2 → (1.3 ∥ 1.4) → 1.5 → 1.6.
 
-- [ ] 1.0 Precondition (lead). `generic-write-contract` stage 2 is merged; branch
+- [x] 1.0 Precondition (lead). `generic-write-contract` stage 2 is merged; branch
   `feat/replace-keeps-its-class` off `develop`. Re-read F-2, F-9 (`design.md#context`) on the merged
   code. Accept: the names D-4, D-5 use exist, or the merged ones are a delivery decision (RISK-1).
-- [ ] 1.1 The toy class and the confirming tests of stages 1 and 2 (lead, own worktree;
+- [x] 1.1 The toy class and the confirming tests of stages 1 and 2 (lead, own worktree;
   [D-6](design.md#d-6), DEC-4). Files: `tests/fixtures/library/books.yaml`, what `make generate`
   writes, `tests/unit/api/test_subclass_under_parent_path.py` (new: T1, T2, T3, T6, T7). Run them
   before any production change; record each row's result in the PR; then mark each red row of T6
@@ -43,18 +43,18 @@ Order: 1.0 → 1.1 → 1.2 → (1.3 ∥ 1.4) → 1.5 → 1.6.
   `SpecialIssue` and `theme` only (RISK-2); the rows marked red in `design.md#tests` are red. **T7 r1
   red confirms #540**; green refutes it, said on #540, r1 kept as a guard. A row whose result
   differs from `design.md#tests` goes to the lead before stage 1 goes on.
-- [ ] 1.2 `stored_class`, `served_class` (services; [D-1](design.md#d-1)). Files:
+- [x] 1.2 `stored_class`, `served_class` (services; [D-1](design.md#d-1)). Files:
   `rdf_persistence/api/services/documents.py`, `tests/unit/api/test_documents.py`. Test first: T4.
-- [ ] 1.3 Rendering (entrypoints; [D-2](design.md#d-2)), after 1.2. Files:
+- [x] 1.3 Rendering (entrypoints; [D-2](design.md#d-2)), after 1.2. Files:
   `rdf_persistence/api/entrypoints/{responses,router}.py`. Accept: T1, T3 green.
-- [ ] 1.4 Listing membership (lead, own worktree; [D-3](design.md#d-3)), in parallel with 1.3.
+- [x] 1.4 Listing membership (lead, own worktree; [D-3](design.md#d-3)), in parallel with 1.3.
   Files: `rdf_persistence/model/technical/persistence/rp_persistence_services.yaml`, what
   `make generate` writes, `rdf_persistence/persistence/services/listing.py`,
   `tests/unit/persistence/test_listing_query.py`, `tests/integration/api/test_listing.py` (T5).
   Accept: T2 green after 1.3; T5 green (`make test-containers`).
-- [ ] 1.5 Docs, CHANGELOG, map for stage 1 ([D-10](design.md#d-10): the reads; D-11). Accept:
+- [x] 1.5 Docs, CHANGELOG, map for stage 1 ([D-10](design.md#d-10): the reads; D-11). Accept:
   `make check-docs`.
-- [ ] 1.6 Lead: `make check-all`, `make test-containers`; review, MEDIUM: the review set
+- [x] 1.6 Lead: `make check-all`, `make test-containers`; review, MEDIUM: the review set
   `develop/agents.adoc` gives MEDIUM; the fix pass; `openspec validate replace-keeps-its-class
   --strict`; PR 1 into `develop`.
 
@@ -104,7 +104,7 @@ Order: 3.1 → (3.2 → 3.3) ∥ 3.4 → 3.5 → 3.6.
 ## Roadmap
 
 - [x] owner decides DEC-1 to DEC-10 · [x] owner confirms 0.2 · [ ] stage 2 of
-  `generic-write-contract` merged · [ ] stage 1 (1.0 – 1.6, PR 1) · [ ] stage 2 (2.1 – 2.4, PR 2) ·
+  `generic-write-contract` merged (D-12) · [x] stage 1 (1.0 – 1.6, PR 1) · [ ] stage 2 (2.1 – 2.4, PR 2) ·
   [ ] stage 3 (3.1 – 3.6, PR 3) · [ ] the issue todos below
 
 ## Open issues
@@ -115,7 +115,10 @@ Each is a todo: what is to be done, and why.
   write may name the route's class or one of its subclasses" holds for a create only after stage 2
   here (P-2), and never for a replace, which keeps the stored class (DEC-3). Why: that delta is to be
   archived into `rp-service-api`; as written it would state what the code refuses.
-- [ ] **#540**: when PR 1 opens, comment with T7 r1's result from task 1.1 and DEC-2, DEC-3; let
+- [ ] **One family helper** (D-15, S1-W7): lift the family derivation of `Documents`, `Listings`
+  and `reference_collections.py` into one schema-layer function. Why: three copies can disagree,
+  and a member listed by one would answer 404 through another. Edits an `rp-manifest` input.
+- [x] **#540**: when PR 1 opens, comment with T7 r1's result from task 1.1 and DEC-2, DEC-3; let
   PR 2 close it. Why: the issue asked for the test that decides it.
 
 ## Verification

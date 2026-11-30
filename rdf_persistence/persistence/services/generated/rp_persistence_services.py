@@ -91,6 +91,7 @@ class Condition(ConfiguredBaseModel):
 class ListPlan(ConfiguredBaseModel):
     "A listing resolved against the slots of the listed type: the class, the typed conditions, the predicate to order by (none orders by IRI), the page, and the graphs of the aggregates the caller may not read."
     target: str = _Field(default=..., title="Plan class", description="The IRI of the class of the aggregates listed.")
+    targets: _Optional[list[str]] = _Field(default=None, title="Plan family", description="The IRIs of the listed class and its descendants, sorted; an aggregate typed as any of them is listed. None lists the plan class\u0027s aggregates only.")
     conditions: _Optional[list[Condition]] = _Field(default=None, title="Conditions", description="The conditions of a listing; all of them must hold.")
     sort_by: _Optional[str] = _Field(default=None, title="Plan sort", description="The IRI of the predicate a listing is ordered by; absent, it is ordered by IRI.")
     descending: _Optional[bool] = _Field(default=False, title="Descending", description="Whether the order is reversed.")

@@ -225,6 +225,31 @@ async def test_a_value_in_another_graph_does_not_make_an_aggregate_match(
     assert [book["label"] for book in real["items"]] == ["Dune"], "the real label still matches"
 
 
+async def test_the_magazines_listing_holds_a_special_issue_against_fuseki(
+    toy, client, store, prefix
+) -> None:
+    """D-3: a root typed only with a subclass without a path is listed, and counted, under its parent's route."""
+    made = await client.post("/libraries", json=TENANT_BODY, headers=toy.bearer("ada"))
+    path = f"{made.headers['location']}/magazines"
+    for label in ("Wired", "Spring issue"):
+        created = await client.post(path, json={"label": label}, headers=toy.bearer("ada"))
+        assert created.status_code == 201, created.text
+    database = next(n for n in await store.list_datasets() if n.startswith(prefix))
+    library = "https://example.org/ns/library#"
+    await store.update(
+        database,
+        f"DELETE {{ GRAPH ?g {{ ?m a <{library}Magazine> }} }} "
+        f"INSERT {{ GRAPH ?g {{ ?m a <{library}SpecialIssue> }} }} "
+        f"WHERE {{ GRAPH ?g {{ ?m a <{library}Magazine> ; "
+        f'<http://www.w3.org/2004/02/skos/core#prefLabel> "Spring issue" }} }}',
+    )
+    page = (await client.get(path, headers=toy.bearer("ada"))).json()
+    assert sorted(item["label"] for item in page["items"]) == ["Spring issue", "Wired"], (
+        "the magazine typed only SpecialIssue is listed beside the plain one"
+    )
+    assert page["total"] == 2, "and the total counts it"
+
+
 async def test_an_injection_through_a_reference_filter_is_a_bad_query(toy, client) -> None:
     mine = await library_of(toy, client, "ada", ["Dune"])
     response = await client.get(

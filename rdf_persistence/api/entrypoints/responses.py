@@ -5,6 +5,7 @@ from http import HTTPStatus
 from fastapi import Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import BaseModel
+from rdflib import RDF, URIRef
 
 from rdf_persistence.api.entrypoints.negotiation import ETAG, LINK, LOCATION, VARY, etag_of
 from rdf_persistence.api.services.documents import Documents
@@ -44,6 +45,7 @@ async def document_response(
     context_url: str,
     documents: Documents,
     read: Stored,
+    root: URIRef,
     cls: ClassDefinition,
     media_type: str,
     *,
@@ -61,7 +63,8 @@ async def document_response(
         headers[LINK] = _context_link(context_url)
     if location is not None:
         headers[LOCATION] = location
-    body = await documents.render(stored, graph, cls, media_type)
+    served = documents.stored_class(cls, map(str, stored.objects(root, RDF.type)))
+    body = await documents.render(stored, graph, served, media_type)
     return Response(body, status_code=status, media_type=media_type, headers=headers)
 
 

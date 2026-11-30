@@ -99,7 +99,8 @@ from .books import (
     Magazine,
     Note,
     Pamphlet,
-    Shelf
+    Shelf,
+    SpecialIssue
 )
 from .books_activities import (
     ApproveBook,

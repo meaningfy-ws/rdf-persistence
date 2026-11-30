@@ -15,6 +15,7 @@ from rdf_persistence.api.services.documents import Documents, dataset_of
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     NotAcceptable,
+    NotFound,
     PayloadTooLarge,
     StoredDataInvalid,
 )
@@ -1088,6 +1089,7 @@ def test_the_context_of_a_type_derived_from_double_has_no_datatype_tag(shared) -
 SHELF_TYPE = URIRef("https://example.org/ns/library#Shelf")
 MAGAZINE_TYPE = URIRef("https://example.org/ns/library#Magazine")
 PAMPHLET_TYPE = URIRef("https://example.org/ns/library#Pamphlet")
+SPECIAL_ISSUE_TYPE = URIRef("https://example.org/ns/library#SpecialIssue")
 UNSERVED_TYPE = URIRef("https://example.org/ns/library#Nothing")
 
 
@@ -1110,10 +1112,44 @@ def nested_documents() -> Documents:
         pytest.param([MAGAZINE_TYPE, PAMPHLET_TYPE], "Pamphlet", id="descendant-last"),
         pytest.param([SHELF_TYPE, BOOK_TYPE], "Book", id="unrelated-the-first-by-name"),
         pytest.param([BOOK_TYPE, SHELF_TYPE], "Book", id="unrelated-in-either-order"),
+        pytest.param([SPECIAL_ISSUE_TYPE], "Magazine", id="a-pathless-subclass-gives-its-root"),
+        pytest.param(
+            [SPECIAL_ISSUE_TYPE, MAGAZINE_TYPE], "Magazine", id="a-pathless-subclass-and-its-root"
+        ),
     ],
 )
 def test_served_class_is_the_most_specific_served_type(nested_documents, types, expected) -> None:
     assert nested_documents.served_class(types).name == expected, "the same on every read"
+
+
+@pytest.mark.parametrize(
+    ("types", "expected"),
+    [
+        pytest.param([MAGAZINE_TYPE], "Magazine", id="only-the-class"),
+        pytest.param(
+            [MAGAZINE_TYPE, SPECIAL_ISSUE_TYPE], "SpecialIssue", id="class-and-descendant"
+        ),
+        pytest.param([SPECIAL_ISSUE_TYPE, MAGAZINE_TYPE], "SpecialIssue", id="descendant-first"),
+        pytest.param([SPECIAL_ISSUE_TYPE], "SpecialIssue", id="descendant-only"),
+        pytest.param(
+            [SPECIAL_ISSUE_TYPE, PAMPHLET_TYPE], "Pamphlet", id="unrelated-leaves-the-first-by-name"
+        ),
+        pytest.param(
+            [PAMPHLET_TYPE, SPECIAL_ISSUE_TYPE], "Pamphlet", id="unrelated-leaves-in-either-order"
+        ),
+        pytest.param([BOOK_TYPE, UNSERVED_TYPE], None, id="no-type-of-the-family"),
+        pytest.param([], None, id="no-types"),
+    ],
+)
+def test_stored_class_is_the_most_specific_class_of_the_family_among_the_types(
+    nested_documents, types, expected
+) -> None:
+    magazine = nested_documents.aggregates["magazines"]
+    if expected is None:
+        with pytest.raises(NotFound):
+            nested_documents.stored_class(magazine, types)
+        return
+    assert nested_documents.stored_class(magazine, types).name == expected, "the same on every read"
 
 
 @pytest.mark.parametrize(

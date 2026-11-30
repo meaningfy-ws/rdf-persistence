@@ -83,6 +83,11 @@
          "@type": "@id",
          "@id": "planClass"
       },
+      "targets": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "planFamily"
+      },
       "sort_by": {
          "@type": "@id",
          "@id": "planSort"

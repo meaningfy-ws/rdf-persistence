@@ -192,6 +192,14 @@
           "format": "uri",
           "type": "string"
         },
+        "targets": {
+          "description": "The IRIs of the listed class and its descendants, sorted; an aggregate typed as any of them is listed. None lists the plan class's aggregates only.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
         "type": {
           "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
           "type": "string"

@@ -127,6 +127,7 @@ classes:
     class_uri: rp:ListPlan
     slots:
       - plan_class
+      - plan_family
       - conditions
       - plan_sort
       - descending
@@ -277,6 +278,15 @@ slots:
     slot_uri: rp:planClass
     alias: target
     range: uri
+  plan_family:
+    title: Plan family
+    description: >-
+      The IRIs of the listed class and its descendants, sorted; an aggregate typed as any of them is
+      listed. None lists the plan class's aggregates only.
+    slot_uri: rp:planFamily
+    alias: targets
+    range: uri
+    multivalued: true
   conditions:
     title: Conditions
     description: The conditions of a listing; all of them must hold.

@@ -18,7 +18,7 @@ from http import HTTPMethod, HTTPStatus
 from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import BaseModel
-from rdflib import Graph, URIRef
+from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
@@ -190,6 +190,7 @@ class DocumentApi:
     def _response(
         self,
         read: Stored,
+        iri: str,
         media_type: str,
         *,
         status: HTTPStatus = HTTPStatus.OK,
@@ -199,6 +200,7 @@ class DocumentApi:
             self._kit.context_url,
             self._kit.documents,
             read,
+            URIRef(iri),
             self._cls,
             media_type,
             status=status,
@@ -213,7 +215,7 @@ class DocumentApi:
         read = await self._kit.aggregates.read(
             access.tenant, Principal(id=caller.principal), iri, self._cls
         )
-        response = await self._response(read, media_type)
+        response = await self._response(read, iri, media_type)
         actions = self._kit.rules.allowed_actions(caller, access, iri)
         response.headers[ALLOWED_ACTIONS] = allowed_actions_value(actions)
         response.headers[HELD_ROLES] = held_roles_value(self._kit.rules.roles(caller, access, iri))
@@ -266,7 +268,9 @@ class DocumentApi:
                     graph, member_graph, _ = await session.get_graph(member.head_iri)
                 except NotFound:  # deleted since the heads were read
                     continue
-                item_cls = documents.served_class(member.head_types)
+                item_cls = documents.stored_class(
+                    documents.served_class(member.head_types), member.head_types
+                )
                 items.append(
                     json.loads(await documents.render(graph, member_graph, item_cls, media_type))
                 )
@@ -318,7 +322,9 @@ class DocumentApi:
             raise NotFound(f"no {self._cls.name} {iri}")
 
     async def _item(self, root: URIRef, graph: Graph, media_type: str) -> object:
-        body = await self._kit.documents.render(graph, graph_iri(root), self._cls, media_type)
+        documents = self._kit.documents
+        served = documents.stored_class(self._cls, map(str, graph.objects(root, RDF.type)))
+        body = await documents.render(graph, graph_iri(root), served, media_type)
         return json.loads(body)
 
     async def _body(self, request: Request) -> tuple[bytes, str]:
@@ -342,7 +348,9 @@ class DocumentApi:
             may_read=self._kit.readable_by(caller, access),
         )
         location = f"{request.url.path.rstrip('/')}/{_last_segment(iri)}"
-        return await self._response(read, media_type, status=HTTPStatus.CREATED, location=location)
+        return await self._response(
+            read, iri, media_type, status=HTTPStatus.CREATED, location=location
+        )
 
     def _version_of(
         self, tenant: str, principal: Principal, iri: str
@@ -376,7 +384,7 @@ class DocumentApi:
             represented_as=media_type,
             may_read=self._kit.readable_by(caller, access),
         )
-        return await self._response(read, media_type)
+        return await self._response(read, iri, media_type)
 
     async def remove(
         self, request: Request, caller: VerifiedCaller, checked: Authorised

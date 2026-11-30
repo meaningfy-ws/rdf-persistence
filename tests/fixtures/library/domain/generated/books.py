@@ -145,6 +145,18 @@ class Magazine(LendingItem, Tracked, Described):
     contributor: _Optional[list[str]] = _Field(default=None, title="Contributor", description="A principal that committed a later version of the graph.")
 
 
+class SpecialIssue(Magazine):
+    "A magazine issue on one theme; a subclass with no path of its own, so its parent\u0027s route serves it."
+    theme: _Optional[str] = _Field(default=None, title="Theme", description="The theme of a special issue.")
+    id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
+    label: str = _Field(default=..., title="Label", description="The preferred label of the object.")
+    description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")
+    created: _Optional[datetime ] = _Field(default=None, title="Created", description="The time the graph was first committed.")
+    modified: _Optional[datetime ] = _Field(default=None, title="Modified", description="The time the graph was last committed.")
+    creator: _Optional[str] = _Field(default=None, title="Creator", description="The principal that first committed the graph.")
+    contributor: _Optional[list[str]] = _Field(default=None, title="Contributor", description="A principal that committed a later version of the graph.")
+
+
 class Pamphlet(LendingItem, Tracked, Described):
     "A pamphlet the library lends; a concrete kind of item."
     id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
@@ -196,6 +208,7 @@ Display.model_rebuild()
 Author.model_rebuild()
 LendingItem.model_rebuild()
 Magazine.model_rebuild()
+SpecialIssue.model_rebuild()
 Pamphlet.model_rebuild()
 Loan.model_rebuild()
 Chapter.model_rebuild()

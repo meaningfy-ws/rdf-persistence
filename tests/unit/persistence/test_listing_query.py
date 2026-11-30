@@ -7,7 +7,7 @@ from uuid import UUID
 
 import pytest
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDFS, BNode, Literal, URIRef
+from rdflib import RDF, RDFS, BNode, Literal, URIRef
 from rdflib.plugins.sparql import prepareQuery
 
 from rdf_persistence import new_part
@@ -36,7 +36,14 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import iri_types
 from rdf_persistence.testkit.fakes import FAKE_DATABASE, FAKE_PRINCIPAL, FAKE_TENANT, FakeStore
-from tests.fixtures.library.domain.generated.books import Author, Book, Chapter, Display, Genre
+from tests.fixtures.library.domain.generated.books import (
+    Author,
+    Book,
+    Chapter,
+    Display,
+    Genre,
+    SpecialIssue,
+)
 from tests.fixtures.library.domain.generated.scans import Scan
 from tests.toy import TOY_SCHEMA, dune, toy_mapper
 
@@ -274,6 +281,64 @@ async def test_another_type_in_the_same_tenant_is_not_listed(shelf, view, policy
     assert (await listed(shelf, view, policy))[1] == 5, "the total counts only the listed type"
 
 
+@pytest.mark.parametrize(
+    ("listed_class", "listed"),
+    [("Magazine", True), ("SpecialIssue", True), ("Pamphlet", False)],
+    ids=["parent-lists-its-subclass", "subclass-lists-itself", "sibling-does-not"],
+)
+async def test_a_listing_holds_the_aggregates_of_the_class_and_of_its_subclasses(
+    listed_class, listed, view, policy
+):
+    """D-3: a root typed only with a subclass is listed under the class and its ancestors, not beside it."""
+    session = await session_of(policy)
+    iri = policy.aggregate_iri("magazine", "magazines", 1)
+    await session.add_graph(
+        iri, toy_mapper().to_triples(SpecialIssue(id=iri, label="Dune weekly", theme="sand"))
+    )
+    plan = Listings(view).plan(view.get_class(listed_class), list_request([]))
+    answer = await session.page(plan)
+    assert (URIRef(iri) in {root for root, _ in items_of(answer, plan)}) is listed, (
+        f"the special issue is listed under {listed_class}: {listed}"
+    )
+    assert total_of(answer, plan) == int(listed), "the total counts the same aggregates"
+
+
+async def test_a_root_typed_as_two_classes_of_the_family_takes_one_slot_of_a_page(view, policy):
+    """D-19: a root typed as the class and its subclass is one aggregate, so a page holds N and none is lost."""
+    session = await session_of(policy)
+    magazine = view.get_uri(view.get_class("Magazine"), expand=True)
+    iris = [policy.aggregate_iri("magazine", "magazines", n) for n in (1, 2, 3)]
+    for iri in iris:
+        triples = list(
+            toy_mapper().to_triples(SpecialIssue(id=iri, label="Dune weekly", theme="sand"))
+        )
+        # The first root is typed with both classes of the listed family.
+        extra = [(URIRef(iri), RDF.type, URIRef(magazine))] if iri == iris[0] else []
+        await session.add_graph(iri, [*triples, *extra])
+    seen: list[URIRef] = []
+    for offset, expected in (("0", 2), ("2", 1)):
+        plan = Listings(view).plan(
+            view.get_class("Magazine"), list_request([("limit", "2"), ("offset", offset)])
+        )
+        answer = await session.page(plan)
+        page = [root for root, _ in items_of(answer, plan)]
+        assert len(page) == expected, f"the page at offset {offset} holds {expected} aggregates"
+        assert total_of(answer, plan) == 3, "the total counts the three aggregates"
+        seen += page
+    assert sorted(seen) == sorted(URIRef(iri) for iri in iris), "no aggregate is lost between pages"
+
+
+def test_the_plan_names_the_family_of_the_class_sorted_and_a_leaf_class_only_itself(view):
+    listings = Listings(view)
+    family = listings.plan(view.get_class("Magazine"), list_request([])).targets
+    iris = [str(view.get_uri(view.get_class(c), expand=True)) for c in ("Magazine", "SpecialIssue")]
+    assert family == sorted(iris), "the class and its subclass, sorted"
+    leaf = listings.plan(view.get_class("Book"), list_request([])).targets
+    assert leaf == ["http://purl.org/ontology/bibo/Book"], (
+        "a class with no subclass is its own family"
+    )
+
+
 async def test_the_triples_of_a_page_are_split_by_aggregate_with_their_parts(shelf, view, policy):
     iri = policy.book_iri(7)
     zorro = dune(iri, chapters=1).model_copy(update={"label": "Zorro"})
@@ -381,7 +446,7 @@ _BEFORE_MATCHING = (
     "<https://meaningfy.ws/ns/rdf-persistence#kind> "
     "<https://meaningfy.ws/ns/rdf-persistence#Aggregate> ; "
     "<https://meaningfy.ws/ns/rdf-persistence#ownedBy> ?root }\n"
-    "  GRAPH ?graph { ?root a <http://purl.org/ontology/bibo/Book> . "
+    "  GRAPH ?graph { ?root a ?type . VALUES ?type { <http://purl.org/ontology/bibo/Book> } "
     f"{BEFORE_EQUAL} {BEFORE_CONTAINS} {BEFORE_ABSENT} }}\n"
     "  FILTER (?graph NOT IN (<https://example.org/t/a/graph>, <https://example.org/t/b/graph>))\n"
 )
@@ -390,7 +455,7 @@ BEFORE_QUERY_WITH_HIDDEN = (
     "<http://purl.org/ontology/bibo/Book> <https://meaningfy.ws/ns/rdf-persistence#total> ?total } "
     "WHERE {\n  { SELECT (COUNT(DISTINCT ?root) AS ?total) WHERE { "
     + _BEFORE_MATCHING
-    + " } }\n  UNION\n  { { SELECT ?root ?graph WHERE { "
+    + " } }\n  UNION\n  { { SELECT DISTINCT ?root ?graph WHERE { "
     + _BEFORE_MATCHING
     + " } ORDER BY ASC(?root) LIMIT 50 OFFSET 0 } GRAPH ?graph { ?s ?p ?o } }\n}\n"
 )

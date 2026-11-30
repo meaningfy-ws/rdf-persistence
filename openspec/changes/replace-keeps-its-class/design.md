@@ -158,6 +158,60 @@ subclasses as themselves; a replace keeps the stored class; filters and sort tak
 **No `.feature` file**: each spec scenario is a row of a route or generator test, mapped in
 `tests/audit/scenario-map.csv`.
 
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), shown to the owner at the end.
+
+- **D-12** (task 1.0, RISK-1) `generic-write-contract` merged and archived; re-read on `develop` at
+  `401c4964c`: `Aggregates.replace`, `_plan`, `_transformed`, `_triples`, `Documents.framed_body`,
+  `served_class`, `family`, `serves`, `_typed`, `_type_of` hold as cited. `_settled` is now
+  `Documents._settle` (l.548); D-4 reads it so. No brief changes otherwise.
+- **D-13** Serena is rooted at the main checkout and is not switched in this session: builders read
+  and edit with absolute worktree paths only (`develop/agents.adoc#serena-worktree`).
+- **D-14** (task 1.1, RISK-2) Regenerating the toy with `SpecialIssue` makes `Magazine.frame.jsonld`
+  match `["Magazine", "SpecialIssue"]` (the frame generator already lists descendants) and relabels
+  the blank nodes of `shapes.ttl`; every other generated change is an addition. Accepted: no
+  generator change; P-3's `{}` read is re-checked by T1 on this frame.
+- **D-15** (task 1.4) `Listings` sits in the persistence layer and cannot call `Documents.family`
+  (api). It derives the family from its `SchemaView` in one line,
+  `sorted(view.get_uri(c, expand=True) for c in view.class_descendants(cls.name))`, as
+  `reference_collections.py` already does. A shared schema-layer helper would edit
+  `schema_structure.py`, an `rp-manifest` input, mid-stage: left as a follow-up.
+- **D-16** (tasks 1.1, 1.3) T1 and T3 were green before D-2: the regenerated `Magazine` frame
+  (D-14) already frames a `SpecialIssue` root with its own `type` and slots, and the widened
+  `served_class` (D-1) finds the member's root. D-2 is kept as planned (the subclass's own frame
+  carries directives its parent's lacks, and stage 2's create and replace answers go through it),
+  with no red row of its own. D-2's root is the route's IRI, passed to `document_response`, not
+  `root_of_graph(graph_iri)`: a tenant's root is stored in the meta graph.
+- **D-17** (review set, P-0005, `develop/agents.adoc#challenge`) Each stage gets one review pass of
+  lenses L2 and L3 together, in place of MEDIUM's two grouped runs; the full review (L1, L2, L3 as
+  separate passes, L4 with L5) runs once, after stage 3.
+- **D-18** (stage 1 impact, AGENTS.md: HIGH or CRITICAL goes to the developer) GitNexus rates
+  `document_response` CRITICAL upstream: one direct caller (`DocumentApi._response`), but every
+  read, create and replace route of every class and the tenant root reach it. It is D-2's planned
+  change; the full unit lane (10264 passed) and the container lane (398 passed) cover those routes.
+  Proceeding under the owner's merge grant; reported to the owner in the stage note and the final
+  report.
+- **D-19** (stage 1 review, finding S1-W3, re-labelled Critical: this stage introduced it and it
+  drops aggregates from a page silently) `?root a ?type . VALUES ?type { … }` yields one row per
+  matching type, and the IRI-ordered page selects `?root ?graph` without `DISTINCT`: a root typed
+  as two classes of the family fills two rows of `LIMIT`, so a page is short and an aggregate falls
+  between pages while `total` counts it. Fix: `SELECT DISTINCT` in that page query, and a
+  `test_listing_query` row for a root with two family types.
+
+### Stage 1 findings under the floor
+
+- S1-W1 no green `make check-all` on the head: the T3 run after the fix pass is that run.
+- S1-W2 `http-api.adoc` says a read goes back unchanged, which a subclass's read cannot until
+  stage 2: stage 2 (task 2.3) makes it true; no interim text.
+- S1-W4 scenario-map rows of stage-2 scenarios point at `xfail` tests: they pass in stage 2.
+- S1-W5 the listing golden of `test_term_models` was edited by hand (no make target writes it):
+  the edit equals `rendered()` (checked); a refresh target is a follow-up.
+- S1-W6 three entrypoint sites choose the rendered class: stage 2 reuses them; one `Documents`
+  method is a follow-up.
+- S1-W7 the family is derived in three places (D-15): a todo in `tasks.md` *Open issues*.
+- S1-S8 two T1 tests could be one: kept, each asserts one representation.
+
 ## Algorithm / approach
 
 Worked example 1 (stages 1, 2). Tenant T stores `m1` at `T/magazines/m1`, typed `SpecialIssue`,

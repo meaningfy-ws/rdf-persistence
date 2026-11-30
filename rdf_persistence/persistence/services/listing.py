@@ -31,6 +31,7 @@ from rdf_persistence.core.domain.sparql import (
     match_patterns,
     no_value_patterns,
     order_by,
+    term,
     term_list,
 )
 from rdf_persistence.iris.domain.layout import GRAPH_SUFFIX, root_of_graph
@@ -75,12 +76,14 @@ _DIGITS = re.compile(r"[0-9]+")
 # not hidden from the caller. Used by the count and by the page, which differ in what they select.
 _MATCHING = """
   GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
-  GRAPH ?graph { ?root a $target . $patterns }
+  GRAPH ?graph { ?root a ?type . VALUES ?type { $targets } $patterns }
   FILTER (?graph NOT IN ($hidden))
 """
 _COUNT = "SELECT (COUNT(DISTINCT ?root) AS ?total) WHERE { " + _MATCHING + " }"
 _PAGE_BY_IRI = (
-    "SELECT ?root ?graph WHERE { " + _MATCHING + " } ORDER BY $order LIMIT $limit OFFSET $offset"
+    "SELECT DISTINCT ?root ?graph WHERE { "
+    + _MATCHING
+    + " } ORDER BY $order LIMIT $limit OFFSET $offset"
 )
 # A slot may hold several values: an aggregate sorts by the smallest of them.
 _PAGE_BY_SLOT = (
@@ -454,6 +457,13 @@ class Listings:
             return None, descending
         return self._predicate(self._slot(cls, name)), descending
 
+    def _family(self, cls: ClassDefinition) -> list[str]:
+        """The IRIs of ``cls`` and of the classes derived from it, sorted: the types a listed root may carry (D-3)."""
+        return sorted(
+            self._view.get_uri(self._view.get_class(name), expand=True)
+            for name in self._view.class_descendants(cls.name)
+        )
+
     def plan(
         self,
         cls: ClassDefinition,
@@ -477,6 +487,7 @@ class Listings:
         sort, descending = self._sort(cls, request.sort)
         return ListPlan(
             target=self._view.get_uri(cls, expand=True),
+            targets=self._family(cls),
             conditions=conditions or None,
             sort_by=str(sort) if sort else None,
             descending=descending,
@@ -502,7 +513,8 @@ def listing_query(registry: URIRef, plan: ListPlan) -> str:
         offset=count(plan.offset),
         sort=URIRef(plan.sort_by) if plan.sort_by is not None else None,
     )
-    return fill_terms(_LISTING % (_COUNT, page), terms)
+    targets = join(term(URIRef(iri)) for iri in plan.targets or [plan.target])
+    return fill_terms(_LISTING % (_COUNT, page), terms, targets=targets)
 
 
 def total_of(answer: Graph, plan: ListPlan) -> int:
