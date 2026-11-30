@@ -14,6 +14,8 @@ import pytest
 from rdflib import RDF, Graph, Literal, URIRef
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import MemberPage
+from rdf_persistence.api.services.aggregates import Aggregates
+from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON_LD, TURTLE
 from rdf_persistence.testkit import assert_isomorphic
 from tests.scene import Scene
@@ -21,7 +23,6 @@ from tests.toy_service import assert_problem, body_of, nesting_shelf
 
 LABELLED = {"label": "Spring", "description": "Described."}
 STORED = {"label": "Winter", "description": "Described.", "theme": "snow"}
-STAGE_2 = pytest.mark.xfail(strict=True, reason="stage 2")
 
 
 @dataclass
@@ -182,12 +183,8 @@ async def test_a_shelf_naming_the_subclass_lists_it_as_itself(issue: Issue) -> N
 @pytest.mark.parametrize(
     ("media_type", "type_", "status", "kind"),
     [
-        pytest.param(
-            "json", "SpecialIssue", 201, "SpecialIssue", marks=STAGE_2, id="json-subclass"
-        ),
-        pytest.param(
-            "json-ld", "SpecialIssue", 201, "SpecialIssue", marks=STAGE_2, id="json-ld-subclass"
-        ),
+        pytest.param("json", "SpecialIssue", 201, "SpecialIssue", id="json-subclass"),
+        pytest.param("json-ld", "SpecialIssue", 201, "SpecialIssue", id="json-ld-subclass"),
         pytest.param("json", None, 201, "Magazine", id="no-type-is-the-route-class"),
         pytest.param("json", "Book", 422, None, id="an-unrelated-class"),
     ],
@@ -215,7 +212,6 @@ async def test_a_create_through_the_magazines_path(
     assert read.json().get("type") == kind, "and it reads back as that class at its Location"
 
 
-@STAGE_2
 async def test_a_batch_creates_a_subclass_through_the_magazines_path(scene: Scene) -> None:
     operation = {
         "method": "POST",
@@ -242,21 +238,12 @@ async def test_a_batch_creates_a_subclass_through_the_magazines_path(scene: Scen
 @pytest.mark.parametrize(
     ("extra", "status", "kept_theme", "kept_label"),
     [
-        pytest.param({}, 200, None, "Spring", marks=STAGE_2, id="r1-no-type"),
+        pytest.param({}, 200, None, "Spring", id="r1-no-type"),
+        pytest.param({"theme": "rain"}, 200, "rain", "Spring", id="r2-theme-no-type"),
         pytest.param(
-            {"theme": "rain"}, 200, "rain", "Spring", marks=STAGE_2, id="r2-theme-no-type"
+            {"type": "SpecialIssue", "theme": "rain"}, 200, "rain", "Spring", id="r3-own-type"
         ),
-        pytest.param(
-            {"type": "SpecialIssue", "theme": "rain"},
-            200,
-            "rain",
-            "Spring",
-            marks=STAGE_2,
-            id="r3-own-type",
-        ),
-        pytest.param(
-            {"type": "Magazine"}, 422, "snow", "Winter", marks=STAGE_2, id="r4-type-of-the-parent"
-        ),
+        pytest.param({"type": "Magazine"}, 422, "snow", "Winter", id="r4-type-of-the-parent"),
     ],
 )
 async def test_a_replace_keeps_the_class_of_the_subclass(
@@ -283,8 +270,8 @@ async def test_a_replace_of_a_plain_magazine_is_as_before(
 @pytest.mark.parametrize(
     ("extra", "status"),
     [
-        pytest.param({}, 200, marks=STAGE_2, id="r1-no-type"),
-        pytest.param({"type": "Magazine"}, 422, marks=STAGE_2, id="r4-type-of-the-parent"),
+        pytest.param({}, 200, id="r1-no-type"),
+        pytest.param({"type": "Magazine"}, 422, id="r4-type-of-the-parent"),
     ],
 )
 async def test_a_batch_replace_keeps_the_class_of_the_subclass(
@@ -293,3 +280,37 @@ async def test_a_batch_replace_keeps_the_class_of_the_subclass(
     response = await issue.batch(issue.operation({**LABELLED, **extra}))
     assert response.status_code == status, response.text
     assert (await describe(issue))[0] == "SpecialIssue", "the aggregate is still a special issue"
+
+
+# -- T8: the class a replace reads its body as (design D-5) --
+
+
+class CountingTenancy:
+    """The real tenancy, counting the sessions it opens."""
+
+    def __init__(self, tenancy: Any) -> None:
+        self._tenancy = tenancy
+        self.opened = 0
+
+    def tenant_session(self, *args: Any, **kwargs: Any) -> Any:
+        self.opened += 1
+        return self._tenancy.tenant_session(*args, **kwargs)
+
+
+@pytest.mark.parametrize(
+    ("route", "opened", "read_as"),
+    [("books", 0, "Book"), ("magazines", 1, "SpecialIssue")],
+    ids=["no-descendant-no-session", "descendant-reads-the-stored-class"],
+)
+async def test_the_class_a_replace_is_read_as_opens_a_session_only_for_a_family(
+    issue: Issue, route: str, opened: int, read_as: str
+) -> None:
+    kit = issue.scene.service.kit
+    tenancy = CountingTenancy(kit.tenancy)
+    aggregates = Aggregates(kit.documents, tenancy, kit.iris)  # type: ignore[arg-type]
+    cls = kit.documents.aggregates[route]
+    kind = await aggregates._replace_class(
+        issue.scene.tenant_iri, Principal(id="ada"), cls, issue.iri, None
+    )
+    assert tenancy.opened == opened, "sessions opened"
+    assert kind.name == read_as, "the class the body is read as"

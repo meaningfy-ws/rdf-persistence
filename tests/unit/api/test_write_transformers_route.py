@@ -21,10 +21,12 @@ from tests.toy_service import (
     ToyService,
     principal_of,
 )
+from tests.unit.api.test_subclass_under_parent_path import store
 from tests.unit.api.write_transformer_scene import (
     ISBN,
     NO_LABEL,
     label_from_author,
+    scene_keyed,
     scene_with,
 )
 
@@ -344,3 +346,39 @@ async def test_a_json_ld_body_to_a_class_without_a_transformer_is_stored_as_befo
         )
         assert response.status_code == 201, response.text
         assert seen.calls == [], "no transformer applies to a shelf"
+
+
+# -- a subclass created through its parent's route (replace-keeps-its-class T9) --
+
+
+@pytest.mark.parametrize("media_type", ["json", "json-ld"])
+async def test_a_transformer_on_the_parent_sees_the_subclass_slots_of_a_create(
+    media_type: str,
+) -> None:
+    seen = Recorded(derive)
+    async with scene_keyed({"Magazine": [seen]}) as (scene, _):
+        body = {"type": "SpecialIssue", "label": "Spring", "description": "D.", "theme": "rain"}
+        if media_type == "json-ld":
+            sent = {
+                "content": json.dumps({"@context": scene.service.kit.documents.context, **body}),
+                "headers": scene.headers("ada", **{"Content-Type": JSON_LD}),
+            }
+        else:
+            sent = {"json": body, "headers": scene.headers("ada")}
+        response = await scene.http.post(f"{scene.tenant}/magazines", **sent)
+        assert response.status_code == 201, response.text
+        assert seen.calls[-1][1].get("theme") == "rain", "the transformer sees the subclass's slot"
+        assert response.json()["type"] == "SpecialIssue", "stored and answered as the subclass"
+
+
+async def test_a_transformer_on_the_parent_sees_the_stored_subclass_of_a_replace() -> None:
+    seen = Recorded(derive)
+    async with scene_keyed({"Magazine": [seen]}) as (scene, _):
+        stored = await store(scene, "SpecialIssue", {"label": "Winter", "theme": "snow"})
+        response = await stored.put({"label": "Spring"})  # no type: the stored class (T7 r1)
+        assert response.status_code == 200, response.text
+        assert len(seen.calls) == 1, "the transformer of the parent ran once"
+        old, body = seen.calls[0]
+        assert getattr(old, "theme", None) == "snow", "it sees the stored subclass's slot"
+        assert body.get("label") == "Spring", "and the body sent"
+        assert response.json()["type"] == "SpecialIssue", "the aggregate stays the subclass"

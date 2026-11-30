@@ -77,6 +77,29 @@ class Aggregates:
         if not self._documents.serves(cls, (str(t) for t in graph.objects(URIRef(iri), RDF.type))):
             raise NotFound(f"no graph {graph_iri}")
 
+    async def _replace_class(
+        self,
+        tenant: str,
+        principal: Principal,
+        cls: ClassDefinition,
+        iri: str,
+        may_read: Callable[[str], bool] | None,
+    ) -> ClassDefinition:
+        """The class a replace body is read as: the class the aggregate ``iri`` is stored as (DEC-2, DEC-3).
+
+        A class without a descendant is its own stored class: no session is opened.
+
+        Raises:
+            NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
+        """
+        if len(self._documents.family(cls)) == 1:
+            return cls
+        async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
+            found = await session.get_graph(iri)
+        self._require_class(found, iri, cls)
+        types = (str(t) for t in found[0].objects(URIRef(iri), RDF.type))
+        return self._documents.stored_class(cls, types)
+
     def transforms(self, cls: ClassDefinition) -> bool:
         """Whether a write transformer applies to an aggregate of ``cls`` (the class, an ancestor or a descendant)."""
         return self._transformers is not None and self._transformers.applies_to(cls.name)
@@ -225,10 +248,11 @@ class Aggregates:
             NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
             Conflict: Its version is not ``if_version``; nothing changed.
         """
+        kind = await self._replace_class(tenant, principal, cls, iri, may_read)
         data, media_type = await self._transformed(
-            tenant, principal, cls, iri, data, media_type, creating=False, may_read=may_read
+            tenant, principal, kind, iri, data, media_type, creating=False, may_read=may_read
         )
-        triples, named = await self._triples(tenant, data, media_type, cls, iri, creating=False)
+        triples, named = await self._triples(tenant, data, media_type, kind, iri, creating=False)
         self._documents.require_form(triples, represented_as)
         if iri == tenant:
             await self._tenancy.vet_root(tenant, triples, principal)
@@ -334,17 +358,18 @@ class Aggregates:
             iri = str(self._iris.mint_aggregate(tenant, iri_type_of(cls), write.planned_rp_path))
         if write.planned_method == WriteMethod.DELETE:
             return _Planned(write, iri, cls, [], set())
+        kind = cls if creating else await self._replace_class(tenant, principal, cls, iri, may_read)
         body, media_type = await self._transformed(
             tenant,
             principal,
-            cls,
+            kind,
             iri,
             (write.planned_body or "").encode(),
             write.planned_media_type or JSON,
             creating=creating,
             may_read=may_read,
         )
-        triples, named = await self._triples(tenant, body, media_type, cls, iri, creating=creating)
+        triples, named = await self._triples(tenant, body, media_type, kind, iri, creating=creating)
         if creating and named:
             raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
         return _Planned(write, iri, cls, triples, named)

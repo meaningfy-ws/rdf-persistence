@@ -63,11 +63,11 @@ Order: 1.0 → 1.1 → 1.2 → (1.3 ∥ 1.4) → 1.5 → 1.6.
 Order: 2.1 ∥ 2.2 → 2.3 → 2.4. Each task removes the `xfail` marks of the rows it turns green (a
 mark left on a passing row fails, `strict=True`).
 
-- [ ] 2.1 Create (services; [D-4](design.md#d-4), DEC-6). Files:
+- [x] 2.1 Create (services; [D-4](design.md#d-4), DEC-6). Files:
   `rdf_persistence/api/services/{documents,aggregates}.py`,
   `tests/unit/api/test_write_transformers_route.py` (T9's create and JSON-LD rows, test first).
   Accept: T6 and those T9 rows green.
-- [ ] 2.2 Replace (services; [D-5](design.md#d-5), DEC-2, DEC-3), in parallel with 2.1 (disjoint
+- [x] 2.2 Replace (services; [D-5](design.md#d-5), DEC-2, DEC-3), in parallel with 2.1 (disjoint
   methods of `aggregates.py`; the lead merges). Files: `rdf_persistence/api/services/aggregates.py`,
   `tests/unit/api/test_subclass_under_parent_path.py` (T8, test first),
   `tests/unit/api/test_write_transformers_route.py` (T9's replace row). Accept: T7, T8 green;
