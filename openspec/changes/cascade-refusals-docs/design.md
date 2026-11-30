@@ -170,3 +170,16 @@ in the unit lane and get rows in `tests/audit/scenario-map.csv` against the two 
 ## Open Questions
 
 None. DEC-1 to DEC-7 and RISK-1 to RISK-3 were accepted by the owner on 2026-11-30.
+
+## Delivery decisions
+
+The lead's, taken during delivery (R-0007); the owner may overrule them.
+
+- **D-7** D-2's "a stale one: 409 `conflict`" holds only for a list of tags or only weak tags.
+  `matched_version` (`api/entrypoints/negotiation.py` l.215-216) takes one strong tag as the
+  version with no read, so a stale single tag is found at the commit, as from Python (a stale tag
+  and a member the caller may not delete give 403). The page states what the code does; no
+  behaviour change (No-gos).
+- **D-8** The builders' task gate is P-0049's (the edited test files, `make lint check-quality`),
+  not `AGENTS.md`'s `make test-changed check-quality`; so no `make test-seed` (P-0022). The newer
+  owner rule is narrower; `make check-all` runs every test before the PR.

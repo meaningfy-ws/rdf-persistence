@@ -146,7 +146,8 @@ print(found.member_iris)     # b1, b2 and b3 (https://…/books/…), sorted
 print(found.hidden_count)    # 0
 ----
 
-`members` returns a `MemberList`, a generated model: `member_iris`, the sorted IRIs of the members
+`checked.checked_target` is the IRI the route's access check was made on (see
+xref:user-manual/serve.adoc#the-service-kit[The service kit]). `members` returns a `MemberList`, a generated model: `member_iris`, the sorted IRIs of the members
 the caller may read (`None` when there is none, so read it as `found.member_iris or []`), and
 `hidden_count`, the number of the other members that the collection *names*.
 
@@ -164,8 +165,8 @@ names book b1: `members(A)` gives B; `members(A, deep=True)` gives B and b1. If 
 gives b1 only. Each collection is read once, so two shelves that name each other end the read
 instead of repeating it. A nested collection the caller may not read is not read further; it is counted in
 `hidden_count` if the collection above names it. A stored collection whose member class is not an
-aggregate root the schema serves makes a deep read fail with `StoredDataInvalid` naming that
-collection, as a rule that cannot be read does.
+aggregate root the schema serves makes a deep read fail with `StoredDataInvalid` (a stored collection the schema no longer accepts;
+see <<Errors of the reads>>) naming that collection, as a rule that cannot be read does.
 
 [#from-a-job]
 == Read the members from a background job
@@ -376,9 +377,64 @@ The cascade deletes the collection and its members as they are at that moment, i
 those the collection names, and those that meet the rule and that the caller may read. An
 aggregate that only meets the rule and that the caller may not read is left where it is, for the
 reason given under `members`: no answer of the cascade may tell the author of a rule that
-something hidden matches it. *All or nothing* means: the collection and every member that is still stored are
-deleted together, or none is and the call raises. A member that is already gone is skipped, and a
-book that starts to meet the rule during the cascade is not deleted.
+something hidden matches it.
+
+*What is deleted.* The cascade is all or nothing: the collection and every member that is still
+stored are deleted together, or none is and the call raises. Nothing is deleted on any refusal in the
+table below, because the deletion is one request. A book that starts to meet the rule during the
+cascade is not deleted. A member that another writer removes meanwhile goes one of two ways,
+according to when:
+
+* *Removed before the cascade read its version:* it is skipped, and the collection and the other
+  members are deleted.
+* *Removed after that read:* the cascade is refused with a `Conflict` that names the member ("was
+  removed by someone else since it was read"), and nothing is deleted. Read the collection again and
+  retry.
+
+For a shelf s1 that names b1 and b2, with b2 removed before the read, the cascade deletes s1 and b1.
+With b2 removed after it, the cascade raises `Conflict` naming b2, and s1 and b1 stay.
+
+*The order of the refusals.* The cascade runs its checks in this order, and the first that fails is
+the error. The last column is the answer of the generic `DELETE` when the route reaches that step;
+the checks the route makes first are under <<cascade-over-http>>.
+
+[cols="1,2,2,4,3",options="header"]
+|===
+|Step |Check |Error |When |HTTP
+|1 |The tenant root |`InvalidIri` |The collection is the tenant root, the aggregate root that stands for the tenant (see xref:user-manual/tenants.adoc[Create tenants]). |None: the route builds the IRI under the class's `rp_path`, so it cannot name the tenant root.
+|2 |The schema |`LookupError` |The schema does not import `rp_collections`. |None: without a collection class, `cascade` is 400 `bad-query` first.
+|3 |The IRI |`InvalidIri` |The IRI is not one the IRI policy mints for the tenant. |None: the route builds the IRI itself. The error would be 422 `invalid-body`.
+|4 |The caller's right on the collection |`NotFound`, `Forbidden` |`NotFound`: the tenant is not active, or the caller sees nothing of the collection. `Forbidden`: it may see the collection but not delete it. |404, 403, answered by the route's own check before the cascade starts.
+|5 |Read the collection |`NotFound`, `BadQuery`, `StoredDataInvalid`, `DatabaseGone` |No graph is stored; the aggregate is not a collection; the stored collection cannot be decoded (`StoredDataInvalid`: the schema no longer accepts what is stored, see <<Errors of the reads>>); the tenant database does not exist. This is the first read of the store. |404; 400 `bad-query`; 500; 404.
+|6 |The member class |`StoredDataInvalid` |The member class is not an aggregate root the schema serves. |500
+|7 |The rule |`StoredDataInvalid` |The stored rule is no longer one the schema accepts. |500
+|8 |The size |`CommitTooLarge` |The collection and its members are more than `max_roots` (see <<root-limit,The root limit>>). The message gives the limit. |413 `payload-too-large`, with that message as `detail`.
+|9 |The caller's right on the members |`Forbidden` |The caller may not delete a member. The message names the refused members the caller may read and counts the others. |403 `forbidden`, with no `detail`: the names reach only a Python caller.
+|10 |The class of each stored member |`StoredDataInvalid` |A stored member is not of the member class; the message names the collection, not the member. |500
+|11 |Members the service writes |`BadQuery` |A member is of a class that only the service writes (`rp_writes: service`, or a stored file: see xref:user-manual/files.adoc[Keep a file's bytes]). The message names the first such class. |400 `bad-query`, with a `detail` that names the class.
+|12 |Nested collections |`StoredDataInvalid` |A nested collection of a member is of another member class. |500
+|13 |The rule's plan |`StoredDataInvalid` |The rule cannot be planned. |500
+|14 |Remove the collection |`NotFound` |The collection went since step 5. |404
+|15 |The commit |`Conflict`, `InUse` |`Conflict`: the collection is not at `if_version`; a member changed, or was removed, after the cascade read it (the member is named); a nested collection changed after step 12 (named); a rule member stopped meeting the rule (no member is named, `Conflict.iris` is empty). `InUse`: a member of a class that refuses deletion while referenced (`rp_on_referenced_delete: refuse`, see xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to]) is referred to from outside the cascade, and no version explains the refusal. |409 `conflict`, with no `detail`; 409 `in-use`, with `referrers`, `more_count` and `hidden_count`.
+|===
+
+Two moments are skips, not refusals (see *What is deleted*). After step 9 the cascade reads the head
+of each member, and a member gone by then is skipped. Between steps 14 and 15 it removes each member
+in the commit it is building, and a member that went since the head was read is skipped too.
+
+*A stale `if_version`.* From Python the version of the collection is checked only at the commit,
+after every other check. A stale `if_version` and a member the caller may not delete therefore give
+`Forbidden`, not `Conflict`; a stale version and an outside referrer give `Conflict`, not `InUse`.
+Over HTTP, a single `If-Match` entity tag is passed on as it is and is checked at the commit too, as
+from Python; a list of tags, or only weak tags, is compared with the stored version before the
+cascade starts, and a mismatch is 409 `conflict` at once.
+
+[#root-limit]
+*The root limit.* The size check (step 8) compares with `max_roots`, a setting of the toolkit's
+`limits` (500 by default, at least 1; see xref:howto/settings.adoc[Settings]). It is the limit a
+`UnitOfWork` commit uses, and the kit gives the cascade the same one. It counts the collection, every
+IRI it names (stored or not), and the rule members the caller may read; it does not count the rule
+members the caller may not read. It is checked before the cascade reads the version of any member.
 
 * The cascade is not deep. A member that is a collection is deleted; its own members stay.
   This holds for a nesting collection: a sub-collection is deleted as a member, and its own members
@@ -390,30 +446,10 @@ book that starts to meet the rule during the cascade is not deleted.
   such as the tenant's access record, or whose member class is not a served root (even the access
   class itself), makes the cascade refuse with `StoredDataInvalid` naming the collection, not that
   aggregate; nothing is deleted.
-* The tenant root is never cascaded: asking for it raises `InvalidIri`, as does any IRI the IRI
-  policy does not mint for the tenant.
-* Each member's version is guarded from the moment the cascade reads it. A member that changed
-  after that is a `Conflict` that names it. A member that only meets the rule and stopped meeting
-  it is also a `Conflict`, but one that names no member (`Conflict.iris` is empty). A named member
+* Each member's version is guarded from the moment the cascade reads it (step 15). A named member
   changed *before* the cascade read its version is deleted at its new version.
 * For a member that is a stored file, the cascade removes its graph only and leaves its blob;
   `kit.sweep_tenant` removes it later (see xref:user-manual/files.adoc#sweep-live-tenant[Sweep a live tenant]).
-
-The errors of a cascade, all raised before anything is deleted:
-
-[cols="1,3",options="header"]
-|===
-|Error |When
-|`LookupError` |The schema does not import `rp_collections`.
-|`NotFound` |The caller can see nothing of the collection, or it is not stored.
-|`InvalidIri` |The collection is the tenant root or an IRI the IRI policy does not mint for the tenant.
-|`Forbidden` |The caller may not delete the collection or a member. The message names the refused members the caller may read and counts the others, which the collection names. An aggregate that only matches the rule and that the caller may not read is no member for that caller: it is not deleted and it refuses nothing.
-|`BadQuery` |The aggregate is not a collection, or a member the cascade would delete is of a class the service writes (`rp_writes: service`, or a stored file): "a cascade deletes no <Name>: it is written by the service". The cascade checks this itself, over every member, after its size check (`CommitTooLarge`), its permission check (`Forbidden`) and its member-class check (`StoredDataInvalid`), so a Python caller gets the same refusal as an HTTP one; nothing is deleted.
-|`StoredDataInvalid` |The collection cannot be read back, its member class is not a served root, its rule is no longer accepted, or it names an aggregate that is not of its member class.
-|`CommitTooLarge` |The collection and its members are more than 500 roots, the limit of one commit (see xref:architecture/commits.adoc[How commits and conflicts work]). The message gives the limit, not how many members there are.
-|`Conflict` |The collection is not at `if_version`, or another writer replaced a member after its version was read (it is named), or a rule member stopped meeting the rule (no member is named). A member that another writer removed meanwhile is either skipped or named in a `Conflict`, depending on the moment; it is gone either way.
-|`DatabaseGone` |The tenant database does not exist.
-|===
 
 [#cascade-over-http]
 === Delete with its members over HTTP
@@ -424,25 +460,30 @@ The generic `DELETE` takes the same cascade, on the classes that mix in `Referen
 DELETE /{tenant_segment}/{t}/{rp_path}/{id}?cascade=members
 ----
 
-The caller needs `delete` on the collection, and sends `If-Match` as for a plain delete: no header
-answers 428, a stale version 409 `conflict`. The route then calls `delete_cascade`, so what is said
-above holds: the collection and its members go together or not at all, and the answer is 204.
+The route checks, in this order, before the cascade starts:
+
+. A missing or refused token: 401.
+. The caller's right on the collection: 404 when it sees nothing of it, or the id names none, and
+  403 when it may see it but not delete it.
+. `cascade` with any value but `members`, given twice, or on a class that is no collection: 400
+  `bad-query`, with or without `If-Match`.
+. No `If-Match`: 428. A list of tags, or only weak tags, that names no stored version: 409
+  `conflict`. A single tag is not compared here (see *A stale `if_version`* under
+  <<Delete a collection>>).
+. Nothing of the route's class stored at the IRI: 404.
+
+The route then calls `delete_cascade`. Every other refusal is in the table under
+<<Delete a collection>>, in its order and with its status, and what is said there holds: the
+collection and its members go together or not at all, and the answer is 204.
 
 * Only the direct members go. A member that is a collection is deleted and its own members stay: the
   cascade is not deep.
-* A member that others refer to from outside the cascade, by a class that refuses deletion while
-  referenced, answers 409 `in-use` naming the referrers the caller may read, and nothing is deleted.
-* A caller who may not delete one of the members gets 403, and nothing is deleted.
-* More roots than `max_roots` answers 413, before any member is read, even when the members are
-  all of a class the service writes.
-* A member of a class the service writes (`rp_writes: service`, or a stored file) answers 400
-  `bad-query` naming the class, and nothing is deleted. The check is the method's, not the
-  route's: it runs over every member the cascade would delete, so a Python caller of
-  `delete_cascade` gets the same `BadQuery`.
+* The 403 of step 9 carries no `detail`: the names of the refused members reach only a Python
+  caller.
+* The check of step 11 is the method's, not the route's, so a Python caller of `delete_cascade`
+  gets the same `BadQuery`.
 * The blob of a member that is a stored file is not part of the cascade; `kit.sweep_tenant` removes
   it later (see xref:user-manual/files.adoc#sweep-live-tenant[Sweep a live tenant]).
-* `cascade` with any value but `members`, given twice, or on a class that is no collection answers
-  400 `bad-query`, before anything is read, with or without `If-Match`.
 
 A `DELETE` without `cascade` is unchanged: it deletes the collection and keeps its members.
 
@@ -484,7 +525,7 @@ is a member that only meets a rule: `members` drops it without counting it (see 
   items, not more.
 * *No referential integrity.* A member deleted after the collection was saved stays in
   `has_part` and is still listed by `members`, plain and deep (a deep read has nothing to open
-  in it). A cascade skips it. The next save of the shelf is refused with `InvalidBody`, naming
+  in it). A cascade skips it when it was gone before the cascade read it (see <<Delete a collection>>). The next save of the shelf is refused with `InvalidBody`, naming
   it, until you take it out of `has_part`.
 * *`collections_of` asks the store once per rule collection* of the resource's class. That is
   fine for hundreds of rule collections.
