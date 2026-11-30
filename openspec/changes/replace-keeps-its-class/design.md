@@ -186,6 +186,31 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
 - **D-17** (review set, P-0005, `develop/agents.adoc#challenge`) Each stage gets one review pass of
   lenses L2 and L3 together, in place of MEDIUM's two grouped runs; the full review (L1, L2, L3 as
   separate passes, L4 with L5) runs once, after stage 3.
+- **D-18** (stage 1 impact, AGENTS.md: HIGH or CRITICAL goes to the developer) GitNexus rates
+  `document_response` CRITICAL upstream: one direct caller (`DocumentApi._response`), but every
+  read, create and replace route of every class and the tenant root reach it. It is D-2's planned
+  change; the full unit lane (10264 passed) and the container lane (398 passed) cover those routes.
+  Proceeding under the owner's merge grant; reported to the owner in the stage note and the final
+  report.
+- **D-19** (stage 1 review, finding S1-W3, re-labelled Critical: this stage introduced it and it
+  drops aggregates from a page silently) `?root a ?type . VALUES ?type { … }` yields one row per
+  matching type, and the IRI-ordered page selects `?root ?graph` without `DISTINCT`: a root typed
+  as two classes of the family fills two rows of `LIMIT`, so a page is short and an aggregate falls
+  between pages while `total` counts it. Fix: `SELECT DISTINCT` in that page query, and a
+  `test_listing_query` row for a root with two family types.
+
+### Stage 1 findings under the floor
+
+- S1-W1 no green `make check-all` on the head: the T3 run after the fix pass is that run.
+- S1-W2 `http-api.adoc` says a read goes back unchanged, which a subclass's read cannot until
+  stage 2: stage 2 (task 2.3) makes it true; no interim text.
+- S1-W4 scenario-map rows of stage-2 scenarios point at `xfail` tests: they pass in stage 2.
+- S1-W5 the listing golden of `test_term_models` was edited by hand (no make target writes it):
+  the edit equals `rendered()` (checked); a refresh target is a follow-up.
+- S1-W6 three entrypoint sites choose the rendered class: stage 2 reuses them; one `Documents`
+  method is a follow-up.
+- S1-W7 the family is derived in three places (D-15): a todo in `tasks.md` *Open issues*.
+- S1-S8 two T1 tests could be one: kept, each asserts one representation.
 
 ## Algorithm / approach
 
