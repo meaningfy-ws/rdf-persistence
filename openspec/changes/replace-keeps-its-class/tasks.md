@@ -24,7 +24,7 @@ the previous one's merge.
 - [x] 0.1c DEC-7 (a disagreeing slot is not filterable), DEC-8 (`anyOf`, no discriminator), DEC-9
   (`<Class>Family` union types), DEC-10 (`absent` means no value, whatever the class): accepted by
   the owner, 2026-11-30, as recommended; the `design.md` size gap accepted too.
-- [ ] 0.2 Owner confirms RISK-1 to RISK-8 and signs off the spec scenarios
+- [x] 0.2 Owner confirms RISK-1 to RISK-8 and signs off the spec scenarios
   (`specs/rp-service-api/spec.md`, `specs/rp-generation/spec.md`). Why: the gate scored them as
   proposed.
 
@@ -103,7 +103,7 @@ Order: 3.1 → (3.2 → 3.3) ∥ 3.4 → 3.5 → 3.6.
 
 ## Roadmap
 
-- [x] owner decides DEC-1 to DEC-10 · [ ] owner confirms 0.2 · [ ] stage 2 of
+- [x] owner decides DEC-1 to DEC-10 · [x] owner confirms 0.2 · [ ] stage 2 of
   `generic-write-contract` merged · [ ] stage 1 (1.0 – 1.6, PR 1) · [ ] stage 2 (2.1 – 2.4, PR 2) ·
   [ ] stage 3 (3.1 – 3.6, PR 3) · [ ] the issue todos below
 
