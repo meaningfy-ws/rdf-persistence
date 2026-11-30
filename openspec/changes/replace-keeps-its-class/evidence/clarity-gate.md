@@ -46,5 +46,27 @@ PLAN = `design.md` + `tasks.md`, with the spec delta `specs/rp-service-api/spec.
   Known gaps, not re-gated (R-0005): the byte budget; DEC-5, DEC-6 and every RISK are `proposed`
   (tasks.md 0.1b, 0.2).
 
+- run 3 (planner, inline; full 13-item checklist), 2026-11-30, 8.93/10, pass under R-0005
+  (≥ 8.8 accepted). Run at the coordinator's word after the owner's second re-shape (DEC-5 changed:
+  SMALL → MEDIUM, a third stage): the scope changed materially, so the PLAN was scored whole.
+  Rubric: actionability 9 (D-7 the slot rule and filter semantics, D-8 the `anyOf` composition and
+  where it applies, D-9 the generator class, template line and clash rule; every task names files,
+  tests, acceptance and its generated inputs); specificity 9 (every query parameter's behaviour on
+  a slot only some members carry is stated; T rows state today's result); consistency 9 (DEC-1 to
+  DEC-10 once, as one table in `design.md#decisions`; the EPIC lists them by id); structure 8.5
+  (tables for decisions, anti-patterns, errors, tests; `design.md` is about 18.6 KB against the
+  MEDIUM budget of 12 288 bytes); disambiguation 9 (equality, contains, absent and sort on a slot
+  a class lacks are exclusive and complete; slots agree or not; routes and modules with or without
+  descendants; create accepts the family, replace only the stored class); reference clarity 9
+  (line-anchored facts at `6d5187e5`; every task cites `design.md#d-n`).
+  Minimums for MEDIUM met: 7 anti-pattern rows (4), 16 error rows (4), 2 worked examples (2).
+  Attack (planner, inline): "OpenAPI alternatives need a generator change" (→ P-7: the document is
+  composed at run time; the generator change is the TypeScript only); `oneOf` refusing valid bodies
+  (→ DEC-8); two descendants inducing one slot differently (→ DEC-7, T10's test-local view); a
+  consumer's own `<X>Family` (→ D-9 refusal, RISK-6); the contract test on `anyOf` (→ RISK-5, task
+  3.3); generator edits in a shared worktree (→ tasks.md *Generated inputs*, task 3.4).
+  Known gaps, not re-gated (R-0005): the byte budget; DEC-7 to DEC-10 and every RISK are
+  `proposed` (tasks.md 0.1c, 0.2).
+
 Accepted gaps (`DEC-` ids): none. Decided by the owner, 2026-11-30: DEC-1 (changed), DEC-2,
-DEC-3, DEC-4. Scenario sign-off: pending (tasks.md 0.2).
+DEC-3, DEC-4, DEC-5 (changed), DEC-6. Scenario sign-off: pending (tasks.md 0.2).

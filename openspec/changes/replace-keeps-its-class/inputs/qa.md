@@ -124,3 +124,64 @@ to filter on a subclass slot yet. → DEC-5.
 **Recommended: a.** The route reads `/magazines/{id}` with the route class's `{type}`
 (`Aggregates._types`); under a policy whose template holds `{type}`, b would mint an IRI the route
 that created it cannot read back. → DEC-6.
+
+## The owner's answers to round 2 (2026-11-30, relayed by the coordinator)
+
+- **Q-5: changed to b.** "The whole family's slots: the parent's route accepts subclass slots in
+  filters and sort, and the OpenAPI lists each subclass as an alternative body (generator
+  change)." Plan it properly: which generator templates and modules change, the generated
+  TypeScript and OpenAPI impact, how a filter on a slot only some members carry behaves, tests, and
+  that every generator-package edit is an `rp-manifest` input. Re-size honestly (MEDIUM, a third
+  stage for the contract). This is a **second re-shape** (SMALL → MEDIUM).
+- **Q-6: a**, as recommended.
+
+## Round 3: what the family contract raised (2026-11-30, planner, owner away)
+
+Facts read on `develop` at `6d5187e5`:
+
+- **P-7** The served OpenAPI is built at run time, not generated: `AggregateOpenApi`
+  (`api/entrypoints/openapi.py` l.535-638) points every body and listing item at `_ref(cls.name)`
+  (l.554), and its filter parameters at `_ref(cls.name, "/properties/<slot>")` (`_filter`,
+  l.509-522), over `listable_slots(view, cls)` and `sort_keys` (`persistence/services/listing.py`
+  l.168-194). The generator only writes the component schemas (`rdf_persistence_generation/
+  components.py`), one per class, `SpecialIssue` included once it exists. So "each subclass as an
+  alternative body" is a library change; no generator module changes for the OpenAPI.
+  `tests/unit/api/test_openapi_served.py` holds the document to `golden/openapi/openapi.json`
+  (`make refresh-served-golden` for a deliberate change).
+- **P-8** The served TypeScript is one flat interface per class (`extensions/typescript.py`,
+  `templates/typescript/module.ts.jinja`, imports `import type`), no `extends`, no route types and
+  no `type` field (`generic-write-contract` DEC-10). The family can only be shown by a new generated
+  type: that is the generator change.
+- **P-9** The listing resolves a filter's or sort's slot on the route class only (`Listings._slot`,
+  l.338-342: `BadQuery "{cls} has no slot …"`); equality and contains are triple patterns,
+  `absent` a `FILTER NOT EXISTS` (`_root_patterns`, l.296-306). A component's
+  `additionalProperties` is `false` and `SpecialIssue`'s `theme` is optional, so a body valid as a
+  `Magazine` is valid as a `SpecialIssue` too.
+
+**Q-7 A slot name the family's classes induce differently (range, multivalued, predicate)?**
+- a. Left out of the family's filterable slots: a filter or sort on it is 400, as for any slot the
+  route does not offer, and the OpenAPI does not list it.
+- b. A generator hard check refuses the schema.
+- c. Typed by the first class by name that induces it.
+**Recommended: a.** No consumer schema is refused for a listing detail, the published parameters
+are exactly those that work, and c would type the same filter differently as classes are added.
+→ DEC-7.
+
+**Q-8 How does the OpenAPI list the alternatives?**
+- a. `anyOf` of the family's concrete classes, no discriminator.
+- b. `oneOf` with a `discriminator` on `type`.
+**Recommended: a.** `type` is optional (DEC-2), so a discriminator cannot decide a body without
+one, and by P-9 a `Magazine` body matches both alternatives, which `oneOf` refuses. → DEC-8.
+
+**Q-9 Does the generated TypeScript show the family?**
+- a. Yes: per served class with concrete descendants, `export type <Class>Family = <Class> | …;`
+  in the module declaring the class; a declared name equal to one is refused at generate time.
+- b. No change: the interfaces exist, a client writes the union itself.
+**Recommended: a.** The owner chose a published contract that shows the family (DEC-5); a typed
+client then has it without hand-written types. → DEC-9.
+
+**Q-10 What does `absent=<slot>` mean for a slot only some classes of the family have?**
+- a. No value, whatever the class: a plain `Magazine` matches `absent=theme`.
+- b. Only the aggregates whose class has the slot and no value.
+**Recommended: a.** One rule for every slot ("no value"), the same query as today; b needs a type
+condition per filter. → DEC-10.

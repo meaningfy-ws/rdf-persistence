@@ -6,9 +6,15 @@ The generic route of a class SHALL serve an aggregate stored as a descendant of 
 class it is stored as, the most specific class of the route's class and its descendants among its
 stored types: a read, the answer of a create or a replace, a listing item and a collection's member
 SHALL carry that class's `type` and slots. A listing of a class SHALL include the aggregates of its
-descendants; its filters and sort SHALL take the route class's slots only, and any other SHALL
-answer 400 `bad-query`. A create SHALL accept a body whose `type` names the route's class or a
-descendant, single or in a batch, and SHALL mint the IRI the route reads.
+descendants. Its filters and sort SHALL take any listable slot of the class or a descendant that
+every class inducing it induces with the same predicate, range and multiplicity; any other slot
+SHALL answer 400 `bad-query`. An equality or contains filter SHALL never match an aggregate without
+a value for the slot, `absent` SHALL match it whatever its class, and a sort SHALL place it as an
+aggregate with no value. A create SHALL accept a body whose `type` names the route's class or a
+descendant, single or in a batch, and SHALL mint the IRI the route reads. For a route whose class
+has descendants, the OpenAPI document SHALL give the request bodies, the answers and the listing
+items as `anyOf` the concrete classes of the family, and its filter and sort parameters SHALL be
+the family's; for any other route it SHALL be unchanged.
 
 #### Scenario: a subclass read through its parent's path
 - **GIVEN** a special issue, a kind of magazine with no path of its own, stored under the magazines' path with a theme
@@ -21,8 +27,23 @@ descendant, single or in a batch, and SHALL mint the IRI the route reads.
 - **THEN** the special issue is listed as a special issue and counted in the total
 
 #### Scenario: a filter on the subclass's own slot
-- **WHEN** a client lists the magazines filtered by `theme`
-- **THEN** the answer is 400 `bad-query`
+- **GIVEN** the special issue with the theme `snow` and a plain magazine
+- **WHEN** a client lists the magazines filtered by `theme` equal to `snow`
+- **THEN** only the special issue is listed
+
+#### Scenario: absent on the subclass's own slot
+- **GIVEN** the special issue with a theme and a plain magazine
+- **WHEN** a client lists the magazines with `absent=theme`
+- **THEN** only the plain magazine is listed
+
+#### Scenario: a sort on the subclass's own slot
+- **GIVEN** the special issue with a theme and a plain magazine
+- **WHEN** a client lists the magazines sorted by `theme`
+- **THEN** the plain magazine comes first
+
+#### Scenario: the OpenAPI lists the family
+- **WHEN** a client reads the OpenAPI document
+- **THEN** the magazines' create body is `anyOf` `Magazine` and `SpecialIssue`, its listing takes a `theme` filter, and the books' routes are as before
 
 #### Scenario: a member of a collection
 - **GIVEN** a shelf naming the special issue
