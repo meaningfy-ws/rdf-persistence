@@ -190,6 +190,8 @@ export interface Condition {
 export interface ListPlan {
   /** The IRI of the class of the aggregates listed. */
   target: string;
+  /** The IRIs of the listed class and its descendants, sorted; an aggregate typed as any of them is listed. None lists the plan class's aggregates only. */
+  targets?: string[];
   /** The conditions of a listing; all of them must hold. */
   conditions?: Condition[];
   /** The IRI of the predicate a listing is ordered by; absent, it is ordered by IRI. */
