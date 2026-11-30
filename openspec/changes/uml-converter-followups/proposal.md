@@ -1,109 +1,130 @@
 <!-- Parents: issue #590, the findings under the floor of uml-converter-restructure (#343; PRs #580,
-     #585, #589; design D-7, D-10, D-11). Code read on origin/develop at f3f2819b3. -->
+     #585, #589; design D-7, D-10, D-11); the owner's DEC-2 of 2026-12-01 (the module splits and the
+     cosmic-python layers). Code read on origin/develop at f3f2819b3. -->
 
-# EPIC: settle the UML converter's follow-ups under the floor
+# EPIC: settle the UML converter's follow-ups and give it a clean, layered structure
 
 ## Appetite
 
-**SMALL.** Behaviour-preserving edits in `rdf_persistence_generation/uml/` and its tests: no new
-module, no new concept, no output change. Two stages, one PR each (DEC-5).
+**LARGE.** Re-sized on 2026-12-01 from SMALL when the owner changed DEC-2: boundaries move between
+owners (four layers, seven modules split into sub-packages) and every module of
+`rdf_persistence_generation/uml/` migrates, with its importers and tests. Seven stages, one PR each
+(DEC-5). The output does not change.
 
 ## Why
 
-`uml-converter-restructure` fixed every Critical its reviews found and listed the rest in #590 so
-they would not be lost. Most are still in the code: one index rebuilt in a loop, constants with two
-homes, state nothing reads, a `Context` that repeats `Classified` with comments that already
-differ, and scenario-map rows that claim a requirement no spec holds. Each makes the next change to
-the converter cost a little more. Nothing else open touches the converter now, so the follow-ups
-are cheap to settle in one small change.
+`uml-converter-restructure` fixed every Critical its reviews found and listed the rest in #590.
+Most are still in the code: an index rebuilt in a loop, constants with two homes, state nothing
+reads, a `Context` that repeats `Classified`. Seven modules of `uml/` are also over 360 lines and
+each mixes several concerns, up to 946 lines for the reader, so a change to one concern reads and
+risks the others. The owner wants the converter to follow clean-code practice and the cosmic-python
+architecture: a module per concern, packages for the large units, and layers whose direction a
+contract enforces.
 
 ## Solution outline
 
-1. **Structure first** (stage 1): the constants get one home each, dead state goes, `Context`
-   holds one `Classified`, `_write_module` and `convert()` shrink, the docstrings cite the right
-   change, and the tests and map rows #590 named are fixed.
-2. **Efficiency second** (stage 2): `lay_out` builds one index of usages by name and one label
-   index and passes them down; `split_toolkit` partitions in one pass.
-3. **Proof**: every characterisation golden and `test_uml_golden.py` unchanged, the generator
-   tests green, and `make check-generated` changing only the manifests' input hashes.
+1. **Structure items** (stage 1): #590's small fixes, and the guards made ready for sub-packages:
+   the three AST guards read every module below `uml/`, and a size guard holds DEC-7's threshold.
+2. **Layers** (stage 2): `uml/` gets `models/`, `adapters/`, `services/`, `entrypoints/` (DEC-8);
+   every module that does not split moves into its layer unchanged; an import-linter `layers`
+   contract joins the purity contract.
+3. **Splits** (stages 3 to 6): the reader, the aggregate pass, then `classes` and `links`, then
+   `conventions`, `workflows`, `convert` and `toolkit_slots` become cohesive submodules in their
+   layer, one concern each; the size guard's allow-list empties.
+4. **Indexes** (stage 7): `lay_out` builds its usage and label indexes once.
+5. **Proof** at every stage: the characterisation goldens and `test_uml_golden.py` unchanged, the
+   generator tests green, `make check-generated` changing only the manifests' inputs, both
+   contracts green, GitNexus impact before each move.
 
-Each #590 item, its state in the code and why some are dropped:
-[`inputs/qa.md#triage`](inputs/qa.md#triage). What is built and how it is checked:
-[`design.md`](design.md) (decisions, anti-patterns, error matrix, tests) and
+Each #590 item and its fate: [`inputs/qa.md#triage`](inputs/qa.md#triage). The module map, the
+splits, the anti-patterns, the error matrix and the tests: [`design.md`](design.md). The tasks:
 [`tasks.md`](tasks.md).
 
 ## Key decisions
 
-Proposed by the planner on 2026-12-01; the PLAN is defaulted to each recommendation until the owner
-answers ([`inputs/qa.md`](inputs/qa.md#round-1-2026-12-01-answered-by-the-planners-recommendation)).
+DEC-1, DEC-3, DEC-4 and DEC-6 are the owner's (2026-12-01, through the coordinator); DEC-2 is the
+owner's changed answer. DEC-5 (revised) and DEC-7 to DEC-10 are the planner's, and the PLAN is
+defaulted to each recommendation until the owner answers
+([`inputs/qa.md`](inputs/qa.md#round-2-2026-12-01-answered-by-the-planners-recommendation)).
 
-- **DEC-1 Scope.** Context: #590 lists 23 items; some are conditional, rejected or unreachable.
-  Options: (a) every item; (b) the triage of `inputs/qa.md#triage`: 17 in, 6 dropped; (c) the
-  efficiency items only. **Recommended: (b).** Reason: the six dropped items either cannot be
-  observed (I-19), only apply if something drifts (I-17), were rejected with a reason (I-20), are
-  unreachable from `convert` (I-22), are tooling (I-23) or are deferred by DEC-2 (I-15); (c) leaves
-  the structure items that cost the next change most.
-- **DEC-2 Leave `aggregates.py` and `qea.py` whole.** Context: 845 and 946 lines; no gate refuses
-  them (Xenon rank A; no line limit); each is one cohesive unit (the aggregate pass; the reader).
-  Options: (a) leave both; (b) split both now along the seams in `inputs/qa.md` Q-2 (`pointers.py`,
-  `owned_ends.py`, `qea_states.py`); (c) split `qea.py`'s state machines only. **Recommended: (a).**
-  Reason: a split is a pure move that buys no reader a smaller unit to edit today, edits both
-  purity lists, and makes GitNexus rate the stage CRITICAL by count, as the restructure's stage 1
-  showed (its D-6). The seams stay recorded: the next change that adds a concern to either file
-  splits along them first.
-- **DEC-3 `Context` holds one `Classified`.** Context: `Context` and `Classified` declare the same
-  seven attributes; `_store_classified` copies them one by one. Options: (a) `ctx.classified`,
-  the 56 reading lines rewritten to `ctx.classified.<attr>`; (b) `Context` subclasses
-  `Classified`; (c) leave. **Recommended: (a).** Reason: one declaration, one store line, and each
-  read names where the value comes from; (b) makes a run's context *be* a pass's result and still
-  copies; (c) keeps the drift.
-- **DEC-4 No timing for the efficiency items.** Context: no large-model fixture exists; the
-  repository's drawings hold a handful of classes. Options: (a) state the scan counts before and
-  after in the PLAN, no timing; (b) a one-off timing on a synthetic model, numbers in
-  `evidence/`; (c) a committed perf test. **Recommended: (a).** Reason: the converter runs once per
-  command, offline; on today's models the scans cost microseconds, so a timing would show noise; the
-  change is worth making for the single index it leaves, and the goldens prove it safe. (b) and (c)
-  would build a fixture larger than the change.
-- **DEC-5 Two stages: structure, then efficiency.** Options: (a) one stage; (b) structure then
-  efficiency; (c) efficiency then structure. **Recommended: (b).** Reason: stage 2 holds the only
-  edits whose order or first match could change a golden; alone in its PR it is reviewed on that
-  and reverted cleanly. Stage 1 first removes `Layout.elements` and `_slot_names`' `ctx`, which
-  stage 2's files would otherwise carry.
-- **DEC-6 The 11 map rows #590 names become `none`.** Options: (a) `none`, evidence citing
-  `uml-converter-restructure` design S3 to S5; (b) requirement/medium. **Recommended: (a)**:
-  `rp-uml-import` states no requirement on internal predicates or purity, and the restructure's S7
-  rows are already `none`.
+- **DEC-1 Scope (owner: (b)).** The triage of `inputs/qa.md#triage`; with DEC-2, I-15 is in: 18
+  items planned, 5 dropped (I-17 conditional, I-19 unobservable, I-20 rejected in D-10, I-22
+  unreachable, I-23 tooling).
+- **DEC-2 Split, to clean-code and cosmic-python standards (owner).** In the owner's words: "split,
+  as they and other modules must follow the best practices of clean code; at that size they
+  deserve modules of their own, with submodules and logic, and a proper clean Cosmic-Python
+  architecture refactoring." Applied to every module of `uml/` by DEC-7 and DEC-8.
+- **DEC-3 `Context` holds one `classified` (owner: (a)).**
+- **DEC-4 No timing; the passes are counted (owner: (a)).**
+- **DEC-5 Seven stages (revised).** Context: each module should move once, and the index edits
+  should be reviewed alone. Options: (a) structure, layers, `qea`, `aggregates`, `classes` and
+  `links`, the other four splits, indexes; (b) indexes before the splits; (c) flat splits first,
+  layers last. **Recommended: (a).** Reason: each module moves once, into its final home; the
+  reader goes first since its own goldens pin it; the index edits, the only ones that can change an
+  order or a first match, stay last and alone; (c) moves seven modules twice.
+- **DEC-6 The 11 map rows #590 names become `none` (kept as recommended).**
+- **DEC-7 A module holds one concern and at most 300 lines.** Context: seven modules are 361 to 946
+  lines; no gate limits a module's size (Xenon ranks complexity; ruff has no line rule). Options:
+  (a) cohesion only; (b) one concern and at most 300 lines, enforced by a guard test whose
+  allow-list empties as stages land; (c) the same at 400. **Recommended: (b).** Reason: at 300
+  every module over the line mixes concerns and every module under it but `toolkit_slots` holds
+  one; at 400, `links` (361, three concerns) would pass; a number without a test drifts back.
+  Against `AP-OVER-FRAGMENTATION`, a new module holds a whole concern, not one helper.
+- **DEC-8 `uml/` takes the four layers.** Context: the skill puts `models/`, `adapters/`,
+  `services/`, `entrypoints/` inside each component; the purity contract already separates the
+  passes from the reader, the writer and the command line. Options: (a) four layer packages and a
+  `layers` contract; (b) concern sub-packages in a flat `uml/`; (c) the layers in a later change.
+  **Recommended: (a).** Reason: it names the boundary the contract enforces and what the owner
+  asked for; (b) keeps a flat package of about 30 modules; (c) moves every module twice.
+- **DEC-9 Empty `__init__.py`, one import path per name.** Options: (a) every `__init__.py` empty,
+  callers import from the defining submodule, a helper used by a sibling loses its underscore;
+  (b) each package re-exports its public names. **Recommended: (a)**, except DEC-10. Reason: the
+  restructure's no-shim rule; one home per name for GitNexus and `ast-grep`.
+- **DEC-10 The public reader moves to `rdf_persistence_generation.uml.adapters.qea.read_qea`.**
+  Context: the how-to `howto/uml-to-linkml.adoc` documents `uml.qea.read_qea`. Options: (a) the new
+  path, exported by `adapters/qea/__init__.py`, the how-to updated and a `CHANGELOG.md` *Changed*
+  entry; (b) `qea/` stays outside the layers; (c) an alias at the old path. **Recommended: (a).**
+  Reason: version 0.22.0 announces a moved path in its changelog; (b) breaks the layer rule for
+  one adapter; (c) is a shim.
 
 ## Rabbit-holes
 
-- **Keeping the first match.** Today's label index is a dict comprehension: the *last* element of
-  a label wins. A shared index must keep that, not switch to `setdefault`
-  ([design.md#anti-patterns](design.md#anti-patterns)).
+- **The guards go blind.** The context-write, EA-terms and purity guards glob `uml/*.py`: a module
+  moved into a sub-package would leave their sight silently. Stage 1 makes them recursive before
+  anything moves ([design.md#error-matrix](design.md#error-matrix)).
+- **Import cycles between new siblings.** A split can make two submodules need each other; the
+  shared piece moves to the one the other imports ([design.md#anti-patterns](design.md#anti-patterns)).
+- **The reader's order.** `qea`'s problems and records come out in the order its methods run;
+  the split keeps one orchestrator calling them in that order.
+- **GitNexus CRITICAL by count.** Moving modules rates CRITICAL by the number of moved symbols
+  (restructure D-6); each stage shows the rating to the owner before its moves.
 - **`make generate` in a shared worktree.** Every module of the generator is an input of all 28
-  `rp-manifest.json` files: each building task runs in its own worktree
-  ([tasks.md](tasks.md), preamble).
+  `rp-manifest.json` files ([tasks.md](tasks.md), preamble).
 
 ## No-gos
 
 - No behaviour change: no problem, report line, schema, roles or workflow file changes; no golden
-  is refreshed.
-- No split of `aggregates.py` or `qea.py` (DEC-2); no new module under `uml/`.
+  is refreshed; `rp-uml2linkml`'s command and options stay.
 - No change to `classes._check_clashes`, `_enumerations`, `connectors.wrong_direction` or
   `layout._references`' handling of a missing child (I-19, I-20, I-22).
-- No change outside `rdf_persistence_generation/uml/`, `tests/generator/unit/test_uml_*.py`,
-  `tests/audit/scenario-map.csv` and the regenerated `rp-manifest.json` files.
+- No test file moves or is renamed: tests change their imports only.
+- **The rest of the generator and the library are out of scope.** `rdf_persistence_generation/`
+  outside `uml/` (`pipeline.py`, `steps.py`, `extensions/`, `checks/` and the rest) and
+  `rdf_persistence/` keep their structure; applying DEC-7 and DEC-8 to them is a later change
+  ([tasks.md#open-issues-r-0012](tasks.md#open-issues-r-0012)).
 
 ---
 
 ## What Changes
 
-- Stage 1: `packages.py` owns `PATH_SEPARATOR` and gains `leaf_of`; `ea_terms.py` owns the EA
-  aggregation marks; `SHAPE_FIELDS` uses `MINIMUM` and `MAXIMUM`; `Layout.elements`,
-  `_slot_names`' `ctx` and `_write_module`'s `noqa` go; `_Reach` returns tuples; `convert()` gains
-  `_check_slots`; `Context` holds `classified`; docstrings fixed; one new guard test, one new
-  unit test, 11 map rows re-levelled.
-- Stage 2: `layout.lay_out` builds the usage and label indexes once; `shared_slots` and
-  `toolkit_slots` read them.
+- Stage 1: #590's structure items ([design.md#pd-2](design.md#pd-2), [#pd-3](design.md#pd-3)),
+  recursive guards, a module-size guard, 11 map rows re-levelled.
+- Stage 2: `uml/models/`, `uml/adapters/`, `uml/entrypoints/`, `uml/services/`; 21 modules moved
+  unchanged; an import-linter `layers` contract; the console script's target.
+- Stages 3 to 6: `adapters/qea/`, `services/aggregates/`, `services/classes/`, `services/links/`,
+  `services/conventions/`, `services/workflows/`, `services/schemas.py`, `services/member_roles.py`;
+  the how-to's reader path and a changelog entry.
+- Stage 7: the usage and label indexes.
 
 ## Capabilities
 
@@ -117,9 +138,8 @@ answers ([`inputs/qa.md`](inputs/qa.md#round-1-2026-12-01-answered-by-the-planne
 
 ## Impact
 
-`rdf_persistence_generation/uml/` (`context.py`, `convert.py`, `layout.py`, `shared_slots.py`,
-`toolkit_slots.py`, `packages.py`, `modules.py`, `qea.py`, `ea_terms.py`, `shapes.py`, `links.py`,
-`multiplicity.py`, `xsd_types.py`, `aggregates.py`, `classes.py`, `mixins.py`, `roles.py`,
-`tags.py`, `workflows.py`), their unit tests, `tests/audit/scenario-map.csv`, the 28 regenerated
-`rp-manifest.json` files. No docs page names a converter module. No library code, no consumer
-change.
+Every module of `rdf_persistence_generation/uml/`; `.importlinter`; `pyproject.toml`
+(`rp-uml2linkml`'s target); the imports of the 35 test files that import `uml`;
+`tests/audit/scenario-map.csv`; `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc`;
+`CHANGELOG.md`; the 28 regenerated `rp-manifest.json` files. No library code; no consumer change
+but the reader's import path (DEC-10).

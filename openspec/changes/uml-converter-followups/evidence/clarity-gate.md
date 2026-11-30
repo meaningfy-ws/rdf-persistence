@@ -26,3 +26,33 @@ PLAN = `design.md` + `tasks.md`; no spec delta (`skip_specs`: the output is byte
   - a changed function at Xenon rank B (→ error row 5, restructure D-5's remedy);
   - the API change's `make generate` conflicting in the 28 manifests (→ tasks.md rebase rule,
     RISK-1).
+
+- run 2 (planner, full 13-item checklist, after the owner changed DEC-2 and the scope grew to
+  LARGE), 2026-12-01, 8.83/10, pass (R-0005: from 8.8 accepted; no further run)
+  Rubric: actionability 9 (each split names its target layer, its submodules and the functions
+  each takes; each task its files, its red-first test and its acceptance); specificity 8.5 (lines
+  and statements per module, the 300-line threshold, the contract names and layers; a few rows of
+  PD-7 name a range of helpers, `_admit` to `_collect_outside`, `_placed_once` to `_assigned`,
+  rather than each one); consistency 9 (each DEC once in the proposal, the module map once in the
+  design, the triage once in `inputs/qa.md`); structure 9 (module map, split table, anti-patterns,
+  error matrix and tests as tables; `design.md` 15 766 bytes, under the LARGE budget of 16 384);
+  disambiguation 8.5 (edges per split, the transition rule for modules not yet split, the cycle
+  remedy; the split sizes are estimates the size guard checks, not measured); reference clarity 9
+  (every task links `design.md#pd-n`; the risks link `tasks.md#parallel-work`).
+  Minimums for LARGE met: 7 anti-pattern rows (5), 8 error rows (5), 3 worked examples (3).
+  Checklist: all 13 ticked; item 6 holds with the delivery decisions left to fill.
+  Attack (planner, inline):
+  - the AST guards glob `uml/*.py`, so a module moved into a sub-package would pass unseen
+    (→ stage 1's recursive guards, S6, anti-pattern 1);
+  - the documented `uml.qea.read_qea` and the console script's target break on a move
+    (→ DEC-10, the how-to and changelog in 3.1, `pyproject.toml` in 2.1, RISK-3);
+  - two new siblings importing each other: `toolkit_slots` and `member_roles` share
+    `_toolkit_names`; `entries` and `statechart` share `Drawn` (→ PD-7's Edges column: each shared
+    piece sits in the module the other imports);
+  - the `layers` contract while the split modules still sit at `uml/` top level (→ PD-6: they
+    stay outside the layers and both contracts name them until their stage; no moved service
+    imports one);
+  - the reader's records out of order after the split (→ Example 2: one orchestrator, same calls,
+    the sort of problems kept in `read`);
+  - a split that still leaves a module over 300 lines (→ S5, error row 4);
+  - GitNexus CRITICAL by moved-symbol count at every move stage (→ PD-8: the owner decides first).

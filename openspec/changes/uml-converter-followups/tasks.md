@@ -1,8 +1,11 @@
-> Derives from: EPIC `uml-converter-followups` ([proposal.md](proposal.md#key-decisions), #590). Decisions: DEC-1 to DEC-6, design.md PD-1 to PD-5.
+> Derives from: EPIC `uml-converter-followups` ([proposal.md](proposal.md#key-decisions), #590). Decisions: DEC-1 to DEC-10, design.md PD-1 to PD-8.
 
 Each task names its decisions and tests ([design.md#test-design](design.md#test-design)) and writes
-its failing or guarding test first (R-0003). No golden is refreshed: a task whose golden changes
-stops and reports to the lead ([design.md#pd-1](design.md#pd-1)).
+its failing or guarding test first (R-0003); for a split, the first test is S5 with the module
+taken out of `OVERSIZED` (red). No golden is refreshed: a task whose golden changes stops and
+reports to the lead ([design.md#pd-1](design.md#pd-1)). A new or renamed test gets its
+`tests/audit/scenario-map.csv` row in the same commit ([design.md#pd-5](design.md#pd-5)); "the
+tests that import it" means the files `rg -l "uml\.<module>" tests` lists on the stage's base.
 
 **Every building task edits the generator package, an input of all 28 `rp-manifest.json` files.**
 Until `make generate` runs, every pytest session in that worktree stops. So each building task
@@ -12,69 +15,121 @@ commits the regenerated manifests with the code. Only the manifests' `inputs` en
 any other diff under `**/generated/**` stops the task. The lead brings each commit onto the stage
 branch. The builder guards of `AGENTS.md` (*Guards for builders*) go into every brief word for word.
 
+**Every stage** starts on a fresh `develop` (branch `refactor/uml-converter-followups-stage-<n>`)
+with `git log f3f2819b3..origin/develop -- rdf_persistence_generation/uml/` read and, when it is not
+empty, the triage and [design.md#module-map](design.md#module-map) reconciled first
+([RISK-2](design.md#risk-2)); then `make reindex` and GitNexus impact per
+[design.md#pd-8](design.md#pd-8). Every stage closes with `make check-all`, `make
+check-generated`, `detect_changes`, one review pass and a PR into `develop`.
+
 ## 0. Before stage 1 (lead)
 
-- [ ] 0.1 Branch `refactor/uml-converter-followups` off a fresh `develop`; `git log
-  f3f2819b3..origin/develop -- rdf_persistence_generation/uml/` is empty, or the lead reconciles
-  [inputs/qa.md#triage](inputs/qa.md#triage) first ([RISK-2](design.md#risk-2)); `make reindex`,
-  GitNexus impact on `Context`, `Classified`, `lay_out`, `share`, `split_toolkit` (HIGH or
-  CRITICAL to the owner). A failed re-index is recorded as a D- (I-23).
-- [ ] 0.2 Comment on #590 (R-0012): the triage, each item planned or dropped with its reason
-  ([inputs/qa.md#triage](inputs/qa.md#triage)).
+- [ ] 0.1 Comment on #590 (R-0012): the triage, each item planned or dropped with its reason
+  ([inputs/qa.md#triage](inputs/qa.md#triage)), and that the owner brought I-15 in (DEC-2).
 
-## 1. Stage 1: structure and tests (one PR)
+## 1. Stage 1: structure items and guards
 
-- [ ] 1.1 Guard and map ([PD-5](design.md#pd-5), S3). Layer: tests; no generator file, so no
-  `make generate`. Files: `tests/generator/unit/test_uml_context_writes.py` (S3: green on today's
-  code; its flagged case proves it can fail), `tests/audit/scenario-map.csv` (the 11 rows of I-16,
-  S3's row). Commit alone. Acceptance: S3 green; `make refresh-map` exits 0.
-- [ ] 1.2 Constants ([PD-2](design.md#pd-2) I-6, I-7, I-8, S2, S4), after 1.1. Files:
-  `packages.py`, `modules.py`, `qea.py`, `convert.py`, `ea_terms.py`, `shapes.py`, `links.py`,
-  `multiplicity.py`, `test_uml_packages.py` (S2 first, red), `test_uml_ea_terms.py` (S4 first,
-  red: the three marks in `EA_TERMS`, tuple targets read), the map row of S2. Acceptance: S1, S2, S4 green; `PATH_SEPARATOR` and the value `2` defined once under `uml/`.
-- [ ] 1.3 Dead state and small shapes ([PD-2](design.md#pd-2) I-9 to I-14, I-21), after 1.2
-  (shares `convert.py`). Files: `layout.py`, `convert.py`, `xsd_types.py`, `aggregates.py`,
-  `classes.py`, `test_uml_definitions.py`, `test_uml_pass_signatures.py`. First: S1 green on the
-  code before. Acceptance: S1 green; `convert.py` holds no `noqa: PLR0913`; `make lint`.
+- [ ] 1.1 Guards and map ([PD-5](design.md#pd-5), S3, S5, S6). Layer: tests; no generator file,
+  so no `make generate`. Files: `test_uml_context_writes.py` (S3, S6), `test_uml_ea_terms.py`
+  (S6), `test_uml_passes_pure.py` (S6), `test_uml_module_size.py` (S5, new; `OVERSIZED` = the
+  seven of the module map), `tests/audit/scenario-map.csv` (the 11 rows of I-16, rows of every new
+  test). Acceptance: S3, S5, S6 green on today's code; `make refresh-map` exits 0.
+- [ ] 1.2 Constants ([PD-2](design.md#pd-2) I-6 to I-8, S2, S4), after 1.1. Files: `packages.py`,
+  `modules.py`, `qea.py`, `convert.py`, `ea_terms.py`, `shapes.py`, `links.py`, `multiplicity.py`,
+  `test_uml_packages.py` (S2 first, red), `test_uml_ea_terms.py` (S4 first, red), the map row of S2.
+  Acceptance: S1, S2, S4 green; `PATH_SEPARATOR` and the value `2` defined once below `uml/`.
+- [ ] 1.3 Dead state and small shapes ([PD-2](design.md#pd-2) I-9 to I-14, I-21), after 1.2.
+  Files: `layout.py`, `convert.py`, `xsd_types.py`, `aggregates.py`, `classes.py`,
+  `test_uml_definitions.py`, `test_uml_pass_signatures.py`. Acceptance: S1 green; `convert.py`
+  holds no `noqa: PLR0913`; `make lint`.
 - [ ] 1.4 `ctx.classified` ([PD-3](design.md#pd-3), DEC-3), after 1.3. Files: `context.py`,
   `convert.py`, `classes.py`, `links.py`, `mixins.py`, `roles.py`, `tags.py`, `workflows.py`,
-  `xsd_types.py`, `tests/generator/unit/test_uml_roles.py`, `test_uml_context_writes.py` (the
-  case `ctx.classified.elements[k] = v` flagged, first). First: S1 and S7 green before.
-  Acceptance: S1, S7 and every `test_uml_*.py` green; `Classified`'s seven attributes declared
-  once.
-- [ ] 1.5 Stage close (lead): `make check-all`, `make check-generated`
-  ([design.md#error-matrix](design.md#error-matrix)); GitNexus `detect_changes`; one review pass
-  (SMALL); PR into `develop`.
+  `xsd_types.py`, `test_uml_roles.py`, `test_uml_context_writes.py` (the new S7 case first).
+  Acceptance: S1, S7, every `test_uml_*.py` green; the seven attributes declared once.
 
-## 2. Stage 2: indexes (one PR)
+## 2. Stage 2: the layers
 
-- [ ] 2.1 Indexes ([PD-4](design.md#pd-4), DEC-4), on `refactor/uml-converter-followups-stage-2`
-  from the merged `develop`. Files: `layout.py`, `shared_slots.py`, `toolkit_slots.py`. First: S1
-  and `test_uml_aggregates*.py` green on the code before. Acceptance: the same green after;
-  `_used_in` gone; one `by_label` per `lay_out`; one `slot_by_uri` per usage in `split_toolkit`.
-- [ ] 2.2 Stage close (lead): `make check-all`, `make check-generated`, `detect_changes`, one
-  review pass, PR; comment on #590 what each stage did; close #590 when the PR merges.
+- [ ] 2.1 Layers ([PD-6](design.md#pd-6), DEC-8, DEC-9), after the GitNexus answer for the 21
+  modules. First: `.importlinter`'s `uml-layers` and the purity test's (a) rewritten (red).
+  Files: `uml/models/`, `uml/adapters/`, `uml/services/`, `uml/entrypoints/` (each with an empty
+  `__init__.py`); the 21 modules of the module map's last row, moved with `git mv`, bodies
+  unchanged but their imports; every importer in `uml/` and the 35 test files;
+  `.importlinter`; `pyproject.toml` (`rp-uml2linkml`); the S7 exemption paths. Acceptance: S1, S5 to
+  S7, the purity test green; `make check-architecture` green with both contracts;
+  `rp-uml2linkml --help` runs.
+
+## 3. Stage 3: the reader
+
+- [ ] 3.1 `adapters/qea/` ([PD-7](design.md#pd-7) row `qea`, DEC-10). First: `qea` out of
+  `OVERSIZED` (S5 red); S1's reader goldens green before. Files: `uml/adapters/qea/*.py`, `qea.py`
+  (removed), its importers (`entrypoints/cli.py`, the tests), `.importlinter`, the purity test,
+  `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc` (the reader's path), `CHANGELOG.md`
+  (*Unreleased*, *Changed*). Acceptance: S1, S5 green; `make check-docs` green.
+
+## 4. Stage 4: the aggregate pass
+
+- [ ] 4.1 `services/aggregates/` ([PD-7](design.md#pd-7) row `aggregates`). First: `aggregates`
+  out of `OVERSIZED` (red). Files: `uml/services/aggregates/*.py`, `aggregates.py` (removed),
+  `convert.py`, the tests that import it (`test_uml_aggregates*.py`, `test_uml_pass_signatures.py`),
+  `.importlinter`, the purity test. Acceptance: S1, S5, `test_uml_aggregates*.py` green.
+
+## 5. Stage 5: classes and links
+
+- [ ] 5.1 `services/classes/` ([PD-7](design.md#pd-7) row `classes`). First: `classes` out of
+  `OVERSIZED`. Files: `uml/services/classes/*.py`, `classes.py` (removed), `convert.py`, `mixins.py`
+  if it imports one, the tests that import it, `.importlinter`, the purity test. Acceptance: S1, S5.
+- [ ] 5.2 `services/links/` ([PD-7](design.md#pd-7) row `links`), after 5.1 (both edit
+  `convert.py`'s imports). Files: `uml/services/links/*.py`, `links.py` (removed), `convert.py`, the
+  tests that import it, `.importlinter`, the purity test. Acceptance: S1, S5.
+
+## 6. Stage 6: conventions, workflows, convert, toolkit slots
+
+- [ ] 6.1 `services/conventions/` ([PD-7](design.md#pd-7) row `conventions`). First: out of
+  `OVERSIZED`. Files: its package, `conventions.py` (removed), `convert.py`, `entrypoints/cli.py`,
+  the tests, the two contracts' lists. Acceptance: S1, S5.
+- [ ] 6.2 `services/workflows/` (row `workflows`), after 6.1. Files: its package, `workflows.py`
+  (removed), `convert.py`, the tests, the lists. Acceptance: S1, S5.
+- [ ] 6.3 `services/schemas.py` (row `convert`), after 6.2. First: `convert` out of `OVERSIZED`.
+  Files: `services/convert.py` (moved from `uml/convert.py`), `services/schemas.py`, the tests, the
+  lists, S7's exemption path. Acceptance: S1, S5, S7; `OVERSIZED` is empty.
+- [ ] 6.4 `services/member_roles.py` (row `toolkit_slots`), after 6.3. Files:
+  `services/toolkit_slots.py`, `services/member_roles.py`, the tests that import them.
+  Acceptance: S1; `test_uml_toolkit.py` green.
+
+## 7. Stage 7: indexes
+
+- [ ] 7.1 Indexes ([PD-4](design.md#pd-4), DEC-4, DEC-5). Files: `services/layout.py`,
+  `services/shared_slots.py`, `services/toolkit_slots.py`. First: S1 and `test_uml_aggregates*.py`
+  green before. Acceptance: the same green after; `_used_in` gone; one `by_label` per `lay_out`;
+  one `slot_by_uri` per usage in `split_toolkit`.
+- [ ] 7.2 Close (lead): comment on #590 what each stage did; close #590 when the PR merges.
 
 ## Parallel work
 
 `toy-service-without-workarounds` edits `rp_api_entrypoints.yaml` and runs `make generate`;
 `batch-class-reads` edits the library's `rdf_persistence/api/services/aggregates.py`. Neither
-edits `uml/` or its tests. **Shared generated files:** the 28 `rp-manifest.json` files (this change
-rewrites every `uml/` hash; the other rewrites its schema's entries and the API's generated files).
-**Rebase rule:** whichever merges second rebases on `develop`; on a conflict in a manifest or any
-`**/generated/**` file, take `develop`'s version, finish the rebase, run `make generate` once and
-commit the result; `make check-generated` proves it. Never resolve a hash by hand.
+edits `uml/`, its tests, `.importlinter`'s `uml` contracts or `howto/uml-to-linkml.adoc`. Both may
+edit `CHANGELOG.md` (*Unreleased*) and `pyproject.toml`: a text conflict there is merged by hand,
+keeping both entries. **Shared generated files:** the 28 `rp-manifest.json` files (this change
+rewrites every `uml/` input path and hash; the other its schema's entries and the API's generated
+files). **Rebase rule:** whichever merges second rebases on `develop`; on a conflict in a manifest
+or any `**/generated/**` file, take `develop`'s version, finish the rebase, run `make generate` once
+and commit the result; `make check-generated` proves it. Never resolve a hash by hand.
 
 ## Open issues (R-0012)
 
-- [ ] #590: commented by 0.2, closed by 2.2.
+- [ ] #590: commented by 0.1, closed by 7.2.
+- [ ] Later change, no issue yet: DEC-7 and DEC-8 for `rdf_persistence_generation/` outside
+  `uml/` and for `rdf_persistence/`. The lead asks the owner at 7.2 whether to open it.
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 2.1 · [ ] 2.2
+- [ ] 0.1 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 3.1 · [ ] 4.1 · [ ] 5.1 · [ ] 5.2 ·
+  [ ] 6.1 · [ ] 6.2 · [ ] 6.3 · [ ] 6.4 · [ ] 7.1 · [ ] 7.2
 
 ## Verification
 
 Builders: their test file, `make lint`, then `make test-changed check-quality` once in the
 background, in their own worktree after `make generate`. The lead, per stage: `make check-all`,
-`make check-generated`, S1 unchanged, `openspec validate uml-converter-followups --strict`.
+`make check-generated`, S1 unchanged, `make check-docs` when a page changed, `openspec validate
+uml-converter-followups --strict`.
