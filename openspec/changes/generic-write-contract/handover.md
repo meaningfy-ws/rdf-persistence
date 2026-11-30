@@ -1,15 +1,15 @@
 # Hand-over: generic-write-contract, after stage 1
 
 ## Done
-Stage 1 (#538), draft PR #549 into `develop`: tasks 1.1 to 1.5. `make check-all` green before
-the PR and after the fix pass; the L2+L3 review (one finding lead-fixed, four under the floor);
-the checker passed. The developer owns the merge, last of four (after value-class-mapping,
-member-reads-for-jobs, guard-hardening): rebase on `origin/develop` before it and after each
-earlier change merges; on a conflict in a generated file, carry the source change and run
-`make generate` (P-0003).
+Stage 1 (#538), PR #549 into `develop`: tasks 1.1 to 1.5. `make check-all` green before the PR
+and after the fix pass; the L2+L3 review (one finding lead-fixed, four under the floor); the
+checker passed; merged by the lead on green CI (D-6). Stage 2's PR merges last of four (after
+value-class-mapping, member-reads-for-jobs, guard-hardening): rebase on `origin/develop` before
+it and after each earlier change merges; on a conflict in a generated file, carry the source
+change and run `make generate` (P-0003).
 
 ## Decided since the PLAN
-D-1, D-2, D-3, D-4, D-5 (design.md, Delivery decisions).
+D-1, D-2, D-3, D-4, D-5, D-6 (design.md, Delivery decisions).
 
 ## Open
 - D-5 S1-4 (two docs lines on `RpModel` and a read body's `type`) is carried to task 2.8.
@@ -19,9 +19,8 @@ D-1, D-2, D-3, D-4, D-5 (design.md, Delivery decisions).
 - The worktree `.worktrees/gwc-rpmodel` (D-1) has served its purpose; remove it when convenient.
 
 ## Next
-Stage 2 (#528), task 2.0 (the lead's, own worktree, `make generate`). Base it on `origin/develop`
-once #549 has merged; until then, on `feat/generic-write-contract`, rebased onto `develop` after
-#549 merges. Read first: tasks.md §2, design.md PD-4 to PD-11 and D-1 to D-5,
+Stage 2 (#528), task 2.0 (the lead's, own worktree, `make generate`), on a branch from
+`origin/develop` after #549. Read first: tasks.md §2, design.md PD-4 to PD-11 and D-1 to D-5,
 `specs/rp-service-api/spec.md`, `features/write_transformers.feature`,
 `features/batch_json_ld.feature`. Stage 2 shares `kit.py` and `router.py` with value-class-mapping
 and member-reads-for-jobs: run its impact on `ServiceKit`, `install_service`, `TenantApi._plan`

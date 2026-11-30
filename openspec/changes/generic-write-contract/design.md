@@ -432,6 +432,11 @@ transformer.
     of `generated-classes.adoc` says it. Carried to the stage 2 docs (PD-9) for one line each.
   - S1-5 (Suggestion) under the floor: `tests/read_bodies.py` imports two bodies from
     `tests/unit/api/cascade_shelves.py`, as `tests/feature/test_write_transactions.py` already does.
+- **D-6 (stage 1 merge, lead, under the owner's grant of 2026-11-30: "You merge always")** The
+  lead merges each stage's PR on green CI. Stage 1 (#549) merges now, before value-class-mapping,
+  member-reads-for-jobs and guard-hardening: it shares no file with any of them (checked against
+  their branches), and the merge order exists for `kit.py` and `router.py`, which only stage 2
+  touches. Stage 2's PR keeps the order: it merges after the three.
 
 ## Open Questions
 
