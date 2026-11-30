@@ -139,3 +139,9 @@ and `toolkit_slots`; indexes; (b) indexes before the splits; (c) the splits in f
 first, the layers last. **Recommended: (a).** Each module moves once, into its final home; the
 reader goes first because its two goldens pin it alone; the index edits stay last and alone (DEC-5's
 reason); (c) moves the split modules twice.
+
+## The owner's answers to round 2 (2026-12-01, through the coordinator)
+
+All accepted as recommended: DEC-5 (a), DEC-7 (b), DEC-8 (a), DEC-9 (a), DEC-10 (a); DEC-1's 18
+items in and 5 dropped; the LARGE appetite. No gate re-run: the PLAN already defaulted to these
+answers (run 2, 8.83/10, `evidence/clarity-gate.md`).

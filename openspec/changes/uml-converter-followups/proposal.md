@@ -42,10 +42,10 @@ splits, the anti-patterns, the error matrix and the tests: [`design.md`](design.
 
 ## Key decisions
 
-DEC-1, DEC-3, DEC-4 and DEC-6 are the owner's (2026-12-01, through the coordinator); DEC-2 is the
-owner's changed answer. DEC-5 (revised) and DEC-7 to DEC-10 are the planner's, and the PLAN is
-defaulted to each recommendation until the owner answers
-([`inputs/qa.md`](inputs/qa.md#round-2-2026-12-01-answered-by-the-planners-recommendation)).
+Every decision is **accepted by the owner** (2026-12-01, through the coordinator): DEC-1, DEC-3,
+DEC-4 and DEC-6 in round 1; DEC-2 as the owner's changed answer; DEC-5 (revised) and DEC-7 to
+DEC-10 in round 2, all as recommended, with the LARGE appetite
+([`inputs/qa.md`](inputs/qa.md#the-owners-answers-to-round-2-2026-12-01-through-the-coordinator)).
 
 - **DEC-1 Scope (owner: (b)).** The triage of `inputs/qa.md#triage`; with DEC-2, I-15 is in: 18
   items planned, 5 dropped (I-17 conditional, I-19 unobservable, I-20 rejected in D-10, I-22

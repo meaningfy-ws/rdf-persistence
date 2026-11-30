@@ -1,4 +1,4 @@
-> Derives from: EPIC `uml-converter-followups` ([proposal.md](proposal.md#key-decisions), #590). Decisions: DEC-1 to DEC-10, design.md PD-1 to PD-8.
+> Derives from: EPIC `uml-converter-followups` ([proposal.md](proposal.md#key-decisions), #590). Decisions: DEC-1 to DEC-10 (accepted by the owner, 2026-12-01), design.md PD-1 to PD-8.
 
 Each task names its decisions and tests ([design.md#test-design](design.md#test-design)) and writes
 its failing or guarding test first (R-0003); for a split, the first test is S5 with the module

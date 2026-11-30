@@ -174,4 +174,5 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
 
 ## Open Questions
 
-None: DEC-5 and DEC-7 to DEC-10 default to the recommendation until the owner answers.
+None. DEC-1 to DEC-10 and the LARGE appetite were accepted by the owner on 2026-12-01
+([`inputs/qa.md`](inputs/qa.md#the-owners-answers-to-round-2-2026-12-01-through-the-coordinator)).
