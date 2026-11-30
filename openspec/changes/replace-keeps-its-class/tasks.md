@@ -54,7 +54,7 @@ Order: 1.0 → 1.1 → 1.2 → (1.3 ∥ 1.4) → 1.5 → 1.6.
   Accept: T2 green after 1.3; T5 green (`make test-containers`).
 - [x] 1.5 Docs, CHANGELOG, map for stage 1 ([D-10](design.md#d-10): the reads; D-11). Accept:
   `make check-docs`.
-- [ ] 1.6 Lead: `make check-all`, `make test-containers`; review, MEDIUM: the review set
+- [x] 1.6 Lead: `make check-all`, `make test-containers`; review, MEDIUM: the review set
   `develop/agents.adoc` gives MEDIUM; the fix pass; `openspec validate replace-keeps-its-class
   --strict`; PR 1 into `develop`.
 
@@ -104,7 +104,7 @@ Order: 3.1 → (3.2 → 3.3) ∥ 3.4 → 3.5 → 3.6.
 ## Roadmap
 
 - [x] owner decides DEC-1 to DEC-10 · [x] owner confirms 0.2 · [ ] stage 2 of
-  `generic-write-contract` merged (D-12) · [ ] stage 1 (1.0 – 1.6, PR 1) · [ ] stage 2 (2.1 – 2.4, PR 2) ·
+  `generic-write-contract` merged (D-12) · [x] stage 1 (1.0 – 1.6, PR 1) · [ ] stage 2 (2.1 – 2.4, PR 2) ·
   [ ] stage 3 (3.1 – 3.6, PR 3) · [ ] the issue todos below
 
 ## Open issues
@@ -118,7 +118,7 @@ Each is a todo: what is to be done, and why.
 - [ ] **One family helper** (D-15, S1-W7): lift the family derivation of `Documents`, `Listings`
   and `reference_collections.py` into one schema-layer function. Why: three copies can disagree,
   and a member listed by one would answer 404 through another. Edits an `rp-manifest` input.
-- [ ] **#540**: when PR 1 opens, comment with T7 r1's result from task 1.1 and DEC-2, DEC-3; let
+- [x] **#540**: when PR 1 opens, comment with T7 r1's result from task 1.1 and DEC-2, DEC-3; let
   PR 2 close it. Why: the issue asked for the test that decides it.
 
 ## Verification
