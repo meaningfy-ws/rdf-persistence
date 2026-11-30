@@ -310,26 +310,44 @@ class Mapper:
             raise ValueError(f"the owned parts of the graph form a cycle at {node}")
         path = path | {node}
         name = self._schema_names[cls.__name__]
+        data = self._identity(cls, name, node)
+        for slot, predicate in self._slots_of(name):
+            subject = tracked_by if is_bookkeeping(slot) else node
+            if subject is None:
+                continue
+            found = self._in_order(
+                slot,
+                [
+                    self._value(name, slot, o, graph, path, values=values)
+                    for o in sorted(graph.objects(subject, predicate), key=_by_text_and_tag)
+                ],
+                values,
+            )
+            self._keep(data, slot, found, values)
+        return cls.model_validate(data)
+
+    def _identity(self, cls: type[BaseModel], name: str, node: Node) -> dict[str, Any]:
+        """The identifier entry of the model's data: the node's IRI, or nothing for a class with none."""
         data: dict[str, Any] = {}
         if identifier := self._identifier(name):
             if isinstance(node, BNode):
                 raise ValueError(f"a {cls.__name__} needs an IRI, found a blank node")
             data[identifier] = str(node)
-        for slot, predicate in self._slots_of(name):
-            subject = tracked_by if is_bookkeeping(slot) else node
-            if subject is None:
-                continue
-            found = [
-                self._value(name, slot, o, graph, path, values=values)
-                for o in sorted(graph.objects(subject, predicate), key=_by_text_and_tag)
-            ]
-            if values and self._nests(slot, values):
-                found.sort(key=lambda part: part.model_dump_json())
-            if found:
-                data[underscore(slot.name)] = found if slot.multivalued else found[0]
-            elif values and slot.multivalued:
-                data[underscore(slot.name)] = []
-        return cls.model_validate(data)
+        return data
+
+    @staticmethod
+    def _keep(data: dict[str, Any], slot: SlotDefinition, found: list[Any], values: bool) -> None:
+        """Put what was read for ``slot`` in ``data``; on the value path a multivalued slot keeps ``[]`` (DEC-4)."""
+        if found:
+            data[underscore(slot.name)] = found if slot.multivalued else found[0]
+        elif values and slot.multivalued:
+            data[underscore(slot.name)] = []
+
+    def _in_order(self, slot: SlotDefinition, found: list[Any], values: bool) -> list[Any]:
+        """On the value path, nested values sorted by their JSON (DEC-5); otherwise as read."""
+        if values and self._nests(slot, values):
+            return sorted(found, key=lambda part: part.model_dump_json())
+        return found
 
     def _value(  # noqa: PLR0913 - ``values`` is the keyword of the value path (D-3)
         self,
