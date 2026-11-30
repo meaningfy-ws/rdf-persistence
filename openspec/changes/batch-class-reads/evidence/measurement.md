@@ -1,0 +1,37 @@
+# Measurement: the class reads of a batch of replaces
+
+Task 1.2 (TC-2, design PD-2), decided by DEC-2 in task 1.3 (design D-2).
+
+## How it was run
+
+- Test: `tests/perf/store/test_batch_class_reads_cost.py`, on Fuseki (the session's container from
+  the testkit plugin), the toy service with its defaults.
+- Command: the `make test-perf` invocation restricted to this file,
+  `uv run pytest tests/perf/store/test_batch_class_reads_cost.py -m "perf and not quarantine" -s`,
+  run once, 2026-12-01, on the shared development machine, branch `feat/batch-class-reads` at
+  `6737be0c1` plus the test.
+- Per N: N magazines and N books created by `POST`, then 5 rounds of one batch of N `PUT`s per
+  route, the routes alternating and swapping first place each round, each round under the versions
+  the previous one answered. Only the `POST /rp-transactions` call is timed.
+- Bodies: a magazine holds `label` and `description`; a book adds `authors` and `genre` (RISK-2:
+  similar size, the book slightly larger).
+
+## Results (median of 5 rounds, seconds)
+
+|   N | magazines (family) | books (no descendant) | ratio |
+|----:|-------------------:|----------------------:|------:|
+|   1 |             0.2361 |                0.2808 |  0.84 |
+|  10 |             0.9721 |                0.6072 |  1.60 |
+| 100 |             6.7466 |                6.0691 |  1.11 |
+
+Read with TC-1's counts beside it: a batch of N replaces sends 2N `READ_GRAPH` on `magazines` and
+N on `books` (design D-1).
+
+## Decision
+
+DEC-2 compares the medians at N = 100: **1.11, under 1.25**, so DEC-1 (a) holds: no production code
+changes, tasks 2.1 to 2.3 are struck, the TC-1 guard and this test stay, and #594 closes.
+
+N = 1 and 10 are recorded only (PD-2). The 1.60 at N = 10 sits on batches under one second, where
+one slow round on a shared machine moves a median of 5 (RISK-1); at N = 100 the N extra reads add
+about 11 % to a batch that already sends N reads, N writes and the validation of N bodies.

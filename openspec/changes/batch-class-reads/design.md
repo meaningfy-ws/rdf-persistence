@@ -126,5 +126,20 @@ check-quality`; TC-2 by `make test-perf` (Fuseki, the lead).
 
 ## Delivery decisions
 
-- **D-1** (to fill): TC-1's observed counts against H-1.
-- **D-2** (to fill): TC-2's medians and ratio, and PD-3's outcome.
+- **D-1** TC-1 observes H-1 exactly: a batch of N replaces reads the stored graphs 2N times on
+  `magazines` (2 and 20 at N = 1 and 10) and N times on `books` (1 and 10). The guard pins them.
+- **D-2** TC-2 on Fuseki, medians of 5 rounds: N = 1: 0.236 s against 0.281 s (0.84); N = 10:
+  0.972 s against 0.607 s (1.60, recorded only); N = 100: 6.747 s against 6.069 s, **ratio 1.11**.
+  Under 1.25, so PD-3 gives DEC-1 (a): no production code changes, tasks 2.1 to 2.3 are struck,
+  TC-1 and TC-2 stay as the guard. Details: [evidence/measurement.md](evidence/measurement.md).
+- **D-3** The lead ran TC-2 with the flags of `make test-perf` restricted to its file, not the
+  whole perf folder: the other perf tests (a tenant of 5 000 books) measure nothing this change
+  decides and would have doubled the Fuseki time on the shared machine.
+- **D-4** TC-2 creates its aggregates by `POST`, not through `kit.session` (PD-2), each route with
+  its own body (a magazine holds only `label` and `description`; a book adds `authors` and
+  `genre`). Only the set-up differs; the timed batch is as PD-2 says.
+- **D-5** Builders read and edited by absolute worktree path, without Serena: the session's Serena
+  project is the main checkout (`develop/agents.adoc#serena-worktree`).
+- **D-6** Builders ran their test file and `make lint check-quality`, not `make test-changed`
+  (rule P-0049, which supersedes the task gate named in `tasks.md`); so no `make test-seed`
+  (P-0022).
