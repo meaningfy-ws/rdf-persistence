@@ -98,3 +98,10 @@ generated API module and the goldens; `batch-class-reads` edits `aggregates.py`.
   `make generate` again.
 - b. Built now and rebased later: two regenerations, and the goldens conflict twice.
 **Recommended: a.** → D-6 of `design.md` (a delivery order, not a bet).
+
+## The owner's answers (2026-12-01, through the coordinator)
+
+The owner accepted every recommendation: Q-1 to Q-7 as recommended (DEC-1 to DEC-7), Q-8 a (D-6);
+RISK-1 to RISK-6 as written; the scenarios of `features/collections_of_route.feature` and the spec
+deltas; and the overrun of `design.md` past the SMALL byte budget (`evidence/clarity-gate.md`,
+run 2). No gate re-run (R-0005).

@@ -26,6 +26,6 @@ heads (→ error row); a bad stored rule (→ RISK-3, T2's 500); a consumer rout
   503 row's test) fixed after the run, not re-gated (R-0005).
   Minimums for SMALL met: 6 anti-pattern rows (3), 13 error rows (3), 1 worked example (1).
 
-Accepted gaps (`DEC-` ids): none; the byte overrun is noted for the owner, it does not lower the
-score below 9. Every DEC and RISK is proposed, owner to confirm (`tasks.md#open-issues`).
-Scenario sign-off: pending, the owner's.
+Accepted gaps (`DEC-` ids): none; the byte overrun of `design.md` was accepted by the owner on
+2026-12-01 (not re-gated). DEC-1 to DEC-7 and RISK-1 to RISK-6 accepted the same day.
+Scenario sign-off: done by the owner on 2026-12-01 (the scenarios and the spec deltas).

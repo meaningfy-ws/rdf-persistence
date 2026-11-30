@@ -48,8 +48,8 @@ The PLAN: [`design.md`](design.md) (D-1 to D-6, the error matrix, the risks) and
 
 ## Key decisions
 
-Each decision was proposed by the planner (owner away), **status: proposed, owner to confirm**
-(tasks.md, *Open issues*). Options and evidence: `inputs/qa.md`, the question named.
+Each decision was proposed by the planner (owner away) and **accepted by the owner on 2026-12-01,
+as recommended**. Options and evidence: `inputs/qa.md`, the question named.
 
 - **DEC-1** (Q-1) The path is `GET …/{rp_path}/{id}/collections`, on every served root,
   service-written ones included, when some served class mixes in `ReferenceCollection`; no such

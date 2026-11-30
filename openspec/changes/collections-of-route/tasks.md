@@ -5,8 +5,8 @@ narrow checks `uv run pytest <file>` and `make lint`; task gate `make test-chang
 commit body `Refs: collections-of-route <task> <D-n>`. Builders never commit, never run
 `make generate`, `uv sync`, `make test`, `make test-fast`, `make check-all`, `make test-seed` or
 `pytest --testmon`, and never wait with `tail --pid`, `tail -f … | grep -m1` or `timeout`; the lead
-runs the full lanes. One stage, one PR. DEC-1 to DEC-7 are proposed, owner to confirm (Open
-issues) before the first brief.
+runs the full lanes. One stage, one PR. DEC-1 to DEC-7, RISK-1 to RISK-6 and the scenarios were
+accepted by the owner on 2026-12-01, as recommended.
 
 **`rp-manifest.json` inputs.** Task 1.1 edits
 `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml` and
@@ -75,7 +75,7 @@ Wave E: 1.5.
 
 ## Roadmap
 
-- [ ] owner confirms DEC-1 to DEC-7, RISK-1 to RISK-6 and the scenarios · [ ] 0.1 · [ ] 1.1 ·
+- [x] owner confirms DEC-1 to DEC-7, RISK-1 to RISK-6 and the scenarios · [ ] 0.1 · [ ] 1.1 ·
   [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] review (SMALL: one pass) ∥ checker · [ ] fix to the
   floor · [ ] `make check-all` · [ ] PR · [ ] the issue todos below
 
@@ -83,11 +83,12 @@ Wave E: 1.5.
 
 Each is a todo: what is to be done, and why.
 
-- [ ] **Owner confirms DEC-1 to DEC-7 and RISK-1 to RISK-6**, before the first brief. Why: the
+- [x] **Owner confirms DEC-1 to DEC-7 and RISK-1 to RISK-6**, before the first brief: accepted by
+  the owner on 2026-12-01, as recommended, with the byte overrun of `design.md`. Why: the
   planner chose them without the owner; DEC-4 (a hidden ruled holder is counted, RISK-2) and DEC-5
   (the members route has no mark yet) are the owner's to take.
-- [ ] **Owner signs off the scenarios** of `features/collections_of_route.feature` and the spec
-  deltas. Why: they are what the stage must prove.
+- [x] **Owner signs off the scenarios** of `features/collections_of_route.feature` and the spec
+  deltas: signed off on 2026-12-01. Why: they are what the stage must prove.
 - [ ] **`toy-service-without-workarounds` merged** (task 0.1). Why: shared files and goldens
   (RISK-1, D-6).
 - [ ] **#567**: when the PR merges, comment that the route is `GET …/{id}/collections` answering a

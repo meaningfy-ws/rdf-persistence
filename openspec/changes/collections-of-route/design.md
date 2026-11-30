@@ -152,7 +152,7 @@ rule (every shelf), so its member class is not `Book`. Ada reads all; Bob may no
 
 ## Risks / Trade-offs
 
-All proposed by the planner, **owner to confirm**.
+All proposed by the planner and **accepted by the owner on 2026-12-01**, as written.
 
 - **RISK-1** `toy-service-without-workarounds` is not merged when the stage starts and edits the
   same files and goldens. Likelihood high if started early; impact: a second regeneration and golden
@@ -188,4 +188,5 @@ new test gets its row, and each new or modified spec scenario is named by a row.
 
 ## Open Questions
 
-DEC-1 to DEC-7 and RISK-1 to RISK-6 wait for the owner (`tasks.md#open-issues`).
+None. The owner accepted DEC-1 to DEC-7, RISK-1 to RISK-6, the scenarios and the byte overrun
+of this file on 2026-12-01 (`inputs/qa.md`, *The owner's answers*).

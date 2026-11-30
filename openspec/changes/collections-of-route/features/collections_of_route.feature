@@ -1,4 +1,4 @@
-# Proposed by the planner (owner away), 2026-12-01; the owner signs the scenarios off (tasks.md, Open issues).
+# Proposed by the planner (owner away); signed off by the owner on 2026-12-01.
 # Task 1.4 copies these scenarios verbatim to tests/feature/collections_of_route.feature, with their steps.
 # Each scenario names its requirement: rp-service-api / The router serves the collections that hold an aggregate.
 
