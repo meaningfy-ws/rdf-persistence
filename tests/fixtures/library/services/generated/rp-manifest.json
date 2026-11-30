@@ -14,8 +14,20 @@
       "sha256": "a119c13eaf725f2e3b51b87cf7b3783aa719a68f4e0e0d56fbf49d4f6420ca21"
     },
     {
+      "path": "rdf_persistence/model/rp_discussion.yaml",
+      "sha256": "1c287d17a3544324c3ed073447ec0f20c732e99f73af4b89c95eb2d002fe3562"
+    },
+    {
+      "path": "rdf_persistence/model/rp_provenance.yaml",
+      "sha256": "c5da20673f40861a40dfaa20653bc98d95b03dd0aefda57a89dea6730b110b9d"
+    },
+    {
       "path": "rdf_persistence/model/rp_tenancy.yaml",
       "sha256": "6083378017ab85339c16be67534888eff77b8f7534115ceae5ef9ac9a2e9126f"
+    },
+    {
+      "path": "rdf_persistence/model/rp_workflow.yaml",
+      "sha256": "f05340c46342136271e79fe836300614c5e4ad6840981eba85b8aea7abe51f8d"
     },
     {
       "path": "rdf_persistence/model/technical/access/rp_access_services.yaml",
@@ -23,7 +35,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",
-      "sha256": "2a139bf84895c6fab7332b0f535c7e690a58f16d322720efb3277f7ed349d094"
+      "sha256": "bf0b1a319ef8649204626909990e6c322a3f8cdf2868e5a1810608c4f13296f0"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
@@ -372,12 +384,44 @@
   ],
   "outputs": [
     {
+      "path": "services/generated/Activity.frame.jsonld",
+      "sha256": "217feb3fa74098821fe244fc4710724d8ca2d38b98fb10849047737ca6eefac7"
+    },
+    {
+      "path": "services/generated/Add.frame.jsonld",
+      "sha256": "1d607fa57a487089c2bc7eaddc8e42ccfa7db1d46bb14546ad33d7d1e0d0ecac"
+    },
+    {
+      "path": "services/generated/Assignment.frame.jsonld",
+      "sha256": "2ffb5cdf8e1dc8e84e949263f726aff74684c4a41dd5e5d68b0c602285d1ffab"
+    },
+    {
+      "path": "services/generated/PostComment.frame.jsonld",
+      "sha256": "59f66ec069b6caad5ba739d6cdac142467e8f4a9287b51927c8e35f870fdbef8"
+    },
+    {
+      "path": "services/generated/PostReply.frame.jsonld",
+      "sha256": "baf7bd5caf2b40099a69387ed69daf86fe8e28d8be4e1ca869e2235c4207286f"
+    },
+    {
+      "path": "services/generated/Remove.frame.jsonld",
+      "sha256": "9f0be40601b5cf509e93bf10eff5c334905062c6c63647b0651d97d8fda124fc"
+    },
+    {
+      "path": "services/generated/Replace.frame.jsonld",
+      "sha256": "abf81280ba313c5953ff7ea7461a135d614cd25e6a6dcb1b2b13b6bc25b50222"
+    },
+    {
+      "path": "services/generated/Transition.frame.jsonld",
+      "sha256": "7e6cd910919e7dd94f2d381d70d194b9e99730fa266d15111a3144520ed5a6a6"
+    },
+    {
       "path": "services/generated/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "path": "services/generated/context.jsonld",
-      "sha256": "ab3c61fd9fa17338e4c1a514e02665e86316a424b7d8603c80d175a23ec14bf9"
+      "sha256": "47d65f5ec5251c93fa642f60102dd1722fb8217e791eae81e9fad79e7575e6b8"
     },
     {
       "path": "services/generated/library_problems.py",
@@ -385,11 +429,11 @@
     },
     {
       "path": "services/generated/loan_checks_response.py",
-      "sha256": "f2b9b9b613f5d327bdfa0505246af42244c81ccbebbc49076459756ebd105684"
+      "sha256": "ad745be7daea5addfbb9d3986ac8af309d5840863ecb0603c1b0689a073aa9c2"
     },
     {
       "path": "services/generated/shapes.ttl",
-      "sha256": "0cfca90fc5fcb18d999e12d97388b813d8b46ed15c0016961ed2fae1d3597cb2"
+      "sha256": "c182e638656e7c71764158ad41e275bac439548af4a69ccecdcad9d8e465a89d"
     },
     {
       "path": "web/src/services/generated/index.ts",

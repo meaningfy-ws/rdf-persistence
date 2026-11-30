@@ -37,13 +37,14 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.testkit.access import prohibit
     from rdf_persistence.testkit.graphs import assert_isomorphic
     from rdf_persistence.testkit.streams import open_event_stream
-    from rdf_persistence.testkit.tokens import TokenSigner, new_key, shared_key
+    from rdf_persistence.testkit.tokens import TokenSigner, file_key, new_key, shared_key
     from rdf_persistence.testkit.zitadel import access_token, create_machine_user, provision_project
 
 # public name -> (module, attribute); the token and Zitadel modules load ``PyJWT`` and
 # ``cryptography`` (``graphs`` needs ``rdflib`` only)
 _LAZY_NAMES = {
     "TokenSigner": ("rdf_persistence.testkit.tokens", "TokenSigner"),
+    "file_key": ("rdf_persistence.testkit.tokens", "file_key"),
     "new_key": ("rdf_persistence.testkit.tokens", "new_key"),
     "shared_key": ("rdf_persistence.testkit.tokens", "shared_key"),
     "access_token": ("rdf_persistence.testkit.zitadel", "access_token"),
@@ -86,6 +87,7 @@ __all__ = [
     "clear_caches",
     "create_machine_user",
     "fake_session",
+    "file_key",
     "model_schema_diff",
     "model_shape_diff",
     "no_network",

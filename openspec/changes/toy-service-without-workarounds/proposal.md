@@ -197,3 +197,21 @@ generate`), `rdf_persistence/api/entrypoints/{router,openapi}.py` and `generated
 `rdf_persistence/testkit/{tokens,__init__}.py`; the toy fixture's goldens; tests under
 `tests/unit/{api,testkit}`, `tests/feature/`; `tests/audit/scenario-map.csv`; the docs named above.
 No store, adapter, migration or port change.
+
+## Delivered (PR #606)
+
+Everything in *What Changes*, in one stage, as planned, with these differences (design.md D-7 to
+D-11):
+
+- The API package and the toy's services package also gained the JSON-LD frames and shapes of the
+  activity classes `rp_workflow` brings in (D-7), as the generator writes for every package that
+  reaches them; `Transition` is imported, not copied.
+- The routes are registered by a helper, `add_workflow_routes`, called from
+  `add_aggregate_routes` before the service-written return (D-11).
+- The move's OpenAPI answer lists every representation the route serves, not JSON and JSON-LD only
+  (D-11).
+- `ToyService` takes `signing_key` (D-10); `tests/fixtures/model-shape.yaml` was refreshed for the
+  two classes.
+
+Nothing promised was dropped. Eight review findings under the floor (tests, map rows, one unused
+parameter, one doc table) are in #607. The tutorial still carries its workarounds until #597.

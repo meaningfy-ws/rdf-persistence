@@ -54,6 +54,8 @@ an `rp_path` has these routes.
 | |`PUT` |replace it |`modify` on it
 | |`DELETE` |remove it; with `?cascade=members`, on the classes that mix in `ReferenceCollection`, remove its members too, all or nothing (xref:howto/reference-collections.adoc#cascade-over-http[Delete with its members over HTTP]) |`delete` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/referrers` |`GET` |one page of the aggregates that refer to it, those the caller may read, with the count of those it may not (xref:howto/reverse-references.adoc#over-http[Read the referrers over HTTP]) |`read` on it
+|`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/transitions` |`POST` |move it along its workflow to the body's state, with `If-Match`; on every class under a workflow, service-written ones included (xref:howto/workflow.adoc#make-a-transition[Make a transition]) |`read` on it; the transition's roles decide
+| |`GET` |one page of its recorded moves, oldest first (xref:howto/workflow.adoc#read-the-history[Read the history]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection` (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/rp-transactions` |`POST` |write several aggregates (creates, replaces, deletes) in one transaction, all or nothing; answers the `WriteBatchResult` (xref:user-manual/serve.adoc#transactions[Write several aggregates at once]) |`read` on the tenant, and each operation's own permission
 |`{prefix}/{tenant_segment}/{t}/rp-events` |`GET` |the tenant's changes as server-sent events (<<events>>) |`read` on the tenant
@@ -184,6 +186,10 @@ operation: `{"method": "POST", "rp_path": "shelves", "content_type": "applicatio
 From 1 to `max_roots` operations; an aggregate once. Answers 200 with the `WriteBatchResult`: `results`, each with
 `status`, `iri`, `rp_path`, `id` and `version`; see
 xref:user-manual/serve.adoc#transactions[Write several aggregates at once].
+|`POST …/{rp_path}/{id}/transitions` |A `TransitionRequest`: `{"target_state": "accepted", "comment": "reads well"}`.
+`target_state` is the name of a state (`^[a-z][a-z0-9_-]*$`), required; `comment` is optional, and
+blank is none. Needs `If-Match`. Answers 200 with the aggregate, as a read represents it, and its
+new `ETag`; see xref:howto/workflow.adoc#make-a-transition[Make a transition].
 |===
 
 A `DELETE` has no body and answers 204.
@@ -237,6 +243,13 @@ prohibited from reading is left out of the items and the total. The tenant listi
 parameter, a value not of the slot's range, or a filter on the `id`, a bookkeeping, an `internal`
 or an owned-part slot answers 400 `bad-query`.
 The rules are in xref:architecture/api.adoc#serving[Listings].
+
+The moves of an aggregate (`GET …/{id}/transitions`) answer a `TransitionPage`, JSON only:
+`{"transitions": [ ... ], "total": 2, "limit": 50, "offset": 0}`. Each item is a `Transition`
+record as the toolkit stores it (`id`, `used_resource`, `from_state_iri`, `to_state_iri`,
+`started_at_time`, `was_associated_with`, `transition_comment` as an IRI,
+`released_principals`), oldest first. It takes only `limit` and `offset`; anything else answers
+400 `bad-query`.
 
 [#path-filters]
 === Filters through references

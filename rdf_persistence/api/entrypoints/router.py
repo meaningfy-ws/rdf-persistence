@@ -34,6 +34,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     MemberPage,
     ReferrerPage,
     TenantCreate,
+    TransitionPage,
+    TransitionRequest,
     WriteBatch,
     WriteBatchResult,
     WriteOperation,
@@ -95,6 +97,9 @@ CASCADE = "cascade"
 CASCADE_MEMBERS = "members"
 REFERRERS_REFUSAL = (
     "the referrers of an aggregate are listed by IRI and slot; only limit and offset are taken"
+)
+TRANSITIONS_REFUSAL = (
+    "the moves of an aggregate are listed oldest first; only limit and offset are taken"
 )
 
 
@@ -309,6 +314,31 @@ class DocumentApi:
         )
         return model_response(page)
 
+    async def transitions(
+        self, request: Request, caller: VerifiedCaller, checked: Authorised
+    ) -> Response:
+        """One page of the recorded moves of the aggregate ``checked`` names, oldest first (DEC-9).
+
+        The records and their order are ``Collaboration.transitions``'s own; ``total`` counts all of
+        them, taken before the page is cut. The answer is JSON, ``Accept`` is not negotiated.
+
+        Raises:
+            BadQuery: The query string is not ``limit`` and ``offset`` in range.
+            NotFound: No aggregate of the route's class is stored at the IRI.
+        """
+        paging = page_request(request.query_params.multi_items(), TRANSITIONS_REFUSAL)
+        iri = checked.checked_target
+        async with self._kit.collaboration(checked) as collaboration:
+            await self._require_stored(collaboration.session, iri)
+            moves = await collaboration.transitions(iri)
+        page = TransitionPage(
+            transitions=moves[paging.offset : paging.offset + paging.limit],
+            total=len(moves),
+            limit=paging.limit,
+            offset=paging.offset,
+        )
+        return model_response(page)
+
     async def _require_stored(self, session: Session, iri: str) -> None:
         """The aggregate ``iri`` is stored and of the route's class or one derived from it (PD-4).
 
@@ -382,6 +412,33 @@ class DocumentApi:
             represented_as=media_type,
             may_read=self._kit.readable_by(caller, access),
         )
+        return await self._response(read, iri, media_type)
+
+    async def transition(
+        self, request: Request, caller: VerifiedCaller, checked: Authorised
+    ) -> Response:
+        """Move the aggregate ``checked`` names to the body's state, if ``If-Match`` is current.
+
+        The edge, its roles and its comment are ``Collaboration.transition``'s own (DEC-2); the route
+        asks only ``read`` and answers the document as a read renders it, with its new ``ETag``.
+
+        Raises:
+            NotAcceptable: ``Accept`` is neither JSON nor JSON-LD.
+            NotFound: No aggregate of the route's class is stored at the IRI.
+        """
+        tenant, iri = checked.caller_access.tenant, checked.checked_target
+        principal = Principal(id=caller.principal)
+        media_type = accepted_media_type(request.headers.get(ACCEPT))
+        expected = await matched_version(
+            request.headers.get(IF_MATCH), self._version_of(tenant, principal, iri)
+        )
+        body = await read_model(request, TransitionRequest, self._kit.max_body_bytes)
+        async with self._kit.collaboration(checked) as collaboration:
+            await self._require_stored(collaboration.session, iri)
+            await collaboration.transition(
+                iri, body.target_state, if_version=expected, comment=body.comment
+            )
+        read = await self._kit.aggregates.read(tenant, principal, iri, self._cls)
         return await self._response(read, iri, media_type)
 
     async def remove(
@@ -729,6 +786,43 @@ def add_transactions_route(
     docs.transactions().add_to(router, path, HTTPMethod.POST, transactions)
 
 
+def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the class's api and documents, its member path and rp_path
+    router: APIRouter,
+    kit: ServiceKit,
+    gate: Gate,
+    cls: ClassDefinition,
+    api: DocumentApi,
+    docs: AggregateOpenApi,
+    member: str,
+    rp_path: str,
+) -> None:
+    """``POST …/{aggregate_id}/transitions`` for a class whose own class has a workflow (DEC-5).
+
+    The gate is ``read``: the edge's roles decide inside ``Collaboration.transition`` (DEC-2).
+    """
+    if kit.workflows.for_class(cls.name) is None:
+        return
+    as_caller = Depends(gate.caller)
+    may_read = Depends(gate.aggregate(rp_path, Action.READ))
+
+    async def transition(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.transition(request, caller, checked)
+
+    async def transitions(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.transitions(request, caller, checked)
+
+    docs.transition().add_to(router, f"{member}/transitions", HTTPMethod.POST, transition)
+    docs.transitions().add_to(router, f"{member}/transitions", HTTPMethod.GET, transitions)
+
+
 def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the aggregate's path and class, and its stored-file class
     router: APIRouter,
     kit: ServiceKit,
@@ -805,6 +899,8 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     if is_collection:
         docs.members().add_to(router, f"{member}/members", HTTPMethod.GET, members)
     docs.referrers().add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
+    # a move is by the edge's roles, so a service-written root under a workflow has it too (DEC-5)
+    add_workflow_routes(router, kit, gate, cls, api, docs, member, rp_path)
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):
         return

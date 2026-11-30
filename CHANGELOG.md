@@ -40,6 +40,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   subclasses is refused** at generate time (`replace-keeps-its-class`, D-9, RISK-6); rename it.
 
 ### Added
+- **The generic API moves an aggregate along its workflow and serves its moves**
+  (`toy-service-without-workarounds`, #552, DEC-1 to DEC-10). Every served class under a workflow,
+  service-written ones included, now has `POST …/{id}/transitions` (a `TransitionRequest`
+  `{"target_state", "comment"}` with `If-Match`; asks `read`, then the transition's roles decide;
+  answers 200 with the aggregate and its new `ETag`) and `GET …/{id}/transitions` (a
+  `TransitionPage` of the stored `Transition` records, oldest first, paged by `limit` and
+  `offset`). There is no switch to turn them off: a consumer that wrote its own move route with
+  extra checks now has the generic one open for the same class too, so state those rules as the
+  transition's roles in the workflow file.
+- **`rdf_persistence.testkit.file_key(path, algorithm)`** (`toy-service-without-workarounds`, #553,
+  DEC-6, DEC-7): a signing key kept in an unencrypted PEM file, written once (mode `0600`), for
+  `TokenSigner(key=file_key(path))` in a toy server and a client in two processes. For tests and
+  toys only; keep the file out of version control.
 - **A listing filters and sorts on the slots of its class's subclasses** (`replace-keeps-its-class`,
   DEC-5, DEC-7, DEC-10): `?theme=snow`, `theme~=`, `absent=theme` and `sort=theme` on the magazines.
   A class that lacks the slot never matches an equality or contains filter, matches `absent` and

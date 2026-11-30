@@ -201,6 +201,7 @@
 |`FakeFileStore` |class |A ``FileStore`` in memory, with the same failure injection as ``FakeStore``.
 |`FakeIdentity` |class |An ``Identity`` over accounts in memory, with the same failure injection as ``FakeStore``.
 |`FakeStore` |class |A ``Store`` over one rdflib ``Dataset`` per dataset name, with failure injection.
+|`file_key` |function |The signing key kept in the PEM file at ``path``; a fresh one that fits ``algorithm`` is stored there first when the file is absent.
 |`InMemoryBroker` |class |The broker the in-memory buses share: every message sent, as (envelope, JSON bytes).
 |`InMemoryEventBus` |class |An ``EventBus`` that delivers to every started bus on its broker, itself included.
 |`model_schema_diff` |function |Where a generated model requires a property the JSON Schema leaves optional, or the reverse.

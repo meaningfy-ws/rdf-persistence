@@ -1,5 +1,198 @@
 {
   "schemas": {
+    "Activity": {
+      "additionalProperties": false,
+      "description": "Something that happened and generated or changed entities, carried out by principals.",
+      "properties": {
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Activity",
+      "type": "object"
+    },
+    "Add": {
+      "additionalProperties": false,
+      "description": "An activity that added an aggregate.",
+      "properties": {
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Add",
+      "type": "object"
+    },
+    "Assignment": {
+      "additionalProperties": false,
+      "description": "One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom. The toolkit stores it as the activity of the commit that changes the assignees, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.",
+      "properties": {
+        "assigned_principals": {
+          "description": "The principals an assignment added to the aggregate's assignees.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "assigned_to": {
+          "description": "The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "expected_version": {
+          "description": "The version of the aggregate the caller read; the move is made only if it still holds.",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "released_principals": {
+          "description": "The principals an assignment or a clearing transition removed from the aggregate's assignees.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "used_resource": {
+          "description": "The IRI of the aggregate the activity used.",
+          "format": "uri",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "used_resource",
+        "id"
+      ],
+      "title": "Assignment",
+      "type": "object"
+    },
     "Authorised": {
       "additionalProperties": false,
       "description": "What a route's access check settled: the caller's principal, its access to the tenant, and the IRI of the tenant or aggregate it was checked on, which the route then acts on, and the global roles the token granted the caller.",
@@ -46,6 +239,115 @@
       ],
       "title": "BodyMediaType",
       "type": "string"
+    },
+    "Comment": {
+      "additionalProperties": false,
+      "description": "A remark on an aggregate, or a reply to another remark. Each comment is an aggregate root of its own, whose target is always the aggregate it is about; a reply also names the comment it answers. The toolkit writes and reads it, since its audience limits who may see it. The session writes its author and time as the tracking of its graph.",
+      "properties": {
+        "body_value": {
+          "description": "The text of the comment.",
+          "type": "string"
+        },
+        "comment_audience": {
+          "description": "The names of the roles that may see the comment; none means everyone who may read the aggregate.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "comment_references": {
+          "description": "The IRIs of other aggregates the comment points to.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "from_state_iri": {
+          "description": "The IRI of the state an aggregate left, on the comment a transition posted and on the transition's record. Defined here, so that the workflow module, which imports this one, uses it too. A state name in a workflow file is another thing: it has no IRI.",
+          "format": "uri",
+          "type": "string"
+        },
+        "has_target": {
+          "description": "The IRI of the aggregate the comment is about.",
+          "format": "uri",
+          "type": "string"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "motivated_by": {
+          "$ref": "#/components/schemas/Motivation",
+          "description": "Why the comment was made, a remark or a reply."
+        },
+        "replies_to": {
+          "description": "The IRI of the comment this one answers.",
+          "format": "uri",
+          "type": "string"
+        },
+        "to_state_iri": {
+          "description": "The IRI of the state an aggregate entered, on the comment a transition posted and on the transition's record. Defined here beside from_state_iri.",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "has_target",
+        "body_value",
+        "motivated_by"
+      ],
+      "title": "Comment",
+      "type": "object"
+    },
+    "Generation": {
+      "additionalProperties": false,
+      "description": "The generation of one version of an entity by an activity.",
+      "properties": {
+        "activity": {
+          "description": "The IRI of the activity this generation or invalidation belongs to.",
+          "format": "uri",
+          "type": "string"
+        },
+        "at_time": {
+          "description": "The time of the generation or invalidation, the end of its activity.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "entity": {
+          "description": "The IRI of the entity whose version was generated or invalidated.",
+          "format": "uri",
+          "type": "string"
+        },
+        "entity_class": {
+          "description": "The IRI of the entity's class, when it had one.",
+          "format": "uri",
+          "type": "string"
+        },
+        "entity_version": {
+          "description": "The version token of the entity that was generated or invalidated.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "activity",
+        "at_time",
+        "entity",
+        "entity_version"
+      ],
+      "title": "Generation",
+      "type": "object"
     },
     "InUseProblem": {
       "additionalProperties": false,
@@ -97,6 +399,48 @@
         "status"
       ],
       "title": "InUseProblem",
+      "type": "object"
+    },
+    "Invalidation": {
+      "additionalProperties": false,
+      "description": "The invalidation of one version of an entity by an activity.",
+      "properties": {
+        "activity": {
+          "description": "The IRI of the activity this generation or invalidation belongs to.",
+          "format": "uri",
+          "type": "string"
+        },
+        "at_time": {
+          "description": "The time of the generation or invalidation, the end of its activity.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "entity": {
+          "description": "The IRI of the entity whose version was generated or invalidated.",
+          "format": "uri",
+          "type": "string"
+        },
+        "entity_class": {
+          "description": "The IRI of the entity's class, when it had one.",
+          "format": "uri",
+          "type": "string"
+        },
+        "entity_version": {
+          "description": "The version token of the entity that was generated or invalidated.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "activity",
+        "at_time",
+        "entity",
+        "entity_version"
+      ],
+      "title": "Invalidation",
       "type": "object"
     },
     "LabelUpdate": {
@@ -165,6 +509,177 @@
         "offset"
       ],
       "title": "MemberPage",
+      "type": "object"
+    },
+    "Motivation": {
+      "description": "Why a comment was made.",
+      "enum": [
+        "commenting",
+        "replying"
+      ],
+      "title": "Motivation",
+      "type": "string"
+    },
+    "PostComment": {
+      "additionalProperties": false,
+      "description": "The activity of posting a comment on an aggregate: the aggregate it used, and a generation of the comment. The text, the audience and the references belong to the command only; the comment holds them, and the stored record has none of them.",
+      "properties": {
+        "body_value": {
+          "description": "The text of the comment.",
+          "type": "string"
+        },
+        "comment_audience": {
+          "description": "The names of the roles that may see the comment; none means everyone who may read the aggregate.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "comment_references": {
+          "description": "The IRIs of other aggregates the comment points to.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "used_resource": {
+          "description": "The IRI of the aggregate the activity used.",
+          "format": "uri",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "used_resource",
+        "id"
+      ],
+      "title": "PostComment",
+      "type": "object"
+    },
+    "PostReply": {
+      "additionalProperties": false,
+      "description": "The activity of posting a reply to a comment: a post of a comment that also names the comment it answers.",
+      "properties": {
+        "body_value": {
+          "description": "The text of the comment.",
+          "type": "string"
+        },
+        "comment_audience": {
+          "description": "The names of the roles that may see the comment; none means everyone who may read the aggregate.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "comment_references": {
+          "description": "The IRIs of other aggregates the comment points to.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "replies_to": {
+          "description": "The IRI of the comment this one answers.",
+          "format": "uri",
+          "type": "string"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "used_resource": {
+          "description": "The IRI of the aggregate the activity used.",
+          "format": "uri",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "replies_to",
+        "used_resource",
+        "id"
+      ],
+      "title": "PostReply",
       "type": "object"
     },
     "Problem": {
@@ -256,6 +771,41 @@
       "title": "ProblemSlug",
       "type": "string"
     },
+    "Provenanced": {
+      "additionalProperties": false,
+      "description": "A mixin for entities whose derivation, generating activity and attribution are recorded.",
+      "properties": {
+        "generated_at_time": {
+          "description": "The time this entity was generated.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "was_attributed_to": {
+          "description": "The principal this entity is attributed to.",
+          "format": "uri",
+          "type": "string"
+        },
+        "was_derived_from": {
+          "description": "The IRI of an entity this one was derived from.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "was_generated_by": {
+          "description": "The activity that generated this entity.",
+          "format": "uri",
+          "type": "string"
+        }
+      },
+      "title": "Provenanced",
+      "type": "object"
+    },
     "ReferrerPage": {
       "additionalProperties": false,
       "description": "One page of the aggregates that refer to one aggregate and that the caller may read, and the number of referrer aggregates left out because the caller may not read them.",
@@ -304,6 +854,112 @@
       "title": "ReferrerPage",
       "type": "object"
     },
+    "Remove": {
+      "additionalProperties": false,
+      "description": "An activity that removed an aggregate.",
+      "properties": {
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Remove",
+      "type": "object"
+    },
+    "Replace": {
+      "additionalProperties": false,
+      "description": "An activity that replaced an aggregate with a new version.",
+      "properties": {
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Replace",
+      "type": "object"
+    },
     "TenantCreate": {
       "additionalProperties": false,
       "description": "The body that creates a tenant, its label and the slots of the tenant's root object.",
@@ -327,6 +983,283 @@
         "label"
       ],
       "title": "TenantCreate",
+      "type": "object"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "description": "One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment. The toolkit stores it as the activity of the commit that moves the aggregate, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them.",
+      "properties": {
+        "body_value": {
+          "description": "The text of the comment.",
+          "type": "string"
+        },
+        "ended_at_time": {
+          "description": "The time the activity ended.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "expected_version": {
+          "description": "The version of the aggregate the caller read; the move is made only if it still holds.",
+          "type": "string"
+        },
+        "from_state_iri": {
+          "description": "The IRI of the state an aggregate left, on the comment a transition posted and on the transition's record. Defined here, so that the workflow module, which imports this one, uses it too. A state name in a workflow file is another thing: it has no IRI.",
+          "format": "uri",
+          "type": "string"
+        },
+        "generations": {
+          "description": "The versions of entities the activity generated.",
+          "items": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "invalidations": {
+          "description": "The versions of entities the activity invalidated.",
+          "items": {
+            "$ref": "#/components/schemas/Invalidation"
+          },
+          "type": "array"
+        },
+        "released_principals": {
+          "description": "The principals an assignment or a clearing transition removed from the aggregate's assignees.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "started_at_time": {
+          "description": "The time the activity started.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "to_state": {
+          "description": "The name of the state a transition enters. A stored record gives an IRI in to_state_iri.",
+          "type": "string"
+        },
+        "to_state_iri": {
+          "description": "The IRI of the state an aggregate entered, on the comment a transition posted and on the transition's record. Defined here beside from_state_iri.",
+          "format": "uri",
+          "type": "string"
+        },
+        "transition_comment": {
+          "description": "The IRI of the comment the transition posted, when it had one.",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "used_resource": {
+          "description": "The IRI of the aggregate the activity used.",
+          "format": "uri",
+          "type": "string"
+        },
+        "was_associated_with": {
+          "description": "A principal that carried out the activity.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "used_resource",
+        "id"
+      ],
+      "title": "Transition",
+      "type": "object"
+    },
+    "TransitionPage": {
+      "additionalProperties": false,
+      "description": "One page of the recorded moves of an aggregate, oldest first.",
+      "properties": {
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "The position of the page's first object in the whole listing.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "description": "The number of objects in the whole listing.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "transitions": {
+          "description": "The recorded moves of the aggregate on this page, oldest first.",
+          "items": {
+            "$ref": "#/components/schemas/Transition"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "transitions",
+        "total",
+        "limit",
+        "offset"
+      ],
+      "title": "TransitionPage",
+      "type": "object"
+    },
+    "TransitionRequest": {
+      "additionalProperties": false,
+      "description": "The body of a move of an aggregate along its workflow.",
+      "properties": {
+        "comment": {
+          "description": "A comment posted with the move; blank is none.",
+          "type": "string"
+        },
+        "target_state": {
+          "description": "The name of the state the aggregate moves to.",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_state"
+      ],
+      "title": "TransitionRequest",
+      "type": "object"
+    },
+    "UnderWorkflow": {
+      "additionalProperties": false,
+      "description": "A mixin for an aggregate root that follows a workflow, which its class names with the workflow annotation. It gives the root its current state, which only a transition changes, and, under an assignable workflow, its assignees, which only an assignment or a clearing transition changes.",
+      "properties": {
+        "assigned_to": {
+          "description": "The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "workflow_status": {
+          "description": "The current state of the aggregate, the IRI of a state of its workflow.",
+          "format": "uri",
+          "type": "string"
+        }
+      },
+      "title": "UnderWorkflow",
+      "type": "object"
+    },
+    "Workflow": {
+      "additionalProperties": false,
+      "description": "The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states. Its identifier is the IRI of the scheme whose concepts are the states, and it must stay stable once aggregates have states.",
+      "properties": {
+        "assignable": {
+          "description": "Whether the aggregates under the workflow may have assignees; no by default.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "initial_state": {
+          "description": "The name of the state a new aggregate starts in, one of the states.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "workflow_name": {
+          "description": "The name the workflow goes by, which the workflow annotation of a class refers to.",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "type": "string"
+        },
+        "workflow_states": {
+          "description": "The names of the states, lower case, starting with a letter, with digits, hyphens and underscores. The IRI of a state is the workflow's identifier, a slash and its name.",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "workflow_transitions": {
+          "description": "The transitions of the workflow; they are part of its definition.",
+          "items": {
+            "$ref": "#/components/schemas/WorkflowTransition"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "workflow_name",
+        "workflow_states",
+        "initial_state"
+      ],
+      "title": "Workflow",
+      "type": "object"
+    },
+    "WorkflowTransition": {
+      "additionalProperties": false,
+      "description": "One transition of a workflow, from one state to another, with the roles that may make it. The states are named, not given as IRIs.",
+      "properties": {
+        "clears_assignees": {
+          "description": "Whether the transition removes every assignee of the aggregate as it moves it; no by default. Only an edge of an assignable workflow may say yes.",
+          "type": "boolean"
+        },
+        "comment_required": {
+          "description": "Whether the transition needs a comment; no by default.",
+          "type": "boolean"
+        },
+        "from_state": {
+          "description": "The name of the state a transition leaves. A stored record gives an IRI in from_state_iri.",
+          "type": "string"
+        },
+        "to_state": {
+          "description": "The name of the state a transition enters. A stored record gives an IRI in to_state_iri.",
+          "type": "string"
+        },
+        "transition_roles": {
+          "description": "The names of the roles of which one is needed to make the transition.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_state",
+        "to_state",
+        "transition_roles"
+      ],
+      "title": "WorkflowTransition",
       "type": "object"
     },
     "WriteBatch": {

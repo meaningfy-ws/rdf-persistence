@@ -54,6 +54,7 @@ def test_testkit_root_does_not_import_the_token_or_provisioning_libraries() -> N
         "TokenSigner",
         "new_key",
         "shared_key",
+        "file_key",
         "access_token",
         "create_machine_user",
         "provision_project",
@@ -95,6 +96,18 @@ def test_prohibit_is_a_public_lazily_loaded_testkit_name() -> None:
     )
     assert subprocess.run([sys.executable, "-I", "-c", code], check=False).returncode == 0, (
         "prohibit is in __all__, not loaded with the root, and callable on first use"
+    )
+
+
+def test_file_key_is_a_public_lazily_loaded_testkit_name() -> None:
+    code = (
+        "import sys, rdf_persistence.testkit as t; "
+        "assert 'file_key' in t.__all__ and "
+        "'rdf_persistence.testkit.tokens' not in sys.modules; "
+        "assert callable(t.file_key)"
+    )
+    assert subprocess.run([sys.executable, "-I", "-c", code], check=False).returncode == 0, (
+        "file_key is in __all__, not loaded with the root, and callable on first use"
     )
 
 

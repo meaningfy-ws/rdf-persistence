@@ -2284,6 +2284,34 @@
     required: false
     multivalued: true
     range: Principal
+- class_name: TransitionPage
+  slots:
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
+  - name: total
+    required: true
+    multivalued: false
+    range: integer
+  - name: transitions
+    required: true
+    multivalued: true
+    range: Transition
+- class_name: TransitionRequest
+  slots:
+  - name: comment
+    required: false
+    multivalued: false
+    range: string
+  - name: target_state
+    required: true
+    multivalued: false
+    range: string
 - class_name: UnderWorkflow
   slots:
   - name: assigned_to

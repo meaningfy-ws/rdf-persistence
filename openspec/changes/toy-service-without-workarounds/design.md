@@ -342,3 +342,78 @@ None. DEC-1 to DEC-9 were decided by the owner on 2026-11-30 (DEC-9 changed; DEC
 superseded by the re-scope); DEC-10 (option a) and RISK-1 to RISK-6 were accepted the same day.
 The case of a served parent under no workflow whose subclass names one, raised by the re-scope,
 was decided by the owner the same day: kept as planned (D-2), a No-go of the EPIC with its trigger.
+
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), for the owner's validation at the end.
+
+### D-7
+
+**Frames of the imported activity classes in the API package.** Importing `rp_workflow` into
+`rp_api_entrypoints.yaml` makes `make generate` write one JSON-LD frame per activity class the
+schema now reaches (`Activity`, `Add`, `Assignment`, `PostComment`, `PostReply`, `Remove`,
+`Replace`, `Transition`) into `rdf_persistence/api/entrypoints/generated/` and the toy's services
+package, and their shapes into `shapes.ttl`. The Python module imports `Transition` from
+`rdf_persistence.collaboration.domain.generated` and defines no copy, so D-1's stop condition does
+not fire. The frames follow the generator's existing rule (one frame per activity class in every
+package whose schema reaches it, as `core`, `collaboration`, `files` and `provenance` already
+have); changing that rule is out of this change's scope.
+
+### D-8
+
+**The builders' gate is P-0049's, not `AGENTS.md`'s.** `AGENTS.md` names `make test-changed
+check-quality` as the task gate with a lead seed; rule P-0049 has a builder run only the test files
+it edits (red, then green) and `make lint check-quality` once, with no `make test-changed` and no
+seed. The lead follows P-0049 and runs no `make test-seed` (P-0022: the seed only feeds
+`make test-changed`); `make check-all` before the PR runs every test.
+
+### D-9
+
+**The route checks the stored class in the collaboration's session.** D-2's sketch calls
+`_require_stored(collaboration.session, iri)`; on `develop` the referrers route opens a separate
+`kit.session` for it. Either answers the same; the move uses the collaboration's own session
+(`Collaboration.session`) so the check and the move share one session.
+
+### D-10
+
+**`ToyService`'s CRITICAL impact.** GitNexus rates `ToyService` (`tests/toy_service.py`) CRITICAL
+upstream: 115 test call sites. Task 1.5 adds only the keyword `signing_key`, defaulting to
+`shared_key()`, the key every caller gets today (design.md *Context*), so no call site changes
+behaviour; `make check-all` runs all of them. The lead proceeds and shows this to the owner at the
+end (AGENTS.md: a HIGH or CRITICAL impact goes to the developer).
+
+### D-11
+
+**The move's OpenAPI answer lists every representation the route serves.** D-3 says the 200
+answer is "JSON and JSON-LD"; the route negotiates `Accept` as `replace` does
+(`accepted_media_type`), so `AggregateOpenApi.transition()` documents the same representations as
+`replace()` rather than fewer than it serves. The registration lives in a helper,
+`add_workflow_routes`, which `add_aggregate_routes` calls before the service-written return (it
+went over the complexity limit otherwise); task 1.3 adds the `GET` there. `TransitionRequest` is a
+component of a service only when one of its classes follows a workflow.
+
+### Process notes
+
+- Task 1.3's builder wrote the history route before its tests (no red run). The reviewer checked
+  that the tests fail without the route (a `GET` on the path answered 405 before it), so they were
+  kept.
+- `make check-all` ran once on the rebased head: one failure, the model-shape snapshot, refreshed
+  with `make refresh-snapshot` (two classes added, nothing else) and that test file re-run alone
+  (P-0049).
+
+### Under the floor
+
+The review (L2+L3, one pass, SMALL) found no Critical finding; these are rejected for this PR and
+tracked in #607.
+
+- W1 (L2) the full gate did not run on the final head: answered, the last commit only refreshes
+  the model-shape snapshot and its test re-ran green (P-0049).
+- W2 (L2) the "another class" tests ask an empty IRI, not one holding another class; their map
+  row over-claims.
+- W3 (L2) "a deleted book" deletes a book never moved.
+- W4 (L2) no HTTP case for the move's Prohibition 403 or a caller who sees nothing: rejected, both
+  proven a tier lower (P-0048).
+- W5 (L2) "a role not on the edge" and "no If-Match" have no `scenario` map row.
+- S1 (L2) the history's "reader with no edge role" claim is not proven.
+- S2 (L2) the move's refusal table in `howto/workflow.adoc` omits the gate's 403, 406 and 413.
+- S3 (L3) `DocumentApi.transitions` takes an unused `caller`.

@@ -48,6 +48,19 @@ from rdf_persistence.access.services.generated.rp_access_services import (
     GrantSet,
     VerifiedCaller
 )
+from rdf_persistence.collaboration.domain.generated.rp_discussion import (
+    Comment,
+    Motivation,
+    PostComment,
+    PostReply
+)
+from rdf_persistence.collaboration.domain.generated.rp_workflow import (
+    Assignment,
+    Transition,
+    UnderWorkflow,
+    Workflow,
+    WorkflowTransition
+)
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     MemberList,
     Referrer,
@@ -85,6 +98,15 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Page,
     PlannedWrite,
     WriteMethod
+)
+from rdf_persistence.provenance.domain.generated.rp_provenance import (
+    Activity,
+    Add,
+    Generation,
+    Invalidation,
+    Provenanced,
+    Remove,
+    Replace
 )
 
 
@@ -227,6 +249,33 @@ class ReferrerPage(ConfiguredBaseModel):
     hidden_count: int = _Field(default=..., title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
 
 
+class TransitionRequest(ConfiguredBaseModel):
+    "The body of a move of an aggregate along its workflow."
+    target_state: str = _Field(default=..., title="Target state", description="The name of the state the aggregate moves to.")
+    comment: _Optional[str] = _Field(default=None, title="Comment", description="A comment posted with the move; blank is none.")
+
+    @field_validator("target_state")
+    def pattern_target_state(cls, v):
+        pattern=re.compile("^[a-z][a-z0-9_-]*$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.fullmatch(element):
+                    err_msg = "Invalid target_state format: " + str(element)
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.fullmatch(v):
+            err_msg = "Invalid target_state format: " + str(v)
+            raise ValueError(err_msg)
+        return v
+
+
+class TransitionPage(ConfiguredBaseModel):
+    "One page of the recorded moves of an aggregate, oldest first."
+    transitions: list[Transition] = _Field(default=..., title="Transitions", description="The recorded moves of the aggregate on this page, oldest first.")
+    total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+
+
 class WriteOperation(ConfiguredBaseModel):
     "One write of a transaction a client asks for: the method, the path of the aggregate\u0027s class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes."
     method: WriteMethod = _Field(default=..., title="Operation method", description="`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate.")
@@ -285,6 +334,8 @@ Problem.model_rebuild()
 InUseProblem.model_rebuild()
 MemberPage.model_rebuild()
 ReferrerPage.model_rebuild()
+TransitionRequest.model_rebuild()
+TransitionPage.model_rebuild()
 WriteOperation.model_rebuild()
 WriteBatch.model_rebuild()
 WriteResult.model_rebuild()
