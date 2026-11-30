@@ -43,7 +43,7 @@ Order: 1.0 → 1.1 → 1.2 → (1.3 ∥ 1.4) → 1.5 → 1.6.
   `SpecialIssue` and `theme` only (RISK-2); the rows marked red in `design.md#tests` are red. **T7 r1
   red confirms #540**; green refutes it, said on #540, r1 kept as a guard. A row whose result
   differs from `design.md#tests` goes to the lead before stage 1 goes on.
-- [ ] 1.2 `stored_class`, `served_class` (services; [D-1](design.md#d-1)). Files:
+- [x] 1.2 `stored_class`, `served_class` (services; [D-1](design.md#d-1)). Files:
   `rdf_persistence/api/services/documents.py`, `tests/unit/api/test_documents.py`. Test first: T4.
 - [ ] 1.3 Rendering (entrypoints; [D-2](design.md#d-2)), after 1.2. Files:
   `rdf_persistence/api/entrypoints/{responses,router}.py`. Accept: T1, T3 green.

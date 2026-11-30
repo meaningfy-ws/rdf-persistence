@@ -29,6 +29,7 @@ from rdf_persistence.api.services.shacl import load_warm_shapes, validate_warm
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     NotAcceptable,
+    NotFound,
     PayloadTooLarge,
     StoredDataInvalid,
 )
@@ -166,14 +167,45 @@ class Documents:
     def served_class(self, types: Iterable[str]) -> ClassDefinition:
         """The served class a stored member is of, from the IRIs of its ``types`` (PD-5).
 
-        Of the served classes named, the most specific one (none of the others descends from it);
-        of two unrelated ones, the first by schema name, so every read answers the same.
+        Of the served classes whose family meets the types (a member typed only as a subclass with
+        no path of its own answers its served root, never the subclass), the most specific one
+        (none of the others descends from it); of two unrelated ones, the first by schema name, so
+        every read answers the same.
 
         Raises:
             StoredDataInvalid: None of the types is a class the service serves.
         """
         named = {str(t) for t in types}
-        found = [cls for cls in self.aggregates.values() if str(self._iri_of(cls)) in named]
+        found = [cls for cls in self.aggregates.values() if self.serves(cls, named)]
+        chosen = self._most_specific(found)
+        if chosen is None:
+            raise StoredDataInvalid(
+                f"the member is of no class the service serves: {sorted(named)}"
+            )
+        return chosen
+
+    def stored_class(self, cls: ClassDefinition, types: Iterable[str]) -> ClassDefinition:
+        """The class a stored node is of: the most specific of ``cls``'s family among ``types``.
+
+        A descendant beats its ancestor; of two unrelated classes, the first by schema name, so
+        every read answers the same.
+
+        Raises:
+            NotFound: None of the types is ``cls`` or a class derived from it.
+        """
+        named = {URIRef(str(t)) for t in types} & self.family(cls)
+        found = [
+            c
+            for c in map(self._view.get_class, self._view.class_descendants(cls.name))
+            if self._iri_of(c) in named
+        ]
+        chosen = self._most_specific(found)
+        if chosen is None:
+            raise NotFound(f"the node is of no class of the family of {cls.name}")
+        return chosen
+
+    def _most_specific(self, found: list[ClassDefinition]) -> ClassDefinition | None:
+        """Of ``found``, a class none of the others descends from; the first by name; or None."""
         leaves = [
             cls
             for cls in found
@@ -182,11 +214,7 @@ class Documents:
                 for other in found
             )
         ]
-        if not leaves:
-            raise StoredDataInvalid(
-                f"the member is of no class the service serves: {sorted(named)}"
-            )
-        return min(leaves, key=lambda cls: cls.name)
+        return min(leaves, key=lambda cls: cls.name, default=None)
 
     def _frame_of(self, class_name: str) -> dict:
         if class_name not in self._frames:

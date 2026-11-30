@@ -158,6 +158,26 @@ subclasses as themselves; a replace keeps the stored class; filters and sort tak
 **No `.feature` file**: each spec scenario is a row of a route or generator test, mapped in
 `tests/audit/scenario-map.csv`.
 
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), shown to the owner at the end.
+
+- **D-12** (task 1.0, RISK-1) `generic-write-contract` merged and archived; re-read on `develop` at
+  `401c4964c`: `Aggregates.replace`, `_plan`, `_transformed`, `_triples`, `Documents.framed_body`,
+  `served_class`, `family`, `serves`, `_typed`, `_type_of` hold as cited. `_settled` is now
+  `Documents._settle` (l.548); D-4 reads it so. No brief changes otherwise.
+- **D-13** Serena is rooted at the main checkout and is not switched in this session: builders read
+  and edit with absolute worktree paths only (`develop/agents.adoc#serena-worktree`).
+- **D-14** (task 1.1, RISK-2) Regenerating the toy with `SpecialIssue` makes `Magazine.frame.jsonld`
+  match `["Magazine", "SpecialIssue"]` (the frame generator already lists descendants) and relabels
+  the blank nodes of `shapes.ttl`; every other generated change is an addition. Accepted: no
+  generator change; P-3's `{}` read is re-checked by T1 on this frame.
+- **D-15** (task 1.4) `Listings` sits in the persistence layer and cannot call `Documents.family`
+  (api). It derives the family from its `SchemaView` in one line,
+  `sorted(view.get_uri(c, expand=True) for c in view.class_descendants(cls.name))`, as
+  `reference_collections.py` already does. A shared schema-layer helper would edit
+  `schema_structure.py`, an `rp-manifest` input, mid-stage: left as a follow-up.
+
 ## Algorithm / approach
 
 Worked example 1 (stages 1, 2). Tenant T stores `m1` at `T/magazines/m1`, typed `SpecialIssue`,
