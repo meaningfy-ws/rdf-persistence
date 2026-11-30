@@ -10,7 +10,10 @@ D-6, D-7, D-8 (design.md, Delivery decisions).
 
 ## Open
 - Review findings under the floor (PR #550, Delivery decisions): W2 (T5/T6 messages not matched
-  in full) and W3 (three error-matrix rows untested) are follow-up candidates for the developer.
+  in full) and W3 (three error-matrix rows untested), with W1, S4 to S6 and C1, are filed as
+  #557.
+- The archive step `make fix-spec-links` has no target in this repository (none was needed for
+  this archive): #558.
 - The consumer change `v2-05-target-and-fragments` names this change only on its working branch,
   not yet on its `develop`.
 - Session hygiene: the shared test queue held `make test-seed` behind another session's seed, and
