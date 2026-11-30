@@ -1089,6 +1089,11 @@
     multivalued: false
     range: uri
     alias: target
+  - name: plan_family
+    required: false
+    multivalued: true
+    range: uri
+    alias: targets
   - name: plan_sort
     required: false
     multivalued: false
@@ -1962,6 +1967,40 @@
     range: string
   - name: equals_value
     required: true
+    multivalued: false
+    range: string
+- class_name: SpecialIssue
+  slots:
+  - name: contributor
+    required: false
+    multivalued: true
+    range: Principal
+  - name: created
+    required: false
+    multivalued: false
+    range: datetime
+  - name: creator
+    required: false
+    multivalued: false
+    range: Principal
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: true
+    multivalued: false
+    range: string
+  - name: modified
+    required: false
+    multivalued: false
+    range: datetime
+  - name: theme
+    required: false
     multivalued: false
     range: string
 - class_name: StoredFile
