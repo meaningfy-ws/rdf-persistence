@@ -38,6 +38,21 @@ classes:
     attributes:
       shared: {}
       clash: {range: integer}
+  Abstract:
+    is_a: Base
+    abstract: true
+    attributes:
+      ghost: {}
+  Hides:
+    is_a: Base
+    attributes:
+      hidden:
+        annotations:
+          internal: "true"
+  Shows:
+    is_a: Base
+    attributes:
+      hidden: {}
 """
 
 
@@ -53,8 +68,17 @@ def view() -> SchemaView:
         ("only_a", True),
         ("label", True),
         ("clash", False),
+        ("ghost", False),
+        ("hidden", False),
     ],
-    ids=["agreed", "one-descendant", "the-class's-own", "disagreed-on-range"],
+    ids=[
+        "agreed",
+        "one-descendant",
+        "the-class's-own",
+        "disagreed-on-range",
+        "only-on-an-abstract-descendant",
+        "internal-on-one-descendant",
+    ],
 )
 def test_a_family_slot_is_listable_when_every_class_that_has_it_agrees(
     view: SchemaView, name: str, listed: bool

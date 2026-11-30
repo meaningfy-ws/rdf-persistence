@@ -33,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A replace body that names a class other than the stored one is refused with 422**
   (`replace-keeps-its-class`, D-5, D-10): for example the parent's `type`, to re-type a stored
   subclass. Delete the aggregate and create it again as the other class.
+- **A route whose class has concrete subclasses describes its bodies, answers and items as
+  `anyOf`** in the OpenAPI (`replace-keeps-its-class`, DEC-8, RISK-4). Regenerate a client built
+  from the document; in TypeScript, type such values with `<Class>Family`.
+- **A schema declaring a class or enum named `<Class>Family` beside a served `<Class>` with
+  subclasses is refused** at generate time (`replace-keeps-its-class`, D-9, RISK-6); rename it.
 
 ### Added
 - **A listing filters and sorts on the slots of its class's subclasses** (`replace-keeps-its-class`,

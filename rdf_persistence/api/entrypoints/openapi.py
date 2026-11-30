@@ -88,6 +88,7 @@ from rdf_persistence.persistence.services.listing import (
     OFFSET,
     PATH,
     SORT,
+    family_kinds,
     family_listable_slots,
     listable_slots,
     sort_keys,
@@ -505,15 +506,6 @@ class TenantOpenApi:
             parameters=[EXPECTED_VERSION],
             request=_body(_ref(LabelUpdate.__name__)),
         )
-
-
-def family_kinds(view: SchemaView, cls: ClassDefinition) -> list[ClassDefinition]:
-    """The concrete, non-mixin classes of ``cls``'s family a route of ``cls`` may carry: ``cls`` first, then by name (D-8)."""
-    others = sorted(
-        (view.get_class(name) for name in view.class_descendants(cls.name) if name != cls.name),
-        key=lambda descendant: descendant.name,
-    )
-    return [cls, *(c for c in others if not (c.abstract or c.mixin))]
 
 
 def _filter(

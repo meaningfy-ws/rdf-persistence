@@ -115,9 +115,17 @@ Each is a todo: what is to be done, and why.
   write may name the route's class or one of its subclasses" holds for a create only after stage 2
   here (P-2), and never for a replace, which keeps the stored class (DEC-3). Why: that delta is to be
   archived into `rp-service-api`; as written it would state what the code refuses.
-- [ ] **One family helper** (D-15, S1-W7): lift the family derivation of `Documents`, `Listings`
-  and `reference_collections.py` into one schema-layer function. Why: three copies can disagree,
-  and a member listed by one would answer 404 through another. Edits an `rp-manifest` input.
+- [ ] **One family helper** (D-15, S1-W7, F-W20, F-S1): lift the family derivation of
+  `Documents._family`, `Listings._family`, `reference_collections.py` (`member_class_iris`),
+  `family_listable_slots`, `openapi.py` `family_kinds` and the TypeScript `families()` into one
+  schema-layer function, with one stated rule for classes that take a served root as a mixin (the
+  TypeScript excludes them, the others include them). Why: six copies can disagree, and a member
+  listed by one would answer 404 through another or be missing from `<Class>Family`. Edits an
+  `rp-manifest` input.
+- [ ] **A bootstrap for the generator's own models** (D-27, F-W22): `make generate` fails with an
+  `ImportError` when an extension imports a record just added to `rp_generation.yaml`; generate
+  the generator's models first, or document the two-step order in `develop/generator.adoc`. Why:
+  the next `Ts*` record repeats the hand workaround.
 - [x] **#540**: when PR 1 opens, comment with T7 r1's result from task 1.1 and DEC-2, DEC-3; let
   PR 2 close it. Why: the issue asked for the test that decides it.
 

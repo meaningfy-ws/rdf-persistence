@@ -187,17 +187,36 @@ def listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefi
     }
 
 
-def family_listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefinition]:
-    """The slots a listing of ``cls`` may filter or sort on: those of ``cls`` and of its descendants (D-7).
+def family_kinds(view: SchemaView, cls: ClassDefinition) -> list[ClassDefinition]:
+    """The concrete, non-mixin classes of ``cls``'s family a route of ``cls`` may carry: ``cls`` first, then by name (D-8)."""
+    others = sorted(
+        (view.get_class(name) for name in view.class_descendants(cls.name) if name != cls.name),
+        key=lambda descendant: descendant.name,
+    )
+    return [cls, *(c for c in others if not (c.abstract or c.mixin))]
 
-    A name that two classes of the family induce with another ``slot_uri``, ``range`` or
-    ``multivalued`` is left out (DEC-7): the same filter would change meaning. Otherwise the
-    slot is the one the first class by name induces. A class without descendants gets
-    ``listable_slots`` as it is.
+
+def family_listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefinition]:
+    """The slots a listing of ``cls`` may filter or sort on: those of ``cls`` and of its kinds (D-7).
+
+    The kinds are ``family_kinds``: an abstract or mixin descendant is never stored, so it adds
+    no slot. A name that two kinds induce with another ``slot_uri``, ``range`` or
+    ``multivalued`` is left out (DEC-7): the same filter would change meaning. So is a name that
+    a kind induces but ``listable_slots`` excludes for it (internal, bookkeeping, an owned part):
+    the filter would probe a value the rendering hides. Otherwise the slot is the one the first
+    kind by name induces. A class without descendants gets ``listable_slots`` as it is.
     """
+    kinds = sorted(family_kinds(view, cls), key=lambda kind: kind.name)
     by_name: dict[str, list[SlotDefinition]] = {}
-    for name in sorted(view.class_descendants(cls.name)):
-        for key, slot in listable_slots(view, view.get_class(name)).items():
+    hidden: set[str] = set()
+    for kind in kinds:
+        listable = listable_slots(view, kind)
+        hidden |= {
+            underscore(slot.name)
+            for slot in view.class_induced_slots(kind.name)
+            if underscore(slot.name) not in listable
+        }
+        for key, slot in listable.items():
             by_name.setdefault(key, []).append(slot)
 
     def shape(slot: SlotDefinition) -> tuple[str, str | None, bool]:
@@ -207,7 +226,7 @@ def family_listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, S
     return {
         key: own.get(key, slots[0])
         for key, slots in sorted(by_name.items())
-        if len({shape(slot) for slot in slots}) == 1
+        if key not in hidden and len({shape(slot) for slot in slots}) == 1
     }
 
 
@@ -362,8 +381,9 @@ class Listings:
     def _predicate(self, slot: SlotDefinition) -> URIRef:
         return URIRef(self._view.get_uri(slot, expand=True))
 
-    def _slot(self, cls: ClassDefinition, name: str) -> SlotDefinition:
-        slot = self._listable(cls).get(name)
+    def _slot(self, cls: ClassDefinition, name: str, *, family: bool = True) -> SlotDefinition:
+        """The listable slot ``name`` of ``cls``: of its family for a slot of the listed class, of ``cls`` alone past a hop (D-7)."""
+        slot = (self._listable(cls) if family else listable_slots(self._view, cls)).get(name)
         if slot is None:
             raise BadQuery(f"{cls.name} has no slot {name!r} to filter or sort on")
         return slot
@@ -421,11 +441,11 @@ class Listings:
             raise BadQuery(f"a filter crosses at most {MAX_HOPS} references")
         via: list[str] = []
         current = cls
-        for segment in names[:-1]:
-            reference = self._slot(current, segment)
+        for position, segment in enumerate(names[:-1]):
+            reference = self._slot(current, segment, family=position == 0)
             current = self._hop(current, reference)
             via.append(str(self._predicate(reference)))
-        return current, self._slot(current, names[-1]), via
+        return current, self._slot(current, names[-1], family=len(names) == 1), via
 
     def _hop(self, cls: ClassDefinition, reference: SlotDefinition) -> ClassDefinition:
         """The class ``reference`` of ``cls`` points at, when a filter may cross it: an aggregate root of the listing's database.
