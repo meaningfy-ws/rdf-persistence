@@ -125,10 +125,26 @@ None.
 `develop/index.adoc`, `develop/agents.adoc`, `user-manual/files.adoc`; `CHANGELOG.md`. No model
 change, no `make generate`, no adapter change.
 
-**As delivered** (P-0004): stage 1 PR #578, stage 2 its own PR; everything the shape promised was
-built. Differences, each recorded in `design.md`: the read state is a dataclass listed as
-hand-written (D-10); `check-map` also judges a row's level and confidence and accepts the `low`
-confidence 28 earlier rows hold (D-11); the spec-link check counts only files inside the
-repository (F-1, D-14); the mapping ran as D-12, and chunk B, below the agreement bar twice, was
-decided by the lead on a fresh sample instead of by the owner (D-13); no owner's sample was taken
-(DEC-8), and one is offered for chunks B and C (`evidence/map-agreement.md`).
+## Reconciliation (P-0004)
+
+What the shape promised, as delivered. Stage 1: PR #578; stage 2: PR #581; archive: PR #582.
+Everything promised was built; nothing was dropped. Each difference is in
+[`deviations.md`](deviations.md), its decision in `design.md`.
+
+| Shape element | Delivered | PR | Differs |
+|---|---|---|---|
+| Appetite MEDIUM, two stages, one PR each | Two stages, one PR each, plus the archive PR | #578, #581, #582 | No |
+| `check-map` in `check-all` (DEC-1, D-1) | As D-1, plus a level and confidence check | #578 | Yes: DV-2 |
+| The 17 stale rows (DEC-2) | 4 re-keyed, 13 dropped, no scenario left without a row; 2 scenario names fixed | #578 | No |
+| Map every unmapped test (DEC-3, D-2) | 1061 rows, not about 990; 6 corrected by the review | #581 | Yes: DV-3 |
+| Mapping checked right (DEC-8, D-3) | Blind re-map per chunk; A passed, C after one re-map, B decided by the lead | #581 | Yes: DV-4 |
+| A test serving nothing (DEC-9) | 15 `none` rows with a fixed reason; no `no requirement yet` left | #581 | No |
+| `check-map` strict (task 2.5) | Strict; brief checklist asks each task for its rows | #581 | No |
+| Spec-link check and `fix-spec-links` (DEC-4, D-4, D-5) | As planned, plus "inside the repository" | #578, #581 | Yes: DV-5 |
+| Value tests prove the scenarios (DEC-5, #557 W1-W3, S4) | T5 to T8 as planned | #578 | No |
+| Read state as one object (DEC-6, D-6) | `_Walk`, frozen, listed as hand-written in the model guard | #578 | Yes: DV-1 |
+| Docs snippet keeps the loaded graphs (DEC-7, S5, C1) | As planned | #578 | No |
+| #560 done (T9) | `make refresh-map` exits 0 and changes no row on develop | #581 | No |
+| No-gos (no test dropped or changed to fit the map, no mapper behaviour change, no public signature change, no fixture change, `check-map` out of CI) | Held | all | No |
+| Rabbit-holes (no re-grooming of the 5447 rows, no static check, no spec text for `no requirement yet`, no wider refactor) | Held; 28 earlier `low` rows left as they are | all | DV-2 |
+| Delivery as planned (stages in fresh sessions, the owner on escalations) | One unattended session for both stages and the close | all | Yes: DV-6 |
