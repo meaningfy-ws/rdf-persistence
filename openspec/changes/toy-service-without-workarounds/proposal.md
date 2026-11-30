@@ -60,8 +60,8 @@ The PLAN: [`design.md`](design.md) (D-1 to D-6, the error matrix, the risks) and
 
 DEC-1 to DEC-9 were proposed by the planner (owner away) and **decided by the owner on
 2026-11-30**: DEC-1 to DEC-8 as recommended, DEC-9 changed (the history route is added now).
-DEC-10 follows from DEC-9's change: proposed by the planner, **owner to confirm**; the PLAN follows
-its recommended option. Options and evidence: `inputs/qa.md` (the question named).
+DEC-10 follows from DEC-9's change: proposed by the planner and **accepted by the owner on
+2026-11-30, option (a)**. Options and evidence: `inputs/qa.md` (the question named).
 
 - **DEC-1** (Q-1; accepted) The move is `POST .../{id}/transitions` with the body
   `TransitionRequest {target_state, comment?}` (JSON: `{"target_state": "in_review", "comment":
@@ -98,7 +98,7 @@ its recommended option. Options and evidence: `inputs/qa.md` (the question named
   `Collaboration.transitions` lists (oldest first, ties by IRI), paged by `limit` and `offset` as
   the referrers route is; it refuses as the referrers route refuses. *Rejected (the planner's
   first proposal):* no history route in this change.
-- **DEC-10** (Q-10; proposed, owner to confirm) The history answers a generated
+- **DEC-10** (Q-10; accepted) The history answers a generated
   `TransitionPage {transitions, total, limit, offset}` of the API's technical schema, each item a
   `Transition` record as the toolkit stores it (the class of `rp_workflow`, imported by the API
   schema), JSON only, as `ReferrerPage` is built. *Rejected:* the generic `Page` with untyped

@@ -105,8 +105,9 @@ wired under the examples, a larger change than the appetite; c proves nothing ru
 - b. The generic `Page` (`rp_persistence_services.yaml` l.28-45) with untyped `items`.
 - c. A bare JSON list of `Transition`, unpaged.
 **Recommended: a.** The OpenAPI document and the served TypeScript then say what a move holds; the
-referrers route already pages a list built in memory the same way. → DEC-10, proposed, owner to
-confirm.
+referrers route already pages a list built in memory the same way. → DEC-10.
+**Owner's answer (2026-11-30): a.** The owner also accepted RISK-6 (readers see the full history;
+a role-filtered history stays out of scope) and RISK-1 to RISK-5 as written.
 
 **Risk question (R-0002)**, answered by the planner from the context: see `design.md` RISK-1 to
 RISK-5 (stage 2's overlapping edits; a consumer's own transition route bypassed; a key file

@@ -4,8 +4,8 @@ Every task: the failing test first, in the tier named; narrow checks `uv run pyt
 `make lint`; task gate `make test-changed check-quality`; commit body
 `Refs: toy-service-without-workarounds <task> <D-n>`. Builders never commit, never run
 `make generate`, `uv sync` or the full lanes; the lead does. One stage, one PR. DEC-1 to DEC-9 were
-decided by the owner on 2026-11-30 (DEC-9 changed: the history route is in); DEC-10 is proposed,
-owner to confirm (Open issues).
+decided by the owner on 2026-11-30 (DEC-9 changed: the history route is in); DEC-10 (option a) and
+RISK-1 to RISK-6 were accepted the same day.
 
 **`rp-manifest.json` input.** Task 1.1 edits
 `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`, an input of
@@ -85,7 +85,7 @@ after 1.1. Wave C: 1.5 after 1.3 and 1.4. Wave D: 1.6 after 1.5; 1.7 after 1.6.
 
 ## Roadmap
 
-- [x] owner decides DEC-1 to DEC-9 · [ ] owner confirms DEC-10 and RISK-1 to RISK-6 · [ ] 0.1 ·
+- [x] owner decides DEC-1 to DEC-9 · [x] owner confirms DEC-10 and RISK-1 to RISK-6 · [ ] 0.1 ·
   [ ] 1.1 ∥ 1.4 · [ ] 1.2 · [ ] 1.3 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] review (SMALL: one pass)
   ∥ checker · [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] the issue todos below
 
@@ -95,7 +95,8 @@ Each is a todo: what is to be done, and why.
 
 - [x] **Owner decides DEC-1 to DEC-9**: decided on 2026-11-30, DEC-1 to DEC-8 as recommended,
   DEC-9 changed (the history route is added; `inputs/qa.md`, *The owner's answers*).
-- [ ] **Owner confirms DEC-10 and RISK-1 to RISK-6**, before the first brief. Why: DEC-10 (the
+- [x] **Owner confirms DEC-10 and RISK-1 to RISK-6**: accepted on 2026-11-30, DEC-10 option (a),
+  the risks as written. Why it was asked: DEC-10 (the
   history's response model) and RISK-6 (who moved is visible to every reader over HTTP) follow from
   DEC-9's change, which the planner could not put to the owner first.
 - [ ] **`generic-write-contract` stage 2 merged** (task 0.1). Why: it edits `router.py`,

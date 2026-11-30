@@ -44,6 +44,7 @@ PLAN = `design.md` + `tasks.md`, with the spec deltas and
   scenario); a record that no longer maps (→ error row, 500 as in process).
   Known gaps, folded in, not re-gated (R-0005): the byte budget (the history added a decision, a
   route, a page model, an example, seven error rows and a test row; cutting them would drop what the
-  gate scores); DEC-10 and RISK-1 to RISK-6 await the owner (tasks.md, *Open issues*).
+  gate scores); DEC-10 and RISK-1 to RISK-6 awaited the owner at the run; accepted on 2026-11-30
+  (DEC-10 option a, the risks as written), not re-gated.
 
 Accepted gaps (`DEC-` ids): none. Scenario sign-off: pending, by the owner.

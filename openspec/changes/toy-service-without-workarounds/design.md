@@ -274,8 +274,8 @@ signed before the restart still verify until they expire.
 ## Risks / Trade-offs
 
 Each risk: what outside this work could change, who is hurt, what we do, what we accept.
-**Status: proposed with the plan, owner to confirm** (the owner's DEC answers change none of
-them; RISK-6 follows from DEC-9's change).
+**All accepted by the owner on 2026-11-30, as written** (RISK-6: readers see the full history;
+a role-filtered history stays out of scope).
 
 - **RISK-1** `generic-write-contract` stage 2 is not merged and edits `router.py`,
   `rp_api_entrypoints.yaml`, the generated API module and the goldens. Likelihood high if built in
@@ -328,6 +328,5 @@ spec scenario.
 
 ## Open Questions
 
-None blocking. DEC-1 to DEC-9 were decided by the owner on 2026-11-30 (DEC-9 changed). DEC-10 and
-RISK-1 to RISK-6 await the owner's confirmation (`tasks.md`, *Open issues*); the PLAN follows
-DEC-10's recommended option.
+None. DEC-1 to DEC-9 were decided by the owner on 2026-11-30 (DEC-9 changed); DEC-10 (option a)
+and RISK-1 to RISK-6 were accepted the same day.
