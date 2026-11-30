@@ -179,8 +179,9 @@ def _inconsistency(row: dict[str, str]) -> str | None:
     level, requirement, scenario = row["level"], row["requirement"], row["scenario"]
     if level not in ("scenario", "requirement", "capability", "none"):
         return f"level {level!r} is not scenario, requirement, capability or none"
-    if row["confidence"] not in ("high", "medium", "none"):
-        return f"confidence {row['confidence']!r} is not high, medium or none"
+    # `low` is not in the mapping method, but 28 earlier rows hold it; not re-graded (D-11)
+    if row["confidence"] not in ("high", "medium", "low", "none"):
+        return f"confidence {row['confidence']!r} is not high, medium, low or none"
     if level == "scenario" and not scenario:
         return "level scenario without a scenario"
     if level == "requirement" and (not requirement or scenario):

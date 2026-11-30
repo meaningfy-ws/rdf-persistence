@@ -264,8 +264,10 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
 - **D-11. Stage 1 review: decided.** Finding 1 (no green full gate on HEAD): met by the T3 run.
   Finding 4 re-labelled Critical (DEC-8 relies on the strict `check-map` to judge stage 2's rows,
   and a misspelt level or confidence passes it): `--check` rejects a level outside `scenario`,
-  `requirement`, `capability`, `none` and a confidence outside `high`, `medium`, `none`; one
-  fixer. Under the floor: 3 (T10 green on the unchanged code is the builder's recorded run), 5 and
+  `requirement`, `capability`, `none` and a confidence outside `high`, `medium`, `low`, `none`; one
+  fixer. `low` is not in the mapping method, but 28 earlier rows hold it; re-grading them is the
+  EPIC's rabbit-hole (only the stale rows are touched), so the check accepts it and stage 2's
+  mappers write only `high`, `medium` or `none`. Under the floor: 3 (T10 green on the unchanged code is the builder's recorded run), 5 and
   6 (rows of the delta scenarios and of the equal-literals test: stage 2 maps every test and its
   blind re-map re-judges them), 7 (minimal-set trims), 8 (extra exit-code rows), 9 (REMOVED
   requirements counted as known, scenario matched per capability, titled links skipped: no spec
