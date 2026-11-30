@@ -194,6 +194,18 @@ async def test_the_guard_leaves_a_non_collection_untouched():
         assert prepared == triples, "the triples of a book are written as they are"
 
 
+async def test_a_member_class_change_through_a_context_built_by_hand_is_a_programming_error():  # T7
+    async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
+        await save(session, a_shelf(1))
+        stored = await UnitOfWork(session, toy_mapper()).get(type(a_shelf()), shelf_iri(1))
+        triples = list(
+            toy_mapper().to_triples(stored.model_copy(update={"member_class": "Author"}))
+        )
+        context = GuardContext(collected={}, rely_on=lambda iri, version: None)
+        with pytest.raises(RuntimeError, match="built outside a transaction"):
+            await guards().prepare(session, shelf_iri(1), triples, stored, None, context=context)
+
+
 def test_the_classes_of_a_member_class_are_it_and_its_descendants():  # PD-27: no root subclass in the toy
     view = load_schema(TOY_SCHEMA)
     lib = "https://example.org/ns/library#"

@@ -546,8 +546,16 @@ Node = (
 )  # a statement of an absence guard names an IRI or a literal, never a blank node
 
 
-def _no_absence_guard(class_iri: str, statements: Sequence[tuple[URIRef, Node]]) -> None:
-    """The absence guard of a context built by hand: it guards nothing (PD-12)."""
+def _unwired_absence_guard(class_iri: str, statements: Sequence[tuple[URIRef, Node]]) -> None:
+    """The absence guard of a context built by hand: it fails closed (PD-12, DEC-4 of guard-hardening).
+
+    Raises:
+        RuntimeError: Always; only a transaction can check an absence at commit.
+    """
+    raise RuntimeError(
+        "this GuardContext was built outside a transaction and checks no absence guard; "
+        "use the context the transaction hands the guard"
+    )
 
 
 @dataclass(frozen=True)
@@ -561,7 +569,9 @@ class GuardContext:
     handed over in this transaction, by root IRI; the transaction drops an entry when it collects a
     change of that root. ``rely_on_absent(class IRI, statements)`` makes the commit fail, naming no
     root, if when the request starts a graph the transaction does not write holds a root of that
-    class stating every ``(predicate, object)`` of ``statements``.
+    class stating every ``(predicate, object)`` of ``statements``. A context built outside a
+    transaction checks no absence guard: its ``rely_on_absent`` raises ``RuntimeError`` rather than
+    pass silently; use the context the transaction hands the guard.
     """
 
     collected: Mapping[str, tuple[Triple, ...]]  # root IRI -> triples collected before this change
@@ -570,8 +580,9 @@ class GuardContext:
     read_cache: MutableMapping[str, BaseModel] = field(
         default_factory=dict
     )  # root IRI -> model read
-    # (class IRI, statements) -> None; last, with a default, so a context built by hand still works
-    rely_on_absent: Callable[[str, Sequence[tuple[URIRef, Node]]], None] = _no_absence_guard
+    # (class IRI, statements) -> None; last, with a default that raises: a context built by hand
+    # checks no absence guard and says so (it never passes silently)
+    rely_on_absent: Callable[[str, Sequence[tuple[URIRef, Node]]], None] = _unwired_absence_guard
 
 
 class WriteGuard(Protocol):

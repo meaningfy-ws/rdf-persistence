@@ -8,7 +8,7 @@ import pytest
 from rdflib import Literal, URIRef
 
 from rdf_persistence.core.domain.exceptions import Conflict
-from rdf_persistence.persistence.services.session import _no_absence_guard
+from rdf_persistence.persistence.services.session import GuardContext, _unwired_absence_guard
 from tests.unit.persistence.dependent_helpers import (
     A1,
     A2,
@@ -91,4 +91,10 @@ async def test_two_absence_guards_of_one_commit_do_not_join(store):
 
 async def test_a_transaction_passes_its_own_absence_guard_not_the_default(store):
     async with opened(store) as session, session.transaction() as t:
-        assert t._context().rely_on_absent != _no_absence_guard, "the default would guard nothing"
+        assert t._context().rely_on_absent != _unwired_absence_guard, "the default would fail"
+
+
+def test_a_context_built_outside_a_transaction_fails_closed_on_an_absence_guard():  # T7
+    context = GuardContext(collected={}, rely_on=lambda iri, version: None)
+    with pytest.raises(RuntimeError, match="use the context the transaction hands the guard"):
+        context.rely_on_absent(str(AUDIT), FLAGGED)
