@@ -15,6 +15,7 @@ from pydantic import ValidationError
 from pytest_bdd import given, parsers, scenarios, then, when
 from rdflib import Graph
 
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import WriteBatchResult
 from rdf_persistence.testkit import assert_isomorphic
 from tests.fixtures.library.domain.generated.books import Author, Book
 from tests.read_bodies import BUILDERS, CLASSES, Reads
@@ -155,6 +156,8 @@ def _every_replacement_accepted(world: World) -> None:
 @then("the batch is accepted")
 def _batch_accepted(world: World) -> None:
     assert world.answer.status_code == 200, world.answer.text
+    results = WriteBatchResult.model_validate(world.answer.json()).results
+    assert [r.status for r in results] == [200], "one result, of status 200"
 
 
 @then("the answer is an invalid body")

@@ -417,6 +417,21 @@ transformer.
 - **D-4 (each stage, lead, per the owner's rule P-0005)** Each stage's review is one grouped pass
   of L2 and L3 together (`develop/agents.adoc#challenge`); the full review (L1, L2 and L3 as
   separate passes, L4 and L5 as one) runs once, at the end of stage 2.
+- **D-5 (stage 1 review, L2+L3, 5 findings, 0 Critical as given)** The floor:
+  - S1-1 (Warning → **Critical**, lead): the spec scenario "in a batch" says "200 with one
+    result of status 200"; no test asserted the result. Re-labelled because a THEN clause of this
+    change's own scenario was unproven. Lead-fixed: the feature step asserts one result of
+    status 200 (`WriteBatchResult`).
+  - S1-2 (Warning) under the floor: the unit and feature tiers overlap, and the unit batch test
+    runs per class. Both files are the PLAN's Test design (PD-1, task 1.3), signed off; P-0048
+    is weighed there, not re-planned here.
+  - S1-3 (Suggestion) under the floor: `a-parent-class` repeats the refusal branch of
+    `test_rp_model.py`'s table.
+  - S1-4 (Suggestion) under the floor: `public-api.adoc` and `generated-classes.adoc` say
+    `RpModel` refuses unknown fields with no mention of a read body's `type`; the new paragraph
+    of `generated-classes.adoc` says it. Carried to the stage 2 docs (PD-9) for one line each.
+  - S1-5 (Suggestion) under the floor: `tests/read_bodies.py` imports two bodies from
+    `tests/unit/api/cascade_shelves.py`, as `tests/feature/test_write_transactions.py` already does.
 
 ## Open Questions
 
