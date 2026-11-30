@@ -68,7 +68,8 @@ default) leaves working, so whichever merges second rebases on `develop` and rer
 Done: 1.1 to 1.3; 2.x struck (ratio 1.11 at N = 100, design D-2); `make check-all` green. Next:
 merge #609, archive this change in its own PR (`--skip-specs`, PD-5), close #594 by hand naming
 #609 and the ratio, and file the follow-up issue for the findings under the floor (design D-7).
-If `toy-service-without-workarounds` merges first, rebase and re-run TC-1 and TC-2.
+`toy-service-without-workarounds` merged first: rebased, TC-1 and TC-2 re-run green (ratio 1.08,
+design D-2, D-8).
 
 ## Verification
 
