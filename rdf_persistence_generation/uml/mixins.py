@@ -9,7 +9,7 @@ problem. Which classes are toolkit classes comes from the toolkit's own metamode
 from typing import Final
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence_generation.generated.rp_generation import UmlElement, UmlRule
+from rdf_persistence_generation.generated.rp_generation import UmlBases, UmlElement, UmlRule
 from rdf_persistence_generation.uml.context import Context, is_boundary_root
 from rdf_persistence_generation.uml.tags import RP_MIXINS
 
@@ -26,16 +26,6 @@ MIXIN_TAGS: Final = (
     RP_UNLABELLED,
     WORKFLOW,
 )  # read here; ``rp_mixins`` has no annotation
-
-
-class Composed:
-    """The ``is_a`` and the ``mixins`` of a class."""
-
-    __slots__ = ("is_a", "mixins")
-
-    def __init__(self, is_a: str | None, mixins: list[str]) -> None:
-        self.is_a = is_a
-        self.mixins = mixins
 
 
 def _once(names: list[str]) -> list[str]:
@@ -101,7 +91,7 @@ def _mixins(
 
 def compose(
     ctx: Context, element: UmlElement, domain_parent: str | None, owned: bool, defaults: list[str]
-) -> Composed:
+) -> UmlBases:
     """The ``is_a`` and the mixins of a class; two ``is_a`` sources are a problem naming the class (PD-17).
 
     ``owned`` is whether the composition tree makes the class a part; ``defaults`` are the
@@ -117,4 +107,4 @@ def compose(
     if len(sources) > 1:
         ctx.findings.no_rule(element.label, f"two is_a sources, {' and '.join(sources)}")
         sources = sources[:1]
-    return Composed(sources[0] if sources else None, _once(mixins))
+    return UmlBases(base_class=sources[0] if sources else None, mixin_names=_once(mixins))

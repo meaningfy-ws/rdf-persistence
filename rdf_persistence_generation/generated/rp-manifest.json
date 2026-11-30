@@ -119,7 +119,7 @@
     },
     {
       "path": "rdf_persistence_generation/model/rp_generation.yaml",
-      "sha256": "e300957bac58135935dd8906c7c6e4fbd567a90b2ccf38db81e940a67c12906a"
+      "sha256": "0255ef22d1ffbfe43617b29ed68f31af10b60380bed5057eb3b31e644edcfcf4"
     },
     {
       "path": "rdf_persistence_generation/module_cycles.py",
@@ -207,7 +207,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/classes.py",
-      "sha256": "2e53fbbb597c4ac0e124b3025fcc3c5ea7f006af68f771d57a376f03674dc454"
+      "sha256": "e3714245cab5c867442a3abce63169fbdbe13572bbaa5eebfd9ff55d109bcc99"
     },
     {
       "path": "rdf_persistence_generation/uml/cli.py",
@@ -251,7 +251,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/mixins.py",
-      "sha256": "813f3d192aae40dd6806d91ba47d86aa1566083adf78215bbcec0f78bb384125"
+      "sha256": "bb48424e208547b6d2f242a16ebf883fd7f55c5e010e5a928669fb24b7a82912"
     },
     {
       "path": "rdf_persistence_generation/uml/modules.py",
@@ -279,7 +279,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/shapes.py",
-      "sha256": "4fa9b49a664c9344f334428e7ed9531741cf53f2d5f06b0ce510d46cfe1c6d05"
+      "sha256": "6b20837b4076836698cb42ce2be7ad8815a24c6e7a94b7aeadc9ca2d8ac4ef0c"
     },
     {
       "path": "rdf_persistence_generation/uml/shared_slots.py",
@@ -321,15 +321,15 @@
     },
     {
       "path": "rdf_persistence_generation/generated/context.jsonld",
-      "sha256": "3637af437ccf26b6c97fb03d43191f0a53b15d0717e3135fc99b4aa8d91768d7"
+      "sha256": "f45d3f89f65a6ef86188246b5e2740339378f219002c78197dee779ddc896242"
     },
     {
       "path": "rdf_persistence_generation/generated/rp_generation.py",
-      "sha256": "eff19b9d8782b13fb605fd2021f651287d9e1f87a41fefc42439e11df28689a2"
+      "sha256": "cfc5e4af26aa7abdd7de925ea9efc30679df733196838b7a9c6d1811c0a72c2b"
     },
     {
       "path": "rdf_persistence_generation/generated/shapes.ttl",
-      "sha256": "a40644ad9c5c7f2bf6ac93b11973609e497dba37e926b1dbaba0873711d0f6b5"
+      "sha256": "2be2ac86825f275b2bf3e8ab3e0e3a5ed775800b5e185ba4f1ea0ad446adc0ad"
     }
   ]
 }

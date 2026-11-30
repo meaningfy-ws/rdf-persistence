@@ -6,7 +6,16 @@ table would get wrong the day the metamodel changes.
 
 import pytest
 
+from rdf_persistence_generation.generated.rp_generation import (
+    UmlBases,
+    UmlClass,
+    UmlElement,
+    UmlName,
+)
+from rdf_persistence_generation.uml.context import Context
+from rdf_persistence_generation.uml.mixins import compose
 from rdf_persistence_generation.uml.toolkit import Toolkit, load_toolkit
+from tests.generator.uml_model import settings
 
 PROV = "http://www.w3.org/ns/prov#"
 SKOS = "http://www.w3.org/2004/02/skos/core#"
@@ -134,3 +143,14 @@ def test_convert_uses_the_toolkit_it_is_given(monkeypatch: pytest.MonkeyPatch) -
     convert(model(klass(BOOK, "Book")), settings(), given)
 
     assert loads == [], "convert read the metamodel again instead of using the toolkit it was given"
+
+
+def test_compose_returns_the_generated_bases_in_order(toolkit: Toolkit) -> None:
+    """PD-6, DEC-4: a domain parent and two mixins come back as a ``UmlBases``, in order."""
+    ctx = Context(settings(), toolkit, {})
+    uml_class = UmlClass(object_id=1, name="Book", object_type="Class", package_id=2)
+    element = UmlElement(uml_class=uml_class, resolved_name=UmlName(name="Book"), label="Book")
+    bases = compose(ctx, element, "Work", True, ["Described", "Versioned"])
+    assert isinstance(bases, UmlBases), "compose returns the generated record"
+    assert bases.base_class == "Work", "the domain parent is the base class"
+    assert bases.mixin_names == ["Described", "Versioned"], "the mixins keep their order"

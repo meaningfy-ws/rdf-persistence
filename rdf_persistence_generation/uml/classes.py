@@ -245,8 +245,8 @@ def build_class(  # noqa: PLR0913 - PD-7 passes the pointer in, in place of a re
         title=title_for(element.label, element.uml_class.uml_alias),
         description=description_of(element.uml_class.note),
         class_uri=class_uri_of(ctx, element.resolved_name),
-        is_a=composed.is_a,
-        mixins=composed.mixins,
+        is_a=composed.base_class,
+        mixins=composed.mixin_names,
     )
     if element.is_abstract:
         definition.abstract = True
