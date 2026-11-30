@@ -554,7 +554,7 @@ def _unwired_absence_guard(class_iri: str, statements: Sequence[tuple[URIRef, No
     """
     raise RuntimeError(
         "this GuardContext was built outside a transaction and checks no absence guard; "
-        "use the context the transaction hands the guard"
+        "use the context the transaction hands the guard, or pass `rely_on_absent=` in a test"
     )
 
 

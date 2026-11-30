@@ -96,5 +96,8 @@ async def test_a_transaction_passes_its_own_absence_guard_not_the_default(store)
 
 def test_a_context_built_outside_a_transaction_fails_closed_on_an_absence_guard():  # T7
     context = GuardContext(collected={}, rely_on=lambda iri, version: None)
-    with pytest.raises(RuntimeError, match="use the context the transaction hands the guard"):
+    with pytest.raises(
+        RuntimeError,
+        match="use the context the transaction hands the guard, or pass `rely_on_absent=` in a test",
+    ):
         context.rely_on_absent(str(AUDIT), FLAGGED)
