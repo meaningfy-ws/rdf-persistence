@@ -6,10 +6,8 @@ reads, the listing, a shelf's members, creates (T6) and replaces (T7).
 """
 
 import json
-from dataclasses import dataclass
 from typing import Any
 
-import httpx
 import pytest
 from rdflib import RDF, Graph, Literal, URIRef
 
@@ -20,55 +18,10 @@ from rdf_persistence.core.domain.media import JSON_LD, TURTLE
 from rdf_persistence.testkit import assert_isomorphic
 from tests.scene import Scene
 from tests.toy_service import assert_problem, body_of, nesting_shelf
+from tests.unit.api.subclass_issue import Issue, store
 
 LABELLED = {"label": "Spring", "description": "Described."}
 STORED = {"label": "Winter", "description": "Described.", "theme": "snow"}
-
-
-@dataclass
-class Issue:
-    """A stored aggregate, with the way to reach and to replace it."""
-
-    scene: Scene
-    iri: str
-    version: str
-
-    @property
-    def url(self) -> str:
-        return f"{self.scene.tenant}/magazines/{self.iri.rsplit('/', 1)[1]}"
-
-    async def read(self, **headers: str) -> httpx.Response:
-        return await self.scene.http.get(self.url, headers=self.scene.headers("ada", **headers))
-
-    async def put(self, body: dict[str, Any]) -> httpx.Response:
-        headers = self.scene.headers("ada", **{"If-Match": f'"{self.version}"'})
-        return await self.scene.http.put(self.url, json={"id": self.iri, **body}, headers=headers)
-
-    def operation(self, body: dict[str, Any]) -> dict[str, Any]:
-        return {
-            "method": "PUT",
-            "rp_path": "magazines",
-            "id": self.iri.rsplit("/", 1)[1],
-            "if_match": f'"{self.version}"',
-            "body": {"id": self.iri, **body},
-        }
-
-    async def batch(self, *operations: dict[str, Any]) -> httpx.Response:
-        return await self.scene.http.post(
-            f"{self.scene.tenant}/rp-transactions",
-            json={"operations": list(operations)},
-            headers=self.scene.headers("ada"),
-        )
-
-
-async def store(scene: Scene, cls_name: str, body: dict[str, Any]) -> Issue:
-    """Write an aggregate of ``cls_name`` under the magazines' path, straight to the store."""
-    kit = scene.service.kit
-    iri = str(kit.iris.mint_aggregate(scene.tenant_iri, "magazine", "magazines"))
-    triples = kit.documents.expand({"id": iri, **body}, kit.view.get_class(cls_name))
-    async with kit.session(scene.tenant_iri, "ada") as session:
-        version = await session.add_graph(iri, triples)
-    return Issue(scene, iri, version)
 
 
 @pytest.fixture

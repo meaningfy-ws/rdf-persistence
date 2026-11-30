@@ -216,6 +216,10 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
   This touches the replace branch D-5 meant to leave alone; the check only narrows it.
 - **D-24** (stage 2 review, S2-W1) The BREAKING line sat under *Added*; moved under *⚠ BREAKING*
   (`lead-fixed: S2-W1`), since D-10 asks for it there.
+- **D-25** (stage 2 gates, S2-S3 re-labelled Critical) `make check-all` failed
+  `tests/unit/tooling/test_no_cross_test_imports.py`: a test module imported `store` from another.
+  `Issue` and `store` moved to the helper `tests/unit/api/subclass_issue.py` (`lead-fixed: S2-S3`,
+  a move, no logic change).
 
 ### Stage 2 findings under the floor
 
@@ -226,8 +230,6 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
   through the public interface.
 - S2-S2 `http-api.adoc` says a body with no `type` is read as the stored class: true of JSON; a
   JSON-LD body always carries `@type`.
-- S2-S3 `test_write_transformers_route.py` imports `store` from another test module; a shared
-  helper module is the repository's habit.
 
 ### Stage 1 findings under the floor
 

@@ -21,7 +21,7 @@ from tests.toy_service import (
     ToyService,
     principal_of,
 )
-from tests.unit.api.test_subclass_under_parent_path import store
+from tests.unit.api.subclass_issue import store
 from tests.unit.api.write_transformer_scene import (
     ISBN,
     NO_LABEL,
