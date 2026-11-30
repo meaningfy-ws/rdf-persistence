@@ -8,7 +8,9 @@ import pytest
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.persistence.services.listing import (
+    Listings,
     family_listable_slots,
+    list_request,
     listable_slots,
     sort_keys,
 )
@@ -111,6 +113,18 @@ def test_the_class_s_own_slot_stays_filterable(view: SchemaView, name: str, kept
     assert (name in family) is kept, f"{name} a family slot of the class"
     if kept:
         assert family[name].range == listable_slots(view, parent)[name].range, "typed by the class"
+
+
+def test_a_filter_and_a_sort_on_the_class_s_own_slot_are_typed_by_the_class(
+    view: SchemaView,
+) -> None:
+    request = list_request([("kept", "not-a-number"), ("sort", "-kept")])
+    plan = Listings(view).plan(view.get_class("Parent"), request)
+    assert [(c.predicate, c.value) for c in plan.conditions or []] == [
+        ("https://example.org/family/kept", "not-a-number")
+    ], "the filter is accepted, its value read as the class's string, not the descendant's integer"
+    assert plan.sort_by == "https://example.org/family/kept", "the sort is accepted"
+    assert plan.descending, "downwards, as asked"
 
 
 def test_a_class_without_descendants_keeps_its_own_listable_slots(view: SchemaView) -> None:

@@ -5,6 +5,9 @@ from typing import Any
 
 import httpx
 
+from rdf_persistence.core.domain.sparql import fill, term
+from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.persistence.services.session import READ_GRAPH
 from tests.scene import Scene
 
 
@@ -42,6 +45,12 @@ class Issue:
             json={"operations": list(operations)},
             headers=self.scene.headers("ada"),
         )
+
+
+def stored_graph_reads(scene: Scene, iri: str) -> int:
+    """How many times the store was asked for the aggregate's graph, as ``Session.get_graph`` asks."""
+    text = fill(READ_GRAPH, graph=term(graph_iri(iri)))
+    return scene.service.store.sent("query").count(text)  # type: ignore[attr-defined]
 
 
 async def store(scene: Scene, cls_name: str, body: dict[str, Any]) -> Issue:

@@ -16,7 +16,7 @@ from rdf_persistence.core.domain.media import JSON_LD, TURTLE
 from rdf_persistence.testkit import assert_isomorphic
 from tests.scene import Scene
 from tests.toy_service import DUNE_BODY, assert_problem, body_of, nesting_shelf
-from tests.unit.api.subclass_issue import Issue, store
+from tests.unit.api.subclass_issue import Issue, store, stored_graph_reads
 
 LABELLED = {"label": "Spring", "description": "Described."}
 STORED = {"label": "Winter", "description": "Described.", "theme": "snow"}
@@ -269,30 +269,18 @@ async def test_a_replace_of_an_unknown_magazine_is_not_found_whatever_its_body(
 # -- T8: the class a replace reads its body as (design D-5) --
 
 
-class CountingTenancy:
-    """The real tenancy, counting the sessions it opens."""
-
-    def __init__(self, tenancy: Any) -> None:
-        self._tenancy = tenancy
-        self.opened = 0
-
-    def tenant_session(self, *args: Any, **kwargs: Any) -> Any:
-        self.opened += 1
-        return self._tenancy.tenant_session(*args, **kwargs)
-
-
 @pytest.mark.parametrize(
-    ("route", "opened"),
-    [("books", 1), ("magazines", 2)],
+    ("route", "reads"),
+    [("books", 2), ("magazines", 3)],  # a replace's own reads, and a family's one more
     ids=["no-descendant-no-class-read", "descendant-reads-the-stored-class"],
 )
 async def test_a_replace_opens_a_class_read_session_only_for_a_family(
-    plain: Issue, route: str, opened: int
+    plain: Issue, route: str, reads: int
 ) -> None:
-    """The replace's own session, and for a family the read of the stored class besides."""
+    """The replace's own read of the stored graph, and for a family the read of the stored class besides."""
     scene = plain.scene
-    tenancy = CountingTenancy(scene.service.kit.tenancy)
-    scene.service.kit.aggregates._tenancy = tenancy  # type: ignore[assignment]
+    iri = scene.book_iri if route == "books" else plain.iri
+    before = stored_graph_reads(scene, iri)
     if route == "books":
         response = await scene.http.put(
             scene.book,
@@ -302,7 +290,7 @@ async def test_a_replace_opens_a_class_read_session_only_for_a_family(
     else:
         response = await plain.put(LABELLED)
     assert response.status_code == 200, response.text
-    assert tenancy.opened == opened, "sessions the replace opened"
+    assert stored_graph_reads(scene, iri) - before == reads, "reads of the stored graph"
 
 
 # -- T10: filters and sort on the family's slots (spec: a filter, absent and a sort on the subclass's own slot) --
