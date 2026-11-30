@@ -16,7 +16,7 @@ the PLAN).
 
 Starts at once. 1.1 ∥ 1.2 (disjoint files), then 1.3.
 
-- [ ] 1.1 The nesting save relies on what it read (services; [D-1](design.md#d-1), DEC-2).
+- [x] 1.1 The nesting save relies on what it read (services; [D-1](design.md#d-1), DEC-2).
   Files: `rdf_persistence/collaboration/services/write_guards.py`
   (`_unlike_nested`, `_collected_or_stored`),
   `tests/unit/collaboration/test_collaboration_nesting_adversarial.py` (T1, T2),

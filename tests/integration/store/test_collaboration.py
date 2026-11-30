@@ -303,6 +303,11 @@ async def member_class_of(session: Session, iri: str) -> set[str]:
         pytest.param(
             "frees-the-shelf", "Author", id="the-transaction-that-frees-the-shelf-stores-it"
         ),
+        pytest.param(
+            "a-holder-loses-to-a-member-class-change",
+            "Author",
+            id="a-holder-loses-to-a-member-class-change",
+        ),
     ],
 )
 async def test_a_member_class_change_races_a_new_holder_on_the_real_store(
@@ -327,6 +332,18 @@ async def test_a_member_class_change_races_a_new_holder_on_the_real_store(
                 )  # the other writer commits first
         assert A not in str(refused.value), "the holder is not named in the text"
         assert A not in refused.value.iris, "no root of the other writer is named"
+    elif scenario == "a-holder-loses-to-a-member-class-change":
+        with pytest.raises(Conflict) as refused:
+            async with session.transaction() as t:
+                await t.replace_graph(
+                    A, toy_mapper().to_triples(nesting(A, B)), await version_of(session, A)
+                )
+                await session.replace_graph(
+                    B, triples, await version_of(session, B)
+                )  # the other writer commits first
+        assert refused.value.iris == (B,), "the member whose class changed is named"
+        held = await session.root_values(A, [v.HAS_PART])
+        assert not held[v.HAS_PART], "A does not hold B"
     else:
         async with session.transaction() as t:
             if scenario == "frees-the-shelf":
