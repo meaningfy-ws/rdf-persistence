@@ -81,3 +81,46 @@ replace would bypass all of them. Today an explicit ancestor (`type: Magazine` o
 **Recommended: a.** The issue asks for a toy class served under its parent's path; the route and
 the batch are where the defect shows; the follow-up issue (Q-1) needs the same class. The cost is
 one `make generate` in the lead's own worktree. → DEC-4.
+
+## The owner's answers (2026-11-30, relayed by the coordinator)
+
+- **Q-1: changed to b.** "Fix all three defects. The parent's path handles a stored subclass
+  fully: read (no more `{}`), listing, create naming the subclass (no 422; align with
+  generic-write-contract's delta 'a write may name the route's class or one of its subclasses'),
+  and replace. Appetite becomes SMALL; re-shape stages and tasks, test-first per defect." Drop the
+  new-issue todo; keep the todo to tell `generic-write-contract` about the contradiction if still
+  relevant. This is a **re-shape of the EPIC** (appetite TINY → SMALL), logged here and in DEC-1.
+- **Q-2: a**, as recommended. **Q-3: a**, as recommended (CHANGELOG notes the narrow break).
+  **Q-4: a**, as recommended (the lead's task, in its own worktree).
+- The build branch takes this repository's prefix `feat/`.
+
+## Round 2: what the wider scope raised (2026-11-30, planner, owner away)
+
+More facts read for the read side (`develop` at `6d5187e5`):
+
+- **P-4** A listing matches the class exactly: `GRAPH ?graph { ?root a $target … }`
+  (`persistence/services/listing.py` `_MATCHING`, l.76-80); `ListPlan.target` is one IRI
+  (`rp_persistence_services.yaml` `plan_class`, l.273-278). A stored `SpecialIssue` is not listed
+  under `magazines`.
+- **P-5** The members route and the cascade delete resolve a member's class by `served_class`
+  (`router.py` l.264, l.424), which only knows classes with an `rp_path`: a member typed only as a
+  non-served subclass raises `StoredDataInvalid`.
+- **P-6** Stage 2's `Documents.framed_body` frames a JSON-LD body with the route's class: a JSON-LD
+  create of a subclass with a write transformer would be framed as `{}`, as P-3.
+
+**Q-5 What does the parent's route publish about a subclass's own slots (listing filters and sort,
+the OpenAPI, the served TypeScript)?**
+- a. The route class's contract, as today: a filter or sort on `theme` on `/magazines` is 400
+  `bad-query`; the OpenAPI and TypeScript of `Magazine` are unchanged. Reads and writes carry the
+  subclass's slots.
+- b. The family's: filters and sort take any descendant's slots, and the OpenAPI gives the route's
+  bodies a `oneOf` per descendant (a generator change).
+**Recommended: a.** b is a generator change and a new contract surface, beyond SMALL; nothing asks
+to filter on a subclass slot yet. → DEC-5.
+
+**Q-6 Which IRI does a subclass created through its parent's route get?**
+- a. The route class's: `mint_aggregate(tenant, iri_type_of(route class), rp_path)`, as today.
+- b. The subclass's own `{type}` (`iri_type_of(SpecialIssue)`).
+**Recommended: a.** The route reads `/magazines/{id}` with the route class's `{type}`
+(`Aggregates._types`); under a policy whose template holds `{type}`, b would mint an IRI the route
+that created it cannot read back. → DEC-6.
