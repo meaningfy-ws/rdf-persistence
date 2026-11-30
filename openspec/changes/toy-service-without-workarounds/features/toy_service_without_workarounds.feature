@@ -1,14 +1,15 @@
 Feature: A toy service with no workarounds
-  A service built from the toolkit moves its aggregates along their workflow over HTTP, and a
-  client in another process signs tokens the toy server accepts, so the toy-service tutorial needs
-  no route and no token printing of its own.
+  A service built from the toolkit moves its aggregates along their workflow over HTTP and serves
+  their moves, and a client in another process signs tokens the toy server accepts, so a service
+  needs no route and no token printing of its own. These scenarios run on the repository's test toy;
+  the tutorial drops its workarounds in #597 (DEC-8 superseded, 2026-11-30).
   (EPIC toy-service-without-workarounds, issues #552 and #553; DEC-1 to DEC-10.)
 
   Background:
     Given the toy library served over the testkit's fakes with the review workflow
     And its token signer built from a key file in a fresh folder
 
-  Scenario: the tutorial's review story over the generic route
+  Scenario: a review story over the generic route
     Given Ada created a library and added the book "Dune"
     When Ada moves the book to "in_review" with the book's ETag
     And Ada grants Rita the reviewer role on the library
@@ -39,11 +40,3 @@ Feature: A toy service with no workarounds
     Given a signer built from another key file
     When it issues a token for Ada
     Then the service answers 401
-
-  @manual
-  Scenario: the tutorial runs as written
-    Given the toy model generated from the repository's library fixture
-    When a reader follows steps 5 to 7 of the tutorial: app.py, try_it.py, the live server and token.py
-    Then try_it.py prints the output the tutorial shows
-    And curl with the token from token.py creates a library on the live server
-    And after a restart of the server the same token is still accepted

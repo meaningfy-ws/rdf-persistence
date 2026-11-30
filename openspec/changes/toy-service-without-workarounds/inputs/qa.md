@@ -112,3 +112,31 @@ a role-filtered history stays out of scope) and RISK-1 to RISK-5 as written.
 **Risk question (R-0002)**, answered by the planner from the context: see `design.md` RISK-1 to
 RISK-5 (stage 2's overlapping edits; a consumer's own transition route bypassed; a key file
 committed or reused; a second process racing the first write; the tutorial drifting from the code).
+
+## Re-scope (the owner's decision, 2026-11-30, through the coordinator)
+
+- **Decision.** This change ships the transition routes (#552) and `file_key` (#553) only. The
+  rewrite of `tutorials/toy-service.adoc` without its two workarounds moves to a follow-up epic,
+  **#597** ("A tested examples/toy-library that the toy-service tutorial includes"), which builds
+  a tested `examples/toy-library/` the tutorial will include, so the tutorial is not rewritten
+  twice. The change id is kept.
+- **Removed from the PLAN:** the tutorial's rewrite (D-5's tutorial bullet, task 1.6's tutorial
+  file), the feature test as a replay of the tutorial's story and its `@manual` scenario, the
+  manual acceptance run (the former task 1.7). No version-pin task for the tutorial existed in the
+  PLAN, so none was removed.
+- **Kept:** the routes' and `file_key`'s own tests (T1 to T5, T7); the feature scenarios of the
+  move, the history and the shared key, re-worded to run on the test toy (`tests/toy_service.py`)
+  as the feature-tier proof of the route behaviours (T6).
+- **DEC-8 superseded** (not deleted): its feature test replayed the tutorial and its manual run
+  followed the tutorial; with the tutorial out of this change they check nothing here, and #597
+  takes the option DEC-8 rejected (Q-8 b, tested example files the page includes).
+- **Added with the re-scope (owner's note):** `replace-keeps-its-class` has merged (v0.22.0): the
+  generic router serves a parent's stored subclasses. A move on a parent's route must work for a
+  stored subclass under a workflow, the stored class deciding the workflow: design.md T8 and a
+  scenario of the move requirement. It raised one question, put to the owner in design.md, *Open
+  Questions* (a served parent under no workflow whose subclass names one).
+  **Owner's answer (2026-11-30): keep as planned.** The routes stay registered on the route
+  class's workflow; the case is a No-go of the EPIC (trigger: a consumer stores a subclass under a
+  workflow behind a parent with none).
+- **No clarity-gate re-run** (R-0005): the cut only removes scope; noted in
+  `evidence/clarity-gate.md`.
