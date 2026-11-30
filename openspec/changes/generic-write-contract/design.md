@@ -450,6 +450,54 @@ transformer.
   every check green and `f4ecc091` changed only two files of this folder; the run on `f4ecc091`
   then finished green (CI and Docs). From here the lead runs `gh pr merge` only inside the
   watch-and-merge command, never alone.
+- **D-9 (stage 2 challenge, lead, at the owner's ask to work in parallel)** The four reviewers
+  and the adversarial tester started on the frozen stage head `4f86cd58` while the stage's
+  `make check-all` and `make test-containers` ran; the reviewers were told the gate report would
+  follow in the PR body. The tester worked in its own worktree (`.worktrees/gwc-rpmodel`), so its
+  tests could not change the running gates.
+- **D-10 (stage 2 review and tester, 35 findings: L1 4, L2 7, L3 8, L4+L5 15, tester 1)** The
+  floor, grouped by `file:line`:
+  - S2-T1 (tester, **Critical**): in a batch, a 500 from a transformer bug carried no
+    `Operation-Index` (`api/entrypoints/problems.py` `server_error` skipped `marked`), against
+    the error-matrix row "a batch operation of a transformed class: refusal carries
+    `Operation-Index`". Two tests failed first. Lead-fixed: `server_error` marks its answer.
+    The same now holds for a 500 from an aggregate validator in a batch.
+  - S2-L2-W3 (Warning → **Critical**, lead): the spec says the aggregate validators SHALL judge
+    the derived body; no test showed it (the tester's wrong-typed derived values cover the
+    shapes). Re-labelled because a SHALL of this change's own requirement was unproven. One
+    test, by a fixer.
+  - S2-L2-W4 (Warning → **Critical**, lead): `serve.adoc` said a batch `body` is plain JSON,
+    directly above the new `content_type` bullet that allows JSON-LD. Re-labelled because the
+    reference contradicted the delivered behaviour. Lead-fixed.
+  - Covered by the tester's kept tests, so closed: S2-L2-W1 (a batch `PUT` through a
+    transformer), S2-L2-W2 (`ValidationError` → 422, `Conflict` → 409, a store error → 503, a
+    non-mapping result → 500 over HTTP).
+  - Under the floor, one line each:
+    - S2-L2-W2 rest: a replace of an aggregate of another class → 404 is not tested with a
+      transformer; `_require_class` is the replace route's existing, tested check.
+    - S2-L2-S1, S2-L3-W1, S2-L3-W2: tier overlap (signed-off Test design) and the test helpers
+      `shape_of`/`without_minted` duplicated, `write_transformer_scene.py` under `tests/unit/`.
+    - S2-L2-S2: DEC-6's "not relied on at commit" has no dedicated test (the tester's
+      same-batch probe shows the reader does not see earlier operations).
+    - S2-L2-S3: the `shapes.ttl` churn is blank-node renumbering (19 triples added, none
+      removed; checked at task 2.0).
+    - S2-L3-W3, S2-L4L5-W1, -W2, -W3, S2-L3-W4, S2-L4L5-S5: duplication across the three
+      registries, `decode_stored` vs `WriteGuards._decoded_stored`, the pass-through error
+      list, the rule name expression.
+    - S2-L3-W5: `transformers: WriteTransformers | None` instead of a null object.
+    - S2-L4L5-W4: `{"id", "type"}` literals in `Aggregates`; S2-L4L5-W5: the module docstring
+      of `aggregate_validators.py` does not name transformers; S2-L4L5-S4, -S9, -S10: naming
+      and constants.
+    - S2-L1-W1, S2-L1-W2, S2-L4L5-S1, -S2, -S3: performance (`expand_iri` per framed node on
+      the event loop, double parse, a planning session per transformed batch operation, an
+      extra deep copy), all bounded by `_bound` and accepted by PD-7.
+    - S2-L1-S1: a key that is an ancestor of the tenant root would run on a tenant-root replace
+      before its refusal; no such key can exist where the tenant root has no parent.
+    - S2-L1-S2: `old` in a batch is read outside the commit, as DEC-6 accepts for the reader.
+    - S2-L4L5-S6: `str(content_type)` relies on `use_enum_values` (D-7); `model_construct`
+      bypasses it, which the toolkit never does.
+    - S2-L4L5-S7, -S8, S2-L3 suggestions: the written-classes check in four places, a public
+      `transforms`, a `Transforming` collaborator, dict versus model at `Documents`.
 
 ## Open Questions
 
