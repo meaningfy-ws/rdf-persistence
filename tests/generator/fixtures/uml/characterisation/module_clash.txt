@@ -1,0 +1,10 @@
+# problems
+[package_module] app_a__x: the packages A/x and a/x both give the module app_a__x
+[package_module] app_kinded: its packages have the kinds access and domain
+# report
+root | Kindly: no parts
+root | Lower: no parts
+root | Sibling: no parts
+root | Twin: no parts
+root | Upper: no parts
+# files

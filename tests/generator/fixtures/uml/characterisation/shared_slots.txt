@@ -1,0 +1,185 @@
+# problems
+# report
+root | Book: no parts
+root | Chapter: no parts
+root | Genre: no parts
+root | Shelf: no parts
+# schema app
+name: app
+description: The app model, converted from UML.
+title: App
+id: https://example.org/ns/library/app
+version: '1'
+imports:
+- linkml:types
+- app_catalogue
+- app_library
+- app_shelves
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+# schema app_catalogue
+name: app_catalogue
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The catalogue package of the app model, converted from UML.
+title: Catalogue
+id: https://example.org/ns/library/app_catalogue
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+slots:
+  has_parent:
+    name: has_parent
+    description: An attribute.
+    title: Has parent
+    slot_uri: lib:hasParent
+    range: string
+classes:
+  Book:
+    name: Book
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: books
+    description: A class.
+    title: Book
+    mixins:
+    - AggregateRoot
+    slots:
+    - has_parent
+    slot_usage:
+      has_parent:
+        name: has_parent
+        required: false
+        multivalued: false
+# schema app_library
+name: app_library
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The library package of the app model, converted from UML.
+title: Library
+id: https://example.org/ns/library/app_library
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+- app_catalogue
+- app_shelves
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+slots:
+  in_genre:
+    name: in_genre
+    description: A connector.
+    title: In genre
+    slot_uri: lib:inGenre
+    range: Genre
+classes:
+  Chapter:
+    name: Chapter
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: chapters
+    description: A class.
+    title: Chapter
+    mixins:
+    - AggregateRoot
+    slots:
+    - has_parent
+    - in_genre
+    slot_usage:
+      has_parent:
+        name: has_parent
+        required: true
+        multivalued: false
+# schema app_shelves
+name: app_shelves
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The shelves package of the app model, converted from UML.
+title: Shelves
+id: https://example.org/ns/library/app_shelves
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+- app_catalogue
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+slots:
+  of:
+    name: of
+    description: A connector.
+    title: Of
+    slot_uri: lib:of
+    range: Book
+    required: true
+classes:
+  Genre:
+    name: Genre
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: genres
+    description: A class.
+    title: Genre
+    mixins:
+    - AggregateRoot
+    slots:
+    - of
+  Shelf:
+    name: Shelf
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: shelfs
+    description: A class.
+    title: Shelf
+    mixins:
+    - AggregateRoot
+    slots:
+    - has_parent
+    slot_usage:
+      has_parent:
+        name: has_parent
+        required: false
+        multivalued: true
+# files

@@ -1,0 +1,66 @@
+# problems
+# report
+root | Book: no parts
+root | Shelf: no parts
+# schema app
+name: app
+description: The app model, converted from UML.
+title: App
+id: https://example.org/ns/library/app
+version: '1'
+imports:
+- linkml:types
+- app_twin
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+# schema app_twin
+name: app_twin
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The twin package of the app model, converted from UML.
+title: Twin
+id: https://example.org/ns/library/app_twin
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+classes:
+  Book:
+    name: Book
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: books
+    description: A class.
+    title: Book
+    mixins:
+    - AggregateRoot
+  Shelf:
+    name: Shelf
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: shelfs
+    description: A class.
+    title: Shelf
+    mixins:
+    - AggregateRoot
+# files

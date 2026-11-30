@@ -1,0 +1,6 @@
+# problems
+[boundary_owned] Shelf -> Book: two associations (lib:holds, lib:loans) beside one composition; name one on the composition
+[no_rule] Shelf.loans: association class: no rule converts it
+# report
+root | Shelf: parts Book
+# files

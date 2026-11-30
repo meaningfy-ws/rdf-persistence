@@ -1,0 +1,211 @@
+# excluded=('a/b',)
+uml_packages:
+- package_id: 1
+  name: Lib
+  note: The subtree.
+- package_id: 2
+  name: a
+  parent_id: 1
+  note: The a package.
+uml_outside_packages:
+- package_id: 3
+  name: b
+  parent_id: 2
+- package_id: 4
+  name: x
+uml_classes:
+- object_id: 1
+  name: lib:Book
+  object_type: Class
+  note: A book.
+  package_id: 1
+  uml_stereotype: root
+  multiple_stereotypes: false
+  is_abstract: false
+  ea_guid: '{GUID-1}'
+  uml_attributes:
+  - attribute_id: 1
+    owner_id: 1
+    name: title
+    note: The title.
+    declared_type: xsd:string
+    lower_bound: '1'
+    upper_bound: '1'
+    position: 0
+- object_id: 2
+  name: lib:Chapter
+  object_type: Class
+  note: A chapter.
+  package_id: 2
+  multiple_stereotypes: false
+  is_abstract: false
+  ea_guid: '{GUID-2}'
+  uml_attributes: []
+uml_outside_classes:
+- object_id: 3
+  name: lib:Page
+  object_type: Class
+  note: A page.
+  package_id: 3
+  multiple_stereotypes: false
+  is_abstract: false
+  ea_guid: '{GUID-3}'
+  uml_attributes: []
+- object_id: 5
+  name: lib:Author
+  object_type: Class
+  note: An author outside the subtree.
+  package_id: 4
+  multiple_stereotypes: false
+  is_abstract: false
+  ea_guid: '{GUID-5}'
+  uml_attributes: []
+uml_links:
+- connector_id: 1
+  link_kind: generalisation
+  source_id: 3
+  target_id: 2
+- connector_id: 2
+  link_kind: association
+  note: Chapters.
+  source_id: 1
+  target_id: 2
+  source_aggregate: 0
+  target_role: lib:hasChapter
+  target_card: 0..*
+  target_aggregate: 0
+  direction: Source -> Destination
+- connector_id: 3
+  link_kind: association
+  note: Pages.
+  source_id: 2
+  target_id: 3
+  source_aggregate: 0
+  target_role: lib:hasPage
+  target_card: 0..*
+  target_aggregate: 0
+  direction: Source -> Destination
+- connector_id: 4
+  link_kind: association
+  note: Written by.
+  source_id: 1
+  target_id: 5
+  source_aggregate: 0
+  target_role: lib:writtenBy
+  target_card: 1..*
+  target_aggregate: 0
+  direction: Source -> Destination
+uml_tagged_values: []
+uml_boundaries: []
+uml_compositions: []
+uml_diagrams: []
+uml_objects: []
+uml_state_nodes: []
+uml_state_flows: []
+uml_statecharts: []
+
+# excluded=('b',)
+uml_packages:
+- package_id: 1
+  name: Lib
+  note: The subtree.
+- package_id: 2
+  name: a
+  parent_id: 1
+  note: The a package.
+uml_outside_packages:
+- package_id: 3
+  name: b
+  parent_id: 2
+- package_id: 4
+  name: x
+uml_classes:
+- object_id: 1
+  name: lib:Book
+  object_type: Class
+  note: A book.
+  package_id: 1
+  uml_stereotype: root
+  multiple_stereotypes: false
+  is_abstract: false
+  ea_guid: '{GUID-1}'
+  uml_attributes:
+  - attribute_id: 1
+    owner_id: 1
+    name: title
+    note: The title.
+    declared_type: xsd:string
+    lower_bound: '1'
+    upper_bound: '1'
+    position: 0
+- object_id: 2
+  name: lib:Chapter
+  object_type: Class
+  note: A chapter.
+  package_id: 2
+  multiple_stereotypes: false
+  is_abstract: false
+  ea_guid: '{GUID-2}'
+  uml_attributes: []
+uml_outside_classes:
+- object_id: 3
+  name: lib:Page
+  object_type: Class
+  note: A page.
+  package_id: 3
+  multiple_stereotypes: false
+  is_abstract: false
+  ea_guid: '{GUID-3}'
+  uml_attributes: []
+- object_id: 5
+  name: lib:Author
+  object_type: Class
+  note: An author outside the subtree.
+  package_id: 4
+  multiple_stereotypes: false
+  is_abstract: false
+  ea_guid: '{GUID-5}'
+  uml_attributes: []
+uml_links:
+- connector_id: 1
+  link_kind: generalisation
+  source_id: 3
+  target_id: 2
+- connector_id: 2
+  link_kind: association
+  note: Chapters.
+  source_id: 1
+  target_id: 2
+  source_aggregate: 0
+  target_role: lib:hasChapter
+  target_card: 0..*
+  target_aggregate: 0
+  direction: Source -> Destination
+- connector_id: 3
+  link_kind: association
+  note: Pages.
+  source_id: 2
+  target_id: 3
+  source_aggregate: 0
+  target_role: lib:hasPage
+  target_card: 0..*
+  target_aggregate: 0
+  direction: Source -> Destination
+- connector_id: 4
+  link_kind: association
+  note: Written by.
+  source_id: 1
+  target_id: 5
+  source_aggregate: 0
+  target_role: lib:writtenBy
+  target_card: 1..*
+  target_aggregate: 0
+  direction: Source -> Destination
+uml_tagged_values: []
+uml_boundaries: []
+uml_compositions: []
+uml_diagrams: []
+uml_objects: []
+uml_state_nodes: []
+uml_state_flows: []
+uml_statecharts: []

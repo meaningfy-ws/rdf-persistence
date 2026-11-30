@@ -1,0 +1,146 @@
+# problems
+# report
+excluded_link | Book.kept_in -> Vaulted: the target is in an excluded package, so no slot
+outside_link | Book.cited_by: the target is outside the converted subtree, a URI
+root | Folio: no parts
+root | Index: no parts
+# schema app
+name: app
+description: The app model, converted from UML.
+title: App
+id: https://example.org/ns/library/app
+version: '1'
+imports:
+- linkml:types
+- app_catalogue
+- app_library
+- app_library__rare_books
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+# schema app_catalogue
+name: app_catalogue
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The catalogue package of the app model, converted from UML.
+title: Catalogue
+id: https://example.org/ns/library/app_catalogue
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+classes:
+  Index:
+    name: Index
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: indexes
+    description: A class.
+    title: Index
+    mixins:
+    - AggregateRoot
+# schema app_library
+name: app_library
+annotations:
+  module_kind:
+    tag: module_kind
+    value: access
+description: The library package of the app model, converted from UML.
+title: Library
+id: https://example.org/ns/library/app_library
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- app_catalogue
+- app_library__rare_books
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+slots:
+  cited_by:
+    name: cited_by
+    description: A connector.
+    title: Cited by
+    slot_uri: lib:citedBy
+    range: uri
+    multivalued: true
+  has_folio:
+    name: has_folio
+    description: A connector.
+    title: Has folio
+    slot_uri: lib:hasFolio
+    range: Folio
+    multivalued: true
+  indexed_in:
+    name: indexed_in
+    description: A connector.
+    title: Indexed in
+    slot_uri: lib:indexedIn
+    range: Index
+classes:
+  Book:
+    name: Book
+    description: A class.
+    title: Book
+    slots:
+    - cited_by
+    - has_folio
+    - indexed_in
+# schema app_library__rare_books
+name: app_library__rare_books
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The rare-books package of the app model, converted from UML.
+title: Rare books
+id: https://example.org/ns/library/app_library__rare_books
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+classes:
+  Folio:
+    name: Folio
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: folios
+    description: A class.
+    title: Folio
+    mixins:
+    - AggregateRoot
+# files

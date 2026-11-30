@@ -1,0 +1,128 @@
+# problems
+# report
+external_list | Empty: no literals; its list is kept outside the model, so slots range over a URI
+implicit_meaning | Genre.Fiction: written without a prefix; meaning lib:Fiction
+implicit_meaning | Genre.Poetry: written without a prefix; meaning lib:Poetry
+not_generated | Book.loaded: typed by lib:Loaded, which is not generated, so no slot (R-30)
+not_generated | Loaded: stereotype loaded graph, not generated
+root | Book: no parts
+unspecified_multiplicity | Book.price: read as 0..*
+# schema app
+name: app
+description: The app model, converted from UML.
+title: App
+id: https://example.org/ns/library/app
+version: '1'
+imports:
+- linkml:types
+- app_library
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+# schema app_library
+name: app_library
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The library package of the app model, converted from UML.
+title: Library
+id: https://example.org/ns/library/app_library
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+prefixes:
+  lib:
+    prefix_prefix: lib
+    prefix_reference: https://example.org/ns/library#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+default_prefix: lib
+default_range: string
+enums:
+  Genre:
+    name: Genre
+    description: A class.
+    title: Genre
+    permissible_values:
+      fiction:
+        text: fiction
+        description: The Fiction.
+        meaning: lib:Fiction
+        title: Fiction
+      poetry:
+        text: poetry
+        description: The Poetry.
+        meaning: lib:Poetry
+        title: Poetry
+slots:
+  genre:
+    name: genre
+    description: An attribute.
+    title: Genre
+    slot_uri: lib:genre
+    range: Genre
+  nothing:
+    name: nothing
+    description: An attribute.
+    title: Nothing
+    slot_uri: lib:nothing
+    range: uri
+  pages:
+    name: pages
+    description: An attribute.
+    title: Pages
+    slot_uri: lib:pages
+    range: integer
+    required: true
+    multivalued: true
+  price:
+    name: price
+    description: An attribute.
+    title: Price
+    slot_uri: lib:price
+    range: decimal
+    multivalued: true
+  published:
+    name: published
+    description: An attribute.
+    title: Published
+    slot_uri: lib:published
+    range: datetime
+    required: true
+    multivalued: true
+    minimum_cardinality: 3
+    maximum_cardinality: 3
+  title:
+    name: title
+    description: An attribute.
+    title: Title
+    slot_uri: lib:title
+    range: string
+classes:
+  Book:
+    name: Book
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: books
+    description: A class.
+    title: Book
+    mixins:
+    - AggregateRoot
+    slots:
+    - title
+    - pages
+    - published
+    - price
+    - genre
+    - nothing
+# files
