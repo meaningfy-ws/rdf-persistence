@@ -17451,6 +17451,15 @@
         "title": "Author",
         "description": "An author of the library; an aggregate root that books point at, and that cannot be deleted while a book still does."
       },
+      "BodyMediaType": {
+        "type": "string",
+        "enum": [
+          "application/json",
+          "application/ld+json"
+        ],
+        "title": "BodyMediaType",
+        "description": "The media types a write body of a batch operation is sent in."
+      },
       "Book": {
         "properties": {
           "assigned_to": {
@@ -18801,6 +18810,10 @@
           "body": {
             "$ref": "#/components/schemas/Any",
             "description": "The JSON body of a `POST` or a `PUT`, as its own route takes it; none for a `DELETE`."
+          },
+          "content_type": {
+            "$ref": "#/components/schemas/BodyMediaType",
+            "description": "The media type of `body`, as the `Content-Type` of its own route; plain JSON when absent."
           },
           "id": {
             "type": "string",

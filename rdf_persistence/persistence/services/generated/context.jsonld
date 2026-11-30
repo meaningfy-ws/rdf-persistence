@@ -94,6 +94,9 @@
          "@type": "@id",
          "@id": "plannedIri"
       },
+      "planned_media_type": {
+         "@id": "plannedMediaType"
+      },
       "planned_method": {
          "@id": "plannedMethod",
          "@type": "@vocab",

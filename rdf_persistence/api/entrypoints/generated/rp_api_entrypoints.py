@@ -96,6 +96,14 @@ from rdf_persistence.core.domain.base import RpModel as ConfiguredBaseModel
 
 linkml_meta = None
 
+class BodyMediaType(str, _Enum):
+    "The media types a write body of a batch operation is sent in."
+    APPLICATIONSOLIDUSJSON = "application/json"
+    "Plain JSON, as a read answers it."
+    APPLICATIONSOLIDUSLDPLUS_SIGNJSON = "application/ld+json"
+    "JSON-LD with its own `@context`."
+
+
 class ProblemSlug(str, _Enum):
     "The kinds of problem the toolkit answers with, by the last segment of their problem type IRI, with the underscores written as hyphens."
     INVALID_TOKEN = "invalid_token"
@@ -226,6 +234,7 @@ class WriteOperation(ConfiguredBaseModel):
     id: _Optional[str] = _Field(default=None, title="Operation id", description="The id of the aggregate a `PUT` replaces or a `DELETE` deletes; none for a `POST`.")
     if_match: _Optional[str] = _Field(default=None, title="Operation If-Match", description="The version a `PUT` or a `DELETE` expects, written as the `If-Match` header of its own route.")
     body: _Optional[_Any] = _Field(default=None, title="Operation body", description="The JSON body of a `POST` or a `PUT`, as its own route takes it; none for a `DELETE`.")
+    content_type: _Optional[BodyMediaType] = _Field(default=None, title="Operation content type", description="The media type of `body`, as the `Content-Type` of its own route; plain JSON when absent.")
 
 
 class WriteBatch(ConfiguredBaseModel):

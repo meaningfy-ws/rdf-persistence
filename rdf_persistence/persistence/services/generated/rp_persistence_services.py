@@ -113,6 +113,7 @@ class PlannedWrite(ConfiguredBaseModel):
     planned_iri: _Optional[str] = _Field(default=None, title="Planned IRI", description="The IRI of the aggregate; none for a create until the service mints it.")
     planned_version: _Optional[str] = _Field(default=None, title="Planned version", description="The version the write replaces or deletes; once the transaction is written, the new version, none for a delete.")
     planned_body: _Optional[str] = _Field(default=None, title="Planned body", description="The JSON text of the aggregate the write stores; none for a delete.")
+    planned_media_type: _Optional[str] = _Field(default=None, title="Planned media type", description="The media type of the planned body; none for a delete.")
 
 
 # Model rebuild

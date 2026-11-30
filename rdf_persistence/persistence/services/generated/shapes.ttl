@@ -9,7 +9,7 @@ rp:AggregateHead a sh:NodeShape ;
 	rdfs:label "Aggregate head" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n3 ;
-	sh:property _:c14n10 , _:c14n33 , _:c14n41 ;
+	sh:property _:c14n10 , _:c14n34 , _:c14n42 ;
 	sh:targetClass rp:AggregateHead .
 rp:Any a sh:NodeShape ;
 	rdfs:comment "Any value; the slots that range over it hold data the toolkit does not model." ;
@@ -22,7 +22,7 @@ rp:Condition a sh:NodeShape ;
 	rdfs:label "Condition" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n5 ;
-	sh:property _:c14n0 , _:c14n12 , _:c14n17 , _:c14n27 , _:c14n31 , _:c14n38 , _:c14n40 ;
+	sh:property _:c14n0 , _:c14n12 , _:c14n17 , _:c14n27 , _:c14n32 , _:c14n39 , _:c14n41 ;
 	sh:targetClass rp:Condition .
 rp:Contains a sh:NodeShape ;
 	rdfs:comment "A value of `Session.find` that asks for a case-insensitive substring of a string slot rather than its value." ;
@@ -36,35 +36,35 @@ rp:Filter a sh:NodeShape ;
 	rdfs:label "Filter" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n11 ;
-	sh:property _:c14n19 , _:c14n28 , _:c14n34 , _:c14n7 ;
+	sh:property _:c14n19 , _:c14n28 , _:c14n35 , _:c14n7 ;
 	sh:targetClass rp:Filter .
 rp:ListPlan a sh:NodeShape ;
 	rdfs:comment "A listing resolved against the slots of the listed type: the class, the typed conditions, the predicate to order by (none orders by IRI), the page, and the graphs of the aggregates the caller may not read." ;
 	rdfs:label "List plan" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n26 ;
-	sh:property _:c14n1 , _:c14n30 , _:c14n36 , _:c14n39 , _:c14n44 , _:c14n45 , _:c14n46 ;
+	sh:property _:c14n1 , _:c14n31 , _:c14n37 , _:c14n40 , _:c14n45 , _:c14n46 , _:c14n47 ;
 	sh:targetClass rp:ListPlan .
 rp:ListRequest a sh:NodeShape ;
 	rdfs:comment "The query of a listing, as the caller sent it: the filters, the position and size of the page and the key to sort by." ;
 	rdfs:label "List request" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n32 ;
-	sh:property _:c14n13 , _:c14n16 , _:c14n24 , _:c14n43 ;
+	sh:ignoredProperties _:c14n33 ;
+	sh:property _:c14n13 , _:c14n16 , _:c14n24 , _:c14n44 ;
 	sh:targetClass rp:ListRequest .
 rp:Page a sh:NodeShape ;
 	rdfs:comment "One page of a listing, with the position of the page in the whole listing." ;
 	rdfs:label "Page" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n15 ;
-	sh:property _:c14n18 , _:c14n29 , _:c14n42 , _:c14n8 ;
+	sh:property _:c14n18 , _:c14n29 , _:c14n43 , _:c14n8 ;
 	sh:targetClass rp:Page .
 rp:PlannedWrite a sh:NodeShape ;
 	rdfs:comment "One write of a transaction the service applies: a create, a replace or a delete of one aggregate, with the version it replaces and the body it writes." ;
 	rdfs:label "Planned write" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n14 ;
-	sh:property _:c14n23 , _:c14n35 , _:c14n37 , _:c14n4 , _:c14n6 ;
+	sh:property _:c14n23 , _:c14n30 , _:c14n36 , _:c14n38 , _:c14n4 , _:c14n6 ;
 	sh:targetClass rp:PlannedWrite .
 _:c14n0 sh:datatype xsd:boolean ;
 	sh:description "Whether the filter matches the aggregates that hold no value for the slot, rather than a value; the filter's value is then empty and unread." ;
@@ -202,28 +202,35 @@ _:c14n29 sh:datatype xsd:integer ;
 	sh:path rp:limit .
 _:c14n3 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n30 sh:description "The IRI of the predicate a listing is ordered by; absent, it is ordered by IRI." ;
+_:c14n30 sh:datatype xsd:string ;
+	sh:description "The media type of the planned body; none for a delete." ;
+	sh:maxCount 1 ;
+	sh:name "Planned media type" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 5 ;
+	sh:path rp:plannedMediaType .
+_:c14n31 sh:description "The IRI of the predicate a listing is ordered by; absent, it is ordered by IRI." ;
 	sh:maxCount 1 ;
 	sh:name "Plan sort" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 2 ;
 	sh:path rp:planSort .
-_:c14n31 sh:description "The IRI of the predicate the aggregate must have a statement with." ;
+_:c14n32 sh:description "The IRI of the predicate the aggregate must have a statement with." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Condition predicate" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path rp:conditionPredicate .
-_:c14n32 rdf:first rdf:type ;
+_:c14n33 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n33 sh:description "The class IRIs the stored aggregate is typed with." ;
+_:c14n34 sh:description "The class IRIs the stored aggregate is typed with." ;
 	sh:minCount 1 ;
 	sh:name "Head types" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 1 ;
 	sh:path rp:headType .
-_:c14n34 sh:datatype xsd:string ;
+_:c14n35 sh:datatype xsd:string ;
 	sh:description "The value the slot must have, as text." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -231,7 +238,7 @@ _:c14n34 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:filterValue .
-_:c14n35 sh:datatype xsd:string ;
+_:c14n36 sh:datatype xsd:string ;
 	sh:description "The path the service serves the aggregate's class at." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -239,33 +246,26 @@ _:c14n35 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:plannedRpPath .
-_:c14n36 sh:datatype xsd:boolean ;
+_:c14n37 sh:datatype xsd:boolean ;
 	sh:description "Whether the order is reversed." ;
 	sh:maxCount 1 ;
 	sh:name "Descending" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:descending .
-_:c14n37 sh:description "Whether the write creates, replaces or deletes the aggregate." ;
+_:c14n38 sh:description "Whether the write creates, replaces or deletes the aggregate." ;
 	sh:in _:c14n25 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Planned method" ;
 	sh:order 0 ;
 	sh:path rp:plannedMethod .
-_:c14n38 sh:description "The IRI of the datatype of a literal value; absent for a plain string." ;
+_:c14n39 sh:description "The IRI of the datatype of a literal value; absent for a plain string." ;
 	sh:maxCount 1 ;
 	sh:name "Condition datatype" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 2 ;
 	sh:path rp:conditionDatatype .
-_:c14n39 sh:description "The IRI of the class of the aggregates listed." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Plan class" ;
-	sh:nodeKind sh:IRI ;
-	sh:order 0 ;
-	sh:path rp:planClass .
 _:c14n4 sh:datatype xsd:string ;
 	sh:description "The JSON text of the aggregate the write stores; none for a delete." ;
 	sh:maxCount 1 ;
@@ -273,14 +273,21 @@ _:c14n4 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:plannedBody .
-_:c14n40 sh:datatype xsd:boolean ;
+_:c14n40 sh:description "The IRI of the class of the aggregates listed." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Plan class" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 0 ;
+	sh:path rp:planClass .
+_:c14n41 sh:datatype xsd:boolean ;
 	sh:description "Whether the value is an IRI rather than a literal." ;
 	sh:maxCount 1 ;
 	sh:name "Condition reference" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:conditionReference .
-_:c14n41 sh:datatype xsd:string ;
+_:c14n42 sh:datatype xsd:string ;
 	sh:description "The version token of the stored aggregate's graph." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -288,7 +295,7 @@ _:c14n41 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:headVersion .
-_:c14n42 sh:datatype xsd:integer ;
+_:c14n43 sh:datatype xsd:integer ;
 	sh:description "The number of objects in the whole listing." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -297,24 +304,24 @@ _:c14n42 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:total .
-_:c14n43 sh:datatype xsd:string ;
+_:c14n44 sh:datatype xsd:string ;
 	sh:description "The slot a listing is ordered by, ascending, or descending when its name starts with a minus sign; absent, the listing is ordered by IRI." ;
 	sh:maxCount 1 ;
 	sh:name "Sort" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:sort .
-_:c14n44 sh:description "The conditions of a listing; all of them must hold." ;
+_:c14n45 sh:description "The conditions of a listing; all of them must hold." ;
 	sh:name "Conditions" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 1 ;
 	sh:path rp:condition .
-_:c14n45 sh:description "The IRIs of the graphs of the aggregates a listing leaves out." ;
+_:c14n46 sh:description "The IRIs of the graphs of the aggregates a listing leaves out." ;
 	sh:name "Hidden graphs" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 6 ;
 	sh:path rp:hiddenGraph .
-_:c14n46 sh:datatype xsd:integer ;
+_:c14n47 sh:datatype xsd:integer ;
 	sh:description "The most objects the page can hold." ;
 	sh:maxCount 1 ;
 	sh:maxInclusive 200 ;

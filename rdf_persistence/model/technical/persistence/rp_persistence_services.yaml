@@ -169,6 +169,7 @@ classes:
       - planned_iri
       - planned_version
       - planned_body
+      - planned_media_type
     slot_usage:
       planned_method:
         required: true
@@ -354,6 +355,11 @@ slots:
     title: Planned body
     description: The JSON text of the aggregate the write stores; none for a delete.
     slot_uri: rp:plannedBody
+    range: string
+  planned_media_type:
+    title: Planned media type
+    description: The media type of the planned body; none for a delete.
+    slot_uri: rp:plannedMediaType
     range: string
 
 enums:
