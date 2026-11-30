@@ -4,8 +4,7 @@ Every code task: the failing test first, in the tier named; narrow checks `uv ru
 `make lint`; task gate `make test-changed check-quality`; commit body
 `Refs: delivery-tooling-fixes <task> <DEC-n|D-n>`. Builders never commit, never run `make generate`,
 `uv sync` or the full lanes; the lead does. No model change, no file under an `rp-manifest.json`
-`inputs`. Two stages, one PR each. DEC-1 to DEC-7 accepted by the owner on 2026-11-30; DEC-8 and
-DEC-9 proposed, confirmed before stage 2's first brief.
+`inputs`. Two stages, one PR each. DEC-1 to DEC-9 accepted by the owner on 2026-11-30.
 
 ## 1. Stage 1: the checks, the fixer, the refactor and the value tests
 
@@ -59,8 +58,8 @@ Wave A: 2.1 ∥ 2.2 ∥ 2.3 (one chunk each, read-only mappers). Wave B: 2.4. Wa
 - [ ] 2.4 Check the mapping ([D-3](design.md#d-3), DEC-8), after 2.1 to 2.3. The lead merges the
   rows into `tests/audit/scenario-map.csv`; a second mapper per chunk maps 30 drawn ids blind;
   the lead compares and settles, logging `evidence/map-agreement.md` (per chunk: agreed, settled,
-  re-mapped); then the owner's sample. Accept: each chunk at least 27 of 30, or re-mapped once and
-  passed; the owner's sample recorded; `make check-map` (allowing unmapped) exits 0 with no
+  re-mapped); no owner's sample (DEC-8). Accept: each chunk at least 27 of 30, or re-mapped once
+  and passed; `make check-map` (allowing unmapped) exits 0 with no
   unmapped id.
 - [ ] 2.5 Strict (tooling; [D-1](design.md#d-1)), after 2.4. Files: `Makefile` (drop
   `--allow-unmapped`), `develop/index.adoc` (the `check-map` row), `develop/agents.adoc` (brief
@@ -72,7 +71,7 @@ Stage 2 close: checker (the merge count, the agreement log) ∥ review of a samp
 ## Roadmap
 
 - [x] owner decides DEC-1 to DEC-7 · [ ] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.5 · [ ] 1.4 · [ ] 1.6 · [ ] stage 1
-  close · [ ] owner confirms DEC-8, DEC-9 · [ ] 2.1 ∥ 2.2 ∥ 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] stage 2
+  close · [x] owner decides DEC-8, DEC-9 · [ ] 2.1 ∥ 2.2 ∥ 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] stage 2
   close · [ ] the open-issue todos
 
 ## Open issues
@@ -81,9 +80,9 @@ Each is a todo: what is to be done, and why (R-0012).
 
 - [x] **Owner decides DEC-1 to DEC-7**: done 2026-11-30; DEC-3, DEC-4, DEC-6 differ from the
   planner's recommendation (design.md). Why: the planner chose without the owner.
-- [ ] **Owner confirms DEC-8 and DEC-9**, before stage 2's first brief. Why: they set how the
-  mapping is judged right and how a test with no scenario is marked; the owner's sample needs the
-  owner's time (about 40 rows).
+- [x] **Owner confirms DEC-8 and DEC-9**: done 2026-11-30; DEC-8 differs from the planner's
+  recommendation (no owner's sample). Why: they set how the mapping is judged right and how a
+  test with no scenario is marked.
 - [ ] **The `no requirement yet` rows** (RISK-6): after 2.4, list them for the owner, grouped by
   capability. Why: each is a behaviour the specs do not state.
 - [ ] **#560**: when stage 2 merges, comment with the root cause, the 17 rows' fate, `check-map`

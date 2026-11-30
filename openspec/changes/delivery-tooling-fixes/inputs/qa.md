@@ -79,3 +79,10 @@ The owner decided Q-1 to Q-7 (relayed by the coordinator):
 
 The re-shape raised two new questions, proposed with recommendations in `design.md`: DEC-8 (how
 the mapping is judged right) and DEC-9 (how a test that serves no scenario is marked).
+
+## Round 3 (2026-11-30): the owner's answers to DEC-8 and DEC-9
+
+- **DEC-8 → b, differs:** the strict `check-map` and the blind second mapper (30 random rows per
+  chunk, at least 27 of 30 agree), without the owner's sample.
+- DEC-9 → a, as recommended: level `none` with one of four fixed reasons; the
+  `no requirement yet` list goes to the owner after stage 2.

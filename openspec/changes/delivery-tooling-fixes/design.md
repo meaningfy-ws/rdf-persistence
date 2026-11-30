@@ -2,9 +2,9 @@
 
 > Derives from: EPIC `delivery-tooling-fixes` (`proposal.md`; issues #560, #558, #557). Decisions
 > are DEC-n (context, options, the owner's choice, R-0014); planning decisions are D-n. DEC-1 to
-> DEC-7: **accepted by the owner on 2026-11-30**; DEC-3, DEC-4 and DEC-6 differ from the planner's
-> recommendation, which is kept below for the record. DEC-8 and DEC-9 are new with the re-shape:
-> **proposed — owner to confirm**; the PLAN follows their recommendation.
+> DEC-9: **accepted by the owner on 2026-11-30**; DEC-3, DEC-4, DEC-6 and DEC-8 differ from the
+> planner's recommendation, which is kept below for the record. DEC-8 and DEC-9 came with the
+> re-shape.
 
 ## Context
 
@@ -94,15 +94,15 @@ loaded graphs). *Options:* a. `[*await session.loaded_graphs(book_iri), loaded]`
 random rows per chunk by a second mapper, agreement on (capability, requirement) at least 27 of 30
 and on the scenario of every `scenario` row both chose; and the owner's sample of
 `test-suite-care` (ten rows per confidence); b. a and no owner's sample; c. the strict check only.
-**Recommended: a**: the check proves the rows are well formed, the blind re-map that they agree
-with an independent reading, the owner's sample that they agree with the owner.
+The planner recommended a (the owner's sample checks agreement with the owner). **Accepted: b,
+differs from the recommendation**: the strict check and the blind re-map, no owner's sample.
 
 ### DEC-9
 
 **A test that serves no scenario** (new; DEC-3). *Options:* a. level `none`, confidence `none`, the
 evidence naming why in one of four fixed reasons (`tooling`, `design decision <id>`, `test
 helper`, `no requirement yet`); b. free-text evidence; c. force it onto the nearest capability.
-**Recommended: a**: fixed reasons can be counted, and a forced row makes a later drop look safe
+**Accepted: a** (as recommended): fixed reasons can be counted, and a forced row makes a later drop look safe
 (`test-suite-care`, anti-patterns). A `no requirement yet` row is a spec gap, listed for the owner.
 
 ### D-1
@@ -138,7 +138,7 @@ rest. Each mapper is read-only and returns its rows; the lead merges them.
 drawn with a seeded random choice (seed = the chunk letter), maps them blind; the lead compares.
 Below 27 of 30 on (capability, requirement): the chunk is mapped again once, then to the owner.
 Each disagreement is settled by the lead reading the test, recorded in
-`evidence/map-agreement.md`. Then the owner's sample (ten rows per confidence, D-2 rows only).
+`evidence/map-agreement.md`. No owner's sample (DEC-8).
 
 ### D-4
 

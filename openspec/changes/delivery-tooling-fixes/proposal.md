@@ -43,7 +43,7 @@ snippet silently drops a book's earlier loaded graphs, and two methods carry a l
   confidence disagree; `make check-all` runs it (DEC-1).
 - **The map is groomed, then completed.** The 17 stale rows are re-keyed or dropped (DEC-2); every
   unmapped test is mapped by one rule, and the mapping is checked to be right by a blind second
-  mapping and the owner's sample (DEC-3, DEC-8, DEC-9). Then `check-map` is strict.
+  mapping of 30 rows per chunk (DEC-3, DEC-8, DEC-9). Then `check-map` is strict.
 - **Spec links are checked and fixed.** `make check-docs` fails on a broken relative link in
   `openspec/specs/`; `make fix-spec-links` repairs the `../` depth an archive leaves (DEC-4).
 - **The value-mapping tests prove the scenarios, and the read walk carries one state object**
@@ -54,8 +54,8 @@ The PLAN: [`design.md`](design.md) (DEC-1 to DEC-9, D-1 to D-6, error matrix, ri
 
 ## Key decisions
 
-Options and reasons in `design.md`. DEC-1 to DEC-7 accepted by the owner on 2026-11-30; DEC-8
-and DEC-9 proposed with the re-shape.
+Options and reasons in `design.md`. DEC-1 to DEC-9 accepted by the owner on 2026-11-30 (DEC-8
+and DEC-9 came with the re-shape).
 
 - **DEC-1** `make check-map` runs in `make check-all`.
 - **DEC-2** Re-key the 4 renamed rows, drop the 13 removed, map the replacing test where a scenario
@@ -65,9 +65,9 @@ and DEC-9 proposed with the re-shape.
 - **DEC-5** The equal-literals row is proven with the toy's `Book.authors`.
 - **DEC-6** The read state becomes one object; the two `noqa` go (differs).
 - **DEC-7** The docs snippet passes the registered loaded graphs plus the new one.
-- **DEC-8** (proposed) The mapping is judged right by the strict check, a blind re-map of 30 rows
-  per chunk (27 of 30 to pass) and the owner's sample.
-- **DEC-9** (proposed) A test that serves no scenario is level `none` with one of four reasons.
+- **DEC-8** The mapping is judged right by the strict check and a blind re-map of 30 rows per
+  chunk (27 of 30 to pass); no owner's sample (differs).
+- **DEC-9** A test that serves no scenario is level `none` with one of four reasons.
 
 ## Rabbit-holes
 
