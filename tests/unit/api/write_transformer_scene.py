@@ -3,7 +3,7 @@
 Shared by the route tests of the single routes and of the batch (a test module is imported by no other).
 """
 
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -60,6 +60,27 @@ def shape_of(graph: Graph, iri: str) -> Graph:
             continue
         shaped.add((anchor if s == URIRef(iri) else s, p, anchor if o == URIRef(iri) else o))
     return shaped
+
+
+@asynccontextmanager
+async def scene_keyed(
+    mapping: Mapping[str, Sequence[WriteTransformer]], **service: Any
+) -> AsyncIterator[tuple[Scene, str]]:
+    """As ``scene_with``, for transformers keyed by any class (a parent of the one written, for instance)."""
+    toy = ToyService(write_transformers=mapping, **service)
+    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
+        scene = await Scene.set_up(toy, http)
+        author = await http.post(
+            f"{scene.tenant}/authors",
+            json={"label": "Frank Herbert", "description": "An author."},
+            headers=scene.headers("ada"),
+        )
+        for rules in mapping.values():
+            for rule in rules:
+                calls = getattr(rule, "calls", None)
+                if isinstance(calls, list):
+                    calls.clear()
+        yield scene, author.json()["id"]
 
 
 @asynccontextmanager

@@ -29,6 +29,7 @@ from tests.unit.api.write_transformer_scene import (
 )
 
 NOT_A_SLOT = "nope"
+DERIVED = "derived label"
 
 
 def derive(old: Any, new: Any, who: Any, reader: Any) -> None:
@@ -128,6 +129,31 @@ async def test_an_author_the_writer_may_not_read_derives_nothing() -> None:
             f"{PROBLEMS}invalid-body",
         ), response.text
         assert len(await listed(scene)) == 1, "nothing was written beside the scene's own book"
+
+
+def derives_a_fixed_label(old: Any, body: dict, principal: Any, reader: Any) -> dict:
+    return {"label": DERIVED}
+
+
+def accepts_only_the_derived_label(old: Any, new: Any, who: Any, reader: Any) -> None:
+    if new.written_by and new.label != DERIVED:  # the scene's own book names no author
+        raise InvalidBody("the label is not the derived one")
+
+
+@pytest.mark.parametrize(
+    ("rule", "status"),
+    [(derives_a_fixed_label, 201), (derive, 422)],  # derive: derives nothing
+    ids=["derived-label-judged", "client-label-judged"],
+)
+async def test_an_aggregate_validator_judges_the_derived_body(
+    rule: WriteTransformer, status: int
+) -> None:
+    async with scene_with(
+        [rule], aggregate_validators={"Book": [accepts_only_the_derived_label]}
+    ) as (scene, author):
+        response = await create(scene, book_of(author, label="mine"))
+        assert response.status_code == status, response.text
+        assert len(await listed(scene)) == (2 if status == 201 else 1), "written only if accepted"
 
 
 def refusing(error: Exception) -> WriteTransformer:
