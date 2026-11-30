@@ -20,7 +20,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
 
 ## 1. The stage
 
-- [ ] 1.1 **unit: `check-map`** — [D-1](design.md#d-1), [D-2](design.md#d-2),
+- [x] 1.1 **unit: `check-map`** — [D-1](design.md#d-1), [D-2](design.md#d-2),
   [D-3](design.md#d-3), DEC-9; T1 to T4 ([Tests](design.md#tests)) in
   `tests/unit/tooling/test_refresh_map.py`, then `tests/audit/refresh_map.py`. Success: T1 to T3
   red on the current code for the reason each names (a `none` row with evidence `a guard` passes;
@@ -29,16 +29,16 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   green on arrival and its failure shown by a mutation (drop `EXIT_MAP_UNSOUND` from the set of
   codes: the test fails), reverted. The existing tests of the file green, unchanged except where a
   test asserted the silent pass. Accept: the red runs and the mutation quoted in the report.
-- [ ] 1.2 **unit: spec links** — [D-5](design.md#d-5), [D-7](design.md#d-7) (the split of T3 and
+- [x] 1.2 **unit: spec links** — [D-5](design.md#d-5), [D-7](design.md#d-7) (the split of T3 and
   the two trims); T5 in `tests/unit/tooling/test_check_docs.py`, then `docs/tools/check_docs.py`.
   Success: T5 red (a titled broken link is not reported), green after; the split functions hold
   the cases D-7 lists; `test_fix_spec_links_*` green, unchanged. Accept: `make check-docs` passes
   on the worktree (no spec link breaks under the new parser).
-- [ ] 1.3 **unit: the CHANGELOG check** — [D-6](design.md#d-6) (*Check*), T6, same two files,
+- [x] 1.3 **unit: the CHANGELOG check** — [D-6](design.md#d-6) (*Check*), T6, same two files,
   after 1.2. Success: T6 red (no `check_changelog`), green after on fixtures in `tmp_path`. On the
   real tree `make check-docs` now fails, naming the missing `[0.22.0]` section: expected until
   1.5, quoted in the report as the check's proof on real data.
-- [ ] 1.4 **Makefile** — [D-4](design.md#d-4), DEC-3; `Makefile` only (no CI step: DEC-2, the
+- [x] 1.4 **Makefile** — [D-4](design.md#d-4), DEC-3; `Makefile` only (no CI step: DEC-2, the
   owner's choice). Success: `make lint` on a file with a formatting fault (made in `temp/`, then
   removed) fails, on the clean tree passes; `git diff .github` empty. Accept: `make help` lists
   `check-map` under the validation targets.
