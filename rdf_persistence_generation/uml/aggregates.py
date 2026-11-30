@@ -30,6 +30,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
     UmlTaggedValue,
 )
+from rdf_persistence_generation.uml.definitions import has_note
 from rdf_persistence_generation.uml.ea_terms import (
     ARROW,
     BIDIRECTIONAL,
@@ -565,7 +566,7 @@ class _OwnedEnds:
                 for end in self.ends
                 if end.holder_id == each.whole_id and end.other_id == each.part_id
             ]
-            if (each.note or "").strip():
+            if has_note(each.note):
                 self.findings.note(
                     ReportKind.COMPOSITION_NAMED,
                     self.findings.pair(each),

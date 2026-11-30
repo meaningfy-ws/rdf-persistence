@@ -34,7 +34,6 @@ from rdf_persistence_generation.uml.aggregates import (
     package_kinds,
 )
 from rdf_persistence_generation.uml.classes import (
-    annotation,
     build_class,
     build_enum,
     check_root_paths,
@@ -49,6 +48,7 @@ from rdf_persistence_generation.uml.context import (
     path_of,
 )
 from rdf_persistence_generation.uml.conventions import convention_lines, missing_notes
+from rdf_persistence_generation.uml.definitions import annotation, description_of
 from rdf_persistence_generation.uml.ea_terms import DOMAIN, MODULE_KIND
 from rdf_persistence_generation.uml.links import link_usages, tree_parts
 from rdf_persistence_generation.uml.mixins import check_default_mixins
@@ -340,7 +340,7 @@ def _write_module(
         id=settings.schema_base + name,
         name=name,
         title=title_for(first),
-        description=(note or "").replace("\r\n", "\n").strip()
+        description=description_of(note)
         or f"The {first} package of the {settings.root_name} model, converted from UML.",
         annotations={MODULE_KIND: annotation(MODULE_KIND, built.kinds.get(path, DOMAIN))},
     )

@@ -19,8 +19,8 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlName,
     UmlRule,
 )
-from rdf_persistence_generation.uml.classes import annotation, description_of
 from rdf_persistence_generation.uml.context import Context, literals_of, path_of
+from rdf_persistence_generation.uml.definitions import annotation, description_of
 from rdf_persistence_generation.uml.modules import ModulePath
 from rdf_persistence_generation.uml.naming import (
     check_local_name,
