@@ -28,14 +28,14 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 (disjoint files). Wave B: 1.4. Wave C: 1.5.
   `__all__`, the `TYPE_CHECKING` block), `tests/unit/testkit/test_prohibit.py` (new),
   `tests/unit/testkit/test_testkit_lazy_import.py`. Test first: T4, T5. Accept: they pass; the module
   writes only through `kit.set_grants`; `make check-architecture` (in `check-quality`) green.
-- [ ] 1.4 The scenarios end to end (feature; [design.md#tests](design.md#tests), T6), after 1.1, 1.2,
+- [x] 1.4 The scenarios end to end (feature; [design.md#tests](design.md#tests), T6), after 1.1, 1.2,
   1.3. Files: `tests/feature/member_reads_for_jobs.feature` (copied from
   `features/member_reads_for_jobs.feature`), `tests/feature/test_member_reads_for_jobs.py` (new; the
   shelves and the rule from `tests/toy.py`, `poetry`), `tests/unit/api/test_collaboration_tenant.py`
   (the `require_principal` row of T2). Steps use `kit.require_principal`, `kit.collaboration` and
   `testkit.prohibit` only: no stub of the toolkit. Accept: every scenario passes; a red one with no
   production change to make stops the builder and goes to the lead.
-- [ ] 1.5 Docs, map, CHANGELOG (lead or docs builder; [D-4](design.md#d-4)), after 1.4. Files:
+- [x] 1.5 Docs, map, CHANGELOG (lead or docs builder; [D-4](design.md#d-4)), after 1.4. Files:
   `docs/modules/ROOT/pages/howto/reference-collections.adoc` (`[#from-a-job]`),
   `docs/modules/ROOT/pages/user-manual/access.adoc` (*What the check answers*),
   `docs/modules/ROOT/pages/user-manual/test.adoc` (*Hide one aggregate from one principal*),
@@ -44,7 +44,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 (disjoint files). Wave B: 1.4. Wave C: 1.5.
 
 ## Roadmap
 
-- [x] owner confirms DEC-1 to DEC-6 · [ ] 1.1 ∥ 1.2 ∥ 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] review (SMALL:
+- [x] owner confirms DEC-1 to DEC-6 · [x] 1.1 ∥ 1.2 ∥ 1.3 · [x] 1.4 · [x] 1.5 · [ ] review (SMALL:
   one pass) ∥ checker · [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] the issue todos
   below
 
@@ -70,6 +70,13 @@ Each is a todo: what is to be done, and why.
 - [ ] **Consumer trace (D-12)**: tell the consumer's change `v2-05-target-and-fragments` the toolkit
   change id `member-reads-for-jobs` and the release that carries it. Why: the consumer's change must
   name the toolkit change it waits for, and drop its workaround for tasks 2.1, 2.4 and 3.4.
+
+- [ ] **`make refresh-map` drops 17 rows on `develop`** (found in this delivery, not fixed here):
+  run on `645d16b2`, it deletes rows of tests it no longer collects (e.g.
+  `test_library_tests_stay_apart.py::test_tool_users_are_the_nine_files_of_the_design`, now
+  `..._eleven_files_of_the_designs`, and 13 rows of `tests/generator/unit/test_uml_qea.py`). File
+  an issue so a map-grooming change re-keys or drops them. Why: the map is out of step with the
+  suite, and the next change that runs `refresh-map` would carry an unrelated diff.
 
 ## Verification
 
