@@ -12,21 +12,16 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence.schema.services.schema import PACKAGE, PACKAGE_DIR
-from rdf_persistence_generation.config import (
-    GENERATOR_DIR,
-    GENERATOR_PACKAGE,
-    PYPROJECT,
-    read_targets,
-)
+from rdf_persistence_generation.config import PYPROJECT, read_targets
 from rdf_persistence_generation.exceptions import ConfigError
-from rdf_persistence_generation.generated.rp_generation import GenerationTarget
+from rdf_persistence_generation.generated.rp_generation import GenerationTarget, ManifestEntry
 from rdf_persistence_generation.manifest import (
     fix_hint,
     freshness_report,
     linkml_version,
     manifest_path,
     read_manifest,
+    resolve_recorded,
     stale_targets,
 )
 from rdf_persistence_generation.problems import format_problem
@@ -59,12 +54,14 @@ def _stat_key(path: Path) -> list[int]:
     return [stat.st_size, stat.st_mtime_ns]
 
 
-def _recorded_file(recorded: str, base: Path) -> Path:
-    """The file a manifest path names: under its package's folder, else from ``base`` (see ``recorded_path``)."""
-    for package, folder in ((PACKAGE, PACKAGE_DIR), (GENERATOR_PACKAGE, GENERATOR_DIR)):
-        if recorded.startswith(f"{package}/"):
-            return folder / recorded.removeprefix(f"{package}/")
-    return base / recorded
+def _stat_entries(
+    entries: list[ManifestEntry] | None, base: Path, files: dict[str, list[int]]
+) -> list[Path]:
+    """Add the stat of each file ``entries`` name to ``files``; the files, in order."""
+    paths = [resolve_recorded(entry.path, base) for entry in entries or []]
+    for path in paths:
+        files[str(path)] = _stat_key(path)
+    return paths
 
 
 def _snapshot(rootpath: Path, projects: list[str]) -> dict[str, object] | None:
@@ -81,12 +78,8 @@ def _snapshot(rootpath: Path, projects: list[str]) -> dict[str, object] | None:
                 recorded = read_manifest(target, base)
                 if recorded is None:
                     return None
-                for entry in recorded.outputs or []:
-                    file = _recorded_file(entry.path, base)
-                    files[str(file)] = _stat_key(file)
-                for entry in recorded.inputs or []:
-                    file = _recorded_file(entry.path, base)
-                    files[str(file)] = _stat_key(file)
+                _stat_entries(recorded.outputs, base, files)
+                for file in _stat_entries(recorded.inputs, base, files):
                     folders[str(file.parent)] = file.parent.stat().st_mtime_ns
     except (OSError, ConfigError):
         return None

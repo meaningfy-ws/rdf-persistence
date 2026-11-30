@@ -9,6 +9,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -16,6 +17,7 @@ import pytest
 
 from rdf_persistence.testkit import selection_data as testmon_data
 from rdf_persistence.testkit.generated.rp_testkit import SelectionDataOutcome
+from rdf_persistence.testkit.run_queue import lock_path
 from rdf_persistence.testkit.selection_data import (
     CHECK_EXIT,
     DAMAGED_MESSAGE,
@@ -503,6 +505,7 @@ def test_swap_with_a_commit_writes_it_after_the_rename(tmp_path: Path) -> None:
 # ---- the per-machine cache of green seeds (test-time-cuts PD-2, PD-3) ----
 
 KEEP = 8
+ENTRY = ".testmondata"
 
 
 def entry_of(cache: Path, commit: str) -> Path:
@@ -587,6 +590,81 @@ def test_the_cache_defaults_to_seeds_beside_the_queue_lock(
     swap(root, 0, commit="abc")
 
     assert entry_of(xdg / "meaningfy" / "seeds", "abc").exists(), "seeds/ sits beside pytest.lock"
+
+
+@pytest.mark.parametrize("xdg", [None, "xdg"], ids=["home cache", "XDG_CACHE_HOME"])
+def test_the_cache_is_the_seeds_folder_beside_the_queue_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, xdg: str | None
+) -> None:
+    """Two copies of one path (#506): ``selection_data`` may not import ``run_queue``."""
+    if xdg is None:
+        monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
+    else:
+        monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / xdg))
+
+    assert testmon_data.default_cache_dir() == lock_path(os.environ).parent / "seeds", (
+        "the seed cache left the folder of the queue's lock"
+    )
+
+
+def plant_vanished(cache: Path) -> None:
+    """An entry another store evicted between the glob and the stat: a link to nothing."""
+    (cache / f"gone{ENTRY}").symlink_to(cache / "nothing")
+
+
+def plant_undeletable(cache: Path) -> None:
+    """A full cache whose oldest entry cannot be deleted (a folder under the entry's name)."""
+    for index in range(KEEP):
+        entry = entry_of(cache, f"old{index}")
+        entry.write_bytes(b"x")
+        os.utime(entry, (2000, 2000))
+    stuck = cache / f"stuck{ENTRY}"
+    stuck.mkdir()
+    os.utime(stuck, (1000, 1000))  # the oldest, so the first evicted
+
+
+@pytest.mark.parametrize(
+    "plant",
+    [
+        pytest.param(plant_vanished, id="an entry vanished during eviction is skipped"),
+        pytest.param(plant_undeletable, id="a failed eviction is not a failed store"),
+    ],
+)
+def test_a_trouble_in_eviction_never_reports_the_stored_entry_as_failed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], plant: Callable[[Path], None]
+) -> None:
+    root, cache = tmp_path / "root", tmp_path / "cache"
+    root.mkdir()
+    cache.mkdir()
+    plant(cache)
+    make_data(root / ".testmondata.seed", marker="new")
+
+    swap(root, 0, commit="abc", cache_dir=cache)
+
+    assert read_marker(entry_of(cache, "abc")) == "new", "the entry was not stored"
+    assert "cannot store the seed" not in capsys.readouterr().err, "a stored entry reported failed"
+
+
+@pytest.mark.parametrize(
+    ("age", "kept"),
+    [
+        pytest.param(3600, False, id="a temporary file an hour old is deleted"),
+        pytest.param(0, True, id="a temporary file of a store in progress is kept"),
+    ],
+)
+def test_eviction_deletes_only_old_temporary_files(tmp_path: Path, age: int, kept: bool) -> None:
+    root, cache = tmp_path / "root", tmp_path / "cache"
+    root.mkdir()
+    cache.mkdir()
+    leftover = cache / f"other{ENTRY}.4242.tmp"
+    leftover.write_bytes(b"half a copy")
+    then = time.time() - age
+    os.utime(leftover, (then, then))
+    make_data(root / ".testmondata.seed", marker="new")
+
+    swap(root, 0, commit="abc", cache_dir=cache)
+
+    assert leftover.exists() is kept, "an interrupted store's file is kept or deleted by its age"
 
 
 def test_a_store_that_fails_warns_and_keeps_the_seeds_exit_code(

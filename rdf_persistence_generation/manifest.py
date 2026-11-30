@@ -40,6 +40,8 @@ SCHEMA_SERVICES_DIR = PACKAGE_DIR / "schema" / "services"
 SCHEMA_READERS = "schema*.py"  # the modules that decide how a schema is read (PD-26)
 LINKML_TYPES_PREFIX = "linkml:"
 BYTECODE_DIR = "__pycache__"
+# Each package whose files are recorded under its name, with its folder: one table for both directions.
+PACKAGE_FOLDERS = ((PACKAGE, PACKAGE_DIR), (GENERATOR_PACKAGE, GENERATOR_DIR))
 
 
 def linkml_version() -> str | None:
@@ -66,10 +68,18 @@ def recorded_path(file: Path, base: Path) -> str:
     The paths do not depend on where either package is installed (PD-4).
     """
     file = file.resolve()
-    for package, folder in ((PACKAGE, PACKAGE_DIR), (GENERATOR_PACKAGE, GENERATOR_DIR)):
+    for package, folder in PACKAGE_FOLDERS:
         if file.is_relative_to(folder):
             return f"{package}/{file.relative_to(folder).as_posix()}"
     return Path(os.path.relpath(file, base.resolve())).as_posix()
+
+
+def resolve_recorded(recorded: str, base: Path) -> Path:
+    """The file a path ``recorded_path`` wrote names: under its package's folder, else from ``base``."""
+    for package, folder in PACKAGE_FOLDERS:
+        if recorded.startswith(f"{package}/"):
+            return folder / recorded.removeprefix(f"{package}/")
+    return base / recorded
 
 
 def _toolkit_files() -> Iterator[Path]:

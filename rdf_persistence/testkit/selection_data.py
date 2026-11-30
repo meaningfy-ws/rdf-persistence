@@ -32,6 +32,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
@@ -44,7 +45,9 @@ __all__ = [
     "MISS_EXIT",
     "SEED_COMMIT",
     "check",
+    "check_file",
     "current_packages",
+    "default_cache_dir",
     "entry_name",
     "main",
     "restore",
@@ -66,6 +69,7 @@ MISS_EXIT = 75  # ``restore`` found no usable cached seed: the caller seeds as b
 ENTRY_SUFFIX = ".testmondata"
 DIGEST_LENGTH = 16
 KEPT_ENTRIES = 8
+TEMPORARY_MAX_AGE = 600  # seconds: an older ``<entry>.<pid>.tmp`` is left by an interrupted store
 RED_SEED_MESSAGE = "seed has failing tests: kept in this worktree, not shared"
 
 DAMAGED_MESSAGE = "selection data is damaged: delete .testmondata and run make test-seed"
@@ -199,8 +203,30 @@ def store(seed: Path, commit: str, cache_dir: Path | None = None) -> None:
         os.replace(temporary, entry)
     finally:
         temporary.unlink(missing_ok=True)
-    entries = sorted(cache.glob(f"*{ENTRY_SUFFIX}"), key=lambda p: p.stat().st_mtime, reverse=True)
-    _delete(*entries[KEPT_ENTRIES:])
+    try:
+        _evict(cache)
+    except OSError as error:  # the entry is stored; only the housekeeping failed
+        print(f"cannot evict old seeds from the cache: {error}", file=sys.stderr)
+
+
+def _mtime(path: Path) -> float | None:
+    """The modification time of ``path``; ``None`` when a concurrent store evicted it meanwhile."""
+    try:
+        return path.stat().st_mtime
+    except FileNotFoundError:
+        return None
+
+
+def _evict(cache: Path) -> None:
+    """Keep the newest ``KEPT_ENTRIES`` entries; delete the temporary files of interrupted stores."""
+    timed = [(p, _mtime(p)) for p in cache.glob(f"*{ENTRY_SUFFIX}")]
+    entries = sorted(((m, p) for p, m in timed if m is not None), reverse=True)
+    _delete(*(p for _, p in entries[KEPT_ENTRIES:]))
+    oldest_in_progress = time.time() - TEMPORARY_MAX_AGE
+    stale = [
+        p for p in cache.glob(f"*{ENTRY_SUFFIX}.*.tmp") if (_mtime(p) or 0) < oldest_in_progress
+    ]
+    _delete(*stale)
 
 
 def _store_or_warn(seed: Path, commit: str, cache_dir: Path | None) -> None:
@@ -218,13 +244,13 @@ def swap(
     pytest_exit: int,
     *,
     commit: str | None = None,
-    store: bool = True,
+    share: bool = True,
     cache_dir: Path | None = None,
 ) -> int:
     """Make the seed the selection data; returns the code ``main`` exits with.
 
     The commit file goes before the rename and, when ``commit`` is given, comes back after it, so
-    it always describes the data beside it. With ``store``, a seed of exit 0 and a commit is also
+    it always describes the data beside it. With ``share``, a seed of exit 0 and a commit is also
     copied into the per-machine cache, inside the exclusive section and before the rename; a seed of
     exit 1 says it is not shared; a failing store warns and leaves the exit code as it is.
     """
@@ -239,12 +265,12 @@ def swap(
     with worktree_lock(root, exclusive=True, on_wait=_say_waiting):
         _delete(*(root / name for name in SIDE_FILES))
         _delete(root / SEED_COMMIT)
-        if store and pytest_exit == 0 and commit is not None:
+        if share and pytest_exit == 0 and commit is not None:
             _store_or_warn(seed, commit, cache_dir)
         seed.rename(root / DATA)
         if commit is not None:
             _write_commit(root, commit)
-    if store and pytest_exit == 1:
+    if share and pytest_exit == 1:
         print(RED_SEED_MESSAGE, file=sys.stderr)
     return pytest_exit
 
@@ -349,7 +375,7 @@ def restore(root: Path, cache_dir: Path | None = None) -> int:
         if outcome is not SelectionDataOutcome.SOUND:
             _delete_seed_files(root)
             return _miss("the cached seed was recorded under other packages")
-        return swap(root, 0, commit=commit, store=False)
+        return swap(root, 0, commit=commit, share=False)
     except OSError as error:
         with contextlib.suppress(OSError):
             _delete_seed_files(root)
