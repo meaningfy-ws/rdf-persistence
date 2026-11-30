@@ -223,7 +223,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/convert.py",
-      "sha256": "5e08f4348652a861ad0c010c337157c5b630ffb8cf5e051f4b60fb32d871d969"
+      "sha256": "dc7f2677a9980431747819ce8179605cb945a9ad648fe8e70c11b3950c830b0c"
     },
     {
       "path": "rdf_persistence_generation/uml/definitions.py",
@@ -236,6 +236,10 @@
     {
       "path": "rdf_persistence_generation/uml/ea_terms.py",
       "sha256": "cd0b426d8c5130ee5cd11d227ba5b6d93c4409ac48ed5f9f4e436eb209f3ad79"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/layout.py",
+      "sha256": "37b0b207ee6d89c5bf846f65f814052e9f026ac20769709cf1e4cc77d9e5aa4e"
     },
     {
       "path": "rdf_persistence_generation/uml/links.py",
