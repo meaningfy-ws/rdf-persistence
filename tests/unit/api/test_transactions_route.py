@@ -5,6 +5,7 @@ The fixture is design.md's *Batch* worked example: shelf ``a`` naming the book `
 ``omar`` is the outsider. "Nothing written" is read back from the store, graphs compared as graphs.
 """
 
+import json
 import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -12,6 +13,8 @@ from dataclasses import dataclass
 
 import httpx
 import pytest
+from rdflib import Graph, URIRef
+from rdflib.compare import isomorphic
 
 from rdf_persistence import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant
@@ -23,6 +26,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 )
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.core.domain.exceptions import Conflict
+from rdf_persistence.core.domain.media import JSON_LD
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.rp_persistence_services import WriteMethod
@@ -33,6 +37,7 @@ from tests.events_follow import reshape_grants
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.scene import PROBLEMS, Scene
 from tests.toy_service import (
+    A_UUID,
     DUNE_BODY,
     HELD,
     ToyService,
@@ -51,6 +56,7 @@ from tests.unit.api.cascade_shelves import (
     same,
     served,
 )
+from tests.unit.api.write_transformer_scene import ISBN, label_from_author, scene_with
 
 INDEX = "operation-index"
 POST, PUT, DELETE = WriteMethod.POST, WriteMethod.PUT, WriteMethod.DELETE
@@ -624,6 +630,148 @@ async def test_the_tenant_root_cannot_be_named(
     refused(answer, status, slug, "0")
     root = await scene.http.get(scene.tenant, headers=scene.headers("ada"))
     assert root.headers["etag"] == scene.root_etag, "the tenant root is unchanged"
+
+
+# --- a batch operation carries a JSON-LD body (PD-11, DEC-11) -----------------------------------
+def ld_op(
+    scene: Scene, method: WriteMethod, rp_path: str, body: dict, **kept: str
+) -> WriteOperation:
+    """A create or replace whose body is JSON-LD: ``body`` under the service's context."""
+    return WriteOperation(
+        method=method,
+        rp_path=rp_path,
+        id=kept.get("id"),
+        if_match=kept.get("if_match"),
+        body={"@context": scene.service.kit.documents.context, **body},
+        content_type=JSON_LD,
+    )
+
+
+def shape_of(graph: Graph, iri: str) -> Graph:
+    """``graph`` as it is up to the IRI minted for its aggregate, its head's record and the stamps of its write."""
+    stamps = {"created", "modified", "contributor"}
+    anchor = URIRef("urn:minted")
+    shaped = Graph()
+    for s, p, o in graph:
+        if s == URIRef(f"{iri}/graph") or str(p).rsplit("/", 1)[-1].rsplit("#", 1)[-1] in stamps:
+            continue
+        shaped.add((anchor if s == URIRef(iri) else s, p, anchor if o == URIRef(iri) else o))
+    return shaped
+
+
+async def test_json_ld_and_json_operations_share_a_batch(library: Library) -> None:
+    scene, shelves = library.scene, library.shelves
+    author = {"type": "Author", **AUTHOR_BODY}
+    single = await scene.http.post(
+        f"{scene.tenant}/authors",
+        content=json.dumps({"@context": scene.service.kit.documents.context, **author}),
+        headers=scene.headers("ada", **{"Content-Type": JSON_LD}),
+    )
+    assert single.status_code == 201, single.text
+
+    answer = await library.send(
+        ld_op(scene, POST, "authors", author),
+        op(PUT, "shelves", iri=library.b, if_match=library.b_version, body=shelf_body()),
+    )
+
+    assert answer.status_code == 200, answer.text
+    results = WriteBatchResult.model_validate(answer.json()).results
+    assert len(results) == 2, "one result per operation"
+    batched, alone = results[0].iri, single.json()["id"]
+    stored = await shelves.stored(batched, alone)
+    assert isomorphic(shape_of(stored[batched], batched), shape_of(stored[alone], alone)), (
+        "the author is stored as its own route stores the same JSON-LD"
+    )
+
+
+async def test_a_json_ld_replace_keeps_the_part_it_names(scene: Scene) -> None:
+    shelves = Shelves(scene)
+    made = await shelves.made(
+        "books", {**DUNE_BODY, "chapters": [{"type": "Chapter", "number": 1}]}
+    )
+    got = await scene.http.get(shelves.url(made, "books"), headers=scene.headers("ada"))
+    part = got.json()["chapters"][0]["id"]
+    body = {
+        **DUNE_BODY,
+        "type": "Book",
+        "id": made,
+        "chapters": [{"id": part, "type": "Chapter", "number": 1}],
+    }
+
+    answer = await send(
+        scene,
+        ld_op(scene, PUT, "books", body, id=made.rsplit("/", 1)[1], if_match=got.headers["etag"]),
+    )
+
+    assert answer.status_code == 200, answer.text
+    again = await scene.http.get(shelves.url(made, "books"), headers=scene.headers("ada"))
+    assert again.json()["chapters"][0]["id"] == part, "the chapter keeps its IRI"
+
+
+async def test_a_json_ld_operation_of_a_transformed_class_is_derived() -> None:
+    async with scene_with([label_from_author]) as (scene, author):
+        body = {"type": "Book", "description": "A planet.", "isbn": ISBN, "written_by": author}
+
+        answer = await send(scene, ld_op(scene, POST, "books", body))
+
+        assert answer.status_code == 200, answer.text
+        iri = WriteBatchResult.model_validate(answer.json()).results[0].iri
+        got = await scene.http.get(
+            f"{scene.tenant}/books/{iri.rsplit('/', 1)[1]}", headers=scene.headers("ada")
+        )
+        assert got.json()["label"] == f"{ISBN} by Frank Herbert", "stored with the derived label"
+
+
+async def test_a_malformed_json_ld_operation_refuses_the_batch(scene: Scene) -> None:
+    stray = {"id": f"{scene.tenant_iri}/books/{A_UUID}", "type": "Book", "label": "Other"}
+    body = {"@context": scene.service.kit.documents.context, "@graph": [{**DUNE_BODY}, stray]}
+    bad = WriteOperation(method=POST, rp_path="books", body=body, content_type=JSON_LD)
+
+    answer = await send(scene, book(), bad)
+
+    refused(answer, 422, "invalid-body", "1")
+    assert await books(scene) == 1, "nothing was created beside the scene's own book"
+
+
+async def test_a_delete_with_a_content_type_is_refused_with_its_index(library: Library) -> None:
+    before = await library.stored()
+    delete = op(DELETE, "shelves", iri=library.b, if_match=library.b_version)
+
+    answer = await library.send(
+        op(POST, "books", body=DUNE_BODY), delete.model_copy(update={"content_type": JSON_LD})
+    )
+
+    refused(answer, 422, "invalid-body", "1")
+    same(before, await library.stored(), "the refused batch")
+
+
+async def test_json_ld_without_a_context_is_refused_with_its_index(scene: Scene) -> None:
+    bare = WriteOperation(method=POST, rp_path="books", body=DUNE_BODY, content_type=JSON_LD)
+
+    answer = await send(scene, book(), bare)
+
+    refused(answer, 422, "invalid-body", "1")
+    assert await books(scene) == 1, "nothing was created beside the scene's own book"
+
+
+async def test_an_unknown_content_type_is_refused_without_an_index(scene: Scene) -> None:
+    text = json.dumps(
+        {
+            "operations": [
+                {
+                    "method": "POST",
+                    "rp_path": "books",
+                    "body": DUNE_BODY,
+                    "content_type": "text/turtle",
+                }
+            ]
+        }
+    )
+
+    answer = await send(scene, content=text)
+
+    refused(answer, 422, "invalid-body", None)
+    assert await books(scene) == 1, "nothing was created beside the scene's own book"
 
 
 # --- fixtures of this file ----------------------------------------------------------------------

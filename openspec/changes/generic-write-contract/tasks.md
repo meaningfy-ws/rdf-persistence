@@ -100,7 +100,7 @@ into the stage branch. Two stages, one PR each (DEC-1).
   `_plan`.
   Accept: the tests pass; every existing test of `tests/unit/api/` (the generic create and replace, `test_transactions_route.py`,
   `test_write_all.py`, `test_aggregate_validators_api.py`) passes unchanged.
-- [ ] 2.4b Batch JSON-LD (PD-11), after 2.0 and 2.4. Services and entrypoints. Unit first,
+- [x] 2.4b Batch JSON-LD (PD-11), after 2.0 and 2.4. Services and entrypoints. Unit first,
   `tests/unit/api/test_transactions_route.py`: one test per spec scenario of "A batch operation
   carries a JSON-LD body" except the contract one; positive: a JSON-LD create of an author (no
   transformer) stores the same triples as the same body sent to `POST …/authors` as JSON-LD (graphs

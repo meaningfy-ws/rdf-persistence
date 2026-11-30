@@ -1,8 +1,6 @@
 """Write transformers through the service wiring and the generic routes (generic-write-contract PD-6, PD-7, DEC-5 to DEC-8)."""
 
 import json
-from collections.abc import AsyncIterator, Sequence
-from contextlib import asynccontextmanager
 from typing import Any
 
 import httpx
@@ -18,15 +16,18 @@ from tests.fixtures.library.services.generated.library_problems import HeldKeyPr
 from tests.scene import PROBLEMS, Scene, ban_reading, problem_of
 from tests.toy_service import (
     A_UUID,
-    DUNE_BODY,
     FIXED_HOLDER,
     HELD,
     ToyService,
     principal_of,
 )
+from tests.unit.api.write_transformer_scene import (
+    ISBN,
+    NO_LABEL,
+    label_from_author,
+    scene_with,
+)
 
-ISBN = "0441013597"
-NO_LABEL = {k: v for k, v in DUNE_BODY.items() if k != "label"}
 NOT_A_SLOT = "nope"
 
 
@@ -55,12 +56,6 @@ def test_a_key_no_generic_route_writes_stops_the_start_up_naming_it(
 # -- the derivation on the generic create and replace (PD-7) --
 
 
-async def label_from_author(old: Any, body: dict, principal: Any, reader: Any) -> dict | None:
-    """The transformer of design.md's worked example: the label of a book from the author it names."""
-    author = await reader.aggregate(body["written_by"]) if body.get("written_by") else None
-    return {"label": f"{body['isbn']} by {author.label}"} if author else None
-
-
 class Recorded:
     """A transformer that keeps what it was called with, then does what ``rule`` does."""
 
@@ -72,25 +67,6 @@ class Recorded:
         self.calls.append((old, body))
         result = self.rule(old, body, principal, reader)
         return await result if hasattr(result, "__await__") else result
-
-
-@asynccontextmanager
-async def scene_with(
-    rules: Sequence[WriteTransformer], **service: Any
-) -> AsyncIterator[tuple[Scene, str]]:
-    """A scene whose books are transformed by ``rules``; answers it and the IRI of an author, Frank Herbert."""
-    toy = ToyService(write_transformers={"Book": rules}, **service)
-    async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
-        scene = await Scene.set_up(toy, http)
-        author = await http.post(
-            f"{scene.tenant}/authors",
-            json={"label": "Frank Herbert", "description": "An author."},
-            headers=scene.headers("ada"),
-        )
-        for rule in rules:  # the scene's own book went through the rules: they start afresh
-            if isinstance(rule, Recorded):
-                rule.calls.clear()
-        yield scene, author.json()["id"]
 
 
 def book_of(author: str, **fields: Any) -> dict:

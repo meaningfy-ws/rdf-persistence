@@ -340,7 +340,7 @@ class Aggregates:
             cls,
             iri,
             (write.planned_body or "").encode(),
-            JSON,
+            write.planned_media_type or JSON,
             creating=creating,
             may_read=may_read,
         )
