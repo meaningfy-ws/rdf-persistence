@@ -96,8 +96,10 @@ and DEC-9 came with the re-shape).
   of `make check-all`; strict from stage 2.
 - `make fix-spec-links` (new): repairs the `../` depth of relative links in `openspec/specs/`.
 - `make check-docs`: fails on a broken relative link in `openspec/specs/`.
-- `tests/audit/scenario-map.csv`: the 17 stale rows re-keyed or dropped, about 990 rows added.
-- `Mapper._read` and `_value` take one read-state object (private; no behaviour change).
+- `tests/audit/scenario-map.csv`: the 17 stale rows re-keyed or dropped, 1061 rows added (the
+  suite had grown from about 990 by stage 2), six of them corrected by the epic review.
+- `Mapper._read` and `_value` take one read-state object, a frozen `_Walk` listed in the model
+  guard's `HAND_WRITTEN` (private; no behaviour change; D-10).
 - `tests/unit/persistence/test_mapper_values.py`: tighter refusals, three new error rows, T6 split.
 - Docs: `user-manual/files.adoc`, `develop/index.adoc`, `develop/agents.adoc`.
 
@@ -119,5 +121,14 @@ None.
 `docs/tools/check_docs.py`, `rdf_persistence/persistence/services/mapper.py`; tests
 `tests/unit/tooling/test_refresh_map.py`, `tests/unit/tooling/test_check_docs.py`,
 `tests/unit/persistence/test_mapper_values.py`, `tests/unit/persistence/test_mapper_read_walk.py`
-(new); docs `develop/index.adoc`, `develop/agents.adoc`, `user-manual/files.adoc`; `CHANGELOG.md`.
-No model change, no `make generate`, no adapter change.
+(new), `tests/unit/testkit/test_model_guard.py` (one `HAND_WRITTEN` entry, D-10); docs
+`develop/index.adoc`, `develop/agents.adoc`, `user-manual/files.adoc`; `CHANGELOG.md`. No model
+change, no `make generate`, no adapter change.
+
+**As delivered** (P-0004): stage 1 PR #578, stage 2 its own PR; everything the shape promised was
+built. Differences, each recorded in `design.md`: the read state is a dataclass listed as
+hand-written (D-10); `check-map` also judges a row's level and confidence and accepts the `low`
+confidence 28 earlier rows hold (D-11); the spec-link check counts only files inside the
+repository (F-1, D-14); the mapping ran as D-12, and chunk B, below the agreement bar twice, was
+decided by the lead on a fresh sample instead of by the owner (D-13); no owner's sample was taken
+(DEC-8), and one is offered for chunks B and C (`evidence/map-agreement.md`).
