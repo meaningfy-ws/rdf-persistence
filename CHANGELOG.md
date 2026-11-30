@@ -38,9 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   values with no identifier become blank nodes; an absent list reads back empty; a list comes back
   in one fixed order. `value_to_graph` is the only supported producer of what the reader takes.
   `to_graph`, `to_triples` and `from_graph` are unchanged.
-- **`make check-map`** (`delivery-tooling-fixes`, DEC-1): fails when the scenario map is out of step
-  with the collected tests and the specs; `make check-all` runs it. Until stage 2 it allows tests
-  with no row.
+- **`make check-map`** is strict (`delivery-tooling-fixes`, DEC-1): it fails on any stale, unmapped,
+  unknown-name or inconsistent row of the scenario map, and `make check-all` runs it. Every test has
+  a row in `tests/audit/scenario-map.csv`.
 - **A spec-link check in `make check-docs`** and **`make fix-spec-links`** (`delivery-tooling-fixes`,
   DEC-4): `check-docs` fails on a broken relative link in `openspec/specs`; `fix-spec-links`
   rewrites each broken link whose target is unique and lists the others.

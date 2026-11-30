@@ -149,8 +149,8 @@ refresh-surface: ## Rewrite public-surface.json; this resets the move's public-s
 refresh-map: ## Re-key the scenario-map rows of renamed test files (against BASE, default develop), drop those of vanished tests and list the collected tests with no row (exit 1 while some are unmapped)
 	@ uv run python -m tests.audit.refresh_map --base $(BASE)
 
-check-map: ## Fail when the scenario map is out of step with the collected tests and the specs (writes nothing; collects the suite, about 40 s)
-	@ uv run python -m tests.audit.refresh_map --check --allow-unmapped
+check-map: ## Fail on any stale, unmapped, unknown-name or inconsistent row of the scenario map (writes nothing; collects the suite, about 40 s)
+	@ uv run python -m tests.audit.refresh_map --check
 
 refresh-golden: ## Rewrite the golden files of the extensions' schemas that are not the toy (the toy's golden is the committed tree: make generate; the served goldens: make refresh-served-golden)
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/generator/unit -k "(ext_ or uml_) and not test_the_toy_typescript_equals_the_golden_files" -q

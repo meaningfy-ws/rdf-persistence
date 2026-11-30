@@ -61,7 +61,7 @@ Wave A: 2.1 ∥ 2.2 ∥ 2.3 (one chunk each, read-only mappers). Wave B: 2.4. Wa
   re-mapped); no owner's sample (DEC-8). Accept: each chunk at least 27 of 30, or re-mapped once
   and passed; `make check-map` (allowing unmapped) exits 0 with no
   unmapped id.
-- [ ] 2.5 Strict (tooling; [D-1](design.md#d-1)), after 2.4. Files: `Makefile` (drop
+- [x] 2.5 Strict (tooling; [D-1](design.md#d-1)), after 2.4. Files: `Makefile` (drop
   `--allow-unmapped`), `develop/index.adoc` (the `check-map` row), `develop/agents.adoc` (brief
   checklist: every new test gets its row in its stage), `CHANGELOG.md`. Accept: T9; `make
   check-all` green.
