@@ -158,8 +158,10 @@ IRI), a `target` (the tenant IRI, or an aggregate's graph IRI `{root}/graph`) an
 xref:user-manual/access.adoc#grant-and-prohibit[Grant and prohibit].
 |`POST …/{t}/rp-transactions` |A `WriteBatch`: `{"operations": [{"method": "PUT", "rp_path": "shelves", "id": "a", "if_match": "\"<version>\"", "body": {…}}]}`.
 Each operation has a `method` (`POST`, `PUT` or `DELETE`), an `rp_path`, an `id` (`PUT` and `DELETE`
-only), an `if_match` (`PUT` and `DELETE`) and a `body` (`POST` and `PUT`). From 1 to `max_roots`
-operations; an aggregate once. Answers 200 with the `WriteBatchResult`: `results`, each with
+only), an `if_match` (`PUT` and `DELETE`), a `body` (`POST` and `PUT`) and a `content_type` of that body
+(`application/json`, the default, or `application/ld+json`; refused on a `DELETE`). A JSON-LD
+operation: `{"method": "POST", "rp_path": "shelves", "content_type": "application/ld+json", "body": {"@context": {…}, "@type": "Shelf", …}}`.
+From 1 to `max_roots` operations; an aggregate once. Answers 200 with the `WriteBatchResult`: `results`, each with
 `status`, `iri`, `rp_path`, `id` and `version`; see
 xref:user-manual/serve.adoc#transactions[Write several aggregates at once].
 |===

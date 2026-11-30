@@ -620,6 +620,62 @@ reads is one read and one decoding per transaction.
 Tenant roots can have both kinds: `root_validators` run first, then the aggregate validators of
 the root's class. A refusal by either is a 422.
 
+[#derive-slots]
+== Derive slots on the generic writes
+
+_How do I fill a slot the client does not send, such as a label built from the author?_
+
+Give `install_service` `write_transformers`: a mapping from a schema class name to a list of
+functions. `ServiceKit` takes the same argument. A transformer receives `(old, body, principal,
+reader)`: `old` is the stored aggregate as a generated model (`None` on a create), `body` is the
+plain JSON the client sent, `principal` is the caller, and `reader` is the same reader the write
+rules get. It returns a mapping of the slots it derives, or `None` to derive nothing. It may be plain
+or `async`. Derived slots overwrite what the client sent for them.
+
+[source,python]
+----
+from rdf_persistence import install_service
+
+
+async def label_from_author(old, body, principal, reader):
+    author = await reader.aggregate(body["written_by"]) if body.get("written_by") else None
+    return {"label": f"{body['isbn']} by {author.label}"} if author else None
+
+
+install_service(
+    app,
+    write_transformers={"Book": [label_from_author]},
+    # ... and the other keyword arguments of the composition root
+)
+----
+
+A `POST` of a book with an `isbn` and a `written_by` but no `label` is stored with the derived label.
+Without the transformer the shapes refuse it, because `label` is required.
+
+*When it runs.* On the generic create, on the generic replace and on each `POST` or `PUT` of a
+batch, before the shapes and the validators judge the body, so they judge the derived one. A
+replace gives `old`. A class with no transformer is untouched: nothing is read, nothing is changed.
+
+*A snapshot.* The value is derived at write time and is not checked again at commit. When an
+aggregate it came from changes, nothing re-derives it; the consumer saves again when that matters.
+Two creates in one batch do not see each other. The reader answers for the caller of the write, so a
+transformer sees only what the writer may read: `reader.aggregate(iri)` is `None` for one they may not.
+
+*JSON-LD bodies.* A body sent as `application/ld+json` is parsed, then framed to the plain JSON a
+JSON body has, so a transformer always sees the same shape. A JSON-LD body the parse refuses is a 422
+and no transformer is called.
+
+*Errors.* A transformer that raises `InvalidBody` or a `ValidationError` answers 422, and a
+`RuleRefusal` answers as built, as in a write rule. Any other exception answers 500 naming the
+transformer, and so does a result that is not a mapping or a key that no client writes. Nothing is stored.
+
+*Start-up checks.* A key that is the tenant root, or that names no class written through the generic
+routes, stops the service with a `ValueError` naming the key.
+
+*Test a transformer.* It is a function of its arguments: call it with a `FakeAggregateReader` from
+`rdf_persistence.testkit` holding the aggregates it reads, as in
+xref:user-manual/access.adoc#test-a-rule[Unit-test a rule with `FakeAggregateReader`].
+
 [#delete-validators]
 == Refuse the delete of an aggregate
 

@@ -185,7 +185,8 @@ verifier = JwksTokenVerifier(
 On start-up, before your own lifespan, it creates the system database if it is missing, guards the
 IRI policy (xref:user-manual/iri-policy.adoc#policy-cannot-change[The policy cannot change]), creates the application database if the schema has an application class, migrates the system and application databases, runs the sweep (on every wired store, see xref:howto/tenant-stores.adoc#startup[Put tenants on several stores]), and migrates the tenants, each on its own store. It stops with `OSError` if the generated folder lacks the context, the shapes, a frame or
 `openapi-components.json`, and with `LookupError` if the schema has no tenant root or not exactly
-one access record class.
+one access record class. Its `write_transformers` keyword fills slots the client does not send on
+the generic writes; see xref:user-manual/access.adoc#derive-slots[Derive slots on the generic writes].
 
 [#workflows]
 If a class of your schema follows a workflow, pass the workflow files too, as a sequence of paths:
@@ -356,6 +357,9 @@ The body is a `WriteBatch`: `operations`, a list of one or more operations. An o
 * `id`: the aggregate's id, for `PUT` and `DELETE`; never for `POST`.
 * `if_match`: the `ETag` you read, for `PUT` and `DELETE`, as the `If-Match` header of the single route.
 * `body`: the aggregate as plain JSON, for `POST` and `PUT`; never for `DELETE`.
+* `content_type`: the media type of `body`, `application/json` (also when absent) or
+`application/ld+json`. The body is read as the single route of that class reads that media type.
+A `DELETE` with a `content_type` is refused.
 
 To move a book between the shelves `a` and `b`, replace both shelves in one request:
 

@@ -129,7 +129,7 @@
 |`RoleLevel` |class |The levels at which a role applies.
 |`RootValidator` |function |
 |`RpAnnotation` |class |The annotations the toolkit reads from a schema, one entry per tag; any other tag is left alone.
-|`RpModel` |class |A pydantic model that refuses unknown fields and validates every assignment.
+|`RpModel` |class |A pydantic model that refuses unknown fields, except a read body's own ``type``, and validates every assignment.
 |`Rule` |class |An ODRL rule that gives an assignee a ruling on an action over a target.
 |`RuleRefusal` |class |A write rule of the application refuses a write with a problem of its own (consumer-write-rules PD-5).
 |`S3FileStore` |class |A ``FileStore`` over an S3-compatible endpoint.

@@ -54,7 +54,7 @@ session refuses an aggregate IRI the toolkit would not mint, such as
 xref:user-manual/store-and-read.adoc[Store and read aggregates].
 
 Every generated class derives from the toolkit's strict base, `RpModel`. It refuses unknown
-fields, validates on assignment, and enforces the rules declared in the schema: `required`,
+fields, except a read body's own `type`, validates on assignment, and enforces the rules declared in the schema: `required`,
 ranges, patterns, `exactly_one_of`, `any_of` and `unique_keys`. Each object, owned parts included,
 has a required `id`: `Chapter(number=1)` fails with `id: Field required`. Only a request body to
 the service, the `root` of a tenant's create included, may leave a part's `id` out; that `root`

@@ -19,7 +19,7 @@ def _keeps_type(cls: type[BaseModel]) -> bool:
 
 
 class RpModel(BaseModel):
-    """A pydantic model that refuses unknown fields and validates every assignment.
+    """A pydantic model that refuses unknown fields, except a read body's own ``type``, and validates every assignment.
 
     The settings other than ``extra`` and ``validate_assignment`` are those gen-pydantic's own base
     sets, so generated classes keep their usual behaviour: ``validate_by_name`` and
