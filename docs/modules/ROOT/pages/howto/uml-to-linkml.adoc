@@ -28,6 +28,10 @@ point of an aggregate (the unit the toolkit stores and loads whole), which the c
 `Tracked` the one that carries the tracking statements a commit writes about it. A root and its
 parts get both by default.
 
+New to the converter? The tutorial xref:tutorials/toy-service.adoc[From a UML model to a running
+service] walks through it once, from the smallest model a service needs (a tenant root, one access
+record class, the role definitions, a workflow) to a running service, with the project's layout.
+
 The names in the snippets (`lib:`, `Book`) belong to a small library model. In EA a name carries its
 prefix: the class is `lib:Book`, an attribute `dct:title`, a role `lib:hasChapter`.
 
@@ -444,11 +448,14 @@ xref:user-manual/generate.adoc#configure[Configure it]) and run it from that fol
 rp-generate --check
 ----
 
-It lints and checks the schemas and writes nothing. It reads the schemas only: neither the roles
+It lints and checks the schemas and writes nothing. It also checks that the generated code matches
+the schemas, so right after a conversion it exits 1: `no readable manifest` before the first
+generation, `stale input: <schema> (changed)` after a model change. Run `rp-generate` first, to
+write the code and the other targets (it runs the same checks and refuses schemas that fail them),
+then `rp-generate --check`, which CI runs too. It reads the schemas only: neither the roles
 file nor the workflow files (a target with `docs` hashes them, and reads them when it generates), so a clean check says nothing about them; the service reads them when
-it starts (step 5). What it reports is for you to fix in EA, then
-convert and check again. When it is clean, run `rp-generate` to write the code and the other
-targets. Commit the converted schemas with the UML change that produced them, so that the diff of
+it starts (step 5). What either reports about the model is for you to fix in EA, then
+convert and generate again. Commit the converted schemas with the UML change that produced them, so that the diff of
 the schemas shows what the model change did.
 
 [#serve]

@@ -1,0 +1,554 @@
+= From a UML model to a running service
+:description: A tutorial: draw the smallest model a service needs in Enterprise Architect, convert and generate it, serve it over the testkit's fakes, get tokens, and move a book through its review, in process and on a live server.
+
+In this tutorial you draw a toy library in Enterprise Architect (EA), turn it into code, and serve
+it as an HTTP API. A librarian adds a book and sends it to review; a reviewer, who may not edit the
+book, accepts it. Everything runs in memory over the testkit's fakes: no triple store, no identity
+provider, no Docker. It takes about forty minutes.
+
+You learn, once and in order:
+
+* where each file of the project lives, and why the working directory matters;
+* the smallest model a service starts with;
+* a complete `ServiceSettings` for a toy;
+* the toy's token verifier, and how a client gets a token;
+* the in-process client and the live server, and which of them needs what.
+
+You need Python 3.12, https://docs.astral.sh/uv/[uv], `curl`, and EA to draw the model. If you
+have never used the toolkit, do xref:tutorials/getting-started.adoc[Getting started] first: it
+explains the aggregate, the tenant and `rp-generate` in a smaller setting.
+
+[#layout]
+== 1. Lay out the project
+
+Make a folder `toy-library/`. At the end of the tutorial it holds:
+
+----
+toy-library/                    <- the project folder; run every command here
+├── pyproject.toml              <- dependencies and the [tool.rp-generate] table (you write it)
+├── uml/
+│   ├── library.qea             <- the EA model (you draw it, step 2)
+│   └── prefixes.yaml           <- what each prefix stands for (you write it, step 3)
+├── models/                     <- written by rp-uml2linkml (step 3); never edit it
+│   ├── library.yaml            <- the root schema
+│   ├── library_catalogue.yaml, library_access.yaml
+│   ├── library.roles.yaml      <- the role definitions
+│   ├── library.uml-report.txt  <- the converter's report
+│   └── workflows/review.workflow.yaml
+├── migrations/                 <- written by rp-generate (step 4): the schema lock
+├── library/domain/generated/   <- written by rp-generate (step 4): the Python package
+├── app.py                      <- the service (you write it, step 5)
+└── try_it.py                   <- an in-process client (you write it, step 6)
+----
+
+Every path in the files you write is relative to `toy-library/`: `pyproject.toml` names
+`models/library.yaml`, and `app.py` opens `models/...` and `migrations` as given. Python opens a
+relative path against the working directory of the process, not against the file that names it, so
+start every command from `toy-library/`. Started from anywhere else, the service stops before it
+serves, for example with `InvalidRoleDefinition: cannot read the role definitions
+models/library.roles.yaml`.
+
+Write `pyproject.toml`:
+
+[source,toml]
+----
+[project]
+name = "toy-library"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["rdf-persistence", "uvicorn"]
+
+[dependency-groups]
+dev = ["rdf-persistence[generate]"]
+
+[tool.uv.sources]
+rdf-persistence = { git = "https://github.com/meaningfy-ws/rdf-persistence", branch = "develop" }
+
+[tool.rp-generate]
+schema = "models/library.yaml"
+package = "library.domain.generated"
+migrations = "migrations"
+----
+
+`uvicorn` serves the app in step 7. The `generate` extra brings LinkML, which only generating
+needs. The tutorial was checked against `develop` after release 0.20.0; once a later release is
+out, you can pin its tag (`tag = "vX.Y.Z"`) in place of the branch. The `[tool.rp-generate]` table
+says where the root schema is, which Python package the code goes into (`library.domain.generated`
+is the folder `library/domain/generated/`) and where the schema lock goes.
+
+Install:
+
+[source,shell]
+----
+cd toy-library
+uv sync
+----
+
+[#model]
+== 2. Draw the model
+
+A service starts only when its model has these, and the toy has nothing more:
+
+[cols="2,5",options="header"]
+|===
+|What |Why the service needs it
+
+|A «tenant root» |Data lives in tenants, and the tenant root is the class of a tenant's own record
+(here, a library). `install_service` stops with `LookupError` without one.
+|Exactly one access record class |It holds who may do what in a tenant. It is a class that takes
+the toolkit's `TenantAccess`, in a package of kind `access`. None, or two, also stop the start with
+`LookupError`.
+|An aggregate root with an `rp_path` |The unit the API serves: `rp_path` is its collection in the
+routes (`/libraries/{t}/books`). The converter derives both: a concrete class that no composition
+makes a part is a root, and its `rp_path` is its plural name (`Book` gives `books`).
+|Role definitions |Who may do what. Drawn as Objects of the toolkit class `rp:RoleDefinition`.
+`settings.creator_role` must name one of them.
+|A workflow, and the `workflow` tag that names it |Only because the toy reviews its books: the
+workflow says which role may move a book from which state to which.
+|===
+
+In EA, make a root package `MODEL`, a package `library` under it, and three packages under
+`library`: `catalogue`, `access` and `review`. Give every package, class and attribute a note: the
+generator refuses an element without a description, and the note is where it comes from. Name each
+class and attribute with its prefix (`lib:Book`, `lib:author`), as the
+xref:reference/uml-conventions.adoc[UML conventions] ask.
+
+*In `catalogue`:*
+
+* A class `lib:Library` with the stereotype `tenant root` and an attribute `lib:city` of type
+  `xsd:string`, multiplicity `0..1`.
+* A class `lib:Book` with an attribute `lib:author` of type `xsd:string`, multiplicity `0..*`, and
+  the tagged value `workflow` = `review`. Draw no stereotype: the converter derives that `Book` is a
+  root. The tag puts every book under the workflow `review` (drawn below).
+
+*In `access`:*
+
+* Give the package itself the tagged value `module_kind` = `access`.
+* A class `lib:LibraryAccess` with the tagged value `rp_mixins` = `TenantAccess`. That is the access
+  record. Draw no generalisation to a drawn `rp:TenantAccess`: the converter takes it, but
+  `--check` reports it (`drawn-toolkit-parent`) and asks for the tag.
+* A class `rp:RoleDefinition`, with no attributes. It is the toolkit's class, drawn so that the
+  Objects below can have it as their classifier; nothing is generated from it.
+* Two Objects whose classifier is `rp:RoleDefinition`, named `librarian` and `reviewer`. In each
+  Object's _Run State_ dialog, set three variables with the operator `=`:
++
+[cols="1,1,1,3",options="header"]
+|===
+|Object |`role` |`level` |`actions`
+|`librarian` |`librarian` |`tenant` |`read, modify, delete, administer`
+|`reviewer` |`reviewer` |`tenant` |`read`
+|===
+
+*In `review`:*
+
+* A _StateMachine_ element `Review`, and under it a _Statechart_ diagram named `lib:review`. The
+  diagram's name is the workflow's: `review`, under the `lib` prefix.
+* On that diagram, an _Initial_ node and three _State_ elements: `draft`, `in_review`, `accepted`.
+* _StateFlow_ connectors, with no name, guard or trigger. The one from the Initial node to `draft`
+  has no tagged value: it makes `draft` the initial state. The others carry tagged values:
++
+[cols="1,1,3",options="header"]
+|===
+|From |To |Tagged values
+|`draft` |`in_review` |`roles` = `librarian`
+|`in_review` |`accepted` |`roles` = `reviewer`
+|`in_review` |`draft` |`roles` = `reviewer`, `comment_required` = `true`
+|===
+
+So a librarian sends a book to review, and only a reviewer accepts it or sends it back with a
+comment. The reviewer's only action is `read`: a move needs one of the transition's roles, never
+`modify`, so a reviewer moves the book without being able to edit it.
+
+Save the model as `uml/library.qea` and close EA, so the converter reads the file as saved.
+
+[#convert]
+== 3. Convert the model to LinkML
+
+Write `uml/prefixes.yaml`. It declares every prefix the model uses, `rp` included, since the role
+definitions' class is `rp:RoleDefinition`:
+
+[source,yaml]
+----
+schema_base: https://example.org/ns/library/
+default_prefix: lib
+version: "1"
+prefixes:
+  lib: https://example.org/ns/library#
+  rp: https://meaningfy.ws/ns/rdf-persistence#
+----
+
+Check the model, then convert it:
+
+[source,shell]
+----
+uv run rp-uml2linkml uml/library.qea --package MODEL/library --prefixes uml/prefixes.yaml --check
+uv run rp-uml2linkml uml/library.qea --package MODEL/library --prefixes uml/prefixes.yaml \
+  --out models --root-name library
+----
+
+Both print nothing and exit 0. `--package MODEL/library` converts `library` with its three
+packages in one run; it must, because a workflow may name only roles drawn in the same run. The run
+writes `models/` as in step 1, one module per package (`library_catalogue.yaml`,
+`library_access.yaml`), the root schema that imports them, the roles file and the workflow file.
+Open `models/library.uml-report.txt`:
+
+----
+not-generated	RoleDefinition	drawn as the toolkit's RoleDefinition, not generated
+role	librarian	librarian at tenant: read, modify, delete, administer
+role	reviewer	reviewer at tenant: read
+root	Book	no parts
+workflow	lib:review	3 states, 3 transitions
+----
+
+`root Book` is the derived root, and the `role` and `workflow` lines are what you drew. A `no-note`
+line means an element still lacks a note: add it in EA and convert again, as step 4 refuses it.
+Every line is explained in xref:howto/uml-to-linkml.adoc#report[Read the report].
+
+`models/library_catalogue.yaml` now holds `Book` with the mixins `AggregateRoot`, `Described`,
+`Tracked` and `UnderWorkflow`, `rp_path: books` and `workflow: review`, and `Library` with
+`graph: meta`, the tenant root. `models/workflows/review.workflow.yaml` holds the three
+transitions. These files are written whole on every run: change the model in EA, never the files.
+
+[#generate]
+== 4. Generate the code
+
+[source,shell]
+----
+uv run rp-generate
+uv run rp-generate --check
+----
+
+The first prints `rp-generate: generated 1 target(s), no problems`. It writes the package
+`library/domain/generated/` (the Python classes, the shapes, the JSON-LD context and frames, the
+OpenAPI components) and the schema lock into `migrations/`, creating both folders. The second
+checks that the code matches the schemas and prints `rp-generate: checked 1 target(s), no
+problems`. Run `--check` only after a first `rp-generate`: before it there is no code to compare,
+and it exits 1 with `no readable manifest`.
+
+You write no `__init__.py` for `library/` or `library/domain/`: the generator writes one for
+`generated/`, and Python imports the two folders above it as namespace packages, found in
+`toy-library/`, the folder of the script you run.
+
+[#service]
+== 5. Write the service
+
+Create `app.py` in `toy-library/`. It is shown in three parts, in file order. First, the imports,
+the settings and the token verifier:
+
+[source,python]
+----
+"""The toy library service, over the toolkit's in-memory fakes."""
+
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from pydantic import BaseModel
+
+from library.domain import generated
+from rdf_persistence import (
+    Action,
+    JwksTokenVerifier,
+    ServiceSettings,
+    expected_version,
+    install_service,
+)
+from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore, TokenSigner
+
+ISSUER = "https://idp.test"  # the issuer TokenSigner signs for
+
+settings = ServiceSettings(
+    base="https://example.org/library/",
+    prefix="lib",
+    tenant_segment="libraries",
+    creator_role="librarian",
+    roles_claim="roles",
+)
+signer = TokenSigner(roles_claim=settings.roles_claim)
+verifier = JwksTokenVerifier(
+    ISSUER, signer.audience, settings.roles_claim, transport=signer.transport
+)
+----
+
+Those five settings are all a toy needs; the others have defaults
+(xref:howto/settings.adoc[Configure the deployment values]):
+
+[cols="1,4",options="header"]
+|===
+|Setting |In the toy
+|`base` |The IRI under which the service mints identifiers and problem types; it ends with `/`.
+|`prefix` |Starts the names of the service's databases: lower case, at most 20 characters.
+|`tenant_segment` |The tenant collection in the routes: `/libraries`.
+|`creator_role` |The role a caller gets on a tenant it creates. It must be a role of the roles
+file, `librarian` here: a name the file does not define gives the creator no rights.
+|`roles_claim` |The token claim that holds the caller's global roles. A real deployment names
+Zitadel's claim, which carries the project id (`zitadel_roles_claim(project_id)`). A toy has no
+Zitadel and no project id: any name does, as long as the signer and the verifier use the same one.
+|===
+
+`TokenSigner` is the testkit's identity provider. It holds a signing key made when it is built,
+signs tokens with `issue`, and serves its public keys on `transport`, an in-memory HTTP transport.
+`JwksTokenVerifier` is the real verifier: given the issuer, the audience and the roles claim, it
+fetches the keys and checks every token. With `transport=signer.transport` it fetches them from the
+signer, in memory, so it never calls `https://idp.test`.
+
+Second, the service itself:
+
+[source,python]
+----
+app = FastAPI()
+kit = install_service(
+    app,
+    schema=Path("models/library.yaml"),
+    generated=generated,
+    store=FakeStore(),
+    files=FakeFileStore(),
+    identity=FakeIdentity(),
+    verifier=verifier,
+    settings=settings,
+    migrations=Path("migrations"),
+    rules=Path("models/library.roles.yaml"),
+    workflows=[Path("models/workflows/review.workflow.yaml")],
+)
+----
+
+`install_service` reads the schema, the roles file, the workflow file and the generated package,
+checks that they agree, and wires the routes into `app`. It starts no server. `FakeStore`,
+`FakeFileStore` and `FakeIdentity` stand in for Fuseki, S3 and Zitadel; their data lives as long as
+the process. Each workflow file is listed, one path each: a folder is not read.
+
+Third, a route to move a book. The toolkit serves the generic routes (create, read, replace, delete,
+grants) but no route for a transition; an application adds its own, with the same token and
+checks:
+
+[source,python]
+----
+class Move(BaseModel):
+    to: str
+    comment: str | None = None
+
+
+@app.post("/libraries/{t}/books/{book_id}/moves")
+async def move(t: str, book_id: str, body: Move, request: Request) -> dict[str, str]:
+    checked = await kit.require_aggregate(
+        request.headers.get("authorization"), t, "books", book_id, Action.READ
+    )
+    async with kit.collaboration(checked) as collab:
+        version = await collab.transition(
+            checked.checked_target,
+            body.to,
+            if_version=expected_version(request.headers.get("if-match")),
+            comment=body.comment,
+        )
+    return {"version": version}
+----
+
+`require_aggregate` verifies the token and checks that the caller may read the book: the roles on
+the transition decide the move, not `modify`. `collab.transition` then checks the rest (the
+version in `If-Match`, the transition, the caller's role, the comment) and writes the new state.
+A refusal answers as a problem response, like the generic routes. The details are in
+xref:howto/workflow.adoc#make-a-transition[Make a transition].
+
+[#in-process]
+== 6. Call it in process
+
+You need no server to call the service: `httpx.ASGITransport` hands each request straight to `app`.
+Create `try_it.py` in `toy-library/`:
+
+[source,python]
+----
+"""Call the toy library in process: no server, no network."""
+
+import asyncio
+
+import httpx
+
+from app import ISSUER, app, signer
+
+
+def bearer(sub: str) -> dict[str, str]:
+    """The Authorization header of the user `sub`, with no global roles."""
+    return {"Authorization": f"Bearer {signer.issue(sub=sub, roles=[])}"}
+
+
+async def main() -> None:
+    ada, rita = bearer("ada"), bearer("rita")
+    async with app.router.lifespan_context(app):  # the service's start-up
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://toy") as client:
+            # Ada creates a library: she becomes its librarian (creator_role)
+            created = await client.post(
+                "/libraries",
+                json={"label": "Ghent", "root": {"description": "Books for all.", "city": "Ghent"}},
+                headers=ada,
+            )
+            library, library_iri = created.headers["location"], created.json()["id"]
+            print("library", created.status_code, library)
+
+            # Ada adds a book: it starts in the workflow's initial state
+            book = await client.post(
+                f"{library}/books",
+                json={"label": "Dune", "description": "A planet.", "author": ["Frank Herbert"]},
+                headers=ada,
+            )
+            path = book.headers["location"]
+            print("book", book.status_code, book.json()["workflow_status"])
+
+            # Ada sends it to review: draft -> in_review is a librarian's move
+            moved = await client.post(
+                f"{path}/moves", json={"to": "in_review"},
+                headers={**ada, "If-Match": book.headers["etag"]},
+            )
+            print("ada: in_review", moved.status_code)
+
+            # Ada grants Rita the reviewer role on the library
+            grants = await client.get(f"{library}/grants", headers=ada)
+            grant_set = grants.json()
+            grant_set["grants"].append(
+                {"assignee": f"{ISSUER}/users/rita", "target": library_iri, "role": "reviewer"}
+            )
+            granted = await client.put(
+                f"{library}/grants", json=grant_set,
+                headers={**ada, "If-Match": grants.headers["etag"]},
+            )
+            print("grant rita reviewer", granted.status_code)
+
+            # Rita reads the book, may not edit it, and accepts it
+            read = await client.get(path, headers=rita)
+            etag = read.headers["etag"]
+            print("rita reads", read.status_code, read.json()["workflow_status"],
+                  "held roles:", read.headers["held-roles"])
+            edit = await client.put(path, json=read.json(), headers={**rita, "If-Match": etag})
+            print("rita edits", edit.status_code)
+            refused = await client.post(
+                f"{path}/moves", json={"to": "accepted"}, headers={**ada, "If-Match": etag}
+            )
+            print("ada: accepted", refused.status_code)
+            accepted = await client.post(
+                f"{path}/moves", json={"to": "accepted"}, headers={**rita, "If-Match": etag}
+            )
+            print("rita: accepted", accepted.status_code)
+
+            final = await client.get(path, headers=ada)
+            print("book", final.json()["workflow_status"])
+
+
+asyncio.run(main())
+----
+
+Run it from `toy-library/`:
+
+[source,shell]
+----
+uv run python try_it.py
+----
+
+It prints (the tenant id differs on every run):
+
+----
+library 201 /libraries/861fef1f-893c-460f-a6fc-8a3d2024c408
+book 201 lib:review/draft
+ada: in_review 200
+grant rita reviewer 200
+rita reads 200 lib:review/in_review held roles: reviewer
+rita edits 403
+ada: accepted 403
+rita: accepted 200
+book lib:review/accepted
+----
+
+What each part did:
+
+* *The start-up.* `ASGITransport` sends requests to the app but does not run its lifespan, where
+  `install_service` creates the system database and runs the migrations. The script enters it
+  itself with `app.router.lifespan_context(app)`. Without it, the system database does not exist
+  and creating the library answers `404 not-found`.
+* *The tokens.* `signer.issue(sub=..., roles=[])` signs a token for a user. The service names the
+  caller by the issuer and the subject: Ada is `https://idp.test/users/ada`, which is why Rita's
+  grant names `f"{ISSUER}/users/rita"`. `roles` is the token's global roles; both users have none.
+* *The roles.* Ada got `librarian` on the library by creating it (`creator_role`). Rita got
+  `reviewer` from a grant, which a librarian may write (`administer`). The `Held-Roles` header of
+  a read tells a caller the roles it holds.
+* *The workflow.* Rita, with `read` only, may not edit the book (403) but may accept it, since
+  `in_review -> accepted` is a reviewer's move. Ada may edit it, but she is not a reviewer, so her
+  move is refused (403). Each move sends the `ETag` of the book it read as `If-Match`.
+
+A token role counts only when the roles file defines that role at the `system` level: a token that
+says `reviewer` gives no right on a library, since the file defines `reviewer` at `tenant` level
+(the library answers `404`, as if it did not exist).
+
+*Do the fakes need `async with`?* No. `FakeStore`, `FakeFileStore` and `FakeIdentity` are plain
+objects that hold nothing to close, and are built and passed as they are. The real adapters are
+different: `FusekiStore`, `ZitadelIdentity` and `JwksTokenVerifier` hold HTTP clients, and a
+deployment opens them with `async with` for the life of the app
+(xref:user-manual/serve.adoc#adapters[Serve the application]). The toy's verifier is one too, but
+its client only reaches the signer's in-memory transport, so the toy leaves it open until the
+process ends.
+
+[#live]
+== 7. Serve it live
+
+A live server listens on a port and any client can call it. Add this to the end of `app.py`:
+
+[source,python]
+----
+if __name__ == "__main__":
+    import uvicorn
+
+    for sub in ("ada", "rita"):
+        print(f"{sub}: {signer.issue(sub=sub, roles=[], expires_in=3600)}", flush=True)
+    uvicorn.run(app, port=8000)
+----
+
+Start it from `toy-library/`:
+
+[source,shell]
+----
+uv run python app.py
+----
+
+It prints a token for Ada and one for Rita, each valid for an hour, then uvicorn's log. Uvicorn runs
+the app's lifespan itself, so nothing else is needed. Leave it running and, in a second terminal,
+put Ada's token (the text after `ada: `) in a variable and call the service:
+
+[source,shell]
+----
+ADA=<Ada's token>
+curl -i -X POST http://127.0.0.1:8000/libraries \
+  -H "Authorization: Bearer $ADA" -H 'Content-Type: application/json' \
+  -d '{"label": "Ghent", "root": {"description": "Books for all."}}'
+curl http://127.0.0.1:8000/libraries -H "Authorization: Bearer $ADA"
+----
+
+The first answers `201 Created` with a `location` header; the second lists the library, with the
+actions Ada may take on it. Without a token, a call answers `401`. The same steps as in step 6 work
+with `curl`; the routes and bodies are in xref:reference/http-api.adoc[The HTTP API], and the
+OpenAPI document is at `http://127.0.0.1:8000/openapi.json`. Stop the server with Ctrl+C.
+
+*Why the tokens come from the server process.* The signer makes its key when `app.py` is imported,
+so only that process can sign a token its verifier accepts. A script of its own would build another
+signer, with another key, and its tokens would be refused (`401`). Every restart makes a new key, so
+take the new tokens from the new start. The data goes too: the fakes keep it in memory.
+
+The in-process client and the live server serve the same `app`:
+
+[cols="1,2,2",options="header"]
+|===
+| |In process (step 6) |Live (step 7)
+|Server |None: `ASGITransport` calls `app` |uvicorn, on a port
+|Start-up |You enter `app.router.lifespan_context(app)` |uvicorn runs it
+|Tokens |`signer.issue` in the same script |Printed by the server process at start
+|Clients |The script |Any HTTP client: `curl`, a browser app, another service
+|Use it for |Tests and scripts |Trying the API by hand, a front end in development
+|===
+
+[#next]
+== Where to go next
+
+* xref:howto/uml-to-linkml.adoc[Generate the model from UML] covers every option of the converter,
+  the report and the redrawing of a model.
+* xref:user-manual/serve.adoc[Serve the application] builds the same service over Fuseki, Zitadel
+  and S3, with the adapters opened in `async with`.
+* xref:howto/workflow.adoc[Put a resource through review] goes further with the workflow: history,
+  assignees, the moves to offer a caller.
+* xref:user-manual/test.adoc#whole-service[The whole service over the fakes] uses the same set-up in
+  tests.

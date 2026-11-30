@@ -11,6 +11,11 @@ and the developer manual.
 With the tutorial. You model one aggregate, generate its code, store it and read it back, in
 memory, with no server to run. See xref:tutorials/getting-started.adoc[Getting started].
 
+*How do I get from a UML model to a service I can call?*::
+Follow the second tutorial: draw the smallest model a service needs in EA, convert and generate
+it, serve it over the testkit's fakes, sign tokens with `TokenSigner`, and call it in process or on
+a live uvicorn server. See xref:tutorials/toy-service.adoc[From a UML model to a running service].
+
 *How do I build a whole application, step by step?*::
 Follow the user manual: fourteen steps, in the order the work is done; other pages cite them by
 number ("step 8"). See xref:user-manual/index.adoc[User manual: build an application].
@@ -87,7 +92,7 @@ xref:reference/uml-conventions.adoc#conventions[the conventions `--check` fails 
 
 *I draw my model in Enterprise Architect: how do I get the LinkML from it?*::
 Run `rp-uml2linkml` on the `.qea` file with a prefixes file; it writes the schemas and a report of
-what it left out, and `rp-generate --check` then checks them. A model drawn with boundaries is
+what it left out, and `rp-generate` then checks them and generates the code. A model drawn with boundaries is
 redrawn with compositions first. See
 xref:howto/uml-to-linkml.adoc[Generate the model from UML].
 
