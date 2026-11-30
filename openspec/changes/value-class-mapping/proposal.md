@@ -123,3 +123,18 @@ None.
 `tests/integration/store/test_loading.py`; `tests/audit/scenario-map.csv`; docs
 `user-manual/files.adoc`, `architecture/generation.adoc`; `CHANGELOG.md`. No model change, no
 `make generate`, no adapter change.
+
+## Reconciliation with the shape (2026-11-30)
+
+Delivered in one stage, PR #550. What Changes, Capabilities and Impact above hold as delivered;
+the spec deltas are true of the code (checker, PR #550). The text above "What Changes" is left as
+shaped. The rows below are the places the delivery added to the shape; each is a decision in
+[design.md](design.md).
+
+| The shape said | What was built | Why | Decision | State |
+|---|---|---|---|---|
+| The value path shares `_write` / `_read` with the aggregate path, unchanged | `_read` split into `_identity`, `_keep` and `_in_order`, messages and order of checks kept; two `noqa: PLR0913` for the `values` keyword on `_read` and `_value` | The value path's rules raised `_read` to Xenon rank C, which `make clean-code` refuses | D-3, D-7 | built (#550) |
+| Every error-matrix row checked | Seven rows tested; the `LookupError`, other-class root and equal-literals rows follow the shared path with no test of their own | Review finding W3, under the floor (SMALL, no Critical) | D-8, PR #550 | open: follow-up candidate |
+| T11 proves the real store | T11 passed under `make test-containers` on `bf321be3`; the D-7 refactor after it was not re-run on the store | P-0049: a behaviour-preserving split, covered by the unit lane | D-7 | built (#550) |
+
+Nothing here invalidates the bet; the problem, appetite and no-gos stand.

@@ -155,3 +155,22 @@ helper in `tests/toy.py` beside `toy_mapper()`. No existing test moves or is rew
 | T9 | unit, existing `test_mapper*.py` | unchanged and green: the aggregate path holds (RISK-3) |
 | T10 | feature, `value_class_mapping.feature` | a check loaded for a book and committed, read back by a new session with `loaded_graph`, equals it (FakeStore) |
 | T11 | integration, `tests/integration/store/test_loading.py` | T10 on the real store (RISK-1) |
+
+## Delivery decisions
+
+The lead's, recorded during delivery (R-0007); the developer may overrule any.
+
+- **D-6. A CRITICAL impact on `Mapper._read` is RISK-3, not a new risk.** GitNexus at stage start
+  rates `_read` CRITICAL (25 symbols, 35 processes: every aggregate read). That is the shared path
+  RISK-3 names, accepted by the owner on 2026-11-30 with its mitigation (`values=False` by
+  default, T9 unchanged and green). The stage proceeds; the mark carries `risk=recorded`, and the
+  review pass names RISK-3 as its focus. `_write` is LOW (19 symbols).
+- **D-7. `Mapper._read` must stay within Xenon rank B (finding G-1, from the lead's first
+  `make check-all`).** The value path's sort and empty-list rule raised `_read` to rank C, and
+  `clean-code` refuses it (the builder's task gate had stopped at the time limit, so it was not seen
+  earlier). Fix: split `_read` so that each block is rank B or better, behaviour unchanged on both
+  paths (T1 to T7, T9 green); no `noqa`, no Xenon exclusion, no change to the thresholds.
+- **D-8. The review set is one L2+L3 pass and the checker.** P-0005's stage pass is one pass of
+  L2 and L3; its full review (L1, L2, L3 apart, L4+L5 together) is scoped to MEDIUM and above
+  (`develop/agents.adoc#challenge`), and this EPIC is SMALL with one stage, as `tasks.md` plans.
+  The checker reads the lead's `make check-all` and does not re-run tests.

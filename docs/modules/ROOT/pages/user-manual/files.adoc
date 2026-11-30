@@ -143,6 +143,57 @@ classes = sum(1 for _ in content.subjects(RDF.type, OWL.Class))
 
 A graph that is not loaded for that aggregate raises `NotFound`, whoever owns it.
 
+=== A value in a loaded graph
+
+A value is an object of a class with no identifier slot, such as the toy library's `LoanCheck`
+(a status and a list of findings). It is never stored as an aggregate, but a loaded graph can hold
+one, and the mapper writes and reads it. `Mapper.value_to_graph(obj, root)` returns an rdflib
+`Graph` with the value written at `root`; `Mapper.value_from_graph(cls, graph, root)` reads it back
+from the same `root`:
+
+[source,python]
+----
+from uuid import uuid4
+
+from rdflib import URIRef
+
+root = URIRef(f"urn:uuid:{uuid4()}")  # or an IRI under the aggregate's own
+graph = mapper.value_to_graph(check, root)
+async with kit.session(tenant, principal) as session:
+    loaded = await session.load_graph(
+        book_iri, graph.serialize(format="turtle").encode(), rdf_format=RdfFormat.TURTLE
+    )
+    _, _, version = await session.get_graph(book_iri)
+    await session.replace_graph(book_iri, book_triples, version, loaded_graphs=[loaded])
+
+# later, in a new session
+async with kit.session(tenant, principal) as session:
+    content = await session.loaded_graph(book_iri, str(loaded))
+read = mapper.value_from_graph(LoanCheck, content, root)
+----
+
+The rules:
+
+* *The caller names the root.* It is an IRI (`URIRef`): a `urn:uuid:` IRI, or one under the
+  aggregate's IRI. A blank node, a plain string or `None` raises `TypeError`. The reader does not
+  search the graph for a root, so keep the root you minted to read the value back. A graph may hold several values, each read from its own root. A root the
+  graph says nothing about raises `ValueError`.
+* *Nested values are blank nodes.* A slot whose range class has no identifier slot is written as a
+  nested node and read back as an object; an enum value is written as its meaning IRI when it has
+  one. The reader follows the nested nodes from the root and never relies on their labels, so a
+  store that relabels blank nodes does no harm.
+* *An empty list comes back empty.* A multivalued slot given as `[]` or as `None` is read back as
+  `[]`.
+* *A list keeps no order.* RDF holds a set. The reader returns nested values sorted by their JSON
+  dump and other values by text, the same list on every read. Compare a value read back with a
+  value whose lists are in that order, and do not rely on the order a list was given in. Two equal
+  nested values are both kept; two equal literals in one list come back as one.
+* *A class with an identifier is refused* by both calls (`ValueError`): write an aggregate with
+  `to_graph` and read it with `from_graph`. So is a class outside the mapper's schema.
+* *`value_to_graph` is the only supported producer.* The reader takes a graph the mapper wrote. A
+  graph with a blank root, such as the one LinkML's own dumper writes, is not read: it has no IRI to
+  name.
+
 [#find]
 == Find aggregates by value
 

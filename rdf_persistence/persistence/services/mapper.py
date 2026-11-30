@@ -22,6 +22,12 @@ from there.
 Shortcut: an owned part is read as the slot's range class, so a subclass comes back as its parent;
 upgrade when a schema owns a hierarchy. A ``uri`` value is taken as an absolute IRI; CURIEs are not
 expanded.
+
+The value path: ``value_to_graph`` and ``value_from_graph`` write and read a value, a class with no
+identifier, at a root IRI the caller names and keeps (never a blank node: nothing would name it).
+A nested class with no identifier is a blank node, followed from the root whatever its label. On
+reading, a multivalued slot with no statement is an empty list, and nested values come back sorted
+by their JSON, so the order does not depend on the graph. The aggregate path is unchanged.
 """
 
 import asyncio
@@ -200,27 +206,61 @@ class Mapper:
         # rdflib types a graph's terms as Node; the mapper writes only URIs, literals and blank nodes
         return cast(Iterable[Triple], graph)
 
-    def _write(self, obj: BaseModel, subject: Node, graph: Graph) -> None:
+    def value_to_graph(self, obj: BaseModel, root: URIRef) -> Graph:
+        """The triples of a value ``obj`` (a class with no identifier) at the named ``root``.
+
+        Nested values with no identifier are blank nodes.
+
+        Raises:
+            ValueError: the class of ``obj`` is not in the schema, or has an identifier.
+            TypeError: ``root`` is not a ``URIRef``.
+        """
+        self._check_value(type(obj), root, "write it with to_graph")
+        graph = Graph()
+        self._write(obj, root, graph, values=True)
+        return graph
+
+    def _check_value(self, cls: type[BaseModel], root: object, advice: str) -> None:
+        name = self._schema_names.get(cls.__name__)
+        if name is None:
+            raise ValueError(f"{cls.__name__} is not a class of the schema")
+        if self._identifier(name):
+            raise ValueError(f"{cls.__name__} has an identifier: {advice}")
+        if type(root) is not URIRef:  # a BNode is a str too, and so is a URIRef's parent
+            raise TypeError("root must be an IRI (URIRef)")
+
+    def _write(self, obj: BaseModel, subject: Node, graph: Graph, *, values: bool = False) -> None:
         name = self._schema_names[type(obj).__name__]
         graph.add((subject, RDF.type, URIRef(self.view.get_uri(name, expand=True))))
         for slot, predicate in self._slots_of(name):
             if is_bookkeeping(slot):
                 continue
             for value in _listed(getattr(obj, underscore(slot.name))):
-                graph.add((subject, predicate, self._term(slot, value, graph)))
+                graph.add((subject, predicate, self._term(slot, value, graph, values=values)))
 
-    def _term(self, slot: SlotDefinition, value: Any, graph: Graph) -> Node:
-        if holds_owned_part(self.view, slot):
-            return self._write_part(value, graph)
+    def _term(
+        self, slot: SlotDefinition, value: Any, graph: Graph, *, values: bool = False
+    ) -> Node:
+        if self._nests(slot, values):
+            return self._write_part(value, graph, values=values)
         if isinstance(value, BaseModel):
             raise ValueError(f"slot {slot.name} holds an object but is not owned: give its IRI")
         return rdf_term(self.view, slot, value)
 
-    def _write_part(self, part: BaseModel, graph: Graph) -> Node:
+    def _write_part(self, part: BaseModel, graph: Graph, *, values: bool = False) -> Node:
         identifier = self._identifier(self._schema_names[type(part).__name__])
         node = URIRef(getattr(part, identifier)) if identifier else BNode()
-        self._write(part, node, graph)
+        self._write(part, node, graph, values=values)
         return node
+
+    def _nests(self, slot: SlotDefinition, values: bool) -> bool:
+        """True when the slot's value is a node written and read with its owner: an owned part, or
+        on the value path a class with no identifier."""
+        return holds_owned_part(self.view, slot) or bool(
+            values
+            and slot.range in self.view.all_classes()
+            and self._identifier(slot.range) is None
+        )
 
     # -- reading -----------------------------------------------------------------------------
 
@@ -241,32 +281,83 @@ class Mapper:
             raise ValueError(f"the graph has no statements about {iri}")
         return self._read(cls, root, graph, graph_iri, frozenset())
 
-    def _read[M: BaseModel](
-        self, cls: type[M], node: Node, graph: Graph, tracked_by: URIRef | None, path: frozenset
+    def value_from_graph[M: BaseModel](self, cls: type[M], graph: Graph, root: URIRef) -> M:
+        """The value of class ``cls`` (no identifier) rooted at the named ``root``.
+
+        Nested values are followed from the root, whatever their blank-node labels.
+
+        Raises:
+            ValueError: ``cls`` is not in the schema or has an identifier, or ``graph`` has no
+                statement about ``root``.
+            TypeError: ``root`` is not a ``URIRef``.
+        """
+        self._check_value(cls, root, "read it with from_graph")
+        if (root, None, None) not in graph:
+            raise ValueError(f"the graph has no statements about {root}")
+        return self._read(cls, root, graph, None, frozenset(), values=True)
+
+    def _read[M: BaseModel](  # noqa: PLR0913 - ``values`` is the keyword of the value path (D-3)
+        self,
+        cls: type[M],
+        node: Node,
+        graph: Graph,
+        tracked_by: URIRef | None,
+        path: frozenset,
+        *,
+        values: bool = False,
     ) -> M:
         if node in path:
             raise ValueError(f"the owned parts of the graph form a cycle at {node}")
         path = path | {node}
         name = self._schema_names[cls.__name__]
+        data = self._identity(cls, name, node)
+        for slot, predicate in self._slots_of(name):
+            subject = tracked_by if is_bookkeeping(slot) else node
+            if subject is None:
+                continue
+            found = self._in_order(
+                slot,
+                [
+                    self._value(name, slot, o, graph, path, values=values)
+                    for o in sorted(graph.objects(subject, predicate), key=_by_text_and_tag)
+                ],
+                values,
+            )
+            self._keep(data, slot, found, values)
+        return cls.model_validate(data)
+
+    def _identity(self, cls: type[BaseModel], name: str, node: Node) -> dict[str, Any]:
+        """The identifier entry of the model's data: the node's IRI, or nothing for a class with none."""
         data: dict[str, Any] = {}
         if identifier := self._identifier(name):
             if isinstance(node, BNode):
                 raise ValueError(f"a {cls.__name__} needs an IRI, found a blank node")
             data[identifier] = str(node)
-        for slot, predicate in self._slots_of(name):
-            subject = tracked_by if is_bookkeeping(slot) else node
-            if subject is None:
-                continue
-            found = [
-                self._value(name, slot, o, graph, path)
-                for o in sorted(graph.objects(subject, predicate), key=_by_text_and_tag)
-            ]
-            if found:
-                data[underscore(slot.name)] = found if slot.multivalued else found[0]
-        return cls.model_validate(data)
+        return data
 
-    def _value(
-        self, owner: str, slot: SlotDefinition, term: Node, graph: Graph, path: frozenset
+    @staticmethod
+    def _keep(data: dict[str, Any], slot: SlotDefinition, found: list[Any], values: bool) -> None:
+        """Put what was read for ``slot`` in ``data``; on the value path a multivalued slot keeps ``[]`` (DEC-4)."""
+        if found:
+            data[underscore(slot.name)] = found if slot.multivalued else found[0]
+        elif values and slot.multivalued:
+            data[underscore(slot.name)] = []
+
+    def _in_order(self, slot: SlotDefinition, found: list[Any], values: bool) -> list[Any]:
+        """On the value path, nested values sorted by their JSON (DEC-5); otherwise as read."""
+        if values and self._nests(slot, values):
+            return sorted(found, key=lambda part: part.model_dump_json())
+        return found
+
+    def _value(  # noqa: PLR0913 - ``values`` is the keyword of the value path (D-3)
+        self,
+        owner: str,
+        slot: SlotDefinition,
+        term: Node,
+        graph: Graph,
+        path: frozenset,
+        *,
+        values: bool = False,
     ) -> Any:
         """The Python value of ``term`` in ``slot`` of the class ``owner``; a language string keeps its literal.
 
@@ -274,8 +365,8 @@ class Mapper:
             StoredDataInvalid: ``term`` is not a language-tagged literal in a ``lang_string`` slot, or
                 it is a language-tagged literal in any other slot (PD-14); the tag is never dropped.
         """
-        if holds_owned_part(self.view, slot):
-            return self._read(self._model(slot.range), term, graph, None, path)
+        if self._nests(slot, values):
+            return self._read(self._model(slot.range), term, graph, None, path, values=values)
         if self._is_enum(slot):
             return self._enum_text(slot.range, term)
         tag = term.language if isinstance(term, Literal) else None
