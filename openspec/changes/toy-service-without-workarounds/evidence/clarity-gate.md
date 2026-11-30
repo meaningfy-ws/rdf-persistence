@@ -26,4 +26,24 @@ PLAN = `design.md` + `tasks.md`, with the spec deltas and
   error matrix or the tests the gate needs); every DEC and RISK is `proposed`, owner to confirm
   (tasks.md, *Open issues*); line anchors move when stage 2 merges (task 0.1 re-reads them).
 
+- run 2 (planner, full 13-item checklist, after the owner's answers: DEC-1 to DEC-8 accepted, DEC-9
+  changed to add `GET …/transitions`, DEC-10 raised), 2026-11-30, 8.90/10, pass (R-0005: from
+  8.8 accepted)
+  Rubric: actionability 9.5 (D-6 gives the history route's body, its refusal text and its model;
+  task 1.3 its files and tests); specificity 9 (paging, statuses and the empty history explicit);
+  consistency 9 (DEC-9's change and DEC-10 in the EPIC once, D-1 and D-6 cite them; task numbers
+  re-cut 1.1 to 1.7 and the design's one task reference follows); structure 7.5 (`design.md` is
+  24 713 bytes, three times the SMALL budget of 8 192); disambiguation 9 (the history's refusals:
+  400 query, 403 visible not readable, 404 not visible / not stored / other class / deleted; no
+  `hidden_count`, since every move of a readable aggregate is readable); reference clarity 9
+  (line-anchored facts for `Collaboration.transitions`, `page_request`, `ReferrerPage`).
+  Minimums for SMALL met: 8 anti-pattern rows, 27 error rows, 3 worked examples.
+  Attack (planner, inline): the API schema importing `rp_workflow` could make the generator copy
+  `Transition` into the API package (→ D-1 stop rule, task 1.1 acceptance); the history exposes who
+  moved and who was released (→ RISK-6, a no-go); a deleted aggregate's records (→ 404, spec
+  scenario); a record that no longer maps (→ error row, 500 as in process).
+  Known gaps, folded in, not re-gated (R-0005): the byte budget (the history added a decision, a
+  route, a page model, an example, seven error rows and a test row; cutting them would drop what the
+  gate scores); DEC-10 and RISK-1 to RISK-6 await the owner (tasks.md, *Open issues*).
+
 Accepted gaps (`DEC-` ids): none. Scenario sign-off: pending, by the owner.

@@ -2,7 +2,7 @@ Feature: A toy service with no workarounds
   A service built from the toolkit moves its aggregates along their workflow over HTTP, and a
   client in another process signs tokens the toy server accepts, so the toy-service tutorial needs
   no route and no token printing of its own.
-  (EPIC toy-service-without-workarounds, issues #552 and #553; DEC-1 to DEC-8.)
+  (EPIC toy-service-without-workarounds, issues #552 and #553; DEC-1 to DEC-10.)
 
   Background:
     Given the toy library served over the testkit's fakes with the review workflow
@@ -16,6 +16,7 @@ Feature: A toy service with no workarounds
     And Ada's move of the book to "accepted" answers 403
     And Rita's move of the book to "accepted" answers 200
     And the book reads as "accepted"
+    And the book's history lists the moves to "in_review" by Ada and to "accepted" by Rita, in that order
 
   Scenario: a move back needs its comment
     Given a book in "in_review" and Rita a reviewer of the library

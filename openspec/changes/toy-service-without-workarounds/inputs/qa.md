@@ -2,7 +2,7 @@
 
 The planner ran as a subagent and could not ask the owner. Each question holds the options read
 from the code, the answer the planner recommends, and its evidence; every answer is a `DEC-` of
-`proposal.md` with status `proposed — owner to confirm`. A different answer re-opens the PLAN, not
+`proposal.md`. The owner's answers follow round 1; round 2 holds the question they raised. A different answer re-opens the PLAN, not
 the EPIC, unless it is marked as a re-shape. Code facts read on `develop` at `6d5187e5` (v0.20.0).
 
 ## Round 1 (2026-11-30)
@@ -82,6 +82,31 @@ wired under the examples, a larger change than the appetite; c proves nothing ru
 **Q-9 Is the history of moves served over HTTP too?**
 - a. Not in this change. b. `GET .../{id}/transitions` now.
 **Recommended: a.** Neither issue nor the tutorial needs it. A no-go with its trigger. → DEC-9.
+
+## The owner's answers (2026-11-30, through the coordinator)
+
+- Q-1 to Q-8: **as recommended** (DEC-1 to DEC-8 accepted). DEC-5 keeps no opt-out, with the
+  CHANGELOG notice.
+- Q-9: **changed** to b. "Add the history route now, `GET …/{id}/transitions`, on the same path";
+  access recommended `read`, as for the document; it returns the transitions the toolkit already
+  records; paged if a members-page-style pattern exists; a generated response model; problem
+  types; tests. Planner's reading: the records are `Transition` activities in the tenant's
+  provenance graph, listed by `Collaboration.transitions` (`collaboration.py` l.234-239,
+  `transitions.py` l.125-141: `read` required, `NotFound` for an aggregate not stored, oldest
+  first); the paging pattern is the referrers route's (`router.py` l.277-303: `page_request`,
+  `ReferrerPage`, JSON only). → DEC-9 (changed).
+
+## Round 2: raised by the owner's answer to Q-9 (2026-11-30)
+
+**Q-10 What model does the history answer?**
+- a. `TransitionPage {transitions: [Transition], total, limit, offset}` in `rp_api_entrypoints.yaml`,
+  importing `rp_workflow` (the API schema already imports the domain modules `rp_core`, `rp_access`,
+  `rp_tenancy`), as `ReferrerPage` is built (l.114-135); JSON only.
+- b. The generic `Page` (`rp_persistence_services.yaml` l.28-45) with untyped `items`.
+- c. A bare JSON list of `Transition`, unpaged.
+**Recommended: a.** The OpenAPI document and the served TypeScript then say what a move holds; the
+referrers route already pages a list built in memory the same way. → DEC-10, proposed, owner to
+confirm.
 
 **Risk question (R-0002)**, answered by the planner from the context: see `design.md` RISK-1 to
 RISK-5 (stage 2's overlapping edits; a consumer's own transition route bypassed; a key file
