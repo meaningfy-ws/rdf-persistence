@@ -1,8 +1,9 @@
 """The conversion (PD-5, PD-14 as D-5 amends it, PD-22 order): a ``UmlModel`` to LinkML schemas.
 
 ``convert`` is pure: no file is read or written. Passes, in order: classify the classes (``classes``),
-read the slots (``slots``, ``links``), lay the packages out as modules, one each, that may import each
-other (``modules``), then write each module as a ``SchemaDefinition``. When any problem was found
+read the slots (``shapes``, ``shared_slots``, ``toolkit_slots``, ``links``), lay the packages out
+(``packages``) as modules, one each, that may import each other (``modules``, ``layout``), then write
+each module as a ``SchemaDefinition``. When any problem was found
 the schemas are not built: the caller prints the problems and writes nothing.
 """
 
@@ -53,12 +54,9 @@ from rdf_persistence_generation.uml.ea_terms import DOMAIN, MODULE_KIND
 from rdf_persistence_generation.uml.layout import Layout, lay_out
 from rdf_persistence_generation.uml.links import link_usages, tree_parts
 from rdf_persistence_generation.uml.mixins import check_default_mixins
-from rdf_persistence_generation.uml.modules import (
-    PATH_SEPARATOR,
-    ModulePath,
-    package_paths,
-)
+from rdf_persistence_generation.uml.modules import PATH_SEPARATOR, ModulePath
 from rdf_persistence_generation.uml.naming import title_for
+from rdf_persistence_generation.uml.packages import package_paths
 from rdf_persistence_generation.uml.roles import role_entries, roles_file_text
 from rdf_persistence_generation.uml.shapes import Usage
 from rdf_persistence_generation.uml.shared_slots import (
@@ -89,15 +87,33 @@ def _generated(ctx: Context) -> list[UmlElement]:
     ]
 
 
+def _enumerations(ctx: Context) -> dict[str, UmlElement]:
+    """The generated enumerations by label, the first of a label (PD-7)."""
+    found: dict[str, UmlElement] = {}
+    for each in ctx.elements.values():
+        if each.is_enum:
+            found.setdefault(each.label, each)
+    return found
+
+
+def _module_notes(ctx: Context) -> dict[ModulePath, str | None]:
+    """The note of the first package at each module path (PD-7)."""
+    found: dict[ModulePath, str | None] = {}
+    for each in ctx.paths.values():
+        found.setdefault(below_of(each), each.note)
+    return found
+
+
 def _usages(
     ctx: Context, model: UmlModel, elements: list[UmlElement], aggregates: UmlAggregates
 ) -> tuple[list[Usage], dict[int, str]]:
     """The slots, and the pointer slot of each dependent root (PD-7)."""
+    enumerations = _enumerations(ctx)
     usages = [
         usage
         for element in elements
         if not element.is_enum
-        for usage in attribute_usages(ctx, element)
+        for usage in attribute_usages(ctx, element, enumerations)
     ]
     links = link_usages(ctx, model, aggregates)
     usages.extend(links.usages)
@@ -243,12 +259,17 @@ def _module_kinds(ctx: Context, model: UmlModel, layout: Layout) -> dict[ModuleP
     return {module: min(kinds) for module, kinds in found.items()}
 
 
-def _write_module(
-    ctx: Context, name: str, path: ModulePath, built: Built, members: list[UmlElement]
+def _write_module(  # noqa: PLR0913 - the notes index (PD-7) is built once in _assemble and passed down
+    ctx: Context,
+    name: str,
+    path: ModulePath,
+    built: Built,
+    members: list[UmlElement],
+    notes: Mapping[ModulePath, str | None],
 ) -> SchemaDefinition:
     settings = ctx.settings
     first = path[-1] if path else settings.subtree_package.rsplit(PATH_SEPARATOR, 1)[-1]
-    note = next((ctx.paths[i].note for i in ctx.paths if below_of(ctx.paths[i]) == path), None)
+    note = notes.get(path)
     schema = SchemaDefinition(
         id=settings.schema_base + name,
         name=name,
@@ -379,10 +400,11 @@ def convert(
 def _assemble(ctx: Context, layout: Layout, built: Built) -> list[SchemaDefinition]:
     """The root schema first, then each module by path, with its imports."""
     modules: list[SchemaDefinition] = []
+    notes = _module_notes(ctx)
     for path in sorted(layout.names):
         name = layout.names[path]
         members = layout.members(path)
-        schema = _write_module(ctx, name, path, built, members)
+        schema = _write_module(ctx, name, path, built, members, notes)
         schema.imports = _imports(ctx, name, members, built, layout.refers_to(path))
         _prefixes_of(ctx, schema)
         modules.append(schema)

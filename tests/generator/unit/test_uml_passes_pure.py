@@ -21,6 +21,7 @@ PASS_MODULES = frozenset(
     {
         "aggregates",
         "classes",
+        "connectors",
         "context",
         "conventions",
         "convert",
@@ -33,6 +34,7 @@ PASS_MODULES = frozenset(
         "modules",
         "multiplicity",
         "naming",
+        "packages",
         "roles",
         "shapes",
         "shared_slots",

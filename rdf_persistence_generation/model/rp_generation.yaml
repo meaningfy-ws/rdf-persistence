@@ -558,6 +558,15 @@ classes:
     slot_usage:
       name:
         required: true
+  UmlBases:
+    title: UML bases
+    description: >-
+      What a converted class builds on (PD-6): its base class, which is the domain parent or the one
+      toolkit class that is no mixin, and its mixins by name, in the order the converter gives them.
+    class_uri: rp:UmlBases
+    slots:
+      - base_class
+      - mixin_names
   UmlSettings:
     title: UML settings
     description: >-
@@ -2173,6 +2182,17 @@ slots:
     title: CURIE
     description: The prefixed name written to the output, in the metamodel's prefix name when it names the namespace.
     slot_uri: rp:nameCurie
+  base_class:
+    title: Base class
+    description: The name of the class a converted class derives from, when it has one.
+    slot_uri: rp:baseClass
+    range: string
+  mixin_names:
+    title: Mixin names
+    description: The names of the mixins of a converted class, in order, each once.
+    slot_uri: rp:mixinNames
+    range: string
+    multivalued: true
   uml_class:
     title: UML class
     description: The class or enumeration of the UML model that an element was read from.

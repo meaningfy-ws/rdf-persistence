@@ -78,6 +78,9 @@ class Usage:
 
     ``identity`` is the slot's name, explicit ``slot_uri`` and title; ``written`` is the UML name it was
     written as, with the IRI it expands to (the one a toolkit slot is found by).
+
+    It stays hand-written (DEC-4): it holds ``linkml_runtime`` ``SlotDefinition`` objects, which a generated
+    model cannot type, and its ``order`` is a tuple sort key, which a generated model does not sort as.
     """
 
     __slots__ = ("holder", "identity", "order", "shape", "written")

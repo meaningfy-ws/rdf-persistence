@@ -1,12 +1,14 @@
 """Attribute slots (R-5, R-6, PD-7, PD-8): the usages a class's attributes give, in position order."""
 
+from collections.abc import Mapping
+
 from rdf_persistence_generation.generated.rp_generation import ReportKind, UmlAttribute, UmlElement
 from rdf_persistence_generation.uml.context import Context
 from rdf_persistence_generation.uml.definitions import description_of
 from rdf_persistence_generation.uml.multiplicity import attribute_bounds
 from rdf_persistence_generation.uml.naming import local_of
 from rdf_persistence_generation.uml.shapes import FROM_ATTRIBUTE, Usage, shape_of, slot_identity
-from rdf_persistence_generation.uml.xsd_types import _typed
+from rdf_persistence_generation.uml.xsd_types import attribute_range
 
 
 def _note_stereotype(ctx: Context, element: str, attribute: UmlAttribute) -> None:
@@ -18,11 +20,16 @@ def _note_stereotype(ctx: Context, element: str, attribute: UmlAttribute) -> Non
         )
 
 
-def _attribute_usage(ctx: Context, holder: UmlElement, attribute: UmlAttribute) -> Usage | None:
+def _attribute_usage(
+    ctx: Context,
+    holder: UmlElement,
+    attribute: UmlAttribute,
+    enumerations: Mapping[str, UmlElement],
+) -> Usage | None:
     element = f"{holder.label}.{local_of(attribute.name)}"
     name = ctx.resolve(attribute.name, element)
     identities = slot_identity(ctx, name, element) if name is not None else None
-    typed = _typed(ctx, holder, attribute)
+    typed = attribute_range(ctx, holder, attribute, enumerations)
     bounds = attribute_bounds(ctx, element, attribute)
     _note_stereotype(ctx, element, attribute)
     if identities is None or typed is None or bounds is None:
@@ -40,8 +47,10 @@ def _in_position_order(holder: UmlElement) -> list[UmlAttribute]:
     )
 
 
-def attribute_usages(ctx: Context, holder: UmlElement) -> list[Usage]:
-    """The slots of a class's attributes, in position order."""
+def attribute_usages(
+    ctx: Context, holder: UmlElement, enumerations: Mapping[str, UmlElement]
+) -> list[Usage]:
+    """The slots of a class's attributes, in position order; ``enumerations`` are the generated ones by label."""
     ordered = _in_position_order(holder)
-    usages = (_attribute_usage(ctx, holder, attribute) for attribute in ordered)
+    usages = (_attribute_usage(ctx, holder, attribute, enumerations) for attribute in ordered)
     return [usage for usage in usages if usage is not None]

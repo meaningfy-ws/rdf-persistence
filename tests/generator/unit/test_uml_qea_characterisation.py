@@ -24,12 +24,15 @@ SUBTREE = "Lib"
 
 
 def build_nested(path: Path) -> Path:
-    """``Lib`` with ``Lib/a`` and ``Lib/a/b``, and a package ``x`` outside whose class a link reaches."""
+    """``Lib`` with ``Lib/a``, ``Lib/a/b`` and ``Lib/c/b``, and a package ``x`` outside whose class a link reaches."""
     builder = QeaBuilder(path)
     lib = builder.package(SUBTREE, note="The subtree.")
     a = builder.package("a", parent=lib, note="The a package.")
     b = builder.package("b", parent=a)
+    c = builder.package("c", parent=lib, note="The c package.")
+    other_b = builder.package("b", parent=c, note="A second package named b.")
     outside = builder.package("x")
+    builder.cls(other_b, "lib:Sleeve", note="A sleeve, in Lib/c/b.")
     book = builder.cls(lib, "lib:Book", stereotype="root", note="A book.")
     builder.attribute(book, "title", "xsd:string", lower="1", upper="1", note="The title.")
     chapter = builder.cls(a, "lib:Chapter", note="A chapter.")

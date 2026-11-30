@@ -222,6 +222,29 @@ parents(ctx, model)`, then `ctx.drawn_parents = drawn`. The order is the order o
   (`slots.py` imports the private `xsd_types._typed`) goes to 2.4, which edits `xsd_types.py`.
   W5 (`convert.py`'s module docstring names the old homes) goes to 2.1, which edits `convert.py`.
   W4 and S9 were wrong statements in this file, fixed by the lead (`lead-fixed`).
+- <a id="d-8"></a>**D-8** The error-matrix fallback of PD-5 applied in task 2.2.
+  `aggregates._accepted` calling `connectors.is_association_class` (field *or* `sub_type == "Class"`)
+  removed a `[boundary_owned]` problem from S2's `association_class` golden, which is a behaviour
+  change. PD-5 had assumed `links.py`'s refusal would mask it, but the composition check runs on
+  its own. So `_accepted` keeps its own association-class test (the field only), and
+  `links._refusal` alone uses `is_association_class`. The direction rule still gets one owner:
+  for an association, `_accepted`'s direction clause equals `wrong_direction(link) is None`, so it
+  calls `connectors.wrong_direction` (`lead-fixed`, three lines). That closes
+  `session-and-converter-structure` D-17's floor: the direction rule is no longer written in two
+  homes.
+- <a id="d-9"></a>**D-9** Task 2.4 dropped `convert.py` to Xenon rank B. Under D-5's rule it gains
+  the helpers `_enumerations` (PD-7's enumerations by label) and `_module_notes` (the first note by
+  `below`), which `_usages` and `_assemble` call. `_write_module` takes the notes index as a sixth
+  parameter, under one `# noqa: PLR0913` that gives the reason. Every PD-7 row is in and none was
+  dropped. Task 2.3's `make generate` renumbers `shapes.ttl`'s canonical blank nodes around the
+  new `UmlBases` shape. That is the generated model change RISK-4 accepts, not a separate
+  change.
+- <a id="d-10"></a>**D-10** Stage 2's review (L2+L3) found no Critical. Under the floor: W1 (the
+  docstring of `aggregates._ends` names the removed `links._wrong_direction`), S1 (the comment on
+  `qea`'s diagram rows says "two placers" where three readers use them), S2 (the `modules.py`
+  docstring still says "where a package sits"). These three are docstring-only and go to stage 3's
+  close (3.3) as light chores. S3 (`wrong_direction`'s non-association branch has no row) is
+  rejected: every connector golden reaches that branch through `links._refusal`.
 
 ## Open Questions
 

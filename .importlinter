@@ -171,6 +171,7 @@ type = forbidden
 source_modules =
     rdf_persistence_generation.uml.aggregates
     rdf_persistence_generation.uml.classes
+    rdf_persistence_generation.uml.connectors
     rdf_persistence_generation.uml.context
     rdf_persistence_generation.uml.conventions
     rdf_persistence_generation.uml.convert
@@ -183,6 +184,7 @@ source_modules =
     rdf_persistence_generation.uml.modules
     rdf_persistence_generation.uml.multiplicity
     rdf_persistence_generation.uml.naming
+    rdf_persistence_generation.uml.packages
     rdf_persistence_generation.uml.roles
     rdf_persistence_generation.uml.shapes
     rdf_persistence_generation.uml.shared_slots

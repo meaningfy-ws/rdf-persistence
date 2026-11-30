@@ -30,6 +30,9 @@
          "@container": "@set",
          "@id": "mmdAttributes"
       },
+      "base_class": {
+         "@id": "baseClass"
+      },
       "below": {
          "@container": "@set",
          "@id": "umlBelow"
@@ -379,6 +382,10 @@
       },
       "migrations": {
          "@id": "migrationsFolder"
+      },
+      "mixin_names": {
+         "@container": "@set",
+         "@id": "mixinNames"
       },
       "mixins": {
          "@type": "@id",
@@ -995,6 +1002,9 @@
       },
       "UmlAttribute": {
          "@id": "UmlAttribute"
+      },
+      "UmlBases": {
+         "@id": "UmlBases"
       },
       "UmlBoundary": {
          "@id": "UmlBoundary"

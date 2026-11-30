@@ -30,9 +30,12 @@ class Layout:
         self.elements = elements
         self.edges = edges
         self.names = names
+        self._members: dict[ModulePath, list[UmlElement]] = {}
+        for each in elements:
+            self._members.setdefault(path_of(each), []).append(each)
 
     def members(self, path: ModulePath) -> list[UmlElement]:
-        return [each for each in self.elements if path_of(each) == path]
+        return list(self._members.get(path, []))
 
     def refers_to(self, path: ModulePath) -> set[str]:
         """The modules the module at ``path`` imports."""
@@ -45,8 +48,11 @@ def _references(
     """For each package path, the package paths its classes refer to (``is_a``, slot ranges)."""
     by_label = {element.label: element for element in elements}
     edges: dict[ModulePath, set[ModulePath]] = {path_of(element): set() for element in elements}
+    by_id: dict[int, UmlElement] = {}
+    for element in elements:
+        by_id.setdefault(element.uml_class.object_id, element)
     for child_id, parent in parent_of.items():
-        child = next(each for each in elements if each.uml_class.object_id == child_id)
+        child = by_id[child_id]
         edges[path_of(child)].add(path_of(by_label[parent]))
     for usage in usages:
         target = by_label.get(usage.shape.range)

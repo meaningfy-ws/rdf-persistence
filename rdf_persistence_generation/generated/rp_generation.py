@@ -782,6 +782,12 @@ class UmlName(ConfiguredBaseModel):
     curie: _Optional[str] = _Field(default=None, title="CURIE", description="The prefixed name written to the output, in the metamodel\u0027s prefix name when it names the namespace.")
 
 
+class UmlBases(ConfiguredBaseModel):
+    "What a converted class builds on (PD-6): its base class, which is the domain parent or the one toolkit class that is no mixin, and its mixins by name, in the order the converter gives them."
+    base_class: _Optional[str] = _Field(default=None, title="Base class", description="The name of the class a converted class derives from, when it has one.")
+    mixin_names: _Optional[list[str]] = _Field(default=None, title="Mixin names", description="The names of the mixins of a converted class, in order, each once.")
+
+
 class UmlSettings(ConfiguredBaseModel):
     "What one run of the UML converter is told: the keys of the prefixes file and the command line values the conversion depends on."
     schema_base: str = _Field(default=..., title="Schema base", description="The IRI a module\u0027s id is made from, followed by the module name.")
@@ -1085,6 +1091,7 @@ UmlStatechart.model_rebuild()
 UmlRunValue.model_rebuild()
 UmlPrefix.model_rebuild()
 UmlName.model_rebuild()
+UmlBases.model_rebuild()
 UmlSettings.model_rebuild()
 UmlElement.model_rebuild()
 UmlPackagePath.model_rebuild()

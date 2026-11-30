@@ -46,6 +46,7 @@ from rdf_persistence_generation.uml.ea_terms import (
     ENUMERATION_TYPE,
     STATECHART_TYPE,
 )
+from rdf_persistence_generation.uml.packages import chain, is_converted, is_within
 
 # The tables and the columns read from them (PD-3, with `t_connector.Direction` from D-14).
 TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
@@ -241,26 +242,12 @@ def _no_rule(element: str, what: str) -> CheckProblem:
     )
 
 
-def _is_within(path: str, base: str) -> bool:
-    """Whether ``path`` is ``base``, below it, or (``base`` being a tail of a path) below its tail."""
-    return f"/{base}/" in f"/{path}/"
-
-
 def _package_paths(rows: Sequence[sqlite3.Row]) -> dict[int, str]:
     names = {row["Package_ID"]: row["Name"] or "" for row in rows}
     parents = {row["Package_ID"]: row["Parent_ID"] for row in rows}
-
-    def path_of(package_id: int) -> str:
-        parts: list[str] = []
-        seen: set[int] = set()
-        current = package_id
-        while current in names and current not in seen:
-            seen.add(current)
-            parts.append(names[current])
-            current = parents[current]
-        return PATH_SEPARATOR.join(reversed(parts))
-
-    return {package_id: path_of(package_id) for package_id in names}
+    return {
+        package_id: PATH_SEPARATOR.join(chain(package_id, parents, names)) for package_id in names
+    }
 
 
 def _resolve_package(paths: Mapping[int, str], wanted: str) -> int:
@@ -381,11 +368,14 @@ class _Reading:
         self.package_rows = [
             row
             for row in package_rows
-            if self._is_converted(self.paths[row["Package_ID"]], root, excluded)
+            if is_converted(self.paths[row["Package_ID"]], root, excluded)
         ]
         self.package_ids = {row["Package_ID"] for row in self.package_rows}
         self._load_objects(self._select("t_object"))
         self.connector_rows = self._select("t_connector")  # read once, for the three readers
+        self.diagram_object_rows = self._select(
+            "t_diagramobjects"
+        )  # read once, for the two placers
 
     def _check_excluded(
         self, excluded: tuple[str, ...], root: str, package_rows: Sequence[sqlite3.Row]
@@ -394,11 +384,11 @@ class _Reading:
         subtree = [
             self.paths[row["Package_ID"]]
             for row in package_rows
-            if self._is_converted(self.paths[row["Package_ID"]], root, ())
+            if is_converted(self.paths[row["Package_ID"]], root, ())
         ]
         root_name = root.rsplit(PATH_SEPARATOR, 1)[-1]
         for base in excluded:
-            if not any(_is_within(path, base) for path in subtree):
+            if not any(is_within(path, base) for path in subtree):
                 raise QeaUsageError(f"no package {base} under {root_name}")
 
     def _load_objects(self, objects: list[sqlite3.Row]) -> None:
@@ -409,6 +399,7 @@ class _Reading:
         self.class_rows = _of_types(in_subtree, CONVERTED_TYPES)
         self.unexpected_rows = _unexpected(in_subtree)
         self.object_instance_rows = _of_types(in_subtree, (OBJECT_TYPE,))
+        self.object_instance_ids = {row["Object_ID"] for row in self.object_instance_rows}
         self.state_rows = _of_types(in_subtree, STATE_TYPES)
         self.state_ids = {row["Object_ID"] for row in self.state_rows}
         self.class_ids = {row["Object_ID"] for row in self.class_rows}
@@ -418,11 +409,6 @@ class _Reading:
     def _select(self, table: str) -> list[sqlite3.Row]:
         columns = ", ".join(TABLE_COLUMNS[table])
         return list(self.connection.execute(f"select {columns} from {table} order by rowid"))
-
-    @staticmethod
-    def _is_converted(path: str, root: str, excluded: tuple[str, ...]) -> bool:
-        below_root = path == root or path.startswith(f"{root}{PATH_SEPARATOR}")
-        return below_root and not any(_is_within(path, base) for base in excluded)
 
     def read(self) -> UmlModel | list[CheckProblem]:
         for row in self.unexpected_rows:
@@ -624,7 +610,7 @@ class _Reading:
         target = ends[0] if ends[1] == obj else ends[1]
         if self.object_types.get(target) not in CONVERTED_TYPES:
             return False
-        if obj in {each["Object_ID"] for each in self.object_instance_rows}:
+        if obj in self.object_instance_ids:
             self.realised[obj].add(target)
         return True
 
@@ -699,7 +685,7 @@ class _Reading:
         shows it, with the first such diagram.
         """
         diagrams: dict[int, int] = {}
-        for row in self._select("t_diagramobjects"):
+        for row in self.diagram_object_rows:
             diagrams[row["Object_ID"]] = min(
                 diagrams.get(row["Object_ID"], row["Diagram_ID"]), row["Diagram_ID"]
             )
@@ -717,7 +703,7 @@ class _Reading:
     def _placed(self) -> defaultdict[int, set[int]]:
         """The objects each diagram shows, by diagram id, drawing furniture aside."""
         placed: defaultdict[int, set[int]] = defaultdict(set)
-        for row in self._select("t_diagramobjects"):
+        for row in self.diagram_object_rows:
             if self.object_types.get(row["Object_ID"]) not in FURNITURE_TYPES:
                 placed[row["Diagram_ID"]].add(row["Object_ID"])
         return placed
@@ -878,7 +864,7 @@ class _StateMachines:
     def _placed(self) -> dict[int, set[int]]:
         """The converted state objects each diagram shows: diagram id -> object ids."""
         placed: dict[int, set[int]] = defaultdict(set)
-        for row in self.reading._select("t_diagramobjects"):
+        for row in self.reading.diagram_object_rows:
             if row["Object_ID"] in self.reading.state_ids:
                 placed[row["Diagram_ID"]].add(row["Object_ID"])
         return placed

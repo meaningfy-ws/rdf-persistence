@@ -317,15 +317,19 @@ def shared_slots() -> UmlModel:
 
 def toolkit_slots() -> UmlModel:
     """(10) A toolkit slot IRI on an attribute, a collection's has_part role, a lone self role, a narrowed parent."""
-    shelf, book, resource, collection, chapter = 120, 121, 122, 123, 124
+    shelf, book, resource, collection, chapter, folder = 120, 121, 122, 123, 124, 125
     return model(
         klass(shelf, "lib:Shelf", stereotype="root"),
         klass(
             book,
             "lib:Book",
             stereotype="root",
-            attributes=(attribute(1, book, "dct:title", lower="0", upper="1"),),
+            attributes=(
+                attribute(1, book, "dct:title", lower="0", upper="1"),
+                attribute(2, book, "dct:description", lower="0", upper="1"),
+            ),
         ),
+        klass(folder, "lib:Folder", stereotype="root"),
         klass(resource, "lib:Resource", abstract=True),
         klass(collection, "lib:Collection", abstract=True),
         klass(chapter, "lib:Chapter", stereotype="root"),
@@ -335,8 +339,12 @@ def toolkit_slots() -> UmlModel:
             generalisation(3, shelf, collection),
             generalisation(4, book, resource),
             link(5, chapter, chapter, target_role="dct:hasPart", target_card="0..*"),
+            link(6, folder, folder, target_role="dct:hasPart", target_card="0..*"),
         ),
-        tags=(tag(collection, "rp_mixins", "ReferenceCollection"),),
+        tags=(
+            tag(collection, "rp_mixins", "ReferenceCollection"),
+            tag(folder, "rp_mixins", "ReferenceCollection"),
+        ),
     )
 
 

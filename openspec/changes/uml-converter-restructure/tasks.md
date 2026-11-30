@@ -49,33 +49,33 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
 
 ## 2. Stage 2: one owner per rule, `UmlBases`, indexes (one PR)
 
-- [ ] 2.0 Stronger characterisation (`design.md#d-7`), on the stage-2 branch from the merged
+- [x] 2.0 Stronger characterisation (`design.md#d-7`), on the stage-2 branch from the merged
   `develop`, before 2.1, committed alone. W3: `reader_excluded` gains a second package named `b`
   elsewhere in the tree (e.g. `Lib/c/b`) so the readings with `("a/b",)` and `("b",)` differ. W2:
   `toolkit_slots` gains a lone self role on a collection (a class with the reference-collection
   mixin) and an attribute on a real toolkit slot IRI. Golden refreshed on unchanged code only.
-- [ ] 2.1 `uml/packages.py` (`design.md#pd-5`, S3), after 2.0. Files: `packages.py` (new), `qea.py`, `modules.py`,
+- [x] 2.1 `uml/packages.py` (`design.md#pd-5`, S3), after 2.0. Files: `packages.py` (new), `qea.py`, `modules.py`,
   `convert.py` (and its module docstring, which still names `slots` and `modules` for the passes
   now in `shapes`, `shared_slots`, `toolkit_slots`, `layout`: `design.md#d-7` W5), `.importlinter`,
   `test_uml_passes_pure.py` (`PASS_MODULES`),
   `tests/generator/unit/test_uml_packages.py` (first, red). Acceptance: S1, S2, S3, S5 green;
   `is_within` defined once under `uml/`.
-- [ ] 2.2 `uml/connectors.py` (`design.md#pd-5`, S3), beside 2.1 (shared files: the two purity
+- [x] 2.2 `uml/connectors.py` (`design.md#pd-5`, S3), beside 2.1 (shared files: the two purity
   lists only; the lead merges 2.1 first). Files: `connectors.py` (new), `links.py`,
   `aggregates.py`, `classes.py` (`_admit`'s docstring), `.importlinter`, `test_uml_passes_pure.py`,
   `tests/generator/unit/test_uml_connectors.py` (first, red). Acceptance: S2's `association_class`
   golden unchanged, or `design.md#error-matrix`'s fallback applied and reported.
-- [ ] 2.3 `UmlBases` (`design.md#pd-6`, S6), after 2.2. Files:
+- [x] 2.3 `UmlBases` (`design.md#pd-6`, S6), after 2.2. Files:
   `rdf_persistence_generation/model/rp_generation.yaml`, its generated files (by `make
   generate`), `mixins.py`, `classes.py`, `shapes.py` (`Usage`'s docstring),
   `tests/generator/unit/test_uml_toolkit.py` (S6 first, red). Acceptance: S2, S6 green; the
   generated diff holds `UmlBases` and its two slots only (`design.md#risk-4`).
-- [ ] 2.4 Indexes (`design.md#pd-7`), after 2.1 and 2.2. Files: `aggregates.py`, `convert.py`,
+- [x] 2.4 Indexes (`design.md#pd-7`), after 2.1 and 2.2. Files: `aggregates.py`, `convert.py`,
   `layout.py`, `slots.py`, `xsd_types.py`, `qea.py`. First: S1, S2, `test_uml_aggregates*.py`
   green on the code before. Acceptance: the same green after; each index of PD-7's table built
   once per pass. Also (`design.md#d-7` W1): `xsd_types._typed`, whose only caller is `slots.py`,
   becomes public (`attribute_range`), since 2.4 changes its signature anyway.
-- [ ] 2.5 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`),
+- [x] 2.5 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`),
   review set, PR.
 
 ## 3. Stage 3: passes return values (one PR)
@@ -88,14 +88,14 @@ under `**/generated/**` stops the task. The lead brings each commit onto the sta
   `classes.py`, `toolkit_slots.py`, `convert.py`, `mixins.py` if it reads a renamed name; remove
   3.1's mark. Acceptance: S1, S2, S7, `test_uml_pass_signatures.py` and every `test_uml_*.py`
   green.
-- [ ] 3.3 Stage close (lead): `make check-all`, `make check-generated` (`design.md#error-matrix`),
+- [ ] 3.3 Stage close (lead): the docstring chores of `design.md#d-10` (W1, S1, S2); `make check-all`, `make check-generated` (`design.md#error-matrix`),
   end-of-epic review set, PR; comment on #343 what each stage delivered and close it when the PR
   merges (R-0012).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 2.0 · [ ] 2.1 ∥ 2.2 ·
-  [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 2.0 · [x] 2.1 ∥ 2.2 ·
+  [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3
 
 ## Verification
 
