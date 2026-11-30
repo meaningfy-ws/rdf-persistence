@@ -52,6 +52,7 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     ProblemKind,
     ReferrerPage,
     TenantCreate,
+    TransitionRequest,
     WriteBatch,
     WriteBatchResult,
     WriteOperation,
@@ -666,6 +667,24 @@ class AggregateOpenApi:
             request=_body(self._schema, documents=True),
         )
 
+    def transition(self) -> RouteDocs:
+        """``POST …/{aggregate_id}/transitions``: move the aggregate along its workflow."""
+        moved = _success(_document_media(self._schema), versioned=True)
+        kinds = (
+            *_WRITES,
+            problems.NOT_ACCEPTABLE,
+            *_BODY,
+            problems.PRECONDITION_REQUIRED,
+        )
+        return route_options(
+            f"Move a {self._cls.name} along its workflow",
+            self._tag,
+            (HTTPStatus.OK, moved),
+            kinds,
+            parameters=[EXPECTED_VERSION],
+            request=_body(_ref(TransitionRequest.__name__)),
+        )
+
     def remove(self) -> RouteDocs:
         deleted = (HTTPStatus.NO_CONTENT, _success(description="Deleted"))
         kinds = [*_WRITES]
@@ -703,11 +722,20 @@ def component_roots(kit: ServiceKit) -> list[str]:
     ]
     refusing = [InUseProblem.__name__] if refusing_classes(kit.view) else []
     collecting = [MemberPage.__name__] if collection_classes(kit.view) else []
+    moving = (
+        [TransitionRequest.__name__]
+        if any(
+            kit.workflows.for_class(cls.name) is not None
+            for cls in kit.documents.aggregates.values()
+        )
+        else []
+    )
     return [
         *(cls.name for cls in classes),
         *TOOLKIT_BODIES,
         *refusing,
         *collecting,
+        *moving,
         ReferrerPage.__name__,
     ]
 

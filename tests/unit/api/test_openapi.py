@@ -88,6 +88,11 @@ ROUTES = [
     *aggregate_routes("authors"),
     *aggregate_routes("book-collections", collects=True),
     *aggregate_routes("books"),
+    (
+        f"{TENANT}/books/{{aggregate_id}}/transitions",
+        "post",
+        REPLACE,
+    ),  # the one class under a workflow
     *aggregate_routes("displays"),
     *aggregate_routes("loans"),
     *aggregate_routes("magazines"),
@@ -428,6 +433,22 @@ def test_the_contract_shows_the_referrers_route_of_every_aggregate_class(
     assert params == {"limit", "offset"}, "only the paging"
     page = schema_of(op["responses"]["200"]["content"][JSON])
     assert page == {"$ref": f"{COMPONENT}ReferrerPage"}, "the answer is a referrer page"
+
+
+def test_the_move_operation_takes_a_transition_request_and_answers_the_book(document) -> None:  # T3
+    op = operation(document, f"{TENANT}/books/{{aggregate_id}}/transitions", "post")
+    assert op["summary"] == "Move a Book along its workflow", "the summary names the class"
+    assert list(op["requestBody"]["content"]) == [JSON], "the body is JSON only"
+    assert schema_of(op["requestBody"]["content"][JSON]) == {
+        "$ref": f"{COMPONENT}TransitionRequest"
+    }, "the body is a transition request"
+    assert set(op["responses"]["200"]["content"]) == set(REPRESENTATIONS), (
+        "the answer is the document, in every representation a read gives"
+    )
+    assert [p["required"] for p in op["parameters"] if p["name"] == "If-Match"] == [True], (
+        "a move requires its expected version"
+    )
+    assert "TransitionRequest" in document["components"]["schemas"], "the body is a component"
 
 
 @pytest.mark.parametrize(
@@ -777,7 +798,9 @@ def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
     found = [
         path
         for path, methods in document["paths"].items()
-        if method in methods and methods[method].get("tags") == [tag]
+        if method in methods
+        and methods[method].get("tags") == [tag]
+        and not path.endswith("/transitions")  # a move is no generic write
     ]
     assert len(found) == 1, f"{tag} has one {method} operation, found {found}"
     return found[0], method

@@ -373,3 +373,21 @@ seed. The lead follows P-0049 and runs no `make test-seed` (P-0022: the seed onl
 `_require_stored(collaboration.session, iri)`; on `develop` the referrers route opens a separate
 `kit.session` for it. Either answers the same; the move uses the collaboration's own session
 (`Collaboration.session`) so the check and the move share one session.
+
+### D-10
+
+**`ToyService`'s CRITICAL impact.** GitNexus rates `ToyService` (`tests/toy_service.py`) CRITICAL
+upstream: 115 test call sites. Task 1.5 adds only the keyword `signing_key`, defaulting to
+`shared_key()`, the key every caller gets today (design.md *Context*), so no call site changes
+behaviour; `make check-all` runs all of them. The lead proceeds and shows this to the owner at the
+end (AGENTS.md: a HIGH or CRITICAL impact goes to the developer).
+
+### D-11
+
+**The move's OpenAPI answer lists every representation the route serves.** D-3 says the 200
+answer is "JSON and JSON-LD"; the route negotiates `Accept` as `replace` does
+(`accepted_media_type`), so `AggregateOpenApi.transition()` documents the same representations as
+`replace()` rather than fewer than it serves. The registration lives in a helper,
+`add_workflow_routes`, which `add_aggregate_routes` calls before the service-written return (it
+went over the complexity limit otherwise); task 1.3 adds the `GET` there. `TransitionRequest` is a
+component of a service only when one of its classes follows a workflow.
