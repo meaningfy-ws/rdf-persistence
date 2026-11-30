@@ -4,13 +4,17 @@ Pass ``signer.transport`` as the ``transport`` of a ``JwksTokenVerifier``; no ne
 """
 
 import functools
+import os
+import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
 from http import HTTPStatus
-from typing import Any, Final
+from pathlib import Path
+from typing import Any, Final, cast
 
 import httpx
 import jwt
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
 
 from rdf_persistence.access.adapters.generated.rp_access_adapters import (
@@ -65,6 +69,61 @@ def shared_key() -> rsa.RSAPrivateKey:
     key = new_key()
     assert isinstance(key, rsa.RSAPrivateKey)  # RS256 gives RSA
     return key
+
+
+def _fits(key: object, algorithm: str) -> bool:
+    """Whether ``key`` is of the kind ``new_key(algorithm)`` makes."""
+    if algorithm in EC_CURVES:
+        return isinstance(key, ec.EllipticCurvePrivateKey) and key.curve.name == (
+            EC_CURVES[algorithm]().name
+        )
+    if algorithm == EDDSA:
+        return isinstance(key, ed25519.Ed25519PrivateKey)
+    return isinstance(key, rsa.RSAPrivateKey)
+
+
+def _load_key(path: Path, algorithm: str) -> SigningKey:
+    try:
+        key = serialization.load_pem_private_key(path.read_bytes(), password=None)
+    except (ValueError, TypeError) as error:
+        raise ValueError(f"{path} holds no unencrypted PEM private key") from error
+    if not _fits(key, algorithm):
+        raise ValueError(f"the key in {path} does not fit the algorithm {algorithm!r}")
+    return cast(SigningKey, key)
+
+
+def file_key(path: str | os.PathLike[str], algorithm: str = RS256) -> SigningKey:
+    """The signing key kept in the PEM file at ``path``; a fresh one that fits ``algorithm`` is
+    stored there first when the file is absent.
+
+    The file is an unencrypted PKCS#8 PEM, created once (mode 0600) and never rewritten, so two
+    processes, or two callers racing, answer the same key. A file with no such key, or one that does
+    not fit ``algorithm``, raises ``ValueError`` and is left unchanged; a missing folder raises
+    ``FileNotFoundError``.
+
+    For tests and toy servers only: the file holds a private key in clear; keep it out of version
+    control.
+    """
+    path = Path(path)
+    while True:
+        if path.exists():
+            return _load_key(path, algorithm)
+        key = new_key(algorithm)
+        pem = key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+        descriptor, temporary = tempfile.mkstemp(dir=path.parent)  # mode 0600
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(pem)
+            os.link(temporary, path)  # atomic: the file appears whole, or not at all
+        except FileExistsError:
+            continue  # another caller won the race: load its key
+        finally:
+            os.unlink(temporary)
+        return key
 
 
 class TokenSigner:
