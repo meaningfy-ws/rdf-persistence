@@ -11,16 +11,16 @@ Every code task: the failing test first, in the tier named; narrow checks `uv ru
 Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.5 (disjoint files). Wave B: 1.4 (after 1.1, 1.3, 1.5: the map).
 Wave C: 1.6.
 
-- [ ] 1.1 `check-map` (tooling; [D-1](design.md#d-1), DEC-1). Files: `tests/audit/refresh_map.py`,
+- [x] 1.1 `check-map` (tooling; [D-1](design.md#d-1), DEC-1). Files: `tests/audit/refresh_map.py`,
   `Makefile` (`check-map` with `--allow-unmapped`, `check-all`),
   `tests/unit/tooling/test_refresh_map.py`. Test first: T1, T2. Accept: they pass; the existing
   tests of the file pass unchanged; `--check` opens the map read-only.
-- [ ] 1.2 The spec-link check and `make fix-spec-links` (docs tooling; [D-4](design.md#d-4),
+- [x] 1.2 The spec-link check and `make fix-spec-links` (docs tooling; [D-4](design.md#d-4),
   [D-5](design.md#d-5), DEC-4). Files: `docs/tools/check_docs.py`,
   `tests/unit/tooling/test_check_docs.py`. Test first: T3, T4. Accept: they pass; standard library
   only; `python3 -I docs/tools/check_docs.py --fix-spec-links` on the branch changes nothing (no
   spec link today). The Makefile target is 1.6's (1.1 holds the Makefile in wave A).
-- [ ] 1.3 The value-mapping tests (unit; [design.md#tests](design.md#tests), DEC-5). File:
+- [x] 1.3 The value-mapping tests (unit; [design.md#tests](design.md#tests), DEC-5). File:
   `tests/unit/persistence/test_mapper_values.py`. Test first: T5 to T8 (they pass at once: the
   code already behaves; a red one goes to the lead, never a production change). Accept: the
   builder lists the ids T8 removed and added, for 1.4.
@@ -29,7 +29,7 @@ Wave C: 1.6.
   (`inputs/qa.md`); a scenario left with no row gets the replacing test, or goes to the lead; fix
   the 2 rows naming an unknown scenario; rows for T8's, T10's and 1.1's and 1.2's new tests by the
   rule of [D-2](design.md#d-2). Accept: `make check-map` (allowing unmapped) exits 0.
-- [ ] 1.5 The read state (services; [D-6](design.md#d-6), DEC-6). Files:
+- [x] 1.5 The read state (services; [D-6](design.md#d-6), DEC-6). Files:
   `rdf_persistence/persistence/services/mapper.py`,
   `tests/unit/persistence/test_mapper_read_walk.py` (new). Test first: T10, green on the
   unchanged code; then remove the two `noqa` comments: `make lint` fails (PLR0913); then D-6.

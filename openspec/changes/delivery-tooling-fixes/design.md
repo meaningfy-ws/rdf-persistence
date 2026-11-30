@@ -238,3 +238,20 @@ same lane).
 | T8 | same | S4: one parametrized table per rule |
 | T9 | `make check-map`, `make refresh-map` on `develop`'s rebased head | exit 0; no row changed (#560 done) |
 | T10 | `tests/unit/persistence/test_mapper_read_walk.py` (new) | before D-6: `from_graph` of the toy book with chapters, a `lang_string` title, an enum and tracking slots equals a recorded model, and a cycle of owned parts raises; green before and after |
+
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), shown to the owner at the end.
+
+- **D-7. Stage 1 builders run in parallel in one worktree.** Wave A (1.1, 1.2, 1.3, 1.5) touches
+  disjoint files; the builders share `.worktrees/delivery-tooling-fixes` and run their narrow
+  checks (the test files they edit, `make lint`) and `make check-quality`, not `make
+  test-changed`; so no `make test-seed` (P-0022). `make check-all` at Challenge runs every test
+  once. Task 1.5 also runs the unchanged `tests/unit/persistence/test_mapper*.py` files by name,
+  its acceptance proof (RISK-3).
+- **D-8. GitNexus rates `Mapper._read` CRITICAL** (2 direct callers, 35 flows: every aggregate
+  read). This is RISK-3, already accepted with DEC-6 and its mitigation (T10 first, the mapper
+  tests unchanged); the stage runs with `risk=recorded`, and the review pass names `mapper.py` as
+  its focus. Not re-asked.
+- **D-9. No Serena project switch.** The lead does not activate the worktree in Serena from this
+  session; builders read and edit with Read, Edit and Grep on absolute worktree paths.
