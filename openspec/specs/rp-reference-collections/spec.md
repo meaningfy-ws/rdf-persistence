@@ -73,7 +73,13 @@ author of a rule that something hidden matches it. A refusal because a member ch
 MAY name no member. A cascade SHALL delete only stored aggregates of the collection's member
 class, and SHALL refuse the tenant root. A cascade of a nesting collection SHALL refuse, with
 `StoredDataInvalid` naming the collection and deleting nothing, when a nested collection it would
-delete has another member class than the collection's, as a deep read of it does.
+delete has another member class than the collection's, as a deep read of it does. The cascade
+SHALL rely on the version of each nested collection whose member class it checked: a nested
+collection changed after that check SHALL make the cascade a `Conflict` naming it, and nothing
+SHALL be deleted. A cascade SHALL refuse, with `BadQuery` naming
+the class and deleting nothing, when a member it would delete is of a class the service writes
+(`rp_writes: service`, or a stored file), whoever calls it; it SHALL check this only after its
+limit of roots and the caller's right to delete every member.
 
 #### Scenario: a plain delete
 - **GIVEN** a collection with two books
@@ -89,6 +95,16 @@ delete has another member class than the collection's, as a deep read of it does
 - **GIVEN** a nesting collection L1 of `Book` holding a nested collection L2 of the same class whose member class is `Author`, stored past the write guard
 - **WHEN** a caller deletes L1 with cascade
 - **THEN** `StoredDataInvalid` names L1, and L1 and L2 remain
+
+#### Scenario: a nested collection's member class changes during a cascade
+- **GIVEN** a nesting collection L1 of `Book` holding a nested collection L2 of `Book`
+- **WHEN** a caller deletes L1 with cascade, and another writer changes L2's member class to `Author` after the cascade checked it and before it is applied
+- **THEN** the cascade is refused with a `Conflict` naming L2, and L1 and L2 remain
+
+#### Scenario: a cascade over a member the service writes, called from code
+- **GIVEN** a collection naming an author, whose class the service writes, and a caller who may delete both
+- **WHEN** the application's own code deletes the collection with cascade
+- **THEN** it is refused with `BadQuery` naming the author's class, and nothing is deleted
 
 ### Requirement: A collaboration lists the collections a resource belongs to
 
@@ -133,7 +149,9 @@ would otherwise store a cycle SHALL be refused with a conflict. A collection the
 removed earlier SHALL NOT be on any way back. The member class of a collection that a nesting
 collection of its class holds SHALL NOT change; a save that changes it and loses a race to a save
 that makes a nesting collection of its class hold it SHALL be refused with a `Conflict` that names
-no holder, and nothing SHALL be stored. A nesting collection the same transaction replaces or
+no holder, and nothing SHALL be stored. A save that makes a nesting collection hold a collection
+whose member class another writer changes after the save read it SHALL be refused with a
+`Conflict` naming that collection, and nothing SHALL be stored. A nesting collection the same transaction replaces or
 removes SHALL count as the transaction leaves it. `members(deep=True)` SHALL list the items of the whole tree, without the
 nested collections themselves. (The issue's `transitive=True` is written `deep=True`: the existing
 flag is kept so that no caller breaks.) A collection whose member class is itself a collection
@@ -189,6 +207,16 @@ class SHALL NOT set `nests`. A collection without `nests` SHALL behave as before
 - **GIVEN** a collection S of `Book` that no nesting collection holds, and two saves read before either commits: one changing S's member class to `Author`, one making nesting collection P of `Book` hold S
 - **WHEN** the save of P commits first and then the save of S
 - **THEN** the save of S is refused with a `Conflict` that does not name P, and S keeps member class `Book`
+
+#### Scenario: a new holder races a member-class change
+- **GIVEN** a collection S of `Book` that no nesting collection holds, and two saves read before either commits: one changing S's member class to `Author`, one making nesting collection P of `Book` hold S
+- **WHEN** the save of S commits first and then the save of P
+- **THEN** the save of P is refused with a `Conflict` naming S, and P does not hold S
+
+#### Scenario: the member class changes between the save's reads
+- **GIVEN** a save making nesting collection P of `Book` hold collection S of `Book`
+- **WHEN** another writer stores S with member class `Author` right after the save read S, before the save finishes its checks
+- **THEN** the save of P is refused with a `Conflict` naming S, and P does not hold S
 
 #### Scenario: a member-class change with no holder
 - **GIVEN** a collection S of `Book` that no nesting collection holds

@@ -1040,9 +1040,10 @@ router SHALL take `cascade=members` on `DELETE /{tenant_segment}/{t}/{rp_path}/{
 and its members as `Collaboration.delete_cascade` does, all or nothing, and answer 204. When a
 member is referred to from outside the cascade by a class that refuses deletion while referenced,
 it SHALL answer 409 `in-use` as the plain delete's problem, and delete nothing; when the caller may
-not delete a member, 403, and delete nothing. When a member is of a class written by the service
-(`rp_writes: service`, or a stored file), it SHALL answer `400 bad-query` naming the class, and
-delete nothing. `cascade` with any other value, given more than once, or on a class that is no
+not delete a member, 403, and delete nothing. When a member the cascade would delete is of a class
+written by the service (`rp_writes: service`, or a stored file), it SHALL answer `400 bad-query`
+naming the class, and delete nothing; the refusal SHALL be `Collaboration.delete_cascade`'s, so the
+route SHALL NOT read the members before it. `cascade` with any other value, given more than once, or on a class that is no
 collection SHALL answer `400 bad-query`. A `DELETE` without `cascade`
 SHALL keep the members, as before. The OpenAPI document SHALL show the parameter on the delete
 route of every collection class.
@@ -1066,6 +1067,11 @@ route of every collection class.
 - **GIVEN** a shelf whose members are of a class written by the service, naming one of them
 - **WHEN** the caller deletes the shelf with `cascade=members`
 - **THEN** the answer is 400 `bad-query` naming that class, and nothing is deleted
+
+#### Scenario: more members than a commit holds, all of them service-written
+- **GIVEN** a shelf of authors, a class written by the service, naming more members than `max_roots` allows
+- **WHEN** the caller deletes the shelf with `cascade=members`
+- **THEN** the answer is 413 and no member's head was read
 
 #### Scenario: an unknown cascade
 - **WHEN** a caller deletes a shelf with `cascade=all`
