@@ -34,7 +34,6 @@ import asyncio
 import importlib
 import pkgutil
 from collections.abc import Iterable
-from dataclasses import dataclass
 from types import ModuleType
 from typing import Any, cast
 
@@ -133,14 +132,16 @@ def new_part[M: BaseModel](
     return cls(id=str(minted), **fields)
 
 
-@dataclass(frozen=True)
 class _Walk:
     """What a read carries down the graph: the graph, the nodes on the path (a cycle guard) and
-    whether it is the value path (DEC-6)."""
+    whether it is the value path (DEC-6). Never changed in place: ``into`` returns a new walk."""
 
-    graph: Graph
-    path: frozenset
-    values: bool
+    __slots__ = ("graph", "path", "values")
+
+    def __init__(self, graph: Graph, path: frozenset, values: bool) -> None:
+        self.graph = graph
+        self.path = path
+        self.values = values
 
     def into(self, node: Node) -> "_Walk":
         """The walk one node deeper."""
