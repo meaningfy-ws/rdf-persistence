@@ -5415,3 +5415,13 @@ tests/unit/api/test_listing_routes.py::test_a_reference_filter_matches_an_undecl
 tests/unit/api/test_listing_routes.py::test_a_status_value_that_is_not_an_iri_is_a_bad_query,scenario,rp-service-api,A listing filter reads a compact IRI as a body does,not an IRI,high,name; TC-3
 tests/unit/api/test_listing_routes.py::test_a_string_slot_filter_is_read_as_written_not_expanded,scenario,rp-service-api,A listing filter reads a compact IRI as a body does,a string slot is not expanded,high,name; TC-2
 tests/unit/api/test_openapi.py::test_an_equality_filter_on_an_iri_says_a_compact_iri_is_read_in_full,scenario,rp-service-api,A listing filter reads a compact IRI as a body does,the filter's documentation,high,name; TC-5
+tests/unit/persistence/test_mapper_values.py::test_a_value_is_written_at_its_root_and_read_back,scenario,rp-aggregate-store,A value maps to and from a graph,a value round-trips at its named root,high,name; T1
+tests/unit/persistence/test_mapper_values.py::test_two_values_in_one_graph_are_read_one_root_at_a_time,scenario,rp-aggregate-store,A value maps to and from a graph,two values in one graph,high,name; T2
+tests/unit/persistence/test_mapper_values.py::test_an_absent_list_reads_back_empty,scenario,rp-aggregate-store,A value maps to and from a graph,an empty list comes back empty,high,name; T3
+tests/unit/persistence/test_mapper_values.py::test_nested_values_come_back_in_a_fixed_order_and_duplicates_stay,scenario,rp-aggregate-store,A value maps to and from a graph,a list comes back in one order,high,name; T4
+tests/unit/persistence/test_mapper_values.py::test_a_root_that_is_not_an_iri_is_refused,scenario,rp-aggregate-store,A value maps to and from a graph,a root that is not an IRI,high,name; T5
+tests/unit/persistence/test_mapper_values.py::test_a_root_absent_from_the_graph_is_refused,scenario,rp-aggregate-store,A value maps to and from a graph,a root the graph does not hold,high,name; T5
+tests/unit/persistence/test_mapper_values.py::test_a_class_the_mapper_cannot_hold_as_a_value_is_refused,scenario,rp-aggregate-store,A value maps to and from a graph,a class with an identifier,high,name; T6
+tests/unit/persistence/test_mapper_values.py::test_a_graph_missing_a_required_slot_fails_validation,requirement,rp-aggregate-store,A value maps to and from a graph,,high,name; T7
+tests/feature/test_value_class_mapping.py::test_a_loan_check_comes_back_from_the_books_loaded_graph,scenario,rp-aggregate-store,A value maps to and from a graph,a value in a loaded graph,high,"feature,name; T10"
+tests/integration/store/test_loading.py::test_t11_a_value_with_nested_blank_nodes_reads_back_from_the_store,requirement,rp-aggregate-store,A value maps to and from a graph,,high,name; T11

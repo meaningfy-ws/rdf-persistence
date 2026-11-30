@@ -499,7 +499,8 @@ A consumer's target has no theme to check: `app.catalogue.domain.generated` and
 [#value-modules]
 ==== Value modules
 
-A value module, annotated `module_kind: value`, holds domain values that are never stored: the status,
+A value module, annotated `module_kind: value`, holds domain values that are never stored as aggregates,
+though the mapper may write one into a graph, such as a loaded graph: the status,
 the finding and the report a pure domain function returns. Its classes are exempt from the same rules
 as a technical module's (ownership, owned-class and root rules), get no IRI, route or event, and may
 not be aggregate roots or tenant roots.

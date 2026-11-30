@@ -31,7 +31,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3 (disjoint files). Wave C: 1.4.
   `tests/integration/store/test_loading.py`. Test first: T11, the round trip of T10 with two
   findings (nested blank nodes) at a named root. Accept: it passes under `make test-containers`,
   which the lead runs once for the stage (the builder runs none).
-- [ ] 1.4 Docs, map, CHANGELOG (lead or docs builder; [D-4](design.md#d-4)), after 1.1 to 1.3.
+- [x] 1.4 Docs, map, CHANGELOG (lead or docs builder; [D-4](design.md#d-4)), after 1.1 to 1.3.
   Files: `docs/modules/ROOT/pages/user-manual/files.adoc`,
   `docs/modules/ROOT/pages/architecture/generation.adoc`, `CHANGELOG.md`,
   `tests/audit/scenario-map.csv`. Accept: `make check-docs` (checker; no consumer term on the

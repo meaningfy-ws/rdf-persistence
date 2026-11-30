@@ -32,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   alert that matched the WARNING.
 
 ### Added
+- **`Mapper.value_to_graph(obj, root)` and `Mapper.value_from_graph(cls, graph, root)`**
+  (`value-class-mapping`, #530): write a value (a class with no identifier) at an IRI the caller
+  names, such as into a graph loaded for an aggregate, and read it back from that IRI. Nested
+  values with no identifier become blank nodes; an absent list reads back empty; a list comes back
+  in one fixed order. `value_to_graph` is the only supported producer of what the reader takes.
+  `to_graph`, `to_triples` and `from_graph` are unchanged.
 - **`ServiceKit.set_grants`**, which stores the grants and releases the assignees who lose read
   access; the grants route calls it.
 - **The start-up releases after a migration's `grant_roles`**, on every active tenant, after
