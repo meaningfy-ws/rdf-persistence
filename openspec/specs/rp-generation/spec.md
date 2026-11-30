@@ -644,7 +644,9 @@ both slots, their IRIs and the carrying toolkit classes.
 
 A module annotated `module_kind: value` SHALL be generated into the domain layer (a package ending
 in `domain.generated[.<group>]`). Its classes SHALL be exempt from the ownership, owned-class and
-aggregate-root rules, and SHALL NOT be aggregate roots or tenant roots. A value module SHALL import
+aggregate-root rules, and SHALL NOT be aggregate roots or tenant roots: a value is never stored as
+an aggregate, though the mapper MAY write one into a graph, such as a graph loaded for an aggregate
+(rp-aggregate-store "A value maps to and from a graph"). A value module SHALL import
 only domain, value and toolkit modules. A stored class SHALL NOT hold a class of a value module; it
 MAY use an enum of one. A module of another target that imports a value module declaring
 `python_package` SHALL import its classes from that package and not generate them again.
