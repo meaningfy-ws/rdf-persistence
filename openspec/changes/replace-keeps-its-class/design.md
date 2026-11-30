@@ -177,6 +177,12 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
   `sorted(view.get_uri(c, expand=True) for c in view.class_descendants(cls.name))`, as
   `reference_collections.py` already does. A shared schema-layer helper would edit
   `schema_structure.py`, an `rp-manifest` input, mid-stage: left as a follow-up.
+- **D-16** (tasks 1.1, 1.3) T1 and T3 were green before D-2: the regenerated `Magazine` frame
+  (D-14) already frames a `SpecialIssue` root with its own `type` and slots, and the widened
+  `served_class` (D-1) finds the member's root. D-2 is kept as planned (the subclass's own frame
+  carries directives its parent's lacks, and stage 2's create and replace answers go through it),
+  with no red row of its own. D-2's root is the route's IRI, passed to `document_response`, not
+  `root_of_graph(graph_iri)`: a tenant's root is stored in the meta graph.
 
 ## Algorithm / approach
 
