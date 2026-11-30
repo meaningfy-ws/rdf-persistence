@@ -81,7 +81,9 @@ _MATCHING = """
 """
 _COUNT = "SELECT (COUNT(DISTINCT ?root) AS ?total) WHERE { " + _MATCHING + " }"
 _PAGE_BY_IRI = (
-    "SELECT ?root ?graph WHERE { " + _MATCHING + " } ORDER BY $order LIMIT $limit OFFSET $offset"
+    "SELECT DISTINCT ?root ?graph WHERE { "
+    + _MATCHING
+    + " } ORDER BY $order LIMIT $limit OFFSET $offset"
 )
 # A slot may hold several values: an aggregate sorts by the smallest of them.
 _PAGE_BY_SLOT = (

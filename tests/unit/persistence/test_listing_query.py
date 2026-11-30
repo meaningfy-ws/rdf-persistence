@@ -7,7 +7,7 @@ from uuid import UUID
 
 import pytest
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDFS, BNode, Literal, URIRef
+from rdflib import RDF, RDFS, BNode, Literal, URIRef
 from rdflib.plugins.sparql import prepareQuery
 
 from rdf_persistence import new_part
@@ -303,6 +303,31 @@ async def test_a_listing_holds_the_aggregates_of_the_class_and_of_its_subclasses
     assert total_of(answer, plan) == int(listed), "the total counts the same aggregates"
 
 
+async def test_a_root_typed_as_two_classes_of_the_family_takes_one_slot_of_a_page(view, policy):
+    """D-19: a root typed as the class and its subclass is one aggregate, so a page holds N and none is lost."""
+    session = await session_of(policy)
+    magazine = view.get_uri(view.get_class("Magazine"), expand=True)
+    iris = [policy.aggregate_iri("magazine", "magazines", n) for n in (1, 2, 3)]
+    for iri in iris:
+        triples = list(
+            toy_mapper().to_triples(SpecialIssue(id=iri, label="Dune weekly", theme="sand"))
+        )
+        # The first root is typed with both classes of the listed family.
+        extra = [(URIRef(iri), RDF.type, URIRef(magazine))] if iri == iris[0] else []
+        await session.add_graph(iri, [*triples, *extra])
+    seen: list[URIRef] = []
+    for offset, expected in (("0", 2), ("2", 1)):
+        plan = Listings(view).plan(
+            view.get_class("Magazine"), list_request([("limit", "2"), ("offset", offset)])
+        )
+        answer = await session.page(plan)
+        page = [root for root, _ in items_of(answer, plan)]
+        assert len(page) == expected, f"the page at offset {offset} holds {expected} aggregates"
+        assert total_of(answer, plan) == 3, "the total counts the three aggregates"
+        seen += page
+    assert sorted(seen) == sorted(URIRef(iri) for iri in iris), "no aggregate is lost between pages"
+
+
 def test_the_plan_names_the_family_of_the_class_sorted_and_a_leaf_class_only_itself(view):
     listings = Listings(view)
     family = listings.plan(view.get_class("Magazine"), list_request([])).targets
@@ -430,7 +455,7 @@ BEFORE_QUERY_WITH_HIDDEN = (
     "<http://purl.org/ontology/bibo/Book> <https://meaningfy.ws/ns/rdf-persistence#total> ?total } "
     "WHERE {\n  { SELECT (COUNT(DISTINCT ?root) AS ?total) WHERE { "
     + _BEFORE_MATCHING
-    + " } }\n  UNION\n  { { SELECT ?root ?graph WHERE { "
+    + " } }\n  UNION\n  { { SELECT DISTINCT ?root ?graph WHERE { "
     + _BEFORE_MATCHING
     + " } ORDER BY ASC(?root) LIMIT 50 OFFSET 0 } GRAPH ?graph { ?s ?p ?o } }\n}\n"
 )
