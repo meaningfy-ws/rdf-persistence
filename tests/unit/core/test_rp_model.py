@@ -1,11 +1,14 @@
 """RpModel is the strict base of every metamodel class and of every consumer's generated class."""
 
+import json
 from importlib import import_module
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
-from rdf_persistence import IdKind, IdSpec, Principal, RpModel, TenantAccess
+from rdf_persistence import IdKind, IdSpec, Principal, Problem, RpModel, TenantAccess
+from tests.fixtures.library.domain.generated.books import Book
 from tests.unit.builders import ALICE, tenant_access
 
 # The generated domain modules of the five domain packages, one per theme (domain-model-per-theme DEC-1).
@@ -113,3 +116,60 @@ def test_replaced_validates_its_values() -> None:  # TC-29
     spec = IdSpec(kind=IdKind.UUID4)
     with pytest.raises(ValidationError):
         spec.replaced(length="x")
+
+
+class Sub(Plain):
+    """A subclass of ``Plain``: its name is not ``Plain``'s."""
+
+
+READ_BODY = json.loads((Path(__file__).parent / "read_body_book.json").read_text())
+
+
+@pytest.mark.parametrize(
+    ("cls", "type_name", "refused"),
+    [
+        pytest.param(Plain, "Plain", False, id="its-own-name"),
+        pytest.param(Plain, "Other", True, id="another-class"),
+        pytest.param(Plain, "Sub", True, id="a-subclass"),
+        pytest.param(Sub, "Plain", True, id="a-parent-class"),
+    ],
+)
+def test_a_class_takes_a_type_equal_to_its_own_name_only(
+    cls: type[Plain], type_name: str, refused: bool
+) -> None:  # PD-2
+    body = {"name": "x", "type": type_name}
+    if refused:
+        with pytest.raises(
+            ValidationError, match=f"a {cls.__name__} cannot be typed '{type_name}'"
+        ):
+            cls.model_validate(body)
+    else:
+        model = cls.model_validate(body)
+        assert "type" not in model.model_dump(), "the model keeps no type"
+        assert model.name == "x", "the other fields are read"
+
+
+def test_a_class_with_a_type_field_keeps_it() -> None:
+    problem = Problem.model_validate({"type": "https://example.org/p", "title": "t", "status": 400})
+    assert problem.type == "https://example.org/p", "the field holds the value, whatever it is"
+
+
+def test_a_part_type_is_checked_by_the_part_class() -> None:
+    chapter = {"id": "https://example.org/c1", "type": "Book"}
+    with pytest.raises(ValidationError, match="a Chapter cannot be typed 'Book'"):
+        Book.model_validate({**READ_BODY, "chapters": [chapter]})
+
+
+def test_the_input_dict_still_holds_its_type() -> None:
+    body = dict(READ_BODY)
+    Book.model_validate(body)
+    assert body["type"] == "Book", "the caller's dict is not changed"
+    assert body["chapters"][0]["type"] == "Chapter", "nor are its parts"
+
+
+def test_a_read_body_validates_as_its_class() -> None:
+    book = Book.model_validate(READ_BODY)
+    assert isinstance(book, Book), "a Book"
+    assert book.chapters is not None
+    assert book.chapters[0].number == 1, "with its part"
+    assert "type" not in book.model_dump(), "and no type"

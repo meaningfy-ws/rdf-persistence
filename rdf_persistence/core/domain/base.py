@@ -1,8 +1,10 @@
 """RpModel, the strict base of every metamodel class and of every consumer's generated class."""
 
-from typing import Self
+from typing import Any, Self
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
+
+_TYPE = "type"  # the key a read body names its class under
 
 
 class RpModel(BaseModel):
@@ -22,6 +24,22 @@ class RpModel(BaseModel):
         validate_default=True,
         use_enum_values=True,
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _read_type(cls, data: Any) -> Any:
+        """Take a read body's ``type`` when it names this class, and refuse any other.
+
+        A read answer carries the class name under ``type``, which the model does not hold. A class
+        with a field named or aliased ``type`` keeps it as its own. The caller's dict is not changed.
+        """
+        if not isinstance(data, dict) or _TYPE not in data:
+            return data
+        if any(_TYPE in (name, field.alias) for name, field in cls.model_fields.items()):
+            return data
+        if data[_TYPE] != cls.__name__:
+            raise ValueError(f"a {cls.__name__} cannot be typed {data[_TYPE]!r}")
+        return {key: value for key, value in data.items() if key != _TYPE}
 
     def replaced(self, **changes: object) -> Self:
         """A new model of the same class with ``changes`` applied; ``self`` is untouched.
