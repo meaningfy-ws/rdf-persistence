@@ -110,7 +110,7 @@ into the stage branch. Two stages, one PR each (DEC-1).
   422 with its index; `content_type` JSON-LD on a body without `@context` → 422 with its index.
   Then `_written_class`, `TenantApi._plan` and `Aggregates._plan`. Accept: the tests pass; the
   existing tests of `test_transactions_route.py` and `test_write_all.py` pass unchanged.
-- [ ] 2.5 Router and OpenAPI unchanged (PD-8), after 2.4. A regression test, in
+- [x] 2.5 Router and OpenAPI unchanged (PD-8), after 2.4. A regression test, in
   `tests/unit/api/test_openapi.py`: on a toy service with a `Book` transformer, the create and
   replace bodies of `books` still list `application/json` and `application/ld+json`. No production
   change is expected; a red test is a finding for the lead. Also: the `WriteBatch` component's
