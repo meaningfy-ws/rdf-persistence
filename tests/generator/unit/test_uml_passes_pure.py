@@ -76,8 +76,19 @@ def _io_offences(path: Path) -> list[str]:
     return offences
 
 
+def _modules(root: Path) -> list[str]:
+    """The path of every module below ``root``, relative to it."""
+    return sorted(path.relative_to(root).as_posix() for path in root.rglob("*.py"))
+
+
+def test_the_collector_sees_a_module_below_a_sub_package(tmp_path: Path) -> None:
+    (tmp_path / "pkg" / "sub").mkdir(parents=True)
+    (tmp_path / "pkg" / "sub" / "x.py").write_text("", encoding="utf-8")
+    assert _modules(tmp_path / "pkg") == ["sub/x.py"], "the collector skips a sub-package"
+
+
 def test_the_pass_modules_are_every_module_of_uml_but_the_ones_that_touch_the_world() -> None:
-    on_disk = {p.stem for p in UML_DIR.glob("*.py")} - NOT_PASSES
+    on_disk = {name.removesuffix(".py") for name in _modules(UML_DIR)} - NOT_PASSES
     assert on_disk == PASS_MODULES, (
         f"not in PASS_MODULES: {sorted(on_disk - PASS_MODULES)}; "
         f"in PASS_MODULES but not in uml/: {sorted(PASS_MODULES - on_disk)}"

@@ -21,7 +21,16 @@ EA_TERMS = {
     "STATECHART_TYPE",
     "ASSOCIATION_CLASS",
 }
-MODULES = sorted(path for path in UML_DIR.glob("*.py") if path.stem != HOME)
+
+
+def _modules(root: Path) -> list[str]:
+    """The path of every module below ``root``, relative to it, but the home."""
+    return sorted(
+        path.relative_to(root).as_posix() for path in root.rglob("*.py") if path.stem != HOME
+    )
+
+
+MODULES = _modules(UML_DIR)
 
 
 def _tree(path: Path) -> ast.Module:
@@ -43,10 +52,16 @@ def test_the_home_defines_every_term() -> None:
     assert defined >= EA_TERMS, f"ea_terms.py lacks {sorted(EA_TERMS - defined)}"
 
 
-@pytest.mark.parametrize("path", MODULES, ids=lambda path: path.stem)
-def test_no_other_module_defines_a_term(path: Path) -> None:
-    redefined = _defined_at_module_level(_tree(path)) & EA_TERMS
-    assert not redefined, f"{path.name} defines {sorted(redefined)}; import them from ea_terms"
+def test_the_collector_sees_a_module_below_a_sub_package(tmp_path: Path) -> None:
+    (tmp_path / "pkg" / "sub").mkdir(parents=True)
+    (tmp_path / "pkg" / "sub" / "x.py").write_text("", encoding="utf-8")
+    assert _modules(tmp_path / "pkg") == ["sub/x.py"], "the collector skips a sub-package"
+
+
+@pytest.mark.parametrize("name", MODULES)
+def test_no_other_module_defines_a_term(name: str) -> None:
+    redefined = _defined_at_module_level(_tree(UML_DIR / name)) & EA_TERMS
+    assert not redefined, f"{name} defines {sorted(redefined)}; import them from ea_terms"
 
 
 @pytest.mark.parametrize("stem", ["conventions", "classes"])
