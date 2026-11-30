@@ -242,11 +242,13 @@ reviews and merges them. Nobody edits the version by hand: it lives in `pyprojec
 . Before 1.0.0 a breaking change and a `feat` bump the MINOR, and a `fix` or `perf` bumps the PATCH.
   To declare 1.0.0, add a `Release-As: 1.0.0` footer to a commit on `develop`; the bump rule never
   does it.
-. Open a PR into `develop`, `docs(changelog): release X.Y.Z`, that renames `[Unreleased]` in
-  `CHANGELOG.md` to `[X.Y.Z] - YYYY-MM-DD`, adds an empty `[Unreleased]` above it, and updates the
-  two compare links at the foot. Do not commit on release-please's own branch: it rebuilds that
-  branch on every push to `develop`. It gets no CI run (`ci.yaml` ignores `*.md`), so merge it
-  after review; the release PR refreshes.
+. Open a PR into `develop`, `docs: cut the changelog for X.Y.Z`, that renames `[Unreleased]` in
+  `CHANGELOG.md` to `[X.Y.Z] - YYYY-MM-DD`, ends that section with
+  `Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/vX.Y.Z).`,
+  adds an empty `[Unreleased]` above it, and updates the two compare links at the foot. Do not
+  commit on release-please's own branch: it rebuilds that branch on every push to `develop`. It gets
+  no CI run (`ci.yaml` ignores `*.md`), so merge it after review; the release PR refreshes. Once the
+  release has merged, `make check-docs` fails on every branch until this cut is on `develop`.
 . Review the release PR (the version and the notes against the CHANGELOG) and merge it. The PR
   gets no CI run of its own, because a PR made with the workflow token starts no workflow, and
   `ci.yaml` does not run on the merge commit either: run `gh workflow run nightly.yaml --ref develop`
