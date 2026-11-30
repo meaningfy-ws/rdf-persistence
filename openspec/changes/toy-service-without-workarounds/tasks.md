@@ -31,7 +31,7 @@ replay feature test and its acceptance run (the former 1.7) moved to #597; DEC-8
 Wave A: 1.1 (lead, alone) ∥ 1.4 (testkit, disjoint files). Wave B: 1.2 then 1.3 (same files),
 after 1.1. Wave C: 1.5 after 1.3 and 1.4. Wave D: 1.6 after 1.5.
 
-- [ ] 1.1 `TransitionRequest` and `TransitionPage` (model; [D-1](design.md#d-1), DEC-1, DEC-10).
+- [x] 1.1 `TransitionRequest` and `TransitionPage` (model; [D-1](design.md#d-1), DEC-1, DEC-10).
   Files: `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml` (the import of
   `rp_workflow`, the two classes, the slots `target_state`, `comment`, `transitions`); then `make
   generate` (the API module, components, the toy fixture's OpenAPI and served-TypeScript goldens,
@@ -43,7 +43,7 @@ after 1.1. Wave C: 1.5 after 1.3 and 1.4. Wave D: 1.6 after 1.5.
   regenerated diff adds the two classes and the `transitions` slot and nothing else, and imports
   `Transition` from `rdf_persistence.collaboration.domain.generated` (a copy of the class in the
   API package stops the lead: [D-1](design.md#d-1)).
-- [ ] 1.2 The move route and its OpenAPI operation (entrypoints; [D-2](design.md#d-2),
+- [x] 1.2 The move route and its OpenAPI operation (entrypoints; [D-2](design.md#d-2),
   [D-3](design.md#d-3), DEC-1 to DEC-5). Files: `rdf_persistence/api/entrypoints/router.py`
   (`DocumentApi.transition`, the registration before the service-written return),
   `rdf_persistence/api/entrypoints/openapi.py` (`AggregateOpenApi.transition`),
@@ -51,19 +51,19 @@ after 1.1. Wave C: 1.5 after 1.3 and 1.4. Wave D: 1.6 after 1.5.
   T3 (the move), T8 (a stored subclass on its parent's route, the stored class deciding the
   workflow; its `GET` case once 1.3 lands). Accept: they pass; the method calls `collaboration.transition` once and checks no
   edge, role or comment itself; `git diff` shows no change to `collaboration/`.
-- [ ] 1.3 The history route and its OpenAPI operation (entrypoints; [D-6](design.md#d-6),
+- [x] 1.3 The history route and its OpenAPI operation (entrypoints; [D-6](design.md#d-6),
   [D-3](design.md#d-3), DEC-9, DEC-10), after 1.2. Files: `router.py` (`DocumentApi.transitions`,
   `TRANSITIONS_REFUSAL`, the `GET` registration beside the `POST`), `openapi.py`
   (`AggregateOpenApi.transitions`), `tests/unit/api/test_transitions_route.py` (new),
   `tests/unit/api/test_openapi.py`, the T2 and T8 cases for `GET`. Test first: T7, T2, T3 and T8
   (the history). Accept: they pass; the method reads the records through `collaboration.transitions`
   only; the toy OpenAPI golden changes for `Book` only.
-- [ ] 1.4 `file_key` (testkit; [D-4](design.md#d-4), DEC-6, DEC-7). Files:
+- [x] 1.4 `file_key` (testkit; [D-4](design.md#d-4), DEC-6, DEC-7). Files:
   `rdf_persistence/testkit/tokens.py`, `rdf_persistence/testkit/__init__.py` (`_LAZY_NAMES`,
   `__all__`, the `TYPE_CHECKING` block), `tests/unit/testkit/test_file_key.py` (new),
   `tests/unit/testkit/test_testkit_lazy_import.py`. Test first: T4, T5. Accept: they pass;
   `TokenSigner`'s constructor is unchanged; `make check-architecture` (in `check-quality`) green.
-- [ ] 1.5 The scenarios end to end (feature; [design.md#tests](design.md#tests), T6), after 1.3
+- [x] 1.5 The scenarios end to end (feature; [design.md#tests](design.md#tests), T6), after 1.3
   and 1.4. Files: `tests/toy_service.py` (the `signing_key` keyword, default `shared_key()`),
   `tests/feature/toy_service_without_workarounds.feature` (copied from
   `features/toy_service_without_workarounds.feature`),
@@ -74,7 +74,7 @@ after 1.1. Wave C: 1.5 after 1.3 and 1.4. Wave D: 1.6 after 1.5.
   through HTTP and `TokenSigner(key=file_key(...))` only: no stub of the toolkit. Accept: every
   automated scenario passes; a red one with no production change to make stops the builder and
   goes to the lead.
-- [ ] 1.6 Docs, map, CHANGELOG (lead or docs builder; [D-5](design.md#d-5)), after 1.5. Files:
+- [x] 1.6 Docs, map, CHANGELOG (lead or docs builder; [D-5](design.md#d-5)), after 1.5. Files:
   `docs/modules/ROOT/pages/howto/workflow.adoc` (*Make a transition*, *Read the history*),
   `docs/modules/ROOT/pages/reference/http-api.adoc` (*The routes*, *Bodies*, *Listings and
   paging*), `docs/modules/ROOT/pages/user-manual/test.adoc` (*The fakes*), the public-API partial
@@ -88,7 +88,7 @@ after 1.1. Wave C: 1.5 after 1.3 and 1.4. Wave D: 1.6 after 1.5.
 - [x] owner decides DEC-1 to DEC-9 · [x] owner confirms DEC-10 and RISK-1 to RISK-6 · [x] 0.1 ·
   [x] owner re-scopes to the routes and the key file (2026-11-30) · [x] owner decides the
   parent-without-workflow case (kept as planned, a No-go) ·
-  [ ] 1.1 ∥ 1.4 · [ ] 1.2 · [ ] 1.3 · [ ] 1.5 · [ ] 1.6 · [ ] review (SMALL: one pass)
+  [x] 1.1 ∥ 1.4 · [x] 1.2 · [x] 1.3 · [x] 1.5 · [x] 1.6 · [ ] review (SMALL: one pass)
   ∥ checker · [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] the issue todos below
 
 ## Open issues
