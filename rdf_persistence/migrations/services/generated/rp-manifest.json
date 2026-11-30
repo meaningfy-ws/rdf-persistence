@@ -211,7 +211,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/aggregates.py",
-      "sha256": "a4cc75e37afd57d0d0b9ac9cc68e87b45121935f7de4128dbfd86aaac5f230e6"
+      "sha256": "417e633537d34775d792cc9e0f7973759e09883e147737812e17fe12ec72b4a0"
     },
     {
       "path": "rdf_persistence_generation/uml/classes.py",
@@ -263,7 +263,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/modules.py",
-      "sha256": "351a25672940947b0f42224206d4cf49eda475fc487518b03d1b990b8cbd6221"
+      "sha256": "172cffe5875e8805d69382b166b14121f1e09bd6b058fc8bb728e3574a663568"
     },
     {
       "path": "rdf_persistence_generation/uml/multiplicity.py",
@@ -279,7 +279,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/qea.py",
-      "sha256": "2c3b285d013d4cc56e02ee320ee4fbdda8264744a855e851c0dea8c48e5524f7"
+      "sha256": "2a1f70b5440f72b294a35e77d474d845853b6a03186e3b500593405982be4069"
     },
     {
       "path": "rdf_persistence_generation/uml/roles.py",

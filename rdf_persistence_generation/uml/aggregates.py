@@ -71,7 +71,7 @@ class _End:
 
 
 def _ends(links: list[UmlLink]) -> list[_End]:
-    """The slot-giving ends of the associations a direction accepts (links.py ``_ends`` and ``_wrong_direction``)."""
+    """The slot-giving ends of the associations a direction accepts (links.py ``_ends`` and ``connectors.wrong_direction``)."""
     return [
         end
         for link in sorted(links, key=lambda each: each.connector_id)

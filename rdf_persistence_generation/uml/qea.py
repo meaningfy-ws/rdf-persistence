@@ -375,7 +375,7 @@ class _Reading:
         self.connector_rows = self._select("t_connector")  # read once, for the three readers
         self.diagram_object_rows = self._select(
             "t_diagramobjects"
-        )  # read once, for the two placers
+        )  # read once, for the boundaries and the two placers
 
     def _check_excluded(
         self, excluded: tuple[str, ...], root: str, package_rows: Sequence[sqlite3.Row]
