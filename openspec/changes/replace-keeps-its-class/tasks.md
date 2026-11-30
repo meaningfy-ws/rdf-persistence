@@ -74,7 +74,7 @@ mark left on a passing row fails, `strict=True`).
   `_settled`'s replace branch, `_typed`, `_type_of` unchanged in `git diff`.
 - [x] 2.3 Docs, CHANGELOG, map for stage 2 ([D-10](design.md#d-10): the create, the replace, the
   BREAKING line). Accept: `make check-docs`; no consumer term.
-- [ ] 2.4 Lead: `make check-all`; review (MEDIUM set); the fix pass; validate; PR 2.
+- [x] 2.4 Lead: `make check-all`; review (MEDIUM set); the fix pass; validate; PR 2.
 
 ## 3. Stage 3: the route's contract is the family's (PR 3)
 
@@ -104,7 +104,7 @@ Order: 3.1 → (3.2 → 3.3) ∥ 3.4 → 3.5 → 3.6.
 ## Roadmap
 
 - [x] owner decides DEC-1 to DEC-10 · [x] owner confirms 0.2 · [ ] stage 2 of
-  `generic-write-contract` merged (D-12) · [x] stage 1 (1.0 – 1.6, PR 1) · [ ] stage 2 (2.1 – 2.4, PR 2) ·
+  `generic-write-contract` merged (D-12) · [x] stage 1 (1.0 – 1.6, PR 1) · [x] stage 2 (2.1 – 2.4, PR 2) ·
   [ ] stage 3 (3.1 – 3.6, PR 3) · [ ] the issue todos below
 
 ## Open issues
