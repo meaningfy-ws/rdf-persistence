@@ -23,3 +23,35 @@ def test_an_operation_reads_its_json_names(name: str) -> None:
     operation = WriteOperation.model_validate(data)
 
     assert str(getattr(operation, name)).endswith(str(data[name])), f"{name} is read as {name}"
+
+
+def test_an_operation_without_content_type_reads_it_as_none() -> None:
+    operation = WriteOperation.model_validate(
+        {"method": "POST", "rp_path": "books", "body": {"a": 1}}
+    )
+
+    assert operation.content_type is None, "an absent content_type stays None (DEC-11)"
+
+
+@pytest.mark.parametrize(
+    ("media_type", "taken"),
+    [
+        ("application/json", True),
+        ("application/ld+json", True),
+        ("text/turtle", False),
+    ],
+)
+def test_an_operation_takes_only_json_and_json_ld_content_types(
+    media_type: str, taken: bool
+) -> None:
+    data = {"method": "POST", "rp_path": "books", "body": {"a": 1}, "content_type": media_type}
+
+    if not taken:
+        with pytest.raises(ValidationError):
+            WriteOperation.model_validate(data)
+        return
+
+    operation = WriteOperation.model_validate(data)
+    assert operation.content_type == media_type, (
+        f"{media_type} is read from the JSON name content_type"
+    )
