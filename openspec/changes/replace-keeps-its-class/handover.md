@@ -1,28 +1,25 @@
-# Hand-over: replace-keeps-its-class, after stage 2
+# Hand-over: replace-keeps-its-class, after stage 3
 
 ## Done
-Stage 1 (tasks 1.0 to 1.6), PR #577, merged. Stage 2 (tasks 2.1 to 2.4), PR 2 (merged by the
-watch-and-merge command after this note); it closes #540.
+Stage 1, PR #577; stage 2, PR #583 (closed #540 by hand: `develop` is not the default branch);
+stage 3, PR 3 (merged by the watch-and-merge command after this note). The final review (D-30)
+ran on all three.
 
 ## Decided since the PLAN
-D-12 to D-25 (design.md, Delivery decisions); the findings under the floor of stages 1 and 2 are
-listed there. D-22 (owner): test runs only where they can tell something new; builders run their
-own test files and `make lint check-quality`, no `make test-changed` or `make test-seed`; the lead
-runs `make check-all` once per stage.
+D-12 to D-33 (design.md, Delivery decisions). The findings under the floor of stages 1, 2 and the
+final review are listed there and go to one follow-up issue.
 
 ## Open
-- D-18, D-20: GitNexus rates `document_response` CRITICAL and `Aggregates.replace` HIGH; for the
-  owner's attention in the final report.
-- Todo: one family helper (D-15, S1-W7), tasks.md *Open issues*.
-- Findings under the floor go to one follow-up issue after stage 3.
+- For the owner: F-W1 (DEC-7 drops a filter on the route class's own slot when a subclass declares
+  it differently; recommended: keep the route class's own slots always); D-18, D-20, D-29 impact
+  ratings; the acceptance demo (`evidence/acceptance.md`).
+- Todos in tasks.md *Open issues*: one family helper (six copies), the generator bootstrap.
 
 ## Next
-Stage 3: 3.1 (confirming tests T10, T11, red), then 3.2 → 3.3 in parallel with 3.4 (TypeScript, a
-builder in its own worktree off the stage-3 branch, running `make generate` there), 3.5, 3.6.
-Read first: tasks.md §3, design.md D-7, D-8, D-9, D-15, D-22, specs/rp-service-api/spec.md (family
-filters, `anyOf`) and specs/rp-generation/spec.md (`<Class>Family`). After stage 3: the full review
-(D-17), the acceptance record, the archive PR, #540 closing comment check, worktrees removed.
+Archive the change in its own PR (`openspec archive replace-keeps-its-class`, `openspec validate
+--strict`), the delta MODIFYING "A read body goes back unchanged" included (D-33); file the
+follow-up issue with the findings under the floor; remove the worktrees and branches.
 
 ## Prompt
-Act as the team lead. Deliver stage 3 of openspec/changes/replace-keeps-its-class from handover.md,
-in the worktree `.worktrees/replace-keeps-its-class-stage-3` off origin/develop.
+Act as the team lead. Archive openspec/changes/replace-keeps-its-class from handover.md, in a
+worktree off origin/develop.

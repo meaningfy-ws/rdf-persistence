@@ -249,6 +249,10 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end.
 - **D-32** (final review, F-W21) The OpenAPI `anyOf` and the `<Class>Family` name refusal get
   *⚠ BREAKING* lines with their action (`lead-fixed: F-W21`); F-W20 and F-W22 become todos in
   `tasks.md` *Open issues* (R-0012).
+- **D-33** (open issue 1, P-0004) `generic-write-contract` was archived before this change, with
+  "a write may name the route's class or one of its subclasses" in `rp-service-api` "A read body
+  goes back unchanged". This change's delta MODIFIES that requirement: a create may name a
+  subclass, a replace only the stored class (DEC-3); its scenarios are unchanged.
 
 ### Final review findings under the floor
 
