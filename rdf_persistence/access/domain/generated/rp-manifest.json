@@ -131,7 +131,7 @@
     },
     {
       "path": "rdf_persistence_generation/manifest.py",
-      "sha256": "536a247fa32190530923dadc96ca753e9e089b7a01ffcce5de07c7f92573f3dd"
+      "sha256": "473e535b17154c23ac9785b61e701e2b1dc01a309fb0ef06a88ff046689ddded"
     },
     {
       "path": "rdf_persistence_generation/module_cycles.py",

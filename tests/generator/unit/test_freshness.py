@@ -16,7 +16,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     GenerationManifest,
     GenerationTarget,
 )
-from rdf_persistence_generation.manifest import recorded_path
+from rdf_persistence_generation.manifest import recorded_path, resolve_recorded
 
 from .golden import DEFAULT_HINT, MANIFEST, NAMED, PYPROJECT, SCHEMA, check, project, read_manifest
 
@@ -448,6 +448,23 @@ def test_a_file_is_recorded_under_its_package_or_relative_to_the_base(tmp_path: 
         "rdf_persistence_generation/model/rp_generation.yaml"
     ), "the generator"
     assert recorded_path(other, tmp_path) == "app/m.yaml", "relative to the base"
+
+
+@pytest.mark.parametrize(
+    "file",
+    [
+        pytest.param(PACKAGE_DIR / "model" / "rp.yaml", id="the library"),
+        pytest.param(GENERATOR_DIR / "model" / "rp_generation.yaml", id="the generator"),
+        pytest.param(Path("app") / "m.yaml", id="relative to the base"),
+    ],
+)
+def test_a_recorded_path_resolves_back_to_its_file(tmp_path: Path, file: Path) -> None:
+    """#506: the freshness plugin reads the inverse of ``recorded_path`` from the same place."""
+    base = tmp_path.resolve()
+    absolute = base / file  # an absolute file stays itself
+    assert resolve_recorded(recorded_path(absolute, base), base) == absolute, (
+        "the recorded path does not name the file it was recorded for"
+    )
 
 
 def test_the_generators_modules_and_templates_are_inputs_of_every_target(
