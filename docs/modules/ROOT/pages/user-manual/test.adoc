@@ -20,12 +20,32 @@ xref:user-manual/generated-classes.adoc#guard[Guard the model in your tests].
 |`FakeStore()` |a `Store` (a small in-memory SPARQL store)
 |`FakeFileStore()` |a `FileStore`
 |`FakeIdentity()` |an `Identity`
-|`TokenSigner()` |the identity provider's keys: `issue(sub=…, roles=[…])` signs a token, and `transport` serves the keys to a `JwksTokenVerifier`. Generating its RSA key takes ≈ 0.03 to 0.06 s (measured 2026-11-16, 2048 bits); when many tests each build a signer, take one key per process from `shared_key()` (from `rdf_persistence.testkit`, cached) and pass it as `TokenSigner(key=…)` (each signer still starts with its own state). Use `new_key()` only where a test needs a key of its own, for example to show that a token signed by another key is refused
+|`TokenSigner()` |the identity provider's keys: `issue(sub=…, roles=[…])` signs a token, and `transport` serves the keys to a `JwksTokenVerifier`. Generating its RSA key takes ≈ 0.03 to 0.06 s (measured 2026-11-16, 2048 bits); when many tests each build a signer, take one key per process from `shared_key()` (from `rdf_persistence.testkit`, cached) and pass it as `TokenSigner(key=…)` (each signer still starts with its own state). Use `new_key()` only where a test needs a key of its own, for example to show that a token signed by another key is refused. Where two processes must sign alike, a toy server and a client script, or a server across a restart, keep the key in a file with `file_key(path)` (below)
 |`fake_session(store, *, tenant_iri, principal, clock, iris, listings)` |a real `Session` over a `FakeStore`,
 for a domain service's unit test; pass `iris` to test under your own IRI policy, and
 `listings=Listings(view)` (both from `rdf_persistence`) to use `find`
 |`FakeAggregateReader(aggregates, *, roots, unreadable=())` |the `AggregateReader` a write rule receives: see <<reader-fake>>
 |===
+
+`file_key(path, algorithm="RS256")` answers the private key kept in the PEM file at `path`, and
+writes a fresh one there first when the file is absent (once, mode `0600`, never rewritten). A
+server and a client in two processes then sign with the same key, and the server's verifier
+accepts the client's tokens, also after a restart:
+
+[source,python]
+----
+from rdf_persistence.testkit import TokenSigner, file_key
+
+# the toy server's process
+server_signer = TokenSigner(key=file_key("toy-key.pem"))
+# a client script, in another process
+token = TokenSigner(key=file_key("toy-key.pem")).issue(sub="ada", roles=["librarian"])
+----
+
+It is for tests and toy servers only: the file holds a private key in clear, so keep it out of
+version control, and never use it where a real identity provider belongs. A file that holds no
+unencrypted PEM private key, or a key that does not fit `algorithm`, raises `ValueError` and is
+left as it is.
 
 [#reader-fake]
 === The reader a rule receives

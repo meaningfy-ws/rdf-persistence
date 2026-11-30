@@ -1,5 +1,5 @@
 = Put a resource through review
-:description: How to define a workflow in a file, put an aggregate class under it, start the service with it, move an aggregate from state to state with Collaboration.transition, read its history, the errors, and the limits.
+:description: How to define a workflow in a file, put an aggregate class under it, start the service with it, move an aggregate from state to state over HTTP or with Collaboration.transition, read its history, the errors, and the limits.
 
 _How do I put a resource through review? Who may move it to the next state? Why is my write of the
 state refused? Where is the history? What happens when I change the workflow file?_
@@ -207,6 +207,46 @@ class under a workflow pays nothing.
 
 == Make a transition
 
+=== Over HTTP
+
+The service moves an aggregate of every class under a workflow, service-written classes included,
+with no route of yours: post the target state's name to the aggregate's `transitions`, with the
+`ETag` you read in `If-Match`.
+
+[source,http]
+----
+POST /libraries/L/books/B/transitions
+If-Match: "v1"
+Content-Type: application/json
+
+{"target_state": "in_review", "comment": "ready for a read"}
+----
+
+The body is a `TransitionRequest`: `target_state`, the name of a state (lower case letters, digits,
+`_` and `-`), required; `comment`, optional, blank is none. The route asks only `read` on the
+aggregate and then makes the move exactly as `Collaboration.transition` below does, with the same
+checks in the same order; it runs no write transformer and no aggregate validator. It answers `200`
+with the aggregate, as a read represents it (`Accept` as for a read), and its new `ETag`. A write
+that lands between the move and that read shows in the answer's `ETag`; the move stands.
+
+[cols="1,3",options="header"]
+|===
+|Status |When
+|`403` |The caller holds no role of the transition, or a Prohibition applies (see the checks below).
+|`404` |The caller sees nothing of the aggregate, the IRI holds another class, or the class follows no workflow (the route does not exist).
+|`409` |The `If-Match` version is stale or weak, there is no transition from the current state to `target_state`, or no such state. Nothing changes.
+|`415` |The body is not JSON.
+|`422` |The body is not a `TransitionRequest`, or the transition requires a comment and none is sent.
+|`428` |`If-Match` is missing.
+|===
+
+The workflow is the stored aggregate's: on a parent's route, an aggregate of a subclass moves by
+the workflow its own class follows. The route is registered on the class of the route: a class
+under no workflow has no `transitions`, even when a subclass it serves names one. A move through a
+`command` (a `Transition` subclass of yours) is not taken over HTTP; send it in process.
+
+=== From your own code
+
 Check the caller with `Action.READ`: the roles on the transition decide who may make it, not
 `modify`. Then open the collaboration with the answer:
 
@@ -299,6 +339,25 @@ only a convenience.
 
 == Read the history
 
+Over HTTP, get the aggregate's `transitions`, on the same path as the move:
+
+[source,http]
+----
+GET /libraries/L/books/B/transitions?limit=20&offset=0
+----
+
+The answer is a `TransitionPage`, JSON only: `transitions`, one page of the records below, oldest
+first; `total`, the number of records before the page is cut; and the `limit` and `offset` it was
+cut with, as a listing pages (xref:reference/http-api.adoc#listings[Listings and paging]).
+The route asks `read` on the aggregate. It takes only `limit` and `offset`: a filter or a `sort`
+answers `400`. A caller who sees nothing of the aggregate, an IRI of another class, or a deleted
+aggregate answers `404`; a caller who sees it but may not read it, `403`. Every reader of the
+aggregate sees every record, including who made each move and whom a transition released: say so
+to the members of a tenant if they expect moves to be private. A comment is named by its IRI in
+`transition_comment`; its text is in the thread.
+
+From your own code:
+
 [source,python]
 ----
 async with kit.collaboration(checked) as collab:
@@ -323,8 +382,8 @@ the provenance graph. Code that holds a session can read any activity of that gr
 |`transition_comment` |The IRI of the comment the transition posted, or `None`. The text is in the thread: find the comment of that `id` in `collab.thread(iri)`.
 |===
 
-* A record is read only this way: no generic route serves it, and it is never a member of a
-  collection. It is not an aggregate, so it is not a referrer of its aggregate, and it takes no
+* A record is read only these two ways: no other generic route serves it, and it is never a
+  member of a collection. It is not an aggregate, so it is not a referrer of its aggregate, and it takes no
   comment (`NotFound`: its IRI is no aggregate of the tenant).
 * A plain write of the aggregate leaves its records as they are.
 * Deleting the aggregate deletes its comments, in the same request, and keeps its records.
