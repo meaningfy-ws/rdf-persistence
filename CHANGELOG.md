@@ -87,6 +87,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The user manual's snippet for a loaded graph (`files.adoc`) emptied the aggregate's other loaded
   graphs on `replace_graph`; it now keeps them with `*await session.loaded_graphs(iri)`
   (`delivery-tooling-fixes`, DEC-7).
+- An aggregate stored as a subclass with no path of its own is read, listed and shown as a
+  collection member as that subclass, with its `type` and slots, through its parent's route; a
+  listing of the parent holds it and counts it in the total (`replace-keeps-its-class`, D-10, #540,
+  the reads).
 - A nesting save stored a nested collection whose member class changed between its two reads; it
   is now a `Conflict` naming that collection (`guard-hardening`, D-1, #517).
 - A `GuardContext` built outside a transaction raises `RuntimeError` on an absence guard
