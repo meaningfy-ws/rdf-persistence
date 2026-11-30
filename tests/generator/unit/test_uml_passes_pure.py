@@ -33,6 +33,7 @@ PASS_MODULES = frozenset(
         "modules",
         "multiplicity",
         "naming",
+        "packages",
         "roles",
         "shapes",
         "shared_slots",

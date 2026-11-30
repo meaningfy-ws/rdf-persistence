@@ -1,8 +1,9 @@
 """The conversion (PD-5, PD-14 as D-5 amends it, PD-22 order): a ``UmlModel`` to LinkML schemas.
 
 ``convert`` is pure: no file is read or written. Passes, in order: classify the classes (``classes``),
-read the slots (``slots``, ``links``), lay the packages out as modules, one each, that may import each
-other (``modules``), then write each module as a ``SchemaDefinition``. When any problem was found
+read the slots (``shapes``, ``shared_slots``, ``toolkit_slots``, ``links``), lay the packages out
+(``packages``) as modules, one each, that may import each other (``modules``, ``layout``), then write
+each module as a ``SchemaDefinition``. When any problem was found
 the schemas are not built: the caller prints the problems and writes nothing.
 """
 
@@ -53,12 +54,9 @@ from rdf_persistence_generation.uml.ea_terms import DOMAIN, MODULE_KIND
 from rdf_persistence_generation.uml.layout import Layout, lay_out
 from rdf_persistence_generation.uml.links import link_usages, tree_parts
 from rdf_persistence_generation.uml.mixins import check_default_mixins
-from rdf_persistence_generation.uml.modules import (
-    PATH_SEPARATOR,
-    ModulePath,
-    package_paths,
-)
+from rdf_persistence_generation.uml.modules import PATH_SEPARATOR, ModulePath
 from rdf_persistence_generation.uml.naming import title_for
+from rdf_persistence_generation.uml.packages import package_paths
 from rdf_persistence_generation.uml.roles import role_entries, roles_file_text
 from rdf_persistence_generation.uml.shapes import Usage
 from rdf_persistence_generation.uml.shared_slots import (
