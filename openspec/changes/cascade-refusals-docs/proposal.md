@@ -116,3 +116,21 @@ all seven as recommended on 2026-11-30 (`inputs/qa.md`, *The owner's answers*).
 
 - Code: one private method renamed, one error text extended; no public API changes.
 - Docs: one how-to page. Consumers: none.
+
+## Delivered
+
+Reconciled by the lead before the merge (P-0004). One stage, PR #616.
+
+| Shaped | Delivered |
+|---|---|
+| The ordered refusal table with an HTTP column (DEC-6) | As shaped: 15 steps, the two skips as notes under the table |
+| What is deleted, a member removed meanwhile (DEC-1) | As shaped, with the deciding moment named: when the cascade adds the member's removal to the request (D-9, from the cold read) |
+| The route's own order (D-2) | A single `If-Match` tag is not compared before the cascade; only a list or weak tags are (D-7) |
+| `max_roots` (D-3), the 403 without names (DEC-2), terms at first use (D-4) | As shaped; also which answers carry a `detail`, and the stale stored-file bullets removed (step 11 refuses a stored file) |
+| The spec requirement with two scenarios (DEC-7) | As shaped, worded with D-9's moment |
+| T1 with the `_rely_on` record (DEC-3), T2 (DEC-1), T3 (D-5) | As shaped; the mutation proved T1. An older test that repeated T2 was dropped (D-10): the error-matrix row was tested after all |
+| The rename (DEC-4), the #533 entry moved (DEC-5) | As shaped |
+
+What Changes, Capabilities and Impact hold as written, plus
+`tests/unit/collaboration/test_collaboration_collections_adversarial.py` (one test removed, D-10).
+Not delivered: nothing. The review's findings under the floor are in `design.md` and #608.

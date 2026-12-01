@@ -66,7 +66,7 @@ the generic router and API (`router.py`, `rp_api_entrypoints.yaml`, the generate
   `Forbidden`; Q4: DEC-1's two moments). Failure: any answer wrong, hedged or from outside the
   page: fix the page, one re-read of the failed questions only. Accept: the answers and the
   verdict in `evidence/cold-read.md`.
-- [ ] 1.6 **lead: gates and PR** — [Risks](design.md#risks--trade-offs); `make check-all` once, in the background; one review pass
+- [x] 1.6 **lead: gates and PR** — [Risks](design.md#risks--trade-offs); `make check-all` once, in the background; one review pass
   (P-0005, SMALL) over the diff, given the work, not this PLAN's conclusions; the fix pass if any,
   then `make check-all` again; `openspec validate cascade-refusals-docs --strict`; PR into
   `develop`, title `docs: order the cascade's refusals in the collections how-to`, body
@@ -74,7 +74,7 @@ the generic router and API (`router.py`, `rp_api_entrypoints.yaml`, the generate
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6
 
 1.1, 1.2 and 1.4 touch disjoint files and may run in parallel; 1.3 follows 1.2; 1.5 follows 1.4.
 
@@ -85,7 +85,7 @@ Each is a todo: what is to be done, and why.
 - [x] **Owner decides DEC-1 to DEC-7**: decided on 2026-11-30, all as recommended (`inputs/qa.md`,
   *The owner's answers*).
 - [x] **Owner confirms RISK-1 to RISK-3**: accepted as written on 2026-11-30.
-- [ ] **The stale *Unreleased* section** of `CHANGELOG.md` gets its own issue (the owner,
+- [x] **The stale *Unreleased* section** of `CHANGELOG.md` gets its own issue, #602 (the owner,
   2026-11-30): it still holds work released up to 0.22.0 (`release-please-config.json` has
   `skip-changelog: true`). Why: outside this change's scope (Rabbit-holes); DEC-5 only moves one
   entry within it.
