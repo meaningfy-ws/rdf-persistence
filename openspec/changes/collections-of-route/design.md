@@ -208,6 +208,31 @@ Taken by the lead during delivery (R-0007), for the owner's validation at the en
   were written after the route, so their first red run was a step-pattern error, not a missing
   behaviour.
 
+### Review findings (stage 1, one pass L2+L3)
+
+No Critical finding. Accepted, because each breaks a written project rule, not a preference:
+
+- **F-1** (W1) T4 patches `FakeStore.query` with `monkeypatch`, unmarked, where the testkit already
+  counts calls (`FakeStore.sent("query")`): the testing checklist forbids patching toolkit code
+  outside `# X1`–`# X5`. Fix: count with `store.sent("query")`, no patch.
+- **F-2** (W2) T2's 500 writes the private `session._write_guards` under `# X3`, but a real seam
+  exists (`fake_session(store, guards=None)`, as the adversarial precedent does). Fix: store the
+  bad rule through that seam, no mark.
+- **F-9** (S9) `tasks.md` 0.1 and the roadmap unticked: lead-fixed.
+
+Under the floor (not fixed in this stage, each for the reason given):
+
+- **W3** The unit route tests repeat the feature scenarios over the same fakes (P-0048). T2 is in
+  the gated PLAN; trimming it is a re-plan, so it is the owner's call (follow-up below).
+- **S4** The three model tests of 1.1 test generated fields; they are 1.1's planned tests.
+- **S5** Tuple asserts and a branch on `who` in one parametrised test: style.
+- **S6** T6's "no address" case uses a foreign IRI, not an unserved class; `located`'s class
+  branch is tested in `test_referrer_location.py`.
+- **S7** `collection_items` names the class in the entrypoint by name order (D-3 placed it there);
+  a subclass may lose to its parent's name. Follow-up: name by the services' most-specific rule.
+- **S8** `CollectionPage` joins `MemberPage` in the components whenever `rp_collections` is
+  imported, as `MemberPage` already does; no operation refers to it then. Harmless.
+
 ## Open Questions
 
 None. The owner accepted DEC-1 to DEC-7, RISK-1 to RISK-6, the scenarios and the byte overrun

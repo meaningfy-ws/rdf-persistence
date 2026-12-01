@@ -25,7 +25,7 @@ report; the lead adds the rows in 1.5.
 
 ## 0. Before the stage
 
-- [ ] 0.1 Wait for `toy-service-without-workarounds` to merge into `develop` (RISK-1,
+- [x] 0.1 Wait for `toy-service-without-workarounds` to merge into `develop` (RISK-1,
   [D-6](design.md#d-6)). Then
   branch `feat/collections-of-route` from `develop`, re-read the anchors of
   [inputs/code-facts.md](inputs/code-facts.md) on it, `make reindex`, GitNexus impact on
@@ -89,7 +89,7 @@ Each is a todo: what is to be done, and why.
   (the members route has no mark yet) are the owner's to take.
 - [x] **Owner signs off the scenarios** of `features/collections_of_route.feature` and the spec
   deltas: signed off on 2026-12-01. Why: they are what the stage must prove.
-- [ ] **`toy-service-without-workarounds` merged** (task 0.1). Why: shared files and goldens
+- [x] **`toy-service-without-workarounds` merged** (task 0.1). Why: shared files and goldens
   (RISK-1, D-6).
 - [ ] **#567**: when the PR merges, comment that the route is `GET …/{id}/collections` answering a
   `CollectionPage` with `by_rule` per item (DEC-1, DEC-2, DEC-5), that a hidden ruled holder is
@@ -99,6 +99,13 @@ Each is a todo: what is to be done, and why.
 - [ ] **Consumer trace (D-12)**: tell the first consumer's change the toolkit change id
   `collections-of-route` and the release that carries it. Why: its resources page can then show
   ruled holders, and its workspace can drop the `has_part` subtraction.
+
+- [ ] **Trim the unit route tests the feature file repeats** (review W3, `design.md` *Review
+  findings*): keep in `test_collections_route.py` only 403, the caller who sees nothing, 500, T3, T4
+  and T6. Why: P-0048; T2 is in the gated PLAN, so the owner decides.
+- [ ] **Name a holder's class by the most specific rule** (review S7): move the naming of
+  `collection_items` to the service layer and reuse `_most_specific`. Why: name order can give a
+  parent class's name to a subclass collection.
 
 ## Verification
 
