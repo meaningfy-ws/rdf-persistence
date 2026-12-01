@@ -77,7 +77,7 @@ def test_no_other_module_defines_a_term(name: str) -> None:
 @pytest.mark.parametrize(
     "relative_path",
     [
-        "conventions.py",
+        *(f"services/conventions/{stem}.py" for stem in ("drawings", "lines", "names", "notes")),
         *(
             f"services/classes/{stem}.py"
             for stem in ("class_definitions", "classification", "enumerations", "generalisations")

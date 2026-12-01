@@ -294,12 +294,8 @@
       "sha256": "a4816db15f383909c5293c4c0b35b4e16faa4c2588c37aa6c660438424e03b59"
     },
     {
-      "path": "rdf_persistence_generation/uml/conventions.py",
-      "sha256": "9a2a7b6ddbb343c99170c73143b98e0955efdf34e1fc4697b1defb8f31bcb636"
-    },
-    {
       "path": "rdf_persistence_generation/uml/convert.py",
-      "sha256": "7f3a0041821b8b5292b039bbd32dc5ba904aaffbb5b37a3e14b5e10f31a5e947"
+      "sha256": "757840476de8298d7b67cdeff89fbee781098359cb2291d00a125a0000e8ed46"
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/__init__.py",
@@ -307,7 +303,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/cli.py",
-      "sha256": "679438e7c4a04c3497d2a42f6aa30af3619db2383b2d33a2fb0457ced9f90185"
+      "sha256": "9d0890d389092862cb6c8f88b932c7d8c08ae8be7cf19e310baac726b4a73ec6"
     },
     {
       "path": "rdf_persistence_generation/uml/models/__init__.py",
@@ -400,6 +396,26 @@
     {
       "path": "rdf_persistence_generation/uml/services/context.py",
       "sha256": "d74d28bc44f52c551cc7d37f3f688cfef9f3ef735d4d13ebb8f916fe03472d9d"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/conventions/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/conventions/drawings.py",
+      "sha256": "52f4e15b4b9ff94f58a3a9c6d597cde901dedf37c9fd57af9c3f62ea13c70f10"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/conventions/lines.py",
+      "sha256": "c5a22f7da7ba6ae512b9e7020de5abff6ddf0e65fe9843d91f192a2afab20968"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/conventions/names.py",
+      "sha256": "2a915b7d3684735ae54fcc9dc84216576eda3dab16025aa1d8f5b7ab95b05843"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/conventions/notes.py",
+      "sha256": "b7fb457e605c6b0ad1e5133bd24a1918dbf64771a996e621e2018a5cf73599d2"
     },
     {
       "path": "rdf_persistence_generation/uml/services/layout.py",

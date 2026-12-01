@@ -31,7 +31,6 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlSettings,
 )
 from rdf_persistence_generation.uml.adapters.toolkit import Toolkit
-from rdf_persistence_generation.uml.conventions import convention_lines, missing_notes
 from rdf_persistence_generation.uml.models.definitions import annotation, description_of
 from rdf_persistence_generation.uml.models.ea_terms import DOMAIN, MODULE_KIND
 from rdf_persistence_generation.uml.models.modules import ModulePath
@@ -56,6 +55,8 @@ from rdf_persistence_generation.uml.services.context import (
     literals_of,
     path_of,
 )
+from rdf_persistence_generation.uml.services.conventions.lines import convention_lines
+from rdf_persistence_generation.uml.services.conventions.notes import missing_notes
 from rdf_persistence_generation.uml.services.layout import Layout, lay_out
 from rdf_persistence_generation.uml.services.links.dependent_parts import tree_parts
 from rdf_persistence_generation.uml.services.links.link_slots import link_usages
