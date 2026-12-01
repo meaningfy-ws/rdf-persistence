@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **The cascade, move and batch how-tos completed** (`review-floor-sweep`, #608, #607, #516). The
+  reference-collections, workflow and serve pages name every answer their routes can reach, and
+  `rp-reference-collections` states when the cascade skips a member another writer removed (before
+  it added that member's removal to the request).
+
 ## [0.24.0] - 2026-12-01
 
 ### Added
