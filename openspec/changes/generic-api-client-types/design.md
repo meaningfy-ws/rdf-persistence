@@ -231,3 +231,14 @@ Read and Grep and edit with Edit, every path absolute under the stage worktree.
 offset are taken", which `with=label` makes untrue. It becomes "the referrers of an aggregate are
 listed by IRI and slot; only with, limit and offset are taken", as `member_query`'s text names
 `deep`.
+
+### D-14
+
+**Stage 1's pre-PR change check** (lead, 2026-12-01). GitNexus `detect_changes` against
+`origin/develop` rates the stage critical (78 symbols, 412 affected). Outside generated files and
+the spine, the changed symbols are the planned ones only: `Session.root_texts`, `READ_ROOT_TEXTS`,
+`referrer_query`, `REFERRERS_REFUSAL`, `WITH`, `WITH_LABEL`, `DocumentApi.__init__`,
+`DocumentApi.referrers`, `AggregateOpenApi.referrers`; the rating comes from the fan-in of their
+classes, the same as D-11's. No existing behaviour changes without `with=label`. T12 first ran red
+on Fuseki through a test defect (it appended to the `Graph` `to_triples` returns); the lead fixed
+the test, not the query (`lead-fixed: T12`).

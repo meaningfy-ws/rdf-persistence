@@ -156,7 +156,7 @@ async def test_a_referrer_the_caller_may_not_read_is_counted_and_not_named(sessi
 async def test_root_texts_answers_the_labels_of_stored_roots_on_the_real_store(session):  # T12
     label = URIRef("https://example.org/ns/library#label")
     for iri, text in ((B1, "Dune"), (B2, None)):
-        triples = toy_mapper().to_triples(dune(iri, chapters=1))
+        triples = [*toy_mapper().to_triples(dune(iri, chapters=1))]
         if text:
             triples.append((URIRef(iri), label, Literal(text)))
         await session.add_graph(iri, triples)
