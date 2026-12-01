@@ -22,7 +22,7 @@ refused as an invalid body naming the slot, before anything is written.
 #### Scenario: a JSON-LD body that sets an internal slot
 - **GIVEN** the scan class, whose `file_key` is internal
 - **WHEN** a JSON-LD create body for a scan gives `rp:fileKey` a value
-- **THEN** it is refused as an invalid body naming `file_key`, and nothing is written
+- **THEN** it is refused as an invalid body naming `file_key`
 
 #### Scenario: the slots a client writes
 - **WHEN** the slots a client writes are listed for the book class and for the scan class

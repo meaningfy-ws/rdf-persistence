@@ -155,7 +155,19 @@ No test is added, moved or rewritten; every lane runs what it ran. The proof per
 test in the rows table. The checks: `openspec validate --strict`, `make check-map` (before and
 after the archive), `make check-docs`.
 
+## Delivery decisions
+
+- **D-5** (stage 1, checker 1.4, Critical by RISK-3, lead-fixed) Two scenarios claimed more than
+  their tests assert; each is narrowed to its test. `rp-service-api` "a JSON-LD body that sets an
+  internal slot" drops "and nothing is written" (the test calls `framed` only, before any write).
+  `rp-iri-policy` "an Iris once built" keeps only the refused attribute set; the settings half
+  stays in the requirement's text, guarded by
+  `test_changing_the_settings_after_building_changes_nothing_that_is_minted` at requirement level,
+  which DEC-7 leaves as a candidate.
+- Under the floor (checker notes, no change): rows 1 to 3 cover their two scenarios together, not
+  one test each; row 24's test also builds diagrams, which its requirement does not mention.
+
 ## Open Questions
 
 None: Q-1 to Q-8 (`inputs/qa.md`) decided by the owner on 2026-12-01, as recommended. Row 4's
-reading of an IRI is left to a follow-up issue (`tasks.md` 0.2).
+reading of an IRI is left to a follow-up issue, #656 (`tasks.md` 0.2).

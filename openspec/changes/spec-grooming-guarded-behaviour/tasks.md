@@ -20,7 +20,7 @@ the archive (2.3) it judges the merged texts. Full gate, once per stage before i
 
 - [x] 0.1 Q-1, Q-2 decided (2026-12-01): the outcome kinds and the five implementation details
   as recommended (DEC-1, DEC-2).
-- [ ] 0.2 TODO (lead) Open the follow-up issue for row 4: how a string slot reads an IRI, leaning
+- [x] 0.2 Opened as #656 (2026-12-01). The follow-up issue for row 4: how a string slot reads an IRI, leaning
   to refuse it as undecodable stored data, naming the class and the slot, as a tagged literal is
   (Q-3, DEC-6). Here row 4 maps at requirement level and no requirement states the reading. Why:
   the owner decided "no requirement, follow-up issue" on 2026-12-01; the issue is code work.
@@ -32,14 +32,14 @@ the archive (2.3) it judges the merged texts. Full gate, once per stage before i
 
 ## 1. Stage 1: the 26 rows
 
-- [ ] 1.1 Branch `docs/spec-grooming-guarded-behaviour` from `develop`; `openspec validate
+- [x] 1.1 Branch `docs/spec-grooming-guarded-behaviour` from `develop`; `openspec validate
   spec-grooming-guarded-behaviour --strict`. Accept: valid.
-- [ ] 1.2 Re-map the 26 rows of `tests/audit/scenario-map.csv` by [`design.md#rows`](design.md#rows),
+- [x] 1.2 Re-map the 26 rows of `tests/audit/scenario-map.csv` by [`design.md#rows`](design.md#rows),
   [D-1](design.md#d-1) and [D-2](design.md#d-2) ([D-4](design.md#d-4): the table script or Edit).
   Accept: the diff touches those 26 rows only; each N or E row names its requirement (and scenario
   where the table gives one); each I row's evidence starts `implementation detail:`.
-- [ ] 1.3 `make check-map` (about 40 s, in the background). Accept: exit 0, one line.
-- [ ] 1.4 Stage check by the checker: each scenario of the stage-1 deltas against the assertions
+- [x] 1.3 `make check-map` (about 40 s, in the background). Accept: exit 0, one line.
+- [x] 1.4 Stage check by the checker: each scenario of the stage-1 deltas against the assertions
   of its test (RISK-3). Accept: no scenario claims what its test does not assert.
 
 ## 2. Stage 2: the test-control boundary (DEC-4, DEC-5, DEC-8)
@@ -65,7 +65,7 @@ the archive (2.3) it judges the merged texts. Full gate, once per stage before i
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [ ] 0.4 · [ ] 0.5 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 (PR 1)
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 0.4 · [x] 0.5 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 (PR 1)
 - [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 (PR 2)
 
 ## Verification

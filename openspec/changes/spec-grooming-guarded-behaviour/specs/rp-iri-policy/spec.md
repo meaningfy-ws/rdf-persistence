@@ -34,10 +34,9 @@ attributes SHALL be refused.
 - **THEN** their IRIs keep the segment `ontology-file`, and the API serves them at the new path
 
 #### Scenario: an Iris once built
-- **GIVEN** an `Iris` built from settings with an aggregate template
-- **WHEN** the caller changes that template in its settings, or sets the root types of the `Iris`
-- **THEN** the `Iris` still mints from the template it was built with, and setting its root types
-  is refused as a change to a frozen object
+- **GIVEN** an `Iris` once built
+- **WHEN** the caller sets its root types
+- **THEN** it is refused as a change to a frozen object
 
 ### Requirement: Only IRIs the policy would mint are accepted
 
