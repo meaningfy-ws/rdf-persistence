@@ -60,7 +60,7 @@ check-generated`, `detect_changes`, one review pass and a PR into `develop`.
 
 ## 3. Stage 3: the reader
 
-- [ ] 3.1 `adapters/qea/` ([PD-7](design.md#pd-7) row `qea`, DEC-10). First: `qea` out of
+- [x] 3.1 `adapters/qea/` ([PD-7](design.md#pd-7) row `qea`, DEC-10). First: `qea` out of
   `OVERSIZED` (S5 red); S1's reader goldens green before. Files: `uml/adapters/qea/*.py`, `qea.py`
   (removed), its importers (`entrypoints/cli.py`, the tests), `.importlinter`, the purity test,
   `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc` (the reader's path), `CHANGELOG.md`
@@ -124,7 +124,7 @@ and commit the result; `make check-generated` proves it. Never resolve a hash by
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [ ] 3.1 · [ ] 4.1 · [ ] 5.1 · [ ] 5.2 ·
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 3.1 · [ ] 4.1 · [ ] 5.1 · [ ] 5.2 ·
   [ ] 6.1 · [ ] 6.2 · [ ] 6.3 · [ ] 6.4 · [ ] 7.1 · [ ] 7.2
 
 ## Verification
