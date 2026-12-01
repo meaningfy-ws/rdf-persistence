@@ -44,21 +44,21 @@ the archive (2.3) it judges the merged texts. Full gate, once per stage before i
 
 ## 2. Stage 2: the test-control boundary (DEC-4, DEC-5, DEC-8)
 
-- [ ] 2.1 Re-map the 99 rows by R-1 to R-9 ([`design.md`](design.md#overlap),
+- [x] 2.1 Re-map the 99 rows by R-1 to R-9 ([`design.md`](design.md#overlap),
   [D-3](design.md#d-3), [D-4](design.md#d-4)). Accept: 82 rows of `tests/unit/testkit/` name
   `rp-testkit`; 17 other rows name the four new `rp-developer-checks` requirements; no row names a
   removed requirement; `test_the_listing_is_empty_on_the_base_branch_with_a_clean_tree` names the
   scenario "no changed path".
-- [ ] 2.2 `make check-map`. Accept: exit 0.
-- [ ] 2.3 Archive: `openspec archive spec-grooming-guarded-behaviour`, then `make fix-spec-links`.
+- [x] 2.2 `make check-map`. Accept: exit 0.
+- [x] 2.3 Archive: `openspec archive spec-grooming-guarded-behaviour`, then `make fix-spec-links`.
   Accept: the change is under `openspec/changes/archive/`; the living specs hold the ADDED and
   MODIFIED texts and none of the eight REMOVED requirements of `rp-developer-checks`.
-- [ ] 2.4 `make check-map` again (RISK-2) and `make check-docs`. Accept: both exit 0.
-- [ ] 2.5 Groom the two Purpose lines at archive review (spec-stewardship): `rp-testkit` adds
+- [x] 2.4 `make check-map` again (RISK-2) and `make check-docs`. Accept: both exit 0.
+- [x] 2.5 Groom the two Purpose lines at archive review (spec-stewardship): `rp-testkit` adds
   "the test queue, the seed, the changed-tests planner and the memory plugin a project runs";
   `rp-developer-checks` adds "how this repository's Makefile and classifier use the testkit's test
   control". Accept: `openspec validate --strict` over the specs passes.
-- [ ] 2.6 Stage check by the checker against [`inputs/moves.md#moves`](inputs/moves.md#moves) (RISK-1): each
+- [x] 2.6 Stage check by the checker against [`inputs/moves.md#moves`](inputs/moves.md#moves) (RISK-1): each
   old sentence (H1 to T4) is in its listed home, worded as the old text with only the listed
   change; no other sentence of test control is in both capabilities. Accept: every row of the
   table holds; any difference is a finding.
@@ -66,7 +66,7 @@ the archive (2.3) it judges the merged texts. Full gate, once per stage before i
 ## Roadmap
 
 - [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 0.4 · [x] 0.5 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 (PR 1)
-- [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 (PR 2)
+- [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 (PR 2; 2.6's findings in D-6)
 
 ## Verification
 

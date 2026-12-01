@@ -34,3 +34,18 @@ The `rp-testkit` planner's listing, exit statuses, fallback exit 75 and stderr h
 sentences, from `changed_tests.py`'s docstring and the names of `test_changed_tests.py`. The moved
 scenarios rename `make test-seed`, `make test-changed` and `make test-fast` the same way; "nothing
 changed" stays in dc, the planner's own is "no changed path" (`design.md#d-3`).
+
+<a id="delivered"></a>**Delivered differences** (checker, task 2.6; `design.md` D-6). Beyond the
+table, the archived texts carry:
+
+| Key | Difference | Why it holds |
+|---|---|---|
+| H1 | dc adds "a parallel lane as a run with `-n @workers`" | names how this repository's lanes enter the queue |
+| H5 | "such a run, 2 to 6 slots" → "a run of 2 to 6 slots" | the antecedent moved to tk; same meaning |
+| L4 | tk adds "leaving one readable file", "the run's own data SHALL be deleted" | `test_swap_after_a_finished_run_leaves_one_readable_delete_mode_file`, `test_swap_after_an_interrupted_run_deletes_the_seed…` |
+| M1 | `@manual` titles name "agent-test-control task 1.3" | proposal, Rabbit-holes |
+| S1 | dc adds that `make test-changed` shows the planner's hints in its order, by reference | dc's half of the old "neither syncs nor hides its hints" |
+| S2 | moved scenario: "the fast lane runs" → "the planner exits 75" | DEC-8: `make test-fast` → the planner's fallback exit |
+| T2 | tk adds "with the message the testkit publishes for the case" | `test_the_messages_are_the_decided_ones` |
+| T4 | tk adds "`PYTEST_N` is ignored" | `test_pytest_changed_n_sets_the_workers_and_pytest_n_is_ignored` |
+| P1 | "`PYTEST_N` SHALL override it" in both dc and tk | open: a one-line groom for the owner (D-6) |

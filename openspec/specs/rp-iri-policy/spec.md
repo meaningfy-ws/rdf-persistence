@@ -33,7 +33,9 @@ With an `iri_policy`, the toolkit SHALL mint each tenant, access record, meta, r
 aggregate root, owned part, loaded graph and principal from its template, filling `{base}`,
 `{deployment}`, `{tenant_id}`, `{type}` and `{id}`. `{type}` SHALL be the class's `rp_iri_type`
 (default: the class name in kebab case), or `content` for a loaded graph. The aggregate graph SHALL
-stay `{root}/graph`.
+stay `{root}/graph`. An `Iris` SHALL mint with the policy and the types it was built with: a later
+change to the settings it was built from SHALL change nothing it mints, and setting one of its
+attributes SHALL be refused.
 
 #### Scenario: the consumer's tenant
 - **GIVEN** base `http://mwb.meaningfy.ws/`, deployment `k3f9a2x`, tenant template
@@ -58,6 +60,11 @@ stay `{root}/graph`.
 - **WHEN** new objects of it are minted
 - **THEN** their IRIs keep the segment `ontology-file`, and the API serves them at the new path
 
+#### Scenario: an Iris once built
+- **GIVEN** an `Iris` once built
+- **WHEN** the caller sets its root types
+- **THEN** it is refused as a change to a frozen object
+
 ### Requirement: Only IRIs the policy would mint are accepted
 
 The session SHALL refuse with `InvalidIri`, before anything is sent to the store, an aggregate root
@@ -68,7 +75,8 @@ another aggregate; in the last case it SHALL refuse before anything is written. 
 when it names a subject other than the root that is not a part this aggregate already stores (new
 parts arrive as blank nodes and are minted); where the part template nests parts under `{root}`, as
 the default does, any subject under the root's IRI SHALL be accepted, as today. An API path id that
-cannot be an id of the policy SHALL answer 404.
+cannot be an id of the policy SHALL answer 404. `InvalidIri` SHALL be a `ValueError`, so that a
+caller that catches `ValueError` still catches a breach of an IRI rule.
 
 #### Scenario: a hand-made IRI
 - **WHEN** an aggregate `http://mwb.meaningfy.ws/p4x8k2m/files/1` is committed under the policy above
@@ -92,6 +100,11 @@ cannot be an id of the policy SHALL answer 404.
 #### Scenario: a path id of the wrong form
 - **WHEN** `GET /projects/P4X8K2M` is requested under a policy of lowercase 7-character tenant ids
 - **THEN** the answer is 404 and the store is not queried
+
+#### Scenario: a caller that catches ValueError
+- **GIVEN** a caller that catches `ValueError` around a call that breaks an IRI rule
+- **WHEN** the call raises `InvalidIri`
+- **THEN** the caller catches it
 
 ### Requirement: Ownership does not depend on IRI nesting
 

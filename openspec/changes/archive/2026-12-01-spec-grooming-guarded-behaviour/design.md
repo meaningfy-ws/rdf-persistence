@@ -164,6 +164,13 @@ after the archive), `make check-docs`.
   stays in the requirement's text, guarded by
   `test_changing_the_settings_after_building_changes_nothing_that_is_minted` at requirement level,
   which DEC-7 leaves as a candidate.
+- **D-6** (stage 2, checker 2.6: 33 rows, 24 met, 9 findings, none a lost SHALL) Seven are
+  wordings the moves table did not list, each a DEC-8 generalisation a test of the module asserts
+  or the `@manual` titles the proposal names (Rabbit-holes): listed now in
+  `inputs/moves.md#delivered`. S1 is a reference from `rp-developer-checks` to the planner's hint
+  order, not a second statement: accepted. P1 states "`PYTEST_N` SHALL override it" in both
+  capabilities; the fix is a hand edit of a living spec (a no-go here), so it goes to the owner as
+  a one-line groom.
 - Under the floor (checker notes, no change): rows 1 to 3 cover their two scenarios together, not
   one test each; row 24's test also builds diagrams, which its requirement does not mention.
 
