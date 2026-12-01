@@ -7,7 +7,7 @@ warm-up round (discarded) and 5 measured rounds, the two routes alternating (the
 each round, the warm-up included), each round replacing every aggregate under the version the
 previous round answered. It times only the batch request.
 
-The ratio of a N is the median batch time on magazines over the median on books. The table (the 5
+The ratio at each N is the median batch time on magazines over the median on books. The table (the 5
 per-round times, the median and the ratio per N) is written to
 ``temp/batch-class-reads-measurement.txt`` and carried by the failure message; it is not printed.
 The ratio at N = 100 is asserted at ``RATIO_BOUND`` (1.35). ``BUILD_TRIGGER`` (1.25, DEC-2) is the
@@ -146,11 +146,11 @@ async def test_a_batch_of_replaces_on_a_family_route_stays_within_the_pd3_bound(
     ratio = magazines / books
     assert ratio <= RATIO_BOUND, (
         f"batch of {size} replaces: magazines {magazines:.4f} s, books {books:.4f} s, "
-        f"ratio {ratio:.2f} over the bound {RATIO_BOUND}: build (b), PD-3\n{report}"
+        f"ratio {ratio:.2f} over the bound {RATIO_BOUND}: build the up-front class read (batch-class-reads PD-3)\n{report}"
     )
     if ratio > BUILD_TRIGGER:
         warnings.warn(
             f"batch of {size} replaces: ratio {ratio:.2f} is between the trigger {BUILD_TRIGGER} "
-            f"and the bound {RATIO_BOUND}: run again, then ask the owner (PD-3)",
+            f"and the bound {RATIO_BOUND}: run again, then ask the owner (PD-3); see {MEASUREMENT}",
             stacklevel=1,
         )
