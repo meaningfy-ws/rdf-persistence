@@ -20,6 +20,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the listed collections or members held by a rule only and not named; `None` when there are none.
   A `MemberList` compared whole with `==` now differs when a rule holds.
 
+### Fixed
+- **Concurrent reads and writes no longer fail inside the JSON-LD processor**
+  (`framing-and-context-fixes`, #640, DEC-1, DEC-2, DEC-11, DEC-12). Affected 0.20.0 to 0.23.0:
+  pyld's shared caches are not safe for threads, so requests framed or parsed at once could fail
+  with a `KeyError` from `cachetools`, most often with a schema of many scoped contexts. Every
+  pyld call now goes through `rdf_persistence.persistence.services.jsonld`, one call at a time,
+  and an import contract keeps it so. `Documents.expand_iri` and the hint of a refused body key
+  no longer call pyld: they read the context processed once when `Documents` is built, so no
+  request waits on the event loop, and a filter value pyld failed to expand is no longer passed
+  through silently. Code of a consumer that calls pyld in the same process should call `expand`,
+  `to_rdf`, `from_rdf` and `frame` of that module, now a supported import path. A `Documents`
+  whose context pyld cannot process now fails when it is built instead of at its first frame.
+- **The identifier keeps the JSON-LD term `id` in every generated context**
+  (`framing-and-context-fixes`, #612, DEC-5, DEC-6). Affected 0.21.0 and 0.22.0 (0.23.0 only by
+  the order its schemas import in): a slot aliased `id` beside the identifier, such as the batch
+  route's `operation_id` and `result_id`, could take the term `id`, so a JSON-LD client read the
+  identifier as an ordinary property. Such a slot's term is now its slot name; a non-identifier
+  slot *named* like the identifier's term is refused at generation. The JSON field names, Python
+  attributes and OpenAPI are unchanged. A consumer regenerates (`make generate`) to get the fixed
+  context.
+
 ## [0.23.0] - 2026-12-01
 
 ### Added

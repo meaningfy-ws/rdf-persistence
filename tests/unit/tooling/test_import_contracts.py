@@ -60,6 +60,38 @@ def test_a_contract_gone_from_the_source_is_named():
         scratch_config(("no-such-contract",))
 
 
+PYLD_CONTRACT = "pyld-only-through-the-jsonld-module"
+PYLD_IMPORTS = "from pyld import jsonld\nfrom pyld.jsonld import JsonLdProcessor\n"
+
+
+@pytest.mark.parametrize(
+    ("module", "source", "broken"),
+    [
+        ("persistence/services/jsonld.py", PYLD_IMPORTS, []),
+        ("api/services/framing.py", "import pyld\n", [PYLD_CONTRACT]),
+        ("api/services/framing.py", PYLD_IMPORTS, [PYLD_CONTRACT]),
+        ("persistence/services/other.py", PYLD_IMPORTS, [PYLD_CONTRACT]),
+    ],
+    ids=["the jsonld module", "api, plain import", "api, from import", "a sibling module"],
+)
+def test_pyld_is_imported_only_by_the_jsonld_module(tmp_path, module, source, broken):
+    layout = {
+        "__init__.py": "",
+        "persistence/__init__.py": "",
+        "persistence/services/__init__.py": "",
+    }
+    layout |= {"api/__init__.py": "", "api/services/__init__.py": "", module: source}
+
+    # the scratch may lack the jsonld module, so its ignore may match nothing without that being an error
+    quiet = {PYLD_CONTRACT: {"unmatched_ignore_imports_alerting": "none"}}
+    code, found = run_contracts(tmp_path, layout, (PYLD_CONTRACT,), quiet)
+
+    assert found == broken, (
+        f"{module} importing pyld: the contract breaks exactly when it is not the jsonld module"
+    )
+    assert (code == 0) == (not broken), "the exit code follows the verdict"
+
+
 def test_a_planted_import_breaks_the_contract_and_the_control_keeps_it(tmp_path):
     layout = {
         "__init__.py": "",

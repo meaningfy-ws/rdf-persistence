@@ -8,13 +8,19 @@ relative IRI with no base, an IRI that is not valid, a document that is no objec
 # ruff: noqa: N818  (the refusals are named for what they refuse, as in domain/exceptions.py: PD-6)
 
 import re
+import threading
 from typing import Any
 
 from pyld import jsonld
+from pyld.jsonld import JsonLdProcessor
 from rdflib import RDF, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.core.domain.sparql import FORBIDDEN_IRI_CHARS
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import (
+    TermDefinition,
+    TermMap,
+)
 
 N_QUADS = "application/n-quads"  # the format PyLD writes and rdflib registers under this media type
 # A reserved TLD: nothing resolves it. PyLD drops a triple whose IRI stays relative, so every
@@ -56,6 +62,124 @@ def _refuse_remote(url: str, _options: Any) -> Any:
 LOADER = {"documentLoader": _refuse_remote}
 
 
+# pyld keeps module-level caches that are not safe for threads (#640): one call at a time.
+_PYLD = threading.Lock()
+_KEYWORD = re.compile(r"@[A-Za-z]+")
+_KEYWORDS = frozenset(
+    [
+        "@base",
+        "@container",
+        "@context",
+        "@direction",
+        "@graph",
+        "@id",
+        "@import",
+        "@included",
+        "@index",
+        "@json",
+        "@language",
+        "@list",
+        "@nest",
+        "@none",
+        "@prefix",
+        "@propagate",
+        "@protected",
+        "@reverse",
+        "@set",
+        "@type",
+        "@value",
+        "@version",
+        "@vocab",
+    ]
+)
+_ABSOLUTE = re.compile(r"(?:[A-Za-z][A-Za-z0-9+.-]*|_):\S*")
+_BLANK = "_"
+_AUTHORITY = "//"
+
+
+def expand(document: Any, options: dict) -> Any:
+    """``jsonld.expand`` under the lock."""
+    with _PYLD:
+        return jsonld.expand(document, options)
+
+
+def to_rdf(document: Any, options: dict) -> Any:
+    """``jsonld.to_rdf`` under the lock."""
+    with _PYLD:
+        return jsonld.to_rdf(document, options)
+
+
+def from_rdf(dataset: Any, options: dict) -> Any:
+    """``jsonld.from_rdf`` under the lock."""
+    with _PYLD:
+        return jsonld.from_rdf(dataset, options)
+
+
+def frame(document: Any, frame: Any, options: dict) -> Any:
+    """``jsonld.frame`` under the lock."""
+    with _PYLD:
+        return jsonld.frame(document, frame, options)
+
+
+def _prefix_iri(terms: TermMap, prefix: str) -> str | None:
+    """The IRI of ``prefix`` when the context marks that term usable as a prefix."""
+    definition = terms.term_definitions.get(prefix)
+    return definition.iri if definition is not None and definition.usable_as_prefix else None
+
+
+def expand_id(terms: TermMap, text: str) -> str:
+    """``text`` as an ``@id`` value expands with no base: a known ``prefix:suffix`` expands, all else stays.
+
+    Restates pyld 3.3.0's ``_expand_iri`` for an ``@id`` value.
+    """
+    if text.find(_COLON) > 0:
+        prefix, suffix = text.split(_COLON, 1)
+        if prefix != _BLANK and not suffix.startswith(_AUTHORITY):
+            iri = _prefix_iri(terms, prefix)
+            if iri is not None:
+                return iri + suffix
+    return text
+
+
+def expand_key(terms: TermMap, key: str) -> str | None:
+    """The predicate (or keyword) a property ``key`` expands to; ``None`` when it is no predicate.
+
+    Restates pyld 3.3.0's ``_expand_iri`` for a property key.
+    """
+    if _KEYWORD.fullmatch(key):
+        return key if key in _KEYWORDS else None
+    if key in terms.term_definitions:
+        return terms.term_definitions[key].iri
+    if key.find(_COLON) > 0:
+        prefix, suffix = key.split(_COLON, 1)
+        if prefix == _BLANK or suffix.startswith(_AUTHORITY):
+            return key
+        iri = _prefix_iri(terms, prefix)
+        if iri is not None:
+            return iri + suffix
+        if _ABSOLUTE.fullmatch(key):
+            return key
+    return terms.vocab + key if terms.vocab else None
+
+
+def term_map(context: Any) -> TermMap:
+    """The ``TermMap`` of ``context`` (the value of an ``@context``), processed by pyld once."""
+    with _PYLD:
+        processor = JsonLdProcessor()
+        active = processor.process_context(processor._get_initial_context(LOADER), context, LOADER)
+    return TermMap(
+        term_definitions={
+            term: TermDefinition(
+                term=term,
+                iri=None if mapping is None else mapping["@id"],
+                usable_as_prefix=bool(mapping and mapping["_prefix"]),
+            )
+            for term, mapping in active["mappings"].items()
+        },
+        vocab=active.get("@vocab"),
+    )
+
+
 def triples_of(document: dict | list) -> Graph:
     """The triples of the JSON-LD ``document``, which must describe the default graph alone.
 
@@ -71,9 +195,9 @@ def triples_of(document: dict | list) -> Graph:
         raise NotADocumentRefused(type(document).__name__)
     options = {"base": NO_BASE, **LOADER}
     try:
-        _refuse_unreadable_iris(jsonld.expand(document, options))
+        _refuse_unreadable_iris(expand(document, options))
         _refuse_dropped_properties(document)
-        nquads = jsonld.to_rdf(document, {"format": N_QUADS, **options})
+        nquads = to_rdf(document, {"format": N_QUADS, **options})
         dataset = Dataset()
         dataset.parse(data=nquads, format=N_QUADS)
     except Exception as error:  # pyld wraps what the loader raised

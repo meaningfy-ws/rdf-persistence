@@ -7,35 +7,39 @@ rp:ReferrerRow a sh:NodeShape ;
 	rdfs:comment "One link to a resource, as the store holds it: the referrer, its class, the class of the subject when it is a part, and the predicate, all IRIs; the schema names are the caller's to find." ;
 	rdfs:label "Referrer row" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n0 ;
-	sh:property _:c14n1 , _:c14n2 , _:c14n3 , _:c14n4 ;
+	sh:ignoredProperties _:c14n4 ;
+	sh:property _:c14n10 , _:c14n5 , _:c14n7 , _:c14n8 ;
 	sh:targetClass rp:ReferrerRow .
-_:c14n0 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n1 sh:datatype xsd:string ;
-	sh:description "The IRI of the aggregate root that holds the link." ;
-	sh:maxCount 1 ;
+rp:TermDefinition a sh:NodeShape ;
+	rdfs:comment "What a JSON-LD context makes of one term, as pyld processes it." ;
+	rdfs:label "Term definition" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n6 ;
+	sh:nodeKind sh:IRI ;
+	sh:property _:c14n1 , _:c14n2 ;
+	sh:targetClass rp:TermDefinition .
+rp:TermMap a sh:NodeShape ;
+	rdfs:comment "What a JSON-LD context maps, read once from pyld, so a request expands an IRI without calling it." ;
+	rdfs:label "Term map" ;
+	sh:closed true ;
+	sh:ignoredProperties _:c14n3 ;
+	sh:property _:c14n0 , _:c14n9 ;
+	sh:targetClass rp:TermMap .
+_:c14n0 sh:description "The terms of the context, each keyed by its term." ;
 	sh:minCount 1 ;
-	sh:name "Referrer" ;
-	sh:nodeKind sh:Literal ;
+	sh:name "Term definitions" ;
+	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
-	sh:path rp:referrer .
-_:c14n2 sh:datatype xsd:string ;
-	sh:description "The IRI of the predicate that links to the resource." ;
+	sh:path rp:term_definitions .
+_:c14n1 sh:datatype xsd:boolean ;
+	sh:description "Whether the term may start a compact IRI (`term:suffix`), as pyld marks it." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
-	sh:name "Predicate" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 3 ;
-	sh:path rp:predicate .
-_:c14n3 sh:datatype xsd:string ;
-	sh:description "The IRI of the class of the statement's subject when that is a part of the referrer; absent when the subject is the referrer itself." ;
-	sh:maxCount 1 ;
-	sh:name "Subject class" ;
+	sh:name "Usable as prefix" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
-	sh:path rp:subject_class .
-_:c14n4 sh:datatype xsd:string ;
+	sh:path rp:usable_as_prefix .
+_:c14n10 sh:datatype xsd:string ;
 	sh:description "The IRI of a class of the referrer; a root of several classes gives one row per class." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -43,3 +47,46 @@ _:c14n4 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:referrer_class .
+_:c14n2 sh:datatype xsd:string ;
+	sh:description "The IRI the term maps to; absent for a term the context maps to null." ;
+	sh:maxCount 1 ;
+	sh:name "IRI" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:iri .
+_:c14n3 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n4 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n5 sh:datatype xsd:string ;
+	sh:description "The IRI of the aggregate root that holds the link." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Referrer" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 0 ;
+	sh:path rp:referrer .
+_:c14n6 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n7 sh:datatype xsd:string ;
+	sh:description "The IRI of the predicate that links to the resource." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Predicate" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 3 ;
+	sh:path rp:predicate .
+_:c14n8 sh:datatype xsd:string ;
+	sh:description "The IRI of the class of the statement's subject when that is a part of the referrer; absent when the subject is the referrer itself." ;
+	sh:maxCount 1 ;
+	sh:name "Subject class" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path rp:subject_class .
+_:c14n9 sh:datatype xsd:string ;
+	sh:description "The context's `@vocab`, which expands a key no term maps; absent when it has none." ;
+	sh:maxCount 1 ;
+	sh:name "Vocab" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:vocab .

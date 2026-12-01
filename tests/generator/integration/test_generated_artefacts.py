@@ -168,6 +168,33 @@ def test_a_missing_node_is_a_failure_that_says_to_install_it(tmp_path: Path) -> 
         run_tsc([], path=str(tmp_path))
 
 
+@pytest.mark.parametrize(
+    ("context_file", "batch_terms"),
+    [
+        (ROOT / "rdf_persistence" / "api" / "entrypoints" / "generated" / "context.jsonld", True),
+        (
+            ROOT / "tests" / "fixtures" / "library" / "services" / "generated" / "context.jsonld",
+            True,
+        ),
+        (ROOT / "rdf_persistence" / "core" / "domain" / "generated" / "context.jsonld", False),
+        (
+            ROOT / "tests" / "fixtures" / "library" / "domain" / "generated" / "context.jsonld",
+            False,
+        ),
+    ],
+    ids=["api", "toy-services", "core", "toy-domain"],
+)
+def test_a_committed_context_keeps_id_for_the_identifier(
+    context_file: Path, batch_terms: bool
+) -> None:
+    """#612, D-3: `id` is `@id` in every committed context; the batch slots shown as `id` keep their names."""
+    context = json.loads(context_file.read_text(encoding="utf-8"))["@context"]
+    assert context["id"] == "@id", f"id is not the identifier: {context['id']}"
+    if batch_terms:
+        named = {term: context.get(term) for term in ("operation_id", "result_id")}
+        assert all(isinstance(entry, dict) for entry in named.values()), f"batch terms: {named}"
+
+
 def _ignores(config: pytest.Config, folder: Path) -> bool:
     """Whether the session's ``--ignore`` or ``--ignore-glob`` options leave out ``folder``."""
     base = Path(config.invocation_params.dir)

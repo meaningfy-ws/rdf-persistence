@@ -67,7 +67,7 @@ class ToolkitContextGenerator(ContextGenerator):
     def visit_slot(self, aliased_slot_name: str, slot: SlotDefinition) -> None:
         if is_internal(slot):
             return
-        term = _term_of(aliased_slot_name, slot)
+        term = self._slot_term(aliased_slot_name, slot)
         super().visit_slot(term, slot)
         definition = self.context_body.get(str(underscore(term)))
         if not isinstance(definition, dict):
@@ -156,7 +156,32 @@ class ToolkitContextGenerator(ContextGenerator):
     def _term_name(self, slot_name: str) -> str:
         """The context term ``visit_slot`` wrote for the slot named ``slot_name``."""
         slot = self._view.get_slot(slot_name)
-        return str(underscore(_term_of(str(slot.alias or slot.name), slot)))
+        return self._slot_term(str(slot.alias or slot.name), slot)
+
+    def _slot_term(self, aliased_slot_name: str, slot: SlotDefinition) -> str:
+        """The slot's context term: an identifier's term (``id``) stays the identifier's (#612).
+
+        Another slot shown as that term gets its own name instead; a slot_usage copy keeps it, as
+        the stock writes no term for a non-identifier copy.
+        """
+        term = str(underscore(_term_of(aliased_slot_name, slot)))
+        if slot.identifier or slot.usage_slot_name or term not in self._identifier_terms:
+            return term
+        name = str(underscore(slot.name))
+        if name in self._identifier_terms:
+            raise SchemaGenerationError(
+                f"slot {slot.name}: its name is the identifier's JSON-LD term '{term}'; rename it"
+            )
+        return name
+
+    @cached_property
+    def _identifier_terms(self) -> frozenset[str]:
+        """The terms of every identifier slot, slot_usage copies included."""
+        return frozenset(
+            str(underscore(_term_of(str(slot.alias or slot.name), slot)))
+            for slot in self.schema.slots.values()
+            if slot.identifier
+        )
 
     @cached_property
     def _view(self) -> SchemaView:

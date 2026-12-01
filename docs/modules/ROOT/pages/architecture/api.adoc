@@ -65,6 +65,20 @@ sequenceDiagram
 * *Access control stays in one place*: one dependency per route action
   (xref:architecture/access-control.adoc[access control]).
 
+[#jsonld-processor]
+== Calling the JSON-LD processor safely
+
+_Can concurrent requests use pyld at once?_
+
+*No, one call at a time.* pyld keeps shared caches that are not safe for threads, and the toolkit
+frames and parses in worker threads. So pyld is called only through
+`rdf_persistence/persistence/services/jsonld.py`, which runs one pyld call at a time under a
+process-wide lock; an import contract forbids pyld to every other library module. The calls a
+request makes on the event loop (expanding a filter value, naming a refused key) read the context
+processed once when `Documents` is built, and call no pyld. Code of an application that calls pyld
+in the same process uses that module's `expand`, `to_rdf`, `from_rdf` and `frame`, a supported
+import path whose breaking changes the CHANGELOG names.
+
 [#mapper]
 == Where classes and the mapper are needed
 
