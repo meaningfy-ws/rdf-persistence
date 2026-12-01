@@ -237,6 +237,12 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
 - <a id="d-9"></a>**D-9 `_validated` sits in `statechart` (lead, stage 6).** PD-7 lists it under
   `entries`, but `statechart`'s `_workflow` calls it while `entries` imports `statechart`: by D-8
   it moves to its caller.
+- **Stage 5 review (L2+L3, 5 findings, none Critical).** Accepted: S5-W1 (the full gates still
+  running at review) answered by the PR's gate report. Under the floor: S5-S1 `services/tags.py`'s
+  docstring names `classes.build_class`; S5-S2 PD-7 lists six names private that DEC-9 made public
+  (`note_tags`, `refused`, `dependency_target_ok`, `pointer_bounds`, `record_pointer`,
+  `note_part_end`); S5-S3 no contract holds the edges inside `classes/` and `links/` (with S3-W1);
+  S5-S4 seven map rows name `uml/links.py` or `uml/classes.py` as covered code (with S2-R4).
 - **Stage 4 review (L2+L3, 6 findings, none Critical).** Accepted: S4-W1 and S4-W2 recorded as
   D-10; S4-W4 (the full gates still running at review) answered by the PR's gate report. Under
   the floor: S4-W3 no contract holds the edges inside `services/aggregates` (with S3-W1);
