@@ -20,3 +20,6 @@ CLASS_TYPE: Final = "Class"
 ENUMERATION_TYPE: Final = "Enumeration"
 STATECHART_TYPE: Final = "Statechart"
 ASSOCIATION_CLASS: Final = "Class"  # the type of an association's class; qea compares it case-blind
+NOT_MARKED: Final = 0  # the values of an end's `IsAggregate` column
+SHARED_MARK: Final = 1
+COMPOSITE_MARK: Final = 2

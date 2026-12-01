@@ -71,7 +71,7 @@ def _defaults(ctx: Context, element: UmlElement, owned: bool, defaults: list[str
         return defaults
     if not owned:
         return []
-    tags = ctx.tags.get(element.uml_class.object_id, {})
+    tags = ctx.classified.tags.get(element.uml_class.object_id, {})
     if tags.get(RP_UNLABELLED, "").strip().lower() == TRUE:
         return [each for each in defaults if each == DESCRIBED]
     return defaults
@@ -84,7 +84,7 @@ def _mixins(
     mixins = [AGGREGATE_ROOT] if element.is_root or element.is_abstract_root else []  # R-10, R-23
     mixins += [name for name in named if _is_mixin(ctx, name)]
     mixins += _defaults(ctx, element, owned, defaults)
-    if ctx.tags.get(element.uml_class.object_id, {}).get(WORKFLOW, "").strip():
+    if ctx.classified.tags.get(element.uml_class.object_id, {}).get(WORKFLOW, "").strip():
         mixins.append(UNDER_WORKFLOW)
     return mixins
 
@@ -97,7 +97,7 @@ def compose(
     ``owned`` is whether the composition tree makes the class a part; ``defaults`` are the
     default mixins that are toolkit classes (``check_default_mixins``).
     """
-    tags = ctx.tags.get(element.uml_class.object_id, {})
+    tags = ctx.classified.tags.get(element.uml_class.object_id, {})
     named = _known(ctx, element.label, _listed(tags.get(RP_MIXINS, "")))
     named += ctx.drawn_parents.get(element.uml_class.object_id, [])
     mixins = _mixins(ctx, element, named, owned, defaults)

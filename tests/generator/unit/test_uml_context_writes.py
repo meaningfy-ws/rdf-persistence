@@ -69,6 +69,7 @@ def offences(source: str) -> list[int]:
 GUARD_CASES = [
     ("ctx.elements = {}", 1),
     ("ctx.elements[k] = v", 1),
+    ("ctx.classified.elements[k] = v", 1),
     ("ctx.slot_aliases[i][n] = v", 1),
     ("ctx.count += 1", 1),
     ("del ctx.elements[k]", 1),
@@ -92,11 +93,52 @@ def test_the_guard_flags_a_write_of_the_context_and_only_that(source: str, count
     assert len(offences(source)) == count, f"{source!r} should give {count} offence(s)"
 
 
+def _modules(root: Path) -> list[str]:
+    """The path of every module below ``root``, relative to it."""
+    return sorted(path.relative_to(root).as_posix() for path in root.rglob("*.py"))
+
+
+def test_the_collector_sees_a_module_below_a_sub_package(tmp_path: Path) -> None:
+    (tmp_path / "pkg" / "sub").mkdir(parents=True)
+    (tmp_path / "pkg" / "sub" / "x.py").write_text("", encoding="utf-8")
+    assert _modules(tmp_path / "pkg") == ["sub/x.py"], "the collector skips a sub-package"
+
+
+def _context_parameters(source: str) -> list[str]:
+    """The name of every function parameter annotated ``Context`` in ``source``, but ``ctx``."""
+    return [
+        arg.arg
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+        for arg in [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs]
+        if isinstance(arg.annotation, ast.Name | ast.Constant)
+        and ast.unparse(arg.annotation).strip("'\"") == "Context"
+        and arg.arg != CONTEXT_NAME
+    ]
+
+
+@pytest.mark.parametrize(
+    ("source", "count"),
+    [("def f(ctx: Context): ...", 0), ("def f(c: Context): ...", 1)],
+)
+def test_the_name_check_flags_a_context_parameter_not_named_ctx(source: str, count: int) -> None:
+    assert len(_context_parameters(source)) == count, f"{source!r} should give {count} offence(s)"
+
+
+def test_every_context_parameter_is_named_ctx() -> None:
+    found = [
+        f"{name}: {arg}"
+        for name in _modules(UML_DIR)
+        for arg in _context_parameters((UML_DIR / name).read_text(encoding="utf-8"))
+    ]
+    assert not found, "a Context parameter is not named ctx (S3): " + ", ".join(found)
+
+
 def test_no_pass_writes_the_context() -> None:
     found = [
-        f"{path.name}:{line}"
-        for path in sorted(UML_DIR.glob("*.py"))
-        if path.name not in EXEMPT
-        for line in offences(path.read_text(encoding="utf-8"))
+        f"{name}:{line}"
+        for name in _modules(UML_DIR)
+        if name not in EXEMPT
+        for line in offences((UML_DIR / name).read_text(encoding="utf-8"))
     ]
     assert not found, "a pass writes the Context (PD-9): " + ", ".join(found)

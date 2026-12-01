@@ -43,7 +43,7 @@ def apply_tags(
     ``derived`` are the annotations the converter gives the class itself (a root's path); a tag overrides one.
     """
     annotations = dict(derived)
-    tags = ctx.tags.get(element.uml_class.object_id, {})
+    tags = ctx.classified.tags.get(element.uml_class.object_id, {})
     for name in sorted(tags):
         if name not in _OWN_TAGS and not (name == GRAPH and element.is_tenant_root):
             written = _annotation_of(ctx, element, name, tags[name])
@@ -96,7 +96,9 @@ def _takes_tenant_scope(element: UmlElement) -> bool:
 
 def _unique_keys(ctx: Context, element: UmlElement) -> dict[str, UniqueKey]:
     keys: dict[str, UniqueKey] = {}
-    for written in ctx.tag_values.get(element.uml_class.object_id, {}).get(UNIQUE_KEY, []):
+    for written in ctx.classified.tag_values.get(element.uml_class.object_id, {}).get(
+        UNIQUE_KEY, []
+    ):
         key = _unique_key(ctx, element, written)
         if key is None:
             continue

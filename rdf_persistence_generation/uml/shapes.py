@@ -20,7 +20,6 @@ URI: Final = "uri"
 OWNED: Final = RpAnnotation.OWNED.value
 LOADED_GRAPH: Final = RpAnnotation.RP_LOADED_GRAPH.value  # an «own graph» slot (PD-9)
 ANNOTATED: Final = (OWNED, LOADED_GRAPH)  # the shape fields a slot states as an annotation
-COMPOSITE: Final = 2
 FROM_ATTRIBUTE: Final = 0  # the first of a usage's ``order`` for a slot an attribute gave
 FROM_LINK: Final = 1  # ... for a slot an association or a dependency gave
 SHAPE_FIELDS: Final = (
@@ -28,8 +27,8 @@ SHAPE_FIELDS: Final = (
     "required",
     "multivalued",
     "description",
-    "minimum_cardinality",
-    "maximum_cardinality",
+    MINIMUM,
+    MAXIMUM,
     "minimum_value",
     OWNED,
     LOADED_GRAPH,

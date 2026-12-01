@@ -413,8 +413,8 @@ def _check_classes(
     if not charts:
         return
     named: set[str] = set()
-    for element in sorted(ctx.elements.values(), key=lambda each: each.label):
-        written = ctx.tags.get(element.uml_class.object_id, {}).get(WORKFLOW_TAG)
+    for element in sorted(ctx.classified.elements.values(), key=lambda each: each.label):
+        written = ctx.classified.tags.get(element.uml_class.object_id, {}).get(WORKFLOW_TAG)
         if written is None:
             continue
         named.add(written)

@@ -4826,9 +4826,9 @@ tests/generator/unit/test_uml_cli.py::test_the_metamodel_prefixes_name_the_toolk
 tests/generator/unit/test_uml_cli.py::test_the_path_form_and_the_name_form_of_the_package_write_the_same_files,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/cli.py)
 tests/generator/unit/test_uml_cli.py::test_the_prefixes_file_and_the_options_become_settings,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/cli.py)
 tests/generator/unit/test_uml_cli.py::test_three_faults_give_three_sorted_lines_exit_one_and_leave_out_unchanged,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,an element no rule maps,high,docstring TC-10; covered code (uml/cli.py)
-tests/generator/unit/test_uml_connectors.py::test_the_association_class_test,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/connectors.py)
-tests/generator/unit/test_uml_connectors.py::test_the_direction_rule,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/connectors.py)
-tests/generator/unit/test_uml_definitions.py::test_a_note_counts_only_when_it_has_text,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/definitions.py)
+tests/generator/unit/test_uml_connectors.py::test_the_association_class_test,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
+tests/generator/unit/test_uml_connectors.py::test_the_direction_rule,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
+tests/generator/unit/test_uml_definitions.py::test_a_note_counts_only_when_it_has_text,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
 tests/generator/unit/test_uml_dump.py::test_a_workflow_is_written_in_field_order_with_comment_required_only_when_true,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,name; covered code (uml/dump.py)
 tests/generator/unit/test_uml_dump.py::test_roles_are_written_as_a_list_with_plain_strings_for_level_and_actions,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,name; covered code (uml/dump.py)
 tests/generator/unit/test_uml_golden.py::test_a_second_run_writes_the_same_bytes,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,stable output,high,docstring TC-11; covered code (uml/write.py)
@@ -4846,14 +4846,15 @@ tests/generator/unit/test_uml_naming.py::test_a_valid_slot_name_is_no_problem,re
 tests/generator/unit/test_uml_naming.py::test_an_unknown_prefix_is_one_problem_naming_the_prefix_and_the_element,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/naming.py)
 tests/generator/unit/test_uml_naming.py::test_an_unprefixed_name_has_no_explicit_iri,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/naming.py)
 tests/generator/unit/test_uml_naming.py::test_the_root_path_is_the_kebab_case_plural,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/naming.py)
-tests/generator/unit/test_uml_packages.py::test_chain,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/packages.py)
-tests/generator/unit/test_uml_packages.py::test_is_converted,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/packages.py)
-tests/generator/unit/test_uml_packages.py::test_is_excluded,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/packages.py)
-tests/generator/unit/test_uml_packages.py::test_is_within,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/packages.py)
-tests/generator/unit/test_uml_passes_pure.py::test_no_pass_module_imports_a_file_or_database_module_or_calls_open,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/)
-tests/generator/unit/test_uml_passes_pure.py::test_the_contract_forbids_the_modules_that_touch_the_world,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (.importlinter)
-tests/generator/unit/test_uml_passes_pure.py::test_the_contract_lists_exactly_the_pass_modules,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (.importlinter)
-tests/generator/unit/test_uml_passes_pure.py::test_the_pass_modules_are_every_module_of_uml_but_the_ones_that_touch_the_world,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,name; covered code (uml/)
+tests/generator/unit/test_uml_packages.py::test_chain,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
+tests/generator/unit/test_uml_packages.py::test_is_converted,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
+tests/generator/unit/test_uml_packages.py::test_is_excluded,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
+tests/generator/unit/test_uml_packages.py::test_is_within,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
+tests/generator/unit/test_uml_packages.py::test_leaf_of,none,,,,none,design S2 (uml-converter-followups)
+tests/generator/unit/test_uml_passes_pure.py::test_no_pass_module_imports_a_file_or_database_module_or_calls_open,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
+tests/generator/unit/test_uml_passes_pure.py::test_the_contract_forbids_the_modules_that_touch_the_world,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
+tests/generator/unit/test_uml_passes_pure.py::test_the_contract_lists_exactly_the_pass_modules,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
+tests/generator/unit/test_uml_passes_pure.py::test_the_pass_modules_are_every_module_of_uml_but_the_ones_that_touch_the_world,none,,,,none,design S3|S4|S5 (uml-converter-restructure)
 tests/generator/unit/test_uml_qea_characterisation.py::test_the_reader_gives_the_recorded_model,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,stable output,medium,docstring PD-1 (uml-converter-restructure); characterisation goldens of the reader (uml/qea.py)
 tests/generator/unit/test_uml_qea_fixture.py::test_a_built_model_reopens_read_only_with_the_rows_written,none,,,,none,"docstring PD-24; a guard of the test helper, no spec scenario"
 tests/generator/unit/test_uml_qea_fixture.py::test_builder_methods_return_ids_that_chain,none,,,,none,"docstring PD-24; a guard of the test helper, no spec scenario"
@@ -5806,6 +5807,15 @@ tests/generator/unit/test_uml_own_graph_generated.py::test_a_generated_own_graph
 tests/generator/unit/test_uml_own_graph_generated.py::test_rp_generate_accepts_the_converted_schema,scenario,rp-uml-import,An «own graph» composition to a generated part converts to a dependent root,a generated «own graph» part,high,docstring; spec THEN (rp-generate accepts); part
 tests/generator/unit/test_uml_context_writes.py::test_no_pass_writes_the_context,none,,,,none,design decision PD-9
 tests/generator/unit/test_uml_context_writes.py::test_the_guard_flags_a_write_of_the_context_and_only_that,none,,,,none,design decision PD-9
+tests/generator/unit/test_uml_context_writes.py::test_every_context_parameter_is_named_ctx,none,,,,none,design S3 (uml-converter-followups)
+tests/generator/unit/test_uml_context_writes.py::test_the_collector_sees_a_module_below_a_sub_package,none,,,,none,design S6 (uml-converter-followups)
+tests/generator/unit/test_uml_context_writes.py::test_the_name_check_flags_a_context_parameter_not_named_ctx,none,,,,none,design S3 (uml-converter-followups)
+tests/generator/unit/test_uml_ea_terms.py::test_the_collector_reads_a_tuple_target,none,,,,none,design S4 (uml-converter-followups)
+tests/generator/unit/test_uml_ea_terms.py::test_the_collector_sees_a_module_below_a_sub_package,none,,,,none,design S6 (uml-converter-followups)
+tests/generator/unit/test_uml_module_size.py::test_every_module_is_short_but_the_oversized_ones,none,,,,none,design S5 (uml-converter-followups)
+tests/generator/unit/test_uml_module_size.py::test_every_oversized_module_still_exists_and_is_still_over_the_limit,none,,,,none,design S5 (uml-converter-followups)
+tests/generator/unit/test_uml_module_size.py::test_the_rule_flags_a_module_over_the_limit_and_only_that,none,,,,none,design S5 (uml-converter-followups)
+tests/generator/unit/test_uml_passes_pure.py::test_the_collector_sees_a_module_below_a_sub_package,none,,,,none,design S6 (uml-converter-followups)
 tests/generator/unit/test_uml_pass_signatures.py::test_a_pass_runs_on_empty_hand_built_inputs,none,,,,none,design decision PD-19a
 tests/generator/unit/test_uml_pass_signatures.py::test_no_pass_takes_a_context,none,,,,none,design decision PD-19a
 tests/generator/unit/test_uml_pass_signatures.py::test_parameters_are_records_usages_or_plain_values,none,,,,none,design decision PD-19a

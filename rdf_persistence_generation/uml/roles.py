@@ -21,7 +21,9 @@ from rdf_persistence_generation.generated.rp_generation import (
 from rdf_persistence_generation.uml.context import Context
 from rdf_persistence_generation.uml.dump import yaml_text
 
-TOOLKIT_CLASS = RoleDefinition.__name__  # how ``ctx.drawn_toolkit`` names the drawn class
+TOOLKIT_CLASS = (
+    RoleDefinition.__name__
+)  # how ``ctx.classified.drawn_toolkit`` names the drawn class
 VARIABLES = tuple(RoleDefinition.model_fields)  # role, level, actions: the fields are the variables
 OPERATOR = "="
 ACTION_SEPARATOR = ","
@@ -77,7 +79,7 @@ def _classifier_of(ctx: Context, drawn: UmlObject) -> int | None:
 
 
 def _label(ctx: Context, class_id: int) -> str:
-    return ctx.class_names.get(class_id, str(class_id))
+    return ctx.classified.class_names.get(class_id, str(class_id))
 
 
 def _is_role(ctx: Context, drawn: UmlObject) -> bool:
@@ -85,7 +87,7 @@ def _is_role(ctx: Context, drawn: UmlObject) -> bool:
     classifier = _classifier_of(ctx, drawn)
     if classifier is None:
         return False
-    if ctx.drawn_toolkit.get(classifier) != TOOLKIT_CLASS:
+    if ctx.classified.drawn_toolkit.get(classifier) != TOOLKIT_CLASS:
         ctx.findings.no_rule(drawn.uml_name, f"Object of {_label(ctx, classifier)}")
         return False
     return True

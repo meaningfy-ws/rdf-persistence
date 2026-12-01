@@ -24,25 +24,25 @@ check-generated`, `detect_changes`, one review pass and a PR into `develop`.
 
 ## 0. Before stage 1 (lead)
 
-- [ ] 0.1 Comment on #590 (R-0012): the triage, each item planned or dropped with its reason
+- [x] 0.1 Comment on #590 (R-0012): the triage, each item planned or dropped with its reason
   ([inputs/qa.md#triage](inputs/qa.md#triage)), and that the owner brought I-15 in (DEC-2).
 
 ## 1. Stage 1: structure items and guards
 
-- [ ] 1.1 Guards and map ([PD-5](design.md#pd-5), S3, S5, S6). Layer: tests; no generator file,
+- [x] 1.1 Guards and map ([PD-5](design.md#pd-5), S3, S5, S6). Layer: tests; no generator file,
   so no `make generate`. Files: `test_uml_context_writes.py` (S3, S6), `test_uml_ea_terms.py`
   (S6), `test_uml_passes_pure.py` (S6), `test_uml_module_size.py` (S5, new; `OVERSIZED` = the
   seven of the module map), `tests/audit/scenario-map.csv` (the 11 rows of I-16, rows of every new
   test). Acceptance: S3, S5, S6 green on today's code; `make refresh-map` exits 0.
-- [ ] 1.2 Constants ([PD-2](design.md#pd-2) I-6 to I-8, S2, S4), after 1.1. Files: `packages.py`,
+- [x] 1.2 Constants ([PD-2](design.md#pd-2) I-6 to I-8, S2, S4), after 1.1. Files: `packages.py`,
   `modules.py`, `qea.py`, `convert.py`, `ea_terms.py`, `shapes.py`, `links.py`, `multiplicity.py`,
   `test_uml_packages.py` (S2 first, red), `test_uml_ea_terms.py` (S4 first, red), the map row of S2.
   Acceptance: S1, S2, S4 green; `PATH_SEPARATOR` and the value `2` defined once below `uml/`.
-- [ ] 1.3 Dead state and small shapes ([PD-2](design.md#pd-2) I-9 to I-14, I-21), after 1.2.
+- [x] 1.3 Dead state and small shapes ([PD-2](design.md#pd-2) I-9 to I-14, I-21), after 1.2.
   Files: `layout.py`, `convert.py`, `xsd_types.py`, `aggregates.py`, `classes.py`,
   `test_uml_definitions.py`, `test_uml_pass_signatures.py`. Acceptance: S1 green; `convert.py`
   holds no `noqa: PLR0913`; `make lint`.
-- [ ] 1.4 `ctx.classified` ([PD-3](design.md#pd-3), DEC-3), after 1.3. Files: `context.py`,
+- [x] 1.4 `ctx.classified` ([PD-3](design.md#pd-3), DEC-3), after 1.3. Files: `context.py`,
   `convert.py`, `classes.py`, `links.py`, `mixins.py`, `roles.py`, `tags.py`, `workflows.py`,
   `xsd_types.py`, `test_uml_roles.py`, `test_uml_context_writes.py` (the new S7 case first).
   Acceptance: S1, S7, every `test_uml_*.py` green; the seven attributes declared once.
@@ -124,7 +124,7 @@ and commit the result; `make check-generated` proves it. Never resolve a hash by
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 3.1 · [ ] 4.1 · [ ] 5.1 · [ ] 5.2 ·
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 3.1 · [ ] 4.1 · [ ] 5.1 · [ ] 5.2 ·
   [ ] 6.1 · [ ] 6.2 · [ ] 6.3 · [ ] 6.4 · [ ] 7.1 · [ ] 7.2
 
 ## Verification

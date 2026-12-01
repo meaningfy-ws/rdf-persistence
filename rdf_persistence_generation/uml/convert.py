@@ -56,9 +56,9 @@ from rdf_persistence_generation.uml.ea_terms import DOMAIN, MODULE_KIND
 from rdf_persistence_generation.uml.layout import Layout, lay_out
 from rdf_persistence_generation.uml.links import link_usages, tree_parts
 from rdf_persistence_generation.uml.mixins import check_default_mixins
-from rdf_persistence_generation.uml.modules import PATH_SEPARATOR, ModulePath
+from rdf_persistence_generation.uml.modules import ModulePath
 from rdf_persistence_generation.uml.naming import title_for
-from rdf_persistence_generation.uml.packages import package_paths
+from rdf_persistence_generation.uml.packages import leaf_of, package_paths
 from rdf_persistence_generation.uml.roles import role_entries, roles_file_text
 from rdf_persistence_generation.uml.shapes import Usage
 from rdf_persistence_generation.uml.shared_slots import (
@@ -84,15 +84,17 @@ def _generated(ctx: Context) -> list[UmlElement]:
     """The elements that become a definition; an enumeration with no literal does not."""
     return [
         element
-        for element in sorted(ctx.elements.values(), key=lambda each: (path_of(each), each.label))
+        for element in sorted(
+            ctx.classified.elements.values(), key=lambda each: (path_of(each), each.label)
+        )
         if not (element.is_enum and not literals_of(element))
     ]
 
 
 def _enumerations(ctx: Context) -> dict[str, UmlElement]:
-    """The generated enumerations by label, the first of a label (PD-7)."""
+    """Every enumeration by label, the first of a label (PD-7)."""
     found: dict[str, UmlElement] = {}
-    for each in ctx.elements.values():
+    for each in ctx.classified.elements.values():
         if each.is_enum:
             found.setdefault(each.label, each)
     return found
@@ -152,21 +154,23 @@ class Built:
         shared: SharedSlots,
         slot_names: dict[int, list[str]],
         kinds: dict[ModulePath, str],
+        notes: Mapping[ModulePath, str | None],
     ) -> None:
         self.classes, self.enums = definitions
         self.shared = shared
         self.slot_names = slot_names
         self.kinds = kinds
+        self.notes = notes
 
 
 def _leave_inside(ctx: Context, inside: list[int], parent_of: dict[int, str]) -> None:
     """Take the classes inside an own graph out of the run: not generated, no generalisation (PD-8, A-7)."""
-    labels = {ctx.elements[key].label for key in inside}
+    labels = {ctx.classified.elements[key].label for key in inside}
     for key in inside:
-        element = ctx.elements.pop(key)
-        ctx.left_out[key] = LeftOutReason.NOT_GENERATED
+        element = ctx.classified.elements.pop(key)
+        ctx.classified.left_out[key] = LeftOutReason.NOT_GENERATED
         if element.is_enum:
-            ctx.left_out_enums.add(key)
+            ctx.classified.left_out_enums.add(key)
         parent_of.pop(key, None)
     for key in [child for child, parent in parent_of.items() if parent in labels]:
         del parent_of[key]
@@ -186,7 +190,7 @@ def _adopt(
         ctx.findings.add(problem)
     _merge_lines(ctx, found.report_lines or [])
     roots = set(found.root_ids or [])
-    for key, element in ctx.elements.items():
+    for key, element in ctx.classified.elements.items():
         outside_domain = kinds.get(element.uml_class.package_id, DOMAIN) != DOMAIN
         element.is_root = key in roots or bool(element.is_drawn_root and outside_domain)
     _leave_inside(ctx, list(found.left_inside_ids or []), parent_of)
@@ -195,37 +199,31 @@ def _adopt(
 
 def _store_classified(ctx: Context, found: Classified) -> None:
     """Keep what ``collect_elements`` decided: the only write of these indexes (PD-9)."""
-    ctx.elements = found.elements
-    ctx.left_out = found.left_out
-    ctx.left_out_enums = found.left_out_enums
-    ctx.class_names = found.class_names
-    ctx.tags = found.tags
-    ctx.tag_values = found.tag_values
-    ctx.drawn_toolkit = found.drawn_toolkit
+    ctx.classified = found
 
 
 def _store_abstract_roots(ctx: Context, decided: Mapping[int, bool]) -> None:
     """Set ``is_abstract_root`` of the classes ``abstract_roots`` decided; the others keep ``None`` (PD-9)."""
     for key, is_abstract_root in decided.items():
-        ctx.elements[key].is_abstract_root = is_abstract_root
+        ctx.classified.elements[key].is_abstract_root = is_abstract_root
 
 
 def _build(
     ctx: Context, model: UmlModel
 ) -> tuple[list[UmlElement], list[Usage], dict[int, str], UmlAggregates, dict[int, str]]:
-    """The classes, the composition tree and the slots, in the order of design.md's Algorithm (PD-19)."""
+    """The classes, the composition tree and the slots, in the order of design.md's Algorithm (PD-19 of `aggregate-composition`)."""
     _store_classified(ctx, collect_elements(ctx, model))
     parent_of, ctx.drawn_parents = parents(ctx, model)
     kinds = package_kinds(model.uml_packages or [], model.uml_tagged_values or [])
     found = derive_aggregates(
-        sorted(ctx.elements.values(), key=lambda each: each.uml_class.object_id),
+        sorted(ctx.classified.elements.values(), key=lambda each: each.uml_class.object_id),
         model.uml_compositions or [],
         model.uml_links or [],
         parent_of,
         kinds,
-        ctx.left_out,
-        ctx.drawn_toolkit,
-        ctx.class_names,
+        ctx.classified.left_out,
+        ctx.classified.drawn_toolkit,
+        ctx.classified.class_names,
     )
     _adopt(ctx, found, kinds, parent_of)
     elements = _generated(ctx)
@@ -236,14 +234,16 @@ def _build(
 def _enums(ctx: Context) -> dict[int, EnumDefinition]:
     """The enum of each enumeration; an empty one makes none but a report line (D-10)."""
     enums: dict[int, EnumDefinition] = {}
-    for element in sorted(ctx.elements.values(), key=lambda each: (path_of(each), each.label)):
+    for element in sorted(
+        ctx.classified.elements.values(), key=lambda each: (path_of(each), each.label)
+    ):
         built = build_enum(ctx, element) if element.is_enum else None
         if built is not None:
             enums[element.uml_class.object_id] = built
     return enums
 
 
-def _slot_names(usages: list[Usage], ctx: Context) -> dict[int, list[str]]:
+def _slot_names(usages: list[Usage]) -> dict[int, list[str]]:
     names: dict[int, list[str]] = {}
     for usage in sorted(usages, key=lambda each: each.order):
         held = names.setdefault(usage.holder.uml_class.object_id, [])
@@ -264,7 +264,7 @@ def _module_kinds(ctx: Context, model: UmlModel, layout: Layout) -> dict[ModuleP
         path = ctx.paths.get(package.package_id)
         if path is None or below_of(path) not in layout.names:
             continue  # a package with no class has no module
-        written = ctx.tags.get(package.object_id or 0, {}).get(MODULE_KIND, DOMAIN)
+        written = ctx.classified.tags.get(package.object_id or 0, {}).get(MODULE_KIND, DOMAIN)
         kind = package_kind(ctx, package.name, written)
         if kind is not None:
             found.setdefault(below_of(path), set()).add(kind)
@@ -278,17 +278,12 @@ def _module_kinds(ctx: Context, model: UmlModel, layout: Layout) -> dict[ModuleP
     return {module: min(kinds) for module, kinds in found.items()}
 
 
-def _write_module(  # noqa: PLR0913 - the notes index (PD-7) is built once in _assemble and passed down
-    ctx: Context,
-    name: str,
-    path: ModulePath,
-    built: Built,
-    members: list[UmlElement],
-    notes: Mapping[ModulePath, str | None],
+def _write_module(
+    ctx: Context, name: str, path: ModulePath, built: Built, members: list[UmlElement]
 ) -> SchemaDefinition:
     settings = ctx.settings
-    first = path[-1] if path else settings.subtree_package.rsplit(PATH_SEPARATOR, 1)[-1]
-    note = notes.get(path)
+    first = path[-1] if path else leaf_of(settings.subtree_package)
+    note = built.notes.get(path)
     schema = SchemaDefinition(
         id=settings.schema_base + name,
         name=name,
@@ -334,9 +329,9 @@ def _imports(
 def _parts(ctx: Context, found: UmlAggregates, parent_of: Mapping[int, str]) -> set[int]:
     """The classes that are parts: a tree member, or one that inherits from a part (PD-4, A-16)."""
     direct = tree_parts(ctx, found)
-    by_label = {each.label: key for key, each in ctx.elements.items()}
+    by_label = {each.label: key for key, each in ctx.classified.elements.items()}
     parts: set[int] = set()
-    for key in ctx.elements:
+    for key in ctx.classified.elements:
         seen = {key}
         current: int | None = key
         while current is not None and current not in direct and parent_of.get(current) in by_label:
@@ -372,6 +367,26 @@ def _classes(
     }
 
 
+def _check_slots(
+    ctx: Context,
+    model: UmlModel,
+    elements: list[UmlElement],
+    aggregates: UmlAggregates,
+    usages: list[Usage],
+) -> tuple[list[Usage], list[Usage]]:
+    """Split the toolkit's slots off, check the rest and name them; return both lists, in that order."""
+    toolkit_usages, usages = split_toolkit(ctx, usages)
+    _merge_lines(ctx, missing_notes(elements, usages, toolkit_usages))
+    every_slot = [*usages, *toolkit_usages]
+    _merge_lines(
+        ctx, convention_lines(model, elements, aggregates, every_slot, ctx.classified.drawn_toolkit)
+    )
+    for problem in check_pointers(usages, toolkit_usages, aggregates, elements):
+        ctx.findings.add(problem)
+    ctx.slot_aliases = name_slots(ctx, usages, toolkit_usages)
+    return usages, toolkit_usages
+
+
 def convert(
     model: UmlModel, settings: UmlSettings, toolkit: Toolkit
 ) -> tuple[list[SchemaDefinition], list[ReportLine], list[CheckProblem], dict[str, str]]:
@@ -385,14 +400,8 @@ def convert(
     ctx = Context(settings, toolkit, prefixes)
     ctx.paths = package_paths(model, settings)
     elements, usages, parent_of, aggregates, pointers = _build(ctx, model)
-    toolkit_usages, usages = split_toolkit(ctx, usages)
-    _merge_lines(ctx, missing_notes(elements, usages, toolkit_usages))
-    every_slot = [*usages, *toolkit_usages]
-    _merge_lines(ctx, convention_lines(model, elements, aggregates, every_slot, ctx.drawn_toolkit))
-    for problem in check_pointers(usages, toolkit_usages, aggregates, elements):
-        ctx.findings.add(problem)
-    ctx.slot_aliases = name_slots(ctx, usages, toolkit_usages)
-    if not ctx.elements and not ctx.findings.problems():
+    usages, toolkit_usages = _check_slots(ctx, model, elements, aggregates, usages)
+    if not ctx.classified.elements and not ctx.findings.problems():
         ctx.findings.problem(
             UmlRule.PACKAGE_MODULE,
             settings.subtree_package,
@@ -404,7 +413,8 @@ def convert(
     )
     classes = _classes(ctx, elements, _parts(ctx, aggregates, parent_of), parent_of, pointers)
     kinds = _module_kinds(ctx, model, layout)
-    built = Built((classes, _enums(ctx)), shared, _slot_names(usages, ctx), kinds)
+    names = _slot_names(usages)
+    built = Built((classes, _enums(ctx)), shared, names, kinds, _module_notes(ctx))
     use_toolkit_slots(ctx, toolkit_usages, classes, shared, built.slot_names)
     entries = role_entries(ctx, model)
     workflows = workflow_entries(ctx, model, {each.role for each in entries})
@@ -421,11 +431,10 @@ def convert(
 def _assemble(ctx: Context, layout: Layout, built: Built) -> list[SchemaDefinition]:
     """The root schema first, then each module by path, with its imports."""
     modules: list[SchemaDefinition] = []
-    notes = _module_notes(ctx)
     for path in sorted(layout.names):
         name = layout.names[path]
         members = layout.members(path)
-        schema = _write_module(ctx, name, path, built, members, notes)
+        schema = _write_module(ctx, name, path, built, members)
         schema.imports = _imports(ctx, name, members, built, layout.refers_to(path))
         _prefixes_of(ctx, schema)
         modules.append(schema)

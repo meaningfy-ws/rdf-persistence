@@ -139,7 +139,7 @@ def test_a_role_object_changes_no_schema() -> None:
 
 def test_the_entries_are_role_definitions_sorted_by_role_then_level() -> None:
     ctx = Context(settings(), load_toolkit(), {})
-    ctx.drawn_toolkit[ROLE_DEFINITION] = "RoleDefinition"
+    ctx.classified.drawn_toolkit[ROLE_DEFINITION] = "RoleDefinition"
     uml = _uml(
         object_(
             1, "c", ROLE_DEFINITION, ("role", "writer"), ("level", "system"), ("actions", "modify")

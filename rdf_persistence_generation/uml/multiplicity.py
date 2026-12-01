@@ -14,7 +14,7 @@ MULTIPLICITY: Final = (
 UNSPECIFIED: Final = "0..*"
 _RANGE_ONLY = re.compile(r"(\d+)\.\.(\d+|\*)")
 _EXACT = re.compile(r"\d+")
-MANY = "*"
+MANY: Final = "*"
 MINIMUM: Final = "minimum_cardinality"
 MAXIMUM: Final = "maximum_cardinality"
 

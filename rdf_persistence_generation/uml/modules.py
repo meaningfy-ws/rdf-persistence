@@ -9,7 +9,6 @@ import re
 from collections.abc import Mapping
 
 MAIN = "main"
-PATH_SEPARATOR = "/"
 SEGMENT_SEPARATOR = "__"
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 

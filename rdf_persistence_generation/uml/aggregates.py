@@ -406,33 +406,34 @@ class _Reach:
         self.live = screened.live
         self.kinds = kinds
         self.findings = findings
-        self._ancestors = {key: self._above(key, screened.parent) for key in self.element}
+        self._ancestors = {key: tuple(self._above(key, screened.parent)) for key in self.element}
         self._part_ids = {each.part_id for each in self.live if each.part_id in self.element}
         self._descendants = self._below()
         self._applicable = self._held()
 
-    def _below(self) -> dict[int, list[int]]:
+    def _below(self) -> dict[int, tuple[int, ...]]:
         """The classes below each class, sorted by name, built once from the ancestors (PD-7)."""
         found: dict[int, list[int]] = {}
         for key in self.element:
             for above in self._ancestors[key]:
                 found.setdefault(above, []).append(key)
-        for classes in found.values():
-            classes.sort(key=self.findings.name)
-        return found
+        return {
+            above: tuple(sorted(classes, key=self.findings.name))
+            for above, classes in found.items()
+        }
 
-    def _held(self) -> dict[int, list[UmlComposition]]:
+    def _held(self) -> dict[int, tuple[UmlComposition, ...]]:
         """The compositions each class holds, its own and those above it, in the order of ``live`` (PD-7)."""
         by_whole: dict[int, list[tuple[int, UmlComposition]]] = {}
         for position, each in enumerate(self.live):
             if each.part_id in self.element:
                 by_whole.setdefault(each.whole_id, []).append((position, each))
-        found: dict[int, list[UmlComposition]] = {}
+        found: dict[int, tuple[UmlComposition, ...]] = {}
         for key in self.element:
             rows = [
                 row for whole in (key, *self._ancestors[key]) for row in by_whole.get(whole, [])
             ]
-            found[key] = [each for _, each in sorted(rows, key=lambda row: row[0])]
+            found[key] = tuple(each for _, each in sorted(rows, key=lambda row: row[0]))
         return found
 
     @staticmethod
@@ -444,13 +445,13 @@ class _Reach:
             current = parent.get(current)
         return found
 
-    def ancestors(self, object_id: int) -> list[int]:
+    def ancestors(self, object_id: int) -> tuple[int, ...]:
         """The classes above one, nearest first; a loop of generalisations ends the walk."""
-        return self._ancestors.get(object_id, [])
+        return self._ancestors.get(object_id, ())
 
-    def descendants(self, object_id: int) -> list[int]:
+    def descendants(self, object_id: int) -> tuple[int, ...]:
         """The classes below one, sorted by name, each once."""
-        return self._descendants.get(object_id, [])
+        return self._descendants.get(object_id, ())
 
     def kind_of(self, object_id: int) -> str:
         return self.kinds.get(self.element[object_id].uml_class.package_id, DOMAIN)
@@ -460,9 +461,9 @@ class _Reach:
         parts = self._part_ids
         return object_id in parts or any(each in parts for each in self.ancestors(object_id))
 
-    def applicable(self, object_id: int) -> list[UmlComposition]:
+    def applicable(self, object_id: int) -> tuple[UmlComposition, ...]:
         """The compositions a class holds, its own and those of the classes above it."""
-        return self._applicable.get(object_id, [])
+        return self._applicable.get(object_id, ())
 
     def derived_roots(self) -> list[int]:
         """The concrete classes of domain modules that are no part, no enumeration, no tenant root (PD-5)."""
