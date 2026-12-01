@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **The generic API serves the collections that hold an aggregate** (`collections-of-route`, #567,
+  DEC-1 to DEC-7). When some served class mixes in `ReferenceCollection`, every served root,
+  service-written ones included, has `GET …/{id}/collections`: a `CollectionPage` of the
+  collections that name the aggregate or whose rule selects it and that the caller may read, each a
+  `CollectionRef` with its class, address and `by_rule`, ordered by IRI, paged by `limit` and
+  `offset`, with `total` and `hidden_count` (every holding collection the caller may not read,
+  named or by rule, counted once). It asks `read` on the aggregate. A consumer route at that path
+  is now shadowed by the generic one.
+- **`MemberList.by_rule_iris`** (`collections-of-route`, DEC-5): `collections_of` and `members` name
+  the listed collections or members held by a rule only and not named; `None` when there are none.
+  A `MemberList` compared whole with `==` now differs when a rule holds.
+
 ## [0.23.0] - 2026-12-01
 
 ### Added

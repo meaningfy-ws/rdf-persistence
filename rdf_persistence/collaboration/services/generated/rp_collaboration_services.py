@@ -75,6 +75,7 @@ class MemberList(ConfiguredBaseModel):
     "The members of a collection that the caller may read, and the number of members left out because the caller may not read them."
     member_iris: _Optional[list[str]] = _Field(default=None, title="Member IRIs", description="The IRIs of the members of a collection.")
     hidden_count: int = _Field(default=..., title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
+    by_rule_iris: _Optional[list[str]] = _Field(default=None, title="By-rule IRIs", description="Of the listed IRIs, those held by a rule only, not named.")
 
 
 # Model rebuild

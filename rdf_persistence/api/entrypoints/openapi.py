@@ -45,6 +45,7 @@ from rdf_persistence.access.services.generated.rp_access_services import GrantSe
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    CollectionPage,
     InUseProblem,
     LabelUpdate,
     MemberPage,
@@ -650,6 +651,17 @@ class AggregateOpenApi:
             parameters=_PAGING,
         )
 
+    def collections(self) -> RouteDocs:
+        """``GET …/{aggregate_id}/collections``: a page of the collections that hold the aggregate."""
+        page = _success(_media(_ref(CollectionPage.__name__), JSON))
+        return route_options(
+            f"List the collections that hold a {self._cls.name}",
+            self._tag,
+            (HTTPStatus.OK, page),
+            (*_READS, problems.BAD_QUERY),
+            parameters=_PAGING,
+        )
+
     def transitions(self) -> RouteDocs:
         """``GET …/{aggregate_id}/transitions``: a page of the moves of the aggregate, oldest first."""
         page = _success(_media(_ref(TransitionPage.__name__), JSON))
@@ -733,7 +745,9 @@ def component_roots(kit: ServiceKit) -> list[str]:
         kit.documents.tenant_root,
     ]
     refusing = [InUseProblem.__name__] if refusing_classes(kit.view) else []
-    collecting = [MemberPage.__name__] if collection_classes(kit.view) else []
+    collecting = (
+        [MemberPage.__name__, CollectionPage.__name__] if collection_classes(kit.view) else []
+    )
     moving = (
         [TransitionRequest.__name__, TransitionPage.__name__]
         if any(

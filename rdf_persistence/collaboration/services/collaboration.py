@@ -164,7 +164,9 @@ class Collaboration:
 
     async def members(self, collection: str, *, deep: bool = False) -> MemberList:
         """The members of the collection that the caller may read, sorted; ``hidden_count`` is the
-        number of other members, each counted once and never named.
+        number of other members, each counted once and never named. ``by_rule_iris`` names, among
+        the listed ones, those the collection holds by its rule only and does not name, sorted; it
+        is absent when there are none.
 
         The members are those the collection names and those that meet its rule. ``deep`` also reads
         the members that are collections the caller may read, each collection once, so a cycle ends.
@@ -175,6 +177,8 @@ class Collaboration:
     async def collections_of(self, iri: str) -> MemberList:
         """The collections that hold ``iri``, by name or by rule, that the caller may read, sorted
         in ``member_iris``; ``hidden_count`` is the number of other collections that hold it.
+        ``by_rule_iris`` names, among the listed ones, those that hold it by their rule only and do
+        not name it, sorted; it is absent when there are none.
 
         The ``Raises`` are those of ``ReferenceCollections.collections_of``.
         """

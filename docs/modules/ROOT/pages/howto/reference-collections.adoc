@@ -157,6 +157,9 @@ members the rule matches would let that person count, by slot value, the aggrega
 read. The members a collection names are counted, because whoever saved the collection already
 held their IRIs. A member both named and matched is counted once, as named.
 
+`found.by_rule_iris` names, among the listed members, those the collection holds by its rule only
+and does not name (here b3), sorted; it is `None` when there are none.
+
 [#deep]
 *Deep reads.* `collab.members(iri, deep=True)` also reads the members that are collections. Say
 shelf A is a collection of collections (its `member_class` is `"Shelf"`) that names shelf B, and B
@@ -347,11 +350,57 @@ is installed, before the consumer's routes, so the route above answers first.
 ----
 found = await collab.collections_of(b3_iri)
 print(found.member_iris)     # [s1_iri]: the shelves that name b3 or whose rule b3 meets, sorted
+print(found.by_rule_iris)    # those of them whose rule selects b3 and that do not name it, or None
 ----
 
-The answer is again a `MemberList`; here `member_iris` holds the IRIs of the collections. A
-collection that holds the resource both ways is listed once. Only the direct holders are listed: for
-a book on a sub-collection, the sub-collection, not the shelves that nest it.
+The answer is again a `MemberList`; here `member_iris` holds the IRIs of the collections and
+`by_rule_iris` those that hold the resource by their rule only (`None` when there are none). A collection that holds the
+resource both ways is listed once, as named, so it is not in `by_rule_iris`. Only the direct
+holders are listed: for a book on a sub-collection, the sub-collection, not the shelves that nest
+it.
+
+[#collections-over-http]
+== Find the collections over HTTP
+
+When some class the router serves mixes in `ReferenceCollection`, every served root, service-written
+ones included, has:
+
+----
+GET /{tenant_segment}/{t}/{rp_path}/{id}/collections
+----
+
+The caller needs `read` on the aggregate, as for `GET /{tenant_segment}/{t}/{rp_path}/{id}`. When
+no served class is a collection, the route does not exist (404), whether or not the schema imports
+`rp_collections`. The route takes only `limit` and `offset`, as the members route does (see
+<<over-http,Read the members over HTTP>>); any other parameter answers 400 `bad-query`. An `id`
+with no stored aggregate of the route's class answers 404.
+
+The answer is a `CollectionPage`, JSON only: the collections `collab.collections_of` returns for the
+aggregate, ordered by IRI. Each item names the collection's IRI (`collection`), its class, the
+`collection_rp_path` and `collection_id` it is served at (both, or neither when its class is not
+served), and `by_rule`: true when
+the collection holds the aggregate by its rule only, false when it names it, whether or not its
+rule also selects it. `total` counts the collections over all pages, `hidden_count` is that of
+`collections_of`, and both are the same on every page.
+
+A poetry book b3 that shelf s1 names and shelf s2's rule selects, read by someone who may not
+read s2:
+
+----
+GET /libraries/t/books/b3/collections
+----
+
+[source,json]
+----
+{"collections": [{"collection": "https://…/shelves/s1", "collection_class": "Shelf",
+                  "collection_rp_path": "shelves", "collection_id": "s1", "by_rule": false}],
+ "total": 1, "limit": 50, "offset": 0, "hidden_count": 1}
+----
+
+*The cost of a request.* Five queries to the tenant store, plus one for each collection whose rule
+has the aggregate's exact class as its member class (see <<limits,Limits>>).
+
+*A consumer route at the same path is shadowed*, as for the members route.
 
 == Delete a collection
 
@@ -509,6 +558,9 @@ The answer is 204, and `s1`, b1 and b2 are gone.
 `hidden_count` and never named, as for referrers: see
 xref:howto/reverse-references.adoc#hidden[Referrers the caller may not read]. The one difference
 is a member that only meets a rule: `members` drops it without counting it (see <<Read the members>>).
+`collections_of` and its route count a hidden collection once, whether it names the resource or only
+its rule selects it. So a reader learns that some collection it may not read selects a resource it
+may read; it never learns which collection, its rule or its content.
 
 == Errors of the reads
 

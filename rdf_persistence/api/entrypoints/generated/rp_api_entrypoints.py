@@ -249,6 +249,24 @@ class ReferrerPage(ConfiguredBaseModel):
     hidden_count: int = _Field(default=..., title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
 
 
+class CollectionRef(ConfiguredBaseModel):
+    "One collection that holds an aggregate: its IRI, its schema class, the address it is served at, and whether it holds the aggregate only by its rule."
+    collection: str = _Field(default=..., title="Collection", description="The IRI of the collection.")
+    collection_class: str = _Field(default=..., title="Collection class", description="The name of the schema class of the collection.")
+    collection_rp_path: _Optional[str] = _Field(default=None, title="Collection path", description="The path the service serves the collection\u0027s class at, with ``collection_id`` the address of the collection; set together with ``collection_id``, and absent when the class is not served.")
+    collection_id: _Optional[str] = _Field(default=None, title="Collection id", description="The id of the collection in its path, set together with ``collection_rp_path`` and absent when that is.")
+    by_rule: bool = _Field(default=..., title="By rule", description="True when the collection holds the aggregate by its rule only; false when it names it, whether or not its rule also selects it.")
+
+
+class CollectionPage(ConfiguredBaseModel):
+    "One page of the collections that hold an aggregate, by name or by rule, and that the caller may read, and the number of holding collections left out because the caller may not read them."
+    collections: list[CollectionRef] = _Field(default=..., title="Collections", description="The collections that hold the aggregate on this page, ordered by IRI.")
+    total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+    offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+    hidden_count: int = _Field(default=..., title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
+
+
 class TransitionRequest(ConfiguredBaseModel):
     "The body of a move of an aggregate along its workflow."
     target_state: str = _Field(default=..., title="Target state", description="The name of the state the aggregate moves to.")
@@ -334,6 +352,8 @@ Problem.model_rebuild()
 InUseProblem.model_rebuild()
 MemberPage.model_rebuild()
 ReferrerPage.model_rebuild()
+CollectionRef.model_rebuild()
+CollectionPage.model_rebuild()
 TransitionRequest.model_rebuild()
 TransitionPage.model_rebuild()
 WriteOperation.model_rebuild()

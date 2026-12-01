@@ -17,6 +17,7 @@ from http import HTTPMethod, HTTPStatus
 
 from fastapi import APIRouter, Depends, Request, Response
 from linkml_runtime.linkml_model.meta import ClassDefinition
+from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
 from rdflib import RDF, Graph, URIRef
 
@@ -30,6 +31,8 @@ from rdf_persistence.access.services.generated.rp_access_services import (
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
+    CollectionPage,
+    CollectionRef,
     LabelUpdate,
     MemberPage,
     ReferrerPage,
@@ -62,7 +65,9 @@ from rdf_persistence.api.entrypoints.responses import (
     page_response,
 )
 from rdf_persistence.api.entrypoints.sse import add_events_route
+from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
+from rdf_persistence.collaboration.services.referrer_naming import located
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     CommitTooLarge,
@@ -74,7 +79,9 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_LENGTH, CONTENT_TYPE, JSON, JSON_LD
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
 from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    AggregateHead,
     Page,
     PlannedWrite,
     WriteMethod,
@@ -101,6 +108,38 @@ REFERRERS_REFUSAL = (
 TRANSITIONS_REFUSAL = (
     "the moves of an aggregate are listed oldest first; only limit and offset are taken"
 )
+COLLECTIONS_REFUSAL = (
+    "the collections of an aggregate are listed by IRI; only limit and offset are taken"
+)
+
+
+def collection_items(
+    view: SchemaView, iris: Iris, listed: MemberList, heads: Iterable[AggregateHead]
+) -> list[CollectionRef]:
+    """One ``CollectionRef`` per head that is of a collection class, in head order (DEC-1, DEC-2).
+
+    ``collection_class`` is the first, in name order, of the collection classes among the head's
+    types; ``by_rule`` is membership of ``listed.by_rule_iris``; the address is ``located``'s, or
+    neither part. An IRI of ``listed`` with no head (deleted since) gives no item.
+    """
+    classes = collection_classes(view)
+    by_rule = set(listed.by_rule_iris or [])
+    items: list[CollectionRef] = []
+    for head in heads:
+        names = sorted({classes[URIRef(t)] for t in head.head_types if URIRef(t) in classes})
+        if not names:
+            continue
+        path, found = located(view, iris, names[0], head.head_iri) or (None, None)
+        items.append(
+            CollectionRef(
+                collection=head.head_iri,
+                collection_class=names[0],
+                collection_rp_path=path,
+                collection_id=found,
+                by_rule=head.head_iri in by_rule,
+            )
+        )
+    return items
 
 
 def _last_segment(path_or_iri: str) -> str:
@@ -307,6 +346,36 @@ class DocumentApi:
         items = listed.referrers or []
         page = ReferrerPage(
             referrers=items[paging.offset : paging.offset + paging.limit],
+            total=len(items),
+            limit=paging.limit,
+            offset=paging.offset,
+            hidden_count=listed.hidden_count,
+        )
+        return model_response(page)
+
+    async def collections(
+        self, request: Request, caller: VerifiedCaller, checked: Authorised
+    ) -> Response:
+        """One page of the collections that hold the aggregate ``checked`` names, by name or by rule.
+
+        The collections, ``by_rule`` and ``hidden_count`` are ``Collaboration.collections_of``'s own
+        (DEC-4); ``total`` counts those listed, taken before the page is cut. The answer is JSON.
+
+        Raises:
+            BadQuery: The query string is not ``limit`` and ``offset`` in range.
+            NotFound: No aggregate of the route's class is stored at the IRI.
+            StoredDataInvalid: A stored collection holds a rule the schema no longer accepts.
+        """
+        paging = page_request(request.query_params.multi_items(), COLLECTIONS_REFUSAL)
+        tenant, iri = checked.caller_access.tenant, checked.checked_target
+        async with self._kit.session(tenant, caller.principal) as session:
+            await self._require_stored(session, iri)
+            async with self._kit.collaboration(checked) as collaboration:
+                listed = await collaboration.collections_of(iri)
+            heads = await session.heads(listed.member_iris or [])
+        items = collection_items(self._kit.view, self._kit.iris, listed, heads)
+        page = CollectionPage(
+            collections=items[paging.offset : paging.offset + paging.limit],
             total=len(items),
             limit=paging.limit,
             offset=paging.offset,
@@ -823,6 +892,35 @@ def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
     docs.transitions().add_to(router, f"{member}/transitions", HTTPMethod.GET, transitions)
 
 
+def add_collections_route(  # noqa: PLR0913 - the router, the gate, the class's api and documents, its member path and rp_path
+    router: APIRouter,
+    gate: Gate,
+    api: DocumentApi,
+    docs: AggregateOpenApi,
+    member: str,
+    rp_path: str,
+    *,
+    has_collections: bool,
+) -> None:
+    """``GET …/{aggregate_id}/collections`` under ``read`` on the aggregate, as ``referrers`` (DEC-1).
+
+    Only when some served class is a collection (``has_collections``, found once in ``build_router``).
+    """
+    if not has_collections:
+        return
+    as_caller = Depends(gate.caller)
+    may_read = Depends(gate.aggregate(rp_path, Action.READ))
+
+    async def collections(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.collections(request, caller, checked)
+
+    docs.collections().add_to(router, f"{member}/collections", HTTPMethod.GET, collections)
+
+
 def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the aggregate's path and class, and its stored-file class
     router: APIRouter,
     kit: ServiceKit,
@@ -831,10 +929,13 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     cls: ClassDefinition,
     *,
     stored_file: str | None,
+    has_collections: bool,
 ) -> None:
     """``/{tenant_segment}/{t}/{rp_path}`` and ``…/{aggregate_id}`` for one aggregate type (PD-13).
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates (PD-6).
+    ``has_collections`` is true when some served class is a collection, found once too: every
+    aggregate type then has ``…/{aggregate_id}/collections``.
     """
     is_collection = cls.name in collection_classes(kit.view).values()
     api = DocumentApi(kit, cls, cascades=is_collection)
@@ -899,6 +1000,8 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     if is_collection:
         docs.members().add_to(router, f"{member}/members", HTTPMethod.GET, members)
     docs.referrers().add_to(router, f"{member}/referrers", HTTPMethod.GET, referrers)
+    # what holds the aggregate, by name or by rule, when some served class is a collection (DEC-1)
+    add_collections_route(router, gate, api, docs, member, rp_path, has_collections=has_collections)
     # a move is by the edge's roles, so a service-written root under a workflow has it too (DEC-5)
     add_workflow_routes(router, kit, gate, cls, api, docs, member, rp_path)
     # the consumer writes it through a session (PD-3)
@@ -942,6 +1045,17 @@ def build_router(kit: ServiceKit) -> APIRouter:
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
     stored_file = stored_file_class(kit.view)
+    # a served class is a collection; the mixin itself, which the map also holds, never is
+    collections = set(collection_classes(kit.view).values())
+    has_collections = any(cls.name in collections for cls in kit.documents.aggregates.values())
     for rp_path, cls in kit.documents.aggregates.items():
-        add_aggregate_routes(router, kit, gate, rp_path, cls, stored_file=stored_file)
+        add_aggregate_routes(
+            router,
+            kit,
+            gate,
+            rp_path,
+            cls,
+            stored_file=stored_file,
+            has_collections=has_collections,
+        )
     return router
