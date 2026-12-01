@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **The UML converter names the Python package of a converted model** (`generation-across-targets`,
+  #648, DEC-2). The prefixes file of `rp-uml2linkml` takes an optional `python_package` key; when
+  given, every converted module and the root schema carry the `python_package` annotation, so
+  another `rp-generate` target imports their classes instead of generating a second copy. A value
+  that is not a dotted Python name stops the converter with exit 2. Without the key the output is
+  unchanged.
+
 ### Changed
 - **The cascade, move and batch how-tos completed** (`review-floor-sweep`, #608, #607, #516). The
   reference-collections, workflow and serve pages name every answer their routes can reach, and

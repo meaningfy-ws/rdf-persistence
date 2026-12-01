@@ -112,7 +112,7 @@ conflict: `develop`'s side, then `make generate`.
 ## Algorithm / approach
 
 Worked examples, with the full output lines: [`inputs/worked-examples.md`](inputs/worked-examples.md).
-In short: #648, a value target imports `Notice` from `app.domain.generated.records` and defines
+In short: #648, a value target imports `Notice` from `app.domain.generated.app_records` and defines
 none; #649, two value targets with `PlanItem` on `ex:PlanItem` give one `[project_iri]` line
 naming both files, and importing one from the other passes; #651, a slot removed at "1" is
 refused plainly, accepted and recorded with `--reset-lock` on a `reseeds` target, kept by the next
@@ -190,6 +190,29 @@ Tier unit unless named; each written first and seen red.
 | T8 | E-13, E-16, E-22; the flag reaches the lock | `test_generate_cli.py`; feature, as T2 |
 
 No test is moved or rewritten. Each new test gets its row in `tests/audit/scenario-map.csv`.
+
+## Delivery decisions
+
+Taken by the lead (R-0007), for the owner to validate at the end.
+
+- **DD-1** Stage 1 is on branch `feat/converter-python-package` (the owner's name, not
+  `feat/generation-across-targets-1` of task 0.1); stages 2 and 3 follow the same `feat/<topic>`
+  form.
+- **DD-2** The lead's session is confined to the stage worktree, so builder worktrees sit inside
+  it, under its git-ignored `.worktrees/` (`gat-<task>`); pytest collects only `tests/` and ruff
+  honours `.gitignore`, and the lead removes them before `make check-all`.
+- **DD-3** Serena runs rooted at the main checkout and cannot be switched here, so builders read
+  with Read and Grep and edit with Edit on absolute worktree paths (`develop/agents.adoc#serena-worktree`).
+- **DD-4** The owner's sign-off (`evidence/signoff.md`) sits in PR #672, not yet merged; delivery
+  goes on the owner's word of 2026-12-01, and each stage rebases on `develop` when #672 lands.
+- **DD-5** The signed-off scenario "A value schema holds a class converted from UML" named the
+  module `app.domain.generated.records`; the converter names a module `<root>_<package>`
+  (`uml/models/modules.py:module_name`), so the module is `app.domain.generated.app_records`. The
+  quoted value is corrected in the feature, the `rp-uml-import` delta and this design (found by
+  task 1.3); the behaviour signed off is unchanged. `inputs/worked-examples.md` stays as written.
+- **DD-6** Two facts the worked example leaves out, found by task 1.3: a value target that imports a
+  converted module declares `module_kind: value` and its own `python_package`, and the converted
+  target needs `migrations`, its root class being stored.
 
 ## Open Questions
 

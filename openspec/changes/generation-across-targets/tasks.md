@@ -42,24 +42,24 @@ new test ids; the lead adds the rows in each stage's last task.
 
 ## 1. Stage 1: a converted model names its package (#648)
 
-- [ ] 1.1 The setting (model; [D-1](design.md#d-1), DEC-2). Lead, alone. File:
+- [x] 1.1 The setting (model; [D-1](design.md#d-1), DEC-2). Lead, alone. File:
   `rdf_persistence_generation/model/rp_generation.yaml` (`UmlSettings.python_package`), then
   `make generate`. Test first: in `tests/generator/unit/test_uml_cli.py`, `UmlSettings` built
   without `python_package` has it `None`. Accept: it passes; the regenerated diff adds that one
   slot and nothing else.
-- [ ] 1.2 The converter writes it (services, entrypoints; [D-2](design.md#d-2), DEC-2). Files:
+- [x] 1.2 The converter writes it (services, entrypoints; [D-2](design.md#d-2), DEC-2). Files:
   `rdf_persistence_generation/uml/entrypoints/cli.py`, `uml/services/schemas.py`,
   `tests/generator/unit/test_uml_cli.py`, `tests/generator/unit/test_uml_write.py`. Test first:
   T1 (E-1 for each of `app/domain`, `app..domain`, `1app.domain`, a positive case
   `app.domain.generated`; the annotation on every module and the root; no key, no annotation).
   Accept: T1 passes; T3 (`test_uml_golden.py`) passes unchanged.
-- [ ] 1.3 The reuse end to end (feature; T2), after 1.2. Files:
+- [x] 1.3 The reuse end to end (feature; T2), after 1.2. Files:
   `tests/generator/feature/generation_across_targets.feature` (the first `Rule` of
   `features/generation_across_targets.feature`, verbatim), `tests/generator/feature/test_generation_across_targets.py`
   (new; a two-target project in `tmp_path`, converted as `test_uml_import.py` converts, then
   `rp-generate` through its `main`). Accept: the scenarios pass; E-3 (a key unlike the target's
   package) fails the import check naming the module.
-- [ ] 1.4 Docs and map (lead or docs builder). Files: `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc`
+- [x] 1.4 Docs and map (lead or docs builder). Files: `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc`
   (the settings file's `python_package` key), `reference/uml-conventions.adoc#module-kind` (lines
   953-955: the converter writes it when the key is given), `architecture/generation.adoc#value-modules`
   (line 527, *Across targets*: "gets no `python_package` from the converter: add the annotation by
