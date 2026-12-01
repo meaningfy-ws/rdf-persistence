@@ -494,6 +494,10 @@
       "sha256": "31b53cf04db6e85440342d1716e5d2ea2abcf8b584ad8149167d3df90f3c641f"
     },
     {
+      "path": "rdf_persistence_generation/uml/services/member_roles.py",
+      "sha256": "19a4b6610f1c0c1e3e4cd3f41190cf076e4481ddfb2fa0e08885d21a14777419"
+    },
+    {
       "path": "rdf_persistence_generation/uml/services/mixins.py",
       "sha256": "e52665d81047d7ef3743cc121793892faa3fc15e018ee67f97264c8b287a2413"
     },
@@ -527,7 +531,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/services/toolkit_slots.py",
-      "sha256": "4d0c615c64f13e0f063ba1314b6bb8869766d85294160c254d15b0db3bd64742"
+      "sha256": "0e03526ce8a410f61f992cab88a0c6220c950a4455fd640275e723b158c07fcc"
     },
     {
       "path": "rdf_persistence_generation/uml/services/workflows/__init__.py",
