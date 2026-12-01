@@ -81,7 +81,7 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   `ada`, so the feature's Bob is the scene's `ada`, banned after the books are stored). Test first:
   the scenarios, red before 1.1 (no such method). Accept: every scenario passes; the refusals'
   bodies hold no IRI of `b2`.
-- [ ] 1.4 Docs (docs; D-5, DEC-3, DEC-9, RISK-1, RISK-6, RISK-7). Files:
+- [x] 1.4 Docs (docs; D-5, DEC-3, DEC-9, RISK-1, RISK-6, RISK-7). Files:
   `docs/modules/ROOT/pages/user-manual/access.adoc`: l.428 "A model of a derived class is found by
   its own class only." becomes "A model of a class derived from `cls` is found too." (one line,
   DEC-9); a subsection after [#find], "Refuse while a hidden aggregate refers to the root", with the
@@ -113,7 +113,7 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5
 
 ## Verification
 

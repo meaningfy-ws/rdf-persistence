@@ -425,7 +425,7 @@ never reads a whole class: pass at least one) or with an empty list; a `None`, a
 list, raises `TypeError`; a slot the class does not have, a dotted
 keyword (a slot path such as `holder.name`) or a value of another type than the slot's raises
 `BadQuery`. A dotted keyword is refused so that a rule cannot reach into an aggregate the writer
-may not read. A model of a derived class is found by its own class only.
+may not read. A model of a class derived from `cls` is found too.
 
 *Values are checked strictly.* `"5"` for an int slot, `True` for an int slot and plain text for an
 enum slot are each `BadQuery`: pass the value in the slot's own type.
@@ -458,6 +458,50 @@ accepts a duplicate; at worst it leaves the refusal to the key, without your pro
 `find` takes no part in the version check, and is not cached: each call is one query. A `find` that
 the session cannot answer (a service built without listings) is a bug in the rule: 500, like any
 other exception a rule raises. Mind the cost of a rule that asks in a loop.
+
+[#hidden-referrer]
+=== Refuse while a hidden aggregate refers to the root
+
+A rule that refuses a write while another aggregate refers to the root cannot rely on `find` alone:
+`find` leaves out what the writer may not read, so a hidden referrer would let the write through.
+Ask two questions:
+
+. `find(cls, **{slot: new.id})` answers the referrers the writer may read. Judge them one by one.
+. `await reader.any_hidden_referrer(cls, slot)` answers `True` when an aggregate of `cls` that the
+writer may not read holds the root in `slot`. Refuse then.
+
+[source,python]
+----
+async def shelf_must_be_empty(old, new, who, reader):
+    for iri in await reader.find(Book, shelf=new.id):
+        raise InvalidBody(f"{iri} is still on this shelf")
+    if await reader.any_hidden_referrer(Book, "shelf"):
+        raise InvalidBody("a book you may not read is still on this shelf")
+----
+
+The answer is a `bool`: never the IRI, never a count. The call takes no value because the reader
+is bound to the root the rule guards (`new.id` of a write, the IRI of a delete), so a rule cannot
+ask about another value. `find` stays blind on purpose: a `find` that said whether it left
+something out, for a value the rule chooses, would let a rule probe the values of aggregates the
+writer may not read. A reader built with no root raises `RuntimeError`.
+
+What to know:
+
+* *Derived classes count.* An aggregate of a class derived from `cls` is matched, as in `find`.
+* *The checks are `find`'s.* The same refusals, in the same order: a dotted slot, a value of another
+type than the slot's (the root is an IRI, so an int slot is `BadQuery`), an unknown slot, a `cls`
+that is no root.
+* *A reference held by a part is not seen.* Only the slot of the class `cls` itself is read.
+* *Aggregates the unit of work removed earlier do not count.* A hidden aggregate it re-pointed
+away earlier still counts, as stored: the rule fails closed.
+* *A referrer the same unit of work changed earlier is missed.* If an earlier step moved a
+referrer onto the root, or edited one that was already there, and a later step writes the root,
+`find` leaves it out as changed and the new call skips it as readable, so the rule passes. Only
+that writer can do it, it may read what it wrote, and it can order the steps the other way.
+* *No guard at the commit.* A referrer another writer creates before the commit is not seen, as
+with any rule (the rule runs on this side only).
+* *A write transformer* judges every referrer as stored, as its context is empty.
+* *A writer who may read everything* gets `False`; so does a write with no caller.
 
 [#typed-rules]
 === Type the rules for their class
