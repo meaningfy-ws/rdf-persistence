@@ -169,6 +169,9 @@ withdrawn, DEC-11 and DEC-12 added, DEC-4 amended.
   context into its term map, with the two lookups (DEC-11, DEC-12).
 - `rdf_persistence/api/services/documents.py`: calls those mirrors; no `pyld` import;
   `expand_iri` and `_unknown` look up the term map built once.
+- `rdf_persistence/model/technical/persistence/rp_persistence_rows.yaml`: `TermDefinition` and
+  `TermMap`, not served, and the rows package regenerated (D-9, added in delivery: the model guard
+  refuses a hand-written dataclass).
 - `.importlinter`: contract `pyld-only-through-the-jsonld-module`.
 - `rdf_persistence_generation/extensions/jsonld_context.py`: the identifier's term is never
   another slot's; a slot named like it is refused.

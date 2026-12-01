@@ -302,7 +302,7 @@ ignore_imports =
 [importlinter:contract:pyld-only-through-the-jsonld-module]
 name = nothing imports pyld but the jsonld module
 ; pyld keeps shared caches that race across threads, so every call goes through the one module that
-; serialises it and keeps it off the event loop (framing-and-context-fixes D-6, DEC-2). Only a direct
+; serialises it, one call at a time (framing-and-context-fixes D-6, DEC-2). Only a direct
 ; import counts. An external package is one node (`pyld`), so one ignore covers `pyld.jsonld` too.
 type = forbidden
 allow_indirect_imports = True

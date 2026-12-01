@@ -47,7 +47,9 @@ the identifier's JSON-LD term '<t>'; rename it")`; else `underscore(slot.name)` 
 Regenerated, against develop: the API `context.jsonld` and the toy services
 `tests/fixtures/library/services/generated/context.jsonld` (its schema imports the API schema)
 each add `"operation_id": {"@id": "operationId"}` and `"result_id": {"@id": "resultId"}`, `"id"`
-staying `"@id"`; and the input hashes of the `rp-manifest.json` files. Nothing else.
+staying `"@id"`; and the input hashes of the `rp-manifest.json` files. Nothing else from D-3.
+D-9 adds its own: `rp_persistence_rows.yaml` and the rows package it generates
+(`rp_persistence_rows.py`, `context.jsonld`, `shapes.ttl`, `rp-manifest.json`).
 
 ### D-5
 *Withdrawn (DEC-9 withdrawn).*
@@ -171,3 +173,24 @@ No existing test moves or is rewritten. T6 to T8 are the scenarios of
 ## Open Questions
 
 None ([tasks.md](tasks.md) l.12-15, and its Open issues).
+
+## Delivery decisions
+
+The lead's, 2026-12-01, for the owner to validate (R-0007).
+
+- **F-1** (first `make check-all`, Critical: one test red): the model guard refused a hand-written
+  `TermMap`. Fixed by D-9.
+- **Light chores** (lead-fixed): C-1 (checker) = W5 (review), D-4 and the Verification line did not
+  name D-9's rows files; S6 (review), the `.importlinter` comment said the module keeps pyld off
+  the event loop: it serialises it.
+- **Under the floor** (review, no Critical; not fixed, one-line follow-ups):
+  - W1: `_KEYWORDS` in `jsonld.py` differs from pyld 3.3.0's list (has `@prefix`; lacks `@default`,
+    `@embed`, `@explicit`, `@first`, `@omitDefault`, `@preserve`, `@requireAll`); `_unknown`
+    treats either answer as no predicate, so no behaviour differs.
+  - W2: `_ABSOLUTE` leaves out `,` in a scheme, which pyld's pattern allows (`a,b:x`).
+  - W3: `expand_key` treats `@vocab: ""` as no vocab; pyld prepends the empty string. No
+    generated context has an empty vocab.
+  - W4: the "class that narrows the field" scenario does not assert that the slot_usage copy adds
+    no term of its own (covered indirectly: `id` stays `@id`).
+  - S7: T10 asserts several values in one test; a failure names the value.
+- **T2 at 50 calls**: red 19 runs in 20, accepted by the owner (evidence/reproduction-640.md).

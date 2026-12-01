@@ -130,4 +130,5 @@ head (no adapter change, so no `make test-containers`); the checker: `make check
 before 1.2 and green after; T3 to T10 green; the generated diff as D-4 lists. Failure shows as a
 green T2 on unchanged code (the reproduction did not hold: the builder stops and reports),
 a T5 500, or a generated diff beyond D-4's: more than two added terms in each of the API and toy
-services contexts, or any other generated file besides the manifests' hashes.
+services contexts, or any other generated file besides the manifests' hashes and the rows
+package D-9 regenerates.
