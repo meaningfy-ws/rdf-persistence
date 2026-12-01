@@ -3,7 +3,8 @@
 ## Purpose
 The checks a developer and CI run on this repository: they give the same answer on every run,
 the unit and feature tests run in parallel, CI runs one parallel job per make group without
-containers, and the testing checklist names only public testkit helpers.
+containers, the testing checklist names only public testkit helpers, and how this repository's
+Makefile and classifier use the testkit's test control.
 
 ## Requirements
 
@@ -47,28 +48,6 @@ their own lane (`make test-perf`), outside `make check-all` and CI.
 - **WHEN** `test_a_pattern_too_long_for_the_parser_is_refused_with_the_advice_to_split` runs
 - **THEN** a pattern of more than `MAX_TRIPLE_PATTERNS` triple patterns is refused as too long to
   check, as it is at the default limit
-
-### Requirement: The unit and feature tests run in parallel
-
-`make test` SHALL run the unit and feature tests on several worker processes (`pytest-xdist`) with
-the same coverage floor as before. The worker count SHALL be the number of core slots the run
-holds (at most the slots less the two it leaves free), and no more than the available memory, less the reservations of the other runs, divided by
-`PYTEST_WORKER_MB` (default 1536), at least 1, counted when the run leaves the queue; `PYTEST_N`
-SHALL override it and SHALL be the number of slots the run holds.
-
-#### Scenario: make test
-- **WHEN** `make test` runs
-- **THEN** pytest reports several workers, every test passes and coverage is measured over all of them
-
-#### Scenario: the worker count
-- **GIVEN** a machine with 20 cores, 40 GB available, no `PYTEST_N` and no other queued run
-- **WHEN** `make test-fast` runs
-- **THEN** pytest starts 15 workers (the 17 slots less the two a wide run leaves free)
-
-#### Scenario: little memory available
-- **GIVEN** a machine with 20 cores, 12 GB available, no `PYTEST_N` and no other queued run
-- **WHEN** `make test-fast` leaves the queue
-- **THEN** pytest starts 8 workers, and the run says so
 
 ### Requirement: CI runs the static checks and the tests in parallel jobs, without containers
 
@@ -145,25 +124,20 @@ hook itself fails.
 
 ### Requirement: The tests of the changed files run on their own
 
-`make test-changed` SHALL run, without coverage, the unit and feature tests that the files changed
-against the merge base with `develop` (committed, uncommitted and untracked) reach, slow tests
-included. When the worktree has selection data (`make test-seed`), a changed Python file under
-`rdf_persistence/`, `rdf_persistence_generation/` or `tests/` (container and perf tests and
-`tests/fixtures/` aside)
-SHALL select the tests whose execution recorded by the seed it touches; the selection SHALL NOT
-change the recorded data, so the same changes select the same tests on every run. A file under
+`make test-changed` SHALL run, without coverage and through the testkit's changed-tests planner
+(`rp-testkit`: "The planner runs what a project's classifier selects, the same way every time"),
+the unit and feature tests that the files changed against the merge base with `develop`
+(committed, uncommitted and untracked) reach, slow tests included, on at most `PYTEST_CHANGED_N` workers (default 4). When the worktree has selection
+data (`make test-seed`), a changed Python file under `rdf_persistence/`,
+`rdf_persistence_generation/` or `tests/` (container and perf tests and `tests/fixtures/` aside)
+SHALL select the tests whose execution recorded by the seed it touches. A file under
 `rdf_persistence_generation/` or `tests/generator/` SHALL also select `tests/generator/`. Every
 other file SHALL select by folder: a file of `rdf_persistence/<theme>/` selects
 `tests/unit/<theme>/`, a test under a folder of `tests/unit/` selects that folder, a file under
-`docs/` selects the docs check. Without selection data every file SHALL select
-by folder, and the command SHALL say that the lead runs `make test-seed`. A change in the `core`
-theme, to shared test infrastructure, or to a file that neither rule maps SHALL run `make test-fast`
-instead, except that with selection data a Python file selected by recorded execution never
-does; the selection data SHALL count as absent when the installed packages differ from those the
-seed recorded. Selected folders and the
-selection by recorded execution SHALL run in parallel; a selection of test files alone SHALL run on
-one process. Parallel runs of
-`make test-changed` SHALL use at most `PYTEST_CHANGED_N` workers (default 4). Container tests SHALL
+`docs/` selects the docs check. Without selection data every file SHALL select by folder, and the
+command SHALL say that the lead runs `make test-seed`. A change in the `core` theme, to shared test
+infrastructure, or to a file that neither rule maps SHALL run `make test-fast` instead, except that
+with selection data a Python file selected by recorded execution never does. Container tests SHALL
 NOT run; a changed container test SHALL be named with the hint `make test-containers`.
 
 #### Scenario: a change in one layer
@@ -387,146 +361,6 @@ the tool would write now.
 - **WHEN** `make check-docs` runs
 - **THEN** it fails saying the reference is stale and naming the command that rewrites it
 
-### Requirement: Heavy test runs queue on the machine
-
-Every make target that runs a parallel test lane, `make test-containers` and `make test-seed` SHALL
-run its pytest command through the test queue, which shares the machine's core slots (the cores
-minus 3 on a machine of more than 6 cores, else the cores) among the runs of one user across every
-repository on the machine. A run with `-n @workers` SHALL take the free slots except two, which it
-SHALL always leave free, and SHALL start once it holds 4 slots (the slots less two, at least 1, on
-a machine of fewer) and memory for as many workers, or as soon as no other run holds a slot. Any other run SHALL hold `TEST_QUEUE_SLOTS` slots (default 1) and, when
-`TEST_QUEUE_MB` is set, start only once that much memory is available beyond the reservations of
-the other runs, unless no other run holds a slot. A run with `-n @workers` and
-`TEST_QUEUE_SLOTS=<min>-<max>` SHALL take up to `<max>` slots (the two reserved ones included),
-limited by the free slots and the memory, start once it holds `<min>` or when no other run holds a
-slot, and run on as many workers as slots it holds. `make test-containers` SHALL be such a run,
-2 to 6 slots by default (`CONTAINERS_N=<n>` fixing it), and reserve 3072 MB. One run SHALL collect slots at a time, and a run that cannot start
-SHALL hold no slot while it waits. Two queued runs in the same working
-folder SHALL NOT run at the same time. A run that
-waits SHALL say once whose runs hold what it waits for (folder, command, process, start time), and,
-when it starts, how long it waited. Everything a run holds SHALL be released when it ends, however
-it ends. A named-file run (`uv run pytest <file>`) and `make test-changed`'s own runs SHALL NOT
-queue.
-
-#### Scenario: a container run and a lane side by side
-- **GIVEN** 20 cores, 40 GB available, and `make test-containers` running in one worktree
-- **WHEN** `make test-fast` starts in another worktree
-- **THEN** it starts without waiting, pytest starts 13 workers, and two slots stay free
-
-#### Scenario: a narrow run beside a wide one
-- **GIVEN** 20 cores, 40 GB available, and `make test-fast` running alone in one worktree
-- **WHEN** `make test-containers` starts in another worktree
-- **THEN** it starts without waiting
-
-#### Scenario: a narrow run beside a waiting wide one
-- **GIVEN** 20 cores and queued runs holding all but 5 slots, and `make test-fast` waiting for
-  its 4 slots and the 2 it leaves free
-- **WHEN** `make test-containers` starts in another worktree
-- **THEN** it starts without waiting
-
-#### Scenario: two sessions start a lane
-- **GIVEN** a session running `make test-fast` that holds every slot but the two it leaves free
-- **WHEN** another session of the same user starts `make check-all` in another repository on the
-  same machine
-- **THEN** the second prints `waiting for the test queue:` with the first run's folder and its
-  target `test-fast`, once, and its first lane starts only after the first run ends
-
-#### Scenario: the same folder
-- **GIVEN** `make test-seed` running in a worktree
-- **WHEN** `make test-fast` starts in the same worktree
-- **THEN** it waits for the seed, naming it, although slots are free
-
-#### Scenario: a run is killed
-- **GIVEN** a queued run that holds slots
-- **WHEN** its process is killed
-- **THEN** the next waiting run starts without any manual clean-up
-
-#### Scenario: a narrow run
-- **GIVEN** queued runs that hold every slot
-- **WHEN** a builder runs `make test-changed` or `uv run pytest <file>`
-- **THEN** it runs at once
-
-### Requirement: The lead seeds the test selection of a worktree
-
-`make test-seed` SHALL run every unit and feature test of the worktree, slow tests included,
-without coverage, and record which code each test executed (pytest-testmon), unless a green seed
-of the same commit and packages is reused (Requirement: A worktree reuses a green seed of its
-commit). The recorded data SHALL replace the previous data only when the run completed (pytest
-exit 0 or 1), in one step, so that a reader never sees partial data.
-
-#### Scenario: the seed completes with a failing test
-- **WHEN** `make test-seed` runs and one test fails
-- **THEN** the selection data is replaced, and the failing test is selected by the next
-  `make test-changed`
-
-#### Scenario: the seed is interrupted
-- **GIVEN** selection data from an earlier seed
-- **WHEN** `make test-seed` is interrupted
-- **THEN** the earlier data stays and the target fails
-
-### Requirement: A test worker releases memory between test modules
-
-After every test, a test process SHALL clear the caches of linkml-runtime's `SchemaView` and of
-FastAPI's dependency models; when it moves from one test module to the next, and after its last
-test, it SHALL also collect garbage and return freed memory to the system where the platform
-allows. `TEST_RELEASE=off`
-SHALL turn the release off.
-
-#### Scenario: the feature tests on one process (@manual, measured by the lead in task 1.3)
-- **WHEN** the feature tests not marked slow run on one process
-- **THEN** its maximum resident memory stays under 600 MB
-
-#### Scenario: one module that builds a service per test (@manual, measured by the lead in task 1.3)
-- **WHEN** `tests/unit/api/test_allowed_actions_adversarial.py` runs on one process
-- **THEN** its memory does not grow with the number of tests it has run (about 35 MB per test
-  before)
-
-#### Scenario: apps no test holds
-- **GIVEN** three service apps built and dropped by a test module
-- **WHEN** the process moves to the next module
-- **THEN** none of their service kits is still in memory
-
-#### Scenario: a library drops its caches
-- **GIVEN** a linkml-runtime or FastAPI release without the caches the release clears
-- **WHEN** the tooling tests run
-- **THEN** a test fails naming the library
-
-### Requirement: The whole seed cycle runs inside one queued run
-
-`make test-seed` SHALL delete the seed files of an earlier run, run the tests and swap the new
-data in, all inside one run that holds the test queue, so that a second seed starts only after the
-first has swapped. When the deletion fails, the seed SHALL stop with a non-zero exit and run no
-test.
-
-#### Scenario: two seeds in one worktree
-- **GIVEN** `make test-seed` running in a worktree
-- **WHEN** a second `make test-seed` starts in the same worktree
-- **THEN** the second waits for the queue, and the first run's seed database is swapped in intact
-
-### Requirement: The changed-files run neither syncs nor hides its hints
-
-`make test-changed` SHALL NOT synchronise the project environment. When it falls back to the fast
-lane, it SHALL print its hints (such as `make test-seed` when no selection data exists) before
-the fallback reasons.
-
-#### Scenario: a package file changed without selection data
-- **GIVEN** a worktree without selection data
-- **WHEN** a theme file and one shared file change and `make test-changed` runs
-- **THEN** stderr names `make test-seed` and the fallback reason, and the fast lane runs
-
-#### Scenario: the lock file changed
-- **WHEN** `uv.lock` changed and `make test-changed` runs
-- **THEN** the environment is not synchronised, and the fast lane runs
-
-### Requirement: A bad worker count is a usage error
-
-A `PYTEST_CHANGED_N` that is not an integer of at least 1 SHALL end `make test-changed` with exit
-status 2 and one line naming the value, before any test runs.
-
-#### Scenario: a bad count
-- **WHEN** `PYTEST_CHANGED_N` is `abc`, `0`, `-1` or `2.5` and `make test-changed` runs
-- **THEN** it prints `PYTEST_CHANGED_N must be a positive integer, got '<value>'` and exits 2
-
 ### Requirement: CI counts workers quietly and never passes the token
 
 Under `CI`, the worker count SHALL be computed only when a recipe needs it, print nothing on
@@ -566,38 +400,6 @@ classified as before.
   `rdf_persistence/core/domain/sparql.py`
 - **WHEN** `make test-changed` runs
 - **THEN** it runs `make test-fast`
-
-### Requirement: A worktree reuses a green seed of its commit
-
-`make test-seed` SHALL first look for a seed of the commit `HEAD` is on, recorded under the
-installed packages, in the machine's seed cache (`seeds/` beside the test queue's lock). When one
-is found and is intact, it SHALL become the worktree's selection data, with its commit, without
-running pytest or taking the test queue. Otherwise the seed SHALL run as before. A seed that
-completed with every test passing and a recorded commit SHALL be stored in the cache; a seed with
-failing tests SHALL be kept in its worktree, SHALL NOT be stored, and SHALL say so. The cache
-SHALL keep the newest eight seeds. A failure to store SHALL warn and SHALL NOT change the seed's
-exit.
-
-#### Scenario: a second worktree on the same commit
-- **GIVEN** a green seed stored for commit `C` under the installed packages
-- **WHEN** `make test-seed` runs in another worktree whose `HEAD` is `C` and whose tracked files
-  are clean
-- **THEN** that worktree has the seed's selection data and commit, and no pytest ran
-
-#### Scenario: another commit or other packages
-- **GIVEN** a green seed stored for commit `C`
-- **WHEN** `make test-seed` runs in a worktree on another commit, or with other installed packages
-- **THEN** the seed runs in full and stores its own entry
-
-#### Scenario: a seed with failing tests
-- **WHEN** `make test-seed` completes with one failing test
-- **THEN** the worktree's selection data is replaced, the output says the seed is not shared,
-  and the cache has no entry for that commit
-
-#### Scenario: a damaged cache entry
-- **GIVEN** a cache entry for commit `C` that is not an intact database
-- **WHEN** `make test-seed` runs on `C`
-- **THEN** the entry is deleted and the seed runs in full
 
 ### Requirement: The scenario map is in step with the suite and the specs
 
@@ -725,3 +527,62 @@ above `V`, before its release merges, SHALL NOT fail it. Each failure SHALL name
   both foot links
 - **WHEN** `make check-docs` runs
 - **THEN** the changelog raises no failure
+
+### Requirement: The changed-files run does not synchronise the environment
+
+`make test-changed` SHALL NOT synchronise the project environment; it SHALL show the hints and the
+fallback reasons the testkit's planner prints, in its order (`rp-testkit`: "The planner prints
+its hints before its fallback reasons").
+
+#### Scenario: the lock file changed
+- **WHEN** `uv.lock` changed and `make test-changed` runs
+- **THEN** the environment is not synchronised, and the fast lane runs
+
+### Requirement: The unit and feature lanes run on the queue's worker count
+
+`make test` SHALL run the unit and feature tests on several worker processes (`pytest-xdist`) with
+the same coverage floor as before, on the worker count the testkit's queue gives a run with
+`-n @workers` (`rp-testkit`: "The test queue shares a machine's core slots among one user's
+runs"); `PYTEST_N` SHALL override it.
+
+#### Scenario: make test
+- **WHEN** `make test` runs
+- **THEN** pytest reports several workers, every test passes and coverage is measured over all of them
+
+### Requirement: The heavy lanes run through the testkit's queue
+
+Every make target that runs a parallel test lane, `make test-containers` and `make test-seed` SHALL
+run its pytest command through the testkit's test queue (`rp-testkit`: "The test queue shares a
+machine's core slots among one user's runs"), a parallel lane as a run with `-n @workers`.
+`make test-containers` SHALL be a run of 2 to 6 slots by default (`CONTAINERS_N=<n>` fixing it),
+and reserve 3072 MB. A named-file run (`uv run pytest <file>`) and `make test-changed`'s own runs
+SHALL NOT queue.
+
+#### Scenario: a parallel lane
+- **WHEN** `make test-fast` runs
+- **THEN** its pytest command runs through the test queue with `-n @workers`
+
+#### Scenario: the container lane
+- **WHEN** `make test-containers` runs without `CONTAINERS_N`
+- **THEN** its pytest command runs through the test queue taking 2 to 6 slots and reserving
+  3072 MB
+
+#### Scenario: a narrow run
+- **GIVEN** queued runs that hold every slot
+- **WHEN** a builder runs `make test-changed` or `uv run pytest <file>`
+- **THEN** it runs at once
+
+### Requirement: The lead seeds a worktree with the testkit's seed
+
+`make test-seed` SHALL run the testkit's seed over every unit and feature test of the worktree,
+slow tests included, without coverage, through the test queue, writing its own selection data
+file. It SHALL reuse a green seed of the same commit and packages first, and seed only on a miss
+(`rp-testkit`: "A worktree reuses a green seed of its commit"); its whole cycle SHALL run inside
+one queued run (`rp-testkit`: "The whole seed cycle runs inside one queued run"), and the data
+SHALL be swapped in as `rp-testkit` "The seed swaps its data in only when its run completed"
+states.
+
+#### Scenario: the seed target
+- **WHEN** `make test-seed` runs on a commit with no green seed in the cache
+- **THEN** it runs the unit and feature tests, slow ones included, without coverage, through the
+  test queue, and the worktree's selection data is replaced when the run completes
