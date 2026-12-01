@@ -60,7 +60,7 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   from `aggregate_validators`, which re-exports them as `import name as name`, D-1); `make lint`
   green (no `F401`); `make check-architecture` green (no cycle);
   `hidden_referrers.py` under 60 lines, `find_checks.py` under 100.
-- [ ] 1.2 The fake and the conformance cases (testkit; DEC-8, DEC-9, T5, T6), after 1.1. Files:
+- [x] 1.2 The fake and the conformance cases (testkit; DEC-8, DEC-9, T5, T6), after 1.1. Files:
   `rdf_persistence/testkit/fakes.py` (`root=`, the method, `find` and the method matching `cls`
   and its descendants by `isinstance`, the docstring), `rdf_persistence/testkit/reader_conformance.py`
   (`Seeded`'s optional `referred`, `derived_iri`, `hidden_derived_iri`, `other_slot`,
@@ -113,7 +113,7 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5
 
 ## Verification
 

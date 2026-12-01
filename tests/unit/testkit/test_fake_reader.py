@@ -1,14 +1,15 @@
 """The fake aggregate reader: what a rule sees, what it records and what it refuses (consumer-write-rules PD-13, TC-12)."""
 
 from typing import Any
+from uuid import UUID
 
 import pytest
 from pydantic import BaseModel
 
 from rdf_persistence import BadQuery, Contains, InvalidBody
 from rdf_persistence.testkit import FakeAggregateReader
-from tests.fixtures.library.domain.generated.books import Book, Chapter
-from tests.toy import book_iri, dune
+from tests.fixtures.library.domain.generated.books import Book, Chapter, Magazine, SpecialIssue
+from tests.toy import TENANT, book_iri, dune, shelf_iri
 
 ISBN = "978-0"
 
@@ -92,6 +93,30 @@ async def test_find_refuses(
 ):
     with pytest.raises(error, match=match):
         await two_books().find(cls, **equals)
+
+
+async def test_any_hidden_referrer_is_true_for_an_unreadable_holder_and_is_recorded():  # T5
+    holder = dune(book_iri(2), chapters=0).model_copy(update={"shelf": shelf_iri(1)})
+    reader = FakeAggregateReader(
+        [holder], roots=[Book], unreadable=[book_iri(2)], root=shelf_iri(1)
+    )
+    assert await reader.any_hidden_referrer(Book, "shelf") is True, "the hidden holder counts"
+    assert reader.calls == [("any_hidden_referrer", (Book, "shelf"), {})], "the call is recorded"
+
+
+async def test_any_hidden_referrer_on_a_reader_with_no_root_raises():  # T5
+    with pytest.raises(RuntimeError, match="this reader guards no root"):
+        await two_books().any_hidden_referrer(Book, "shelf")
+
+
+async def test_find_and_any_hidden_referrer_match_a_derived_class():  # T5
+    readable = SpecialIssue(id=f"{TENANT}/magazines/{UUID(int=1)}", label="Wired")
+    hidden = SpecialIssue(id=f"{TENANT}/magazines/{UUID(int=2)}", label="x", description="r")
+    reader = FakeAggregateReader(
+        [readable, hidden], roots=[Magazine], unreadable=[hidden.id], root="r"
+    )
+    assert await reader.find(Magazine, label="Wired") == [readable.id], "the derived is found"
+    assert await reader.any_hidden_referrer(Magazine, "description") is True, "and counts"
 
 
 async def test_the_limit_of_the_fake_is_named_in_the_refusal():
