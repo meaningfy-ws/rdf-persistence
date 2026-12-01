@@ -40,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   slot *named* like the identifier's term is refused at generation. The JSON field names, Python
   attributes and OpenAPI are unchanged. A consumer regenerates (`make generate`) to get the fixed
   context.
+- **Missing from the 0.21.0 notes: the batch write.** 0.21.0 added `POST
+  /<tenant segment>/{t}/rp-transactions`, which writes a `WriteBatch` of `WriteOperation`s in one
+  transaction, all or none, and answers a `WriteResult` per operation; its models brought the two
+  slots aliased `id` above. The 0.21.0 section did not list it and stays as published.
 
 ## [0.23.0] - 2026-12-01
 
