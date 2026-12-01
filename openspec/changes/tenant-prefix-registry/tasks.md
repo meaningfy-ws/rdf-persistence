@@ -68,14 +68,14 @@ Wave A: 1.1 (lead, alone). Wave B: 1.2 ∥ 1.3. Wave C: 1.4. Wave D: 1.5 ∥ 1.6
   schema locks, `rdf_persistence/model/migrations/schema.lock.json` and
   `tests/fixtures/library/migrations/schema.lock.json`, gain only the class, read as "class added",
   rule SAFE (`rdf_persistence_generation/lock.py:266`), with no migration asked.
-- [ ] 1.2 Errors (domain; [D-4](design.md#d-4) first half). File `rdf_persistence/core/domain/exceptions.py`.
+- [x] 1.2 Errors (domain; [D-4](design.md#d-4) first half). File `rdf_persistence/core/domain/exceptions.py`.
   Test first, unit `tests/unit/core/test_prefix_errors.py`: `InvalidPrefixDeclaration` is an
   `InvalidBody` carrying `field`; `PrefixTaken` is a `KeyConflict` with `field == "prefix_name"`.
   `tests/unit/api/test_problems.py` collects every class of `exceptions.py` (l.26-30) and needs a
   `ROWS` row for each (l.116-117): add the two rows (and their `TITLES`) with stage 1's answers,
   `InvalidPrefixDeclaration` 400 `invalid-body`, `PrefixTaken` 409 `key-conflict`. Accept: both
   files pass.
-- [ ] 1.3 Core (services; [D-3](design.md#d-3), `PrefixDeclarations`), after 1.1. File
+- [x] 1.3 Core (services; [D-3](design.md#d-3), `PrefixDeclarations`), after 1.1. File
   `rdf_persistence/collaboration/services/prefixes.py` (new). Test first, unit
   `tests/unit/collaboration/test_prefixes.py` on `fake_session(keys=aggregate_keys(view))` (T2,
   T3): W1, W2 of [design.md#worked-examples](design.md#worked-examples); E1, E2, E3 (create and
@@ -86,19 +86,19 @@ Wave A: 1.1 (lead, alone). Wave B: 1.2 ∥ 1.3. Wave C: 1.4. Wave D: 1.5 ∥ 1.6
   tenant's mapping empty. Also the row `collaboration.services.prefixes` in
   `tests/unit/layout_table.py` (`_rows("collaboration", "services", …)`; else "has no row in
   LAYOUT", l.487-500). Accept: passes, `test_theme_layout.py` too; module < 300 lines.
-- [ ] 1.4 Face and collaboration (services; [D-3](design.md#d-3) `PrefixRegistry`,
+- [x] 1.4 Face and collaboration (services; [D-3](design.md#d-3) `PrefixRegistry`,
   `Collaboration.prefixes`), after 1.2, 1.3. Files: `prefixes.py`, `collaboration.py` (its
   `__init__` gains `self._mapper = mapper`, which it receives but does not store today). Test first,
   unit `tests/unit/collaboration/test_prefix_registry_access.py` (T4): reader lists, reader's write
   refused `Forbidden`, member writes; W3 through `require_principal`; `LookupError` naming the module
   on a schema without it (E8). Accept: passes; `collaboration.py` grows ≤ 12 lines.
-- [ ] 1.5 Testkit ([D-6](design.md#d-6)), after 1.4. Files `rdf_persistence/testkit/prefixes.py`
+- [x] 1.5 Testkit ([D-6](design.md#d-6)), after 1.4. Files `rdf_persistence/testkit/prefixes.py`
   (new), `testkit/__init__.py`. Test first, unit `tests/unit/testkit/test_declare_prefixes.py` (T8).
   Lead: `make refresh-surface`. Accept: passes; the export is in the public-surface diff only.
-- [ ] 1.6 Exports ([D-3](design.md#d-3), [D-4](design.md#d-4)), after 1.4: `PrefixDeclaration`, `PrefixEntry`, `PrefixList`,
+- [x] 1.6 Exports ([D-3](design.md#d-3), [D-4](design.md#d-4)), after 1.4: `PrefixDeclaration`, `PrefixEntry`, `PrefixList`,
   `InvalidPrefixDeclaration`, `PrefixTaken` in `rdf_persistence/__init__.py`. Test first: the
   public-surface fixture check fails, then passes after `make refresh-surface` (lead). Accept: passes.
-- [ ] 1.7 Feature ([design.md#test-design](design.md#test-design) F1–F8), after 1.5: copy F1 (service read only), F2, F3, F6, F7 and F8's service step of
+- [x] 1.7 Feature ([design.md#test-design](design.md#test-design) F1–F8), after 1.5: copy F1 (service read only), F2, F3, F6, F7 and F8's service step of
   `features/prefix_registry.feature` verbatim to `tests/feature/prefix_registry.feature`, steps in
   `tests/feature/test_prefix_registry.py`, driven through `collaboration.prefixes`; the route
   scenarios are tagged `@stage2` and skipped with that reason. Accept: the stage-1 scenarios pass.
