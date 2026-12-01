@@ -315,7 +315,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/convert.py",
-      "sha256": "29936415bce3874872a4dfbc00b6961a69137041c160508aac2dcef826503afb"
+      "sha256": "7f3a0041821b8b5292b039bbd32dc5ba904aaffbb5b37a3e14b5e10f31a5e947"
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/__init__.py",
@@ -326,16 +326,12 @@
       "sha256": "679438e7c4a04c3497d2a42f6aa30af3619db2383b2d33a2fb0457ced9f90185"
     },
     {
-      "path": "rdf_persistence_generation/uml/links.py",
-      "sha256": "f5a33c9ec8329aae3357dd9601eb3bb67a6875ac4c29591f143a92f4f87e826e"
-    },
-    {
       "path": "rdf_persistence_generation/uml/models/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "path": "rdf_persistence_generation/uml/models/connectors.py",
-      "sha256": "37ebec2fa2519c2ed2e7d52d30b144fa051182e82ff0d792f82bfc0dd71ef3b7"
+      "sha256": "004e4bb8c23b7e48dfcbdb43f25f0d0656260669faf4d6474b091f567955626c"
     },
     {
       "path": "rdf_persistence_generation/uml/models/definitions.py",
@@ -379,7 +375,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/services/aggregates/owned_ends.py",
-      "sha256": "95cd4ae7afa9e657baa0c4235ee9e69a6d8f156720aaed64dbfc35774f6cc61a"
+      "sha256": "170d8367ddc8c764d6b93c86621892b9c339828ce54d45f2ddd25340d198b491"
     },
     {
       "path": "rdf_persistence_generation/uml/services/aggregates/pointers.py",
@@ -424,6 +420,22 @@
     {
       "path": "rdf_persistence_generation/uml/services/layout.py",
       "sha256": "27875d5f0cb702e9263836c8ffc7d05365cf46fee8a45e40f246e6e42b65e5a1"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/links/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/links/dependent_parts.py",
+      "sha256": "82eba8e7827fa9e2ee05e7cc17aede438130f8b48b564c1eca667c2ba17e41c0"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/links/link_slots.py",
+      "sha256": "379f794054723170b9448b0948f72c363d40d26945643284b81a46dc2d1be058"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/links/refusals.py",
+      "sha256": "31b53cf04db6e85440342d1716e5d2ea2abcf8b584ad8149167d3df90f3c641f"
     },
     {
       "path": "rdf_persistence_generation/uml/services/mixins.py",
