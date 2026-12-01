@@ -243,6 +243,16 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   (`note_tags`, `refused`, `dependency_target_ok`, `pointer_bounds`, `record_pointer`,
   `note_part_end`); S5-S3 no contract holds the edges inside `classes/` and `links/` (with S3-W1);
   S5-S4 seven map rows name `uml/links.py` or `uml/classes.py` as covered code (with S2-R4).
+- <a id="d-11"></a>**D-11 Stage 6's departures from PD-7 (lead).** `conventions/lines` also
+  imports `notes` (for `NO_NOTE`, with `CONVENTION_KINDS` in `lines`); `schemas` names
+  `build_enums` and `build_classes` (from `_enums`, `_classes`) since a bare `classes` collides
+  with a local of `convert()`; `toolkit_slots`' Xenon helper `_check_narrows` stays private in
+  `member_roles`. `WAITING_PASSES` left the purity test with the last waiting pass.
+- **Stage 6 review (L2+L3, 6 findings, none Critical).** Accepted: S6-W2 recorded as D-11; S6-W3
+  (the full gates still running at review) answered by the PR's gate report. Under the floor:
+  S6-W1 `test_uml_pass_signatures.py` skips, not fails, when a listed pass is missing (older than
+  this change; for the follow-up); S6-S1 `statechart.py` keeps the old module docstring; S6-S2
+  `drawings.py` names passes `PASSES` does not list; S6-S3 map rows name the old paths (S2-R4).
 - **Stage 4 review (L2+L3, 6 findings, none Critical).** Accepted: S4-W1 and S4-W2 recorded as
   D-10; S4-W4 (the full gates still running at review) answered by the PR's gate report. Under
   the floor: S4-W3 no contract holds the edges inside `services/aggregates` (with S3-W1);
