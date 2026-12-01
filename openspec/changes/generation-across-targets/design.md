@@ -213,6 +213,23 @@ Taken by the lead (R-0007), for the owner to validate at the end.
 - **DD-6** Two facts the worked example leaves out, found by task 1.3: a value target that imports a
   converted module declares `module_kind: value` and its own `python_package`, and the converted
   target needs `migrations`, its root class being stored.
+- **DD-7** Each stage is reviewed by one pass of lenses L2 and L3 together, and the full review
+  (L1, L2, L3 apart; L4 with L5) runs once after stage 3 (rule P-0005, `develop/agents.adoc#challenge`).
+
+### Stage 1 review (L2+L3): no Critical; under the floor
+
+- **R1-W1** No test feeds a non-string `python_package` (E-1's first branch). To the end-of-epic
+  fix pass.
+- **R1-W2** The three bad values of E-1 are one equivalence class, tested at unit and feature tier;
+  the outline is signed off, so cutting it is the owner's call (offered at the end).
+- **R1-W3** E-2 is proven four times; `test_settings_without_a_python_package_leave_it_unset`
+  checks a generated default. To the end-of-epic fix pass.
+- **R1-S1** `test_a_python_package_that_is_not_a_dotted_name_is_a_usage_error` branches on
+  `refused`. To the end-of-epic fix pass.
+- For the full review: `schemas.py` writes `"python_package"` where `GenerationAnnotation`
+  names it (L4); `cli.py:_python_package` repeats `pydantic_split.py:_dotted_package` (L5).
+- `lead-fixed`: the `rp-uml-import` delta's first scenario named module `records` and ended in a
+  cut sentence (DD-5).
 
 ## Open Questions
 
