@@ -74,7 +74,7 @@ def graphs(draw: st.DrawFn) -> Successors:
 @settings(max_examples=200, deadline=None)
 @given(graph=graphs(), data=st.data())
 def test_walk_matches_its_oracle(graph: Successors, data: st.DataObject) -> None:
-    from rdf_persistence_generation.uml.aggregates import walk
+    from rdf_persistence_generation.uml.services.aggregates.reach import walk
 
     top = data.draw(st.sampled_from(sorted(graph)))
     assert walk(top, graph.__getitem__) == oracle_walk(top, graph), "same order as the recursion"
@@ -83,7 +83,7 @@ def test_walk_matches_its_oracle(graph: Successors, data: st.DataObject) -> None
 @settings(max_examples=200, deadline=None)
 @given(graph=graphs(), data=st.data())
 def test_cycle_through_matches_its_oracle(graph: Successors, data: st.DataObject) -> None:
-    from rdf_persistence_generation.uml.aggregates import cycle_through
+    from rdf_persistence_generation.uml.services.aggregates.reach import cycle_through
 
     start = data.draw(st.sampled_from(sorted(graph)))
     allowed = data.draw(st.sets(st.sampled_from(sorted(graph))))
@@ -98,7 +98,7 @@ DEEP = 3000
 
 
 def test_a_chain_of_3000_classes_needs_no_recursion() -> None:
-    from rdf_persistence_generation.uml.aggregates import (
+    from rdf_persistence_generation.uml.services.aggregates.reach import (
         cycle_through,
         walk,
     )

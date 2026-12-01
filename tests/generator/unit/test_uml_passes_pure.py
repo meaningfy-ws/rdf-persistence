@@ -21,9 +21,7 @@ PREFIX = "rdf_persistence_generation.uml."
 
 # PD-6: the pure layers are `services` and `models`; the top-level modules below wait for their split.
 PURE_PACKAGES = frozenset({"services", "models"})
-WAITING_PASSES = frozenset(
-    {"aggregates", "classes", "conventions", "convert", "links", "workflows"}
-)
+WAITING_PASSES = frozenset({"classes", "conventions", "convert", "links", "workflows"})
 # The modules of uml/ that touch the world, or hold no code: every other module is a pass.
 QEA_MODULES = frozenset(
     {
@@ -42,7 +40,9 @@ QEA_MODULES = frozenset(
     }
 )
 NOT_PASSES = QEA_MODULES | {"adapters.write", "adapters.toolkit", "entrypoints.cli"}
-PACKAGES = frozenset({"adapters", "adapters.qea", "entrypoints", "models", "services"})
+PACKAGES = frozenset(
+    {"adapters", "adapters.qea", "entrypoints", "models", "services", "services.aggregates"}
+)
 IO_MODULES = frozenset({"sqlite3", "os", "pathlib", "shutil", "tempfile", "io"})
 
 

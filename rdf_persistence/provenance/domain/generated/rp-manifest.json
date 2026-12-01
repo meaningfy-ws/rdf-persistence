@@ -258,10 +258,6 @@
       "sha256": "a4816db15f383909c5293c4c0b35b4e16faa4c2588c37aa6c660438424e03b59"
     },
     {
-      "path": "rdf_persistence_generation/uml/aggregates.py",
-      "sha256": "2c6f78b7b8202a67dffabed71869b4fc55f1b308f082fa9027329e5534e85754"
-    },
-    {
       "path": "rdf_persistence_generation/uml/classes.py",
       "sha256": "5b54d6282407c385f04602e6f8f171fafa711f6785eaca2a476dc7a5d143d2b8"
     },
@@ -271,7 +267,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/convert.py",
-      "sha256": "3a4d45c91b253f2053962a753de90feb9b478afdc5a617c49d55f9bb9c77f48f"
+      "sha256": "fd256eda6cebbcfc7386c6cfdefb358c922fe06e74d4345c5645a67230613b28"
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/__init__.py",
@@ -291,7 +287,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/models/connectors.py",
-      "sha256": "cb41bd372def36f0a6f2fc468c11481b29d07e13942d1203af8a74e881c872f1"
+      "sha256": "37ebec2fa2519c2ed2e7d52d30b144fa051182e82ff0d792f82bfc0dd71ef3b7"
     },
     {
       "path": "rdf_persistence_generation/uml/models/definitions.py",
@@ -320,6 +316,38 @@
     {
       "path": "rdf_persistence_generation/uml/services/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/aggregates/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/aggregates/derivation.py",
+      "sha256": "41262597c0a1576bff44616799387bed3275901d208668c94aab74a5eab83008"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/aggregates/findings.py",
+      "sha256": "6c387620523960bebde76b626c663ba6910290e81f388a95733923dc60a9dd51"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/aggregates/owned_ends.py",
+      "sha256": "95cd4ae7afa9e657baa0c4235ee9e69a6d8f156720aaed64dbfc35774f6cc61a"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/aggregates/pointers.py",
+      "sha256": "84337b18c97763f00553bbdd70736b2f3ac2dc11b0562a670e946dac24e652f2"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/aggregates/reach.py",
+      "sha256": "e3218a054f77f538db877030d35c51aa33d9b9c154fa0f469b71338c26578dd4"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/aggregates/roots.py",
+      "sha256": "c81c0f78b32e2dcfeae95b68eb554ea0434ba23d47de98d31b919e8112170e73"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/aggregates/screening.py",
+      "sha256": "5d9815f385449583ebe46e56e69ea40bf8bea453d75b0dac06114f0392771406"
     },
     {
       "path": "rdf_persistence_generation/uml/services/context.py",

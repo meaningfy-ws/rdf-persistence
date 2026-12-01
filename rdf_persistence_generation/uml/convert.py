@@ -31,11 +31,6 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlSettings,
 )
 from rdf_persistence_generation.uml.adapters.toolkit import Toolkit
-from rdf_persistence_generation.uml.aggregates import (
-    check_pointers,
-    derive_aggregates,
-    package_kinds,
-)
 from rdf_persistence_generation.uml.classes import (
     abstract_roots,
     build_class,
@@ -51,6 +46,11 @@ from rdf_persistence_generation.uml.models.ea_terms import DOMAIN, MODULE_KIND
 from rdf_persistence_generation.uml.models.modules import ModulePath
 from rdf_persistence_generation.uml.models.naming import title_for
 from rdf_persistence_generation.uml.models.packages import leaf_of, package_paths
+from rdf_persistence_generation.uml.services.aggregates.derivation import (
+    derive_aggregates,
+    package_kinds,
+)
+from rdf_persistence_generation.uml.services.aggregates.pointers import check_pointers
 from rdf_persistence_generation.uml.services.context import (
     Classified,
     Context,
