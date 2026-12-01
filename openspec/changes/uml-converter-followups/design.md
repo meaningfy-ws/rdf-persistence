@@ -223,6 +223,16 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   stale `.importlinter` comments. Cold reader of `howto/uml-to-linkml.adoc` (3 findings, the
   path right): the page names `read_qea` but not its `package` and `excluded` arguments nor that
   it returns the problems as a list; older than this change, under the floor, for the follow-up.
+- <a id="d-10"></a>**D-10 The aggregate pass's names and edges (lead).** A name only its own
+  module uses keeps its underscore (DEC-9), against PD-7's list: `_End`, `_accepted`,
+  `_link_ends` (`owned_ends`), `_Pointers` (`pointers`). `Screened` lost its underscore, so its
+  frozen-class `AttributeError` reads "Screened is frozen"; nothing catches or reports it. The
+  edges: `derivation` → `roots` → `reach` → `screening` → `findings`; `owned_ends` → `screening`;
+  `pointers` stands alone. D-8 (stage 5) and D-9 (stage 6) number the later splits' choices.
+- **Stage 4 review (L2+L3, 6 findings, none Critical).** Accepted: S4-W1 and S4-W2 recorded as
+  D-10; S4-W4 (the full gates still running at review) answered by the PR's gate report. Under
+  the floor: S4-W3 no contract holds the edges inside `services/aggregates` (with S3-W1);
+  S4-S1 `ends()` returns the private `_End`; S4-S2 `is_own_graph` could live in `models/`.
 
 ## Open Questions
 
