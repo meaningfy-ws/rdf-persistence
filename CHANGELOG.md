@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-01
+
 ### Added
 - **The generic API moves an aggregate along its workflow and serves its moves**
   (`toy-service-without-workarounds`, #552, DEC-1 to DEC-10). Every served class under a workflow,
@@ -28,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The public QEA reader moved** from `rdf_persistence_generation.uml.qea.read_qea` to
   `rdf_persistence_generation.uml.adapters.qea.read_qea` (`uml-converter-followups`, DEC-10);
   update the import.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.23.0).
 
 ## [0.22.0] - 2026-11-30
 
@@ -1289,7 +1293,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.19.0...v0.20.0
