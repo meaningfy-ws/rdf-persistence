@@ -9,12 +9,10 @@
 
 # EPIC: A tested toy-library example that the toy-service tutorial includes
 
-> **Priority (2026-11-30): low**, set by the developer. Shaped, not planned: the PLAN is derived
-> when the developer raises it.
->
-> Shaped 2026-11-30 by the planner, owner away. The questions below (Q-1 to Q-10) are open: each
-> has options and a recommendation; none is decided. The PLAN (design.md, tasks.md) and the clarity
-> gate come in the epic session that raises it.
+> **Priority (2026-11-30): low**, set by the developer. Shaped 2026-11-30 by the planner, owner
+> away; planned 2026-12-01 (`design.md`, `tasks.md`). The questions below (Q-1 to Q-10, and Q-11 to
+> Q-16 in `inputs/qa.md`) are answered by DEC-1 to DEC-13 of *Key decisions*, decided by the owner
+> on 2026-12-01, as recommended.
 
 **Golden-thread parent:** the tutorial `tutorials/toy-service.adoc` (#344) and the toolkit parts
 `toy-service-without-workarounds` delivers (#552, #553). This EPIC turns the tutorial's code into a
@@ -25,11 +23,11 @@ project that runs on every PR, and makes the page show that project's files.
 
 ## Appetite
 
-**MEDIUM.** One new artefact (a small example project with its own tests), one make target, one CI
-job, one new docs check (includes resolve), and the rewrite of one tutorial to include the
-example's files. No change to `rdf_persistence/` or `rdf_persistence_generation/`; the test toy in
-`tests/` is not touched. Two stages are likely (the example and its gate; then the tutorial and the
-include check), fixed in the PLAN.
+**MEDIUM.** One new artefact (a small example project and its runner), one make target, one CI
+job, one new docs check (includes resolve, with the docs build failing on a warning), and the
+rewrite of one tutorial to include the example's files. No change to `rdf_persistence/` or
+`rdf_persistence_generation/`; the test toy in `tests/` is not touched. Two stages (`tasks.md`):
+the example and its gate; then the include check and the tutorial.
 
 ## Why
 
@@ -44,16 +42,17 @@ goldens and a `reader` role where the tutorial has `reviewer`.
 
 ## Solution outline
 
-- **An example project** (location: Q-6) holding what the tutorial's step 1 lays out: a
-  `pyproject.toml` with its `[tool.rp-generate]` table, `uml/prefixes.yaml`, `models/` (the
-  converter's output for the tutorial's drawing: Q-1), `app.py`, `try_it.py`, `token.py`, and the
-  expected output of `try_it.py` as a file. It is the tutorial's code, with no route of its own
-  (the generic `.../transitions`) and no token printing (`file_key("toy-key.pem")`, `token.py`).
-- **It runs as a reader runs it.** A make target (Q-3) syncs the example's own environment against
-  the local toolkit (Q-2), generates and checks the generated code (Q-4), runs `try_it.py` and
-  compares its output with the expected file (tenant ids aside), and checks that a token
-  `token.py` signs in another process is accepted by the app. A CI job runs the target on every PR
-  (Q-3).
+- **An example project** at `examples/toy-library/`, symlinked into the docs' examples (DEC-6),
+  holding what the tutorial's step 1 lays out: a `pyproject.toml` with its `[tool.rp-generate]`
+  table and its own `uv.lock`, `uml/prefixes.yaml`, `models/` (the converter's output for the
+  tutorial's drawing: DEC-1), `app.py`, `try_it.py`, `sign_token.py` (DEC-11), and the expected
+  output of `try_it.py` as a file. It is the tutorial's code, with no route of its own (the generic
+  `.../transitions`) and no token printing (`file_key("toy-key.pem")`, `sign_token.py`).
+- **It runs as a reader runs it.** `make check-example` (DEC-3) syncs the example's own
+  environment against the local toolkit, locked (DEC-2), generates and checks the generated code
+  (DEC-4), runs `try_it.py` and compares its output with the expected file (UUIDs aside), and
+  checks that a token `sign_token.py` signs in another process is accepted by the app. A CI job
+  runs the target on every PR.
 - **The tutorial's drawing is proved too.** A generator test draws the tutorial's step-2 model
   with `QeaBuilder`, converts it with `rp-uml2linkml` as step 3 does, and asserts the output equals
   the example's `models/` and the report the page shows (Q-1).
@@ -62,7 +61,7 @@ goldens and a `reader` role where the tutorial has `reviewer`.
   in EA stays prose. `make check-docs` fails when an include names a file or a tag that does not
   exist (Q-5).
 - **The live server stays a manual check**, run once at delivery and recorded: start `app.py`,
-  sign with `token.py`, `curl`, restart, the same token still accepted (Q-8).
+  sign with `sign_token.py`, `curl`, restart, the same token still accepted (DEC-8).
 
 ## How it succeeds, how it fails, and how that is checked
 
@@ -70,15 +69,15 @@ Written test-first, in the order the PLAN will keep.
 
 | It succeeds when | It fails when | Checked by |
 |---|---|---|
-| A toolkit change that breaks what the tutorial teaches fails the PR that makes it | the example only runs nightly or by hand, and the page drifts again | the CI job on every PR (Q-3); a deliberate break (rename a route in a scratch branch) turns it red |
+| A toolkit change that breaks what the tutorial teaches fails the PR that makes it | the example only runs nightly or by hand, and the page drifts again | the CI job on every PR (DEC-3); a scratch branch renaming the transitions route turns it red (`tasks.md` 1.6) |
 | `try_it.py` prints what the page shows | the expected output and the page differ, or the comparison is so loose it passes anything | the page includes the expected-output file itself; the comparison masks UUIDs only, and a test feeds it a wrong status line and sees it fail |
-| A token from `token.py` in a second process is accepted | the key file is not shared, or the test signs in the same process and proves nothing | a subprocess runs `token.py`; the app verifies in another process |
+| A token from `sign_token.py` in a second process is accepted | the key file is not shared, or the test signs in the same process and proves nothing | a subprocess runs `sign_token.py`; the app verifies in another process |
 | The page's drawing instructions yield the example's model | the EA prose and `models/` drift; a reader's conversion gives other files | the `QeaBuilder` test compares the converter's output with `models/` file by file |
 | Every include on the page resolves | a renamed file or tag leaves a blank block on the site, which Antora builds without failing | the new include check in `make check-docs`, with a test that a missing tag fails it |
 | The example is generic and lint-clean | a consumer term or a lint error enters the example | `examples` added to the consumer-term scan and to `PYTHON_PATHS` |
 | The test toy is untouched and still the toolkit's fixture | the example and the toy are merged, or the toy gains the tutorial's roles | `git diff --stat tests/fixtures tests/toy_service.py` is empty at the end of the epic |
 
-## Open questions (decided when the PLAN is derived)
+## Open questions (answered by *Key decisions*; the shaping's text kept as asked)
 
 Each gives the context, the options, and one recommendation with its reason.
 
@@ -176,6 +175,36 @@ must test the toolkit of the PR.
 - *Recommended: (a)* for this epic, and an issue to align it later (it is a cut of the test toy,
   checked by its own test). The stale `v0.7.0` pin is raised as a separate issue.
 
+## Key decisions
+
+Each answers a question above or in `inputs/qa.md` round 2. Every one: **decided by the owner on
+2026-12-01, as recommended**; the options of its question not chosen are rejected (for Q-6, the
+shaping's (a) is rejected for (b)). Evidence ids P1 to P8 are the probes of
+`inputs/code-facts.md`. The PLAN is `design.md` + `tasks.md`.
+
+- **DEC-1** (Q-1 c) Commit `models/` as the converter's output; a generator test draws step 2 with
+  `QeaBuilder` and compares byte for byte. Evidence: P1 (the report equals the page's).
+- **DEC-2** (Q-2 a, Q-12 a) Editable path dependency `../..`; the example's `uv.lock` committed and
+  synced `--locked`; `make lock` and release-please refresh it. Evidence: P5.
+- **DEC-3** (Q-3 a) `make check-example` and a ci.yaml job `example` with Python and uv only,
+  `timeout-minutes: 10`, a 3-minute budget. Evidence: P2 (about 15 s warm).
+- **DEC-4** (Q-4 a) Generated code and migrations generated at check time, git-ignored.
+- **DEC-5** (Q-5 a) Tagged includes; the converter's files and the expected output whole; an
+  include check in `check_docs.py`. Evidence: P1, P7.
+- **DEC-6** (Q-6 **b**, changed from the shaping's a) `examples/toy-library/` at the root and a
+  symlink from `docs/modules/ROOT/examples/toy-library`. Evidence: P6; `ci.yaml` ignores `docs/**`.
+- **DEC-7** (Q-7 a) `make check-all` runs `check-example`.
+- **DEC-8** (Q-8 a) The live server stays one `@manual` run at delivery. Evidence: P3.
+- **DEC-9** (Q-9 a) The example's run is a make target; the runner's unit tests and the drawing
+  test are mapped.
+- **DEC-10** (Q-10 a) The getting-started example is untouched; its `v0.7.0` pin becomes an issue.
+- **DEC-11** (Q-11 b) The token script is `sign_token.py`, not `token.py`. Evidence: P4 (stdlib
+  `token` shadowed).
+- **DEC-12** (Q-13 a, Q-14 a) Escape the include shown as syntax in `user-manual/generate.adoc`;
+  `make build-docs` fails on an Asciidoctor warning. Evidence: P7.
+- **DEC-13** (Q-15 a) `try_it.py` lists the moves (`GET …/transitions`) before its final read.
+  Evidence: P2; the archived change's D-4 worked example.
+
 ## Rabbit-holes
 
 - **Merging the example with the test toy.** They differ on purpose: the test toy
@@ -188,7 +217,8 @@ must test the toolkit of the PR.
   proved (Q-1).
 - **Byte-exact output.** Tenant ids, ETags and times differ on every run; the comparison masks
   UUIDs only, and `try_it.py` prints no ETag or time.
-- **Antora symlinks** (Q-6 b): spike before relying on them.
+- **Antora symlinks** (DEC-6): no spike left; probe P6 built a symlinked examples folder from the
+  worktree and from the git tree with the repository's Antora 3.1.14.
 - **A cold CI runner.** The first sync downloads LinkML and its tree; if the budget breaks, cache
   uv's folder before cutting any check.
 
@@ -205,26 +235,18 @@ must test the toolkit of the PR.
 
 ## Risks (from this work's own context)
 
-- **RISK-1** `toy-service-without-workarounds` merges with a route body or `file_key` signature
-  other than its plan says. Likelihood low, impact medium: the example follows what is merged; the
-  PLAN is derived after that merge and re-reads it.
-- **RISK-2** The example's own environment resolves dependency versions other than the root lock,
-  so it fails on a release of a third-party library while the toolkit's tests pass. Likelihood
-  medium, impact medium: commit the example's `uv.lock`, run with `--locked`, and let `make lock`
-  refresh both locks (decided in the PLAN with Q-2).
-- **RISK-3** A reader copies `toy-key.pem` handling to production. Inherited from
-  `toy-service-without-workarounds` RISK-3; the example git-ignores the key file and the page says
-  "tests and toys only".
-- **RISK-4** A docs-only edit to the page passes CI with a broken include, because `ci.yaml`
-  ignores `docs/**`. Mitigated by the include check in `make check-docs`, which `docs.yaml` runs.
-- **RISK-5** The PR gate grows beyond "minutes". The budget in Q-3 is measured on the first run.
+The risks are RISK-1 to RISK-6 of `design.md` (*Risks / Trade-offs*), the one numbering; the
+shaping's five are superseded there: its route-or-signature risk ended when
+`toy-service-without-workarounds` merged (re-read in `inputs/code-facts.md`); its lock risk is
+design RISK-1 with DEC-2; its key-file risk is design RISK-5; its docs-only risk is closed by the
+include check and DEC-6 (the example is not under `docs/**`); its gate-time risk is design RISK-4.
 
 ## Open issues (todos)
 
-- [ ] **Developer raises the priority**: then derive the PLAN (design.md, tasks.md), gate it, and
-  decide Q-1 to Q-10. Why: shaped only, by the developer's choice of 2026-11-30.
-- [ ] **`toy-service-without-workarounds` merged** into `develop`. Why: the example needs its routes
-  and `file_key` (Order, RISK-1).
+- [x] **Owner decides DEC-1 to DEC-13** and the design's risks: decided on 2026-12-01, as
+  recommended (`evidence/signoff.md`).
+- [x] **`toy-service-without-workarounds` merged** into `develop` (archived 2026-12-01). Why: the
+  example needs its routes and `file_key` (Order).
 - [ ] **Getting-started pins `v0.7.0`**: open an issue to bring its `[tool.uv.sources]` to a
   current tag. Why: a reader who copies it gets `v0.7.0` while `develop` is at 0.22.0 (Q-10).
 - [ ] **#597**: when the PR of this epic merges, let it close the issue and say which of Q-1, Q-3
@@ -236,15 +258,21 @@ must test the toolkit of the PR.
 
 ## What Changes
 
-- An example project (Q-6) with `pyproject.toml`, `uml/prefixes.yaml`, `models/`, `app.py`,
-  `try_it.py`, `token.py`, the expected output, a `.gitignore`, and its run script.
-- `Makefile`: `check-example` (Q-3), in `check-all` (Q-7); `examples` folder in `PYTHON_PATHS` and
-  the consumer-term scan if it lives at the root (Q-6).
-- `.github/workflows/ci.yaml`: the "Example" job; `docs.yaml`: the example's folder in `paths`.
-- `docs/tools/check_docs.py`: the include check (Q-5), with its tests.
-- `tests/generator/`: the test that draws the tutorial's model and compares the conversion (Q-1).
+- `examples/toy-library/` (DEC-6): `pyproject.toml`, `uv.lock`, `.gitignore`, `uml/prefixes.yaml`,
+  `models/`, `app.py`, `try_it.py`, `try_it.expected`, `sign_token.py`; the symlink
+  `docs/modules/ROOT/examples/toy-library` to it.
+- `docs/tools/check_example.py`: the runner (DEC-3), with its unit tests.
+- `Makefile`: `check-example`, in `check-all` (DEC-7); `lock` also locks the example (DEC-2);
+  `examples` in `PYTHON_PATHS`; `build-docs` with `--log-failure-level=warn` (DEC-12).
+- `.github/workflows/ci.yaml`: the `example` job; `docs.yaml`: `examples/**` in `paths`;
+  `release-please-config.json`: the example's lock as an extra file (DEC-2).
+- `docs/tools/check_docs.py`: the include check (DEC-5) and `examples` in the consumer-term scan,
+  with their tests; `tests/changed.py`: a hint for `examples/`; `tests/unit/tooling/test_lanes.py`:
+  six CI jobs, the build flag.
+- `tests/generator/`: the test that draws the tutorial's model and compares the conversion (DEC-1).
 - `docs/modules/ROOT/pages/tutorials/toy-service.adoc`: steps 1 to 7 include the example's files;
-  no own route, no token printing, `token.py` in step 7; `develop/testing.adoc` names the new target.
+  no own route, no token printing, `sign_token.py` in step 7; `develop/testing.adoc` names the new
+  target; `user-manual/generate.adoc` l.260 escaped (DEC-12).
 - `tests/audit/scenario-map.csv`: rows for the new tests in `tests/`; `CHANGELOG.md`.
 
 ## Capabilities
@@ -255,11 +283,13 @@ None.
 
 ### Modified Capabilities
 
-- `rp-developer-checks`: candidate ADDED requirements "The toy-library example runs as its tutorial
-  shows it" and "Every docs include resolves"; the CI requirement is MODIFIED in the PLAN to list
-  the example's job (Q-3).
+- `rp-developer-checks`: ADDED "The toy-library example runs as its tutorial shows it" and "Every
+  docs include resolves"; MODIFIED "CI runs the static checks and the tests in parallel jobs,
+  without containers" (the `example` job).
 
 ## Impact
 
-The `Makefile`, two workflows, `docs/tools/check_docs.py`, one generator test, one tutorial page, a
-new example folder. No library, generator, adapter, port, migration or public-API change.
+The `Makefile`, two workflows, `release-please-config.json`, `docs/tools/check_docs.py`, a new
+`docs/tools/check_example.py`, `tests/changed.py`, tests in `tests/unit/tooling/` and one generator
+test, two docs pages and a one-line escape in a third, a new example folder with its lock and a
+symlink. No library, generator, adapter, port, migration or public-API change.
