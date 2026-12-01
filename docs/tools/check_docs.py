@@ -362,7 +362,6 @@ def fix_spec_links() -> list[str]:
     return left
 
 
-CHANGELOG_SECTION = re.compile(r"^## \[([^\]]+)\]", re.M)
 UNRELEASED = "Unreleased"
 RELEASE_URL = "https://github.com/meaningfy-ws/rdf-persistence"
 
@@ -378,6 +377,28 @@ def changelog_sections(text: str) -> list[tuple[str, int, str]]:
         )
         for i, h in enumerate(heads)
     ]
+
+
+def _bracketed(name: str) -> str | None:
+    """The text inside the leading brackets of a section name, or None for a heading with none."""
+    found = re.match(r"\[([^\]]+)\]", name)
+    return found[1] if found else None
+
+
+def _repeated_headings(sections: list[tuple[str, int, str]]) -> list[str]:
+    """One error for each `### ` heading a section repeats."""
+    errors = []
+    for name, line, body in sections:
+        seen: set[str] = set()
+        for heading in re.finditer(r"^### .*$", body, re.M):
+            if heading.group() in seen:
+                at = line + body.count("\n", 0, heading.start())
+                errors.append(
+                    f"CHANGELOG.md line {at}: repeats the heading {heading.group()} of {name.partition(' - ')[0]}: "
+                    "merge its entries under the first"
+                )
+            seen.add(heading.group())
+    return errors
 
 
 def check_changelog() -> list[str]:
@@ -400,26 +421,19 @@ def check_changelog() -> list[str]:
             f"CHANGELOG.md: the [{version}] section does not link its release: end it with "
             f"`Every commit: [the GitHub release]({RELEASE_URL}/releases/tag/v{version}).`"
         )
-    for name, line, body in sections:
-        seen: set[str] = set()
-        for heading in re.finditer(r"^### .*$", body, re.M):
-            if heading.group() in seen:
-                at = line + body.count("\n", 0, heading.start())
-                errors.append(
-                    f"CHANGELOG.md line {at}: repeats the heading {heading.group()} of {name.partition(' - ')[0]}: "
-                    "merge its entries under the first"
-                )
-            seen.add(heading.group())
+    errors += _repeated_headings(sections)
     if not re.search(rf"^\[{re.escape(version)}\]: \S+", text, re.M):
         errors.append(
             f"CHANGELOG.md has no foot link for {version}: add `[{version}]: {RELEASE_URL}/compare/v<previous>...v{version}`"
         )
-    top = next((m[1] for m in CHANGELOG_SECTION.finditer(text) if m[1] != UNRELEASED), None)
+    top = next(
+        (b for name, _, _ in sections if (b := _bracketed(name)) not in (None, UNRELEASED)), None
+    )
     if top and not re.search(
-        rf"^\[Unreleased\]: \S+/compare/v{re.escape(top)}\.\.\.HEAD$", text, re.M
+        rf"^\[{UNRELEASED}\]: \S+/compare/v{re.escape(top)}\.\.\.HEAD$", text, re.M
     ):
         errors.append(
-            f"CHANGELOG.md: [Unreleased] must compare from the topmost section: write `[Unreleased]: {RELEASE_URL}/compare/v{top}...HEAD`"
+            f"CHANGELOG.md: [{UNRELEASED}] must compare from the topmost section: write `[{UNRELEASED}]: {RELEASE_URL}/compare/v{top}...HEAD`"
         )
     return errors
 

@@ -273,7 +273,6 @@ def _spec_link_errors(tmp_path, monkeypatch, link: str, files: dict[str, str] | 
         ("[a](../../../docs/a.adoc)", False),
         ("[a](../../../docs/a.adoc#sec)", False),
         ("[a](../other/spec.md)", False),
-        ("[a](../../../docs)", True),
     ],
 )
 def test_a_too_deep_spec_link_is_reported(tmp_path, monkeypatch, link, broken):
@@ -284,6 +283,15 @@ def test_a_too_deep_spec_link_is_reported(tmp_path, monkeypatch, link, broken):
         e.startswith("openspec/specs/rp-x/spec.md: links to a file that does not exist: ")
         for e in errors
     ), "the file and the target are named"
+
+
+def test_a_link_to_a_folder_is_reported(tmp_path, monkeypatch):
+    errors = _spec_link_errors(tmp_path, monkeypatch, "[a](../../../docs)")
+
+    assert len(errors) == 1, errors
+    assert errors[0].startswith(
+        "openspec/specs/rp-x/spec.md: links to a file that does not exist: "
+    ), "a link naming no file is reported with the file and the target"
 
 
 @pytest.mark.parametrize(
@@ -345,6 +353,24 @@ def test_fix_spec_links_rewrites_a_unique_target_and_is_idempotent(tmp_path, mon
     assert second == [], "the second run has nothing left"
     assert spec.read_text() == fixed, "a second run changes nothing"
     assert check_docs.check_spec_links() == [], "the fixed link resolves"
+
+
+def test_fix_spec_links_rewrites_a_link_after_a_code_span(tmp_path, monkeypatch):
+    spec = _specs(
+        tmp_path,
+        monkeypatch,
+        {
+            "docs/a.adoc": "",
+            "openspec/specs/rp-x/spec.md": '`x` [a](../../../../docs/a.adoc "t")\n',
+        },
+    )
+
+    left = check_docs.fix_spec_links()
+
+    assert left == [], "nothing is left unfixed"
+    assert spec.read_text() == '`x` [a](../../../docs/a.adoc "t")\n', (
+        "the link after the code span is rewritten; the code span and the title are untouched"
+    )
 
 
 def test_fix_spec_links_keeps_the_title_of_a_link(tmp_path, monkeypatch):

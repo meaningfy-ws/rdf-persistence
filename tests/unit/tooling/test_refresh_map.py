@@ -636,6 +636,22 @@ def test_check_of_a_sound_map_prints_one_pass_line(
     )
 
 
+def test_checked_returns_the_report_and_the_row_count_it_parsed(
+    tmp_path: Path, openspec_dir: Path
+) -> None:
+    other = "tests/unit/test_c.py::test_other"
+    map_text = _map_text(*_one_row(*SOUND_SCENARIO), f"{other},{','.join(SOUND_SCENARIO)}")
+
+    report, rows = refresh_map.checked(
+        map_text, {CHECKED_TEST, other}, refresh_map.spec_names(openspec_dir)
+    )
+
+    assert rows == 2, "the count is that of the map it parsed"
+    assert report == refresh_map.check(
+        map_text, {CHECKED_TEST, other}, refresh_map.spec_names(openspec_dir)
+    ), "check returns the same report"
+
+
 def test_check_on_an_interrupted_collection_exits_two_naming_make_install(
     tmp_path: Path,
     openspec_dir: Path,
