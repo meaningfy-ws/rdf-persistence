@@ -122,6 +122,10 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
 - **DD-3 (1.1).** The toy's `tests/fixtures/library/migrations/schema.lock.json` does not change: a
   consumer's lock holds its own classes only (it holds no toolkit `Comment` either). Only the toolkit
   lock gains `PrefixDeclaration`, as a class added, with no migration drafted.
+- **DD-4 (1.2, 1.3).** 1.2 runs before 1.3, not beside it: `PrefixDeclarations.declare` maps to
+  1.2's `InvalidPrefixDeclaration` and `PrefixTaken`, so 1.3 cannot go red then green without them.
+  The lead fixed their constructors in 1.2's brief: `InvalidPrefixDeclaration(detail, *, field)`,
+  `PrefixTaken(prefix_name, *, iris=(), keys=())`.
 
 ## Worked examples
 

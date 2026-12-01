@@ -37,10 +37,12 @@ ROWS = [
     (exceptions.TenantGone, 404, "not-found"),
     (exceptions.Conflict, 409, "conflict"),
     (exceptions.KeyConflict, 409, "key-conflict"),
+    (exceptions.PrefixTaken, 409, "key-conflict"),  # stage 1: falls to its base; stage 2 changes it
     (exceptions.Refused, 409, "refused"),
     (exceptions.InUse, 409, "in-use"),
     (exceptions.PreconditionRequired, 428, "precondition-required"),
     (exceptions.InvalidBody, 422, "invalid-body"),
+    (exceptions.InvalidPrefixDeclaration, 422, "invalid-body"),  # stage 1: falls to its base
     (exceptions.InvalidGraph, 422, "invalid-body"),
     (exceptions.InvalidGrant, 422, "invalid-body"),
     (exceptions.UnknownRole, 422, "invalid-body"),
@@ -91,6 +93,13 @@ TITLES = {
 SECRET = "http://fuseki.internal:3030/lib-t-0001 refused the connection"
 
 
+def built(error: type[PersistenceError], text: str) -> PersistenceError:
+    """An instance of ``error``; the prefix declaration also needs the field it names."""
+    if error is exceptions.InvalidPrefixDeclaration:
+        return error(text, field="prefix_name")
+    return error(text)
+
+
 def app_raising(error: Exception) -> FastAPI:
     app = FastAPI()
     install_problem_handlers(app, BASE)
@@ -110,7 +119,7 @@ async def get(app: FastAPI, path: str = "/boom") -> httpx.Response:
 
 @pytest.mark.parametrize("error", ERRORS, ids=lambda cls: cls.__name__)
 def test_every_error_class_of_the_toolkit_has_a_problem_kind(error: type[PersistenceError]) -> None:
-    assert kind_of(error("x")) is not None, f"{error.__name__} would escape as a bare 500"
+    assert kind_of(built(error, "x")) is not None, f"{error.__name__} would escape as a bare 500"
 
 
 def test_the_table_has_a_row_for_every_error_class() -> None:
@@ -121,7 +130,7 @@ def test_the_table_has_a_row_for_every_error_class() -> None:
 async def test_an_error_answers_with_its_status_and_problem_type(
     error: type[PersistenceError], status: int, slug: str
 ) -> None:
-    response = await get(app_raising(error("detail")))
+    response = await get(app_raising(built(error, "detail")))
     problem = (InUseProblem if slug == "in-use" else Problem).model_validate(response.json())
     assert response.status_code == status, "status"
     assert (problem.type, problem.title, problem.status) == (

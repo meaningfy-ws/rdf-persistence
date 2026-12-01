@@ -57,6 +57,25 @@ class KeyConflict(Conflict):
         self.keys = tuple(keys)
 
 
+class PrefixTaken(KeyConflict):
+    """A tenant already declares the prefix name that a declaration sends (tenant-prefix-registry D-4).
+
+    The prefix registry's service raises it when a second declaration claims a ``prefix_name`` the
+    tenant holds. ``prefix_name`` is the value sent and ``field`` is always ``"prefix_name"``; never
+    the holder's IRI, which the caller may not see. A ``KeyConflict``, so code that catches it or
+    ``Conflict`` catches this.
+    """
+
+    def __init__(
+        self, prefix_name: str, *, iris: tuple[str, ...] = (), keys: tuple[str, ...] = ()
+    ) -> None:
+        super().__init__(
+            f"the tenant already declares the prefix '{prefix_name}'", iris=iris, keys=keys
+        )
+        self.prefix_name = prefix_name
+        self.field = "prefix_name"
+
+
 class Refused(Conflict):
     """A delete rule of the application refuses the removal of a root (aggregate-guards D-12).
 
@@ -201,6 +220,19 @@ class InvalidGrant(PersistenceError, ValueError):
 class InvalidBody(PersistenceError):
     """A request body is not a valid representation for its route: it fails the shape, names an IRI the
     client may not choose, or describes another aggregate than the one in the path."""
+
+
+class InvalidPrefixDeclaration(InvalidBody):
+    """A prefix declaration fails its rules (tenant-prefix-registry D-4).
+
+    The prefix registry's service raises it for a ``prefix_name`` or a ``namespace_iri`` that breaks
+    a rule of the declaration. The message is the ``detail``; ``field`` names the offender,
+    ``"prefix_name"`` or ``"namespace_iri"``.
+    """
+
+    def __init__(self, detail: str, *, field: str) -> None:
+        super().__init__(detail)
+        self.field = field
 
 
 class NotAcceptable(PersistenceError):
