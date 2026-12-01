@@ -152,6 +152,35 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   owner's rule P-0005 and `develop/agents.adoc#challenge`, which override `epic-delivery`'s MEDIUM set
   (L1+L2; L3+L4+L5) in this repository.
 
+### Stage 1 review (L2+L3, PR #674): accepted findings
+
+Re-labelled Critical by the lead, with the reason; fixed in the one fix pass.
+
+- **F-1** `prefixes.py` `_entry` builds `prefix_id` by `rsplit("/")`. Critical: under an IRI policy
+  whose id is not the last segment, the id a client gets cannot address its own declaration; and it
+  bypasses our `Iris.aggregate_id_of`. Fix: `prefix_id` from `self._iris.aggregate_id_of`; the test
+  asserts the round trip through `replace`/`remove` instead of the split.
+- **F-2** No test proves `rp-prefix-registry` "Prefixes SHALL be compared as sent, case included".
+  Critical: a requirement with no test. Fix: in `test_prefixes.py`, `epo` and `EPO` in one tenant are
+  both kept.
+- **F-3** F7's steps read through `PrefixDeclarations`, not the collaboration's mapping the scenario
+  names, and its Given sets state nothing reads. Critical: a signed-off scenario not exercised as
+  written. Fix: the Given opens the in-memory tenant; the Then reads `collaboration.prefixes.mapping()`
+  (or the face over that session).
+
+Under the floor (not fixed):
+
+- L2 W "no green full gate on the head": met by the full gates after the fix pass (T3).
+- L2 S W3 repeats F6, T8 repeats F7: kept; each is the one check of its tier the PLAN names (T4, T8).
+- L2 S branch inside `test_a_write_needs_modify`: style; the cases stay one per row.
+- L2 S `tasks.md` 1.2 says 400: corrected in the text by the lead (the code answers 422).
+- L3 S `entries()` reads content twice (DD-5): accepted cost; a `Session` IRI listing is a follow-up
+  only if another toolkit-written root needs it.
+- L3 S a `ValidationError` on `id` is reported as `namespace_iri`: the id is minted or resolved by the
+  service, never sent; unreachable from a caller.
+- Lead LF-2 `_taken` returns the same `KeyConflict`, raised `from` itself: harmless self-cause, no
+  behaviour change.
+
 ## Worked examples
 
 **W1 (aliases, tenants).** Tenant t1: `POST …/t1/rp-prefixes` `{"prefix_name": "epo",

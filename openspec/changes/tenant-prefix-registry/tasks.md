@@ -73,7 +73,7 @@ Wave A: 1.1 (lead, alone). Wave B: 1.2 ∥ 1.3. Wave C: 1.4. Wave D: 1.5 ∥ 1.6
   `InvalidBody` carrying `field`; `PrefixTaken` is a `KeyConflict` with `field == "prefix_name"`.
   `tests/unit/api/test_problems.py` collects every class of `exceptions.py` (l.26-30) and needs a
   `ROWS` row for each (l.116-117): add the two rows (and their `TITLES`) with stage 1's answers,
-  `InvalidPrefixDeclaration` 400 `invalid-body`, `PrefixTaken` 409 `key-conflict`. Accept: both
+  `InvalidPrefixDeclaration` 422 `invalid-body`, `PrefixTaken` 409 `key-conflict`. Accept: both
   files pass.
 - [x] 1.3 Core (services; [D-3](design.md#d-3), `PrefixDeclarations`), after 1.1. File
   `rdf_persistence/collaboration/services/prefixes.py` (new). Test first, unit
