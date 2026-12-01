@@ -143,6 +143,10 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
 - **DD-8 (1.7).** F4, F5 and F8 are tagged `@stage2` and skipped by a `pytest_bdd_apply_tag` hook in
   `tests/feature/conftest.py`, removed in 2.7. F8 is skipped whole: pytest-bdd runs no half
   scenario and its first step is a route; its service half is proven by the unit E8 test.
+- **DD-9 (1.8).** Four inventory guards the PLAN's "Tests moved or rewritten" missed failed the
+  first `make check-all`: the collaboration root's imports, the model files, the toy's scoped keys
+  (TC-01 now names the toolkit's `prefix_key` as its one exception) and the frames. Their expected
+  values gain the module; two were renamed for the count in their names and re-keyed in the map.
 
 ## Worked examples
 

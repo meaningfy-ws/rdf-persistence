@@ -32,6 +32,7 @@ ANNOTATIONS = {
     "rp_collections": _package("collaboration"),
     "rp_discussion": _package("collaboration"),
     "rp_workflow": _package("collaboration"),
+    "rp_prefixes": _package("collaboration"),  # tenant-prefix-registry D-1
     "rp_collaboration": _package("collaboration"),
 }
 THEME_TARGETS = [
@@ -58,8 +59,8 @@ def test_a_module_names_the_package_of_its_theme(name, package):
     assert found == package, f"{name} names the package of its theme"
 
 
-def test_the_collaboration_root_imports_its_three_modules_and_nothing_else_of_the_model():
-    """PD-6 (DEC-5): a root of its own, so that one target generates the three modules."""
+def test_the_collaboration_root_imports_its_four_modules_and_nothing_else_of_the_model():
+    """PD-6 (DEC-5): a root of its own, so that one target generates the four modules."""
     schema = _schema("rp_collaboration")
 
     assert schema["id"] == "https://meaningfy.ws/ns/rdf-persistence/collaboration", "the root's id"
@@ -70,8 +71,9 @@ def test_the_collaboration_root_imports_its_three_modules_and_nothing_else_of_th
         "linkml:types",
         "rp_collections",
         "rp_discussion",
+        "rp_prefixes",  # tenant-prefix-registry D-1
         "rp_workflow",
-    ], "its three modules and nothing else of the model"
+    ], "its four modules and nothing else of the model"
     assert schema["prefixes"] == _schema("rp")["prefixes"], "the prefixes of rp.yaml"
     assert "classes" not in schema, "a root with no classes of its own"
     assert "module_kind" not in schema["annotations"], "the root carries no module kind"
