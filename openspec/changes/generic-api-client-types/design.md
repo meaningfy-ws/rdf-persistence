@@ -292,3 +292,28 @@ activated the worktree in Serena; builders may use Serena (unlike D-12).
 `schema_structure.py` as D-5 says; `linkml:Any` is a private constant there, since the library
 never imports the generator's `ANY_CLASS_URI`. The UML converter already takes `rp_derived` (its
 pin in `tests/generator/unit/test_uml_toolkit.py` gained the name; `lead-fixed: 2.1 pin`).
+
+### D-19
+
+**Where `rp_derived` may stand** (lead, 2026-12-02, a builder's question on task 2.2). D-5's
+"a client-written served root nor an `is_a` ancestor of one", read literally, refuses a served
+subclass with no path of its own (the toy's `SpecialIssue` under `Magazine`), though it is a
+client-written aggregate root (the spec's words) with its own write form. The hard check takes any
+class of `family(view, root)` of a client-written served root (abstract descendants included) and
+the root's `is_a` ancestors; a part (`Chapter`) and a service-written root stay refused. The write
+family's name is built from `write_form` (`f"{write_form(name)}Family"`), the suffix's one source.
+The first 2.2 report wrote the tests after the code (no red run); trigger T1: the builder was sent
+back to add the `SpecialIssue` case red first.
+
+### D-20
+
+**Tasks 2.3 and 2.4 as built** (lead, 2026-12-02). Under the floor, one line each:
+- 2.3 dropped the planned "every class component of the toy is byte-identical" test (`make
+  generate` rewrites the committed file it would compare against); the builder compared the 76
+  class components against `HEAD` once (all equal, 15 `*Write` keys added) and kept
+  `test_a_class_component_never_points_at_a_write_form`, written after the code.
+- 2.4's `test_a_family_of_a_service_written_root_has_no_write_family` was green first: a negative
+  case of D-7, not a red-first test.
+- The write set covers every client-written class of the toy's folder, so `audits.ts` and
+  `books_activities.ts` gain write forms beside `books.ts` (RISK-6, accepted). The goldens gained
+  lines only; `make typecheck-ts` and `make typecheck-openapi-ts` pass on them.
