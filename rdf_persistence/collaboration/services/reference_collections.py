@@ -235,9 +235,10 @@ class ReferenceCollections:
         The members are those the collection names and those that meet its rule and that the caller
         may read, resolved now: not deep (a member that is a collection is deleted, its own members
         stay) and not the collection itself. An aggregate that only meets the rule and that the
-        caller may not read stays, unmentioned. A member that is already gone is skipped. A plain
-        delete of the collection keeps its members. ``readable`` tells which referrers of a refused
-        member the caller may see (none: the session's full reach).
+        caller may not read stays, unmentioned. A member removed by another writer before the cascade
+        adds its removal to the request is skipped. A plain delete of the collection keeps its
+        members. ``readable`` tells which referrers of a refused member the caller may see (none:
+        the session's full reach).
 
         Raises:
             LookupError: The schema does not import the collection module.
@@ -254,8 +255,8 @@ class ReferenceCollections:
                 that aggregate).
             CommitTooLarge: The collection and its members are more than the mapper's ``max_roots``;
                 the message gives the limit, not the number of members.
-            Conflict: ``collection`` is not at ``if_version``, or a member changed, or no longer
-                meets the rule, since it was read; nothing is deleted.
+            Conflict: ``collection`` is not at ``if_version``, or a member changed, or was removed, or no
+                longer meets the rule, after it was read; nothing is deleted.
             InUse: (a ``Conflict``) A member of a class the session refuses to remove is referred
                 to by an aggregate outside the cascade; the whole cascade is refused and nothing is
                 deleted. The collection's own link, and links from other deleted members, do not count.
@@ -325,11 +326,10 @@ class ReferenceCollections:
     async def _alike_nested_versions(
         self, collection: str, stored: ReferenceCollection, heads: list[AggregateHead]
     ) -> list[tuple[str, str]]:
-        """The ``(iri, version)`` of each nested collection checked alike: a nesting collection's
-        nested collections must have its member class (PD-14).
+        """The ``(iri, version)`` of each nested collection checked alike (PD-14).
 
-        A nested collection whose graph is gone when it is read is skipped, as is any member
-        already gone (D-10). The cascade relies on the versions returned (D-2).
+        A nesting collection's nested collections must have its member class. A nested collection
+        whose graph is gone when it is read is skipped, as is any member already gone (D-10). The cascade relies on the versions returned (D-2).
 
         Raises:
             StoredDataInvalid: A nested collection has another member class; the text names the
