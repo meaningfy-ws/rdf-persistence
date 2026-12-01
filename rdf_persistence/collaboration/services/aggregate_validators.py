@@ -11,20 +11,27 @@ with the message as its ``detail``.
 """
 
 import copy
-import functools
 import inspect
-import reprlib
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from pathlib import Path
-from types import UnionType
-from typing import Any, Protocol, Union, cast, get_args, get_origin
+from typing import Any, Protocol, cast
 
 from linkml_runtime.utils.schemaview import SchemaView
-from pydantic import BaseModel, TypeAdapter, ValidationError
+from pydantic import BaseModel, ValidationError
 from rdflib import RDF, Graph, URIRef
 
+from rdf_persistence.collaboration.services.find_checks import (
+    _adapter as _adapter,
+)
+from rdf_persistence.collaboration.services.find_checks import (
+    checked_find_values as checked_find_values,
+)
+from rdf_persistence.collaboration.services.find_checks import find_items as find_items
+from rdf_persistence.collaboration.services.find_checks import (
+    refuse_values_not_of_the_slot,
+)
+from rdf_persistence.collaboration.services.hidden_referrers import any_hidden_referrer
 from rdf_persistence.core.domain.exceptions import (
-    BadQuery,
     Conflict,
     DatabaseGone,
     InvalidBody,
@@ -34,94 +41,12 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import Triple
-from rdf_persistence.persistence.services.generated.rp_persistence_services import Contains
 from rdf_persistence.persistence.services.session import GuardContext, Session, Stored
 from rdf_persistence.schema.services.schema_structure import (
     own_classes,
     own_schemas,
     root_classes,
 )
-
-# a keyword with it names a path through references, which a rule's find refuses
-SLOT_PATH_MARK = "."
-
-
-def _item_type(cls: type[BaseModel], slot: str) -> object:
-    """The type of one value of ``slot``: the annotation without ``None`` and without its list."""
-    annotation: object = cls.model_fields[slot].annotation
-    for _ in range(2):  # Optional[...] then list[...]
-        args = [a for a in get_args(annotation) if a is not type(None)]
-        origin = get_origin(annotation)
-        if (origin in (Union, UnionType) and len(args) == 1) or origin is list:
-            annotation = args[0]
-    return annotation
-
-
-@functools.cache
-def _adapter(cls: type[BaseModel], slot: str) -> TypeAdapter[object]:
-    # ponytail: one entry per (class, slot) a rule ever asks for; classes are module-level, so the
-    # cache stays small. Ceiling: a service that builds classes at run time would grow it unbounded.
-    return TypeAdapter(_item_type(cls, slot))  # type: ignore[arg-type]
-
-
-def checked_find_values(cls: type[BaseModel], slot: str, items: Sequence[object]) -> list[object]:
-    """Each of ``items`` validated, strictly (no coercion: ``"5"`` or ``True`` is no int, a string no enum
-    member), against the item type of ``slot`` of ``cls``, as ``find`` takes it.
-
-    The one check both readers (the real one and the testkit's fake) apply, so they refuse alike.
-    A slot that ``cls`` does not have is left to the caller.
-
-    Raises:
-        BadQuery: A value is not of the slot's type; the message is bounded, it never repeats a value
-            in full.
-    """
-    adapter = _adapter(cls, slot)
-    try:
-        return [adapter.validate_python(item, strict=True) for item in items]  # no coercion (D-21)
-    except ValidationError as error:
-        reasons = "; ".join(e["msg"] for e in error.errors(include_input=False))
-        raise BadQuery(
-            f"{slot} of {cls.__name__} does not take {reprlib.repr(list(items))}: {reasons}"
-        ) from error
-
-
-def find_items(cls: type[BaseModel], equals: Mapping[str, object]) -> dict[str, list[object]]:
-    """The items asked per slot, after the checks a rule's ``find`` makes before any query, in order.
-
-    The one first step of both readers (the real one and the testkit's fake).
-
-    Raises:
-        ValueError: There is no keyword, or a list or tuple is empty.
-        BadQuery: A keyword is a slot path (it holds a dot).
-        TypeError: A value is ``None``, alone or as an item of a list or tuple.
-    """
-    if not equals:
-        raise ValueError(
-            f"find({cls.__name__}) needs a slot to match; a rule never reads a whole class"
-        )
-    asked: dict[str, list[object]] = {}
-    for slot, value in equals.items():
-        if SLOT_PATH_MARK in slot:
-            raise BadQuery(
-                f"find({cls.__name__}): {slot} is a slot path; a rule finds by a slot of the class itself"
-            )
-        items = list(value) if isinstance(value, (list, tuple)) else [value]
-        if any(item is None for item in items):
-            raise TypeError(
-                f"find({cls.__name__}): {slot} is None; a rule asks for a value, never for its absence"
-            )
-        if isinstance(value, (list, tuple)) and not items:
-            raise ValueError(f"find({cls.__name__}): {slot} is an empty list")
-        asked[slot] = items
-    return asked
-
-
-def refuse_values_not_of_the_slot(cls: type[BaseModel], asked: Mapping[str, list[object]]) -> None:
-    """``BadQuery`` for an item not of its slot's type, over the slots ``cls`` has; an unknown slot and a
-    ``Contains`` item are left to the caller."""
-    for slot, items in asked.items():
-        if slot in cls.model_fields:
-            checked_find_values(cls, slot, [i for i in items if not isinstance(i, Contains)])
 
 
 class AggregateReader(Protocol):
@@ -157,6 +82,21 @@ class AggregateReader(Protocol):
             BadQuery: A keyword is a slot path (it holds a dot), or a value is not of its slot's type
                 (strictly: no coercion); nothing is queried.
             RuntimeError: As ``Session.find``.
+        """
+        ...
+
+    async def any_hidden_referrer(self, cls: type[BaseModel], slot: str) -> bool:
+        """Whether an aggregate of ``cls`` (or a class derived from it) holds the root this reader
+        guards in ``slot``, and the writer may not read it; never which one, never a count.
+
+        The same query as ``find(cls, **{slot: root})``, which leaves such an aggregate out. The root is
+        bound when the reader is built (``reader(..., root=)``), so a rule cannot ask about another
+        value. An aggregate this transaction removed does not count; one it changed earlier counts as
+        stored. A writer who may read everything gets ``False``.
+
+        Raises:
+            RuntimeError: The reader was built with no root; or as ``Session.find``.
+            ValueError, TypeError, BadQuery: As ``find``, for the checks made before any query.
         """
         ...
 
@@ -217,12 +157,15 @@ class AggregateValidators:
         """
         return _select(root_iri, type_iris, self._names, self._lines, self._rules)
 
-    def reader(self, session: Session, context: GuardContext, decode: Decode) -> AggregateReader:
+    def reader(
+        self, session: Session, context: GuardContext, decode: Decode, root: str | None = None
+    ) -> AggregateReader:
         """The reader for one write: it answers for ``session``'s caller and sees what ``context`` collected.
 
-        ``decode`` turns a root's graph into its model.
+        ``decode`` turns a root's graph into its model; ``root`` is the IRI the write guards, which
+        ``any_hidden_referrer`` asks about (None: that call is refused).
         """
-        return _Reader(session, context, self._class_names, decode, self.model_class)
+        return _Reader(session, context, self._class_names, decode, self.model_class, root)
 
     def model_class(self, type_iris: Iterable[str]) -> str | None:
         """The class name to decode a root typed ``type_iris`` as; None when its root types name none.
@@ -306,9 +249,14 @@ class DeleteValidators:
         """
         return _select(root_iri, type_iris, self._names, self._lines, self._rules)
 
-    def reader(self, session: Session, context: GuardContext, decode: Decode) -> AggregateReader:
-        """The reader for one removal: it answers for ``session``'s caller and sees what ``context`` holds."""
-        return _Reader(session, context, self._class_names, decode, self.model_class)
+    def reader(
+        self, session: Session, context: GuardContext, decode: Decode, root: str | None = None
+    ) -> AggregateReader:
+        """The reader for one removal: it answers for ``session``'s caller and sees what ``context`` holds.
+
+        ``root`` is the IRI the removal guards (None: ``any_hidden_referrer`` is refused).
+        """
+        return _Reader(session, context, self._class_names, decode, self.model_class, root)
 
     def model_class(self, type_iris: Iterable[str]) -> str | None:
         """The class name to decode a root typed ``type_iris`` as; None when its root types name none."""
@@ -355,14 +303,16 @@ class _Reader:
     """The reader of one guarded write (PD-5): built from the session, the context, the view's class IRI to
     name map, the function that decodes a root and the one that names its model class."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 - the reader's collaborators, and the root it guards (D-2)
         self,
         session: Session,
         context: GuardContext,
         names: Mapping[str, str],
         decode: Decode,
         model_class: Callable[[Iterable[str]], str | None],
+        root: str | None = None,
     ) -> None:
+        self._root = root
         self._session = session
         self._context = context
         self._names = names
@@ -406,6 +356,9 @@ class _Reader:
             for iri in await self._session.find(cls, **equals)
             if self._visible(iri) and iri not in context.removed and iri not in context.collected
         ]
+
+    async def any_hidden_referrer(self, cls: type[BaseModel], slot: str) -> bool:
+        return await any_hidden_referrer(self._session, self._context, self._root, cls, slot)
 
     def _visible(self, iri: str) -> bool:
         """Whether ``iri`` is an aggregate IRI of the tenant the writer may read (no query)."""
@@ -586,10 +539,13 @@ class WriteTransformers:
         """The transformers for ``cls_name``, most general class first; empty when none applies."""
         return _gather(_chain(self._view, cls_name), self._mapping)
 
-    def reader(self, session: Session) -> AggregateReader:
-        """The reader of one write: a snapshot for ``session``'s caller, relying on nothing (DEC-6)."""
+    def reader(self, session: Session, root: str | None = None) -> AggregateReader:
+        """The reader of one write: a snapshot for ``session``'s caller, relying on nothing (DEC-6).
+
+        ``root`` is the IRI the write guards (None: ``any_hidden_referrer`` is refused).
+        """
         context = GuardContext(collected={}, rely_on=_ignore)
-        return _Reader(session, context, self._class_names, self._decode, self.model_class)
+        return _Reader(session, context, self._class_names, self._decode, self.model_class, root)
 
     def model_class(self, type_iris: Iterable[str]) -> str | None:
         """The class name to decode a root typed ``type_iris`` as; None when they name none."""

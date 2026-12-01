@@ -177,7 +177,7 @@ class WriteGuards:
             old = self._mapper.from_graph(self._models.named(name), iri, graph, tracked_in)
         except ValueError as error:
             raise RuntimeError(f"the stored {iri} does not decode: {error}") from error
-        reader = deletes.reader(session, context, self._decode)
+        reader = deletes.reader(session, context, self._decode, iri)
         try:
             await run_delete_validators(rules, old, session.principal, reader)
         except Conflict as refusal:
@@ -208,7 +208,7 @@ class WriteGuards:
         name, rules = selected
         new = self._decoded_new(name, iri, triples)
         old = None if stored is None else await self._decoded_stored(session, iri, validators)
-        reader = validators.reader(session, context, self._decode)
+        reader = validators.reader(session, context, self._decode, iri)
         await run_aggregate_validators(rules, old, new, session.principal, reader)
 
     def _decode(self, name: str, iri: str, graph: Graph, tracked_in: URIRef | None) -> BaseModel:

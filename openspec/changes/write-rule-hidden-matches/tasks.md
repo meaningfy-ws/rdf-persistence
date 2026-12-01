@@ -29,7 +29,7 @@ in its report; the lead adds the rows in 1.5.
 
 ## 0. Before the stage
 
-- [ ] 0.1 Lead: branch `feat/write-rule-hidden-matches` from `develop`; re-read the anchors of
+- [x] 0.1 Lead: branch `feat/write-rule-hidden-matches` from `develop`; re-read the anchors of
   [inputs/leak-analysis.md](inputs/leak-analysis.md) §1 on it; `make reindex`; GitNexus impact on
   `_Reader`, `AggregateReader`, `AggregateValidators.reader`, `DeleteValidators.reader`,
   `WriteTransformers.reader`, `FakeAggregateReader`, `Seeded`. A HIGH or CRITICAL goes to the owner
@@ -45,7 +45,7 @@ in its report; the lead adds the rows in 1.5.
 
 Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
 
-- [ ] 1.1 The question in the real reader (services; [D-1](design.md#d-1) to
+- [x] 1.1 The question in the real reader (services; [D-1](design.md#d-1) to
   [D-4](design.md#d-4), DEC-1 to DEC-5). Files: `rdf_persistence/collaboration/services/find_checks.py`
   (new: the helpers D-1 lists, moved unchanged), `rdf_persistence/collaboration/services/hidden_referrers.py`
   (new, imports `find_checks` only from this package), `rdf_persistence/collaboration/services/aggregate_validators.py`
@@ -113,7 +113,7 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5
+- [x] 0.1 · [x] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5
 
 ## Verification
 

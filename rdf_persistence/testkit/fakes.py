@@ -17,7 +17,7 @@ from rdflib.query import Result
 from rdflib.term import Node
 
 from rdf_persistence.access.services.generated.rp_access_services import AccountSummary
-from rdf_persistence.collaboration.services.aggregate_validators import (
+from rdf_persistence.collaboration.services.find_checks import (
     find_items,
     refuse_values_not_of_the_slot,
 )

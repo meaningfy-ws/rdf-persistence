@@ -114,3 +114,24 @@ removing `b2` first → `False`. For `s2`, Bob → `True` (`b3`); by `isbn` → 
 
 Detail per case: [inputs/test-design.md](inputs/test-design.md). No test moves
 or is rewritten; existing `find` tests run unchanged, except the fake's, which gain derived cases.
+
+## Delivery decisions
+
+Recorded by the lead on 2026-12-01 (R-0007); the owner may overrule any.
+
+- **D-6 Stage notes (task 0.1).** Branch `feat/any-hidden-referrer` (the owner's name, not
+  `feat/write-rule-hidden-matches`) from `develop` `dda336f8c`. The anchors of leak-analysis §1 hold
+  (`_Reader.find` l.401, `reader` l.220/309/589, `write_guards.py` l.180/211, `aggregates.py` l.149,
+  `fakes.py` l.632, `listing.py` l.536). `module-size-and-layers` has not merged (no ceiling to
+  raise); `catalogue-port` has merged its PLAN only, so `Session.find` still ignores access (RISK-2).
+  GitNexus impact, none HIGH or CRITICAL: `AggregateReader` and `_Reader` MEDIUM (6 direct, 17 in
+  all); `AggregateReader.find` MEDIUM (13 direct); `FakeAggregateReader` LOW (3);
+  `run_aggregate_validators`, `run_delete_validators` LOW; the `reader` methods, `Seeded` and
+  `run_write_transformers` unresolved by the index, checked by text: `root` is an optional keyword,
+  so every existing caller stays valid.
+- **D-7 Adversarial tester after 1.1** (the owner's request; the stage-loop condition sets none at
+  SMALL): 1.1 adds an access-control boundary, so a tester runs on 1.1's diff right after its
+  commit. Its findings are decided with the review's, under the floor.
+- **D-8 Sign-off record.** `evidence/signoff.md` is on PR #672 (open); this branch keeps develop's
+  copy of the PLAN, whose substance #672 does not change. Row 38 of `openspec/changes/README.md`
+  is updated after #672 merges, or rebased onto it.
