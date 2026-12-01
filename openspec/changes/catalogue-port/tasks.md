@@ -1,4 +1,4 @@
-> Derives from: EPIC `catalogue-port` (proposal.md); needs served (AGENTS.md D-12): rdf-persistence #647, mapping-workbench-v2 #224 and #220. Decisions: DEC-1 to DEC-11 (proposal.md), D-1 to D-20 and RISK-1 to RISK-10 (design.md), Q-1 to Q-22 (inputs/qa.md).
+> Derives from: EPIC `catalogue-port` (proposal.md); needs served (AGENTS.md D-12): rdf-persistence #647 and #493, mapping-workbench-v2 #224 and #220. Decisions: DEC-1 to DEC-11 (proposal.md), D-1 to D-21 and RISK-1 to RISK-11 (design.md), Q-1 to Q-26 (inputs/qa.md).
 
 Every task: the failing test first, in the tier named (`tests/unit`, `tests/feature`,
 `tests/integration`, `tests/e2e`, `tests/perf`), seen red for the reason the test names; narrow
@@ -31,7 +31,7 @@ one row by the end of its stage (`make check-map`).
 - [ ] 0.1 Wait for `framing-and-context-fixes` to merge into `develop` before stage 2 starts (its
   pyld lock, RISK-8); stages 0 and 1 may start before. Branch each stage from `develop`.
 - [ ] 0.2 Lead: `make reindex`, then GitNexus impact on `ListPlan`, `Session.page`,
-  `Session.find`, `Session.graphs_with`, `items_of` and the listing handlers; a HIGH or CRITICAL
+  `Session.find`, `Session.graphs_with`, `items_of`, `DocumentApi.members` and the listing handlers; a HIGH or CRITICAL
   goes to the developer before stage 1.
 - [ ] 0.3 Lead: no release is cut from `develop` while stages 1 to 3 are merged and stage 4 is
   not (DEC-11); tell whoever cuts releases, and note it in the stage PRs.
@@ -44,7 +44,9 @@ one row by the end of its stage (`make check-map`).
   ([the timing spike](design.md#spike)).
 - [ ] 1.2 The probe `evidence/probes/probe_catalogue_timing.py`: measurements (a) to (g) of
   [the timing spike](design.md#spike), median and p95 of 20 runs after 3 warm-ups, on the Fuseki test container; (e) times
-  lookup's two reads together ([D-17](design.md#d-17)); (g) a full keyset walk.
+  lookup's two reads together ([D-17](design.md#d-17)); (g) a full keyset walk; (h) jena-text on
+  `fuseki_b`, smoke test first, set up, queried per field and skipped on any failure as
+  [the timing spike](design.md#spike) says (Q-23).
 - [ ] 1.3 Run it; write `evidence/spike-timing.md` with the numbers and the verdict against DEC-9.
   By hand, the same measurements on the demo with the first consumer, as context only.
 - [ ] 1.4 Lead: if (c)+(d) or (g) misses DEC-9, record it in `evidence/spike-timing.md`, tell the
@@ -67,7 +69,9 @@ one row by the end of its stage (`make check-map`).
   takes any of several IRIs", "Reserved listing parameters bind HTTP listings only", the `id`
   part of "The contract shows…".
 - [ ] 2.5 Tiers `tests/unit` and `tests/integration`: the public read by slot value
-  `kit.aggregates_with` ([D-15](design.md#d-15), DEC-7, Q-17): tenant `read` check, hidden
+  `kit.aggregates_with` ([D-15](design.md#d-15), DEC-7, Q-17), in `graph` projection: failing first
+  `test_two_aggregates_sharing_a_subject_each_keep_it` (the setup of
+  `tests/unit/persistence/test_listing_query.py:378`; RISK-11); tenant `read` check, hidden
   aggregates left out, generated objects answered, an unknown slot refused naming slot and class
   (error matrix). Spec: `rp-catalogue` "Aggregates are read by slot value".
 - [ ] 2.6 Tier `tests/feature`: access for stage 1's reads: other tenant, Prohibition, outsider,
@@ -76,6 +80,20 @@ one row by the end of its stage (`make check-map`).
 - [ ] 2.7 Tier `tests/unit`: the per-caller readable-slots seam ([D-18](design.md#d-18), Q-19,
   RISK-10): one function every new read takes its slot set from; today it answers all listable
   slots.
+- [ ] 2.8 Tiers `tests/unit` (`tests/unit/api/test_collection_members_route.py`, on the
+  `FakeStore`) and `tests/integration` (the `graph` projection on Fuseki), after 2.1 to 2.4: a
+  members page reads its slice in one query ([D-21](design.md#d-21), #493). Tests, their reasons
+  and the rewritten test:
+  [inputs/amendment-493.md](inputs/amendment-493.md#how-a-test-proves-one-query-for-the-page).
+  Failing first: `test_a_members_page_sends_as_many_queries_for_one_item_as_for_five`,
+  `test_a_page_past_the_end_reads_no_graphs`,
+  `test_two_members_sharing_a_subject_each_keep_it` (RISK-11, Q-26),
+  `test_each_member_item_is_the_document_its_read_answers`,
+  `test_a_reader_granted_only_the_collection_and_members_gets_its_page`; on Fuseki,
+  `test_the_graph_projection_gives_each_root_its_whole_graph`. Rewritten:
+  `test_a_member_deleted_between_the_heads_and_its_graph_is_skipped`. Every other members test passes
+  unchanged. Docs: *The cost of a page* in `howto/reference-collections.adoc` (3 queries beyond the
+  walk). No spec delta (no client-visible change).
 
 ## 3. Stage 2: annotations and summaries (after 0.1)
 
@@ -183,14 +201,17 @@ one row by the end of its stage (`make check-map`).
 - [ ] 7.4 Ask `graphql-read-api` to resolve its listings through the Catalogue.
 - [ ] 7.5 For EPIC B: an index adapter needs `ListPlan` reachable from `adapters`
   (`module-size-and-layers` DEC-8).
+- [ ] 7.6 TODO (R-0012): Q-24 to Q-26 (round 8, amendment #493) await the developer; 2.8 is
+  written as recommended and changes if they choose otherwise. On delivery of 2.8, close #493
+  naming this change; the developer posts it.
 
 ## Roadmap
 
 - [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ·
-  [ ] 2.3 · [ ] 2.7 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
+  [ ] 2.3 · [ ] 2.7 · [ ] 2.4 · [ ] 2.8 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
   [ ] 3.5 · [ ] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 ·
   [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
-  [ ] 7.3 · [ ] 7.4 · [ ] 7.5
+  [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [ ] 7.6
 
 ## Verification
 

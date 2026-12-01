@@ -130,6 +130,16 @@ never groomed or deleted. Seeds: `seeds/`.
 - Options: accept the overrun and remove duplicated parts (recommended); trim to budget.
 - Answer: **accept, trim duplicates.** Recorded as an accepted gap in design.md.
 
+## Round 7 (after sign-off, 2026-12-01)
+
+## Q-23: Fuseki's own text search (jena-text) for lookup
+- Asked because: the developer asked whether lookup could use Fuseki's text search, as a second
+  option next to plain SPARQL.
+- Options: keep SPARQL now and have the spike also time jena-text, so EPIC B starts from numbers
+  for both (recommended); a jena-text Catalogue now, its own change in parallel; no change.
+- Answer: **as recommended.** The spike adds measurement (h); jena-text stays out of the
+  delivered code (DEC-10 unchanged in kind).
+
 The lead dropped the spec clause that the referrers route refuses NDJSON (gate OQ-2): outside the
 EPIC; the route answers JSON whatever is asked today.
 
@@ -138,3 +148,64 @@ lookup answer JSON only, JSON-LD is 406; the stream refuses `limit`, `offset` an
 keys follow `WriteResult` (`type` the class name, `id` the path segment, `iri` the IRI); a cursor
 page still answers `total` and `offset` (designer D-11); a store failure mid-stream aborts the
 connection (designer OQ-4); the exact IRI match is case-sensitive, as IRIs compare (spec author Q-I).
+
+## Round 8 (amendment #493, 2026-12-01)
+
+Issue #493 (`inputs/seeds/rdf-persistence-493.md`) joins stage 1 as task 2.8 (D-21). Proposed by
+the planner on 2026-12-01, provisional; detail and evidence in `inputs/amendment-493.md`; the
+developer decides at review. Behaviour stays identical (items, IRI order, `total`,
+`hidden_count`, access); only the query count changes, from 2 + `limit` to 3 beyond the walk.
+
+## Q-24: How does a members page read its slice?
+- Asked because: today each item of the slice is its own `Session.get_graph` (`router.py:310-318`);
+  #493 asks for one read by IRI list.
+- Options: (a) through the Catalogue: one `session.page` of a plan holding the slice's IRIs, the
+  many-by-IRI read of DEC-4, after tasks 2.1, 2.3 and 2.4 (recommended: DEC-2 says reads that find
+  many aggregates go through the port, and no second many-graphs query is written); (b) a new
+  `Session.graphs(iris)` beside `get_graph`, as the issue words it (independent of the port, but a
+  second read path DEC-2 rejects); (c) leave #493 out of this EPIC (no new task; the cost stays
+  2 + `limit`).
+- Evidence: `router.py:286-326`; DEC-2, DEC-4; archived `collection-members-route` RISK-1.
+
+## Q-25: Does the slice read also leave out the caller's hidden graphs?
+- Asked because: the walk already keeps only members the caller may read (`AccessRules.may`, read
+  Prohibitions included, `reference_collections.py:382`); a `ListPlan` carries `hidden_graphs`.
+- Options: (a) the plan carries the caller's `hidden_graphs` (recommended: every Catalogue read is
+  access-filtered as DEC-8 and the proposal's "Access, unchanged in kind" say; it removes nothing
+  the walk kept, both coming from the same `CallerAccess`); (b) no hidden graphs (exactly today's
+  reads, which check nothing past the walk). Either way no tenant `read` is required: the route's
+  gate on the collection stays, so a caller granted only the collection and its members keeps its
+  page.
+- Evidence: `access.py:349-361` (`hidden_graphs`), `:289-297` (`may`); `router.py:304-308`.
+
+## Q-26: A subject stated in two members' graphs (from clarity gate run 3, gap A)
+- Asked because: through the listing CONSTRUCT a subject stated in two graphs of one page goes to
+  one item only (`listing.py:580-587`, pinned by `test_listing_query.py:378`); today `get_graph`
+  gives each member its whole graph. Through the HTTP write path two aggregates cannot share a
+  subject (creates name no parts, replaces only their own, `_refuse_strays`); through the
+  `Session`, a migration or a direct load they can.
+- Options: (a) a `graph` projection of the Catalogue: one `SELECT ?root ?s ?p ?o` decoded per graph,
+  as `READ_GRAPHS_WITH` already does, so each member keeps its whole graph; a failing test with a
+  shared subject first (recommended: identical by construction, still one query, the shape exists
+  in `session.py:249-255`; written as the PLAN in D-21 and task 2.8); (b) use the body projection
+  and record the difference for shared subjects (less code; a member page can then differ from its
+  reads for data written below the HTTP layer); (c) keep `get_graph` for members, drop #493 (no
+  risk, the cost stays 2 + `limit`).
+- Evidence: `inputs/amendment-493.md` "Why not the body projection"; `aggregates.py:224-225,424-426`;
+  `documents.py:630-648`.
+
+General risk questions (R-0002), for this amendment only:
+- What outside the work could change: #494 (`generic-api-collection-routes`) is delivered and
+  archived; no planned change in `openspec/changes/README.md` touches `DocumentApi.members` that
+  the planner found. `module-size-and-layers` caps `router.py`: 2.8 replaces the loop, so the
+  route should not grow.
+- Trigger: #493 is listed in `openspec/changes/README.md` as trigger-gated ("if a consumer
+  measures members pages as slow"); no such measurement is on record, so taking it now is ahead of
+  its trigger, cheap because the many-by-IRI read exists in stage 1 (option (c) of Q-24 keeps it
+  gated).
+- Who is hurt and how badly: a reader of a members page, if an item's body differed (RISK-11,
+  medium); no one by the count change itself.
+- What we do: task 2.8 compares each member item with the read route's document, and every
+  existing members test passes unchanged.
+- What we accept: the walk's own cost (one read per nested collection) stays; caching or paging
+  the walk remains #493's "next steps", outside this EPIC.

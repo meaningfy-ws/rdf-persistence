@@ -2,8 +2,9 @@
 
 > Derives from: EPIC `catalogue-port` ([proposal.md](proposal.md)); issues #647, MWB2 #224 and
 > #220 ([inputs/seeds/](inputs/seeds/)); Q&A [inputs/qa.md](inputs/qa.md). Decisions DEC-1 to
-> DEC-11 are the EPIC's; this file adds D-1 to D-20 and RISK-1 to RISK-10, and applies the
-> developer's rounds 4 to 6 (Q-13 to Q-22) and the lead's settled points ([inputs/qa.md](inputs/qa.md)).
+> DEC-11 are the EPIC's; this file adds D-1 to D-21 and RISK-1 to RISK-11, and applies the
+> developer's rounds 4 to 7 (Q-13 to Q-23), the planner's provisional round 8 (Q-24 to Q-26, #493)
+> and the lead's settled points ([inputs/qa.md](inputs/qa.md)).
 > Requirements live in the spec deltas (`specs/`), not here.
 
 ## Context
@@ -42,8 +43,8 @@ read by slot value (DEC-7); no hidden count on the new reads (DEC-8); the target
 guarded (DEC-9, DEC-10); one release (DEC-11).
 
 **Non-Goals:** the EPIC's No-gos; the tenant listing (`router.py:718`, a tenancy read of the
-system database, not a `ListPlan`) and the members listing (`router.py:286`, `Collaboration.members`
-then `heads`), which keep their own paths (D-2); GraphQL resolvers (`graphql-read-api`, follow-up).
+system database, not a `ListPlan`); the members walk and `heads` (`router.py:286`,
+`Collaboration.members`), which stay, while its slice read is a `ListPlan` read ([D-21](#d-21)); GraphQL resolvers (`graphql-read-api`, follow-up).
 
 ## Decisions
 
@@ -60,9 +61,11 @@ then `heads`), which keep their own paths (D-2); GraphQL resolvers (`graphql-rea
   with a `LookupPlan` (D-3), not a `ListPlan`. The body projection keeps today's CONSTRUCT
   (`listing_query`) and its `Graph` inside `SparqlCatalogue`, decoded by `items_of` and `total_of`
   as today; `Session.page` keeps its signature (`-> Graph`) and delegates to that CONSTRUCT, so
-  parity (Q-10) is shown by the existing listing scenarios unchanged. Only the summary and IRI
-  projections, `walk` and lookup use SELECTs. The tenant listing and the members listing are not
-  `ListPlan` reads and stay where they are.
+  parity (Q-10) is shown by the existing listing scenarios unchanged. Only the summary, IRI and graph
+  projections, `walk` and lookup use SELECTs. The tenant listing is not a `ListPlan` read and stays
+  where it is; the members walk and `heads` stay, its slice read goes through the port ([D-21](#d-21)).
+  The session exposes its port as the property `Session.catalogue` (the one `page` delegates to);
+  the members route (D-21) and D-15 call it.
 - <a id="d-3"></a>**D-3 The port's surface.**
 
   ```python
@@ -74,16 +77,19 @@ then `heads`), which keep their own paths (D-2); GraphQL resolvers (`graphql-rea
 
   `CataloguePage` and `LookupRow` are generated models where they hold data (`items` are pairs of a
   root IRI and an rdflib `Graph`, as `items_of` gives today, so `CataloguePage` is a frozen dataclass
-  holding generated parts, like `Stored`). What a page projects is in the plan (D-4), so one
-  `page` serves bodies, summaries and IRIs. `lookup` alone takes a `LookupPlan`. `walk` runs no
-  COUNT and pages by keyset (D-10). In body projection (D-15) each walked page is a SELECT of the
-  next `PAGE` roots by IRI keyset, then the CONSTRUCT of those roots (`VALUES ?root`), decoded by
-  `items_of`, whose IRI order is the SELECT's. `find` uses `walk` with the IRI projection: it no
+  holding generated parts, like `Stored`); its `total` is optional, absent on `walk` pages and in
+  `graph` projection, which count nothing. What a page projects is in the plan (D-4), so one
+  `page` serves bodies, summaries, IRIs and whole graphs. `lookup` alone takes a `LookupPlan`. `walk`
+  runs no COUNT and pages by keyset (D-10). In `graph` projection (D-15) each walked page is a SELECT
+  of the next `PAGE` roots by IRI keyset, then the `graph` SELECT of those roots (`VALUES ?root`,
+  D-21), decoded per root in the first SELECT's IRI order. `find` uses `walk` with the IRI projection: it no
   longer reads bodies and no longer walks by `offset`.
 - <a id="d-4"></a>**D-4 The plan grows, generated.** In `model/technical/persistence/
   rp_persistence_services.yaml`: `ListPlan` gains `iris` (any-of, DEC-4), `after` (a `KeysetPosition`:
   `after_key` as an N-Triples term or absent, `after_key_absent`, `after_root`), `projection`
-  (enum `body | summary | iri`, default `body`) and `summary_predicates`; `ListRequest` gains
+  (enum `body | summary | iri | graph`, default `body`; `graph` for D-21) and `summary_predicates`,
+  and the description of `targets` widens to "the types an aggregate is listed by: a class and its
+  descendants, or the types of the IRIs asked" (D-21); `ListRequest` gains
   `iris`, `fields` (absent: body; empty list: the default summary) and `cursor`; `Page` gains
   optional `next_cursor`, and its `items` description names "aggregate summaries" beside the
   tenant summaries it already holds (the tenant listing's items are also called summaries); new `ListCursor` (version, plan fingerprint, position), `LookupPlan` (text, candidate IRIs,
@@ -198,8 +204,9 @@ then `heads`), which keep their own paths (D-2); GraphQL resolvers (`graphql-rea
   `kit.aggregates_with(checked: Authorised, cls: type[M], **equals) -> AsyncIterator[M]`. `checked`
   comes from `kit.require` or `kit.require_principal` (`api/entrypoints/kit.py:491,509`) and so
   carries tenant and caller; the call requires `read` on the tenant (`AccessRules.require`), plans
-  with the caller's `hidden_graphs` (`AccessRules.hidden_graphs`), walks the Catalogue in body
-  projection and decodes each aggregate through the `Mapper` (`from_graph`) into the generated
+  with the caller's `hidden_graphs` (`AccessRules.hidden_graphs`), walks `session.catalogue` in
+  `graph` projection (D-3), so each aggregate keeps its whole graph, a subject another aggregate
+  also states included, as `Session.graphs_with` gives it (`session.py:907-932`), and decodes each aggregate through the `Mapper` (`from_graph`) into the generated
   class. `equals` takes `find`'s forms (equality, `Contains`, lists, paths). Comment audiences do not
   apply: comments are `rp_writes: toolkit` and no listing serves them. `Session.graphs_with` keeps
   its callers in `collaboration/services` and its docstring says it is internal.
@@ -232,7 +239,20 @@ then `heads`), which keep their own paths (D-2); GraphQL resolvers (`graphql-rea
 - <a id="d-20"></a>**D-20 Accepted gap: this file exceeds the LARGE size budget** (Q-22, clarity gate
   run 1, G-9). Accepted by the developer because its examples, error matrix and risks are
   load-bearing for the builders; duplicates were removed instead (the label rule stated once in
-  D-7, refusals only in the error matrix).
+  D-7, refusals only in the error matrix). Size now 44,740 bytes (41,088 before the #493 and
+  (h) amendments), against Q-22's "about 40 KB"; the growth is D-21, (h) and RISK-11.
+- <a id="d-21"></a>**D-21 A members page reads its slice in one query** (#493; provisional, Q-24 to
+  Q-26). `DocumentApi.members`
+  keeps its walk, `heads`, IRI order, `total` and `hidden_count`; its per-item `get_graph` becomes one
+  `session.catalogue.page` (D-2) of `members_plan(slice heads, hidden)` in `catalogue.py`:
+  `iris` the slice, `targets` every type of its heads and `target` the first, no sort, `limit` the
+  slice's length, `offset` 0, `hidden_graphs` from `AccessRules.hidden_graphs`, projection `graph`.
+  The `graph` projection is `SELECT DISTINCT ?root ?s ?p ?o` over each matched `GRAPH ?graph` (as
+  `READ_GRAPHS_WITH`, `session.py:249`), decoded per root, with no count: each member keeps its whole
+  graph, as `get_graph` gives it, even a subject another member's graph also states (Q-26). Items are
+  taken in the heads' order; a missing one is skipped as `NotFound` is today; an empty slice sends no
+  query. 2 + `limit` queries beyond the walk become 3. Detail:
+  [inputs/amendment-493.md](inputs/amendment-493.md#what-changes-d-21).
 
 ## Algorithm / approach
 
@@ -343,7 +363,19 @@ context and frames. It measures: (a) today's CONSTRUCT for 100 and for all items
 item; (c) the summary SELECT for 100 and for all; (d) one frame per page of 100 and 200; (e) the
 lookup query with texts of 1, 3 and 8 characters over every class and over one, on labels only and
 on labels plus marked slots, and with its second label read; (f) the count with a keyset filter;
-(g) a full keyset walk of all 1,226 in pages of 200 with no COUNT, as the stream does. Median and
+(g) a full keyset walk of all 1,226 in pages of 200 with no COUNT, as the stream does; (h) for
+comparison only (Q-23), (e)'s texts through jena-text on the second container (`fuseki_b`,
+`testkit/containers/fixtures.py:160`): first a smoke test that the vendored jlink image runs
+Lucene; then the probe creates a dataset through `POST /$/datasets` with the assembler
+`evidence/probes/fuseki-text.ttl` (TDB2, `text:TextIndexLucene`, one field per label and marked
+predicate, `text:graphField` for (e)'s registry and hidden-graph filter, `text:langField` for the
+two-language labels; TDB2 in `/fuseki/databases/catalogue-text`, Lucene in
+`/fuseki/databases/catalogue-text-index`, both under the writable `FUSEKI_BASE`), loads the fixture
+through it (indexed on write, no `textindexer`), and queries each text per field as
+`(?s ?score) text:query (<predicate> "text")` (whole token) and `(<predicate> "text*")` (prefix),
+listing the hits that differ from `CONTAINS`. If any step of (h) fails (Lucene in the image, the
+admin refusing the uploaded configuration or its paths, the load, a query), (h) is recorded as
+skipped with the error; no stage waits on it. Median and
 p95 of 20 runs after 3 warm-ups go to `evidence/spike-timing.md` with the verdict against DEC-9,
 judged on p95. If (c)+(d) misses 300 ms for a page of 100, or (g) with framing misses 1 s for all
 1,226, DEC-10 applies (Q-20): the stages go on unchanged and the numbers become EPIC B's trigger.
@@ -364,7 +396,7 @@ outside `check-all`; the lead runs it once in stage 4.
 | Stage | Ships | Manifest inputs touched (own worktree, `make generate` there) |
 |---|---|---|
 | 0 | the spike, `evidence/spike-timing.md`, the fixture helper | none |
-| 1 | the port (D-1 to D-3), `find` and listings through it, parity, any-of-IRIs (D-9), request parsing (D-19), the checked public read (D-15), the readable-slot seam (D-18), plan models (D-4) | `rp_persistence_services.yaml` |
+| 1 | the port (D-1 to D-3), `find` and listings through it, parity, any-of-IRIs (D-9), request parsing (D-19), the checked public read (D-15), the readable-slot seam (D-18), plan models (D-4), the members page's slice (D-21) | `rp_persistence_services.yaml` |
 | 2 | metamodel annotations (D-5), summaries and `fields=` (D-6 to D-8), OpenAPI per-class summary schema | `rp_core.yaml`, `schema_structure.py`, `rdf_persistence_generation/checks/hard.py` |
 | 3 | keyset cursor on summary pages (D-10 to D-12), the stream (D-13) | `rp_persistence_services.yaml` (`ListCursor`) |
 | 4 | lookup (D-14, D-17) service and route, `LookupItem`/`LookupPage`, the perf guard, docs | `model/technical/api/rp_api_entrypoints.yaml` (`LookupItem`) |
@@ -495,11 +527,17 @@ mappings, what was and was not taken; exploration seed).
   every new read takes its slots through the D-18 seam, so that change fills one method; it must
   also refuse a sort on a protected slot. Acceptance: until then the seam answers all slots, as
   today's access does.
+- **RISK-11 A members item or a D-15 object differs from today's** (D-21, D-15). The listing
+  CONSTRUCT gives a subject stated in two graphs to one item only (`listing.py:580-587`); hence the
+  `graph` projection for both. Likelihood low, impact medium. Mitigation: tasks 2.8 and 2.5 each
+  start with a failing test of two aggregates sharing a subject.
 
 ## Open Questions
 
-None open. Resolved: the lookup default (OQ-1, Q-13, D-5, D-14), the `rp-lookup` route (OQ-2,
+Provisional, the developer decides at review (round 8, #493, [D-21](#d-21)): Q-24 (the slice read
+through the port), Q-25 (hidden graphs on it), Q-26 (each member's whole graph); todo 7.6.
+Resolved: the lookup default (OQ-1, Q-13, D-5, D-14), the `rp-lookup` route (OQ-2,
 Q-14, D-14), the empty `fields=` (OQ-3, Q-15, D-8), the aborted stream (OQ-4, lead, D-13), the
 lookup label's languages (OQ-5, Q-16, D-17: every value as the body shows it, no `lang`). Round 5:
 D-15 checked (Q-17), cursors on summaries only (Q-18), the readable-slot seam (Q-19), DEC-10
-unchanged (Q-20).
+unchanged (Q-20). Round 7: jena-text timed by the spike only (Q-23).

@@ -1,4 +1,6 @@
 <!-- Parents: rdf-persistence #647 (summary listings, the any-of-IRIs filter, `graphs_with`);
+     rdf-persistence #493 (a members page's graphs in one query; amendment 2026-12-01, inputs/qa.md
+     round 8);
      consumer need (D-12): mapping-workbench-v2 #224 (a search over all entities) and #220
      (slow browsing, measured), whose changes `mwb2-browsing-speed`, `v2-04-business-terms` and
      `v2-04-document-classes` are to name this change. Requirements: `rp-service-api` "Listings are
@@ -43,6 +45,7 @@ summaries and no lookup. The developer wants it "super responsive", with no lag 
 - **Many by IRI.** A listing takes "any of these IRIs" and answers those the caller may read, in
   IRI order. The same read is the public, stable form of what `Session.graphs_with` gives the
   toolkit's services today.
+  A collection's members page reads its page's aggregates through it, one query instead of one per item (#493).
 - **Lookup across types.** Text in, `(IRI, type, label)` out, over the slots the model marks for
   lookup (by default identifier and label slots), case-insensitive contains, exact and prefix
   matches first. For pickers and jump-to.
@@ -96,8 +99,10 @@ Taken by the developer on 2026-12-01; options and evidence in `inputs/qa.md`.
   MWB2. *Rejected:* tighter targets (≤ 100 ms / ≤ 500 ms); no number.
 - **DEC-10** (Q-8) If the SPARQL adapter misses DEC-9, the EPIC still ships the port and the
   contract, records the measured numbers against the targets, and opens EPIC B (`search-index`)
-  with them as its trigger, a store-native text index first. *Rejected:* re-shaping to add a
-  text index here; cutting lookup and the stream.
+  with them as its trigger, a store-native text index first. The spike also times lookup through
+  Fuseki's jena-text, for comparison only, so EPIC B starts from numbers for both (Q-23).
+  *Rejected:* re-shaping to add a text index here; cutting lookup and the stream; a jena-text
+  Catalogue now (Q-23).
 - **DEC-11** (Q-12) One release with everything; MWB2 waits for it, naming this change (D-12).
   *Rejected:* releasing the #647 parts first; MWB2 building its own workaround meanwhile.
 
