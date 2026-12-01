@@ -11,7 +11,7 @@ no file here is an input of an `rp-manifest.json`, so no `make generate`.
   and the ratio; written to the file, not printed; `make lint` green.
 - [x] 1.2 **evidence: one run** (passed in 126 s; ratio 1.15 at N = 100, 1.13 at N = 10) (lead) — the file restricted to `make test-perf`'s flags, in the
   background; numbers in `evidence/measurement.md`. Success: TC-1 passes, the table is recorded.
-- [ ] 1.3 **review and gates** (lead) — one L2+L3 pass (TINY); `make check-all`; PR into
+- [x] 1.3 **review and gates** (review: no Critical; `make check-all` green) (lead) — one L2+L3 pass (TINY); `make check-all`; PR into
   `develop`, `Closes #614` stated by hand after merge.
 
 ## Open issues
