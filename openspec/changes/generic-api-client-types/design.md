@@ -268,3 +268,27 @@ ordered). Two generated manifests conflicted; per P-0003 and D-9 the rebase took
 block (both changes appended at the file's end); the lead restored the rows, with S2 of D-15
 corrected. Every other stage 1 change was checked present after the rebase. A second rebase
 onto #665 (docs and `CHANGELOG.md` only, no manifest input) applied cleanly; CI re-ran the gates.
+
+### D-17
+
+**Stage 2 start: anchors, impact, tools** (lead, 2026-12-01, on `develop` at `dda336f8c`).
+Every #613 anchor of `inputs/code-facts.md` still holds; only line numbers moved. `openapi.py`:
+`self._schema` l.560, `create` l.605, `replace` l.683, `component_roots` l.744, `install_openapi`
+l.885. `components.py`: `_shown_properties` l.135, `_trimmed` l.150, `render` l.223.
+`documents.py` `_root` l.680. `kit.py` `_write_transformers` l.330 (it already takes the schema
+`folder`, which D-8's `write_set` can reuse). `aggregate_validators.py` `select` l.585.
+`rp_core.yaml` `rp_dependent_on` l.369. `hard.py` `SLOT_NAME_PATTERN` l.85, `pattern_of` l.228.
+`typescript.py` `range` l.97, `_interface` l.137. The bet holds; no decision changes.
+GitNexus impact (the worktree's own index; the name `rdf-persistence` resolves to the main
+checkout's stale index, so it is queried by path): `AggregateOpenApi.create`, `component_roots`,
+`ServiceKit._write_transformers`, `ToolkitTypescriptGenerator._interface` LOW; `components.render`
+UNKNOWN (no resolved caller), by text search one production caller (`steps.COMPONENTS_STEP`) and
+two test files: LOW. The session started in the stage worktree's parent checkout, so the lead
+activated the worktree in Serena; builders may use Serena (unlike D-12).
+
+### D-18
+
+**Task 2.1 as built** (lead, 2026-12-01). `write_set` and `derived_slots` live in
+`schema_structure.py` as D-5 says; `linkml:Any` is a private constant there, since the library
+never imports the generator's `ANY_CLASS_URI`. The UML converter already takes `rp_derived` (its
+pin in `tests/generator/unit/test_uml_toolkit.py` gained the name; `lead-fixed: 2.1 pin`).
