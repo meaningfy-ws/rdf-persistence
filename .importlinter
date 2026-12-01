@@ -298,3 +298,17 @@ ignore_imports =
     rdf_persistence.core.domain.sparql_parsing -> rdflib.plugins.sparql
     rdf_persistence.core.domain.sparql_parsing -> rdflib.plugins.sparql.**
     rdf_persistence.api.services.shacl -> pyshacl
+
+[importlinter:contract:pyld-only-through-the-jsonld-module]
+name = nothing imports pyld but the jsonld module
+; pyld keeps shared caches that race across threads, so every call goes through the one module that
+; serialises it and keeps it off the event loop (framing-and-context-fixes D-6, DEC-2). Only a direct
+; import counts. An external package is one node (`pyld`), so one ignore covers `pyld.jsonld` too.
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    rdf_persistence
+forbidden_modules =
+    pyld
+ignore_imports =
+    rdf_persistence.persistence.services.jsonld -> pyld
