@@ -93,9 +93,10 @@ Wave A: 1.1 (builder) ∥ 1.5 (lead, own worktree). Wave B: 1.2. Wave C: 1.3 ∥
 ## Roadmap
 
 - [x] owner confirms DEC-1 to DEC-10, RISK-1 to RISK-6 and the scenarios · [x] 0.1 · [x] re-plan (gated 9.0) · [x] 1.1 ·
-  [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] review (SMALL: one pass) ∥ checker ·
-  [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] release (the owner's: the entries sit
-  under *Unreleased*; release-please #638 proposes 0.24.0, not 0.23.1) · [ ] the issue todos
+  [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] review (SMALL: one pass) ∥ checker ·
+  [x] fix to the floor · [x] `make check-all` (twice) · [x] PR #660, archive #661 · [ ] release
+  (the owner's: the entries sit under *Unreleased*; release-please #638 proposes 0.24.0, not
+  0.23.1) · [x] the issue todos (but the consumer trace)
 
 ## Open issues
 
@@ -106,15 +107,16 @@ Each is a todo: what is to be done, and why.
   without the owner.
 - [x] **Owner signs off the scenarios** of `features/*.feature` and the spec deltas: signed off on
   2026-12-01 ([evidence/signoff.md](evidence/signoff.md)). Why: they are what the stage must prove.
-- [ ] **The 0.21.0 batch write has no CHANGELOG entry at all** (evidence/root-cause-612.md). Why:
+- [x] **The 0.21.0 batch write has no CHANGELOG entry at all** (evidence/root-cause-612.md). Why:
   out of DEC-7's scope; the owner decides whether the 0.23.1 notes mention it or an issue is
-  filed.
-- [ ] **Term collisions between non-identifier slots** (`rp_path` of the two batch slots). Why: a
-  Rabbit-hole of this EPIC; file an issue if the owner wants a general rule.
-- [ ] **#640 and #612**: when the PR merges, comment with the fix (DEC-1, DEC-5), the release
+  filed. Done: the owner chose the notes; one *Unreleased* entry names it (2026-12-01).
+- [x] **Term collisions between non-identifier slots** (`rp_path` of the two batch slots). Why: a
+  Rabbit-hole of this EPIC; file an issue if the owner wants a general rule. Done: #663.
+- [x] **#640 and #612**: commented on both (2026-12-01); they close when develop reaches `main`
+  (`Closes` acts only on the default branch). Was: when the PR merges, comment with the fix (DEC-1, DEC-5), the release
   (0.23.1) and that a consumer regenerates its context; let the PR close both. Why: the reporter
   waits on them.
-- [ ] **pyld 3.3.0 cannot process the API and toy services contexts** (`invalid scoped
+- [x] **pyld 3.3.0 cannot process the API and toy services contexts** (done: #664) (`invalid scoped
   context` on the `content_type` terms, `context.jsonld` l.373-379; found by the re-plan gate).
   No `Documents` loads them today, so nothing fails; a consumer whose `Documents` context imports
   the API schema would now fail at start (RISK-8). Why: a generated artefact pyld rejects is a
