@@ -12,7 +12,7 @@ import threading
 from typing import Any
 
 from pyld import jsonld
-from pyld.jsonld import JsonLdProcessor
+from pyld.jsonld import KEYWORDS, JsonLdProcessor
 from rdflib import RDF, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
@@ -65,34 +65,10 @@ LOADER = {"documentLoader": _refuse_remote}
 # pyld keeps module-level caches that are not safe for threads (#640): one call at a time.
 _PYLD = threading.Lock()
 _KEYWORD = re.compile(r"@[A-Za-z]+")
-_KEYWORDS = frozenset(
-    [
-        "@base",
-        "@container",
-        "@context",
-        "@direction",
-        "@graph",
-        "@id",
-        "@import",
-        "@included",
-        "@index",
-        "@json",
-        "@language",
-        "@list",
-        "@nest",
-        "@none",
-        "@prefix",
-        "@propagate",
-        "@protected",
-        "@reverse",
-        "@set",
-        "@type",
-        "@value",
-        "@version",
-        "@vocab",
-    ]
-)
-_ABSOLUTE = re.compile(r"(?:[A-Za-z][A-Za-z0-9+.-]*|_):\S*")
+_KEYWORDS = frozenset(KEYWORDS)  # pyld's own list, so a keyword answers as pyld does
+_ABSOLUTE = re.compile(
+    r"(?:[A-Za-z][A-Za-z0-9+,.-]*|_):\S*"
+)  # pyld's `+-.` is a range: it holds `,`
 _BLANK = "_"
 _AUTHORITY = "//"
 
@@ -159,7 +135,7 @@ def expand_key(terms: TermMap, key: str) -> str | None:
             return iri + suffix
         if _ABSOLUTE.fullmatch(key):
             return key
-    return terms.vocab + key if terms.vocab else None
+    return terms.vocab + key if terms.vocab is not None else None  # an empty vocab is a vocab
 
 
 def term_map(context: Any) -> TermMap:
