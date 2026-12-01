@@ -89,7 +89,8 @@ Each is a todo: what is to be done, and why.
   2026-11-30): it still holds work released up to 0.22.0 (`release-please-config.json` has
   `skip-changelog: true`). Why: outside this change's scope (Rabbit-holes); DEC-5 only moves one
   entry within it.
-- [ ] **#572**: closed by the PR; comment the DEC-1 and DEC-2 answers (the code was right on both).
+- [x] **#572**: closed by hand after PR #616 merged, with the DEC-1 and DEC-2 answers (the code was
+  right on both). The findings under the floor: #608.
 
 ## Verification
 
