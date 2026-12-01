@@ -107,7 +107,7 @@ class Classified:
         self.tags: dict[int, dict[str, str]] = {}
         self.tag_values: dict[
             int, dict[str, list[str]]
-        ] = {}  # every value of a tag a class may repeat (R-21)
+        ] = {}  # every value of a tag, for the ones a class may repeat (R-21)
         self.drawn_toolkit: dict[
             int, str
         ] = {}  # drawn classes that are toolkit classes: id -> name (R-28)
@@ -127,33 +127,19 @@ class Context:
         self.metamodel_prefixes: Mapping[str, str] = toolkit.prefixes()
         self.prefixes = prefixes
         self.findings = Findings()
-        self.elements: dict[int, UmlElement] = {}
-        self.left_out: dict[int, LeftOutReason] = {}
-        self.left_out_enums: set[int] = (
-            set()
-        )  # left out as not generated, and an enumeration (R-30)
-        self.class_names: dict[
-            int, str
-        ] = {}  # every class the model lists, converted or not (D-17)
+        self.classified = Classified()
         self.paths: dict[int, UmlPackagePath] = {}
-        self.tags: dict[int, dict[str, str]] = {}
-        self.tag_values: dict[
-            int, dict[str, list[str]]
-        ] = {}  # every value of a tag, for the ones a class may repeat (R-21)
         self.slot_aliases: dict[
             int, dict[str, str]
         ] = {}  # a class's slot names by every name written for them (PD-21)
         self.unknown_prefixes: set[str] = set()
-        self.drawn_toolkit: dict[
-            int, str
-        ] = {}  # drawn classes that are toolkit classes: id -> name (R-28)
         self.drawn_parents: dict[
             int, list[str]
         ] = {}  # a class's drawn toolkit parents, connector order
 
     def not_generated_enum(self, object_id: int | None) -> bool:
         """Whether the element is an enumeration the run leaves out as not generated (R-30)."""
-        return object_id in self.left_out_enums
+        return object_id in self.classified.left_out_enums
 
     def toolkit_name(self, written: str) -> str | None:
         """The toolkit class a drawn class stands for: its IRI is a toolkit ``class_uri``, or it is the toolkit's

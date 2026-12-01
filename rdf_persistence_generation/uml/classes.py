@@ -194,13 +194,15 @@ def _check_toolkit_names(ctx: Context, found: Classified) -> None:
 
 def root_path(ctx: Context, element: UmlElement) -> str:
     """The ``rp_path`` of a root: its tagged value, else the plural of its name in kebab case (PD-12)."""
-    return ctx.tags.get(element.uml_class.object_id, {}).get(RP_PATH) or rp_path_for(element.label)
+    return ctx.classified.tags.get(element.uml_class.object_id, {}).get(RP_PATH) or rp_path_for(
+        element.label
+    )
 
 
 def check_root_paths(ctx: Context) -> None:
     """Two roots with one ``rp_path`` are a problem; run once the roots are derived (PD-4)."""
     seen: dict[str, UmlElement] = {}
-    for element in sorted(ctx.elements.values(), key=lambda each: each.label):
+    for element in sorted(ctx.classified.elements.values(), key=lambda each: each.label):
         if not element.is_root:
             continue
         path = root_path(ctx, element)
@@ -221,7 +223,7 @@ def class_uri_of(ctx: Context, name: UmlName) -> str | None:
 
 
 def _note_tags(ctx: Context, element: UmlElement, skip: tuple[str, ...]) -> None:
-    for tag_name in sorted(ctx.tags.get(element.uml_class.object_id, {})):
+    for tag_name in sorted(ctx.classified.tags.get(element.uml_class.object_id, {})):
         if tag_name not in skip:
             ctx.findings.note(
                 ReportKind.IGNORED_TAG, element.label, f"tagged value {tag_name} is not used"
@@ -267,7 +269,7 @@ def build_class(  # noqa: PLR0913 - PD-7 passes the pointer in, in place of a re
 
 def _check_tenant_graph(ctx: Context, element: UmlElement) -> None:
     """A tenant root lives in the meta graph, so a ``graph`` tag of another value is a problem (R-18)."""
-    written = ctx.tags.get(element.uml_class.object_id, {}).get(GRAPH)
+    written = ctx.classified.tags.get(element.uml_class.object_id, {}).get(GRAPH)
     if written is not None and written.strip().lower() != META:
         ctx.findings.problem(
             UmlRule.TENANT_ROOT,
@@ -285,19 +287,24 @@ def parents(ctx: Context, model: UmlModel) -> tuple[dict[int, str], dict[int, li
     found: dict[int, list[int]] = {}
     drawn_parents: dict[int, list[str]] = {}
     for each in sorted(model.uml_links or [], key=lambda link: link.connector_id):
-        if each.link_kind != UmlLinkKind.GENERALISATION or each.source_id not in ctx.elements:
+        if (
+            each.link_kind != UmlLinkKind.GENERALISATION
+            or each.source_id not in ctx.classified.elements
+        ):
             continue
-        child = ctx.elements[each.source_id]
+        child = ctx.classified.elements[each.source_id]
         if child.is_enum:
             ctx.findings.no_rule(child.label, "generalisation from an enumeration")
-        elif each.target_id in ctx.drawn_toolkit:
-            drawn_parents.setdefault(each.source_id, []).append(ctx.drawn_toolkit[each.target_id])
+        elif each.target_id in ctx.classified.drawn_toolkit:
+            drawn_parents.setdefault(each.source_id, []).append(
+                ctx.classified.drawn_toolkit[each.target_id]
+            )
         else:
             found.setdefault(each.source_id, []).append(each.target_id)
     parent_of = {
         child: name
         for child, targets in found.items()
-        if (name := _one_parent(ctx, ctx.elements[child], targets)) is not None
+        if (name := _one_parent(ctx, ctx.classified.elements[child], targets)) is not None
     }
     return parent_of, drawn_parents
 
@@ -324,11 +331,11 @@ def abstract_roots(ctx: Context, ranges: set[str], parent_of: Mapping[int, str])
     """
     decided: dict[int, bool] = {}
     children: dict[str, list[UmlElement]] = {}
-    for element in ctx.elements.values():
+    for element in ctx.classified.elements.values():
         parent = parent_of.get(element.uml_class.object_id)
         if parent is not None:
             children.setdefault(parent, []).append(element)
-    for element in ctx.elements.values():
+    for element in ctx.classified.elements.values():
         if element.is_enum or not element.is_abstract or element.is_root:
             continue
         below = _concrete_below(element.label, children, {element.label})
@@ -339,7 +346,7 @@ def abstract_roots(ctx: Context, ranges: set[str], parent_of: Mapping[int, str])
 
 
 def _parent_label(ctx: Context, target: int) -> str | None:
-    element = ctx.elements.get(target)
+    element = ctx.classified.elements.get(target)
     return element.label if element is not None and not element.is_enum else None
 
 

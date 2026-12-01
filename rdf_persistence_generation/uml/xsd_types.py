@@ -61,7 +61,9 @@ def attribute_range(
     declared = (attribute.declared_type or "").strip()
     if _typed_by_not_generated(ctx, element, attribute, declared):
         return None
-    target = ctx.elements.get(attribute.classifier_id or -1) or enumerations.get(declared)
+    target = ctx.classified.elements.get(attribute.classifier_id or -1) or enumerations.get(
+        declared
+    )
     if target is not None and target.is_enum:
         return (target.label if literals_of(target) else URI), None
     return _plain_type(ctx, element, declared)

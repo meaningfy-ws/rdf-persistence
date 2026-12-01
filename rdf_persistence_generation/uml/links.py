@@ -58,22 +58,22 @@ def _name_of(ctx: Context, element_id: int) -> str:
     Raises:
         LookupError: The end is in neither ``uml_classes`` nor ``uml_outside_classes``.
     """
-    element = ctx.elements.get(element_id)
+    element = ctx.classified.elements.get(element_id)
     if element is not None:
         return element.label
-    if element_id not in ctx.class_names:
+    if element_id not in ctx.classified.class_names:
         raise LookupError(
             f"link end {element_id} is in neither uml_classes nor uml_outside_classes"
         )
-    return ctx.class_names[element_id]
+    return ctx.classified.class_names[element_id]
 
 
 def _range_of(ctx: Context, end: UmlLinkEnd, holder: UmlElement, slot: str) -> str | None:
     """The range a slot has; None when the target is in an excluded package and the slot is not made."""
-    target = ctx.elements.get(end.other_id)
+    target = ctx.classified.elements.get(end.other_id)
     if target is not None:
         return URI if target.is_enum and not literals_of(target) else target.label
-    why = ctx.left_out.get(end.other_id)
+    why = ctx.classified.left_out.get(end.other_id)
     if why == LeftOutReason.NOT_GENERATED:
         return URI
     if why == LeftOutReason.EXCLUDED:
@@ -114,7 +114,7 @@ def dependent_parts(ctx: Context, aggregates: UmlAggregates) -> dict[int, int]:
     """
     wholes: dict[int, int] = {}
     for row in aggregates.part_of or []:
-        if not (row.own_graph and row.part_id in ctx.elements):
+        if not (row.own_graph and row.part_id in ctx.classified.elements):
             continue
         first = wholes.setdefault(row.part_id, row.whole_id)
         if first != row.whole_id:
@@ -198,7 +198,7 @@ def _end_usage(  # noqa: PLR0913 - PD-7's explicit data flow: the pairs read and
     pairs: dict[int, int],
     pointers: dict[int, str],
 ) -> Usage | None:
-    holder = ctx.elements.get(end.holder_id)
+    holder = ctx.classified.elements.get(end.holder_id)
     name = _end_name(ctx, end, holder)
     if holder is None or name is None:
         return None
@@ -310,7 +310,7 @@ def _dependency_target_ok(ctx: Context, link: UmlLink) -> bool:
             "the target is not generated, so no slot (R-30)",
         )
         return False
-    target = ctx.elements.get(link.target_id)
+    target = ctx.classified.elements.get(link.target_id)
     if target is not None and not target.is_enum:
         ctx.findings.no_rule(
             f"{_name_of(ctx, link.source_id)}.{link.target_role}",

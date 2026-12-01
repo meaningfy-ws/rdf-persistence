@@ -69,6 +69,7 @@ def offences(source: str) -> list[int]:
 GUARD_CASES = [
     ("ctx.elements = {}", 1),
     ("ctx.elements[k] = v", 1),
+    ("ctx.classified.elements[k] = v", 1),
     ("ctx.slot_aliases[i][n] = v", 1),
     ("ctx.count += 1", 1),
     ("del ctx.elements[k]", 1),
