@@ -1,0 +1,192 @@
+# Design: generic-api-client-types
+
+> Derives from: EPIC `generic-api-client-types` (`proposal.md`; issues #613, #633). Its DEC-1 to
+> DEC-14 are cited, not restated. Planning decisions are D-n, each a heading (`design.md#d-1`, …).
+
+## Context
+
+Code facts (anchors at `6561fd18a`): [inputs/code-facts.md](inputs/code-facts.md); re-read after
+task 0.1.
+
+## Goals / Non-Goals
+
+**Goals:** the spec deltas and `features/{referrer_labels,write_bodies}.feature`; stage 1 the
+labels (#633), stage 2 the write forms (#613). **Non-Goals:** the EPIC's No-gos.
+
+## Decisions
+
+### D-1
+
+**The referrer's label** (DEC-6). `rp_collaboration_services.yaml`: a new slot `referrer_label`
+(`range: string`, optional, "The label the referrer's root states, when asked"), on `Referrer`
+(task 1.1 regenerates).
+
+### D-2
+
+**One read for many roots** (DEC-7). `Session.root_texts(iris: Sequence[str], predicate: URIRef)
+-> dict[str, str]`, beside `root_values`:
+
+```
+READ_ROOT_TEXTS = "SELECT ?s ?o WHERE { VALUES (?s ?g) { $pairs } GRAPH ?g { ?s $predicate ?o } }"
+```
+
+`$pairs` is `(<iri> <graph of iri>)` per distinct IRI (`self._graph`). The answer maps each IRI to
+the lexically smallest `str(o)` among its literal values; an IRI with none is not a key. No IRIs:
+`{}` and no query. No access check (as `heads`): the caller passes only IRIs it may show.
+
+### D-3
+
+**The route** (DEC-5, DEC-7, DEC-8). `referrer_query(params) -> tuple[bool, ListRequest]` in
+`router.py`, shaped as `member_query`: the `with` values must be `[]` or `["label"]`, else
+`BadQuery("with is label, given once")`; the rest goes to `page_request(…, REFERRERS_REFUSAL)`.
+`DocumentApi.referrers`: parse first (400 before any read); `_require_stored` as today; inside the
+collaboration block, `listed = await collaboration.referrers(iri)`, `page = items[offset:offset +
+limit]`, then, when labelled, `labels = await collaboration.session.root_texts(sorted({r.referrer
+for r in page}), self._label)` and each item `r.model_copy(update={"referrer_label":
+labels.get(r.referrer)})`. `self._label`: the `label` slot's IRI, computed once in `__init__`.
+
+### D-4
+
+**The OpenAPI parameter.** `AggregateOpenApi.referrers()` adds, before `_PAGING`,
+`_query("with", Schema(type="string", enum=["label"]), "Also each referrer's label, read for this page.")`.
+
+### D-5
+
+**The annotation** (DEC-2). `rp_core.yaml`: `RpAnnotation.rp_derived`, description starting
+"Class annotation" (so the UML converter takes it, code-facts). `schema_structure.py`:
+`derived_slots(view, name) -> tuple[str, ...]`, the names in the `rp_derived` of `name` and its
+`is_a` ancestors (mixins left out), sorted, deduplicated; `write_form(name) -> str` (`f"{name}Write"`),
+the one source of the suffix; `write_set(view, folder) -> list[str]`, the set W of D-6, read by the
+generator and the service alike. The hard check (`checks/hard.py`): `rp_derived` joins
+`PATTERNED_ANNOTATIONS`, `pattern_of` giving `^[a-z][a-z0-9_]*( [a-z][a-z0-9_]*)*$` (the
+converter's `_value_problem` reads the same); rule `ANNOTATION` also refuses a name that is no
+induced slot of the class, the identifier, `internal` or bookkeeping, and a class that is no
+client-written served root nor an `is_a` ancestor of one. A new rule `WRITE_FORM`: no class, and no
+reserved served type (the names `_clashes` reserves, e.g. `PlannedWrite`), is named
+`write_form(x)` for `x` in W, nor `<Root>WriteFamily` for a root in W.
+
+### D-6
+
+**The write components** (DEC-3, DEC-12). The write set W of a schema: for every root of
+`served_roots(view)` that is not service-written, `family(view, root, concrete=True)`
+(`schema_structure.py`, not `listing.family_kinds`); then, to a fixed point, every class an induced
+slot of a class in W ranges over when the slot `is_owned` or `view.is_inlined` (not `linkml:Any`);
+then only the classes of `own_classes(own_schemas(view, folder))`: a slot over a toolkit class (the
+toy's `MembershipRule`) keeps that class. `components.py`: for each name in W, a deep copy of
+its trimmed component, titled `"<title> (write)"`, `required` less the identifier and
+`derived_slots`, each `$ref` (direct or under `items`) to a class of W pointed at its write form;
+the entry is dropped when `required` is empty. Sorted into the file with the rest.
+
+### D-7
+
+**The write interfaces** (DEC-3, DEC-12). `ToolkitTypescriptGenerator`: for each class of W the
+module declares, a `TsInterface` named `write_form(name)`, doc `/** The body of a create or
+replace of a <name>: the service mints the id and derives <slots>. */` (the clause on `<slots>` only
+when there are some), with the fields of `_interface`, each `optional` when not `required`, or the
+identifier, or derived; a range in W is typed `write_form(range)`. Each family of a root in W gains
+a `TsUnion` `<Root>WriteFamily` of the kinds' write forms; no other family does. `module_of_type` and `_imports` map each write name to its class's module, so a
+nested write form across modules is imported.
+
+### D-8
+
+**The served document and the start** (DEC-3, DEC-4). `ServiceKit` keeps `schema_folder =
+schema.parent` and `write_set = write_set(view, schema_folder)`, computed once. `AggregateOpenApi`
+takes `write_set`: per kind, `_ref(write_form(kind))` when the kind is in it, else `_ref(kind)`;
+`self._write` is that for one kind, else `anyOf`; `create()` and `replace()` take
+`request=_body(self._write, documents=True)`; answers keep `self._schema`. `component_roots` adds
+`write_form(name)` for each name of `kit.write_set`. `ServiceKit._write_transformers`,
+after building the registry: for each name in `written` and each of its kinds, `slots =
+derived_slots(view, kind)`; when `slots` and not `registry.select(kind)`:
+`ValueError(f"{kind}: no write transformer derives {' '.join(slots)}")`.
+
+### D-9
+
+**Build order, rebase.** Task 0.1 waits for `collections-of-route` (DEC-11; shared files:
+code-facts, *Shared*). A conflict in a generated file or golden is never merged by hand: take
+`develop`'s side, run `make generate` and the refresh targets again. Docs: tasks 1.5, 2.7.
+
+## Algorithm / approach
+
+**Worked example 1, labels.** Toy tenant T; author a1 named by books b1 "Dune" and b2 "Emma"
+(`written_by`) and by a comment c1's references; Bob may not read b2.
+- Ada: `GET /…/T/authors/a1/referrers?with=label` → `[b1 "Dune", b2 "Emma", c1]` (c1 has no
+  `referrer_label`), `total` 3. Bob: `[b1 "Dune", c1]`, `hidden_count` 1; "Emma" is nowhere.
+- `limit=1&offset=1&with=label` → `[b2 "Emma"]`: `root_texts` gets `[b2]` only.
+- Queries: those without `with`, plus exactly 1. `with=class` → 400 before any read.
+
+**Worked example 2, write forms.** A copy of the toy whose `Book` carries `rp_derived: label`:
+`Book.required` stays `[id, label]`; `BookWrite.required` is absent (none left), its `chapters`
+items `$ref` `ChapterWrite` (no `required`), whose `notes` are `NoteWrite`. In the toy itself `BookWrite.required`
+is `[label]`; the TypeScript `BookWrite` has `id?`, `label?`, `chapters?: ChapterWrite[]`. Served without a transformer for `Book`: the start fails with
+`Book: no write transformer derives label`.
+
+Idempotent.
+
+### Anti-patterns
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Label inside `Collaboration.referrers`, or per referrer | one `root_texts` per page (D-3) | one query bounded by `limit` (DEC-7) |
+| Re-check `read` before labelling | label only the page's items | a shown comment would lose it (DEC-8) |
+| Drop `required` from `Book`'s own component | a separate `BookWrite` | reads always carry `id` and `label` |
+| Read `rp_derived` from the transformer registry | `derived_slots(view, …)` | DEC-2: one source, reaches TypeScript |
+
+## Error matrix
+
+| Failure mode | How it is detected | Expected handling | Test |
+|---|---|---|---|
+| `with` other than `label`, or given twice | `referrer_query` | 400 `bad-query`, no read | T3 |
+| A listed referrer states no label (a comment) | `root_texts` has no key | item without `referrer_label` | T2, T3 |
+| A referrer deleted between the listing and the label read | no row | item without `referrer_label`; `total` unchanged | T2 |
+| A referrer states two labels | `root_texts` | the lexically smallest | T2 |
+| An empty page with `with=label` | no IRIs | no query | T3 |
+| Fuseki reads the query unlike the fake | T12 | fix the text | T12 |
+| A hidden referrer | not in `listed.referrers` | never labelled (DEC-8) | T3 |
+| `rp_derived` with an unknown slot, `id`, an internal slot, a bad form, or on a service-written root | hard check | generation fails naming class and value | T6 |
+| A class named `BookWrite` beside a served `Book`, or a root `Planned` (`PlannedWrite` is served) | `WRITE_FORM` | generation fails naming both | T6 |
+| A derived class with no transformer | `_write_transformers` | start refused, `ValueError` (DEC-4) | T9 |
+| A consumer's components file predates this release | `component_schemas` | `KeyError` at start (RISK-1, DEC-13) | none: unchanged code |
+| A served kind outside W (another folder's schema) | not in `kit.write_set` | its body stays the class; no dangling `$ref` | T10 |
+
+## Risks / Trade-offs
+
+All decided by the owner on 2026-12-01, as recommended.
+
+- **RISK-1** A consumer upgrades without `make generate`: its start fails (no write forms).
+  Breaking; DEC-13 sets the release.
+- **RISK-2** A consumer class named `<X>Write`: generation fails. Low. Do: `WRITE_FORM` names it.
+- **RISK-3** `collections-of-route` unmerged at stage start. Do: task 0.1, D-9.
+- **RISK-4** A transformer that does not set a required derived slot: 422 though the contract says
+  optional. Likely low. Accept (the transformer's contract).
+- **RISK-5** A `with` that got 400 now gets labels. Accept.
+- **RISK-6** The goldens grow by one write form per class of W. Accept; task 2.4 reads the diffs.
+- **RISK-7** A toolkit class held by a write form keeps its own form (D-6): an identifier there
+  stays required. Likely low (none has one today). Accept.
+
+## Tests
+
+Tier unit unless named; each written first and seen red.
+
+| Id | Proves | File |
+|---|---|---|
+| T1 | `Referrer` dumps no `referrer_label` by default | `tests/unit/api/test_referrers_route.py` |
+| T2 | `root_texts`: one query, none for none, smallest of two, an absent IRI, a non-literal | `tests/unit/persistence/test_session_root_texts.py` (new) |
+| T3 | worked example 1, every line; an empty page reads nothing (queries counted on the fake store) | `tests/unit/api/test_referrers_route.py` |
+| T4 | the `with` parameter on every referrers operation | `tests/unit/api/test_openapi.py` |
+| T5 | `derived_slots`: own, inherited by `is_a`, not from a mixin | `tests/unit/schema/test_derived_slots.py` (new) |
+| T6 | the hard check's refusals (D-5) and acceptance of `rp_derived: label`; a UML tagged value converts | `tests/generator/unit/test_hard_check.py`, `tests/generator/unit/test_uml_rules.py` |
+| T7 | worked example 2 on the toy and on the copy (a `Run` into `tmp_path`); a body with no `id` or `label` valid against the copy's `BookWrite` (`jsonschema`) | `tests/generator/unit/test_openapi_components.py` |
+| T8 | write interfaces, `MagazineWriteFamily`, the copy; `tsc --strict` via the golden lane | `tests/generator/unit/test_ext_typescript.py` |
+| T9 | the copy refused at start without a transformer, started with `label_from_author` | `tests/unit/api/test_write_forms.py` (new) |
+| T10 | bodies name write forms, answers the class, `component_roots` lists them; a kind outside W keeps its class | `tests/unit/api/test_openapi.py` (three tests rewritten) |
+| T11 | the served scenarios of both features (the generation ones are T6, T7) | `tests/feature/test_referrer_labels.py`, `tests/feature/test_write_bodies.py` (new) |
+| T12 | `root_texts` on Fuseki (integration) | `tests/integration/store/test_collaboration.py` |
+
+Rewritten, unit lane still: `test_a_book_is_created_and_replaced_with_the_json_or_json_ld_body`,
+`test_the_magazines_bodies_answers_and_items_are_any_of_the_family` (l.537) and
+`test_a_route_without_subclasses_names_its_class_alone` (l.564) expect write forms for the bodies;
+they still prove both media types, the family's answers and the books' lone class.
+
+## Open Questions
+
+None; DEC-1 to DEC-14 and RISK-1 to RISK-7 decided by the owner on 2026-12-01.
