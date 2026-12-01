@@ -42,6 +42,9 @@ two terms added to each.
   them. Concurrent reads and writes then never share pyld's caches mid-update. Under the GIL pyld
   gains nothing from threads, so the cost is the hand-over between threads (measured: 400 frames
   on 8 threads 0.18 s locked, 0.15 s unlocked, 0.16 s on one thread).
+- **No pyld call on the event loop.** The two calls that ran on it (`expand_iri`, `_unknown`)
+  become lookups in the context processed once, under the lock, when `Documents` is built
+  (re-plan, DEC-11, DEC-12).
 - **An import contract keeps it that way.** No other library module may import pyld.
 - **The identifier keeps its term.** In a generated context, a slot that is not the identifier
   never takes the identifier's term: such a slot's term is its slot name (as D-55 does for
@@ -52,13 +55,18 @@ two terms added to each.
 - **Not here:** term collisions between two non-identifier slots; the `type` alias of problems; a
   faster or parallel JSON-LD processor (No-gos).
 
-The PLAN: [`design.md`](design.md) (D-1 to D-7, the error matrix, the risks) and
+The PLAN: [`design.md`](design.md) (D-1 to D-8, the error matrix, the risks) and
 [`tasks.md`](tasks.md).
 
 ## Key decisions
 
-Each decision was **decided by the owner on 2026-12-01, as recommended**. Options and evidence:
-`inputs/qa.md`, the question named.
+Each decision was **decided by the owner on 2026-12-01, as recommended**, unless it says
+otherwise. Options and evidence: `inputs/qa.md`, the question named.
+
+**Re-plan (logged, 2026-12-01, epic session).** At stage start GitNexus rated
+`Documents.expand_iri` HIGH; the owner stopped task 1.2 and re-planned the event-loop part
+(`inputs/qa.md`, Q-14 to Q-18). The bet holds (a PLAN-level revision): DEC-3 and DEC-9 are
+withdrawn, DEC-11 and DEC-12 added, DEC-4 amended.
 
 - **DEC-1** (Q-1) One process-wide `threading.Lock` serialises every pyld call the library makes.
   Evidence: reproduction-640.md, the options table. *Rejected:* a locked cache patched into pyld
@@ -72,12 +80,26 @@ Each decision was **decided by the owner on 2026-12-01, as recommended**. Option
   other module of `rdf_persistence`. Evidence: the call sites in inputs/code-facts.md.
   *Rejected:* a lock around `Documents.frame` only (`triples_of` races too: 20/20 red); a lock in
   each caller (a new caller forgets it).
-- **DEC-3** (Q-3) The pyld calls left on the event loop (`expand_iri` once per listing filter
+- **DEC-3** (Q-3) *Withdrawn by the re-plan (DEC-11, DEC-12): no pyld call is left on the
+  event loop.* Was: the pyld calls left on the event loop (`expand_iri` once per listing filter
   value, `_unknown` once on a refused key) take the same lock. Evidence: an extra thread waited a
   median 2.1 ms, at most 19 ms, behind 8 framing workers (probe frames of 0.24 ms). *Rejected:*
   moving them to worker threads (makes the listing filter path async for a wait of
   milliseconds); leaving them unlocked (they share the same caches).
-- **DEC-9** (Q-12) `framed_body` frames, strips languages and strips minted ids in one worker-thread
+- **DEC-11** (Q-15) `Documents` processes its context once, under the lock, when it is built,
+  into a map of terms (each term's IRI, and whether it may be used as a prefix) and `@vocab`;
+  `expand_iri` is then a lookup in that map, applying pyld 3.3.0's rule for an `@id` value with no
+  base: `prefix:suffix` with a prefix term becomes its IRI plus the suffix; anything else stays as
+  written. No pyld call, no lock and no wait on the event loop; the silent fallback on a pyld
+  failure goes. Evidence: `inputs/qa.md` Q-14 (all three risks), the HIGH impact.
+  *Rejected:* pyld under the lock with the filter calls moved to a worker (a thread hop per filter
+  value); the lock on the loop (RISK-2 waits).
+- **DEC-12** (Q-18, the owner's choice against the recommendation) `_unknown` resolves a refused
+  key in the same map, applying pyld's rule for a property key: a term gives its IRI, a
+  `prefix:suffix` with a prefix term its expansion, an absolute IRI itself, anything else
+  `@vocab` + key. *Rejected:* its one pyld call under the lock on the loop (an error path only).
+- **DEC-9** (Q-12) *Withdrawn by the re-plan (Q-17): with DEC-11 the id strip calls no pyld;
+  `framed_body` stays as today.* Was: `framed_body` frames, strips languages and strips minted ids in one worker-thread
   call, so its `expand_iri` per node (`_without_ids`, `documents.py` l.342-354) never waits on the
   event loop. Evidence: today `_without_ids` runs on the loop after the frame (l.337-340).
   *Rejected:* keep it on the loop and accept a wait per node with an `id` (bounded by one frame
@@ -93,7 +115,8 @@ Each decision was **decided by the owner on 2026-12-01, as recommended**. Option
   without notice); exporting the mirrors from `rdf_persistence` (grows the public surface for no
   known caller); saying nothing (a consumer calling pyld in a thread races the toolkit unseen).
 - **DEC-4** (Q-4) The race test shrinks pyld's caches to two entries in the test, starts 8 threads
-  on a barrier and makes 100 calls each through the toolkit's seam; it asserts no call failed.
+  on a barrier and makes 50 calls each (amended from 100 by the re-plan, Q-16, to match the
+  recorded probe) through the toolkit's seam; it asserts no call failed.
   Evidence: 20/20 red at the toolkit's seams today, 0/20 with the lock. *Rejected:* a small
   switch interval alone (4/10 red); an HTTP-only test (slower, less red).
 - **DEC-5** (Q-5) The context generator gives a non-identifier slot whose term equals an
@@ -117,7 +140,8 @@ Each decision was **decided by the owner on 2026-12-01, as recommended**. Option
 
 - **Patching pyld.** Its caches are private module globals; any fix that replaces them binds the
   toolkit to pyld's internals. The lock wraps pyld's public functions only. Only the race *test*
-  touches the private cache names, and it asserts they exist first (RISK-3).
+  touches the private cache names, and it asserts they exist first (RISK-3). The term map
+  (DEC-11) reads pyld's processed context, in `jsonld.py` only, without changing pyld (RISK-7).
 - **All term collisions.** `rp_path`, for one, is the alias of two batch slots on two IRIs; one
   loses its term. Those slots are never read as JSON-LD; a general collision rule would touch many
   technical schemas. Only the identifier's term is protected here.
@@ -130,8 +154,10 @@ Each decision was **decided by the owner on 2026-12-01, as recommended**. Option
 - No change of a JSON field name, a Python attribute, an OpenAPI schema or a TypeScript type.
 - No rule for collisions between two non-identifier slots, and no change to `type` (`@type`, the
   problem's `type`).
-- No move to worker threads of the event-loop pyld calls for listing-filter values and refused
-  keys (DEC-3); only `framed_body`'s post-processing moves (DEC-9).
+- No move to worker threads of the listing-filter and refused-key paths: they stop calling pyld
+  instead (DEC-11, DEC-12); `framed_body` does not move (DEC-9 withdrawn).
+- No general JSON-LD expansion in our code: the map covers only an `@id` value with no base and a
+  property key, the two rules pyld 3.3.0 applies there.
 - No edit of a released CHANGELOG section.
 
 ---
@@ -139,9 +165,10 @@ Each decision was **decided by the owner on 2026-12-01, as recommended**. Option
 ## What Changes
 
 - `rdf_persistence/persistence/services/jsonld.py`: a process-wide lock; locked `expand`,
-  `to_rdf`, `from_rdf`, `frame`; the toolkit's only `pyld` import.
+  `to_rdf`, `from_rdf`, `frame`; the toolkit's only `pyld` import; a locked processing of a
+  context into its term map, with the two lookups (DEC-11, DEC-12).
 - `rdf_persistence/api/services/documents.py`: calls those mirrors; no `pyld` import;
-  `framed_body` does its post-processing in the framing worker call.
+  `expand_iri` and `_unknown` look up the term map built once.
 - `.importlinter`: contract `pyld-only-through-the-jsonld-module`.
 - `rdf_persistence_generation/extensions/jsonld_context.py`: the identifier's term is never
   another slot's; a slot named like it is refused.

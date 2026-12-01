@@ -49,6 +49,21 @@ cachetools 7.2.8, as `uv.lock` pins them). The probe scripts are throw-away and 
 Shrinking the caches to 2 entries makes every insert evict, so the race window opens on almost
 every call: the toolkit's own seams go red 20 times in 20 with no switch-interval trick.
 
+## The committed race test (task 1.1, 2026-12-01)
+
+T2 (`tests/unit/api/test_documents_threads.py`): `Documents.frame` on the toy book, a fresh
+`Documents`, caches `maxsize=2`, 8 threads × 50 calls on a barrier, on unchanged code.
+
+| Harness | Runs red | Time |
+|---|---|---|
+| T2 `frame`, 50 calls (builder, then lead) | 19/20 (10/10, 9/10): `KeyError` (uuid, `LRUCache is empty`), `StopIteration`, wrapped in `JsonLdError` | 0.3 to 2 s |
+| T2 `frame`, 100 calls (lead) | 9/10 | 2.6 to 5.3 s |
+| T1 `triples_of`, 50 calls | 1/10: dropped (owner) | 0.1 to 1.8 s |
+| T2 `framed_body`, 50 calls | 2/10: dropped (owner) | 5.1 to 5.6 s |
+
+The owner accepted 19/20 at 50 calls (2026-12-01): the race reproduces as the probe did; green
+after the lock is deterministic.
+
 ## Options measured
 
 | Option | Red | Cost in the probe |

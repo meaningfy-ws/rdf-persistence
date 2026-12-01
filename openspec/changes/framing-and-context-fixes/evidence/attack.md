@@ -18,3 +18,14 @@ input, state or order of events under which the PLAN fails, and where it went.
 | A11 | A consumer's existing tests compare its regenerated context to a stored one | Its diff is two added terms (and `id` back to `@id` where it had moved): RISK-5, the CHANGELOG entry (DEC-7). |
 | A12 | The assumption that sinks the PLAN: "under the GIL the lock costs little" | Measured, not assumed (reproduction-640.md): +25 % wall for 8 threads of small frames. If a consumer runs free-threaded Python it is false: RISK-4. |
 | A13 | The 1.5 worktree and the stage worktree both edit `CHANGELOG.md` or the scenario map | Neither does: 1.6 does both after the merge. Holds. |
+
+## Re-plan attack (2026-12-01, the lead, D-8)
+
+| # | Attack | Outcome |
+|---|---|---|
+| A14 | `Documents` is built per request, so `term_map` calls pyld per request | It is built once per kit (`api/entrypoints/kit.py` l.261). Holds. |
+| A15 | The context is a URL, and `process_context` loads it remotely | `Documents.context` is the generated file's inline dict (`documents.py` l.123). Holds. |
+| A16 | The restated rule differs from pyld on a value the toolkit sends (a compact IRI of a prefix that is also a term with `@type`, a term mapped to null, `_:` blank nodes, `p://x`) | T10 compares every term and every prefix of the committed contexts, plus the edge values, with pyld's own `expand`. Error-matrix row. |
+| A17 | A pyld upgrade renames `mappings` or `_prefix` | `term_map` fails at kit build, not per request; the pin makes the upgrade deliberate. RISK-7. |
+| A18 | `expand_iri`'s old silent fallback hid an expansion error a caller relied on | `expand_id` never raises and returns the text as written in every case pyld would not expand: the callers' checks decide, as the docstring says today. Holds. |
+| A19 | Type-scoped contexts change a prefix inside a class | `expand_iri` expanded against the top-level context before too (`documents.py` l.807); unchanged. Holds. |

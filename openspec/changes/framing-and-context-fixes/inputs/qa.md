@@ -144,3 +144,40 @@ to stay put, and the four signatures are pyld's own; a' is cheaper but leaves th
 to follow; b stays open.
 → DEC-10, RISK-6.
 Owner's answer (2026-12-01): as recommended, a (the supported import path).
+
+## Re-plan round (epic session, 2026-12-01)
+
+Trigger: at stage start GitNexus rated `Documents.expand_iri` HIGH (3 symbols, 3 flows: the
+router's two `create` flows and `framed_body`). The lead recommended proceeding as planned; the
+owner chose to re-plan. Intake finding: `expand_iri` swallows every exception and returns its
+input (`documents.py` l.806-811), so today a race inside it is a silent wrong answer (a filter
+that matches nothing, a minted id not stripped), not an error. Task 1.1's first harness (8 × 100
+calls, a new event loop per call) was red on most runs but not all, and up to 13.5 s per test.
+
+**Q-14 Which risk stopped 1.2?** Owner: all three: the event loop blocking on the lock, silent
+wrong results from `expand_iri`, the blast radius on `create`.
+
+**Q-15 How does `expand_iri` change?**
+- a. A prefix map: one locked pyld call processes the context when `Documents` is built;
+  `expand_iri` is then a lookup, no pyld, no lock, nothing waits on the loop.
+- b. pyld under the lock, and the listing filter calls move to a worker thread.
+- c. The plan as is (lock on the loop, RISK-2 accepted).
+**Recommended: a.** → DEC-11, D-8. Owner's answer: as recommended, a.
+
+**Q-16 1.1's red is flaky and slow.**
+- a. One re-brief to match the recorded probe (8 × 50, one event loop per thread, fresh
+  `Documents` per test); accept 10/10 red and under 5 s, else back to the owner untuned.
+- b. Accept the flaky red; green after the lock is the gate; 15 s limit.
+- c. Stop #640 here.
+**Recommended: a.** → DEC-4 amended, D-2. Owner's answer: as recommended, a.
+
+**Q-17 Keep DEC-9 now that id stripping calls no pyld?**
+- a. Drop it: `framed_body` stays as today (frame in a worker, strip on the loop, pure Python).
+- b. Keep the one worker call.
+**Recommended: a.** → DEC-9 withdrawn, D-5 withdrawn. Owner's answer: as recommended, a.
+
+**Q-18 `_unknown`'s pyld call on the loop (the hint of a refused key).**
+- a. Keep it under the lock on the loop (DEC-3 as decided).
+- b. A lookup in the same processed context, no pyld.
+**Recommended: a.** → DEC-12, D-8. Owner's answer: **b** (against the recommendation): no pyld
+call is left on the event loop.
