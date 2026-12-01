@@ -12,7 +12,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlModel,
     UmlPackage,
 )
-from rdf_persistence_generation.uml.qea import read_qea
+from rdf_persistence_generation.uml.adapters.qea import read_qea
 from tests.generator.uml_model import (
     BOOK,
     CATALOGUE_PKG,

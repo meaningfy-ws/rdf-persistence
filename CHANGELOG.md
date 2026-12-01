@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The collections how-to orders the refusals of a cascade, each with its HTTP status, and states
   what is deleted when a member goes meanwhile (`cascade-refusals-docs`, #572).
+- **The public QEA reader moved** from `rdf_persistence_generation.uml.qea.read_qea` to
+  `rdf_persistence_generation.uml.adapters.qea.read_qea` (`uml-converter-followups`, DEC-10);
+  update the import.
 
 ## [0.22.0] - 2026-11-30
 

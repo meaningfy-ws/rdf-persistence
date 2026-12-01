@@ -1,6 +1,6 @@
 """S5: the converter passes are pure (DEC-8, PD-8).
 
-A pass reads the model and returns values; only `qea` (reads the file), `adapters.write` (writes
+A pass reads the model and returns values; only `adapters.qea` (reads the file), `adapters.write` (writes
 files), `adapters.toolkit` and `entrypoints.cli` touch the world. The pure code is `services`,
 `models` and the top-level modules still waiting for their split (PD-6). Two checks hold it: the
 import-linter contract `uml-passes-are-pure` and the `ast` scan below.
@@ -25,8 +25,24 @@ WAITING_PASSES = frozenset(
     {"aggregates", "classes", "conventions", "convert", "links", "workflows"}
 )
 # The modules of uml/ that touch the world, or hold no code: every other module is a pass.
-NOT_PASSES = frozenset({"qea", "adapters.write", "adapters.toolkit", "entrypoints.cli"})
-PACKAGES = frozenset({"adapters", "entrypoints", "models", "services"})
+QEA_MODULES = frozenset(
+    {
+        f"adapters.qea.{stem}"
+        for stem in (
+            "class_rows",
+            "connector_rows",
+            "database",
+            "diagram_rows",
+            "package_rows",
+            "reading",
+            "rows",
+            "state_machines",
+            "subtree",
+        )
+    }
+)
+NOT_PASSES = QEA_MODULES | {"adapters.write", "adapters.toolkit", "entrypoints.cli"}
+PACKAGES = frozenset({"adapters", "adapters.qea", "entrypoints", "models", "services"})
 IO_MODULES = frozenset({"sqlite3", "os", "pathlib", "shutil", "tempfile", "io"})
 
 
@@ -121,9 +137,11 @@ def test_the_contract_forbids_the_modules_that_touch_the_world() -> None:
     contract = _contract()
     assert contract["type"] == "forbidden", f"type is {contract['type']!r}, not 'forbidden'"
     forbidden = set(_lines(contract["forbidden_modules"]))
-    assert forbidden == {PREFIX + "qea", PREFIX + "adapters.write", PREFIX + "entrypoints"}, (
-        f"forbidden_modules are {sorted(forbidden)}"
-    )
+    assert forbidden == {
+        PREFIX + "adapters.qea",
+        PREFIX + "adapters.write",
+        PREFIX + "entrypoints",
+    }, f"forbidden_modules are {sorted(forbidden)}"
 
 
 def test_no_pass_module_imports_a_file_or_database_module_or_calls_open() -> None:

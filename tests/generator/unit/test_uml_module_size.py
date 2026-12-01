@@ -13,7 +13,6 @@ UML_DIR = Path(uml_package.__file__).parent
 LIMIT = 300
 OVERSIZED = frozenset(
     {
-        "qea.py",
         "aggregates.py",
         "convert.py",
         "workflows.py",

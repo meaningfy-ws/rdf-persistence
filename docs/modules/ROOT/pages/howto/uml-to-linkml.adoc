@@ -269,7 +269,7 @@ Three limits:
 * A normal run never fails on a convention line: it writes them in the report.
 
 A model's own checks (a naming rule of one application, say) reuse the public reader
-`rdf_persistence_generation.uml.qea.read_qea`, which returns the `UmlModel` the converter reads, or
+`rdf_persistence_generation.uml.adapters.qea.read_qea`, which returns the `UmlModel` the converter reads, or
 the problems. The converter has no plug-in for them.
 
 [#report]
