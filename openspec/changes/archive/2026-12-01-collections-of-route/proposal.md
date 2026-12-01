@@ -143,3 +143,19 @@ fixture's OpenAPI and served-TypeScript goldens, `tests/fixtures/public-surface.
 `tests/feature/`; `tests/audit/scenario-map.csv`; docs `reference/http-api.adoc`,
 `howto/reference-collections.adoc`; `CHANGELOG.md`. Shared with `toy-service-without-workarounds`:
 `router.py`, `openapi.py`, `rp_api_entrypoints.yaml` and everything `make generate` writes from it.
+
+## As delivered
+
+Delivered in one stage, PR #642, merged into `develop` on 2026-12-01; acceptance demo skipped by the
+owner (`evidence/acceptance.md`); no docs owed beyond task 1.5 (`evidence/docs-owed.md`).
+
+- **What Changes, Capabilities:** as above, every item. The spec deltas are true of the code (the
+  stage checker traced each scenario to its test).
+- **Impact, differences:** `tests/fixtures/public-surface.json` did not change (it does not list
+  generated classes; DD-3). The router gained a helper, `add_collections_route`, so that
+  `add_aggregate_routes` stays within the complexity limit. `CollectionPage` joins `MemberPage` in
+  the OpenAPI components whenever `rp_collections` is imported (review S8, under the floor).
+- **Promised and not delivered:** nothing.
+- **Follow-ups:** #643 (trim the unit route tests the feature file repeats), #644 (name a holder by
+  its most specific class), #645 (`fake_session` takes a `database`); the consumer trace (D-12)
+  waits for the release that carries #642.

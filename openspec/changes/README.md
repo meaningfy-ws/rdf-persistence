@@ -231,6 +231,7 @@ h1–h5, #252 b–c, #235 n and o1, #192 c, d, g, #344.
 | 26 | `assignee-release-hardening` | MEDIUM (1 stage) | #460 | `api/entrypoints/kit.py` and `router.py` with row 25: rebases on it | `v2-06-cm-assignees` (members added through the kit release lost assignees); the consumer switches to `ServiceKit.set_grants` | delivered 2026-11-29 (#512), accepted, archived |
 | 27 | `floor-behaviour-fixes` | MEDIUM (2 stages) | #252 a d g3, #189 n o, #192 a, #459, #235 k l, #214 f, #271 | `openapi.py` with row 25, the commit's guards with row 28 | none (review floors) | delivered 2026-11-29 (#511, #519), archived; follow-up #517 |
 | 28 | `session-and-converter-structure` | MEDIUM (2 stages) | #453, #343 (part) | `persistence/services/session.py` and the transaction: after rows 25–27, merges last | none (refactor, behaviour unchanged) | delivered 2026-11-29 (#539, #545), archived |
+| 29 | `collections-of-route` | SMALL (1 stage) | #567 | `router.py`, `openapi.py`, `rp_api_entrypoints.yaml` with `toy-service-without-workarounds`: after it | the first consumer's collection workspace and resources page (show ruled holders, drop the `has_part` subtraction); not blocking | delivered 2026-12-01 (#642), demo skipped, archived; follow-ups #643, #644, #645 |
 
 Rows 25, 26 and 27 deliver in parallel, one session each (P-0044); row 28 waits for them.
 
