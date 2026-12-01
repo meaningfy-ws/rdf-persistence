@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from rdf_persistence_generation.cli import main
-from rdf_persistence_generation.uml.cli import main as uml2linkml
+from rdf_persistence_generation.uml.entrypoints.cli import main as uml2linkml
 from tests.generator import uml_library_stage2
 
 from .generated_project import (

@@ -27,11 +27,9 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlName,
     UmlRule,
 )
-from rdf_persistence_generation.uml.context import Classified, Context, below_of
-from rdf_persistence_generation.uml.definitions import annotation, description_of
-from rdf_persistence_generation.uml.ea_terms import CLASS_TYPE, ENUMERATION_TYPE
-from rdf_persistence_generation.uml.mixins import compose
-from rdf_persistence_generation.uml.naming import (
+from rdf_persistence_generation.uml.models.definitions import annotation, description_of
+from rdf_persistence_generation.uml.models.ea_terms import CLASS_TYPE, ENUMERATION_TYPE
+from rdf_persistence_generation.uml.models.naming import (
     CURIE_SEPARATOR,
     check_class_name,
     check_local_name,
@@ -41,7 +39,9 @@ from rdf_persistence_generation.uml.naming import (
     rp_path_for,
     title_for,
 )
-from rdf_persistence_generation.uml.tags import GRAPH, RP_MIXINS, apply_tags
+from rdf_persistence_generation.uml.services.context import Classified, Context, below_of
+from rdf_persistence_generation.uml.services.mixins import compose
+from rdf_persistence_generation.uml.services.tags import GRAPH, RP_MIXINS, apply_tags
 
 ROOT_STEREOTYPE = "root"
 TENANT_STEREOTYPE = "tenant root"

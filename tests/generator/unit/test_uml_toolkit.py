@@ -12,9 +12,9 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlElement,
     UmlName,
 )
-from rdf_persistence_generation.uml.context import Context
-from rdf_persistence_generation.uml.mixins import compose
-from rdf_persistence_generation.uml.toolkit import Toolkit, load_toolkit
+from rdf_persistence_generation.uml.adapters.toolkit import Toolkit, load_toolkit
+from rdf_persistence_generation.uml.services.context import Context
+from rdf_persistence_generation.uml.services.mixins import compose
 from tests.generator.uml_model import settings
 
 PROV = "http://www.w3.org/ns/prov#"
@@ -125,7 +125,7 @@ def test_a_slot_the_toolkit_does_not_have_is_not_filled(toolkit: Toolkit) -> Non
 def test_convert_uses_the_toolkit_it_is_given(monkeypatch: pytest.MonkeyPatch) -> None:
     from rdf_persistence.schema.services.schema import PACKAGE_DIR, load_schema
     from rdf_persistence_generation.config import METAMODEL_ROOT
-    from rdf_persistence_generation.uml import toolkit as toolkit_module
+    from rdf_persistence_generation.uml.adapters import toolkit as toolkit_module
     from rdf_persistence_generation.uml.convert import convert
     from tests.generator.uml_model import BOOK, klass, model, settings
 

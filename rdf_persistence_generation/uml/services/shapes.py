@@ -6,14 +6,19 @@ from linkml_runtime.linkml_model import SlotDefinition
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence_generation.generated.rp_generation import UmlElement, UmlName, UmlRule
-from rdf_persistence_generation.uml.context import Context
-from rdf_persistence_generation.uml.definitions import annotation
-from rdf_persistence_generation.uml.multiplicity import MAXIMUM, MINIMUM, own_maximum, own_minimum
-from rdf_persistence_generation.uml.naming import (
+from rdf_persistence_generation.uml.models.definitions import annotation
+from rdf_persistence_generation.uml.models.naming import (
     check_local_name,
     check_slot_name,
     slot_name,
     title_for,
+)
+from rdf_persistence_generation.uml.services.context import Context
+from rdf_persistence_generation.uml.services.multiplicity import (
+    MAXIMUM,
+    MINIMUM,
+    own_maximum,
+    own_minimum,
 )
 
 URI: Final = "uri"

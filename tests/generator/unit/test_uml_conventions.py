@@ -26,9 +26,9 @@ from rdf_persistence_generation.uml.conventions import (
     convention_lines,
     missing_notes,
 )
-from rdf_persistence_generation.uml.multiplicity import parse_bounds
-from rdf_persistence_generation.uml.naming import local_of
-from rdf_persistence_generation.uml.shapes import (
+from rdf_persistence_generation.uml.models.naming import local_of
+from rdf_persistence_generation.uml.services.multiplicity import parse_bounds
+from rdf_persistence_generation.uml.services.shapes import (
     FROM_ATTRIBUTE,
     FROM_LINK,
     OWNED,

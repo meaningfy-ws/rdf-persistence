@@ -3,12 +3,17 @@
 from collections.abc import Mapping
 
 from rdf_persistence_generation.generated.rp_generation import ReportKind, UmlAttribute, UmlElement
-from rdf_persistence_generation.uml.context import Context
-from rdf_persistence_generation.uml.definitions import description_of
-from rdf_persistence_generation.uml.multiplicity import attribute_bounds
-from rdf_persistence_generation.uml.naming import local_of
-from rdf_persistence_generation.uml.shapes import FROM_ATTRIBUTE, Usage, shape_of, slot_identity
-from rdf_persistence_generation.uml.xsd_types import attribute_range
+from rdf_persistence_generation.uml.models.definitions import description_of
+from rdf_persistence_generation.uml.models.naming import local_of
+from rdf_persistence_generation.uml.services.context import Context
+from rdf_persistence_generation.uml.services.multiplicity import attribute_bounds
+from rdf_persistence_generation.uml.services.shapes import (
+    FROM_ATTRIBUTE,
+    Usage,
+    shape_of,
+    slot_identity,
+)
+from rdf_persistence_generation.uml.services.xsd_types import attribute_range
 
 
 def _note_stereotype(ctx: Context, element: str, attribute: UmlAttribute) -> None:

@@ -12,7 +12,7 @@ from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.pipeline import Run
 from rdf_persistence_generation.problems import format_problem
 from rdf_persistence_generation.steps import lint_problems
-from rdf_persistence_generation.uml.write import write
+from rdf_persistence_generation.uml.adapters.write import write
 from tests.generator.uml_model import Converted
 
 ROOT = "app"

@@ -22,16 +22,16 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlModel,
     UmlRule,
 )
-from rdf_persistence_generation.uml.definitions import has_note
-from rdf_persistence_generation.uml.ea_terms import (
+from rdf_persistence_generation.uml.models.definitions import has_note
+from rdf_persistence_generation.uml.models.ea_terms import (
     ARROW,
     BIDIRECTIONAL,
     ENUMERATION_TYPE,
     STATECHART_TYPE,
 )
-from rdf_persistence_generation.uml.naming import CURIE_SEPARATOR, check_local_name, local_of
-from rdf_persistence_generation.uml.roles import TOOLKIT_CLASS
-from rdf_persistence_generation.uml.shapes import FROM_ATTRIBUTE, Usage, is_owned
+from rdf_persistence_generation.uml.models.naming import CURIE_SEPARATOR, check_local_name, local_of
+from rdf_persistence_generation.uml.services.roles import TOOLKIT_CLASS
+from rdf_persistence_generation.uml.services.shapes import FROM_ATTRIBUTE, Usage, is_owned
 
 # The report kinds whose lines fail ``--check``: exactly the eleven of PD-13. ``deprecated_root`` and
 # ``toolkit_slot_kept`` are informational, so a model that still draws an agreeing «root», or follows

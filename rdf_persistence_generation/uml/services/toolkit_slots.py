@@ -6,10 +6,10 @@ from typing import Final
 from linkml_runtime.linkml_model import ClassDefinition, SlotDefinition
 
 from rdf_persistence_generation.generated.rp_generation import ReportKind, UmlRule
-from rdf_persistence_generation.uml.context import Context
-from rdf_persistence_generation.uml.multiplicity import MANY
-from rdf_persistence_generation.uml.shapes import Usage
-from rdf_persistence_generation.uml.shared_slots import SharedSlots
+from rdf_persistence_generation.uml.services.context import Context
+from rdf_persistence_generation.uml.services.multiplicity import MANY
+from rdf_persistence_generation.uml.services.shapes import Usage
+from rdf_persistence_generation.uml.services.shared_slots import SharedSlots
 
 HAS_PART: Final = "has_part"  # the toolkit slot of a collection's members (dcterms:hasPart)
 MEMBER_CLASS: Final = "member_class"  # the toolkit slot a reference collection's member role fixes

@@ -7,7 +7,7 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Workflow,
     WorkflowTransition,
 )
-from rdf_persistence_generation.uml.dump import yaml_text
+from rdf_persistence_generation.uml.models.dump import yaml_text
 
 
 def test_a_workflow_is_written_in_field_order_with_comment_required_only_when_true():

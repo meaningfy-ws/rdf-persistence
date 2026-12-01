@@ -52,7 +52,7 @@ def _defined_at_module_level(tree: ast.Module) -> set[str]:
 
 
 def test_the_home_defines_every_term() -> None:
-    defined = _defined_at_module_level(_tree(UML_DIR / f"{HOME}.py"))
+    defined = _defined_at_module_level(_tree(UML_DIR / "models" / f"{HOME}.py"))
     assert defined >= EA_TERMS, f"ea_terms.py lacks {sorted(EA_TERMS - defined)}"
 
 

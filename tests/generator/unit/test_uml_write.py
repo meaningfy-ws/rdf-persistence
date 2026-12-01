@@ -18,8 +18,8 @@ from rdf_persistence_generation.generated.rp_generation import (
     ReportKind,
 )
 from rdf_persistence_generation.problems import format_problem, format_problems
-from rdf_persistence_generation.uml import write as write_module
-from rdf_persistence_generation.uml.write import write
+from rdf_persistence_generation.uml.adapters import write as write_module
+from rdf_persistence_generation.uml.adapters.write import write
 from tests.generator.uml_model import (
     BOOK,
     Converted,

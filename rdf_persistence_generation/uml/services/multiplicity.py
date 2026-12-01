@@ -6,7 +6,7 @@ from typing import Final
 from linkml_runtime.linkml_model import SlotDefinition
 
 from rdf_persistence_generation.generated.rp_generation import ReportKind, UmlAttribute
-from rdf_persistence_generation.uml.context import Context
+from rdf_persistence_generation.uml.services.context import Context
 
 MULTIPLICITY: Final = (
     "multiplicity"  # the name of the slot that carries a multiplicity's limits only

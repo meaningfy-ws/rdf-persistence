@@ -5,10 +5,15 @@ from collections.abc import Mapping
 from linkml_runtime.linkml_model import SlotDefinition
 
 from rdf_persistence_generation.generated.rp_generation import UmlElement, UmlRule
-from rdf_persistence_generation.uml.context import Context, path_of
-from rdf_persistence_generation.uml.modules import ModulePath
-from rdf_persistence_generation.uml.multiplicity import MAXIMUM, own_maximum
-from rdf_persistence_generation.uml.shapes import Usage, differing_fields, slot_of, usage_of
+from rdf_persistence_generation.uml.models.modules import ModulePath
+from rdf_persistence_generation.uml.services.context import Context, path_of
+from rdf_persistence_generation.uml.services.multiplicity import MAXIMUM, own_maximum
+from rdf_persistence_generation.uml.services.shapes import (
+    Usage,
+    differing_fields,
+    slot_of,
+    usage_of,
+)
 
 
 class SharedSlots:

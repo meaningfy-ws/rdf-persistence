@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 
 from rdf_persistence_generation.generated.rp_generation import UmlSettings
-from rdf_persistence_generation.uml.cli import load_settings, main
-from rdf_persistence_generation.uml.toolkit import load_toolkit
+from rdf_persistence_generation.uml.adapters.toolkit import load_toolkit
+from rdf_persistence_generation.uml.entrypoints.cli import load_settings, main
 from tests.generator.uml_qea import QeaBuilder
 
 from . import uml_cli_breaches as breaches
@@ -83,7 +83,7 @@ def test_a_roles_file_the_loader_refuses_exits_one_with_its_message_and_writes_n
     tmp_path, capsys, monkeypatch
 ):
     from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
-    from rdf_persistence_generation.uml import write as write_module
+    from rdf_persistence_generation.uml.adapters import write as write_module
 
     def refuse(path):
         raise InvalidRoleDefinition("entry 1: refused")
@@ -253,7 +253,7 @@ def test_help_exits_zero(capsys):
 
 
 def test_the_prefixes_file_and_the_options_become_settings(tmp_path):
-    from rdf_persistence_generation.uml.cli import build_parser
+    from rdf_persistence_generation.uml.entrypoints.cli import build_parser
 
     args = build_parser().parse_args(
         [
@@ -306,7 +306,7 @@ def test_the_metamodel_prefixes_are_the_views_namespaces():
 
 
 def test_the_defaults_are_the_documented_ones(tmp_path):
-    from rdf_persistence_generation.uml.cli import build_parser
+    from rdf_persistence_generation.uml.entrypoints.cli import build_parser
 
     args = build_parser().parse_args(
         ["m.qea", "--package", ROOT, "--prefixes", "p.yaml", "--out", "o"]

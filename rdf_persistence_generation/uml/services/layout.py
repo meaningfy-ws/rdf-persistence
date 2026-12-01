@@ -7,10 +7,10 @@ are placed once the imports are known, and their placing can add imports.
 from collections.abc import Mapping
 
 from rdf_persistence_generation.generated.rp_generation import UmlElement, UmlRule
-from rdf_persistence_generation.uml.context import Context, path_of
-from rdf_persistence_generation.uml.modules import ModulePath, module_name, reachable
-from rdf_persistence_generation.uml.shapes import Usage
-from rdf_persistence_generation.uml.shared_slots import (
+from rdf_persistence_generation.uml.models.modules import ModulePath, module_name, reachable
+from rdf_persistence_generation.uml.services.context import Context, path_of
+from rdf_persistence_generation.uml.services.shapes import Usage
+from rdf_persistence_generation.uml.services.shared_slots import (
     SharedSlots,
     choose_homes,
     share,

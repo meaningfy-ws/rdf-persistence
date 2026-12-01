@@ -162,41 +162,41 @@ source_modules =
 forbidden_modules =
     rdf_persistence_generation
 
-; The converter passes are pure (uml-converter-restructure PD-8, DEC-8): only qea reads the file, write
-; writes the files, cli parses the command line. A new module of uml/ is named here and in
-; tests/generator/unit/test_uml_passes_pure.py (PASS_MODULES), or that test fails.
+; The converter's four layers (uml-converter-followups PD-6, DEC-8): entrypoints may import services,
+; services may import adapters and models, adapters may import models. Modules still at the top level
+; of uml/ wait for their split and sit outside the layers.
+[importlinter:contract:uml-layers]
+name = the converter layers: entrypoints > services > adapters > models (PD-6)
+type = layers
+containers =
+    rdf_persistence_generation.uml
+layers =
+    entrypoints
+    services
+    adapters
+    models
+
+; The converter passes are pure (uml-converter-followups PD-6, DEC-8): only qea reads the file,
+; adapters.write writes the files, entrypoints parse the command line. The sources are the services,
+; the models and the passes still waiting for their split (aggregates, classes, conventions, convert,
+; links, workflows); a new module of uml/ is named here and in
+; tests/generator/unit/test_uml_passes_pure.py (WAITING_PASSES), or that test fails.
 [importlinter:contract:uml-passes-are-pure]
 name = the converter passes import neither the QEA reader, the writer nor the command line (DEC-8)
 type = forbidden
 source_modules =
+    rdf_persistence_generation.uml.services
+    rdf_persistence_generation.uml.models
     rdf_persistence_generation.uml.aggregates
     rdf_persistence_generation.uml.classes
-    rdf_persistence_generation.uml.connectors
-    rdf_persistence_generation.uml.context
     rdf_persistence_generation.uml.conventions
     rdf_persistence_generation.uml.convert
-    rdf_persistence_generation.uml.definitions
-    rdf_persistence_generation.uml.dump
-    rdf_persistence_generation.uml.ea_terms
-    rdf_persistence_generation.uml.layout
     rdf_persistence_generation.uml.links
-    rdf_persistence_generation.uml.mixins
-    rdf_persistence_generation.uml.modules
-    rdf_persistence_generation.uml.multiplicity
-    rdf_persistence_generation.uml.naming
-    rdf_persistence_generation.uml.packages
-    rdf_persistence_generation.uml.roles
-    rdf_persistence_generation.uml.shapes
-    rdf_persistence_generation.uml.shared_slots
-    rdf_persistence_generation.uml.slots
-    rdf_persistence_generation.uml.tags
-    rdf_persistence_generation.uml.toolkit_slots
     rdf_persistence_generation.uml.workflows
-    rdf_persistence_generation.uml.xsd_types
 forbidden_modules =
     rdf_persistence_generation.uml.qea
-    rdf_persistence_generation.uml.write
-    rdf_persistence_generation.uml.cli
+    rdf_persistence_generation.uml.adapters.write
+    rdf_persistence_generation.uml.entrypoints
 
 [importlinter:contract:collaboration-layers]
 name = the collaboration modules layer above the session: messagebus > collaboration > transitions | assignments | write_guards | referenced_removals > aggregate_activities > discussion | reference_collections | workflows | referrer_naming > access > session (PD-28, PD-32, review-floors PD-2)
