@@ -190,3 +190,81 @@ they still prove both media types, the family's answers and the books' lone clas
 ## Open Questions
 
 None; DEC-1 to DEC-14 and RISK-1 to RISK-7 decided by the owner on 2026-12-01.
+
+## Delivery decisions
+
+### D-10
+
+**Task 0.1: the anchors after `collections-of-route`** (lead, 2026-12-01, on `develop` at
+`148a6d6f0`, #642 merged). Every anchor of `inputs/code-facts.md` that stage 1 reads still holds;
+only line numbers moved. `router.py`: `REFERRERS_REFUSAL` l.105, `member_query` l.177,
+`DocumentApi.referrers` l.328-354 (its collaboration block now sits after the session block, as
+`collections` l.356-384 does; `collaboration.session` exists, used by `transitions`), `_require_stored`
+l.411. `openapi.py`: `_query` l.289, `_PAGING` l.296, `self._schema` l.560-564, `create` l.605-619,
+`referrers` l.643-652, `replace` l.676-692, `component_roots` l.737, `install_openapi` l.878.
+`session.py`: `READ_ROOT_VALUES` l.152, `_graph` l.700, `root_values` l.850, `heads` l.876.
+The new `…/collections` route reads with `page_request` and `heads` as D-3 does; the bet holds and
+no decision changes. Stage 2's anchors are re-read at its start (`make reindex`, tasks.md §2).
+
+### D-11
+
+**D-2 kept after a HIGH impact on `Session`** (lead's choice, the owner having asked for "the most
+elegant and robust", 2026-12-01). GitNexus rates `Session` HIGH (23 direct dependents, 53 in all;
+`DocumentApi.referrers` and `AggregateOpenApi.referrers` LOW). The owner asked for a re-plan; the
+options were: D-2 as planned; `root_values` once per referrer (up to `limit` queries, breaks DEC-7);
+widening `root_values` to many IRIs (edits a method four call sites use); a new reader class beside
+`Session` (new wiring through `ServiceKit` only to avoid the class). Every store read goes through
+`Session`, so D-2 is the one shape that keeps DEC-7, edits no existing method and adds no wiring;
+the rating counts the class's users, none of which an added method can break. Guard: task 1.2's
+acceptance (no other `Session` method changes) and the stage review's L2+L3 pass name `Session` as
+a focus.
+
+### D-12
+
+**No Serena for builders this stage** (lead, 2026-12-01). The session started in the main checkout,
+so Serena reads it, not the worktree (`develop/agents.adoc#serena-worktree`). Builders read with
+Read and Grep and edit with Edit, every path absolute under the stage worktree.
+
+### D-13
+
+**The referrers refusal names `with`** (lead, 2026-12-01). `REFERRERS_REFUSAL` says "only limit and
+offset are taken", which `with=label` makes untrue. It becomes "the referrers of an aggregate are
+listed by IRI and slot; only with, limit and offset are taken", as `member_query`'s text names
+`deep`.
+
+### D-14
+
+**Stage 1's pre-PR change check** (lead, 2026-12-01). GitNexus `detect_changes` against
+`origin/develop` rates the stage critical (78 symbols, 412 affected). Outside generated files and
+the spine, the changed symbols are the planned ones only: `Session.root_texts`, `READ_ROOT_TEXTS`,
+`referrer_query`, `REFERRERS_REFUSAL`, `WITH`, `WITH_LABEL`, `DocumentApi.__init__`,
+`DocumentApi.referrers`, `AggregateOpenApi.referrers`; the rating comes from the fan-in of their
+classes, the same as D-11's. No existing behaviour changes without `with=label`. T12 first ran red
+on Fuseki through a test defect (it appended to the `Graph` `to_triples` returns); the lead fixed
+the test, not the query (`lead-fixed: T12`).
+
+### D-15
+
+**Stage 1 review, under the floor** (lead, 2026-12-01; L2+L3 pass, no Critical finding, so no fix
+pass). Rejected, one line each:
+- W1 `tests/unit/api/test_referrers_route.py` T3 repeats the feature tier T11 on the same toy
+  service: under the floor; the PLAN asked for both (T3, T11). Follow-up: the full review after
+  stage 2 decides which tier keeps them.
+- W2 `docs/modules/ROOT/pages/architecture/index.adoc:232` does not list `Session.root_texts`
+  among the session's generic reads: under the floor; carried into task 2.7's docs.
+- S1 the comment's missing label is asserted as `None`, not as an absent JSON key: under the
+  floor (`model_response` dumps with `exclude_none`, T1 covers the model).
+- S2 `scenario-map.csv`: `test_an_absent_iri_is_not_a_key` maps to a scenario, not the
+  requirement: under the floor; corrected when the rows were restored after the rebase (D-16).
+- S3 `router.py` reaches through `collaboration.session` to label: under the floor; D-3 decided
+  the shape.
+
+### D-16
+
+**Rebase onto `framing-and-context-fixes`** (lead, 2026-12-01, #660 merged first as the owner
+ordered). Two generated manifests conflicted; per P-0003 and D-9 the rebase took `develop`'s side
+(`git rebase -X ours`), then `make generate`, `make refresh-snapshot`, `make refresh-surface` and
+`make refresh-served-golden` regenerated them. That option also dropped the stage's scenario-map
+block (both changes appended at the file's end); the lead restored the rows, with S2 of D-15
+corrected. Every other stage 1 change was checked present after the rebase. A second rebase
+onto #665 (docs and `CHANGELOG.md` only, no manifest input) applied cleanly; CI re-ran the gates.

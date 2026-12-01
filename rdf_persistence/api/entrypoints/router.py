@@ -82,6 +82,7 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
+    ListRequest,
     Page,
     PlannedWrite,
     WriteMethod,
@@ -93,7 +94,12 @@ from rdf_persistence.persistence.services.listing import (
     total_of,
 )
 from rdf_persistence.persistence.services.session import Session, Stored
-from rdf_persistence.schema.services.schema_structure import is_service_written, stored_file_class
+from rdf_persistence.schema.services.schema_structure import (
+    LABEL,
+    is_service_written,
+    stored_file_class,
+)
+from rdf_persistence.schema.services.vocabulary import predicate
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
 log = logging.getLogger(__name__)
@@ -102,9 +108,9 @@ CONTEXT_ROUTE = "context"
 TRANSACTIONS_ROUTE = "rp-transactions"
 CASCADE = "cascade"
 CASCADE_MEMBERS = "members"
-REFERRERS_REFUSAL = (
-    "the referrers of an aggregate are listed by IRI and slot; only limit and offset are taken"
-)
+REFERRERS_REFUSAL = "the referrers of an aggregate are listed by IRI and slot; only with, limit and offset are taken"
+WITH = "with"  # the query parameter that adds to a listed item what it names
+WITH_LABEL = "label"
 TRANSITIONS_REFUSAL = (
     "the moves of an aggregate are listed oldest first; only limit and offset are taken"
 )
@@ -195,6 +201,24 @@ def member_query(params: Iterable[tuple[str, str]]) -> tuple[bool, int, int]:
     return deep == ["true"], request.limit, request.offset
 
 
+def referrer_query(params: Iterable[tuple[str, str]]) -> tuple[bool, ListRequest]:
+    """``(labelled, paging)`` of the query string of an aggregate's referrers (D-3).
+
+    ``labelled`` is ``True`` for ``with=label`` given once, ``False`` when ``with`` is absent;
+    paging is the listings' own. A filter, ``absent`` or ``sort`` is refused.
+
+    Raises:
+        BadQuery: ``with`` is not ``label`` or is given twice, paging is out of range, or the query
+            holds a filter, ``absent`` or ``sort``.
+    """
+    pairs = list(params)
+    asked = [value for name, value in pairs if name == WITH]
+    if asked not in ([], [WITH_LABEL]):
+        raise BadQuery("with is label, given once")
+    request = page_request(((n, v) for n, v in pairs if n != WITH), REFERRERS_REFUSAL)
+    return bool(asked), request
+
+
 def cascade_of(params: Iterable[tuple[str, str]]) -> bool:
     """Whether the query string of a delete asks for the members to go too (PD-7).
 
@@ -230,6 +254,7 @@ class DocumentApi:
         self._kit = kit
         self._cls = cls
         self._cascades = cascades
+        self._label = predicate(LABEL)  # skos:prefLabel, what ``with=label`` reads
 
     def _response(
         self,
@@ -332,20 +357,30 @@ class DocumentApi:
 
         The referrers, their order and ``hidden_count`` are ``Collaboration.referrers``'s own (DEC-5);
         ``total`` counts those listed, and both are taken before the page is cut. The answer is JSON.
+        With ``with=label``, each item of the page that states a label carries it, read in one
+        query for the page's items only (D-3).
 
         Raises:
-            BadQuery: The query string is not ``limit`` and ``offset`` in range.
+            BadQuery: The query string is not ``with=label``, ``limit`` and ``offset`` in range.
             NotFound: No aggregate of the route's class is stored at the IRI.
         """
-        paging = page_request(request.query_params.multi_items(), REFERRERS_REFUSAL)
+        labelled, paging = referrer_query(request.query_params.multi_items())
         tenant, iri = checked.caller_access.tenant, checked.checked_target
         async with self._kit.session(tenant, caller.principal) as session:
             await self._require_stored(session, iri)
         async with self._kit.collaboration(checked) as collaboration:
             listed = await collaboration.referrers(iri)
-        items = listed.referrers or []
+            items = listed.referrers or []
+            shown = items[paging.offset : paging.offset + paging.limit]
+            if labelled:
+                labels = await collaboration.session.root_texts(
+                    sorted({r.referrer for r in shown}), self._label
+                )
+                shown = [
+                    r.model_copy(update={"referrer_label": labels.get(r.referrer)}) for r in shown
+                ]
         page = ReferrerPage(
-            referrers=items[paging.offset : paging.offset + paging.limit],
+            referrers=shown,
             total=len(items),
             limit=paging.limit,
             offset=paging.offset,

@@ -379,6 +379,8 @@ export interface Referrer {
   referrer_rp_path?: string;
   /** The id of the referrer in its path, set together with ``referrer_rp_path`` and absent when that is. */
   referrer_id?: string;
+  /** The label the referrer's root states, when asked. */
+  referrer_label?: string;
 }
 
 /** The aggregates that point at one resource and that the caller may read, and the number of referrers left out because the caller may not read them. */

@@ -12,36 +12,36 @@ lib:HeldKeyProblem a sh:NodeShape ;
 	rdfs:comment "A problem detail that names the aggregate holding a key the request asked for." ;
 	rdfs:label "Held key problem" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n304 ;
-	sh:property _:c14n138 , _:c14n157 , _:c14n211 , _:c14n245 , _:c14n255 , _:c14n346 ;
+	sh:ignoredProperties _:c14n305 ;
+	sh:property _:c14n138 , _:c14n157 , _:c14n211 , _:c14n245 , _:c14n255 , _:c14n347 ;
 	sh:targetClass lib:HeldKeyProblem .
 lib:LoanCheck a sh:NodeShape ;
 	rdfs:comment "The outcome of checking a loan, its status and what was found." ;
 	rdfs:label "Loan check" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n172 ;
-	sh:property _:c14n381 , _:c14n55 ;
+	sh:property _:c14n382 , _:c14n55 ;
 	sh:targetClass lib:LoanCheck .
 lib:LoanChecksResponse a sh:NodeShape ;
 	rdfs:comment "The answer of a loan check, the outcomes of every check run." ;
 	rdfs:label "Loan checks response" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n272 ;
-	sh:property _:c14n23 , _:c14n284 ;
+	sh:ignoredProperties _:c14n273 ;
+	sh:property _:c14n23 , _:c14n285 ;
 	sh:targetClass lib:LoanChecksResponse .
 lib:LoanFinding a sh:NodeShape ;
 	rdfs:comment "One thing a check found about a loan." ;
 	rdfs:label "Loan finding" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n209 ;
-	sh:property _:c14n1 , _:c14n369 ;
+	sh:property _:c14n1 , _:c14n370 ;
 	sh:targetClass lib:LoanFinding .
 <https://meaningfy.ws/ns/rdf-persistence#AccountSummary> a sh:NodeShape ;
 	rdfs:comment "What the identity port reports about one account of the identity provider: its id, its login name, its email (a service account has none), whether it may sign in, and its global roles." ;
 	rdfs:label "Account summary" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n74 ;
-	sh:property _:c14n218 , _:c14n26 , _:c14n27 , _:c14n314 , _:c14n60 ;
+	sh:property _:c14n218 , _:c14n26 , _:c14n27 , _:c14n315 , _:c14n60 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#AccountSummary> .
 <https://meaningfy.ws/ns/rdf-persistence#Activity> a sh:NodeShape ;
 	rdfs:comment "Something that happened and generated or changed entities, carried out by principals." ;
@@ -49,7 +49,7 @@ lib:LoanFinding a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n94 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n128 , _:c14n142 , _:c14n312 , _:c14n42 , _:c14n8 ;
+	sh:property _:c14n128 , _:c14n142 , _:c14n313 , _:c14n42 , _:c14n8 ;
 	sh:targetClass prov:Activity .
 <https://meaningfy.ws/ns/rdf-persistence#Add> a sh:NodeShape ;
 	rdfs:comment "An activity that added an aggregate." ;
@@ -57,33 +57,33 @@ lib:LoanFinding a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n216 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n173 , _:c14n256 , _:c14n271 , _:c14n282 , _:c14n298 ;
+	sh:property _:c14n173 , _:c14n256 , _:c14n272 , _:c14n283 , _:c14n299 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Add> .
 <https://meaningfy.ws/ns/rdf-persistence#AggregateHead> a sh:NodeShape ;
 	rdfs:comment "The IRI, the types and the version token of one stored aggregate, without its content." ;
 	rdfs:label "Aggregate head" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n101 ;
-	sh:property _:c14n293 , _:c14n359 , _:c14n75 ;
+	sh:property _:c14n294 , _:c14n360 , _:c14n75 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#AggregateHead> .
 <https://meaningfy.ws/ns/rdf-persistence#AggregateKey> a sh:NodeShape ;
 	rdfs:comment "A key across aggregates, as the runtime reads it from the schema: no two aggregate roots of one class in a tenant's database hold the same values for its predicates." ;
 	rdfs:label "Aggregate key" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n46 ;
-	sh:property _:c14n106 , _:c14n119 , _:c14n319 , _:c14n378 ;
+	sh:property _:c14n106 , _:c14n119 , _:c14n320 , _:c14n379 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#AggregateKey> .
 <https://meaningfy.ws/ns/rdf-persistence#AggregateRoot> a sh:NodeShape ;
 	rdfs:comment "A mixin for classes whose instances are aggregate roots. Each instance is one named graph, whose IRI is derived from the root's IRI; it is versioned, loaded and saved as a whole." ;
 	rdfs:label "Aggregate root" ;
 	sh:closed false ;
-	sh:ignoredProperties _:c14n277 ;
+	sh:ignoredProperties _:c14n278 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#AggregateRoot> .
 <https://meaningfy.ws/ns/rdf-persistence#Any> a sh:NodeShape ;
 	rdfs:comment "Any value; the slots that range over it hold data the toolkit does not model." ;
 	rdfs:label "Any" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n363 ;
+	sh:ignoredProperties _:c14n364 ;
 	sh:targetClass linkml:Any .
 <https://meaningfy.ws/ns/rdf-persistence#Assignment> a sh:NodeShape ;
 	rdfs:comment "One change of the assignees of an aggregate, as an activity: which aggregate it used, which principals it added and which it removed, when and by whom. The toolkit stores it as the activity of the commit that changes the assignees, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them." ;
@@ -91,21 +91,21 @@ lib:LoanFinding a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n121 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n147 , _:c14n170 , _:c14n221 , _:c14n238 , _:c14n249 , _:c14n299 , _:c14n301 , _:c14n309 , _:c14n6 , _:c14n9 ;
+	sh:property _:c14n147 , _:c14n170 , _:c14n221 , _:c14n238 , _:c14n249 , _:c14n300 , _:c14n302 , _:c14n310 , _:c14n6 , _:c14n9 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Assignment> .
 <https://meaningfy.ws/ns/rdf-persistence#Authorised> a sh:NodeShape ;
 	rdfs:comment "What a route's access check settled: the caller's principal, its access to the tenant, and the IRI of the tenant or aggregate it was checked on, which the route then acts on, and the global roles the token granted the caller." ;
 	rdfs:label "Authorised" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n131 ;
-	sh:property _:c14n151 , _:c14n267 , _:c14n294 , _:c14n96 ;
+	sh:property _:c14n151 , _:c14n268 , _:c14n295 , _:c14n96 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Authorised> .
 <https://meaningfy.ws/ns/rdf-persistence#CallerAccess> a sh:NodeShape ;
 	rdfs:comment "What the access check needs to know about one caller in one tenant: the tenant's state, and the grants and prohibitions of the access record that name the caller." ;
 	rdfs:label "Caller access" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n28 ;
-	sh:property _:c14n148 , _:c14n20 , _:c14n259 , _:c14n295 ;
+	sh:property _:c14n148 , _:c14n20 , _:c14n259 , _:c14n296 ;
 	sh:sparql _:c14n16 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#CallerAccess> .
 <https://meaningfy.ws/ns/rdf-persistence#CollectionPage> a sh:NodeShape ;
@@ -113,14 +113,14 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:label "Collection page" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n140 ;
-	sh:property _:c14n154 , _:c14n276 , _:c14n315 , _:c14n333 , _:c14n365 ;
+	sh:property _:c14n154 , _:c14n277 , _:c14n316 , _:c14n334 , _:c14n366 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#CollectionPage> .
 <https://meaningfy.ws/ns/rdf-persistence#CollectionRef> a sh:NodeShape ;
 	rdfs:comment "One collection that holds an aggregate: its IRI, its schema class, the address it is served at, and whether it holds the aggregate only by its rule." ;
 	rdfs:label "Collection reference" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n161 ;
-	sh:property _:c14n108 , _:c14n200 , _:c14n229 , _:c14n266 , _:c14n89 ;
+	sh:property _:c14n108 , _:c14n200 , _:c14n229 , _:c14n267 , _:c14n89 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#CollectionRef> .
 <https://meaningfy.ws/ns/rdf-persistence#Comment> a sh:NodeShape ;
 	rdfs:comment "A remark on an aggregate, or a reply to another remark. Each comment is an aggregate root of its own, whose target is always the aggregate it is about; a reply also names the comment it answers. The toolkit writes and reads it, since its audience limits who may see it. The session writes its author and time as the tracking of its graph." ;
@@ -128,7 +128,7 @@ lib:LoanFinding a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n64 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n112 , _:c14n156 , _:c14n179 , _:c14n197 , _:c14n202 , _:c14n224 , _:c14n225 , _:c14n235 , _:c14n261 , _:c14n34 , _:c14n349 , _:c14n36 ;
+	sh:property _:c14n112 , _:c14n156 , _:c14n179 , _:c14n197 , _:c14n202 , _:c14n224 , _:c14n225 , _:c14n235 , _:c14n261 , _:c14n34 , _:c14n350 , _:c14n36 ;
 	sh:targetClass <http://www.w3.org/ns/oa#Annotation> .
 <https://meaningfy.ws/ns/rdf-persistence#CommitMarker> a sh:NodeShape ;
 	rdfs:comment "The registry marker of one transaction's commit: a fresh IRI per transaction, written first in the single request, so the writes that follow apply only if it was written." ;
@@ -142,8 +142,8 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:comment "A filter of a listing resolved against the slots of the listed type: the aggregate has this statement, or a statement whose text contains the value. The value is an IRI when it is a reference, else a literal of the datatype." ;
 	rdfs:label "Condition" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n337 ;
-	sh:property _:c14n13 , _:c14n160 , _:c14n252 , _:c14n280 , _:c14n341 , _:c14n358 , _:c14n90 ;
+	sh:ignoredProperties _:c14n338 ;
+	sh:property _:c14n13 , _:c14n160 , _:c14n252 , _:c14n281 , _:c14n342 , _:c14n359 , _:c14n90 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Condition> .
 <https://meaningfy.ws/ns/rdf-persistence#Contains> a sh:NodeShape ;
 	rdfs:comment "A value of `Session.find` that asks for a case-insensitive substring of a string slot rather than its value." ;
@@ -157,7 +157,7 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:label "Dependence link" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n188 ;
-	sh:property _:c14n286 , _:c14n292 , _:c14n57 ;
+	sh:property _:c14n287 , _:c14n293 , _:c14n57 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#DependenceLink> .
 <https://meaningfy.ws/ns/rdf-persistence#Described> a sh:NodeShape ;
 	rdfs:comment "A mixin giving an object an IRI, a label and a description. The application writes them." ;
@@ -172,29 +172,29 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:label "Filter" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n52 ;
-	sh:property _:c14n181 , _:c14n258 , _:c14n296 , _:c14n53 ;
+	sh:property _:c14n181 , _:c14n258 , _:c14n297 , _:c14n53 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Filter> .
 <https://meaningfy.ws/ns/rdf-persistence#Generation> a sh:NodeShape ;
 	rdfs:comment "The generation of one version of an entity by an activity." ;
 	rdfs:label "Generation" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n388 ;
-	sh:property _:c14n126 , _:c14n178 , _:c14n191 , _:c14n335 , _:c14n379 ;
+	sh:ignoredProperties _:c14n389 ;
+	sh:property _:c14n126 , _:c14n178 , _:c14n191 , _:c14n336 , _:c14n380 ;
 	sh:targetClass prov:Generation .
 <https://meaningfy.ws/ns/rdf-persistence#Grant> a sh:NodeShape ;
 	rdfs:comment "A permission given to a principal on a tenant or on one aggregate, either by role or as a direct action; exactly one of role and action is given." ;
 	rdfs:label "Grant" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n217 ;
-	sh:property _:c14n220 , _:c14n222 , _:c14n318 , _:c14n59 ;
+	sh:property _:c14n220 , _:c14n222 , _:c14n319 , _:c14n59 ;
 	sh:targetClass odrl:Permission ;
 	sh:xone _:c14n83 .
 <https://meaningfy.ws/ns/rdf-persistence#GrantSet> a sh:NodeShape ;
 	rdfs:comment "The body that replaces the grants and prohibitions of a tenant; two grants with the same assignee, target and role or action are refused." ;
 	rdfs:label "Grant set" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n336 ;
-	sh:property _:c14n11 , _:c14n323 ;
+	sh:ignoredProperties _:c14n337 ;
+	sh:property _:c14n11 , _:c14n324 ;
 	sh:sparql _:c14n14 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#GrantSet> .
 <https://meaningfy.ws/ns/rdf-persistence#InUseProblem> a sh:NodeShape ;
@@ -202,7 +202,7 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:label "In-use problem" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n162 ;
-	sh:property _:c14n163 , _:c14n19 , _:c14n215 , _:c14n250 , _:c14n275 , _:c14n334 , _:c14n370 , _:c14n73 ;
+	sh:property _:c14n163 , _:c14n19 , _:c14n215 , _:c14n250 , _:c14n276 , _:c14n335 , _:c14n371 , _:c14n73 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#InUseProblem> .
 <https://meaningfy.ws/ns/rdf-persistence#Invalidation> a sh:NodeShape ;
 	rdfs:comment "The invalidation of one version of an entity by an activity." ;
@@ -222,28 +222,28 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:comment "The body that replaces the label of a tenant." ;
 	rdfs:label "Label update" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n362 ;
-	sh:property _:c14n354 ;
+	sh:ignoredProperties _:c14n363 ;
+	sh:property _:c14n355 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#LabelUpdate> .
 <https://meaningfy.ws/ns/rdf-persistence#ListPlan> a sh:NodeShape ;
 	rdfs:comment "A listing resolved against the slots of the listed type: the class, the typed conditions, the predicate to order by (none orders by IRI), the page, and the graphs of the aggregates the caller may not read." ;
 	rdfs:label "List plan" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n262 ;
-	sh:property _:c14n236 , _:c14n273 , _:c14n278 , _:c14n300 , _:c14n327 , _:c14n356 , _:c14n377 , _:c14n58 ;
+	sh:property _:c14n236 , _:c14n274 , _:c14n279 , _:c14n301 , _:c14n328 , _:c14n357 , _:c14n378 , _:c14n58 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#ListPlan> .
 <https://meaningfy.ws/ns/rdf-persistence#ListRequest> a sh:NodeShape ;
 	rdfs:comment "The query of a listing, as the caller sent it: the filters, the position and size of the page and the key to sort by." ;
 	rdfs:label "List request" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n251 ;
-	sh:property _:c14n159 , _:c14n210 , _:c14n380 , _:c14n93 ;
+	sh:property _:c14n159 , _:c14n210 , _:c14n381 , _:c14n93 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#ListRequest> .
 <https://meaningfy.ws/ns/rdf-persistence#MemberList> a sh:NodeShape ;
 	rdfs:comment "The members of a collection that the caller may read, and the number of members left out because the caller may not read them." ;
 	rdfs:label "Member list" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n325 ;
+	sh:ignoredProperties _:c14n326 ;
 	sh:property _:c14n143 , _:c14n201 , _:c14n32 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#MemberList> .
 <https://meaningfy.ws/ns/rdf-persistence#MemberPage> a sh:NodeShape ;
@@ -251,14 +251,14 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:label "Member page" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n104 ;
-	sh:property _:c14n134 , _:c14n228 , _:c14n239 , _:c14n316 , _:c14n40 ;
+	sh:property _:c14n134 , _:c14n228 , _:c14n239 , _:c14n317 , _:c14n40 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#MemberPage> .
 <https://meaningfy.ws/ns/rdf-persistence#Page> a sh:NodeShape ;
 	rdfs:comment "One page of a listing, with the position of the page in the whole listing." ;
 	rdfs:label "Page" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n186 ;
-	sh:property _:c14n174 , _:c14n260 , _:c14n360 , _:c14n66 ;
+	sh:property _:c14n174 , _:c14n260 , _:c14n361 , _:c14n66 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Page> .
 <https://meaningfy.ws/ns/rdf-persistence#PendingLoad> a sh:NodeShape ;
 	rdfs:comment "The registry marker of a load not yet committed: one triple saying when the graph was put. It names no registry entry, so deleting it never deletes an entry." ;
@@ -272,14 +272,14 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:comment "One write of a transaction the service applies: a create, a replace or a delete of one aggregate, with the version it replaces and the body it writes." ;
 	rdfs:label "Planned write" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n311 ;
-	sh:property _:c14n192 , _:c14n265 , _:c14n297 , _:c14n313 , _:c14n39 , _:c14n47 ;
+	sh:ignoredProperties _:c14n312 ;
+	sh:property _:c14n192 , _:c14n265 , _:c14n298 , _:c14n314 , _:c14n39 , _:c14n47 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#PlannedWrite> .
 <https://meaningfy.ws/ns/rdf-persistence#Policy> a sh:NodeShape ;
 	rdfs:comment "A set of permissions and prohibitions." ;
 	rdfs:label "Policy" ;
 	sh:closed false ;
-	sh:ignoredProperties _:c14n288 ;
+	sh:ignoredProperties _:c14n289 ;
 	sh:targetClass odrl:Set .
 <https://meaningfy.ws/ns/rdf-persistence#PostComment> a sh:NodeShape ;
 	rdfs:comment "The activity of posting a comment on an aggregate: the aggregate it used, and a generation of the comment. The text, the audience and the references belong to the command only; the comment holds them, and the stored record has none of them." ;
@@ -287,7 +287,7 @@ lib:LoanFinding a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n165 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n113 , _:c14n141 , _:c14n15 , _:c14n187 , _:c14n285 , _:c14n329 , _:c14n342 , _:c14n355 , _:c14n386 ;
+	sh:property _:c14n113 , _:c14n141 , _:c14n15 , _:c14n187 , _:c14n286 , _:c14n330 , _:c14n343 , _:c14n356 , _:c14n387 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#PostComment> .
 <https://meaningfy.ws/ns/rdf-persistence#PostReply> a sh:NodeShape ;
 	rdfs:comment "The activity of posting a reply to a comment: a post of a comment that also names the comment it answers." ;
@@ -295,27 +295,27 @@ lib:LoanFinding a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n25 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n133 , _:c14n135 , _:c14n152 , _:c14n194 , _:c14n208 , _:c14n291 , _:c14n343 , _:c14n5 , _:c14n50 , _:c14n61 ;
+	sh:property _:c14n133 , _:c14n135 , _:c14n152 , _:c14n194 , _:c14n208 , _:c14n292 , _:c14n344 , _:c14n5 , _:c14n50 , _:c14n61 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#PostReply> .
 <https://meaningfy.ws/ns/rdf-persistence#Principal> a sh:NodeShape ;
 	rdfs:comment "A reference to a user account in the identity provider, by IRI only." ;
 	rdfs:label "Principal" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n385 ;
+	sh:ignoredProperties _:c14n386 ;
 	sh:nodeKind sh:IRI ;
 	sh:targetClass prov:Agent .
 <https://meaningfy.ws/ns/rdf-persistence#Problem> a sh:NodeShape ;
 	rdfs:comment "An RFC 9457 problem detail, the body of every error answer of the service." ;
 	rdfs:label "Problem" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n364 ;
-	sh:property _:c14n149 , _:c14n180 , _:c14n198 , _:c14n375 , _:c14n54 ;
+	sh:ignoredProperties _:c14n365 ;
+	sh:property _:c14n149 , _:c14n180 , _:c14n198 , _:c14n376 , _:c14n54 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Problem> .
 <https://meaningfy.ws/ns/rdf-persistence#ProblemKind> a sh:NodeShape ;
 	rdfs:comment "A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with." ;
 	rdfs:label "Problem kind" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n374 ;
+	sh:ignoredProperties _:c14n375 ;
 	sh:property _:c14n264 , _:c14n3 , _:c14n92 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#ProblemKind> .
 <https://meaningfy.ws/ns/rdf-persistence#Prohibition> a sh:NodeShape ;
@@ -323,7 +323,7 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:label "Prohibition" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n214 ;
-	sh:property _:c14n243 , _:c14n383 , _:c14n43 ;
+	sh:property _:c14n243 , _:c14n384 , _:c14n43 ;
 	sh:targetClass odrl:Prohibition .
 <https://meaningfy.ws/ns/rdf-persistence#Provenanced> a sh:NodeShape ;
 	rdfs:comment "A mixin for entities whose derivation, generating activity and attribution are recorded." ;
@@ -337,36 +337,36 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:label "Referrer" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n67 ;
-	sh:property _:c14n281 , _:c14n326 , _:c14n340 , _:c14n384 , _:c14n88 ;
+	sh:property _:c14n266 , _:c14n282 , _:c14n327 , _:c14n341 , _:c14n385 , _:c14n88 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Referrer> .
 <https://meaningfy.ws/ns/rdf-persistence#ReferrerList> a sh:NodeShape ;
 	rdfs:comment "The aggregates that point at one resource and that the caller may read, and the number of referrers left out because the caller may not read them." ;
 	rdfs:label "Referrer list" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n390 ;
-	sh:property _:c14n146 , _:c14n345 ;
+	sh:ignoredProperties _:c14n391 ;
+	sh:property _:c14n146 , _:c14n346 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#ReferrerList> .
 <https://meaningfy.ws/ns/rdf-persistence#ReferrerPage> a sh:NodeShape ;
 	rdfs:comment "One page of the aggregates that refer to one aggregate and that the caller may read, and the number of referrer aggregates left out because the caller may not read them." ;
 	rdfs:label "Referrer page" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n332 ;
-	sh:property _:c14n205 , _:c14n246 , _:c14n290 , _:c14n33 , _:c14n69 ;
+	sh:ignoredProperties _:c14n333 ;
+	sh:property _:c14n205 , _:c14n246 , _:c14n291 , _:c14n33 , _:c14n69 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#ReferrerPage> .
 <https://meaningfy.ws/ns/rdf-persistence#RegistryEntry> a sh:NodeShape ;
 	rdfs:comment "An entry of a tenant's registry graph, naming a graph that belongs to an aggregate. It is written by the session, never by the application." ;
 	rdfs:label "Registry entry" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n87 ;
-	sh:property _:c14n110 , _:c14n366 , _:c14n49 ;
+	sh:property _:c14n110 , _:c14n367 , _:c14n49 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#RegistryEntry> .
 <https://meaningfy.ws/ns/rdf-persistence#Remove> a sh:NodeShape ;
 	rdfs:comment "An activity that removed an aggregate." ;
 	rdfs:label "Remove" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n331 ;
+	sh:ignoredProperties _:c14n332 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n230 , _:c14n287 , _:c14n357 , _:c14n38 , _:c14n44 ;
+	sh:property _:c14n230 , _:c14n288 , _:c14n358 , _:c14n38 , _:c14n44 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Remove> .
 <https://meaningfy.ws/ns/rdf-persistence#Replace> a sh:NodeShape ;
 	rdfs:comment "An activity that replaced an aggregate with a new version." ;
@@ -374,14 +374,14 @@ lib:LoanFinding a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n37 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n125 , _:c14n213 , _:c14n268 , _:c14n324 , _:c14n7 ;
+	sh:property _:c14n125 , _:c14n213 , _:c14n269 , _:c14n325 , _:c14n7 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Replace> .
 <https://meaningfy.ws/ns/rdf-persistence#RoleDefinition> a sh:NodeShape ;
 	rdfs:comment "What a role may do and where it applies. An application supplies its role definitions as data; they are not stored." ;
 	rdfs:label "Role definition" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n241 ;
-	sh:property _:c14n103 , _:c14n127 , _:c14n289 ;
+	sh:property _:c14n103 , _:c14n127 , _:c14n290 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#RoleDefinition> .
 <https://meaningfy.ws/ns/rdf-persistence#Rule> a sh:NodeShape ;
 	rdfs:comment "An ODRL rule that gives an assignee a ruling on an action over a target." ;
@@ -394,9 +394,9 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:comment "The access record of a tenant: its label, state and database name, with the grants and prohibitions that say who may do what in it." ;
 	rdfs:label "Tenant access" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n283 ;
+	sh:ignoredProperties _:c14n284 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n183 , _:c14n226 , _:c14n244 , _:c14n263 , _:c14n328 , _:c14n389 , _:c14n84 ;
+	sh:property _:c14n183 , _:c14n226 , _:c14n244 , _:c14n263 , _:c14n329 , _:c14n390 , _:c14n84 ;
 	sh:sparql _:c14n30 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#TenantAccess> .
 <https://meaningfy.ws/ns/rdf-persistence#TenantCreate> a sh:NodeShape ;
@@ -404,7 +404,7 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:label "Tenant create" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n219 ;
-	sh:property _:c14n212 , _:c14n338 ;
+	sh:property _:c14n212 , _:c14n339 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#TenantCreate> .
 <https://meaningfy.ws/ns/rdf-persistence#TenantLabelled> a sh:NodeShape ;
 	rdfs:comment "A mixin for what carries a tenant's label, one line of 1 to 200 characters that neither starts nor ends in a space; the access record and the service's request bodies share it, so the label is checked the same everywhere." ;
@@ -417,15 +417,15 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:comment "The outcome of a sweep of one live tenant: the loaded graphs and bucket objects found orphaned past the grace period, and whether each list was removed." ;
 	rdfs:label "Tenant sweep report" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n269 ;
-	sh:property _:c14n132 , _:c14n175 , _:c14n176 , _:c14n232 , _:c14n330 , _:c14n376 , _:c14n62 ;
+	sh:ignoredProperties _:c14n270 ;
+	sh:property _:c14n132 , _:c14n175 , _:c14n176 , _:c14n232 , _:c14n331 , _:c14n377 , _:c14n62 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#TenantSweepReport> .
 <https://meaningfy.ws/ns/rdf-persistence#Tracked> a sh:NodeShape ;
 	rdfs:comment "A mixin for the tracking statements of a commit. The session writes them about the aggregate's graph IRI, never about the root entity." ;
 	rdfs:label "Tracked" ;
 	sh:closed false ;
 	sh:ignoredProperties _:c14n70 ;
-	sh:property _:c14n109 , _:c14n240 , _:c14n302 , _:c14n303 ;
+	sh:property _:c14n109 , _:c14n240 , _:c14n303 , _:c14n304 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Tracked> .
 <https://meaningfy.ws/ns/rdf-persistence#Transition> a sh:NodeShape ;
 	rdfs:comment "One transition of an aggregate, as an activity: which aggregate it used, from which state to which, when, by whom and with which comment. The toolkit stores it as the activity of the commit that moves the aggregate, in the provenance graph, and keeps it when the aggregate is deleted. The payload slots belong to the command only: the stored record has none of them." ;
@@ -433,21 +433,21 @@ lib:LoanFinding a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n35 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n102 , _:c14n118 , _:c14n12 , _:c14n150 , _:c14n17 , _:c14n310 , _:c14n317 , _:c14n321 , _:c14n339 , _:c14n368 , _:c14n373 , _:c14n68 , _:c14n76 ;
+	sh:property _:c14n102 , _:c14n118 , _:c14n12 , _:c14n150 , _:c14n17 , _:c14n311 , _:c14n318 , _:c14n322 , _:c14n340 , _:c14n369 , _:c14n374 , _:c14n68 , _:c14n76 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Transition> .
 <https://meaningfy.ws/ns/rdf-persistence#TransitionPage> a sh:NodeShape ;
 	rdfs:comment "One page of the recorded moves of an aggregate, oldest first." ;
 	rdfs:label "Transition page" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n130 ;
-	sh:property _:c14n120 , _:c14n242 , _:c14n279 , _:c14n91 ;
+	sh:property _:c14n120 , _:c14n242 , _:c14n280 , _:c14n91 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#TransitionPage> .
 <https://meaningfy.ws/ns/rdf-persistence#TransitionRequest> a sh:NodeShape ;
 	rdfs:comment "The body of a move of an aggregate along its workflow." ;
 	rdfs:label "Transition request" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n195 ;
-	sh:property _:c14n233 , _:c14n308 ;
+	sh:property _:c14n233 , _:c14n309 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#TransitionRequest> .
 <https://meaningfy.ws/ns/rdf-persistence#UnderWorkflow> a sh:NodeShape ;
 	rdfs:comment "A mixin for an aggregate root that follows a workflow, which its class names with the workflow annotation. It gives the root its current state, which only a transition changes, and, under an assignable workflow, its assignees, which only an assignment or a clearing transition changes." ;
@@ -461,50 +461,50 @@ lib:LoanFinding a sh:NodeShape ;
 	rdfs:label "Verified caller" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n144 ;
-	sh:property _:c14n320 , _:c14n387 ;
+	sh:property _:c14n321 , _:c14n388 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#VerifiedCaller> .
 <https://meaningfy.ws/ns/rdf-persistence#Workflow> a sh:NodeShape ;
 	rdfs:comment "The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states. Its identifier is the IRI of the scheme whose concepts are the states, and it must stay stable once aggregates have states." ;
 	rdfs:label "Workflow" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n307 ;
+	sh:ignoredProperties _:c14n308 ;
 	sh:nodeKind sh:IRI ;
-	sh:property _:c14n270 , _:c14n367 , _:c14n4 , _:c14n56 , _:c14n72 ;
+	sh:property _:c14n271 , _:c14n368 , _:c14n4 , _:c14n56 , _:c14n72 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#Workflow> .
 <https://meaningfy.ws/ns/rdf-persistence#WorkflowTransition> a sh:NodeShape ;
 	rdfs:comment "One transition of a workflow, from one state to another, with the roles that may make it. The states are named, not given as IRIs." ;
 	rdfs:label "Workflow transition" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n372 ;
-	sh:property _:c14n167 , _:c14n254 , _:c14n350 , _:c14n352 , _:c14n371 ;
+	sh:ignoredProperties _:c14n373 ;
+	sh:property _:c14n167 , _:c14n254 , _:c14n351 , _:c14n353 , _:c14n372 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#WorkflowTransition> .
 <https://meaningfy.ws/ns/rdf-persistence#WriteBatch> a sh:NodeShape ;
 	rdfs:comment "The writes a client asks the service to apply in one transaction, all or none." ;
 	rdfs:label "Write batch" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n145 ;
-	sh:property _:c14n305 ;
+	sh:property _:c14n306 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#WriteBatch> .
 <https://meaningfy.ws/ns/rdf-persistence#WriteBatchResult> a sh:NodeShape ;
 	rdfs:comment "The result of each write of a transaction, in the order the client sent them." ;
 	rdfs:label "Write batch result" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n382 ;
+	sh:ignoredProperties _:c14n383 ;
 	sh:property _:c14n65 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#WriteBatchResult> .
 <https://meaningfy.ws/ns/rdf-persistence#WriteOperation> a sh:NodeShape ;
 	rdfs:comment "One write of a transaction a client asks for: the method, the path of the aggregate's class, the id of the aggregate it replaces or deletes, the version it expects and the body it writes." ;
 	rdfs:label "Write operation" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n351 ;
-	sh:property _:c14n111 , _:c14n139 , _:c14n206 , _:c14n231 , _:c14n344 , _:c14n348 ;
+	sh:ignoredProperties _:c14n352 ;
+	sh:property _:c14n111 , _:c14n139 , _:c14n206 , _:c14n231 , _:c14n345 , _:c14n349 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#WriteOperation> .
 <https://meaningfy.ws/ns/rdf-persistence#WriteResult> a sh:NodeShape ;
 	rdfs:comment "What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete." ;
 	rdfs:label "Write result" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n122 ;
-	sh:property _:c14n184 , _:c14n247 , _:c14n353 , _:c14n78 , _:c14n79 ;
+	sh:property _:c14n184 , _:c14n247 , _:c14n354 , _:c14n78 , _:c14n79 ;
 	sh:targetClass <https://meaningfy.ws/ns/rdf-persistence#WriteResult> .
 _:c14n0 rdf:first <https://meaningfy.ws/ns/rdf-persistence#storeName> ;
 	rdf:rest rdf:nil .
@@ -518,9 +518,9 @@ _:c14n1 sh:datatype xsd:string ;
 _:c14n10 rdf:first <https://meaningfy.ws/ns/rdf-persistence#SystemLevel> ;
 	rdf:rest _:c14n155 .
 _:c14n100 rdf:first dcterms:references ;
-	rdf:rest _:c14n797 .
+	rdf:rest _:c14n799 .
 _:c14n101 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n612 .
+	rdf:rest _:c14n613 .
 _:c14n102 sh:datatype xsd:dateTime ;
 	sh:description "The time the activity ended." ;
 	sh:maxCount 1 ;
@@ -529,13 +529,13 @@ _:c14n102 sh:datatype xsd:dateTime ;
 	sh:order 11 ;
 	sh:path prov:endedAtTime .
 _:c14n103 sh:description "The actions the role permits." ;
-	sh:in _:c14n764 ;
+	sh:in _:c14n760 ;
 	sh:minCount 1 ;
 	sh:name "Actions" ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#permits> .
 _:c14n104 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n475 .
+	rdf:rest _:c14n464 .
 _:c14n105 sh:description "The IRI of the entity whose version was generated or invalidated." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -620,7 +620,7 @@ _:c14n116 sh:datatype xsd:string ;
 	sh:path skos:prefLabel ;
 	sh:pattern "^(?:^\\S(?:.{0,198}\\S)?$)(?![\\s\\S])" .
 _:c14n117 sh:description "The action a direct permission allows, or a prohibition forbids." ;
-	sh:in _:c14n774 ;
+	sh:in _:c14n775 ;
 	sh:maxCount 1 ;
 	sh:name "Action" ;
 	sh:order 2 ;
@@ -656,9 +656,9 @@ _:c14n120 sh:datatype xsd:integer ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#limit> .
 _:c14n121 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n729 .
+	rdf:rest _:c14n736 .
 _:c14n122 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n463 .
+	rdf:rest _:c14n446 .
 _:c14n123 rdf:first <http://www.w3.org/ns/oa#commenting> ;
 	rdf:rest _:c14n45 .
 _:c14n124 sh:datatype xsd:string ;
@@ -697,7 +697,7 @@ _:c14n128 sh:description "A principal that carried out the activity." ;
 	sh:order 1 ;
 	sh:path prov:wasAssociatedWith .
 _:c14n129 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n654 .
+	rdf:rest _:c14n661 .
 _:c14n13 sh:datatype xsd:boolean ;
 	sh:description "Whether the filter matches the aggregates that hold no value for the slot, rather than a value; the filter's value is then empty and unread." ;
 	sh:maxCount 1 ;
@@ -706,9 +706,9 @@ _:c14n13 sh:datatype xsd:boolean ;
 	sh:order 6 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#filterAbsent> .
 _:c14n130 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n672 .
+	rdf:rest _:c14n679 .
 _:c14n131 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n642 .
+	rdf:rest _:c14n637 .
 _:c14n132 sh:datatype xsd:boolean ;
 	sh:description "Whether the orphaned loaded graphs were removed." ;
 	sh:maxCount 1 ;
@@ -765,7 +765,7 @@ _:c14n14 a sh:SPARQLConstraint ;
 	sh:message "GrantSet.grants: One grant per assignee, target and role or action." ;
 	sh:select "SELECT DISTINCT $this\nWHERE {\n  $this <https://meaningfy.ws/ns/rdf-persistence#grant> ?first .\n  $this <https://meaningfy.ws/ns/rdf-persistence#grant> ?second .\n  FILTER (!sameTerm(?first, ?second))\n  OPTIONAL { ?first <http://www.w3.org/ns/odrl/2/assignee> ?first_0 . }\n  OPTIONAL { ?second <http://www.w3.org/ns/odrl/2/assignee> ?second_0 . }\n  FILTER ((!bound(?first_0) && !bound(?second_0)) || sameTerm(?first_0, ?second_0))\n  OPTIONAL { ?first <http://www.w3.org/ns/odrl/2/target> ?first_1 . }\n  OPTIONAL { ?second <http://www.w3.org/ns/odrl/2/target> ?second_1 . }\n  FILTER ((!bound(?first_1) && !bound(?second_1)) || sameTerm(?first_1, ?second_1))\n  OPTIONAL { ?first <https://meaningfy.ws/ns/rdf-persistence#role> ?first_2 . }\n  OPTIONAL { ?second <https://meaningfy.ws/ns/rdf-persistence#role> ?second_2 . }\n  FILTER ((!bound(?first_2) && !bound(?second_2)) || sameTerm(?first_2, ?second_2))\n  OPTIONAL { ?first <http://www.w3.org/ns/odrl/2/action> ?first_3 . }\n  OPTIONAL { ?second <http://www.w3.org/ns/odrl/2/action> ?second_3 . }\n  FILTER ((!bound(?first_3) && !bound(?second_3)) || sameTerm(?first_3, ?second_3))\n}" .
 _:c14n140 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n618 .
+	rdf:rest _:c14n619 .
 _:c14n141 sh:datatype xsd:dateTime ;
 	sh:description "The time the activity started." ;
 	sh:maxCount 1 ;
@@ -786,9 +786,9 @@ _:c14n143 sh:description "Of the listed IRIs, those held by a rule only, not nam
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#byRuleIri> .
 _:c14n144 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n541 .
+	rdf:rest _:c14n540 .
 _:c14n145 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n433 .
+	rdf:rest _:c14n422 .
 _:c14n146 sh:datatype xsd:integer ;
 	sh:description "The number of referrers or members the caller may not read, so are not listed." ;
 	sh:maxCount 1 ;
@@ -843,7 +843,7 @@ _:c14n152 sh:description "The versions of entities the activity invalidated." ;
 	sh:order 10 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#invalidation> .
 _:c14n153 rdf:first <https://meaningfy.ws/ns/rdf-persistence#transitionComment> ;
-	rdf:rest _:c14n795 .
+	rdf:rest _:c14n796 .
 _:c14n154 sh:datatype xsd:integer ;
 	sh:description "The most objects the page can hold." ;
 	sh:maxCount 1 ;
@@ -855,7 +855,7 @@ _:c14n154 sh:datatype xsd:integer ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#limit> .
 _:c14n155 rdf:first <https://meaningfy.ws/ns/rdf-persistence#TenantLevel> ;
-	rdf:rest _:c14n391 .
+	rdf:rest _:c14n392 .
 _:c14n156 sh:datatype xsd:string ;
 	sh:description "The text of the comment." ;
 	sh:maxCount 1 ;
@@ -872,7 +872,7 @@ _:c14n157 sh:description "The IRI of the aggregate that holds the key." ;
 	sh:order 0 ;
 	sh:path lib:holder .
 _:c14n158 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n481 .
+	rdf:rest _:c14n470 .
 _:c14n159 sh:datatype xsd:integer ;
 	sh:defaultValue 50 ;
 	sh:description "The most objects the page can hold." ;
@@ -896,9 +896,9 @@ _:c14n160 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#conditionValue> .
 _:c14n161 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n711 .
+	rdf:rest _:c14n706 .
 _:c14n162 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n684 .
+	rdf:rest _:c14n691 .
 _:c14n163 sh:datatype xsd:integer ;
 	sh:description "The number of referrers the caller may read but the answer does not name, past the limit." ;
 	sh:maxCount 1 ;
@@ -908,9 +908,9 @@ _:c14n163 sh:datatype xsd:integer ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#moreCount> .
 _:c14n164 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n742 .
+	rdf:rest _:c14n749 .
 _:c14n165 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n736 .
+	rdf:rest _:c14n743 .
 _:c14n166 rdf:first <https://meaningfy.ws/ns/rdf-persistence#expectedVersion> ;
 	rdf:rest _:c14n85 .
 _:c14n167 sh:datatype xsd:string ;
@@ -938,7 +938,7 @@ _:c14n170 sh:description "The versions of entities the activity generated." ;
 _:c14n171 rdf:first dcterms:identifier ;
 	rdf:rest _:c14n798 .
 _:c14n172 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n576 .
+	rdf:rest _:c14n577 .
 _:c14n173 sh:datatype xsd:dateTime ;
 	sh:description "The time the activity ended." ;
 	sh:maxCount 1 ;
@@ -1033,7 +1033,7 @@ _:c14n184 sh:description "The IRI of the aggregate written." ;
 _:c14n185 rdf:first <https://meaningfy.ws/ns/rdf-persistence#role> ;
 	rdf:rest rdf:nil .
 _:c14n186 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n554 .
+	rdf:rest _:c14n559 .
 _:c14n187 sh:datatype xsd:string ;
 	sh:description "The text of the comment." ;
 	sh:maxCount 1 ;
@@ -1042,7 +1042,7 @@ _:c14n187 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path <http://www.w3.org/ns/oa#bodyValue> .
 _:c14n188 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n445 .
+	rdf:rest _:c14n440 .
 _:c14n189 rdf:first <https://meaningfy.ws/ns/rdf-persistence#toStateName> ;
 	rdf:rest _:c14n153 .
 _:c14n19 sh:description "The IRI that identifies this occurrence of the problem." ;
@@ -1078,7 +1078,7 @@ _:c14n194 sh:description "The IRIs of other aggregates the comment points to." ;
 	sh:order 4 ;
 	sh:path dcterms:references .
 _:c14n195 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n523 .
+	rdf:rest _:c14n522 .
 _:c14n196 sh:datatype xsd:dateTime ;
 	sh:description "The time a graph was put to the store by a load." ;
 	sh:maxCount 1 ;
@@ -1179,9 +1179,9 @@ _:c14n208 sh:description "The versions of entities the activity generated." ;
 	sh:order 9 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#generation> .
 _:c14n209 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n535 .
+	rdf:rest _:c14n534 .
 _:c14n21 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n660 .
+	rdf:rest _:c14n667 .
 _:c14n210 sh:datatype xsd:integer ;
 	sh:description "The position of the page's first object in the whole listing." ;
 	sh:maxCount 1 ;
@@ -1216,7 +1216,7 @@ _:c14n213 sh:datatype xsd:dateTime ;
 	sh:order 3 ;
 	sh:path prov:endedAtTime .
 _:c14n214 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n600 .
+	rdf:rest _:c14n595 .
 _:c14n215 sh:datatype xsd:integer ;
 	sh:description "The number of referrers or members the caller may not read, so are not listed." ;
 	sh:maxCount 1 ;
@@ -1226,9 +1226,9 @@ _:c14n215 sh:datatype xsd:integer ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#hiddenCount> .
 _:c14n216 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n547 .
+	rdf:rest _:c14n546 .
 _:c14n217 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n696 .
+	rdf:rest _:c14n697 .
 _:c14n218 sh:datatype xsd:string ;
 	sh:description "The name the account signs in with." ;
 	sh:maxCount 1 ;
@@ -1238,7 +1238,7 @@ _:c14n218 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#userName> .
 _:c14n219 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n517 .
+	rdf:rest _:c14n512 .
 _:c14n22 rdf:first prov:used ;
 	rdf:rest _:c14n190 .
 _:c14n220 sh:datatype xsd:string ;
@@ -1256,7 +1256,7 @@ _:c14n221 sh:datatype xsd:dateTime ;
 	sh:order 7 ;
 	sh:path prov:startedAtTime .
 _:c14n222 sh:description "The action a direct permission allows, or a prohibition forbids." ;
-	sh:in _:c14n769 ;
+	sh:in _:c14n765 ;
 	sh:maxCount 1 ;
 	sh:name "Action" ;
 	sh:order 3 ;
@@ -1309,7 +1309,7 @@ _:c14n229 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#collectionClass> .
 _:c14n23 sh:description "The kind of graph the answer was read from, when it names one." ;
-	sh:in _:c14n783 ;
+	sh:in _:c14n784 ;
 	sh:maxCount 1 ;
 	sh:name "Registry kind" ;
 	sh:order 1 ;
@@ -1341,7 +1341,7 @@ _:c14n233 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#comment> .
-_:c14n234 rdf:first _:c14n793 ;
+_:c14n234 rdf:first _:c14n794 ;
 	rdf:rest rdf:nil .
 _:c14n235 sh:description "The IRI of the aggregate the comment is about." ;
 	sh:maxCount 1 ;
@@ -1397,7 +1397,7 @@ _:c14n240 sh:description "A principal that committed a later version of the grap
 	sh:order 3 ;
 	sh:path dcterms:contributor .
 _:c14n241 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n648 .
+	rdf:rest _:c14n649 .
 _:c14n242 sh:description "The recorded moves of the aggregate on this page, oldest first." ;
 	sh:minCount 1 ;
 	sh:name "Transitions" ;
@@ -1451,7 +1451,7 @@ _:c14n249 sh:description "The versions of entities the activity invalidated." ;
 	sh:order 10 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#invalidation> .
 _:c14n25 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n487 .
+	rdf:rest _:c14n482 .
 _:c14n250 sh:datatype xsd:string ;
 	sh:description "A short, fixed summary of the kind of problem." ;
 	sh:maxCount 1 ;
@@ -1461,7 +1461,7 @@ _:c14n250 sh:datatype xsd:string ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#problemTitle> .
 _:c14n251 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n566 .
+	rdf:rest _:c14n571 .
 _:c14n252 sh:datatype xsd:boolean ;
 	sh:description "Whether the filter matches a substring of the slot's text, ignoring case, rather than the value." ;
 	sh:maxCount 1 ;
@@ -1503,7 +1503,7 @@ _:c14n258 sh:datatype xsd:boolean ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#filterAbsent> .
 _:c14n259 sh:description "Where the tenant is in its life." ;
-	sh:in _:c14n785 ;
+	sh:in _:c14n786 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "State" ;
@@ -1534,7 +1534,7 @@ _:c14n261 sh:datatype xsd:string ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#audience> .
 _:c14n262 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n582 .
+	rdf:rest _:c14n583 .
 _:c14n263 sh:datatype xsd:string ;
 	sh:description "The name of the tenant's database, the prefix, \"-t-\" and the tenant id (hyphens left out); the prefix is lower case, at most 20 characters, the tenant id 4 to 32 lower case letters and digits." ;
 	sh:maxCount 1 ;
@@ -1559,27 +1559,32 @@ _:c14n265 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#plannedMediaType> .
-_:c14n266 sh:description "The IRI of the collection." ;
+_:c14n266 sh:datatype xsd:string ;
+	sh:description "The label the referrer's root states, when asked." ;
+	sh:maxCount 1 ;
+	sh:name "Referrer label" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 5 ;
+	sh:path <https://meaningfy.ws/ns/rdf-persistence#referrerLabel> .
+_:c14n267 sh:description "The IRI of the collection." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Collection" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#collection> .
-_:c14n267 sh:datatype xsd:string ;
+_:c14n268 sh:datatype xsd:string ;
 	sh:description "The system-level roles the token grants the principal." ;
 	sh:name "Global roles" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#globalRole> .
-_:c14n268 sh:description "The versions of entities the activity invalidated." ;
+_:c14n269 sh:description "The versions of entities the activity invalidated." ;
 	sh:name "Invalidations" ;
 	sh:node <https://meaningfy.ws/ns/rdf-persistence#Invalidation> ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 5 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#invalidation> .
-_:c14n269 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n511 .
 _:c14n27 sh:datatype xsd:string ;
 	sh:description "The identity provider's id of the account." ;
 	sh:maxCount 1 ;
@@ -1589,42 +1594,44 @@ _:c14n27 sh:datatype xsd:string ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#accountId> ;
 	sh:pattern "^(?:^.+$)(?![\\s\\S])" .
-_:c14n270 sh:description "The transitions of the workflow; they are part of its definition." ;
+_:c14n270 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n655 .
+_:c14n271 sh:description "The transitions of the workflow; they are part of its definition." ;
 	sh:name "Workflow transitions" ;
 	sh:node <https://meaningfy.ws/ns/rdf-persistence#WorkflowTransition> ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#workflowTransition> .
-_:c14n271 sh:description "A principal that carried out the activity." ;
+_:c14n272 sh:description "A principal that carried out the activity." ;
 	sh:name "Was associated with" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 1 ;
 	sh:path prov:wasAssociatedWith .
-_:c14n272 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n505 .
-_:c14n273 sh:description "The IRIs of the graphs of the aggregates a listing leaves out." ;
+_:c14n273 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n730 .
+_:c14n274 sh:description "The IRIs of the graphs of the aggregates a listing leaves out." ;
 	sh:name "Hidden graphs" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 7 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#hiddenGraph> .
-_:c14n274 rdf:first <http://www.w3.org/ns/oa#bodyValue> ;
+_:c14n275 rdf:first <http://www.w3.org/ns/oa#bodyValue> ;
 	rdf:rest _:c14n22 .
-_:c14n275 sh:description "The IRI that identifies the kind of problem." ;
+_:c14n276 sh:description "The IRI that identifies the kind of problem." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Problem type" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#problemType> .
-_:c14n276 sh:description "The collections that hold the aggregate on this page, ordered by IRI." ;
+_:c14n277 sh:description "The collections that hold the aggregate on this page, ordered by IRI." ;
 	sh:minCount 1 ;
 	sh:name "Collections" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#collections> .
-_:c14n277 rdf:first rdf:type ;
+_:c14n278 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n278 sh:datatype xsd:integer ;
+_:c14n279 sh:datatype xsd:integer ;
 	sh:description "The most objects the page can hold." ;
 	sh:maxCount 1 ;
 	sh:maxInclusive 200 ;
@@ -1634,7 +1641,9 @@ _:c14n278 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#limit> .
-_:c14n279 sh:datatype xsd:integer ;
+_:c14n28 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n625 .
+_:c14n280 sh:datatype xsd:integer ;
 	sh:description "The number of objects in the whole listing." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1643,70 +1652,68 @@ _:c14n279 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#total> .
-_:c14n28 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n624 .
-_:c14n280 sh:description "The IRI of the predicate the aggregate must have a statement with." ;
+_:c14n281 sh:description "The IRI of the predicate the aggregate must have a statement with." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Condition predicate" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#conditionPredicate> .
-_:c14n281 sh:description "The IRI of the aggregate that holds the reference." ;
+_:c14n282 sh:description "The IRI of the aggregate that holds the reference." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Referrer" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#referrer> .
-_:c14n282 sh:datatype xsd:dateTime ;
+_:c14n283 sh:datatype xsd:dateTime ;
 	sh:description "The time the activity started." ;
 	sh:maxCount 1 ;
 	sh:name "Started at time" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path prov:startedAtTime .
-_:c14n283 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n457 .
-_:c14n284 sh:description "The outcomes of the checks." ;
+_:c14n284 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n398 .
+_:c14n285 sh:description "The outcomes of the checks." ;
 	sh:name "Checks" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path lib:checks .
-_:c14n285 sh:datatype xsd:dateTime ;
+_:c14n286 sh:datatype xsd:dateTime ;
 	sh:description "The time the activity ended." ;
 	sh:maxCount 1 ;
 	sh:name "Ended at time" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 7 ;
 	sh:path prov:endedAtTime .
-_:c14n286 sh:description "The IRIs of the class the pointer ranges over and of its concrete subclasses." ;
+_:c14n287 sh:description "The IRIs of the class the pointer ranges over and of its concrete subclasses." ;
 	sh:minCount 1 ;
 	sh:name "Whole classes" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#wholeClass> .
-_:c14n287 sh:description "A principal that carried out the activity." ;
+_:c14n288 sh:description "A principal that carried out the activity." ;
 	sh:name "Was associated with" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 1 ;
 	sh:path prov:wasAssociatedWith .
-_:c14n288 rdf:first dcterms:description ;
+_:c14n289 rdf:first dcterms:description ;
 	rdf:rest _:c14n171 .
-_:c14n289 sh:description "Where the role applies." ;
-	sh:in _:c14n10 ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Level" ;
-	sh:order 1 ;
-	sh:path <https://meaningfy.ws/ns/rdf-persistence#level> .
 _:c14n29 sh:description "The IRI of the entity's class, when it had one." ;
 	sh:maxCount 1 ;
 	sh:name "Entity class" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#entityClass> .
-_:c14n290 sh:datatype xsd:integer ;
+_:c14n290 sh:description "Where the role applies." ;
+	sh:in _:c14n10 ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Level" ;
+	sh:order 1 ;
+	sh:path <https://meaningfy.ws/ns/rdf-persistence#level> .
+_:c14n291 sh:datatype xsd:integer ;
 	sh:description "The number of referrers or members the caller may not read, so are not listed." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1715,39 +1722,39 @@ _:c14n290 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#hiddenCount> .
-_:c14n291 sh:datatype xsd:string ;
+_:c14n292 sh:datatype xsd:string ;
 	sh:description "The names of the roles that may see the comment; none means everyone who may read the aggregate." ;
 	sh:name "Comment audience" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#audience> .
-_:c14n292 sh:description "The IRIs of the dependent class and of its concrete subclasses." ;
+_:c14n293 sh:description "The IRIs of the dependent class and of its concrete subclasses." ;
 	sh:minCount 1 ;
 	sh:name "Part classes" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#partClass> .
-_:c14n293 sh:description "The class IRIs the stored aggregate is typed with." ;
+_:c14n294 sh:description "The class IRIs the stored aggregate is typed with." ;
 	sh:minCount 1 ;
 	sh:name "Head types" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#headType> .
-_:c14n294 sh:description "The caller's access to the tenant, as the access check loaded it." ;
+_:c14n295 sh:description "The caller's access to the tenant, as the access check loaded it." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Caller access" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#callerAccess> .
-_:c14n295 sh:description "The IRI of the tenant." ;
+_:c14n296 sh:description "The IRI of the tenant." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Tenant" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#tenant> .
-_:c14n296 sh:datatype xsd:string ;
+_:c14n297 sh:datatype xsd:string ;
 	sh:description "The value the slot must have, as text." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1755,7 +1762,7 @@ _:c14n296 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#filterValue> .
-_:c14n297 sh:datatype xsd:string ;
+_:c14n298 sh:datatype xsd:string ;
 	sh:description "The path the service serves the aggregate's class at." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1763,19 +1770,12 @@ _:c14n297 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#plannedRpPath> .
-_:c14n298 sh:description "The versions of entities the activity invalidated." ;
+_:c14n299 sh:description "The versions of entities the activity invalidated." ;
 	sh:name "Invalidations" ;
 	sh:node <https://meaningfy.ws/ns/rdf-persistence#Invalidation> ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 5 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#invalidation> .
-_:c14n299 sh:datatype xsd:string ;
-	sh:description "The version of the aggregate the caller read; the move is made only if it still holds." ;
-	sh:maxCount 1 ;
-	sh:name "Expected version" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 4 ;
-	sh:path <https://meaningfy.ws/ns/rdf-persistence#expectedVersion> .
 _:c14n3 sh:datatype xsd:integer ;
 	sh:description "The HTTP status code of the answer." ;
 	sh:maxCount 1 ;
@@ -1787,45 +1787,52 @@ _:c14n3 sh:datatype xsd:integer ;
 _:c14n30 a sh:SPARQLConstraint ;
 	sh:message "TenantAccess.grants: One grant per assignee, target and role or action." ;
 	sh:select "SELECT DISTINCT $this\nWHERE {\n  $this <https://meaningfy.ws/ns/rdf-persistence#grant> ?first .\n  $this <https://meaningfy.ws/ns/rdf-persistence#grant> ?second .\n  FILTER (!sameTerm(?first, ?second))\n  OPTIONAL { ?first <http://www.w3.org/ns/odrl/2/assignee> ?first_0 . }\n  OPTIONAL { ?second <http://www.w3.org/ns/odrl/2/assignee> ?second_0 . }\n  FILTER ((!bound(?first_0) && !bound(?second_0)) || sameTerm(?first_0, ?second_0))\n  OPTIONAL { ?first <http://www.w3.org/ns/odrl/2/target> ?first_1 . }\n  OPTIONAL { ?second <http://www.w3.org/ns/odrl/2/target> ?second_1 . }\n  FILTER ((!bound(?first_1) && !bound(?second_1)) || sameTerm(?first_1, ?second_1))\n  OPTIONAL { ?first <https://meaningfy.ws/ns/rdf-persistence#role> ?first_2 . }\n  OPTIONAL { ?second <https://meaningfy.ws/ns/rdf-persistence#role> ?second_2 . }\n  FILTER ((!bound(?first_2) && !bound(?second_2)) || sameTerm(?first_2, ?second_2))\n  OPTIONAL { ?first <http://www.w3.org/ns/odrl/2/action> ?first_3 . }\n  OPTIONAL { ?second <http://www.w3.org/ns/odrl/2/action> ?second_3 . }\n  FILTER ((!bound(?first_3) && !bound(?second_3)) || sameTerm(?first_3, ?second_3))\n}" .
-_:c14n300 sh:description "The conditions of a listing; all of them must hold." ;
+_:c14n300 sh:datatype xsd:string ;
+	sh:description "The version of the aggregate the caller read; the move is made only if it still holds." ;
+	sh:maxCount 1 ;
+	sh:name "Expected version" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 4 ;
+	sh:path <https://meaningfy.ws/ns/rdf-persistence#expectedVersion> .
+_:c14n301 sh:description "The conditions of a listing; all of them must hold." ;
 	sh:name "Conditions" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#condition> .
-_:c14n301 sh:description "The IRI of the aggregate the activity used." ;
+_:c14n302 sh:description "The IRI of the aggregate the activity used." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Used resource" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path prov:used .
-_:c14n302 sh:datatype xsd:dateTime ;
+_:c14n303 sh:datatype xsd:dateTime ;
 	sh:description "The time the graph was last committed." ;
 	sh:maxCount 1 ;
 	sh:name "Modified" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path dcterms:modified .
-_:c14n303 sh:datatype xsd:dateTime ;
+_:c14n304 sh:datatype xsd:dateTime ;
 	sh:description "The time the graph was first committed." ;
 	sh:maxCount 1 ;
 	sh:name "Created" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path dcterms:created .
-_:c14n304 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n415 .
-_:c14n305 sh:description "The writes of the transaction, applied in this order." ;
+_:c14n305 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n589 .
+_:c14n306 sh:description "The writes of the transaction, applied in this order." ;
 	sh:minCount 1 ;
 	sh:name "Operations" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#operations> .
-_:c14n306 rdf:first <https://meaningfy.ws/ns/rdf-persistence#releasedPrincipal> ;
-	rdf:rest _:c14n789 .
-_:c14n307 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n630 .
-_:c14n308 sh:datatype xsd:string ;
+_:c14n307 rdf:first <https://meaningfy.ws/ns/rdf-persistence#releasedPrincipal> ;
+	rdf:rest _:c14n790 .
+_:c14n308 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n500 .
+_:c14n309 sh:datatype xsd:string ;
 	sh:description "The name of the state the aggregate moves to." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1834,13 +1841,6 @@ _:c14n308 sh:datatype xsd:string ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#targetState> ;
 	sh:pattern "^(?:^[a-z][a-z0-9_-]*$)(?![\\s\\S])" .
-_:c14n309 sh:datatype xsd:dateTime ;
-	sh:description "The time the activity ended." ;
-	sh:maxCount 1 ;
-	sh:name "Ended at time" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 8 ;
-	sh:path prov:endedAtTime .
 _:c14n31 sh:description "The IRI of the activity this generation or invalidation belongs to." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1848,35 +1848,42 @@ _:c14n31 sh:description "The IRI of the activity this generation or invalidation
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path prov:activity .
-_:c14n310 sh:description "The IRI of the state an aggregate entered, on the comment a transition posted and on the transition's record. Defined here beside from_state_iri." ;
+_:c14n310 sh:datatype xsd:dateTime ;
+	sh:description "The time the activity ended." ;
+	sh:maxCount 1 ;
+	sh:name "Ended at time" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 8 ;
+	sh:path prov:endedAtTime .
+_:c14n311 sh:description "The IRI of the state an aggregate entered, on the comment a transition posted and on the transition's record. Defined here beside from_state_iri." ;
 	sh:maxCount 1 ;
 	sh:name "To state IRI" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#toState> .
-_:c14n311 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n606 .
-_:c14n312 sh:datatype xsd:dateTime ;
+_:c14n312 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n428 .
+_:c14n313 sh:datatype xsd:dateTime ;
 	sh:description "The time the activity started." ;
 	sh:maxCount 1 ;
 	sh:name "Started at time" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path prov:startedAtTime .
-_:c14n313 sh:description "Whether the write creates, replaces or deletes the aggregate." ;
-	sh:in _:c14n777 ;
+_:c14n314 sh:description "Whether the write creates, replaces or deletes the aggregate." ;
+	sh:in _:c14n778 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Planned method" ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#plannedMethod> .
-_:c14n314 sh:datatype xsd:string ;
+_:c14n315 sh:datatype xsd:string ;
 	sh:description "The system-level roles the token grants the principal." ;
 	sh:name "Global roles" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#globalRole> .
-_:c14n315 sh:datatype xsd:integer ;
+_:c14n316 sh:datatype xsd:integer ;
 	sh:description "The position of the page's first object in the whole listing." ;
 	sh:maxCount 1 ;
 	sh:maxInclusive 9007199254740991 ;
@@ -1886,7 +1893,7 @@ _:c14n315 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#offset> .
-_:c14n316 sh:datatype xsd:integer ;
+_:c14n317 sh:datatype xsd:integer ;
 	sh:description "The number of objects in the whole listing." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1895,62 +1902,62 @@ _:c14n316 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#total> .
-_:c14n317 sh:description "The IRI of the state an aggregate left, on the comment a transition posted and on the transition's record. Defined here, so that the workflow module, which imports this one, uses it too. A state name in a workflow file is another thing: it has no IRI." ;
+_:c14n318 sh:description "The IRI of the state an aggregate left, on the comment a transition posted and on the transition's record. Defined here, so that the workflow module, which imports this one, uses it too. A state name in a workflow file is another thing: it has no IRI." ;
 	sh:maxCount 1 ;
 	sh:name "From state IRI" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#fromState> .
-_:c14n318 sh:description "The IRI of the tenant, or of an aggregate's graph, the rule applies to." ;
+_:c14n319 sh:description "The IRI of the tenant, or of an aggregate's graph, the rule applies to." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Target" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 2 ;
 	sh:path odrl:target .
-_:c14n319 sh:description "The IRI of the class of the aggregate roots the key governs; a root of a subclass is its own scope." ;
+_:c14n32 sh:description "The IRIs of the members of a collection." ;
+	sh:name "Member IRIs" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 0 ;
+	sh:path <https://meaningfy.ws/ns/rdf-persistence#memberIri> .
+_:c14n320 sh:description "The IRI of the class of the aggregate roots the key governs; a root of a subclass is its own scope." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Root class" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#rootClass> .
-_:c14n32 sh:description "The IRIs of the members of a collection." ;
-	sh:name "Member IRIs" ;
-	sh:nodeKind sh:IRI ;
-	sh:order 0 ;
-	sh:path <https://meaningfy.ws/ns/rdf-persistence#memberIri> .
-_:c14n320 sh:datatype xsd:string ;
+_:c14n321 sh:datatype xsd:string ;
 	sh:description "The system-level roles the token grants the principal." ;
 	sh:name "Global roles" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#globalRole> .
-_:c14n321 sh:datatype xsd:string ;
+_:c14n322 sh:datatype xsd:string ;
 	sh:description "The name of the state a transition enters. A stored record gives an IRI in to_state_iri." ;
 	sh:maxCount 1 ;
 	sh:name "To state" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#toStateName> .
-_:c14n322 rdf:first <https://meaningfy.ws/ns/rdf-persistence#moreCount> ;
+_:c14n323 rdf:first <https://meaningfy.ws/ns/rdf-persistence#moreCount> ;
 	rdf:rest _:c14n98 .
-_:c14n323 sh:description "The actions forbidden in the tenant; they live in the access record's graph." ;
+_:c14n324 sh:description "The actions forbidden in the tenant; they live in the access record's graph." ;
 	sh:name "Prohibitions" ;
 	sh:node <https://meaningfy.ws/ns/rdf-persistence#Prohibition> ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#prohibition> .
-_:c14n324 sh:datatype xsd:dateTime ;
+_:c14n325 sh:datatype xsd:dateTime ;
 	sh:description "The time the activity started." ;
 	sh:maxCount 1 ;
 	sh:name "Started at time" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path prov:startedAtTime .
-_:c14n325 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n451 .
-_:c14n326 sh:datatype xsd:string ;
+_:c14n326 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n552 .
+_:c14n327 sh:datatype xsd:string ;
 	sh:description "The name of the slot that holds the reference; its IRI when the schema does not know the slot." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1958,43 +1965,43 @@ _:c14n326 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#referrerSlot> .
-_:c14n327 sh:description "The IRIs of the listed class and its descendants, sorted; an aggregate typed as any of them is listed. None lists the plan class's aggregates only." ;
+_:c14n328 sh:description "The IRIs of the listed class and its descendants, sorted; an aggregate typed as any of them is listed. None lists the plan class's aggregates only." ;
 	sh:name "Plan family" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#planFamily> .
-_:c14n328 sh:description "Where the tenant is in its life." ;
-	sh:in _:c14n787 ;
+_:c14n329 sh:description "Where the tenant is in its life." ;
+	sh:in _:c14n788 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "State" ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#state> .
-_:c14n329 sh:description "The IRI of the aggregate the activity used." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Used resource" ;
-	sh:nodeKind sh:IRI ;
-	sh:order 0 ;
-	sh:path prov:used .
 _:c14n33 sh:description "The aggregates that point at the resource, ordered by IRI and slot." ;
 	sh:minCount 1 ;
 	sh:name "Referrers" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#referrers> .
-_:c14n330 sh:datatype xsd:string ;
+_:c14n330 sh:description "The IRI of the aggregate the activity used." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Used resource" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 0 ;
+	sh:path prov:used .
+_:c14n331 sh:datatype xsd:string ;
 	sh:description "The keys of orphaned objects the object store would not delete." ;
 	sh:minCount 1 ;
 	sh:name "Skipped blobs" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#skippedBlob> .
-_:c14n331 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n421 .
 _:c14n332 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n636 .
-_:c14n333 sh:datatype xsd:integer ;
+	rdf:rest _:c14n631 .
+_:c14n333 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n755 .
+_:c14n334 sh:datatype xsd:integer ;
 	sh:description "The number of objects in the whole listing." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2003,7 +2010,7 @@ _:c14n333 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#total> .
-_:c14n334 sh:datatype xsd:integer ;
+_:c14n335 sh:datatype xsd:integer ;
 	sh:description "The HTTP status code of the answer." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2011,36 +2018,36 @@ _:c14n334 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#problemStatus> .
-_:c14n335 sh:description "The IRI of the activity this generation or invalidation belongs to." ;
+_:c14n336 sh:description "The IRI of the activity this generation or invalidation belongs to." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Activity" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path prov:activity .
-_:c14n336 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n588 .
 _:c14n337 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n723 .
-_:c14n338 sh:description "The slots of the tenant's root object, as the application's schema defines them." ;
+	rdf:rest _:c14n724 .
+_:c14n338 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n506 .
+_:c14n339 sh:description "The slots of the tenant's root object, as the application's schema defines them." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Root" ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#root> .
-_:c14n339 sh:datatype xsd:string ;
-	sh:description "The text of the comment." ;
-	sh:maxCount 1 ;
-	sh:name "Body value" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 7 ;
-	sh:path <http://www.w3.org/ns/oa#bodyValue> .
 _:c14n34 sh:description "The IRIs of other aggregates the comment points to." ;
 	sh:name "Comment references" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 5 ;
 	sh:path dcterms:references .
 _:c14n340 sh:datatype xsd:string ;
+	sh:description "The text of the comment." ;
+	sh:maxCount 1 ;
+	sh:name "Body value" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 7 ;
+	sh:path <http://www.w3.org/ns/oa#bodyValue> .
+_:c14n341 sh:datatype xsd:string ;
 	sh:description "The name of the schema class of the aggregate that holds the reference; its IRI when the schema does not know the class." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2048,78 +2055,78 @@ _:c14n340 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#referrerClass> .
-_:c14n341 sh:description "The IRI of the datatype of a literal value; absent for a plain string." ;
+_:c14n342 sh:description "The IRI of the datatype of a literal value; absent for a plain string." ;
 	sh:maxCount 1 ;
 	sh:name "Condition datatype" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#conditionDatatype> .
-_:c14n342 sh:description "The versions of entities the activity generated." ;
+_:c14n343 sh:description "The versions of entities the activity generated." ;
 	sh:name "Generations" ;
 	sh:node <https://meaningfy.ws/ns/rdf-persistence#Generation> ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 8 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#generation> .
-_:c14n343 sh:description "The IRI of the comment this one answers." ;
+_:c14n344 sh:description "The IRI of the comment this one answers." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Replies to" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#repliesTo> .
-_:c14n344 sh:datatype xsd:string ;
+_:c14n345 sh:datatype xsd:string ;
 	sh:description "The version a `PUT` or a `DELETE` expects, written as the `If-Match` header of its own route." ;
 	sh:maxCount 1 ;
 	sh:name "Operation If-Match" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#operationIfMatch> .
-_:c14n345 sh:description "The aggregates that point at the resource, ordered by IRI and slot." ;
+_:c14n346 sh:description "The aggregates that point at the resource, ordered by IRI and slot." ;
 	sh:name "Referrers" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#referrers> .
-_:c14n346 sh:datatype xsd:string ;
+_:c14n347 sh:datatype xsd:string ;
 	sh:description "An explanation of this occurrence of the problem." ;
 	sh:maxCount 1 ;
 	sh:name "Problem detail" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#problemDetail> .
-_:c14n347 rdf:first lib:holder ;
+_:c14n348 rdf:first lib:holder ;
 	rdf:rest _:c14n791 .
-_:c14n348 sh:description "`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate." ;
-	sh:in _:c14n780 ;
+_:c14n349 sh:description "`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate." ;
+	sh:in _:c14n781 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Operation method" ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#operationMethod> .
-_:c14n349 sh:description "The IRI of the comment this one answers." ;
+_:c14n35 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n488 .
+_:c14n350 sh:description "The IRI of the comment this one answers." ;
 	sh:maxCount 1 ;
 	sh:name "Replies to" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 6 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#repliesTo> .
-_:c14n35 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n493 .
-_:c14n350 sh:datatype xsd:boolean ;
+_:c14n351 sh:datatype xsd:boolean ;
 	sh:description "Whether the transition removes every assignee of the aggregate as it moves it; no by default. Only an edge of an assignable workflow may say yes." ;
 	sh:maxCount 1 ;
 	sh:name "Clears assignees" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#clearsAssignees> .
-_:c14n351 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n705 .
-_:c14n352 sh:datatype xsd:boolean ;
+_:c14n352 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n476 .
+_:c14n353 sh:datatype xsd:boolean ;
 	sh:description "Whether the transition needs a comment; no by default." ;
 	sh:maxCount 1 ;
 	sh:name "Comment required" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#commentRequired> .
-_:c14n353 sh:datatype xsd:integer ;
+_:c14n354 sh:datatype xsd:integer ;
 	sh:description "The HTTP status the write's own route answers on success (201, 200 or 204)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2127,7 +2134,7 @@ _:c14n353 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#resultStatus> .
-_:c14n354 sh:datatype xsd:string ;
+_:c14n355 sh:datatype xsd:string ;
 	sh:description "The preferred label of the object." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2136,33 +2143,39 @@ _:c14n354 sh:datatype xsd:string ;
 	sh:order 0 ;
 	sh:path skos:prefLabel ;
 	sh:pattern "^(?:^\\S(?:.{0,198}\\S)?$)(?![\\s\\S])" .
-_:c14n355 sh:description "A principal that carried out the activity." ;
+_:c14n356 sh:description "A principal that carried out the activity." ;
 	sh:name "Was associated with" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 5 ;
 	sh:path prov:wasAssociatedWith .
-_:c14n356 sh:description "The IRI of the class of the aggregates listed." ;
+_:c14n357 sh:description "The IRI of the class of the aggregates listed." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Plan class" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#planClass> .
-_:c14n357 sh:datatype xsd:dateTime ;
+_:c14n358 sh:datatype xsd:dateTime ;
 	sh:description "The time the activity started." ;
 	sh:maxCount 1 ;
 	sh:name "Started at time" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path prov:startedAtTime .
-_:c14n358 sh:datatype xsd:boolean ;
+_:c14n359 sh:datatype xsd:boolean ;
 	sh:description "Whether the value is an IRI rather than a literal." ;
 	sh:maxCount 1 ;
 	sh:name "Condition reference" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#conditionReference> .
-_:c14n359 sh:datatype xsd:string ;
+_:c14n36 sh:description "The IRI of the state an aggregate entered, on the comment a transition posted and on the transition's record. Defined here beside from_state_iri." ;
+	sh:maxCount 1 ;
+	sh:name "To state IRI" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 8 ;
+	sh:path <https://meaningfy.ws/ns/rdf-persistence#toState> .
+_:c14n360 sh:datatype xsd:string ;
 	sh:description "The version token of the stored aggregate's graph." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2170,13 +2183,7 @@ _:c14n359 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#headVersion> .
-_:c14n36 sh:description "The IRI of the state an aggregate entered, on the comment a transition posted and on the transition's record. Defined here beside from_state_iri." ;
-	sh:maxCount 1 ;
-	sh:name "To state IRI" ;
-	sh:nodeKind sh:IRI ;
-	sh:order 8 ;
-	sh:path <https://meaningfy.ws/ns/rdf-persistence#toState> .
-_:c14n360 sh:datatype xsd:integer ;
+_:c14n361 sh:datatype xsd:integer ;
 	sh:description "The number of objects in the whole listing." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2185,15 +2192,15 @@ _:c14n360 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#total> .
-_:c14n361 sh:minCount 1 ;
+_:c14n362 sh:minCount 1 ;
 	sh:path odrl:action .
-_:c14n362 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n754 .
 _:c14n363 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n409 .
+	rdf:rest _:c14n410 .
 _:c14n364 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n570 .
-_:c14n365 sh:datatype xsd:integer ;
+	rdf:rest _:c14n718 .
+_:c14n365 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n516 .
+_:c14n366 sh:datatype xsd:integer ;
 	sh:description "The number of referrers or members the caller may not read, so are not listed." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2202,27 +2209,29 @@ _:c14n365 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#hiddenCount> .
-_:c14n366 sh:description "The kind of graph a registry entry names." ;
-	sh:in _:c14n781 ;
+_:c14n367 sh:description "The kind of graph a registry entry names." ;
+	sh:in _:c14n782 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Kind" ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#kind> .
-_:c14n367 sh:datatype xsd:boolean ;
+_:c14n368 sh:datatype xsd:boolean ;
 	sh:description "Whether the aggregates under the workflow may have assignees; no by default." ;
 	sh:maxCount 1 ;
 	sh:name "Assignable" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#assignable> .
-_:c14n368 sh:description "The versions of entities the activity generated." ;
+_:c14n369 sh:description "The versions of entities the activity generated." ;
 	sh:name "Generations" ;
 	sh:node <https://meaningfy.ws/ns/rdf-persistence#Generation> ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 12 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#generation> .
-_:c14n369 sh:datatype xsd:string ;
+_:c14n37 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n494 .
+_:c14n370 sh:datatype xsd:string ;
 	sh:description "The code of the finding." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2230,16 +2239,14 @@ _:c14n369 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path lib:findingCode .
-_:c14n37 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n499 .
-_:c14n370 sh:datatype xsd:string ;
+_:c14n371 sh:datatype xsd:string ;
 	sh:description "An explanation of this occurrence of the problem." ;
 	sh:maxCount 1 ;
 	sh:name "Problem detail" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#problemDetail> .
-_:c14n371 sh:datatype xsd:string ;
+_:c14n372 sh:datatype xsd:string ;
 	sh:description "The name of the state a transition leaves. A stored record gives an IRI in from_state_iri." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2247,17 +2254,17 @@ _:c14n371 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#fromStateName> .
-_:c14n372 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n748 .
-_:c14n373 sh:description "The versions of entities the activity invalidated." ;
+_:c14n373 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n528 .
+_:c14n374 sh:description "The versions of entities the activity invalidated." ;
 	sh:name "Invalidations" ;
 	sh:node <https://meaningfy.ws/ns/rdf-persistence#Invalidation> ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 13 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#invalidation> .
-_:c14n374 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n594 .
-_:c14n375 sh:datatype xsd:integer ;
+_:c14n375 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n607 .
+_:c14n376 sh:datatype xsd:integer ;
 	sh:description "The HTTP status code of the answer." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2265,20 +2272,20 @@ _:c14n375 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#problemStatus> .
-_:c14n376 sh:datatype xsd:string ;
+_:c14n377 sh:datatype xsd:string ;
 	sh:description "The keys of the orphaned bucket objects found, sorted." ;
 	sh:minCount 1 ;
 	sh:name "Blobs" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#sweptBlob> .
-_:c14n377 sh:description "The IRI of the predicate a listing is ordered by; absent, it is ordered by IRI." ;
+_:c14n378 sh:description "The IRI of the predicate a listing is ordered by; absent, it is ordered by IRI." ;
 	sh:maxCount 1 ;
 	sh:name "Plan sort" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#planSort> .
-_:c14n378 sh:datatype xsd:string ;
+_:c14n379 sh:datatype xsd:string ;
 	sh:description "The name of a key across aggregates, as declared in `unique_keys`." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2286,12 +2293,6 @@ _:c14n378 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#keyName> .
-_:c14n379 sh:description "The IRI of the entity's class, when it had one." ;
-	sh:maxCount 1 ;
-	sh:name "Entity class" ;
-	sh:nodeKind sh:IRI ;
-	sh:order 3 ;
-	sh:path <https://meaningfy.ws/ns/rdf-persistence#entityClass> .
 _:c14n38 sh:datatype xsd:dateTime ;
 	sh:description "The time the activity ended." ;
 	sh:maxCount 1 ;
@@ -2299,57 +2300,57 @@ _:c14n38 sh:datatype xsd:dateTime ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path prov:endedAtTime .
-_:c14n380 sh:datatype xsd:string ;
+_:c14n380 sh:description "The IRI of the entity's class, when it had one." ;
+	sh:maxCount 1 ;
+	sh:name "Entity class" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 3 ;
+	sh:path <https://meaningfy.ws/ns/rdf-persistence#entityClass> .
+_:c14n381 sh:datatype xsd:string ;
 	sh:description "The slot a listing is ordered by, ascending, or descending when its name starts with a minus sign; absent, the listing is ordered by IRI." ;
 	sh:maxCount 1 ;
 	sh:name "Sort" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#sort> .
-_:c14n381 sh:description "What the check found." ;
+_:c14n382 sh:description "What the check found." ;
 	sh:name "Check findings" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 1 ;
 	sh:path lib:checkFindings .
-_:c14n382 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n690 .
-_:c14n383 sh:description "The action a direct permission allows, or a prohibition forbids." ;
-	sh:in _:c14n759 ;
+_:c14n383 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n643 .
+_:c14n384 sh:description "The action a direct permission allows, or a prohibition forbids." ;
+	sh:in _:c14n770 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Action" ;
 	sh:order 2 ;
 	sh:path odrl:action .
-_:c14n384 sh:datatype xsd:string ;
+_:c14n385 sh:datatype xsd:string ;
 	sh:description "The path the service serves the referrer's class at, with ``referrer_id`` the address of the referrer; set together with ``referrer_id``, and absent when the class is not served or the IRI is not an aggregate IRI the policy mints." ;
 	sh:maxCount 1 ;
 	sh:name "Referrer path" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#referrerRpPath> .
-_:c14n385 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n678 .
-_:c14n386 sh:datatype xsd:string ;
+_:c14n386 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n452 .
+_:c14n387 sh:datatype xsd:string ;
 	sh:description "The names of the roles that may see the comment; none means everyone who may read the aggregate." ;
 	sh:name "Comment audience" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#audience> .
-_:c14n387 sh:description "The user account the token identifies." ;
+_:c14n388 sh:description "The user account the token identifies." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Principal" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#principal> .
-_:c14n388 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n529 .
-_:c14n389 sh:description "The actions forbidden in the tenant; they live in the access record's graph." ;
-	sh:name "Prohibitions" ;
-	sh:node <https://meaningfy.ws/ns/rdf-persistence#Prohibition> ;
-	sh:nodeKind sh:BlankNodeOrIRI ;
-	sh:order 4 ;
-	sh:path <https://meaningfy.ws/ns/rdf-persistence#prohibition> .
+_:c14n389 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n601 .
 _:c14n39 sh:datatype xsd:string ;
 	sh:description "The JSON text of the aggregate the write stores; none for a delete." ;
 	sh:maxCount 1 ;
@@ -2357,25 +2358,29 @@ _:c14n39 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#plannedBody> .
-_:c14n390 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n397 .
-_:c14n391 rdf:first <https://meaningfy.ws/ns/rdf-persistence#AggregateLevel> ;
+_:c14n390 sh:description "The actions forbidden in the tenant; they live in the access record's graph." ;
+	sh:name "Prohibitions" ;
+	sh:node <https://meaningfy.ws/ns/rdf-persistence#Prohibition> ;
+	sh:nodeKind sh:BlankNodeOrIRI ;
+	sh:order 4 ;
+	sh:path <https://meaningfy.ws/ns/rdf-persistence#prohibition> .
+_:c14n391 rdf:first dcterms:contributor ;
+	rdf:rest _:c14n685 .
+_:c14n392 rdf:first <https://meaningfy.ws/ns/rdf-persistence#AggregateLevel> ;
 	rdf:rest rdf:nil .
-_:c14n392 rdf:first dcterms:creator ;
-	rdf:rest _:c14n393 .
-_:c14n393 rdf:first dcterms:modified ;
+_:c14n393 rdf:first dcterms:creator ;
 	rdf:rest _:c14n394 .
-_:c14n394 rdf:first rdf:type ;
+_:c14n394 rdf:first dcterms:modified ;
 	rdf:rest _:c14n395 .
-_:c14n395 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n395 rdf:first rdf:type ;
 	rdf:rest _:c14n396 .
-_:c14n396 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n396 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n397 .
+_:c14n397 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n397 rdf:first dcterms:created ;
-	rdf:rest _:c14n392 .
-_:c14n398 rdf:first dcterms:creator ;
-	rdf:rest _:c14n399 .
-_:c14n399 rdf:first dcterms:modified ;
+_:c14n398 rdf:first dcterms:created ;
+	rdf:rest _:c14n393 .
+_:c14n399 rdf:first dcterms:creator ;
 	rdf:rest _:c14n400 .
 _:c14n4 sh:datatype xsd:string ;
 	sh:description "The names of the states, lower case, starting with a letter, with digits, hyphens and underscores. The IRI of a state is the workflow's identifier, a slash and its name." ;
@@ -2394,47 +2399,47 @@ _:c14n40 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#hiddenCount> .
-_:c14n400 rdf:first rdf:type ;
+_:c14n400 rdf:first dcterms:modified ;
 	rdf:rest _:c14n401 .
-_:c14n401 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n401 rdf:first rdf:type ;
 	rdf:rest _:c14n402 .
-_:c14n402 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n402 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n403 .
+_:c14n403 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n403 rdf:first dcterms:created ;
-	rdf:rest _:c14n398 .
-_:c14n404 rdf:first dcterms:creator ;
-	rdf:rest _:c14n405 .
-_:c14n405 rdf:first dcterms:modified ;
+_:c14n404 rdf:first dcterms:created ;
+	rdf:rest _:c14n399 .
+_:c14n405 rdf:first dcterms:creator ;
 	rdf:rest _:c14n406 .
-_:c14n406 rdf:first rdf:type ;
+_:c14n406 rdf:first dcterms:modified ;
 	rdf:rest _:c14n407 .
-_:c14n407 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n407 rdf:first rdf:type ;
 	rdf:rest _:c14n408 .
-_:c14n408 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n408 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n409 .
+_:c14n409 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n409 rdf:first dcterms:created ;
-	rdf:rest _:c14n404 .
 _:c14n41 rdf:first <https://meaningfy.ws/ns/rdf-persistence#audience> ;
-	rdf:rest _:c14n790 .
-_:c14n410 rdf:first dcterms:creator ;
-	rdf:rest _:c14n411 .
-_:c14n411 rdf:first dcterms:modified ;
+	rdf:rest _:c14n793 .
+_:c14n410 rdf:first dcterms:created ;
+	rdf:rest _:c14n405 .
+_:c14n411 rdf:first dcterms:creator ;
 	rdf:rest _:c14n412 .
-_:c14n412 rdf:first rdf:type ;
+_:c14n412 rdf:first dcterms:modified ;
 	rdf:rest _:c14n413 .
-_:c14n413 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n413 rdf:first rdf:type ;
 	rdf:rest _:c14n414 .
-_:c14n414 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n414 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n415 .
+_:c14n415 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n415 rdf:first dcterms:created ;
-	rdf:rest _:c14n410 .
-_:c14n416 rdf:first dcterms:creator ;
-	rdf:rest _:c14n417 .
-_:c14n417 rdf:first dcterms:modified ;
+_:c14n416 rdf:first dcterms:created ;
+	rdf:rest _:c14n411 .
+_:c14n417 rdf:first dcterms:creator ;
 	rdf:rest _:c14n418 .
-_:c14n418 rdf:first rdf:type ;
+_:c14n418 rdf:first dcterms:modified ;
 	rdf:rest _:c14n419 .
-_:c14n419 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n419 rdf:first rdf:type ;
 	rdf:rest _:c14n420 .
 _:c14n42 sh:description "The versions of entities the activity generated." ;
 	sh:name "Generations" ;
@@ -2442,25 +2447,25 @@ _:c14n42 sh:description "The versions of entities the activity generated." ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#generation> .
-_:c14n420 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n420 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n421 .
+_:c14n421 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n421 rdf:first dcterms:created ;
-	rdf:rest _:c14n416 .
-_:c14n422 rdf:first dcterms:creator ;
-	rdf:rest _:c14n423 .
-_:c14n423 rdf:first dcterms:modified ;
+_:c14n422 rdf:first dcterms:created ;
+	rdf:rest _:c14n417 .
+_:c14n423 rdf:first dcterms:creator ;
 	rdf:rest _:c14n424 .
-_:c14n424 rdf:first rdf:type ;
+_:c14n424 rdf:first dcterms:modified ;
 	rdf:rest _:c14n425 .
-_:c14n425 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n425 rdf:first rdf:type ;
 	rdf:rest _:c14n426 .
-_:c14n426 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n426 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n427 .
+_:c14n427 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n427 rdf:first dcterms:created ;
-	rdf:rest _:c14n422 .
-_:c14n428 rdf:first dcterms:creator ;
-	rdf:rest _:c14n429 .
-_:c14n429 rdf:first dcterms:modified ;
+_:c14n428 rdf:first dcterms:created ;
+	rdf:rest _:c14n423 .
+_:c14n429 rdf:first dcterms:creator ;
 	rdf:rest _:c14n430 .
 _:c14n43 sh:description "The principal the rule applies to." ;
 	sh:maxCount 1 ;
@@ -2469,96 +2474,96 @@ _:c14n43 sh:description "The principal the rule applies to." ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path odrl:assignee .
-_:c14n430 rdf:first rdf:type ;
+_:c14n430 rdf:first dcterms:modified ;
 	rdf:rest _:c14n431 .
-_:c14n431 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n431 rdf:first rdf:type ;
 	rdf:rest _:c14n432 .
-_:c14n432 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n432 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n433 .
+_:c14n433 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n433 rdf:first dcterms:created ;
-	rdf:rest _:c14n428 .
-_:c14n434 rdf:first dcterms:creator ;
-	rdf:rest _:c14n435 .
-_:c14n435 rdf:first dcterms:modified ;
+_:c14n434 rdf:first dcterms:created ;
+	rdf:rest _:c14n429 .
+_:c14n435 rdf:first dcterms:creator ;
 	rdf:rest _:c14n436 .
-_:c14n436 rdf:first rdf:type ;
+_:c14n436 rdf:first dcterms:modified ;
 	rdf:rest _:c14n437 .
-_:c14n437 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n437 rdf:first rdf:type ;
 	rdf:rest _:c14n438 .
-_:c14n438 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n438 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n439 .
+_:c14n439 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n439 rdf:first dcterms:created ;
-	rdf:rest _:c14n434 .
 _:c14n44 sh:description "The versions of entities the activity invalidated." ;
 	sh:name "Invalidations" ;
 	sh:node <https://meaningfy.ws/ns/rdf-persistence#Invalidation> ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 5 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#invalidation> .
-_:c14n440 rdf:first dcterms:creator ;
-	rdf:rest _:c14n441 .
-_:c14n441 rdf:first dcterms:modified ;
+_:c14n440 rdf:first dcterms:created ;
+	rdf:rest _:c14n435 .
+_:c14n441 rdf:first dcterms:creator ;
 	rdf:rest _:c14n442 .
-_:c14n442 rdf:first rdf:type ;
+_:c14n442 rdf:first dcterms:modified ;
 	rdf:rest _:c14n443 .
-_:c14n443 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n443 rdf:first rdf:type ;
 	rdf:rest _:c14n444 .
-_:c14n444 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n444 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n445 .
+_:c14n445 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n445 rdf:first dcterms:created ;
-	rdf:rest _:c14n440 .
-_:c14n446 rdf:first dcterms:creator ;
-	rdf:rest _:c14n447 .
-_:c14n447 rdf:first dcterms:modified ;
+_:c14n446 rdf:first dcterms:created ;
+	rdf:rest _:c14n441 .
+_:c14n447 rdf:first dcterms:creator ;
 	rdf:rest _:c14n448 .
-_:c14n448 rdf:first rdf:type ;
+_:c14n448 rdf:first dcterms:modified ;
 	rdf:rest _:c14n449 .
-_:c14n449 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n449 rdf:first rdf:type ;
 	rdf:rest _:c14n450 .
 _:c14n45 rdf:first <http://www.w3.org/ns/oa#replying> ;
 	rdf:rest rdf:nil .
-_:c14n450 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n450 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n451 .
+_:c14n451 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n451 rdf:first dcterms:created ;
-	rdf:rest _:c14n446 .
-_:c14n452 rdf:first dcterms:creator ;
-	rdf:rest _:c14n453 .
-_:c14n453 rdf:first dcterms:modified ;
+_:c14n452 rdf:first dcterms:created ;
+	rdf:rest _:c14n447 .
+_:c14n453 rdf:first dcterms:creator ;
 	rdf:rest _:c14n454 .
-_:c14n454 rdf:first rdf:type ;
+_:c14n454 rdf:first dcterms:modified ;
 	rdf:rest _:c14n455 .
-_:c14n455 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n455 rdf:first rdf:type ;
 	rdf:rest _:c14n456 .
-_:c14n456 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n456 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n457 .
+_:c14n457 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n457 rdf:first dcterms:created ;
-	rdf:rest _:c14n452 .
-_:c14n458 rdf:first dcterms:creator ;
-	rdf:rest _:c14n459 .
-_:c14n459 rdf:first dcterms:modified ;
+_:c14n458 rdf:first dcterms:created ;
+	rdf:rest _:c14n453 .
+_:c14n459 rdf:first dcterms:creator ;
 	rdf:rest _:c14n460 .
 _:c14n46 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n469 .
-_:c14n460 rdf:first rdf:type ;
-	rdf:rest _:c14n461 .
-_:c14n461 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n462 .
-_:c14n462 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
-_:c14n463 rdf:first dcterms:created ;
 	rdf:rest _:c14n458 .
-_:c14n464 rdf:first dcterms:creator ;
-	rdf:rest _:c14n465 .
-_:c14n465 rdf:first dcterms:modified ;
-	rdf:rest _:c14n466 .
-_:c14n466 rdf:first rdf:type ;
-	rdf:rest _:c14n467 .
-_:c14n467 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n468 .
-_:c14n468 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n460 rdf:first dcterms:modified ;
+	rdf:rest _:c14n461 .
+_:c14n461 rdf:first rdf:type ;
+	rdf:rest _:c14n462 .
+_:c14n462 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n463 .
+_:c14n463 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n469 rdf:first dcterms:created ;
-	rdf:rest _:c14n464 .
+_:c14n464 rdf:first dcterms:created ;
+	rdf:rest _:c14n459 .
+_:c14n465 rdf:first dcterms:creator ;
+	rdf:rest _:c14n466 .
+_:c14n466 rdf:first dcterms:modified ;
+	rdf:rest _:c14n467 .
+_:c14n467 rdf:first rdf:type ;
+	rdf:rest _:c14n468 .
+_:c14n468 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n469 .
+_:c14n469 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
 _:c14n47 sh:datatype xsd:string ;
 	sh:description "The version the write replaces or deletes; once the transaction is written, the new version, none for a delete." ;
 	sh:maxCount 1 ;
@@ -2566,25 +2571,25 @@ _:c14n47 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#plannedVersion> .
-_:c14n470 rdf:first dcterms:creator ;
-	rdf:rest _:c14n471 .
-_:c14n471 rdf:first dcterms:modified ;
+_:c14n470 rdf:first dcterms:created ;
+	rdf:rest _:c14n465 .
+_:c14n471 rdf:first dcterms:creator ;
 	rdf:rest _:c14n472 .
-_:c14n472 rdf:first rdf:type ;
+_:c14n472 rdf:first dcterms:modified ;
 	rdf:rest _:c14n473 .
-_:c14n473 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n473 rdf:first rdf:type ;
 	rdf:rest _:c14n474 .
-_:c14n474 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n474 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n475 .
+_:c14n475 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n475 rdf:first dcterms:created ;
-	rdf:rest _:c14n470 .
-_:c14n476 rdf:first dcterms:creator ;
-	rdf:rest _:c14n477 .
-_:c14n477 rdf:first dcterms:modified ;
+_:c14n476 rdf:first dcterms:created ;
+	rdf:rest _:c14n471 .
+_:c14n477 rdf:first dcterms:creator ;
 	rdf:rest _:c14n478 .
-_:c14n478 rdf:first rdf:type ;
+_:c14n478 rdf:first dcterms:modified ;
 	rdf:rest _:c14n479 .
-_:c14n479 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n479 rdf:first rdf:type ;
 	rdf:rest _:c14n480 .
 _:c14n48 sh:description "The current state of the aggregate, the IRI of a state of its workflow." ;
 	sh:maxCount 1 ;
@@ -2592,25 +2597,25 @@ _:c14n48 sh:description "The current state of the aggregate, the IRI of a state 
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <http://www.w3.org/ns/adms#status> .
-_:c14n480 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n480 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n481 .
+_:c14n481 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n481 rdf:first dcterms:created ;
-	rdf:rest _:c14n476 .
-_:c14n482 rdf:first dcterms:creator ;
-	rdf:rest _:c14n483 .
-_:c14n483 rdf:first dcterms:modified ;
+_:c14n482 rdf:first dcterms:created ;
+	rdf:rest _:c14n477 .
+_:c14n483 rdf:first dcterms:creator ;
 	rdf:rest _:c14n484 .
-_:c14n484 rdf:first rdf:type ;
+_:c14n484 rdf:first dcterms:modified ;
 	rdf:rest _:c14n485 .
-_:c14n485 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n485 rdf:first rdf:type ;
 	rdf:rest _:c14n486 .
-_:c14n486 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n486 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n487 .
+_:c14n487 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n487 rdf:first dcterms:created ;
-	rdf:rest _:c14n482 .
-_:c14n488 rdf:first dcterms:creator ;
-	rdf:rest _:c14n489 .
-_:c14n489 rdf:first dcterms:modified ;
+_:c14n488 rdf:first dcterms:created ;
+	rdf:rest _:c14n483 .
+_:c14n489 rdf:first dcterms:creator ;
 	rdf:rest _:c14n490 .
 _:c14n49 sh:description "The IRI of a named graph." ;
 	sh:maxCount 1 ;
@@ -2619,26 +2624,26 @@ _:c14n49 sh:description "The IRI of a named graph." ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#graph> .
-_:c14n490 rdf:first rdf:type ;
+_:c14n490 rdf:first dcterms:modified ;
 	rdf:rest _:c14n491 .
-_:c14n491 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n491 rdf:first rdf:type ;
 	rdf:rest _:c14n492 .
-_:c14n492 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n492 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n493 .
+_:c14n493 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n493 rdf:first dcterms:created ;
-	rdf:rest _:c14n488 .
-_:c14n494 rdf:first dcterms:creator ;
-	rdf:rest _:c14n495 .
-_:c14n495 rdf:first dcterms:modified ;
+_:c14n494 rdf:first dcterms:created ;
+	rdf:rest _:c14n489 .
+_:c14n495 rdf:first dcterms:creator ;
 	rdf:rest _:c14n496 .
-_:c14n496 rdf:first rdf:type ;
+_:c14n496 rdf:first dcterms:modified ;
 	rdf:rest _:c14n497 .
-_:c14n497 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n497 rdf:first rdf:type ;
 	rdf:rest _:c14n498 .
-_:c14n498 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n498 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n499 .
+_:c14n499 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n499 rdf:first dcterms:created ;
-	rdf:rest _:c14n494 .
 _:c14n5 sh:datatype xsd:dateTime ;
 	sh:description "The time the activity started." ;
 	sh:maxCount 1 ;
@@ -2653,70 +2658,70 @@ _:c14n50 sh:datatype xsd:dateTime ;
 	sh:nodeKind sh:Literal ;
 	sh:order 8 ;
 	sh:path prov:endedAtTime .
-_:c14n500 rdf:first dcterms:creator ;
-	rdf:rest _:c14n501 .
-_:c14n501 rdf:first dcterms:modified ;
+_:c14n500 rdf:first dcterms:created ;
+	rdf:rest _:c14n495 .
+_:c14n501 rdf:first dcterms:creator ;
 	rdf:rest _:c14n502 .
-_:c14n502 rdf:first rdf:type ;
+_:c14n502 rdf:first dcterms:modified ;
 	rdf:rest _:c14n503 .
-_:c14n503 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n503 rdf:first rdf:type ;
 	rdf:rest _:c14n504 .
-_:c14n504 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n504 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n505 .
+_:c14n505 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n505 rdf:first dcterms:created ;
-	rdf:rest _:c14n500 .
-_:c14n506 rdf:first dcterms:creator ;
-	rdf:rest _:c14n507 .
-_:c14n507 rdf:first dcterms:modified ;
+_:c14n506 rdf:first dcterms:created ;
+	rdf:rest _:c14n501 .
+_:c14n507 rdf:first dcterms:creator ;
 	rdf:rest _:c14n508 .
-_:c14n508 rdf:first rdf:type ;
+_:c14n508 rdf:first dcterms:modified ;
 	rdf:rest _:c14n509 .
-_:c14n509 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n509 rdf:first rdf:type ;
 	rdf:rest _:c14n510 .
 _:c14n51 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n510 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n510 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n511 .
+_:c14n511 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n511 rdf:first dcterms:created ;
-	rdf:rest _:c14n506 .
-_:c14n512 rdf:first dcterms:creator ;
-	rdf:rest _:c14n513 .
-_:c14n513 rdf:first dcterms:modified ;
+_:c14n512 rdf:first dcterms:created ;
+	rdf:rest _:c14n507 .
+_:c14n513 rdf:first dcterms:creator ;
 	rdf:rest _:c14n514 .
-_:c14n514 rdf:first rdf:type ;
+_:c14n514 rdf:first dcterms:modified ;
 	rdf:rest _:c14n515 .
-_:c14n515 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n516 .
-_:c14n516 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
-_:c14n517 rdf:first dcterms:created ;
-	rdf:rest _:c14n512 .
-_:c14n518 rdf:first dcterms:creator ;
+_:c14n515 rdf:first rdf:type ;
+	rdf:rest _:c14n348 .
+_:c14n516 rdf:first dcterms:created ;
+	rdf:rest _:c14n513 .
+_:c14n517 rdf:first dcterms:creator ;
+	rdf:rest _:c14n518 .
+_:c14n518 rdf:first dcterms:modified ;
 	rdf:rest _:c14n519 .
-_:c14n519 rdf:first dcterms:modified ;
+_:c14n519 rdf:first rdf:type ;
 	rdf:rest _:c14n520 .
 _:c14n52 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n560 .
-_:c14n520 rdf:first rdf:type ;
+	rdf:rest _:c14n565 .
+_:c14n520 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
 	rdf:rest _:c14n521 .
-_:c14n521 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n522 .
-_:c14n522 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n521 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n523 rdf:first dcterms:created ;
-	rdf:rest _:c14n518 .
-_:c14n524 rdf:first dcterms:creator ;
-	rdf:rest _:c14n525 .
-_:c14n525 rdf:first dcterms:modified ;
-	rdf:rest _:c14n526 .
-_:c14n526 rdf:first rdf:type ;
-	rdf:rest _:c14n527 .
-_:c14n527 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n528 .
-_:c14n528 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
-_:c14n529 rdf:first dcterms:created ;
+_:c14n522 rdf:first dcterms:created ;
+	rdf:rest _:c14n517 .
+_:c14n523 rdf:first dcterms:creator ;
 	rdf:rest _:c14n524 .
+_:c14n524 rdf:first dcterms:modified ;
+	rdf:rest _:c14n525 .
+_:c14n525 rdf:first rdf:type ;
+	rdf:rest _:c14n526 .
+_:c14n526 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n527 .
+_:c14n527 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
+_:c14n528 rdf:first dcterms:created ;
+	rdf:rest _:c14n523 .
+_:c14n529 rdf:first dcterms:creator ;
+	rdf:rest _:c14n530 .
 _:c14n53 sh:datatype xsd:string ;
 	sh:description "The name of the slot the filter is on." ;
 	sh:maxCount 1 ;
@@ -2725,26 +2730,26 @@ _:c14n53 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#filterSlot> .
-_:c14n530 rdf:first dcterms:creator ;
+_:c14n530 rdf:first dcterms:modified ;
 	rdf:rest _:c14n531 .
-_:c14n531 rdf:first dcterms:modified ;
+_:c14n531 rdf:first rdf:type ;
 	rdf:rest _:c14n532 .
-_:c14n532 rdf:first rdf:type ;
+_:c14n532 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
 	rdf:rest _:c14n533 .
-_:c14n533 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n534 .
-_:c14n534 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n533 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n535 rdf:first dcterms:created ;
-	rdf:rest _:c14n530 .
-_:c14n536 rdf:first dcterms:creator ;
+_:c14n534 rdf:first dcterms:created ;
+	rdf:rest _:c14n529 .
+_:c14n535 rdf:first dcterms:creator ;
+	rdf:rest _:c14n536 .
+_:c14n536 rdf:first dcterms:modified ;
 	rdf:rest _:c14n537 .
-_:c14n537 rdf:first dcterms:modified ;
+_:c14n537 rdf:first rdf:type ;
 	rdf:rest _:c14n538 .
-_:c14n538 rdf:first rdf:type ;
+_:c14n538 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
 	rdf:rest _:c14n539 .
-_:c14n539 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n540 .
+_:c14n539 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
 _:c14n54 sh:datatype xsd:string ;
 	sh:description "An explanation of this occurrence of the problem." ;
 	sh:maxCount 1 ;
@@ -2752,25 +2757,25 @@ _:c14n54 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#problemDetail> .
-_:c14n540 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
-_:c14n541 rdf:first dcterms:created ;
-	rdf:rest _:c14n536 .
-_:c14n542 rdf:first dcterms:creator ;
-	rdf:rest _:c14n543 .
-_:c14n543 rdf:first dcterms:modified ;
-	rdf:rest _:c14n544 .
-_:c14n544 rdf:first rdf:type ;
-	rdf:rest _:c14n545 .
-_:c14n545 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n546 .
-_:c14n546 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
-_:c14n547 rdf:first dcterms:created ;
+_:c14n540 rdf:first dcterms:created ;
+	rdf:rest _:c14n535 .
+_:c14n541 rdf:first dcterms:creator ;
 	rdf:rest _:c14n542 .
-_:c14n548 rdf:first dcterms:creator ;
+_:c14n542 rdf:first dcterms:modified ;
+	rdf:rest _:c14n543 .
+_:c14n543 rdf:first rdf:type ;
+	rdf:rest _:c14n544 .
+_:c14n544 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n545 .
+_:c14n545 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
+_:c14n546 rdf:first dcterms:created ;
+	rdf:rest _:c14n541 .
+_:c14n547 rdf:first dcterms:creator ;
+	rdf:rest _:c14n548 .
+_:c14n548 rdf:first dcterms:modified ;
 	rdf:rest _:c14n549 .
-_:c14n549 rdf:first dcterms:modified ;
+_:c14n549 rdf:first rdf:type ;
 	rdf:rest _:c14n550 .
 _:c14n55 sh:description "Whether the loan passed." ;
 	sh:in _:c14n63 ;
@@ -2779,26 +2784,26 @@ _:c14n55 sh:description "Whether the loan passed." ;
 	sh:name "Check status" ;
 	sh:order 0 ;
 	sh:path lib:checkStatus .
-_:c14n550 rdf:first rdf:type ;
+_:c14n550 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
 	rdf:rest _:c14n551 .
-_:c14n551 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n552 .
-_:c14n552 rdf:first <https://meaningfy.ws/ns/rdf-persistence#hiddenCount> ;
-	rdf:rest _:c14n553 .
-_:c14n553 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n551 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n554 rdf:first dcterms:created ;
-	rdf:rest _:c14n548 .
-_:c14n555 rdf:first dcterms:creator ;
+_:c14n552 rdf:first dcterms:created ;
+	rdf:rest _:c14n547 .
+_:c14n553 rdf:first dcterms:creator ;
+	rdf:rest _:c14n554 .
+_:c14n554 rdf:first dcterms:modified ;
+	rdf:rest _:c14n555 .
+_:c14n555 rdf:first rdf:type ;
 	rdf:rest _:c14n556 .
-_:c14n556 rdf:first dcterms:modified ;
+_:c14n556 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
 	rdf:rest _:c14n557 .
-_:c14n557 rdf:first rdf:type ;
+_:c14n557 rdf:first <https://meaningfy.ws/ns/rdf-persistence#hiddenCount> ;
 	rdf:rest _:c14n558 .
-_:c14n558 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n559 .
-_:c14n559 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n558 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
+_:c14n559 rdf:first dcterms:created ;
+	rdf:rest _:c14n553 .
 _:c14n56 sh:datatype xsd:string ;
 	sh:description "The name of the state a new aggregate starts in, one of the states." ;
 	sh:maxCount 1 ;
@@ -2807,26 +2812,26 @@ _:c14n56 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#initialState> .
-_:c14n560 rdf:first dcterms:created ;
-	rdf:rest _:c14n555 .
-_:c14n561 rdf:first dcterms:creator ;
-	rdf:rest _:c14n562 .
-_:c14n562 rdf:first dcterms:modified ;
-	rdf:rest _:c14n563 .
-_:c14n563 rdf:first rdf:type ;
-	rdf:rest _:c14n564 .
-_:c14n564 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n565 .
-_:c14n565 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
-_:c14n566 rdf:first dcterms:created ;
+_:c14n560 rdf:first dcterms:creator ;
 	rdf:rest _:c14n561 .
-_:c14n567 rdf:first dcterms:creator ;
+_:c14n561 rdf:first dcterms:modified ;
+	rdf:rest _:c14n562 .
+_:c14n562 rdf:first rdf:type ;
+	rdf:rest _:c14n563 .
+_:c14n563 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n564 .
+_:c14n564 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
+_:c14n565 rdf:first dcterms:created ;
+	rdf:rest _:c14n560 .
+_:c14n566 rdf:first dcterms:creator ;
+	rdf:rest _:c14n567 .
+_:c14n567 rdf:first dcterms:modified ;
 	rdf:rest _:c14n568 .
-_:c14n568 rdf:first dcterms:modified ;
+_:c14n568 rdf:first rdf:type ;
 	rdf:rest _:c14n569 .
-_:c14n569 rdf:first rdf:type ;
-	rdf:rest _:c14n347 .
+_:c14n569 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n570 .
 _:c14n57 sh:description "The IRI of the predicate of the pointer slot, from the part to its whole." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2834,25 +2839,25 @@ _:c14n57 sh:description "The IRI of the predicate of the pointer slot, from the 
 	sh:nodeKind sh:IRI ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#pointer> .
-_:c14n570 rdf:first dcterms:created ;
-	rdf:rest _:c14n567 .
-_:c14n571 rdf:first dcterms:creator ;
-	rdf:rest _:c14n572 .
-_:c14n572 rdf:first dcterms:modified ;
-	rdf:rest _:c14n573 .
-_:c14n573 rdf:first rdf:type ;
-	rdf:rest _:c14n574 .
-_:c14n574 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n575 .
-_:c14n575 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n570 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n576 rdf:first dcterms:created ;
-	rdf:rest _:c14n571 .
-_:c14n577 rdf:first dcterms:creator ;
-	rdf:rest _:c14n578 .
-_:c14n578 rdf:first dcterms:modified ;
+_:c14n571 rdf:first dcterms:created ;
+	rdf:rest _:c14n566 .
+_:c14n572 rdf:first dcterms:creator ;
+	rdf:rest _:c14n573 .
+_:c14n573 rdf:first dcterms:modified ;
+	rdf:rest _:c14n574 .
+_:c14n574 rdf:first rdf:type ;
+	rdf:rest _:c14n575 .
+_:c14n575 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n576 .
+_:c14n576 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
+_:c14n577 rdf:first dcterms:created ;
+	rdf:rest _:c14n572 .
+_:c14n578 rdf:first dcterms:creator ;
 	rdf:rest _:c14n579 .
-_:c14n579 rdf:first rdf:type ;
+_:c14n579 rdf:first dcterms:modified ;
 	rdf:rest _:c14n580 .
 _:c14n58 sh:datatype xsd:boolean ;
 	sh:description "Whether the order is reversed." ;
@@ -2861,26 +2866,26 @@ _:c14n58 sh:datatype xsd:boolean ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#descending> .
-_:c14n580 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n580 rdf:first rdf:type ;
 	rdf:rest _:c14n581 .
-_:c14n581 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n581 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n582 .
+_:c14n582 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n582 rdf:first dcterms:created ;
-	rdf:rest _:c14n577 .
-_:c14n583 rdf:first dcterms:creator ;
-	rdf:rest _:c14n584 .
-_:c14n584 rdf:first dcterms:modified ;
+_:c14n583 rdf:first dcterms:created ;
+	rdf:rest _:c14n578 .
+_:c14n584 rdf:first dcterms:creator ;
 	rdf:rest _:c14n585 .
-_:c14n585 rdf:first rdf:type ;
+_:c14n585 rdf:first dcterms:modified ;
 	rdf:rest _:c14n586 .
-_:c14n586 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n586 rdf:first rdf:type ;
 	rdf:rest _:c14n587 .
-_:c14n587 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n587 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n588 .
+_:c14n588 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n588 rdf:first dcterms:created ;
-	rdf:rest _:c14n583 .
-_:c14n589 rdf:first dcterms:creator ;
-	rdf:rest _:c14n590 .
+_:c14n589 rdf:first dcterms:created ;
+	rdf:rest _:c14n584 .
 _:c14n59 sh:description "The principal the rule applies to." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2888,26 +2893,26 @@ _:c14n59 sh:description "The principal the rule applies to." ;
 	sh:nodeKind sh:IRI ;
 	sh:order 1 ;
 	sh:path odrl:assignee .
-_:c14n590 rdf:first dcterms:modified ;
+_:c14n590 rdf:first dcterms:creator ;
 	rdf:rest _:c14n591 .
-_:c14n591 rdf:first rdf:type ;
+_:c14n591 rdf:first dcterms:modified ;
 	rdf:rest _:c14n592 .
-_:c14n592 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n592 rdf:first rdf:type ;
 	rdf:rest _:c14n593 .
-_:c14n593 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n593 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n594 .
+_:c14n594 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n594 rdf:first dcterms:created ;
-	rdf:rest _:c14n589 .
-_:c14n595 rdf:first dcterms:creator ;
-	rdf:rest _:c14n596 .
-_:c14n596 rdf:first dcterms:modified ;
+_:c14n595 rdf:first dcterms:created ;
+	rdf:rest _:c14n590 .
+_:c14n596 rdf:first dcterms:creator ;
 	rdf:rest _:c14n597 .
-_:c14n597 rdf:first rdf:type ;
+_:c14n597 rdf:first dcterms:modified ;
 	rdf:rest _:c14n598 .
-_:c14n598 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n598 rdf:first rdf:type ;
 	rdf:rest _:c14n599 .
-_:c14n599 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
+_:c14n599 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n600 .
 _:c14n6 sh:description "The principals an assignment or a clearing transition removed from the aggregate's assignees." ;
 	sh:name "Released principals" ;
 	sh:nodeKind sh:IRI ;
@@ -2920,25 +2925,25 @@ _:c14n60 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#email> .
-_:c14n600 rdf:first dcterms:created ;
-	rdf:rest _:c14n595 .
-_:c14n601 rdf:first dcterms:creator ;
-	rdf:rest _:c14n602 .
-_:c14n602 rdf:first dcterms:modified ;
-	rdf:rest _:c14n603 .
-_:c14n603 rdf:first rdf:type ;
-	rdf:rest _:c14n604 .
-_:c14n604 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n605 .
-_:c14n605 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n600 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n606 rdf:first dcterms:created ;
-	rdf:rest _:c14n601 .
-_:c14n607 rdf:first dcterms:creator ;
-	rdf:rest _:c14n608 .
-_:c14n608 rdf:first dcterms:modified ;
+_:c14n601 rdf:first dcterms:created ;
+	rdf:rest _:c14n596 .
+_:c14n602 rdf:first dcterms:creator ;
+	rdf:rest _:c14n603 .
+_:c14n603 rdf:first dcterms:modified ;
+	rdf:rest _:c14n604 .
+_:c14n604 rdf:first rdf:type ;
+	rdf:rest _:c14n605 .
+_:c14n605 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n606 .
+_:c14n606 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
+_:c14n607 rdf:first dcterms:created ;
+	rdf:rest _:c14n602 .
+_:c14n608 rdf:first dcterms:creator ;
 	rdf:rest _:c14n609 .
-_:c14n609 rdf:first rdf:type ;
+_:c14n609 rdf:first dcterms:modified ;
 	rdf:rest _:c14n610 .
 _:c14n61 sh:datatype xsd:string ;
 	sh:description "The text of the comment." ;
@@ -2947,26 +2952,26 @@ _:c14n61 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path <http://www.w3.org/ns/oa#bodyValue> .
-_:c14n610 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n610 rdf:first rdf:type ;
 	rdf:rest _:c14n611 .
-_:c14n611 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n611 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n612 .
+_:c14n612 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n612 rdf:first dcterms:created ;
-	rdf:rest _:c14n607 .
-_:c14n613 rdf:first dcterms:creator ;
-	rdf:rest _:c14n614 .
-_:c14n614 rdf:first dcterms:modified ;
+_:c14n613 rdf:first dcterms:created ;
+	rdf:rest _:c14n608 .
+_:c14n614 rdf:first dcterms:creator ;
 	rdf:rest _:c14n615 .
-_:c14n615 rdf:first rdf:type ;
+_:c14n615 rdf:first dcterms:modified ;
 	rdf:rest _:c14n616 .
-_:c14n616 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n616 rdf:first rdf:type ;
 	rdf:rest _:c14n617 .
-_:c14n617 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n617 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n618 .
+_:c14n618 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n618 rdf:first dcterms:created ;
-	rdf:rest _:c14n613 .
-_:c14n619 rdf:first dcterms:creator ;
-	rdf:rest _:c14n620 .
+_:c14n619 rdf:first dcterms:created ;
+	rdf:rest _:c14n614 .
 _:c14n62 sh:description "The IRI of the tenant." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2974,168 +2979,168 @@ _:c14n62 sh:description "The IRI of the tenant." ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#tenant> .
-_:c14n620 rdf:first dcterms:modified ;
+_:c14n620 rdf:first dcterms:creator ;
 	rdf:rest _:c14n621 .
-_:c14n621 rdf:first rdf:type ;
+_:c14n621 rdf:first dcterms:modified ;
 	rdf:rest _:c14n622 .
-_:c14n622 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n622 rdf:first rdf:type ;
 	rdf:rest _:c14n623 .
-_:c14n623 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n623 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n624 .
+_:c14n624 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n624 rdf:first dcterms:created ;
-	rdf:rest _:c14n619 .
-_:c14n625 rdf:first dcterms:creator ;
-	rdf:rest _:c14n626 .
-_:c14n626 rdf:first dcterms:modified ;
+_:c14n625 rdf:first dcterms:created ;
+	rdf:rest _:c14n620 .
+_:c14n626 rdf:first dcterms:creator ;
 	rdf:rest _:c14n627 .
-_:c14n627 rdf:first rdf:type ;
+_:c14n627 rdf:first dcterms:modified ;
 	rdf:rest _:c14n628 .
-_:c14n628 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n628 rdf:first rdf:type ;
 	rdf:rest _:c14n629 .
-_:c14n629 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
+_:c14n629 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n630 .
 _:c14n63 rdf:first lib:LoanStatusOk ;
 	rdf:rest _:c14n204 .
-_:c14n630 rdf:first dcterms:created ;
-	rdf:rest _:c14n625 .
-_:c14n631 rdf:first dcterms:creator ;
-	rdf:rest _:c14n632 .
-_:c14n632 rdf:first dcterms:modified ;
-	rdf:rest _:c14n633 .
-_:c14n633 rdf:first rdf:type ;
-	rdf:rest _:c14n634 .
-_:c14n634 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n635 .
-_:c14n635 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n630 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n636 rdf:first dcterms:created ;
-	rdf:rest _:c14n631 .
-_:c14n637 rdf:first dcterms:creator ;
-	rdf:rest _:c14n638 .
-_:c14n638 rdf:first dcterms:modified ;
+_:c14n631 rdf:first dcterms:created ;
+	rdf:rest _:c14n626 .
+_:c14n632 rdf:first dcterms:creator ;
+	rdf:rest _:c14n633 .
+_:c14n633 rdf:first dcterms:modified ;
+	rdf:rest _:c14n634 .
+_:c14n634 rdf:first rdf:type ;
+	rdf:rest _:c14n635 .
+_:c14n635 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n636 .
+_:c14n636 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
+_:c14n637 rdf:first dcterms:created ;
+	rdf:rest _:c14n632 .
+_:c14n638 rdf:first dcterms:creator ;
 	rdf:rest _:c14n639 .
-_:c14n639 rdf:first rdf:type ;
+_:c14n639 rdf:first dcterms:modified ;
 	rdf:rest _:c14n640 .
 _:c14n64 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n717 .
-_:c14n640 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n712 .
+_:c14n640 rdf:first rdf:type ;
 	rdf:rest _:c14n641 .
-_:c14n641 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n641 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n642 .
+_:c14n642 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n642 rdf:first dcterms:created ;
-	rdf:rest _:c14n637 .
-_:c14n643 rdf:first dcterms:creator ;
-	rdf:rest _:c14n644 .
-_:c14n644 rdf:first dcterms:modified ;
+_:c14n643 rdf:first dcterms:created ;
+	rdf:rest _:c14n638 .
+_:c14n644 rdf:first dcterms:creator ;
 	rdf:rest _:c14n645 .
-_:c14n645 rdf:first rdf:type ;
+_:c14n645 rdf:first dcterms:modified ;
 	rdf:rest _:c14n646 .
-_:c14n646 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n646 rdf:first rdf:type ;
 	rdf:rest _:c14n647 .
-_:c14n647 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n647 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n648 .
+_:c14n648 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n648 rdf:first dcterms:created ;
-	rdf:rest _:c14n643 .
-_:c14n649 rdf:first dcterms:creator ;
-	rdf:rest _:c14n650 .
+_:c14n649 rdf:first dcterms:created ;
+	rdf:rest _:c14n644 .
 _:c14n65 sh:description "One result per write, in the order of the operations." ;
 	sh:minCount 1 ;
 	sh:name "Results" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#results> .
-_:c14n650 rdf:first dcterms:modified ;
+_:c14n650 rdf:first dcterms:creator ;
 	rdf:rest _:c14n651 .
-_:c14n651 rdf:first rdf:type ;
+_:c14n651 rdf:first dcterms:modified ;
 	rdf:rest _:c14n652 .
-_:c14n652 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n652 rdf:first rdf:type ;
 	rdf:rest _:c14n653 .
-_:c14n653 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n653 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n654 .
+_:c14n654 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n654 rdf:first dcterms:created ;
-	rdf:rest _:c14n649 .
-_:c14n655 rdf:first dcterms:creator ;
-	rdf:rest _:c14n656 .
-_:c14n656 rdf:first dcterms:modified ;
+_:c14n655 rdf:first dcterms:created ;
+	rdf:rest _:c14n650 .
+_:c14n656 rdf:first dcterms:creator ;
 	rdf:rest _:c14n657 .
-_:c14n657 rdf:first rdf:type ;
+_:c14n657 rdf:first dcterms:modified ;
 	rdf:rest _:c14n658 .
-_:c14n658 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n658 rdf:first rdf:type ;
 	rdf:rest _:c14n659 .
-_:c14n659 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
+_:c14n659 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n660 .
 _:c14n66 sh:description "The objects of the page; framed aggregates, or tenant summaries." ;
 	sh:minCount 1 ;
 	sh:name "Items" ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#items> .
-_:c14n660 rdf:first dcterms:created ;
-	rdf:rest _:c14n655 .
-_:c14n661 rdf:first dcterms:creator ;
-	rdf:rest _:c14n662 .
-_:c14n662 rdf:first dcterms:modified ;
-	rdf:rest _:c14n663 .
-_:c14n663 rdf:first rdf:type ;
-	rdf:rest _:c14n664 .
-_:c14n664 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n665 .
-_:c14n665 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n660 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n666 rdf:first dcterms:created ;
-	rdf:rest _:c14n661 .
-_:c14n667 rdf:first dcterms:creator ;
-	rdf:rest _:c14n668 .
-_:c14n668 rdf:first dcterms:modified ;
+_:c14n661 rdf:first dcterms:created ;
+	rdf:rest _:c14n656 .
+_:c14n662 rdf:first dcterms:creator ;
+	rdf:rest _:c14n663 .
+_:c14n663 rdf:first dcterms:modified ;
+	rdf:rest _:c14n664 .
+_:c14n664 rdf:first rdf:type ;
+	rdf:rest _:c14n665 .
+_:c14n665 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n666 .
+_:c14n666 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
+_:c14n667 rdf:first dcterms:created ;
+	rdf:rest _:c14n662 .
+_:c14n668 rdf:first dcterms:creator ;
 	rdf:rest _:c14n669 .
-_:c14n669 rdf:first rdf:type ;
+_:c14n669 rdf:first dcterms:modified ;
 	rdf:rest _:c14n670 .
 _:c14n67 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n666 .
-_:c14n670 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n671 .
-_:c14n671 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
-_:c14n672 rdf:first dcterms:created ;
-	rdf:rest _:c14n667 .
-_:c14n673 rdf:first dcterms:creator ;
-	rdf:rest _:c14n674 .
-_:c14n674 rdf:first dcterms:modified ;
-	rdf:rest _:c14n675 .
-_:c14n675 rdf:first rdf:type ;
-	rdf:rest _:c14n676 .
-_:c14n676 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n677 .
-_:c14n677 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
-_:c14n678 rdf:first dcterms:created ;
 	rdf:rest _:c14n673 .
-_:c14n679 rdf:first dcterms:creator ;
-	rdf:rest _:c14n680 .
+_:c14n670 rdf:first rdf:type ;
+	rdf:rest _:c14n671 .
+_:c14n671 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n672 .
+_:c14n672 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
+_:c14n673 rdf:first dcterms:created ;
+	rdf:rest _:c14n668 .
+_:c14n674 rdf:first dcterms:creator ;
+	rdf:rest _:c14n675 .
+_:c14n675 rdf:first dcterms:modified ;
+	rdf:rest _:c14n676 .
+_:c14n676 rdf:first rdf:type ;
+	rdf:rest _:c14n677 .
+_:c14n677 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n678 .
+_:c14n678 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
+_:c14n679 rdf:first dcterms:created ;
+	rdf:rest _:c14n674 .
 _:c14n68 sh:description "The principals an assignment or a clearing transition removed from the aggregate's assignees." ;
 	sh:name "Released principals" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#releasedPrincipal> .
-_:c14n680 rdf:first dcterms:modified ;
+_:c14n680 rdf:first dcterms:creator ;
 	rdf:rest _:c14n681 .
-_:c14n681 rdf:first rdf:type ;
+_:c14n681 rdf:first dcterms:modified ;
 	rdf:rest _:c14n682 .
-_:c14n682 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n682 rdf:first rdf:type ;
 	rdf:rest _:c14n683 .
-_:c14n683 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n683 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n684 .
+_:c14n684 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n684 rdf:first dcterms:created ;
-	rdf:rest _:c14n679 .
-_:c14n685 rdf:first dcterms:creator ;
-	rdf:rest _:c14n686 .
-_:c14n686 rdf:first dcterms:modified ;
+_:c14n685 rdf:first dcterms:created ;
+	rdf:rest _:c14n680 .
+_:c14n686 rdf:first dcterms:creator ;
 	rdf:rest _:c14n687 .
-_:c14n687 rdf:first rdf:type ;
+_:c14n687 rdf:first dcterms:modified ;
 	rdf:rest _:c14n688 .
-_:c14n688 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n688 rdf:first rdf:type ;
 	rdf:rest _:c14n689 .
-_:c14n689 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
+_:c14n689 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n690 .
 _:c14n69 sh:datatype xsd:integer ;
 	sh:description "The position of the page's first object in the whole listing." ;
 	sh:maxCount 1 ;
@@ -3146,26 +3151,26 @@ _:c14n69 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#offset> .
-_:c14n690 rdf:first dcterms:created ;
-	rdf:rest _:c14n685 .
-_:c14n691 rdf:first dcterms:creator ;
-	rdf:rest _:c14n692 .
-_:c14n692 rdf:first dcterms:modified ;
-	rdf:rest _:c14n693 .
-_:c14n693 rdf:first rdf:type ;
-	rdf:rest _:c14n694 .
-_:c14n694 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n695 .
-_:c14n695 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n690 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n696 rdf:first dcterms:created ;
-	rdf:rest _:c14n691 .
-_:c14n697 rdf:first dcterms:creator ;
-	rdf:rest _:c14n698 .
-_:c14n698 rdf:first dcterms:modified ;
+_:c14n691 rdf:first dcterms:created ;
+	rdf:rest _:c14n686 .
+_:c14n692 rdf:first dcterms:creator ;
+	rdf:rest _:c14n693 .
+_:c14n693 rdf:first dcterms:modified ;
+	rdf:rest _:c14n694 .
+_:c14n694 rdf:first rdf:type ;
+	rdf:rest _:c14n695 .
+_:c14n695 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n696 .
+_:c14n696 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
+_:c14n697 rdf:first dcterms:created ;
+	rdf:rest _:c14n692 .
+_:c14n698 rdf:first dcterms:creator ;
+	rdf:rest _:c14n699 .
+_:c14n699 rdf:first dcterms:modified ;
 	rdf:rest _:c14n100 .
-_:c14n699 rdf:first dcterms:created ;
-	rdf:rest _:c14n697 .
 _:c14n7 sh:description "A principal that carried out the activity." ;
 	sh:name "Was associated with" ;
 	sh:nodeKind sh:IRI ;
@@ -3173,25 +3178,25 @@ _:c14n7 sh:description "A principal that carried out the activity." ;
 	sh:path prov:wasAssociatedWith .
 _:c14n70 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n700 rdf:first dcterms:creator ;
-	rdf:rest _:c14n701 .
-_:c14n701 rdf:first dcterms:modified ;
+_:c14n700 rdf:first dcterms:created ;
+	rdf:rest _:c14n698 .
+_:c14n701 rdf:first dcterms:creator ;
 	rdf:rest _:c14n702 .
-_:c14n702 rdf:first rdf:type ;
+_:c14n702 rdf:first dcterms:modified ;
 	rdf:rest _:c14n703 .
-_:c14n703 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n703 rdf:first rdf:type ;
 	rdf:rest _:c14n704 .
-_:c14n704 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n704 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n705 .
+_:c14n705 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n705 rdf:first dcterms:created ;
-	rdf:rest _:c14n700 .
-_:c14n706 rdf:first dcterms:creator ;
-	rdf:rest _:c14n707 .
-_:c14n707 rdf:first dcterms:modified ;
+_:c14n706 rdf:first dcterms:created ;
+	rdf:rest _:c14n701 .
+_:c14n707 rdf:first dcterms:creator ;
 	rdf:rest _:c14n708 .
-_:c14n708 rdf:first rdf:type ;
+_:c14n708 rdf:first dcterms:modified ;
 	rdf:rest _:c14n709 .
-_:c14n709 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n709 rdf:first rdf:type ;
 	rdf:rest _:c14n710 .
 _:c14n71 sh:datatype xsd:string ;
 	sh:description "The lexical forms of the shared values, in the order of the key." ;
@@ -3200,25 +3205,25 @@ _:c14n71 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#keyValues> .
-_:c14n710 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n710 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n711 .
+_:c14n711 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n711 rdf:first dcterms:created ;
-	rdf:rest _:c14n706 .
-_:c14n712 rdf:first dcterms:creator ;
-	rdf:rest _:c14n713 .
-_:c14n713 rdf:first dcterms:modified ;
+_:c14n712 rdf:first dcterms:created ;
+	rdf:rest _:c14n707 .
+_:c14n713 rdf:first dcterms:creator ;
 	rdf:rest _:c14n714 .
-_:c14n714 rdf:first rdf:type ;
+_:c14n714 rdf:first dcterms:modified ;
 	rdf:rest _:c14n715 .
-_:c14n715 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n715 rdf:first rdf:type ;
 	rdf:rest _:c14n716 .
-_:c14n716 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n716 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n717 .
+_:c14n717 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n717 rdf:first dcterms:created ;
-	rdf:rest _:c14n712 .
-_:c14n718 rdf:first dcterms:creator ;
-	rdf:rest _:c14n719 .
-_:c14n719 rdf:first dcterms:modified ;
+_:c14n718 rdf:first dcterms:created ;
+	rdf:rest _:c14n713 .
+_:c14n719 rdf:first dcterms:creator ;
 	rdf:rest _:c14n720 .
 _:c14n72 sh:datatype xsd:string ;
 	sh:description "The name the workflow goes by, which the workflow annotation of a class refers to." ;
@@ -3229,45 +3234,45 @@ _:c14n72 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#workflowName> ;
 	sh:pattern "^(?:^[a-z][a-z0-9-]*$)(?![\\s\\S])" .
-_:c14n720 rdf:first rdf:type ;
+_:c14n720 rdf:first dcterms:modified ;
 	rdf:rest _:c14n721 .
-_:c14n721 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n721 rdf:first rdf:type ;
 	rdf:rest _:c14n722 .
-_:c14n722 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n722 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n723 .
+_:c14n723 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n723 rdf:first dcterms:created ;
-	rdf:rest _:c14n718 .
-_:c14n724 rdf:first dcterms:creator ;
-	rdf:rest _:c14n725 .
-_:c14n725 rdf:first dcterms:modified ;
+_:c14n724 rdf:first dcterms:created ;
+	rdf:rest _:c14n719 .
+_:c14n725 rdf:first dcterms:creator ;
 	rdf:rest _:c14n726 .
-_:c14n726 rdf:first rdf:type ;
+_:c14n726 rdf:first dcterms:modified ;
 	rdf:rest _:c14n727 .
-_:c14n727 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n727 rdf:first rdf:type ;
 	rdf:rest _:c14n728 .
-_:c14n728 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n728 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n729 .
+_:c14n729 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n729 rdf:first dcterms:created ;
-	rdf:rest _:c14n724 .
 _:c14n73 sh:description "The aggregates that point at the resource, ordered by IRI and slot." ;
 	sh:name "Referrers" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#referrers> .
-_:c14n730 rdf:first dcterms:creator ;
-	rdf:rest _:c14n731 .
-_:c14n731 rdf:first dcterms:modified ;
+_:c14n730 rdf:first dcterms:created ;
+	rdf:rest _:c14n725 .
+_:c14n731 rdf:first dcterms:creator ;
 	rdf:rest _:c14n732 .
-_:c14n732 rdf:first rdf:type ;
+_:c14n732 rdf:first dcterms:modified ;
 	rdf:rest _:c14n733 .
-_:c14n733 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n733 rdf:first rdf:type ;
 	rdf:rest _:c14n734 .
-_:c14n734 rdf:first <https://meaningfy.ws/ns/rdf-persistence#repliesTo> ;
+_:c14n734 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
 	rdf:rest _:c14n735 .
 _:c14n735 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
 _:c14n736 rdf:first dcterms:created ;
-	rdf:rest _:c14n730 .
+	rdf:rest _:c14n731 .
 _:c14n737 rdf:first dcterms:creator ;
 	rdf:rest _:c14n738 .
 _:c14n738 rdf:first dcterms:modified ;
@@ -3275,27 +3280,27 @@ _:c14n738 rdf:first dcterms:modified ;
 _:c14n739 rdf:first rdf:type ;
 	rdf:rest _:c14n740 .
 _:c14n74 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n427 .
+	rdf:rest _:c14n416 .
 _:c14n740 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
 	rdf:rest _:c14n741 .
-_:c14n741 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n741 rdf:first <https://meaningfy.ws/ns/rdf-persistence#repliesTo> ;
+	rdf:rest _:c14n742 .
+_:c14n742 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n742 rdf:first dcterms:created ;
+_:c14n743 rdf:first dcterms:created ;
 	rdf:rest _:c14n737 .
-_:c14n743 rdf:first dcterms:creator ;
-	rdf:rest _:c14n744 .
-_:c14n744 rdf:first dcterms:modified ;
+_:c14n744 rdf:first dcterms:creator ;
 	rdf:rest _:c14n745 .
-_:c14n745 rdf:first rdf:type ;
+_:c14n745 rdf:first dcterms:modified ;
 	rdf:rest _:c14n746 .
-_:c14n746 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n746 rdf:first rdf:type ;
 	rdf:rest _:c14n747 .
-_:c14n747 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n747 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n748 .
+_:c14n748 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n748 rdf:first dcterms:created ;
-	rdf:rest _:c14n743 .
-_:c14n749 rdf:first dcterms:creator ;
-	rdf:rest _:c14n750 .
+_:c14n749 rdf:first dcterms:created ;
+	rdf:rest _:c14n744 .
 _:c14n75 sh:description "The IRI of the stored aggregate." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -3303,25 +3308,25 @@ _:c14n75 sh:description "The IRI of the stored aggregate." ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#headIri> .
-_:c14n750 rdf:first dcterms:modified ;
+_:c14n750 rdf:first dcterms:creator ;
 	rdf:rest _:c14n751 .
-_:c14n751 rdf:first rdf:type ;
+_:c14n751 rdf:first dcterms:modified ;
 	rdf:rest _:c14n752 .
-_:c14n752 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+_:c14n752 rdf:first rdf:type ;
 	rdf:rest _:c14n753 .
-_:c14n753 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+_:c14n753 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n754 .
+_:c14n754 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n754 rdf:first dcterms:created ;
-	rdf:rest _:c14n749 .
-_:c14n755 rdf:first odrl:annotate ;
+_:c14n755 rdf:first dcterms:created ;
+	rdf:rest _:c14n750 .
+_:c14n756 rdf:first odrl:annotate ;
 	rdf:rest rdf:nil .
-_:c14n756 rdf:first <https://meaningfy.ws/ns/rdf-persistence#administer> ;
-	rdf:rest _:c14n755 .
-_:c14n757 rdf:first odrl:delete ;
+_:c14n757 rdf:first <https://meaningfy.ws/ns/rdf-persistence#administer> ;
 	rdf:rest _:c14n756 .
-_:c14n758 rdf:first odrl:modify ;
+_:c14n758 rdf:first odrl:delete ;
 	rdf:rest _:c14n757 .
-_:c14n759 rdf:first odrl:read ;
+_:c14n759 rdf:first odrl:modify ;
 	rdf:rest _:c14n758 .
 _:c14n76 sh:description "The IRI of the comment the transition posted, when it had one." ;
 	sh:maxCount 1 ;
@@ -3329,48 +3334,48 @@ _:c14n76 sh:description "The IRI of the comment the transition posted, when it h
 	sh:nodeKind sh:IRI ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#transitionComment> .
-_:c14n760 rdf:first odrl:annotate ;
+_:c14n760 rdf:first odrl:read ;
+	rdf:rest _:c14n759 .
+_:c14n761 rdf:first odrl:annotate ;
 	rdf:rest rdf:nil .
-_:c14n761 rdf:first <https://meaningfy.ws/ns/rdf-persistence#administer> ;
-	rdf:rest _:c14n760 .
-_:c14n762 rdf:first odrl:delete ;
+_:c14n762 rdf:first <https://meaningfy.ws/ns/rdf-persistence#administer> ;
 	rdf:rest _:c14n761 .
-_:c14n763 rdf:first odrl:modify ;
+_:c14n763 rdf:first odrl:delete ;
 	rdf:rest _:c14n762 .
-_:c14n764 rdf:first odrl:read ;
+_:c14n764 rdf:first odrl:modify ;
 	rdf:rest _:c14n763 .
-_:c14n765 rdf:first odrl:annotate ;
+_:c14n765 rdf:first odrl:read ;
+	rdf:rest _:c14n764 .
+_:c14n766 rdf:first odrl:annotate ;
 	rdf:rest rdf:nil .
-_:c14n766 rdf:first <https://meaningfy.ws/ns/rdf-persistence#administer> ;
-	rdf:rest _:c14n765 .
-_:c14n767 rdf:first odrl:delete ;
+_:c14n767 rdf:first <https://meaningfy.ws/ns/rdf-persistence#administer> ;
 	rdf:rest _:c14n766 .
-_:c14n768 rdf:first odrl:modify ;
+_:c14n768 rdf:first odrl:delete ;
 	rdf:rest _:c14n767 .
-_:c14n769 rdf:first odrl:read ;
+_:c14n769 rdf:first odrl:modify ;
 	rdf:rest _:c14n768 .
 _:c14n77 rdf:first <https://meaningfy.ws/ns/rdf-persistence#prohibition> ;
 	rdf:rest _:c14n137 .
-_:c14n770 rdf:first odrl:annotate ;
+_:c14n770 rdf:first odrl:read ;
+	rdf:rest _:c14n769 .
+_:c14n771 rdf:first odrl:annotate ;
 	rdf:rest rdf:nil .
-_:c14n771 rdf:first <https://meaningfy.ws/ns/rdf-persistence#administer> ;
-	rdf:rest _:c14n770 .
-_:c14n772 rdf:first odrl:delete ;
+_:c14n772 rdf:first <https://meaningfy.ws/ns/rdf-persistence#administer> ;
 	rdf:rest _:c14n771 .
-_:c14n773 rdf:first odrl:modify ;
+_:c14n773 rdf:first odrl:delete ;
 	rdf:rest _:c14n772 .
-_:c14n774 rdf:first odrl:read ;
+_:c14n774 rdf:first odrl:modify ;
 	rdf:rest _:c14n773 .
-_:c14n775 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodPut> ;
+_:c14n775 rdf:first odrl:read ;
+	rdf:rest _:c14n774 .
+_:c14n776 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodPut> ;
+	rdf:rest _:c14n777 .
+_:c14n777 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodDelete> ;
+	rdf:rest rdf:nil .
+_:c14n778 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodPost> ;
 	rdf:rest _:c14n776 .
-_:c14n776 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodDelete> ;
-	rdf:rest rdf:nil .
-_:c14n777 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodPost> ;
-	rdf:rest _:c14n775 .
-_:c14n778 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodPut> ;
-	rdf:rest _:c14n779 .
-_:c14n779 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodDelete> ;
-	rdf:rest rdf:nil .
+_:c14n779 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodPut> ;
+	rdf:rest _:c14n780 .
 _:c14n78 sh:datatype xsd:string ;
 	sh:description "The id of the aggregate in its path." ;
 	sh:maxCount 1 ;
@@ -3379,26 +3384,26 @@ _:c14n78 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#resultId> .
-_:c14n780 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodPost> ;
-	rdf:rest _:c14n778 .
-_:c14n781 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ;
-	rdf:rest _:c14n782 .
-_:c14n782 rdf:first <https://meaningfy.ws/ns/rdf-persistence#LoadedGraph> ;
+_:c14n780 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodDelete> ;
 	rdf:rest rdf:nil .
-_:c14n783 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ;
-	rdf:rest _:c14n784 .
-_:c14n784 rdf:first <https://meaningfy.ws/ns/rdf-persistence#LoadedGraph> ;
+_:c14n781 rdf:first <https://meaningfy.ws/ns/rdf-persistence#WriteMethodPost> ;
+	rdf:rest _:c14n779 .
+_:c14n782 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ;
+	rdf:rest _:c14n783 .
+_:c14n783 rdf:first <https://meaningfy.ws/ns/rdf-persistence#LoadedGraph> ;
 	rdf:rest rdf:nil .
-_:c14n785 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Active> ;
-	rdf:rest _:c14n786 .
-_:c14n786 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Deleting> ;
+_:c14n784 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Aggregate> ;
+	rdf:rest _:c14n785 .
+_:c14n785 rdf:first <https://meaningfy.ws/ns/rdf-persistence#LoadedGraph> ;
 	rdf:rest rdf:nil .
-_:c14n787 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Active> ;
-	rdf:rest _:c14n788 .
-_:c14n788 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Deleting> ;
+_:c14n786 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Active> ;
+	rdf:rest _:c14n787 .
+_:c14n787 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Deleting> ;
 	rdf:rest rdf:nil .
-_:c14n789 rdf:first <https://meaningfy.ws/ns/rdf-persistence#repliesTo> ;
-	rdf:rest _:c14n253 .
+_:c14n788 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Active> ;
+	rdf:rest _:c14n789 .
+_:c14n789 rdf:first <https://meaningfy.ws/ns/rdf-persistence#Deleting> ;
+	rdf:rest rdf:nil .
 _:c14n79 sh:datatype xsd:string ;
 	sh:description "The new version of the aggregate; none for a delete." ;
 	sh:maxCount 1 ;
@@ -3406,22 +3411,24 @@ _:c14n79 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#resultVersion> .
-_:c14n790 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
-	rdf:rest _:c14n166 .
+_:c14n790 rdf:first <https://meaningfy.ws/ns/rdf-persistence#repliesTo> ;
+	rdf:rest _:c14n253 .
 _:c14n791 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
 	rdf:rest _:c14n792 .
 _:c14n792 rdf:first <https://meaningfy.ws/ns/rdf-persistence#hiddenCount> ;
-	rdf:rest _:c14n322 .
-_:c14n793 sh:property _:c14n361 .
-_:c14n794 sh:property _:c14n115 .
-_:c14n795 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
-	rdf:rest rdf:nil .
+	rdf:rest _:c14n323 .
+_:c14n793 rdf:first <https://meaningfy.ws/ns/rdf-persistence#dataSchemaVersion> ;
+	rdf:rest _:c14n166 .
+_:c14n794 sh:property _:c14n362 .
+_:c14n795 sh:property _:c14n115 .
 _:c14n796 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
 	rdf:rest rdf:nil .
-_:c14n797 rdf:first rdf:type ;
-	rdf:rest _:c14n274 .
+_:c14n797 rdf:first <https://meaningfy.ws/ns/rdf-persistence#version> ;
+	rdf:rest rdf:nil .
 _:c14n798 rdf:first rdf:type ;
 	rdf:rest _:c14n207 .
+_:c14n799 rdf:first rdf:type ;
+	rdf:rest _:c14n275 .
 _:c14n8 sh:description "The versions of entities the activity invalidated." ;
 	sh:name "Invalidations" ;
 	sh:node <https://meaningfy.ws/ns/rdf-persistence#Invalidation> ;
@@ -3431,10 +3438,10 @@ _:c14n8 sh:description "The versions of entities the activity invalidated." ;
 _:c14n80 rdf:first rdf:type ;
 	rdf:rest _:c14n185 .
 _:c14n81 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n403 .
+	rdf:rest _:c14n404 .
 _:c14n82 rdf:first <https://meaningfy.ws/ns/rdf-persistence#assignedTo> ;
 	rdf:rest _:c14n41 .
-_:c14n83 rdf:first _:c14n794 ;
+_:c14n83 rdf:first _:c14n795 ;
 	rdf:rest _:c14n234 .
 _:c14n84 sh:description "The permissions given in the tenant, by role or as direct actions; they live in the access record's graph." ;
 	sh:name "Grants" ;
@@ -3443,7 +3450,7 @@ _:c14n84 sh:description "The permissions given in the tenant, by role or as dire
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#grant> .
 _:c14n85 rdf:first <https://meaningfy.ws/ns/rdf-persistence#fromState> ;
-	rdf:rest _:c14n306 .
+	rdf:rest _:c14n307 .
 _:c14n86 sh:description "The IRI of the class of the roots." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -3452,7 +3459,7 @@ _:c14n86 sh:description "The IRI of the class of the roots." ;
 	sh:order 1 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#rootClass> .
 _:c14n87 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n439 .
+	rdf:rest _:c14n434 .
 _:c14n88 sh:datatype xsd:string ;
 	sh:description "The id of the referrer in its path, set together with ``referrer_rp_path`` and absent when that is." ;
 	sh:maxCount 1 ;
@@ -3501,7 +3508,7 @@ _:c14n93 sh:description "The filters of a listing; all of them must hold." ;
 	sh:order 3 ;
 	sh:path <https://meaningfy.ws/ns/rdf-persistence#filter> .
 _:c14n94 rdf:first dcterms:contributor ;
-	rdf:rest _:c14n699 .
+	rdf:rest _:c14n700 .
 _:c14n95 sh:description "The activity that generated this entity." ;
 	sh:maxCount 1 ;
 	sh:name "Was generated by" ;
@@ -3518,6 +3525,6 @@ _:c14n96 sh:description "The user account the token identifies." ;
 _:c14n97 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
 _:c14n98 rdf:first <https://meaningfy.ws/ns/rdf-persistence#referrers> ;
-	rdf:rest _:c14n796 .
+	rdf:rest _:c14n797 .
 _:c14n99 rdf:first <https://meaningfy.ws/ns/rdf-persistence#databaseName> ;
 	rdf:rest _:c14n248 .

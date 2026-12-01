@@ -150,6 +150,7 @@ SELECT ?version ?created ?creator ?contributor ?type WHERE {
 """
 READ_GRAPH = "CONSTRUCT { ?s ?p ?o } WHERE { GRAPH $graph { ?s ?p ?o } }"
 READ_ROOT_VALUES = "SELECT ?p ?o WHERE { GRAPH $graph { $iri ?p ?o FILTER (?p IN ($predicates)) } }"
+READ_ROOT_TEXTS = "SELECT ?s ?o WHERE { VALUES (?s ?g) { $pairs } GRAPH ?g { ?s $predicate ?o } }"
 READ_NAMED_KEYS = (
     "SELECT DISTINCT ?key WHERE { GRAPH ?g { ?s $p_file_key ?key } FILTER (?key IN ($keys)) }"
 )
@@ -867,6 +868,31 @@ class Session:
         for row in await self._store.query(self._database, text):
             if isinstance(row, ResultRow):
                 found[cast(URIRef, row.p)].add(cast(URIRef | Literal | BNode, row.o))
+        return found
+
+    async def root_texts(self, iris: Sequence[str], predicate: URIRef) -> dict[str, str]:
+        """The text each of ``iris`` states of its root with ``predicate``, in one query.
+
+        The text is the lexically smallest of the root's literal values; a value that is not a
+        literal is ignored, and an IRI with no literal is not a key. No IRIs send no query. No
+        access is checked.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+        """
+        if not iris:
+            return {}
+        pairs = join(
+            fragment("($s $g)", s=term(URIRef(i)), g=term(self._graph(i)))
+            for i in dict.fromkeys(iris)
+        )
+        text = fill(READ_ROOT_TEXTS, pairs=pairs, predicate=term(predicate))
+        found: dict[str, str] = {}
+        for row in await self._store.query(self._database, text):
+            if isinstance(row, ResultRow) and isinstance(row.o, Literal):
+                value = str(row.o)
+                key = str(row.s)
+                found[key] = min(value, found.get(key, value))
         return found
 
     def not_aggregates(self, iris: Iterable[str]) -> list[str]:

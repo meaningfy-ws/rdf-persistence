@@ -114,16 +114,27 @@ referrers are those `collab.referrers` returns for it, one per referrer and slot
 then by slot.
 
 The route takes `limit` and `offset`, the listings' own (see
-xref:reference/http-api.adoc#listings[Listings and paging]), and nothing else. A filter, `absent`,
-`sort` or any other parameter answers 400 `bad-query`: to narrow by class or slot, use the Python
-call.
+xref:reference/http-api.adoc#listings[Listings and paging]), and `with=label`, and nothing else. A
+filter, `absent`, `sort` or any other parameter answers 400 `bad-query`: to narrow by class or
+slot, use the Python call. `with` takes only `label`, given once: `with=other`, or `with` twice,
+answers 400 `bad-query`.
+
+[#with-label]
+Add `?with=label` to name the referrers by their labels. The labels are read once per page, in one
+query for the items of that page only, so a client shows "Alice's book" instead of an IRI without
+one read per item. The label is the root's `label` (`skos:prefLabel`); a root that states several
+gives the lexically smallest. A referrer whose root states no label (a comment, for one) has no
+`referrer_label` key at all, never a `null`. A referrer the caller may not read is counted in
+`hidden_count` and never labelled: it is left out before the label query, so its label is never
+read.
 
 The answer is a `ReferrerPage`, as JSON only (`Accept` is not negotiated):
 
 * `referrers`: the referrers of the page. Each holds its IRI, its class and its slot, and
   `referrer_rp_path` and `referrer_id` where the class is served and the IRI is an aggregate IRI
-  of the tenant (see <<What comes back>>), so a client reads the referrer from them. It holds no
-  label: the route reads no referrer, it only names it;
+  of the tenant (see <<What comes back>>), so a client reads the referrer from them. It holds
+  `referrer_label` only with `?with=label`, and only when the referrer's root states a label (see
+  <<with-label>>); without it the route reads no referrer, it only names it;
 * `total`: the referrers listed over all pages, those the caller may read; the hidden ones are
   not in it but in `hidden_count`;
 * `limit` and `offset`: as asked;

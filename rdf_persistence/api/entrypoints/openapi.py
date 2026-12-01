@@ -648,7 +648,14 @@ class AggregateOpenApi:
             self._tag,
             (HTTPStatus.OK, page),
             (*_READS, problems.BAD_QUERY),
-            parameters=_PAGING,
+            parameters=[
+                _query(
+                    "with",
+                    Schema(type="string", enum=["label"]),
+                    "Also each referrer's label, read for this page.",
+                ),
+                *_PAGING,
+            ],
         )
 
     def collections(self) -> RouteDocs:
