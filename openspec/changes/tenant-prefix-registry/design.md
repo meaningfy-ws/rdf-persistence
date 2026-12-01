@@ -147,6 +147,10 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   first `make check-all`: the collaboration root's imports, the model files, the toy's scoped keys
   (TC-01 now names the toolkit's `prefix_key` as its one exception) and the frames. Their expected
   values gain the module; two were renamed for the count in their names and re-keyed in the map.
+- **DD-10 (1.8, 2.7).** Each stage is reviewed by one grouped pass of **L2 and L3 together**, and
+  the full review (L1, L2 and L3 as separate passes, L4 and L5 as one) runs once after stage 2: the
+  owner's rule P-0005 and `develop/agents.adoc#challenge`, which override `epic-delivery`'s MEDIUM set
+  (L1+L2; L3+L4+L5) in this repository.
 
 ## Worked examples
 
