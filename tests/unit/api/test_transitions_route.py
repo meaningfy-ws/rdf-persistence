@@ -2,8 +2,10 @@
 
 import pytest
 
-from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
+from rdf_persistence import GrantSet
+from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import TransitionPage
+from rdf_persistence.core.domain.media import PROBLEM_JSON
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy import graph_of
 from tests.toy_service import assert_problem, body_of, nesting_shelf, principal_of
@@ -32,7 +34,7 @@ async def test_two_moves_are_listed_oldest_first_with_their_states_and_agents(
     reviewed: Scene,
 ) -> None:  # T7
     await moved_twice(reviewed)
-    response = await history(reviewed, who="rita")  # a reader, with no edge role of her own
+    response = await history(reviewed, who="rita")  # a reader, who holds the review edges
     assert response.status_code == 200, response.text
     page = TransitionPage.model_validate(response.json())
     assert [(m.from_state_iri or "").rsplit("/", 1)[-1] for m in page.transitions] == [
@@ -100,22 +102,45 @@ async def test_a_caller_who_sees_nothing_is_told_not_found(reviewed: Scene) -> N
     assert_problem(await history(reviewed, who="omar"), 404, "not-found")
 
 
-async def test_an_iri_of_another_class_is_not_found(reviewed: Scene) -> None:  # T7
-    made = await reviewed.http.post(
-        f"{reviewed.tenant}/shelves",
+async def test_an_iri_of_another_class_is_not_found(flat_reviewed: Scene) -> None:  # T7
+    made = await flat_reviewed.http.post(
+        f"{flat_reviewed.tenant}/shelves",
         json=body_of(nesting_shelf("Poetry")),
-        headers=reviewed.headers("ada"),
+        headers=flat_reviewed.headers("ada"),
     )
     shelf_as_book = made.headers["location"].replace("/shelves/", "/books/")
-    assert_problem(await history(reviewed, url=shelf_as_book), 404, "not-found")
+    asked = f"{flat_reviewed.tenant_iri}/{shelf_as_book.rsplit('/', 1)[1]}"
+    assert asked == made.json()["id"], "the book route asks the IRI of the shelf"
+    assert_problem(await history(flat_reviewed, url=shelf_as_book), 404, "not-found")
 
 
 async def test_a_deleted_book_has_no_history_route_answer(reviewed: Scene) -> None:  # T7
+    await moved_twice(reviewed)
+    current = await reviewed.http.get(reviewed.book, headers=reviewed.headers("ada"))
     deleted = await reviewed.http.delete(
-        reviewed.book, headers=reviewed.headers("ada", **{"If-Match": reviewed.book_etag})
+        reviewed.book, headers=reviewed.headers("ada", **{"If-Match": current.headers["etag"]})
     )
     assert deleted.status_code == 204, deleted.text
     assert_problem(await history(reviewed), 404, "not-found")
+
+
+async def test_a_caller_with_read_and_no_role_reads_the_history(reviewed: Scene) -> None:  # T7
+    await moved_twice(reviewed)
+    grants = await reviewed.http.get(f"{reviewed.tenant}/grants", headers=reviewed.headers("ada"))
+    held = GrantSet.model_validate(grants.json()).grants or []
+    nora = Grant(
+        assignee=principal_of("nora"), target=graph_of(reviewed.book_iri), action=Action.READ
+    )
+    reviewed.access_etag = await reviewed.set_grants(GrantSet(grants=[*held, nora]))
+    response = await history(reviewed, who="nora")
+    assert response.status_code == 200, response.text
+    assert TransitionPage.model_validate(response.json()).total == 2, "both moves are listed"
+
+
+async def test_the_history_needs_a_token(reviewed: Scene) -> None:  # T11
+    response = await reviewed.http.get(f"{reviewed.book}/transitions")
+    assert response.status_code == 401, "a call without a token gets 401"
+    assert response.headers["content-type"] == PROBLEM_JSON, "the refusal is a problem document"
 
 
 async def test_a_caller_who_sees_the_book_but_may_not_read_it_is_forbidden(

@@ -5,6 +5,9 @@ from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+from rdflib import Dataset, Graph
+
+from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from tests.scene import Scene
 from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA
 from tests.toy_service import ToyService
@@ -38,12 +41,26 @@ ISSUE = {"label": "Winter", "description": "Described.", "type": "SpecialIssue",
 
 @asynccontextmanager
 async def served(
-    schema: Path = TOY_SCHEMA, workflows: Sequence[Path] = (REVIEW_WORKFLOW,)
+    schema: Path = TOY_SCHEMA,
+    workflows: Sequence[Path] = (REVIEW_WORKFLOW,),
+    iri_policy: IriPolicy | None = None,
 ) -> AsyncIterator[Scene]:
     """A tenant with a book, ada the librarian and rita the reader, over the toy served with ``schema``."""
-    service = ToyService(schema=schema, workflows=workflows)
+    service = ToyService(schema=schema, workflows=workflows, iri_policy=iri_policy)
     async with service.app.router.lifespan_context(service.app), service.client() as http:
         yield await Scene.set_up(service, http)
+
+
+async def graph_stored(scene: Scene, graph: str) -> Graph:
+    """A copy of the graph named ``graph`` as the store holds it now (empty when no database has it)."""
+    stored = Graph()
+    for database in await scene.service.store.list_datasets():
+        data = Dataset()
+        data.parse(data=await scene.service.store.export_quads(database), format="nquads")
+        for named in data.graphs():
+            if str(named.identifier) == graph:
+                stored += named
+    return stored
 
 
 def written(tmp_path: Path, name: str, text: str) -> Path:
