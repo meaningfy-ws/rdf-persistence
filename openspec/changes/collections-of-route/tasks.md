@@ -61,13 +61,13 @@ Wave E: 1.5.
   T3, T4, T6. Accept: they pass; the method calls
   `collaboration.collections_of` once and reads no `has_part` or rule; `git diff` shows no change
   under `collaboration/` from this task; the golden changes by one operation per served path.
-- [ ] 1.4 The scenarios end to end (feature; [D-3](design.md#d-3), [design.md#tests](design.md#tests),
+- [x] 1.4 The scenarios end to end (feature; [D-3](design.md#d-3), [design.md#tests](design.md#tests),
   T5), after 1.2 and 1.3. Files: `tests/feature/collections_of_route.feature` (copied from
   `features/collections_of_route.feature`), `tests/feature/test_collections_of_route.py` (new; the
   toy service, ids chosen so IRI order is name order, as "A test can choose the ids the service
   draws"). Steps go through HTTP only: no stub of the toolkit. Accept: every scenario passes; a red
   one with no production change to make stops the builder and goes to the lead.
-- [ ] 1.5 Docs, map, CHANGELOG (lead or docs builder; [D-5](design.md#d-5)), after 1.4. Files:
+- [x] 1.5 Docs, map, CHANGELOG (lead or docs builder; [D-5](design.md#d-5)), after 1.4. Files:
   `docs/modules/ROOT/pages/reference/http-api.adoc`, `docs/modules/ROOT/pages/howto/reference-collections.adoc`,
   `CHANGELOG.md` (*Unreleased*), `tests/audit/scenario-map.csv` (a row per new test; each spec
   scenario of the three requirements named). Accept: `make check-docs` and `make check-map` green;
