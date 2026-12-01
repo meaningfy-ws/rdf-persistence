@@ -188,6 +188,13 @@ IRI policy (xref:user-manual/iri-policy.adoc#policy-cannot-change[The policy can
 one access record class. Its `write_transformers` keyword fills slots the client does not send on
 the generic writes; see xref:user-manual/access.adoc#derive-slots[Derive slots on the generic writes].
 
+[#write-transformers]
+Declare the slots a transformer derives in the model, with the class annotation `rp_derived`
+(xref:user-manual/model.adoc#derived-slots[Slots a write transformer fills]), so the generated
+clients and the create and replace bodies leave them optional. The start refuses a client-written
+class that has derived slots and no write transformer, with `ValueError`:
+`Book: no write transformer derives label` (the class, then its slots one space apart).
+
 [#workflows]
 If a class of your schema follows a workflow, pass the workflow files too, as a sequence of paths:
 `install_service(app, ..., workflows=[Path("models/workflows/review.workflow.yaml")])`. They are checked

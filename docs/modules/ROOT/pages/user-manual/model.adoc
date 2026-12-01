@@ -295,3 +295,70 @@ xref:user-manual/store-and-read.adoc#dependent-parts[Store a part apart from its
 
 The full list of annotations and mixins is in
 xref:architecture/generation.adoc#metamodel[the metamodel].
+
+[#derived-slots]
+== Slots a write transformer fills
+
+_How do I tell the generated clients that the service fills a slot, so they need not send it?_
+
+Annotate the class `rp_derived`, with the names of the slots a write transformer fills on the generic
+writes (xref:user-manual/access.adoc#derive-slots[Derive slots on the generic writes]), one space
+apart:
+
+[source,yaml]
+----
+  Book:
+    annotations:
+      rp_derived: label        # more than one: "label slug"
+----
+
+*Where it may stand.* On a client-written served root, on any class of the family of such a root
+(an abstract class or a subclass included), or on an `is_a` ancestor of such a root. Not on a part
+(`Chapter`), and not on a service-written root. A class carries the annotation when it or an `is_a`
+ancestor does; a class that only mixes in an annotated class does not inherit it.
+
+*What it shapes.* For every class a client writes, the generator writes a write form, `<Class>Write`:
+the class's component in the OpenAPI document and an interface in the TypeScript types. In a write
+form the identifier and the derived slots are optional, and a part or an owned class is its own write
+form (`BookWrite` holds `ChapterWrite[]`). A class component that would have no required slot left
+has no `required` at all. The create and replace bodies of the generated API are the write form
+(xref:reference/http-api.adoc#bodies[Bodies]); every answer, and every read, is still the class. For a
+root with subclasses, the TypeScript module also has a union `<Root>WriteFamily` of the write forms
+of its concrete classes. The class itself keeps its required slots, because a read always carries
+them.
+
+*The start checks it.* A class with derived slots and no write transformer is refused when the
+service starts: `<Class>: no write transformer derives <slots>`
+(xref:user-manual/serve.adoc#write-transformers[What install_service does]).
+
+*From UML.* Give the class the tagged value `rp_derived` (xref:reference/uml-conventions.adoc#tagged-values[Tagged values]):
+
+[source,text]
+----
+Book  «tagged value»  rp_derived = label
+----
+
+which becomes the annotation above.
+
+`rp-generate` refuses a schema that breaks a rule, and names the class:
+
+[cols="2,3",options="header"]
+|===
+|Rule |Message
+|`annotation`: the value is slot names one space apart
+|the value does not match the pattern of slot names (lower case, digits and underscores)
+|`annotation`: the class is a client-written served root, a class of its family, or an `is_a` ancestor of such a root
+|`rp_derived: '<value>' is on a class that is neither a client-written served root nor an ancestor of one`
+|`annotation`: each name is a slot of the class
+|`rp_derived: '<value>': '<slot>' is no slot of <class>`
+|`annotation`: no name is the identifier, an internal slot or a bookkeeping slot
+|`rp_derived: '<value>': '<slot>' is the identifier, which the service mints` (or `internal`, or `bookkeeping`)
+|`write_form`: no class is named like the write form (`<Class>Write`) or the write family (`<Root>WriteFamily`) of a class that has one
+|`<Class>Write is the write form of <Class>`
+|`write_form`: no served type of the toolkit is named like one
+|`its write form <name> is a type the service serves`
+|===
+
+Upgrading: the components file `openapi-components.json` and the TypeScript types are generated, so a
+service started over a file generated before write forms existed fails to start. Run `make generate`
+(or `rp-generate`) again.
