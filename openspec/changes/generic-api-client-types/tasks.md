@@ -31,7 +31,7 @@ lead adds the rows (1.5, 2.7).
 
 ## 0. Before stage 1
 
-- [ ] 0.1 Wait for `collections-of-route` to merge into `develop` (DEC-11, RISK-3,
+- [x] 0.1 Wait for `collections-of-route` to merge into `develop` (DEC-11, RISK-3,
   [D-9](design.md#d-9)). Then branch `feat/referrer-labels` from `develop`, re-read the anchors of
   [inputs/code-facts.md](inputs/code-facts.md), `make reindex`, GitNexus impact on
   `DocumentApi.referrers`, `AggregateOpenApi.referrers` and `Session` (a HIGH or CRITICAL result
@@ -42,29 +42,29 @@ lead adds the rows (1.5, 2.7).
 
 Wave A: 1.1 (lead, alone). Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5.
 
-- [ ] 1.1 The label slot (model; [D-1](design.md#d-1), DEC-6). Files:
+- [x] 1.1 The label slot (model; [D-1](design.md#d-1), DEC-6). Files:
   `rp_collaboration_services.yaml`; then `make generate`, `make refresh-snapshot`,
   `make refresh-surface`, `make refresh-served-golden`. Test first: T1 in
   `tests/unit/api/test_referrers_route.py`. Accept: T1 passes; each regenerated diff adds
   `referrer_label` and nothing else.
-- [ ] 1.2 `Session.root_texts` (services; [D-2](design.md#d-2), DEC-7). Files:
+- [x] 1.2 `Session.root_texts` (services; [D-2](design.md#d-2), DEC-7). Files:
   `rdf_persistence/persistence/services/session.py`,
   `tests/unit/persistence/test_session_root_texts.py` (new), `tests/integration/store/test_collaboration.py`
   (T12, run by the lead with `make test-containers`). Test first: T2, T12. Accept: T2 passes; no
   other `Session` method changes; T12 green on Fuseki at the stage's full gates.
-- [ ] 1.3 The route and its parameter (entrypoints; [D-3](design.md#d-3), [D-4](design.md#d-4),
+- [x] 1.3 The route and its parameter (entrypoints; [D-3](design.md#d-3), [D-4](design.md#d-4),
   DEC-5, DEC-7, DEC-8), after 1.2. Files: `rdf_persistence/api/entrypoints/router.py`
   (`referrer_query`, `DocumentApi.referrers`), `rdf_persistence/api/entrypoints/openapi.py`
   (`AggregateOpenApi.referrers`), `tests/unit/api/test_referrers_route.py`,
   `tests/unit/api/test_openapi.py`; the OpenAPI golden by the lead at the wave's end
   (`make refresh-served-golden`). Test first: T3, T4. Accept: they pass; `git diff` shows no change
   under `collaboration/`; the golden gains the `with` parameter on each referrers operation only.
-- [ ] 1.4 The scenarios end to end (feature; [design.md#tests](design.md#tests) T11), after 1.3.
+- [x] 1.4 The scenarios end to end (feature; [design.md#tests](design.md#tests) T11), after 1.3.
   Files: `tests/feature/referrer_labels.feature` (copied from `features/referrer_labels.feature`),
   `tests/feature/test_referrer_labels.py` (new; the toy service over HTTP, the comment posted as
   TC-58 does). Accept: every scenario passes; a red one with no production change to make stops the
   builder and goes to the lead.
-- [ ] 1.5 Docs, map, CHANGELOG ([D-3](design.md#d-3)), after 1.4. Files:
+- [x] 1.5 Docs, map, CHANGELOG ([D-3](design.md#d-3)), after 1.4. Files:
   `docs/modules/ROOT/pages/reference/http-api.adoc` (the referrers row names `with=label`),
   `docs/modules/ROOT/pages/howto/reverse-references.adoc` (`#over-http`: `with=label`, one query per
   page, a comment has no label, a hidden referrer is never labelled), `CHANGELOG.md`
@@ -121,8 +121,8 @@ Wave B: 2.2 → 2.3 → 2.4 (one builder, own worktree). Wave C: 2.5. Wave D: 2.
 
 ## Roadmap
 
-- [x] owner answers DEC-1 to DEC-14, RISK-1 to RISK-7, the scenarios · [ ] 0.1 · [ ] 1.1 · [ ] 1.2 ·
-  [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] review ∥ checker · [ ] fix · [ ] `make check-all` · [ ] PR 1 ·
+- [x] owner answers DEC-1 to DEC-14, RISK-1 to RISK-7, the scenarios · [x] 0.1 · [x] 1.1 · [x] 1.2 ·
+  [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] review ∥ checker · [ ] fix · [ ] `make check-all` · [ ] PR 1 ·
   [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] review ∥ checker ·
   [ ] fix · [ ] `make check-all` · [ ] PR 2 · [ ] the issue todos below
 
@@ -137,7 +137,7 @@ Each is a todo: what is to be done, and why (R-0012).
 - [x] **Gate run 2 gaps J and K** (`evidence/clarity-gate.md`): folded in by the lead on
   2026-12-01 (J: the `rp-generation` clause reworded; K: `jsonschema` added to the dev group in
   task 2.1).
-- [ ] **`collections-of-route` merged** (task 0.1). Why: shared files and goldens (RISK-3, D-9).
+- [x] **`collections-of-route` merged** (task 0.1; #642, D-10). Why: shared files and goldens (RISK-3, D-9).
 - [ ] **#633**: when PR 1 merges, comment the parameter (`with=label`), the field
   (`referrer_label`), that a comment has none and that labels are read per page; let the PR close it.
 - [ ] **#613**: when PR 2 merges, comment `rp_derived`, the write forms and the start refusal;

@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **The referrers route names the referrers by their labels** (`generic-api-client-types`, D-1,
+  D-3, D-4, D-13). `GET …/{id}/referrers` takes `with=label`: each item of the page whose root
+  states a label carries it as `referrer_label`, read in one query for the page's items only. A
+  referrer without a label has none; a referrer the caller may not read is counted in
+  `hidden_count` and never labelled. Behaviour note (RISK-5): a request with `with=label` that was
+  refused with 400 `bad-query` before now gets the labels; any other `with` value, or `with` given
+  twice, is still 400.
 - **The generic API serves the collections that hold an aggregate** (`collections-of-route`, #567,
   DEC-1 to DEC-7). When some served class mixes in `ReferenceCollection`, every served root,
   service-written ones included, has `GET …/{id}/collections`: a `CollectionPage` of the
