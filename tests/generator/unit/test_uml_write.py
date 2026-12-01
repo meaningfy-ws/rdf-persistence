@@ -539,6 +539,22 @@ def test_a_refusal_naming_a_file_names_it_under_out(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
+    ("python_package", "expected"),
+    [("app.domain", "app.domain"), (None, None)],
+    ids=["given-annotates-root-and-modules", "absent-annotates-nothing"],
+)
+def test_the_python_package_setting_annotates_the_root_and_every_module(
+    python_package: str | None, expected: str | None
+) -> None:
+    converted = run(model(klass(BOOK, "lib:Book")), python_package=python_package)
+
+    assert sorted(converted.schemas) == ["app", "app_library"], "a root and one module"
+    for name, schema in converted.schemas.items():
+        found = schema.annotations.get("python_package")
+        assert (found.value if found else None) == expected, f"{name}: {schema.annotations}"
+
+
+@pytest.mark.parametrize(
     ("files", "loaded"),
     [
         (_staged_files(), False),

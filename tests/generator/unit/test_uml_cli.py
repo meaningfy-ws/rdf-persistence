@@ -189,6 +189,33 @@ def test_a_prefixes_value_that_is_unusable_is_a_usage_error(tmp_path, capsys, ol
     assert not (tmp_path / "out").exists(), "nothing is written"
 
 
+@pytest.mark.parametrize(
+    ("value", "refused"),
+    [
+        pytest.param("app/domain", True, id="slash"),
+        pytest.param("app..domain", True, id="empty-part"),
+        pytest.param("1app.domain", True, id="digit-first"),
+        pytest.param("app.domain.generated", False, id="dotted-name"),
+    ],
+)
+def test_a_python_package_that_is_not_a_dotted_name_is_a_usage_error(
+    tmp_path, capsys, value, refused
+):
+    builder, _ = build_library(tmp_path)
+    given = prefixes_file(tmp_path, PREFIXES + f"python_package: {value}\n")
+
+    code, lines = run(capsys, tmp_path, builder.finish(), prefixes=given)
+
+    if refused:
+        assert (code, lines) == (
+            2,
+            [f"{PREFIX}{given}: python_package {value} is not a dotted Python name"],
+        ), (code, lines)
+        assert not (tmp_path / "out").exists(), "nothing is written"
+    else:
+        assert code == 0, f"a dotted Python name is accepted: {(code, lines)}"
+
+
 def test_a_root_name_that_is_not_an_ncname_is_a_usage_error(tmp_path, capsys):
     builder, _ = build_library(tmp_path)
 

@@ -121,6 +121,16 @@ def _check_values(
         raise PrefixesFileError(f"{path}: default_prefix {default_prefix} is not a key of prefixes")
 
 
+def _python_package(path: Path, content: Mapping[str, object]) -> str | None:
+    """The optional ``python_package`` key: a dotted Python name, else a usage error (D-2)."""
+    value = content.get("python_package")
+    if value is None:
+        return None
+    if not isinstance(value, str) or not all(part.isidentifier() for part in value.split(".")):
+        raise PrefixesFileError(f"{path}: python_package {value} is not a dotted Python name")
+    return value
+
+
 def _check_root_name(root_name: str) -> None:
     if not _is_ncname(root_name):
         raise UsageError(f"--root-name {root_name} is not an NCName")
@@ -140,6 +150,7 @@ def load_settings(path: Path, args: argparse.Namespace) -> UmlSettings:
     if not isinstance(prefixes, Mapping):
         raise PrefixesFileError(f"{path}: prefixes is not a mapping")
     _check_values(path, content, prefixes)
+    python_package = _python_package(path, content)
     return UmlSettings(
         schema_base=str(content["schema_base"]),
         default_prefix=str(content["default_prefix"]),
@@ -153,6 +164,7 @@ def load_settings(path: Path, args: argparse.Namespace) -> UmlSettings:
         exclude_packages=list(args.exclude_package),
         default_mixins=[item for item in args.default_mixins.split(LIST_SEPARATOR) if item],
         not_generated_stereotypes=list(args.not_generated or DEFAULT_NOT_GENERATED),
+        python_package=python_package,
     )
 
 
