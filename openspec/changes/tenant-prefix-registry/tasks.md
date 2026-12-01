@@ -37,10 +37,9 @@ test ids in their report; the lead adds the rows in 1.8 and 2.7.
 
 ## 0. Before the stages
 
-- [ ] 0.0 TODO (R-0012): the owner confirms or changes DEC-1 to DEC-11 and D-1's field names and
-  BMP-only patterns (inputs/qa.md Q-1 to Q-14), and Q-15 (four reserved served names) and Q-16
-  (`rp_prefixes.ts` for every consumer); every decision is provisional until then. A changed DEC-1,
-  DEC-3, DEC-4, Q-15 or Q-16 re-plans stage 1 or 2 before it starts.
+- [x] 0.0 The owner confirmed DEC-1 to DEC-11, D-1's field names and BMP-only patterns (inputs/qa.md
+  Q-1 to Q-14), Q-15 (four reserved served names) and Q-16 (`rp_prefixes.ts` for every consumer)
+  on 2026-12-01, as recommended, and signed off the scenarios (`evidence/signoff.md`).
 - [ ] 0.1 Lead: branch `feat/tenant-prefix-registry` from `develop`; re-read the anchors of
   [inputs/code-facts.md](inputs/code-facts.md) and note which of `module-size-and-layers` and
   `catalogue-port` have merged (RISK-1, RISK-2). If `module-size-and-layers` has merged, record in

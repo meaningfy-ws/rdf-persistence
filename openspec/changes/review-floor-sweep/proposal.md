@@ -5,14 +5,15 @@
 
 > **Amendment (2026-12-01):** #643, #644, #645 and the same defect in `collection_class` and
 > `located` (Q-13 b), decided by the owner (`inputs/qa.md` Round 2); re-planned as a stage 3 with
-> a MEDIUM appetite (DEC-10) and the rule's new home (DEC-9's module), both provisional (Round 3).
+> a MEDIUM appetite (DEC-10) and the rule's new home (DEC-9's module), both decided by the owner
+> on 2026-12-01 as recommended (Round 3).
 > Stages 1 and 2 stand as decided.
 
 # EPIC: sweep the review floors
 
 ## Appetite
 
-**MEDIUM** (was SMALL; DEC-10, provisional). Stages 1 and 2 as decided: no new concept and no
+**MEDIUM** (was SMALL; DEC-10). Stages 1 and 2 as decided: no new concept and no
 behaviour change: tests, docstrings, docs, two tooling refactors, one spec scenario for behaviour
 that already exists, and four small refactors of the batch route. Stage 3 (the amendment): one
 class rule shared by the collections route, the referrers' address and the collection checks,
@@ -93,15 +94,14 @@ stay rejected.
   `persistence/services/mapper.py:249`).
 - **DEC-9 One rule for "the most specific class", used by the route, the referrers' address and
   the collection checks** (Q-13 b, Q-14 a, Q-17). Scope decided by the owner on 2026-12-01
-  (changed from the recommendation: fix `collection_class` and `located` here). Its home is
-  proposed by the planner on 2026-12-01, provisional; evidence: `collaboration/services` must not
-  import `api` and both import `schema/services` (design details D-13); the owner decides at
-  review (Q-19): (a) a new `schema/services/specificity.py` that `Documents` delegates to
+  (changed from the recommendation: fix `collection_class` and `located` here). Its home was
+  decided by the owner on 2026-12-01 as recommended, (a); evidence: `collaboration/services` must
+  not import `api` and both import `schema/services` (design details D-13). Options (Q-19): (a) a new `schema/services/specificity.py` that `Documents` delegates to
   (recommended: no manifest input, both packages reach it); (b) `schema_structure.py` (a manifest
   input); (c) `referrer_naming.py`.
-- **DEC-10 Stage 3, MEDIUM** (Q-18). Proposed by the planner on 2026-12-01, provisional; evidence:
-  `design.md` past SMALL's byte budget, a fixture schema change and three behaviour changes; the
-  owner decides at review. Options: (a) stage 2 stays the batch-route refactor, the amendment is
+- **DEC-10 Stage 3, MEDIUM** (Q-18). Decided by the owner on 2026-12-01 as recommended, (a); evidence:
+  `design.md` past SMALL's byte budget, a fixture schema change and three behaviour changes.
+  Options: (a) stage 2 stays the batch-route refactor, the amendment is
   stage 3, one PR, after stage 2 (recommended: a refactor PR and a behaviour PR read apart, and both
   edit `router.py`); (b) one stage 2 with everything; (c) the amendment as its own change.
 

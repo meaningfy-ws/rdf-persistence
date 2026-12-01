@@ -44,8 +44,9 @@ The PLAN: [`design.md`](design.md) and [`tasks.md`](tasks.md).
 
 ## Key decisions
 
-Every decision: **proposed by the planner on 2026-12-01, provisional; the owner decides at review**.
-Options and evidence: `inputs/qa.md`, the question named.
+Every decision: proposed by the planner and **decided by the owner on 2026-12-01, as recommended**
+(DEC-3 knowingly: a refusal tells the writer the class and slot of a hidden referrer). Options and
+evidence: `inputs/qa.md`, the question named.
 
 - **DEC-1** (Q-1, Q-10) A new reader call `any_hidden_referrer(cls, slot) -> bool`, bound to the
   root being written or removed; no value is passed. Evidence: leak-analysis §3 (only a question

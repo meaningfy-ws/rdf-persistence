@@ -50,8 +50,9 @@ The PLAN: [`design.md`](design.md) (D-1 to D-7, the error matrix, the risks) and
 
 ## Key decisions
 
-Each decision was **proposed by the planner on 2026-12-01, provisional; the owner decides at
-review**. Options and evidence: `inputs/qa.md`, the question named.
+Each decision was proposed by the planner and **decided by the owner on 2026-12-01, as
+recommended** (Q-10: (c), a migration file refuses and the target declares `reseeds = true`).
+Options and evidence: `inputs/qa.md`, the question named.
 
 - **DEC-1** (Q-1) One change, three stages in the order #648, #651, #649. Evidence: each issue's
   "Until then" (seed.md); the shared `cli.py`, `pipeline.py`, `rp_generation.yaml`. *Rejected:*

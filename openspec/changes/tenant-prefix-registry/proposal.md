@@ -48,8 +48,9 @@ prefixes with no store. Design, error matrix and tests: [`design.md`](design.md)
 
 ## Key decisions
 
-Each decision was **proposed by the planner on 2026-12-01, provisional; the owner decides at
-review**. Options and evidence: [`inputs/qa.md`](inputs/qa.md) (the question named).
+Each decision was proposed by the planner and **decided by the owner on 2026-12-01, as
+recommended**, Q-15 and Q-16 included; the gate's 8.75 with its gaps folded in was accepted
+without a third run. Options and evidence: [`inputs/qa.md`](inputs/qa.md) (the question named).
 
 - **DEC-1** (Q-1) A toolkit module `rp_prefixes`, imported by the consumer, one `PrefixDeclaration`
   aggregate per declaration in the tenant database, `rp_writes: toolkit`, path `rp-prefixes`.

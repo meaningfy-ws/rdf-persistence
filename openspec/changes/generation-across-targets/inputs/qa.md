@@ -175,5 +175,5 @@ review. Appetite MEDIUM: cap three rounds; two were needed.
 
 ## The owner's answers
 
-Pending (the lead brings DEC-1 to DEC-8, RISK-1 to RISK-7 and the scenarios to the owner in one
-round).
+2026-12-01, the owner: "all as recommended". DEC-1 to DEC-8, RISK-1 to RISK-7, Q-10 (c) and the
+scenarios, each as the planner recommended.
