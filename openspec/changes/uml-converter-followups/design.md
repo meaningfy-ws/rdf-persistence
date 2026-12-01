@@ -220,7 +220,9 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   PD-7's edges inside `adapters/qea`; S3-S1 about 95 map rows name `uml/qea.py` as covered code
   (with S2-R4); S3-S2 the layer test lists every sub-package by hand; S3-S3 `reading.py` imports
   its siblings through the package; S3-S4 `objects` and `boundaries` (recorded as D-7); S3-S5 two
-  stale `.importlinter` comments.
+  stale `.importlinter` comments. Cold reader of `howto/uml-to-linkml.adoc` (3 findings, the
+  path right): the page names `read_qea` but not its `package` and `excluded` arguments nor that
+  it returns the problems as a list; older than this change, under the floor, for the follow-up.
 
 ## Open Questions
 
