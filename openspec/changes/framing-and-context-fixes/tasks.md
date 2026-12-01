@@ -57,11 +57,11 @@ Wave A: 1.1 (builder) ∥ 1.5 (lead, own worktree). Wave B: 1.2. Wave C: 1.3 ∥
   `TermMap`). Accept: T2, T3, T10 pass; `grep -rn "from pyld\|import pyld" rdf_persistence` lists
   `persistence/services/jsonld.py` only; `tests/unit/persistence/test_jsonld.py`,
   `test_jsonld_adversarial.py` and `tests/unit/api/test_documents.py` pass unchanged.
-- [ ] 1.3 The import contract (architecture; [D-6](design.md#d-6), DEC-2), after 1.2. Files:
+- [x] 1.3 The import contract (architecture; [D-6](design.md#d-6), DEC-2), after 1.2. Files:
   `.importlinter` (`pyld-only-through-the-jsonld-module` as D-6 states it),
   `tests/unit/tooling/test_import_contracts.py`
   (T4, positive and negative). Accept: T4 passes; `make check-architecture` green.
-- [ ] 1.4 Concurrent reads end to end (feature; [design.md#tests](design.md#tests) T5,
+- [x] 1.4 Concurrent reads end to end (feature; [design.md#tests](design.md#tests) T5,
   [D-2](design.md#d-2), DEC-4), after 1.2. Files:
   `tests/feature/concurrent_reads.feature` (copied from
   [features/concurrent_reads.feature](features/concurrent_reads.feature)),
@@ -69,7 +69,7 @@ Wave A: 1.1 (builder) ∥ 1.5 (lead, own worktree). Wave B: 1.2. Wave C: 1.3 ∥
   the ASGI app, requests sent together with `asyncio.gather`, the tiny-cache fixture of 1.1).
   Accept: every scenario passes; a red one with no production change to make stops the builder
   and goes to the lead.
-- [ ] 1.5 The identifier keeps its term (generator; [D-3](design.md#d-3), [D-4](design.md#d-4),
+- [x] 1.5 The identifier keeps its term (generator; [D-3](design.md#d-3), [D-4](design.md#d-4),
   DEC-5, DEC-6). Lead alone, own worktree (manifest note above). Files:
   `rdf_persistence_generation/extensions/jsonld_context.py`,
   `tests/generator/feature/context_identifier_term.feature` (copied from
@@ -82,7 +82,7 @@ Wave A: 1.1 (builder) ∥ 1.5 (lead, own worktree). Wave B: 1.2. Wave C: 1.3 ∥
   `make refresh-golden` only if an extension golden moved. Accept: T6 to T9 pass; `git diff --stat`
   of the generated tree shows only what D-4 lists (the API and the toy services `context.jsonld`,
   the manifests' hashes); `make check-quality` green.
-- [ ] 1.6 Docs, CHANGELOG, map (lead; [D-7](design.md#d-7), DEC-7, DEC-10), after the merge of
+- [x] 1.6 Docs, CHANGELOG, map (lead; [D-7](design.md#d-7), DEC-7, DEC-10), after the merge of
   1.5. Files: `CHANGELOG.md` (*Unreleased* → *Fixed*: #640, naming 0.20.0 to 0.23.0; #612,
   naming 0.21.0 and 0.22.0, 0.23.0 by import order; a consumer regenerates to get the fixed
   context), `docs/modules/ROOT/pages/architecture/api.adoc` and
@@ -92,9 +92,10 @@ Wave A: 1.1 (builder) ∥ 1.5 (lead, own worktree). Wave B: 1.2. Wave C: 1.3 ∥
 
 ## Roadmap
 
-- [x] owner confirms DEC-1 to DEC-10, RISK-1 to RISK-6 and the scenarios · [ ] 0.1 · [ ] 1.1 ·
-  [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] review (SMALL: one pass) ∥ checker ·
-  [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] release 0.23.1 · [ ] the issue todos
+- [x] owner confirms DEC-1 to DEC-10, RISK-1 to RISK-6 and the scenarios · [x] 0.1 · [x] re-plan (gated 9.0) · [x] 1.1 ·
+  [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] review (SMALL: one pass) ∥ checker ·
+  [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] release (the owner's: the entries sit
+  under *Unreleased*; release-please #638 proposes 0.24.0, not 0.23.1) · [ ] the issue todos
 
 ## Open issues
 
