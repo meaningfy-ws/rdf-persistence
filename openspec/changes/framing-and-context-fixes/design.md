@@ -74,6 +74,16 @@ cases (DEC-11, DEC-12):
 `self._terms.expand_key(key)` and keeps its two refusal messages. Neither calls pyld, so nothing
 waits on the loop and a race can no longer turn into a silent wrong answer.
 
+### D-9
+*Delivery decision (the lead, 2026-12-01; `make check-all` finding F-1).* The model guard
+(`test_model_guard.py`, Principle 2, P-0007, P-0011) refuses D-8's hand-written `TermMap`
+dataclass: it holds plain data, so it is declared in LinkML. `rp_persistence_rows.yaml` (the
+persistence services' models that are not served) gains `TermDefinition` (`term`, the identifier;
+`iri`, optional; `usable_as_prefix`, boolean) and `TermMap` (`term_definitions`, multivalued,
+inlined as a dict keyed by term; `vocab`, optional). `expand_id(terms, text)` and
+`expand_key(terms, key)` become functions of `jsonld.py`, their rules unchanged; T3 and T10 keep
+their cases, renamed calls only.
+
 ### D-6
 `.importlinter` `pyld-only-through-the-jsonld-module`: source `rdf_persistence`, forbidden `pyld`,
 `allow_indirect_imports = True`, ignore `rdf_persistence.persistence.services.jsonld -> pyld`, as
