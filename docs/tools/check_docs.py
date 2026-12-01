@@ -13,6 +13,7 @@ import ast
 import os
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -237,28 +238,59 @@ def mermaid_markdown() -> str:
 
 
 SPECS = ROOT / "openspec/specs"
-MD_LINK = re.compile(r"(\]\()([^)\s]+)(\))")
+MD_LINK_OPEN = "]("
+MD_TITLE = re.compile(r"""\s+(?:"[^"]*"|'[^']*')\s*\)""")
 MD_FENCE = re.compile(r"^\s*(```|~~~)")
 MD_CODE_SPAN = re.compile(r"(`[^`]*`)")
 SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 FIX_FLAG = "--fix-spec-links"
+MERMAID_FLAG = "--mermaid-markdown"
 
 
-def map_spec_links(text: str, rewrite) -> str:
-    """The Markdown `text` with each link target outside fenced blocks and inline code passed through `rewrite`."""
-    lines, fenced = [], False
+def _link_target_end(line: str, start: int) -> int | None:
+    """The end of the link target that begins at `start`: the `)` that balances the link, or the whitespace before a title; None when the link does not close."""
+    depth, end = 1, start
+    while end < len(line) and not line[end].isspace():
+        depth += {"(": 1, ")": -1}.get(line[end], 0)
+        if depth == 0:
+            return end if end > start else None
+        end += 1
+    if depth == 1 and end > start and MD_TITLE.match(line, end):
+        return end
+    return None
+
+
+def spec_links(text: str) -> Iterator[tuple[int, str]]:
+    """Each link of the Markdown `text` outside fenced blocks and inline code, as (offset, target).
+
+    The target runs to the `)` that balances it; a title after whitespace is left out of it.
+    """
+    offset, fenced = 0, False
     for line in text.splitlines(keepends=True):
         if MD_FENCE.match(line):
             fenced = not fenced
         elif not fenced:
-            line = "".join(
-                part
-                if part.startswith("`")
-                else MD_LINK.sub(lambda m: m[1] + rewrite(m[2]) + m[3], part)
-                for part in MD_CODE_SPAN.split(line)
-            )
-        lines.append(line)
-    return "".join(lines)
+            part_at = offset
+            for part in MD_CODE_SPAN.split(line):
+                if not part.startswith("`"):
+                    at = part.find(MD_LINK_OPEN)
+                    while at != -1:
+                        start = at + len(MD_LINK_OPEN)
+                        end = _link_target_end(part, start)
+                        if end is not None:
+                            yield part_at + start, part[start:end]
+                        at = part.find(MD_LINK_OPEN, start)
+                part_at += len(part)
+        offset += len(line)
+
+
+def map_spec_links(text: str, rewrite) -> str:
+    """The Markdown `text` with each link target (its title kept) passed through `rewrite`."""
+    pieces, last = [], 0
+    for start, target in spec_links(text):
+        pieces += [text[last:start], rewrite(target)]
+        last = start + len(target)
+    return "".join(pieces) + text[last:]
 
 
 def local_target(target: str) -> str | None:
@@ -278,23 +310,20 @@ def is_present(candidate: Path) -> bool:
     return resolved.is_file() and resolved.is_relative_to(ROOT.resolve())
 
 
+def broken_path(spec: Path, target: str) -> str | None:
+    """The file part of `target` when it names no file from `spec`'s folder; None for a link that resolves or is not checked."""
+    path = local_target(target)
+    return path if path and not is_present(spec.parent / path) else None
+
+
 def check_spec_links() -> list[str]:
     """Every relative link of a living spec names a file that exists (D-4)."""
-    errors = []
-    for spec in spec_files():
-        broken: list[str] = []
-
-        def look(target: str, spec: Path = spec, broken: list[str] = broken) -> str:
-            path = local_target(target)
-            if path and not is_present(spec.parent / path):
-                broken.append(target)
-            return target
-
-        map_spec_links(spec.read_text(), look)
-        errors += [
-            f"{spec.relative_to(ROOT)}: links to a file that does not exist: {t}" for t in broken
-        ]
-    return errors
+    return [
+        f"{spec.relative_to(ROOT)}: links to a file that does not exist: {target}"
+        for spec in spec_files()
+        for _, target in spec_links(spec.read_text())
+        if broken_path(spec, target) is not None
+    ]
 
 
 def unique_target(spec: Path, path: str) -> Path | None:
@@ -315,8 +344,8 @@ def fix_spec_links() -> list[str]:
         text = spec.read_text()
 
         def fix(target: str, spec: Path = spec) -> str:
-            path = local_target(target)
-            if not path or is_present(spec.parent / path):
+            path = broken_path(spec, target)
+            if path is None:
                 return target
             found = unique_target(spec, path)
             if found is None:
@@ -333,8 +362,70 @@ def fix_spec_links() -> list[str]:
     return left
 
 
+CHANGELOG_SECTION = re.compile(r"^## \[([^\]]+)\]", re.M)
+UNRELEASED = "Unreleased"
+RELEASE_URL = "https://github.com/meaningfy-ws/rdf-persistence"
+
+
+def changelog_sections(text: str) -> list[tuple[str, int, str]]:
+    """Each `## ` section of the changelog as (name, line number of its heading, its text)."""
+    heads = list(re.finditer(r"^## .*$", text, re.M))
+    return [
+        (
+            h.group()[3:],
+            text.count("\n", 0, h.start()) + 1,
+            text[h.start() : heads[i + 1].start() if i + 1 < len(heads) else len(text)],
+        )
+        for i, h in enumerate(heads)
+    ]
+
+
+def check_changelog() -> list[str]:
+    """CHANGELOG.md holds the release in `VERSION`: its dated section, the release link, no repeated heading, the foot links (D-6)."""
+    version = (ROOT / "VERSION").read_text().strip()
+    text = (ROOT / "CHANGELOG.md").read_text()
+    sections = changelog_sections(text)
+    errors = []
+    own = [
+        s
+        for s in sections
+        if re.match(rf"^\[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}\s*$", s[0])
+    ]
+    if not own:
+        errors.append(
+            f"CHANGELOG.md has no section for {version}: rename [Unreleased] to [{version}] - <date> (develop/index.adoc#release)"
+        )
+    elif f"releases/tag/v{version}" not in own[0][2]:
+        errors.append(
+            f"CHANGELOG.md: the [{version}] section does not link its release: end it with "
+            f"`Every commit: [the GitHub release]({RELEASE_URL}/releases/tag/v{version}).`"
+        )
+    for name, line, body in sections:
+        seen: set[str] = set()
+        for heading in re.finditer(r"^### .*$", body, re.M):
+            if heading.group() in seen:
+                at = line + body.count("\n", 0, heading.start())
+                errors.append(
+                    f"CHANGELOG.md line {at}: repeats the heading {heading.group()} of {name.partition(' - ')[0]}: "
+                    "merge its entries under the first"
+                )
+            seen.add(heading.group())
+    if not re.search(rf"^\[{re.escape(version)}\]: \S+", text, re.M):
+        errors.append(
+            f"CHANGELOG.md has no foot link for {version}: add `[{version}]: {RELEASE_URL}/compare/v<previous>...v{version}`"
+        )
+    top = next((m[1] for m in CHANGELOG_SECTION.finditer(text) if m[1] != UNRELEASED), None)
+    if top and not re.search(
+        rf"^\[Unreleased\]: \S+/compare/v{re.escape(top)}\.\.\.HEAD$", text, re.M
+    ):
+        errors.append(
+            f"CHANGELOG.md: [Unreleased] must compare from the topmost section: write `[Unreleased]: {RELEASE_URL}/compare/v{top}...HEAD`"
+        )
+    return errors
+
+
 def main() -> int:
-    if sys.argv[1:2] == ["--mermaid-markdown"]:
+    if sys.argv[1:2] == [MERMAID_FLAG]:
         Path(sys.argv[2]).write_text(mermaid_markdown())
         return 0
     if sys.argv[1:2] == [FIX_FLAG]:
@@ -348,6 +439,7 @@ def main() -> int:
         + check_mermaid_pin()
         + check_links()
         + check_spec_links()
+        + check_changelog()
     )
     for e in errors:
         print(f"FAIL {e}")

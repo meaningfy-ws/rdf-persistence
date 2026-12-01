@@ -57,3 +57,12 @@ through the hand-written file only.
 
 The rows marked as verified against the notes were checked by the planner; task 1.5 checks every
 row against the notes again before it moves an entry, and records any change here.
+
+**Re-check of task 1.5** (2026-12-01, `origin/develop` at `94d2c012d`). Each blame commit of the
+table is first held by the tag its row names (`git merge-base --is-ancestor`); each commit named
+in the *Code's release* column is in that release's notes and first held by its tag; `a2e452e`,
+`a82984e`, `60b9655`, `ce706b4` in 0.21.0, `d996315`, `b98ba58`, `e97e80d` in 0.20.0. Release
+dates from `gh release view`: 0.19.0 and 0.20.0 2026-11-29, 0.21.0 and 0.22.0 2026-11-30. No row
+changes. One fact changed since the plan: four `feat` commits landed after v0.22.0
+(`toy-service-without-workarounds`, PR #606), so *Unreleased* keeps their lines after the
+clean-up; they are not moved (RISK-1).

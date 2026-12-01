@@ -7,38 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### ⚠ BREAKING
-- **`dependents=` is now `dependent_records=`** (`session-and-converter-structure`, PD-3) in
-  `Session`, `open_session`, `Tenancy` and `fake_session`; rename the keyword.
-- **`referrers.Dependents` is now `DependentRecords`** (`session-and-converter-structure`, PD-3);
-  rename the import.
-- **`discussion.dependents` is now `discussion.dependent_records`** (`session-and-converter-structure`,
-  PD-3); rename the use.
-- **`schema_structure.is_whole` is removed** (`session-and-converter-structure`, PD-4); use
-  `whole_class_iris(links)`.
-- **`AggregateOpenApi` takes `wholes=`**, required (`session-and-converter-structure`, PD-4); pass
-  `whole_class_iris(links)`.
-- **`Aggregates.remove` takes `readable` and `may_read` keyword-only** (`floor-behaviour-fixes`,
-  252-d). A caller that passed them positionally gets a `TypeError`; name them
-  (`readable=...`, `may_read=...`).
-- **`Collaboration.release_unreadable` is removed** (`assignee-release-hardening`, DEC-4). Use
-  `ServiceKit.release_assignees(tenant, caller)`. `Assignments.release_unreadable` takes no
-  argument any more.
-- **A consumer that changes grants itself switches one line**: call `ServiceKit.set_grants`
-  where it called `Tenancy.set_grants`, and the release of assignees follows. A direct
-  `Tenancy.set_grants` still releases nothing.
-- **The grants route's failed-release record moves from WARNING to ERROR**
-  (`release-assignees-after-grants`, RISK-6). Its step and the 200 answer are unchanged; change an
-  alert that matched the WARNING.
-- **A replace body that names a class other than the stored one is refused with 422**
-  (`replace-keeps-its-class`, D-5, D-10): for example the parent's `type`, to re-type a stored
-  subclass. Delete the aggregate and create it again as the other class.
-- **A route whose class has concrete subclasses describes its bodies, answers and items as
-  `anyOf`** in the OpenAPI (`replace-keeps-its-class`, DEC-8, RISK-4). Regenerate a client built
-  from the document; in TypeScript, type such values with `<Class>Family`.
-- **A schema declaring a class or enum named `<Class>Family` beside a served `<Class>` with
-  subclasses is refused** at generate time (`replace-keeps-its-class`, D-9, RISK-6); rename it.
-
 ### Added
 - **The generic API moves an aggregate along its workflow and serves its moves**
   (`toy-service-without-workarounds`, #552, DEC-1 to DEC-10). Every served class under a workflow,
@@ -53,6 +21,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   DEC-6, DEC-7): a signing key kept in an unencrypted PEM file, written once (mode `0600`), for
   `TokenSigner(key=file_key(path))` in a toy server and a client in two processes. For tests and
   toys only; keep the file out of version control.
+
+### Changed
+- The collections how-to orders the refusals of a cascade, each with its HTTP status, and states
+  what is deleted when a member goes meanwhile (`cascade-refusals-docs`, #572).
+
+## [0.22.0] - 2026-11-30
+
+### ⚠ BREAKING
+- **A replace body that names a class other than the stored one is refused with 422**
+  (`replace-keeps-its-class`, D-5, D-10): for example the parent's `type`, to re-type a stored
+  subclass. Delete the aggregate and create it again as the other class.
+- **A route whose class has concrete subclasses describes its bodies, answers and items as
+  `anyOf`** in the OpenAPI (`replace-keeps-its-class`, DEC-8, RISK-4). Regenerate a client built
+  from the document; in TypeScript, type such values with `<Class>Family`.
+- **A schema declaring a class or enum named `<Class>Family` beside a served `<Class>` with
+  subclasses is refused** at generate time (`replace-keeps-its-class`, D-9, RISK-6); rename it.
+
+### Added
 - **A listing filters and sorts on the slots of its class's subclasses** (`replace-keeps-its-class`,
   DEC-5, DEC-7, DEC-10): `?theme=snow`, `theme~=`, `absent=theme` and `sort=theme` on the magazines.
   A class that lacks the slot never matches an equality or contains filter, matches `absent` and
@@ -68,12 +54,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `export type MagazineFamily = Magazine | SpecialIssue;`, the class first, then its concrete
   subclasses by name, a class that takes it as a mixin included, as the route serves it. A schema
   that declares a class or an enum with such a name is refused, naming both.
-- **`Mapper.value_to_graph(obj, root)` and `Mapper.value_from_graph(cls, graph, root)`**
-  (`value-class-mapping`, #530): write a value (a class with no identifier) at an IRI the caller
-  names, such as into a graph loaded for an aggregate, and read it back from that IRI. Nested
-  values with no identifier become blank nodes; an absent list reads back empty; a list comes back
-  in one fixed order. `value_to_graph` is the only supported producer of what the reader takes.
-  `to_graph`, `to_triples` and `from_graph` are unchanged.
 - **`make check-map`** is strict (`delivery-tooling-fixes`, DEC-1): it fails on any stale, unmapped,
   unknown-name or inconsistent row of the scenario map, and `make check-all` runs it. Every test has
   a row in `tests/audit/scenario-map.csv`.
@@ -82,48 +62,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rewrites each broken link whose target is unique and lists the others.
 - Unit tests of the mapper's value mapping (`value_to_graph`, `value_from_graph`): the scenarios and
   the error rows (`delivery-tooling-fixes`, DEC-5).
-- **`ServiceKit.require_principal(tenant, principal, action)`** (`member-reads-for-jobs`, DEC-1): an
-  `Authorised` for trusted code, such as a background job, acting as a principal without a token. It
-  runs the request's check on the principal's stored grants, with no global role, and verifies no
-  token; the principal must come from an authorised request. `kit.collaboration` takes it, so a job
-  reads `members` and `collections_of` as a route does (`hidden_count` as for a request).
-- **`Collaboration.tenant` and `Session.tenant`**, read-only: the tenant IRI the object was opened
-  for.
-- **`rdf_persistence.testkit.prohibit(kit, tenant, principal, target, action=Action.READ)`**, which
-  hides one aggregate from one principal through `kit.set_grants`, on the aggregate's graph IRI.
-- **`ServiceKit.set_grants`**, which stores the grants and releases the assignees who lose read
-  access; the grants route calls it.
-- **The start-up releases after a migration's `grant_roles`**, on every active tenant, after
-  `migrate_tenants`; it never stops the start-up.
-- **A span `rp.assignees.release` per tenant release**, in error when the release aborts or leaves
-  a root.
-- **`Tenancy.caller_access(record)`**, the public way to build a `CallerAccess` from a tenant
-  record.
 
 ### Changed
-- **A cascade refuses service-written members itself** (`guard-hardening`, D-2, D-3):
-  `ReferenceCollections.delete_cascade` raises `BadQuery` naming the class when a member it would
-  delete is of a class the service writes, whoever calls it, Python or HTTP, after its size,
-  permission and member-class checks (a member of the wrong class is still `StoredDataInvalid`).
-  An oversized cascade of such members answers 413 before any member is read. A
-  Python clean-up job over such members is now refused (RISK-2).
-- The texts of a refused removal agree in number: "`a`, `b` are still referred to" for several
-  roots, and "a dependent part of each is still referred to" for several veiled roots (252-g3).
-- The boundary check's theme failure names the target kind ("a technical target's layer folder
-  is ..."), and a target mixing kinds lists its technical modules joined with ", " (189-n, 189-o).
-- `ServiceKit.release_assignees` does nothing on a tenant that is not `active`; a dead store aborts
-  it instead of logging one warning per root.
-- The listing's IRI filter check reuses `is_absolute_iri` (D-8): a filter IRI holding a Unicode
-  space other than the ASCII ones is queried, no longer refused.
-- The docs of the assignees say who authorises the kit calls, the token-role case and the
-  `assign` and grants race.
 - The mapper carries its read state in one object; no behaviour change (`delivery-tooling-fixes`).
-- A `GuardContext` built outside a transaction raises `RuntimeError` on an absence guard
-  (`rely_on_absent`) instead of checking nothing (#533, `guard-hardening`, DEC-4). A consumer that
-  builds one by hand in its tests and changes a collection's member class through it now gets the
-  error; use the context the transaction hands the guard.
-- The collections how-to orders the refusals of a cascade, each with its HTTP status, and states
-  what is deleted when a member goes meanwhile (`cascade-refusals-docs`, #572).
 
 ### Fixed
 - The user manual's snippet for a loaded graph (`files.adoc`) emptied the aggregate's other loaded
@@ -138,15 +79,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   replace keeps the class the aggregate is stored as: a body with no `type` stays that class; it
   used to re-type a stored subclass as the parent (`replace-keeps-its-class`, D-4, D-5, D-10,
   closes #540).
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.22.0).
+
+## [0.21.0] - 2026-11-30
+
+### ⚠ BREAKING
+- **`dependents=` is now `dependent_records=`** (`session-and-converter-structure`, PD-3) in
+  `Session`, `open_session`, `Tenancy` and `fake_session`; rename the keyword.
+- **`referrers.Dependents` is now `DependentRecords`** (`session-and-converter-structure`, PD-3);
+  rename the import.
+- **`discussion.dependents` is now `discussion.dependent_records`** (`session-and-converter-structure`,
+  PD-3); rename the use.
+- **`schema_structure.is_whole` is removed** (`session-and-converter-structure`, PD-4); use
+  `whole_class_iris(links)`.
+- **`AggregateOpenApi` takes `wholes=`**, required (`session-and-converter-structure`, PD-4); pass
+  `whole_class_iris(links)`.
+
+### Added
+- **`Mapper.value_to_graph(obj, root)` and `Mapper.value_from_graph(cls, graph, root)`**
+  (`value-class-mapping`, #530): write a value (a class with no identifier) at an IRI the caller
+  names, such as into a graph loaded for an aggregate, and read it back from that IRI. Nested
+  values with no identifier become blank nodes; an absent list reads back empty; a list comes back
+  in one fixed order. `value_to_graph` is the only supported producer of what the reader takes.
+  `to_graph`, `to_triples` and `from_graph` are unchanged.
+- **`ServiceKit.require_principal(tenant, principal, action)`** (`member-reads-for-jobs`, DEC-1): an
+  `Authorised` for trusted code, such as a background job, acting as a principal without a token. It
+  runs the request's check on the principal's stored grants, with no global role, and verifies no
+  token; the principal must come from an authorised request. `kit.collaboration` takes it, so a job
+  reads `members` and `collections_of` as a route does (`hidden_count` as for a request).
+- **`Collaboration.tenant` and `Session.tenant`**, read-only: the tenant IRI the object was opened
+  for.
+- **`rdf_persistence.testkit.prohibit(kit, tenant, principal, target, action=Action.READ)`**, which
+  hides one aggregate from one principal through `kit.set_grants`, on the aggregate's graph IRI.
+- `EventHub.followers(tenant)` and `EventHub.backlog(tenant)`: public reads a test waits on
+  instead of the hub's private queues (#214 f).
+
+### Changed
+- **A cascade refuses service-written members itself** (`guard-hardening`, D-2, D-3):
+  `ReferenceCollections.delete_cascade` raises `BadQuery` naming the class when a member it would
+  delete is of a class the service writes, whoever calls it, Python or HTTP, after its size,
+  permission and member-class checks (a member of the wrong class is still `StoredDataInvalid`).
+  An oversized cascade of such members answers 413 before any member is read. A
+  Python clean-up job over such members is now refused (RISK-2).
+- A `GuardContext` built outside a transaction raises `RuntimeError` on an absence guard
+  (`rely_on_absent`) instead of checking nothing (#533, `guard-hardening`, DEC-4). A consumer that
+  builds one by hand in its tests and changes a collection's member class through it now gets the
+  error; use the context the transaction hands the guard.
+
+### Fixed
 - A nesting save stored a nested collection whose member class changed between its two reads; it
   is now a `Conflict` naming that collection (`guard-hardening`, D-1, #517).
-- Two refusal problems that bring an equal `$defs` entry (a shared enum) no longer stop start-up:
-  the entry is listed once. A different body, a class named like a component or another class,
-  and FastAPI's `HTTPValidationError` or `ValidationError` stop it, naming the clash (#459).
-- The generator's hard check refuses a module whose `python_package` names a toolkit target that
-  does not generate it (#192 a).
-- A commit adding an untyped root that links a root the same commit removes now applies; it was
-  refused with `InUse` (#252 a).
 - A change of a collection's member class that races a save making a nesting collection hold it
   now loses with a `Conflict` naming no root, instead of leaving a held collection of another
   member class (#235 k).
@@ -155,9 +138,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The nesting check counts the shortest way back from any new member, and a collection removed
   earlier in the transaction is no longer a way back (#235 l, T-4, T-6).
 
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.21.0).
+
+## [0.20.0] - 2026-11-29
+
+### ⚠ BREAKING
+- **`Aggregates.remove` takes `readable` and `may_read` keyword-only** (`floor-behaviour-fixes`,
+  252-d). A caller that passed them positionally gets a `TypeError`; name them
+  (`readable=...`, `may_read=...`).
+- **`Collaboration.release_unreadable` is removed** (`assignee-release-hardening`, DEC-4). Use
+  `ServiceKit.release_assignees(tenant, caller)`. `Assignments.release_unreadable` takes no
+  argument any more.
+- **A consumer that changes grants itself switches one line**: call `ServiceKit.set_grants`
+  where it called `Tenancy.set_grants`, and the release of assignees follows. A direct
+  `Tenancy.set_grants` still releases nothing.
+- **The grants route's failed-release record moves from WARNING to ERROR**
+  (`release-assignees-after-grants`, RISK-6). Its step and the 200 answer are unchanged; change an
+  alert that matched the WARNING.
+
 ### Added
-- `EventHub.followers(tenant)` and `EventHub.backlog(tenant)`: public reads a test waits on
-  instead of the hub's private queues (#214 f).
+- **`ServiceKit.set_grants`**, which stores the grants and releases the assignees who lose read
+  access; the grants route calls it.
+- **The start-up releases after a migration's `grant_roles`**, on every active tenant, after
+  `migrate_tenants`; it never stops the start-up.
+- **A span `rp.assignees.release` per tenant release**, in error when the release aborts or leaves
+  a root.
+- **`Tenancy.caller_access(record)`**, the public way to build a `CallerAccess` from a tenant
+  record.
+
+### Changed
+- The texts of a refused removal agree in number: "`a`, `b` are still referred to" for several
+  roots, and "a dependent part of each is still referred to" for several veiled roots (252-g3).
+- The boundary check's theme failure names the target kind ("a technical target's layer folder
+  is ..."), and a target mixing kinds lists its technical modules joined with ", " (189-n, 189-o).
+- `ServiceKit.release_assignees` does nothing on a tenant that is not `active`; a dead store aborts
+  it instead of logging one warning per root.
+- The listing's IRI filter check reuses `is_absolute_iri` (D-8): a filter IRI holding a Unicode
+  space other than the ASCII ones is queried, no longer refused.
+- The docs of the assignees say who authorises the kit calls, the token-role case and the
+  `assign` and grants race.
+
+### Fixed
+- Two refusal problems that bring an equal `$defs` entry (a shared enum) no longer stop start-up:
+  the entry is listed once. A different body, a class named like a component or another class,
+  and FastAPI's `HTTPValidationError` or `ValidationError` stop it, naming the clash (#459).
+- The generator's hard check refuses a module whose `python_package` names a toolkit target that
+  does not generate it (#192 a).
+- A commit adding an untyped root that links a root the same commit removes now applies; it was
+  refused with `InUse` (#252 a).
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.20.0).
+
+## [0.19.0] - 2026-11-29
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.19.0).
 
 ## [0.18.0] - 2026-11-28
 
@@ -1252,7 +1286,11 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.21.0...v0.22.0
+[0.21.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.20.0...v0.21.0
+[0.20.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.19.0...v0.20.0
+[0.19.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.15.0...v0.16.0

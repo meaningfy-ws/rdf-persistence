@@ -105,7 +105,7 @@ help: ## Display available targets
 #-----------------------------------------------------------------------------
 # Install / build (mutating)
 #-----------------------------------------------------------------------------
-.PHONY: install-uv install lock generate check-freshness check-generated refresh-snapshot refresh-surface refresh-golden refresh-served-golden refresh-term-models-golden refresh-map check-map build
+.PHONY: install-uv install lock generate check-freshness check-generated refresh-snapshot refresh-surface refresh-golden refresh-served-golden refresh-term-models-golden refresh-map build
 
 install-uv: ## Install uv if not present
 	@ command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -148,9 +148,6 @@ refresh-surface: ## Rewrite public-surface.json; this resets the move's public-s
 
 refresh-map: ## Re-key the scenario-map rows of renamed test files (against BASE, default develop), drop those of vanished tests and list the collected tests with no row (exit 1 while some are unmapped)
 	@ uv run python -m tests.audit.refresh_map --base $(BASE)
-
-check-map: ## Fail on any stale, unmapped, unknown-name or inconsistent row of the scenario map (writes nothing; collects the suite, about 40 s)
-	@ uv run python -m tests.audit.refresh_map --check
 
 refresh-golden: ## Rewrite the golden files of the extensions' schemas that are not the toy (the toy's golden is the committed tree: make generate; the served goldens: make refresh-served-golden)
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/generator/unit -k "(ext_ or uml_) and not test_the_toy_typescript_equals_the_golden_files" -q
@@ -197,8 +194,9 @@ format-check: ## Check formatting with Ruff, without changing files
 	@ uv run ruff format --check $(PYTHON_PATHS)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Formatting is clean$(END_BUILD_PRINT)"
 
-lint: ## Run Ruff linting checks
+lint: ## Run Ruff formatting and linting checks
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running Ruff checks$(END_BUILD_PRINT)"
+	@ uv run ruff format --check $(PYTHON_PATHS)
 	@ uv run ruff check $(PYTHON_PATHS)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Ruff checks passed$(END_BUILD_PRINT)"
 
@@ -334,9 +332,9 @@ test-e2e: ## Run end-to-end tests only
 #-----------------------------------------------------------------------------
 # Groups — one per job of the PR gate (.github/workflows/ci.yaml), each runnable alone
 #-----------------------------------------------------------------------------
-.PHONY: check-spec check-style check-types check-spec-docs check-generation check-version check-quality check-all
+.PHONY: check-spec check-style check-types check-spec-docs check-generation check-version check-quality check-map check-all
 
-check-style: format-check lint clean-code ## Formatting, lint and the complexity thresholds (CI job "style")
+check-style: lint clean-code ## Formatting, lint and the complexity thresholds (CI job "style")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Style checks passed$(END_BUILD_PRINT)"
 
 check-types: typecheck typecheck-generated typecheck-ts typecheck-openapi-ts ## mypy on the code and the generated code, tsc on the generated TypeScript and on that of the OpenAPI document (CI job "types")
@@ -373,6 +371,9 @@ reindex: ## Re-index GitNexus (the lead, at stage start and before the stage's l
 #-----------------------------------------------------------------------------
 check-quality: check-style check-types check-architecture check-bindings check-spec-docs check-freshness ## All static checks: the groups above, without the slower check-generated
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) All quality checks passed$(END_BUILD_PRINT)"
+
+check-map: ## Fail on any stale, unmapped, unknown-name or inconsistent row of the scenario map (writes nothing; collects the suite, about 40 s)
+	@ uv run python -m tests.audit.refresh_map --check
 
 check-all: check-quality check-map test ## Full suite: quality + unit and feature tests (containers, locally only: make test-containers)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"

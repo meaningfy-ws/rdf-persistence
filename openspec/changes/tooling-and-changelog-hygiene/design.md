@@ -201,3 +201,48 @@ Tier unit; test-first; no test moves.
 | T8 | DEC-7: the 404 body has no `detail`; green on arrival (a pin), its failure shown by a mutation (404 added to `_EXPLAINED`: red), reverted | `tests/unit/api/test_dependent_routes.py` |
 
 Every new test gets its row in `tests/audit/scenario-map.csv`.
+
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), shown to the owner at the end; each may be overruled.
+
+- **DD-1 Branch name** `feat/tooling-and-changelog-hygiene`, as the session's brief named it, not
+  tasks.md's `chore/…`.
+- **DD-2 `refresh` keeps `read_map`** (D-2 asked for one reader, `_records`): `_records` zips a row
+  with its header and would drop the cells of an over-long row, changing what `refresh` rewrites.
+  `check` and `main` use `_records`. Under the floor.
+- **DD-3 `check-map` sits beside `check-quality`** in the Makefile's *Aggregates* section (run
+  locally before a PR), not under *Validation — non-mutating* as D-4 said: that is where
+  `check-quality` itself lives, and the section's heading fits DEC-2 (local only). Under the floor.
+- **DD-4 `check-style` drops `format-check`** (lead-fixed): with D-4 `lint` runs the format check,
+  so `check-style` ran it twice.
+- **DD-5 17 `none` rows, not 19**: `check-map` named 17 rows on the head of `develop` the stage
+  started from; the plan's count was read at `f3f2819b3`. Of the 17: 13 lead with their reason,
+  2 are `no requirement yet` (the toolkit's error hierarchy), 2 move to capability `rp-iri-policy`.
+- **DD-6 Two rows re-keyed by the new scenario rule** (RISK-3 as foreseen): the two `test_jwks.py`
+  rows named scenarios of "The token verifier follows the provider's signing algorithm" under
+  "Every request carries a valid token".
+- **DD-7 Three more capability rows** (the two `rp-iri-policy` rows and the equal-literals row)
+  join the spec-grooming issue draft (`evidence/spec-grooming-issue.md`), 26 rows in all.
+- **DD-8 Chunk C holds 298 ids**, not the 297 the archived design counted; the difference is not
+  traced (`evidence/owner-sample.md`).
+- **DD-9 The release step's PR title** in `develop/index.adoc` becomes `docs: cut the changelog
+  for X.Y.Z`: the owner's rule forbids brackets in PR titles, and the step was edited anyway.
+- **DD-10 *Unreleased* is not empty after the cut**: the two entries of
+  `toy-service-without-workarounds` (PR #606) and the how-to entry of `cascade-refusals-docs`
+  (PR #616), all merged after v0.22.0, stay in it; #616 moved the #533 entry from *Fixed* to
+  *Changed*, applied inside `[0.21.0]` (RISK-1).
+- **DD-12 Review findings** (one pass, L2+L3; 0 Critical, 4 Warnings, 3 Suggestions). Lead-fixed
+  as light chores: **W1** `develop/index.adoc` said one row per test function, the map holds one
+  per scenario served; **W2** the CHANGELOG test maps to its three scenarios, not the requirement;
+  **W3** the titled-link test maps to the requirement (three of its cases are not the titled
+  scenario). **Under the floor**, to a follow-up issue: **W4** no fixer case with a link after an
+  inline code span on the same line; **S5** `check_changelog` re-parses sections and does four
+  checks in one function; **S6** `_check_main` parses the map twice to count rows; **S7** the
+  directory-link case of `test_a_too_deep_spec_link_is_reported` is another class.
+- **DD-13 21 rows of `uml-converter-followups` (PR #618) re-worded** after the second rebase
+  (RISK-1): each cited its design decision as `design S3|S4|S5 (…)`, so the reason rule failed
+  them; their evidence now reads `design decision S…; <change id>`. Their level, `none`, is that change's
+  judgement and is kept.
+- **DD-11 T1 keeps one negative `none` case** (evidence `none`), not also empty and `a guard`:
+  one equivalence class (P-0048). Under the floor.

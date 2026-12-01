@@ -20,7 +20,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
 
 ## 1. The stage
 
-- [ ] 1.1 **unit: `check-map`** — [D-1](design.md#d-1), [D-2](design.md#d-2),
+- [x] 1.1 **unit: `check-map`** — [D-1](design.md#d-1), [D-2](design.md#d-2),
   [D-3](design.md#d-3), DEC-9; T1 to T4 ([Tests](design.md#tests)) in
   `tests/unit/tooling/test_refresh_map.py`, then `tests/audit/refresh_map.py`. Success: T1 to T3
   red on the current code for the reason each names (a `none` row with evidence `a guard` passes;
@@ -29,20 +29,20 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   green on arrival and its failure shown by a mutation (drop `EXIT_MAP_UNSOUND` from the set of
   codes: the test fails), reverted. The existing tests of the file green, unchanged except where a
   test asserted the silent pass. Accept: the red runs and the mutation quoted in the report.
-- [ ] 1.2 **unit: spec links** — [D-5](design.md#d-5), [D-7](design.md#d-7) (the split of T3 and
+- [x] 1.2 **unit: spec links** — [D-5](design.md#d-5), [D-7](design.md#d-7) (the split of T3 and
   the two trims); T5 in `tests/unit/tooling/test_check_docs.py`, then `docs/tools/check_docs.py`.
   Success: T5 red (a titled broken link is not reported), green after; the split functions hold
   the cases D-7 lists; `test_fix_spec_links_*` green, unchanged. Accept: `make check-docs` passes
   on the worktree (no spec link breaks under the new parser).
-- [ ] 1.3 **unit: the CHANGELOG check** — [D-6](design.md#d-6) (*Check*), T6, same two files,
+- [x] 1.3 **unit: the CHANGELOG check** — [D-6](design.md#d-6) (*Check*), T6, same two files,
   after 1.2. Success: T6 red (no `check_changelog`), green after on fixtures in `tmp_path`. On the
   real tree `make check-docs` now fails, naming the missing `[0.22.0]` section: expected until
   1.5, quoted in the report as the check's proof on real data.
-- [ ] 1.4 **Makefile** — [D-4](design.md#d-4), DEC-3; `Makefile` only (no CI step: DEC-2, the
+- [x] 1.4 **Makefile** — [D-4](design.md#d-4), DEC-3; `Makefile` only (no CI step: DEC-2, the
   owner's choice). Success: `make lint` on a file with a formatting fault (made in `temp/`, then
   removed) fails, on the clean tree passes; `git diff .github` empty. Accept: `make help` lists
   `check-map` under the validation targets.
-- [ ] 1.5 **lead: the CHANGELOG** — [D-6](design.md#d-6) (*Clean-up*, *Procedure*), DEC-1, DEC-8,
+- [x] 1.5 **lead: the CHANGELOG** — [D-6](design.md#d-6) (*Clean-up*, *Procedure*), DEC-1, DEC-8,
   after 1.3. First re-check each row of `evidence/changelog-attribution.md` against
   `gh release view vX.Y.Z` (a change is recorded there). Then `CHANGELOG.md`: sections 0.22.0,
   0.21.0, 0.20.0, 0.19.0 above 0.18.0, entries moved verbatim, the release links, an empty
@@ -52,13 +52,13 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   `- ` entry lines before and after is equal (45 in *Unreleased* at `f3f2819b3`, plus any a
   parallel change added). Failure: any entry text that
   differs, or an entry in a version other than the evidence file's.
-- [ ] 1.6 **lead: map rows and the index** — [D-7](design.md#d-7), DEC-9, after 1.1, 1.2 and 1.4.
+- [x] 1.6 **lead: map rows and the index** — [D-7](design.md#d-7), DEC-9, after 1.1, 1.2 and 1.4.
   The 19 `none` rows re-judged (a level where one holds, else a reason first); the rows of D-7; a
   row per new or split test; `test_mapper_values.py` l.138 removed with its row; in
   `develop/index.adoc` the `check-map` entry names confidence `low` for earlier rows. Then `make
   check-map` once, in the background. Success: it exits 0 and prints the pass line. Failure: a row
   it names (RISK-3) is re-judged by the same rule, never exempted; then one more run.
-- [ ] 1.7 **lead: the owner's sample** — [DEC-4](proposal.md#key-decisions),
+- [x] 1.7 **lead: the owner's sample** — [DEC-4](proposal.md#key-decisions),
   [ledger item 17](design.md#the-584-ledger). From the 1062 rows stage 2 of delivery-tooling-fixes
   added (`git diff bd0be963d^1 bd0be963d -- tests/audit/scenario-map.csv`, PR #581), as they stand
   on the PR's head, chunk B
@@ -67,7 +67,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   and the mapping rule's link to `evidence/owner-sample.md`, a column for the owner's verdict.
   Success: 20 rows, re-drawn identically by a second run of the same lines. The owner's
   corrections are applied in this PR if given before the gates, else tracked in Open issues.
-- [ ] 1.8 **lead: the spec-grooming issue text** — DEC-5, DEC-6, DEC-7
+- [x] 1.8 **lead: the spec-grooming issue text** — DEC-5, DEC-6, DEC-7
   ([proposal](proposal.md#key-decisions), [ledger items 18-20](design.md#the-584-ledger)). Draft in
   `evidence/spec-grooming-issue.md`: the capability-level rows naming behaviour no requirement
   states, grouped by capability (from `evidence/map-agreement.md` of the archived change and the
@@ -77,7 +77,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   keeps its name). Success: T8 green; with 404 added to `_EXPLAINED` in `problems.py` it is red;
   reverted, `git diff rdf_persistence` empty. Accept: the mutation's output in the report; the
   row moved by 1.6.
-- [ ] 1.9 **lead: gates and PR** — [Risks](design.md#risks--trade-offs); rebase on `develop` by
+- [x] 1.9 **lead: gates and PR** — [Risks](design.md#risks--trade-offs); rebase on `develop` by
   RISK-1's rule; `make check-all` once, in the background; one review pass (P-0005, SMALL) given
   the diff, not this PLAN; the fix pass if any, then `make check-all` again; `make check-docs`;
   `openspec validate tooling-and-changelog-hygiene --strict`; draft PR into `develop`, title
@@ -86,7 +86,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9
 
 1.1, 1.2 and 1.4 touch disjoint files and run in parallel; 1.3 follows 1.2; 1.5 follows 1.3;
 1.6 follows 1.1, 1.2 and 1.4; 1.7 and 1.8 any time; 1.9 last.

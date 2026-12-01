@@ -116,3 +116,14 @@ recommended except DEC-2 (`inputs/qa.md`, *The owner's answers*).
 ## Impact
 
 Developer tooling and docs only. Consumers: none; the toolkit's API is unchanged.
+
+## As delivered
+
+One stage, one PR, as shaped; What Changes, Capabilities and Impact hold as written. Differences,
+each recorded in `design.md` (*Delivery decisions*): `refresh` keeps its own map reader (DD-2);
+`check-map` sits beside `check-quality` among the Makefile's aggregates (DD-3); 17 `none` rows,
+not 19, were re-judged, and two rows were re-keyed by the new scenario rule (DD-5, DD-6);
+*Unreleased* keeps three entries merged after v0.22.0 (DD-10). Not delivered here, with the
+reason: the owner's verdict on the 20-row sample and the spec-grooming issue wait for the owner
+(DEC-4 to DEC-6, RISK-4); four review findings under the floor go to a follow-up issue (DD-12);
+#584 item 13 (`_Walk.path`) is carried to the next change that edits `mapper.py`.
