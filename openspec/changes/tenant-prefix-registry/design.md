@@ -140,6 +140,9 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   objects hold only references, and the core's constructor raises E8's `LookupError`
   (`MODULE_MISSING`, stated once in `prefixes.py`). W3 sits in `tests/unit/api/` beside the kit it
   needs.
+- **DD-8 (1.7).** F4, F5 and F8 are tagged `@stage2` and skipped by a `pytest_bdd_apply_tag` hook in
+  `tests/feature/conftest.py`, removed in 2.7. F8 is skipped whole: pytest-bdd runs no half
+  scenario and its first step is a route; its service half is proven by the unit E8 test.
 
 ## Worked examples
 
