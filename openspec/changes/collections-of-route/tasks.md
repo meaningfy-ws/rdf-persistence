@@ -52,7 +52,7 @@ Wave E: 1.5.
   `rdf_persistence/collaboration/services/collaboration.py` (docstrings only),
   `tests/unit/collaboration/test_collaboration_collections.py`. Test first: T1. Accept: T1 passes;
   every existing test of the file passes unchanged (`member_iris` and `hidden_count` as before).
-- [ ] 1.3 The route and its OpenAPI operation (entrypoints; [D-3](design.md#d-3),
+- [x] 1.3 The route and its OpenAPI operation (entrypoints; [D-3](design.md#d-3),
   [D-4](design.md#d-4), DEC-1 to DEC-4, DEC-6, DEC-7). Files: `rdf_persistence/api/entrypoints/router.py`
   (`COLLECTIONS_REFUSAL`, `collection_items`, `DocumentApi.collections`, the registration and the
   `has_collections` flag in `build_router`), `rdf_persistence/api/entrypoints/openapi.py` (`AggregateOpenApi.collections`),

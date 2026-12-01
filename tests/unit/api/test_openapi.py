@@ -65,6 +65,7 @@ def aggregate_routes(
         (collection, "get", LIST),
         (member, "get", READ),
         (f"{member}/referrers", "get", LIST),
+        (f"{member}/collections", "get", LIST),
     ]
     removal = DELETE_OF_A_COLLECTION if collects else DELETE_OF_A_WHOLE if whole else DELETE
     writes = [(collection, "post", CREATE), (member, "put", REPLACE), (member, "delete", removal)]
@@ -434,6 +435,18 @@ def test_the_contract_shows_the_referrers_route_of_every_aggregate_class(
     assert params == {"limit", "offset"}, "only the paging"
     page = schema_of(op["responses"]["200"]["content"][JSON])
     assert page == {"$ref": f"{COMPONENT}ReferrerPage"}, "the answer is a referrer page"
+
+
+@pytest.mark.parametrize("rp_path", ["books", "scans", "shelves", "book-collections"])
+def test_the_contract_shows_the_collections_route_of_every_aggregate_class(
+    document, rp_path
+) -> None:  # T3
+    op = operation(document, f"{TENANT}/{rp_path}/{{aggregate_id}}/collections", "get")
+    params = {p["name"] for p in op["parameters"] if p["in"] == "query"}
+    assert params == {"limit", "offset"}, "only the paging"
+    page = schema_of(op["responses"]["200"]["content"][JSON])
+    assert page == {"$ref": f"{COMPONENT}CollectionPage"}, "the answer is a collection page"
+    assert op["summary"].startswith("List the collections that hold a "), "the summary"
 
 
 def test_the_move_operation_takes_a_transition_request_and_answers_the_book(document) -> None:  # T3
