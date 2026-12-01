@@ -195,6 +195,10 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   stage 2); S1-R4 the S7 `ctx.classified` case was green before PD-3 (kept as a pin); S1-R5 S3
   matches only plain `Context` annotations; S1-R6 `classes.py` "PD-9, PD-30 of `uml-to-linkml`"
   wording; S1-R7 a frozen count in `test_uml_context_writes.py`'s docstring.
+- <a id="d-5"></a>**D-5 Stage 2's 21 modules (lead).** The module map's last row names 20; the 21st
+  is `toolkit_slots`, which moves to `services/` now since tasks 6.4 and 7.1 find it there. D-4's
+  condition checked by `git grep` before the brief: no code outside `uml/` and `tests/` imports
+  `uml`; GitNexus impact on the re-index confirms it before the stage commit.
 
 ## Open Questions
 
