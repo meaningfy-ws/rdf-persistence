@@ -102,7 +102,7 @@ check-generated`, `detect_changes`, one review pass and a PR into `develop`.
   `services/shared_slots.py`, `services/toolkit_slots.py`. First: S1 and `test_uml_aggregates*.py`
   green before. Acceptance: the same green after; `_used_in` gone; one `by_label` per `lay_out`;
   one `slot_by_uri` per usage in `split_toolkit`.
-- [ ] 7.2 Close (lead): comment on #590 what each stage did; close #590 when the last PR merges
+- [x] 7.2 Close (lead): comment on #590 what each stage did; close #590 when the last PR merges
   (stage 8's, D-13).
 
 ## 8. Stage 8: the toolkit port and the layer order (D-13, added by the owner)
@@ -131,16 +131,15 @@ and commit the result; `make check-generated` proves it. Never resolve a hash by
 
 ## Open issues (R-0012)
 
-- [ ] #590: commented by 0.1, closed by 7.2.
-- [ ] Later change: DEC-7 and DEC-8 for `rdf_persistence_generation/` outside `uml/` and for
-  `rdf_persistence/`. The owner chose (7.2) an issue of its own, opened at the close.
-- [ ] The converter's floor items (design.md, the stage floors and the full review): an issue of
-  their own, opened at the close (D-13).
+- [x] #590: commented by 0.1, closed by 7.2.
+- [x] Later change: DEC-7 and DEC-8 for `rdf_persistence_generation/` outside `uml/` and for
+  `rdf_persistence/`. The owner chose (7.2) an issue of its own: #630.
+- [x] The converter's floor items (design.md, the stage floors and the full review): #629 (D-13).
 
 ## Roadmap
 
 - [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 3.1 · [x] 4.1 · [x] 5.1 · [x] 5.2 ·
-  [x] 6.1 · [x] 6.2 · [x] 6.3 · [x] 6.4 · [x] 7.1 · [ ] 7.2 · [x] 8.1
+  [x] 6.1 · [x] 6.2 · [x] 6.3 · [x] 6.4 · [x] 7.1 · [x] 7.2 · [x] 8.1
 
 ## Verification
 
