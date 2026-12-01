@@ -229,6 +229,14 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   frozen-class `AttributeError` reads "Screened is frozen"; nothing catches or reports it. The
   edges: `derivation` → `roots` → `reach` → `screening` → `findings`; `owned_ends` → `screening`;
   `pointers` stands alone. D-8 (stage 5) and D-9 (stage 6) number the later splits' choices.
+- <a id="d-8"></a>**D-8 Shared helpers go to a leaf (lead, stage 5).** PD-7 puts `_name_of` in
+  `link_slots`, but `refusals` and `dependent_parts` call it too, and `link_slots` imports both: a
+  cycle. `name_of` lives in `dependent_parts`; `refusals` imports it from there. A builder's
+  one-helper `end_names.py` was refused (`AP-OVER-FRAGMENTATION`). The rule holds for the later
+  splits: a helper two siblings share goes into the leaf one of them already imports.
+- <a id="d-9"></a>**D-9 `_validated` sits in `statechart` (lead, stage 6).** PD-7 lists it under
+  `entries`, but `statechart`'s `_workflow` calls it while `entries` imports `statechart`: by D-8
+  it moves to its caller.
 - **Stage 4 review (L2+L3, 6 findings, none Critical).** Accepted: S4-W1 and S4-W2 recorded as
   D-10; S4-W4 (the full gates still running at review) answered by the PR's gate report. Under
   the floor: S4-W3 no contract holds the edges inside `services/aggregates` (with S3-W1);
