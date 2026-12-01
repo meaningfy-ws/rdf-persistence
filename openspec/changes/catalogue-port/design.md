@@ -532,6 +532,31 @@ mappings, what was and was not taken; exploration seed).
   `graph` projection for both. Likelihood low, impact medium. Mitigation: tasks 2.8 and 2.5 each
   start with a failing test of two aggregates sharing a subject.
 
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), shown to the developer for validation at the end.
+
+- <a id="d-22"></a>**D-22 DEC-10 applies to the full walk** (stage 0, task 1.4). The spike
+  ([evidence/spike-timing.md](evidence/spike-timing.md)) meets DEC-9 for a summary page of 100
+  ((c)+(d) 156 ms p95 against 300 ms) and misses it for the full keyset walk of 1,226 ((g)
+  1,030 ms p95 against 1 s, by 3 %, borderline on a shared machine). As DEC-10 and Q-20 say, the
+  stages go on unchanged and (g) becomes EPIC B's trigger (task 7.3). The perf guard (task 5.5)
+  keeps the summary page's median at 300 ms, which the spike met, and asserts the stream's median at
+  the spike's (g) median × 1.2 (1,045 ms) as [the perf guard](#perf-guard) says, unless the stage 4
+  measurement through the route shows otherwise; the lead settles that at stage 4.
+- **D-23 (h) skipped.** Fuseki 5.6.0's admin refuses an uploaded service configuration
+  (`400 Service configuration from an upload file not supported`), so jena-text was not timed
+  (Q-23); no stage waits on it. EPIC B starts from mounting the assembler into
+  `$FUSEKI_BASE/configuration/`.
+- **D-24 The demo measurement moves to acceptance.** Task 1.3's by-hand run on the demo with the
+  first consumer was not made in stage 0; task 6.1 makes it on the same demo with the delivered
+  routes.
+- **D-25 GitNexus by path.** The repository name `rdf-persistence` resolves to the main checkout's
+  index; every impact and change check of this delivery names the worktree path.
+- **D-26 Stage 0 has no review pass.** It ships evidence and one `tests/perf` helper with no test
+  and no production code; `make check-all` is its check, and the helper is reviewed with the perf
+  guard in stage 4.
+
 ## Open Questions
 
 None open. Resolved: the lookup default (OQ-1, Q-13, D-5, D-14), the `rp-lookup` route (OQ-2,

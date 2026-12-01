@@ -28,9 +28,9 @@ one row by the end of its stage (`make check-map`).
 
 ## 0. Before the stages
 
-- [ ] 0.1 Wait for `framing-and-context-fixes` to merge into `develop` before stage 2 starts (its
+- [x] 0.1 Wait for `framing-and-context-fixes` to merge into `develop` before stage 2 starts (its
   pyld lock, RISK-8); stages 0 and 1 may start before. Branch each stage from `develop`.
-- [ ] 0.2 Lead: `make reindex`, then GitNexus impact on `ListPlan`, `Session.page`,
+- [x] 0.2 Lead: `make reindex`, then GitNexus impact on `ListPlan`, `Session.page`,
   `Session.find`, `Session.graphs_with`, `items_of`, `DocumentApi.members` and the listing handlers; a HIGH or CRITICAL
   goes to the developer before stage 1.
 - [ ] 0.3 Lead: no release is cut from `develop` while stages 1 to 3 are merged and stage 4 is
@@ -38,18 +38,18 @@ one row by the end of its stage (`make check-map`).
 
 ## 1. Stage 0: the timing spike (DEC-10, RISK-1)
 
-- [ ] 1.1 Tier `tests/perf` (helper, no test): a data builder for 1,226 aggregates writing RDF
+- [x] 1.1 Tier `tests/perf` (helper, no test): a data builder for 1,226 aggregates writing RDF
   straight to the store against the toy schema, plus two-language label and description triples,
   a code string, six string slots, two references and two owned parts; the perf guard reuses it
   ([the timing spike](design.md#spike)).
-- [ ] 1.2 The probe `evidence/probes/probe_catalogue_timing.py`: measurements (a) to (g) of
+- [x] 1.2 The probe `evidence/probes/probe_catalogue_timing.py`: measurements (a) to (g) of
   [the timing spike](design.md#spike), median and p95 of 20 runs after 3 warm-ups, on the Fuseki test container; (e) times
   lookup's two reads together ([D-17](design.md#d-17)); (g) a full keyset walk; (h) jena-text on
   `fuseki_b`, smoke test first, set up, queried per field and skipped on any failure as
   [the timing spike](design.md#spike) says (Q-23).
-- [ ] 1.3 Run it; write `evidence/spike-timing.md` with the numbers and the verdict against DEC-9.
+- [x] 1.3 Run it; write `evidence/spike-timing.md` with the numbers and the verdict against DEC-9.
   By hand, the same measurements on the demo with the first consumer, as context only.
-- [ ] 1.4 Lead: if (c)+(d) or (g) misses DEC-9, record it in `evidence/spike-timing.md`, tell the
+- [x] 1.4 Lead: if (c)+(d) or (g) misses DEC-9, record it in `evidence/spike-timing.md`, tell the
   developer, and continue unchanged (DEC-10, Q-20); the EPIC B todo (7.3) gets the numbers.
 
 ## 2. Stage 1: the port, parity, many by IRI, the public read
@@ -206,7 +206,7 @@ one row by the end of its stage (`make check-map`).
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 2.1 · [ ] 2.2 ·
+- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 2.2 ·
   [ ] 2.3 · [ ] 2.7 · [ ] 2.4 · [ ] 2.8 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
   [ ] 3.5 · [ ] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 ·
   [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
