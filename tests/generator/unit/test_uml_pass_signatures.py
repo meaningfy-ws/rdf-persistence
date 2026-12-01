@@ -17,9 +17,9 @@ import pytest
 from rdf_persistence_generation.generated import rp_generation
 
 PASSES = [
-    ("rdf_persistence_generation.uml.aggregates", "package_kinds"),
-    ("rdf_persistence_generation.uml.aggregates", "derive_aggregates"),
-    ("rdf_persistence_generation.uml.aggregates", "check_pointers"),
+    ("rdf_persistence_generation.uml.services.aggregates.derivation", "package_kinds"),
+    ("rdf_persistence_generation.uml.services.aggregates.derivation", "derive_aggregates"),
+    ("rdf_persistence_generation.uml.services.aggregates.pointers", "check_pointers"),
     ("rdf_persistence_generation.uml.conventions", "convention_lines"),
     ("rdf_persistence_generation.uml.conventions", "missing_notes"),
 ]

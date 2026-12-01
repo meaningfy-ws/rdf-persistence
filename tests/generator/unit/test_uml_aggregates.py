@@ -29,11 +29,11 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
     UmlTaggedValue,
 )
-from rdf_persistence_generation.uml.aggregates import (
-    check_pointers,
+from rdf_persistence_generation.uml.services.aggregates.derivation import (
     derive_aggregates,
     package_kinds,
 )
+from rdf_persistence_generation.uml.services.aggregates.pointers import check_pointers
 from rdf_persistence_generation.uml.services.shapes import OWNED, Usage, shape_of
 from tests.generator import uml_model as um
 

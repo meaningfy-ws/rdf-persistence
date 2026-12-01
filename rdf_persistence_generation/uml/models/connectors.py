@@ -1,6 +1,6 @@
 """What a connector may be: the association-class test and the direction rule, in one place (PD-5).
 
-``links._refusal`` calls both and ``aggregates._accepted`` calls ``wrong_direction``, so the slot pass
+``links._refusal`` calls both and ``owned_ends._accepted`` calls ``wrong_direction``, so the slot pass
 and the composition tree never disagree on an association's direction. ``_accepted`` keeps its own
 association-class test, which reads the field only (D-8). Pure: it reads a ``UmlLink`` and nothing
 else.
