@@ -224,3 +224,10 @@ a focus.
 **No Serena for builders this stage** (lead, 2026-12-01). The session started in the main checkout,
 so Serena reads it, not the worktree (`develop/agents.adoc#serena-worktree`). Builders read with
 Read and Grep and edit with Edit, every path absolute under the stage worktree.
+
+### D-13
+
+**The referrers refusal names `with`** (lead, 2026-12-01). `REFERRERS_REFUSAL` says "only limit and
+offset are taken", which `with=label` makes untrue. It becomes "the referrers of an aggregate are
+listed by IRI and slot; only with, limit and offset are taken", as `member_query`'s text names
+`deep`.
