@@ -72,7 +72,7 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   T6; the derived `find` case is red on today's fake (`fakes.py` l.632 `type(model) is cls`).
   Accept: they pass on the fake and the real reader; `tests/unit/collaboration/test_find_adversarial.py`
   (another `Seeded`, none of the new fields) passes unchanged.
-- [ ] 1.3 The feature (feature; DEC-1, DEC-3, T4), after 1.1. Files:
+- [x] 1.3 The feature (feature; DEC-1, DEC-3, T4), after 1.1. Files:
   `tests/feature/write_rule_hidden_referrers.feature` (copied from
   [features/](features/write_rule_hidden_referrers.feature)),
   `tests/feature/test_write_rule_hidden_referrers.py` (new): a `ToyService` with a write rule and a
