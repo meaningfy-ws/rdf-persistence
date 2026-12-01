@@ -122,9 +122,11 @@ answers 400 `bad-query`.
 [#with-label]
 Add `?with=label` to name the referrers by their labels. The labels are read once per page, in one
 query for the items of that page only, so a client shows "Alice's book" instead of an IRI without
-one read per item. A referrer whose root states no label (a comment, for one) has no
-`referrer_label`. A referrer the caller may not read is counted in `hidden_count` and never
-labelled.
+one read per item. The label is the root's `label` (`skos:prefLabel`); a root that states several
+gives the lexically smallest. A referrer whose root states no label (a comment, for one) has no
+`referrer_label` key at all, never a `null`. A referrer the caller may not read is counted in
+`hidden_count` and never labelled: it is left out before the label query, so its label is never
+read.
 
 The answer is a `ReferrerPage`, as JSON only (`Accept` is not negotiated):
 
