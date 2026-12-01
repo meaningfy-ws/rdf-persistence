@@ -15,7 +15,8 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
 )
 from rdf_persistence_generation.problems import format_problem
-from rdf_persistence_generation.uml.qea import TABLE_COLUMNS, read_qea
+from rdf_persistence_generation.uml.adapters.qea import read_qea
+from rdf_persistence_generation.uml.adapters.qea.database import TABLE_COLUMNS
 from tests.generator.uml_qea import QeaBuilder
 
 ROOT = "MODEL/library"
