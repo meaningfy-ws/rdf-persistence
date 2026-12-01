@@ -71,9 +71,9 @@ instructions are missing, route by the skills' descriptions and say so once.
 
   | Gate | When and who | Command |
   |---|---|---|
-  | Narrow checks | the builder, each edit | the edited test file only (`uv run pytest <file>`; a folder goes through `make test-changed`), `make lint` |
-  | Task gate | the builder, once per task, in the background | `make test-changed check-quality` |
-  | Test seed | the lead, at stage start when builders will follow, in the background | `make test-seed` (selection data for `make test-changed`) |
+  | Narrow checks | the builder, each edit | the edited test file only (`uv run pytest <file>`, red first, then green), `make lint` |
+  | Task gate | the builder, once per task, in the background | `make lint check-quality`, after its edited test files are green; no `make test-changed`, no `make test-seed` (P-0049) |
+  | Test seed | the lead, only for a session that runs `make test-changed`; none in an epic stage (P-0022, P-0049) | `make test-seed` (selection data for `make test-changed`) |
   | Full gates | the lead, once per stage before the PR and once after the fix pass | `make check-all`; `make test-containers` when adapters changed |
   | Docs gate | the checker, when the docs change | `make check-docs` |
   | GitNexus | the lead, at stage start and before the stage's last commit; builders and reviewers run none | `make reindex`, then the GitNexus impact tool |
@@ -81,7 +81,7 @@ instructions are missing, route by the skills' descriptions and say so once.
 - **Guards for builders** (the machine is shared; the heavy lanes share the machine's core slots,
   [`develop/testing.adoc#test-control`](docs/modules/ROOT/pages/develop/testing.adoc)): never run
   by hand `make test-fast` (it runs only as `make test-changed`'s fallback), `make test`,
-  `make check-all`, `make test-seed` or `pytest --testmon`; wait for a long command through its
+  `make test-changed`, `make check-all`, `make test-seed` or `pytest --testmon`; wait for a long command through its
   completion notice, never `tail --pid`, `tail -f … | grep -m1` or a `timeout` around a wait; only
   the lead runs `make generate` or `uv sync` in a shared worktree. A task that edits a file listed
   under `inputs` of an `rp-manifest.json` (the generator package, `rdf_persistence/schema/services/`
@@ -89,11 +89,9 @@ instructions are missing, route by the skills' descriptions and say so once.
   brief says so, and its builder works in its own worktree and runs `make generate` there.
 - **Test control until skillery carries it** (meaningfy-ws/skillery#360; the mechanism here works
   without it, these steps stand in for what skillery does not yet say or enforce):
-  - The lead's stage start is `make reindex`, then `make test-seed` as a background run, then the
-    first briefs; builders do not wait for the seed. After `uv sync`, the lead seeds again. The
-    seed only feeds builders' `make test-changed`: a session with no builders in that worktree
-    (a rebase, the gates, a fix pass the lead does alone) skips it, since `make check-all` already
-    runs every test.
+  - The lead's stage start is `make reindex`, then the first briefs. It runs no seed: builders
+    run only their edited test files and `make lint check-quality` (P-0049), the seed only feeds
+    `make test-changed` (P-0022), and `make check-all` runs every test before the PR.
   - Every builder brief pastes the guards above word for word (the brief checklist of
     [`develop/agents.adoc#brief`](docs/modules/ROOT/pages/develop/agents.adoc) carries them).
   - No hook enforces them yet: the lead reads each builder report for a full lane run by hand, a

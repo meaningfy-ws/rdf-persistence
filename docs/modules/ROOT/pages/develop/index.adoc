@@ -64,7 +64,7 @@ xref:develop/testing.adoc#slow[the testing checklist].
 |`make test` |Run the unit, feature and generator lanes (`make test-unit`, `make test-feature`, `make test-generator`), each in parallel (`PYTEST_N` workers, queued) with its coverage floor
 |`make test-changed` |Run only the tests the files you changed against `develop` reach (`BASE=` and `PYTEST_CHANGED_N=` override the base and the worker count); the lane for every task
 |`make test-fast` |Run every unit and feature test not marked `slow`, without coverage, queued; the fallback of `make test-changed`
-|`make test-seed` |Record which code each unit and feature test executes, for `make test-changed`; the lead's, at stage start, queued
+|`make test-seed` |Record which code each unit and feature test executes, for `make test-changed`; only for a session that runs it, never at an epic stage's start (P-0049), queued
 |`make profile-tests` |Print the 15 slowest unit and feature tests, set-up and call apart; `PROFILE_MARK` narrows the selection
 |`make test-unit`, `make test-feature` |Two of the three lanes of `make test` (the third is `make test-generator`), each in parallel over the library; coverage floors 80 % (unit) and 50 % (feature)
 |`make test-generator` |Run the generator's unit, feature and integration tests of `tests/generator/` in parallel, without containers; fails under 80 % coverage of `rdf_persistence_generation`; needs Node 20 for the `tsc` test, which the nightly job `test-generator` sets up
