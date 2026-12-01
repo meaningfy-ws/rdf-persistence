@@ -174,14 +174,14 @@ containers =
 ; import each other, "|" keeps them apart.
 layers =
     entrypoints
-    services : convert : workflows
+    services : convert
     adapters
     models
 
 ; The converter passes are pure (uml-converter-followups PD-6, DEC-8): only qea reads the file,
 ; adapters.write writes the files, entrypoints parse the command line. The sources are the services,
-; the models and the passes still waiting for their split (convert,
-; workflows); a new module of uml/ is named here and in
+; the models and the pass still waiting for its split (convert);
+; a new module of uml/ is named here and in
 ; tests/generator/unit/test_uml_passes_pure.py (WAITING_PASSES), or that test fails.
 [importlinter:contract:uml-passes-are-pure]
 name = the converter passes import neither the QEA reader, the writer nor the command line (DEC-8)
@@ -190,7 +190,6 @@ source_modules =
     rdf_persistence_generation.uml.services
     rdf_persistence_generation.uml.models
     rdf_persistence_generation.uml.convert
-    rdf_persistence_generation.uml.workflows
 forbidden_modules =
     rdf_persistence_generation.uml.adapters.qea
     rdf_persistence_generation.uml.adapters.write

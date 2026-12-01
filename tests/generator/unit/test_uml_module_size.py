@@ -14,7 +14,6 @@ LIMIT = 300
 OVERSIZED = frozenset(
     {
         "convert.py",
-        "workflows.py",
     }
 )
 

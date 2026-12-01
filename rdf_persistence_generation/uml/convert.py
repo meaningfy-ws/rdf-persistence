@@ -73,7 +73,10 @@ from rdf_persistence_generation.uml.services.toolkit_slots import (
     split_toolkit,
     use_toolkit_slots,
 )
-from rdf_persistence_generation.uml.workflows import workflow_entries, workflow_files
+from rdf_persistence_generation.uml.services.workflows.entries import (
+    workflow_entries,
+    workflow_files,
+)
 
 LINKML_TYPES: Final = "linkml:types"
 LINKML_PREFIX: Final = ("linkml", "https://w3id.org/linkml/")
