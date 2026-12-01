@@ -229,7 +229,9 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end; each 
 - **DD-9 The release step's PR title** in `develop/index.adoc` becomes `docs: cut the changelog
   for X.Y.Z`: the owner's rule forbids brackets in PR titles, and the step was edited anyway.
 - **DD-10 *Unreleased* is not empty after the cut**: the two entries of
-  `toy-service-without-workarounds` (PR #606, after v0.22.0) stay in it (RISK-1).
+  `toy-service-without-workarounds` (PR #606) and the how-to entry of `cascade-refusals-docs`
+  (PR #616), all merged after v0.22.0, stay in it; #616 moved the #533 entry from *Fixed* to
+  *Changed*, applied inside `[0.21.0]` (RISK-1).
 - **DD-12 Review findings** (one pass, L2+L3; 0 Critical, 4 Warnings, 3 Suggestions). Lead-fixed
   as light chores: **W1** `develop/index.adoc` said one row per test function, the map holds one
   per scenario served; **W2** the CHANGELOG test maps to its three scenarios, not the requirement;
