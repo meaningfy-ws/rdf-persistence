@@ -6,7 +6,7 @@ import uuid
 from collections.abc import AsyncIterator, Callable
 
 import pytest
-from rdflib import URIRef
+from rdflib import Literal, URIRef
 
 from rdf_persistence import Action, CallerAccess, InvalidBody, VerifiedCaller, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
@@ -151,6 +151,17 @@ async def test_a_referrer_the_caller_may_not_read_is_counted_and_not_named(sessi
     assert refs(found) == [(B1, "Book", "shelf")], "bob may read only b1"
     assert found.hidden_count == 1, "b2 is counted"
     assert B2 not in found.model_dump_json(), "and never named"
+
+
+async def test_root_texts_answers_the_labels_of_stored_roots_on_the_real_store(session):  # T12
+    label = URIRef("https://example.org/ns/library#label")
+    for iri, text in ((B1, "Dune"), (B2, None)):
+        triples = toy_mapper().to_triples(dune(iri, chapters=1))
+        if text:
+            triples.append((URIRef(iri), label, Literal(text)))
+        await session.add_graph(iri, triples)
+    found = await session.root_texts([B1, B2, B3], label)
+    assert found == {B1: "Dune"}, "the labelled root only: b2 states none, b3 is not stored"
 
 
 async def test_a_slot_narrows_the_referrers(session, collaboration):
