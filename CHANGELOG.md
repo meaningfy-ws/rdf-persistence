@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-01
+
 ### Added
 - **The referrers route names the referrers by their labels** (`generic-api-client-types`, D-1,
   D-3, D-4, D-13). `GET …/{id}/referrers` takes `with=label`: each item of the page whose root
@@ -51,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   /<tenant segment>/{t}/rp-transactions`, which writes a `WriteBatch` of `WriteOperation`s in one
   transaction, all or none, and answers a `WriteResult` per operation; its models brought the two
   slots aliased `id` above. The 0.21.0 section did not list it and stays as published.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.24.0).
 
 ## [0.23.0] - 2026-12-01
 
@@ -1338,7 +1342,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.20.0...v0.21.0
