@@ -16,5 +16,5 @@ no file here is an input of an `rp-manifest.json`, so no `make generate`.
 
 ## Open issues
 
-- [ ] **#614**: close by hand after the merge, naming the PR. Why: the owner closes issues
+- [x] **#614**: closed by hand on 2026-12-01, naming PR #639. Why: the owner closes issues
   explicitly.
