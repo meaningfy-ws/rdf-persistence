@@ -9,7 +9,7 @@
 **LARGE.** Re-sized on 2026-12-01 from SMALL when the owner changed DEC-2: boundaries move between
 owners (four layers, seven modules split into sub-packages) and every module of
 `rdf_persistence_generation/uml/` migrates, with its importers and tests. Seven stages, one PR each
-(DEC-5). The output does not change.
+(DEC-5), and an eighth the owner added at the close (D-13). The output does not change.
 
 ## Why
 
@@ -117,14 +117,52 @@ DEC-10 in round 2, all as recommended, with the LARGE appetite
 
 ## What Changes
 
+As delivered (reconciled with the code before the last merge, rule P-0004):
+
+| Stage | Tasks | PR | State |
+|---|---|---|---|
+| 1 Structure items and guards | 0.1, 1.1 to 1.4 | #618 | merged |
+| 2 The four layers | 2.1 | #622 | merged |
+| 3 The reader | 3.1 | #623 | merged |
+| 4 The aggregate pass | 4.1 | #624 | merged |
+| 5 Classes and links | 5.1, 5.2 | #625 | merged |
+| 6 Conventions, workflows, convert, toolkit slots | 6.1 to 6.4 | #626 | merged |
+| 7 Indexes | 7.1 | #627 | in review |
+| 8 The toolkit port, the layer order (D-13) | 8.1 | its own PR | planned |
+
 - Stage 1: #590's structure items ([design.md#pd-2](design.md#pd-2), [#pd-3](design.md#pd-3)),
   recursive guards, a module-size guard, 11 map rows re-levelled.
 - Stage 2: `uml/models/`, `uml/adapters/`, `uml/entrypoints/`, `uml/services/`; 21 modules moved
-  unchanged; an import-linter `layers` contract; the console script's target.
-- Stages 3 to 6: `adapters/qea/`, `services/aggregates/`, `services/classes/`, `services/links/`,
-  `services/conventions/`, `services/workflows/`, `services/schemas.py`, `services/member_roles.py`;
-  the how-to's reader path and a changelog entry.
-- Stage 7: the usage and label indexes.
+  with only their imports changed (the 21st is `toolkit_slots`, D-5); an import-linter `layers`
+  contract that also placed each module waiting for its split; the console script's target.
+- Stages 3 to 6: eight modules split by concern, six into sub-packages (`adapters/qea/`,
+  `services/aggregates/`, `services/classes/`, `services/links/`, `services/conventions/`,
+  `services/workflows/`) and two into flat siblings (`services/convert.py` with
+  `services/schemas.py`; `services/toolkit_slots.py` with `services/member_roles.py`); the how-to's
+  reader path and a changelog entry. Every module of `uml/` is at most 300 lines (the largest, 253)
+  and `OVERSIZED` is empty.
+- Stage 7: the usage and label indexes, built once per `lay_out`; `split_toolkit` asks for each
+  slot once.
+
+**Where the delivery departs from the shape**, each a delivery decision in
+[design.md](design.md#delivery-decisions):
+
+- PD-7's cuts moved where they would have made a cycle or a one-helper module: a helper two
+  siblings share lives in the leaf one of them imports (D-8, D-9); names only their own module
+  uses keep the underscore (D-10); `lines` imports `notes`, `schemas` names `build_enums` and
+  `build_classes` (D-11); the reader's `objects` and `boundaries` joined `class_rows` and
+  `diagram_rows` (D-7).
+- "No behaviour change" holds for the output (every golden byte-identical). Two internal
+  differences no output shows: a clause of `_resolve_package` that could never match is gone
+  (D-7), and a frozen-class `AttributeError` reads "Screened is frozen" (D-10).
+- DEC-4's "the passes are counted" is met by reading the code, not by a test (D-12).
+- The layer order PD-6 enforced let a service import an adapter (`adapters.toolkit`), which
+  `AGENTS.md` principle 1 reads the other way (D-6); the owner chose to reorder now: stage 8 adds
+  a toolkit port and the order entrypoints > adapters > services > models (D-13).
+- Not delivered, for a follow-up: contracts on the edges inside each split package, the how-to's
+  `read_qea` arguments, the
+  map's stale "covered code" notes, and a signatures test that skips instead of failing (the
+  floors of design.md).
 
 ## Capabilities
 
@@ -139,7 +177,8 @@ DEC-10 in round 2, all as recommended, with the LARGE appetite
 ## Impact
 
 Every module of `rdf_persistence_generation/uml/`; `.importlinter`; `pyproject.toml`
-(`rp-uml2linkml`'s target); the imports of the 35 test files that import `uml`;
+(`rp-uml2linkml`'s target); the imports of the 33 test files that import `uml` (the guards and
+`test_uml_module_size.py` besides);
 `tests/audit/scenario-map.csv`; `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc`;
 `CHANGELOG.md`; the 28 regenerated `rp-manifest.json` files. No library code; no consumer change
 but the reader's import path (DEC-10).

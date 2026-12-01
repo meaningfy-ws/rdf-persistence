@@ -253,6 +253,32 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   S6-W1 `test_uml_pass_signatures.py` skips, not fails, when a listed pass is missing (older than
   this change; for the follow-up); S6-S1 `statechart.py` keeps the old module docstring; S6-S2
   `drawings.py` names passes `PASSES` does not list; S6-S3 map rows name the old paths (S2-R4).
+- <a id="d-12"></a>**D-12 DEC-4 met by reading (lead).** "The passes are counted" is checked by
+  reading `lay_out` (one `by_name`, one `used_in`, one `by_label`) and `split_toolkit` (one
+  `slot_by_uri` per usage), as 7.1's acceptance says; no test counts calls. The goldens hold the
+  order and the first match; a call-counting test is left to the follow-up.
+- **Full review of the epic (P-0005; L1, L2, L3 single, L4+L5 one; 20 findings, none Critical).**
+  - L1 (0): stage 7's `min`, `by_label`, `used_in`, `split_toolkit` and the earlier logic edits
+    are equivalent.
+  - L2 (9). Accepted (8): L2-W1 as D-12; L2-W2 "seven modules" (eight split) and L2-S1 to L2-S6
+    (sub-package count, "moved unchanged", DEC-9's exceptions, "no behaviour change", D-6 not in
+    the proposal, 35 test files) reconciled in proposal.md (*What Changes*, *Impact*, P-0004).
+    Under the floor (1): L2-S7 test design lists S1 to S6 (S7, S9 are the restructure's).
+  - L3 (3). Accepted (1): L3-W2 services import the concrete `adapters.toolkit.Toolkit`, by the
+    owner's answer to D-6 (D-13, stage 8). Under the floor (2): L3-W1 `models/dump.py` imports
+    `yaml` in the innermost layer; L3-S1 flat slot modules in `services/`.
+  - L4+L5 (8), all under the floor: L45-W1 two public `Findings` in `services`; L45-W2 two "first
+    usage" orders in `shared_slots`; L45-W3 154 raw QEA column names; L45-S1 `shared_edges`' `min`
+    per `_settle` loop; L45-S2 the package-path index built four times; L45-S3 `lineage` as a
+    tuple; L45-S4 toolkit slots looked up up to four times; L45-S5 the packaging test checks one
+    console script. The changelog entry for the reader stays under *Changed*, as DEC-10 chose.
+- <a id="d-13"></a>**D-13 The layer order follows principle 1 (owner, 2026-12-01).** Asked about
+  D-6, the owner chose to reorder now, as an extra small stage 8: a port (a `Protocol` of the
+  toolkit lookups the services use) in `services/`, `adapters/toolkit.Toolkit` its implementation,
+  imported only by `entrypoints/cli.py` (and the tests), and `uml-layers` reordered to
+  entrypoints > adapters > services > models. Behaviour unchanged. The owner also chose two
+  follow-up issues (7.2): the converter's floor items; the size and layer rules for the rest of
+  the generator and the library.
 - **Stage 4 review (L2+L3, 6 findings, none Critical).** Accepted: S4-W1 and S4-W2 recorded as
   D-10; S4-W4 (the full gates still running at review) answered by the PR's gate report. Under
   the floor: S4-W3 no contract holds the edges inside `services/aggregates` (with S3-W1);

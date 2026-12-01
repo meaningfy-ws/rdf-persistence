@@ -42,10 +42,12 @@ class Layout:
 
 
 def _references(
-    elements: list[UmlElement], usages: list[Usage], parent_of: Mapping[int, str]
+    elements: list[UmlElement],
+    usages: list[Usage],
+    parent_of: Mapping[int, str],
+    by_label: Mapping[str, UmlElement],
 ) -> dict[ModulePath, set[ModulePath]]:
     """For each package path, the package paths its classes refer to (``is_a``, slot ranges)."""
-    by_label = {element.label: element for element in elements}
     edges: dict[ModulePath, set[ModulePath]] = {path_of(element): set() for element in elements}
     by_id: dict[int, UmlElement] = {}
     for element in elements:
@@ -76,7 +78,10 @@ def _grown(
 
 
 def _settle(
-    usages: list[Usage], edges: Edges, by_label: Mapping[str, UmlElement]
+    by_name: Mapping[str, list[Usage]],
+    used_in: Mapping[str, set[ModulePath]],
+    edges: Edges,
+    by_label: Mapping[str, UmlElement],
 ) -> tuple[Edges, dict[str, ModulePath | None]]:
     """The imports once the shared slots are placed, and the homes that agree with them (PD-16).
 
@@ -84,8 +89,8 @@ def _settle(
     change what a module reaches: so the choice is repeated, the imports only growing, until they stop.
     """
     while True:
-        homes = choose_homes(usages, reachable(edges))
-        grown = _grown(edges, shared_edges(usages, homes, by_label))
+        homes = choose_homes(used_in, reachable(edges))
+        grown = _grown(edges, shared_edges(by_name, used_in, homes, by_label))
         if grown == edges:
             return edges, homes
         edges = grown
@@ -113,9 +118,14 @@ def lay_out(
 ) -> tuple[Layout, SharedSlots]:
     """The modules the packages are written as, and the slots each of them defines or shares (R-24, PD-8)."""
     by_label = {element.label: element for element in elements}
-    edges, homes = _settle(usages, _references(elements, usages, parent_of), by_label)
+    by_name: dict[str, list[Usage]] = {}
+    for usage in usages:
+        by_name.setdefault(usage.name, []).append(usage)
+    used_in = {name: {path_of(usage.holder) for usage in named} for name, named in by_name.items()}
+    references = _references(elements, usages, parent_of, by_label)
+    edges, homes = _settle(by_name, used_in, references, by_label)
     names = _module_names(ctx, {path_of(element) for element in elements})
     module_of = {element.uml_class.object_id: names[path_of(element)] for element in elements}
     named_homes = {name: names[path] if path else None for name, path in homes.items()}
-    lineage = (parent_of, {element.label: element.uml_class.object_id for element in elements})
-    return Layout(elements, edges, names), share(ctx, usages, module_of, named_homes, lineage)
+    lineage = (parent_of, {label: each.uml_class.object_id for label, each in by_label.items()})
+    return Layout(elements, edges, names), share(ctx, by_name, module_of, named_homes, lineage)
