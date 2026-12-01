@@ -290,16 +290,12 @@
       "sha256": "a4816db15f383909c5293c4c0b35b4e16faa4c2588c37aa6c660438424e03b59"
     },
     {
-      "path": "rdf_persistence_generation/uml/classes.py",
-      "sha256": "5b54d6282407c385f04602e6f8f171fafa711f6785eaca2a476dc7a5d143d2b8"
-    },
-    {
       "path": "rdf_persistence_generation/uml/conventions.py",
       "sha256": "9a2a7b6ddbb343c99170c73143b98e0955efdf34e1fc4697b1defb8f31bcb636"
     },
     {
       "path": "rdf_persistence_generation/uml/convert.py",
-      "sha256": "fd256eda6cebbcfc7386c6cfdefb358c922fe06e74d4345c5645a67230613b28"
+      "sha256": "29936415bce3874872a4dfbc00b6961a69137041c160508aac2dcef826503afb"
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/__init__.py",
@@ -380,6 +376,26 @@
     {
       "path": "rdf_persistence_generation/uml/services/aggregates/screening.py",
       "sha256": "5d9815f385449583ebe46e56e69ea40bf8bea453d75b0dac06114f0392771406"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/classes/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/classes/class_definitions.py",
+      "sha256": "bd90d7eb64b7449113577895b79038c2217c8276e61836f988e658b1dc2f59a5"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/classes/classification.py",
+      "sha256": "0fb7e74180b0fa5429f379226ad8a13b073d4283f0d4a2bb64ef4696b105f5dc"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/classes/enumerations.py",
+      "sha256": "78f457b58a25708934ca8c5af39f4d9dc34cfa781e960d32afc9b0c4fc8dfb8c"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/classes/generalisations.py",
+      "sha256": "f0fd05c6bb5605babc2ab51bce850934150d095d117bffa5db8204eac5e9eaef"
     },
     {
       "path": "rdf_persistence_generation/uml/services/context.py",

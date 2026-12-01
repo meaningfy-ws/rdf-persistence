@@ -74,11 +74,20 @@ def test_no_other_module_defines_a_term(name: str) -> None:
     assert not redefined, f"{name} defines {sorted(redefined)}; import them from ea_terms"
 
 
-@pytest.mark.parametrize("stem", ["conventions", "classes"])
-def test_conventions_and_classes_import_nothing_from_qea(stem: str) -> None:
+@pytest.mark.parametrize(
+    "relative_path",
+    [
+        "conventions.py",
+        *(
+            f"services/classes/{stem}.py"
+            for stem in ("class_definitions", "classification", "enumerations", "generalisations")
+        ),
+    ],
+)
+def test_conventions_and_classes_import_nothing_from_qea(relative_path: str) -> None:
     imported = [
         node.module
-        for node in ast.walk(_tree(UML_DIR / f"{stem}.py"))
+        for node in ast.walk(_tree(UML_DIR / relative_path))
         if isinstance(node, ast.ImportFrom) and node.module
     ]
-    assert not any(name.endswith(".qea") for name in imported), f"{stem}.py imports from qea"
+    assert not any(name.endswith(".qea") for name in imported), f"{relative_path} imports from qea"

@@ -15,7 +15,6 @@ OVERSIZED = frozenset(
     {
         "convert.py",
         "workflows.py",
-        "classes.py",
         "conventions.py",
         "links.py",
     }

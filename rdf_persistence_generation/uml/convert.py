@@ -31,14 +31,6 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlSettings,
 )
 from rdf_persistence_generation.uml.adapters.toolkit import Toolkit
-from rdf_persistence_generation.uml.classes import (
-    abstract_roots,
-    build_class,
-    build_enum,
-    check_root_paths,
-    collect_elements,
-    parents,
-)
 from rdf_persistence_generation.uml.conventions import convention_lines, missing_notes
 from rdf_persistence_generation.uml.links import link_usages, tree_parts
 from rdf_persistence_generation.uml.models.definitions import annotation, description_of
@@ -51,6 +43,13 @@ from rdf_persistence_generation.uml.services.aggregates.derivation import (
     package_kinds,
 )
 from rdf_persistence_generation.uml.services.aggregates.pointers import check_pointers
+from rdf_persistence_generation.uml.services.classes.class_definitions import (
+    build_class,
+    check_root_paths,
+)
+from rdf_persistence_generation.uml.services.classes.classification import collect_elements
+from rdf_persistence_generation.uml.services.classes.enumerations import build_enum
+from rdf_persistence_generation.uml.services.classes.generalisations import abstract_roots, parents
 from rdf_persistence_generation.uml.services.context import (
     Classified,
     Context,
