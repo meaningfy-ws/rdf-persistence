@@ -1,19 +1,20 @@
-# Hand-over: uml-converter-followups, after stage 7
+# Hand-over: uml-converter-followups, after stage 8
 
 ## Done
-Stages 1 to 6, PRs #618, #622 to #626 (merged). Stage 7 (task 7.1), PR #627 (merged after this
-note), with the epic's full review (P-0005) and proposal.md reconciled (P-0004).
+Stages 1 to 7, PRs #618, #622 to #627 (merged). Stage 8 (task 8.1), PR #628 (merged after this
+note). Every build task is done.
 
 ## Decided since the PLAN
-D-1 to D-13, and the review floors (design.md, Delivery decisions). D-13: the owner chose to
-reorder the layers now (stage 8) and two follow-up issues.
+D-1 to D-13, and the review floors of every stage and of the full review (design.md, Delivery
+decisions).
 
 ## Open
-Stage 8 (task 8.1, the toolkit port) is built on `feat/uml-converter-followups-8.1`. Then 7.2:
-comment on and close #590, open the two follow-up issues, archive the change in its own PR.
+Task 7.2: comment on #590 with the PRs, open the two follow-up issues the owner chose (D-13), close
+#590. Then archive the change in its own PR. S8-S4 (cosmic-python puts interfaces in `adapters/`,
+principle 1 in `services/`) is offered to the owner as skillery feedback.
 
 ## Next
-Stage 8, task 8.1. Read first: tasks.md §8, design.md D-13.
+The close: 7.2, `evidence/acceptance.md` and `evidence/docs-owed.md`, the archive.
 
 ## Prompt
-Act as the team lead. Deliver stage 8 of openspec/changes/uml-converter-followups from handover.md.
+Act as the team lead. Close and archive openspec/changes/uml-converter-followups from handover.md.
