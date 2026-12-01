@@ -58,7 +58,8 @@ only. 35 test files import `uml`; none imports a private name.
 - <a id="pd-6"></a>**PD-6 Layers (DEC-8, DEC-9).** Every `__init__.py` is empty but
   `adapters/qea/__init__.py`, which imports `read_qea` (DEC-10). Layer of each module: see
   [#module-map](#module-map). `.importlinter` gains `uml-layers` (`type = layers`, `containers =
-  rdf_persistence_generation.uml`, layers `entrypoints`, `services`, `adapters`, `models`);
+  rdf_persistence_generation.uml`, layers `entrypoints`, `services`, `adapters`, `models`; since
+  stage 8, `entrypoints`, `adapters`, `services`, `models`, by D-13);
   `uml-passes-are-pure` takes `source_modules = uml.services, uml.models` and forbids
   `uml.adapters.qea`, `uml.adapters.write`, `uml.entrypoints`. Until a module splits it stays at
   `uml/` top level and both contracts name it. The purity test's (a) becomes: the contract's
@@ -278,7 +279,16 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   imported only by `entrypoints/cli.py` (and the tests), and `uml-layers` reordered to
   entrypoints > adapters > services > models. Behaviour unchanged. The owner also chose two
   follow-up issues (7.2): the converter's floor items; the size and layer rules for the rest of
-  the generator and the library.
+  the generator and the library. `entrypoints/cli.py` is the converter's composition root: it alone
+  imports the adapters (`qea`, `write`, `toolkit`), which principle 1 leaves to the composition
+  root; the `layers` contract allows that edge.
+- **Stage 8 review (L2+L3, 7 findings, none Critical).** Accepted: S8-W1 (PD-6's order points to
+  D-13) and S8-W2 (`cli` as the composition root, in D-13), lead-fixed in this file; S8-W3 (the
+  full gates running at review) answered by the PR's gate report. Under the floor: S8-S1 the port
+  shares `services/context.py` with the run's state; S8-S2 `class_annotations` is a writable
+  attribute of the port; S8-S3 task 8.1 names a layer expectation the purity test does not hold;
+  S8-S4 cosmic-python puts interfaces in `adapters/`, the repository's principle 1 in `services/`
+  (a skillery-feedback item).
 - **Stage 4 review (L2+L3, 6 findings, none Critical).** Accepted: S4-W1 and S4-W2 recorded as
   D-10; S4-W4 (the full gates still running at review) answered by the PR's gate report. Under
   the floor: S4-W3 no contract holds the edges inside `services/aggregates` (with S3-W1);

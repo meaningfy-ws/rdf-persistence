@@ -6,7 +6,9 @@ are generated; their helpers are functions here.
 """
 
 from collections.abc import Mapping
-from typing import Final
+from typing import Final, Protocol
+
+from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
@@ -20,7 +22,6 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlSettings,
 )
 from rdf_persistence_generation.problems import format_problem
-from rdf_persistence_generation.uml.adapters.toolkit import Toolkit
 from rdf_persistence_generation.uml.models.ea_terms import NO_RULE_TAIL
 from rdf_persistence_generation.uml.models.naming import CURIE_SEPARATOR, resolve_name
 
@@ -113,13 +114,48 @@ class Classified:
         ] = {}  # drawn classes that are toolkit classes: id -> name (R-28)
 
 
+class ToolkitLookups(Protocol):
+    """The port to the toolkit's metamodel: what the passes ask of it (D-13).
+
+    ``adapters.toolkit.Toolkit`` implements it; a service never imports the adapter.
+    """
+
+    class_annotations: tuple[str, ...]
+
+    def class_by_name(self, name: str) -> ClassDefinition | None: ...
+
+    def toolkit_class(self, name: str) -> ClassDefinition: ...
+
+    def toolkit_slot(self, iri: str) -> SlotDefinition: ...
+
+    def prefixes(self) -> Mapping[str, str]: ...
+
+    def class_names(self) -> list[str]: ...
+
+    def class_by_uri(self, uri: str) -> ClassDefinition | None: ...
+
+    def class_uri(self, name: str) -> str: ...
+
+    def module_of(self, name: str) -> str: ...
+
+    def slot_by_uri(self, uri: str) -> SlotDefinition | None: ...
+
+    def module_of_slot(self, slot_name: str) -> str: ...
+
+    def inherits(self, class_names: list[str], slot_name: str) -> bool: ...
+
+    def required_on(self, class_names: list[str], slot_name: str) -> bool: ...
+
+    def is_filled(self, slot_name: str) -> bool: ...
+
+
 class Context:
     """The inputs of a run with the indexes the passes read."""
 
     def __init__(
         self,
         settings: UmlSettings,
-        toolkit: Toolkit,
+        toolkit: ToolkitLookups,
         prefixes: dict[str, str],
     ) -> None:
         self.settings = settings

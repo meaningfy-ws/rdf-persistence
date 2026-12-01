@@ -2,7 +2,8 @@
 
 A pass reads the model and returns values; only `adapters.qea` (reads the file), `adapters.write` (writes
 files), `adapters.toolkit` and `entrypoints.cli` touch the world. The pure code is `services`,
-and `models` (PD-6). Two checks hold it: the
+and `models` (PD-6); a service holds the port to the toolkit, `adapters.toolkit` implements it (D-13).
+Two checks hold it: the
 import-linter contract `uml-passes-are-pure` and the `ast` scan below.
 """
 
