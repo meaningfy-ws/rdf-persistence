@@ -62,3 +62,14 @@ stage start (task 0.1); a moved anchor is followed by name.
 `router.py` 1 061, `openapi.py` 914, `kit.py` 927, `collaboration.py` 327, `problems.py` 350,
 `core/domain/exceptions.py` 238, `testkit/__init__.py` 104, `rdf_persistence/__init__.py` 514
 (exempt).
+
+## Re-read at stage start (task 0.1, `develop` at `dda336f8c`, 2026-12-01)
+
+Neither `module-size-and-layers` nor `catalogue-port` has merged: `rp_access_services.yaml`,
+`VerifiedCaller` and `CallerAccess` keep their homes, no ceiling applies (RISK-1, RISK-2 not
+triggered). Every anchor holds by name; these line numbers moved:
+
+- `router.py` (1 096 lines): `read_model` `:238`, `add_tenant_routes` `:819`, `build_router` `:1074`.
+- `session.py`: `heads` `:902`, `graphs_with` `:933`, `add_graph` `:1183`, `replace_graph` `:1205`,
+  `remove` `:1321`.
+- `problems.py`: `ERROR_KINDS` `:93`, `mapped_error` `:306`.
