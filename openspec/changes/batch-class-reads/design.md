@@ -35,7 +35,7 @@ strong `If-Match` each, asserts 200 and the count of H-1; the same for N books.
 
 **The measurement (always).** `tests/perf/store/test_batch_class_reads_cost.py` serves the toy
 over Fuseki (`ToyService` with the fixtures named in Context), stores N magazines and N books
-through `kit.session`, and runs 5 rounds per N in (1, 10, 100), the two routes alternating, each
+through `kit.session` (as built: by `POST`, see [D-4](#delivery-decisions)), and runs 5 rounds per N in (1, 10, 100), the two routes alternating, each
 round with the versions the last one answered. The ratio is the median batch time on `magazines`
 over the median on `books`, per N; N = 1 and 10 are recorded only. It prints both and asserts
 `ratio <= RATIO_BUDGET = 1.25` at N = 100 (DEC-2). The lead copies the numbers to
@@ -126,5 +126,38 @@ check-quality`; TC-2 by `make test-perf` (Fuseki, the lead).
 
 ## Delivery decisions
 
-- **D-1** (to fill): TC-1's observed counts against H-1.
-- **D-2** (to fill): TC-2's medians and ratio, and PD-3's outcome.
+- **D-1** TC-1 observes H-1 exactly: a batch of N replaces reads the stored graphs 2N times on
+  `magazines` (2 and 20 at N = 1 and 10) and N times on `books` (1 and 10). The guard pins them.
+- **D-2** TC-2 on Fuseki, medians of 5 rounds: N = 1: 0.236 s against 0.281 s (0.84); N = 10:
+  0.972 s against 0.607 s (1.60, recorded only); N = 100: 6.747 s against 6.069 s, **ratio 1.11**.
+  Re-run after the rebase onto the merged `toy-service-without-workarounds`: 0.98, 1.75, **1.08**.
+  Under 1.25, so PD-3 gives DEC-1 (a): no production code changes, tasks 2.1 to 2.3 are struck,
+  TC-1 and TC-2 stay as the guard. Details: [evidence/measurement.md](evidence/measurement.md).
+- **D-3** The lead ran TC-2 with the flags of `make test-perf` restricted to its file, not the
+  whole perf folder: the other perf tests (a tenant of 5 000 books) measure nothing this change
+  decides and would have doubled the Fuseki time on the shared machine.
+- **D-4** TC-2 creates its aggregates by `POST`, not through `kit.session` (PD-2), each route with
+  its own body (a magazine holds only `label` and `description`; a book adds `authors` and
+  `genre`). Only the set-up differs; the timed batch is as PD-2 says.
+- **D-5** Builders read and edited by absolute worktree path, without Serena: the session's Serena
+  project is the main checkout (`develop/agents.adoc#serena-worktree`).
+- **D-6** Builders ran their test file and `make lint check-quality`, not `make test-changed`
+  (rule P-0049, which supersedes the task gate named in `tasks.md`); so no `make test-seed`
+  (P-0022).
+- **D-7** Review (one L2+L3 pass, no Critical). Lead-fixed as light chores in the spine: W1 (the
+  ratio is biased low by the larger book body, now stated in `evidence/measurement.md`), W2 (the
+  N = 10 explanation was wrong; now "unexplained"), S1 (branch name in `tasks.md`), S2 (PD-2 points
+  at D-4).
+
+- **D-8** After the rebase TC-2 overran pytest-timeout's 120 s default on the busier machine (the
+  first run fitted). The test carries `@pytest.mark.timeout(600)`; it then took 217 s in all.
+
+Under the floor (not fixed, follow-up issue):
+
+- W3: TC-2 hard-fails at 1.25 on a single run, while PD-3 says a ratio between 1.25 and 1.35 is
+  re-run, then goes to the owner. A noisy machine can turn `make test-perf` red where PD-3 says
+  "run again" (perf lane outside CI, RISK-3).
+- W2, optional part: record the 5 per-round times per cell and discard one warm-up round, so the
+  N = 10 ratio (1.60 and 1.75 on two runs) can be judged.
+- S3: TC-2 also writes its table to `temp/batch-class-reads-measurement.txt`, duplicating the
+  printed table; kept, so the lead can read the numbers without `-s`.

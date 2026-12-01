@@ -92,8 +92,12 @@ Tests, anti-patterns, the error matrix and the risks are in the PLAN:
 
 (none: a batch answers exactly as before; only the number of store reads changes, design D-4)
 
+**As delivered:** the "always" part only. On Fuseki a batch of 100 replaces took 1.11 times as long
+on `magazines` as on `books`, under DEC-2's 1.25, so DEC-1 (a) holds and nothing "over the
+threshold" was built (design D-2, [evidence/measurement.md](evidence/measurement.md)).
+
 ## Impact
 
-- Under the threshold: tests and evidence only.
+- Under the threshold (as delivered): tests and evidence only.
 - Over it: `rdf_persistence/api/services/aggregates.py`, `rdf_persistence/persistence/services/session.py`
   (one public read added to `Session`), one docs page. No API, schema or generated artefact.

@@ -6,30 +6,35 @@ design D-1); builders run only the test files they edit and `make lint`, then th
 and `make test-perf` for TC-2 (Fuseki). No file of this change is a generator input: no
 `make generate`.
 
-## 1. Measure — branch `perf/batch-class-reads`, one PR
+## 1. Measure — branch `feat/batch-class-reads`, one PR
 
-- [ ] 1.1 **unit: the batch read guard** — [PD-1](design.md#pd-1), [TC-1](design.md#test-plan). Files:
+- [x] 1.1 **unit: the batch read guard** — [PD-1](design.md#pd-1), [TC-1](design.md#test-plan). Files:
   `tests/unit/api/subclass_issue.py` (`batch_graph_reads`), `tests/unit/api/test_subclass_under_parent_path.py`
   (one parametrised test, N = 1 and 10, routes `magazines` and `books`). Accept: the test passes
   and pins the observed counts; D-1 records them against H-1.
-- [ ] 1.2 **perf: the Fuseki measurement** — [PD-2](design.md#pd-2), [TC-2](design.md#test-plan), after 1.1. Files:
+- [x] 1.2 **perf: the Fuseki measurement** — [PD-2](design.md#pd-2), [TC-2](design.md#test-plan), after 1.1. Files:
   `tests/perf/store/test_batch_class_reads_cost.py` (new), `tests/perf/store/conftest.py` (the
   `toolkit` fixture and the toy service, if not importable). Accept: `make test-perf` (lead) runs
   it; the medians at N = 1, 10, 100 and the ratio go to `evidence/measurement.md`.
-- [ ] 1.3 **lead: the decision** — [PD-3](design.md#pd-3), DEC-1, DEC-2 (proposal.md#key-decisions). Ratio ≤ 1.25:
+- [x] 1.3 **lead: the decision** — [PD-3](design.md#pd-3), DEC-1, DEC-2 (proposal.md#key-decisions). Ratio ≤ 1.25:
   strike 2.1 to 2.3 with the measurement as the reason, go to 3.1. Ratio > 1.35: do 2.x. In
   between: one more run, then the owner. Accept: the outcome and its numbers in D-2.
+  **Outcome:** ratio 1.11 at N = 100 (design D-2): DEC-1 (a), no code change.
 
 ## 2. Build option (b) — only if 1.3 says so
 
-- [ ] 2.1 **unit: `Session.root_types`** — [PD-4](design.md#pd-4) step 1, [TC-3](design.md#test-plan). Files:
+**Struck by 1.3:** the measured ratio is 1.11, under DEC-2's 1.25
+([evidence/measurement.md](evidence/measurement.md)); the N extra reads do not matter enough to
+build (b).
+
+- [x] ~~2.1~~ (struck) **unit: `Session.root_types`** — [PD-4](design.md#pd-4) step 1, [TC-3](design.md#test-plan). Files:
   `rdf_persistence/persistence/services/session.py`, `tests/unit/persistence/test_session_root_types.py`
   (new). Accept: TC-3 red before, green after.
-- [ ] 2.2 **unit: `write_all` reads the classes once** — [PD-4](design.md#pd-4) steps 2 to 4,
+- [x] ~~2.2~~ (struck) **unit: `write_all` reads the classes once** — [PD-4](design.md#pd-4) steps 2 to 4,
   DEC-3, [error matrix](design.md#error-matrix), TC-1, TC-4, TC-5 (design.md#test-plan), after 2.1. Files: `rdf_persistence/api/services/aggregates.py` (`write_all`, `_plan`),
   the TC-1 test (expected count changed first, red), TC-4 rows in the same file. Accept: TC-1 and
   TC-4 red before, green after; `test_write_all.py` and T8 unchanged and green.
-- [ ] 2.3 **docs** — [PD-4](design.md#pd-4) step 1; the session's generic reads in `docs/modules/ROOT/pages/architecture/index.adoc`
+- [x] ~~2.3~~ (struck) **docs** — [PD-4](design.md#pd-4) step 1; the session's generic reads in `docs/modules/ROOT/pages/architecture/index.adoc`
   name `root_types`. Accept: `make check-docs`.
 
 ## 3. Lead
@@ -56,7 +61,15 @@ default) leaves working, so whichever merges second rebases on `develop` and rer
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · ([ ] 2.1 · [ ] 2.2 · [ ] 2.3) · [ ] 3.1
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · (~~2.1 · 2.2 · 2.3~~, struck by 1.3) · [ ] 3.1
+
+## Hand-over (stage 1, PR #609)
+
+Done: 1.1 to 1.3; 2.x struck (ratio 1.11 at N = 100, design D-2); `make check-all` green. Next:
+merge #609, archive this change in its own PR (`--skip-specs`, PD-5), close #594 by hand naming
+#609 and the ratio, and file the follow-up issue for the findings under the floor (design D-7).
+`toy-service-without-workarounds` merged first: rebased, TC-1 and TC-2 re-run green (ratio 1.08,
+design D-2, D-8).
 
 ## Verification
 
