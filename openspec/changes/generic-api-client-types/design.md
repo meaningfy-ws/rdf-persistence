@@ -205,3 +205,22 @@ l.411. `openapi.py`: `_query` l.289, `_PAGING` l.296, `self._schema` l.560-564, 
 `session.py`: `READ_ROOT_VALUES` l.152, `_graph` l.700, `root_values` l.850, `heads` l.876.
 The new `…/collections` route reads with `page_request` and `heads` as D-3 does; the bet holds and
 no decision changes. Stage 2's anchors are re-read at its start (`make reindex`, tasks.md §2).
+
+### D-11
+
+**D-2 kept after a HIGH impact on `Session`** (lead's choice, the owner having asked for "the most
+elegant and robust", 2026-12-01). GitNexus rates `Session` HIGH (23 direct dependents, 53 in all;
+`DocumentApi.referrers` and `AggregateOpenApi.referrers` LOW). The owner asked for a re-plan; the
+options were: D-2 as planned; `root_values` once per referrer (up to `limit` queries, breaks DEC-7);
+widening `root_values` to many IRIs (edits a method four call sites use); a new reader class beside
+`Session` (new wiring through `ServiceKit` only to avoid the class). Every store read goes through
+`Session`, so D-2 is the one shape that keeps DEC-7, edits no existing method and adds no wiring;
+the rating counts the class's users, none of which an added method can break. Guard: task 1.2's
+acceptance (no other `Session` method changes) and the stage review's L2+L3 pass name `Session` as
+a focus.
+
+### D-12
+
+**No Serena for builders this stage** (lead, 2026-12-01). The session started in the main checkout,
+so Serena reads it, not the worktree (`develop/agents.adoc#serena-worktree`). Builders read with
+Read and Grep and edit with Edit, every path absolute under the stage worktree.
