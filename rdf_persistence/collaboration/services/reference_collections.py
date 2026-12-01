@@ -273,7 +273,7 @@ class ReferenceCollections:
         heads = await self._session.heads(sorted(held[0] | held[1]))
         self._require_of_member_class(collection, stored, heads)
         self._require_not_service_written(heads)  # after the member-class check (D-7)
-        nested = await self._require_nested_alike(collection, stored, heads)
+        nested = await self._alike_nested_versions(collection, stored, heads)
         by_rule = held[1]
         plan = self._plan(collection, stored) if by_rule else None
         async with self._session.transaction(readable=readable) as transaction:
@@ -317,14 +317,18 @@ class ReferenceCollections:
                 f"{stored.member_class}"
             )
 
-    async def _require_nested_alike(
+    async def _alike_nested_versions(
         self, collection: str, stored: ReferenceCollection, heads: list[AggregateHead]
     ) -> list[tuple[str, str]]:
-        """A nesting collection's nested collections must have its member class (PD-14).
+        """The ``(iri, version)`` of each nested collection checked alike: a nesting collection's
+        nested collections must have its member class (PD-14).
 
-        No ``StoredDataInvalid`` text names the nested collection. A nested collection whose graph is
-        gone when it is read is skipped, as is any member already gone (D-10). Returns the
-        ``(iri, version)`` of each nested collection checked, for the cascade to rely on (D-2).
+        A nested collection whose graph is gone when it is read is skipped, as is any member
+        already gone (D-10). The cascade relies on the versions returned (D-2).
+
+        Raises:
+            StoredDataInvalid: A nested collection has another member class; the text names the
+                nesting collection, not the nested one.
         """
         if not stored.nests:
             return []

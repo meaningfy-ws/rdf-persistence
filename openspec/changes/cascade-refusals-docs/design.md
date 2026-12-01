@@ -170,3 +170,48 @@ in the unit lane and get rows in `tests/audit/scenario-map.csv` against the two 
 ## Open Questions
 
 None. DEC-1 to DEC-7 and RISK-1 to RISK-3 were accepted by the owner on 2026-11-30.
+
+## Delivery decisions
+
+The lead's, taken during delivery (R-0007); the owner may overrule them.
+
+- **D-7** D-2's "a stale one: 409 `conflict`" holds only for a list of tags or only weak tags.
+  `matched_version` (`api/entrypoints/negotiation.py` l.215-216) takes one strong tag as the
+  version with no read, so a stale single tag is found at the commit, as from Python (a stale tag
+  and a member the caller may not delete give 403). The page states what the code does; no
+  behaviour change (No-gos).
+- **D-8** The builders' task gate is P-0049's (the edited test files, `make lint check-quality`),
+  not `AGENTS.md`'s `make test-changed check-quality`; so no `make test-seed` (P-0022). The newer
+  owner rule is narrower; `make check-all` runs every test before the PR.
+- **D-9** The cold read (task 1.5) found the page's "removed before/after the cascade read its
+  version" ambiguous: a member removed between the heads and its removal in the commit is skipped
+  too (`suppress(NotFound)`, RC l.286; `test_a_member_that_goes_after_the_heads_is_skipped_too`).
+  The deciding moment is when the cascade adds the member's removal to the commit (DEC-1's three
+  moments). The page and the spec delta's requirement and scenario text say so (DEC-7's wording,
+  no behaviour change); the scenario's name is kept. The page also states which answers carry a
+  `detail` (Q2) and defines `rp_writes: service` and a stored file at first use (Q6, D-4).
+- **D-10** Review finding L2-1, re-labelled Critical: T2 repeats
+  `test_a_named_member_removed_after_the_heads_is_a_conflict_not_a_skip`
+  (`test_collaboration_collections_adversarial.py`), which breaks the hard rule P-0048, and that
+  test's name ("after the heads … not a skip") contradicts D-9's moments. The error-matrix row was
+  tested after all. The older test and its map row go; T2 stays (its name states the moment, it
+  also checks the "removed" text, it maps to the new scenario) and carries its TC-36 tag.
+
+### Under the floor
+
+Review findings below Critical, not fixed in this change (P-0005's one pass, the floor):
+
+- L2-2 (Warning) `delete_cascade`'s docstring says "a member that is already gone is skipped" with
+  no moment, and its `Conflict` entry omits "was removed"; the page and the spec state D-9.
+- L2-3 (Warning) `tasks.md` boxes unticked: ticked in the PR's last commits (bookkeeping).
+- L2-4 (Suggestion) the page's "only 400 and 413 add a `detail`" is false for the unreachable 422
+  of step 3 (cold-read remark too).
+- L2-5 (Suggestion) `If-Match: *` reads the current version, so a missing collection is 404 before
+  step 5; the page does not say so.
+- L2-6 (Suggestion) the skip moment has no scenario of its own (its tests map to the requirement);
+  a stray line break in the delta's requirement text.
+- L3-1 (Suggestion) `_alike_nested_versions`'s docstring summary spans two lines.
+- L3-2 (Suggestion) D-1 row 13 still names `_require_nested_alike` (history, kept).
+- Cold-read remarks outside Q0-Q6: step 5's 400/404 are answered by the route first; `Conflict.iris`
+  and "no version explains the refusal" are not introduced; the `checked_target` sentence sits
+  inside the `members` paragraph.
