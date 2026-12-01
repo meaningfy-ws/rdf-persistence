@@ -89,6 +89,10 @@ instructions are missing, route by the skills' descriptions and say so once.
   under `inputs` of an `rp-manifest.json` (the generator package, `rdf_persistence/schema/services/`
   `schema.py` and `schema_structure.py`) stops every pytest session until `make generate` runs: its
   brief says so, and its builder works in its own worktree and runs `make generate` there.
+- **Small changes outside an EPIC** (a fix, a doc edit) skip the stage loop: no `make reindex`
+  and no builders. Run the narrow checks while editing (`uv run pytest <file>`, `make lint`),
+  the GitNexus impact tool only for a symbol other code uses, then `make check-all` once before
+  the PR. A change to the generated schema files still needs `make generate` first.
 - **Test control until skillery carries it** (meaningfy-ws/skillery#360; the mechanism here works
   without it, these steps stand in for what skillery does not yet say or enforce):
   - The lead's stage start is `make reindex`, then the first briefs. It runs no seed: builders
