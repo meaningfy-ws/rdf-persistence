@@ -243,4 +243,5 @@ keeps one row per known type (`persistence/services/referrers.py:137`), so a ref
 Evidence: `openspec/specs/rp-reverse-references/spec.md` "A session lists the referrers of a
 resource".
 
-Owner's answers to Round 3: pending.
+Owner's answers to Round 3 (2026-12-01): "all as recommended": Q-18 (a), Q-19 (a), Q-20 (a), and
+the stage 3 scenarios signed off.

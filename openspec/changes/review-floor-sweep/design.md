@@ -5,7 +5,7 @@
 > anchors: [inputs/triage.md](inputs/triage.md); exact texts and signatures:
 > [inputs/design-details.md](inputs/design-details.md). Stages 1 and 2 change no `rp-manifest.json`
 > input. Amendment (#643-#645, Q-13 b): D-12 to D-17, stage 3, re-planned on the owner's answers
-> of 2026-12-01 (Q-11 to Q-17); DEC-10 (stage 3, MEDIUM) and DEC-9's module are provisional. Stage 3
+> of 2026-12-01 (Q-11 to Q-17); DEC-10 (stage 3, MEDIUM) and DEC-9's module decided (Round 3). Stage 3
 > edits the toy schema (D-15): lead only, own worktree, `make generate`. Budget: MEDIUM, 12 288 bytes.
 
 **Goals:** the triage's 26 "b" items, #643-#645 and Q-13 b; the MODIFIED requirements; every

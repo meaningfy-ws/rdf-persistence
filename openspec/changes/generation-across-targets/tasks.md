@@ -117,7 +117,7 @@ new test ids; the lead adds the rows in each stage's last task.
 
 ## Roadmap
 
-- [ ] owner decides DEC-1 to DEC-8, RISK-1 to RISK-7, the scenarios · [ ] 0.1 · [ ] 1.1 · [ ] 1.2 ·
+- [x] owner decides DEC-1 to DEC-8, RISK-1 to RISK-7, the scenarios · [ ] 0.1 · [ ] 1.1 · [ ] 1.2 ·
   [ ] 1.3 · [ ] 1.4 · [ ] review ∥ checker · [ ] `make check-all` · [ ] PR 1 · [ ] 0.1 · [ ] 2.1 ·
   [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] review ∥ checker · [ ] `make check-all` · [ ] PR 2 · [ ] 0.1 ·
   [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] review ∥ checker · [ ] `make check-all` · [ ] PR 3

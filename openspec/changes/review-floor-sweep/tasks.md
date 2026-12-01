@@ -208,10 +208,12 @@ Each is a todo: what is to be done, and why.
 - [x] **Owner answers `inputs/qa.md` Q-11 to Q-17** (2026-12-01): Q-11 a, Q-12 changed (the toy
   gains subclass collections, proven over HTTP), Q-13 changed to b (fix `collection_class` and
   `located` here), Q-14 a, Q-15/Q-16 a, Q-17 a plus (4). Re-planned: stage 3, D-15 to D-17.
-- [ ] **Owner answers `inputs/qa.md` Q-18 to Q-20** (before stage 3 starts): the split into stage 3
-  and MEDIUM (DEC-10), the rule's new module (DEC-9), the referrer listed twice (Q-20). Why: the
-  re-plan's own choices; the PLAN follows the recommendations provisionally.
-- [ ] **Scenario sign-off** (before stage 3): the lead brings `features/collection_holder_class.feature`
+- [x] **Owner answers `inputs/qa.md` Q-18 to Q-20** (2026-12-01, as recommended): stage 3 and
+  MEDIUM (DEC-10), `schema/services/specificity.py` (DEC-9), a follow-up issue for the referrer
+  listed twice (Q-20).
+- [ ] **Q-20 follow-up issue** (lead, after stage 3 merges): a referrer stored with two types is
+  listed twice in the referrers listing. Why: decided as a follow-up, not fixed here.
+- [x] **Scenario sign-off** (2026-12-01, `evidence/signoff.md`): the lead brings `features/collection_holder_class.feature`
   and `features/subclass_holders.feature` and the six new spec scenarios to the owner and appends the
   sign-off to `evidence/signoff.md`. Why: they are new behaviour (DEC-2 no longer covers stage 3).
 

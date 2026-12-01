@@ -104,8 +104,8 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
 - [ ] TODO (1.4): `user-manual/access.adoc` l.428 wrongly says `find` matches a derived class's
   model "by its own class only" (the real `find` matches the family, `listing.py` l.536); fixed in
   1.4 as one line (DEC-9).
-- [ ] TODO (owner): DEC-1 to DEC-9 and the scenarios are provisional until the owner's review;
-  a different answer to Q-1 or Q-3 re-opens this PLAN.
+- [x] (owner): DEC-1 to DEC-9 and the scenarios decided by the owner on 2026-12-01, as
+  recommended (`evidence/signoff.md`).
 - [ ] TODO (lead, after merge): comment on #652 with the call and the two-call rule, so the first
   consumer can revisit its `v2-06-coverage-and-checks` OQ-1 (leak-analysis §4).
 - [ ] TODO (lead): tell `catalogue-port`'s session that its access-control.adoc row rebases on

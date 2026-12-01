@@ -252,7 +252,7 @@ decision accepted by the owner on 2026-12-01 ("all as recommended"; each change'
 | 31 | `generic-api-client-types` | MEDIUM (2 stages) | #613, #633 | planned before row 29 was delivered (#642): re-read its `inputs/code-facts.md` anchors in `router.py` and `openapi.py` at stage start; stage 2 is breaking (0.x minor, migration note) | derived slots not required in create bodies; referrer labels | gated 8.9, accepted; ready |
 | 32 | `spec-grooming-guarded-behaviour` | MEDIUM (2 stages) | #635 | specs and `tests/audit/scenario-map.csv` only: any time | none | delivered 2026-12-01 (#657, #658), archived; follow-up #656 on an IRI in a string slot |
 | 33 | `toy-library-example` | MEDIUM (2 stages) | #597 | CI workflow (sixth job), `check_docs.py`, the tutorial | none | gated 9.1, accepted; **low priority** (owner, 2026-12-01): not delivered in this wave |
-| 34 | `review-floor-sweep` | MEDIUM (3 stages; was SMALL, amended 2026-12-01, DEC-10) | #620, #608, #607, #516, #252, #125; stage 3: #643, #644, #645 | stage 2 in `router.py` / `aggregates.py`; stage 3 the class rule and the toy fixture schema (`make generate`): before row 35 | none (review floors) | stages 1–2 gated 8.9, accepted; ready. Stage 3 gated 8.8; DEC-9, DEC-10 provisional, the owner decides at review |
+| 34 | `review-floor-sweep` | MEDIUM (3 stages; was SMALL, amended 2026-12-01, DEC-10) | #620, #608, #607, #516, #252, #125; stage 3: #643, #644, #645 | stage 2 in `router.py` / `aggregates.py`; stage 3 the class rule and the toy fixture schema (`make generate`): before row 35 | none (review floors) | stages 1–2 gated 8.9, accepted; ready. Stage 3 gated 8.8; DEC-7 to DEC-10 and its scenarios decided by the owner 2026-12-01; ready |
 | 35 | `module-size-and-layers` | LARGE (3 stages) | #630, #629 | every package (contracts, generated-model moves, three schema renames): merges last | none (structure; BREAKING schema renames) | gated 8.8, accepted; ready after rows 30–34 |
 
 Row 29 (`collections-of-route`, above) was delivered while this wave was planned. Rows 30 to 32
@@ -262,14 +262,14 @@ owner on 2026-12-01; row 35 waits for rows 30 to 32 and 34.
 ### The seventh wave (shaped 2026-12-01)
 
 The issues opened while the sixth wave was delivered. One planner per change in parallel, each
-PLAN gated by a fresh reviewer (R-0005). Every decision is proposed by the planner and
-provisional: the owner decides at review, before delivery.
+PLAN gated by a fresh reviewer (R-0005). Every decision was proposed by the planner and decided
+by the owner on 2026-12-01 ("all as recommended"; each change's `evidence/signoff.md`).
 
 | # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
 |---|---|---|---|---|---|---|
-| 36 | `generation-across-targets` | MEDIUM (3 stages, in series) | #648, #651, #649 | the generator package (`rp_generation.yaml`, `cli.py`, `pipeline.py`; manifest inputs); BREAKING for a project with an IRI clash | value targets that hold converted domain classes; its IRI guard test; its re-seed runbook | gated 8.9; decisions provisional |
-| 37 | `tenant-prefix-registry` | MEDIUM (2 stages) | #653 | a new module, the collaboration and four routes; with `catalogue-port`, whichever merges first, the other rebases (DEC-11) | #187: false `unknown_prefix` findings; `v2-06-coverage-and-checks` RISK-6 waits on it | gated 8.75, below 8.8: accepted by the lead pending the owner; decisions provisional |
-| 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | gated 8.8; decisions provisional |
+| 36 | `generation-across-targets` | MEDIUM (3 stages, in series) | #648, #651, #649 | the generator package (`rp_generation.yaml`, `cli.py`, `pipeline.py`; manifest inputs); BREAKING for a project with an IRI clash | value targets that hold converted domain classes; its IRI guard test; its re-seed runbook | gated 8.9, accepted; ready |
+| 37 | `tenant-prefix-registry` | MEDIUM (2 stages) | #653 | a new module, the collaboration and four routes; with `catalogue-port`, whichever merges first, the other rebases (DEC-11) | #187: false `unknown_prefix` findings; `v2-06-coverage-and-checks` RISK-6 waits on it | gated 8.75, gaps folded in, accepted by the owner; ready |
+| 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | gated 8.8, accepted; ready |
 
 ### Why this order
 
