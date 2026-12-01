@@ -256,8 +256,9 @@ Two more guards cut the time of a run:
   stored one skips the check. A stale result is never stored, and a snapshot that cannot be read or
   written only costs the shortcut. `make check-freshness` always runs the full check.
 
-*The seed.* The lead runs `make test-seed` at stage start, after `make reindex`, in the background,
-and again after `uv sync`. Builders start at once and use the folder rules until the seed lands.
+*The seed.* `make test-seed` feeds `make test-changed` only, so a session runs it only when it
+will run `make test-changed`, never at an epic stage's start (P-0022, P-0049), and again after
+`uv sync`. Until the seed lands, `make test-changed` uses the folder rules.
 The seed runs every unit and feature test once, slow tests included and without coverage, and
 records what each one executed. Its data replaces the old data in one step, and only when the run
 completed, so nobody reads partial data. The data stays in the worktree (`.testmondata`, ignored by
@@ -282,9 +283,10 @@ in every worker), and `.coveragerc` turns branch coverage on for the floors. Tur
 change what the floors measure. The spike that showed it is
 `openspec/changes/archive/2026-11-26-test-memory-followups/evidence/seed-spike.md`.
 
-*What each role runs.* A builder runs the tests its edit touches (`uv run pytest <file>`) and,
-once per task, `make test-changed check-quality`. A builder never runs, by hand, `make test-fast`,
-`make test`, `make check-all`, `make test-seed` or `pytest --testmon`. It starts a long command as
+*What each role runs.* A builder runs the test files it edits (`uv run pytest <file>`, red first,
+then green) and, once per task, `make lint check-quality` (rule P-0049). A builder never runs, by
+hand, `make test-fast`, `make test`, `make test-changed`, `make check-all`, `make test-seed` or
+`pytest --testmon`. It starts a long command as
 a background run (the Bash tool's `run_in_background`) and waits for the completion notice the
 harness sends when it ends, never `tail --pid`, `tail -f … | grep -m1` or a `timeout` around a
 wait, and leaves `make generate` and `uv sync` to the lead. The lead runs the seed and the full

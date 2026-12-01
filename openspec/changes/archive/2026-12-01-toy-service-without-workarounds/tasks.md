@@ -103,12 +103,12 @@ Each is a todo: what is to be done, and why.
   DEC-9's change, which the planner could not put to the owner first.
 - [x] **`generic-write-contract` stage 2 merged** (task 0.1; the change is archived, 2026-11-30). Why: it edits `router.py`,
   `rp_api_entrypoints.yaml` and the goldens; building first would regenerate them twice (RISK-1).
-- [ ] **#552**: when the PR merges, comment that the move is `POST .../{id}/transitions` with
+- [x] **#552** (closed 2026-12-01 by hand, naming PR #606): when the PR merges, comment that the move is `POST .../{id}/transitions` with
   `{"target_state", "comment"}` (DEC-1: a workflow file names no transition, so the issue's
   `{name}` became the target state in the body), that it checks `read` (DEC-2), and that `GET` on
   the same path pages the moves (DEC-9); let the PR close it. Why: the issue suggested another path
   and "the same access check".
-- [ ] **#553**: when the PR merges, comment naming `rdf_persistence.testkit.file_key` used as
+- [x] **#553** (closed 2026-12-01 by hand, naming PR #606): when the PR merges, comment naming `rdf_persistence.testkit.file_key` used as
   `TokenSigner(key=...)` (DEC-6) and let the PR close it. Why: the issue asked for a loading
   `TokenSigner`; the answer is a function beside it.
 - [x] **Owner re-scopes the change** (2026-11-30): the routes (#552) and `file_key` (#553) only;
@@ -125,7 +125,7 @@ Each is a todo: what is to be done, and why.
 - [ ] **#607**: the review's eight findings under the floor (design.md, *Under the floor*): the
   "another class" and "deleted book" tests, the map rows, the unused `caller`, the refusal table
   of `howto/workflow.adoc`. Why: no Critical finding, so this PR fixes none of them.
-- [ ] **#344** (the tutorial): when the PR merges, comment that the toolkit now serves the move,
+- [x] **#344** (commented 2026-12-01): when the PR merges, comment that the toolkit now serves the move,
   the history and the key file, and that the page drops its workarounds in #597. Why: both issues
   were found while writing it.
 

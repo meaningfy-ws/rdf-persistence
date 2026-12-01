@@ -60,15 +60,16 @@ On top of the brief the `epic-delivery` skill sets, every brief carries this che
 . One assert per idea, each with a message.
 . Mark a test `slow` on the test itself, never a module `pytestmark`.
 . Report the files changed, the tests added, and each make target run with its time and test count.
-. Never run by hand `make test-fast`, `make test`, `make check-all`, `make test-seed` or
-  `pytest --testmon`; wait for a long command through its completion notice; never run
+. Never run by hand `make test-fast`, `make test`, `make test-changed`, `make check-all`,
+  `make test-seed` or `pytest --testmon`; wait for a long command through its completion notice; never run
   `make generate` or `uv sync` in a shared worktree (the lead's).
 . Write the minimal necessary and sufficient set of tests: one per spec scenario, error-matrix row
   or rule branch (a positive and a negative case per rule), and no case that repeats an
   equivalence class or a behaviour already proven at a lower tier.
 . Run a gate in the background and wait for its completion notice; never in the foreground with a
   timeout.
-. A narrow check is the edited test file; a folder goes through `make test-changed`.
+. A narrow check is the edited test file (red first, then green), never a folder or a lane; the
+  task gate is `make lint check-quality` once, after the edited test files are green.
 . When the task edits a file listed under `inputs` of an `rp-manifest.json` (the generator package,
   `rdf_persistence/schema/services/schema.py`, `schema_structure.py`), the brief says so and the
   builder works in its own worktree, running `make generate` there after each edit; the
@@ -130,9 +131,9 @@ edit with absolute worktree paths, and records it as a delivery decision.
 [#gates]
 == The gates
 
-The builder's task gate is one command, `make test-changed check-quality`: with the selection data
-the lead seeds at stage start, it runs the tests the change reaches, and it falls back to
-`make test-fast` by itself only when it cannot map a change. The full gates, `make check-all` and `make test-containers`, are the lead's and
+The builder runs the test files it edits (red first, then green) and, once per task,
+`make lint check-quality` (rule P-0049): no `make test-changed`, so the lead seeds nothing at stage
+start. The full gates, `make check-all` and `make test-containers`, are the lead's and
 never run in a task; after the lead commits a schema change, `make check-generated`. A builder gets
 a separate worktree only for overlapping parallel work, or when another session holds the checkout.
 
@@ -141,9 +142,11 @@ Why they are shaped this way (#111, measured over two weeks of sessions):
 * The lead runs impact at stage start and before the stage's last commit, and builders run
   neither: builders re-indexing and checking every symbol cost more than it found, and was followed
   for about 5 to 7 % of edits anyway.
-* The builder's task gate is one command (`make test-changed check-quality`, or the `test-fast`
-  variant), so every report has the same shape and the lead does not re-run it without a trigger;
-  re-running `make check-quality` after every task cost 61 runs for 21 PRs.
+* The builder's task gate is one command, `make lint check-quality`, so every report has the same
+  shape and the lead does not re-run it without a trigger; re-running `make check-quality` after
+  every task cost 61 runs for 21 PRs. Its tests are only the files it edited: every test a builder
+  ran again cost queue time on the shared machine, and `make check-all` runs them all once before
+  the PR (P-0049).
 * `make test-containers` stays out of tasks: builders ran it 65 times, although the full suite is
   meant to run once before the PR.
 
@@ -152,7 +155,8 @@ The table is the reference for what each gate runs.
 [cols="2,1,3",options="header"]
 |===
 |Gate |Who |When
-|`make test-changed` |builder |After every task. It runs the tests the files changed against
+|`uv run pytest <file>` |builder |Each edited test file, red first, then green; never a folder
+|`make test-changed` |nobody in a stage |Outside the stage loop only (P-0049). It runs the tests the files changed against
 `develop` reach (set `BASE=<branch>` to compare with another; `PYTEST_CHANGED_N=<workers>` sets its
 worker count, default 4): Python files by the execution the seed recorded, other files by folder,
 slow tests included (xref:develop/testing.adoc#test-control[how test runs are controlled]). It falls
@@ -160,11 +164,10 @@ back to `make test-fast` by itself when it cannot map a change to tests
 |`make test-fast` |nobody by hand |Only as the fallback of `make test-changed`; never by hand in a
 task. It runs every unit and feature test not marked `slow`, queued (time: see the
 xref:develop/index.adoc#how-long-the-checks-take[durations table])
-|`make test-seed` |lead |At stage start, after `make reindex`, in the background; again after
-`uv sync`. It records which code each test executes, for `make test-changed`. Only when builders
-will work in that worktree: a session without them (a rebase, the gates, a fix pass the lead does
-alone) skips it, since `make check-all` already runs every test
-|`make check-quality` |builder |After every task (≈ 1 min); it holds `make check-architecture`,
+|`make test-seed` |lead |Only for a session that runs `make test-changed`, never at an epic
+stage's start (P-0022, P-0049). It records which code each test executes, for `make test-changed`;
+run it again after `uv sync`
+|`make check-quality` |builder |Once per task, with `make lint` (≈ 1 min); it holds `make check-architecture`,
 `make clean-code` and `make check-docs`
 |`make check-all` |lead |Once per stage before the PR, and again after the fix pass: it already
 holds `make test`, so never run both
