@@ -79,8 +79,8 @@ async def library(service: ToyService, client: httpx.AsyncClient) -> Library:
 
 def in_use(response: httpx.Response) -> InUseProblem:
     """The 409 body, which must be an ``in-use`` problem and validate as an ``InUseProblem``."""
-    assert response.status_code == 409, response.text
-    body = InUseProblem.model_validate(response.json())
+    body = assert_problem(response, 409, "in-use", model=InUseProblem)
+    assert isinstance(body, InUseProblem), f"the body validates as {type(body).__name__}"
     assert body.type == f"{PROBLEMS}in-use", f"the problem type: {body.type}"
     return body
 

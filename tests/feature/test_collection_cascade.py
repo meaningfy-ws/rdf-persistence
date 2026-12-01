@@ -172,9 +172,8 @@ def _stored_or_gone(world: World, things: str, state: str) -> None:
 @then(parsers.parse('the answer is in use, naming the book "{book}" by "{slot}"'))
 def _in_use(world: World, book: str, slot: str) -> None:
     assert world.answer is not None, "the delete was asked"
-    assert world.answer.status_code == 409, world.answer.text
-    body = InUseProblem.model_validate(world.answer.json())
-    assert body.type.endswith("problems/in-use"), f"the problem type: {body.type}"
+    body = assert_problem(world.answer, 409, "in-use", model=InUseProblem)
+    assert isinstance(body, InUseProblem), "the body is an in-use problem"
     held = [(r.referrer, r.referrer_slot) for r in body.referrers or []]
     assert held == [(world.iris[book], slot)], "the outside book is named, with its slot"
 

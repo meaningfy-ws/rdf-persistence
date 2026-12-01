@@ -313,9 +313,8 @@ def _refused(world: World, kind: str, n: str) -> None:
 @then(parsers.parse('the answer is in use, naming the shelf "{shelf}"'))
 def _in_use(world: World, shelf: str) -> None:
     assert world.answer is not None, "the changes were sent"
-    assert world.answer.status_code == 409, world.answer.text
-    problem = InUseProblem.model_validate(world.answer.json())
-    assert problem.type.endswith("problems/in-use"), f"the problem type: {problem.type}"
+    problem = assert_problem(world.answer, 409, "in-use", model=InUseProblem)
+    assert isinstance(problem, InUseProblem), "the body is an in-use problem"
     assert [r.referrer for r in problem.referrers or []] == [world.iris[shelf]], (
         "the shelf holding the author is named"
     )

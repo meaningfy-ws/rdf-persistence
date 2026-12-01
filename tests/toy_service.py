@@ -294,10 +294,16 @@ class ToyService:
         return {"Authorization": f"Bearer {self.signer.issue(sub=sub, roles=list(global_roles))}"}
 
 
-def assert_problem(response: httpx.Response, status: int, slug: str) -> Problem:
-    """Assert ``response`` is a problem of ``status`` whose ``type`` ends with ``problems/<slug>``; return it."""
+def assert_problem(
+    response: httpx.Response, status: int, slug: str, model: type[Problem] = Problem
+) -> Problem:
+    """Assert ``response`` is a problem of ``status`` whose ``type`` ends with ``problems/<slug>``; return it.
+
+    The body is validated as ``model`` (a ``Problem`` subtype such as ``InUseProblem``), and the
+    result is an instance of it.
+    """
     assert response.status_code == status, response.text
-    problem = Problem.model_validate(response.json())
+    problem = model.model_validate(response.json())
     assert problem.type.endswith(f"problems/{slug}"), f"the problem type: {problem.type}"
     return problem
 
