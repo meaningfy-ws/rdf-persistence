@@ -235,6 +235,28 @@ h1–h5, #252 b–c, #235 n and o1, #192 c, d, g, #344.
 
 Rows 25, 26 and 27 deliver in parallel, one session each (P-0044); row 28 waits for them.
 
+### The sixth wave (shaped 2026-12-01)
+
+The open issues after 0.23.0, low-priority EPICs (`fine-grained-access`, `graphql-read-api`,
+`ldes-view`, `second-store`) and trigger-gated issues (#235, #515, #489, #493, #497) left out.
+One planner per change in parallel, each question proposed with its evidence and a
+recommendation, each PLAN gated by a fresh reviewer until it passed (≥ 8.8, R-0005), then every
+decision accepted by the owner on 2026-12-01 ("all as recommended"; each change's
+`evidence/signoff.md`). #192 and #189 were closed on triage; #192 c, d, g moved to #630.
+
+| # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
+|---|---|---|---|---|---|---|
+| 29 | `collections-of-route` | SMALL (1 stage) | #567 | `api` router, `openapi.py`: merges before row 31 | collections held by name or by rule | gated 9.3, accepted; ready |
+| 30 | `framing-and-context-fixes` | SMALL (1 stage) | #640, #612 | `persistence/services/jsonld.py`, the context generator (a manifest input): any time, before 0.23.1 | concurrent listings answer 500; consumer contexts keep `"id": "@id"` | gated 9.1, accepted; ready |
+| 31 | `generic-api-client-types` | MEDIUM (2 stages) | #613, #633 | rebases on row 29 (router, `openapi.py`); stage 2 is breaking (0.x minor, migration note) | derived slots not required in create bodies; referrer labels | gated 8.9, accepted; ready after row 29 |
+| 32 | `spec-grooming-guarded-behaviour` | MEDIUM (2 stages) | #635 | specs and `tests/audit/scenario-map.csv` only: any time | none | gated 9.0, accepted; ready; follow-up issue on an IRI in a string slot |
+| 33 | `toy-library-example` | MEDIUM (2 stages) | #597 | CI workflow (sixth job), `check_docs.py`, the tutorial | none | gated 9.1, accepted; ready |
+| 34 | `review-floor-sweep` | SMALL (2 stages) | #620, #608, #607, #516, #252, #125 | stage 2 in `router.py` / `aggregates.py`: before row 35 | none (review floors) | gated 8.9, accepted; ready |
+| 35 | `module-size-and-layers` | LARGE (3 stages) | #630, #629 | every package (contracts, generated-model moves, three schema renames): merges last | none (structure; BREAKING schema renames) | gated 8.8, accepted; ready after rows 29–34 |
+
+Rows 29, 30, 32, 33 and 34 deliver in parallel, one session each (P-0044); row 31 waits for
+row 29, row 35 for all.
+
 ### Why this order
 
 1. **#72 and the release first, as fillers.** Both are independent and small. Cutting 0.2.0

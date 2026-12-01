@@ -1,0 +1,121 @@
+> Derives from: EPIC `framing-and-context-fixes` (proposal.md), issues #640 and #612. Decisions: DEC-1 to DEC-10 (proposal.md), D-1 to D-7 (design.md).
+
+Every task: the failing test first, in the tier named, seen red for the reason the test names;
+narrow checks `uv run pytest <file>` (the edited test file only, red first, then green) and
+`make lint`; task gate `make lint check-quality`, in the background, after the edited test files
+are green; commit body `Refs: framing-and-context-fixes <task> <D-n>`. Builders never commit,
+never run by hand `make test-fast`, `make test`, `make test-changed`, `make check-all`,
+`make test-seed` or `pytest --testmon`; wait for a long command through its completion notice,
+never `tail --pid`, `tail -f … | grep -m1` or a `timeout` around a wait; only the lead runs
+`make generate` or `uv sync` in a shared worktree. Tests follow `develop/agents.adoc#brief`: no
+real sleeps, one assert per idea, a positive and a negative case per guard. One stage, one PR.
+DEC-1 to DEC-10, RISK-1 to RISK-6 and the scenarios were decided by the owner on 2026-12-01, as
+recommended.
+
+**`rp-manifest.json` inputs.** Task 1.5 edits
+`rdf_persistence_generation/extensions/jsonld_context.py`, part of the generator package, which is
+an input of **every** `rp-manifest.json` (for one, `rdf_persistence/api/entrypoints/generated/rp-manifest.json`):
+until `make generate` runs, every pytest session in that worktree stops. The lead does 1.5 alone,
+in its own worktree (`.worktrees/framing-and-context-fixes-context`, branched from the stage
+branch), runs `make generate` there, and merges it into the stage branch only after 1.4 is
+accepted. No other task edits a manifest input (no schema, `schema.py` or `schema_structure.py`
+change).
+
+**Scenario map.** `tests/audit/scenario-map.csv` is strict (`make check-map`): each builder lists
+its new test ids in its report; the lead adds the rows in 1.6, naming each new spec scenario.
+
+## 0. Before the stage
+
+- [ ] 0.1 Branch `fix/framing-and-context-fixes` from `develop`; re-read the anchors of
+  [inputs/code-facts.md](inputs/code-facts.md); `make reindex`; GitNexus impact on
+  `Documents.frame`, `triples_of`, `Documents.expand_iri` and `ToolkitContextGenerator.visit_slot`
+  (a HIGH or CRITICAL result goes to the owner). Accept: `pyproject.toml` still pins
+  `pyld==3.3.0`; the call sites match code-facts.
+
+## 1. Stage 1: framing that survives concurrency, and a context that keeps `@id`
+
+Wave A: 1.1 (builder) ∥ 1.5 (lead, own worktree). Wave B: 1.2. Wave C: 1.3 ∥ 1.4. Wave D: merge
+1.5, then 1.6.
+
+- [ ] 1.1 The race, red (tests; [D-2](design.md#d-2), DEC-4). Files: `tests/pyld_race.py` (new),
+  `tests/unit/persistence/test_jsonld_threads.py` (new, T1), `tests/unit/api/test_documents_threads.py`
+  (new, T2: the toy `Documents` and stored book of `tests/unit/api/test_documents.py`). No
+  production change. T2 covers `Documents.frame` and `framed_body` (a JSON-LD body of the toy
+  book). Accept: T1 and T2 fail on unchanged code with `KeyError` or `RuntimeError`
+  from `cachetools` in the returned list (the report quotes one); the tiny-cache fixture is
+  undone by `monkeypatch`; each test runs under 5 s.
+- [ ] 1.2 The lock (services; [D-1](design.md#d-1), [D-5](design.md#d-5), DEC-1 to DEC-3, DEC-9),
+  after 1.1. Files: `rdf_persistence/persistence/services/jsonld.py`,
+  `rdf_persistence/api/services/documents.py` (the import; `framed_body` calls `_plain_framed` in
+  one `anyio.to_thread` call), `tests/unit/persistence/test_jsonld_threads.py` (T3). Test first:
+  T3 (red: no mirror; `_without_ids` runs on the calling thread). Accept: T1, T2, T3 pass; `grep -rn "from pyld\|import pyld" rdf_persistence` lists
+  `persistence/services/jsonld.py` only; `tests/unit/persistence/test_jsonld.py`,
+  `test_jsonld_adversarial.py` and `tests/unit/api/test_documents.py` pass unchanged.
+- [ ] 1.3 The import contract (architecture; [D-6](design.md#d-6), DEC-2), after 1.2. Files:
+  `.importlinter` (`pyld-only-through-the-jsonld-module` as D-6 states it),
+  `tests/unit/tooling/test_import_contracts.py`
+  (T4, positive and negative). Accept: T4 passes; `make check-architecture` green.
+- [ ] 1.4 Concurrent reads end to end (feature; [design.md#tests](design.md#tests) T5,
+  [D-2](design.md#d-2), DEC-4), after 1.2. Files:
+  `tests/feature/concurrent_reads.feature` (copied from
+  [features/concurrent_reads.feature](features/concurrent_reads.feature)),
+  `tests/feature/test_concurrent_reads.py` (new; the toy service through `httpx.AsyncClient` on
+  the ASGI app, requests sent together with `asyncio.gather`, the tiny-cache fixture of 1.1).
+  Accept: every scenario passes; a red one with no production change to make stops the builder
+  and goes to the lead.
+- [ ] 1.5 The identifier keeps its term (generator; [D-3](design.md#d-3), [D-4](design.md#d-4),
+  DEC-5, DEC-6). Lead alone, own worktree (manifest note above). Files:
+  `rdf_persistence_generation/extensions/jsonld_context.py`,
+  `tests/generator/feature/context_identifier_term.feature` (copied from
+  [features/context_identifier_term.feature](features/context_identifier_term.feature)),
+  `tests/generator/feature/test_context_identifier_term.py` (new; pytest-bdd
+  `scenarios("context_identifier_term.feature")` with its own steps writing a tiny schema to
+  `tmp_path` and calling `render_context`, as `test_dependent_aggregates_generation.py` binds its
+  feature: these scenarios are T6 to T8),
+  `tests/generator/integration/test_generated_artefacts.py` (T9). Then `make generate`;
+  `make refresh-golden` only if an extension golden moved. Accept: T6 to T9 pass; `git diff --stat`
+  of the generated tree shows only what D-4 lists (the API and the toy services `context.jsonld`,
+  the manifests' hashes); `make check-quality` green.
+- [ ] 1.6 Docs, CHANGELOG, map (lead; [D-7](design.md#d-7), DEC-7, DEC-10), after the merge of
+  1.5. Files: `CHANGELOG.md` (*Unreleased* → *Fixed*: #640, naming 0.20.0 to 0.23.0; #612,
+  naming 0.21.0 and 0.22.0, 0.23.0 by import order; a consumer regenerates to get the fixed
+  context), `docs/modules/ROOT/pages/architecture/api.adoc` and
+  `docs/modules/ROOT/pages/architecture/generation.adoc` (what D-7 lists),
+  `tests/audit/scenario-map.csv` (a row per new test, T6 to T8 by scenario name). Accept: `make check-docs` and
+  `make check-map` green; no consumer term in the pages.
+
+## Roadmap
+
+- [x] owner confirms DEC-1 to DEC-10, RISK-1 to RISK-6 and the scenarios · [ ] 0.1 · [ ] 1.1 ·
+  [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] review (SMALL: one pass) ∥ checker ·
+  [ ] fix to the floor · [ ] `make check-all` · [ ] PR · [ ] release 0.23.1 · [ ] the issue todos
+
+## Open issues
+
+Each is a todo: what is to be done, and why.
+
+- [x] **Owner confirms DEC-1 to DEC-10 and RISK-1 to RISK-6**: decided by the owner on
+  2026-12-01, as recommended (DEC-10: the supported import path). Why: the planner proposed them
+  without the owner.
+- [x] **Owner signs off the scenarios** of `features/*.feature` and the spec deltas: signed off on
+  2026-12-01 ([evidence/signoff.md](evidence/signoff.md)). Why: they are what the stage must prove.
+- [ ] **The 0.21.0 batch write has no CHANGELOG entry at all** (evidence/root-cause-612.md). Why:
+  out of DEC-7's scope; the owner decides whether the 0.23.1 notes mention it or an issue is
+  filed.
+- [ ] **Term collisions between non-identifier slots** (`rp_path` of the two batch slots). Why: a
+  Rabbit-hole of this EPIC; file an issue if the owner wants a general rule.
+- [ ] **#640 and #612**: when the PR merges, comment with the fix (DEC-1, DEC-5), the release
+  (0.23.1) and that a consumer regenerates its context; let the PR close both. Why: the reporter
+  waits on them.
+- [ ] **Consumer trace (D-12)**: tell the first consumer's upgrade change the toolkit change id
+  `framing-and-context-fixes` and the release 0.23.1. Why: its upgrade hit both issues.
+
+## Verification
+
+Builders: their test files, `make lint check-quality`. The lead: `make check-all` on the merged
+head (no adapter change, so no `make test-containers`); the checker: `make check-docs`,
+`make check-map`; `openspec validate framing-and-context-fixes --strict`. Success: T1 and T2 red
+before 1.2 and green after; T3 to T9 green; the generated diff as D-4 lists. Failure shows as a
+green T1 or T2 on unchanged code (the reproduction did not hold: the builder stops and reports),
+a T5 500, or a generated diff beyond D-4's: more than two added terms in each of the API and toy
+services contexts, or any other generated file besides the manifests' hashes.
