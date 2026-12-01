@@ -9,7 +9,7 @@
 **LARGE.** Re-sized on 2026-12-01 from SMALL when the owner changed DEC-2: boundaries move between
 owners (four layers, seven modules split into sub-packages) and every module of
 `rdf_persistence_generation/uml/` migrates, with its importers and tests. Seven stages, one PR each
-(DEC-5). The output does not change.
+(DEC-5), and an eighth the owner added at the close (D-13). The output does not change.
 
 ## Why
 

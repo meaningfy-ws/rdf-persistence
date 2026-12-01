@@ -1,21 +1,19 @@
-# Hand-over: uml-converter-followups, after stage 6
+# Hand-over: uml-converter-followups, after stage 7
 
 ## Done
-Stages 1 to 5, PRs #618, #622, #623, #624, #625 (merged). Stage 6 (tasks 6.1 to 6.4), PR #626
-(merged after this note). `OVERSIZED` is empty.
+Stages 1 to 6, PRs #618, #622 to #626 (merged). Stage 7 (task 7.1), PR #627 (merged after this
+note), with the epic's full review (P-0005) and proposal.md reconciled (P-0004).
 
 ## Decided since the PLAN
-D-1 to D-11, and the review floors of stages 1 to 6 (design.md, Delivery decisions).
+D-1 to D-13, and the review floors (design.md, Delivery decisions). D-13: the owner chose to
+reorder the layers now (stage 8) and two follow-up issues.
 
 ## Open
-D-6 (the layer order against `AGENTS.md` principle 1) waits for the owner at the end of the change.
-For the follow-up issue: the how-to's `read_qea` paragraph (stage 3 cold read), the signatures
-test that skips (S6-W1), no contract inside the split packages (S3-W1), stale map notes (S2-R4).
-Task 7.1 is built on `feat/uml-converter-followups-7.1`.
+Stage 8 (task 8.1, the toolkit port) is built on `feat/uml-converter-followups-8.1`. Then 7.2:
+comment on and close #590, open the two follow-up issues, archive the change in its own PR.
 
 ## Next
-Stage 7, tasks 7.1 and 7.2; the full review (P-0005) runs on it. Read first: tasks.md §7,
-design.md PD-4.
+Stage 8, task 8.1. Read first: tasks.md §8, design.md D-13.
 
 ## Prompt
-Act as the team lead. Deliver stage 7 of openspec/changes/uml-converter-followups from handover.md.
+Act as the team lead. Deliver stage 8 of openspec/changes/uml-converter-followups from handover.md.
