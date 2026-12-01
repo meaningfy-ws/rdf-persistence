@@ -253,6 +253,22 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   S6-W1 `test_uml_pass_signatures.py` skips, not fails, when a listed pass is missing (older than
   this change; for the follow-up); S6-S1 `statechart.py` keeps the old module docstring; S6-S2
   `drawings.py` names passes `PASSES` does not list; S6-S3 map rows name the old paths (S2-R4).
+- <a id="d-12"></a>**D-12 DEC-4 met by reading (lead).** "The passes are counted" is checked by
+  reading `lay_out` (one `by_name`, one `used_in`, one `by_label`) and `split_toolkit` (one
+  `slot_by_uri` per usage), as 7.1's acceptance says; no test counts calls. The goldens hold the
+  order and the first match; a call-counting test is left to the follow-up.
+- **Full review of the epic (P-0005; L1, L2, L3 single, L4+L5 one; 20 findings, none Critical).**
+  L1: none (stage 7's `min`, `by_label`, `used_in`, `split_toolkit` and the earlier logic edits
+  equivalent). Accepted: L2-W1 as D-12; L2-W2 and L2's proposal-text list reconciled in
+  proposal.md (*What Changes*, P-0004). Under the floor, for the follow-up issue: L3-W1
+  `models/dump.py` imports `yaml` in the innermost layer; L3-W2 services import the concrete
+  `adapters.toolkit.Toolkit` (a port would let the order read entrypoints > adapters > services >
+  models, D-6); L3-S1 flat slot modules in `services/`; L4-W1 two public `Findings` in `services`;
+  L5-W2 two "first usage" orders in `shared_slots`; L4-W3 154 raw QEA column names; L5-S1 to
+  L5-S4 `shared_edges`' `min` per loop, the package-path index built four times, `lineage` as a
+  tuple, toolkit slots looked up up to four times; L5-S5 the packaging test checks one console
+  script; L2-S7 test design lists S1 to S6 (S7, S9 are the restructure's). The changelog entry for
+  the reader stays under *Changed*, as DEC-10 chose.
 - **Stage 4 review (L2+L3, 6 findings, none Critical).** Accepted: S4-W1 and S4-W2 recorded as
   D-10; S4-W4 (the full gates still running at review) answered by the PR's gate report. Under
   the floor: S4-W3 no contract holds the edges inside `services/aggregates` (with S3-W1);
