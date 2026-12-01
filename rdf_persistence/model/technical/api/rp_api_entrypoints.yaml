@@ -133,6 +133,51 @@ classes:
       hidden_count:
         required: true
 
+  CollectionRef:
+    title: Collection reference
+    description: >-
+      One collection that holds an aggregate: its IRI, its schema class, the address it is served
+      at, and whether it holds the aggregate only by its rule.
+    class_uri: rp:CollectionRef
+    slots:
+      - collection
+      - collection_class
+      - collection_rp_path
+      - collection_id
+      - by_rule
+    slot_usage:
+      collection:
+        required: true
+      collection_class:
+        required: true
+      by_rule:
+        required: true
+
+  CollectionPage:
+    title: Collection page
+    description: >-
+      One page of the collections that hold an aggregate, by name or by rule, and that the caller
+      may read, and the number of holding collections left out because the caller may not read them.
+    class_uri: rp:CollectionPage
+    slots:
+      - collections
+      - total
+      - limit
+      - offset
+      - hidden_count
+    slot_usage:
+      collections:
+        required: true
+        inlined_as_list: true
+      total:
+        required: true
+      limit:
+        required: true
+      offset:
+        required: true
+      hidden_count:
+        required: true
+
   TransitionRequest:
     title: Transition request
     description: The body of a move of an aggregate along its workflow.
@@ -396,6 +441,43 @@ slots:
     slot_uri: rp:transitions
     range: Transition
     multivalued: true
+  collections:
+    title: Collections
+    description: The collections that hold the aggregate on this page, ordered by IRI.
+    slot_uri: rp:collections
+    range: CollectionRef
+    multivalued: true
+  collection:
+    title: Collection
+    description: The IRI of the collection.
+    slot_uri: rp:collection
+    range: uri
+  collection_class:
+    title: Collection class
+    description: The name of the schema class of the collection.
+    slot_uri: rp:collectionClass
+    range: string
+  collection_rp_path:
+    title: Collection path
+    description: >-
+      The path the service serves the collection's class at, with ``collection_id`` the address of
+      the collection; set together with ``collection_id``, and absent when the class is not served.
+    slot_uri: rp:collectionRpPath
+    range: string
+  collection_id:
+    title: Collection id
+    description: >-
+      The id of the collection in its path, set together with ``collection_rp_path`` and absent
+      when that is.
+    slot_uri: rp:collectionId
+    range: string
+  by_rule:
+    title: By rule
+    description: >-
+      True when the collection holds the aggregate by its rule only; false when it names it, whether
+      or not its rule also selects it.
+    slot_uri: rp:byRule
+    range: boolean
 
 enums:
   BodyMediaType:

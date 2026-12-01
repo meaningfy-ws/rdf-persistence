@@ -77,6 +77,14 @@
       "body_value": {
          "@id": "oa:bodyValue"
       },
+      "by_rule": {
+         "@id": "byRule"
+      },
+      "by_rule_iris": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "byRuleIri"
+      },
       "caller_access": {
          "@type": "@id",
          "@id": "callerAccess"
@@ -87,6 +95,24 @@
       },
       "clears_assignees": {
          "@id": "clearsAssignees"
+      },
+      "collection": {
+         "@type": "@id",
+         "@id": "collection"
+      },
+      "collection_class": {
+         "@id": "collectionClass"
+      },
+      "collection_id": {
+         "@id": "collectionId"
+      },
+      "collection_rp_path": {
+         "@id": "collectionRpPath"
+      },
+      "collections": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "collections"
       },
       "comment": {
          "@id": "comment"
@@ -640,6 +666,12 @@
       },
       "CallerAccess": {
          "@id": "CallerAccess"
+      },
+      "CollectionPage": {
+         "@id": "CollectionPage"
+      },
+      "CollectionRef": {
+         "@id": "CollectionRef"
       },
       "Comment": {
          "@id": "oa:Annotation"

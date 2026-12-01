@@ -4,6 +4,14 @@
       "additionalProperties": false,
       "description": "The members of a collection that the caller may read, and the number of members left out because the caller may not read them.",
       "properties": {
+        "by_rule_iris": {
+          "description": "Of the listed IRIs, those held by a rule only, not named.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
         "hidden_count": {
           "description": "The number of referrers or members the caller may not read, so are not listed.",
           "minimum": 0,

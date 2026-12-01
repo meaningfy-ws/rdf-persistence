@@ -395,6 +395,8 @@ export interface MemberList {
   member_iris?: string[];
   /** The number of referrers or members the caller may not read, so are not listed. */
   hidden_count: number;
+  /** Of the listed IRIs, those held by a rule only, not named. */
+  by_rule_iris?: string[];
 }
 
 /** The body that creates a tenant, its label and the slots of the tenant's root object. */
@@ -475,6 +477,34 @@ export interface MemberPage {
 export interface ReferrerPage {
   /** The aggregates that point at the resource, ordered by IRI and slot. */
   referrers: Referrer[];
+  /** The number of objects in the whole listing. */
+  total: number;
+  /** The most objects the page can hold. */
+  limit: number;
+  /** The position of the page's first object in the whole listing. */
+  offset: number;
+  /** The number of referrers or members the caller may not read, so are not listed. */
+  hidden_count: number;
+}
+
+/** One collection that holds an aggregate: its IRI, its schema class, the address it is served at, and whether it holds the aggregate only by its rule. */
+export interface CollectionRef {
+  /** The IRI of the collection. */
+  collection: string;
+  /** The name of the schema class of the collection. */
+  collection_class: string;
+  /** The path the service serves the collection's class at, with ``collection_id`` the address of the collection; set together with ``collection_id``, and absent when the class is not served. */
+  collection_rp_path?: string;
+  /** The id of the collection in its path, set together with ``collection_rp_path`` and absent when that is. */
+  collection_id?: string;
+  /** True when the collection holds the aggregate by its rule only; false when it names it, whether or not its rule also selects it. */
+  by_rule: boolean;
+}
+
+/** One page of the collections that hold an aggregate, by name or by rule, and that the caller may read, and the number of holding collections left out because the caller may not read them. */
+export interface CollectionPage {
+  /** The collections that hold the aggregate on this page, ordered by IRI. */
+  collections: CollectionRef[];
   /** The number of objects in the whole listing. */
   total: number;
   /** The most objects the page can hold. */

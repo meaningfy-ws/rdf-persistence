@@ -528,6 +528,50 @@
     required: true
     multivalued: false
     range: string
+- class_name: CollectionPage
+  slots:
+  - name: collections
+    required: true
+    multivalued: true
+    range: CollectionRef
+  - name: hidden_count
+    required: true
+    multivalued: false
+    range: integer
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: offset
+    required: true
+    multivalued: false
+    range: integer
+  - name: total
+    required: true
+    multivalued: false
+    range: integer
+- class_name: CollectionRef
+  slots:
+  - name: by_rule
+    required: true
+    multivalued: false
+    range: boolean
+  - name: collection
+    required: true
+    multivalued: false
+    range: uri
+  - name: collection_class
+    required: true
+    multivalued: false
+    range: string
+  - name: collection_id
+    required: false
+    multivalued: false
+    range: string
+  - name: collection_rp_path
+    required: false
+    multivalued: false
+    range: string
 - class_name: Comment
   slots:
   - name: body_value
@@ -1183,6 +1227,10 @@
     range: datetime
 - class_name: MemberList
   slots:
+  - name: by_rule_iris
+    required: false
+    multivalued: true
+    range: uri
   - name: hidden_count
     required: true
     multivalued: false

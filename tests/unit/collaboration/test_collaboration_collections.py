@@ -519,3 +519,8 @@ async def test_a_mapper_with_a_high_limit_admits_a_collection_of_600_members(gua
     members = {book_iri(n) for n in range(1000, 1600)}
     room = limited_collaboration(guarded, 1000)._collections._require_room
     room((members, set()))  # does not raise: the default limit of 500 is not the cascade's
+
+
+def test_a_member_list_has_no_by_rule_iris_unless_given():
+    listed = MemberList(member_iris=[B1], hidden_count=0)
+    assert listed.by_rule_iris is None, "by_rule_iris is optional and absent by default"

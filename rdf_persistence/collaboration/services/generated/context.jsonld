@@ -14,6 +14,11 @@
       "shex": "http://www.w3.org/ns/shex#",
       "skos": "http://www.w3.org/2004/02/skos/core#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
+      "by_rule_iris": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "byRuleIri"
+      },
       "id": "@id",
       "data_schema_version": {
          "@id": "dataSchemaVersion"
