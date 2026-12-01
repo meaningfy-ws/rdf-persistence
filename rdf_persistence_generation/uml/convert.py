@@ -90,7 +90,7 @@ def _generated(ctx: Context) -> list[UmlElement]:
 
 
 def _enumerations(ctx: Context) -> dict[str, UmlElement]:
-    """The generated enumerations by label, the first of a label (PD-7)."""
+    """Every enumeration by label, the first of a label (PD-7)."""
     found: dict[str, UmlElement] = {}
     for each in ctx.elements.values():
         if each.is_enum:
@@ -152,11 +152,13 @@ class Built:
         shared: SharedSlots,
         slot_names: dict[int, list[str]],
         kinds: dict[ModulePath, str],
+        notes: Mapping[ModulePath, str | None],
     ) -> None:
         self.classes, self.enums = definitions
         self.shared = shared
         self.slot_names = slot_names
         self.kinds = kinds
+        self.notes = notes
 
 
 def _leave_inside(ctx: Context, inside: list[int], parent_of: dict[int, str]) -> None:
@@ -213,7 +215,7 @@ def _store_abstract_roots(ctx: Context, decided: Mapping[int, bool]) -> None:
 def _build(
     ctx: Context, model: UmlModel
 ) -> tuple[list[UmlElement], list[Usage], dict[int, str], UmlAggregates, dict[int, str]]:
-    """The classes, the composition tree and the slots, in the order of design.md's Algorithm (PD-19)."""
+    """The classes, the composition tree and the slots, in the order of design.md's Algorithm (PD-19 of `aggregate-composition`)."""
     _store_classified(ctx, collect_elements(ctx, model))
     parent_of, ctx.drawn_parents = parents(ctx, model)
     kinds = package_kinds(model.uml_packages or [], model.uml_tagged_values or [])
@@ -243,7 +245,7 @@ def _enums(ctx: Context) -> dict[int, EnumDefinition]:
     return enums
 
 
-def _slot_names(usages: list[Usage], ctx: Context) -> dict[int, list[str]]:
+def _slot_names(usages: list[Usage]) -> dict[int, list[str]]:
     names: dict[int, list[str]] = {}
     for usage in sorted(usages, key=lambda each: each.order):
         held = names.setdefault(usage.holder.uml_class.object_id, [])
@@ -278,17 +280,12 @@ def _module_kinds(ctx: Context, model: UmlModel, layout: Layout) -> dict[ModuleP
     return {module: min(kinds) for module, kinds in found.items()}
 
 
-def _write_module(  # noqa: PLR0913 - the notes index (PD-7) is built once in _assemble and passed down
-    ctx: Context,
-    name: str,
-    path: ModulePath,
-    built: Built,
-    members: list[UmlElement],
-    notes: Mapping[ModulePath, str | None],
+def _write_module(
+    ctx: Context, name: str, path: ModulePath, built: Built, members: list[UmlElement]
 ) -> SchemaDefinition:
     settings = ctx.settings
     first = path[-1] if path else leaf_of(settings.subtree_package)
-    note = notes.get(path)
+    note = built.notes.get(path)
     schema = SchemaDefinition(
         id=settings.schema_base + name,
         name=name,
@@ -372,6 +369,24 @@ def _classes(
     }
 
 
+def _check_slots(
+    ctx: Context,
+    model: UmlModel,
+    elements: list[UmlElement],
+    aggregates: UmlAggregates,
+    usages: list[Usage],
+) -> tuple[list[Usage], list[Usage]]:
+    """Split the toolkit's slots off, check the rest and name them; return both lists, in that order."""
+    toolkit_usages, usages = split_toolkit(ctx, usages)
+    _merge_lines(ctx, missing_notes(elements, usages, toolkit_usages))
+    every_slot = [*usages, *toolkit_usages]
+    _merge_lines(ctx, convention_lines(model, elements, aggregates, every_slot, ctx.drawn_toolkit))
+    for problem in check_pointers(usages, toolkit_usages, aggregates, elements):
+        ctx.findings.add(problem)
+    ctx.slot_aliases = name_slots(ctx, usages, toolkit_usages)
+    return usages, toolkit_usages
+
+
 def convert(
     model: UmlModel, settings: UmlSettings, toolkit: Toolkit
 ) -> tuple[list[SchemaDefinition], list[ReportLine], list[CheckProblem], dict[str, str]]:
@@ -385,13 +400,7 @@ def convert(
     ctx = Context(settings, toolkit, prefixes)
     ctx.paths = package_paths(model, settings)
     elements, usages, parent_of, aggregates, pointers = _build(ctx, model)
-    toolkit_usages, usages = split_toolkit(ctx, usages)
-    _merge_lines(ctx, missing_notes(elements, usages, toolkit_usages))
-    every_slot = [*usages, *toolkit_usages]
-    _merge_lines(ctx, convention_lines(model, elements, aggregates, every_slot, ctx.drawn_toolkit))
-    for problem in check_pointers(usages, toolkit_usages, aggregates, elements):
-        ctx.findings.add(problem)
-    ctx.slot_aliases = name_slots(ctx, usages, toolkit_usages)
+    usages, toolkit_usages = _check_slots(ctx, model, elements, aggregates, usages)
     if not ctx.elements and not ctx.findings.problems():
         ctx.findings.problem(
             UmlRule.PACKAGE_MODULE,
@@ -404,7 +413,8 @@ def convert(
     )
     classes = _classes(ctx, elements, _parts(ctx, aggregates, parent_of), parent_of, pointers)
     kinds = _module_kinds(ctx, model, layout)
-    built = Built((classes, _enums(ctx)), shared, _slot_names(usages, ctx), kinds)
+    names = _slot_names(usages)
+    built = Built((classes, _enums(ctx)), shared, names, kinds, _module_notes(ctx))
     use_toolkit_slots(ctx, toolkit_usages, classes, shared, built.slot_names)
     entries = role_entries(ctx, model)
     workflows = workflow_entries(ctx, model, {each.role for each in entries})
@@ -421,11 +431,10 @@ def convert(
 def _assemble(ctx: Context, layout: Layout, built: Built) -> list[SchemaDefinition]:
     """The root schema first, then each module by path, with its imports."""
     modules: list[SchemaDefinition] = []
-    notes = _module_notes(ctx)
     for path in sorted(layout.names):
         name = layout.names[path]
         members = layout.members(path)
-        schema = _write_module(ctx, name, path, built, members, notes)
+        schema = _write_module(ctx, name, path, built, members)
         schema.imports = _imports(ctx, name, members, built, layout.refers_to(path))
         _prefixes_of(ctx, schema)
         modules.append(schema)

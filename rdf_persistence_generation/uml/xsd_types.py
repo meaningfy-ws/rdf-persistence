@@ -55,7 +55,7 @@ def attribute_range(
 ) -> tuple[str, int | None] | None:
     """The range and ``minimum_value`` an attribute's type gives (PD-7, D-10, D-12), or None with a problem.
 
-    ``enumerations`` holds the generated enumerations by label, the first of a label (built once, PD-7).
+    ``enumerations`` holds every enumeration by label, the first of a label (built once, PD-7).
     """
     element = f"{holder.label}.{local_of(attribute.name)}"
     declared = (attribute.declared_type or "").strip()

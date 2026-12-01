@@ -27,7 +27,6 @@ class Layout:
         edges: Mapping[ModulePath, set[ModulePath]],
         names: Mapping[ModulePath, str],
     ) -> None:
-        self.elements = elements
         self.edges = edges
         self.names = names
         self._members: dict[ModulePath, list[UmlElement]] = {}

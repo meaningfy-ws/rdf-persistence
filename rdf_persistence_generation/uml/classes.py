@@ -277,7 +277,7 @@ def _check_tenant_graph(ctx: Context, element: UmlElement) -> None:
 
 
 def parents(ctx: Context, model: UmlModel) -> tuple[dict[int, str], dict[int, list[str]]]:
-    """The domain parent of each class (PD-9, PD-30); others are problems.
+    """The domain parent of each class (PD-9, PD-30 of `uml-to-linkml`); others are problems.
 
     A generalisation to a drawn toolkit class is returned second, as the class's drawn parents for the
     mixins (R-28); ``convert`` stores it in ``ctx.drawn_parents``.
@@ -316,7 +316,7 @@ def _concrete_below(
 
 
 def abstract_roots(ctx: Context, ranges: set[str], parent_of: Mapping[int, str]) -> dict[int, bool]:
-    """Whether each abstract class that is not a root is an abstract root (R-23, PD-19), by class id.
+    """Whether each abstract class that is not a root is an abstract root (R-23, PD-19 of `uml-to-linkml`), by class id.
 
     An abstract class is one when it is the range of a generated slot (``ranges``), has concrete descendants
     and all of them are «root». A class not decided here is not in the result; ``convert`` sets the flag of

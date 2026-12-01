@@ -1,4 +1,5 @@
-"""S4: a note is a description only when it says something (PD-2, PD-11)."""
+"""S4 and PD-2 of `uml-converter-restructure`: a note is a description only when it says something
+(PD-11 of `uml-to-linkml`)."""
 
 import pytest
 
