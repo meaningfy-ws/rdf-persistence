@@ -230,5 +230,13 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end; each 
   for X.Y.Z`: the owner's rule forbids brackets in PR titles, and the step was edited anyway.
 - **DD-10 *Unreleased* is not empty after the cut**: the two entries of
   `toy-service-without-workarounds` (PR #606, after v0.22.0) stay in it (RISK-1).
+- **DD-12 Review findings** (one pass, L2+L3; 0 Critical, 4 Warnings, 3 Suggestions). Lead-fixed
+  as light chores: **W1** `develop/index.adoc` said one row per test function, the map holds one
+  per scenario served; **W2** the CHANGELOG test maps to its three scenarios, not the requirement;
+  **W3** the titled-link test maps to the requirement (three of its cases are not the titled
+  scenario). **Under the floor**, to a follow-up issue: **W4** no fixer case with a link after an
+  inline code span on the same line; **S5** `check_changelog` re-parses sections and does four
+  checks in one function; **S6** `_check_main` parses the map twice to count rows; **S7** the
+  directory-link case of `test_a_too_deep_spec_link_is_reported` is another class.
 - **DD-11 T1 keeps one negative `none` case** (evidence `none`), not also empty and `a guard`:
   one equivalence class (P-0048). Under the floor.
