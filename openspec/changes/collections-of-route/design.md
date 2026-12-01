@@ -210,14 +210,18 @@ Taken by the lead during delivery (R-0007), for the owner's validation at the en
 
 ### Review findings (stage 1, one pass L2+L3)
 
-No Critical finding. Accepted, because each breaks a written project rule, not a preference:
+No finding was labelled Critical. F-1 and F-2 are re-labelled Critical by the lead: each breaks a
+written project rule (the testing checklist's "never patch toolkit code except the five marked
+kinds"), not a preference, and each fix is a test-only change of a few lines. Accepted:
 
 - **F-1** (W1) T4 patches `FakeStore.query` with `monkeypatch`, unmarked, where the testkit already
   counts calls (`FakeStore.sent("query")`): the testing checklist forbids patching toolkit code
   outside `# X1`–`# X5`. Fix: count with `store.sent("query")`, no patch.
 - **F-2** (W2) T2's 500 writes the private `session._write_guards` under `# X3`, but a real seam
   exists (`fake_session(store, guards=None)`, as the adversarial precedent does). Fix: store the
-  bad rule through that seam, no mark.
+  bad rule through that seam, no mark. Done with the public `open_session(store, database=…,
+  guards=None)`: `fake_session` always writes to its own `"fake"` database, which the route does
+  not read (follow-up in `tasks.md`).
 - **F-9** (S9) `tasks.md` 0.1 and the roadmap unticked: lead-fixed.
 
 Under the floor (not fixed in this stage, each for the reason given):

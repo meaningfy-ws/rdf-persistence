@@ -75,9 +75,9 @@ Wave E: 1.5.
 
 ## Roadmap
 
-- [x] owner confirms DEC-1 to DEC-7, RISK-1 to RISK-6 and the scenarios · [ ] 0.1 · [ ] 1.1 ·
-  [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] review (SMALL: one pass) ∥ checker · [ ] fix to the
-  floor · [ ] `make check-all` · [ ] PR · [ ] the issue todos below
+- [x] owner confirms DEC-1 to DEC-7, RISK-1 to RISK-6 and the scenarios · [x] 0.1 · [x] 1.1 ·
+  [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] review (SMALL: one pass) ∥ checker · [x] fix to the
+  floor · [x] `make check-all` · [ ] PR · [ ] the issue todos below
 
 ## Open issues
 
@@ -106,6 +106,12 @@ Each is a todo: what is to be done, and why.
 - [ ] **Name a holder's class by the most specific rule** (review S7): move the naming of
   `collection_items` to the service layer and reuse `_most_specific`. Why: name order can give a
   parent class's name to a subclass collection.
+- [ ] **`fake_session` takes a `database`** (testkit, ours; found by the F-2 fixer): it always writes
+  to `"fake"`, so a test cannot write past the guards into a served tenant's database with it and
+  must use `open_session`. Why: the testkit should offer the seam its own tests need.
+- [ ] **GitNexus `detect_changes` rated the stage critical** (107 symbols, 471 flows), driven by the
+  14 regenerated symbols of the generated modules; the hand-written symbols are LOW by `impact`.
+  Why: AGENTS.md sends HIGH or CRITICAL to the owner; raised at hand-over.
 
 ## Verification
 
