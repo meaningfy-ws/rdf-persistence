@@ -39,12 +39,14 @@ build (b).
 
 ## 3. Lead
 
-- [ ] 3.1 [PD-5](design.md#pd-5): `make check-all`; one review pass (SMALL); PR into `develop` closing #594; archive the
+- [x] 3.1 [PD-5](design.md#pd-5): `make check-all`; one review pass (SMALL); PR into `develop` closing #594; archive the
   change with the PR (`--skip-specs`, PD-5).
 
 ## Open issues (R-0012)
 
-- [ ] #594 — closed by 3.1, whichever way 1.3 goes.
+- [x] #594 — closed by hand after PR #609 (ratio 1.11, re-run 1.08).
+- [ ] #614 — the review findings under the floor (design D-7): the perf test's bound against
+  PD-3's band, the N = 10 ratio, the duplicate table file.
 
 ## Parallel work: `toy-service-without-workarounds`
 
@@ -61,7 +63,7 @@ default) leaves working, so whichever merges second rebases on `develop` and rer
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · (~~2.1 · 2.2 · 2.3~~, struck by 1.3) · [ ] 3.1
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · (~~2.1 · 2.2 · 2.3~~, struck by 1.3) · [x] 3.1
 
 ## Hand-over (stage 1, PR #609)
 
