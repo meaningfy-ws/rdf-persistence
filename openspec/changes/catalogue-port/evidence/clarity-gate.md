@@ -136,3 +136,7 @@ Score = 2.375 + 1.90 + 1.35 + 1.275 + 1.425 + 0.85 = **9.175 â†’ 9.2, pass** (â‰
 
 - **D-20** (`design.md:232`): the size overrun of `design.md` is accepted, with duplicates removed (Q-22).
 - **Q-21** (`inputs/qa.md`, round 6), taken as a decision: the perf guard asserts medians and records p95. p95 is judged against DEC-9 by the spike and by the `@manual` acceptance.
+
+## Scenario sign-off
+
+The developer accepted the PLAN and signed off the scenarios on 2026-12-01 (draft PR #654).
