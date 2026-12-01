@@ -242,3 +242,19 @@ the spine, the changed symbols are the planned ones only: `Session.root_texts`, 
 classes, the same as D-11's. No existing behaviour changes without `with=label`. T12 first ran red
 on Fuseki through a test defect (it appended to the `Graph` `to_triples` returns); the lead fixed
 the test, not the query (`lead-fixed: T12`).
+
+### D-15
+
+**Stage 1 review, under the floor** (lead, 2026-12-01; L2+L3 pass, no Critical finding, so no fix
+pass). Rejected, one line each:
+- W1 `tests/unit/api/test_referrers_route.py` T3 repeats the feature tier T11 on the same toy
+  service: under the floor; the PLAN asked for both (T3, T11). Follow-up: the full review after
+  stage 2 decides which tier keeps them.
+- W2 `docs/modules/ROOT/pages/architecture/index.adoc:232` does not list `Session.root_texts`
+  among the session's generic reads: under the floor; carried into task 2.7's docs.
+- S1 the comment's missing label is asserted as `None`, not as an absent JSON key: under the
+  floor (`model_response` dumps with `exclude_none`, T1 covers the model).
+- S2 `scenario-map.csv`: `test_an_absent_iri_is_not_a_key` maps to a scenario, not the
+  requirement: under the floor; corrected with task 2.7's map rows.
+- S3 `router.py` reaches through `collaboration.session` to label: under the floor; D-3 decided
+  the shape.
