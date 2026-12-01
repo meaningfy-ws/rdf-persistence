@@ -266,4 +266,5 @@ ordered). Two generated manifests conflicted; per P-0003 and D-9 the rebase took
 (`git rebase -X ours`), then `make generate`, `make refresh-snapshot`, `make refresh-surface` and
 `make refresh-served-golden` regenerated them. That option also dropped the stage's scenario-map
 block (both changes appended at the file's end); the lead restored the rows, with S2 of D-15
-corrected. Every other stage 1 change was checked present after the rebase.
+corrected. Every other stage 1 change was checked present after the rebase. A second rebase
+onto #665 (docs and `CHANGELOG.md` only, no manifest input) applied cleanly; CI re-ran the gates.
