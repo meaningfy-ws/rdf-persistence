@@ -401,6 +401,26 @@ export interface MemberList {
   by_rule_iris?: string[];
 }
 
+/** One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2). */
+export interface PrefixEntry {
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The id of the declaration in its path. */
+  prefix_id: string;
+  /** The prefix a tenant declares, as written before the colon of a compact IRI. */
+  prefix_name: string;
+  /** The namespace IRI a prefix stands for. */
+  namespace_iri: string;
+  /** The version token of an aggregate, stated about its graph IRI. The session writes it; no domain class carries it. */
+  version: string;
+}
+
+/** The prefix declarations of the tenant, ordered by prefix. */
+export interface PrefixList {
+  /** The prefix entries of a tenant. */
+  entries: PrefixEntry[];
+}
+
 /** The body that creates a tenant, its label and the slots of the tenant's root object. */
 export interface TenantCreate {
   /** The slots of the tenant's root object, as the application's schema defines them. */

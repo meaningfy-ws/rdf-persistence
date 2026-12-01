@@ -1,0 +1,67 @@
+id: https://meaningfy.ws/ns/rdf-persistence/prefixes
+name: rp_prefixes
+title: RDF persistence prefixes module
+description: >-
+  The prefix registry of a tenant: each declaration binds one prefix to one namespace, as an aggregate
+  of its own in the tenant's database. The toolkit writes and reads it; an application imports this
+  module to have the registry, its routes and its read for jobs (tenant-prefix-registry DEC-1 to
+  DEC-3).
+prefixes:
+  rp: https://meaningfy.ws/ns/rdf-persistence#
+  linkml: https://w3id.org/linkml/
+default_prefix: rp
+default_range: string
+imports:
+  - linkml:types
+  - rp_core
+annotations:
+  python_package: rdf_persistence.collaboration.domain.generated
+
+classes:
+  PrefixDeclaration:
+    title: Prefix declaration
+    description: >-
+      One prefix of the tenant and the namespace it stands for. A prefix is declared at most once per
+      tenant; several prefixes may share a namespace. The rules of form hold here, not on the slots,
+      so a served request body that reuses the slots refuses nothing by pattern.
+    class_uri: rp:PrefixDeclaration
+    mixins:
+      - AggregateRoot
+    slots:
+      - id
+      - prefix_name
+      - namespace_iri
+    slot_usage:
+      prefix_name:
+        required: true
+        description: >-
+          A Turtle 1.1 PN_PREFIX, within the Basic Multilingual Plane: a letter first, then letters,
+          digits, '_', '-', U+00B7 or '.', not ending in '.'.
+        pattern: '^[A-Za-zÀ-ÖØ-öø-˿Ͱ-ͽͿ-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�](?:[A-Za-zÀ-ÖØ-öø-˿Ͱ-ͽͿ-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�_\-0-9·̀-ͯ‿-⁀.]*[A-Za-zÀ-ÖØ-öø-˿Ͱ-ͽͿ-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�_\-0-9·̀-ͯ‿-⁀])?$'
+      namespace_iri:
+        required: true
+        description: An absolute IRI ending in '#' or '/'.
+        pattern: '^[A-Za-z][A-Za-z0-9+.\-]*:[^\x00-\x20<>"{}|\\^`]*[#/]$'
+    unique_keys:
+      prefix_key:
+        description: One declaration per prefix in a tenant.
+        unique_key_slots:
+          - prefix_name
+        annotations:
+          rp_unique_scope: tenant
+    annotations:
+      rp_path: rp-prefixes
+      rp_iri_type: rp-prefix
+      rp_writes: toolkit
+
+slots:
+  prefix_name:
+    title: Prefix name
+    description: The prefix a tenant declares, as written before the colon of a compact IRI.
+    slot_uri: rp:prefixName
+    range: string
+  namespace_iri:
+    title: Namespace IRI
+    description: The namespace IRI a prefix stands for.
+    slot_uri: rp:namespaceIri
+    range: uri

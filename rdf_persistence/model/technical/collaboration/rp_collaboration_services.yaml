@@ -15,6 +15,7 @@ default_range: string
 imports:
   - linkml:types
   - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_prefixes
 annotations:
   module_kind: technical
   python_package: rdf_persistence.collaboration.services.generated
@@ -66,6 +67,39 @@ classes:
       - by_rule_iris
     slot_usage:
       hidden_count:
+        required: true
+  PrefixEntry:
+    title: Prefix entry
+    description: >-
+      One prefix declaration of the tenant as the service answers it: its IRI, its id in its path
+      (where a client replaces or deletes it), the prefix, the namespace and the version to send back
+      in If-Match (tenant-prefix-registry D-2).
+    class_uri: rp:PrefixEntry
+    slots:
+      - id
+      - prefix_id
+      - prefix_name
+      - namespace_iri
+      - version
+    slot_usage:
+      id:
+        required: true
+      prefix_id:
+        required: true
+      prefix_name:
+        required: true
+      namespace_iri:
+        required: true
+      version:
+        required: true
+  PrefixList:
+    title: Prefix list
+    description: The prefix declarations of the tenant, ordered by prefix.
+    class_uri: rp:PrefixList
+    slots:
+      - entries
+    slot_usage:
+      entries:
         required: true
 
 slots:
@@ -138,3 +172,15 @@ slots:
     slot_uri: rp:byRuleIri
     range: uri
     multivalued: true
+  prefix_id:
+    title: Prefix id
+    description: The id of the declaration in its path.
+    slot_uri: rp:prefixId
+    range: string
+  entries:
+    title: Entries
+    description: The prefix entries of a tenant.
+    slot_uri: rp:prefixEntry
+    range: PrefixEntry
+    multivalued: true
+    inlined_as_list: true

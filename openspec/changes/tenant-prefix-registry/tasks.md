@@ -40,7 +40,7 @@ test ids in their report; the lead adds the rows in 1.8 and 2.7.
 - [x] 0.0 The owner confirmed DEC-1 to DEC-11, D-1's field names and BMP-only patterns (inputs/qa.md
   Q-1 to Q-14), Q-15 (four reserved served names) and Q-16 (`rp_prefixes.ts` for every consumer)
   on 2026-12-01, as recommended, and signed off the scenarios (`evidence/signoff.md`).
-- [ ] 0.1 Lead: branch `feat/tenant-prefix-registry` from `develop`; re-read the anchors of
+- [x] 0.1 Lead: branch `feat/tenant-prefix-registry` from `develop`; re-read the anchors of
   [inputs/code-facts.md](inputs/code-facts.md) and note which of `module-size-and-layers` and
   `catalogue-port` have merged (RISK-1, RISK-2). If `module-size-and-layers` has merged, record in
   `code-facts.md` the new path `rp_access_callers.yaml` (was `rp_access_services.yaml`), the new home
@@ -54,7 +54,7 @@ test ids in their report; the lead adds the rows in 1.8 and 2.7.
 
 Wave A: 1.1 (lead, alone). Wave B: 1.2 ∥ 1.3. Wave C: 1.4. Wave D: 1.5 ∥ 1.6. Wave E: 1.7, 1.8.
 
-- [ ] 1.1 Model (lead; [D-1](design.md#d-1), [D-2](design.md#d-2) its `PrefixEntry`/`PrefixList`).
+- [x] 1.1 Model (lead; [D-1](design.md#d-1), [D-2](design.md#d-2) its `PrefixEntry`/`PrefixList`).
   Files: `rdf_persistence/model/rp_prefixes.yaml` (new; patterns from
   [plan-detail §1](inputs/plan-detail.md#1-the-patterns-design-d-1), in `PrefixDeclaration`'s
   `slot_usage` only), `rp.yaml`, `rp_collaboration.yaml`,

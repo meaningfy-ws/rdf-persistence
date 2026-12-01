@@ -35,6 +35,7 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     PostComment,
     PostReply,
 )
+from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Assignment,
     Transition,
@@ -171,6 +172,8 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.collaboration.services.collaboration import Collaboration
     from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
         MemberList,
+        PrefixEntry,
+        PrefixList,
         Referrer,
         ReferrerList,
     )
@@ -271,7 +274,10 @@ _LAZY_MODULES = {
         _API_MODELS,
     ),
     "EventEnvelope": _EVENTS_MODELS,
-    **dict.fromkeys(("MemberList", "Referrer", "ReferrerList"), _COLLABORATION_MODELS),
+    **dict.fromkeys(
+        ("MemberList", "PrefixEntry", "PrefixList", "Referrer", "ReferrerList"),
+        _COLLABORATION_MODELS,
+    ),
     **dict.fromkeys(("IdKind", "IdSpec", "IriPolicy", "ServiceSettings"), _IRIS_MODELS),
     **dict.fromkeys(("Contains", "Page"), _PERSISTENCE_MODELS),
     "FusekiStore": "rdf_persistence.persistence.adapters.fuseki",
@@ -423,6 +429,9 @@ __all__ = [
     "PostComment",
     "PostReply",
     "PreconditionRequired",
+    "PrefixDeclaration",
+    "PrefixEntry",
+    "PrefixList",
     "Policy",
     "Principal",
     "Problem",

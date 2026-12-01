@@ -108,6 +108,9 @@
 |`PostComment` |class |The activity of posting a comment on an aggregate: the aggregate it used, and a generation of the comment.
 |`PostReply` |class |The activity of posting a reply to a comment: a post of a comment that also names the comment it answers.
 |`PreconditionRequired` |class |An update or a delete came without the ``If-Match`` header that names the version it expects.
+|`PrefixDeclaration` |class |One prefix of the tenant and the namespace it stands for.
+|`PrefixEntry` |class |One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2).
+|`PrefixList` |class |The prefix declarations of the tenant, ordered by prefix.
 |`Principal` |class |A reference to a user account in the identity provider, by IRI only.
 |`Problem` |class |An RFC 9457 problem detail, the body of every error answer of the service.
 |`ProblemKind` |class |A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with.

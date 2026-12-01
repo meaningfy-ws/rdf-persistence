@@ -197,6 +197,11 @@
       "entity_version": {
          "@id": "entityVersion"
       },
+      "entries": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "prefixEntry"
+      },
       "expected_version": {
          "@id": "expectedVersion"
       },
@@ -360,6 +365,10 @@
             "replying": "http://www.w3.org/ns/oa#replying"
          }
       },
+      "namespace_iri": {
+         "@type": "@id",
+         "@id": "namespaceIri"
+      },
       "offset": {
          "@id": "offset"
       },
@@ -451,6 +460,12 @@
       "pointer": {
          "@type": "@id",
          "@id": "pointer"
+      },
+      "prefix_id": {
+         "@id": "prefixId"
+      },
+      "prefix_name": {
+         "@id": "prefixName"
       },
       "principal": {
          "@type": "@id",
@@ -753,6 +768,15 @@
       },
       "PostReply": {
          "@id": "PostReply"
+      },
+      "PrefixDeclaration": {
+         "@id": "PrefixDeclaration"
+      },
+      "PrefixEntry": {
+         "@id": "PrefixEntry"
+      },
+      "PrefixList": {
+         "@id": "PrefixList"
       },
       "Principal": {
          "@id": "prov:Agent"

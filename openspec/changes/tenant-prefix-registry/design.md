@@ -109,6 +109,20 @@ session must carry `aggregate_keys(view)` (RISK-6).
 `reference/http-api.adoc`, and the release note: contents in
 [plan-detail §6](inputs/plan-detail.md#6-docs-and-release-note-design-d-7) (Q-15, Q-16).
 
+## Delivery decisions
+
+Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
+
+- **DD-1 (0.1).** Stage 1 branches from `1cf729401` (PR #672, the owner's decisions and
+  `evidence/signoff.md`), not from `develop`, so builders read the decided PLAN; the branch is rebased
+  once #672 merges. Serena runs on the worktree through `activate_project`.
+- **DD-2 (1.1).** `PrefixDeclaration`, `PrefixEntry` and `PrefixList` are exported from
+  `rdf_persistence` in 1.1, not 1.6: the toy library's generated code imports toolkit classes from the
+  package root, so `make generate` fails without them. 1.6 keeps the two errors.
+- **DD-3 (1.1).** The toy's `tests/fixtures/library/migrations/schema.lock.json` does not change: a
+  consumer's lock holds its own classes only (it holds no toolkit `Comment` either). Only the toolkit
+  lock gains `PrefixDeclaration`, as a class added, with no migration drafted.
+
 ## Worked examples
 
 **W1 (aliases, tenants).** Tenant t1: `POST …/t1/rp-prefixes` `{"prefix_name": "epo",
