@@ -240,5 +240,9 @@ Taken by the lead during delivery (R-0007), shown to the owner at the end; each 
   inline code span on the same line; **S5** `check_changelog` re-parses sections and does four
   checks in one function; **S6** `_check_main` parses the map twice to count rows; **S7** the
   directory-link case of `test_a_too_deep_spec_link_is_reported` is another class.
+- **DD-13 21 rows of `uml-converter-followups` (PR #618) re-worded** after the second rebase
+  (RISK-1): each cited its design decision as `design S3|S4|S5 (…)`, so the reason rule failed
+  them; their evidence now reads `design decision S…; <change id>`. Their level, `none`, is that change's
+  judgement and is kept.
 - **DD-11 T1 keeps one negative `none` case** (evidence `none`), not also empty and `a guard`:
   one equivalence class (P-0048). Under the floor.
