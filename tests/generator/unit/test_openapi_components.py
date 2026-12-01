@@ -15,7 +15,7 @@ from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.pipeline import Run
 from rdf_persistence_generation.steps import COMPONENTS_STEP
 
-from .golden import ROOT_SCHEMA, TOY, TOY_TARGET, Breaker, assert_matches_toy, run_toy
+from .golden import ROOT_SCHEMA, TOY, TOY_TARGET, assert_matches_toy, run_toy
 
 BOOKKEEPING = {"created", "modified", "creator", "contributor", "version"}
 COMPONENT_REF = "#/components/schemas/"
@@ -119,16 +119,9 @@ def test_a_class_component_never_points_at_a_write_form(schemas: dict) -> None:
 
 
 @pytest.fixture
-def derived_copy(break_toy: Breaker) -> dict:
+def derived_copy(derived_toy: Path) -> dict:
     """The components of a copy of the toy whose books and magazines derive their label."""
-    break_toy(
-        "books.yaml", "      rp_path: books\n", "      rp_path: books\n      rp_derived: label\n"
-    )
-    root = break_toy(
-        "books.yaml",
-        "      rp_path: magazines\n",
-        "      rp_path: magazines\n      rp_derived: label\n",
-    )
+    root = derived_toy
     folder = root.parent
     targets = tuple(read_targets(folder / "pyproject.toml"))
     staging = folder / "staging"

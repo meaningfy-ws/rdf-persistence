@@ -59,3 +59,63 @@ export interface AuditFinding {
   /** A principal that committed a later version of the graph. */
   contributor?: string[];
 }
+
+/** The body of a create or replace of a Audit: the service mints the id. */
+export interface AuditWrite {
+  /** A finding the audit cites, another aggregate outside its own parts, stored as its IRI. */
+  cites_finding?: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** The body of a create or replace of a AuditResult: the service mints the id. */
+export interface AuditResultWrite {
+  /** The audit a result belongs to, another aggregate, stored as its IRI. */
+  of_audit: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** The body of a create or replace of a AuditFinding: the service mints the id. */
+export interface AuditFindingWrite {
+  /** The audit result a finding belongs to, another aggregate, stored as its IRI. */
+  of_result: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}

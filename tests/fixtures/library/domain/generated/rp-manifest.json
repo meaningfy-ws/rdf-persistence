@@ -207,7 +207,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "436fa403fed46d61e7e50b8565c8b3fe25e2ca6c89b3bc6013ba3d9d27c8dadd"
+      "sha256": "a96cedd326f7809956ee8f8345c738c925d4898c0796677f4b2e669f4314b33f"
     },
     {
       "path": "rdf_persistence_generation/lock.py",
@@ -793,15 +793,15 @@
     },
     {
       "path": "web/src/domain/generated/audits.ts",
-      "sha256": "9d42e9eec0efadc7397346f3e5fefaa83237063389575e4d618b2ea48343e7ee"
+      "sha256": "89a8bb26c7f05bcecc0f917c5f15c1d08f1891edcd1eb386c4e7aea3059d68b0"
     },
     {
       "path": "web/src/domain/generated/books.ts",
-      "sha256": "7fcccb0753bc2654ef9e5743e05ab511a1f713140a2b70a3b4ba7af9c035c00a"
+      "sha256": "c38b3dcacd98f2f44192df6ccc36c80cf0ab8ebfc3273fa7dbe1abedc7c7ee9d"
     },
     {
       "path": "web/src/domain/generated/books_activities.ts",
-      "sha256": "e2364515b51f7372d8ef71ee9163647131df47d3df37fbefa2f6fdc10877afe4"
+      "sha256": "8daab32f9fc6b414ccb6f1f54656092f15a2b7b2190d85ab2402486451743a5f"
     },
     {
       "path": "web/src/domain/generated/index.ts",

@@ -167,7 +167,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "436fa403fed46d61e7e50b8565c8b3fe25e2ca6c89b3bc6013ba3d9d27c8dadd"
+      "sha256": "a96cedd326f7809956ee8f8345c738c925d4898c0796677f4b2e669f4314b33f"
     },
     {
       "path": "rdf_persistence_generation/lock.py",

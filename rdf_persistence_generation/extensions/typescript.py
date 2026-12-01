@@ -28,6 +28,7 @@ from rdf_persistence.schema.services.schema import (
 )
 from rdf_persistence.schema.services.schema_structure import (
     apply_defaults,
+    derived_slots,
     family,
     is_internal,
     is_lang_range,
@@ -35,6 +36,8 @@ from rdf_persistence.schema.services.schema_structure import (
     own_schemas,
     python_package_of,
     served_roots,
+    write_form,
+    write_set,
 )
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.config import toolkit_roots
@@ -76,6 +79,11 @@ def family_name(class_name: str) -> str:
     return f"{class_name}Family"
 
 
+def _suffix(slot: SlotDefinition) -> str:
+    """``[]`` after the type of a multivalued slot."""
+    return "[]" if slot.multivalued else ""
+
+
 def doc(text: str | None) -> str:
     """A one-line doc comment of ``text``; empty when there is none."""
     if not text:
@@ -86,13 +94,29 @@ def doc(text: str | None) -> str:
 class ToolkitTypescriptGenerator(TypescriptGenerator):
     """``gen-typescript`` with the toolkit's templates; use ``module_files`` instead of ``serialize``."""
 
+    source_folder: (
+        Path  # the folder of the schema's modules, set by ``_generator``: it has the write set
+    )
+
+    @cached_property
+    def written(self) -> list[str]:
+        """The classes that get a write form (D-6), read from ``write_set``, once per generator run."""
+        return write_set(self.schemaview, self.source_folder)
+
     def module_of_type(self) -> dict[str, str]:
-        """The schema module that defines each class and enum, by TypeScript name."""
-        return {
+        """The schema module that defines each class, enum and write form, by TypeScript name."""
+        defined = {
             self.name(element): schema.name
             for schema in self.schemaview.schema_map.values()
             for element in (*schema.classes.values(), *schema.enums.values())
         }
+        defined |= {
+            write_form(self.name(cls)): schema.name
+            for schema in self.schemaview.schema_map.values()
+            for cls in schema.classes.values()
+            if cls.name in self.written
+        }
+        return defined
 
     def range(self, slot: SlotDefinition) -> str:
         """The TypeScript type of the slot's values (without ``[]``)."""
@@ -124,11 +148,10 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         return "string"
 
     def _field(self, slot: SlotDefinition) -> TsField:
-        suffix = "[]" if slot.multivalued else ""
         optional = not (slot.required or slot.identifier)
         return TsField(
             name=self.name(slot),
-            type=f"{self.range(slot)}{suffix}",
+            type=f"{self.range(slot)}{_suffix(slot)}",
             optional=optional,
             doc=doc(slot.description),
         )
@@ -139,6 +162,31 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         ]
         return TsInterface(
             name=self.name(cls), doc=doc(cls.description), fields=[self._field(s) for s in slots]
+        )
+
+    def _write_field(self, slot: SlotDefinition, derived: tuple[str, ...]) -> TsField:
+        """The field of a write form: optional when the service mints or derives it, a part as its write form."""
+        field = self._field(slot)
+        view = self.schemaview
+        update: dict[str, object] = {
+            "optional": field.optional or bool(slot.identifier) or slot.name in derived
+        }
+        if slot.range in self.written and (is_owned(slot) or view.is_inlined(slot)):
+            update["type"] = f"{write_form(self.name(view.get_class(slot.range)))}{_suffix(slot)}"
+        return field.model_copy(update=update)
+
+    def _write_interface(self, cls: ClassDefinition) -> TsInterface:
+        """The body of a create or replace of the class (D-7): ``_interface`` less what the service sets."""
+        view = self.schemaview
+        derived = derived_slots(view, cls.name)
+        slots = [slot for slot in view.class_induced_slots(cls.name) if not is_internal(slot)]
+        minted = "the service mints the id" + (
+            f" and derives {', '.join(derived)}" if derived else ""
+        )
+        return TsInterface(
+            name=write_form(self.name(cls)),
+            doc=doc(f"The body of a create or replace of a {cls.name}: {minted}."),
+            fields=[self._write_field(slot, derived) for slot in slots],
         )
 
     def _enum(self, name: str) -> TsEnum:
@@ -193,10 +241,27 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
             if root in schema.classes
         ]
 
+    def _write_unions(self, schema: SchemaDefinition) -> list[TsUnion]:
+        """The write family of each served root of the write set the schema declares (D-7)."""
+        view = self.schemaview
+        return [
+            TsUnion(
+                name=family_name(write_form(self.name(view.get_class(root)))),
+                members=[write_form(self.name(view.get_class(kind))) for kind in kinds],
+            )
+            for root, kinds in self.families.items()
+            if root in schema.classes and root in self.written
+        ]
+
     def module(self, schema: SchemaDefinition) -> TsModule:
         classes = [cls for cls in schema.classes.values() if _has_interface(cls)]
         interfaces = [self._interface(self.schemaview.get_class(cls.name)) for cls in classes]
-        unions = self._unions(schema)
+        interfaces += [
+            self._write_interface(self.schemaview.get_class(cls.name))
+            for cls in classes
+            if cls.name in self.written
+        ]
+        unions = [*self._unions(schema), *self._write_unions(schema)]
         return TsModule(
             name=schema.name,
             enums=[self._enum(name) for name in schema.enums],
@@ -239,6 +304,7 @@ def with_index(files: list[GeneratedFile]) -> list[GeneratedFile]:
 
 def _generator(schema_path: Path) -> ToolkitTypescriptGenerator:
     generator = ToolkitTypescriptGenerator(str(schema_path), importmap=metamodel_importmap())
+    generator.source_folder = schema_path.parent
     apply_defaults(generator.schemaview, schema_path.parent, roots=toolkit_roots())
     return generator
 
