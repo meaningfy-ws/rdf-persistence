@@ -565,7 +565,7 @@
     },
     {
       "path": "services/generated/context.jsonld",
-      "sha256": "0a6eebb1da5fdfbe61370a905a8616ab593c89b6bc1aab6e7281fcb1ad421222"
+      "sha256": "678b34b3296d7568778d8a57ae30e65e5fe8dfc8e476077410f635fa04676f58"
     },
     {
       "path": "services/generated/library_problems.py",

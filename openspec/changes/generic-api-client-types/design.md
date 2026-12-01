@@ -255,6 +255,15 @@ pass). Rejected, one line each:
 - S1 the comment's missing label is asserted as `None`, not as an absent JSON key: under the
   floor (`model_response` dumps with `exclude_none`, T1 covers the model).
 - S2 `scenario-map.csv`: `test_an_absent_iri_is_not_a_key` maps to a scenario, not the
-  requirement: under the floor; corrected with task 2.7's map rows.
+  requirement: under the floor; corrected when the rows were restored after the rebase (D-16).
 - S3 `router.py` reaches through `collaboration.session` to label: under the floor; D-3 decided
   the shape.
+
+### D-16
+
+**Rebase onto `framing-and-context-fixes`** (lead, 2026-12-01, #660 merged first as the owner
+ordered). Two generated manifests conflicted; per P-0003 and D-9 the rebase took `develop`'s side
+(`git rebase -X ours`), then `make generate`, `make refresh-snapshot`, `make refresh-surface` and
+`make refresh-served-golden` regenerated them. That option also dropped the stage's scenario-map
+block (both changes appended at the file's end); the lead restored the rows, with S2 of D-15
+corrected. Every other stage 1 change was checked present after the rebase.

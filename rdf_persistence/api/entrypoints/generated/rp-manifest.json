@@ -537,7 +537,7 @@
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/context.jsonld",
-      "sha256": "2437a9b6572cb7d10d1a437e5f2c3dcf3f628f9c7b3cce2cd4642e1fcdb26e72"
+      "sha256": "0e9773e4ecc34e9072973eca18fab16b9bc03990079249c1f4f916ea80e63e20"
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/openapi-components.json",
