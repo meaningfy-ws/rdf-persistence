@@ -131,6 +131,11 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   `find(PrefixDeclaration)`, cannot work: `served_roots` leaves out a toolkit-written root (PD-11),
   as it does `Comment`, so `Session.find` refuses it. The guarantee of D-3 and E11 holds (no listed
   version newer than its content; unjoined dropped) at the cost of one more query. No library change.
+- **DD-6 (0.1, 1.4).** The stage-start GitNexus index was not ready (`make reindex` queued behind
+  other sessions' runs for over 30 minutes; the old index was 753 commits behind). Impact on
+  `Collaboration.__init__` was read with Serena and Grep instead: its signature does not change and
+  its ten constructors keep working (LOW). `ERROR_KINDS` is read in `problems.py` only (LOW).
+  GitNexus impact runs before the stage's last commit, as the gate table asks.
 
 ## Worked examples
 
