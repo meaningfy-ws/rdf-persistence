@@ -127,6 +127,15 @@ FAULTS = (
         "        annotations:\n          owned: false\n          default_instance: 'true'\n",
         "shade",
     ),
+    # D-5: a class named like the write form of Book
+    Fault(
+        HardRule.WRITE_FORM,
+        "books.yaml",
+        "\nslots:\n  isbn:\n",
+        "  BookWrite:\n    title: T\n    description: D.\n    class_uri: lib:BookWrite\n"
+        "\nslots:\n  isbn:\n",
+        "BookWrite",
+    ),
     Fault(HardRule.MEANING, "books.yaml", "        meaning: schema:Fiction\n", "", "fiction"),
     Fault(HardRule.IRI, "books.yaml", "default_prefix: lib\n", "", "Genre"),
     # #278: a slot of the application under the name of a slot a toolkit class carries
@@ -779,6 +788,128 @@ def test_the_value_of_rp_dependent_on_is_a_snake_case_slot_name(
     named = [p for p in problems if f"[{HardRule.ANNOTATION.value}] Book:" in p]
     assert bool(named) is refused, f"{value!r}: refused={refused}, problems {problems}"
     assert all("rp_dependent_on" in p for p in named), f"only the new annotation: {named}"
+
+
+BOOK_PATH = "      rp_path: books\n"
+SCAN_PATH = "      rp_path: scans\n"
+INTERNAL_ISBN = "    slot_uri: bibo:isbn\n    range: string\n"
+NEW_CLASS = "\nslots:\n  isbn:\n"  # the planted classes go before the slots
+NAMED_LIKE_A_FORM = "  {name}:\n    title: T\n    description: D.\n    class_uri: lib:{name}\n"
+PLANNED_ROOT = (
+    "    mixins: [AggregateRoot, Described, Tracked]\n"
+    "    annotations:\n      rp_path: planned\n      database: tenant\n"
+)
+
+
+@dataclass(frozen=True)
+class Derived:
+    """``rp_derived: value`` planted at ``old``/``new``; ``fragment`` is in the refusal, None when accepted."""
+
+    module: str
+    old: str
+    new: str
+    element: str
+    value: str
+    fragment: str | None
+
+
+DERIVED = (
+    Derived(
+        "books.yaml", BOOK_PATH, BOOK_PATH + "      rp_derived: label\n", "Book", "label", None
+    ),
+    Derived(
+        "books.yaml", BOOK_PATH, BOOK_PATH + "      rp_derived: lable\n", "Book", "lable", "no slot"
+    ),
+    Derived(
+        "books.yaml", BOOK_PATH, BOOK_PATH + "      rp_derived: id\n", "Book", "id", "identifier"
+    ),
+    Derived(
+        "books.yaml",
+        BOOK_PATH,
+        BOOK_PATH + "      rp_derived: created\n",
+        "Book",
+        "created",
+        "bookkeeping",
+    ),
+    Derived(
+        "books.yaml",
+        BOOK_PATH,
+        BOOK_PATH + "      rp_derived: label  isbn\n",
+        "Book",
+        "label  isbn",
+        "does not match",
+    ),
+    Derived(
+        "books.yaml",
+        INTERNAL_ISBN,
+        INTERNAL_ISBN + "    annotations:\n      internal: true\n",
+        "Book",
+        "isbn",
+        "internal",
+    ),
+    Derived(
+        "scans.yaml", SCAN_PATH, SCAN_PATH + "      rp_derived: label\n", "Scan", "label", "neither"
+    ),
+    Derived(  # D-19: a served subclass is a client-written root, with a write form of its own
+        "books.yaml",
+        "    slots: [theme]\n    annotations:\n",
+        "    slots: [theme]\n    annotations:\n      rp_derived: label\n",
+        "SpecialIssue",
+        "label",
+        None,
+    ),
+    Derived(
+        "books.yaml",
+        "      rp_unlabelled: true\n",
+        "      rp_unlabelled: true\n      rp_derived: label\n",
+        "Chapter",
+        "label",
+        "neither",
+    ),
+)
+
+
+@pytest.mark.parametrize("case", DERIVED, ids=lambda case: f"{case.element}-{case.value}")
+def test_rp_derived_names_slots_a_client_written_root_lets_the_service_fill(
+    break_toy: Breaker, case: Derived
+) -> None:
+    """D-5, "a derived slot that is no slot of the class", "on a service-written root"."""
+    if case.old == INTERNAL_ISBN:  # the slot is made internal, and Book derives it
+        break_toy("books.yaml", BOOK_PATH, BOOK_PATH + "      rp_derived: isbn\n")
+    problems = _planted(break_toy, case.module, case.old, case.new)
+    named = [p for p in problems if f"[{HardRule.ANNOTATION.value}] {case.element}: " in p]
+    named = [p for p in named if "rp_derived" in p]
+    if case.fragment is None:
+        assert named == [], f"{case.value!r} is accepted: {named}"
+        return
+    assert named, f"{case.value!r} is refused: {problems}"
+    assert all(f"rp_derived: {case.value!r}" in p and case.fragment in p for p in named), (
+        f"each problem names the element, the annotation, the value and the reason: {named}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "root", "fragment"),
+    [
+        ("BookWriteFamily", None, "the write family of Book"),
+        ("ScanWrite", None, None),
+        ("Planned", PLANNED_ROOT, "a type the service serves"),
+    ],
+    ids=["write-family", "service-written-root", "served-type"],
+)
+def test_no_class_or_served_type_is_named_like_a_write_form_or_family(
+    break_toy: Breaker, name: str, root: str | None, fragment: str | None
+) -> None:
+    """D-5, "a class named like a write form": positive and negative; Scan is service-written."""
+    body = NAMED_LIKE_A_FORM.format(name=name) + (root or "")
+    problems = _planted(break_toy, "books.yaml", NEW_CLASS, f"{body}{NEW_CLASS}")
+    named = [p for p in problems if f"[{HardRule.WRITE_FORM.value}] " in p]
+    if fragment is None:
+        assert named == [], f"{name} clashes with no write form: {named}"
+        return
+    assert len(named) == 1, f"one problem: {named}"
+    assert name in named[0], f"the problem names {name}: {named}"
+    assert fragment in named[0], f"the problem says {fragment!r}: {named}"
 
 
 @pytest.mark.parametrize("slot", ["chapters", "authors", "id", "created", "binding"])
