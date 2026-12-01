@@ -75,10 +75,10 @@ check-generated`, `detect_changes`, one review pass and a PR into `develop`.
 
 ## 5. Stage 5: classes and links
 
-- [ ] 5.1 `services/classes/` ([PD-7](design.md#pd-7) row `classes`). First: `classes` out of
+- [x] 5.1 `services/classes/` ([PD-7](design.md#pd-7) row `classes`). First: `classes` out of
   `OVERSIZED`. Files: `uml/services/classes/*.py`, `classes.py` (removed), `convert.py`, `mixins.py`
   if it imports one, the tests that import it, `.importlinter`, the purity test. Acceptance: S1, S5.
-- [ ] 5.2 `services/links/` ([PD-7](design.md#pd-7) row `links`), after 5.1 (both edit
+- [x] 5.2 `services/links/` ([PD-7](design.md#pd-7) row `links`), after 5.1 (both edit
   `convert.py`'s imports). Files: `uml/services/links/*.py`, `links.py` (removed), `convert.py`, the
   tests that import it, `.importlinter`, the purity test. Acceptance: S1, S5.
 
@@ -124,7 +124,7 @@ and commit the result; `make check-generated` proves it. Never resolve a hash by
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 3.1 · [x] 4.1 · [ ] 5.1 · [ ] 5.2 ·
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 3.1 · [x] 4.1 · [x] 5.1 · [x] 5.2 ·
   [ ] 6.1 · [ ] 6.2 · [ ] 6.3 · [ ] 6.4 · [ ] 7.1 · [ ] 7.2
 
 ## Verification

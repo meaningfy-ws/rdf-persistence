@@ -7,7 +7,7 @@ its whole is the pointer; the end held by the whole and pointing at the part is 
 import pytest
 
 from rdf_persistence_generation.generated.rp_generation import UmlLinkEnd
-from rdf_persistence_generation.uml.links import is_part_end, is_whole_end
+from rdf_persistence_generation.uml.services.links.dependent_parts import is_part_end, is_whole_end
 
 PART, WHOLE, OTHER = 1, 2, 3
 PAIRS = {PART: WHOLE}
