@@ -126,6 +126,11 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   1.2's `InvalidPrefixDeclaration` and `PrefixTaken`, so 1.3 cannot go red then green without them.
   The lead fixed their constructors in 1.2's brief: `InvalidPrefixDeclaration(detail, *, field)`,
   `PrefixTaken(prefix_name, *, iris=(), keys=())`.
+- **DD-5 (1.3).** `entries()` reads `graphs_with(RDF.type, rp:PrefixDeclaration)` for the IRIs, then
+  `heads(iris)`, then `graphs_with` again for the content, joined by IRI. D-3's first step,
+  `find(PrefixDeclaration)`, cannot work: `served_roots` leaves out a toolkit-written root (PD-11),
+  as it does `Comment`, so `Session.find` refuses it. The guarantee of D-3 and E11 holds (no listed
+  version newer than its content; unjoined dropped) at the cost of one more query. No library change.
 
 ## Worked examples
 

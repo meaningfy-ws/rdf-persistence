@@ -27,6 +27,7 @@ from rdf_persistence.access.domain.generated import rp_access
 from rdf_persistence.collaboration.domain.generated import (
     rp_collections,
     rp_discussion,
+    rp_prefixes,
     rp_workflow,
 )
 from rdf_persistence.core.domain.generated import rp_core
@@ -80,6 +81,7 @@ MODULES = (
     rp_collections,
     rp_discussion,
     rp_files,
+    rp_prefixes,
     rp_provenance,
     rp_workflow,
 )
