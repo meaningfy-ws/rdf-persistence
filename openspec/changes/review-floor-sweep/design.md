@@ -3,11 +3,14 @@
 > Derives from: EPIC `review-floor-sweep` (`proposal.md`; #620, #608, #607, #516). DEC-1 to DEC-6
 > are cited, not restated. D-n are decided by the owner on 2026-12-01, as recommended. Items and
 > anchors: [inputs/triage.md](inputs/triage.md); exact texts and signatures:
-> [inputs/design-details.md](inputs/design-details.md). No `rp-manifest.json` input or schema
-> changes: no `make generate`.
+> [inputs/design-details.md](inputs/design-details.md). Stages 1 and 2 change no `rp-manifest.json`
+> input. Amendment (#643-#645, Q-13 b): D-12 to D-17, stage 3, re-planned on the owner's answers
+> of 2026-12-01 (Q-11 to Q-17); DEC-10 (stage 3, MEDIUM) and DEC-9's module are provisional. Stage 3
+> edits the toy schema (D-15): lead only, own worktree, `make generate`. Budget: MEDIUM, 12 288 bytes.
 
-**Goals:** the triage's 26 "b" items; the MODIFIED requirement; every existing test unchanged
-unless a task names it. **Non-Goals:** the No-gos; any change of what a route, method or check answers.
+**Goals:** the triage's 26 "b" items, #643-#645 and Q-13 b; the MODIFIED requirements; every
+existing test unchanged unless a task names it. **Non-Goals:** the No-gos; any other change of
+what a route, method or check answers.
 
 ## Decisions
 
@@ -57,6 +60,32 @@ two-operation commit conflict names the first in `Operation-Index`.
 ### D-11
 (607-3, 608-8, 620-4) Map rows fixed and added; `make check-map` decides.
 
+### D-12
+(#645) `fake_session(…, database=FAKE_DATABASE)`, keyword-only, additive.
+
+### D-13
+(#644; DEC-7 to DEC-9) One rule: `Documents._most_specific` moves down to a new
+`schema/services/specificity.py` (`most_specific`, `served_root`; "descends" is `family`), which
+`Documents` delegates to and `collaboration` can import (it must not import `api`). Descent is
+compared by class IRI, as `Documents` does. The route names a holder by `most_specific` and
+addresses it at that class's own served root (`located`), not `served_class` over all types.
+
+### D-14
+(#643) Four route tests and their map rows go; the feature tests prove those scenarios.
+
+### D-15
+(Q-12) The toy gains `SpecialShelf` (is_a `Shelf`, no path) and `StudyShelf` (is_a `Shelf`,
+`study-shelves`). Lead only: `make generate`, `make refresh-served-golden`, `make refresh-snapshot`;
+the tests that enumerate the toy's classes or paths are listed and edited with it.
+
+### D-16
+(Q-13 b) `collection_class` takes the view and returns `most_specific` of the graph's collection
+types; its four callers keep their logic.
+
+### D-17
+(Q-13 b) `located` resolves the path through `served_root`: a served root keeps its own path; a
+subclass with no path gets its nearest served ancestor's. Referrers, `in-use` and the route share it.
+
 ## Algorithm / approach
 
 Worked example (D-6). A batch `[POST books, a PUT of shelves with no id]`: `mark(0)`, `mark(1)`,
@@ -67,12 +96,19 @@ calls `at(1)`: 409, `Operation-Index: 1`, as today.
 Worked example (D-5). Flat policy: shelf created at `T/<id>`; `…/books/<id>/transitions` asks
 `T/<id>`, a `Shelf`: 404; the shelf's graph unchanged.
 
+Worked example (D-13, D-17). A special shelf names book b1. Today `GET …/books/b1/collections` and
+`…/referrers` give it class `SpecialShelf` and no address; after, `shelves` and its id, and `GET
+…/shelves/<id>` returns it. A holder stored as `Shelf` and `StudyShelf`: today `Shelf`, `shelves`;
+after `StudyShelf`, `study-shelves` (design-details D-13, six rows).
+
 | Don't | Do instead | Why |
 |---|---|---|
 | Change a message while refactoring | keep each text byte for byte | existing tests prove no change |
 | Move `_written_class`'s id check | `if … raise` in place (D-6) | the order decides the `detail` (A-1) |
 | Fix what T8 finds | stop, report | DEC-6 |
-| Hand-edit a generated file | none is touched | No-gos |
+| Hand-edit a generated file | `make generate` after D-15 (lead) | LinkML is the source |
+| A fourth "most specific" | `specificity.py` only | one rule (gate run 3, A) |
+| Import `api` from `collaboration` | the rule in `schema/services` | layers |
 | Compare "nothing changed" by listing | graph compare | brief rule |
 
 ## Error matrix
@@ -91,6 +127,13 @@ Worked example (D-5). Flat policy: shelf created at `T/<id>`; `…/books/<id>/tr
 | No id and no body | 2.2's case: `detail` names the id rule | order kept | T9 |
 | Dropping `caller` drops authentication | T11; OpenAPI golden | gate depends on the caller | T11 |
 | `_replacement` checks the class twice | review | one call | T9 |
+| Holder typed with a class and its parent | D-13 table | the leaf, its served root | T13b |
+| Subclass holder or referrer with no path of its own | no address today | nearest served root | T13a, T16 |
+| A served root's address moves after D-17 | `located` tests, referrer route tests | a root resolves to itself | T16 |
+| Collection with two types decoded as the parent | graph order | `most_specific` | T15, T15b |
+| `Documents` answers differently after delegating | `test_documents.py` | same rule | T17 |
+| A test enumerating the toy goes red after D-15 | `make check-all` | edit it in 3.1 | D-15 table |
+| `specificity.py` becomes a manifest input | `make check-freshness` | not imported by the generator or `schema_structure.py` | 3.2 |
 | `in-use` body validated as base `Problem` | `isinstance(…, InUseProblem)` | `model` (D-9) | T10 |
 
 ## Risks / Trade-offs
@@ -102,6 +145,13 @@ Worked example (D-5). Flat policy: shelf created at `T/<id>`; `…/books/<id>/tr
 - **RISK-3** T8 finds a write that stores. Low; a real defect. Accepted stop, new issue (DEC-6).
 - **RISK-4** The `in-use` body does not fit its model. Low; reported, not fixed here.
 - **RISK-5** A consumer calls `DocumentApi.transitions` with `caller`. Very low (not public). Accepted.
+- **RISK-6** A client keyed on a subclass holder's parent name (#644). Low; *Fixed* entry
+  (accepted by the owner, Q-16).
+- **RISK-7** `generic-api-client-types` regenerates the same toy goldens. Medium; a rebase. Never
+  hand-merge a generated file: take `develop`'s side, `make generate` and the refresh targets again.
+- **RISK-8** A collection stored with two types is now taken as the subclass (D-16): its decoding,
+  the holders the C-1 check sees and the collections the cycle walk follows. Low (the write path
+  writes one type); *Fixed* entry names it.
 
 ## Tests
 
@@ -120,11 +170,22 @@ Unit tier unless named; new tests seen red first where they can be (T8 is a char
 | T9 | batch, routes, `Aggregates` tests unchanged | `test_transactions_route.py`, `test_write_all.py`, `test_transition_route.py`, feature `test_write_transactions.py` |
 | T10 | `in-use` validated, `InUseProblem` returned | `tests/unit/api/test_delete_in_use.py` |
 | T11 | history route 401 without a token | `test_transitions_route.py` |
+| T12 | `fake_session` writes the database given | `tests/unit/testkit/test_fakes.py` |
+| T13a | feature: holder class and address over HTTP (D-13 rows 1-3) | `tests/feature/collection_holder_class.feature` |
+| T13b | two-type holders (D-13 rows 4-6) | `tests/unit/api/test_collection_holder_class.py` (new) |
+| T14 | trimmed file green; feature lane unchanged | `test_collections_route.py` |
+| T15 | `collection_class` most specific | `tests/unit/collaboration/test_collection_class.py` (new) |
+| T15a | feature: a nesting special shelf holds its own kind only | `tests/feature/subclass_holders.feature` |
+| T15b | a two-type nested collection accepted, decoded and cascade-deleted as the subclass | `test_collection_class.py` |
+| T16 | `located` via `served_root`; feature: referrers' address | `test_referrer_location.py`, `subclass_holders.feature` |
+| T17 | `most_specific` (shared `class_uri` → None), `served_root`; `Documents` unchanged | `tests/unit/schema/test_specificity.py` (new), `test_documents.py` |
 
 Moved or rewritten: the folder case leaves `test_a_too_deep_spec_link_is_reported` (unit lane,
 same claim, own name); the "another class" and "a deleted book" tests are rewritten in place
-(unit lane, now prove what their names claim).
+(unit lane, now prove what their names claim). D-14's dropped tests: the feature lane, same
+scenarios (design-details D-14).
 
 ## Open Questions
 
-None. The owner answered `inputs/qa.md` Q-1 to Q-10 on 2026-12-01, as recommended.
+The owner answered Q-1 to Q-17 on 2026-12-01 (Q-12 and Q-13 changed from the recommendation).
+Round 3 (Q-18 to Q-20, the re-plan's own choices) open.

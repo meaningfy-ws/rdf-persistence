@@ -64,3 +64,115 @@ limit of roots and the caller's right to delete every member.
 - **GIVEN** a collection naming an author, whose class the service writes, and a caller who may delete both
 - **WHEN** the application's own code deletes the collection with cascade
 - **THEN** it is refused with `BadQuery` naming the author's class, and nothing is deleted
+
+### Requirement: A collection may nest collections of its own kind
+
+A collection with `nests: true` SHALL accept as members collections of exactly the same collection
+class and `member_class`, which may themselves have `nests` false. A stored collection's class,
+for this check, for its decoding and wherever the toolkit reads a collection, SHALL be the most
+specific of the collection classes it is stored as (one that none of the others descends from,
+through `is_a` or a mixin; of two unrelated ones, the first by schema name). It SHALL refuse a cycle with
+`InvalidBody` naming the saved collection and the member that closes the cycle, and counting the
+collections between on the shortest way back without naming them; a save that loses a race which
+would otherwise store a cycle SHALL be refused with a conflict. A collection the same transaction
+removed earlier SHALL NOT be on any way back. The member class of a collection that a nesting
+collection of its class holds SHALL NOT change; a save that changes it and loses a race to a save
+that makes a nesting collection of its class hold it SHALL be refused with a `Conflict` that names
+no holder, and nothing SHALL be stored. A save that makes a nesting collection hold a collection
+whose member class another writer changes after the save read it SHALL be refused with a
+`Conflict` naming that collection, and nothing SHALL be stored. A nesting collection the same transaction replaces or
+removes SHALL count as the transaction leaves it. `members(deep=True)` SHALL list the items of the whole tree, without the
+nested collections themselves. (The issue's `transitive=True` is written `deep=True`: the existing
+flag is kept so that no caller breaks.) A collection whose member class is itself a collection
+class SHALL NOT set `nests`. A collection without `nests` SHALL behave as before.
+
+#### Scenario: a nested collection
+- **GIVEN** a nesting collection of `Book` holding a book and a nested collection of `Book`
+- **WHEN** it is saved
+- **THEN** it is accepted, and `members(deep=True)` lists the books of both
+
+#### Scenario: a deep read lists no sub-collections
+- **GIVEN** a nesting collection of `Book` holding book b1 and a nested collection S holding book b2
+- **WHEN** a session reads its members with `deep=True`
+- **THEN** it gets b1 and b2, and not S
+
+#### Scenario: a cycle
+- **GIVEN** a collection that would contain itself through a nested one
+- **WHEN** it is saved
+- **THEN** it is refused with `InvalidBody` naming the collection and the member that closes the
+  cycle, and counting the collections between without naming them
+
+#### Scenario: a held collection's member class
+- **GIVEN** a collection of `Book` that a nesting collection of `Book` holds
+- **WHEN** it is saved with another member class
+- **THEN** it is refused with `InvalidBody` that does not name the holder
+
+#### Scenario: racing saves
+- **GIVEN** two saves read before either commits, one adding collection B to A and one adding A to B
+- **WHEN** both commit
+- **THEN** one succeeds and the other is refused with a conflict, and no cycle is stored
+
+#### Scenario: a leaf race
+- **GIVEN** a save adding collection N, which does not nest, to C, and a racing save that makes N nest and adds C to it, read before either commits
+- **WHEN** the racing save commits first and then the other
+- **THEN** the second is refused with a conflict naming N, and no cycle is stored
+
+#### Scenario: a hidden level
+- **GIVEN** a nesting collection holding a nested collection the reader may not read
+- **WHEN** the reader lists the members with `deep=True`
+- **THEN** the nested collection is counted once in the hidden count and its members are neither listed nor counted
+
+#### Scenario: another member class
+- **GIVEN** a nested collection whose member class is not `Book`
+- **WHEN** it is saved
+- **THEN** it is refused as a member of the wrong class
+
+#### Scenario: nesting over a collection member class
+- **GIVEN** a collection whose member class is itself a collection class
+- **WHEN** it is saved with `nests: true`
+- **THEN** it is refused with `InvalidBody`
+
+#### Scenario: a member-class change races a new holder
+- **GIVEN** a collection S of `Book` that no nesting collection holds, and two saves read before either commits: one changing S's member class to `Author`, one making nesting collection P of `Book` hold S
+- **WHEN** the save of P commits first and then the save of S
+- **THEN** the save of S is refused with a `Conflict` that does not name P, and S keeps member class `Book`
+
+#### Scenario: a new holder races a member-class change
+- **GIVEN** a collection S of `Book` that no nesting collection holds, and two saves read before either commits: one changing S's member class to `Author`, one making nesting collection P of `Book` hold S
+- **WHEN** the save of S commits first and then the save of P
+- **THEN** the save of P is refused with a `Conflict` naming S, and P does not hold S
+
+#### Scenario: the member class changes between the save's reads
+- **GIVEN** a save making nesting collection P of `Book` hold collection S of `Book`
+- **WHEN** another writer stores S with member class `Author` right after the save read S, before the save finishes its checks
+- **THEN** the save of P is refused with a `Conflict` naming S, and P does not hold S
+
+#### Scenario: a member-class change with no holder
+- **GIVEN** a collection S of `Book` that no nesting collection holds
+- **WHEN** S is saved with member class `Author`
+- **THEN** it is stored
+
+#### Scenario: a member-class change in the transaction that frees it
+- **GIVEN** a collection S of `Book` that nesting collection P holds
+- **WHEN** one transaction replaces P without S and then saves S with member class `Author`
+- **THEN** both are stored
+
+#### Scenario: the shortest way back is counted
+- **GIVEN** nesting shelves where A names C and B, B names D, D names E, E names C, and C would name A
+- **WHEN** C is saved naming A
+- **THEN** the refusal counts 0 collections between (C → A → C), not the longer way
+
+#### Scenario: a collection removed earlier in the transaction is no way back
+- **GIVEN** nesting shelves where Y names X and Z names Y
+- **WHEN** one transaction removes Y and then saves X naming Z
+- **THEN** both are stored and no cycle is refused
+
+#### Scenario: a nesting subclass collection holds its own kind only
+- **GIVEN** a nesting special shelf of `Book`, `SpecialShelf` deriving from `Shelf`
+- **WHEN** it is saved holding a special shelf of `Book`, or holding a plain shelf of `Book`
+- **THEN** the first is accepted and the second is refused as a member of the wrong class
+
+#### Scenario: a collection stored as a class and its parent is read as the class
+- **GIVEN** a collection stored with the types `Shelf` and `StudyShelf`, held by a nesting study shelf of `Book`
+- **WHEN** the nesting study shelf is saved, or the collection is read or deleted with cascade
+- **THEN** the collection is taken as a `StudyShelf` every time: accepted as a member, decoded as a `StudyShelf`

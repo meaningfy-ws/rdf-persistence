@@ -1,4 +1,4 @@
-> Derives from: EPIC `review-floor-sweep` (proposal.md), issues #620, #608, #607, #516. Decisions: DEC-1 to DEC-6 (proposal.md), D-1 to D-11 (design.md). Decided by the owner on 2026-12-01, as recommended (`inputs/qa.md`).
+> Derives from: EPIC `review-floor-sweep` (proposal.md), issues #620, #608, #607, #516; amendment #643, #644, #645 and Q-13 b. Decisions: DEC-1 to DEC-6 (proposal.md), D-1 to D-11 (design.md), decided by the owner on 2026-12-01, as recommended; amendment DEC-7, DEC-8 and DEC-9's scope decided by the owner on 2026-12-01 (`inputs/qa.md` Round 2), DEC-9's module and DEC-10 provisional (Round 3); D-12 to D-17.
 
 Every task: the failing test first, in the tier named, seen red for the reason the test names (a
 characterisation or a behaviour-preserving refactor is proven by tests that stay green: say so in
@@ -9,19 +9,21 @@ by hand `make test-fast` (it runs only as `make test-changed`'s fallback), `make
 `make test-changed`, `make check-all`, `make test-seed` or `pytest --testmon`; wait for a long
 command through its completion notice, never `tail --pid`, `tail -f … | grep -m1` or a `timeout`
 around a wait; only the lead runs `make generate` or `uv sync` in a shared worktree. Builders never
-commit. Two stages, one PR each (DEC-5).
+commit. Three stages, one PR each (DEC-5, DEC-10).
 
-**`rp-manifest.json` inputs.** No task edits one (no generator file, no `schema.py`, no
-`schema_structure.py`, no LinkML schema): no `make generate`, and pytest never stops for a stale
-manifest.
+**`rp-manifest.json` inputs.** No task of stages 1 and 2 edits one (no generator file, no
+`schema.py`, no `schema_structure.py`, no LinkML schema): no `make generate` there. Stage 3's
+task 3.1 edits the toy schema, an input: see stage 3's note (the lead, its own worktree,
+`make generate`).
 
 **Scenario map.** `tests/audit/scenario-map.csv` is strict (`make check-map`): every new test gets
 its row; each new or modified spec scenario is named by at least one row. Builders list their new
-and renamed test ids in the report; the lead writes the rows in 1.6 and 2.4.
+and renamed test ids in the report; the lead writes the rows in 1.6 and 3.7.
 
 ## 0. Before the stages
 
-- [ ] 0.1 Branch `chore/review-floor-sweep-s1`
+- [ ] 0.1 Branch `chore/review-floor-sweep-s1` (lead; the anchors of [D-1](design.md#d-1) to
+  [D-11](design.md#d-11))
   from `develop`; re-read the anchors of `inputs/triage.md` on it; `make reindex`; GitNexus impact
   on `check_changelog`, `delete_cascade` (docstring only: expected LOW). Accept: every anchor
   still names the code the triage quotes, or the drift is noted in the stage's report.
@@ -75,7 +77,8 @@ After stage 1 merges, and after re-checking `router.py` and `aggregates.py` agai
 (RISK-1). Branch `chore/review-floor-sweep-s2`; `make reindex`; GitNexus impact on
 `TenantApi._plan`, `TenantApi.transactions`, `DocumentApi._version_of`, `DocumentApi.transitions`,
 `Aggregates.write_all`, `Aggregates.create`, `Aggregates.replace` (a HIGH or CRITICAL goes to the
-owner). Wave A: 2.1. Wave B (one builder, same file): 2.2. Wave C: 2.3. Wave D: 2.4 (lead).
+owner). Wave A: 2.1. Wave B (one builder, same file): 2.2. Wave C: 2.3. Wave D: 2.4 (lead). The
+amendment's tasks, first planned here as 2.5 to 2.7, are stage 3 (DEC-10).
 
 - [ ] 2.1 The characterisation (unit; [D-8](design.md#d-8), DEC-6; 516-3). Files:
   `tests/unit/api/test_write_all.py`. Test first: T8, the six cases of D-8. Accept: each raises the toolkit
@@ -97,16 +100,104 @@ owner). Wave A: 2.1. Wave B (one builder, same file): 2.2. Wave C: 2.3. Wave D: 
   tests/unit/api/test_tenant_write_validators_adversarial.py`.
   Accept: they pass unchanged; `mint_aggregate`, "cannot name its parts" and `internal_values`
   each appear once in the file.
-- [ ] 2.4 Gate and PR (lead). `CHANGELOG.md` *Unreleased*, *Changed*, one line: the batch route's
-  internals tidied, no behaviour change. `make check-all` once; review (SMALL: one pass); GitNexus
+- [ ] 2.4 Gate and PR (lead; [D-6](design.md#d-6), [D-7](design.md#d-7)). `CHANGELOG.md` *Unreleased*, *Changed*, one line: the batch route's
+  internals tidied, no behaviour change. `make check-all` once; review (one pass); GitNexus
   `detect_changes` before the last commit; PR into `develop`. Accept: green; the review's Critical
   findings fixed, the rest recorded under *Delivery decisions* in `design.md`.
+
+## 3. Stage 3: one most-specific rule, the subclass collections, and the collections follow-ups
+
+Amendment (#643, #644, #645, Q-13 b; DEC-7 to DEC-10). After stage 2 merges (2.2 and 3.4 both edit
+`router.py`). Branch `fix/review-floor-sweep-s3`; `make reindex`; GitNexus impact on
+`Documents._most_specific`, `Documents.served_class`, `collection_class`, `located`,
+`collection_items`, `fake_session` (a HIGH or CRITICAL goes to the owner).
+
+**`rp-manifest.json` input (stage 3 only).** Task 3.1 edits `tests/fixtures/library/books.yaml`, an
+input of the toy's `rp-manifest.json` (`tests/fixtures/library/domain/generated/rp-manifest.json`):
+every pytest session stops until `make generate` runs. The lead does 3.1 alone, in its own
+worktree, runs `make generate` there and commits it before any builder starts; no builder edits
+the toy schema or runs `make generate`. `schema/services/specificity.py` (3.2) is a new module and
+no input (the generator and `schema_structure.py` must not import it).
+
+Wave A: 3.1 (lead, alone). Wave B: 3.2 ∥ 3.3 (disjoint files). Wave C: 3.4 → 3.5 → 3.6 (one
+builder, in order: 3.4 and 3.6 edit `tests/unit/api/test_collections_route.py`, 3.4 and 3.5 the
+shared rule's callers). Wave D: 3.7 (lead).
+
+- [ ] 3.1 The toy's subclass collections (lead; fixture schema, generated; [D-15](design.md#d-15);
+  Q-12). Files: `tests/fixtures/library/books.yaml` (two classes, design details D-15), then
+  `make generate`, `make refresh-served-golden`, `make refresh-snapshot`; and every test of the
+  D-15 table (`test_documents.py`, `test_openapi.py`, `test_allowed_actions_adversarial.py`,
+  `tests/read_bodies.py`, `test_ext_jsonld_context.py`). No new behaviour test (a fixture change);
+  the proof is the D-15 table's tests green and the diffs read. Accept: `make check-generated
+  check-freshness` green; the goldens' diff holds only the two classes and what derives from
+  them (`study-shelves` operations, the `shelves` family, two frames); no new schema version and no
+  migration drafted; the D-15 table's test files green when run narrowly (`uv run pytest
+  tests/unit/api/test_documents.py tests/unit/api/test_openapi.py
+  tests/unit/api/test_allowed_actions_adversarial.py tests/feature/test_read_body_round_trip.py
+  tests/generator/unit/test_ext_jsonld_context.py tests/generator/unit/test_ext_typescript.py
+  tests/unit/api/test_collections_route.py`). No `make check-all` here: 3.7 runs it once; a red
+  there outside the D-15 table is fixed in the fix pass and added to the table.
+- [ ] 3.2 One most-specific rule (services; [D-13](design.md#d-13), DEC-9). Files:
+  `rdf_persistence/schema/services/specificity.py` (new), `rdf_persistence/api/services/documents.py`
+  (`_most_specific` delegates; nothing else), `tests/unit/schema/test_specificity.py` (new). Test
+  first: T17, red on the missing module. Accept: T17 green; `tests/unit/api/test_documents.py`
+  unchanged and green; `ast-grep` finds one definition of the rule (`def most_specific`, in
+  `specificity.py`; `Documents._most_specific` only calls it); `make check-architecture` green
+  (the lead's `make check-all`); `rdf_persistence_generation/` and `schema_structure.py` do not
+  import `specificity`.
+- [ ] 3.3 `fake_session` opens a named database (testkit; [D-12](design.md#d-12); #645). Files:
+  `rdf_persistence/testkit/fakes.py`, `tests/unit/testkit/test_fakes.py`,
+  `docs/modules/ROOT/pages/user-manual/test.adoc` (the signature row). Test first: T12, red on the
+  unknown keyword. Accept: T12 and every `test_fakes.py` test green; no existing call of
+  `fake_session` changed. (The 500 test switches to it in 3.6.)
+- [ ] 3.4 The collections route and `located` (entrypoints, services; [D-13](design.md#d-13),
+  [D-17](design.md#d-17); #644, Q-13 b, Q-14), after 3.2. Files: `router.py` (`collection_items`
+  and its docstring only), `rdf_persistence/collaboration/services/referrer_naming.py` (`located`),
+  `tests/unit/collaboration/test_referrer_location.py`, `tests/unit/api/test_collection_holder_class.py`
+  (new), `tests/feature/collection_holder_class.feature` and `tests/feature/test_collection_holder_class.py`
+  (new; the change's `features/collection_holder_class.feature`, verbatim), the referrer outline of
+  `tests/feature/subclass_holders.feature` and `tests/feature/test_subclass_holders.py` (new). Test
+  first: T13a and T16's feature examples (the special shelf: red, no address), T13b rows 4 and 5
+  and T16's `located` unit case for `SpecialShelf` (red). A special shelf is created through
+  `POST …/shelves` with its type (a create may name a class of the route's family,
+  `documents.py:600-603`); if the body cannot name it, the step stores it as
+  `tests/unit/api/subclass_issue.py:61-68` does. Accept: T13a, T13b, T16 green; T6, the referrer
+  route tests (`tests/unit/api/test_referrers_route.py`) and `test_collections_of_route.py`
+  unchanged and green (a served root's address does not move).
+- [ ] 3.5 `collection_class` (services; [D-16](design.md#d-16); Q-13 b), after 3.4. Files:
+  `rdf_persistence/collaboration/services/reference_collections.py` (`collection_class` and its two
+  calls), `rdf_persistence/collaboration/services/write_guards.py` (its two calls),
+  `tests/unit/collaboration/test_collection_class.py` (new), the nesting outline of
+  `tests/feature/subclass_holders.feature` and its steps. Test first: T15 (red for the order rdflib
+  yields the parent first; the report says which order, or that it is a characterisation), T15a
+  (a pin over HTTP), T15b. Accept: they pass; every existing test of `tests/unit/collaboration/`
+  and the nesting and cascade feature tests unchanged and green; no call of `collection_class`
+  left without the view.
+- [ ] 3.6 #643 and #645's use (unit; [D-14](design.md#d-14), [D-12](design.md#d-12)), after 3.3 and
+  3.5. Files: `tests/unit/api/test_collections_route.py`. No new test: drop the four tests of
+  D-14, keep the rest and the `held` fixture; the 500 test uses `fake_session(…, database=…)`
+  instead of `open_session(…)`; rewrite the module docstring to say what stays and why (P-0048).
+  Accept: `uv run pytest tests/unit/api/test_collections_route.py
+  tests/feature/test_collections_of_route.py` green; the report lists the dropped test ids for the
+  lead's map edit (the `scenario-map.csv` rows of those four test ids go; the rows of
+  `tests/feature/test_collections_of_route.py::…` still name each scenario).
+- [ ] 3.7 Map, CHANGELOG, gate and PR (lead; [D-11](design.md#d-11) for the rows,
+  [D-12](design.md#d-12) to [D-17](design.md#d-17) for the CHANGELOG lines). `scenario-map.csv`: rows for T12, T13a, T13b, T15,
+  T15a, T15b, T16, T17 (the feature and unit rows `scenario` for the four new spec scenarios:
+  "a holder of a subclass collection", "… with a path of its own", "a holder stored as a class and
+  its parent", "a referrer of a subclass with no path of its own", "a nesting subclass collection
+  holds its own kind only", "a collection stored as a class and its parent is read as the
+  class"), 3.6's dropped rows removed. `CHANGELOG.md` *Unreleased*: *Added* and *Fixed* as design
+  details D-12 and D-13 word them. `make check-all` once; review (MEDIUM: two grouped runs, L1+L2
+  and L3+L4+L5); GitNexus `detect_changes` before the last commit; PR into `develop`. Accept: green;
+  the review's Critical findings fixed, the rest recorded under *Delivery decisions*.
 
 ## Roadmap
 
 - [x] owner answers Q-1 to Q-10 (2026-12-01, as recommended) · [ ] 0.1 · [ ] 1.1 ∥ 1.2 ∥ 1.4 ∥ 1.5 (wave A) · [ ] 1.3 · [ ] 1.6 (wave B) ·
-  [ ] stage 1 PR · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] stage 2 PR · [ ] the issue todos
-  below · [ ] archive
+  [ ] stage 1 PR · [x] owner answers Q-11 to Q-17 · [ ] owner answers Q-18 to Q-20 · [ ] 2.1 ·
+  [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] stage 2 PR · [ ] 3.1 (lead) · [ ] 3.2 ∥ 3.3 · [ ] 3.4 · [ ] 3.5 ·
+  [ ] 3.6 · [ ] 3.7 · [ ] stage 3 PR · [ ] the issue todos below · [ ] archive
 
 ## Open issues
 
@@ -114,6 +205,15 @@ Each is a todo: what is to be done, and why.
 
 - [x] **Owner answers `inputs/qa.md` Q-1 to Q-10**: all as recommended, 2026-12-01 (stage 2 in;
   516-2 won't do for the code, plus the `serve.adoc` sentence; the issue proposals approved).
+- [x] **Owner answers `inputs/qa.md` Q-11 to Q-17** (2026-12-01): Q-11 a, Q-12 changed (the toy
+  gains subclass collections, proven over HTTP), Q-13 changed to b (fix `collection_class` and
+  `located` here), Q-14 a, Q-15/Q-16 a, Q-17 a plus (4). Re-planned: stage 3, D-15 to D-17.
+- [ ] **Owner answers `inputs/qa.md` Q-18 to Q-20** (before stage 3 starts): the split into stage 3
+  and MEDIUM (DEC-10), the rule's new module (DEC-9), the referrer listed twice (Q-20). Why: the
+  re-plan's own choices; the PLAN follows the recommendations provisionally.
+- [ ] **Scenario sign-off** (before stage 3): the lead brings `features/collection_holder_class.feature`
+  and `features/subclass_holders.feature` and the six new spec scenarios to the owner and appends the
+  sign-off to `evidence/signoff.md`. Why: they are new behaviour (DEC-2 no longer covers stage 3).
 
 The issue edits below were approved by the owner on 2026-12-01; the lead carries them out on
 GitHub after the merge, except #189 and #192, which the lead closes now.
@@ -129,6 +229,11 @@ GitHub after the merge, except #189 and #192, which the lead closes now.
 - [ ] **#189** (now): the lead closes it, citing review-floors. Why: every item is done; the
   2026-11-29 comment's "still open" list was already delivered.
 - [ ] **#125** (after merge): the lead trims it to h1 to h5 and i3. Why: the other items are done (triage).
+- [ ] **#643, #644, #645** (after the stage 3 merge, amendment): the lead closes them, citing the
+  PR. Why: each is done by 3.6, 3.4 and 3.3.
+- [ ] **Referrer listed once per type** (after the stage 3 merge, if Q-20 a): the lead opens an
+  issue for `named` (`referrer_naming.py:56-70`) listing a two-type referrer twice. Why: the same
+  rule's last user, out of scope by Q-20 (design details D-17).
 - [ ] **RISK-3 found** (2.1 stores something) → a new issue with the failing case. Why: DEC-6
   forbids fixing it here.
 
@@ -136,7 +241,10 @@ GitHub after the merge, except #189 and #192, which the lead closes now.
 
 Builders: their edited test files, `make lint check-quality`. The lead: `make check-all` once per
 stage on the rebased head (no adapter change: no `make test-containers`); the checker:
-`make check-docs`, `make check-map`; `openspec validate review-floor-sweep --strict`. Success: T1
-to T11 green, every existing test unchanged and green, the OpenAPI golden unchanged, the new spec
-scenario mapped. Failure shows as an edited expected text in an existing test, a golden diff, a
-red T5 under the flat policy, or a T8 case that stores.
+`make check-docs`, `make check-map`; `openspec validate review-floor-sweep --strict`; stage 3 also
+`make check-generated`. Success: T1 to T17 green, every existing test unchanged and green (except
+the four 3.6 drops and the D-15 table's enumerations), the OpenAPI golden unchanged in stages 1-2
+and changed in stage 3 only by D-15's two classes, the new spec scenarios mapped. Failure shows as
+an edited expected text in an existing test, a golden diff outside D-15, a red T5 under the flat
+policy, a T8 case that stores, a served root's address that moves, a second definition of the
+rule, or a spec scenario left unmapped after 3.6.

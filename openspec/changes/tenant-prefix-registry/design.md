@@ -1,0 +1,176 @@
+# Design: tenant-prefix-registry
+
+> Derives from: EPIC `tenant-prefix-registry` (`proposal.md`, issue #653); DEC-n cited, not
+> restated. Code: [`inputs/code-facts.md`](inputs/code-facts.md); patterns, sketches, tables:
+> [`inputs/plan-detail.md`](inputs/plan-detail.md).
+
+## Goals / Non-Goals
+
+**Goals:** the requirements of `specs/rp-prefix-registry/spec.md` and `specs/rp-service-api/spec.md`,
+and every scenario of `features/prefix_registry.feature`, in two stages. **Non-Goals:** the EPIC's
+No-gos.
+
+## Decisions
+
+### D-1
+
+**The module** (DEC-1 to DEC-3). `rdf_persistence/model/rp_prefixes.yaml`, `python_package`
+`rdf_persistence.collaboration.domain.generated`, imported by `rp.yaml` and `rp_collaboration.yaml`.
+Global slots `prefix_name` (`rp:prefixName`, string) and `namespace_iri` (`rp:namespaceIri`,
+`range: uri`), **with no pattern**. Class `PrefixDeclaration` (`class_uri: rp:PrefixDeclaration`,
+`mixins: [AggregateRoot]`), slots `id`, `prefix_name`, `namespace_iri`; its `slot_usage` makes both
+required and carries the patterns (`PN_PREFIX`, namespace; plan-detail §1); annotations `rp_path:
+rp-prefixes`, `rp_iri_type: rp-prefix`, `rp_writes: toolkit`; `unique_keys.prefix_key` on
+`prefix_name` with `rp_unique_scope: tenant`. Names: `prefix` is a slot of `rp_iris_services.yaml`
+and the served TypeScript merges the served schemas (Q-9). BMP only (RISK-3). The lock reads the
+module as "class added", rule SAFE (`rdf_persistence_generation/lock.py:266`).
+
+### D-2
+
+**Technical models** (DEC-3, DEC-4, DEC-7); both schemas import `rdf_persistence/model/rp_prefixes`
+and reuse its two slots. `rp_collaboration_services.yaml`: `PrefixEntry` (`id` uri, `prefix_id`
+string "the id of the declaration in its path", `prefix_name`, `namespace_iri`, `version`, all
+required) and `PrefixList` (`entries`, multivalued, inlined as list, required). A client replaces
+or deletes at `…/rp-prefixes/{prefix_id}`. `rp_api_entrypoints.yaml`: `PrefixDeclarationBody`
+(`prefix_name`, `namespace_iri` required, no pattern: a rule of form is the service's 422, never
+the parser's 400); `PrefixProblem` (`is_a: Problem`, slot `problem_field`, string, required,
+`alias: field` as `problem_type` is `type`: **the JSON key is `field`**, its value `prefix_name` or
+`namespace_iri`); `ProblemSlug` gains `invalid_prefix_declaration`, `prefix_taken` (served
+`invalid-prefix-declaration`, `prefix-taken`). No enum: four new served names, all reserved for
+consumer schemas (D-7, Q-15).
+
+### D-3
+
+**The service** (DEC-6, DEC-8, DEC-10), `rdf_persistence/collaboration/services/prefixes.py` (new,
+< 300 lines). `PrefixDeclarations(session, *, view, iris, mapper)` is the core, with no access check:
+
+| Call | Steps |
+|---|---|
+| `entries()` | heads **first** (`find(PrefixDeclaration)`, `heads`), then `graphs_with(RDF.type, rp:PrefixDeclaration)`; join by IRI, drop the unjoined (E11); decode; sort by `prefix_name`; undecodable → `StoredDataInvalid` naming the IRI |
+| `mapping()` | `{e.prefix_name: e.namespace_iri for e in entries()}` |
+| `declare(prefix, ns)` | build `PrefixDeclaration` (id from `discussion.mint_iri`): a `ValidationError` becomes `InvalidPrefixDeclaration(field=loc[0])`; `session.add_graph`; a `KeyConflict` whose `keys` hold `prefix_key` becomes `PrefixTaken`; returns the `PrefixEntry` |
+| `replace(id, prefix, ns, if_version)` | resolve (below); build as `declare`; `session.replace_graph(iri, triples, if_version)`; same two mappings |
+| `remove(id, if_version)` | resolve; `session.remove(iri, if_version)` |
+
+When both fields fail, `prefix_name` is named. The key holds only on a session built with the
+schema's keys (`aggregate_keys(view)`), as every kit session is; `entries()` meeting one prefix
+twice (a keyless session) raises `StoredDataInvalid` naming both IRIs (E10, RISK-6).
+Resolve: `iris.aggregate(tenant, "rp-prefix", "rp-prefixes", id)` (`NotFound` for an id the policy
+cannot mint); `session.heads([iri])` must name `rp:PrefixDeclaration`, else `NotFound`.
+`PrefixRegistry(core, rules, caller, access)` is the face: `entries`/`mapping` call
+`rules.require(caller, access, tenant, READ)`, the writes `MODIFY`, then delegate.
+`Collaboration.__init__` receives `mapper` but does not keep it (`collaboration.py:57-62`): it
+gains `self._mapper = mapper`. `Collaboration.prefixes` (property) builds it on first use and raises `LookupError("the schema does
+not import rdf_persistence/model/rp_prefixes")` when `view.get_class("PrefixDeclaration")` is None.
+
+### D-4
+
+**Errors** (DEC-3), `core/domain/exceptions.py`: `InvalidPrefixDeclaration(InvalidBody)` with
+`field`; `PrefixTaken(KeyConflict)` with `field = "prefix_name"`. `problems.py`: two `_ROWS`
+entries, `ProblemSlug.INVALID_PREFIX_DECLARATION: ("Invalid prefix declaration", 422)` and
+`ProblemSlug.PREFIX_TAKEN: ("Prefix taken", 409)` (`_kind` at `:68` reads `_ROWS` for every slug at
+import), constants `INVALID_PREFIX_DECLARATION`, `PREFIX_TAKEN`; two `ERROR_KINDS` rows above their
+bases. In `install_problem_handlers.mapped_error` (`:308-334`), beside the `InUse` branch: `if
+isinstance(error, (InvalidPrefixDeclaration, PrefixTaken)): return
+problem_response(prefix_problem(base, error))`. `prefix_problem` builds the `PrefixProblem` with
+`problem_field` and **keeps the detail for both** (the 409 too, though 409 is not in `_EXPLAINED`,
+`:147`): it names only the prefix the caller sent. Texts: plan-detail §2.
+
+### D-5
+
+**Routes** (DEC-4, DEC-5), `rdf_persistence/api/entrypoints/prefix_routes.py` (new, < 300 lines),
+`add_prefix_routes(router, kit, gate)`, called by `build_router` after `add_tenant_routes` only when
+`kit.view.get_class("PrefixDeclaration")` exists. Each closure takes `gate.tenant(Action.READ)` or
+`gate.tenant(Action.MODIFY)`, builds `Gate.authorised(caller, access, access.tenant)` and opens
+`kit.collaboration`:
+
+| Route | Gate | Answer |
+|---|---|---|
+| `GET /{seg}/{t}/rp-prefixes` | read | 200 `PrefixList` |
+| `POST /{seg}/{t}/rp-prefixes` | modify | 201 `PrefixEntry`, `ETag`, `Location` |
+| `PUT /{seg}/{t}/rp-prefixes/{id}` | modify | 200 `PrefixEntry`, `ETag`; `If-Match` via `matched_version` |
+| `DELETE /{seg}/{t}/rp-prefixes/{id}` | modify | 204; `If-Match` via `matched_version` |
+
+Bodies are read with `read_model(request, PrefixDeclarationBody, kit.max_body_bytes)`; JSON only.
+`Location` is the `PUT` path of the new entry. `matched_version(if_match, current)`'s `current` (for
+`*` or a tag list) is the version of `session.heads([iri])` after the resolve, `NotFound` if absent.
+`PrefixOpenApi` (same module) documents each operation with its problems.
+
+### D-6
+
+**Testkit** (DEC-8), `rdf_persistence/testkit/prefixes.py`: `async def declare_prefixes(session,
+prefixes: Mapping[str, str], *, view, iris, mapper) -> list[PrefixEntry]`, one `declare` per item in
+key order, through `PrefixDeclarations`; exported from `rdf_persistence.testkit`. Its docstring says the
+session must carry `aggregate_keys(view)` (RISK-6).
+
+### D-7
+
+**Docs.** `howto/prefix-registry.adoc`, its question in `questions.adoc`, four rows in
+`reference/http-api.adoc`, and the release note: contents in
+[plan-detail §6](inputs/plan-detail.md#6-docs-and-release-note-design-d-7) (Q-15, Q-16).
+
+## Worked examples
+
+**W1 (aliases, tenants).** Tenant t1: `POST …/t1/rp-prefixes` `{"prefix_name": "epo",
+"namespace_iri": "http://data.europa.eu/a4g/ontology#"}` → 201, `ETag: "v1"`; the same with
+`"epo-not"` → 201. `collaboration.prefixes.mapping()` in t1 → both, same namespace; in t2 → `{}`.
+
+**W2 (rename, versions).** `PUT …/rp-prefixes/{id of epo-not}`, `If-Match: "v1"`, prefix `epo` → 409
+`prefix-taken`, `"field": "prefix_name"`; prefix `epo-con` → 200, `ETag: "v2"`; `DELETE` with
+`If-Match: "v1"` → 409 `conflict`; with `"v2"` → 204.
+
+**W3 (a job).** `kit.require_principal(t1, member, Action.READ)` → `kit.collaboration(…)` →
+`prefixes.mapping()` gives W1's mapping (plan-detail §4).
+
+## Anti-patterns
+
+| Don't | Do | Why |
+|---|---|---|
+| Check the prefix in Python beside the schema | The slot pattern, raised by the generated model | One source (LinkML) |
+| Pre-read "is this prefix used?" before `add_graph` | The tenant-scoped key in the commit | A pre-read races |
+| Put patterns on `PrefixDeclarationBody` | Plain strings; rules on the domain model | Else 400, not the 422 with its field |
+| A job reads through `Session` | `require_principal` + `collaboration.prefixes` | A session checks no access |
+| Grow `router.py`, `collaboration.py` | New modules `prefix_routes.py`, `prefixes.py` | 300-line rule |
+
+## Error matrix
+
+| # | Failure | Detected by | Answer | Test |
+|---|---|---|---|---|
+| E1 | Prefix not `PN_PREFIX` (empty, `1a`, `a.`, `_a`, `a b`) | model pattern | 422, `field` `prefix_name` | T1, F2 |
+| E2 | Namespace relative, or not ending `#`/`/` | model pattern | 422, `namespace_iri` | T1, F2 |
+| E3 | Prefix held by another declaration (create, rename, concurrent) | key guard at commit | 409 `prefix-taken` | T2, T7, F3 |
+| E4 | Media type not JSON / body not parsing, key missing or extra | `read_model` | 415 / 400 `invalid-body` | T5 |
+| E5 | No `If-Match` / stale version | `matched_version`, `replace_graph` | 428 / 409 `conflict` | T5, F4 |
+| E6 | Id not mintable, no aggregate, or not a declaration | `iris.aggregate`, `heads` | 404 | T3, T5 |
+| E7 | Caller lacks `modify` (sees tenant) / sees nothing | tenant gate, `rules.require` | 403 / 404 | T4, F5 |
+| E8 | Module not imported | `view.get_class` | no routes; `LookupError` | T3, T6 |
+| E9 | A stored declaration does not decode | mapper | 500 `internal-error`, IRI logged | T3 |
+| E10 | One prefix stored twice (keyless session) | `entries()` | 500 `internal-error`, both IRIs logged | T3 |
+| E11 | A write between `entries()`' reads | heads first, join by IRI (plan-detail §4) | stale `If-Match` → 409; unjoined: dropped | T3 |
+
+## Risks
+
+| Id | Risk | Likelihood | Impact | Response |
+|---|---|---|---|---|
+| RISK-1 | `module-size-and-layers` merges first: ceilings on `router.py`, `collaboration.py`, `problems.py`; `rp_access_services.yaml` renamed `rp_access_callers.yaml`; `VerifiedCaller`, `CallerAccess` moved to `access.adapters.generated.callers`; `rp_api_entrypoints.yaml:24` (beside 2.1's import) edited | high | low | Accept: 0.1 records what landed; tasks import the moved names, raise ceilings in their diff (its DEC-3) |
+| RISK-2 | `catalogue-port` changes `Session.graphs_with` | low | low | Accept: it keeps it for the toolkit's services (its DEC-7) |
+| RISK-3 | The pattern refuses a valid prefix (or one beyond the BMP) | low | low | Mitigate: T1's table; accept BMP-only (plan-detail §1) |
+| RISK-4 | No cap on declarations; unpaged list | low | low | Accept (Q-13) |
+| RISK-5 | A consumer forgets the import; its job's read fails | medium | medium | Mitigate: `LookupError` names the module (E8); the how-to says it |
+| RISK-6 | A hand-built session without keys stores a prefix twice | low | medium | Mitigate: E10 fails loud; `declare_prefixes` and T2 pass `keys=aggregate_keys(view)` |
+
+## Test design
+
+| T | Tier, file | Proves |
+|---|---|---|
+| T1 | unit `tests/unit/collaboration/test_prefix_rules.py` | plan-detail §3's table: each prefix and namespace accepted or refused, with its field |
+| T2 | unit `tests/unit/collaboration/test_prefixes.py` | declare, aliases, taken (create, rename), replace, remove, sort, mapping, on `fake_session` |
+| T3 | unit, same file | E6, E8, E9; another tenant sees nothing |
+| T4 | unit `tests/unit/collaboration/test_prefix_registry_access.py` | read for readers; writes refused without `modify`; job via `require_principal` |
+| T5 | unit `tests/unit/api/test_prefix_routes.py` | each route, status, headers, E4, E5, E6, E7; `PrefixProblem` body |
+| T6 | unit `tests/unit/api/test_prefix_routes.py` | no route without the module; OpenAPI lists the four operations |
+| T7 | integration `tests/integration/api/test_prefix_routes_fuseki.py` | two concurrent creates of one prefix: one 201, one 409 on Fuseki |
+| T8 | unit `tests/unit/testkit/test_declare_prefixes.py` | `declare_prefixes` then `mapping()` |
+| F1–F8 | feature `tests/feature/prefix_registry.feature` | the change's feature file, verbatim |
+
+Tests moved or rewritten: [tasks.md](tasks.md#tests-moved-or-rewritten).

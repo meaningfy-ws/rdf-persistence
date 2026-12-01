@@ -156,3 +156,18 @@ items struck through.
 | #192 | 0 | close now; c, d, g to #630 |
 | #189 | 0 | close now |
 | #125 | 0 | keep open, trimmed, as the load issue |
+| #643, #644, #645 | 3 (amendment, below) | close on merge of stage 2 |
+
+## Amendment (2026-12-01): the follow-ups of `collections-of-route`
+
+Planner's triage, provisional; the owner decides at review. Checked on `develop` at `b57109fbb`,
+against the archived change (`archive/2026-12-01-collections-of-route/design.md`, *Review
+findings* W3, S7, F-2). The owner decided (Round 2): all three in, with Q-13 b (the same rule in
+`collection_class` and `located`); re-planned as stage 3 (DEC-10, provisional), tasks 3.3 (#645),
+3.4 (#644), 3.6 (#643). Task numbers in the table below are the first plan's (2.5, 2.6, 2.7).
+
+| Item | Verdict | Evidence | Action |
+|---|---|---|---|
+| 643 trim the route unit tests the feature file repeats | b (task 2.7), still real | `tests/unit/api/test_collections_route.py:146-190` (by name and rule, pages and hidden, refused queries, 404 targets) repeat `tests/feature/collections_of_route.feature` (each spec scenario already mapped by its `tests/feature/test_collections_of_route.py::…` row in `scenario-map.csv`). Kept: l.66, 72 (the page models: no feature covers them; not route tests), l.193 (sees nothing), 199 (403), 204 (500), 222 (T4), 245, 268 (T3), 291 (T6), as the issue lists | drop 4 tests (8 cases) and their map rows (by test id, design-details D-14); close on merge |
+| 644 name a holder by its most specific class | b (task 2.6), still real, a behaviour change | `router.py:129-136` takes `sorted(...)[0]` of the collection classes among `head_types`, and `located(…, names[0], …)` (`referrer_naming.py:30-37`) gives an address only when that class is itself a served root. The issue's two "rules": `Documents._most_specific` (`api/services/documents.py:222`) works on `Documents`' own class map; `collection_class` (`reference_collections.py:69`) takes the first type in graph order, so it is **not** most-specific. A second symptom found reading it: a holder typed only as a subclass with no path of its own gets no address, though it is served at its parent's path (`documents.py:167-173`). The toy has no subclass collection (`tests/fixtures/library/books.yaml:42-58`). Fix reuses `Documents.most_specific` and `served_class` (D-13, after gate run 3) | spec delta (`rp-service-api`), feature, DEC-7, DEC-8; close on merge |
+| 645 `fake_session` opens a named database | b (task 2.5), still real, additive | `rdf_persistence/testkit/fakes.py:533-579` always uses `FAKE_DATABASE`; a keyword-only `database: str = FAKE_DATABASE` changes no existing call. Not in `tests/fixtures/public-surface.json`; `rp-testkit`'s requirement is unchanged (no delta); `user-manual/test.adoc:24` lists the signature | CHANGELOG *Added*; close on merge |

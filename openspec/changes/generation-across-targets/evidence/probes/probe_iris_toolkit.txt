@@ -1,0 +1,49 @@
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#activityClass
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/core-services', 'activity_class', 'None')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/events-services', 'activity_class', 'uri')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#base
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/iris-services', 'base', 'uri')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/iris-templates', 'base', 'string')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#keyName
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/core', 'key_name', 'string')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/generation', 'key_name', 'None')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#limit
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/persistence-services', 'limit', 'integer')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/schema-templates', 'limit', 'None')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#offset
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/persistence-services', 'offset', 'integer')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/schema-templates', 'offset', 'None')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#referrer
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/collaboration-services', 'referrer', 'uri')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/persistence-rows', 'referrer', 'string')
+slot+value: https://meaningfy.ws/ns/rdf-persistence#refused
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/generation', 'refused', 'None')
+    ('value', 'https://meaningfy.ws/ns/rdf-persistence/api-entrypoints', 'ProblemSlug.refused', '')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#root
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/api-entrypoints', 'root', 'Any')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/iris-templates', 'root', 'string')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/schema-templates', 'root', 'None')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#schemaId
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/core-services', 'schema_id', 'None')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/migrations-services', 'schema_id', 'uri')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#sha256
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/files', 'sha256', 'string')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/generation', 'sha256', 'None')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#sourceTenantId
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/core-services', 'source_tenant_id', 'None')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/tenancy-services', 'source_tenant_id', 'string')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#storeName
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/core-services', 'store_name', 'None')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/tenancy', 'store_name', 'string')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#tenant
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/iris-templates', 'tenant', 'string')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/tenancy', 'tenant', 'uri')
+slot-ranges: https://meaningfy.ws/ns/rdf-persistence#tenantId
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/core-services', 'tenant_id', 'None')
+    ('slot', 'https://meaningfy.ws/ns/rdf-persistence/iris-services', 'tenant_id', 'IdSpec')
+class: https://w3id.org/linkml/Any
+    ('class', 'https://meaningfy.ws/ns/rdf-persistence/access-adapters', 'Any', '')
+    ('class', 'https://meaningfy.ws/ns/rdf-persistence/persistence-services', 'Any', '')
+    ('class', 'https://meaningfy.ws/ns/rdf-persistence/testkit', 'Any', '')
+{'slot-ranges': 13, 'slot-same': 8, 'slot+value': 1, 'class': 1}
+25 targets
