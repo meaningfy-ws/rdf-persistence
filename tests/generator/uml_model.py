@@ -35,7 +35,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlTaggedValue,
 )
 from rdf_persistence_generation.uml.adapters.toolkit import load_toolkit
-from rdf_persistence_generation.uml.convert import convert
+from rdf_persistence_generation.uml.services.convert import convert
 
 NS = "https://example.org/ns/library#"
 BASE = "https://example.org/ns/library/"

@@ -84,15 +84,15 @@ check-generated`, `detect_changes`, one review pass and a PR into `develop`.
 
 ## 6. Stage 6: conventions, workflows, convert, toolkit slots
 
-- [ ] 6.1 `services/conventions/` ([PD-7](design.md#pd-7) row `conventions`). First: out of
+- [x] 6.1 `services/conventions/` ([PD-7](design.md#pd-7) row `conventions`). First: out of
   `OVERSIZED`. Files: its package, `conventions.py` (removed), `convert.py`, `entrypoints/cli.py`,
   the tests, the two contracts' lists. Acceptance: S1, S5.
-- [ ] 6.2 `services/workflows/` (row `workflows`), after 6.1. Files: its package, `workflows.py`
+- [x] 6.2 `services/workflows/` (row `workflows`), after 6.1. Files: its package, `workflows.py`
   (removed), `convert.py`, the tests, the lists. Acceptance: S1, S5.
-- [ ] 6.3 `services/schemas.py` (row `convert`), after 6.2. First: `convert` out of `OVERSIZED`.
+- [x] 6.3 `services/schemas.py` (row `convert`), after 6.2. First: `convert` out of `OVERSIZED`.
   Files: `services/convert.py` (moved from `uml/convert.py`), `services/schemas.py`, the tests, the
   lists, S7's exemption path. Acceptance: S1, S5, S7; `OVERSIZED` is empty.
-- [ ] 6.4 `services/member_roles.py` (row `toolkit_slots`), after 6.3. Files:
+- [x] 6.4 `services/member_roles.py` (row `toolkit_slots`), after 6.3. Files:
   `services/toolkit_slots.py`, `services/member_roles.py`, the tests that import them.
   Acceptance: S1; `test_uml_toolkit.py` green.
 
@@ -125,7 +125,7 @@ and commit the result; `make check-generated` proves it. Never resolve a hash by
 ## Roadmap
 
 - [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 3.1 · [x] 4.1 · [x] 5.1 · [x] 5.2 ·
-  [ ] 6.1 · [ ] 6.2 · [ ] 6.3 · [ ] 6.4 · [ ] 7.1 · [ ] 7.2
+  [x] 6.1 · [x] 6.2 · [x] 6.3 · [x] 6.4 · [ ] 7.1 · [ ] 7.2
 
 ## Verification
 

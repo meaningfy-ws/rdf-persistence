@@ -6,27 +6,21 @@ the one flow leaving the Initial node names the initial state, and every other f
 diagram carries the workflow's own tag, ``assignable``; a diagram with no machine is not assignable. The patterns of the names are the library's (F-5), never a copy.
 """
 
-from collections import defaultdict
-from collections.abc import Callable, Collection
+from collections.abc import Collection
 
 from pydantic import ValidationError
 
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow, WorkflowTransition
 from rdf_persistence.collaboration.services.workflows import workflow_file_problem
-from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence_generation.config import WORKFLOWS_FOLDER, WORKFLOWS_SUFFIX
 from rdf_persistence_generation.generated.rp_generation import (
-    ReportKind,
-    UmlModel,
     UmlRule,
-    UmlStatechart,
     UmlStateFlow,
     UmlStateNode,
     UmlStateNodeKind,
     UmlTaggedValue,
 )
-from rdf_persistence_generation.uml.models.dump import yaml_text
 from rdf_persistence_generation.uml.services.context import Context
+from rdf_persistence_generation.uml.services.workflows.placement import Drawn, Nodes, label
 
 ROLES_TAG = "roles"
 COMMENT_TAG = "comment_required"
@@ -38,175 +32,11 @@ TRANSITION_TAGS = (
     CLEARS_TAG,
 )  # the tags of a transition, in the order the message names them
 WORKFLOW_TAGS = (ASSIGNABLE_TAG,)  # the tags of the machine that owns the diagram
-WORKFLOW_TAG = RpAnnotation.WORKFLOW.value  # the class tag that names a workflow
 ROLE_SEPARATOR = ","
 BOOLEAN_VALUES = {"true": True, "false": False}
 
-Nodes = dict[int, UmlStateNode]
-Placement = dict[int, list[UmlStatechart]]
 
-
-def workflow_file_text(entry: Workflow) -> str:
-    """PD-6: the workflow in the key order of the library's fixture, ``comment_required`` only when true."""
-    return yaml_text(entry)
-
-
-def workflow_files(entries: Collection[Workflow]) -> dict[str, str]:
-    """PD-8: each workflow's file, a path relative to ``--out`` to its text."""
-    return {
-        f"{WORKFLOWS_FOLDER}{each.workflow_name}{WORKFLOWS_SUFFIX}": workflow_file_text(each)
-        for each in entries
-    }
-
-
-class Drawn:
-    """A Statechart diagram with the workflow name and IRI its drawn name stands for."""
-
-    def __init__(self, chart: UmlStatechart, name: str, iri: str) -> None:
-        self.chart = chart
-        self.drawn = chart.uml_name
-        self.name = name
-        self.iri = iri
-
-
-def workflow_entries(ctx: Context, model: UmlModel, roles: Collection[str]) -> list[Workflow]:
-    """The workflows the model's Statechart diagrams draw, sorted by name; problems and report lines go to ``ctx``.
-
-    ``roles`` are the role names the model draws as role definitions: a transition may name no other (DEC-5).
-    """
-    nodes = _usable(ctx, model)
-    charts = model.uml_statecharts or []
-    on = _placement(ctx, nodes, charts)
-    drawn = _resolved(ctx, [c for c in charts if _placed_once(c, nodes, on)])
-    _check_duplicates(ctx, drawn)
-    flows = _assigned(ctx, model.uml_state_flows or [], nodes, on)
-    built = _built(ctx, drawn, nodes, flows, roles)
-    _check_classes(
-        ctx, charts, {each.name for each in drawn}, {n: d for n, (d, _) in built.items()}
-    )
-    return sorted((found for _, found in built.values()), key=lambda each: each.workflow_name)
-
-
-def _placed_once(chart: UmlStatechart, nodes: Nodes, on: Placement) -> bool:
-    """Whether every usable node of the diagram is on this diagram alone; else it is not judged further."""
-    return all(len(on[each]) == 1 for each in chart.node_ids or [] if each in nodes)
-
-
-def _built(
-    ctx: Context,
-    drawn: list[Drawn],
-    nodes: Nodes,
-    flows: dict[int, list[UmlStateFlow]],
-    roles: Collection[str],
-) -> dict[str, tuple[Drawn, Workflow]]:
-    """The workflow of each diagram that has one, by workflow name, each with its report line."""
-    built: dict[str, tuple[Drawn, Workflow]] = {}
-    for each in drawn:
-        found = _workflow(ctx, each, nodes, flows[each.chart.diagram_id], roles)
-        if found is not None:
-            built[each.name] = (each, found)
-            ctx.findings.note(ReportKind.WORKFLOW, each.drawn, _counts(found))
-    return built
-
-
-def _counts(found: Workflow) -> str:
-    return (
-        f"{len(found.workflow_states)} states, {len(found.workflow_transitions or [])} transitions"
-    )
-
-
-def _usable(ctx: Context, model: UmlModel) -> Nodes:
-    """The state nodes a workflow can hold; a node that is neither a State nor Initial is ``no_rule`` (D-5)."""
-    nodes: Nodes = {}
-    for each in model.uml_state_nodes or []:
-        if each.node_kind is None:
-            ctx.findings.no_rule(each.uml_name, f"StateNode kind {each.node_type}")
-        else:
-            nodes[each.object_id] = each
-    return nodes
-
-
-def _placement(ctx: Context, nodes: Nodes, charts: list[UmlStatechart]) -> Placement:
-    """The diagrams each usable node is placed on; a node on none, or on two, is a problem naming it."""
-    on: Placement = defaultdict(list)
-    for chart in charts:
-        for node_id in chart.node_ids or []:
-            if node_id in nodes:
-                on[node_id].append(chart)
-    for node_id, node in sorted(nodes.items()):
-        why = _placement_problem(sorted(chart.uml_name for chart in on[node_id]))
-        if why is not None:
-            ctx.findings.problem(UmlRule.WORKFLOW_NODE, node.uml_name, why)
-    return on
-
-
-def _placement_problem(names: list[str]) -> str | None:
-    if not names:
-        return "is on no Statechart diagram"
-    return f"is on the diagrams {', '.join(names)}" if len(names) > 1 else None
-
-
-def _resolved(ctx: Context, charts: list[UmlStatechart]) -> list[Drawn]:
-    """Each diagram with its workflow name and IRI; a plain name derives the IRI (DEC-4), an unknown prefix is skipped."""
-    drawn = []
-    for chart in sorted(charts, key=lambda each: (each.uml_name, each.diagram_id)):
-        name = ctx.resolve(chart.uml_name, chart.uml_name)
-        if name is None:
-            continue
-        iri = name.iri or f"{ctx.settings.schema_base}{WORKFLOWS_FOLDER}{name.name}"
-        if name.iri is None:
-            message = f"the IRI {iri} is derived from the diagram name"
-            ctx.findings.note(ReportKind.DERIVED_IRI, chart.uml_name, message)
-        drawn.append(Drawn(chart, name.name, iri))
-    return drawn
-
-
-def _check_duplicates(ctx: Context, drawn: list[Drawn]) -> None:
-    """Two diagrams with one workflow name, or else one IRI, are a problem naming both."""
-    by_name = _repeated(drawn, lambda each: each.name)
-    reported = {each.drawn for group in by_name.values() for each in group}
-    groups = {f"name {value}": group for value, group in by_name.items()}
-    for value, group in _repeated(drawn, lambda each: each.iri).items():
-        if not {each.drawn for each in group} <= reported:  # not already reported as one name
-            groups[f"IRI {value}"] = group
-    for what, group in sorted(groups.items()):
-        others = ", ".join(each.drawn for each in group[1:])
-        message = f"workflow {what} is also drawn by {others}"
-        ctx.findings.problem(UmlRule.WORKFLOW_DUPLICATE, group[0].drawn, message)
-
-
-def _repeated(drawn: list[Drawn], key: Callable[[Drawn], str]) -> dict[str, list[Drawn]]:
-    """The diagrams that share a value of ``key``, by that value; the ones alone are left out."""
-    groups: dict[str, list[Drawn]] = defaultdict(list)
-    for each in drawn:
-        groups[key(each)].append(each)
-    return {value: group for value, group in groups.items() if len(group) > 1}
-
-
-def _label(nodes: Nodes, flow: UmlStateFlow) -> str:
-    return f"{nodes[flow.source_id].uml_name} -> {nodes[flow.target_id].uml_name}"
-
-
-def _assigned(
-    ctx: Context, flows: list[UmlStateFlow], nodes: Nodes, on: Placement
-) -> dict[int, list[UmlStateFlow]]:
-    """The flows of each diagram; a flow between two diagrams is a problem naming it."""
-    assigned: dict[int, list[UmlStateFlow]] = defaultdict(list)
-    for flow in flows:
-        if flow.source_id not in nodes or flow.target_id not in nodes:
-            continue
-        start, end = on[flow.source_id], on[flow.target_id]
-        if len(start) != 1 or len(end) != 1:
-            continue  # a node on no diagram or two is already a problem
-        if start[0].diagram_id == end[0].diagram_id:
-            assigned[start[0].diagram_id].append(flow)
-        else:
-            message = f"runs between the diagrams {start[0].uml_name} and {end[0].uml_name}"
-            ctx.findings.problem(UmlRule.WORKFLOW_TRANSITION, _label(nodes, flow), message)
-    return assigned
-
-
-def _workflow(
+def workflow(
     ctx: Context, drawn: Drawn, nodes: Nodes, flows: list[UmlStateFlow], roles: Collection[str]
 ) -> Workflow | None:
     """The workflow of one diagram, or None after naming each way it is wrong (PD-5 steps 3 to 6)."""
@@ -247,14 +77,10 @@ def _states(ctx: Context, drawn: Drawn, chart_nodes: list[UmlStateNode]) -> list
     return None if twice else states
 
 
-def _initial(
-    ctx: Context,
-    drawn: Drawn,
-    nodes: Nodes,
-    chart_nodes: list[UmlStateNode],
-    flows: list[UmlStateFlow],
-) -> tuple[UmlStateFlow, str] | None:
-    """The flow that leaves the Initial node and the state it names; None after a problem."""
+def _leaving_initial(
+    ctx: Context, drawn: Drawn, chart_nodes: list[UmlStateNode], flows: list[UmlStateFlow]
+) -> UmlStateFlow | None:
+    """The one flow that leaves the one Initial node; None after naming a count that is not one."""
     starts = [each for each in chart_nodes if each.node_kind == UmlStateNodeKind.INITIAL]
     if len(starts) != 1:
         message = f"{len(starts)} Initial nodes, expected one"
@@ -265,10 +91,24 @@ def _initial(
         message = f"{len(leaving)} flows leave the Initial node, expected one"
         ctx.findings.problem(UmlRule.WORKFLOW_INITIAL, drawn.drawn, message)
         return None
-    flow, target = leaving[0], nodes[leaving[0].target_id]
+    return leaving[0]
+
+
+def _initial(
+    ctx: Context,
+    drawn: Drawn,
+    nodes: Nodes,
+    chart_nodes: list[UmlStateNode],
+    flows: list[UmlStateFlow],
+) -> tuple[UmlStateFlow, str] | None:
+    """The flow that leaves the Initial node and the state it names; None after a problem."""
+    flow = _leaving_initial(ctx, drawn, chart_nodes, flows)
+    if flow is None:
+        return None
+    target = nodes[flow.target_id]
     why = _start_problem(flow, target)
     if why is not None:
-        ctx.findings.problem(UmlRule.WORKFLOW_INITIAL, _label(nodes, flow), why)
+        ctx.findings.problem(UmlRule.WORKFLOW_INITIAL, label(nodes, flow), why)
         return None
     return flow, target.uml_name
 
@@ -294,7 +134,7 @@ def _transitions(
         if entry is None:
             failed = True
         elif key in found:
-            ctx.findings.problem(UmlRule.WORKFLOW_TRANSITION, _label(nodes, flow), "is drawn twice")
+            ctx.findings.problem(UmlRule.WORKFLOW_TRANSITION, label(nodes, flow), "is drawn twice")
             failed = True
         else:
             found[key] = entry
@@ -304,10 +144,10 @@ def _transitions(
 def _transition(
     ctx: Context, nodes: Nodes, flow: UmlStateFlow, roles: Collection[str]
 ) -> WorkflowTransition | None:
-    label = _label(nodes, flow)
+    name = label(nodes, flow)
     why = _transition_problem(nodes, flow, roles)
     if isinstance(why, str):
-        ctx.findings.problem(UmlRule.WORKFLOW_TRANSITION, label, why)
+        ctx.findings.problem(UmlRule.WORKFLOW_TRANSITION, name, why)
         return None
     named, comment, clears = why
     return WorkflowTransition(
@@ -404,23 +244,3 @@ def _validated(  # noqa: PLR0913 - one argument per field the diagram gives the 
         ctx.findings.problem(UmlRule.WORKFLOW_DEFINITION, drawn.drawn, why)
         return None
     return built
-
-
-def _check_classes(
-    ctx: Context, charts: list[UmlStatechart], names: set[str], built: dict[str, Drawn]
-) -> None:
-    """With a Statechart converted, a class's ``workflow`` tag names a drawn workflow; a workflow no class names is reported."""
-    if not charts:
-        return
-    named: set[str] = set()
-    for element in sorted(ctx.classified.elements.values(), key=lambda each: each.label):
-        written = ctx.classified.tags.get(element.uml_class.object_id, {}).get(WORKFLOW_TAG)
-        if written is None:
-            continue
-        named.add(written)
-        if written not in names:
-            message = f"{WORKFLOW_TAG}: {written!r} is drawn by no Statechart diagram"
-            ctx.findings.problem(UmlRule.WORKFLOW_CLASS, element.label, message)
-    for name, each in sorted(built.items()):
-        if name not in named:
-            ctx.findings.note(ReportKind.WORKFLOW, each.drawn, "named by no class")

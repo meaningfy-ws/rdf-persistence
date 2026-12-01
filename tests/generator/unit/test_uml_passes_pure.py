@@ -2,7 +2,7 @@
 
 A pass reads the model and returns values; only `adapters.qea` (reads the file), `adapters.write` (writes
 files), `adapters.toolkit` and `entrypoints.cli` touch the world. The pure code is `services`,
-`models` and the top-level modules still waiting for their split (PD-6). Two checks hold it: the
+and `models` (PD-6). Two checks hold it: the
 import-linter contract `uml-passes-are-pure` and the `ast` scan below.
 """
 
@@ -19,9 +19,8 @@ IMPORT_LINTER = Path(__file__).parents[3] / ".importlinter"
 CONTRACT = "importlinter:contract:uml-passes-are-pure"
 PREFIX = "rdf_persistence_generation.uml."
 
-# PD-6: the pure layers are `services` and `models`; the top-level modules below wait for their split.
+# PD-6: the pure layers are `services` and `models`.
 PURE_PACKAGES = frozenset({"services", "models"})
-WAITING_PASSES = frozenset({"conventions", "convert", "workflows"})
 # The modules of uml/ that touch the world, or hold no code: every other module is a pass.
 QEA_MODULES = frozenset(
     {
@@ -49,7 +48,9 @@ PACKAGES = frozenset(
         "services",
         "services.aggregates",
         "services.classes",
+        "services.conventions",
         "services.links",
+        "services.workflows",
     }
 )
 IO_MODULES = frozenset({"sqlite3", "os", "pathlib", "shutil", "tempfile", "io"})
@@ -111,7 +112,7 @@ def test_the_collector_sees_a_module_below_a_sub_package(tmp_path: Path) -> None
 
 
 def _is_pure(dotted: str) -> bool:
-    return dotted.split(".")[0] in PURE_PACKAGES or dotted in WAITING_PASSES
+    return dotted.split(".")[0] in PURE_PACKAGES
 
 
 def _on_disk() -> dict[str, str]:
@@ -123,7 +124,7 @@ def test_every_module_of_uml_is_pure_or_one_that_touches_the_world() -> None:
     on_disk = set(_on_disk())
     unplaced = {name for name in on_disk if not _is_pure(name)} - NOT_PASSES
     assert not unplaced, f"neither pure nor listed in NOT_PASSES: {sorted(unplaced)}"
-    missing = (WAITING_PASSES | NOT_PASSES) - on_disk
+    missing = NOT_PASSES - on_disk
     assert not missing, f"listed but not in uml/: {sorted(missing)}"
 
 
@@ -135,7 +136,7 @@ def test_every_sub_package_of_uml_is_one_of_the_four_layers() -> None:
 def test_the_contract_lists_exactly_the_pure_code() -> None:
     contract = _contract()
     listed = set(_lines(contract["source_modules"]))
-    expected = {PREFIX + name for name in PURE_PACKAGES | WAITING_PASSES}
+    expected = {PREFIX + name for name in PURE_PACKAGES}
     assert listed == expected, (
         f"missing from the contract: {sorted(expected - listed)}; "
         f"not pure code: {sorted(listed - expected)}"

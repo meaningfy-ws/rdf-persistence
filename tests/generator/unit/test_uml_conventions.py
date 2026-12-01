@@ -21,12 +21,12 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlObject,
     UmlReach,
 )
-from rdf_persistence_generation.uml.conventions import (
+from rdf_persistence_generation.uml.models.naming import local_of
+from rdf_persistence_generation.uml.services.conventions.lines import (
     CONVENTION_KINDS,
     convention_lines,
-    missing_notes,
 )
-from rdf_persistence_generation.uml.models.naming import local_of
+from rdf_persistence_generation.uml.services.conventions.notes import missing_notes
 from rdf_persistence_generation.uml.services.multiplicity import parse_bounds
 from rdf_persistence_generation.uml.services.shapes import (
     FROM_ATTRIBUTE,

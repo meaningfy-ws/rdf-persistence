@@ -1,6 +1,7 @@
 """S5: every module below ``uml/`` is at most 300 lines, but those in ``OVERSIZED`` (PD-5).
 
-``OVERSIZED`` starts as the seven modules of the module map and loses each one at its split.
+``OVERSIZED`` started as the seven modules of the module map and lost each one at its split; it is
+empty now, and a module that grows over the limit is split, not listed.
 """
 
 from pathlib import Path
@@ -11,13 +12,7 @@ import rdf_persistence_generation.uml as uml_package
 
 UML_DIR = Path(uml_package.__file__).parent
 LIMIT = 300
-OVERSIZED = frozenset(
-    {
-        "convert.py",
-        "workflows.py",
-        "conventions.py",
-    }
-)
+OVERSIZED: frozenset[str] = frozenset()
 
 
 def _line_count(path: Path) -> int:

@@ -20,8 +20,8 @@ PASSES = [
     ("rdf_persistence_generation.uml.services.aggregates.derivation", "package_kinds"),
     ("rdf_persistence_generation.uml.services.aggregates.derivation", "derive_aggregates"),
     ("rdf_persistence_generation.uml.services.aggregates.pointers", "check_pointers"),
-    ("rdf_persistence_generation.uml.conventions", "convention_lines"),
-    ("rdf_persistence_generation.uml.conventions", "missing_notes"),
+    ("rdf_persistence_generation.uml.services.conventions.lines", "convention_lines"),
+    ("rdf_persistence_generation.uml.services.conventions.notes", "missing_notes"),
 ]
 PLAIN = (int, str, bool)
 CONTAINERS = (list, Mapping, dict, Collection, set, frozenset, tuple)
