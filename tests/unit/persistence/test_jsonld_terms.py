@@ -73,6 +73,8 @@ def terms() -> TermMap:
     [
         ("@id", "@id"),  # a keyword is itself
         ("@type", "@type"),
+        ("@default", "@default"),  # a keyword of pyld's own list (W1)
+        ("@prefix", None),  # a context keyword that is not in pyld's list (W1)
         ("@foo", None),  # any other @word is no predicate
         ("id", "@id"),  # a term mapped to a keyword
         ("nope", None),  # a term mapped to null
@@ -80,6 +82,7 @@ def terms() -> TermMap:
         ("_:b", "_:b"),  # a blank node label
         ("ex://a", "ex://a"),  # an absolute IRI whose suffix starts //
         ("urn:x", "urn:x"),  # an absolute IRI, no such prefix
+        ("a,b:x", "a,b:x"),  # pyld's scheme class `+-.` is a range that holds `,` (W2)
         ("plain", None),  # no vocab
     ],
 )
@@ -105,5 +108,8 @@ def test_expand_id_leaves_what_no_prefix_expands(terms: TermMap, text: str, want
     assert expand_id(terms, text) == want, f"expand_id({text!r})"
 
 
-def test_a_vocab_expands_a_bare_key() -> None:
-    assert expand_key(term_map({"@vocab": "http://v.org/"}), "plain") == "http://v.org/plain"
+@pytest.mark.parametrize("vocab", ["http://v.org/", ""])  # pyld resolves an empty vocab (W3)
+def test_a_vocab_expands_a_bare_key(vocab: str) -> None:
+    context = {"@vocab": vocab}
+    (node,) = one_path.expand({"@context": context, "plain": 0}, LOADER)
+    assert expand_key(term_map(context), "plain") == next(iter(node)), f"@vocab {vocab!r}"
