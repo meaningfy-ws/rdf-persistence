@@ -2895,6 +2895,18 @@
             }
           },
           {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -4897,6 +4909,18 @@
             }
           },
           {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -6506,6 +6530,18 @@
             }
           },
           {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -7853,6 +7889,18 @@
             }
           },
           {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -9185,6 +9233,18 @@
               ],
               "title": "Authorization"
             }
+          },
+          {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
           },
           {
             "description": "The most items on the page.",
@@ -10585,6 +10645,18 @@
             }
           },
           {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -11917,6 +11989,18 @@
               ],
               "title": "Authorization"
             }
+          },
+          {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
           },
           {
             "description": "The most items on the page.",
@@ -13264,6 +13348,18 @@
               ],
               "title": "Authorization"
             }
+          },
+          {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
           },
           {
             "description": "The most items on the page.",
@@ -14639,6 +14735,18 @@
             }
           },
           {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -15496,6 +15604,18 @@
               ],
               "title": "Authorization"
             }
+          },
+          {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
           },
           {
             "description": "The most items on the page.",
@@ -16855,6 +16975,18 @@
             }
           },
           {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -18212,6 +18344,18 @@
             }
           },
           {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
+          },
+          {
             "description": "The most items on the page.",
             "required": false,
             "schema": {
@@ -19557,6 +19701,18 @@
               ],
               "title": "Authorization"
             }
+          },
+          {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
           },
           {
             "description": "The most items on the page.",

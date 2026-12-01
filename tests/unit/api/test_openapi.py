@@ -432,9 +432,21 @@ def test_the_contract_shows_the_referrers_route_of_every_aggregate_class(
 ) -> None:  # PD-8
     op = operation(document, f"{TENANT}/{rp_path}/{{aggregate_id}}/referrers", "get")
     params = {p["name"] for p in op["parameters"] if p["in"] == "query"}
-    assert params == {"limit", "offset"}, "only the paging"
+    assert params == {"limit", "offset", "with"}, "the paging and with"
+    with_param = next(p for p in op["parameters"] if p["name"] == "with")
+    assert with_param["schema"]["enum"] == ["label"], "with takes label only"  # T4
     page = schema_of(op["responses"]["200"]["content"][JSON])
     assert page == {"$ref": f"{COMPONENT}ReferrerPage"}, "the answer is a referrer page"
+
+
+def test_no_other_operation_takes_with(document) -> None:  # T4
+    holders = {
+        path
+        for path, item in document["paths"].items()
+        for op in item.values()
+        if any(p["name"] == "with" for p in op.get("parameters", []))
+    }
+    assert {p.rsplit("/", 2)[-1] for p in holders} == {"referrers"}, "only the referrers routes"
 
 
 @pytest.mark.parametrize("rp_path", ["books", "scans", "shelves", "book-collections"])

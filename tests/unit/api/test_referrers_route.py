@@ -177,10 +177,90 @@ async def test_a_caller_who_sees_nothing_learns_nothing_of_existence(
         pytest.param("absent=label", id="absent"),
         pytest.param("sort=label", id="sort"),
         pytest.param("limit=0", id="limit-out-of-range"),
+        pytest.param("with=class", id="with-another-value"),
+        pytest.param("with=label&with=label", id="with-twice"),
+        pytest.param("with=", id="with-empty"),
     ],
 )
 async def test_refused_queries(authored: Authored, query: str) -> None:
     assert_problem(await authored.read(query=query), 400, "bad-query")
+
+
+async def comment_on(authored: Authored, name: str) -> str:
+    """Store a comment whose references name ``name``; it is a referrer with no label."""
+    kit = authored.scene.service.kit
+    comment = str(kit.iris.mint_aggregate(authored.scene.tenant_iri, "rp-comment", "rp-comments"))
+    async with kit.session(authored.scene.tenant_iri, "ada") as session:
+        await session.add_graph(
+            comment, annotation(comment, (v.COMMENT_REFERENCES, URIRef(authored.iris[name])))
+        )
+    authored.iris["c1"] = comment
+    return comment
+
+
+def labels_of(authored: Authored, page: ReferrerPage) -> dict[str, str | None]:
+    """The ``referrer_label`` of each listed item, by the item's name."""
+    by_iri = {iri: name for name, iri in authored.iris.items()}
+    return {by_iri[item.referrer]: item.referrer_label for item in page.referrers}
+
+
+async def test_with_label_gives_each_referrer_its_label(authored: Authored) -> None:
+    """T3, worked example 1: Ada; a comment has none; without ``with`` no item has one."""
+    await comment_on(authored, "a1")
+    page = await authored.page("with=label")
+    assert labels_of(authored, page) == {"b1": "b1", "b2": "b2", "b3": "b3", "c1": None}, (
+        "each book with its label, the comment without"
+    )
+    assert page.total == 4, "total counts the whole listing"
+    plain = await authored.page()
+    assert {item.referrer_label for item in plain.referrers} == {None}, "no label without with"
+
+
+async def test_with_label_never_shows_the_label_of_a_hidden_referrer(authored: Authored) -> None:
+    """T3, worked example 1: Bob; the hidden book's label is nowhere in the answer."""
+    body = {**DUNE_BODY, "label": "Emma", "written_by": authored.iris["a1"]}
+    book = await authored.scene.http.post(
+        f"{authored.scene.tenant}/books", json=body, headers=authored.scene.headers("ada")
+    )
+    assert book.status_code == 201, book.text
+    authored.iris["emma"] = book.json()["id"]
+    await authored.hide("emma")
+    response = await authored.read(query="with=label", who="rita")
+    assert response.status_code == 200, response.text
+    page = ReferrerPage.model_validate(response.json())
+    assert labels_of(authored, page) == {"b1": "b1", "b2": "b2", "b3": "b3"}, "the readable ones"
+    assert page.hidden_count == 1, "one hidden"
+    assert "Emma" not in response.text, "the hidden book's label is nowhere"
+
+
+async def test_with_label_labels_only_the_page(authored: Authored) -> None:
+    """T3: ``limit=1&offset=1&with=label`` labels that one item."""
+    page = await authored.page("limit=1&offset=1&with=label")
+    expected = ordered(authored, "b1", "b2", "b3")[1]
+    assert labels_of(authored, page) == {expected: expected}, "the one item, with its label"
+    assert page.total == 3, "total is the whole listing's"
+
+
+@pytest.mark.parametrize(
+    ("query", "extra"),
+    [
+        pytest.param("with=label", 1, id="a-page-of-books"),
+        pytest.param("offset=10&with=label", 0, id="an-empty-page"),
+    ],
+)
+async def test_with_label_costs_one_query_and_none_for_an_empty_page(
+    authored: Authored, query: str, extra: int
+) -> None:
+    """T3: exactly one query more with ``with=label``; none for a page with nothing to label."""
+    store = authored.scene.service.store
+
+    async def queries_of(text: str) -> int:
+        before = len(store.sent("query"))  # type: ignore[attr-defined]
+        await authored.page(text)
+        return len(store.sent("query")) - before  # type: ignore[attr-defined]
+
+    plain = await queries_of(query.replace("with=label", ""))
+    assert await queries_of(query) == plain + extra, "the label read is the only query added"
 
 
 @pytest.mark.parametrize(
