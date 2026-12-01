@@ -15,7 +15,7 @@ from types import ModuleType
 import pytest
 import yaml
 
-from rdf_persistence_generation.uml.cli import main
+from rdf_persistence_generation.uml.entrypoints.cli import main
 from tests.generator import uml_library, uml_library_stage2
 from tests.generator.uml_qea import QeaBuilder
 

@@ -8,9 +8,9 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlAttribute,
     UmlElement,
 )
-from rdf_persistence_generation.uml.context import Context, literals_of
-from rdf_persistence_generation.uml.naming import local_of
-from rdf_persistence_generation.uml.shapes import URI
+from rdf_persistence_generation.uml.models.naming import local_of
+from rdf_persistence_generation.uml.services.context import Context, literals_of
+from rdf_persistence_generation.uml.services.shapes import URI
 
 PLAIN_LITERAL: Final = "rdf:PlainLiteral"
 XSD_RANGES: Final[dict[str, tuple[str, int | None]]] = {

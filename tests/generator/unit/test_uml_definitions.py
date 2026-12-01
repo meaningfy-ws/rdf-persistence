@@ -3,7 +3,7 @@
 
 import pytest
 
-from rdf_persistence_generation.uml.definitions import has_note
+from rdf_persistence_generation.uml.models.definitions import has_note
 
 
 @pytest.mark.parametrize(

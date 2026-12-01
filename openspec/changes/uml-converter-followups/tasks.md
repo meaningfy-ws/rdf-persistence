@@ -49,7 +49,7 @@ check-generated`, `detect_changes`, one review pass and a PR into `develop`.
 
 ## 2. Stage 2: the layers
 
-- [ ] 2.1 Layers ([PD-6](design.md#pd-6), DEC-8, DEC-9), after the GitNexus answer for the 21
+- [x] 2.1 Layers ([PD-6](design.md#pd-6), DEC-8, DEC-9), after the GitNexus answer for the 21
   modules. First: `.importlinter`'s `uml-layers` and the purity test's (a) rewritten (red).
   Files: `uml/models/`, `uml/adapters/`, `uml/services/`, `uml/entrypoints/` (each with an empty
   `__init__.py`); the 21 modules of the module map's last row, moved with `git mv`, bodies
@@ -124,7 +124,7 @@ and commit the result; `make check-generated` proves it. Never resolve a hash by
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 3.1 · [ ] 4.1 · [ ] 5.1 · [ ] 5.2 ·
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [ ] 3.1 · [ ] 4.1 · [ ] 5.1 · [ ] 5.2 ·
   [ ] 6.1 · [ ] 6.2 · [ ] 6.3 · [ ] 6.4 · [ ] 7.1 · [ ] 7.2
 
 ## Verification

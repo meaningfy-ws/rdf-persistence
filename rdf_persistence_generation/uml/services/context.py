@@ -20,9 +20,9 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlSettings,
 )
 from rdf_persistence_generation.problems import format_problem
-from rdf_persistence_generation.uml.ea_terms import NO_RULE_TAIL
-from rdf_persistence_generation.uml.naming import CURIE_SEPARATOR, resolve_name
-from rdf_persistence_generation.uml.toolkit import Toolkit
+from rdf_persistence_generation.uml.adapters.toolkit import Toolkit
+from rdf_persistence_generation.uml.models.ea_terms import NO_RULE_TAIL
+from rdf_persistence_generation.uml.models.naming import CURIE_SEPARATOR, resolve_name
 
 PREFIXES_FILE: Final = "the prefixes file"
 TOOLKIT_PREFIX: Final = "rp"  # the metamodel's name for the toolkit's own namespace

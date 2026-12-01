@@ -195,6 +195,23 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   stage 2); S1-R4 the S7 `ctx.classified` case was green before PD-3 (kept as a pin); S1-R5 S3
   matches only plain `Context` annotations; S1-R6 `classes.py` "PD-9, PD-30 of `uml-to-linkml`"
   wording; S1-R7 a frozen count in `test_uml_context_writes.py`'s docstring.
+- <a id="d-5"></a>**D-5 Stage 2's 21 modules (lead).** The module map's last row names 20; the 21st
+  is `toolkit_slots`, which moves to `services/` now since tasks 6.4 and 7.1 find it there. D-4's
+  condition checked by `git grep` before the brief: no code outside `uml/` and `tests/` imports
+  `uml`; GitNexus impact on the re-index confirms it before the stage commit.
+- <a id="d-6"></a>**D-6 Layer order (lead, for the owner's validation).** PD-6's order
+  (entrypoints > services > adapters > models) lets a service import an adapter
+  (`services/context.py` and `convert.py` import `adapters.toolkit`); `AGENTS.md` principle 1
+  (`adapters → services`) reads the other way. PD-6 stands as the owner accepted it with DEC-8;
+  principle 1 is written for `rdf_persistence/`. Shown to the owner at the end of the change.
+- **Stage 2 review (L2+L3, 8 findings).** Accepted: S2-R2 re-labelled Critical (PD-6 says both
+  contracts name a waiting module; `uml-layers` named none, so `qea` could import a service
+  unchecked): lead-fixed, `uml-layers` puts the waiting passes beside `services` (`:`) and `qea`
+  beside `adapters` (`|`); `make check-architecture` and the purity test re-run green (P-0049, a
+  config line). Under the floor: S2-R1 the layer order (D-6); S2-R3 four map rows cite S5 for the
+  purity tests; S2-R4 201 map rows name pre-move paths in the "covered code" note; S2-S1 the
+  layer test compares whole sub-package paths (stage 3 adjusts it); S2-S2 services use the
+  concrete `Toolkit`; S2-S3 no test pins the `layers` list; S2-S4 the purity test's docstring ids.
 
 ## Open Questions
 

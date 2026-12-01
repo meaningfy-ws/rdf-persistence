@@ -25,8 +25,8 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlStateNodeKind,
     UmlTaggedValue,
 )
-from rdf_persistence_generation.uml.context import Context
-from rdf_persistence_generation.uml.dump import yaml_text
+from rdf_persistence_generation.uml.models.dump import yaml_text
+from rdf_persistence_generation.uml.services.context import Context
 
 ROLES_TAG = "roles"
 COMMENT_TAG = "comment_required"

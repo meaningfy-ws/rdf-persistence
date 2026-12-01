@@ -30,7 +30,7 @@ from rdf_persistence_generation.steps import (
     RULES_STEP,
     STEPS,
 )
-from rdf_persistence_generation.uml.cli import main as uml2linkml
+from rdf_persistence_generation.uml.entrypoints.cli import main as uml2linkml
 from tests.generator import uml_library
 from tests.generator.uml_model import (
     BOOK,

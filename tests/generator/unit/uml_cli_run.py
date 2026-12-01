@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence_generation.uml.cli import main
+from rdf_persistence_generation.uml.entrypoints.cli import main
 from tests.generator.uml_qea import QeaBuilder
 
 ROOT = "MODEL/library"

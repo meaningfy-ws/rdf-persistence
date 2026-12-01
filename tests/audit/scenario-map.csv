@@ -4851,10 +4851,12 @@ tests/generator/unit/test_uml_packages.py::test_is_converted,none,,,,none,design
 tests/generator/unit/test_uml_packages.py::test_is_excluded,none,,,,none,design decision S3|S4|S5; uml-converter-restructure
 tests/generator/unit/test_uml_packages.py::test_is_within,none,,,,none,design decision S3|S4|S5; uml-converter-restructure
 tests/generator/unit/test_uml_packages.py::test_leaf_of,none,,,,none,design decision S2; uml-converter-followups
+tests/generator/unit/test_uml_passes_pure.py::test_a_relative_path_maps_to_its_dotted_module,none,,,,none,design decision PD-6; uml-converter-followups
+tests/generator/unit/test_uml_passes_pure.py::test_every_module_of_uml_is_pure_or_one_that_touches_the_world,none,,,,none,design decision PD-6; uml-converter-followups
+tests/generator/unit/test_uml_passes_pure.py::test_every_sub_package_of_uml_is_one_of_the_four_layers,none,,,,none,design decision PD-6; uml-converter-followups
 tests/generator/unit/test_uml_passes_pure.py::test_no_pass_module_imports_a_file_or_database_module_or_calls_open,none,,,,none,design decision S3|S4|S5; uml-converter-restructure
 tests/generator/unit/test_uml_passes_pure.py::test_the_contract_forbids_the_modules_that_touch_the_world,none,,,,none,design decision S3|S4|S5; uml-converter-restructure
-tests/generator/unit/test_uml_passes_pure.py::test_the_contract_lists_exactly_the_pass_modules,none,,,,none,design decision S3|S4|S5; uml-converter-restructure
-tests/generator/unit/test_uml_passes_pure.py::test_the_pass_modules_are_every_module_of_uml_but_the_ones_that_touch_the_world,none,,,,none,design decision S3|S4|S5; uml-converter-restructure
+tests/generator/unit/test_uml_passes_pure.py::test_the_contract_lists_exactly_the_pure_code,none,,,,none,design decision PD-6; uml-converter-followups
 tests/generator/unit/test_uml_qea_characterisation.py::test_the_reader_gives_the_recorded_model,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,stable output,medium,docstring PD-1 (uml-converter-restructure); characterisation goldens of the reader (uml/qea.py)
 tests/generator/unit/test_uml_qea_fixture.py::test_a_built_model_reopens_read_only_with_the_rows_written,none,,,,none,"test helper; docstring PD-24, a guard of the test helper, no spec scenario"
 tests/generator/unit/test_uml_qea_fixture.py::test_builder_methods_return_ids_that_chain,none,,,,none,"test helper; docstring PD-24, a guard of the test helper, no spec scenario"

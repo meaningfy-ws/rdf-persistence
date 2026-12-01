@@ -10,8 +10,8 @@ from typing import Final
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence_generation.generated.rp_generation import UmlBases, UmlElement, UmlRule
-from rdf_persistence_generation.uml.context import Context, is_boundary_root
-from rdf_persistence_generation.uml.tags import RP_MIXINS
+from rdf_persistence_generation.uml.services.context import Context, is_boundary_root
+from rdf_persistence_generation.uml.services.tags import RP_MIXINS
 
 AGGREGATE_ROOT: Final = "AggregateRoot"
 DESCRIBED: Final = "Described"

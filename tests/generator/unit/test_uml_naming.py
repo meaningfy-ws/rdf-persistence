@@ -5,7 +5,7 @@ from linkml.linter.rules import StandardNamingRule
 
 from rdf_persistence_generation.generated.rp_generation import CheckProblem, UmlName, UmlRule
 from rdf_persistence_generation.problems import format_problem
-from rdf_persistence_generation.uml.naming import (
+from rdf_persistence_generation.uml.models.naming import (
     CLASS_NAME_PATTERN,
     SLOT_NAME_PATTERN,
     check_class_name,

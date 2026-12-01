@@ -17,7 +17,7 @@ import pytest
 import yaml
 
 from rdf_persistence_generation.cli import main as generate
-from rdf_persistence_generation.uml.cli import main as uml2linkml
+from rdf_persistence_generation.uml.entrypoints.cli import main as uml2linkml
 from tests.generator.uml_qea import QeaBuilder
 
 PACKAGE = "cycle_app"

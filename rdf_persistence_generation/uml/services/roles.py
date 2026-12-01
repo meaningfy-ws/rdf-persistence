@@ -18,8 +18,8 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlObject,
     UmlRule,
 )
-from rdf_persistence_generation.uml.context import Context
-from rdf_persistence_generation.uml.dump import yaml_text
+from rdf_persistence_generation.uml.models.dump import yaml_text
+from rdf_persistence_generation.uml.services.context import Context
 
 TOOLKIT_CLASS = (
     RoleDefinition.__name__

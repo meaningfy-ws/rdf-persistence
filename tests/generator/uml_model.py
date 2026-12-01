@@ -34,8 +34,8 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlStateNodeKind,
     UmlTaggedValue,
 )
+from rdf_persistence_generation.uml.adapters.toolkit import load_toolkit
 from rdf_persistence_generation.uml.convert import convert
-from rdf_persistence_generation.uml.toolkit import load_toolkit
 
 NS = "https://example.org/ns/library#"
 BASE = "https://example.org/ns/library/"

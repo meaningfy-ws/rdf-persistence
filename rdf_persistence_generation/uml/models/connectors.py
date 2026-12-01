@@ -7,7 +7,11 @@ else.
 """
 
 from rdf_persistence_generation.generated.rp_generation import UmlLink, UmlLinkKind
-from rdf_persistence_generation.uml.ea_terms import ASSOCIATION_CLASS, BIDIRECTIONAL, DIRECTED
+from rdf_persistence_generation.uml.models.ea_terms import (
+    ASSOCIATION_CLASS,
+    BIDIRECTIONAL,
+    DIRECTED,
+)
 
 
 def is_association_class(link: UmlLink) -> bool:

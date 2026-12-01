@@ -23,13 +23,13 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlName,
     UmlRule,
 )
-from rdf_persistence_generation.uml.connectors import is_association_class, wrong_direction
-from rdf_persistence_generation.uml.context import Context, literals_of
-from rdf_persistence_generation.uml.definitions import description_of
-from rdf_persistence_generation.uml.ea_terms import COMPOSITE_MARK
-from rdf_persistence_generation.uml.multiplicity import UNSPECIFIED, check_bounds
-from rdf_persistence_generation.uml.naming import slot_name
-from rdf_persistence_generation.uml.shapes import (
+from rdf_persistence_generation.uml.models.connectors import is_association_class, wrong_direction
+from rdf_persistence_generation.uml.models.definitions import description_of
+from rdf_persistence_generation.uml.models.ea_terms import COMPOSITE_MARK
+from rdf_persistence_generation.uml.models.naming import slot_name
+from rdf_persistence_generation.uml.services.context import Context, literals_of
+from rdf_persistence_generation.uml.services.multiplicity import UNSPECIFIED, check_bounds
+from rdf_persistence_generation.uml.services.shapes import (
     FROM_LINK,
     LOADED_GRAPH,
     OWNED,

@@ -511,7 +511,7 @@ _BOUNDS = {
 
 
 def test_the_xsd_ranges_table_is_the_one_the_rows_exercise() -> None:
-    from rdf_persistence_generation.uml.xsd_types import XSD_RANGES
+    from rdf_persistence_generation.uml.services.xsd_types import XSD_RANGES
 
     assert dict(XSD_RANGES) == _XSD_RANGES, "every XSD range the converter maps has a row"
 

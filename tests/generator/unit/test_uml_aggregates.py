@@ -34,7 +34,7 @@ from rdf_persistence_generation.uml.aggregates import (
     derive_aggregates,
     package_kinds,
 )
-from rdf_persistence_generation.uml.shapes import OWNED, Usage, shape_of
+from rdf_persistence_generation.uml.services.shapes import OWNED, Usage, shape_of
 from tests.generator import uml_model as um
 
 DIRECTED = "Source -> Destination"

@@ -3,8 +3,12 @@
 import pytest
 
 from rdf_persistence_generation.generated.rp_generation import UmlLink
-from rdf_persistence_generation.uml.connectors import is_association_class, wrong_direction
-from rdf_persistence_generation.uml.ea_terms import ASSOCIATION_CLASS, BIDIRECTIONAL, DIRECTED
+from rdf_persistence_generation.uml.models.connectors import is_association_class, wrong_direction
+from rdf_persistence_generation.uml.models.ea_terms import (
+    ASSOCIATION_CLASS,
+    BIDIRECTIONAL,
+    DIRECTED,
+)
 from tests.generator import uml_model as um
 
 

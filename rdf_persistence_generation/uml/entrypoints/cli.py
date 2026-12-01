@@ -30,11 +30,11 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlSettings,
 )
 from rdf_persistence_generation.problems import format_problems
+from rdf_persistence_generation.uml.adapters.toolkit import load_toolkit
+from rdf_persistence_generation.uml.adapters.write import report_text, write
 from rdf_persistence_generation.uml.conventions import CONVENTION_KINDS
 from rdf_persistence_generation.uml.convert import convert
 from rdf_persistence_generation.uml.qea import read_qea
-from rdf_persistence_generation.uml.toolkit import load_toolkit
-from rdf_persistence_generation.uml.write import report_text, write
 
 EXIT_OK, EXIT_FAILED, EXIT_USAGE = 0, 1, 2
 PROG = "rp-uml2linkml"

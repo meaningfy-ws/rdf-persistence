@@ -10,9 +10,9 @@ from linkml_runtime.dumpers import yaml_dumper
 
 from rdf_persistence.access.domain.generated.rp_access import RoleDefinition
 from rdf_persistence_generation.generated.rp_generation import UmlObject, UmlPackage, UmlRule
-from rdf_persistence_generation.uml.context import Context
-from rdf_persistence_generation.uml.roles import role_entries
-from rdf_persistence_generation.uml.toolkit import load_toolkit
+from rdf_persistence_generation.uml.adapters.toolkit import load_toolkit
+from rdf_persistence_generation.uml.services.context import Context
+from rdf_persistence_generation.uml.services.roles import role_entries
 from tests.generator.uml_model import (
     BOOK,
     EXTERNAL_PKG,

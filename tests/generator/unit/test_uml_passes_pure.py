@@ -1,13 +1,16 @@
 """S5: the converter passes are pure (DEC-8, PD-8).
 
-A pass reads the model and returns values; only `qea` (reads the file), `write` (writes files),
-`cli` and `toolkit` touch the world. Two checks hold it: the import-linter contract
-`uml-passes-are-pure` and the `ast` scan below.
+A pass reads the model and returns values; only `qea` (reads the file), `adapters.write` (writes
+files), `adapters.toolkit` and `entrypoints.cli` touch the world. The pure code is `services`,
+`models` and the top-level modules still waiting for their split (PD-6). Two checks hold it: the
+import-linter contract `uml-passes-are-pure` and the `ast` scan below.
 """
 
 import ast
 import configparser
 from pathlib import Path
+
+import pytest
 
 import rdf_persistence_generation.uml as uml_package
 
@@ -16,35 +19,14 @@ IMPORT_LINTER = Path(__file__).parents[3] / ".importlinter"
 CONTRACT = "importlinter:contract:uml-passes-are-pure"
 PREFIX = "rdf_persistence_generation.uml."
 
-NOT_PASSES = frozenset({"qea", "write", "cli", "toolkit", "__init__"})
-PASS_MODULES = frozenset(
-    {
-        "aggregates",
-        "classes",
-        "connectors",
-        "context",
-        "conventions",
-        "convert",
-        "definitions",
-        "dump",
-        "ea_terms",
-        "layout",
-        "links",
-        "mixins",
-        "modules",
-        "multiplicity",
-        "naming",
-        "packages",
-        "roles",
-        "shapes",
-        "shared_slots",
-        "slots",
-        "tags",
-        "toolkit_slots",
-        "workflows",
-        "xsd_types",
-    }
+# PD-6: the pure layers are `services` and `models`; the top-level modules below wait for their split.
+PURE_PACKAGES = frozenset({"services", "models"})
+WAITING_PASSES = frozenset(
+    {"aggregates", "classes", "conventions", "convert", "links", "workflows"}
 )
+# The modules of uml/ that touch the world, or hold no code: every other module is a pass.
+NOT_PASSES = frozenset({"qea", "adapters.write", "adapters.toolkit", "entrypoints.cli"})
+PACKAGES = frozenset({"adapters", "entrypoints", "models", "services"})
 IO_MODULES = frozenset({"sqlite3", "os", "pathlib", "shutil", "tempfile", "io"})
 
 
@@ -81,27 +63,57 @@ def _modules(root: Path) -> list[str]:
     return sorted(path.relative_to(root).as_posix() for path in root.rglob("*.py"))
 
 
+def _dotted(relative_path: str) -> str:
+    """The dotted module of a relative path: a package's ``__init__.py`` is the package."""
+    parts = relative_path.removesuffix(".py").split("/")
+    if parts[-1] == "__init__":
+        parts = parts[:-1]
+    return ".".join(parts)
+
+
+@pytest.mark.parametrize(
+    ("relative_path", "dotted"),
+    [("x.py", "x"), ("sub/x.py", "sub.x"), ("sub/__init__.py", "sub"), ("__init__.py", "")],
+)
+def test_a_relative_path_maps_to_its_dotted_module(relative_path: str, dotted: str) -> None:
+    assert _dotted(relative_path) == dotted, f"{relative_path!r} should map to {dotted!r}"
+
+
 def test_the_collector_sees_a_module_below_a_sub_package(tmp_path: Path) -> None:
     (tmp_path / "pkg" / "sub").mkdir(parents=True)
     (tmp_path / "pkg" / "sub" / "x.py").write_text("", encoding="utf-8")
     assert _modules(tmp_path / "pkg") == ["sub/x.py"], "the collector skips a sub-package"
 
 
-def test_the_pass_modules_are_every_module_of_uml_but_the_ones_that_touch_the_world() -> None:
-    on_disk = {name.removesuffix(".py") for name in _modules(UML_DIR)} - NOT_PASSES
-    assert on_disk == PASS_MODULES, (
-        f"not in PASS_MODULES: {sorted(on_disk - PASS_MODULES)}; "
-        f"in PASS_MODULES but not in uml/: {sorted(PASS_MODULES - on_disk)}"
-    )
+def _is_pure(dotted: str) -> bool:
+    return dotted.split(".")[0] in PURE_PACKAGES or dotted in WAITING_PASSES
 
 
-def test_the_contract_lists_exactly_the_pass_modules() -> None:
+def _on_disk() -> dict[str, str]:
+    """Every module of uml/ with code (no package), dotted name -> relative path."""
+    return {_dotted(name): name for name in _modules(UML_DIR) if not name.endswith("__init__.py")}
+
+
+def test_every_module_of_uml_is_pure_or_one_that_touches_the_world() -> None:
+    on_disk = set(_on_disk())
+    unplaced = {name for name in on_disk if not _is_pure(name)} - NOT_PASSES
+    assert not unplaced, f"neither pure nor listed in NOT_PASSES: {sorted(unplaced)}"
+    missing = (WAITING_PASSES | NOT_PASSES) - on_disk
+    assert not missing, f"listed but not in uml/: {sorted(missing)}"
+
+
+def test_every_sub_package_of_uml_is_one_of_the_four_layers() -> None:
+    packages = {_dotted(name) for name in _modules(UML_DIR) if name.endswith("/__init__.py")}
+    assert packages == PACKAGES, f"sub-packages are {sorted(packages)}"
+
+
+def test_the_contract_lists_exactly_the_pure_code() -> None:
     contract = _contract()
     listed = set(_lines(contract["source_modules"]))
-    expected = {PREFIX + name for name in PASS_MODULES}
+    expected = {PREFIX + name for name in PURE_PACKAGES | WAITING_PASSES}
     assert listed == expected, (
         f"missing from the contract: {sorted(expected - listed)}; "
-        f"not a pass module: {sorted(listed - expected)}"
+        f"not pure code: {sorted(listed - expected)}"
     )
 
 
@@ -109,7 +121,7 @@ def test_the_contract_forbids_the_modules_that_touch_the_world() -> None:
     contract = _contract()
     assert contract["type"] == "forbidden", f"type is {contract['type']!r}, not 'forbidden'"
     forbidden = set(_lines(contract["forbidden_modules"]))
-    assert forbidden == {PREFIX + "qea", PREFIX + "write", PREFIX + "cli"}, (
+    assert forbidden == {PREFIX + "qea", PREFIX + "adapters.write", PREFIX + "entrypoints"}, (
         f"forbidden_modules are {sorted(forbidden)}"
     )
 
@@ -117,7 +129,7 @@ def test_the_contract_forbids_the_modules_that_touch_the_world() -> None:
 def test_no_pass_module_imports_a_file_or_database_module_or_calls_open() -> None:
     offenders = {
         name: found
-        for name in sorted(PASS_MODULES)
-        if (found := _io_offences(UML_DIR / f"{name}.py"))
+        for name, path in sorted(_on_disk().items())
+        if _is_pure(name) and (found := _io_offences(UML_DIR / path))
     }
     assert not offenders, f"pass modules that touch the world: {offenders}"

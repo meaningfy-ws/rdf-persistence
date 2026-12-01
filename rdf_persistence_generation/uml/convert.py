@@ -30,6 +30,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
     UmlSettings,
 )
+from rdf_persistence_generation.uml.adapters.toolkit import Toolkit
 from rdf_persistence_generation.uml.aggregates import (
     check_pointers,
     derive_aggregates,
@@ -43,31 +44,30 @@ from rdf_persistence_generation.uml.classes import (
     collect_elements,
     parents,
 )
-from rdf_persistence_generation.uml.context import (
+from rdf_persistence_generation.uml.conventions import convention_lines, missing_notes
+from rdf_persistence_generation.uml.links import link_usages, tree_parts
+from rdf_persistence_generation.uml.models.definitions import annotation, description_of
+from rdf_persistence_generation.uml.models.ea_terms import DOMAIN, MODULE_KIND
+from rdf_persistence_generation.uml.models.modules import ModulePath
+from rdf_persistence_generation.uml.models.naming import title_for
+from rdf_persistence_generation.uml.models.packages import leaf_of, package_paths
+from rdf_persistence_generation.uml.services.context import (
     Classified,
     Context,
     below_of,
     literals_of,
     path_of,
 )
-from rdf_persistence_generation.uml.conventions import convention_lines, missing_notes
-from rdf_persistence_generation.uml.definitions import annotation, description_of
-from rdf_persistence_generation.uml.ea_terms import DOMAIN, MODULE_KIND
-from rdf_persistence_generation.uml.layout import Layout, lay_out
-from rdf_persistence_generation.uml.links import link_usages, tree_parts
-from rdf_persistence_generation.uml.mixins import check_default_mixins
-from rdf_persistence_generation.uml.modules import ModulePath
-from rdf_persistence_generation.uml.naming import title_for
-from rdf_persistence_generation.uml.packages import leaf_of, package_paths
-from rdf_persistence_generation.uml.roles import role_entries, roles_file_text
-from rdf_persistence_generation.uml.shapes import Usage
-from rdf_persistence_generation.uml.shared_slots import (
+from rdf_persistence_generation.uml.services.layout import Layout, lay_out
+from rdf_persistence_generation.uml.services.mixins import check_default_mixins
+from rdf_persistence_generation.uml.services.roles import role_entries, roles_file_text
+from rdf_persistence_generation.uml.services.shapes import Usage
+from rdf_persistence_generation.uml.services.shared_slots import (
     SharedSlots,
 )
-from rdf_persistence_generation.uml.slots import attribute_usages
-from rdf_persistence_generation.uml.tags import package_kind
-from rdf_persistence_generation.uml.toolkit import Toolkit
-from rdf_persistence_generation.uml.toolkit_slots import (
+from rdf_persistence_generation.uml.services.slots import attribute_usages
+from rdf_persistence_generation.uml.services.tags import package_kind
+from rdf_persistence_generation.uml.services.toolkit_slots import (
     name_slots,
     split_toolkit,
     use_toolkit_slots,

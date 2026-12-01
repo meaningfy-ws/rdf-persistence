@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from rdf_persistence_generation.generated.rp_generation import UmlModel
-from rdf_persistence_generation.uml.dump import yaml_text
+from rdf_persistence_generation.uml.models.dump import yaml_text
 from rdf_persistence_generation.uml.qea import read_qea
 from tests.generator.uml_qea import QeaBuilder
 

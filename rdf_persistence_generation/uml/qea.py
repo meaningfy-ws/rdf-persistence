@@ -40,7 +40,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlTaggedValue,
 )
 from rdf_persistence_generation.problems import format_problem
-from rdf_persistence_generation.uml.ea_terms import (
+from rdf_persistence_generation.uml.models.ea_terms import (
     ASSOCIATION_CLASS,
     CLASS_TYPE,
     COMPOSITE_MARK,
@@ -49,7 +49,7 @@ from rdf_persistence_generation.uml.ea_terms import (
     SHARED_MARK,
     STATECHART_TYPE,
 )
-from rdf_persistence_generation.uml.packages import (
+from rdf_persistence_generation.uml.models.packages import (
     PATH_SEPARATOR,
     chain,
     is_converted,

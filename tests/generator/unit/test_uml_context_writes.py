@@ -15,7 +15,7 @@ import pytest
 import rdf_persistence_generation.uml as uml_package
 
 UML_DIR = Path(uml_package.__file__).parent
-EXEMPT = {"convert.py", "context.py"}
+EXEMPT = {"convert.py", "services/context.py"}
 CONTEXT_NAME = "ctx"
 ALLOWED_ATTR = "findings"
 MUTATORS = {"setdefault", "add", "append", "update", "pop", "extend", "clear"}

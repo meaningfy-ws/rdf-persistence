@@ -5,7 +5,7 @@ from pathlib import Path
 from linkml_runtime.linkml_model.meta import SchemaDefinition
 
 from rdf_persistence_generation.generated.rp_generation import ReportKind, ReportLine, UmlPrefix
-from rdf_persistence_generation.uml.write import write
+from rdf_persistence_generation.uml.adapters.write import write
 from tests.generator.uml_model import (
     BOOK,
     PREFIXES,

@@ -2,7 +2,7 @@
 
 import pytest
 
-from rdf_persistence_generation.uml.packages import (
+from rdf_persistence_generation.uml.models.packages import (
     chain,
     is_converted,
     is_excluded,

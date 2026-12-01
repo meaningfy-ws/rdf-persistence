@@ -18,7 +18,7 @@ from rdf_persistence_generation.checks.hard import (
     pattern_of,
 )
 from rdf_persistence_generation.generated.rp_generation import ReportKind, UmlElement, UmlRule
-from rdf_persistence_generation.uml.context import Context
+from rdf_persistence_generation.uml.services.context import Context
 
 RP_MIXINS: Final = "rp_mixins"  # a tag of the mixin rules (R-25..R-28), not read here
 UNIQUE_KEY: Final = "unique_key"

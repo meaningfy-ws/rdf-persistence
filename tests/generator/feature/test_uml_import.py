@@ -22,7 +22,7 @@ from rdf_persistence.collaboration.services.workflows import load_workflow
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.pipeline import generate
 from rdf_persistence_generation.steps import BOUNDARY_STEP, LINT_STEP
-from rdf_persistence_generation.uml.cli import main
+from rdf_persistence_generation.uml.entrypoints.cli import main
 from tests.generator import uml_library
 from tests.generator.uml_library_stage2 import write_prefixes
 from tests.generator.uml_qea import QeaBuilder

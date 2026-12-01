@@ -31,17 +31,17 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
     UmlTaggedValue,
 )
-from rdf_persistence_generation.uml.connectors import wrong_direction
-from rdf_persistence_generation.uml.definitions import has_note
-from rdf_persistence_generation.uml.ea_terms import (
+from rdf_persistence_generation.uml.models.connectors import wrong_direction
+from rdf_persistence_generation.uml.models.definitions import has_note
+from rdf_persistence_generation.uml.models.ea_terms import (
     ARROW,
     BIDIRECTIONAL,
     DOMAIN,
     MODULE_KIND,
     NO_RULE_TAIL,
 )
-from rdf_persistence_generation.uml.naming import local_of
-from rdf_persistence_generation.uml.shapes import Usage, is_owned
+from rdf_persistence_generation.uml.models.naming import local_of
+from rdf_persistence_generation.uml.services.shapes import Usage, is_owned
 
 
 def package_kinds(packages: list[UmlPackage], tags: list[UmlTaggedValue]) -> dict[int, str]:
