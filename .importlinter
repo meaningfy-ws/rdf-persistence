@@ -162,18 +162,18 @@ source_modules =
 forbidden_modules =
     rdf_persistence_generation
 
-; The converter's four layers (uml-converter-followups PD-6, DEC-8, D-13): entrypoints and adapters may
-; import services and models, services may import models only. A service holds its ports (the toolkit's
-; lookups); an adapter implements one.
+; The converter's four layers (uml-layers-direction, the owner's rule): only services import adapters;
+; an adapter never imports a service or an entrypoint. Entrypoints may import services, adapters and
+; models; services adapters and models; adapters models only.
 [importlinter:contract:uml-layers]
-name = the converter layers: entrypoints > adapters > services > models (PD-6, D-13)
+name = the converter layers: entrypoints > services > adapters > models (uml-layers-direction)
 type = layers
 containers =
     rdf_persistence_generation.uml
 layers =
     entrypoints
-    adapters
     services
+    adapters
     models
 
 ; The converter passes are pure (uml-converter-followups PD-6, DEC-8): only qea reads the file,
