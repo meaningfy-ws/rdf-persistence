@@ -212,6 +212,15 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   purity tests; S2-R4 201 map rows name pre-move paths in the "covered code" note; S2-S1 the
   layer test compares whole sub-package paths (stage 3 adjusts it); S2-S2 services use the
   concrete `Toolkit`; S2-S3 no test pins the `layers` list; S2-S4 the purity test's docstring ids.
+- <a id="d-7"></a>**D-7 The reader's unplaced pieces (lead).** PD-7 did not place `objects` and
+  `boundaries`: `objects` joins `class_rows`, `boundaries` joins `diagram_rows`, the readers that
+  use them. Helpers split for Xenon's module rank stay private beside their caller (restructure
+  D-5); `_resolve_package` lost a clause that could never match (reviewed: equivalent).
+- **Stage 3 review (L2+L3, 6 findings, none Critical).** Under the floor: S3-W1 no contract holds
+  PD-7's edges inside `adapters/qea`; S3-S1 about 95 map rows name `uml/qea.py` as covered code
+  (with S2-R4); S3-S2 the layer test lists every sub-package by hand; S3-S3 `reading.py` imports
+  its siblings through the package; S3-S4 `objects` and `boundaries` (recorded as D-7); S3-S5 two
+  stale `.importlinter` comments.
 
 ## Open Questions
 
