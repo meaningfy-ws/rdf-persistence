@@ -15,6 +15,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
+from rdf_persistence import open_session
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
@@ -26,6 +27,7 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
     SlotEquality,
 )
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
+from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy import TOY_SCHEMA, graph_of, poetry
@@ -205,31 +207,30 @@ async def test_a_bad_rule_collection_stored_past_the_guard_is_an_internal_error(
     kit = held.scene.service.kit
     bad = MembershipRule(rule_equalities=[SlotEquality(equals_slot="colour", equals_value="red")])
     iri = str(kit.iris.mint_aggregate(held.scene.tenant_iri, "shelf", "shelves"))
-    async with kit.session(held.scene.tenant_iri, "ada") as session:
-        session._write_guards = None  # X3: past the collection guard, as a schema change leaves it
+    async with open_session(
+        held.scene.service.store,
+        database=await kit.bucket_of(held.scene.tenant_iri),
+        tenant_iri=held.scene.tenant_iri,
+        principal=Principal(id="ada"),
+        iris=kit.iris,
+        guards=None,
+    ) as session:  # no write guard: past the collection guard, as a schema change leaves it
         await cascade_put(session, a_shelf(iri, membership_rule=bad))
     assert_problem(await held.read(), 500, "internal-error")
 
 
 async def test_the_queries_of_a_request_grow_by_one_for_each_ruled_collection_of_the_class(
-    held: Holdings, monkeypatch: pytest.MonkeyPatch
+    held: Holdings,
 ) -> None:  # T4: k ASKs for k ruled collections of Book, none for ruled collections of Shelf
     store = held.scene.service.store
-    sent: list[str] = []
-    original = store.query
-
-    async def counting(dataset: str, sparql: str):
-        sent.append(sparql)
-        return await original(dataset, sparql)
-
-    monkeypatch.setattr(store, "query", counting)
 
     async def queries() -> int:
-        sent.clear()
+        sent_before = len(store.sent("query"))
         await held.page()
-        return len(sent)
+        return len(store.sent("query")) - sent_before
 
     before = await queries()
+    assert before > 0, "the counter sees the page's own queries"
     await held.shelve("s4", rule=poetry())
     after_a_book_rule = await queries()
     await held.shelve("s5", rule=poetry("label", "Shelf"), of="Shelf")
