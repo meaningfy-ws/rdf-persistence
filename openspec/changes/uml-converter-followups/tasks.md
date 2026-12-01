@@ -68,7 +68,7 @@ check-generated`, `detect_changes`, one review pass and a PR into `develop`.
 
 ## 4. Stage 4: the aggregate pass
 
-- [ ] 4.1 `services/aggregates/` ([PD-7](design.md#pd-7) row `aggregates`). First: `aggregates`
+- [x] 4.1 `services/aggregates/` ([PD-7](design.md#pd-7) row `aggregates`). First: `aggregates`
   out of `OVERSIZED` (red). Files: `uml/services/aggregates/*.py`, `aggregates.py` (removed),
   `convert.py`, the tests that import it (`test_uml_aggregates*.py`, `test_uml_pass_signatures.py`),
   `.importlinter`, the purity test. Acceptance: S1, S5, `test_uml_aggregates*.py` green.
@@ -124,7 +124,7 @@ and commit the result; `make check-generated` proves it. Never resolve a hash by
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 3.1 · [ ] 4.1 · [ ] 5.1 · [ ] 5.2 ·
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 3.1 · [x] 4.1 · [ ] 5.1 · [ ] 5.2 ·
   [ ] 6.1 · [ ] 6.2 · [ ] 6.3 · [ ] 6.4 · [ ] 7.1 · [ ] 7.2
 
 ## Verification
