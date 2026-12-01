@@ -46,6 +46,21 @@ class ReferrerRow(ConfiguredBaseModel):
     predicate: str = _Field(default=..., title="Predicate", description="The IRI of the predicate that links to the resource.")
 
 
+class TermDefinition(ConfiguredBaseModel):
+    "What a JSON-LD context makes of one term, as pyld processes it."
+    term: str = _Field(default=..., title="Term", description="A term of a JSON-LD context, as the context spells it.")
+    iri: _Optional[str] = _Field(default=None, title="IRI", description="The IRI the term maps to; absent for a term the context maps to null.")
+    usable_as_prefix: bool = _Field(default=..., title="Usable as prefix", description="Whether the term may start a compact IRI (`term:suffix`), as pyld marks it.")
+
+
+class TermMap(ConfiguredBaseModel):
+    "What a JSON-LD context maps, read once from pyld, so a request expands an IRI without calling it."
+    term_definitions: dict[str, TermDefinition] = _Field(default=..., title="Term definitions", description="The terms of the context, each keyed by its term.")
+    vocab: _Optional[str] = _Field(default=None, title="Vocab", description="The context\u0027s `@vocab`, which expands a key no term maps; absent when it has none.")
+
+
 # Model rebuild
 # see https://pydantic-docs.helpmanual.io/usage/models/#rebuilding-a-model
 ReferrerRow.model_rebuild()
+TermDefinition.model_rebuild()
+TermMap.model_rebuild()

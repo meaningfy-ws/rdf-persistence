@@ -550,7 +550,7 @@ class Documents:
 
     def _unknown(self, key: str, class_name: str) -> InvalidBody:
         """The refusal of a key the class has no slot for; it names the internal slot the key stands for."""
-        predicate = self._terms.expand_key(key)
+        predicate = jsonld.expand_key(self._terms, key)
         if (
             predicate is not None
             and not predicate.startswith("@")
@@ -800,7 +800,7 @@ class Documents:
         unchanged; the caller's checks then decide. It reads the term map built at construction:
         no pyld call, so nothing waits on the lock.
         """
-        return self._terms.expand_id(text)
+        return jsonld.expand_id(self._terms, text)
 
 
 def _serialised(rdf: Graph, media_type: str) -> str:

@@ -3,7 +3,8 @@ name: rp_persistence_rows
 title: RDF persistence persistence rows module
 description: >-
   The rows the session reads from the store and hands over its port, in the `persistence` theme: the
-  link of a referrer to a resource, as a reverse-reference read and the removal guard find it. Nothing
+  link of a referrer to a resource, as a reverse-reference read and the removal guard find it. It also
+  holds the term map of a JSON-LD context, read once so a request expands an IRI without pyld. Nothing
   here is served by the HTTP service, so the toolkit's OpenAPI document and TypeScript types do not
   carry them; that is why they are a schema of their own and not part of `rp_persistence_services`
   (#227; thematic-structure PD-2).
@@ -40,6 +41,32 @@ slots:
     description: The IRI of the predicate that links to the resource.
     range: string
     required: true
+  term:
+    title: Term
+    description: A term of a JSON-LD context, as the context spells it.
+    range: string
+    identifier: true
+  iri:
+    title: IRI
+    description: The IRI the term maps to; absent for a term the context maps to null.
+    range: string
+  usable_as_prefix:
+    title: Usable as prefix
+    description: Whether the term may start a compact IRI (`term:suffix`), as pyld marks it.
+    range: boolean
+    required: true
+  term_definitions:
+    title: Term definitions
+    description: The terms of the context, each keyed by its term.
+    range: TermDefinition
+    multivalued: true
+    required: true
+    inlined: true
+    inlined_as_list: false
+  vocab:
+    title: Vocab
+    description: The context's `@vocab`, which expands a key no term maps; absent when it has none.
+    range: string
 
 classes:
   ReferrerRow:
@@ -52,3 +79,17 @@ classes:
       - referrer_class
       - subject_class
       - predicate
+  TermDefinition:
+    title: Term definition
+    description: What a JSON-LD context makes of one term, as pyld processes it.
+    slots:
+      - term
+      - iri
+      - usable_as_prefix
+  TermMap:
+    title: Term map
+    description: >-
+      What a JSON-LD context maps, read once from pyld, so a request expands an IRI without calling it.
+    slots:
+      - term_definitions
+      - vocab

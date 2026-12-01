@@ -6,6 +6,9 @@
       "schema": "http://schema.org/",
       "shex": "http://www.w3.org/ns/shex#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
+      "iri": {
+         "@id": "iri"
+      },
       "predicate": {
          "@id": "predicate"
       },
@@ -18,10 +21,28 @@
       "subject_class": {
          "@id": "subject_class"
       },
+      "term": "@id",
+      "term_definitions": {
+         "@type": "@id",
+         "@container": "@index",
+         "@id": "term_definitions"
+      },
+      "usable_as_prefix": {
+         "@id": "usable_as_prefix"
+      },
+      "vocab": {
+         "@id": "vocab"
+      },
       "@version": 1.1,
       "type": "@type",
       "ReferrerRow": {
          "@id": "ReferrerRow"
+      },
+      "TermDefinition": {
+         "@id": "TermDefinition"
+      },
+      "TermMap": {
+         "@id": "TermMap"
       }
    }
 }

@@ -9,7 +9,6 @@ relative IRI with no base, an IRI that is not valid, a document that is no objec
 
 import re
 import threading
-from dataclasses import dataclass
 from typing import Any
 
 from pyld import jsonld
@@ -18,6 +17,10 @@ from rdflib import RDF, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.core.domain.sparql import FORBIDDEN_IRI_CHARS
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import (
+    TermDefinition,
+    TermMap,
+)
 
 N_QUADS = "application/n-quads"  # the format PyLD writes and rdflib registers under this media type
 # A reserved TLD: nothing resolves it. PyLD drops a triple whose IRI stays relative, so every
@@ -118,42 +121,45 @@ def frame(document: Any, frame: Any, options: dict) -> Any:
         return jsonld.frame(document, frame, options)
 
 
-@dataclass(frozen=True)
-class TermMap:
-    """What a JSON-LD context maps, read once from pyld, so a request expands an IRI without calling it.
+def _prefix_iri(terms: TermMap, prefix: str) -> str | None:
+    """The IRI of ``prefix`` when the context marks that term usable as a prefix."""
+    definition = terms.term_definitions.get(prefix)
+    return definition.iri if definition is not None and definition.usable_as_prefix else None
 
-    ``terms`` maps a term to its IRI (``None`` for a term mapped to null), ``prefixes`` each term pyld
-    marks usable as a prefix to its IRI, ``vocab`` is the context's ``@vocab``. ``expand_id`` and
-    ``expand_key`` restate pyld 3.3.0's ``_expand_iri`` for an ``@id`` value and a property key.
+
+def expand_id(terms: TermMap, text: str) -> str:
+    """``text`` as an ``@id`` value expands with no base: a known ``prefix:suffix`` expands, all else stays.
+
+    Restates pyld 3.3.0's ``_expand_iri`` for an ``@id`` value.
     """
+    if text.find(_COLON) > 0:
+        prefix, suffix = text.split(_COLON, 1)
+        if prefix != _BLANK and not suffix.startswith(_AUTHORITY):
+            iri = _prefix_iri(terms, prefix)
+            if iri is not None:
+                return iri + suffix
+    return text
 
-    terms: dict[str, str | None]
-    prefixes: dict[str, str]
-    vocab: str | None
 
-    def expand_id(self, text: str) -> str:
-        """``text`` as an ``@id`` value expands with no base: a known ``prefix:suffix`` expands, all else stays."""
-        if text.find(_COLON) > 0:
-            prefix, suffix = text.split(_COLON, 1)
-            if prefix != _BLANK and not suffix.startswith(_AUTHORITY) and prefix in self.prefixes:
-                return self.prefixes[prefix] + suffix
-        return text
+def expand_key(terms: TermMap, key: str) -> str | None:
+    """The predicate (or keyword) a property ``key`` expands to; ``None`` when it is no predicate.
 
-    def expand_key(self, key: str) -> str | None:
-        """The predicate (or keyword) a property ``key`` expands to; ``None`` when it is no predicate."""
-        if _KEYWORD.fullmatch(key):
-            return key if key in _KEYWORDS else None
-        if key in self.terms:
-            return self.terms[key]
-        if key.find(_COLON) > 0:
-            prefix, suffix = key.split(_COLON, 1)
-            if prefix == _BLANK or suffix.startswith(_AUTHORITY):
-                return key
-            if prefix in self.prefixes:
-                return self.prefixes[prefix] + suffix
-            if _ABSOLUTE.fullmatch(key):
-                return key
-        return self.vocab + key if self.vocab else None
+    Restates pyld 3.3.0's ``_expand_iri`` for a property key.
+    """
+    if _KEYWORD.fullmatch(key):
+        return key if key in _KEYWORDS else None
+    if key in terms.term_definitions:
+        return terms.term_definitions[key].iri
+    if key.find(_COLON) > 0:
+        prefix, suffix = key.split(_COLON, 1)
+        if prefix == _BLANK or suffix.startswith(_AUTHORITY):
+            return key
+        iri = _prefix_iri(terms, prefix)
+        if iri is not None:
+            return iri + suffix
+        if _ABSOLUTE.fullmatch(key):
+            return key
+    return terms.vocab + key if terms.vocab else None
 
 
 def term_map(context: Any) -> TermMap:
@@ -161,15 +167,14 @@ def term_map(context: Any) -> TermMap:
     with _PYLD:
         processor = JsonLdProcessor()
         active = processor.process_context(processor._get_initial_context(LOADER), context, LOADER)
-    mappings = active["mappings"]
     return TermMap(
-        terms={
-            term: None if mapping is None else mapping["@id"] for term, mapping in mappings.items()
-        },
-        prefixes={
-            term: mapping["@id"]
-            for term, mapping in mappings.items()
-            if mapping and mapping["_prefix"]
+        term_definitions={
+            term: TermDefinition(
+                term=term,
+                iri=None if mapping is None else mapping["@id"],
+                usable_as_prefix=bool(mapping and mapping["_prefix"]),
+            )
+            for term, mapping in active["mappings"].items()
         },
         vocab=active.get("@vocab"),
     )

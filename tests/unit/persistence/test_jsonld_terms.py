@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from rdf_persistence.persistence.services import jsonld as one_path
-from rdf_persistence.persistence.services.jsonld import LOADER, TermMap, term_map
+from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import TermMap
+from rdf_persistence.persistence.services.jsonld import LOADER, expand_id, expand_key, term_map
 
 PROBE = "urn:rdf-persistence:probe"  # a property no context maps: it keeps the probe node from being dropped
 NO_BASE = {**LOADER, "base": None}
@@ -23,9 +24,9 @@ def _cases() -> list:
     for path in CONTEXTS:
         context = json.loads(path.read_text(encoding="utf-8"))["@context"]
         terms = term_map(context)
-        prefixes = list(terms.prefixes)
+        prefixes = [name for name, d in terms.term_definitions.items() if d.usable_as_prefix]
         values = [
-            *terms.terms,
+            *terms.term_definitions,
             *(f"{prefix}:x" for prefix in prefixes),
             *(f"{prefix}://x" for prefix in prefixes[:2]),
             "zz:x",
@@ -41,24 +42,23 @@ def _cases() -> list:
 def test_the_term_map_answers_as_pyld_does(
     context: dict, terms: TermMap, values: list[str]
 ) -> None:
-    assert terms.prefixes, (
+    assert any(d.usable_as_prefix for d in terms.term_definitions.values()), (
         "the domain context declares prefixes: the table checks nothing without them"
     )
     for value in values:
         expanded = one_path.expand({"@context": context, "@id": value, PROBE: "x"}, NO_BASE)
         pyld_id = expanded[0].get("@id") if expanded else None
         want_id = pyld_id if isinstance(pyld_id, str) else value
-        assert terms.expand_id(value) == want_id, f"expand_id({value!r}) differs from pyld's"
-        mapped = terms.terms.get(value) or ""
+        assert expand_id(terms, value) == want_id, f"expand_id({value!r}) differs from pyld's"
+        definition = terms.term_definitions.get(value)
+        mapped = (definition.iri if definition else None) or ""
         # pyld raises on a term mapped to a keyword: D-8's rule, directly
         if mapped.startswith("@"):
-            assert terms.expand_key(value) == terms.terms[value], (
-                f"expand_key({value!r}) is its keyword"
-            )
+            assert expand_key(terms, value) == mapped, f"expand_key({value!r}) is its keyword"
             continue
         node = one_path.expand({"@context": context, value: 0}, LOADER)
         keys = [key for member in node for key in member]
-        assert terms.expand_key(value) == (keys[0] if keys else None), (
+        assert expand_key(terms, value) == (keys[0] if keys else None), (
             f"expand_key({value!r}) differs from pyld's"
         )
 
@@ -86,7 +86,7 @@ def terms() -> TermMap:
 def test_the_keyword_and_edge_keys_follow_the_rule(
     terms: TermMap, key: str, want: str | None
 ) -> None:
-    assert terms.expand_key(key) == want, f"expand_key({key!r})"
+    assert expand_key(terms, key) == want, f"expand_key({key!r})"
 
 
 @pytest.mark.parametrize(
@@ -102,8 +102,8 @@ def test_the_keyword_and_edge_keys_follow_the_rule(
     ],
 )
 def test_expand_id_leaves_what_no_prefix_expands(terms: TermMap, text: str, want: str) -> None:
-    assert terms.expand_id(text) == want, f"expand_id({text!r})"
+    assert expand_id(terms, text) == want, f"expand_id({text!r})"
 
 
 def test_a_vocab_expands_a_bare_key() -> None:
-    assert term_map({"@vocab": "http://v.org/"}).expand_key("plain") == "http://v.org/plain"
+    assert expand_key(term_map({"@vocab": "http://v.org/"}), "plain") == "http://v.org/plain"
