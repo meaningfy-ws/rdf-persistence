@@ -6705,6 +6705,7 @@ tests/unit/collaboration/test_prefix_rules.py::test_namespace_is_absolute_and_en
 tests/unit/core/test_prefix_errors.py::test_an_invalid_declaration_is_an_invalid_body_that_names_its_field,requirement,rp-prefix-registry,A declaration is checked on write,,high,name;covered code
 tests/unit/core/test_prefix_errors.py::test_a_taken_prefix_is_a_key_conflict_on_prefix_name_that_names_the_prefix,requirement,rp-prefix-registry,A declaration is checked on write,,high,name;covered code
 tests/unit/collaboration/test_prefixes.py::test_aliases_of_one_namespace_and_a_tenant_apart,scenario,rp-prefix-registry,A tenant holds prefix declarations,aliases are both kept,high,name;spec id
+tests/unit/collaboration/test_prefixes.py::test_prefixes_are_compared_as_sent_case_included,requirement,rp-prefix-registry,A declaration is checked on write,,high,name;spec requirement text (case included)
 tests/unit/collaboration/test_prefixes.py::test_rename_and_remove_follow_the_versions,requirement,rp-prefix-registry,A tenant holds prefix declarations,,high,name;covered code
 tests/unit/collaboration/test_prefixes.py::test_a_declaration_that_breaks_its_form_is_refused,scenario,rp-prefix-registry,A declaration is checked on write,a prefix of the wrong form,high,name;spec id
 tests/unit/collaboration/test_prefixes.py::test_a_prefix_held_is_taken_on_create,scenario,rp-prefix-registry,A declaration is checked on write,a prefix the tenant already holds,high,name;spec id

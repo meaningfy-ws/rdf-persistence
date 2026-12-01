@@ -8,6 +8,7 @@ tenant (the scene's ``ada``), ``rob`` its reader (the scene's ``rita``). Every r
 
 import asyncio
 from collections.abc import Awaitable, Iterator
+from contextlib import AbstractAsyncContextManager
 from typing import Any
 
 import pytest
@@ -15,14 +16,19 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from rdf_persistence import InvalidPrefixDeclaration, PrefixTaken
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.collaboration.services.prefixes import PrefixDeclarations
+from rdf_persistence.access.services.generated.rp_access_services import (
+    CallerAccess,
+    TenantState,
+)
+from rdf_persistence.collaboration.services.prefixes import PrefixDeclarations, PrefixRegistry
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
+from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import aggregate_keys
 from rdf_persistence.testkit import declare_prefixes, fake_session
 from tests.scene import Scene
-from tests.toy import TOY_SCHEMA, toy_mapper
+from tests.toy import TOY_SCHEMA, caller, direct, toy_mapper, toy_rules
 from tests.toy_service import ADA, RITA, TENANT_BODY, ToyService, principal_of
 
 scenarios("prefix_registry.feature")
@@ -47,11 +53,15 @@ class World:
         self.scene = scene
         self.refusal: Exception | None = None
         self.mapping: dict[str, str] = {}
+        self.memory: AbstractAsyncContextManager[Session] | None = None
+        self.memory_session: Session | None = None
 
     def run(self, coroutine: Awaitable[Any]) -> Any:
         return self.loop.run_until_complete(coroutine)
 
     def close(self) -> None:
+        if self.memory is not None:
+            self.run(self.memory.__aexit__(None, None, None))
         self.run(self.http.aclose())
         self.run(self.lifespan.__aexit__(None, None, None))
         self.loop.close()
@@ -134,7 +144,9 @@ def _tenant_declares(world: World, tenant: str, prefix: str, namespace: str) -> 
 @given("a tenant on the in-memory store")
 def _in_memory_tenant(world: World) -> None:
     """The tenant of a test is a session over the fake store; the test brings its own."""
-    world.tenants["memory"] = "in-memory"
+    view = load_schema(TOY_SCHEMA)
+    world.memory = fake_session(keys=aggregate_keys(view), listings=Listings(view))
+    world.memory_session = world.run(world.memory.__aenter__())
 
 
 # -- when
@@ -160,15 +172,16 @@ def _job_reads(world: World, who: str, tenant: str) -> None:
 
 @when(parsers.re(r'a test declares "epo" and "dct" for that tenant'))
 def _test_declares(world: World) -> None:
-    async def declare() -> dict[str, str]:
-        view = load_schema(TOY_SCHEMA)
-        mapper = toy_mapper()
-        async with fake_session(keys=aggregate_keys(view), listings=Listings(view)) as session:
-            await declare_prefixes(session, NAMESPACES, view=view, iris=DEFAULT_IRIS, mapper=mapper)
-            registry = PrefixDeclarations(session, view=view, iris=DEFAULT_IRIS, mapper=mapper)
-            return await registry.mapping()
-
-    world.mapping = world.run(declare())
+    assert world.memory_session is not None, "the tenant is open"
+    world.run(
+        declare_prefixes(
+            world.memory_session,
+            NAMESPACES,
+            view=load_schema(TOY_SCHEMA),
+            iris=DEFAULT_IRIS,
+            mapper=toy_mapper(),
+        )
+    )
 
 
 # -- then
@@ -235,6 +248,18 @@ def _job_mapping(world: World, prefix: str, namespace: str) -> None:
     )
 )
 def _holds(world: World, first: str, second: str) -> None:
-    assert world.mapping == {first: NAMESPACES[first], second: NAMESPACES[second]}, (
-        "the test's prefixes are the tenant's mapping"
+    session = world.memory_session
+    assert session is not None, "the tenant is open"
+    core = PrefixDeclarations(
+        session, view=load_schema(TOY_SCHEMA), iris=DEFAULT_IRIS, mapper=toy_mapper()
     )
+    access = CallerAccess(
+        tenant=session.tenant,
+        state=TenantState.ACTIVE,
+        grants=[direct(Action.READ, target=session.tenant)],
+    )
+    registry = PrefixRegistry(core, rules=toy_rules(), caller=caller(), access=access)
+    assert world.run(registry.mapping()) == {
+        first: NAMESPACES[first],
+        second: NAMESPACES[second],
+    }, "the test's prefixes are the tenant's mapping"

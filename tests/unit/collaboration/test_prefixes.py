@@ -60,7 +60,6 @@ async def test_aliases_of_one_namespace_and_a_tenant_apart() -> None:
             other = await t2.mapping()
         listed = await t1.entries()
         assert first.version, "an entry carries its version"
-        assert first.id.endswith("/" + first.prefix_id), "and its id in the path"
         assert [e.prefix_name for e in listed.entries] == ["epo", "epo-not"], "sorted by prefix"
         assert await t1.mapping() == {"epo": EPO, "epo-not": EPO}, "both aliases, one namespace"
         assert other == {}, "another tenant declares nothing"
@@ -82,6 +81,15 @@ async def test_rename_and_remove_follow_the_versions(registry: PrefixDeclaration
         "the entry is the new one"
     )
     assert await registry.mapping() == {"epo": EPO}, "the removed one is gone"
+
+
+async def test_prefixes_are_compared_as_sent_case_included(registry: PrefixDeclarations) -> None:
+    """Prefixes are compared as sent: ``epo`` and ``EPO`` are two declarations."""
+    await registry.declare("epo", EPO)
+    await registry.declare("EPO", M8G)
+    listed = (await registry.entries()).entries
+    assert [e.prefix_name for e in listed] == ["EPO", "epo"], "both are kept, as sent"
+    assert await registry.mapping() == {"epo": EPO, "EPO": M8G}, "each keeps its own namespace"
 
 
 @pytest.mark.parametrize(

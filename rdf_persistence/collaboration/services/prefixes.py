@@ -94,7 +94,7 @@ class PrefixDeclarations:
                     f"the prefix '{model.prefix_name}' is stored twice: {held[model.prefix_name]} and {iri}"
                 )
             held[model.prefix_name] = iri
-            entries.append(_entry(model, versions[iri]))
+            entries.append(self._entry(model, versions[iri]))
         return PrefixList(entries=sorted(entries, key=lambda e: e.prefix_name))
 
     async def mapping(self) -> dict[str, str]:
@@ -114,7 +114,7 @@ class PrefixDeclarations:
             version = await self._session.add_graph(minted, self._mapper.to_triples(model))
         except KeyConflict as conflict:
             raise _taken(conflict, prefix_name) from conflict
-        return _entry(model, version)
+        return self._entry(model, version)
 
     async def replace(
         self, object_id: str, prefix_name: str, namespace_iri: str, if_version: str
@@ -135,7 +135,7 @@ class PrefixDeclarations:
             )
         except KeyConflict as conflict:
             raise _taken(conflict, prefix_name) from conflict
-        return _entry(model, version)
+        return self._entry(model, version)
 
     async def remove(self, object_id: str, if_version: str) -> None:
         """Remove a declaration if it still has ``if_version``.
@@ -157,6 +157,19 @@ class PrefixDeclarations:
         if not heads or str(self._type) not in heads[0].head_types:
             raise NotFound(f"no prefix declaration {object_id!r}")
         return iri
+
+    def _entry(self, model: PrefixDeclaration, version: str) -> PrefixEntry:
+        """The entry of a declaration; its ``prefix_id`` is the id the IRI policy puts in the path."""
+        prefix_id = self._iris.aggregate_id_of(model.id)
+        if prefix_id is None:
+            raise StoredDataInvalid(f"the prefix declaration {model.id} has no aggregate id")
+        return PrefixEntry(
+            id=model.id,
+            prefix_id=prefix_id,
+            prefix_name=model.prefix_name,
+            namespace_iri=model.namespace_iri,
+            version=version,
+        )
 
 
 class PrefixRegistry:
@@ -228,13 +241,3 @@ def _taken(conflict: KeyConflict, prefix_name: str) -> KeyConflict:
     if PREFIX_KEY in conflict.keys:
         return PrefixTaken(prefix_name, iris=conflict.iris, keys=conflict.keys)
     return conflict
-
-
-def _entry(model: PrefixDeclaration, version: str) -> PrefixEntry:
-    return PrefixEntry(
-        id=model.id,
-        prefix_id=model.id.rsplit("/", 1)[-1],
-        prefix_name=model.prefix_name,
-        namespace_iri=model.namespace_iri,
-        version=version,
-    )
