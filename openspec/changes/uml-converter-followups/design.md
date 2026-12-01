@@ -36,7 +36,7 @@ only. 35 test files import `uml`; none imports a private name.
   | I-12 | `_ancestors`, `_descendants`, `_applicable` hold `tuple[...]`; the accessors return them, default `()` |
   | I-13 | `Built.notes` (`_module_notes(ctx)`, built in `convert`); `_write_module` reads it, five parameters, no `noqa` |
   | I-14 | `_check_slots(ctx, model, elements, aggregates, usages)` holds `convert.py:388-394`, returns `(usages, toolkit_usages)` |
-  | I-21 | each cited id names its change, checked against the archived designs: "PD-19 of `session-and-converter-structure`" |
+  | I-21 | each cited id names its change, checked against the archived designs: "PD-19 of `aggregate-composition`" |
 - <a id="pd-3"></a>**PD-3 `ctx.classified` (DEC-3).** `Context.__init__` sets
   `self.classified = Classified()` and drops the seven attributes; `_store_classified` becomes
   `ctx.classified = found`; each read `ctx.<attr>` becomes `ctx.classified.<attr>` (56 lines, 8
@@ -187,6 +187,14 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   importers, all in `uml/` and its tests): the owner approved task 1.4. For stages 2 to 6 a HIGH or
   CRITICAL rating is pre-approved when every importer is inside `uml/` or the tests; an importer
   outside them goes to the owner. Each PR body records its ratings.
+- **Stage 1 review (L2+L3, 7 findings).** Accepted: S1-R1 (Critical, the generator lane's result
+  missing from the gate report): answered by the lead's `make test-generator` run, recorded in the
+  PR body, no code change. The PD-2 I-21 example below (row I-21) corrected by the lead: the PD-19
+  `convert` cites is `aggregate-composition`'s. Under the floor: S1-R3 the S5 rule test has no
+  sub-package or allow-list case (the guard uses `rglob` and is exercised on the real tree from
+  stage 2); S1-R4 the S7 `ctx.classified` case was green before PD-3 (kept as a pin); S1-R5 S3
+  matches only plain `Context` annotations; S1-R6 `classes.py` "PD-9, PD-30 of `uml-to-linkml`"
+  wording; S1-R7 a frozen count in `test_uml_context_writes.py`'s docstring.
 
 ## Open Questions
 
