@@ -19,8 +19,11 @@ def split_toolkit(ctx: Context, usages: list[Usage]) -> tuple[list[Usage], list[
 
     ``id`` is not found by IRI (it is the identifier), so ``dct:identifier`` stays a new slot (R-22).
     """
-    known = [each for each in usages if ctx.toolkit.slot_by_uri(each.iri) is not None]
-    return known, [each for each in usages if each not in known]
+    known: list[Usage] = []
+    others: list[Usage] = []
+    for each in usages:
+        (known if ctx.toolkit.slot_by_uri(each.iri) is not None else others).append(each)
+    return known, others
 
 
 def name_slots(

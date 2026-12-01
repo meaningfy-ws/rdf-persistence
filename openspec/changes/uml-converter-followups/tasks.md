@@ -98,7 +98,7 @@ check-generated`, `detect_changes`, one review pass and a PR into `develop`.
 
 ## 7. Stage 7: indexes
 
-- [ ] 7.1 Indexes ([PD-4](design.md#pd-4), DEC-4, DEC-5). Files: `services/layout.py`,
+- [x] 7.1 Indexes ([PD-4](design.md#pd-4), DEC-4, DEC-5). Files: `services/layout.py`,
   `services/shared_slots.py`, `services/toolkit_slots.py`. First: S1 and `test_uml_aggregates*.py`
   green before. Acceptance: the same green after; `_used_in` gone; one `by_label` per `lay_out`;
   one `slot_by_uri` per usage in `split_toolkit`.
@@ -125,7 +125,7 @@ and commit the result; `make check-generated` proves it. Never resolve a hash by
 ## Roadmap
 
 - [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 3.1 · [x] 4.1 · [x] 5.1 · [x] 5.2 ·
-  [x] 6.1 · [x] 6.2 · [x] 6.3 · [x] 6.4 · [ ] 7.1 · [ ] 7.2
+  [x] 6.1 · [x] 6.2 · [x] 6.3 · [x] 6.4 · [x] 7.1 · [ ] 7.2
 
 ## Verification
 

@@ -34,16 +34,8 @@ def _check_one_iri(ctx: Context, name: str, usages: list[Usage]) -> None:
         ctx.findings.problem(UmlRule.CLASS_IRI, name, f"{iris[0]} and {iris[1]} both map to {name}")
 
 
-def _used_in(usages: list[Usage]) -> dict[str, set[ModulePath]]:
-    """The modules each slot name is used in: a package is its own module."""
-    found: dict[str, set[ModulePath]] = {}
-    for usage in usages:
-        found.setdefault(usage.name, set()).add(path_of(usage.holder))
-    return found
-
-
 def choose_homes(
-    usages: list[Usage], reach: Mapping[ModulePath, set[ModulePath]]
+    used_in: Mapping[str, set[ModulePath]], reach: Mapping[ModulePath, set[ModulePath]]
 ) -> dict[str, ModulePath | None]:
     """The home module of each slot used in several modules (R-24, PD-16).
 
@@ -51,7 +43,7 @@ def choose_homes(
     order; None when none does.
     """
     homes: dict[str, ModulePath | None] = {}
-    for name, modules in _used_in(usages).items():
+    for name, modules in used_in.items():
         if len(modules) > 1:
             fits = sorted(m for m in modules if all(m in reach[other] for other in modules - {m}))
             homes[name] = fits[0] if fits else None
@@ -59,20 +51,21 @@ def choose_homes(
 
 
 def shared_edges(
-    usages: list[Usage],
+    by_name: Mapping[str, list[Usage]],
+    used_in: Mapping[str, set[ModulePath]],
     homes: Mapping[str, ModulePath | None],
     by_label: Mapping[str, UmlElement],
 ) -> dict[ModulePath, set[ModulePath]]:
     """The imports a shared slot adds: each using module imports the home, which imports its range's module."""
     added: dict[ModulePath, set[ModulePath]] = {}
-    for name, modules in _used_in(usages).items():
+    for name, modules in used_in.items():
         home = homes.get(name)
         if home is None:
             continue
         for other in modules - {home}:
             added.setdefault(other, set()).add(home)
         first = min(
-            (each for each in usages if each.name == name),
+            by_name[name],
             key=lambda each: (path_of(each.holder), each.holder.label, each.order),
         )
         target = by_label.get(first.shape.range)
@@ -137,7 +130,7 @@ def _check_unbounded(
 
 def share(
     ctx: Context,
-    usages: list[Usage],
+    by_name: Mapping[str, list[Usage]],
     module_of: dict[int, str],
     homes: Mapping[str, str | None],
     lineage: tuple[Mapping[int, str], Mapping[str, int]],
@@ -148,9 +141,6 @@ def share(
     ``lineage`` is ``parent_of`` (object id to parent label) and the object id of each class label.
     """
     shared = SharedSlots()
-    by_name: dict[str, list[Usage]] = {}
-    for usage in usages:
-        by_name.setdefault(usage.name, []).append(usage)
     for name in sorted(by_name):
         ordered = sorted(by_name[name], key=lambda each: _place_key(module_of, each))
         _check_one_iri(ctx, name, ordered)
