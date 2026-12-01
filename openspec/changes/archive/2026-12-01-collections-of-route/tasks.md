@@ -77,7 +77,7 @@ Wave E: 1.5.
 
 - [x] owner confirms DEC-1 to DEC-7, RISK-1 to RISK-6 and the scenarios · [x] 0.1 · [x] 1.1 ·
   [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] review (SMALL: one pass) ∥ checker · [x] fix to the
-  floor · [x] `make check-all` · [ ] PR · [ ] the issue todos below
+  floor · [x] `make check-all` · [x] PR #642 · [ ] the issue todos below
 
 ## Open issues
 
@@ -91,25 +91,27 @@ Each is a todo: what is to be done, and why.
   deltas: signed off on 2026-12-01. Why: they are what the stage must prove.
 - [x] **`toy-service-without-workarounds` merged** (task 0.1). Why: shared files and goldens
   (RISK-1, D-6).
-- [ ] **#567**: when the PR merges, comment that the route is `GET …/{id}/collections` answering a
+- [x] **#567** (commented and closed by hand on 2026-12-01, #642 merged into `develop`): when the PR merges, comment that the route is `GET …/{id}/collections` answering a
   `CollectionPage` with `by_rule` per item (DEC-1, DEC-2, DEC-5), that a hidden ruled holder is
   counted (DEC-4), that the members route keeps no mark for now (its No-go and trigger), and that
   a consumer route at that path is now shadowed (RISK-4); let the PR close it. Why: the issue
   offered the members mark as part of the ask.
-- [ ] **Consumer trace (D-12)**: tell the first consumer's change the toolkit change id
+- [ ] **Consumer trace (D-12)**, open until the release that carries #642 (named to the owner at
+  archive, 2026-12-01): tell the first consumer's change the toolkit change id
   `collections-of-route` and the release that carries it. Why: its resources page can then show
   ruled holders, and its workspace can drop the `has_part` subtraction.
 
-- [ ] **Trim the unit route tests the feature file repeats** (review W3, `design.md` *Review
+- [x] **Trim the unit route tests the feature file repeats** (filed as #643) (review W3, `design.md` *Review
   findings*): keep in `test_collections_route.py` only 403, the caller who sees nothing, 500, T3, T4
   and T6. Why: P-0048; T2 is in the gated PLAN, so the owner decides.
-- [ ] **Name a holder's class by the most specific rule** (review S7): move the naming of
+- [x] **Name a holder's class by the most specific rule** (filed as #644) (review S7): move the naming of
   `collection_items` to the service layer and reuse `_most_specific`. Why: name order can give a
   parent class's name to a subclass collection.
-- [ ] **`fake_session` takes a `database`** (testkit, ours; found by the F-2 fixer): it always writes
+- [x] **`fake_session` takes a `database`** (filed as #645) (testkit, ours; found by the F-2 fixer): it always writes
   to `"fake"`, so a test cannot write past the guards into a served tenant's database with it and
   must use `open_session`. Why: the testkit should offer the seam its own tests need.
-- [ ] **GitNexus `detect_changes` rated the stage critical** (107 symbols, 471 flows), driven by the
+- [x] **GitNexus `detect_changes` rated the stage critical** (the owner had the PR merged on the
+  lead's recommendation, 2026-12-01) (107 symbols, 471 flows), driven by the
   14 regenerated symbols of the generated modules; the hand-written symbols are LOW by `impact`.
   Why: AGENTS.md sends HIGH or CRITICAL to the owner; raised at hand-over.
 
