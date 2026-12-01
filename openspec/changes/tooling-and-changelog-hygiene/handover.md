@@ -4,7 +4,9 @@
 Stage 1, PR #619 (merged by the watch-and-merge command after this note). Tasks 1.1 to 1.9 ticked.
 
 ## Decided since the PLAN
-DD-1 to DD-12 (design.md, *Delivery decisions*).
+DD-1 to DD-13 (design.md, *Delivery decisions*). DD-13: after the second rebase, 21 `none` rows
+of `uml-converter-followups` were re-worded to the reason rule. Every later change whose map rows
+were written before this PR merged meets the same rule at its next rebase.
 
 ## Open
 - For the owner: the verdict on the 20 rows of `evidence/owner-sample.md` (DEC-4); a correction
