@@ -222,7 +222,8 @@ lead from the code, the docs and the consumer's changes (each change's `inputs/q
 such decision says "decided by the lead for the developer … revisit at sign-off"), each PLAN
 gated by a fresh reviewer, the gaps folded in and accepted under R-0005. Scenarios are signed
 off provisionally by the lead; the developer confirms them before delivery. Left open with their
-triggers, in no change: #489 and #493, #497 (the consumer reads only `items[].id`), #125
+triggers, in no change: #489 and #493 (#493 since taken by `catalogue-port`, task 2.8, ahead of
+its trigger; developer, 2026-12-01), #497 (the consumer reads only `items[].id`), #125
 h1–h5, #252 b–c, #235 n and o1, #192 c, d, g, #344.
 
 | # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
@@ -238,7 +239,8 @@ Rows 25, 26 and 27 deliver in parallel, one session each (P-0044); row 28 waits 
 ### The sixth wave (shaped 2026-12-01)
 
 The open issues after 0.23.0, low-priority EPICs (`fine-grained-access`, `graphql-read-api`,
-`ldes-view`, `second-store`) and trigger-gated issues (#235, #515, #489, #493, #497) left out.
+`ldes-view`, `second-store`) and trigger-gated issues (#235, #515, #489, #493, #497) left out; #493 was later taken by
+`catalogue-port` (task 2.8).
 One planner per change in parallel, each question proposed with its evidence and a
 recommendation, each PLAN gated by a fresh reviewer until it passed (≥ 8.8, R-0005), then every
 decision accepted by the owner on 2026-12-01 ("all as recommended"; each change's
