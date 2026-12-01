@@ -127,7 +127,8 @@ As delivered (reconciled with the code before the last merge, rule P-0004):
 | 4 The aggregate pass | 4.1 | #624 | merged |
 | 5 Classes and links | 5.1, 5.2 | #625 | merged |
 | 6 Conventions, workflows, convert, toolkit slots | 6.1 to 6.4 | #626 | merged |
-| 7 Indexes, then close | 7.1, 7.2 | this stage's PR | in review |
+| 7 Indexes | 7.1 | #627 | in review |
+| 8 The toolkit port, the layer order (D-13) | 8.1 | its own PR | planned |
 
 - Stage 1: #590's structure items ([design.md#pd-2](design.md#pd-2), [#pd-3](design.md#pd-3)),
   recursive guards, a module-size guard, 11 map rows re-levelled.
@@ -155,10 +156,11 @@ As delivered (reconciled with the code before the last merge, rule P-0004):
   differences no output shows: a clause of `_resolve_package` that could never match is gone
   (D-7), and a frozen-class `AttributeError` reads "Screened is frozen" (D-10).
 - DEC-4's "the passes are counted" is met by reading the code, not by a test (D-12).
-- The layer order PD-6 enforces lets a service import an adapter (`adapters.toolkit`), which
-  `AGENTS.md` principle 1 reads the other way (D-6): for the owner.
-- Not delivered, for a follow-up: contracts on the edges inside each split package, a port in
-  place of the concrete `Toolkit` the services import, the how-to's `read_qea` arguments, the
+- The layer order PD-6 enforced let a service import an adapter (`adapters.toolkit`), which
+  `AGENTS.md` principle 1 reads the other way (D-6); the owner chose to reorder now: stage 8 adds
+  a toolkit port and the order entrypoints > adapters > services > models (D-13).
+- Not delivered, for a follow-up: contracts on the edges inside each split package, the how-to's
+  `read_qea` arguments, the
   map's stale "covered code" notes, and a signatures test that skips instead of failing (the
   floors of design.md).
 

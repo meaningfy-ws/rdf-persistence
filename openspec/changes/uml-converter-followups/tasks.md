@@ -102,7 +102,20 @@ check-generated`, `detect_changes`, one review pass and a PR into `develop`.
   `services/shared_slots.py`, `services/toolkit_slots.py`. First: S1 and `test_uml_aggregates*.py`
   green before. Acceptance: the same green after; `_used_in` gone; one `by_label` per `lay_out`;
   one `slot_by_uri` per usage in `split_toolkit`.
-- [ ] 7.2 Close (lead): comment on #590 what each stage did; close #590 when the PR merges.
+- [ ] 7.2 Close (lead): comment on #590 what each stage did; close #590 when the last PR merges
+  (stage 8's, D-13).
+
+## 8. Stage 8: the toolkit port and the layer order (D-13, added by the owner)
+
+- [ ] 8.1 Port ([D-13](design.md#d-13), DEC-8). First, red: `uml-layers` reordered to
+  entrypoints, adapters, services, models, and the purity test's layer expectation with it
+  (`make check-architecture` fails on `services/context.py` and `services/convert.py`). Files: a
+  `Protocol` of the toolkit lookups the services use, in `services/` (beside `context.py`);
+  `services/context.py`, `services/convert.py` and every service annotation typed by the port;
+  `adapters/toolkit.py` implements it unchanged; `entrypoints/cli.py` and the tests that build a
+  `Toolkit` keep importing the adapter; `.importlinter`; `test_uml_passes_pure.py`. Acceptance:
+  S1, every `test_uml_*.py`, `make check-architecture` green with the new order; no service
+  imports `uml.adapters`.
 
 ## Parallel work
 
@@ -119,13 +132,15 @@ and commit the result; `make check-generated` proves it. Never resolve a hash by
 ## Open issues (R-0012)
 
 - [ ] #590: commented by 0.1, closed by 7.2.
-- [ ] Later change, no issue yet: DEC-7 and DEC-8 for `rdf_persistence_generation/` outside
-  `uml/` and for `rdf_persistence/`. The lead asks the owner at 7.2 whether to open it.
+- [ ] Later change: DEC-7 and DEC-8 for `rdf_persistence_generation/` outside `uml/` and for
+  `rdf_persistence/`. The owner chose (7.2) an issue of its own, opened at the close.
+- [ ] The converter's floor items (design.md, the stage floors and the full review): an issue of
+  their own, opened at the close (D-13).
 
 ## Roadmap
 
 - [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 3.1 · [x] 4.1 · [x] 5.1 · [x] 5.2 ·
-  [x] 6.1 · [x] 6.2 · [x] 6.3 · [x] 6.4 · [x] 7.1 · [ ] 7.2
+  [x] 6.1 · [x] 6.2 · [x] 6.3 · [x] 6.4 · [x] 7.1 · [ ] 7.2 · [ ] 8.1
 
 ## Verification
 
