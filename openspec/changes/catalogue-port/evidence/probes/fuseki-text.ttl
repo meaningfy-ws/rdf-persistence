@@ -1,0 +1,43 @@
+# Assembler for measurement (h) of the catalogue timing spike (Q-23): a TDB2 dataset with a
+# jena-text Lucene index, one field per label and marked predicate of the fixture. It is uploaded to
+# `POST /$/datasets` on the second Fuseki container; TDB2 and the index live under FUSEKI_BASE
+# (/fuseki/databases), the one directory of the image the fuseki user may write.
+
+@prefix fuseki: <http://jena.apache.org/fuseki#> .
+@prefix ja:     <http://jena.hpl.hp.com/2005/11/Assembler#> .
+@prefix tdb2:   <http://jena.apache.org/2016/tdb#> .
+@prefix text:   <http://jena.apache.org/text#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix bibo:   <http://purl.org/ontology/bibo/> .
+@prefix :       <#> .
+
+:service a fuseki:Service ;
+    fuseki:name "catalogue-text" ;
+    fuseki:endpoint [ fuseki:operation fuseki:query ; fuseki:name "query" ] ;
+    fuseki:endpoint [ fuseki:operation fuseki:update ; fuseki:name "update" ] ;
+    fuseki:endpoint [ fuseki:operation fuseki:gsp-rw ; fuseki:name "data" ] ;
+    fuseki:dataset :text_dataset .
+
+:text_dataset a text:TextDataset ;
+    text:dataset :tdb_dataset ;
+    text:index :index .
+
+:tdb_dataset a tdb2:DatasetTDB2 ;
+    tdb2:location "/fuseki/databases/catalogue-text" .
+
+:index a text:TextIndexLucene ;
+    text:directory <file:/fuseki/databases/catalogue-text-index> ;
+    text:entityMap :entities ;
+    text:storeValues true .
+
+:entities a text:EntityMap ;
+    text:entityField "uri" ;
+    text:graphField "graph" ;
+    text:langField "lang" ;
+    text:defaultField "label" ;
+    text:map (
+        [ text:field "label" ; text:predicate skos:prefLabel ]
+        [ text:field "description" ; text:predicate dcterms:description ]
+        [ text:field "code" ; text:predicate bibo:isbn ]
+    ) .
