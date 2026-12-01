@@ -170,10 +170,12 @@ name = the converter layers: entrypoints > services > adapters > models (PD-6)
 type = layers
 containers =
     rdf_persistence_generation.uml
+; A module still waiting for its split sits in its future layer (PD-6); ":" lets it and the layer
+; import each other, "|" keeps them apart.
 layers =
     entrypoints
-    services
-    adapters
+    services : aggregates : classes : conventions : convert : links : workflows
+    adapters | qea
     models
 
 ; The converter passes are pure (uml-converter-followups PD-6, DEC-8): only qea reads the file,
