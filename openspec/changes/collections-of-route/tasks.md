@@ -47,7 +47,7 @@ Wave E: 1.5.
   `make check-quality` green; each regenerated diff (modules, components, served TypeScript,
   goldens, `public-surface.json`, `model-shape.yaml`) adds exactly the two classes and seven slots
   [D-1](design.md#d-1) lists, and nothing else.
-- [ ] 1.2 `by_rule_iris` in the service (services; [D-2](design.md#d-2), DEC-4, DEC-5). Files:
+- [x] 1.2 `by_rule_iris` in the service (services; [D-2](design.md#d-2), DEC-4, DEC-5). Files:
   `rdf_persistence/collaboration/services/reference_collections.py`,
   `rdf_persistence/collaboration/services/collaboration.py` (docstrings only),
   `tests/unit/collaboration/test_collaboration_collections.py`. Test first: T1. Accept: T1 passes;

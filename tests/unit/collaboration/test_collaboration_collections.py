@@ -95,6 +95,7 @@ async def test_the_explicit_and_the_rule_members_are_joined_and_sorted(
     found = await as_ada(collaboration, guarded).members(S1)
     assert found.member_iris == [B1, B3], "explicit b1 and rule b3, sorted"
     assert found.hidden_count == 0, "ada may read both"
+    assert found.by_rule_iris == [B3], "b3 is held by the rule only; b1 is named"
 
 
 async def test_a_member_a_caller_may_not_read_is_counted_and_not_named(
@@ -114,6 +115,7 @@ async def test_a_collection_of_a_member_who_matches_both_ways_lists_it_once(guar
     await collections_put(guarded, a_shelf(S1, has_part=[B3], membership_rule=poetry()))
     found = await as_ada(collaboration, guarded).members(S1)
     assert found.member_iris == [B3], "named and matched, listed once"
+    assert found.by_rule_iris is None, "named as well, so not by rule only"
 
 
 async def test_a_rule_with_no_equality_means_every_aggregate_of_the_class(guarded, collaboration):
@@ -221,6 +223,7 @@ async def test_the_collections_that_hold_a_member_are_those_that_list_it_or_matc
     assert isinstance(found, MemberList), "a generated model"
     assert found.member_iris == [S1, S2], "s1 lists it, s2 matches it"
     assert found.hidden_count == 0, "ada may read both"
+    assert found.by_rule_iris == [S2], "s2 holds it by its rule only; s1 names it"
 
 
 async def test_a_collection_that_holds_a_member_both_ways_is_counted_once(guarded, collaboration):
@@ -229,6 +232,10 @@ async def test_a_collection_that_holds_a_member_both_ways_is_counted_once(guarde
     found = await as_bob(collaboration, guarded, hidden=S1).collections_of(B3)
     assert found.member_iris is None, "bob may not read s1"
     assert found.hidden_count == 1, "and it is one collection, not two holders"
+    assert found.by_rule_iris is None, "nothing readable is held by rule"
+    seen = await as_ada(collaboration, guarded).collections_of(B3)
+    assert seen.member_iris == [S1], "ada reads it, once"
+    assert seen.by_rule_iris is None, "s1 names it as well as matching it: not by rule"
 
 
 async def test_a_rule_that_the_member_does_not_meet_is_not_a_holder(guarded, collaboration):
@@ -255,6 +262,7 @@ async def test_a_hidden_holder_is_counted_and_not_named(guarded, collaboration):
     assert found.member_iris == [S1], "bob may read only s1"
     assert found.hidden_count == 1, "s2 is counted"
     assert S2 not in found.model_dump_json(), "and never named"
+    assert found.by_rule_iris is None, "the hidden rule holder is not listed by rule either"
 
 
 async def test_a_hidden_referrer_that_is_no_collection_is_not_counted(guarded, collaboration):
@@ -273,6 +281,7 @@ async def test_a_member_that_is_not_stored_has_only_its_explicit_holders(guarded
     await guarded.remove(B1, (await guarded.get_graph(B1))[2])
     found = await as_ada(collaboration, guarded).collections_of(B1)
     assert found.member_iris == [S1], "the shelf still lists it; no rule is asked about a gone book"
+    assert found.by_rule_iris is None, "named only: absent, not an empty list"
 
 
 async def test_a_deleted_member_stays_named_and_blocks_the_next_save_until_it_is_taken_out(
@@ -360,6 +369,7 @@ async def test_a_hidden_named_member_is_counted_and_a_hidden_rule_member_is_not(
     found = await as_bob_without(collaboration, guarded, B2, B3).members(S1)
     assert found.member_iris == [B1], "bob may read b1 only"
     assert found.hidden_count == 1, "b2 is named, so counted; b3 only matches, so it is not"
+    assert found.by_rule_iris is None, "the hidden rule member is not listed by rule"
 
 
 async def test_a_deep_read_does_not_count_a_hidden_rule_member_of_a_nested_collection(
@@ -371,6 +381,17 @@ async def test_a_deep_read_does_not_count_a_hidden_rule_member_of_a_nested_colle
     found = await as_bob_without(collaboration, guarded, B3).members(A, deep=True)
     assert found.member_iris == [B], "the nested shelf"
     assert found.hidden_count == 0, "b3 matches b's rule and is hidden: not counted"
+
+
+async def test_a_deep_read_lists_a_rule_member_of_a_nested_collection_by_rule(
+    guarded, collaboration
+):
+    await put_book(guarded, B3, Genre.POETRY)
+    await collections_put(guarded, a_shelf(B, member_class="Book", membership_rule=poetry()))
+    await collections_put(guarded, a_shelf(A, member_class="Shelf", has_part=[B]))
+    found = await as_ada(collaboration, guarded).members(A, deep=True)
+    assert found.member_iris == sorted([B, B3]), "the nested shelf and its poetry book"
+    assert found.by_rule_iris == [B3], "b3 is held by b's rule only; b is named"
 
 
 async def test_a_collection_that_is_not_an_aggregate_of_the_tenant_is_an_invalid_iri(

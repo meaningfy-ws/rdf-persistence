@@ -176,7 +176,9 @@ class ReferenceCollections:
 
     async def members(self, collection: str, *, deep: bool = False) -> MemberList:
         """The members of the collection that the caller may read, sorted; ``hidden_count`` is the
-        number of other members, each counted once and never named.
+        number of other members, each counted once and never named. ``by_rule_iris`` names, among
+        the listed ones, those the collection holds by its rule only and does not name, sorted; it
+        is absent when there are none.
 
         The members are those the collection names and those that meet its rule. ``deep`` also reads
         the members that are collections the caller may read, each collection once, so a cycle ends.
@@ -199,6 +201,8 @@ class ReferenceCollections:
     async def collections_of(self, iri: str) -> MemberList:
         """The collections that hold ``iri``, by name or by rule, that the caller may read, sorted
         in ``member_iris``; ``hidden_count`` is the number of other collections that hold it.
+        ``by_rule_iris`` names, among the listed ones, those that hold it by their rule only and do
+        not name it, sorted; it is absent when there are none.
 
         Raises:
             LookupError: The schema does not import the collection module.
@@ -220,7 +224,8 @@ class ReferenceCollections:
             if row.predicate == str(v.HAS_PART)
             and URIRef(row.referrer_class) in self._collection_classes
         }
-        return self._listed(named | await self._rule_holders(iri))
+        ruled = await self._rule_holders(iri)
+        return self._listed(named, ruled - named, count_ruled=True)
 
     async def delete_cascade(
         self, collection: str, if_version: str, *, readable: Readable | None = None
@@ -394,11 +399,23 @@ class ReferenceCollections:
     def _collection_classes(self) -> dict[URIRef, str]:
         return collection_classes(self._view)
 
-    def _listed(self, named: set[str], ruled: AbstractSet[str] = frozenset()) -> MemberList:
-        """The IRIs of ``named`` and ``ruled`` the caller may read, sorted, and the number of the
-        ``named`` it may not: an aggregate that only meets a rule is dropped without being counted."""
-        readable = {i for i in named | ruled if self._may(i, Action.READ)}
-        return MemberList(member_iris=sorted(readable) or None, hidden_count=len(named - readable))
+    def _listed(
+        self, named: set[str], ruled: AbstractSet[str] = frozenset(), *, count_ruled: bool = False
+    ) -> MemberList:
+        """The IRIs of ``named`` and ``ruled`` the caller may read, sorted, and the number it may not.
+
+        ``hidden_count`` counts the ``named`` it may not read; an aggregate that only meets a rule is
+        dropped without being counted, unless ``count_ruled`` (a collection that holds an aggregate
+        by its rule is counted when hidden). ``by_rule_iris`` is the readable ones in ``ruled`` that
+        are not in ``named``, sorted, or absent when there are none."""
+        every = named | ruled
+        readable = {i for i in every if self._may(i, Action.READ)}
+        hidden = every - readable if count_ruled else named - readable
+        return MemberList(
+            member_iris=sorted(readable) or None,
+            hidden_count=len(hidden),
+            by_rule_iris=sorted((readable & ruled) - named) or None,
+        )
 
     async def _gather(self, root: str, deep: bool) -> Held:
         """The members of ``root``, and with ``deep`` of the collections among them, breadth first (PD-6).
