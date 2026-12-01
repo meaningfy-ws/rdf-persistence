@@ -58,7 +58,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   `develop/index.adoc` the `check-map` entry names confidence `low` for earlier rows. Then `make
   check-map` once, in the background. Success: it exits 0 and prints the pass line. Failure: a row
   it names (RISK-3) is re-judged by the same rule, never exempted; then one more run.
-- [ ] 1.7 **lead: the owner's sample** — [DEC-4](proposal.md#key-decisions),
+- [x] 1.7 **lead: the owner's sample** — [DEC-4](proposal.md#key-decisions),
   [ledger item 17](design.md#the-584-ledger). From the 1062 rows stage 2 of delivery-tooling-fixes
   added (`git diff bd0be963d^1 bd0be963d -- tests/audit/scenario-map.csv`, PR #581), as they stand
   on the PR's head, chunk B
@@ -67,7 +67,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   and the mapping rule's link to `evidence/owner-sample.md`, a column for the owner's verdict.
   Success: 20 rows, re-drawn identically by a second run of the same lines. The owner's
   corrections are applied in this PR if given before the gates, else tracked in Open issues.
-- [ ] 1.8 **lead: the spec-grooming issue text** — DEC-5, DEC-6, DEC-7
+- [x] 1.8 **lead: the spec-grooming issue text** — DEC-5, DEC-6, DEC-7
   ([proposal](proposal.md#key-decisions), [ledger items 18-20](design.md#the-584-ledger)). Draft in
   `evidence/spec-grooming-issue.md`: the capability-level rows naming behaviour no requirement
   states, grouped by capability (from `evidence/map-agreement.md` of the archived change and the
@@ -77,7 +77,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
   keeps its name). Success: T8 green; with 404 added to `_EXPLAINED` in `problems.py` it is red;
   reverted, `git diff rdf_persistence` empty. Accept: the mutation's output in the report; the
   row moved by 1.6.
-- [ ] 1.9 **lead: gates and PR** — [Risks](design.md#risks--trade-offs); rebase on `develop` by
+- [x] 1.9 **lead: gates and PR** — [Risks](design.md#risks--trade-offs); rebase on `develop` by
   RISK-1's rule; `make check-all` once, in the background; one review pass (P-0005, SMALL) given
   the diff, not this PLAN; the fix pass if any, then `make check-all` again; `make check-docs`;
   `openspec validate tooling-and-changelog-hygiene --strict`; draft PR into `develop`, title
@@ -86,7 +86,7 @@ files here (tasks 1.5, 1.6), so no two members of this stage edit them at once.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 1.9
 
 1.1, 1.2 and 1.4 touch disjoint files and run in parallel; 1.3 follows 1.2; 1.5 follows 1.3;
 1.6 follows 1.1, 1.2 and 1.4; 1.7 and 1.8 any time; 1.9 last.
