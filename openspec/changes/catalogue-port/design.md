@@ -3,7 +3,7 @@
 > Derives from: EPIC `catalogue-port` ([proposal.md](proposal.md)); issues #647, MWB2 #224 and
 > #220 ([inputs/seeds/](inputs/seeds/)); Q&A [inputs/qa.md](inputs/qa.md). Decisions DEC-1 to
 > DEC-11 are the EPIC's; this file adds D-1 to D-21 and RISK-1 to RISK-11, and applies the
-> developer's rounds 4 to 7 (Q-13 to Q-23), the planner's provisional round 8 (Q-24 to Q-26, #493)
+> developer's rounds 4 to 8 (Q-13 to Q-26; round 8 is #493)
 > and the lead's settled points ([inputs/qa.md](inputs/qa.md)).
 > Requirements live in the spec deltas (`specs/`), not here.
 
@@ -241,8 +241,8 @@ system database, not a `ListPlan`); the members walk and `heads` (`router.py:286
   load-bearing for the builders; duplicates were removed instead (the label rule stated once in
   D-7, refusals only in the error matrix). Size now 44,740 bytes (41,088 before the #493 and
   (h) amendments), against Q-22's "about 40 KB"; the growth is D-21, (h) and RISK-11.
-- <a id="d-21"></a>**D-21 A members page reads its slice in one query** (#493; provisional, Q-24 to
-  Q-26). `DocumentApi.members`
+- <a id="d-21"></a>**D-21 A members page reads its slice in one query** (#493; Q-24 to
+  Q-26, decided by the developer on 2026-12-01). `DocumentApi.members`
   keeps its walk, `heads`, IRI order, `total` and `hidden_count`; its per-item `get_graph` becomes one
   `session.catalogue.page` (D-2) of `members_plan(slice heads, hidden)` in `catalogue.py`:
   `iris` the slice, `targets` every type of its heads and `target` the first, no sort, `limit` the
@@ -534,10 +534,10 @@ mappings, what was and was not taken; exploration seed).
 
 ## Open Questions
 
-Provisional, the developer decides at review (round 8, #493, [D-21](#d-21)): Q-24 (the slice read
-through the port), Q-25 (hidden graphs on it), Q-26 (each member's whole graph); todo 7.6.
-Resolved: the lookup default (OQ-1, Q-13, D-5, D-14), the `rp-lookup` route (OQ-2,
+None open. Resolved: the lookup default (OQ-1, Q-13, D-5, D-14), the `rp-lookup` route (OQ-2,
 Q-14, D-14), the empty `fields=` (OQ-3, Q-15, D-8), the aborted stream (OQ-4, lead, D-13), the
 lookup label's languages (OQ-5, Q-16, D-17: every value as the body shows it, no `lang`). Round 5:
 D-15 checked (Q-17), cursors on summaries only (Q-18), the readable-slot seam (Q-19), DEC-10
-unchanged (Q-20). Round 7: jena-text timed by the spike only (Q-23).
+unchanged (Q-20). Round 7: jena-text timed by the spike only (Q-23). Round 8 ([D-21](#d-21), #493): the slice
+read through the port (Q-24), with the caller's hidden graphs (Q-25), each member keeping its
+whole graph (Q-26).

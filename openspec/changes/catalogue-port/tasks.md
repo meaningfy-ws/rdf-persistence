@@ -201,9 +201,8 @@ one row by the end of its stage (`make check-map`).
 - [ ] 7.4 Ask `graphql-read-api` to resolve its listings through the Catalogue.
 - [ ] 7.5 For EPIC B: an index adapter needs `ListPlan` reachable from `adapters`
   (`module-size-and-layers` DEC-8).
-- [ ] 7.6 TODO (R-0012): Q-24 to Q-26 (round 8, amendment #493) await the developer; 2.8 is
-  written as recommended and changes if they choose otherwise. On delivery of 2.8, close #493
-  naming this change; the developer posts it.
+- [ ] 7.6 On delivery of 2.8, close #493 naming this change; the developer posts it. (Q-24 to
+  Q-26 decided by the developer on 2026-12-01, as recommended: 2.8 stands as written.)
 
 ## Roadmap
 

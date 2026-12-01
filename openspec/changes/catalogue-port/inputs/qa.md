@@ -152,8 +152,9 @@ connection (designer OQ-4); the exact IRI match is case-sensitive, as IRIs compa
 ## Round 8 (amendment #493, 2026-12-01)
 
 Issue #493 (`inputs/seeds/rdf-persistence-493.md`) joins stage 1 as task 2.8 (D-21). Proposed by
-the planner on 2026-12-01, provisional; detail and evidence in `inputs/amendment-493.md`; the
-developer decides at review. Behaviour stays identical (items, IRI order, `total`,
+the planner on 2026-12-01; detail and evidence in `inputs/amendment-493.md`. **Decided by the
+developer on 2026-12-01: Q-24 (a), Q-25 (a), Q-26 (a), "as recommended"**; #493 is taken ahead
+of its trigger. Behaviour stays identical (items, IRI order, `total`,
 `hidden_count`, access); only the query count changes, from 2 + `limit` to 3 beyond the walk.
 
 ## Q-24: How does a members page read its slice?
