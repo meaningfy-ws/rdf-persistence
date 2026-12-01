@@ -21,7 +21,6 @@ import anyio.to_thread
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.formatutils import camelcase
 from linkml_runtime.utils.schemaview import SchemaView
-from pyld import jsonld
 from rdflib import RDF, SH, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
@@ -52,6 +51,7 @@ from rdf_persistence.core.services.artifacts import (
 )
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
+from rdf_persistence.persistence.services import jsonld
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
@@ -92,10 +92,6 @@ PLAIN_ID = "id"  # the key of a node's IRI in a framed, context-compacted body
 VALUE_KEY = "@value"
 GRAPH_KEY = "@graph"
 LANGUAGE_KEY = "@language"
-# An absolute IRI that no context term maps: a property that keeps ``expand_iri``'s probe node from being dropped.
-PROBE = "urn:rdf-persistence:probe"
-# pyld 3.3 resolves a relative IRI against http://example.org/base/ unless the base is None.
-NO_BASE = {**LOADER, "base": None}
 # What XML 1.0 forbids in text: rdflib's RDF/XML writer passes it through, and no XML parser reads it.
 XML_FORBIDDEN = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
@@ -139,6 +135,7 @@ class Documents:
         }
         self._internal = internal_predicates(view)
         self._parts = self._part_predicates()
+        self._terms = jsonld.term_map(self.context)
 
     @cached_property
     def tenant_root(self) -> ClassDefinition:
@@ -553,14 +550,13 @@ class Documents:
 
     def _unknown(self, key: str, class_name: str) -> InvalidBody:
         """The refusal of a key the class has no slot for; it names the internal slot the key stands for."""
-        try:
-            expanded = jsonld.expand({CONTEXT_KEY: self.context, key: 0}, LOADER)
-            predicates = {URIRef(p) for node in expanded for p in node}
-        except Exception:  # noqa: BLE001 -- the key is already refused: any expansion failure only loses the hint
-            predicates = set()
-        for predicate in predicates:
-            if predicate in self._internal:
-                return InvalidBody(f"{self._internal[predicate]} is set by the service")
+        predicate = self._terms.expand_key(key)
+        if (
+            predicate is not None
+            and not predicate.startswith("@")
+            and URIRef(predicate) in self._internal
+        ):
+            return InvalidBody(f"{self._internal[URIRef(predicate)]} is set by the service")
         return InvalidBody(f"a {class_name} has no field {key!r}")
 
     @staticmethod
@@ -800,15 +796,11 @@ class Documents:
 
         It is the inverse of the compaction ``frame`` does and of the expansion a write does
         (``"@type": "@id"`` terms), so a filter value reads as a body value does. Anything the
-        context does not expand (a full IRI, an undeclared prefix, a bare word) and any failure
-        of the expansion return ``text`` unchanged; the caller's checks then decide.
+        context does not expand (a full IRI, an undeclared prefix, a bare word) returns ``text``
+        unchanged; the caller's checks then decide. It reads the term map built at construction:
+        no pyld call, so nothing waits on the lock.
         """
-        try:
-            expanded = jsonld.expand({CONTEXT_KEY: self.context, ID_KEY: text, PROBE: "x"}, NO_BASE)
-            iri = expanded[0][ID_KEY]
-        except Exception:  # noqa: BLE001 -- pyld may raise anything on a value it cannot expand: it stays as written
-            return text
-        return iri if isinstance(iri, str) else text
+        return self._terms.expand_id(text)
 
 
 def _serialised(rdf: Graph, media_type: str) -> str:

@@ -47,7 +47,7 @@ Wave A: 1.1 (builder) ∥ 1.5 (lead, own worktree). Wave B: 1.2. Wave C: 1.3 ∥
   fails on unchanged code 10 runs in 10 with `KeyError`, `RuntimeError` or `StopIteration`
   from `cachetools` in the returned list (the report quotes one); the tiny-cache fixture is
   undone by `monkeypatch`; it runs under 5 s.
-- [ ] 1.2 The lock and the term map (services; [D-1](design.md#d-1), [D-8](design.md#d-8),
+- [x] 1.2 The lock and the term map (services; [D-1](design.md#d-1), [D-8](design.md#d-8),
   DEC-1, DEC-2, DEC-11, DEC-12; re-planned 2026-12-01), after 1.1. Files:
   `rdf_persistence/persistence/services/jsonld.py` (the lock, the four mirrors, `TermMap`,
   `term_map`), `rdf_persistence/api/services/documents.py` (the import; the `TermMap` built in the
