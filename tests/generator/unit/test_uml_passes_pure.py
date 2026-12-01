@@ -4,7 +4,8 @@ A pass reads the model and returns values; only `adapters.qea` (reads the file),
 files), `adapters.toolkit` and `entrypoints.cli` touch the world. The pure code is `services`,
 and `models` (PD-6); a service holds the port to the toolkit, `adapters.toolkit` implements it (D-13).
 Two checks hold it: the
-import-linter contract `uml-passes-are-pure` and the `ast` scan below.
+import-linter contract `uml-passes-are-pure` and the `ast` scan below. The layer order is pinned too:
+only services import adapters, never the reverse (uml-layers-direction).
 """
 
 import ast
@@ -57,11 +58,18 @@ PACKAGES = frozenset(
 IO_MODULES = frozenset({"sqlite3", "os", "pathlib", "shutil", "tempfile", "io"})
 
 
-def _contract() -> configparser.SectionProxy:
+def _contract(name: str = CONTRACT) -> configparser.SectionProxy:
     parser = configparser.ConfigParser(interpolation=None)
     parser.read(IMPORT_LINTER)
-    assert CONTRACT in parser, f"{IMPORT_LINTER} has no [{CONTRACT}] contract"
-    return parser[CONTRACT]
+    assert name in parser, f"{IMPORT_LINTER} has no [{name}] contract"
+    return parser[name]
+
+
+def test_only_services_import_adapters_never_the_reverse() -> None:
+    layers = _lines(_contract("importlinter:contract:uml-layers")["layers"])
+    assert layers == ["entrypoints", "services", "adapters", "models"], (
+        f"uml-layers must order entrypoints > services > adapters > models, got {layers}"
+    )
 
 
 def _lines(value: str) -> list[str]:
