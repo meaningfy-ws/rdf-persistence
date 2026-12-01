@@ -1,0 +1,5 @@
+slot-names: http://mwb.meaningfy.ws/ontology#releaseTag
+    ('slot', 'http://mwb.meaningfy.ws/ontology/mwb2_source', 'release_tag', 'string')
+    ('slot', 'http://mwb.meaningfy.ws/ontology/source_intake', 'tag', 'None')
+{'slot-same': 3, 'slot-names': 1}
+5 targets
