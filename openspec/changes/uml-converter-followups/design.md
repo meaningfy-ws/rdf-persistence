@@ -183,6 +183,10 @@ No test file moves; 35 change their imports; the purity test's (a) changes as PD
   tasks.md's `refactor/...`. A task that edits the generator works in
   `.worktrees/uml-converter-followups-<task>` on a branch from the stage branch; the lead
   fast-forwards the stage branch to it.
+- <a id="d-4"></a>**D-4 GitNexus gate (owner, 2026-12-01).** `Context` rated HIGH (17 direct
+  importers, all in `uml/` and its tests): the owner approved task 1.4. For stages 2 to 6 a HIGH or
+  CRITICAL rating is pre-approved when every importer is inside `uml/` or the tests; an importer
+  outside them goes to the owner. Each PR body records its ratings.
 
 ## Open Questions
 
