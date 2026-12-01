@@ -107,7 +107,7 @@ check-generated`, `detect_changes`, one review pass and a PR into `develop`.
 
 ## 8. Stage 8: the toolkit port and the layer order (D-13, added by the owner)
 
-- [ ] 8.1 Port ([D-13](design.md#d-13), DEC-8). First, red: `uml-layers` reordered to
+- [x] 8.1 Port ([D-13](design.md#d-13), DEC-8). First, red: `uml-layers` reordered to
   entrypoints, adapters, services, models, and the purity test's layer expectation with it
   (`make check-architecture` fails on `services/context.py` and `services/convert.py`). Files: a
   `Protocol` of the toolkit lookups the services use, in `services/` (beside `context.py`);
@@ -140,7 +140,7 @@ and commit the result; `make check-generated` proves it. Never resolve a hash by
 ## Roadmap
 
 - [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 3.1 · [x] 4.1 · [x] 5.1 · [x] 5.2 ·
-  [x] 6.1 · [x] 6.2 · [x] 6.3 · [x] 6.4 · [x] 7.1 · [ ] 7.2 · [ ] 8.1
+  [x] 6.1 · [x] 6.2 · [x] 6.3 · [x] 6.4 · [x] 7.1 · [ ] 7.2 · [x] 8.1
 
 ## Verification
 

@@ -24,7 +24,6 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlRule,
     UmlSettings,
 )
-from rdf_persistence_generation.uml.adapters.toolkit import Toolkit
 from rdf_persistence_generation.uml.models.ea_terms import DOMAIN
 from rdf_persistence_generation.uml.models.packages import package_paths
 from rdf_persistence_generation.uml.services.aggregates.derivation import (
@@ -38,6 +37,7 @@ from rdf_persistence_generation.uml.services.classes.generalisations import abst
 from rdf_persistence_generation.uml.services.context import (
     Classified,
     Context,
+    ToolkitLookups,
     literals_of,
     path_of,
 )
@@ -194,7 +194,7 @@ def _check_slots(
 
 
 def convert(
-    model: UmlModel, settings: UmlSettings, toolkit: Toolkit
+    model: UmlModel, settings: UmlSettings, toolkit: ToolkitLookups
 ) -> tuple[list[SchemaDefinition], list[ReportLine], list[CheckProblem], dict[str, str]]:
     """Convert the subtree of ``model`` into a root schema and one module per package.
 
