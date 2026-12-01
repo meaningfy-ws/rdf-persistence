@@ -290,6 +290,18 @@ def test_the_prefixes_file_and_the_options_become_settings(tmp_path):
     assert settings.not_generated_stereotypes == ["legend"], "--not-generated replaces the default"
 
 
+def test_settings_without_a_python_package_leave_it_unset():
+    settings = UmlSettings(
+        schema_base="https://example.org/ns/library/",
+        default_prefix="lib",
+        schema_version="1",
+        subtree_package=ROOT,
+        root_name="app",
+    )
+
+    assert settings.python_package is None, "python_package is optional and unset by default"
+
+
 def test_the_metamodel_prefixes_name_the_toolkit_namespaces():
     prefixes = load_toolkit().prefixes()
 

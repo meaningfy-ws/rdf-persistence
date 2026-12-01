@@ -545,6 +545,9 @@
       "python": {
          "@id": "pythonFolder"
       },
+      "python_package": {
+         "@id": "umlPythonPackage"
+      },
       "range": {
          "@id": "range"
       },
