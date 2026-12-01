@@ -38,7 +38,7 @@ report; the lead adds the rows in 1.5.
 Wave A: 1.1 (lead, alone). Wave B: 1.2. Wave C: 1.3 (it reads `by_rule_iris`). Wave D: 1.4.
 Wave E: 1.5.
 
-- [ ] 1.1 The models (model; [D-1](design.md#d-1), DEC-2, DEC-5). Files: the two schemas above;
+- [x] 1.1 The models (model; [D-1](design.md#d-1), DEC-2, DEC-5). Files: the two schemas above;
   then `make generate`, `make refresh-snapshot`, `make refresh-surface`, `make refresh-served-golden`.
   Test first: in `tests/unit/api/test_collections_route.py` (new), that `CollectionPage` refuses a
   missing `hidden_count` and an item without `by_rule`, and dumps a `CollectionRef` without

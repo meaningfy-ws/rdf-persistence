@@ -354,7 +354,7 @@ print(found.by_rule_iris)    # those of them whose rule selects b3 and that do n
 ----
 
 The answer is again a `MemberList`; here `member_iris` holds the IRIs of the collections and
-`by_rule_iris` those that hold the resource by their rule only. A collection that holds the
+`by_rule_iris` those that hold the resource by their rule only (`None` when there are none). A collection that holds the
 resource both ways is listed once, as named, so it is not in `by_rule_iris`. Only the direct
 holders are listed: for a book on a sub-collection, the sub-collection, not the shelves that nest
 it.
@@ -377,7 +377,8 @@ with no stored aggregate of the route's class answers 404.
 
 The answer is a `CollectionPage`, JSON only: the collections `collab.collections_of` returns for the
 aggregate, ordered by IRI. Each item names the collection's IRI (`collection`), its class, the
-`collection_rp_path` and `collection_id` it is served at (both or neither), and `by_rule`: true when
+`collection_rp_path` and `collection_id` it is served at (both, or neither when its class is not
+served), and `by_rule`: true when
 the collection holds the aggregate by its rule only, false when it names it, whether or not its
 rule also selects it. `total` counts the collections over all pages, `hidden_count` is that of
 `collections_of`, and both are the same on every page.
