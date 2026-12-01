@@ -246,7 +246,7 @@ decision accepted by the owner on 2026-12-01 ("all as recommended"; each change'
 
 | # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
 |---|---|---|---|---|---|---|
-| 30 | `framing-and-context-fixes` | SMALL (1 stage) | #640, #612 | `persistence/services/jsonld.py`, the context generator (a manifest input): any time, before 0.23.1 | concurrent listings answer 500; consumer contexts keep `"id": "@id"` | gated 9.1, accepted; ready |
+| 30 | `framing-and-context-fixes` | SMALL (1 stage) | #640, #612 | delivered 2026-12-01 (#660; re-planned at stage start, re-gated 9.0) | concurrent listings answer 500; consumer contexts keep `"id": "@id"` | delivered |
 | 31 | `generic-api-client-types` | MEDIUM (2 stages) | #613, #633 | planned before row 29 was delivered (#642): re-read its `inputs/code-facts.md` anchors in `router.py` and `openapi.py` at stage start; stage 2 is breaking (0.x minor, migration note) | derived slots not required in create bodies; referrer labels | gated 8.9, accepted; ready |
 | 32 | `spec-grooming-guarded-behaviour` | MEDIUM (2 stages) | #635 | specs and `tests/audit/scenario-map.csv` only: any time | none | delivered 2026-12-01 (#657, #658), archived; follow-up #656 on an IRI in a string slot |
 | 33 | `toy-library-example` | MEDIUM (2 stages) | #597 | CI workflow (sixth job), `check_docs.py`, the tutorial | none | gated 9.1, accepted; ready |
