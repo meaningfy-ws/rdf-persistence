@@ -8,7 +8,7 @@ without chunk A's `tests/generator` and `tests/feature` (298 ids; the archived d
 `random.seed("owner-B")` and `random.seed("owner-C")`, `random.sample(pool, 10)` each; a second
 run of the same lines drew the same rows.
 
-The rule each row was judged by: [the mapping rule](../../archive/2026-11-30-delivery-tooling-fixes/design.md#d-2)
+The rule each row was judged by: [the mapping rule](../../2026-11-30-delivery-tooling-fixes/design.md#d-2)
 (`test-suite-care`, per test function: the most specific level that the test's evidence supports).
 
 **Verdict per row:** *agree*, or the level, requirement or scenario it should name.
