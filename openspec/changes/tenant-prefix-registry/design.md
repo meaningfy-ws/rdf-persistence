@@ -136,6 +136,10 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   `Collaboration.__init__` was read with Serena and Grep instead: its signature does not change and
   its ten constructors keep working (LOW). `ERROR_KINDS` is read in `problems.py` only (LOW).
   GitNexus impact runs before the stage's last commit, as the gate table asks.
+- **DD-7 (1.4).** `Collaboration.prefixes` builds the registry on each access, not once: both
+  objects hold only references, and the core's constructor raises E8's `LookupError`
+  (`MODULE_MISSING`, stated once in `prefixes.py`). W3 sits in `tests/unit/api/` beside the kit it
+  needs.
 
 ## Worked examples
 

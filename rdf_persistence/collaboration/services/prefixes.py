@@ -10,6 +10,12 @@ from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import ValidationError
 from rdflib import RDF, URIRef
 
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.generated.rp_access_services import (
+    CallerAccess,
+    VerifiedCaller,
+)
 from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.collaboration.services.discussion import decode_typed, mint_iri
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
@@ -33,6 +39,7 @@ IRI_TYPE = "rp-prefix"
 RP_PATH = "rp-prefixes"
 PREFIX_NAME = "prefix_name"
 NAMESPACE_IRI = "namespace_iri"
+MODULE_MISSING = "the schema does not import rdf_persistence/model/rp_prefixes"
 
 # the detail of a refusal by field (plan-detail §2); the value sent is not echoed
 DETAILS = {
@@ -54,7 +61,7 @@ class PrefixDeclarations:
         self._mapper = mapper
         cls = view.get_class(DECLARATION)
         if cls is None:
-            raise LookupError("the schema does not import rdf_persistence/model/rp_prefixes")
+            raise LookupError(MODULE_MISSING)
         self._class = cls
         self._type = URIRef(view.get_uri(cls, expand=True))
 
@@ -150,6 +157,60 @@ class PrefixDeclarations:
         if not heads or str(self._type) not in heads[0].head_types:
             raise NotFound(f"no prefix declaration {object_id!r}")
         return iri
+
+
+class PrefixRegistry:
+    """The prefix declarations of a tenant for one caller: the core, behind the access check.
+
+    A read needs ``read`` on the tenant, a write ``modify``; the core does the work.
+
+    Raises:
+        Forbidden: The caller may see the tenant but not take the action.
+        NotFound: The caller can see nothing of the tenant.
+    """
+
+    def __init__(
+        self,
+        core: PrefixDeclarations,
+        *,
+        rules: AccessRules,
+        caller: VerifiedCaller,
+        access: CallerAccess,
+    ) -> None:
+        self._core = core
+        self._rules = rules
+        self._caller = caller
+        self._access = access
+
+    def _require(self, action: Action) -> None:
+        self._rules.require(self._caller, self._access, self._access.tenant, action)
+
+    async def entries(self) -> PrefixList:
+        """The declarations of the tenant, ordered by prefix (``PrefixDeclarations.entries``)."""
+        self._require(Action.READ)
+        return await self._core.entries()
+
+    async def mapping(self) -> dict[str, str]:
+        """The namespace of each prefix of the tenant (``PrefixDeclarations.mapping``)."""
+        self._require(Action.READ)
+        return await self._core.mapping()
+
+    async def declare(self, prefix_name: str, namespace_iri: str) -> PrefixEntry:
+        """Declare a prefix (``PrefixDeclarations.declare``)."""
+        self._require(Action.MODIFY)
+        return await self._core.declare(prefix_name, namespace_iri)
+
+    async def replace(
+        self, object_id: str, prefix_name: str, namespace_iri: str, if_version: str
+    ) -> PrefixEntry:
+        """Replace a declaration if it still has ``if_version`` (``PrefixDeclarations.replace``)."""
+        self._require(Action.MODIFY)
+        return await self._core.replace(object_id, prefix_name, namespace_iri, if_version)
+
+    async def remove(self, object_id: str, if_version: str) -> None:
+        """Remove a declaration if it still has ``if_version`` (``PrefixDeclarations.remove``)."""
+        self._require(Action.MODIFY)
+        await self._core.remove(object_id, if_version)
 
 
 def _declaration(iri: str, prefix_name: str, namespace_iri: str) -> PrefixDeclaration:
