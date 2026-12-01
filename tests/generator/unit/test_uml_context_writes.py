@@ -1,4 +1,4 @@
-"""PD-9 (S7): no pass of ``uml/`` writes the ``Context``, except ``convert.py`` and ``context.py``.
+"""PD-9 (S7): no pass of ``uml/`` writes the ``Context``, except ``services/convert.py`` and ``services/context.py``.
 
 An ``ast`` walk over every module of ``rdf_persistence_generation/uml/`` but those two. An offence
 is an assignment, augmented assignment or deletion whose target is ``ctx.<attr>`` or a subscript
@@ -15,7 +15,7 @@ import pytest
 import rdf_persistence_generation.uml as uml_package
 
 UML_DIR = Path(uml_package.__file__).parent
-EXEMPT = {"convert.py", "services/context.py"}
+EXEMPT = {"services/convert.py", "services/context.py"}
 CONTEXT_NAME = "ctx"
 ALLOWED_ATTR = "findings"
 MUTATORS = {"setdefault", "add", "append", "update", "pop", "extend", "clear"}

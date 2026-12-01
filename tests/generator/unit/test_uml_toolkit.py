@@ -126,7 +126,7 @@ def test_convert_uses_the_toolkit_it_is_given(monkeypatch: pytest.MonkeyPatch) -
     from rdf_persistence.schema.services.schema import PACKAGE_DIR, load_schema
     from rdf_persistence_generation.config import METAMODEL_ROOT
     from rdf_persistence_generation.uml.adapters import toolkit as toolkit_module
-    from rdf_persistence_generation.uml.convert import convert
+    from rdf_persistence_generation.uml.services.convert import convert
     from tests.generator.uml_model import BOOK, klass, model, settings
 
     given = Toolkit(load_schema(PACKAGE_DIR / "model" / METAMODEL_ROOT))

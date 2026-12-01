@@ -350,16 +350,12 @@
       "sha256": "a4816db15f383909c5293c4c0b35b4e16faa4c2588c37aa6c660438424e03b59"
     },
     {
-      "path": "rdf_persistence_generation/uml/convert.py",
-      "sha256": "e6ed432a745ba63ed9634937d847b74ade8d66945677477a5d68349233cc48c5"
-    },
-    {
       "path": "rdf_persistence_generation/uml/entrypoints/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/cli.py",
-      "sha256": "9d0890d389092862cb6c8f88b932c7d8c08ae8be7cf19e310baac726b4a73ec6"
+      "sha256": "a6578bd42b81efba18fd6403406ca5a3a1060111626b68934792b555db4d955c"
     },
     {
       "path": "rdf_persistence_generation/uml/models/__init__.py",
@@ -474,6 +470,10 @@
       "sha256": "b7fb457e605c6b0ad1e5133bd24a1918dbf64771a996e621e2018a5cf73599d2"
     },
     {
+      "path": "rdf_persistence_generation/uml/services/convert.py",
+      "sha256": "a83a563da0e3f6ccbf76387655633d7d095fe80a8bebc0c4f0ed40722508641d"
+    },
+    {
       "path": "rdf_persistence_generation/uml/services/layout.py",
       "sha256": "27875d5f0cb702e9263836c8ffc7d05365cf46fee8a45e40f246e6e42b65e5a1"
     },
@@ -504,6 +504,10 @@
     {
       "path": "rdf_persistence_generation/uml/services/roles.py",
       "sha256": "dc3d6dece281289ebcf0cee4f2b5cfababd6dbe127b52ef1b6bf24281fdb7c6b"
+    },
+    {
+      "path": "rdf_persistence_generation/uml/services/schemas.py",
+      "sha256": "26ef4ab0faa106230960e22b11b111f24c2aeae25cf344f55ecda3c390afe654"
     },
     {
       "path": "rdf_persistence_generation/uml/services/shapes.py",
