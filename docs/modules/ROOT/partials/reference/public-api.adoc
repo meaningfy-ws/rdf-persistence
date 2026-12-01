@@ -67,6 +67,7 @@
 |`InvalidGraph` |class |A file of RDF does not parse; the message is the parser's.
 |`InvalidIri` |class |A value breaks an IRI, path-segment or resource-name rule of the toolkit (``domain.layout``, ``services.iris``).
 |`InvalidMigration` |class |A migration file cannot be read, is not a migration, or holds a step that is a draft or fails the checks.
+|`InvalidPrefixDeclaration` |class |A prefix declaration fails its rules (tenant-prefix-registry D-4).
 |`InvalidRoleDefinition` |class |A file of role definitions cannot be read or holds an entry that is not a role definition.
 |`InvalidToken` |class |An access token is missing, expired, malformed, signed by an unknown key, or for another issuer or audience.
 |`InvalidWorkflow` |class |A workflow file cannot be read, is not a workflow, or contradicts itself, the role definitions or the schema.
@@ -111,6 +112,7 @@
 |`PrefixDeclaration` |class |One prefix of the tenant and the namespace it stands for.
 |`PrefixEntry` |class |One prefix declaration of the tenant as the service answers it: its IRI, its id in its path (where a client replaces or deletes it), the prefix, the namespace and the version to send back in If-Match (tenant-prefix-registry D-2).
 |`PrefixList` |class |The prefix declarations of the tenant, ordered by prefix.
+|`PrefixTaken` |class |A tenant already declares the prefix name that a declaration sends (tenant-prefix-registry D-4).
 |`Principal` |class |A reference to a user account in the identity provider, by IRI only.
 |`Problem` |class |An RFC 9457 problem detail, the body of every error answer of the service.
 |`ProblemKind` |class |A kind of problem the service answers with: the slug that ends its problem type IRI, its fixed title and the HTTP status it comes with.
@@ -199,6 +201,7 @@
 |`class_shapes` |function |The shape of every class (mixins and abstract ones too) in the closure of the schemas.
 |`clear_caches` |function |Call ``cache_clear()`` on every cached ``SchemaView`` method and FastAPI dependency function.
 |`create_machine_user` |function |Create a machine user whose tokens are JWTs, with a key, and the given global roles.
+|`declare_prefixes` |function |Declare each ``prefix -> namespace`` item of the mapping, in key order.
 |`fake_session` |function |A real ``Session`` over a ``FakeStore``, for unit tests of domain services.
 |`FakeAggregateReader` |class |An ``AggregateReader`` over models seeded by hand, for a rule's unit test.
 |`FakeFileStore` |class |A ``FileStore`` in memory, with the same failure injection as ``FakeStore``.
