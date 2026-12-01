@@ -1,0 +1,181 @@
+# Design: module-size-and-layers
+
+> Derives from: EPIC `module-size-and-layers` ([proposal.md](proposal.md)), issues #630 and #629.
+> Decisions DEC-1 to DEC-15 are the EPIC's; this file adds D-1 to D-14. Fact lists:
+> [inputs/plan-detail.md](inputs/plan-detail.md), [inputs/ceilings.md](inputs/ceilings.md).
+
+## Context
+
+[inputs/survey.md](inputs/survey.md): 38 hand-written modules are over 300 lines; the converter's
+size guard covers `uml/` only; 20 import lines in 7 adapters reach into services; the converter's
+six split packages have no sibling contract. import-linter 2.11 (`uv.lock`).
+
+## Goals / Non-Goals
+
+**Goals:** a size guard over both packages and the converter's remaining guards (stage 1); the
+contracts, specs and docs in the owner's order (stage 2); no adapter importing a service or an
+entrypoint (stage 3). **Non-Goals:** any split or the generator's layers ([#follow-ups](#follow-ups));
+#629's other items (DEC-5); moving Protocols that make no edge (DEC-9).
+
+## Decisions
+
+- <a id="d-1"></a>**D-1 One guard, in the library's unit lane.** `tests/unit/tooling/test_module_size.py`
+  reads both packages by path (no import, so `test_library_tests_stay_apart.py` holds) and replaces
+  `tests/generator/unit/test_uml_module_size.py` (its three tests become G1, G3, G4). Lane:
+  `make test-unit`.
+- <a id="d-2"></a>**D-2 Its shape.** `LIMIT = 300`; `CEILINGS: Final[Mapping[str, int]]` (POSIX path
+  → ceiling, sorted); `EXEMPT: Final[Mapping[str, str]]` (path → reason, one entry:
+  `rdf_persistence/__init__.py`, DEC-4); `counted(root) -> dict[str, int]` over every `*.py` of
+  both packages, skipping a path with a `generated` part; `size_problems(lines, ceilings, exempt)
+  -> list[str]`, one sentence per breach, sorted. Lines are `len(text.splitlines())`.
+- <a id="d-3"></a>**D-3 Ceilings from the record, then measured.** Task 1.1 writes the 37 of
+  [ceilings.md](inputs/ceilings.md#the-ceiling-list-of-stage-1-dec-3-designmdd-3); G4's failure
+  message prints each module's measured lines, which replace a ceiling that moved (RISK-1, noted
+  in the PR body). Probe: [evidence/probes/probe_sizes.py](evidence/probes/probe_sizes.py).
+- <a id="d-4"></a>**D-4 Six sibling contracts in the converter** (DEC-5), listed in
+  [plan-detail.md](inputs/plan-detail.md#d-4-the-converters-sibling-contracts).
+  `tests/generator/unit/test_uml_package_contracts.py` fails when a package below a layer of `uml/`
+  with two or more modules is the container of no `layers` contract.
+- <a id="d-5"></a>**D-5 The contract helpers take a root package.** `write_package`,
+  `scratch_config`, `lint_contracts` in `tests/import_contracts.py` gain `root_package: str =
+  ROOT_PACKAGE`; current calls are unchanged.
+- <a id="d-6"></a>**D-6 The signature test fails on a missing pass.** `_find` calls
+  `pytest.fail(f"{module}.{name} is listed but not found: move the entry with the pass")`.
+- <a id="d-7"></a>**D-7 The packaging test names both scripts**: the line
+  `rp-uml2linkml = rdf_persistence_generation.uml.entrypoints.cli:main` (pyproject line 53).
+- <a id="d-8"></a>**D-8 The contracts.**
+  - Stage 2: `themes-layered` becomes `(entrypoints) / (services) / (adapters) / (domain)`,
+    exhaustive. 2/4 and 3/4 give way to `adapters-of-themes-import-no-services-or-entrypoints`
+    (sources `rdf_persistence.*.adapters`; forbidden `*.services`, `*.entrypoints`) and
+    `services-of-themes-import-no-entrypoints`. `CONTRACT_SERVICES` becomes `CONTRACT_ADAPTERS`.
+  - **The waiting list** ([ceilings.md](inputs/ceilings.md#the-waiting-list-of-stage-2-designmdd-8)):
+    all 20 pairs on the adapters contract; the 9 same-theme pairs on `themes-layered`, which checks
+    each theme as a container (the 11 cross-theme pairs would be inert there). Exact pairs only.
+    An ignore matching no import raises `MissingImport` (`unmatched_ignore_imports_alerting`
+    defaults to `error`; import-linter 2.11 `application/contract_utils.py:37-92`), so each
+    stage-3 task deletes a pair in the edit that removes its import.
+  - Scratch runs: `scratch_config` empties `ignore_imports` of every contract it copies.
+  - Stage 3, 4/4 (`entrypoints-of-themes-import-no-adapters`): `allow_indirect_imports = true`
+    (task 3.1), since a forbidden contract checks chains by default (2.11 `contracts/forbidden.py:47`)
+    and entrypoint → service → adapter chains appear once services import the adapters layer;
+    `ignore_imports` `rdf_persistence.*.entrypoints.** -> rdf_persistence.*.adapters.generated.**`
+    (3.1, DEC-12) and `rdf_persistence.*.entrypoints.** -> rdf_persistence.core.adapters.telemetry`
+    (3.2, DEC-13), each landing with its first matching import. The gate's run 2 simulated this end
+    state: 18 contracts kept, 0 broken ([evidence/clarity-gate.md](evidence/clarity-gate.md)).
+- <a id="d-9"></a>**D-9 Two pins.** `test_theme_contracts.py` pins `themes-layered`'s list, and a
+  stale-pair test checks each waiting pair is a live import (`ast`) from an adapter to a service.
+- <a id="d-10"></a>**D-10 "Highest", not "lowest".** A shared technical model sits in the highest
+  layer every user may import (users {services} → `services`; {services, adapters} → `adapters`).
+  Both deltas (`rp-package-boundaries`, `rp-generation`) and DEC-8 say so.
+- <a id="d-11"></a>**D-11 Stage 3's schemas** (DEC-8): five technical schemas move to the adapters
+  layer, three renamed to fit `rp-generation`'s naming rule (`rp_core_adapters`,
+  `rp_access_callers`, `rp_events_adapters`), each `name:` following its file, `id` and prefix
+  kept; `schema.py`'s `ACCESS_SCHEMA` and `EVENTS_SCHEMA` and the two `api` schemas' imports
+  follow (DEC-15). Table, and every test and page that names the old
+  packages with its new value: [plan-detail.md](inputs/plan-detail.md#d-11-the-technical-schemas-of-stage-3).
+- <a id="d-12"></a>**D-12 The hand-written moves.** `core/services/telemetry.py` →
+  `core/adapters/telemetry.py` unchanged (DEC-10; `kit.py:68` and `problems.py:33` import it under
+  DEC-13). `Receive` → `events/adapters/ports.py`; `EpochClock`, `PrincipalIris` →
+  `access/adapters/ports.py` ([Protocol](inputs/plan-detail.md#d-12-the-ports-module-of-access)).
+  `JwksTokenVerifier` takes `iris: PrincipalIris` keyword-only, no default (DEC-11).
+- <a id="d-13"></a>**D-13 The public surface.** Top-level names stay the same objects;
+  `make refresh-surface` and `make refresh-snapshot` (stage 3, lead) change only module paths; the
+  served OpenAPI, JSON-LD contexts and TypeScript do not change.
+- <a id="d-14"></a>**D-14 Stage order.** Stage 2 after stage 1 merges; stage 3 after stage 2.
+
+## Algorithm / approach
+
+Worked examples in full: [plan-detail.md#worked-examples](inputs/plan-detail.md#worked-examples).
+
+1. `session.py` at its ceiling 2188 grows by 3: G4 names it, "2191 lines, over its ceiling 2188".
+2. `conventions/names.py` imports `notes`: no cycle, but `uml-conventions-order` is BROKEN.
+3. After stage 2, a new `s3.py` → `files.services.files` breaks `themes-layered` and the adapters
+   contract; the listed `s3.py` → `core.services.telemetry` does not.
+
+No runtime behaviour changes, so nothing is retried; each step is a file edit the gates re-check.
+
+### Anti-patterns
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Split a listed module "while there" | its follow-up change (DEC-7) | the stage stays behaviour-preserving |
+| Raise a ceiling to pass the guard in this change | measure once (D-3) | the list is the follow-ups' baseline |
+| Add a pair to the waiting list | remove the edge | the list only shrinks |
+| Re-export a moved name at its old path | update the importer | no shims |
+| Move a Protocol no adapter imports | leave it (DEC-9) | no edge |
+| Hand-edit `generated/` | the schema, then `make generate` (lead) | principle 2 |
+| Wildcards in the waiting list | one exact pair per line | a wildcard admits new edges |
+
+## Error matrix
+
+| Failure mode | How it is detected | Expected handling |
+|---|---|---|
+| A listed module grew before the stage, or a new one passed 300 | G4 on the rebased head | its measured lines become its ceiling; PR body (RISK-1) |
+| An ignore matches no import | `MissingImport` in `make check-architecture` | stage 2: fix the pair from the list; stage 3: delete it with its import (D-8) |
+| An entrypoint reaches an adapter through a service | 4/4 BROKEN | `allow_indirect_imports = true` (D-8); L4 |
+| An entrypoint imports telemetry | 4/4 BROKEN | the DEC-13 exception; L4 |
+| A scratch lint errors on copied ignores | planted tests error | `scratch_config` empties them (D-8) |
+| A moved schema changes a class URI or served output | `make check-generated`, the served golden | stop; restore prefix or package; owner (RISK-7) |
+| A longer import path re-wraps a line in a listed module | G4 | raise that ceiling by those lines in the same edit (DEC-3) |
+| A test or page names an old package | its narrow run; `make check-docs` | the new value of [plan-detail.md](inputs/plan-detail.md#d-11-the-tests-and-pages-that-name-the-moved-packages-not-imports) |
+| An importer of a moved name is missed | `ModuleNotFoundError` | update it; never a shim |
+| mypy rejects `Iris` as `PrincipalIris` | `make check-quality` | adjust the Protocol, never `cast` |
+| A manifest conflicts on rebase | `git rebase` | take `develop`'s, `make generate` |
+
+## Risks / Trade-offs
+
+- <a id="risk-1"></a>**RISK-1** (likely, low) open changes (`collections-of-route`, `second-store`)
+  grow a listed module or add an edge between stages: D-3; a new edge fails at once after stage 2.
+- <a id="risk-2"></a>**RISK-2** (unlikely, medium) a consumer imports a moved deep path, or one of
+  the three renamed technical schemas by its path (which `rp-generation` supports): top-level
+  names stay; the *Changed* entry lists each move, and its BREAKING line gives the old and new
+  schema paths (DEC-15). The first consumer imports none of the three (grep of its YAML).
+- <a id="risk-3"></a>**RISK-3** (unlikely, medium) the waiting list hides a new edge: exact pairs,
+  D-9, the planted tests.
+- <a id="risk-4"></a>**RISK-4** (certain, low, accepted) a feature growing a listed module raises a
+  number in its diff (DEC-3).
+- <a id="risk-5"></a>**RISK-5** (likely, low) stage 3 is a large mechanical diff: one task per kind,
+  the lead regenerates alone first, GitNexus impact before the moves.
+- <a id="risk-6"></a>**RISK-6** (unlikely, low) a consumer builds the verifier without `iris`: a
+  `TypeError` names it; the *Changed* entry says so.
+- <a id="risk-7"></a>**RISK-7** (unlikely, high) a moved schema changes served output through its
+  package path; only `make generate` shows it: task 3.1's goldens stop the task, and the fallback
+  keeps that schema in `services/generated` with its pair waiting for a follow-up.
+
+## Test design
+
+Each guard has a positive case (the real tree passes) and a negative one (a `tmp_path` tree or a
+planted import fails, named).
+
+| Id | Proves | File (lane) |
+|---|---|---|
+| G1 | 301 lines, not listed, is named; 300 is not | `tests/unit/tooling/test_module_size.py` (`make test-unit`) |
+| G2 | a listed module over its ceiling is named; at it, not | same |
+| G3 | a listed module at or under 300, or gone, and a gone exempt path, are named stale | same |
+| G4 | the real tree has no problem | same |
+| G5 | `generated/` modules are not counted; the exempt root is not named | same |
+| C1 | every split package of `uml/` has a `layers` contract; an uncovered `tmp_path` package is named | `tests/generator/unit/test_uml_package_contracts.py` (`make test-generator`) |
+| C2 | per package, a planted edge against the order breaks its contract | same |
+| C3 | a missing listed pass fails, named | `test_uml_pass_signatures.py` (`make test-generator`) |
+| C4 | the wheel names `rp-uml2linkml` | `tests/unit/package/test_packaging.py` (`make test-unit`, slow) |
+| L1 | `themes-layered`'s list is pinned; a swapped list is named | `test_theme_contracts.py` (`make test-unit`) |
+| L2 | an adapter importing a service or an entrypoint breaks the adapters contract | same |
+| L3 | a service importing an adapter or a wire model keeps every contract | same |
+| L4 | stage 3: an entrypoint importing adapter code breaks 4/4; `adapters.generated`, telemetry, or an adapter reached through a service keep it | `test_technical_split.py` (`make test-unit`) |
+| L5 | each waiting pair is live and adapter-to-service; a dead or service-sourced pair is named | `test_theme_contracts.py` |
+| L6 | stage 3: the waiting list is empty | same |
+| S1 | no behaviour change | `make check-all`; `make test-containers` in stage 3 |
+
+Tests rewritten or removed, with the lane that still runs them and what they still prove:
+[plan-detail.md#tests-the-plan-rewrites-or-removes](inputs/plan-detail.md#tests-the-plan-rewrites-or-removes).
+`tests/audit/scenario-map.csv` loses `test_uml_module_size.py`'s three rows and gains one per new
+test and new or modified scenario.
+
+## Follow-ups
+
+<a id="follow-ups"></a>F1 to F7 in DEC-7's order: [inputs/follow-ups.md](inputs/follow-ups.md).
+
+## Open Questions
+
+None. DEC-1 to DEC-15 were decided by the owner on 2026-12-01, as recommended
+([inputs/qa.md](inputs/qa.md), [evidence/signoff.md](evidence/signoff.md)).
