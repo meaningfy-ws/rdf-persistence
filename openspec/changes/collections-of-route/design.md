@@ -186,6 +186,28 @@ Tier unit unless named; each written first and seen red.
 IT-05 is kept as is. No test is moved or rewritten. `tests/audit/scenario-map.csv` is strict: each
 new test gets its row, and each new or modified spec scenario is named by a row.
 
+## Delivery decisions
+
+Taken by the lead during delivery (R-0007), for the owner's validation at the end.
+
+- **DD-1 Builder gate.** `tasks.md` and the session prompt name `make test-changed
+  check-quality` per task and a `make test-seed` at stage start; `AGENTS.md`, `develop/agents.adoc`
+  (gates) and P-0049/P-0022 (newer) name `make lint check-quality` and no seed. The prompt asks
+  for gates "as AGENTS.md", so builders run their edited test files and `make lint check-quality`
+  once; the lead runs no seed. `make check-all` before the PR runs every test.
+- **DD-2 Worktree.** `../rp-wt/collections-of-route`, as the session prompt says, not
+  `.worktrees/` (P-0015); the main checkout is untouched (P-0017's purpose).
+- **DD-3 `public-surface.json`.** D-1 lists it among the regenerated files; `make
+  refresh-surface` leaves it unchanged (it does not list generated classes), so 1.1 commits no
+  change to it.
+- **DD-4 Golden.** The toy OpenAPI golden gains 13 `GET …/collections` operations (one per served
+  root) and the `CollectionPage` and `CollectionRef` components, nothing else (checked as JSON).
+- **DD-5 Tests.** T3's "PARTIAL fixture" cannot be served (no tenant root); 1.3 uses the toy
+  library copied to `tmp_path` without its collection classes, with and without `rp_collections`.
+  T2's 500 stores the bad rule past the write guard with an `# X3` mark. The feature tests of 1.4
+  were written after the route, so their first red run was a step-pattern error, not a missing
+  behaviour.
+
 ## Open Questions
 
 None. The owner accepted DEC-1 to DEC-7, RISK-1 to RISK-6, the scenarios and the byte overrun
