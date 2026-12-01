@@ -14,6 +14,7 @@ from rdflib import URIRef
 
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ReferrerPage
+from rdf_persistence.collaboration.services.generated.rp_collaboration_services import Referrer
 from rdf_persistence.schema.services import vocabulary as v
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy import graph_of
@@ -180,6 +181,25 @@ async def test_a_caller_who_sees_nothing_learns_nothing_of_existence(
 )
 async def test_refused_queries(authored: Authored, query: str) -> None:
     assert_problem(await authored.read(query=query), 400, "bad-query")
+
+
+@pytest.mark.parametrize(
+    ("label", "dumped"),
+    [("Dune", {"referrer_label": "Dune"}), (None, {})],
+    ids=["labelled", "unlabelled"],
+)
+def test_a_referrer_dumps_its_label_only_when_it_has_one(
+    label: str | None, dumped: dict[str, str]
+) -> None:
+    """T1 (D-1): ``referrer_label`` is optional and absent from the dump unless set."""
+    item = Referrer(
+        referrer="https://example.org/b1",
+        referrer_class="Book",
+        referrer_slot="written_by",
+        referrer_label=label,
+    )
+    labels = {k: v for k, v in item.model_dump(exclude_none=True).items() if k == "referrer_label"}
+    assert labels == dumped, "the label is dumped when set, and only then"
 
 
 async def test_the_read_right_on_the_aggregate(authored: Authored) -> None:

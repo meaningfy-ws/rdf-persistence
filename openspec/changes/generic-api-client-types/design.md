@@ -190,3 +190,18 @@ they still prove both media types, the family's answers and the books' lone clas
 ## Open Questions
 
 None; DEC-1 to DEC-14 and RISK-1 to RISK-7 decided by the owner on 2026-12-01.
+
+## Delivery decisions
+
+### D-10
+
+**Task 0.1: the anchors after `collections-of-route`** (lead, 2026-12-01, on `develop` at
+`148a6d6f0`, #642 merged). Every anchor of `inputs/code-facts.md` that stage 1 reads still holds;
+only line numbers moved. `router.py`: `REFERRERS_REFUSAL` l.105, `member_query` l.177,
+`DocumentApi.referrers` l.328-354 (its collaboration block now sits after the session block, as
+`collections` l.356-384 does; `collaboration.session` exists, used by `transitions`), `_require_stored`
+l.411. `openapi.py`: `_query` l.289, `_PAGING` l.296, `self._schema` l.560-564, `create` l.605-619,
+`referrers` l.643-652, `replace` l.676-692, `component_roots` l.737, `install_openapi` l.878.
+`session.py`: `READ_ROOT_VALUES` l.152, `_graph` l.700, `root_values` l.850, `heads` l.876.
+The new `…/collections` route reads with `page_request` and `heads` as D-3 does; the bet holds and
+no decision changes. Stage 2's anchors are re-read at its start (`make reindex`, tasks.md §2).

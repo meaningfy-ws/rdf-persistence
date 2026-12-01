@@ -32,6 +32,7 @@ classes:
       - referrer_slot
       - referrer_rp_path
       - referrer_id
+      - referrer_label
     slot_usage:
       referrer:
         required: true
@@ -101,6 +102,11 @@ slots:
       The id of the referrer in its path, set together with ``referrer_rp_path`` and absent when that
       is.
     slot_uri: rp:referrerId
+    range: string
+  referrer_label:
+    title: Referrer label
+    description: The label the referrer's root states, when asked.
+    slot_uri: rp:referrerLabel
     range: string
   referrers:
     title: Referrers

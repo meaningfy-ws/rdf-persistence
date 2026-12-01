@@ -1629,6 +1629,10 @@
     required: false
     multivalued: false
     range: string
+  - name: referrer_label
+    required: false
+    multivalued: false
+    range: string
   - name: referrer_rp_path
     required: false
     multivalued: false

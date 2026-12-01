@@ -517,6 +517,9 @@
       "referrer_id": {
          "@id": "rp:referrerId"
       },
+      "referrer_label": {
+         "@id": "rp:referrerLabel"
+      },
       "referrer_rp_path": {
          "@id": "rp:referrerRpPath"
       },
