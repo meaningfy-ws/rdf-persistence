@@ -44,12 +44,12 @@ the archive (2.3) it judges the merged texts. Full gate, once per stage before i
 
 ## 2. Stage 2: the test-control boundary (DEC-4, DEC-5, DEC-8)
 
-- [ ] 2.1 Re-map the 99 rows by R-1 to R-9 ([`design.md`](design.md#overlap),
+- [x] 2.1 Re-map the 99 rows by R-1 to R-9 ([`design.md`](design.md#overlap),
   [D-3](design.md#d-3), [D-4](design.md#d-4)). Accept: 82 rows of `tests/unit/testkit/` name
   `rp-testkit`; 17 other rows name the four new `rp-developer-checks` requirements; no row names a
   removed requirement; `test_the_listing_is_empty_on_the_base_branch_with_a_clean_tree` names the
   scenario "no changed path".
-- [ ] 2.2 `make check-map`. Accept: exit 0.
+- [x] 2.2 `make check-map`. Accept: exit 0.
 - [ ] 2.3 Archive: `openspec archive spec-grooming-guarded-behaviour`, then `make fix-spec-links`.
   Accept: the change is under `openspec/changes/archive/`; the living specs hold the ADDED and
   MODIFIED texts and none of the eight REMOVED requirements of `rp-developer-checks`.
