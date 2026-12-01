@@ -123,7 +123,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",
-      "sha256": "5cf88e4ae2820bd8dd89333007a5dd7886751142edbb1506389d9a74e7083259"
+      "sha256": "e514d77a3d826dc151694c5d0f782cb2a376e868fdf1bd3f0fcf28995bf40242"
     },
     {
       "path": "rdf_persistence_generation/extensions/mermaid.py",
@@ -537,7 +537,7 @@
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/context.jsonld",
-      "sha256": "bd8022fb9a0cffe19fcb96eb42ef1ce7646afbd25c368b9f457e3b4bb749031e"
+      "sha256": "2437a9b6572cb7d10d1a437e5f2c3dcf3f628f9c7b3cce2cd4642e1fcdb26e72"
     },
     {
       "path": "rdf_persistence/api/entrypoints/generated/openapi-components.json",

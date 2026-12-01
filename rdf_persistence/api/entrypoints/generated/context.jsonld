@@ -378,6 +378,9 @@
             "application/ld+json": "https://meaningfy.ws/ns/rdf-persistence#BodyMediaTypeJsonLd"
          }
       },
+      "operation_id": {
+         "@id": "operationId"
+      },
       "if_match": {
          "@id": "operationIfMatch"
       },
@@ -510,6 +513,9 @@
       "replies_to": {
          "@type": "@id",
          "@id": "repliesTo"
+      },
+      "result_id": {
+         "@id": "resultId"
       },
       "iri": {
          "@type": "@id",
