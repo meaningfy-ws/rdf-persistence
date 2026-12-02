@@ -55,10 +55,11 @@ Each `Referrer` holds `referrer` (the IRI of the aggregate), `referrer_class` (t
 schema class, here `Book`) and `referrer_slot` (the name of the slot that holds the reference,
 here `shelf`). A class or a slot the schema does not know is given as its IRI.
 
-A `Referrer` also holds `referrer_rp_path` (the path the service serves the referrer's class at,
-here `books`) and `referrer_id` (the id its IRI ends in), so a client reads the referrer at
+A `Referrer` also holds `referrer_rp_path` (the path of the most specific served root that holds the referrer's class,
+here `books`; a subclass with no path of its own takes its nearest served ancestor's) and
+`referrer_id` (the id its IRI ends in), so a client reads the referrer at
 `{tenant_segment}/{tenant}/{referrer_rp_path}/{referrer_id}`. They are set together, and both are
-`None` when the class is not a served root or the IRI is not an aggregate IRI of the policy. A
+`None` when no served root holds the class or the IRI is not an aggregate IRI of the policy. A
 root of several classes gives one item per class, and only the served class's item has them.
 
 * A referrer that refers by two slots is listed twice, once per slot.
@@ -131,7 +132,7 @@ read.
 The answer is a `ReferrerPage`, as JSON only (`Accept` is not negotiated):
 
 * `referrers`: the referrers of the page. Each holds its IRI, its class and its slot, and
-  `referrer_rp_path` and `referrer_id` where the class is served and the IRI is an aggregate IRI
+  `referrer_rp_path` and `referrer_id` where a served root holds the class and the IRI is an aggregate IRI
   of the tenant (see <<What comes back>>), so a client reads the referrer from them. It holds
   `referrer_label` only with `?with=label`, and only when the referrer's root states a label (see
   <<with-label>>); without it the route reads no referrer, it only names it;

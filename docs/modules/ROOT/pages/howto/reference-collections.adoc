@@ -378,9 +378,11 @@ no served class is a collection, the route does not exist (404), whether or not 
 with no stored aggregate of the route's class answers 404.
 
 The answer is a `CollectionPage`, JSON only: the collections `collab.collections_of` returns for the
-aggregate, ordered by IRI. Each item names the collection's IRI (`collection`), its class, the
-`collection_rp_path` and `collection_id` it is served at (both, or neither when its class is not
-served), and `by_rule`: true when
+aggregate, ordered by IRI. Each item names the collection's IRI (`collection`), its class (the most
+specific of its collection classes: one none of the others descends from, through `is_a` or a mixin;
+of two unrelated ones, the first by schema name), the `collection_rp_path` and `collection_id` it is
+read at (the path of the most specific served root that holds that class, a subclass with no path of
+its own taking its nearest served ancestor's; neither when no served root holds the class), and `by_rule`: true when
 the collection holds the aggregate by its rule only, false when it names it, whether or not its
 rule also selects it. `total` counts the collections over all pages, `hidden_count` is that of
 `collections_of`, and both are the same on every page.
