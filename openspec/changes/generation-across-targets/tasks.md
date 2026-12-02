@@ -42,24 +42,24 @@ new test ids; the lead adds the rows in each stage's last task.
 
 ## 1. Stage 1: a converted model names its package (#648)
 
-- [ ] 1.1 The setting (model; [D-1](design.md#d-1), DEC-2). Lead, alone. File:
+- [x] 1.1 The setting (model; [D-1](design.md#d-1), DEC-2). Lead, alone. File:
   `rdf_persistence_generation/model/rp_generation.yaml` (`UmlSettings.python_package`), then
   `make generate`. Test first: in `tests/generator/unit/test_uml_cli.py`, `UmlSettings` built
   without `python_package` has it `None`. Accept: it passes; the regenerated diff adds that one
   slot and nothing else.
-- [ ] 1.2 The converter writes it (services, entrypoints; [D-2](design.md#d-2), DEC-2). Files:
+- [x] 1.2 The converter writes it (services, entrypoints; [D-2](design.md#d-2), DEC-2). Files:
   `rdf_persistence_generation/uml/entrypoints/cli.py`, `uml/services/schemas.py`,
   `tests/generator/unit/test_uml_cli.py`, `tests/generator/unit/test_uml_write.py`. Test first:
   T1 (E-1 for each of `app/domain`, `app..domain`, `1app.domain`, a positive case
   `app.domain.generated`; the annotation on every module and the root; no key, no annotation).
   Accept: T1 passes; T3 (`test_uml_golden.py`) passes unchanged.
-- [ ] 1.3 The reuse end to end (feature; T2), after 1.2. Files:
+- [x] 1.3 The reuse end to end (feature; T2), after 1.2. Files:
   `tests/generator/feature/generation_across_targets.feature` (the first `Rule` of
   `features/generation_across_targets.feature`, verbatim), `tests/generator/feature/test_generation_across_targets.py`
   (new; a two-target project in `tmp_path`, converted as `test_uml_import.py` converts, then
   `rp-generate` through its `main`). Accept: the scenarios pass; E-3 (a key unlike the target's
   package) fails the import check naming the module.
-- [ ] 1.4 Docs and map (lead or docs builder). Files: `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc`
+- [x] 1.4 Docs and map (lead or docs builder). Files: `docs/modules/ROOT/pages/howto/uml-to-linkml.adoc`
   (the settings file's `python_package` key), `reference/uml-conventions.adoc#module-kind` (lines
   953-955: the converter writes it when the key is given), `architecture/generation.adoc#value-modules`
   (line 527, *Across targets*: "gets no `python_package` from the converter: add the annotation by
@@ -68,25 +68,25 @@ new test ids; the lead adds the rows in each stage's last task.
 
 ## 2. Stage 2: the lock reset (#651)
 
-- [ ] 2.1 The record and the key (model; [D-1](design.md#d-1), DEC-6, DEC-7). Lead, alone. File:
+- [x] 2.1 The record and the key (model; [D-1](design.md#d-1), DEC-6, DEC-7). Lead, alone. File:
   `rp_generation.yaml` (`SchemaLock.reset_changes`; `GenerationTarget.reseeds`, no `cli_flag`
   annotation), then `make generate`. Test first: in `tests/generator/unit/test_lock_step.py`, a
   `SchemaLock` read from a lock text without the field has it `None` (an existing lock still
   loads); in `tests/generator/unit/test_generate_config.py`, an entry with `reseeds = true` reads
   as `True`, one without it as not set, and `cli_flags()` lists no `reseeds` flag. Accept: they
   pass; the diff adds two slots; `config.py` changes only if its known keys are hand-listed.
-- [ ] 2.2 The flag and the step ([D-5](design.md#d-5), DEC-5, DEC-6, DEC-7). Files:
+- [x] 2.2 The flag and the step ([D-5](design.md#d-5), DEC-5, DEC-6, DEC-7). Files:
   `rdf_persistence_generation/cli.py`, `pipeline.py` (`Run.reset_lock`, `generate(...,
   reset_lock=)`), `lock_step.py`, `tests/generator/unit/test_lock_step.py` (with
   `lock_helpers.py`), `tests/generator/unit/test_generate_cli.py`. Test first: T7 (E-10 to E-12,
   E-14, E-15, E-19, E-21, the record carried at the same version and dropped at another) and T8's
   E-13 and E-22.
   Accept: they pass; every existing test of both files passes unchanged.
-- [ ] 2.3 The scenarios end to end (feature; T8), after 2.2. Files: the third `Rule` of the
+- [x] 2.3 The scenarios end to end (feature; T8), after 2.2. Files: the third `Rule` of the
   feature file, verbatim, into `tests/generator/feature/generation_across_targets.feature`; its
   steps in `test_generation_across_targets.py` (a project in `tmp_path` with `migrations`).
   Accept: every scenario passes.
-- [ ] 2.4 Docs and map. Files: `docs/modules/ROOT/pages/howto/migrate.adoc` (a section "Accept a
+- [x] 2.4 Docs and map. Files: `docs/modules/ROOT/pages/howto/migrate.adoc` (a section "Accept a
   change at the same version, for a project that re-seeds": the flag, when it is refused, the
   record, the consequence for stored data, RISK-3; the table of §2 gains the row),
   `user-manual/generate.adoc` (*Configure it*: the `reseeds` key; *Command-line options*:

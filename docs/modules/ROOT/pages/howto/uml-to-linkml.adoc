@@ -154,6 +154,20 @@ without a prefix takes it. The run stops at a prefix it does not find, with exit
 the toolkit's own metamodel also names, the output uses the metamodel's prefix (your `dct:` is
 written `dcterms:`).
 
+[#python-package]
+One key is optional: `python_package`, the dotted Python package the converted schemas are
+generated into. Give it when another `rp-generate` target imports these modules, a value model
+for example: the converter then writes the `python_package` annotation on every module and on the
+root, so the importing target imports the classes instead of generating a second copy
+(xref:architecture/generation.adoc#value-modules[Value modules]). Set it to the `package` of the
+`[[tool.rp-generate]]` entry that generates these schemas; a different value fails that run's
+import check. A value that is not a dotted Python name stops the converter with exit 2.
+
+[source,yaml]
+----
+python_package: app.domain.generated           # optional; the target's package
+----
+
 [#run]
 == 2. Convert
 

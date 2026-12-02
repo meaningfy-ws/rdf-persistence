@@ -545,6 +545,9 @@
       "python": {
          "@id": "pythonFolder"
       },
+      "python_package": {
+         "@id": "umlPythonPackage"
+      },
       "range": {
          "@id": "range"
       },
@@ -626,6 +629,13 @@
       },
       "required": {
          "@id": "required"
+      },
+      "reseeds": {
+         "@id": "targetReseeds"
+      },
+      "reset_changes": {
+         "@container": "@set",
+         "@id": "lockResetChanges"
       },
       "resolved_name": {
          "@type": "@id",

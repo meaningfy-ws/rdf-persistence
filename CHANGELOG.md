@@ -17,6 +17,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   class named `PrefixDeclarationBody`, `PrefixProblem`, `PrefixEntry` or `PrefixList` (the module
   reserves them); and `rp_prefixes.ts` is now written for every consumer, since served schemas
   import the module.
+- **The UML converter names the Python package of a converted model** (`generation-across-targets`,
+  #648, DEC-2). The prefixes file of `rp-uml2linkml` takes an optional `python_package` key; when
+  given, every converted module and the root schema carry the `python_package` annotation, so
+  another `rp-generate` target imports their classes instead of generating a second copy. A value
+  that is not a dotted Python name stops the converter with exit 2. Without the key the output is
+  unchanged.
+- **`rp-generate --reset-lock` for targets that re-seed** (`generation-across-targets`, #651, DEC-5
+  to DEC-7). A `[[tool.rp-generate]]` entry may declare `reseeds = true` (no flag sets it). On such
+  an entry with no migration file, `--reset-lock` accepts at an unchanged version the changes the
+  lock refuses, prints one line each and records them in the lock's `reset_changes`; the record is
+  kept while the version stays and dropped at the next one. It is refused with a migration file, at
+  a changed version, with `--check`, or when no entry has both `migrations` and `reseeds`.
+  Compatibility (RISK-6): a lock with `reset_changes`, or an entry with `reseeds`, is refused by an
+  older toolkit; regenerate after upgrading.
 
 ### Changed
 - **The cascade, move and batch how-tos completed** (`review-floor-sweep`, #608, #607, #516). The

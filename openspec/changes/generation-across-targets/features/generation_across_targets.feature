@@ -15,7 +15,7 @@ Feature: A project with several generation targets
       Given a UML model converted with the package "app.domain.generated"
       And a value schema that imports the converted records and lists their notices
       When the developer generates the project
-      Then the value code uses the converted notice class from "app.domain.generated.records"
+      Then the value code uses the converted notice class from "app.domain.generated.app_records"
       And the value code defines no notice class of its own
 
     # spec scenario: no package in the settings file

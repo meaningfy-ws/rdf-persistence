@@ -143,6 +143,14 @@ def test_the_toy_librarys_table_declares_no_kind() -> None:
     assert not any(hasattr(t, "target_kind") for t in targets), "a target still holds a kind"
 
 
+def test_reseeds_is_read_from_its_toml_key_and_is_no_flag(tmp_path: Path) -> None:
+    (declared,) = read(tmp_path, SINGLE + "reseeds = true\n")
+    (silent,) = read(tmp_path, SINGLE)
+    assert declared.reseeds is True, "reseeds = true was not read"
+    assert silent.reseeds is None, "an absent key leaves reseeds unset"
+    assert "reseeds" not in {f.field for f in cli_flags()}, "reseeds became an rp-generate flag"
+
+
 def test_the_regenerate_command_is_not_a_flag() -> None:
     assert "regenerate_command" not in {f.field for f in cli_flags()}, (
         "it became an rp-generate flag"

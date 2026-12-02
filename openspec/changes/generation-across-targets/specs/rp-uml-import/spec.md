@@ -10,9 +10,9 @@ error (exit 2) naming the key and the value, with nothing written. When the sett
 no `python_package`, the output SHALL be as without this requirement.
 
 #### Scenario: a value target holds a converted class
-- **GIVEN** a settings file with `python_package: app.domain.generated`, a converted module `records` holding the class `Notice`, and a value target whose module imports `records` and has a class `Preview` with a list of `Notice`
+- **GIVEN** a settings file with `python_package: app.domain.generated`, a UML package `records` holding the class `Notice` (converted to the module `app_records`), and a value target whose module imports `app_records` and has a class `Preview` with a list of `Notice`
 - **WHEN** the model is converted and `rp-generate` runs over both targets
-- **THEN** every converted schema carries `python_package: app.domain.generated`, the value target's code imports `Notice` from `app.domain.generated.records` and defines no `Notice`, and the generated code imports
+- **THEN** every converted schema carries `python_package: app.domain.generated`, the value target's code imports `Notice` from `app.domain.generated.app_records` and defines no `Notice`, and the generated code passes the import check
 
 #### Scenario: no package in the settings file
 - **GIVEN** a settings file without `python_package`
