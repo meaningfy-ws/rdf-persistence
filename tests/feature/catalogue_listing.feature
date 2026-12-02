@@ -23,6 +23,17 @@ Feature: Listings go through the Catalogue and answer as they always did
       | "Dune", "no such book"             |               | "Dune"                    | 1     |
       | "Dune", "Emma", "Ulysses"          | genre=fiction | "Dune", "Ulysses"         | 2     |
 
+  # requirement: A listing takes any of several IRIs (rp-service-api), D-34: an IRI given twice
+  Scenario: An IRI given twice is listed once and counted once
+    When Ada lists the books by the IRIs of "Dune", "Dune" and ""
+    Then the page holds "Dune", in that order
+    And the total is 1
+
+  # requirement: A listing takes any of several IRIs (rp-service-api), D-34: an IRI of another class
+  Scenario: An IRI of another class is not listed
+    When Ada lists the books by the IRI of her library
+    Then the page holds nothing
+
   # spec scenario: a hidden IRI (rp-service-api)
   Scenario: A listing leaves out an IRI the caller may not read
     Given Rita is prohibited from reading "Emma"

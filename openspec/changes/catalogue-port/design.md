@@ -251,7 +251,8 @@ system database, not a `ListPlan`); the members walk and `heads` (`router.py:286
   `READ_GRAPHS_WITH`, `session.py:249`), decoded per root, with no count: each member keeps its whole
   graph, as `get_graph` gives it, even a subject another member's graph also states (Q-26). Items are
   taken in the heads' order; a missing one is skipped as `NotFound` is today; an empty slice sends no
-  query. 2 + `limit` queries beyond the walk become 3. Detail:
+  query. 2 + `limit` queries beyond the walk become 4 (the collection's stored check, the members'
+heads, the slice's roots and their graphs; 2 for a page past the end), counted as before (D-34). Detail:
   [inputs/amendment-493.md](inputs/amendment-493.md#what-changes-d-21).
 
 ## Algorithm / approach
@@ -609,6 +610,13 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   - S1-10 tasks.md 2.1 does not say `ListCursor` and `LookupPlan` come in stages 3 and 4, nor
     which task carries D-19's generator warning (noted in tasks.md).
   - S1-11 `Session.find_graphs` is not marked internal.
+- **D-34 Stage 1 check: the members page's cost and two `id=` scenarios, fixed now** (the
+  developer, 2026-12-02, as recommended). The checker found the page's cost wrong (3 queries
+  beyond the walk in D-21, task 2.8 and `howto/reference-collections.adoc`; the code sends 4, 2
+  past the end, counted as the old "2 + `limit`" was), which takes S1-3 out from under the floor;
+  and no named test for the scenarios "an IRI of another class" and "an IRI given twice" of "A
+  listing takes any of several IRIs". One fixer corrects the page and adds the two tests; D-21 and
+  task 2.8 are corrected by the lead; one `make check-all` follows.
 
 ## Open Questions
 

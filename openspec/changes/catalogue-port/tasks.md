@@ -94,8 +94,8 @@ one row by the end of its stage (`make check-map`).
   `test_a_reader_granted_only_the_collection_and_members_gets_its_page`; on Fuseki,
   `test_the_graph_projection_gives_each_root_its_whole_graph`. Rewritten:
   `test_a_member_deleted_between_the_heads_and_its_graph_is_skipped`. Every other members test passes
-  unchanged. Docs: *The cost of a page* in `howto/reference-collections.adoc` (3 queries beyond the
-  walk). No spec delta (no client-visible change).
+  unchanged. Docs: *The cost of a page* in `howto/reference-collections.adoc` (4 queries beyond the
+  walk, 2 past the end; D-34). No spec delta (no client-visible change).
 
 ## 3. Stage 2: annotations and summaries (after 0.1)
 

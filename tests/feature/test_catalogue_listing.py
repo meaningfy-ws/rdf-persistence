@@ -191,6 +191,16 @@ def _list_by_iris(world: World, who: str, labels: str, query: str) -> None:
     world.page = Page.model_validate(answer.json())
 
 
+@when("Ada lists the books by the IRI of her library")
+def _list_by_library_iri(world: World) -> None:
+    """The library is a stored aggregate of another class than Book."""
+    answer = world.loop.run_until_complete(
+        world.shelf.page_of(_by_iris([world.shelf.tenant_iri]), ADA)
+    )
+    assert answer.status_code == 200, answer.text
+    world.page = Page.model_validate(answer.json())
+
+
 @when(parsers.parse('Ada asks for the books with "{query}"'))
 def _ask(world: World, query: str) -> None:
     answer = world.loop.run_until_complete(world.shelf.page_of(query))
