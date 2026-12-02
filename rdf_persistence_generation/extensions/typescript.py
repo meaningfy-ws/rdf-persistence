@@ -173,7 +173,7 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         }
         if slot.range in self.written and (is_owned(slot) or view.is_inlined(slot)):
             update["type"] = f"{write_form(self.name(view.get_class(slot.range)))}{_suffix(slot)}"
-        return field.model_copy(update=update)
+        return field.replaced(**update)
 
     def _write_interface(self, cls: ClassDefinition) -> TsInterface:
         """The body of a create or replace of the class (D-7): ``_interface`` less what the service sets."""
