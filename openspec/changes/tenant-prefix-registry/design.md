@@ -167,6 +167,10 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   not `PrefixProblem` alone (unlike `InUseProblem`, whose extras are optional). `openapi.py` adds the
   four prefix models to the components when the schema has `PrefixDeclaration` (`prefix_routes.py`
   imports `openapi.py`, so the list cannot live there).
+- **DD-14 (2.7).** F4, F5 and F8 run; the `@stage2` hook is gone. F5's "declares … refused as
+  forbidden" reuses the service step of the same wording, so it is refused `Forbidden` by the
+  registry, not 403 by the route: the route's 403 is proven in `test_prefix_routes.py` (E7), and a
+  route-only wording would change signed-off text.
 
 ### Stage 1 review (L2+L3, PR #674): accepted findings
 
