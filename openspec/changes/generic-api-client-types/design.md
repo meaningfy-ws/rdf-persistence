@@ -317,3 +317,18 @@ back to add the `SpecialIssue` case red first.
 - The write set covers every client-written class of the toy's folder, so `audits.ts` and
   `books_activities.ts` gain write forms beside `books.ts` (RISK-6, accepted). The goldens gained
   lines only; `make typecheck-ts` and `make typecheck-openapi-ts` pass on them.
+
+### D-21
+
+**Stage 2's first full gates** (lead, 2026-12-02, `make check-all` at `8731ed6b8` after the rebase
+onto `1cb627fd7`, which brought docs and spine only: 10582 passed, 2 failed, 1 xfailed, 2034 s with
+`make check-types`; `make check-types` green). Both failures were the stage's:
+- `test_technical_split`: `typescript.py` copied a write field with `model_copy(update=…)`, which
+  skips validation; it now uses `replaced()` (`lead-fixed`, 9a51fd781).
+- `test_library_tests_stay_apart`: `tests/feature/test_write_bodies.py` ran the generator, and the
+  list of library tests that may (`TOOL_USERS`) is fixed at eleven, "a twelfth is a decision". The
+  lead's choice: not a twelfth entry, but the two generation scenarios of `write_bodies.feature`
+  ("A derived label is not asked" and the outline of refusals) move, text unchanged, to the
+  generator's own feature tier (`tests/generator/feature/write_forms_generation.feature`); the
+  served scenarios stay in `tests/feature/write_bodies.feature`. Tasks.md 2.6 named one file; the
+  scenarios and their sign-off are unchanged.

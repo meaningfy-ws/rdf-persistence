@@ -1,27 +1,20 @@
-"""Steps of ``write_bodies.feature``: the contract of a write asks only what the client sends (rp-service-api, rp-generation).
+"""Steps of ``write_bodies.feature``: the contract of a write asks only what the client sends (rp-service-api).
 
-The served scenarios read the OpenAPI document of the toy service. The generation scenarios plant
-``rp_derived`` in a copy of the toy library under ``tmp_path`` and generate it: the components with a
-``Run`` (as the generator's own tests do), the failures with the command line, which prints the problems.
+The scenarios read the OpenAPI document of the toy service; the one that starts a service on a schema
+whose books derive their label copies the toy library's schemas to ``tmp_path`` (as
+``tests/unit/api/test_write_forms.py`` does). The generated forms are proven in
+``tests/generator/feature/write_forms_generation.feature``.
 """
 
-import json
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import jsonschema
 import pytest
-from pytest_bdd import given, parsers, scenarios, then, when
+from pytest_bdd import given, scenarios, then, when
 
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.core.services.artifacts import COMPONENTS_FILE
-from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence_generation.cli import main
-from rdf_persistence_generation.config import read_targets
-from rdf_persistence_generation.pipeline import Run
-from rdf_persistence_generation.steps import COMPONENTS_STEP
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
 
@@ -29,7 +22,6 @@ scenarios("write_bodies.feature")
 
 COMPONENT = "#/components/schemas/"
 TENANT = "/libraries/{t}"
-MODULE_OF = {"Book": ("books.yaml", "books"), "Scan": ("scans.yaml", "scans")}
 
 
 @dataclass
@@ -37,8 +29,7 @@ class World:
     """What a scenario has seen so far."""
 
     document: dict[str, Any] = field(default_factory=dict)
-    folder: Path | None = None
-    components: dict[str, Any] = field(default_factory=dict)
+    schema: Path | None = None
     refusal: str = ""
 
 
@@ -65,9 +56,6 @@ def ref(name: str) -> dict:
 
 def any_of(*names: str) -> dict:
     return {"anyOf": [ref(name) for name in names]}
-
-
-# --- the served contract -----------------------------------------------------------------------
 
 
 @when("a client reads the contract of the library service")
@@ -124,92 +112,26 @@ def _magazine_answers(world: World) -> None:
         )
 
 
-# --- the generated forms -----------------------------------------------------------------------
-
-
-def plant(folder: Path, cls: str, value: str) -> None:
-    """Put ``rp_derived: value`` after the path annotation of ``cls`` in its module of the copy."""
-    module, path = MODULE_OF[cls]
-    marker = f"      rp_path: {path}\n"
-    file = folder / module
-    text = file.read_text(encoding="utf-8")
-    assert marker in text, (
-        f"{module} names the path of {cls}: the planted annotation plants nothing"
-    )
-    file.write_text(
-        text.replace(marker, f"{marker}      rp_derived: {value}\n", 1), encoding="utf-8"
-    )
-
-
-def library_copy(tmp_path: Path) -> Path:
-    folder = tmp_path / "library"
-    ignored = shutil.ignore_patterns("generated", "web", "golden", "__pycache__")
-    shutil.copytree(TOY_SCHEMA.parent, folder, ignore=ignored)
-    return folder
-
-
 @given("a library schema whose books derive their label")
 def _books_derive(world: World, tmp_path: Path) -> None:
-    world.folder = library_copy(tmp_path)
-    plant(world.folder, "Book", "label")
-
-
-@given(
-    parsers.re(r'a library schema whose (?P<cls>\w+) carries rp_derived "(?P<value>[^"]*)"$'),
-)
-def _class_carries(world: World, tmp_path: Path, cls: str, value: str) -> None:
-    world.folder = library_copy(tmp_path)
-    plant(world.folder, cls, value)
-
-
-@when("the schema is generated")
-def _generated(world: World, capsys: pytest.CaptureFixture[str]) -> None:
-    assert world.folder is not None, "a schema copy is given"
-    pyproject = world.folder / "pyproject.toml"
-    capsys.readouterr()
-    code = main(["--project", str(pyproject)])  # the whole generation: the hard check comes first
-    world.refusal = capsys.readouterr().err if code else ""
-    if code:
-        return
-    targets = tuple(read_targets(pyproject))
-    staging = world.folder / "staging"
-    root = world.folder / TOY_SCHEMA.name
-    COMPONENTS_STEP.run(Run(targets[0], world.folder, staging, load_schema(root), targets=targets))
-    text = (staging / str(targets[0].python) / COMPONENTS_FILE).read_text(encoding="utf-8")
-    world.components = json.loads(text)["schemas"]
-
-
-def validates(world: World, body: dict, name: str) -> bool:
-    document = {"components": {"schemas": world.components}, "$ref": f"{COMPONENT}{name}"}
-    try:
-        jsonschema.validate(body, document)
-    except jsonschema.ValidationError:
-        return False
-    return True
-
-
-@then("the book's write form requires neither the identifier nor the label")
-def _form_requires_nothing(world: World) -> None:
-    assert world.components, f"the generation succeeded: {world.refusal}"
-    assert "required" not in world.components["BookWrite"], "no required slot is left"
-
-
-@then("a book body with neither is valid against the book's write form")
-def _body_is_valid(world: World) -> None:
-    assert validates(world, {"isbn": "978-0-306-40615-7"}, "BookWrite"), "the body is accepted"
-
-
-@then("the book itself still requires both")
-def _book_requires_both(world: World) -> None:
-    assert world.components["Book"]["required"] == ["id", "label"], "a read carries both"
-    assert not validates(world, {"isbn": "978-0-306-40615-7"}, "Book"), "the class refuses the body"
+    project = tmp_path / "library"  # a copy: the fixture is never edited
+    ignored = shutil.ignore_patterns("generated", "web", "golden", "__pycache__", "pyproject.toml")
+    shutil.copytree(TOY_SCHEMA.parent, project, ignore=ignored)
+    books = project / "books.yaml"
+    text = books.read_text(encoding="utf-8")
+    marker = "      rp_path: books\n"
+    assert marker in text, "the copy names the books' path"
+    books.write_text(
+        text.replace(marker, marker + "      rp_derived: label\n", 1), encoding="utf-8"
+    )
+    world.schema = project / TOY_SCHEMA.name
 
 
 @when("the service starts with no write transformer for books")
 def _starts(world: World) -> None:
-    assert world.folder is not None, "a schema copy is given"
+    assert world.schema is not None, "a schema copy is given"
     try:
-        ToyService(schema=world.folder / TOY_SCHEMA.name, write_transformers={})
+        ToyService(schema=world.schema, write_transformers={})
     except ValueError as error:
         world.refusal = str(error)
 
@@ -218,9 +140,3 @@ def _starts(world: World) -> None:
 def _refuses(world: World) -> None:
     assert "Book" in world.refusal, "the refusal names the class"
     assert "label" in world.refusal, "the refusal names the slot"
-
-
-@then(parsers.re(r"generation fails with a problem naming (?P<cls>\w+)$"))
-def _fails(world: World, cls: str) -> None:
-    named = [line for line in world.refusal.splitlines() if f"{cls}: " in line]
-    assert named, f"generation fails with a problem naming {cls}: {world.refusal!r}"
