@@ -100,6 +100,7 @@ from rdf_persistence.schema.services.schema_structure import (
     is_service_written,
     stored_file_class,
 )
+from rdf_persistence.schema.services.specificity import most_specific
 from rdf_persistence.schema.services.vocabulary import predicate
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
@@ -125,22 +126,25 @@ def collection_items(
 ) -> list[CollectionRef]:
     """One ``CollectionRef`` per head that is of a collection class, in head order (DEC-1, DEC-2).
 
-    ``collection_class`` is the first, in name order, of the collection classes among the head's
-    types; ``by_rule`` is membership of ``listed.by_rule_iris``; the address is ``located``'s, or
-    neither part. An IRI of ``listed`` with no head (deleted since) gives no item.
+    ``collection_class`` is the most specific of the collection classes among the head's types;
+    ``by_rule`` is membership of ``listed.by_rule_iris``; the address is ``located``'s (that of the most
+    specific served root that holds it), or neither part. An IRI of ``listed`` with no head (deleted
+    since) gives no item.
     """
     classes = collection_classes(view)
     by_rule = set(listed.by_rule_iris or [])
     items: list[CollectionRef] = []
     for head in heads:
-        names = sorted({classes[URIRef(t)] for t in head.head_types if URIRef(t) in classes})
-        if not names:
+        chosen = most_specific(
+            view, {classes[URIRef(t)] for t in head.head_types if URIRef(t) in classes}
+        )
+        if chosen is None:
             continue
-        path, found = located(view, iris, names[0], head.head_iri) or (None, None)
+        path, found = located(view, iris, chosen, head.head_iri) or (None, None)
         items.append(
             CollectionRef(
                 collection=head.head_iri,
-                collection_class=names[0],
+                collection_class=chosen,
                 collection_rp_path=path,
                 collection_id=found,
                 by_rule=head.head_iri in by_rule,

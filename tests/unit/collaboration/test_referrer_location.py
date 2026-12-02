@@ -16,6 +16,18 @@ FOREIGN = "https://elsewhere.org/books/1"
 CASES = [
     pytest.param("Book", BOOK, ("books", BOOK_ID), id="a-served-class-and-an-aggregate-iri"),
     pytest.param("Shelf", shelf_iri(2), ("shelves", shelf_iri(2).rsplit("/", 1)[1]), id="another"),
+    pytest.param(
+        "SpecialShelf",
+        shelf_iri(2),
+        ("shelves", shelf_iri(2).rsplit("/", 1)[1]),
+        id="D17-a-subclass-with-no-path-takes-its-ancestors",
+    ),
+    pytest.param(
+        "StudyShelf",
+        shelf_iri(2),
+        ("study-shelves", shelf_iri(2).rsplit("/", 1)[1]),
+        id="D17-a-subclass-with-a-path-keeps-its-own",
+    ),
     pytest.param("AggregateRoot", BOOK, None, id="E10-a-mixin"),
     pytest.param("Chapter", BOOK, None, id="E10-a-class-without-a-path"),
     pytest.param("LendingItem", BOOK, None, id="E10-an-abstract-root-without-a-path"),
