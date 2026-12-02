@@ -190,6 +190,26 @@ Aggregate role:: root
 |`theme` |`lib:theme` |`string` |0..1 |The theme of a special issue.
 |===
 
+[#lib_SpecialShelf]
+== SpecialShelf
+
+A shelf kept apart; a subclass collection with no path of its own, so the shelves' route serves it.
+
+[horizontal]
+IRI:: `lib:SpecialShelf`
+Parent:: <<lib_Shelf,Shelf>>
+Aggregate role:: root
+
+[#lib_StudyShelf]
+== StudyShelf
+
+A shelf of the study room; a subclass collection served at a path of its own.
+
+[horizontal]
+IRI:: `lib:StudyShelf`
+Parent:: <<lib_Shelf,Shelf>>
+Aggregate role:: root; path `study-shelves`
+
 [#lib_Genre]
 == Genre
 

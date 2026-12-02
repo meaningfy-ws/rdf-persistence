@@ -211,6 +211,24 @@ flows) and `Aggregates.replace` HIGH. The owner chose on 2026-12-02 to add an ad
 the diff of 2.2 and 2.3, after 2.3, attacking `If-Match` and the batch's refusal order; its
 findings are decided with the review's, under the floor.
 
+### D-21
+(Stage 3, as built.) Two enumerations of the toy the D-15 table missed, fixed with it:
+`test_openapi.py`'s cascade 409 (`InUseProblem`) set gains `study-shelves`;
+`test_write_guards.py`'s "a class with no subclass" names `Author` (`Shelf` has two now). T17
+was written after `specificity.py`, so not seen red (its red is the missing module). Observed by
+the 3.4 builder, not changed (out of scope, as before the change): a `StudyShelf` created through
+`POST …/shelves` gets a `shelves/` IRI, while its address is `study-shelves/<id>`, which answers
+404 under the nested IRI policy; the steps create a study shelf through its own route.
+
+### Stage 3: the epic's full review (D-18: L1, L2, L3, L4+L5)
+Accepted, re-labelled Critical, one fix pass:
+- **F1** (L4+L5-W2, L3-S3, L1 note) `Documents._most_specific` stops using `Documents._family` and `most_specific` rebuilds family IRIs per candidate pair, on every read and write route (D-19's path), against D-13's Cost note. Fix: `most_specific` computes each candidate's family IRIs once, and takes an optional source of them so `Documents` keeps its table.
+- **F2** (L4+L5-W1) `served_root`'s `roots` has no caller; the Cost note citing it is false. Fix: drop it.
+- **F3** (L2-W1) `architecture/api.adoc`, `howto/reverse-references.adoc`, `user-manual/store-and-read.adoc`, `reference/http-api.adoc`, `howto/reference-collections.adoc` state the old rule (an address only for a served root; the first collection class). Fix: the D-13/D-17 rule in each.
+- **F4** (L2-W2) "of two unrelated served roots, the first by name" has no test. Fix: one T17 case.
+
+Under the floor: L2-W3 (a `limit=1&offset=1` window after hiding, dropped with #643's tests: the signed-off feature is not edited); L2-S1 and D-21's observation (a `StudyShelf` created through `/shelves` is addressed at `study-shelves`: a follow-up issue proposed to the owner); L2-S2 (T17 not seen red, D-21); L3-S1 and L4+L5's note (`aggregate_validators._most_specific`, an older stricter rule outside the epic: a follow-up issue proposed); L3-S2/L4+L5-S2 (`served_root` shares a name with `Listings.served_root`); L4+L5-W3 (the id-rule text twice, as D-6 decided); L4+L5-S1 (one `class_iri` helper); L4+L5-S3 (`collection_class` over type IRIs). L1: no finding.
+
 ### Stage 2 review (L2+L3, D-18; tester D-20)
 - **S2-W1, re-labelled Critical (accepted):** the kept probe `test_a_write_all_of_another_class_is_not_found_before_its_parts_are_judged` proves "nothing written" by counting store updates; the "Don't" table asks for a graph compare. Fix: assert with `same(before, snapshot)` as `test_write_all.py` does; moving the probe beside its kin there is the fixer's means (S2-S1 folds in).
 - Under the floor: S2-S2 `DocumentApi._version_of`'s docstring repeats `_version_reader`'s.

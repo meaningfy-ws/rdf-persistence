@@ -76,6 +76,58 @@ export interface Shelf {
   nests?: boolean;
 }
 
+/** A shelf kept apart; a subclass collection with no path of its own, so the shelves' route serves it. */
+export interface SpecialShelf {
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+  /** The schema name of the class of the aggregates the collection collects. */
+  member_class: string;
+  /** The IRIs of the aggregates the collection names as its members. */
+  has_part?: string[];
+  /** The rule that says which aggregates of the member class belong to the collection. */
+  membership_rule?: MembershipRule;
+  /** Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false. */
+  nests?: boolean;
+}
+
+/** A shelf of the study room; a subclass collection served at a path of its own. */
+export interface StudyShelf {
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+  /** The schema name of the class of the aggregates the collection collects. */
+  member_class: string;
+  /** The IRIs of the aggregates the collection names as its members. */
+  has_part?: string[];
+  /** The rule that says which aggregates of the member class belong to the collection. */
+  membership_rule?: MembershipRule;
+  /** Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false. */
+  nests?: boolean;
+}
+
 /** A collection of books, whose member class is fixed to Book by a slot usage. */
 export interface BookCollection {
   /** The IRI that identifies the object. */
@@ -310,6 +362,58 @@ export interface ShelfWrite {
   nests?: boolean;
 }
 
+/** The body of a create or replace of a SpecialShelf: the service mints the id. */
+export interface SpecialShelfWrite {
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+  /** The schema name of the class of the aggregates the collection collects. */
+  member_class: string;
+  /** The IRIs of the aggregates the collection names as its members. */
+  has_part?: string[];
+  /** The rule that says which aggregates of the member class belong to the collection. */
+  membership_rule?: MembershipRule;
+  /** Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false. */
+  nests?: boolean;
+}
+
+/** The body of a create or replace of a StudyShelf: the service mints the id. */
+export interface StudyShelfWrite {
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+  /** The schema name of the class of the aggregates the collection collects. */
+  member_class: string;
+  /** The IRIs of the aggregates the collection names as its members. */
+  has_part?: string[];
+  /** The rule that says which aggregates of the member class belong to the collection. */
+  membership_rule?: MembershipRule;
+  /** Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false. */
+  nests?: boolean;
+}
+
 /** The body of a create or replace of a BookCollection: the service mints the id. */
 export interface BookCollectionWrite {
   /** The IRI that identifies the object. */
@@ -472,6 +576,10 @@ export interface NoteWrite {
   description?: string;
 }
 
+export type ShelfFamily = Shelf | SpecialShelf | StudyShelf;
+
 export type MagazineFamily = Magazine | SpecialIssue;
+
+export type ShelfWriteFamily = ShelfWrite | SpecialShelfWrite | StudyShelfWrite;
 
 export type MagazineWriteFamily = MagazineWrite | SpecialIssueWrite;

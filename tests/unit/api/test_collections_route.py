@@ -1,10 +1,14 @@
 """The router serves the collections that hold an aggregate (spec: rp-service-api; collections-of-route).
 
-Task 1.1 adds the page models; task 1.3 the route. The fixture is the worked example of design.md:
-the poetry book ``b3``; shelf ``s1`` names it, shelf ``s2`` selects it by rule, shelf ``s3`` names it
-and its rule selects it too, shelf ``s9`` collects shelves (a rule over a member class that is not
-``Book``). ``ada`` reads everything; ``rita`` (the reader) stands for Bob and is prohibited from reading
-what a test says.
+The feature file ``tests/feature/test_collections_of_route.py`` proves what a client sees: the holders by
+name and by rule, the pages, the hidden count, the refused queries and the not-found answers (P-0048).
+What stays here is what no feature asserts: the page models, the access answers of a caller who sees
+nothing or may not read the aggregate, the 500 of a rule stored past the guard, the number of queries a
+request sends, the registration of the route by schema, and ``collection_items`` over heads built by
+hand. The fixture is the worked example of design.md: the poetry book ``b3``; shelf ``s1`` names it,
+shelf ``s2`` selects it by rule, shelf ``s3`` names it and its rule selects it too, shelf ``s9``
+collects shelves (a rule over a member class that is not ``Book``). ``ada`` reads everything; ``rita``
+(the reader) stands for Bob and is prohibited from reading what a test says.
 """
 
 import shutil
@@ -15,7 +19,6 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from rdf_persistence import open_session
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
@@ -29,6 +32,7 @@ from rdf_persistence.collaboration.domain.generated.rp_collections import (
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
+from rdf_persistence.testkit import fake_session
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy import TOY_SCHEMA, graph_of, poetry
 from tests.toy_service import (
@@ -123,14 +127,6 @@ class Holdings:
         )
         await everyone_has_a_role(self.scene, prohibition)
 
-    def ordered(self, *names: str) -> list[str]:
-        """``names`` in the order of their IRIs, the order a page lists them in (the IRIs are random)."""
-        return sorted(names, key=lambda name: self.iris[name])
-
-    def named(self, page: CollectionPage) -> list[str]:
-        by_iri = {iri: name for name, iri in self.iris.items()}
-        return [by_iri.get(item.collection, item.collection) for item in page.collections]
-
 
 @pytest.fixture
 async def held(scene: Scene) -> Holdings:
@@ -141,53 +137,6 @@ async def held(scene: Scene) -> Holdings:
     await made.shelve("s3", names=True, rule=poetry())
     await made.shelve("s9", rule=poetry("label", "Shelf"), of="Shelf")
     return made
-
-
-async def test_the_collections_of_a_book_by_name_and_by_rule(held: Holdings) -> None:
-    page = await held.page()
-    assert held.named(page) == held.ordered("s1", "s2", "s3"), "the three shelves, by IRI"
-    expected = {"s1": False, "s2": True, "s3": False}  # s3 names and selects: named
-    for name, item in zip(held.named(page), page.collections, strict=True):
-        shelf_id = item.collection.rsplit("/", 1)[1]
-        assert item.by_rule is expected[name], f"{name}: by_rule"
-        assert item.collection_class == "Shelf", f"{name}: class"
-        address = (item.collection_rp_path, item.collection_id)
-        assert address == ("shelves", shelf_id), f"{name}: address"
-    assert (page.total, page.hidden_count, page.limit, page.offset) == (3, 0, 50, 0), "counts"
-
-
-@pytest.mark.parametrize(
-    ("who", "query", "window", "total", "hidden"),
-    [
-        pytest.param("ada", "limit=1&offset=1", slice(1, 2), 3, 0, id="a-page-of-ada"),
-        pytest.param("rita", "", slice(0, 50), 2, 1, id="a-hidden-holder"),
-        pytest.param("rita", "limit=1&offset=1", slice(1, 2), 2, 1, id="a-page-after-the-hiding"),
-    ],
-)
-async def test_pages_and_hidden_holders_keep_their_counts(
-    held: Holdings, who: str, query: str, window: slice, total: int, hidden: int
-) -> None:
-    if who == "rita":
-        await held.hide("s2")
-    response = await held.read(query=query, who=who)
-    assert response.status_code == 200, response.text
-    page = CollectionPage.model_validate(response.json())
-    readable = held.ordered(*(("s1", "s3") if who == "rita" else ("s1", "s2", "s3")))
-    assert held.named(page) == readable[window], "the page of what is readable, by IRI"
-    assert (page.total, page.hidden_count) == (total, hidden), "the counts are the whole answer's"
-    if who == "rita":
-        assert held.iris["s2"] not in response.text, "the hidden shelf's IRI is nowhere"
-
-
-@pytest.mark.parametrize("query", ["sort=label", "by_rule=true", "limit=0"])
-async def test_refused_queries(held: Holdings, query: str) -> None:
-    assert_problem(await held.read(query=query), 400, "bad-query")
-
-
-@pytest.mark.parametrize("target", ["nope", "s1"])
-async def test_no_aggregate_of_the_route_s_class_is_not_found(held: Holdings, target: str) -> None:
-    held.iris.setdefault("nope", "https://example.org/nope")
-    assert_problem(await held.read(target), 404, "not-found")
 
 
 async def test_a_caller_who_sees_nothing_learns_nothing_of_existence(held: Holdings) -> None:
@@ -207,7 +156,7 @@ async def test_a_bad_rule_collection_stored_past_the_guard_is_an_internal_error(
     kit = held.scene.service.kit
     bad = MembershipRule(rule_equalities=[SlotEquality(equals_slot="colour", equals_value="red")])
     iri = str(kit.iris.mint_aggregate(held.scene.tenant_iri, "shelf", "shelves"))
-    async with open_session(
+    async with fake_session(
         held.scene.service.store,
         database=await kit.bucket_of(held.scene.tenant_iri),
         tenant_iri=held.scene.tenant_iri,

@@ -2139,6 +2139,52 @@
     required: false
     multivalued: false
     range: string
+- class_name: SpecialShelf
+  slots:
+  - name: contributor
+    required: false
+    multivalued: true
+    range: Principal
+  - name: created
+    required: false
+    multivalued: false
+    range: datetime
+  - name: creator
+    required: false
+    multivalued: false
+    range: Principal
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: has_part
+    required: false
+    multivalued: true
+    range: uri
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: true
+    multivalued: false
+    range: string
+  - name: member_class
+    required: true
+    multivalued: false
+    range: string
+  - name: membership_rule
+    required: false
+    multivalued: false
+    range: MembershipRule
+  - name: modified
+    required: false
+    multivalued: false
+    range: datetime
+  - name: nests
+    required: false
+    multivalued: false
+    range: boolean
 - class_name: StoredFile
   slots:
   - name: byte_size
@@ -2169,6 +2215,52 @@
     required: false
     multivalued: false
     range: Principal
+- class_name: StudyShelf
+  slots:
+  - name: contributor
+    required: false
+    multivalued: true
+    range: Principal
+  - name: created
+    required: false
+    multivalued: false
+    range: datetime
+  - name: creator
+    required: false
+    multivalued: false
+    range: Principal
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: has_part
+    required: false
+    multivalued: true
+    range: uri
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: true
+    multivalued: false
+    range: string
+  - name: member_class
+    required: true
+    multivalued: false
+    range: string
+  - name: membership_rule
+    required: false
+    multivalued: false
+    range: MembershipRule
+  - name: modified
+    required: false
+    multivalued: false
+    range: datetime
+  - name: nests
+    required: false
+    multivalued: false
+    range: boolean
 - class_name: Template
   slots:
   - name: contributor

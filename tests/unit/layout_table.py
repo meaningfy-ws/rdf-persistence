@@ -90,7 +90,7 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("core", "adapters", "_http"),
     *_rows("iris", "domain", "layout"),
     *_rows("iris", "services", "iris"),
-    *_rows("schema", "services", "schema", "schema_structure", "vocabulary"),
+    *_rows("schema", "services", "schema", "schema_structure", "specificity", "vocabulary"),
     *_rows("files", "domain", "blob_keys"),
     *_rows("files", "services", "files"),
     *_rows("files", "adapters", "s3"),

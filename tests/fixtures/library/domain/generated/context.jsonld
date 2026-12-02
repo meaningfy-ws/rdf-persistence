@@ -691,8 +691,14 @@
       "SpecialIssue": {
          "@id": "SpecialIssue"
       },
+      "SpecialShelf": {
+         "@id": "SpecialShelf"
+      },
       "StoredFile": {
          "@id": "rp:StoredFile"
+      },
+      "StudyShelf": {
+         "@id": "StudyShelf"
       },
       "Template": {
          "@id": "Template"

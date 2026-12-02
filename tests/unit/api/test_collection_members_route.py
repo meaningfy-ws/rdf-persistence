@@ -265,6 +265,7 @@ def test_the_route_is_registered_on_each_collection_class_and_on_no_other() -> N
     paths = ToyService().app.openapi()["paths"]
     assert members_paths(paths) == {
         "/libraries/{t}/shelves/{aggregate_id}/members",
+        "/libraries/{t}/study-shelves/{aggregate_id}/members",
         "/libraries/{t}/book-collections/{aggregate_id}/members",
     }, "the collection classes have it, the books and the rest do not"
 

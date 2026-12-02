@@ -12,7 +12,8 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
-from rdf_persistence.schema.services.schema_structure import annotation_text, served_roots
+from rdf_persistence.schema.services.schema_structure import annotation_text
+from rdf_persistence.schema.services.specificity import served_root
 
 
 def classes_by_iri(view: SchemaView) -> dict[str, str]:
@@ -23,18 +24,12 @@ def classes_by_iri(view: SchemaView) -> dict[str, str]:
 def located(view: SchemaView, iris: Iris, class_name: str, iri: str) -> tuple[str, str] | None:
     """``(rp_path, id)``, the address a referrer is served at, or ``None`` when it has none.
 
-    The path is the ``rp_path`` of ``class_name`` when it is a served root (the test the generic router
-    uses); the id is the one ``iri`` ends in as an aggregate IRI. When either is missing, there is no
-    address, so neither is given.
+    The path is the ``rp_path`` of the most specific served root that holds ``class_name`` (itself when
+    it is one; a class with no path of its own takes its nearest served ancestor's); the id is the one
+    ``iri`` ends in as an aggregate IRI. When either is missing, there is no address, so neither is given.
     """
-    path = next(
-        (
-            annotation_text(root, RpAnnotation.RP_PATH)
-            for root in served_roots(view)
-            if root.name == class_name
-        ),
-        None,
-    )
+    root = served_root(view, class_name)
+    path = None if root is None else annotation_text(root, RpAnnotation.RP_PATH)
     found = iris.aggregate_id_of(iri)
     return None if path is None or found is None else (path, found)
 

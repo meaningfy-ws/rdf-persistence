@@ -82,6 +82,7 @@ from rdf_persistence.schema.services.schema_structure import (
     served_roots,
     tenant_root_class,
 )
+from rdf_persistence.schema.services.specificity import most_specific
 
 NATIVE = {"useNativeTypes": True}
 NOT_INLINE = "a JSON-LD context must be inline: remote contexts are not followed"
@@ -218,15 +219,10 @@ class Documents:
 
     def _most_specific(self, found: list[ClassDefinition]) -> ClassDefinition | None:
         """Of ``found``, a class none of the others descends from; the first by name; or None."""
-        leaves = [
-            cls
-            for cls in found
-            if not any(
-                other is not cls and self._iri_of(other) in self._family[cls.name]
-                for other in found
-            )
-        ]
-        return min(leaves, key=lambda cls: cls.name, default=None)
+        chosen = most_specific(
+            self._view, [cls.name for cls in found], family_iris=self._family.__getitem__
+        )
+        return None if chosen is None else self._view.get_class(chosen)
 
     def _frame_of(self, class_name: str) -> dict:
         if class_name not in self._frames:

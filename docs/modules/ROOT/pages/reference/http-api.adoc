@@ -264,8 +264,9 @@ record as the toolkit stores it (`id`, `used_resource`, `from_state_iri`, `to_st
 
 The collections that hold an aggregate (`GET …/{id}/collections`) answer a `CollectionPage`, JSON
 only: `{"collections": [ ... ], "total": 2, "limit": 50, "offset": 0, "hidden_count": 1}`. Each
-item is a `CollectionRef`: `collection` (the IRI), `collection_class`, `collection_rp_path` and
-`collection_id` (both or neither) and `by_rule`, ordered by IRI. It takes only `limit` and
+item is a `CollectionRef`: `collection` (the IRI), `collection_class` (the most specific of its
+collection classes), `collection_rp_path` and `collection_id` (the address of the most specific served
+root that holds that class; both or neither) and `by_rule`, ordered by IRI. It takes only `limit` and
 `offset`; anything else answers 400 `bad-query`. `total` and `hidden_count` are the same on every
 page.
 

@@ -293,6 +293,8 @@ def test_a_linkml_rename_that_keeps_the_iris_changes_nothing(
 RENAME_ROOT: Edits = (
     ("books.yaml", "  Shelf:\n    title: Shelf", "  Rack:\n    title: Shelf"),
     ("books.yaml", "range: Shelf", "range: Rack"),
+    ("books.yaml", "is_a: Shelf", "is_a: Rack"),  # SpecialShelf
+    ("books.yaml", "is_a: Shelf", "is_a: Rack"),  # StudyShelf
 )
 NEW_TYPE: Edits = (("books.yaml", "rp_path: books", "rp_path: books\n      rp_iri_type: tome"),)
 NOT_OWNED: Edits = (

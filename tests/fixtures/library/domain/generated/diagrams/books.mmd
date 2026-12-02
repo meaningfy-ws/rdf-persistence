@@ -10,6 +10,12 @@ classDiagram
     class Shelf {
         <<root>>
     }
+    class SpecialShelf {
+        <<root>>
+    }
+    class StudyShelf {
+        <<root>>
+    }
     class BookCollection {
         <<root>>
         +string member_class
@@ -48,6 +54,8 @@ classDiagram
     Book "1" --> "0..1" Shelf : shelf
     Book "1" --> "0..1" Book : sequel_of
     Book "1" --> "0..1" Author : written_by
+    Shelf <|-- SpecialShelf
+    Shelf <|-- StudyShelf
     Display "1" --> "1..*" Book : features
     LendingItem <|-- Magazine
     Magazine <|-- SpecialIssue

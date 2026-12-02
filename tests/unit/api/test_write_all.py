@@ -5,7 +5,6 @@ from datetime import UTC, datetime
 
 import pytest
 from rdflib import Dataset, Graph
-from rdflib.compare import isomorphic
 
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
@@ -26,6 +25,7 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TOY_SCHEMA
+from tests.unit.api.graph_helpers import same
 from tests.unit.api.iri_policy_helpers import TenancyDouble
 
 TENANT = "https://example.org/tenants/t1"
@@ -107,10 +107,6 @@ def delete(rp_path: str, iri: str, version: str) -> PlannedWrite:
         planned_iri=iri,
         planned_version=version,
     )
-
-
-def same(before: dict[str, Graph], after: dict[str, Graph]) -> bool:
-    return before.keys() == after.keys() and all(isomorphic(before[n], after[n]) for n in before)
 
 
 async def test_a_create_a_replace_and_a_delete_are_stored_in_one_commit(
