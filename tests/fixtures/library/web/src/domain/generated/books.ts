@@ -310,6 +310,8 @@ export interface Note {
   about?: string;
   /** The colour of the note's paper. */
   shade?: string;
+  /** The classes a note is filed under, a name that is a Python keyword. */
+  class?: string[];
   /** The IRI that identifies the object. */
   id: string;
   /** The preferred label of the object. */
@@ -612,6 +614,8 @@ export interface NoteWrite {
   about?: string;
   /** The colour of the note's paper. */
   shade?: string;
+  /** The classes a note is filed under, a name that is a Python keyword. */
+  class?: string[];
   /** The IRI that identifies the object. */
   id?: string;
   /** The preferred label of the object. */

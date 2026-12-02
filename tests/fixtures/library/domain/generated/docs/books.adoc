@@ -158,6 +158,7 @@ Aggregate role:: part; part of <<lib_Chapter,Chapter>> through `notes`
 |`text` |`schema:text` |`string` |0..1 |The text of a note.
 |`about` |`lib:about` |<<lib_Book,Book>> |0..1 |The book a note is about, another aggregate, stored as its IRI.
 |`shade` |`lib:shade` |`string` |0..1 |The colour of the note's paper.
+|`class` |`lib:class` |`uriorcurie` |* |The classes a note is filed under, a name that is a Python keyword.
 |===
 
 [#lib_Pamphlet]

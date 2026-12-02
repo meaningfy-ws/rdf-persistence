@@ -237,6 +237,7 @@ class Note(Described):
     text: _Optional[str] = _Field(default=None, title="Text", description="The text of a note.")
     about: _Optional[str] = _Field(default=None, title="About", description="The book a note is about, another aggregate, stored as its IRI.")
     shade: _Optional[str] = _Field(default=None, title="Shade", description="The colour of the note\u0027s paper.")
+    class_: _Optional[list[str]] = _Field(default=None, alias="class", title="Class", description="The classes a note is filed under, a name that is a Python keyword.")
     id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
     label: str = _Field(default=..., title="Label", description="The preferred label of the object.")
     description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")

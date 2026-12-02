@@ -35,6 +35,7 @@ classes:
       - regenerate_command
       - migrations
       - reseeds
+      - canonical_prefixes_exclude
     slot_usage:
       schema_file:
         required: true
@@ -1210,6 +1211,17 @@ slots:
       This target's deployments are re-seeded, never migrated; `--reset-lock` may reset its lock.
     slot_uri: rp:targetReseeds
     range: boolean
+  canonical_prefixes_exclude:
+    title: Canonical prefixes exclude
+    description: >-
+      The prefixes the lint's `canonical_prefixes` rule leaves alone (TOML key
+      `canonical-prefixes-exclude`): a schema that binds one of them to a namespace or under a name
+      other than the registry's, because its vocabulary does, passes the lint. Any other prefix is
+      still checked; a name the schema does not bind has no effect.
+    slot_uri: rp:canonicalPrefixesExclude
+    alias: canonical-prefixes-exclude
+    range: string
+    multivalued: true
   reset_changes:
     title: Reset changes
     description: The refused changes a `--reset-lock` run accepted at this version, in words.

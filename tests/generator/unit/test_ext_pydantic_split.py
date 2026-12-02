@@ -2,17 +2,26 @@
 
 import ast
 import importlib
+import keyword
 import shutil
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
+from linkml.generators.pydanticgen.pydanticgen import make_valid_python_identifier
+from linkml_runtime.linkml_model.annotations import Annotation
+from linkml_runtime.linkml_model.meta import SchemaDefinition
+from linkml_runtime.utils.formatutils import underscore
 from pydantic import ValidationError
 
 from rdf_persistence.files.domain.generated.rp_files import StoredFile
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import generated_schemas, own_schemas
+from rdf_persistence.schema.services.schema_structure import (
+    field_name,
+    generated_schemas,
+    own_schemas,
+)
 from rdf_persistence_generation import config
 from rdf_persistence_generation.checks.python_package import python_package_problems
 from rdf_persistence_generation.config import read_targets
@@ -24,6 +33,7 @@ from rdf_persistence_generation.extensions.pydantic_split import (
     public_package,
 )
 from rdf_persistence_generation.extensions.pydantic_split import render as render_modules
+from rdf_persistence_generation.generated.rp_generation import GenerationAnnotation
 from rdf_persistence_generation.manifest import current_inputs
 from rdf_persistence_generation.steps import PYTHON_STEP
 from tests.generator.theme_map import THEME_OF_ROOT, theme_package
@@ -252,6 +262,32 @@ def test_the_generated_modules_import_and_build_models(toy_package: str) -> None
     assert chapter.label is None, "an unlabelled chapter needs no label"
     with pytest.raises(ValidationError, match="label"):
         library.Note(id="https://example.org/n1", text="x")
+
+
+def test_a_slot_named_after_a_keyword_has_a_field_with_the_keyword_as_alias(
+    toy_package: str,
+) -> None:
+    """DEC-1: slot ``class`` is the field ``class_``, read and written under ``class`` (D-1)."""
+    library = importlib.import_module(f"{toy_package}.library")
+    field = library.Note.model_fields["class_"]
+    assert field.alias == "class", "the field keeps the slot's name as its alias"
+    note = {"id": "https://example.org/n1", "label": "n"}
+    kinds = ["https://example.org/k"]
+    by_alias = library.Note.model_validate({**note, "class": kinds})
+    by_name = library.Note.model_validate({**note, "class_": kinds})
+    assert by_alias == by_name, "either name validates to the same note"
+    assert by_alias.class_ == kinds, "the field holds the value"
+    assert by_alias.model_dump()["class"] == kinds, "the dump writes the slot's name"
+    with pytest.raises(ValidationError, match="extra_forbidden"):
+        library.Note.model_validate({**note, "class": kinds, "class_": kinds})
+
+
+def test_a_field_name_is_what_the_generator_names_the_field() -> None:
+    """D-1: the slot's name in snake case, with ``_`` after a keyword, as linkml names the field."""
+    names = [*(word.lower() for word in keyword.kwlist), "title", "Book Title"]
+    assert [field_name(n) for n in names] == [
+        str(make_valid_python_identifier(underscore(n))) for n in names
+    ], "the same name as the stock generator gives"
 
 
 ENUM_MODULE = """
@@ -805,6 +841,29 @@ def test_a_malformed_python_package_of_another_target_is_refused_naming_its_modu
     shutil.copy(_cross_target_b(), tmp_path / "b" / "b.yaml")
     with pytest.raises(SchemaGenerationError, match=r"\ba\b.*python_package"):
         render_modules(tmp_path / "b" / "b.yaml")
+
+
+@pytest.mark.parametrize(
+    ("package", "refused"),
+    [
+        pytest.param("app.class", True, id="keyword-part"),
+        pytest.param("app.match", False, id="soft-keyword-part"),
+        pytest.param("app.models", False, id="dotted-name"),
+    ],
+)
+def test_a_python_package_with_a_keyword_part_is_refused_by_target_module(
+    package: str, refused: bool
+) -> None:
+    schema = SchemaDefinition(
+        id="https://example.org/s",
+        name="s",
+        annotations=[Annotation(tag=GenerationAnnotation.PYTHON_PACKAGE.value, value=package)],
+    )
+    if refused:
+        with pytest.raises(SchemaGenerationError, match="python_package"):
+            pydantic_split.target_module(schema)
+    else:
+        assert pydantic_split.target_module(schema) == f"{package}.s", "the module is the package"
 
 
 def test_a_malformed_python_package_of_the_metamodel_is_refused_on_the_base_model_line(

@@ -7,470 +7,470 @@ rp:CheckProblem a sh:NodeShape ;
 	rdfs:comment "One problem a check, a pipeline step or the freshness comparison found, with where and by which rule. Only the command line formats it for the developer." ;
 	rdfs:label "Check problem" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n187 ;
-	sh:property _:c14n145 , _:c14n171 , _:c14n232 , _:c14n238 , _:c14n363 ;
+	sh:ignoredProperties _:c14n188 ;
+	sh:property _:c14n146 , _:c14n172 , _:c14n233 , _:c14n239 , _:c14n364 ;
 	sh:targetClass rp:CheckProblem .
 rp:CliFlag a sh:NodeShape ;
 	rdfs:comment "A command-line flag of `rp-generate` and the GenerationTarget field it overrides." ;
 	rdfs:label "Command-line flag" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n416 ;
-	sh:property _:c14n134 , _:c14n249 ;
+	sh:ignoredProperties _:c14n417 ;
+	sh:property _:c14n135 , _:c14n250 ;
 	sh:targetClass rp:CliFlag .
 rp:ConstraintCase a sh:NodeShape ;
 	rdfs:comment "One row of the conformance table: a constraint kind, a class that declares it, and the instance files the generated class and shape must accept and refuse." ;
 	rdfs:label "Constraint case" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n322 ;
-	sh:property _:c14n129 , _:c14n206 , _:c14n41 , _:c14n434 ;
+	sh:ignoredProperties _:c14n323 ;
+	sh:property _:c14n130 , _:c14n207 , _:c14n41 , _:c14n435 ;
 	sh:targetClass rp:ConstraintCase .
 rp:CycleAnalysis a sh:NodeShape ;
 	rdfs:comment "What the modules of a target need in order to load: the groups that import each other, and per module of a group the names it defers." ;
 	rdfs:label "Cycle analysis" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n160 ;
-	sh:property _:c14n272 , _:c14n55 ;
+	sh:ignoredProperties _:c14n161 ;
+	sh:property _:c14n273 , _:c14n55 ;
 	sh:targetClass rp:CycleAnalysis .
 rp:DocClass a sh:NodeShape ;
 	rdfs:comment "One class section of a reference fragment." ;
 	rdfs:label "Reference class" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n56 ;
-	sh:property _:c14n141 , _:c14n179 , _:c14n191 , _:c14n260 , _:c14n264 , _:c14n265 , _:c14n270 , _:c14n333 , _:c14n34 , _:c14n341 , _:c14n393 , _:c14n399 , _:c14n409 , _:c14n52 , _:c14n90 ;
+	sh:property _:c14n142 , _:c14n180 , _:c14n192 , _:c14n261 , _:c14n265 , _:c14n266 , _:c14n271 , _:c14n334 , _:c14n34 , _:c14n342 , _:c14n394 , _:c14n400 , _:c14n410 , _:c14n52 , _:c14n90 ;
 	sh:targetClass rp:DocClass .
 rp:DocEnum a sh:NodeShape ;
 	rdfs:comment "One enum section of a reference fragment." ;
 	rdfs:label "Reference enum" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n252 ;
-	sh:property _:c14n227 , _:c14n267 , _:c14n311 , _:c14n337 , _:c14n373 ;
+	sh:ignoredProperties _:c14n253 ;
+	sh:property _:c14n228 , _:c14n268 , _:c14n312 , _:c14n338 , _:c14n374 ;
 	sh:targetClass rp:DocEnum .
 rp:DocKey a sh:NodeShape ;
 	rdfs:comment "One unique key of a class in a reference fragment." ;
 	rdfs:label "Reference key" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n304 ;
-	sh:property _:c14n240 , _:c14n345 , _:c14n359 ;
+	sh:ignoredProperties _:c14n305 ;
+	sh:property _:c14n241 , _:c14n346 , _:c14n360 ;
 	sh:targetClass rp:DocKey .
 rp:DocLink a sh:NodeShape ;
 	rdfs:comment "One whole a class is a part of, or depends on, and the slot or pointer that links them, as the aggregate role of a class states it." ;
 	rdfs:label "Reference aggregate link" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n202 ;
+	sh:ignoredProperties _:c14n203 ;
 	sh:property _:c14n5 , _:c14n66 ;
 	sh:targetClass rp:DocLink .
 rp:DocModule a sh:NodeShape ;
 	rdfs:comment "One AsciiDoc reference fragment, for one module of the schema." ;
 	rdfs:label "Reference module" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n211 ;
-	sh:property _:c14n158 , _:c14n181 , _:c14n21 , _:c14n315 , _:c14n323 , _:c14n79 ;
+	sh:ignoredProperties _:c14n212 ;
+	sh:property _:c14n159 , _:c14n182 , _:c14n21 , _:c14n316 , _:c14n324 , _:c14n79 ;
 	sh:targetClass rp:DocModule .
 rp:DocRef a sh:NodeShape ;
 	rdfs:comment "A name in a reference fragment: a link to the anchor of a section of the same target when the anchor is set, code text when it is not." ;
 	rdfs:label "Reference link" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n193 ;
-	sh:property _:c14n170 , _:c14n96 ;
+	sh:ignoredProperties _:c14n194 ;
+	sh:property _:c14n171 , _:c14n96 ;
 	sh:targetClass rp:DocRef .
 rp:DocRole a sh:NodeShape ;
 	rdfs:comment "One row of the roles table: a role of the roles file at one level, its actions, and the workflow transitions that name it." ;
 	rdfs:label "Reference role" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n15 ;
-	sh:property _:c14n108 , _:c14n167 , _:c14n338 , _:c14n48 ;
+	sh:property _:c14n108 , _:c14n168 , _:c14n339 , _:c14n48 ;
 	sh:targetClass rp:DocRole .
 rp:DocSlot a sh:NodeShape ;
 	rdfs:comment "One row of the slot table of a class in a reference fragment." ;
 	rdfs:label "Reference slot" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n4 ;
-	sh:property _:c14n10 , _:c14n147 , _:c14n329 , _:c14n332 , _:c14n379 , _:c14n382 , _:c14n419 ;
+	sh:property _:c14n10 , _:c14n148 , _:c14n330 , _:c14n333 , _:c14n380 , _:c14n383 , _:c14n420 ;
 	sh:targetClass rp:DocSlot .
 rp:DocTransition a sh:NodeShape ;
 	rdfs:comment "One transition of a workflow in a reference fragment: a row of a class's transitions table, or a transition of the roles table, which names its workflow." ;
 	rdfs:label "Reference transition" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n175 ;
-	sh:property _:c14n128 , _:c14n196 , _:c14n224 , _:c14n254 , _:c14n361 , _:c14n88 ;
+	sh:ignoredProperties _:c14n176 ;
+	sh:property _:c14n129 , _:c14n197 , _:c14n225 , _:c14n255 , _:c14n362 , _:c14n88 ;
 	sh:targetClass rp:DocTransition .
 rp:DocValue a sh:NodeShape ;
 	rdfs:comment "One permissible value of an enum in a reference fragment." ;
 	rdfs:label "Reference enum value" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n286 ;
-	sh:property _:c14n258 , _:c14n298 , _:c14n50 ;
+	sh:ignoredProperties _:c14n287 ;
+	sh:property _:c14n259 , _:c14n299 , _:c14n50 ;
 	sh:targetClass rp:DocValue .
 rp:DocWorkflow a sh:NodeShape ;
 	rdfs:comment "The workflow of a class in a reference fragment; when no workflow file defines it, only its name." ;
 	rdfs:label "Reference workflow" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n312 ;
-	sh:property _:c14n219 , _:c14n246 , _:c14n257 , _:c14n26 , _:c14n280 , _:c14n295 , _:c14n60 ;
+	sh:ignoredProperties _:c14n313 ;
+	sh:property _:c14n220 , _:c14n247 , _:c14n258 , _:c14n26 , _:c14n281 , _:c14n296 , _:c14n60 ;
 	sh:targetClass rp:DocWorkflow .
 rp:Frame a sh:NodeShape ;
 	rdfs:comment "A JSON-LD frame, the types it selects, its references and the frames of its owned parts." ;
 	rdfs:label "Frame" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n64 ;
-	sh:property _:c14n113 , _:c14n251 , _:c14n292 ;
+	sh:property _:c14n114 , _:c14n252 , _:c14n293 ;
 	sh:targetClass rp:Frame .
 rp:FramePart a sh:NodeShape ;
 	rdfs:comment "The frame of the parts nested in one owned slot of a frame." ;
 	rdfs:label "Frame part" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n418 ;
-	sh:property _:c14n185 , _:c14n374 ;
+	sh:ignoredProperties _:c14n419 ;
+	sh:property _:c14n186 , _:c14n375 ;
 	sh:targetClass rp:FramePart .
 rp:GeneratedFile a sh:NodeShape ;
 	rdfs:comment "One file a generator renders, its name inside the target folder and its text." ;
 	rdfs:label "Generated file" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n140 ;
-	sh:property _:c14n17 , _:c14n325 ;
+	sh:ignoredProperties _:c14n141 ;
+	sh:property _:c14n17 , _:c14n326 ;
 	sh:targetClass rp:GeneratedFile .
 rp:GenerationManifest a sh:NodeShape ;
 	rdfs:comment "What one generation run read and wrote: the installed `linkml` version, the files it read and the files it wrote. Written as `rp-manifest.json` in the target's Python folder." ;
 	rdfs:label "Generation manifest" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n321 ;
-	sh:property _:c14n150 , _:c14n183 , _:c14n188 ;
+	sh:ignoredProperties _:c14n322 ;
+	sh:property _:c14n151 , _:c14n184 , _:c14n189 ;
 	sh:targetClass rp:GenerationManifest .
 rp:GenerationTarget a sh:NodeShape ;
 	rdfs:comment "One entry of the `[tool.rp-generate]` table of a `pyproject.toml`: a schema and the folders its generated artefacts are written to. Paths are relative to the folder of the `pyproject.toml`." ;
 	rdfs:label "Generation target" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n149 ;
-	sh:property _:c14n23 , _:c14n230 , _:c14n237 , _:c14n302 , _:c14n334 , _:c14n346 , _:c14n352 , _:c14n415 , _:c14n426 , _:c14n61 , _:c14n9 ;
+	sh:ignoredProperties _:c14n150 ;
+	sh:property _:c14n113 , _:c14n23 , _:c14n231 , _:c14n238 , _:c14n303 , _:c14n335 , _:c14n347 , _:c14n353 , _:c14n416 , _:c14n427 , _:c14n61 , _:c14n9 ;
 	sh:targetClass rp:GenerationTarget .
 rp:LockChange a sh:NodeShape ;
 	rdfs:comment "One difference between two locks: the rule that treats it, a sentence, and what it is about (a class and a slot, or an enum and a value)." ;
 	rdfs:label "Lock change" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n406 ;
-	sh:property _:c14n121 , _:c14n146 , _:c14n176 , _:c14n331 , _:c14n354 , _:c14n368 ;
+	sh:ignoredProperties _:c14n407 ;
+	sh:property _:c14n122 , _:c14n147 , _:c14n177 , _:c14n332 , _:c14n355 , _:c14n369 ;
 	sh:targetClass rp:LockChange .
 rp:LockedClass a sh:NodeShape ;
 	rdfs:comment "A stored class as the lock records it, with its IRI, the type and path of a root, and its slots." ;
 	rdfs:label "Locked class" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n19 ;
-	sh:property _:c14n122 , _:c14n190 , _:c14n216 , _:c14n248 , _:c14n262 ;
+	sh:property _:c14n123 , _:c14n191 , _:c14n217 , _:c14n249 , _:c14n263 ;
 	sh:targetClass rp:LockedClass .
 rp:LockedEnum a sh:NodeShape ;
 	rdfs:comment "An enum used as a range, with the `meaning` IRI of each value (its text when it has none)." ;
 	rdfs:label "Locked enum" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n205 ;
-	sh:property _:c14n290 , _:c14n297 ;
+	sh:ignoredProperties _:c14n206 ;
+	sh:property _:c14n291 , _:c14n298 ;
 	sh:targetClass rp:LockedEnum .
 rp:LockedSlot a sh:NodeShape ;
 	rdfs:comment "A slot of a stored class as the lock records it, by its IRI." ;
 	rdfs:label "Locked slot" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n279 ;
-	sh:property _:c14n184 , _:c14n209 , _:c14n281 , _:c14n349 , _:c14n411 ;
+	sh:ignoredProperties _:c14n280 ;
+	sh:property _:c14n185 , _:c14n210 , _:c14n282 , _:c14n350 , _:c14n412 ;
 	sh:targetClass rp:LockedSlot .
 rp:ManifestEntry a sh:NodeShape ;
 	rdfs:comment "A file and the SHA-256 of its bytes, as recorded by a generation run." ;
 	rdfs:label "Manifest entry" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n402 ;
-	sh:property _:c14n220 , _:c14n400 ;
+	sh:ignoredProperties _:c14n403 ;
+	sh:property _:c14n221 , _:c14n401 ;
 	sh:targetClass rp:ManifestEntry .
 rp:MmdAttribute a sh:NodeShape ;
 	rdfs:comment "An attribute line of a Mermaid class box." ;
 	rdfs:label "Mermaid attribute" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n68 ;
-	sh:property _:c14n269 , _:c14n360 ;
+	sh:property _:c14n270 , _:c14n361 ;
 	sh:targetClass rp:MmdAttribute .
 rp:MmdClass a sh:NodeShape ;
 	rdfs:comment "One class box of a Mermaid diagram." ;
 	rdfs:label "Mermaid class" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n222 ;
-	sh:property _:c14n148 , _:c14n255 , _:c14n380 ;
+	sh:ignoredProperties _:c14n223 ;
+	sh:property _:c14n149 , _:c14n256 , _:c14n381 ;
 	sh:targetClass rp:MmdClass .
 rp:MmdModule a sh:NodeShape ;
 	rdfs:comment "One Mermaid class diagram, for one module of the schema." ;
 	rdfs:label "Mermaid module" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n67 ;
-	sh:property _:c14n308 , _:c14n385 , _:c14n44 ;
+	sh:property _:c14n309 , _:c14n386 , _:c14n44 ;
 	sh:targetClass rp:MmdModule .
 rp:ModuleCycle a sh:NodeShape ;
 	rdfs:comment "A group of two or more generated modules that import each other." ;
 	rdfs:label "Module cycle" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n384 ;
-	sh:property _:c14n166 ;
+	sh:ignoredProperties _:c14n385 ;
+	sh:property _:c14n167 ;
 	sh:targetClass rp:ModuleCycle .
 rp:ModuleDeferral a sh:NodeShape ;
 	rdfs:comment "The names a module of a cycle imports from another module of its cycle without needing them while it loads, so the import can wait for the type checker." ;
 	rdfs:label "Module deferral" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n20 ;
-	sh:property _:c14n27 , _:c14n285 , _:c14n31 ;
+	sh:property _:c14n27 , _:c14n286 , _:c14n31 ;
 	sh:targetClass rp:ModuleDeferral .
 rp:PresenceRule a sh:NodeShape ;
 	rdfs:comment "A class-level rule over alternatives, and when its validator refuses." ;
 	rdfs:label "Presence rule" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n355 ;
-	sh:property _:c14n212 , _:c14n347 , _:c14n430 ;
+	sh:ignoredProperties _:c14n356 ;
+	sh:property _:c14n213 , _:c14n348 , _:c14n431 ;
 	sh:targetClass rp:PresenceRule .
 rp:ReportLine a sh:NodeShape ;
 	rdfs:comment "One line of the report a conversion writes beside its output, saying what was left out or changed." ;
 	rdfs:label "Report line" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n186 ;
-	sh:property _:c14n124 , _:c14n223 , _:c14n339 ;
+	sh:ignoredProperties _:c14n187 ;
+	sh:property _:c14n125 , _:c14n224 , _:c14n340 ;
 	sh:targetClass rp:ReportLine .
 rp:RuleAlternative a sh:NodeShape ;
 	rdfs:comment "One alternative of a rule, its readable label and the Python expression that tells it holds." ;
 	rdfs:label "Rule alternative" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n358 ;
-	sh:property _:c14n375 , _:c14n85 ;
+	sh:ignoredProperties _:c14n359 ;
+	sh:property _:c14n376 , _:c14n85 ;
 	sh:targetClass rp:RuleAlternative .
 rp:SchemaLock a sh:NodeShape ;
 	rdfs:comment "The RDF-facing summary of what a target stores, at one schema version: its stored classes and the enums they use. Committed as `schema.lock.json` in the target's migrations folder, so a change to what is stored is compared with it." ;
 	rdfs:label "Schema lock" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n43 ;
-	sh:property _:c14n207 , _:c14n217 , _:c14n282 , _:c14n389 , _:c14n54 ;
+	sh:property _:c14n208 , _:c14n218 , _:c14n283 , _:c14n390 , _:c14n54 ;
 	sh:targetClass rp:SchemaLock .
 rp:TsEnum a sh:NodeShape ;
 	rdfs:comment "A union of string literals that stands for an enum of the schema." ;
 	rdfs:label "TypeScript enum" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n102 ;
-	sh:property _:c14n130 , _:c14n383 , _:c14n395 ;
+	sh:property _:c14n131 , _:c14n384 , _:c14n396 ;
 	sh:targetClass rp:TsEnum .
 rp:TsEnumValue a sh:NodeShape ;
 	rdfs:comment "A string literal of a TypeScript union type." ;
 	rdfs:label "TypeScript enum value" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n18 ;
-	sh:property _:c14n189 , _:c14n234 ;
+	sh:property _:c14n190 , _:c14n235 ;
 	sh:targetClass rp:TsEnumValue .
 rp:TsField a sh:NodeShape ;
 	rdfs:comment "A field of a TypeScript interface." ;
 	rdfs:label "TypeScript field" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n293 ;
-	sh:property _:c14n116 , _:c14n118 , _:c14n245 , _:c14n82 ;
+	sh:ignoredProperties _:c14n294 ;
+	sh:property _:c14n117 , _:c14n119 , _:c14n246 , _:c14n82 ;
 	sh:targetClass rp:TsField .
 rp:TsImport a sh:NodeShape ;
 	rdfs:comment "The names a TypeScript module imports from another module." ;
 	rdfs:label "TypeScript import" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n107 ;
-	sh:property _:c14n144 , _:c14n8 ;
+	sh:property _:c14n145 , _:c14n8 ;
 	sh:targetClass rp:TsImport .
 rp:TsInterface a sh:NodeShape ;
 	rdfs:comment "A TypeScript interface and its fields." ;
 	rdfs:label "TypeScript interface" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n225 ;
-	sh:property _:c14n143 , _:c14n261 , _:c14n263 ;
+	sh:ignoredProperties _:c14n226 ;
+	sh:property _:c14n144 , _:c14n262 , _:c14n264 ;
 	sh:targetClass rp:TsInterface .
 rp:TsModule a sh:NodeShape ;
 	rdfs:comment "One TypeScript file, for one module of the schema." ;
 	rdfs:label "TypeScript module" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n112 ;
-	sh:property _:c14n174 , _:c14n253 , _:c14n278 , _:c14n301 , _:c14n307 ;
+	sh:property _:c14n175 , _:c14n254 , _:c14n279 , _:c14n302 , _:c14n308 ;
 	sh:targetClass rp:TsModule .
 rp:TsUnion a sh:NodeShape ;
 	rdfs:comment "A type that is a union of interfaces, such as the family of a served class." ;
 	rdfs:label "TypeScript union" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n318 ;
-	sh:property _:c14n296 , _:c14n424 ;
+	sh:ignoredProperties _:c14n319 ;
+	sh:property _:c14n297 , _:c14n425 ;
 	sh:targetClass rp:TsUnion .
 rp:UmlAggregates a sh:NodeShape ;
 	rdfs:comment "What the aggregate pass returns (PD-19): the derived roots, the tenant root, the tree as rows of parts and wholes, the tops that reach each part, the owned ends, the classes left inside an own graph, and the findings, which the converter merges into its own." ;
 	rdfs:label "UML aggregates" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n25 ;
-	sh:property _:c14n135 , _:c14n136 , _:c14n138 , _:c14n139 , _:c14n173 , _:c14n208 , _:c14n28 , _:c14n377 , _:c14n51 ;
+	sh:property _:c14n136 , _:c14n137 , _:c14n139 , _:c14n140 , _:c14n174 , _:c14n209 , _:c14n28 , _:c14n378 , _:c14n51 ;
 	sh:targetClass rp:UmlAggregates .
 rp:UmlAttribute a sh:NodeShape ;
 	rdfs:comment "An attribute of a UML class, or a literal of a UML enumeration." ;
 	rdfs:label "UML attribute" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n110 ;
-	sh:property _:c14n115 , _:c14n13 , _:c14n203 , _:c14n319 , _:c14n335 , _:c14n336 , _:c14n37 , _:c14n413 , _:c14n46 , _:c14n81 ;
+	sh:property _:c14n116 , _:c14n13 , _:c14n204 , _:c14n320 , _:c14n336 , _:c14n337 , _:c14n37 , _:c14n414 , _:c14n46 , _:c14n81 ;
 	sh:targetClass rp:UmlAttribute .
 rp:UmlBases a sh:NodeShape ;
 	rdfs:comment "What a converted class builds on (PD-6): its base class, which is the domain parent or the one toolkit class that is no mixin, and its mixins by name, in the order the converter gives them." ;
 	rdfs:label "UML bases" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n362 ;
-	sh:property _:c14n133 , _:c14n98 ;
+	sh:ignoredProperties _:c14n363 ;
+	sh:property _:c14n134 , _:c14n98 ;
 	sh:targetClass rp:UmlBases .
 rp:UmlBoundary a sh:NodeShape ;
 	rdfs:comment "A boundary drawn on a diagram, read by its name, its package and the diagram it sits on; it is an annotation, no membership is read from it (PD-7)." ;
 	rdfs:label "UML boundary" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n104 ;
-	sh:property _:c14n155 , _:c14n326 , _:c14n390 , _:c14n422 ;
+	sh:property _:c14n156 , _:c14n327 , _:c14n391 , _:c14n423 ;
 	sh:targetClass rp:UmlBoundary .
 rp:UmlClass a sh:NodeShape ;
 	rdfs:comment "A class or an enumeration of the UML model. For an enumeration the attributes are its literals." ;
 	rdfs:label "UML class" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n243 ;
-	sh:property _:c14n105 , _:c14n11 , _:c14n132 , _:c14n14 , _:c14n235 , _:c14n300 , _:c14n33 , _:c14n364 , _:c14n396 , _:c14n435 , _:c14n84 ;
+	sh:ignoredProperties _:c14n244 ;
+	sh:property _:c14n105 , _:c14n11 , _:c14n133 , _:c14n14 , _:c14n236 , _:c14n301 , _:c14n33 , _:c14n365 , _:c14n397 , _:c14n436 , _:c14n84 ;
 	sh:targetClass rp:UmlClass .
 rp:UmlComposition a sh:NodeShape ;
 	rdfs:comment "A composition of the UML model, read once from the end columns of an Aggregation connector (PD-1): the class that is the whole and the class that is the part, whatever way it was drawn, with the stereotype and the role written on it." ;
 	rdfs:label "UML composition" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n70 ;
-	sh:property _:c14n100 , _:c14n35 , _:c14n369 , _:c14n408 , _:c14n421 , _:c14n423 , _:c14n427 ;
+	sh:property _:c14n100 , _:c14n35 , _:c14n370 , _:c14n409 , _:c14n422 , _:c14n424 , _:c14n428 ;
 	sh:targetClass rp:UmlComposition .
 rp:UmlDiagram a sh:NodeShape ;
 	rdfs:comment "A class diagram of the UML model, read by membership only (PD-12): the package it sits in, the elements it shows and the connectors it hides. No geometry." ;
 	rdfs:label "UML diagram" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n388 ;
-	sh:property _:c14n103 , _:c14n221 , _:c14n231 , _:c14n372 , _:c14n386 , _:c14n47 ;
+	sh:ignoredProperties _:c14n389 ;
+	sh:property _:c14n103 , _:c14n222 , _:c14n232 , _:c14n373 , _:c14n387 , _:c14n47 ;
 	sh:targetClass rp:UmlDiagram .
 rp:UmlElement a sh:NodeShape ;
 	rdfs:comment "A class or an enumeration the conversion generates: the UML class it was read from, its resolved name, where its package sits and what the conversion has classified it as (PD-17, R-18, R-23)." ;
 	rdfs:label "UML element" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n198 ;
-	sh:property _:c14n114 , _:c14n125 , _:c14n127 , _:c14n201 , _:c14n218 , _:c14n36 , _:c14n370 , _:c14n405 , _:c14n69 , _:c14n91 ;
+	sh:ignoredProperties _:c14n199 ;
+	sh:property _:c14n115 , _:c14n126 , _:c14n128 , _:c14n202 , _:c14n219 , _:c14n36 , _:c14n371 , _:c14n406 , _:c14n69 , _:c14n91 ;
 	sh:targetClass rp:UmlElement .
 rp:UmlLink a sh:NodeShape ;
 	rdfs:comment "A connector of the UML model: an association, a dependency or a generalisation, from its source class to its target class. Roles and cardinalities are those of each end; an end is the whole of an aggregation when its aggregate flag is set." ;
 	rdfs:label "UML link" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n71 ;
-	sh:property _:c14n0 , _:c14n131 , _:c14n168 , _:c14n182 , _:c14n271 , _:c14n287 , _:c14n3 , _:c14n314 , _:c14n316 , _:c14n404 , _:c14n420 , _:c14n425 , _:c14n92 , _:c14n93 , _:c14n99 ;
+	sh:property _:c14n0 , _:c14n132 , _:c14n169 , _:c14n183 , _:c14n272 , _:c14n288 , _:c14n3 , _:c14n315 , _:c14n317 , _:c14n405 , _:c14n421 , _:c14n426 , _:c14n92 , _:c14n93 , _:c14n99 ;
 	sh:targetClass rp:UmlLink .
 rp:UmlLinkEnd a sh:NodeShape ;
 	rdfs:comment "One end of a connector that may become a slot: the class that holds it, the one it points at, and the role and cardinality written at that end." ;
 	rdfs:label "UML link end" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n153 ;
-	sh:property _:c14n152 , _:c14n299 , _:c14n366 , _:c14n376 , _:c14n398 ;
+	sh:ignoredProperties _:c14n154 ;
+	sh:property _:c14n153 , _:c14n300 , _:c14n367 , _:c14n377 , _:c14n399 ;
 	sh:targetClass rp:UmlLinkEnd .
 rp:UmlModel a sh:NodeShape ;
 	rdfs:comment "What the UML reader takes from a model file: the packages, the classes and enumerations with their attributes, the connectors, the tagged values and the boundaries. The converter reads nothing else." ;
 	rdfs:label "UML model" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n387 ;
-	sh:property _:c14n1 , _:c14n111 , _:c14n117 , _:c14n137 , _:c14n165 , _:c14n215 , _:c14n303 , _:c14n305 , _:c14n306 , _:c14n328 , _:c14n357 , _:c14n367 , _:c14n378 ;
+	sh:ignoredProperties _:c14n388 ;
+	sh:property _:c14n1 , _:c14n111 , _:c14n118 , _:c14n138 , _:c14n166 , _:c14n216 , _:c14n304 , _:c14n306 , _:c14n307 , _:c14n329 , _:c14n358 , _:c14n368 , _:c14n379 ;
 	sh:targetClass rp:UmlModel .
 rp:UmlName a sh:NodeShape ;
 	rdfs:comment "A written name resolved (PD-6): its local name and, when it was prefixed, the IRI it expands to and the CURIE written to the output." ;
 	rdfs:label "UML name" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n94 ;
-	sh:property _:c14n177 , _:c14n226 , _:c14n433 ;
+	sh:property _:c14n178 , _:c14n227 , _:c14n434 ;
 	sh:targetClass rp:UmlName .
 rp:UmlObject a sh:NodeShape ;
 	rdfs:comment "An object of the UML model, an instance of a drawn class, with the class that types it, the package it sits in and the values its run state sets, as the model file writes them." ;
 	rdfs:label "UML object" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n242 ;
-	sh:property _:c14n157 , _:c14n16 , _:c14n194 , _:c14n288 , _:c14n324 , _:c14n344 , _:c14n76 ;
+	sh:ignoredProperties _:c14n243 ;
+	sh:property _:c14n158 , _:c14n16 , _:c14n195 , _:c14n289 , _:c14n325 , _:c14n345 , _:c14n76 ;
 	sh:targetClass rp:UmlObject .
 rp:UmlOwnedEnd a sh:NodeShape ;
 	rdfs:comment "A connector end that gives an owned slot (PD-5): the connector and the class that holds the slot." ;
 	rdfs:label "UML owned end" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n309 ;
-	sh:property _:c14n283 , _:c14n63 ;
+	sh:ignoredProperties _:c14n310 ;
+	sh:property _:c14n284 , _:c14n63 ;
 	sh:targetClass rp:UmlOwnedEnd .
 rp:UmlPackage a sh:NodeShape ;
 	rdfs:comment "A package of the UML model, with its parent, so the package tree can be rebuilt, and the object that draws it, which owns its tagged values." ;
 	rdfs:label "UML package" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n340 ;
-	sh:property _:c14n169 , _:c14n214 , _:c14n273 , _:c14n317 , _:c14n95 ;
+	sh:ignoredProperties _:c14n341 ;
+	sh:property _:c14n170 , _:c14n215 , _:c14n274 , _:c14n318 , _:c14n95 ;
 	sh:targetClass rp:UmlPackage .
 rp:UmlPackagePath a sh:NodeShape ;
 	rdfs:comment "Where a package sits: its names below the subtree package, whether an exclusion covers it, and its note." ;
 	rdfs:label "UML package path" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n65 ;
-	sh:property _:c14n123 , _:c14n159 , _:c14n229 ;
+	sh:property _:c14n124 , _:c14n160 , _:c14n230 ;
 	sh:targetClass rp:UmlPackagePath .
 rp:UmlPartOf a sh:NodeShape ;
 	rdfs:comment "One row of the aggregate tree (PD-19): a class that is a part, the class that is its whole, the composition that says so and whether that composition is an own graph. A part with two wholes has two rows." ;
 	rdfs:label "UML part of" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n180 ;
-	sh:property _:c14n239 , _:c14n266 , _:c14n365 , _:c14n371 ;
+	sh:ignoredProperties _:c14n181 ;
+	sh:property _:c14n240 , _:c14n267 , _:c14n366 , _:c14n372 ;
 	sh:targetClass rp:UmlPartOf .
 rp:UmlPrefix a sh:NodeShape ;
 	rdfs:comment "One prefix of the prefixes file and the namespace it stands for." ;
 	rdfs:label "UML prefix" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n195 ;
-	sh:property _:c14n228 , _:c14n289 ;
+	sh:ignoredProperties _:c14n196 ;
+	sh:property _:c14n229 , _:c14n290 ;
 	sh:targetClass rp:UmlPrefix .
 rp:UmlReach a sh:NodeShape ;
 	rdfs:comment "The tops of the aggregates that reach one part class (PD-4): a part class may be reached from several tops." ;
 	rdfs:label "UML reach" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n156 ;
-	sh:property _:c14n38 , _:c14n403 ;
+	sh:ignoredProperties _:c14n157 ;
+	sh:property _:c14n38 , _:c14n404 ;
 	sh:targetClass rp:UmlReach .
 rp:UmlRunValue a sh:NodeShape ;
 	rdfs:comment "One variable a UML object's run state sets: its name, its value and its operator, as written." ;
 	rdfs:label "UML run value" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n236 ;
-	sh:property _:c14n142 , _:c14n178 , _:c14n342 ;
+	sh:ignoredProperties _:c14n237 ;
+	sh:property _:c14n143 , _:c14n179 , _:c14n343 ;
 	sh:targetClass rp:UmlRunValue .
 rp:UmlSettings a sh:NodeShape ;
 	rdfs:comment "What one run of the UML converter is told: the keys of the prefixes file and the command line values the conversion depends on." ;
 	rdfs:label "UML settings" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n233 ;
-	sh:property _:c14n101 , _:c14n119 , _:c14n2 , _:c14n24 , _:c14n247 , _:c14n284 , _:c14n343 , _:c14n412 , _:c14n429 , _:c14n83 ;
+	sh:ignoredProperties _:c14n234 ;
+	sh:property _:c14n101 , _:c14n120 , _:c14n2 , _:c14n24 , _:c14n248 , _:c14n285 , _:c14n344 , _:c14n413 , _:c14n430 , _:c14n83 ;
 	sh:targetClass rp:UmlSettings .
 rp:UmlStateFlow a sh:NodeShape ;
 	rdfs:comment "A transition of the UML model between two state nodes of the converted packages, with its tags as the model file writes them." ;
 	rdfs:label "UML state flow" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n6 ;
-	sh:property _:c14n126 , _:c14n163 , _:c14n172 , _:c14n30 ;
+	sh:property _:c14n127 , _:c14n164 , _:c14n173 , _:c14n30 ;
 	sh:targetClass rp:UmlStateFlow .
 rp:UmlStateNode a sh:NodeShape ;
 	rdfs:comment "A state or a state node of the UML model, with the kind the reader recognises (a state, or the initial node) and the type the file gives a state node, so the workflow rule can refuse any other." ;
 	rdfs:label "UML state node" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n268 ;
-	sh:property _:c14n12 , _:c14n330 , _:c14n381 , _:c14n392 , _:c14n436 ;
+	sh:ignoredProperties _:c14n269 ;
+	sh:property _:c14n12 , _:c14n331 , _:c14n382 , _:c14n393 , _:c14n437 ;
 	sh:targetClass rp:UmlStateNode .
 rp:UmlStatechart a sh:NodeShape ;
 	rdfs:comment "A Statechart diagram of the UML model, with the package it sits in, the state nodes placed on it, and the StateMachine element that owns it with that machine's tagged values." ;
 	rdfs:label "UML statechart" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n22 ;
-	sh:property _:c14n162 , _:c14n204 , _:c14n244 , _:c14n431 , _:c14n58 , _:c14n86 ;
+	sh:property _:c14n163 , _:c14n205 , _:c14n245 , _:c14n432 , _:c14n58 , _:c14n86 ;
 	sh:targetClass rp:UmlStatechart .
 rp:UmlTaggedValue a sh:NodeShape ;
 	rdfs:comment "A named value attached to a class of the UML model, its text resolved from the memo when it is one." ;
 	rdfs:label "UML tagged value" ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n277 ;
-	sh:property _:c14n197 , _:c14n310 , _:c14n42 ;
+	sh:ignoredProperties _:c14n278 ;
+	sh:property _:c14n198 , _:c14n311 , _:c14n42 ;
 	sh:targetClass rp:UmlTaggedValue .
 rp:UniqueKeyOn a sh:NodeShape ;
 	rdfs:comment "A unique key that a class's multivalued slot is subject to, with the IRIs the constraint query needs." ;
 	rdfs:label "Unique key on a slot" ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n29 ;
-	sh:property _:c14n164 , _:c14n250 , _:c14n350 , _:c14n7 , _:c14n74 ;
+	sh:property _:c14n165 , _:c14n251 , _:c14n351 , _:c14n7 , _:c14n74 ;
 	sh:targetClass rp:UniqueKeyOn .
 _:c14n0 sh:datatype xsd:integer ;
 	sh:description "The id of the class a connector ends at." ;
@@ -526,7 +526,7 @@ _:c14n105 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path rp:slotName .
 _:c14n106 rdf:first rp:ReportKindStaleFile ;
-	rdf:rest _:c14n256 .
+	rdf:rest _:c14n257 .
 _:c14n107 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
 _:c14n108 sh:description "The workflow transitions that name a role, workflows by name, transitions in file order." ;
@@ -553,20 +553,26 @@ _:c14n111 sh:description "The compositions of a UML model, the whole and the par
 _:c14n112 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
 _:c14n113 sh:datatype xsd:string ;
+	sh:description "The prefixes the lint's `canonical_prefixes` rule leaves alone (TOML key `canonical-prefixes-exclude`): a schema that binds one of them to a namespace or under a name other than the registry's, because its vocabulary does, passes the lint. Any other prefix is still checked; a name the schema does not bind has no effect." ;
+	sh:name "Canonical prefixes exclude" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 11 ;
+	sh:path rp:canonicalPrefixesExclude .
+_:c14n114 sh:datatype xsd:string ;
 	sh:description "The slots of a frame that hold references, left as IRIs." ;
 	sh:minCount 1 ;
 	sh:name "References" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:frameReferences .
-_:c14n114 sh:description "The class or enumeration of the UML model that an element was read from." ;
+_:c14n115 sh:description "The class or enumeration of the UML model that an element was read from." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "UML class" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path rp:umlElementClass .
-_:c14n115 sh:datatype xsd:integer ;
+_:c14n116 sh:datatype xsd:integer ;
 	sh:description "The id a UML model gives an attribute." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -574,7 +580,7 @@ _:c14n115 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlAttributeId .
-_:c14n116 sh:datatype xsd:string ;
+_:c14n117 sh:datatype xsd:string ;
 	sh:description "The type of a value, as the target language names it." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -582,12 +588,12 @@ _:c14n116 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:typeName .
-_:c14n117 sh:description "The tagged values of the classes of a UML model, or of the StateMachine owning a Statechart." ;
+_:c14n118 sh:description "The tagged values of the classes of a UML model, or of the StateMachine owning a Statechart." ;
 	sh:name "UML tagged values" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 5 ;
 	sh:path rp:umlTaggedValues .
-_:c14n118 sh:datatype xsd:boolean ;
+_:c14n119 sh:datatype xsd:boolean ;
 	sh:description "Whether a field may be left out." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -595,11 +601,6 @@ _:c14n118 sh:datatype xsd:boolean ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:optional .
-_:c14n119 sh:description "The prefixes of the prefixes file." ;
-	sh:name "Prefixes" ;
-	sh:nodeKind sh:BlankNodeOrIRI ;
-	sh:order 3 ;
-	sh:path rp:umlPrefixes .
 _:c14n12 sh:datatype xsd:string ;
 	sh:description "The note of a UML element." ;
 	sh:maxCount 1 ;
@@ -607,9 +608,14 @@ _:c14n12 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:umlNote .
-_:c14n120 rdf:first rp:ReportKindDrawnToolkitParent ;
+_:c14n120 sh:description "The prefixes of the prefixes file." ;
+	sh:name "Prefixes" ;
+	sh:nodeKind sh:BlankNodeOrIRI ;
+	sh:order 3 ;
+	sh:path rp:umlPrefixes .
+_:c14n121 rdf:first rp:ReportKindDrawnToolkitParent ;
 	rdf:rest _:c14n53 .
-_:c14n121 sh:datatype xsd:string ;
+_:c14n122 sh:datatype xsd:string ;
 	sh:description "What changed, as a sentence." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -617,20 +623,20 @@ _:c14n121 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:what .
-_:c14n122 sh:datatype xsd:string ;
+_:c14n123 sh:datatype xsd:string ;
 	sh:description "The `rp_iri_type` of a root class, the type segment of its aggregates' IRIs." ;
 	sh:maxCount 1 ;
 	sh:name "IRI type" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:lockedIriType .
-_:c14n123 sh:datatype xsd:string ;
+_:c14n124 sh:datatype xsd:string ;
 	sh:description "The names of the packages between the subtree package, which is left out, and a package, which is last." ;
 	sh:name "Below the subtree package" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlBelow .
-_:c14n124 sh:datatype xsd:string ;
+_:c14n125 sh:datatype xsd:string ;
 	sh:description "The element of the schema, or the file, a problem is about." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -638,14 +644,14 @@ _:c14n124 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:element .
-_:c14n125 sh:description "The name an element was written with, resolved against the prefixes file." ;
+_:c14n126 sh:description "The name an element was written with, resolved against the prefixes file." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Resolved name" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 1 ;
 	sh:path rp:umlElementName .
-_:c14n126 sh:datatype xsd:integer ;
+_:c14n127 sh:datatype xsd:integer ;
 	sh:description "The id of the class a connector starts at." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -653,25 +659,19 @@ _:c14n126 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlSourceId .
-_:c14n127 sh:datatype xsd:boolean ;
+_:c14n128 sh:datatype xsd:boolean ;
 	sh:description "Whether an element is an abstract root, set by the abstract-roots pass (R-23)." ;
 	sh:maxCount 1 ;
 	sh:name "Is abstract root" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 9 ;
 	sh:path rp:umlIsAbstractRoot .
-_:c14n128 sh:datatype xsd:string ;
+_:c14n129 sh:datatype xsd:string ;
 	sh:description "The roles that may take a transition, in file order." ;
 	sh:name "Transition roles" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:docTransitionRoles .
-_:c14n129 sh:datatype xsd:string ;
-	sh:description "Paths of instance files, beside the cases file, that the class and the shape must accept." ;
-	sh:name "Valid instances" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 2 ;
-	sh:path rp:validInstances .
 _:c14n13 sh:datatype xsd:string ;
 	sh:description "The lower bound of an attribute's multiplicity, as the model writes it." ;
 	sh:maxCount 1 ;
@@ -680,6 +680,12 @@ _:c14n13 sh:datatype xsd:string ;
 	sh:order 6 ;
 	sh:path rp:umlLowerBound .
 _:c14n130 sh:datatype xsd:string ;
+	sh:description "Paths of instance files, beside the cases file, that the class and the shape must accept." ;
+	sh:name "Valid instances" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path rp:validInstances .
+_:c14n131 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -687,26 +693,26 @@ _:c14n130 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n131 sh:datatype xsd:string ;
+_:c14n132 sh:datatype xsd:string ;
 	sh:description "The cardinality at the source end of a connector, as the model writes it." ;
 	sh:maxCount 1 ;
 	sh:name "Source cardinality" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 8 ;
 	sh:path rp:umlSourceCard .
-_:c14n132 sh:description "The attributes of a class, or the literals of an enumeration, in the order the model gives them." ;
+_:c14n133 sh:description "The attributes of a class, or the literals of an enumeration, in the order the model gives them." ;
 	sh:name "UML attributes" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 10 ;
 	sh:path rp:umlAttributes .
-_:c14n133 sh:datatype xsd:string ;
+_:c14n134 sh:datatype xsd:string ;
 	sh:description "The name of the class a converted class derives from, when it has one." ;
 	sh:maxCount 1 ;
 	sh:name "Base class" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:baseClass .
-_:c14n134 sh:datatype xsd:string ;
+_:c14n135 sh:datatype xsd:string ;
 	sh:description "The name of the GenerationTarget field the option overrides." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -714,32 +720,27 @@ _:c14n134 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:targetField .
-_:c14n135 sh:description "The tree as rows, one for each part and whole it belongs to." ;
+_:c14n136 sh:description "The tree as rows, one for each part and whole it belongs to." ;
 	sh:name "Part of" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path rp:umlPartOf .
-_:c14n136 sh:datatype xsd:integer ;
+_:c14n137 sh:datatype xsd:integer ;
 	sh:description "The ids of the classes left inside the own graph of another class, so not generated." ;
 	sh:name "Left-inside ids" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path rp:umlLeftInsideIds .
-_:c14n137 sh:description "The transitions between the state nodes of the converted packages of a UML model." ;
+_:c14n138 sh:description "The transitions between the state nodes of the converted packages of a UML model." ;
 	sh:name "UML state flows" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 11 ;
 	sh:path rp:umlStateFlows .
-_:c14n138 sh:description "For each part class, the tops of the aggregates that reach it." ;
+_:c14n139 sh:description "For each part class, the tops of the aggregates that reach it." ;
 	sh:name "Reached from" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 3 ;
 	sh:path rp:umlReachedFrom .
-_:c14n139 sh:description "The connector ends of «own graph» compositions to a not-generated part: their slots range over uri and carry rp_loaded_graph (PD-9, D-9); never owned." ;
-	sh:name "Loaded-graph ends" ;
-	sh:nodeKind sh:BlankNodeOrIRI ;
-	sh:order 5 ;
-	sh:path rp:umlLoadedGraphEnds .
 _:c14n14 sh:datatype xsd:boolean ;
 	sh:description "Whether the model gives the element a second stereotype besides the first." ;
 	sh:maxCount 1 ;
@@ -747,21 +748,26 @@ _:c14n14 sh:datatype xsd:boolean ;
 	sh:nodeKind sh:Literal ;
 	sh:order 7 ;
 	sh:path rp:umlMultipleStereotypes .
-_:c14n140 rdf:first rdf:type ;
+_:c14n140 sh:description "The connector ends of «own graph» compositions to a not-generated part: their slots range over uri and carry rp_loaded_graph (PD-9, D-9); never owned." ;
+	sh:name "Loaded-graph ends" ;
+	sh:nodeKind sh:BlankNodeOrIRI ;
+	sh:order 5 ;
+	sh:path rp:umlLoadedGraphEnds .
+_:c14n141 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n141 sh:description "The dependent roots of a root, sorted by name." ;
+_:c14n142 sh:description "The dependent roots of a root, sorted by name." ;
 	sh:name "Dependents" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 9 ;
 	sh:path rp:docDependents .
-_:c14n142 sh:datatype xsd:string ;
+_:c14n143 sh:datatype xsd:string ;
 	sh:description "The text a run state gives a variable, as written." ;
 	sh:maxCount 1 ;
 	sh:name "Value" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlRunValue .
-_:c14n143 sh:datatype xsd:string ;
+_:c14n144 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -769,7 +775,7 @@ _:c14n143 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n144 sh:datatype xsd:string ;
+_:c14n145 sh:datatype xsd:string ;
 	sh:description "The name of the module to import, or, for a module another target writes as TypeScript, its path relative to the importing file's folder (it starts with a dot)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -777,56 +783,56 @@ _:c14n144 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:moduleName .
-_:c14n145 sh:datatype xsd:string ;
+_:c14n146 sh:datatype xsd:string ;
 	sh:description "The name of the pipeline step that found a problem." ;
 	sh:maxCount 1 ;
 	sh:name "Step" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:step .
-_:c14n146 sh:datatype xsd:string ;
+_:c14n147 sh:datatype xsd:string ;
 	sh:description "The name of the enum a lock change is about." ;
 	sh:maxCount 1 ;
 	sh:name "Enum name" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:lockChangeEnum .
-_:c14n147 sh:description "The range of a slot in a reference fragment." ;
+_:c14n148 sh:description "The range of a slot in a reference fragment." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Reference range" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path rp:docRange .
-_:c14n148 sh:description "The attribute lines of a class box." ;
+_:c14n149 sh:description "The attribute lines of a class box." ;
 	sh:minCount 1 ;
 	sh:name "Attributes" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path rp:mmdAttributes .
-_:c14n149 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
 _:c14n15 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n150 sh:description "The files a generation run read, sorted by path." ;
+_:c14n150 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n151 sh:description "The files a generation run read, sorted by path." ;
 	sh:name "Inputs" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 1 ;
 	sh:path rp:manifestInputs .
-_:c14n151 rdf:first rp:LockRuleNeedsStep ;
-	rdf:rest _:c14n161 .
-_:c14n152 sh:datatype xsd:boolean ;
+_:c14n152 rdf:first rp:LockRuleNeedsStep ;
+	rdf:rest _:c14n162 .
+_:c14n153 sh:datatype xsd:boolean ;
 	sh:description "Whether the destination of the slot is owned because the connector is a composite association." ;
 	sh:maxCount 1 ;
 	sh:name "Owned by composite" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:umlOwnedByComposite .
-_:c14n153 rdf:first rdf:type ;
+_:c14n154 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n154 rdf:first rp:ReportKindImplicitMeaning ;
-	rdf:rest _:c14n210 .
-_:c14n155 sh:datatype xsd:integer ;
+_:c14n155 rdf:first rp:ReportKindImplicitMeaning ;
+	rdf:rest _:c14n211 .
+_:c14n156 sh:datatype xsd:integer ;
 	sh:description "The id of the diagram a boundary is drawn on." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -834,25 +840,18 @@ _:c14n155 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlDiagramId .
-_:c14n156 rdf:first rdf:type ;
+_:c14n157 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n157 sh:description "The variables a UML object's run state sets, in the order the model file writes them." ;
+_:c14n158 sh:description "The variables a UML object's run state sets, in the order the model file writes them." ;
 	sh:name "Run values" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 5 ;
 	sh:path rp:umlRunValues .
-_:c14n158 sh:description "The rows of the roles table, in file order; set only on the module that carries it." ;
+_:c14n159 sh:description "The rows of the roles table, in file order; set only on the module that carries it." ;
 	sh:name "Reference roles" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 5 ;
 	sh:path rp:docRoles .
-_:c14n159 sh:datatype xsd:string ;
-	sh:description "The note of a UML element." ;
-	sh:maxCount 1 ;
-	sh:name "Note" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 2 ;
-	sh:path rp:umlNote .
 _:c14n16 sh:datatype xsd:string ;
 	sh:description "The name of a UML element, as drawn." ;
 	sh:maxCount 1 ;
@@ -861,16 +860,23 @@ _:c14n16 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlName .
-_:c14n160 rdf:first rdf:type ;
+_:c14n160 sh:datatype xsd:string ;
+	sh:description "The note of a UML element." ;
+	sh:maxCount 1 ;
+	sh:name "Note" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path rp:umlNote .
+_:c14n161 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n161 rdf:first rp:LockRuleNotMigratable ;
+_:c14n162 rdf:first rp:LockRuleNotMigratable ;
 	rdf:rest rdf:nil .
-_:c14n162 sh:description "The tagged values of the classes of a UML model, or of the StateMachine owning a Statechart." ;
+_:c14n163 sh:description "The tagged values of the classes of a UML model, or of the StateMachine owning a Statechart." ;
 	sh:name "UML tagged values" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 5 ;
 	sh:path rp:umlTaggedValues .
-_:c14n163 sh:datatype xsd:integer ;
+_:c14n164 sh:datatype xsd:integer ;
 	sh:description "The id of the class a connector ends at." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -878,26 +884,26 @@ _:c14n163 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlTargetId .
-_:c14n164 sh:datatype xsd:string ;
+_:c14n165 sh:datatype xsd:string ;
 	sh:description "A description in words." ;
 	sh:maxCount 1 ;
 	sh:name "Description" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:descriptionText .
-_:c14n165 sh:description "The states and state nodes of the converted packages of a UML model." ;
+_:c14n166 sh:description "The states and state nodes of the converted packages of a UML model." ;
 	sh:name "UML state nodes" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 10 ;
 	sh:path rp:umlStateNodes .
-_:c14n166 sh:datatype xsd:string ;
+_:c14n167 sh:datatype xsd:string ;
 	sh:description "The names of schema modules." ;
 	sh:minCount 1 ;
 	sh:name "Modules" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:moduleNames .
-_:c14n167 sh:datatype xsd:string ;
+_:c14n168 sh:datatype xsd:string ;
 	sh:description "The level a role is held at, `system` or `tenant`." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -905,20 +911,13 @@ _:c14n167 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:docLevel .
-_:c14n168 sh:datatype xsd:string ;
+_:c14n169 sh:datatype xsd:string ;
 	sh:description "The id or name the model gives to the class an association is drawn as, absent for a plain one." ;
 	sh:maxCount 1 ;
 	sh:name "Association class" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 13 ;
 	sh:path rp:umlAssociationClass .
-_:c14n169 sh:datatype xsd:string ;
-	sh:description "The note of a UML element." ;
-	sh:maxCount 1 ;
-	sh:name "Note" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 3 ;
-	sh:path rp:umlNote .
 _:c14n17 sh:datatype xsd:string ;
 	sh:description "The text of a file." ;
 	sh:maxCount 1 ;
@@ -928,6 +927,13 @@ _:c14n17 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path rp:text .
 _:c14n170 sh:datatype xsd:string ;
+	sh:description "The note of a UML element." ;
+	sh:maxCount 1 ;
+	sh:name "Note" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 3 ;
+	sh:path rp:umlNote .
+_:c14n171 sh:datatype xsd:string ;
 	sh:description "The text of a file." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -935,7 +941,7 @@ _:c14n170 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:text .
-_:c14n171 sh:datatype xsd:string ;
+_:c14n172 sh:datatype xsd:string ;
 	sh:description "The root LinkML schema file; the TOML key and the flag are `schema`, its alias: the field keeps the slot's name, which does not shadow a pydantic method." ;
 	sh:maxCount 1 ;
 	sh:name "Schema file" ;
@@ -943,7 +949,7 @@ _:c14n171 sh:datatype xsd:string ;
 	sh:order 3 ;
 	sh:path rp:schemaFile ;
 	sh:pattern "^(?:^(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+)(?:/(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+))*$)(?![\\s\\S])" .
-_:c14n172 sh:datatype xsd:integer ;
+_:c14n173 sh:datatype xsd:integer ;
 	sh:description "The id a UML model gives a connector." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -951,13 +957,13 @@ _:c14n172 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlConnectorId .
-_:c14n173 sh:datatype xsd:integer ;
+_:c14n174 sh:datatype xsd:integer ;
 	sh:description "The ids of the classes derived as aggregate roots." ;
 	sh:name "Root ids" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlRootIds .
-_:c14n174 sh:datatype xsd:string ;
+_:c14n175 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -965,54 +971,54 @@ _:c14n174 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n175 rdf:first rdf:type ;
+_:c14n176 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n176 sh:description "How the change is treated, by the table of the schema lock." ;
-	sh:in _:c14n391 ;
+_:c14n177 sh:description "How the change is treated, by the table of the schema lock." ;
+	sh:in _:c14n392 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Rule" ;
 	sh:order 0 ;
 	sh:path rp:rule .
-_:c14n177 sh:datatype xsd:string ;
+_:c14n178 sh:datatype xsd:string ;
 	sh:description "The full IRI a prefixed name expands to; absent for an unprefixed name." ;
 	sh:maxCount 1 ;
 	sh:name "IRI" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:nameIri .
-_:c14n178 sh:datatype xsd:string ;
+_:c14n179 sh:datatype xsd:string ;
 	sh:description "The operator a run state applies between a variable and its value, as written." ;
 	sh:maxCount 1 ;
 	sh:name "Operator" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlRunOperator .
-_:c14n179 sh:description "The parent class (`is_a`) of a class in a reference fragment." ;
+_:c14n18 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n180 sh:description "The parent class (`is_a`) of a class in a reference fragment." ;
 	sh:maxCount 1 ;
 	sh:name "Parent" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path rp:docParent .
-_:c14n18 rdf:first rdf:type ;
+_:c14n181 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n180 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n181 sh:datatype xsd:string ;
+_:c14n182 sh:datatype xsd:string ;
 	sh:description "A description in words." ;
 	sh:maxCount 1 ;
 	sh:name "Description" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:descriptionText .
-_:c14n182 sh:datatype xsd:string ;
+_:c14n183 sh:datatype xsd:string ;
 	sh:description "The sub type of a connector, as the model writes it." ;
 	sh:maxCount 1 ;
 	sh:name "Sub type" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlSubType .
-_:c14n183 sh:datatype xsd:string ;
+_:c14n184 sh:datatype xsd:string ;
 	sh:description "The version of the `linkml` package that ran the generation." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1020,14 +1026,14 @@ _:c14n183 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:linkmlVersion .
-_:c14n184 sh:datatype xsd:boolean ;
+_:c14n185 sh:datatype xsd:boolean ;
 	sh:description "Whether the slot's values are stored inside the aggregate's graph." ;
 	sh:maxCount 1 ;
 	sh:name "Inlined" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:inlined .
-_:c14n185 sh:datatype xsd:string ;
+_:c14n186 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1035,16 +1041,18 @@ _:c14n185 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n186 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
 _:c14n187 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n188 sh:description "The files a generation run wrote, sorted by path; not the manifest itself." ;
+_:c14n188 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n189 sh:description "The files a generation run wrote, sorted by path; not the manifest itself." ;
 	sh:name "Outputs" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path rp:manifestOutputs .
-_:c14n189 sh:datatype xsd:string ;
+_:c14n19 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n190 sh:datatype xsd:string ;
 	sh:description "A one-line doc comment, empty when there is none." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1052,35 +1060,33 @@ _:c14n189 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:doc .
-_:c14n19 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n190 sh:datatype xsd:string ;
+_:c14n191 sh:datatype xsd:string ;
 	sh:description "The database of a root class (`tenant`, `application` or `system`), where its aggregates are read from." ;
 	sh:maxCount 1 ;
 	sh:name "Root database" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:lockedRootDatabase .
-_:c14n191 sh:datatype xsd:string ;
+_:c14n192 sh:datatype xsd:string ;
 	sh:description "The `rp_path` of a root class, the route segment of its aggregates." ;
 	sh:maxCount 1 ;
 	sh:name "Root path" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 10 ;
 	sh:path rp:lockedRootPath .
-_:c14n192 rdf:first rp:UmlLinkKindAssociation ;
+_:c14n193 rdf:first rp:UmlLinkKindAssociation ;
 	rdf:rest _:c14n59 .
-_:c14n193 rdf:first rdf:type ;
+_:c14n194 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n194 sh:datatype xsd:integer ;
+_:c14n195 sh:datatype xsd:integer ;
 	sh:description "The ids of the classes an object realises, read from its Realisation connectors." ;
 	sh:name "Realised ids" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:umlRealisedIds .
-_:c14n195 rdf:first rdf:type ;
+_:c14n196 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n196 sh:datatype xsd:string ;
+_:c14n197 sh:datatype xsd:string ;
 	sh:description "The state a transition leaves." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1088,7 +1094,7 @@ _:c14n196 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:docFromState .
-_:c14n197 sh:datatype xsd:integer ;
+_:c14n198 sh:datatype xsd:integer ;
 	sh:description "The id of the class or enumeration an attribute or a tagged value belongs to." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1096,10 +1102,8 @@ _:c14n197 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlOwnerId .
-_:c14n198 rdf:first rdf:type ;
+_:c14n199 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n199 rdf:first rp:ReferenceRoleTenantRoot ;
-	rdf:rest _:c14n320 .
 _:c14n2 sh:datatype xsd:string ;
 	sh:description "The stereotypes whose classes are not generated, only listed in the report." ;
 	sh:name "Not-generated stereotypes" ;
@@ -1108,41 +1112,43 @@ _:c14n2 sh:datatype xsd:string ;
 	sh:path rp:umlNotGeneratedStereotypes .
 _:c14n20 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n200 rdf:first rp:ReferenceRoleAbstract ;
-	rdf:rest _:c14n241 .
-_:c14n201 sh:datatype xsd:boolean ;
+_:c14n200 rdf:first rp:ReferenceRoleTenantRoot ;
+	rdf:rest _:c14n321 .
+_:c14n201 rdf:first rp:ReferenceRoleAbstract ;
+	rdf:rest _:c14n242 .
+_:c14n202 sh:datatype xsd:boolean ;
 	sh:description "Whether the model draws an element with the «root» stereotype, whatever the derivation says." ;
 	sh:maxCount 1 ;
 	sh:name "Is drawn root" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path rp:umlIsDrawnRoot .
-_:c14n202 rdf:first rdf:type ;
+_:c14n203 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n203 sh:datatype xsd:string ;
+_:c14n204 sh:datatype xsd:string ;
 	sh:description "The upper bound of an attribute's multiplicity, as the model writes it (`*` for no bound)." ;
 	sh:maxCount 1 ;
 	sh:name "Upper bound" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 7 ;
 	sh:path rp:umlUpperBound .
-_:c14n204 sh:datatype xsd:string ;
+_:c14n205 sh:datatype xsd:string ;
 	sh:description "The path of the package a UML element sits in, the package names joined by `/`." ;
 	sh:maxCount 1 ;
 	sh:name "Package path" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlPackagePath .
-_:c14n205 rdf:first rdf:type ;
+_:c14n206 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n206 sh:description "The kind of constraint a case exercises." ;
-	sh:in _:c14n410 ;
+_:c14n207 sh:description "The kind of constraint a case exercises." ;
+	sh:in _:c14n411 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Constraint kind" ;
 	sh:order 0 ;
 	sh:path rp:constraintKind .
-_:c14n207 sh:datatype xsd:string ;
+_:c14n208 sh:datatype xsd:string ;
 	sh:description "The `version` of the schema when the lock was written." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1150,18 +1156,11 @@ _:c14n207 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:lockSchemaVersion .
-_:c14n208 sh:description "The problems a pass found." ;
+_:c14n209 sh:description "The problems a pass found." ;
 	sh:name "Problems" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 7 ;
 	sh:path rp:problems .
-_:c14n209 sh:description "The IRI of a slot." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Slot IRI" ;
-	sh:nodeKind sh:IRI ;
-	sh:order 0 ;
-	sh:path rp:lockedSlotIri .
 _:c14n21 sh:datatype xsd:string ;
 	sh:description "The name of the prefix the converted modules use for unprefixed names." ;
 	sh:maxCount 1 ;
@@ -1170,11 +1169,18 @@ _:c14n21 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlDefaultPrefix .
-_:c14n210 rdf:first rp:ReportKindToolkitFilled ;
-	rdf:rest _:c14n401 .
-_:c14n211 rdf:first rdf:type ;
+_:c14n210 sh:description "The IRI of a slot." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Slot IRI" ;
+	sh:nodeKind sh:IRI ;
+	sh:order 0 ;
+	sh:path rp:lockedSlotIri .
+_:c14n211 rdf:first rp:ReportKindToolkitFilled ;
+	rdf:rest _:c14n402 .
+_:c14n212 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n212 sh:datatype xsd:string ;
+_:c14n213 sh:datatype xsd:string ;
 	sh:description "The Python condition under which a rule's validator refuses." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1182,9 +1188,9 @@ _:c14n212 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:refused .
-_:c14n213 rdf:first rp:ConstraintKindUniqueKeys ;
+_:c14n214 rdf:first rp:ConstraintKindUniqueKeys ;
 	rdf:rest rdf:nil .
-_:c14n214 sh:datatype xsd:string ;
+_:c14n215 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1192,37 +1198,37 @@ _:c14n214 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:slotName .
-_:c14n215 sh:description "The boundaries of a UML model." ;
+_:c14n216 sh:description "The boundaries of a UML model." ;
 	sh:name "UML boundaries" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 6 ;
 	sh:path rp:umlBoundaries .
-_:c14n216 sh:description "The slots of a locked class, sorted by slot IRI." ;
+_:c14n217 sh:description "The slots of a locked class, sorted by slot IRI." ;
 	sh:name "Locked slots" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path rp:lockedSlots .
-_:c14n217 sh:datatype xsd:string ;
+_:c14n218 sh:datatype xsd:string ;
 	sh:description "The refused changes a `--reset-lock` run accepted at this version, in words." ;
 	sh:name "Reset changes" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:lockResetChanges .
-_:c14n218 sh:datatype xsd:string ;
+_:c14n219 sh:datatype xsd:string ;
 	sh:description "The names of the packages below the subtree package that an element sits in, outermost first." ;
 	sh:name "Module path" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:umlModulePath .
-_:c14n219 sh:datatype xsd:string ;
+_:c14n22 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n220 sh:datatype xsd:string ;
 	sh:description "The states of a workflow, in file order." ;
 	sh:name "States" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:docStates .
-_:c14n22 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n220 sh:datatype xsd:string ;
+_:c14n221 sh:datatype xsd:string ;
 	sh:description "The SHA-256 of a file's bytes, in lowercase hexadecimal." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1231,7 +1237,7 @@ _:c14n220 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path rp:sha256 ;
 	sh:pattern "^(?:^[0-9a-f]{64}$)(?![\\s\\S])" .
-_:c14n221 sh:datatype xsd:string ;
+_:c14n222 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1239,9 +1245,9 @@ _:c14n221 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:slotName .
-_:c14n222 rdf:first rdf:type ;
+_:c14n223 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n223 sh:datatype xsd:string ;
+_:c14n224 sh:datatype xsd:string ;
 	sh:description "What is wrong, in a line." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1249,16 +1255,16 @@ _:c14n223 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:message .
-_:c14n224 sh:datatype xsd:string ;
+_:c14n225 sh:datatype xsd:string ;
 	sh:description "The name of the workflow a transition belongs to, set in the roles table." ;
 	sh:maxCount 1 ;
 	sh:name "Of workflow" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path rp:docOfWorkflow .
-_:c14n225 rdf:first rdf:type ;
+_:c14n226 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n226 sh:datatype xsd:string ;
+_:c14n227 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1266,7 +1272,7 @@ _:c14n226 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n227 sh:datatype xsd:string ;
+_:c14n228 sh:datatype xsd:string ;
 	sh:description "The AsciiDoc anchor of a reference section, `<default_prefix>_<Name>`; a reference link to it when set on a reference link." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1274,7 +1280,7 @@ _:c14n227 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:docAnchor .
-_:c14n228 sh:datatype xsd:string ;
+_:c14n229 sh:datatype xsd:string ;
 	sh:description "The IRI a prefix stands for." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1282,13 +1288,6 @@ _:c14n228 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:prefixNamespace .
-_:c14n229 sh:datatype xsd:boolean ;
-	sh:description "Whether an `--exclude-package` covers a package." ;
-	sh:maxCount 1 ;
-	sh:name "Is excluded" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 1 ;
-	sh:path rp:umlIsExcluded .
 _:c14n23 sh:datatype xsd:string ;
 	sh:description "The folder that receives one Mermaid file per module; none are written when absent." ;
 	sh:maxCount 1 ;
@@ -1298,28 +1297,35 @@ _:c14n23 sh:datatype xsd:string ;
 	sh:path rp:diagramsFolder ;
 	sh:pattern "^(?:^(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+)(?:/(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+))*$)(?![\\s\\S])" .
 _:c14n230 sh:datatype xsd:boolean ;
+	sh:description "Whether an `--exclude-package` covers a package." ;
+	sh:maxCount 1 ;
+	sh:name "Is excluded" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:umlIsExcluded .
+_:c14n231 sh:datatype xsd:boolean ;
 	sh:description "This target's deployments are re-seeded, never migrated; `--reset-lock` may reset its lock." ;
 	sh:maxCount 1 ;
 	sh:name "Re-seeds" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 10 ;
 	sh:path rp:targetReseeds .
-_:c14n231 sh:datatype xsd:integer ;
+_:c14n232 sh:datatype xsd:integer ;
 	sh:description "The ids of the elements a diagram shows." ;
 	sh:name "Element ids" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:umlElementIds .
-_:c14n232 sh:datatype xsd:string ;
+_:c14n233 sh:datatype xsd:string ;
 	sh:description "The element of the schema, or the file, a problem is about." ;
 	sh:maxCount 1 ;
 	sh:name "Element" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:element .
-_:c14n233 rdf:first rdf:type ;
+_:c14n234 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n234 sh:datatype xsd:string ;
+_:c14n235 sh:datatype xsd:string ;
 	sh:description "A string literal, quoted." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1327,7 +1333,7 @@ _:c14n234 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:literal .
-_:c14n235 sh:datatype xsd:string ;
+_:c14n236 sh:datatype xsd:string ;
 	sh:description "The kind of element a UML object is, as the model file names it (`Class`, `Enumeration`)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1335,9 +1341,9 @@ _:c14n235 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlObjectType .
-_:c14n236 rdf:first rdf:type ;
+_:c14n237 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n237 sh:datatype xsd:string ;
+_:c14n238 sh:datatype xsd:string ;
 	sh:description "The folder of the target's migration files and schema lock, relative to the folder of the `pyproject.toml`; absent for a target that stores nothing of its own." ;
 	sh:maxCount 1 ;
 	sh:name "Migrations folder" ;
@@ -1345,7 +1351,7 @@ _:c14n237 sh:datatype xsd:string ;
 	sh:order 9 ;
 	sh:path rp:migrationsFolder ;
 	sh:pattern "^(?:^(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+)(?:/(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+))*$)(?![\\s\\S])" .
-_:c14n238 sh:datatype xsd:string ;
+_:c14n239 sh:datatype xsd:string ;
 	sh:description "What is wrong, in a line." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1353,14 +1359,6 @@ _:c14n238 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:message .
-_:c14n239 sh:datatype xsd:integer ;
-	sh:description "The id of the class that is the whole of a composition." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Whole id" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 1 ;
-	sh:path rp:umlWholeId .
 _:c14n24 sh:datatype xsd:string ;
 	sh:description "The Python package every converted schema is generated into." ;
 	sh:maxCount 1 ;
@@ -1368,7 +1366,15 @@ _:c14n24 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 9 ;
 	sh:path rp:umlPythonPackage .
-_:c14n240 sh:datatype xsd:boolean ;
+_:c14n240 sh:datatype xsd:integer ;
+	sh:description "The id of the class that is the whole of a composition." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Whole id" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:umlWholeId .
+_:c14n241 sh:datatype xsd:boolean ;
 	sh:description "Whether a unique key holds across the tenant (true, `rp_unique_scope`) or in the aggregate (false)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1376,13 +1382,13 @@ _:c14n240 sh:datatype xsd:boolean ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:docScoped .
-_:c14n241 rdf:first rp:ReferenceRoleNotStored ;
-	rdf:rest _:c14n199 .
-_:c14n242 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
+_:c14n242 rdf:first rp:ReferenceRoleNotStored ;
+	rdf:rest _:c14n200 .
 _:c14n243 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n244 sh:datatype xsd:string ;
+_:c14n244 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n245 sh:datatype xsd:string ;
 	sh:description "The name of a UML element, as drawn." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1390,7 +1396,7 @@ _:c14n244 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlName .
-_:c14n245 sh:datatype xsd:string ;
+_:c14n246 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1398,27 +1404,29 @@ _:c14n245 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n246 sh:datatype xsd:boolean ;
+_:c14n247 sh:datatype xsd:boolean ;
 	sh:description "Whether instances under the workflow may be assigned to people." ;
 	sh:maxCount 1 ;
 	sh:name "Assignable" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path rp:docAssignable .
-_:c14n247 sh:datatype xsd:string ;
+_:c14n248 sh:datatype xsd:string ;
 	sh:description "The paths of the packages left out of the conversion with their subtrees." ;
 	sh:name "Excluded packages" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path rp:umlExcludePackages .
-_:c14n248 sh:datatype xsd:string ;
+_:c14n249 sh:datatype xsd:string ;
 	sh:description "The `rp_path` of a root class, the route segment of its aggregates." ;
 	sh:maxCount 1 ;
 	sh:name "Root path" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:lockedRootPath .
-_:c14n249 sh:datatype xsd:string ;
+_:c14n25 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n250 sh:datatype xsd:string ;
 	sh:description "The command-line option, with its leading dashes." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1426,30 +1434,28 @@ _:c14n249 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:option .
-_:c14n25 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n250 sh:datatype xsd:string ;
+_:c14n251 sh:datatype xsd:string ;
 	sh:description "The expanded IRIs of the slots that make up a unique key." ;
 	sh:minCount 1 ;
 	sh:name "Key IRIs" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:keyIris .
-_:c14n251 sh:description "The frames of the owned parts nested in a frame, one per owned slot." ;
+_:c14n252 sh:description "The frames of the owned parts nested in a frame, one per owned slot." ;
 	sh:minCount 1 ;
 	sh:name "Parts" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path rp:frameParts .
-_:c14n252 rdf:first rdf:type ;
+_:c14n253 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n253 sh:description "The interfaces a TypeScript module declares." ;
+_:c14n254 sh:description "The interfaces a TypeScript module declares." ;
 	sh:minCount 1 ;
 	sh:name "Interfaces" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path rp:tsInterfaces .
-_:c14n254 sh:datatype xsd:string ;
+_:c14n255 sh:datatype xsd:string ;
 	sh:description "The state a transition enters." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1457,7 +1463,7 @@ _:c14n254 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:docToState .
-_:c14n255 sh:datatype xsd:string ;
+_:c14n256 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1465,49 +1471,49 @@ _:c14n255 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n256 rdf:first rp:ReportKindExternalList ;
-	rdf:rest _:c14n259 .
-_:c14n257 sh:datatype xsd:string ;
+_:c14n257 rdf:first rp:ReportKindExternalList ;
+	rdf:rest _:c14n260 .
+_:c14n258 sh:datatype xsd:string ;
 	sh:description "The full IRI a prefixed name expands to; absent for an unprefixed name." ;
 	sh:maxCount 1 ;
 	sh:name "IRI" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:nameIri .
-_:c14n258 sh:datatype xsd:string ;
+_:c14n259 sh:datatype xsd:string ;
 	sh:description "The `meaning` of a permissible value, as a CURIE." ;
 	sh:maxCount 1 ;
 	sh:name "Value meaning" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:docValueMeaning .
-_:c14n259 rdf:first rp:ReportKindUnspecifiedMultiplicity ;
-	rdf:rest _:c14n73 .
 _:c14n26 sh:description "The transitions of a workflow, in file order." ;
 	sh:name "Reference transitions" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 5 ;
 	sh:path rp:docTransitions .
-_:c14n260 sh:description "The workflow of a class, when it is under one." ;
+_:c14n260 rdf:first rp:ReportKindUnspecifiedMultiplicity ;
+	rdf:rest _:c14n73 .
+_:c14n261 sh:description "The workflow of a class, when it is under one." ;
 	sh:maxCount 1 ;
 	sh:name "Workflow" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 13 ;
 	sh:path rp:docWorkflow .
-_:c14n261 sh:description "The fields of an interface." ;
+_:c14n262 sh:description "The fields of an interface." ;
 	sh:minCount 1 ;
 	sh:name "Fields" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path rp:tsFields .
-_:c14n262 sh:description "The IRI of a stored class." ;
+_:c14n263 sh:description "The IRI of a stored class." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Class IRI" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 0 ;
 	sh:path rp:lockedClassIri .
-_:c14n263 sh:datatype xsd:string ;
+_:c14n264 sh:datatype xsd:string ;
 	sh:description "A one-line doc comment, empty when there is none." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1515,14 +1521,14 @@ _:c14n263 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:doc .
-_:c14n264 sh:datatype xsd:string ;
+_:c14n265 sh:datatype xsd:string ;
 	sh:description "A description in words." ;
 	sh:maxCount 1 ;
 	sh:name "Description" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:descriptionText .
-_:c14n265 sh:datatype xsd:string ;
+_:c14n266 sh:datatype xsd:string ;
 	sh:description "The full IRI a prefixed name expands to; absent for an unprefixed name." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1530,7 +1536,7 @@ _:c14n265 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:nameIri .
-_:c14n266 sh:datatype xsd:integer ;
+_:c14n267 sh:datatype xsd:integer ;
 	sh:description "The id of the connector a composition was read from." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1538,23 +1544,15 @@ _:c14n266 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:umlCompositionId .
-_:c14n267 sh:datatype xsd:string ;
+_:c14n268 sh:datatype xsd:string ;
 	sh:description "A description in words." ;
 	sh:maxCount 1 ;
 	sh:name "Description" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:descriptionText .
-_:c14n268 rdf:first rdf:type ;
+_:c14n269 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n269 sh:datatype xsd:string ;
-	sh:description "The type of a value, as the target language names it." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Type" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 0 ;
-	sh:path rp:typeName .
 _:c14n27 sh:datatype xsd:string ;
 	sh:description "The names imported from a module." ;
 	sh:minCount 1 ;
@@ -1563,6 +1561,14 @@ _:c14n27 sh:datatype xsd:string ;
 	sh:order 2 ;
 	sh:path rp:importedNames .
 _:c14n270 sh:datatype xsd:string ;
+	sh:description "The type of a value, as the target language names it." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Type" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 0 ;
+	sh:path rp:typeName .
+_:c14n271 sh:datatype xsd:string ;
 	sh:description "The AsciiDoc anchor of a reference section, `<default_prefix>_<Name>`; a reference link to it when set on a reference link." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1570,41 +1576,39 @@ _:c14n270 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:docAnchor .
-_:c14n271 sh:datatype xsd:string ;
+_:c14n272 sh:datatype xsd:string ;
 	sh:description "The role name at the target end of a connector." ;
 	sh:maxCount 1 ;
 	sh:name "Target role" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 10 ;
 	sh:path rp:umlTargetRole .
-_:c14n272 sh:description "The groups of modules that import each other, each sorted, the groups sorted." ;
+_:c14n273 sh:description "The groups of modules that import each other, each sorted, the groups sorted." ;
 	sh:name "Cycles" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path rp:moduleCycles .
-_:c14n273 sh:datatype xsd:integer ;
+_:c14n274 sh:datatype xsd:integer ;
 	sh:description "The id of the package that holds a package, absent for a top one." ;
 	sh:maxCount 1 ;
 	sh:name "Parent id" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlParentId .
-_:c14n274 rdf:first rp:UmlLinkKindGeneralisation ;
+_:c14n275 rdf:first rp:UmlLinkKindGeneralisation ;
 	rdf:rest rdf:nil .
-_:c14n275 rdf:first rp:ReferenceRoleMixin ;
+_:c14n276 rdf:first rp:ReferenceRoleMixin ;
 	rdf:rest _:c14n97 .
-_:c14n276 rdf:first rp:ReportKindIgnoredStereotype ;
+_:c14n277 rdf:first rp:ReportKindIgnoredStereotype ;
 	rdf:rest _:c14n106 .
-_:c14n277 rdf:first rdf:type ;
+_:c14n278 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n278 sh:description "The imports of a TypeScript module." ;
+_:c14n279 sh:description "The imports of a TypeScript module." ;
 	sh:minCount 1 ;
 	sh:name "Imports" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path rp:tsImports .
-_:c14n279 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
 _:c14n28 sh:datatype xsd:integer ;
 	sh:description "The id of the tenant root, absent when the model has none." ;
 	sh:maxCount 1 ;
@@ -1612,7 +1616,9 @@ _:c14n28 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlTenantRootId .
-_:c14n280 sh:datatype xsd:string ;
+_:c14n280 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n281 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1620,7 +1626,7 @@ _:c14n280 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n281 sh:datatype xsd:string ;
+_:c14n282 sh:datatype xsd:string ;
 	sh:description "The IRI of the slot's range; the name of the enum when the range is an enum." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1628,12 +1634,12 @@ _:c14n281 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:range .
-_:c14n282 sh:description "The enums a lock records, sorted by name." ;
+_:c14n283 sh:description "The enums a lock records, sorted by name." ;
 	sh:name "Locked enums" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 3 ;
 	sh:path rp:lockedEnums .
-_:c14n283 sh:datatype xsd:integer ;
+_:c14n284 sh:datatype xsd:integer ;
 	sh:description "The id of the class that holds the slot an end of a connector gives." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1641,7 +1647,7 @@ _:c14n283 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlHolderId .
-_:c14n284 sh:datatype xsd:string ;
+_:c14n285 sh:datatype xsd:string ;
 	sh:description "The `version` of the schema when the lock was written." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1649,7 +1655,7 @@ _:c14n284 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:lockSchemaVersion .
-_:c14n285 sh:datatype xsd:string ;
+_:c14n286 sh:datatype xsd:string ;
 	sh:description "The name of a schema module." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1657,23 +1663,25 @@ _:c14n285 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:moduleName .
-_:c14n286 rdf:first rdf:type ;
+_:c14n287 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n287 sh:datatype xsd:integer ;
+_:c14n288 sh:datatype xsd:integer ;
 	sh:description "The aggregation flag of the target end of a connector, 0 for none, 1 for shared, 2 for composite." ;
 	sh:maxCount 1 ;
 	sh:name "Target aggregate" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 12 ;
 	sh:path rp:umlTargetAggregate .
-_:c14n288 sh:datatype xsd:string ;
+_:c14n289 sh:datatype xsd:string ;
 	sh:description "The text of a UML object's run state outside its variable blocks, stripped; absent when blank." ;
 	sh:maxCount 1 ;
 	sh:name "Run state rest" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path rp:umlRunStateRest .
-_:c14n289 sh:datatype xsd:string ;
+_:c14n29 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n290 sh:datatype xsd:string ;
 	sh:description "The name of a prefix, the part of a CURIE before the colon." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1681,28 +1689,26 @@ _:c14n289 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:prefixName .
-_:c14n29 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n290 sh:datatype xsd:string ;
+_:c14n291 sh:datatype xsd:string ;
 	sh:description "The `meaning` IRI of each value of an enum, or its text when it has none; sorted." ;
 	sh:name "Enum values" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:lockedEnumValues .
-_:c14n291 rdf:first rp:ConstraintKindPattern ;
+_:c14n292 rdf:first rp:ConstraintKindPattern ;
 	rdf:rest _:c14n78 .
-_:c14n292 sh:datatype xsd:string ;
+_:c14n293 sh:datatype xsd:string ;
 	sh:description "The context terms of the types a frame selects." ;
 	sh:minCount 1 ;
 	sh:name "Type terms" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:typeTerms .
-_:c14n293 rdf:first rdf:type ;
+_:c14n294 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n294 rdf:first rp:ReportKindNotGenerated ;
-	rdf:rest _:c14n348 .
-_:c14n295 sh:datatype xsd:boolean ;
+_:c14n295 rdf:first rp:ReportKindNotGenerated ;
+	rdf:rest _:c14n349 .
+_:c14n296 sh:datatype xsd:boolean ;
 	sh:description "Whether a workflow file beside the schema defines the workflow." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1710,14 +1716,14 @@ _:c14n295 sh:datatype xsd:boolean ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:docFound .
-_:c14n296 sh:datatype xsd:string ;
+_:c14n297 sh:datatype xsd:string ;
 	sh:description "The type names a union type is made of, in order." ;
 	sh:minCount 1 ;
 	sh:name "Members" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:unionMembers .
-_:c14n297 sh:datatype xsd:string ;
+_:c14n298 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1725,7 +1731,7 @@ _:c14n297 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n298 sh:datatype xsd:string ;
+_:c14n299 sh:datatype xsd:string ;
 	sh:description "The text of a file." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1733,13 +1739,6 @@ _:c14n298 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:text .
-_:c14n299 sh:datatype xsd:string ;
-	sh:description "The role written at the end of a connector that names the slot." ;
-	sh:maxCount 1 ;
-	sh:name "End role" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 2 ;
-	sh:path rp:umlEndRole .
 _:c14n3 sh:datatype xsd:string ;
 	sh:description "The stereotype of a UML element, absent when it has none." ;
 	sh:maxCount 1 ;
@@ -1752,7 +1751,14 @@ _:c14n30 sh:description "The tagged values of the classes of a UML model, or of 
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 3 ;
 	sh:path rp:umlTaggedValues .
-_:c14n300 sh:datatype xsd:integer ;
+_:c14n300 sh:datatype xsd:string ;
+	sh:description "The role written at the end of a connector that names the slot." ;
+	sh:maxCount 1 ;
+	sh:name "End role" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path rp:umlEndRole .
+_:c14n301 sh:datatype xsd:integer ;
 	sh:description "The id a UML model gives a package." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1760,13 +1766,13 @@ _:c14n300 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path rp:umlPackageId .
-_:c14n301 sh:description "The union types a TypeScript module declares, after its interfaces." ;
+_:c14n302 sh:description "The union types a TypeScript module declares, after its interfaces." ;
 	sh:minCount 1 ;
 	sh:name "Unions" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 3 ;
 	sh:path rp:tsUnions .
-_:c14n302 sh:datatype xsd:string ;
+_:c14n303 sh:datatype xsd:string ;
 	sh:description "The root LinkML schema file; the TOML key and the flag are `schema`, its alias: the field keeps the slot's name, which does not shadow a pydantic method." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1775,38 +1781,36 @@ _:c14n302 sh:datatype xsd:string ;
 	sh:order 0 ;
 	sh:path rp:schemaFile ;
 	sh:pattern "^(?:^(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+)(?:/(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+))*$)(?![\\s\\S])" .
-_:c14n303 sh:description "The classes and enumerations of a UML model." ;
+_:c14n304 sh:description "The classes and enumerations of a UML model." ;
 	sh:name "UML classes" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path rp:umlClasses .
-_:c14n304 rdf:first rdf:type ;
+_:c14n305 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n305 sh:description "The packages an outside class sits in, and their ancestors, that are not converted. With `uml_packages` they give the package path of an outside class." ;
+_:c14n306 sh:description "The packages an outside class sits in, and their ancestors, that are not converted. With `uml_packages` they give the package path of an outside class." ;
 	sh:name "UML outside packages" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 1 ;
 	sh:path rp:umlOutsidePackages .
-_:c14n306 sh:description "The connectors of a UML model." ;
+_:c14n307 sh:description "The connectors of a UML model." ;
 	sh:name "UML links" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path rp:umlLinks .
-_:c14n307 sh:description "The enums a TypeScript module declares." ;
+_:c14n308 sh:description "The enums a TypeScript module declares." ;
 	sh:minCount 1 ;
 	sh:name "Enums" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 1 ;
 	sh:path rp:tsEnums .
-_:c14n308 sh:datatype xsd:string ;
+_:c14n309 sh:datatype xsd:string ;
 	sh:description "The names of the classes a diagram draws as a name only." ;
 	sh:minCount 1 ;
 	sh:name "Externals" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:mmdExternals .
-_:c14n309 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
 _:c14n31 sh:datatype xsd:string ;
 	sh:description "The name of the schema module a name is imported from." ;
 	sh:maxCount 1 ;
@@ -1815,14 +1819,16 @@ _:c14n31 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:sourceModuleName .
-_:c14n310 sh:datatype xsd:string ;
+_:c14n310 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n311 sh:datatype xsd:string ;
 	sh:description "The text of a tagged value." ;
 	sh:maxCount 1 ;
 	sh:name "Tag value" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlTagValue .
-_:c14n311 sh:datatype xsd:string ;
+_:c14n312 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1830,30 +1836,30 @@ _:c14n311 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n312 rdf:first rdf:type ;
+_:c14n313 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n313 rdf:first rp:ReportKindAggregatesDiagram ;
-	rdf:rest _:c14n353 .
-_:c14n314 sh:description "Whether a connector is an association, a dependency or a generalisation." ;
-	sh:in _:c14n192 ;
+_:c14n314 rdf:first rp:ReportKindAggregatesDiagram ;
+	rdf:rest _:c14n354 .
+_:c14n315 sh:description "Whether a connector is an association, a dependency or a generalisation." ;
+	sh:in _:c14n193 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Link kind" ;
 	sh:order 1 ;
 	sh:path rp:umlLinkKind .
-_:c14n315 sh:description "The enum sections of a reference fragment, sorted by name." ;
+_:c14n316 sh:description "The enum sections of a reference fragment, sorted by name." ;
 	sh:name "Reference enums" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path rp:docEnums .
-_:c14n316 sh:datatype xsd:string ;
+_:c14n317 sh:datatype xsd:string ;
 	sh:description "The direction of a connector as the model writes it (`Source -> Destination`, `Bi-Directional`), absent when the model gives none." ;
 	sh:maxCount 1 ;
 	sh:name "Direction" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 14 ;
 	sh:path rp:umlDirection .
-_:c14n317 sh:datatype xsd:integer ;
+_:c14n318 sh:datatype xsd:integer ;
 	sh:description "The id a UML model gives a package." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1861,9 +1867,11 @@ _:c14n317 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlPackageId .
-_:c14n318 rdf:first rdf:type ;
+_:c14n319 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n319 sh:datatype xsd:integer ;
+_:c14n32 rdf:first rp:ReportKindUnusedEnumeration ;
+	rdf:rest _:c14n121 .
+_:c14n320 sh:datatype xsd:integer ;
 	sh:description "The id of the class or enumeration an attribute or a tagged value belongs to." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1871,15 +1879,13 @@ _:c14n319 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlOwnerId .
-_:c14n32 rdf:first rp:ReportKindUnusedEnumeration ;
-	rdf:rest _:c14n120 .
-_:c14n320 rdf:first rp:ReferenceRoleDependentRoot ;
-	rdf:rest _:c14n417 .
-_:c14n321 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
+_:c14n321 rdf:first rp:ReferenceRoleDependentRoot ;
+	rdf:rest _:c14n418 .
 _:c14n322 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n323 sh:datatype xsd:string ;
+_:c14n323 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n324 sh:datatype xsd:string ;
 	sh:description "The header comment line of a reference fragment." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1887,14 +1893,14 @@ _:c14n323 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:docHeader .
-_:c14n324 sh:datatype xsd:string ;
+_:c14n325 sh:datatype xsd:string ;
 	sh:description "The path of the package a UML element sits in, the package names joined by `/`." ;
 	sh:maxCount 1 ;
 	sh:name "Package path" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:umlPackagePath .
-_:c14n325 sh:datatype xsd:string ;
+_:c14n326 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1902,28 +1908,20 @@ _:c14n325 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n326 sh:datatype xsd:integer ;
+_:c14n327 sh:datatype xsd:integer ;
 	sh:description "The id a UML model gives a package." ;
 	sh:maxCount 1 ;
 	sh:name "Package id" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:umlPackageId .
-_:c14n327 rdf:first rp:ReferenceRoleNone ;
+_:c14n328 rdf:first rp:ReferenceRoleNone ;
 	rdf:rest rdf:nil .
-_:c14n328 sh:description "The packages of a UML model." ;
+_:c14n329 sh:description "The packages of a UML model." ;
 	sh:name "UML packages" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 0 ;
 	sh:path rp:umlPackages .
-_:c14n329 sh:datatype xsd:string ;
-	sh:description "The full IRI a prefixed name expands to; absent for an unprefixed name." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "IRI" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 1 ;
-	sh:path rp:nameIri .
 _:c14n33 sh:datatype xsd:boolean ;
 	sh:description "Whether a UML class is abstract." ;
 	sh:maxCount 1 ;
@@ -1932,6 +1930,14 @@ _:c14n33 sh:datatype xsd:boolean ;
 	sh:order 8 ;
 	sh:path rp:umlIsAbstract .
 _:c14n330 sh:datatype xsd:string ;
+	sh:description "The full IRI a prefixed name expands to; absent for an unprefixed name." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "IRI" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 1 ;
+	sh:path rp:nameIri .
+_:c14n331 sh:datatype xsd:string ;
 	sh:description "The name of a UML element, as drawn." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1939,27 +1945,27 @@ _:c14n330 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlName .
-_:c14n331 sh:description "The IRI of a slot." ;
+_:c14n332 sh:description "The IRI of a slot." ;
 	sh:maxCount 1 ;
 	sh:name "Slot IRI" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 3 ;
 	sh:path rp:lockedSlotIri .
-_:c14n332 sh:datatype xsd:string ;
+_:c14n333 sh:datatype xsd:string ;
 	sh:description "A description in words." ;
 	sh:maxCount 1 ;
 	sh:name "Description" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:descriptionText .
-_:c14n333 sh:description "The aggregate role of a class in a reference fragment." ;
-	sh:in _:c14n275 ;
+_:c14n334 sh:description "The aggregate role of a class in a reference fragment." ;
+	sh:in _:c14n276 ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Reference role" ;
 	sh:order 6 ;
 	sh:path rp:docReferenceRole .
-_:c14n334 sh:datatype xsd:string ;
+_:c14n335 sh:datatype xsd:string ;
 	sh:description "The folder that receives one AsciiDoc reference fragment per module; none are written when absent." ;
 	sh:maxCount 1 ;
 	sh:name "Docs folder" ;
@@ -1967,7 +1973,7 @@ _:c14n334 sh:datatype xsd:string ;
 	sh:order 6 ;
 	sh:path rp:docsFolder ;
 	sh:pattern "^(?:^(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+)(?:/(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+))*$)(?![\\s\\S])" .
-_:c14n335 sh:datatype xsd:string ;
+_:c14n336 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -1975,39 +1981,39 @@ _:c14n335 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:slotName .
-_:c14n336 sh:datatype xsd:string ;
+_:c14n337 sh:datatype xsd:string ;
 	sh:description "The type of an attribute as the model writes it, a datatype or the name of a class." ;
 	sh:maxCount 1 ;
 	sh:name "Declared type" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:umlDeclaredType .
-_:c14n337 sh:description "The permissible values of an enum, in source order." ;
+_:c14n338 sh:description "The permissible values of an enum, in source order." ;
 	sh:name "Reference values" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path rp:docValues .
-_:c14n338 sh:datatype xsd:string ;
+_:c14n339 sh:datatype xsd:string ;
 	sh:description "The actions a role grants, in file order." ;
 	sh:name "Actions" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:docActions .
-_:c14n339 sh:description "What a report line says was left out or changed." ;
-	sh:in _:c14n294 ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Report kind" ;
-	sh:order 0 ;
-	sh:path rp:reportKind .
 _:c14n34 sh:description "The wholes a dependent root depends on, each with the pointer, sorted by name." ;
 	sh:name "Dependent on" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 8 ;
 	sh:path rp:docDependentOn .
-_:c14n340 rdf:first rdf:type ;
+_:c14n340 sh:description "What a report line says was left out or changed." ;
+	sh:in _:c14n295 ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Report kind" ;
+	sh:order 0 ;
+	sh:path rp:reportKind .
+_:c14n341 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n341 sh:datatype xsd:string ;
+_:c14n342 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2015,14 +2021,14 @@ _:c14n341 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n342 sh:datatype xsd:string ;
+_:c14n343 sh:datatype xsd:string ;
 	sh:description "The name of a variable a run state sets." ;
 	sh:maxCount 1 ;
 	sh:name "Variable" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlRunVariable .
-_:c14n343 sh:datatype xsd:string ;
+_:c14n344 sh:datatype xsd:string ;
 	sh:description "The name or path of the package whose subtree is converted." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2030,21 +2036,21 @@ _:c14n343 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:umlSubtreePackage .
-_:c14n344 sh:datatype xsd:integer ;
+_:c14n345 sh:datatype xsd:integer ;
 	sh:description "The id of the class an attribute or an object is typed by, absent for a plain type." ;
 	sh:maxCount 1 ;
 	sh:name "Classifier id" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlClassifierId .
-_:c14n345 sh:datatype xsd:string ;
+_:c14n346 sh:datatype xsd:string ;
 	sh:description "The slot names of a unique key, in declared order." ;
 	sh:minCount 1 ;
 	sh:name "Key slots" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:docKeySlots .
-_:c14n346 sh:datatype xsd:boolean ;
+_:c14n347 sh:datatype xsd:boolean ;
 	sh:defaultValue true ;
 	sh:description "Whether the OpenAPI component schemas of the classes (`openapi-components.json`) are written next to the context. Only a schema whose classes a service serves needs them; on unless set to false." ;
 	sh:maxCount 1 ;
@@ -2052,7 +2058,7 @@ _:c14n346 sh:datatype xsd:boolean ;
 	sh:nodeKind sh:Literal ;
 	sh:order 7 ;
 	sh:path rp:openapiComponents .
-_:c14n347 sh:datatype xsd:string ;
+_:c14n348 sh:datatype xsd:string ;
 	sh:description "What a rule needs of its alternatives, in words." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2060,15 +2066,8 @@ _:c14n347 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:need .
-_:c14n348 rdf:first rp:ReportKindExcludedLink ;
+_:c14n349 rdf:first rp:ReportKindExcludedLink ;
 	rdf:rest _:c14n75 .
-_:c14n349 sh:datatype xsd:boolean ;
-	sh:description "Whether the slot takes several values." ;
-	sh:maxCount 1 ;
-	sh:name "Multivalued" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 3 ;
-	sh:path rp:multivalued .
 _:c14n35 sh:datatype xsd:string ;
 	sh:description "The role written on a composition, naming the association beside it that it marks." ;
 	sh:maxCount 1 ;
@@ -2076,7 +2075,14 @@ _:c14n35 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path rp:umlCompositionRole .
-_:c14n350 sh:datatype xsd:string ;
+_:c14n350 sh:datatype xsd:boolean ;
+	sh:description "Whether the slot takes several values." ;
+	sh:maxCount 1 ;
+	sh:name "Multivalued" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 3 ;
+	sh:path rp:multivalued .
+_:c14n351 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2084,9 +2090,9 @@ _:c14n350 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n351 rdf:first rp:ConstraintKindClosed ;
-	rdf:rest _:c14n394 .
-_:c14n352 sh:datatype xsd:string ;
+_:c14n352 rdf:first rp:ConstraintKindClosed ;
+	rdf:rest _:c14n395 .
+_:c14n353 sh:datatype xsd:string ;
 	sh:description "The folder that receives the TypeScript types; none are written when absent." ;
 	sh:maxCount 1 ;
 	sh:name "TypeScript folder" ;
@@ -2094,34 +2100,26 @@ _:c14n352 sh:datatype xsd:string ;
 	sh:order 3 ;
 	sh:path rp:typescriptFolder ;
 	sh:pattern "^(?:^(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+)(?:/(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+))*$)(?![\\s\\S])" .
-_:c14n353 rdf:first rp:ReportKindCompositionDiagram ;
-	rdf:rest _:c14n414 .
-_:c14n354 sh:datatype xsd:string ;
+_:c14n354 rdf:first rp:ReportKindCompositionDiagram ;
+	rdf:rest _:c14n415 .
+_:c14n355 sh:datatype xsd:string ;
 	sh:description "The `meaning` IRI, or the text, of the enum value a lock change is about." ;
 	sh:maxCount 1 ;
 	sh:name "Enum value" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path rp:lockChangeValue .
-_:c14n355 rdf:first rdf:type ;
+_:c14n356 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n356 rdf:first rp:ReferenceRolePart ;
-	rdf:rest _:c14n327 .
-_:c14n357 sh:description "The class diagrams of the converted packages of a UML model, by membership." ;
+_:c14n357 rdf:first rp:ReferenceRolePart ;
+	rdf:rest _:c14n328 .
+_:c14n358 sh:description "The class diagrams of the converted packages of a UML model, by membership." ;
 	sh:name "UML diagrams" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 8 ;
 	sh:path rp:umlDiagrams .
-_:c14n358 rdf:first rdf:type ;
+_:c14n359 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n359 sh:datatype xsd:string ;
-	sh:description "The name of a unique key." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Key name" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 0 ;
-	sh:path rp:keyName .
 _:c14n36 sh:datatype xsd:boolean ;
 	sh:description "Whether an element is the root of the tenant, a root of its own kind (R-18)." ;
 	sh:maxCount 1 ;
@@ -2130,6 +2128,14 @@ _:c14n36 sh:datatype xsd:boolean ;
 	sh:order 8 ;
 	sh:path rp:umlIsTenantRoot .
 _:c14n360 sh:datatype xsd:string ;
+	sh:description "The name of a unique key." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Key name" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 0 ;
+	sh:path rp:keyName .
+_:c14n361 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2137,37 +2143,37 @@ _:c14n360 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:slotName .
-_:c14n361 sh:datatype xsd:boolean ;
+_:c14n362 sh:datatype xsd:boolean ;
 	sh:description "Whether a transition clears the assignees of the instance." ;
 	sh:maxCount 1 ;
 	sh:name "Clears assignees" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:docClearsAssignees .
-_:c14n362 rdf:first rdf:type ;
+_:c14n363 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n363 sh:datatype xsd:string ;
+_:c14n364 sh:datatype xsd:string ;
 	sh:description "The id of the rule a problem breaks, a `HardRule` or `BoundaryRule` value or a lint rule name." ;
 	sh:maxCount 1 ;
 	sh:name "Rule" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:rule .
-_:c14n364 sh:datatype xsd:string ;
+_:c14n365 sh:datatype xsd:string ;
 	sh:description "The stereotype of a UML element, absent when it has none." ;
 	sh:maxCount 1 ;
 	sh:name "UML stereotype" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path rp:umlStereotype .
-_:c14n365 sh:datatype xsd:boolean ;
+_:c14n366 sh:datatype xsd:boolean ;
 	sh:description "Whether a composition is drawn with the «own graph» stereotype." ;
 	sh:maxCount 1 ;
 	sh:name "Own graph" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlOwnGraph .
-_:c14n366 sh:datatype xsd:integer ;
+_:c14n367 sh:datatype xsd:integer ;
 	sh:description "The id of the class that holds the slot an end of a connector gives." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2175,25 +2181,17 @@ _:c14n366 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlHolderId .
-_:c14n367 sh:description "The Statechart diagrams of the converted packages of a UML model." ;
+_:c14n368 sh:description "The Statechart diagrams of the converted packages of a UML model." ;
 	sh:name "UML statecharts" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 12 ;
 	sh:path rp:umlStatecharts .
-_:c14n368 sh:description "The IRI of a stored class." ;
+_:c14n369 sh:description "The IRI of a stored class." ;
 	sh:maxCount 1 ;
 	sh:name "Class IRI" ;
 	sh:nodeKind sh:IRI ;
 	sh:order 2 ;
 	sh:path rp:lockedClassIri .
-_:c14n369 sh:datatype xsd:integer ;
-	sh:description "The id of the class that is the part of a composition." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Part id" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 2 ;
-	sh:path rp:umlPartId .
 _:c14n37 sh:datatype xsd:string ;
 	sh:description "The note of a UML element." ;
 	sh:maxCount 1 ;
@@ -2201,7 +2199,15 @@ _:c14n37 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:umlNote .
-_:c14n370 sh:datatype xsd:string ;
+_:c14n370 sh:datatype xsd:integer ;
+	sh:description "The id of the class that is the part of a composition." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Part id" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path rp:umlPartId .
+_:c14n371 sh:datatype xsd:string ;
 	sh:description "A readable label." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2209,7 +2215,7 @@ _:c14n370 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:label .
-_:c14n371 sh:datatype xsd:integer ;
+_:c14n372 sh:datatype xsd:integer ;
 	sh:description "The id of the class that is the part of a composition." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2217,14 +2223,14 @@ _:c14n371 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlPartId .
-_:c14n372 sh:datatype xsd:integer ;
+_:c14n373 sh:datatype xsd:integer ;
 	sh:description "The id a UML model gives a package." ;
 	sh:maxCount 1 ;
 	sh:name "Package id" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:umlPackageId .
-_:c14n373 sh:datatype xsd:string ;
+_:c14n374 sh:datatype xsd:string ;
 	sh:description "The full IRI a prefixed name expands to; absent for an unprefixed name." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2232,14 +2238,14 @@ _:c14n373 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:nameIri .
-_:c14n374 sh:description "The frame of the parts held by a slot." ;
+_:c14n375 sh:description "The frame of the parts held by a slot." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:name "Frame" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 1 ;
 	sh:path rp:partFrame .
-_:c14n375 sh:datatype xsd:string ;
+_:c14n376 sh:datatype xsd:string ;
 	sh:description "A readable label." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2247,31 +2253,23 @@ _:c14n375 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:label .
-_:c14n376 sh:datatype xsd:string ;
+_:c14n377 sh:datatype xsd:string ;
 	sh:description "The cardinality written at the end of a connector that names the slot, as the model writes it." ;
 	sh:maxCount 1 ;
 	sh:name "End cardinality" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:umlEndCard .
-_:c14n377 sh:description "The connector ends whose slots are owned by their holder." ;
+_:c14n378 sh:description "The connector ends whose slots are owned by their holder." ;
 	sh:name "Owned ends" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 4 ;
 	sh:path rp:umlOwnedEnds .
-_:c14n378 sh:description "The objects of a UML model, the instances of its drawn classes." ;
+_:c14n379 sh:description "The objects of a UML model, the instances of its drawn classes." ;
 	sh:name "UML objects" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 9 ;
 	sh:path rp:umlObjects .
-_:c14n379 sh:datatype xsd:string ;
-	sh:description "The cardinality text of a slot, the same the diagram prints." ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:name "Cardinality" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 3 ;
-	sh:path rp:docCardinality .
 _:c14n38 sh:datatype xsd:integer ;
 	sh:description "The id of the class that is the part of a composition." ;
 	sh:maxCount 1 ;
@@ -2281,19 +2279,27 @@ _:c14n38 sh:datatype xsd:integer ;
 	sh:order 0 ;
 	sh:path rp:umlPartId .
 _:c14n380 sh:datatype xsd:string ;
+	sh:description "The cardinality text of a slot, the same the diagram prints." ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:name "Cardinality" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 3 ;
+	sh:path rp:docCardinality .
+_:c14n381 sh:datatype xsd:string ;
 	sh:description "The stereotype of a class box, `root` or `owned`, absent for a plain class." ;
 	sh:maxCount 1 ;
 	sh:name "Stereotype" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:stereotype .
-_:c14n381 sh:description "Whether a state node is a state or the initial node; absent for any other kind of node." ;
+_:c14n382 sh:description "Whether a state node is a state or the initial node; absent for any other kind of node." ;
 	sh:in _:c14n45 ;
 	sh:maxCount 1 ;
 	sh:name "Node kind" ;
 	sh:order 2 ;
 	sh:path rp:umlNodeKind .
-_:c14n382 sh:datatype xsd:string ;
+_:c14n383 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2301,7 +2307,7 @@ _:c14n382 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n383 sh:datatype xsd:string ;
+_:c14n384 sh:datatype xsd:string ;
 	sh:description "A one-line doc comment, empty when there is none." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2309,16 +2315,16 @@ _:c14n383 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:doc .
-_:c14n384 rdf:first rdf:type ;
+_:c14n385 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n385 sh:datatype xsd:string ;
+_:c14n386 sh:datatype xsd:string ;
 	sh:description "The relationship lines of a diagram." ;
 	sh:minCount 1 ;
 	sh:name "Links" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:mmdLinks .
-_:c14n386 sh:datatype xsd:integer ;
+_:c14n387 sh:datatype xsd:integer ;
 	sh:description "The id of the diagram a boundary is drawn on." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2326,18 +2332,18 @@ _:c14n386 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlDiagramId .
-_:c14n387 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
 _:c14n388 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n389 sh:description "The stored classes of a lock, sorted by class IRI." ;
+_:c14n389 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n39 rdf:first rp:UmlStateNodeKindInitial ;
+	rdf:rest rdf:nil .
+_:c14n390 sh:description "The stored classes of a lock, sorted by class IRI." ;
 	sh:name "Locked classes" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path rp:lockedClasses .
-_:c14n39 rdf:first rp:UmlStateNodeKindInitial ;
-	rdf:rest rdf:nil .
-_:c14n390 sh:datatype xsd:integer ;
+_:c14n391 sh:datatype xsd:integer ;
 	sh:description "The id a UML model gives a class, an enumeration, a boundary or the object of a package." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2345,29 +2351,29 @@ _:c14n390 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlObjectId .
-_:c14n391 rdf:first rp:LockRuleSafe ;
+_:c14n392 rdf:first rp:LockRuleSafe ;
 	rdf:rest _:c14n89 .
-_:c14n392 sh:datatype xsd:integer ;
+_:c14n393 sh:datatype xsd:integer ;
 	sh:description "The type code the model file gives a state node (`3` for the initial node), as written." ;
 	sh:maxCount 1 ;
 	sh:name "Node type" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:umlNodeType .
-_:c14n393 sh:description "The unique keys of a class, sorted by name." ;
+_:c14n394 sh:description "The unique keys of a class, sorted by name." ;
 	sh:name "Keys" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 12 ;
 	sh:path rp:docKeys .
-_:c14n394 rdf:first rp:ConstraintKindExactlyOneOf ;
-	rdf:rest _:c14n428 .
-_:c14n395 sh:description "The values of a union type." ;
+_:c14n395 rdf:first rp:ConstraintKindExactlyOneOf ;
+	rdf:rest _:c14n429 .
+_:c14n396 sh:description "The values of a union type." ;
 	sh:minCount 1 ;
 	sh:name "Values" ;
 	sh:nodeKind sh:BlankNodeOrIRI ;
 	sh:order 2 ;
 	sh:path rp:tsValues .
-_:c14n396 sh:datatype xsd:integer ;
+_:c14n397 sh:datatype xsd:integer ;
 	sh:description "The id a UML model gives a class, an enumeration, a boundary or the object of a package." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2375,9 +2381,9 @@ _:c14n396 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlObjectId .
-_:c14n397 rdf:first rp:ConstraintKindRangeEnum ;
-	rdf:rest _:c14n291 .
-_:c14n398 sh:datatype xsd:integer ;
+_:c14n398 rdf:first rp:ConstraintKindRangeEnum ;
+	rdf:rest _:c14n292 .
+_:c14n399 sh:datatype xsd:integer ;
 	sh:description "The id of the class that the slot an end of a connector gives points at." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2385,16 +2391,16 @@ _:c14n398 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlOtherId .
-_:c14n399 sh:description "The wholes a part belongs to, each with the owning slot, sorted by name." ;
-	sh:name "Reference part of" ;
-	sh:nodeKind sh:BlankNodeOrIRI ;
-	sh:order 7 ;
-	sh:path rp:docPartOf .
 _:c14n4 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
 _:c14n40 rdf:first rp:ReportKindBoundaryDisagrees ;
 	rdf:rest _:c14n57 .
-_:c14n400 sh:datatype xsd:string ;
+_:c14n400 sh:description "The wholes a part belongs to, each with the owning slot, sorted by name." ;
+	sh:name "Reference part of" ;
+	sh:nodeKind sh:BlankNodeOrIRI ;
+	sh:order 7 ;
+	sh:path rp:docPartOf .
+_:c14n401 sh:datatype xsd:string ;
 	sh:description "A file path, POSIX, relative to the folder of the `pyproject.toml`." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2403,64 +2409,64 @@ _:c14n400 sh:datatype xsd:string ;
 	sh:order 0 ;
 	sh:path rp:path ;
 	sh:pattern "^(?:^(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+)(?:/(?:[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.[^/:\\\\.\\x00-\\x1f\\x7f][^/:\\\\\\x00-\\x1f\\x7f]*|\\.\\.[^/:\\\\\\x00-\\x1f\\x7f]+))*$)(?![\\s\\S])" .
-_:c14n401 rdf:first rp:ReportKindToolkitSlotKept ;
-	rdf:rest _:c14n407 .
-_:c14n402 rdf:first rdf:type ;
+_:c14n402 rdf:first rp:ReportKindToolkitSlotKept ;
+	rdf:rest _:c14n408 .
+_:c14n403 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n403 sh:datatype xsd:integer ;
+_:c14n404 sh:datatype xsd:integer ;
 	sh:description "The ids of the tops (roots, the tenant root, abstract tops) of aggregates." ;
 	sh:name "Top ids" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlTopIds .
-_:c14n404 sh:datatype xsd:integer ;
+_:c14n405 sh:datatype xsd:integer ;
 	sh:description "The aggregation flag of the source end of a connector, 0 for none, 1 for shared, 2 for composite." ;
 	sh:maxCount 1 ;
 	sh:name "Source aggregate" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 9 ;
 	sh:path rp:umlSourceAggregate .
-_:c14n405 sh:datatype xsd:boolean ;
+_:c14n406 sh:datatype xsd:boolean ;
 	sh:description "Whether an element is the root of an application aggregate." ;
 	sh:maxCount 1 ;
 	sh:name "Is root" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path rp:umlIsRoot .
-_:c14n406 rdf:first rdf:type ;
+_:c14n407 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n407 rdf:first rp:ReportKindIgnoredTag ;
-	rdf:rest _:c14n276 .
-_:c14n408 sh:datatype xsd:string ;
+_:c14n408 rdf:first rp:ReportKindIgnoredTag ;
+	rdf:rest _:c14n277 .
+_:c14n409 sh:datatype xsd:string ;
 	sh:description "The note of a UML element." ;
 	sh:maxCount 1 ;
 	sh:name "Note" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path rp:umlNote .
-_:c14n409 sh:datatype xsd:boolean ;
-	sh:description "Whether a root's deletion is refused while it is referenced." ;
-	sh:maxCount 1 ;
-	sh:name "Refuses deletion" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 11 ;
-	sh:path rp:docRefusesDeletion .
 _:c14n41 sh:datatype xsd:string ;
 	sh:description "Paths of instance files, beside the cases file, that the class and the shape must refuse." ;
 	sh:name "Invalid instances" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:invalidInstances .
-_:c14n410 rdf:first rp:ConstraintKindRequired ;
+_:c14n410 sh:datatype xsd:boolean ;
+	sh:description "Whether a root's deletion is refused while it is referenced." ;
+	sh:maxCount 1 ;
+	sh:name "Refuses deletion" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 11 ;
+	sh:path rp:docRefusesDeletion .
+_:c14n411 rdf:first rp:ConstraintKindRequired ;
 	rdf:rest _:c14n62 .
-_:c14n411 sh:datatype xsd:boolean ;
+_:c14n412 sh:datatype xsd:boolean ;
 	sh:description "Whether a value is required." ;
 	sh:maxCount 1 ;
 	sh:name "Required" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:required .
-_:c14n412 sh:datatype xsd:string ;
+_:c14n413 sh:datatype xsd:string ;
 	sh:description "The name of the root schema, and the prefix of the module names." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2468,16 +2474,16 @@ _:c14n412 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path rp:umlRootName .
-_:c14n413 sh:datatype xsd:integer ;
+_:c14n414 sh:datatype xsd:integer ;
 	sh:description "The id of the class an attribute or an object is typed by, absent for a plain type." ;
 	sh:maxCount 1 ;
 	sh:name "Classifier id" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path rp:umlClassifierId .
-_:c14n414 rdf:first rp:ReportKindUnprefixedName ;
+_:c14n415 rdf:first rp:ReportKindUnprefixedName ;
 	rdf:rest _:c14n32 .
-_:c14n415 sh:datatype xsd:string ;
+_:c14n416 sh:datatype xsd:string ;
 	sh:description "The command that regenerates this entry, named in the hint of a failed freshness check (TOML key `regenerate-command`); `rp-generate` when absent." ;
 	sh:maxCount 1 ;
 	sh:name "Regenerate command" ;
@@ -2485,19 +2491,12 @@ _:c14n415 sh:datatype xsd:string ;
 	sh:order 8 ;
 	sh:path rp:regenerateCommand ;
 	sh:pattern "^(?:^[^`\\r\\n]*[^`\\s][^`\\r\\n]*$)(?![\\s\\S])" .
-_:c14n416 rdf:first rdf:type ;
+_:c14n417 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n417 rdf:first rp:ReferenceRoleRoot ;
-	rdf:rest _:c14n356 .
-_:c14n418 rdf:first rdf:type ;
+_:c14n418 rdf:first rp:ReferenceRoleRoot ;
+	rdf:rest _:c14n357 .
+_:c14n419 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n419 sh:datatype xsd:boolean ;
-	sh:description "Whether the slot holds parts its class owns." ;
-	sh:maxCount 1 ;
-	sh:name "Owned" ;
-	sh:nodeKind sh:Literal ;
-	sh:order 5 ;
-	sh:path rp:docOwned .
 _:c14n42 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
@@ -2506,21 +2505,28 @@ _:c14n42 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:slotName .
-_:c14n420 sh:datatype xsd:string ;
+_:c14n420 sh:datatype xsd:boolean ;
+	sh:description "Whether the slot holds parts its class owns." ;
+	sh:maxCount 1 ;
+	sh:name "Owned" ;
+	sh:nodeKind sh:Literal ;
+	sh:order 5 ;
+	sh:path rp:docOwned .
+_:c14n421 sh:datatype xsd:string ;
 	sh:description "The role name at the source end of a connector." ;
 	sh:maxCount 1 ;
 	sh:name "Source role" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 7 ;
 	sh:path rp:umlSourceRole .
-_:c14n421 sh:datatype xsd:string ;
+_:c14n422 sh:datatype xsd:string ;
 	sh:description "The stereotype of a UML element, absent when it has none." ;
 	sh:maxCount 1 ;
 	sh:name "UML stereotype" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:umlStereotype .
-_:c14n422 sh:datatype xsd:string ;
+_:c14n423 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2528,7 +2534,7 @@ _:c14n422 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:slotName .
-_:c14n423 sh:datatype xsd:integer ;
+_:c14n424 sh:datatype xsd:integer ;
 	sh:description "The id of the connector a composition was read from." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2536,7 +2542,7 @@ _:c14n423 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:umlCompositionId .
-_:c14n424 sh:datatype xsd:string ;
+_:c14n425 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2544,14 +2550,14 @@ _:c14n424 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n425 sh:datatype xsd:string ;
+_:c14n426 sh:datatype xsd:string ;
 	sh:description "The note of a UML element." ;
 	sh:maxCount 1 ;
 	sh:name "Note" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:umlNote .
-_:c14n426 sh:datatype xsd:string ;
+_:c14n427 sh:datatype xsd:string ;
 	sh:description "The Python import path of the generated package, a dotted identifier." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2560,7 +2566,7 @@ _:c14n426 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path rp:package ;
 	sh:pattern "^(?:^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$)(?![\\s\\S])" .
-_:c14n427 sh:datatype xsd:integer ;
+_:c14n428 sh:datatype xsd:integer ;
 	sh:description "The id of the class that is the whole of a composition." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2568,17 +2574,17 @@ _:c14n427 sh:datatype xsd:integer ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:umlWholeId .
-_:c14n428 rdf:first rp:ConstraintKindAnyOf ;
-	rdf:rest _:c14n213 .
-_:c14n429 sh:datatype xsd:string ;
+_:c14n429 rdf:first rp:ConstraintKindAnyOf ;
+	rdf:rest _:c14n214 .
+_:c14n43 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
+_:c14n430 sh:datatype xsd:string ;
 	sh:description "The mixins a root class and its labelled parts get by default." ;
 	sh:name "Default mixins" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 7 ;
 	sh:path rp:umlDefaultMixins .
-_:c14n43 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n430 sh:datatype xsd:string ;
+_:c14n431 sh:datatype xsd:string ;
 	sh:description "The name of the thing a record describes (a slot, a file, a class, a rule)." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2586,22 +2592,22 @@ _:c14n430 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path rp:slotName .
-_:c14n431 sh:datatype xsd:integer ;
+_:c14n432 sh:datatype xsd:integer ;
 	sh:description "The ids of the state nodes placed on a diagram." ;
 	sh:name "Node ids" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path rp:umlNodeIds .
-_:c14n432 rdf:first rp:ReportKindNoNote ;
-	rdf:rest _:c14n154 .
-_:c14n433 sh:datatype xsd:string ;
+_:c14n433 rdf:first rp:ReportKindNoNote ;
+	rdf:rest _:c14n155 .
+_:c14n434 sh:datatype xsd:string ;
 	sh:description "The prefixed name written to the output, in the metamodel's prefix name when it names the namespace." ;
 	sh:maxCount 1 ;
 	sh:name "CURIE" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path rp:nameCurie .
-_:c14n434 sh:datatype xsd:string ;
+_:c14n435 sh:datatype xsd:string ;
 	sh:description "The name of a class of the schema." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2609,14 +2615,14 @@ _:c14n434 sh:datatype xsd:string ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path rp:className .
-_:c14n435 sh:datatype xsd:string ;
+_:c14n436 sh:datatype xsd:string ;
 	sh:description "The note of a UML element." ;
 	sh:maxCount 1 ;
 	sh:name "Note" ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path rp:umlNote .
-_:c14n436 sh:datatype xsd:integer ;
+_:c14n437 sh:datatype xsd:integer ;
 	sh:description "The id a UML model gives a class, an enumeration, a boundary or the object of a package." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -2698,7 +2704,7 @@ _:c14n55 sh:description "The names each module of a cycle imports from another m
 _:c14n56 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
 _:c14n57 rdf:first rp:ReportKindCompositionNamed ;
-	rdf:rest _:c14n313 .
+	rdf:rest _:c14n314 .
 _:c14n58 sh:datatype xsd:integer ;
 	sh:description "The id of the diagram a boundary is drawn on." ;
 	sh:maxCount 1 ;
@@ -2708,7 +2714,7 @@ _:c14n58 sh:datatype xsd:integer ;
 	sh:order 0 ;
 	sh:path rp:umlDiagramId .
 _:c14n59 rdf:first rp:UmlLinkKindDependency ;
-	rdf:rest _:c14n274 .
+	rdf:rest _:c14n275 .
 _:c14n6 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
 _:c14n60 sh:datatype xsd:string ;
@@ -2771,7 +2777,7 @@ _:c14n70 rdf:first rdf:type ;
 _:c14n71 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
 _:c14n72 rdf:first rp:ConstraintKindIdentifier ;
-	rdf:rest _:c14n351 .
+	rdf:rest _:c14n352 .
 _:c14n73 rdf:first rp:ReportKindRole ;
 	rdf:rest _:c14n77 .
 _:c14n74 sh:datatype xsd:string ;
@@ -2783,7 +2789,7 @@ _:c14n74 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path rp:slotIri .
 _:c14n75 rdf:first rp:ReportKindOutsideLink ;
-	rdf:rest _:c14n432 .
+	rdf:rest _:c14n433 .
 _:c14n76 sh:datatype xsd:integer ;
 	sh:description "The id a UML model gives a class, an enumeration, a boundary or the object of a package." ;
 	sh:maxCount 1 ;
@@ -2809,7 +2815,7 @@ _:c14n8 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path rp:importedNames .
 _:c14n80 rdf:first rp:ConstraintKindRangeType ;
-	rdf:rest _:c14n397 .
+	rdf:rest _:c14n398 .
 _:c14n81 sh:datatype xsd:string ;
 	sh:description "The stereotype of a UML element, absent when it has none." ;
 	sh:maxCount 1 ;
@@ -2865,7 +2871,7 @@ _:c14n88 sh:datatype xsd:boolean ;
 	sh:order 3 ;
 	sh:path rp:docCommentRequired .
 _:c14n89 rdf:first rp:LockRuleDestructive ;
-	rdf:rest _:c14n151 .
+	rdf:rest _:c14n152 .
 _:c14n9 sh:datatype xsd:boolean ;
 	sh:description "Whether this entry's TypeScript folder holds the toolkit's shared TypeScript modules, which the project's other TypeScript entries import (TOML key `toolkit-typescript`). Required on exactly one entry when two or more set `typescript`; changes nothing when one does." ;
 	sh:maxCount 1 ;
@@ -2918,7 +2924,7 @@ _:c14n96 sh:datatype xsd:string ;
 	sh:order 1 ;
 	sh:path rp:docAnchor .
 _:c14n97 rdf:first rp:ReferenceRoleAbstractRoot ;
-	rdf:rest _:c14n200 .
+	rdf:rest _:c14n201 .
 _:c14n98 sh:datatype xsd:string ;
 	sh:description "The names of the mixins of a converted class, in order, each once." ;
 	sh:name "Mixin names" ;

@@ -186,6 +186,13 @@ classes:
         range: string
         annotations:
           owned: false
+      # An attribute, so the anchors the planted-fault tests edit (`slots: [text, about]`) stay.
+      class:
+        title: Class
+        description: The classes a note is filed under, a name that is a Python keyword.
+        slot_uri: lib:class
+        range: uriorcurie
+        multivalued: true
 
 slots:
   isbn:

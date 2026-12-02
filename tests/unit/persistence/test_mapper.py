@@ -38,7 +38,7 @@ from rdf_persistence.schema.services.schema_structure import is_bookkeeping, is_
 from rdf_persistence.testkit import assert_isomorphic
 from rdf_persistence_generation.testkit.conformance import Conformance
 from rdf_persistence_generation.testkit.strategies import aggregate
-from tests.fixtures.library.domain.generated.books import Book, Chapter, Genre, Shelf
+from tests.fixtures.library.domain.generated.books import Book, Chapter, Genre, Note, Shelf
 from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.fixtures.library.domain.generated.scans import Scan
@@ -186,6 +186,20 @@ def test_an_application_class_round_trips_through_the_mapper():
     )
     back = mapper.from_graph(Template, iri, graph, graph_iri(iri))
     assert canonical(back) == canonical(untracked(obj)), "the template differs after the graph"
+
+
+def test_a_slot_named_after_a_python_keyword_is_written_and_read_under_its_own_name():
+    """DEC-1: the note's ``class`` slot is the field ``class_``; the graph says ``lib:class`` (T2)."""
+    iri = book_iri(3)
+    kinds = ["https://example.org/kinds/a", "https://example.org/kinds/b"]
+    chapter = new_part(Chapter, iri, number=1, notes=[new_part(Note, iri, label="n", class_=kinds)])
+    book = dune(iri, chapters=0).model_copy(update={"chapters": [chapter]})
+    mapper = toy_mapper()
+    graph = mapper.to_graph(book)
+    written = {str(o) for o in graph.objects(None, URIRef(f"{LIB}class"))}
+    assert written == set(kinds), "the graph holds each class under lib:class"
+    back = mapper.from_graph(Book, iri, graph, graph_iri(iri))
+    assert canonical(back) == canonical(untracked(book)), "the book differs after the graph"
 
 
 def test_an_enum_is_stored_as_its_meaning_iri_and_read_back_as_its_value():

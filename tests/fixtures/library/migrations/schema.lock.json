@@ -1027,6 +1027,13 @@
           "inlined": false
         },
         {
+          "slot_uri": "https://example.org/ns/library#class",
+          "range": "http://www.w3.org/2001/XMLSchema#anyURI",
+          "required": false,
+          "multivalued": true,
+          "inlined": false
+        },
+        {
           "slot_uri": "https://example.org/ns/library#shade",
           "range": "http://www.w3.org/2001/XMLSchema#string",
           "required": false,
