@@ -130,6 +130,36 @@ CASES = (
         None,
         element="https://w3id.org/linkml/Any",
     ),
+    Case(
+        "two identifier slots of two ranges on one IRI pass",
+        {
+            "a.yaml": {"slots": {"tag": {**_slot("string"), "identifier": True}}},
+            "b.yaml": {"slots": {"tag": {**_slot("integer"), "identifier": True}}},
+        },
+        ("a.yaml", "b.yaml"),
+        None,
+        element=f"{NS}tag",
+    ),
+    Case(
+        "two enums whose values share one meaning pass",
+        {
+            "a.yaml": {"enums": {"One": {"permissible_values": {"Open": {"meaning": "ex:Open"}}}}},
+            "b.yaml": {"enums": {"Two": {"permissible_values": {"Open": {"meaning": "ex:Open"}}}}},
+        },
+        ("a.yaml", "b.yaml"),
+        None,
+        element=f"{NS}Open",
+    ),
+    Case(
+        "a missing range in two modules takes each one's default_range",
+        {
+            "a.yaml": {"slots": {"tag": _slot(None)}},
+            "b.yaml": {"slots": {"tag": _slot(None)}, "default_range": "integer"},
+        },
+        ("a.yaml", "b.yaml"),
+        f"names the slot tag of a.yaml; the slot tag of b.yaml{HINT}",
+        element=f"{NS}tag",
+    ),
 )
 
 

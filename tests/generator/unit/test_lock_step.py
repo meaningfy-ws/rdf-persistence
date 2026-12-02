@@ -506,6 +506,20 @@ def test_a_reset_with_nothing_refused_writes_the_plain_runs_lock(bootstrapped: T
     assert "accepted at version" not in printed, "nothing is accepted, so nothing is printed"
 
 
+@pytest.mark.slow
+def test_a_reset_accepts_a_not_migratable_change_at_an_unchanged_version(
+    bootstrapped: Toy,
+) -> None:
+    """D-5: the reset accepts what a step cannot carry, such as a moved root path."""
+    bootstrapped.edit((*RESEEDS, *NEW_PATH))
+    code, printed = bootstrapped.run()
+    assert code == FAILED, f"without the flag the change is refused: {printed}"
+    assert "not migratable" in printed, "the refusal names the change as not migratable"
+    printed = bootstrapped.passes(RESET)
+    assert "accepted at version 1" in printed, "the accepted change is printed"
+    assert reset_record(bootstrapped), "the not-migratable change is in reset_changes"
+
+
 @pytest.mark.parametrize(
     ("folder_holds_migration", "raised", "expected"),
     [

@@ -96,6 +96,12 @@ def test_a_bad_configuration_exits_2(tmp_path: Path, capsys: pytest.CaptureFixtu
             "--reset-lock needs reseeds = true on a target with migrations",
             id="E-22-no-target-reseeds",
         ),
+        pytest.param(
+            ["--reset-lock"],
+            PYPROJECT.replace('migrations = "migrations"\n', "") + "reseeds = true\n",
+            "--reset-lock needs reseeds = true on a target with migrations",
+            id="E-22-reseeds-without-migrations",
+        ),
     ],
 )
 def test_a_reset_lock_that_cannot_run_is_a_usage_error(
