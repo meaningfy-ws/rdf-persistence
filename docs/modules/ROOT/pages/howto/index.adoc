@@ -27,7 +27,7 @@ relies on (xref:requirements/capabilities.adoc[Capabilities]).
 |Guide |Capability
 
 |xref:howto/discussion.adoc[Comment on a resource without editing it] |rp-discussion
-|xref:howto/workflow.adoc[Put a resource through review] |rp-workflow
+|xref:howto/workflow.adoc[Give a resource a workflow] |rp-workflow
 |xref:howto/event-driven.adoc[React to changes with commands and observers] |rp-messages, rp-events
 |xref:howto/prefix-registry.adoc[Keep a tenant's prefixes] |rp-prefix-registry
 |===

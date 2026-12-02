@@ -204,4 +204,4 @@ the Python call: it is neither listed nor counted.
   the comment in that thread; otherwise it is counted in `hidden_count`. See
   xref:howto/discussion.adoc[Comment on a resource without editing it]. A transition
   record's link to its aggregate does not count either: the records of a book are not its
-  referrers (xref:howto/workflow.adoc[Put a resource through review]).
+  referrers (xref:howto/workflow.adoc[Give a resource a workflow]).

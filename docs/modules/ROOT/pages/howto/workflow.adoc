@@ -1,7 +1,7 @@
-= Put a resource through review
+= Give a resource a workflow
 :description: How to define a workflow in a file, put an aggregate class under it, start the service with it, move an aggregate from state to state over HTTP or with Collaboration.transition, read its history, the errors, and the limits.
 
-_How do I put a resource through review? Who may move it to the next state? Why is my write of the
+_How do I give a resource a workflow? Who may move it to the next state? Why is my write of the
 state refused? Where is the history? What happens when I change the workflow file?_
 
 This guide gives an aggregate a workflow. It assumes the model of
@@ -17,8 +17,10 @@ A *workflow* is a set of *states*, one of them the *initial state*, and the *tra
 them. Each transition names the roles that may make it and whether it needs a comment. A workflow
 is configuration: a YAML file the service reads when it starts, never data of a tenant. The
 toolkit owns the current state of an aggregate: a new aggregate gets the initial state, only a
-transition changes it, and every transition leaves a record. The running example is the toy
-library: a book goes through review.
+transition changes it, and every transition leaves a record. The toolkit gives no meaning to a
+state's name or to the order of the states. A service may hold several workflows, each one bound
+to the classes that name it. The running example is the toy library, whose books go through a
+review. That review is only an example: any states and transitions work the same way.
 
 == Write the workflow file
 
@@ -154,7 +156,8 @@ def _kit_rules(schema, workflow_files, access):
     in_review = state_iri(review, "in_review")
 
     def refuse_edit_in_review(old, new, principal, reader):
-        if old is not None and old.workflow_status == in_review:
+        # a transition runs the rule too; only an unchanged state makes this write an edit
+        if old is not None and old.workflow_status == in_review == new.workflow_status:
             raise InvalidBody("a book in review is not edited")
 
     return {
@@ -164,6 +167,10 @@ def _kit_rules(schema, workflow_files, access):
 
 kit = install_service(app, ..., **_kit_rules(schema, [Path("models/review.workflow.yaml")], access))
 ----
+
+The aggregate validators run on every write of the root, and a transition or an assignment is
+such a write. The rule therefore sees the move out of `in_review` too, with `old` in that state
+and `new` in the next one. A rule that tested `old` alone would refuse every move out of review.
 
 The kit checks a given `Workflows` against its own schema and its roles when it is built, and raises
 `InvalidWorkflow` naming the class (or class IRI) that follows another workflow, or none, and the
@@ -300,8 +307,8 @@ checks, in this order:
 A comment given where none is required is stored in the thread all the same; a blank one (`None`,
 empty or whitespace) is no comment, and stores nothing.
 
-`modify` alone does not allow a transition, and a transition does not need `modify`: a reviewer
-often may not edit what it reviews.
+`modify` alone does not allow a transition, and a transition does not need `modify`: the one who
+moves an aggregate often may not edit it (in the toy, a reviewer).
 
 One transition stores, in one request, all or nothing:
 
@@ -509,7 +516,7 @@ was editing it gets a `Conflict`.
 
 === List the work of a principal
 
-The generic listing takes the filter that a review queue needs: `GET
+The generic listing takes the filter that a work queue needs: `GET
 /libraries/{t}/books?assigned_to=<principal IRI, URL-encoded>` lists the books the caller may read
 that name the principal, and it combines with `workflow_status`.
 
@@ -521,7 +528,7 @@ asks for aggregates that hold all of them. It ignores Prohibitions, so check eac
 `kit.require_aggregate` before showing it. A book with no stored state is in none of them: it is
 not found by its initial state.
 
-Over HTTP the generic listing takes the same filter, which is all a review queue needs:
+Over HTTP the generic listing takes the same filter, which is all a work queue needs:
 `GET /libraries/{t}/books?workflow_status=<the state's IRI, URL-encoded>` lists the books in that
 state that the caller may read. The filter takes the state's IRI, URL-encoded, or the compact form
 a read answers, as `review:in_review`.

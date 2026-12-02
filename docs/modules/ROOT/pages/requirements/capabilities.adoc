@@ -73,7 +73,7 @@ xref:requirements/use-cases.adoc[use cases] say which capabilities serve which g
 
 |{specs}/rp-workflow/spec.md[rp-workflow]
 |Review workflows from files: state owned by the toolkit, transitions by role, a record of every move.
-|xref:howto/workflow.adoc[Put a resource through review]
+|xref:howto/workflow.adoc[Give a resource a workflow]
 
 |{specs}/rp-messages/spec.md[rp-messages]
 |One PROV activity per commit as the audit trail; the in-process message bus, its handlers and observers.

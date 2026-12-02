@@ -13,9 +13,10 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateValidator,
     DeleteValidator,
 )
+from rdf_persistence.collaboration.services.workflows import load_workflow, state_iri
 from tests.fixtures.library.domain.generated.books import Shelf
 from tests.scene import PROBLEMS, Scene, ban_reading, problem_of
-from tests.toy import toy_mapper
+from tests.toy import REVIEW_WORKFLOW, toy_mapper
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService
 
 REFUSED = "a shelf holds one book at most"
@@ -156,6 +157,45 @@ async def test_a_transition_through_the_kit_has_its_reader_judged_by_the_caller(
         async with scene.service.kit.collaboration(authorised) as collaboration:
             await collaboration.transition(book, "in_review", if_version=version)
         assert seen.answers == [frozenset()], "the rule ran on the move and the caller may not read"
+
+
+IN_REVIEW = state_iri(load_workflow(REVIEW_WORKFLOW), "in_review")
+
+
+def refuses_any_write_in_review(old: Any, new: Any, who: Any, reader: AggregateReader) -> None:
+    if old is not None and old.workflow_status == IN_REVIEW:
+        raise InvalidBody("a book in review is not edited")
+
+
+def refuses_an_edit_in_review(old: Any, new: Any, who: Any, reader: AggregateReader) -> None:
+    if old is not None and old.workflow_status == IN_REVIEW == new.workflow_status:
+        raise InvalidBody("a book in review is not edited")
+
+
+@pytest.mark.parametrize(
+    ("rule", "moved"),
+    [(refuses_any_write_in_review, False), (refuses_an_edit_in_review, True)],
+    ids=["old-state-only-blocks-the-move", "unchanged-state-lets-it-pass"],
+)  # #711: the rules run on a transition too, which only the new state tells apart
+async def test_a_rule_on_the_stored_state_sees_a_transition_out_of_it(rule, moved: bool) -> None:
+    async with scene_with({"Book": [rule]}) as scene:
+        tenant_id = scene.tenant.rsplit("/", 1)[1]
+        authorised = await scene.service.kit.require(
+            scene.headers("ada")["Authorization"], tenant_id, Action.READ
+        )
+
+        async def move(to: str) -> None:
+            async with scene.service.kit.session(scene.tenant_iri, "ada") as session:
+                version = (await session.get_graph(scene.book_iri))[2]
+            async with scene.service.kit.collaboration(authorised) as collaboration:
+                await collaboration.transition(scene.book_iri, to, if_version=version)
+
+        await move("in_review")
+        if moved:
+            await move("accepted")
+        else:
+            with pytest.raises(InvalidBody, match="in review is not edited"):
+                await move("accepted")
 
 
 async def refuses_a_forbidden_shelf(old: Any, new: Any, who: Any, reader: AggregateReader) -> None:

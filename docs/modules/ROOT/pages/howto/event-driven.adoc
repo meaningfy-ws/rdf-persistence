@@ -14,7 +14,7 @@ xref:user-manual/store-and-read.adoc[step 8], the service kit (`kit`) of
 xref:user-manual/serve.adoc#the-service-kit[step 12] and the fakes of
 xref:user-manual/test.adoc[step 13]. A *collaboration* (`collab`) is opened as in
 xref:howto/reverse-references.adoc[Find who points at a resource]; the workflow is the one of
-xref:howto/workflow.adoc[Put a resource through review]. In the snippets, `t` is the tenant id
+xref:howto/workflow.adoc[Give a resource a workflow]. In the snippets, `t` is the tenant id
 taken from the path; `Action`, `MessageBus`, `bootstrap`, `command`, `Work`, `Activity`,
 `Transition`, `UnitOfWork` and the errors are imported from `rdf_persistence`. The running example
 is the toy library: a librarian approves a book and shelves books.
