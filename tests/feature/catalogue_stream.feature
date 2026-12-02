@@ -45,6 +45,12 @@ Feature: A listing streams every match as NDJSON
     And Ada walks the book summaries by cursor with "fields=&sort=label&limit=200"
     Then the stream holds 205 lines, equal to the concatenation of the 2 pages
 
+  # spec scenario: sorted by an enum (rp-catalogue)
+  Scenario: A walk and a stream sorted by an enum hold each book once, in the same order
+    When Ada streams the books with "sort=genre"
+    And Ada walks the book summaries by cursor with "fields=&sort=genre&limit=2"
+    Then the stream holds 5 lines, equal to the concatenation of the 3 pages
+
   # spec scenario: the database is gone before the first line (rp-service-api)
   Scenario: A store failure on the first page is a problem response
     Given the store fails on page 1 of the stream of the books

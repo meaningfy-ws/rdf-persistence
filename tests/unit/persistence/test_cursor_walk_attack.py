@@ -359,7 +359,8 @@ STAMP = {"version": 1, "fingerprint": "f" * 16}
 def test_a_tampered_cursor_is_a_bad_query_never_another_error(text) -> None:
     """Probe of the error matrix row 'cursor not base64url JSON, unknown version, bad term'.
 
-    found deeply nested JSON escapes as RecursionError (not a ValueError), so the route answers 500.
+    found deeply nested JSON escaped as RecursionError (T3-2) and a datatype IRI rdflib parses but a
+    query refuses escaped as SparqlError (S3-1), each a 500 before its fix.
     """
     with pytest.raises(BadQuery):
         decode(text)

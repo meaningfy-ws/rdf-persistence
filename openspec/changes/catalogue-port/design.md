@@ -709,6 +709,15 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
     `Accept` and answers JSON (D-42; the spec text is synced at archive); S3-4 the stream's abort is
     logged by the route and by the server (harmless); S3-5 the stream's OpenAPI still lists `limit`
     and `offset`, which it refuses (stage 4's docs task notes it).
+  - The stage check (verdict fail, 3 findings): the scenario "sorted by an enum" had no test
+    (Critical, added to `catalogue_stream.feature`); `inputs/amendment-493.md` still said 3 queries
+    (annotated, D-34); the stream-equals-walk scenario runs on 205 books, not 450 (still crosses a
+    page boundary; under the floor).
+  - Pre-existing, not this change's: `test_every_json_body_is_valid_against_its_schema[POST
+    /libraries/{t}/reviews]` fails when schemathesis sends a review with two invalidations of one
+    entity: the 201 body gives each invalidation an `id` (a skolem IRI) that `Invalidation`'s schema
+    forbids. It reproduces on `develop` at `4555e4dc8`, before any stage 3 code; reported to the
+    developer for an issue.
   - The full gates also found a test that armed a store failure by query count while the event
     relay polled on its 5 s timer: the stream feature's service now polls hourly (commits still
     wake it).
