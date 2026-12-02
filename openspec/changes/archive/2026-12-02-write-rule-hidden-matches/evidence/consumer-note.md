@@ -1,36 +1,42 @@
-# Note for the first consumer: write rules can now fail closed on hidden referrers
+The toolkit has an answer to TF-1, so the fragment lock (P-8, task 4.2) can fail closed when a CM is hidden.
 
-**Toolkit change:** `write-rule-hidden-matches` (rdf-persistence #652, PR #679), in the next
-release after 0.24.0.
-**Your change it serves:** `v2-06-coverage-and-checks`, OQ-1, options B and C (a server-side lock
-of a shared fragment).
+**Toolkit change:** `write-rule-hidden-matches`, in rdf-persistence#652, delivered by rdf-persistence#679 on develop. It ships in the next release after 0.24.0.
+**What it answers here:** `v2-06-coverage-and-checks` TF-1 (task 0.7), and the N-2 half of RISK-2.
 
-## What changed
+## The new call
 
-A rule's reader has one new call: `await reader.any_hidden_referrer(cls, slot) -> bool`.
-- It answers whether an aggregate of `cls` (or a derived class) that the writer may not read refers
-  to the root being written or removed, through `slot`.
-- It takes no value: the reader is bound to the root, so a rule cannot use it to probe hidden values.
-- The answer is yes or no, never which aggregate and never a count.
+A rule's reader has one more method:
 
-To refuse while *any* aggregate refers to the root, a rule makes two calls:
-1. `find(cls, **{slot: new.id})` returns the readable referrers, which the rule judges and may name.
-2. `any_hidden_referrer(cls, slot)` refuses when a hidden one exists, without naming it.
+```python
+await reader.any_hidden_referrer(cls, slot)  # -> bool
+```
 
-## What you may need to do
+It answers whether an aggregate of `cls`, or of a class derived from it, refers to the root being written through `slot` while the writer may not read it.
+- It answers yes or no, never which aggregate and never a count.
+- It takes no value: the reader is bound to the root being written, so a rule cannot use it to probe hidden values.
+- `find` is unchanged and still leaves hidden aggregates out.
 
-- **Revisit OQ-1.** The reason recorded for setting the server-side lock aside, that a hidden
-  referrer would let the write through, no longer holds.
-- **A class of your own that implements `AggregateReader`** (rather than using the toolkit's reader
-  or `FakeAggregateReader`) must add the method to pass type checking.
-- **Unit tests on `FakeAggregateReader`:**
-  - pass `root=` to use the new call;
-  - the fake's `find` now matches derived classes as the real reader does, so a test that relied on
-    exact-class matching now sees derived models too (CHANGELOG *Fixed*).
-- **Limits to design around:**
+## What it means for P-8 (task 4.2, not built yet)
+
+P-8 can make one more call after step 2, so that N-2 no longer opens the lock without a sound:
+
+1. `old` is `None`, or `fragment_changed` is false: pass, as now.
+2. `reader.find(ConceptualMapping, has_target_ontology_fragment=new.id)`, as now.
+3. **New:** `await reader.any_hidden_referrer(ConceptualMapping, "has_target_ontology_fragment")`. If it answers `True`, refuse with `fragment-locked` as well.
+   - The refusal cannot name that CM (`locked_by` holds only the readable ones). The `detail` can say, for example, "used by CMs you may not read".
+4. `reader.aggregate(iri)` and `locking_users`, as now.
+
+Under A-2 the new call always answers `False`, because a fragment's writer reads every CM. It costs one query per changed fragment edit, and it keeps the lock closed if roles or per-aggregate access change later. The unit test that guards A-2 can stay.
+
+In tests, `FakeAggregateReader(..., root=<fragment IRI>)` answers the same question from its `unreadable` models. Without `root=`, the call raises `RuntimeError`.
+
+## Other things to check
+
+- **`FakeAggregateReader.find` now matches derived classes**, as the real reader does (CHANGELOG *Fixed*). A test that relied on exact-class matching sees derived models too.
+- **A class of your own that implements `AggregateReader`** must add the method to pass type checking.
+- **Limits**, documented in the toolkit's `user-manual/access.adoc`, "Refuse while a hidden aggregate refers to the root":
   - a reference held by a part is not seen;
   - a referrer that the same unit of work changed earlier is missed;
-  - a refusal tells the writer the class and slot your rule names.
+  - a refusal tells the writer the class and slot the rule names.
 
-Docs: `user-manual/access.adoc` ("Refuse while a hidden aggregate refers to the root"),
-`user-manual/test.adoc`, `architecture/access-control.adoc`.
+Toolkit docs: `user-manual/access.adoc`, `user-manual/test.adoc` and `architecture/access-control.adoc`.
