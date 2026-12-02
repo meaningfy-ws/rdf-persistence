@@ -156,9 +156,9 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
 - **DD-11 (2.3).** A body that does not parse, lacks a key or has another answers **422**
   `invalid-body`, not 400 as the `rp-service-api` delta and E4 said: the toolkit maps `invalid-body`
   to 422 everywhere (living `rp-service-api`, `problems.py`). The delta's sentence and E4 are
-  corrected; no scenario changed. To be validated by the owner, with DEC-3's own wording ("a
-  malformed body stays `400 invalid-body`", `proposal.md`): "stays" meant the toolkit's existing
-  answer, which is 422; the owner's text is left as decided.
+  corrected; no scenario changed. **Validated by the owner on 2026-12-02** ("I accept, as you
+  recommend"): 422 stands, and DEC-3's wording ("a malformed body stays `400 invalid-body`",
+  `proposal.md`) reads as the toolkit's existing answer, 422; its text is left as decided.
 - **DD-12 (2.3).** `PrefixRegistry.version_of(object_id)` (access `modify`) gives `matched_version`
   its current version for `If-Match: *` and tag lists. `prefix_routes.py` imports `read_model` inside
   `add_prefix_routes`: `router.py` holds it and imports this module (moving the body readers out of
