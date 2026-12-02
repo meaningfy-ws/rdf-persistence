@@ -93,7 +93,8 @@ PAGE_BY_SLOT = (
     "SELECT ?root ?graph (MIN(?value) AS ?key) WHERE { "
     + MATCHING
     + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } } }"
-    + " GROUP BY ?root ?graph ORDER BY $order LIMIT $limit OFFSET $offset"
+    # With no match the engine still answers one group with no root, which would join every graph.
+    + " GROUP BY ?root ?graph HAVING (BOUND(?root)) ORDER BY $order LIMIT $limit OFFSET $offset"
 )
 _LISTING = """
 CONSTRUCT { ?s ?p ?o . ?s $p_listed_in ?graph . $target $p_total ?total } WHERE {

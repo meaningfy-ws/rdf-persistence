@@ -54,7 +54,8 @@ _SUMMARY_BY_SLOT = (
     "WHERE { "
     + MATCHING
     + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } } }"
-    + " GROUP BY ?root ?graph ORDER BY $order LIMIT $limit OFFSET $offset"
+    # With no match the engine still answers one group with no root, which would join every graph.
+    + " GROUP BY ?root ?graph HAVING (BOUND(?root)) ORDER BY $order LIMIT $limit OFFSET $offset"
 )
 # The next roots after one, by IRI, with no count: one more than a page, to know whether more follow.
 _WALK = (

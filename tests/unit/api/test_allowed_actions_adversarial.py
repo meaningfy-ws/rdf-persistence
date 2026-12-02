@@ -373,6 +373,7 @@ def test_the_header_is_documented_on_exactly_the_two_reads(service) -> None:
         ("/libraries/{t}/scans/{aggregate_id}", "get", "200"),
         ("/libraries/{t}/shelves/{aggregate_id}", "get", "200"),
         ("/libraries/{t}/study-shelves/{aggregate_id}", "get", "200"),
+        ("/libraries/{t}/terms/{aggregate_id}", "get", "200"),
     }, f"documented on {sorted(found)}"
 
 

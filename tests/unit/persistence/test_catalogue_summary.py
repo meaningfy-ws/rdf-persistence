@@ -110,3 +110,20 @@ async def test_a_root_of_two_family_types_is_listed_once_with_both(toy_session):
     assert [str(r) for r, _ in page.items] == [str(root)], "one item, not one per type"
     assert set(page.items[0][1].objects(root, RDF.type)) == {magazine, issue}, "both types"
     assert page.total == 1, "counted once"
+
+
+@pytest.mark.parametrize(
+    "params",
+    [[], [("sort", "label")], [("sort", "-label")]],
+    ids=["by-iri", "by-slot", "by-slot-descending"],
+)
+async def test_a_listing_that_matches_nothing_holds_no_item(books, params):
+    page = await books.catalogue.page(summary_plan(("label", "Nobody"), *params))
+    assert page.items == [], "no root matched, so none is listed"
+    assert page.total == 0, "nothing is counted"
+    body = await books.catalogue.page(
+        summary_plan(("label", "Nobody"), *params).model_copy(
+            update={"projection": ListProjection.BODY}
+        )
+    )
+    assert body.items == [], "the body listing agrees"
