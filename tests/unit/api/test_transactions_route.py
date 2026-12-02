@@ -481,6 +481,14 @@ async def test_a_class_the_service_writes_is_refused_with_its_index(
         same(before, await library.stored(), "the refused batch")
 
 
+async def test_a_put_with_no_id_and_no_body_is_refused_for_its_id(library: Library) -> None:
+    answer = await library.send(op(PUT, "books"))
+
+    problem = assert_problem(answer, 422, "invalid-body")
+    assert problem.detail == "a POST names no id, a PUT and a DELETE name one", "the id rule first"
+    assert answer.headers.get(INDEX) == "0", f"the Operation-Index header: {answer.headers}"
+
+
 @pytest.mark.parametrize(
     ("names_a_write", "index"),
     [pytest.param(True, "1", id="names-a-planned-iri"), pytest.param(False, None, id="names-none")],
