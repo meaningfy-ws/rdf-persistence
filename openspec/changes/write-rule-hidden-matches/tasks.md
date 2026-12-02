@@ -94,14 +94,14 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   and *Fixed* (D-5). Accept: the new row says why this call may narrow by class and slot while the
   `referrers` count may not (l.214): the consumer's code fixes the class and slot, and the writer
   cannot vary them; the checker runs `make check-docs` green; no consumer term.
-- [ ] 1.5 Gate and PR (lead). Scenario-map rows for T1 to T7 and T3b; `make check-all` once, in the
+- [x] 1.5 Gate and PR (lead). Scenario-map rows for T1 to T7 and T3b; `make check-all` once, in the
   background; `make reindex` and GitNexus `detect_changes` before the last commit; PR into
   `develop` naming #652 and `catalogue-port` (DEC-7). Accept: green; the PR body has Why, What,
   how tested, Trace.
 
 ## Open items (R-0012)
 
-- [ ] TODO (1.4): `user-manual/access.adoc` l.428 wrongly says `find` matches a derived class's
+- [x] (1.4): `user-manual/access.adoc` l.428 wrongly says `find` matches a derived class's
   model "by its own class only" (the real `find` matches the family, `listing.py` l.536); fixed in
   1.4 as one line (DEC-9).
 - [x] (owner): DEC-1 to DEC-9 and the scenarios decided by the owner on 2026-12-01, as
@@ -110,10 +110,13 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   consumer can revisit its `v2-06-coverage-and-checks` OQ-1 (leak-analysis §4).
 - [ ] TODO (lead): tell `catalogue-port`'s session that its access-control.adoc row rebases on
   this one and that T4 guards `Session.find`'s port parity (RISK-2).
+- [ ] TODO (owner): the review findings under the floor (design.md D-11: W1 to W4, S6 to S9, S11)
+  are test and doc tightenings, none a defect; W1 matters most (it guards RISK-2). Open one
+  follow-up issue for them, or drop them.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5
 
 ## Verification
 

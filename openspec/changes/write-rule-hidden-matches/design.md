@@ -143,3 +143,24 @@ Recorded by the lead on 2026-12-01 (R-0007); the owner may overrule any.
 - **D-10 As built.** `aggregate_validators` re-exports `find_items`, `checked_find_values` and
   `_adapter`; `refuse_values_not_of_the_slot` is imported for its own use, so every name the tests
   import from it still resolves (D-1 named four re-exports).
+- **D-11 Review (L2+L3, one pass): no Critical finding, so no fix pass.** Under the floor, one line
+  each, kept as follow-ups:
+  - W1 `test_hidden_referrers.py` l.84: the "another class" row cannot catch a port that drops the
+    class family (RISK-2's area); add a hidden `SpecialIssue` asked as `(Book, "description")`.
+  - W2 `reader_conformance.py` l.70, l.243: `Seeded.hidden_derived_iri` is read by no case; check it
+    before running the derived case, or drop the field.
+  - W3 `test_fake_reader.py` l.99: the book is built with `model_copy(update=…)`; use
+    `dune(..., shelf=…)`.
+  - W4 `test_write_rule_hidden_referrers.py` l.229-231: the isbn step asserts only "not refused by
+    the rule"; assert 201 too.
+  - W5 PR body placeholders: filled by the lead (gate report, `detect_changes`, results).
+  - S6 a readable derived referrer repeats the "only readable" class (P-0048).
+  - S7 the scenario "the fake finds a derived class" is better mapped to T6's
+    `find_on_a_root_includes_a_derived_class` too.
+  - S8 T2 checks only the exception type; add the message `match`.
+  - S9 `access-control.adoc` l.208: the lead sentence "no IRI, no class, no slot" needs "except
+    `any_hidden_referrer`, below".
+  - S10 `tasks.md` l.104's open item ticked by the lead (the l.428 fix is in 1.4).
+  - S11 the re-export shim in `aggregate_validators` could go once two tests import `find_checks`
+    (argues against D-1; `module-size-and-layers` may do it).
+  - Unexpected (L5): `hidden_referrers._is_hidden` repeats `_Reader._visible`'s check.
