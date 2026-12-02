@@ -249,7 +249,7 @@ decision accepted by the owner on 2026-12-01 ("all as recommended"; each change'
 | # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
 |---|---|---|---|---|---|---|
 | 30 | `framing-and-context-fixes` | SMALL (1 stage) | #640, #612 | delivered 2026-12-01 (#660; re-planned at stage start, re-gated 9.0) | concurrent listings answer 500; consumer contexts keep `"id": "@id"` | delivered |
-| 31 | `generic-api-client-types` | MEDIUM (2 stages) | #613, #633 | planned before row 29 was delivered (#642): re-read its `inputs/code-facts.md` anchors in `router.py` and `openapi.py` at stage start; stage 2 is breaking (0.x minor, migration note) | derived slots not required in create bodies; referrer labels | delivered 2026-12-02 (#659, #682) |
+| 31 | `generic-api-client-types` | MEDIUM (2 stages) | #613, #633 | planned before row 29 was delivered (#642): re-read its `inputs/code-facts.md` anchors in `router.py` and `openapi.py` at stage start; stage 2 is breaking (0.x minor, migration note) | derived slots not required in create bodies; referrer labels | delivered 2026-12-02 (#659, #682), archived `2026-12-02-generic-api-client-types`; follow-up #698 |
 | 32 | `spec-grooming-guarded-behaviour` | MEDIUM (2 stages) | #635 | specs and `tests/audit/scenario-map.csv` only: any time | none | delivered 2026-12-01 (#657, #658), archived; follow-up #656 on an IRI in a string slot |
 | 33 | `toy-library-example` | MEDIUM (2 stages) | #597 | CI workflow (sixth job), `check_docs.py`, the tutorial | none | gated 9.1, accepted; **low priority** (owner, 2026-12-01): not delivered in this wave |
 | 34 | `review-floor-sweep` | MEDIUM (3 stages; was SMALL, amended 2026-12-01, DEC-10) | #620, #608, #607, #516, #252, #125; stage 3: #643, #644, #645 | stage 2 in `router.py` / `aggregates.py`; stage 3 the class rule and the toy fixture schema (`make generate`): before row 35 | none (review floors) | delivered 2026-12-02 (#676, #687, #689), archived `2026-12-02-review-floor-sweep`; #620, #608, #607, #516, #643, #644, #645 closed, #252 and #125 trimmed to their load triggers; demo skipped by the owner; follow-ups #691 (a referrer stored with two types listed twice, Q-20), #693 (a subclass created through its parent's route), #694 (a second most-specific rule) |
@@ -267,9 +267,28 @@ by the owner on 2026-12-01 ("all as recommended"; each change's `evidence/signof
 
 | # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
 |---|---|---|---|---|---|---|
-| 36 | `generation-across-targets` | MEDIUM (3 stages, in series) | #648, #651, #649 | the generator package (`rp_generation.yaml`, `cli.py`, `pipeline.py`; manifest inputs); BREAKING for a project with an IRI clash | value targets that hold converted domain classes; its IRI guard test; its re-seed runbook | delivered 2026-12-02 (#678, #681, #684) |
-| 37 | `tenant-prefix-registry` | MEDIUM (2 stages) | #653 | a new module, the collaboration and four routes; with `catalogue-port`, whichever merges first, the other rebases (DEC-11) | #187: false `unknown_prefix` findings; `v2-06-coverage-and-checks` RISK-6 waits on it | delivered 2026-12-02 (#674, #680) |
-| 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | delivered 2026-12-02 (#679) |
+| 36 | `generation-across-targets` | MEDIUM (3 stages, in series) | #648, #651, #649 | the generator package (`rp_generation.yaml`, `cli.py`, `pipeline.py`; manifest inputs); BREAKING for a project with an IRI clash | value targets that hold converted domain classes; its IRI guard test; its re-seed runbook | delivered 2026-12-02 (#678, #681, #684), archived `2026-12-02-generation-across-targets` (#686); follow-up #695 |
+| 37 | `tenant-prefix-registry` | MEDIUM (2 stages) | #653 | a new module, the collaboration and four routes; with `catalogue-port`, whichever merges first, the other rebases (DEC-11) | #187: false `unknown_prefix` findings; `v2-06-coverage-and-checks` RISK-6 waits on it | delivered 2026-12-02 (#674, #680), archived `2026-12-02-tenant-prefix-registry` (#685) |
+| 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | delivered 2026-12-02 (#679), archived `2026-12-02-write-rule-hidden-matches` (#688); follow-up #692 |
+
+### The eighth wave (triaged 2026-12-02, proposed)
+
+The issues opened while the seventh wave was delivered, and the sixth and seventh waves'
+follow-ups. Each is proposed for a change of its own or for an open change; nothing is decided
+until the owner answers.
+
+| # | Issues | Proposed home | Appetite | Why there | Can start |
+|---|---|---|---|---|---|
+| 39 | #662 | new `workflow-route-control`: decline the generic move per class, refuse a shadowed route | SMALL (1 stage) | blocks the first consumer's upgrade past 0.22.0 | now (`service.py`, `router.py`: rebases on `catalogue-port` stage 1) |
+| 40 | #708 | bug fix, no gate (as rows 11, 12): `If-Match` compared before `keep_state` and the validators | TINY | one ordering in the guarded write, the order RFC 9110 §13.2.2 gives | now |
+| 41 | #709, #710, #695 (keyword item) | new `generator-consumer-schemas`: keyword slots get an alias; `canonical_prefixes` takes an `exclude` | SMALL (1 stage) | one consumer schema, one package; #695's `is_dotted_name` is the same keyword rule | now, in its own worktree (manifest inputs: `make generate`) |
+| 42 | #711 | investigation (`opsx:explore`), read-only; its report in the issue, one follow-up issue per consumer-shaped point | none | it decides what, if anything, row 39 generalises next | now |
+| 43 | #669, #673, #670, #693, #694, #691 | new `class-hierarchy-parts`: a part or aggregate is read, written and addressed as its most specific class, by one rule | MEDIUM to LARGE, to shape | one rule (`specificity.py`) behind the mapper, the documents service, the converter and the referrers | shaping now; delivery after `catalogue-port` |
+| — | #692 | `catalogue-port` stage 2: W1 first (guards RISK-2 of the new port), W2 to S9 as chores | inside an open change | W1 must land with the port it guards | with stage 2 |
+| — | #698, #695 (the rest) | `module-size-and-layers`: it moves `openapi.py`, `typescript.py`, `pipeline.py` and the feature tests anyway | inside an open change | fold rather than touch the files twice | with row 35 |
+
+#656 (an IRI in a string slot) stays on its own as a bug fix. #652 and #653 are delivered and
+accepted: close them.
 
 ### Why this order
 
