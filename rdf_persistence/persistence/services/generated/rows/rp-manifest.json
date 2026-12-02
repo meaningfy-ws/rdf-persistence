@@ -11,7 +11,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_structure.py",
-      "sha256": "004a187a124d86effc4275460d637e265005aaf11fc9d913dc5e0c0bb5421327"
+      "sha256": "b5ef6a50300df2c69e2c0673bf4d6b799ded9b670ebad4e2f42786a05ce91eab"
     },
     {
       "path": "rdf_persistence_generation/__init__.py",
@@ -39,7 +39,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard.py",
-      "sha256": "bf9e1102fee452d4a6d260cc850ec57c78f5f64384d6a180583801e6c0f5c206"
+      "sha256": "05992f0bb7550ad492137357f4fc449d8e16e98b141613227426aac0618ce020"
     },
     {
       "path": "rdf_persistence_generation/checks/importable.py",
@@ -91,7 +91,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_split.py",
-      "sha256": "2f9fa27da8ee62da29949bc3392a167303bae418d664f8f80762a851113b235d"
+      "sha256": "eefd1b196c120020e554b909d6a38081edec1ed570e7e13c336faeb52af6076a"
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_validators.py",
@@ -107,7 +107,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/typescript.py",
-      "sha256": "b9b6ff084cd91c6ab8ce1d81458224d0ba461a79fc8c10ffde07b1d8ab980142"
+      "sha256": "feafb1b37bb6262a8470f8cefc975ce7413f9e93e9d31d54eaaa3bcbe1c835c1"
     },
     {
       "path": "rdf_persistence_generation/lock.py",

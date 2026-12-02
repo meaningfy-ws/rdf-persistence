@@ -93,13 +93,12 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import activity_class_named
 from rdf_persistence.schema.services.schema import service_view
 from rdf_persistence.schema.services.schema_structure import (
+    client_written_roots,
     dependence_links,
     derived_slots,
     family,
     iri_types,
-    is_service_written,
     root_paths,
-    stored_file_class,
     tenant_access_class,
     whole_class_iris,
     write_set,
@@ -337,12 +336,7 @@ class ServiceKit:
     ) -> WriteTransformers:
         """The registry over the classes the generic routes write: the served ones the client writes (PD-6)."""
         view, models, mapper = self.view, self.models, self.mapper
-        stored_file = stored_file_class(view)
-        written = [
-            cls.name
-            for cls in self.documents.aggregates.values()
-            if not is_service_written(view, cls, stored_file=stored_file)
-        ]
+        written = [cls.name for cls in client_written_roots(view)]
 
         def decode(name: str, iri: str, graph: Graph, tracked_in: URIRef | None) -> BaseModel:
             return mapper.from_graph(models.named(name), iri, graph, tracked_in)

@@ -27,12 +27,13 @@ from rdf_persistence.schema.services.schema import (
     metamodel_importmap,
 )
 from rdf_persistence.schema.services.schema_structure import (
+    ANY_CLASS_URI,
     apply_defaults,
     derived_slots,
     family,
+    is_held,
     is_internal,
     is_lang_range,
-    is_owned,
     own_schemas,
     python_package_of,
     served_roots,
@@ -42,7 +43,6 @@ from rdf_persistence.schema.services.schema_structure import (
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.exceptions import SchemaGenerationError
-from rdf_persistence_generation.extensions.pydantic_split import ANY_CLASS_URI
 from rdf_persistence_generation.generated.rp_generation import (
     GeneratedFile,
     TsEnum,
@@ -125,7 +125,7 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
             cls = view.get_class(slot.range)
             if cls.class_uri == ANY_CLASS_URI:
                 return "unknown"
-            return self.name(cls) if is_owned(slot) or view.is_inlined(slot) else "string"
+            return self.name(cls) if is_held(view, slot) else "string"
         if slot.range in view.all_enums():
             return str(self.name(view.get_enum(slot.range)))
         return self._scalar(slot.range)
@@ -171,7 +171,7 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         update: dict[str, object] = {
             "optional": field.optional or bool(slot.identifier) or slot.name in derived
         }
-        if slot.range in self.written and (is_owned(slot) or view.is_inlined(slot)):
+        if slot.range in self.written and is_held(view, slot):
             update["type"] = f"{write_form(self.name(view.get_class(slot.range)))}{_suffix(slot)}"
         return field.replaced(**update)
 

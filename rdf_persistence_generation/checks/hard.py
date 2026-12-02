@@ -41,6 +41,7 @@ from rdf_persistence.schema.services.schema_structure import (
     aggregate_roots,
     annotation,
     annotation_text,
+    client_written_roots,
     family,
     holds_owned_part,
     inherits_from_metamodel,
@@ -49,7 +50,6 @@ from rdf_persistence.schema.services.schema_structure import (
     is_internal,
     is_lang_range,
     is_scoped,
-    is_service_written,
     is_tenant_root,
     is_toolkit_schema,
     keyed_roots,
@@ -58,7 +58,6 @@ from rdf_persistence.schema.services.schema_structure import (
     owned_classes,
     root_classes,
     served_roots,
-    stored_file_class,
     workflow_name_of,
     write_form,
     write_set,
@@ -412,12 +411,7 @@ def _derived_problems(
 
 def _client_written(view: SchemaView) -> set[str]:
     """The classes of the family of a client-written served root, and that root's ``is_a`` ancestors (D-19)."""
-    stored_file = stored_file_class(view)
-    roots = [
-        root.name
-        for root in served_roots(view)
-        if not is_service_written(view, root, stored_file=stored_file)
-    ]
+    roots = [root.name for root in client_written_roots(view)]
     return {
         *(kind.name for root in roots for kind in family(view, root)),
         *(ancestor for root in roots for ancestor in view.class_ancestors(root, mixins=False)),

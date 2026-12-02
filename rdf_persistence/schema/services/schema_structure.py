@@ -755,11 +755,26 @@ def derived_slots(view: SchemaView, name: str) -> tuple[str, ...]:
     )
 
 
+def is_held(view: SchemaView, slot: SlotDefinition) -> bool:
+    """Whether the slot holds its values (owned or inlined) rather than pointing at them."""
+    return is_owned(slot) or bool(view.is_inlined(slot))
+
+
+def client_written_roots(view: SchemaView) -> list[ClassDefinition]:
+    """The served roots a client writes: those the service does not write itself."""
+    stored_file = stored_file_class(view)
+    return [
+        root
+        for root in served_roots(view)
+        if not is_service_written(view, root, stored_file=stored_file)
+    ]
+
+
 def _held_classes(view: SchemaView, name: str) -> Iterator[str]:
     """The classes an owned or inlined slot of the class ranges over (not ``linkml:Any``)."""
     classes = view.all_classes()
     for slot in view.class_induced_slots(name):
-        held = slot.range in classes and (is_owned(slot) or view.is_inlined(slot))
+        held = slot.range in classes and is_held(view, slot)
         if held and view.get_class(slot.range).class_uri != ANY_CLASS_URI:
             yield slot.range
 
@@ -771,12 +786,10 @@ def write_set(view: SchemaView, folder: Path) -> list[str]:
     owned or inlined slot, to a fixed point; kept only when it is a class of ``folder``'s own schemas
     (a toolkit class keeps its own form). Read by the generator and the service alike.
     """
-    stored_file = stored_file_class(view)
     found: set[str] = set()
     pending = [
         kind.name
-        for root in served_roots(view)
-        if not is_service_written(view, root, stored_file=stored_file)
+        for root in client_written_roots(view)
         for kind in family(view, root.name, concrete=True)
     ]
     while pending:

@@ -13,8 +13,10 @@ from typing import Any
 import jsonschema
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
+from rdflib import Graph, Literal, Namespace
+from rdflib.namespace import SH, SKOS
 
-from rdf_persistence.core.services.artifacts import COMPONENTS_FILE
+from rdf_persistence.core.services.artifacts import COMPONENTS_FILE, SHAPES_FILE
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.pipeline import Run
@@ -24,6 +26,7 @@ from .toy_run import copy_toy, edit, generate
 
 scenarios("write_forms_generation.feature")
 
+BIBO = Namespace("http://purl.org/ontology/bibo/")
 COMPONENT = "#/components/schemas/"
 MODULE_OF = {"Book": ("books.yaml", "books"), "Scan": ("scans.yaml", "scans")}
 
@@ -99,6 +102,16 @@ def _body_is_valid(world: World) -> None:
 def _book_requires_both(world: World) -> None:
     assert world.components["Book"]["required"] == ["id", "label"], "a read carries both"
     assert not validates(world, {"isbn": "978-0-306-40615-7"}, "Book"), "the class refuses the body"
+    shapes = Graph().parse(world.folder / "domain" / "generated" / SHAPES_FILE)
+    (book_shape,) = shapes.subjects(SH.targetClass, BIBO.Book)
+    label_shapes = [
+        prop
+        for prop in shapes.objects(book_shape, SH.property)
+        if (prop, SH.path, SKOS.prefLabel) in shapes
+    ]
+    assert [shapes.value(prop, SH.minCount) for prop in label_shapes] == [Literal(1)], (
+        "the SHACL shape of Book still requires its label"
+    )
 
 
 @then(parsers.re(r"generation fails with a problem naming (?P<cls>\w+)$"))
