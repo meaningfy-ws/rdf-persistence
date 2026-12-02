@@ -26,6 +26,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     KeysetPosition,
     ListPlan,
     ListProjection,
+    LookupPlan,
 )
 from rdf_persistence.persistence.services.listing import (
     COUNT,
@@ -39,6 +40,7 @@ from rdf_persistence.persistence.services.listing import (
     plan_terms,
     total_of,
 )
+from rdf_persistence.persistence.services.lookup_query import is_empty, lookup_query
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
 
@@ -114,6 +116,12 @@ class SparqlCatalogue:
             roots = await self._rows(self._roots_query(plan, plan.limit, plan.offset))
             return CataloguePage(await self._graphs(_unique(roots), plan), plan.offset)
         return await self._summaries(plan)
+
+    async def lookup(self, plan: LookupPlan) -> list[URIRef]:
+        """As ``Catalogue.lookup``: one SELECT (``lookup_query``), the roots in its order."""
+        if is_empty(plan):
+            return []
+        return _unique(await self._rows(lookup_query(self._registry, plan)))
 
     async def walk(self, plan: ListPlan) -> AsyncIterator[CataloguePage]:
         """As ``Catalogue.walk``.

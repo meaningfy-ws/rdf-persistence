@@ -12,9 +12,15 @@ from fastapi.openapi.models import MediaType, Parameter, ParameterInType, Refere
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
+from rdf_persistence.api.entrypoints.catalogue_routes import (
+    LOOKUP_LIMIT,
+    LOOKUP_TEXT,
+    LOOKUP_TYPE,
+)
 from rdf_persistence.api.services.components import JsonSchema
+from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, MAX_TEXT
 from rdf_persistence.api.services.summaries import ID, IRI, LABEL, RP_PATH, TYPE
-from rdf_persistence.core.domain.media import NDJSON
+from rdf_persistence.core.domain.media import JSON, NDJSON
 from rdf_persistence.core.services.artifacts import REF
 from rdf_persistence.persistence.services import list_parameters
 from rdf_persistence.persistence.services.listing import (
@@ -31,6 +37,11 @@ PAGE_SUFFIX = "Page"
 PAGE = "Page"
 # The keys every item holds, whatever slots it shows (D-7).
 _REQUIRED = [IRI, TYPE, RP_PATH, ID]
+# The listing's success answer: the paging parameters hold for a page, never for the stream (D-13).
+LISTING_ANSWER = (
+    "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every "
+    "match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400)."
+)
 
 
 def shared_parameters() -> dict[str, Parameter | Reference]:
@@ -73,7 +84,8 @@ def shared_parameters() -> dict[str, Parameter | Reference]:
                 DESCRIPTION: (
                     "The page after the one that gave this `next_cursor`, of the same listing: "
                     "the same filters, sort and `fields`. Opaque. Only a summary listing "
-                    "(`fields` given) takes it; it cannot go with `offset`."
+                    "(`fields` given) takes it; it cannot go with `offset`, and the NDJSON "
+                    "answer refuses it."
                 ),
                 "schema": Schema(type="string"),
             }
@@ -147,6 +159,46 @@ def stream_media(cls: ClassDefinition) -> dict[str, MediaType]:
             schema=Schema.model_validate({REF: f"{SCHEMA_REFERENCES}{summary_name(cls)}"})
         )
     }
+
+
+def lookup_parameters() -> list[Parameter]:
+    """The query parameters of the lookup route: ``text``, the repeatable ``type`` and ``limit`` (D-14)."""
+
+    def query(name: str, schema: Schema, description: str, *, required: bool = False) -> Parameter:
+        return Parameter.model_validate(
+            {
+                "name": name,
+                "in": ParameterInType.query,
+                "required": required,
+                DESCRIPTION: description,
+                "schema": schema,
+            }
+        )
+
+    return [
+        query(
+            LOOKUP_TEXT,
+            Schema(type="string", minLength=1, maxLength=MAX_TEXT),
+            "The text to find: an aggregate's IRI exactly, or part of its label or of a slot "
+            "marked for lookup, in any case.",
+            required=True,
+        ),
+        query(
+            LOOKUP_TYPE,
+            Schema(type="array", items=Schema(type="string")),
+            "Look only in the aggregates of this `rp_path`. May be repeated.",
+        ),
+        query(
+            LOOKUP_LIMIT,
+            Schema(type="integer", minimum=1, maximum=MAX_TEXT, default=DEFAULT_LIMIT),
+            "The most items answered.",
+        ),
+    ]
+
+
+def lookup_media() -> dict[str, MediaType]:
+    """The answer of the lookup: JSON only, a ``LookupPage`` of items with their identity, type, path and label."""
+    return {JSON: MediaType(schema=Schema.model_validate({REF: f"{SCHEMA_REFERENCES}LookupPage"}))}
 
 
 def summary_schemas(

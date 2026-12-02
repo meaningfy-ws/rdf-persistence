@@ -91,6 +91,7 @@ ROUTES = [
     (f"{TENANT}/label", "put", {200, 401, 403, 404, 409, 413, 415, 422, 428, 503}),
     (f"{TENANT}/rp-events", "get", {200, 401, 403, 404, 503}),
     (f"{TENANT}/rp-transactions", "post", BATCH),
+    (f"{TENANT}/rp-lookup", "get", {200, 400, 401, 403, 404, 406, 503}),
     # the prefix registry's routes (tenant-prefix-registry D-5), answering its two kinds besides the write kinds
     (f"{TENANT}/rp-prefixes", "get", {200, 401, 403, 404, 503}),
     (f"{TENANT}/rp-prefixes", "post", {201, 401, 403, 404, 409, 413, 415, 422, 503}),
@@ -331,6 +332,34 @@ def test_a_listing_takes_an_opaque_cursor_parameter_of_text(document) -> None:  
     assert cursor["schema"] == {"type": "string"}, (
         "an opaque text, as a page's next_cursor gives it"
     )
+
+
+def test_the_lookup_takes_text_type_and_limit_and_answers_items_as_json_only(
+    document,
+) -> None:  # the lookup in the document; D-14
+    lookup = operation(document, f"{TENANT}/rp-lookup", "get")
+    queries = {p["name"]: p for p in lookup["parameters"] if p["in"] == "query"}
+    assert set(queries) == {"text", "type", "limit"}, "the lookup takes text, type and limit"
+    assert queries["text"]["required"] is True, "the text is required"
+    assert (queries["text"]["schema"]["minLength"], queries["text"]["schema"]["maxLength"]) == (
+        1,
+        200,
+    ), "the text is 1 to 200 characters"
+    assert queries["type"]["schema"]["type"] == "array", "the type may be repeated"
+    limit = queries["limit"]["schema"]
+    assert (limit["minimum"], limit["maximum"], limit["default"]) == (1, 200, 20), "limit 1..200"
+    assert list(lookup["responses"]["200"]["content"]) == [JSON], "the lookup answers JSON only"
+    page = document["components"]["schemas"]["LookupPage"]
+    assert page["properties"]["items"]["items"] == {"$ref": f"{COMPONENT}LookupItem"}, (
+        "the page holds items"
+    )
+    assert set(document["components"]["schemas"]["LookupItem"]["properties"]) == {
+        "iri",
+        "type",
+        "rp_path",
+        "id",
+        "label",
+    }, "an item holds its identity, its type, its path and its label"
 
 
 @pytest.mark.parametrize("rp_path", ["books", "shelves", "magazines"])

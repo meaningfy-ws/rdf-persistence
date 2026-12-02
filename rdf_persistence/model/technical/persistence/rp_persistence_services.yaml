@@ -153,6 +153,41 @@ classes:
         required: true
       plan_projection:
         ifabsent: ListProjection(body)
+  LookupRow:
+    title: Lookup row
+    description: >-
+      One slot a lookup reads: the class IRI it belongs to, the predicate that holds its value, and
+      whether it is a label slot or another marked one.
+    class_uri: rp:LookupRow
+    slots:
+      - row_class
+      - row_predicate
+      - row_kind
+    slot_usage:
+      row_class:
+        required: true
+      row_predicate:
+        required: true
+      row_kind:
+        required: true
+  LookupPlan:
+    title: Lookup plan
+    description: >-
+      A lookup of aggregates across types by text: the text, the IRIs the text may stand for, the
+      slots to read in each served class in scope, the graphs the caller may not read, and the page size.
+    class_uri: rp:LookupPlan
+    slots:
+      - lookup_text
+      - lookup_types
+      - lookup_candidates
+      - lookup_rows
+      - hidden_graphs
+      - limit
+    slot_usage:
+      lookup_text:
+        required: true
+      limit:
+        required: true
   KeysetPosition:
     title: Keyset position
     description: >-
@@ -432,6 +467,51 @@ slots:
     description: The IRI of the root of the last item read.
     slot_uri: rp:afterRoot
     range: uri
+  lookup_text:
+    title: Lookup text
+    description: The text a lookup finds, as the caller sent it.
+    slot_uri: rp:lookupText
+    range: string
+  lookup_types:
+    title: Lookup types
+    description: >-
+      The concrete served classes in scope, by class IRI: an aggregate is answered only when it is
+      typed as one of them, however the text matched it.
+    slot_uri: rp:lookupType
+    alias: types
+    range: uri
+    multivalued: true
+  lookup_candidates:
+    title: Lookup candidates
+    description: The IRIs the text may stand for, matched exactly (rank 0).
+    slot_uri: rp:lookupCandidate
+    alias: candidates
+    range: uri
+    multivalued: true
+  lookup_rows:
+    title: Lookup rows
+    description: The slots to read, one row for each slot of each served class in scope.
+    slot_uri: rp:lookupRow
+    alias: rows
+    range: LookupRow
+    multivalued: true
+    inlined_as_list: true
+  row_class:
+    title: Row class
+    description: The IRI of the class the slot belongs to.
+    slot_uri: rp:rowClass
+    alias: class_iri
+    range: uri
+  row_predicate:
+    title: Row predicate
+    description: The IRI of the predicate that holds the slot's value.
+    slot_uri: rp:rowPredicate
+    range: uri
+  row_kind:
+    title: Row kind
+    description: Whether the slot is a label slot or another slot a lookup reads.
+    slot_uri: rp:rowKind
+    range: LookupKind
   head_iri:
     title: Head IRI
     description: The IRI of the stored aggregate.
@@ -514,6 +594,18 @@ enums:
         title: Graph
         description: The whole graph of the aggregate.
         meaning: rp:ListProjectionGraph
+  LookupKind:
+    title: Lookup kind
+    description: What a slot a lookup reads is for.
+    permissible_values:
+      label:
+        title: Label
+        description: A label slot; a match ranks by how the text meets the label.
+        meaning: rp:LookupKindLabel
+      marked:
+        title: Marked
+        description: Another slot marked for lookup; a match ranks last.
+        meaning: rp:LookupKindMarked
   WriteMethod:
     title: Write method
     description: The HTTP method of one write of a transaction.

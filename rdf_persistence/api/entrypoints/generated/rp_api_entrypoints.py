@@ -101,6 +101,9 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListPlan,
     ListProjection,
     ListRequest,
+    LookupKind,
+    LookupPlan,
+    LookupRow,
     Page,
     PlannedWrite,
     WriteMethod
@@ -294,6 +297,20 @@ class CollectionPage(ConfiguredBaseModel):
     hidden_count: int = _Field(default=..., title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
 
 
+class LookupItem(ConfiguredBaseModel):
+    "One aggregate a lookup found: its IRI, the class name and path it is served at, its id in the path, and its label as the label rule shows it (none when it has no label value)."
+    iri: str = _Field(default=..., title="Result IRI", description="The IRI of the aggregate written.")
+    type: str = _Field(default=..., title="Problem type", description="The name of the most specific served class of the aggregate.")
+    rp_path: str = _Field(default=..., title="Result path", description="The path the service serves the aggregate\u0027s class at.")
+    id: str = _Field(default=..., title="Result id", description="The id of the aggregate in its path.")
+    label: _Optional[_Any] = _Field(default=None, title="Label", description="The aggregate\u0027s label as the label rule shows it: a value, or a list of values, a language string\u0027s values as value and language objects; absent when there is none.")
+
+
+class LookupPage(ConfiguredBaseModel):
+    "The aggregates a lookup found, best match first; it counts nothing."
+    items: list[LookupItem] = _Field(default=..., title="Items", description="The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.")
+
+
 class TransitionRequest(ConfiguredBaseModel):
     "The body of a move of an aggregate along its workflow."
     target_state: str = _Field(default=..., title="Target state", description="The name of the state the aggregate moves to.")
@@ -383,6 +400,8 @@ MemberPage.model_rebuild()
 ReferrerPage.model_rebuild()
 CollectionRef.model_rebuild()
 CollectionPage.model_rebuild()
+LookupItem.model_rebuild()
+LookupPage.model_rebuild()
 TransitionRequest.model_rebuild()
 TransitionPage.model_rebuild()
 WriteOperation.model_rebuild()

@@ -1,0 +1,191 @@
+= List summaries, look up by text and stream a listing
+:description: How a client lists aggregates as short summaries, asks for several aggregates by IRI, pages by cursor, streams every match as NDJSON and looks up aggregates of any type by text; and how a service reads aggregates by slot value with kit.aggregates_with.
+
+_How do I fill a picker or a table without reading whole aggregates? How do I read 25 aggregates I
+know the IRIs of in one call? How do I read every match of a listing? How do I find an aggregate by
+its label when I do not know its type?_
+
+This guide uses the toy library: `books`, `pamphlets` and `terms` served under
+`/libraries/{t}`. Every call needs `read` on the tenant, as any listing does
+(xref:user-manual/access.adoc[step 11]). The routes, parameters and answers are in the OpenAPI
+document; what the service does with them is in xref:architecture/api.adoc#catalogue[Reading many
+aggregates].
+
+== Choose the call
+
+[cols="2,3",options="header"]
+|===
+|You want |Call
+|a short form of each item of a listing |`GET …/books?fields=` (<<summaries>>)
+|the aggregates at some IRIs you hold |`GET …/books?id=…&id=…` (<<by-iri>>)
+|page after page of summaries, without `offset` |`GET …/books?fields=&cursor=…` (<<cursor>>)
+|every match in one answer |`GET …/books` with `Accept: application/x-ndjson` (<<stream>>)
+|aggregates of any type whose label holds a text |`GET …/rp-lookup?text=…` (<<lookup>>)
+|aggregates of a class by slot value, in your service's code |`kit.aggregates_with` (<<by-slot>>)
+|===
+
+[#summaries]
+== List summaries with `fields`
+
+Add `fields` to a listing to get each item as a summary instead of its whole body:
+
+[source,http]
+----
+GET /libraries/{t}/books?fields=&genre=fiction&sort=label
+----
+
+[source,json]
+----
+{"items": [{"iri": "https://…/books/3f2a…", "type": "Book", "rp_path": "books", "id": "3f2a…", "label": "Dune"}],
+ "total": 3, "limit": 50, "offset": 0, "next_cursor": "eyJ2…"}
+----
+
+* `fields=` (empty) asks for the class's *default summary*: the item keys and the slots the schema
+  marks `rp_summary` (xref:architecture/generation.adoc[the annotations]). A book marks none, so
+  its summary is its keys and its label.
+* `fields=isbn,published` asks for exactly those slots, beside the keys and the label. A name that
+  is not a slot the listing can filter on, `*`, a path, an owned part, or one of the keys other
+  than `label` answers 400 `bad-query`. `fields` is given once, its names comma separated.
+* Every item holds `iri`, `type` (its class, as its body names it), `rp_path` and `id`, the
+  address to read it at. `label` is the class's label slot as the body shows it; a class with two label slots
+  shows the language-string one. A slot with no value is left out, as in the body.
+* Filters, `absent`, `sort`, `limit` and `offset` work as on any listing, and `total` counts the
+  matches.
+* A summary listing answers plain JSON only: `Accept: application/ld+json` with `fields` answers
+  406, while the same listing without `fields` serves JSON-LD.
+
+[#by-iri]
+== Ask for several aggregates by IRI
+
+Repeat `id` with each IRI, absolute or compact (with one of the schema's prefixes):
+
+[source,http]
+----
+GET /libraries/{t}/books?id=https://…/books/3f2a…&id=https://…/books/9c01…&fields=
+----
+
+* Up to 50 distinct IRIs; a repeated IRI counts once. More, or a value that is not an IRI,
+  answers 400.
+* `id` combines with the other filters (AND) and works with and without `fields`. The answer is in
+  IRI order unless `sort` is given.
+* An IRI that names nothing, an aggregate of another class or another tenant, or one the caller may
+  not read, is simply not listed: no 404, and nothing counts it.
+* `id~=` and `absent=id` answer 400: the identifier takes IRIs only.
+
+[#cursor]
+== Page a summary listing by cursor
+
+A summary page that is not the last carries `next_cursor`. Send it back as `cursor`, with the same
+filters, `sort` and `fields`, to get the next page:
+
+[source,http]
+----
+GET /libraries/{t}/books?fields=&genre=fiction&sort=label&cursor=eyJ2…
+----
+
+* Start with an ordinary summary page; the last page has no `next_cursor`.
+* The page answers `total`, and `offset` as the number of matches before it. `limit` may change
+  from page to page; `offset` cannot go with `cursor` (400).
+* A cursor belongs to its listing: other filters, another sort, other `fields`, another class, or a
+  schema change that moved one of its slots answers 400 ("start again without it"). A full-body listing
+  (no `fields`) takes no cursor (400) and pages by `offset`.
+* The order is the sort slot, then the IRI. An aggregate added or deleted between two pages is
+  listed or not by its place in that order, and never twice. One whose sort value changes between
+  two pages may be repeated or missed.
+
+[#stream]
+== Stream every match as NDJSON
+
+Ask a listing for `application/x-ndjson` to get every match, one summary to a line:
+
+[source,http]
+----
+GET /libraries/{t}/books?genre=fiction&fields=isbn
+Accept: application/x-ndjson
+----
+
+[source,json]
+----
+{"iri": "https://…/books/3f2a…", "type": "Book", "rp_path": "books", "id": "3f2a…", "label": "Dune", "isbn": "978-0441013593"}
+{"iri": "https://…/books/9c01…", "type": "Book", "rp_path": "books", "id": "9c01…", "label": "Emma"}
+----
+
+* Filters, `id`, `sort` and `fields` apply; without `fields` each line is the default summary.
+* `limit`, `offset` and `cursor` answer 400: a stream gives every match. There is no `total`.
+* The service reads the matches in pages of 200 as it writes them, and stops when the client goes
+  away. What the caller may read is fixed when the stream starts.
+* A store failure before the first line is the usual problem response (503). A failure later
+  aborts the connection without the final chunk, so a cut stream is never taken for a whole one:
+  read to the end of the body before trusting it.
+* Only an aggregate listing streams. The tenant listing, a collection's members and the lookup
+  answer 406 to `Accept: application/x-ndjson`.
+
+[#lookup]
+== Look up aggregates of any type by text
+
+[source,http]
+----
+GET /libraries/{t}/rp-lookup?text=dune&type=books&type=pamphlets&limit=10
+----
+
+[source,json]
+----
+{"items": [{"iri": "https://…/books/3f2a…", "type": "Book", "rp_path": "books", "id": "3f2a…", "label": "Dune"},
+           {"iri": "https://…/pamphlets/77b0…", "type": "Pamphlet", "rp_path": "pamphlets", "id": "77b0…", "label": "Dune walks"}]}
+----
+
+[cols="1,4",options="header"]
+|===
+|Parameter |Meaning
+|`text` |Required, once, 1 to 200 characters.
+|`type` |An `rp_path` to look in, with its subclasses; may be repeated. Absent: every served path.
+A path the service does not serve answers 400 naming it.
+|`limit` |The most items, 1 to 200, 20 by default.
+|===
+
+What matches, best first:
+
+. the aggregate's IRI, exactly and case-sensitively: `text` as an absolute IRI, a compact IRI, or
+  the `id` of an aggregate at one of the paths in scope. Part of an IRI never matches;
+. a label that equals the text, then one that starts with it, then one that contains it, ignoring
+  case, in every language;
+. a slot the schema marks `rp_lookup` that contains the text (a term's `definition`, a pamphlet's
+  `description`).
+
+Within a rank the items go by their lowest label, then by IRI. Each item holds the summary keys
+and its `label`, by the same rule as a summary. The answer is JSON only (406 for JSON-LD), has no
+`total`, and leaves out without counting what the caller may not read. Comments are never
+answered.
+
+[#by-slot]
+== Read aggregates by slot value in a service
+
+In your own code, `kit.aggregates_with` reads the aggregates of a class whose slots hold given
+values, for a checked caller, as generated objects:
+
+[source,python]
+----
+from library.domain.generated.books import Book
+
+checked = await kit.require(request.headers.get("authorization"), t, Action.READ)
+async for book in kit.aggregates_with(checked, Book, written_by=author_iri):
+    print(book.label)
+----
+
+* `checked` is the answer of `kit.require` or, in a background job, `kit.require_principal`;
+  `read` on the tenant is checked again when the iteration starts.
+* The keywords take the forms of `Session.find`: a value, a list (all its items), `Contains(text=…)`,
+  `None` for no value, a dotted path through references.
+* The class's subclasses are read too, each as its most specific stored class, in IRI order. Each
+  aggregate is decoded from its whole graph.
+* Aggregates a `read` Prohibition hides from the caller are left out, and nothing counts them.
+* A name that is not a slot the class's listing can filter on raises `BadQuery`; a class with no
+  `rp_path` raises `ValueError`; a caller who may not read the tenant gets `NotFound` or
+  `Forbidden`.
+
+== Limits
+
+* The lookup and summaries have no text index: a lookup reads every label and marked value in
+  scope, so it slows as the tenant grows. `type` narrows it.
+* Over HTTP a slot named `fields` or `cursor` cannot be filtered on, since the name is read as the
+  parameter; `Session.find`, collection rules and `kit.aggregates_with` still filter on it.

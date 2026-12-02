@@ -144,7 +144,8 @@ one aggregate (read, create, replace and the tenant root) serves seven media typ
 one. JSON and JSON-LD are framed with the generated frames. The other five serialise the aggregate's triples, and
 N-Quads and TriG name the aggregate's own graph, so a reader gets the triples together with the
 graph they came from. A listing stays JSON and JSON-LD: a page carries its total and paging, which
-no RDF serialisation holds, so any other type answers 406. RDF/XML cannot write a predicate that has
+no RDF serialisation holds, so an RDF type answers 406. An aggregate listing also streams every
+match as NDJSON (<<catalogue>>). RDF/XML cannot write a predicate that has
 no XML local name, nor a value holding a character XML 1.0 forbids; an aggregate that holds one
 answers 406 naming the type, and the other six forms still work. On a create or a replace the 406
 comes before anything is written, so the client is never told a stored write failed. The OpenAPI document lists each type as a string response.
@@ -252,11 +253,51 @@ and selects the page. The query states, for each subject, the graph it found it 
 the toolkit gives each aggregate the subjects of its own graph; no IRI is read to find a subject's
 root, so parts beside their root are listed with it. A `read` prohibition on an aggregate hides it
 from that caller's listing and
-total. The tenant listing takes only `limit` and `offset`, and is paged in one query too. A listing has only its JSON and JSON-LD forms (406 for an RDF type).
+total. The tenant listing takes only `limit` and `offset`, and is paged in one query too. An
+aggregate listing answers JSON, JSON-LD, or NDJSON (`Accept: application/x-ndjson`, <<catalogue>>);
+any other type answers 406. The tenant listing answers JSON, and 406 when `Accept` admits neither
+JSON nor JSON-LD (NDJSON, or an RDF type alone); a collection's members answer JSON or JSON-LD.
+
+[#catalogue]
+*Reading many aggregates: the Catalogue port.* Every read that finds many aggregates of a tenant
+goes through one port, `Catalogue` (`persistence/services/catalogue.py`), which runs a `ListPlan`;
+its implementation over any store is `SparqlCatalogue` (`sparql_catalogue.py`), and an index could
+be another. What each item shows is the plan's projection: the whole body (a full-body listing),
+a summary, the IRI only (`Session.find`), or each aggregate's whole graph (a collection's members
+page, `kit.aggregates_with`). A read of one aggregate by IRI stays on the store. The reads it
+serves over HTTP, each needing `read` on the tenant:
+
+* *Summaries* (`fields=`). Each item holds `iri`, `type`, `rp_path`, `id`, the `label` and the
+  slots asked for; an empty `fields=` is the class's default, its `rp_summary` slots
+  (xref:architecture/generation.adoc[the annotations]). The page's values are read with one SELECT
+  and framed once per page with the body's own context and a summary frame, so a value reads as in
+  the body. A summary listing answers JSON only: JSON-LD answers 406.
+* *Any of several IRIs* (`id=`, repeated, up to 50 distinct, absolute or compact), ANDed with the
+  other filters, on full-body and summary listings alike.
+* *The cursor.* A summary page that is not the last carries `next_cursor`; sent back as `cursor`,
+  it gives the page after it by keyset (the sort key, then the IRI), with no `offset`. The cursor
+  carries a fingerprint of the listing, so one of another listing, or from before a schema change
+  that moved a slot of it, answers 400. A full-body page keeps `limit` and `offset` and has no
+  cursor.
+* *The stream* (`Accept: application/x-ndjson` on an aggregate listing). Every match, one summary to
+  a line, read in keyset pages of 200, each in a session of its own; the first page is read before
+  the answer starts, so a failure there is a problem response, and a failure later aborts the
+  connection. It refuses `limit`, `offset` and `cursor` (400) and has no `total`.
+* *The lookup* (`GET /{tenant_segment}/{t}/rp-lookup?text=…`). One SELECT over the served roots in
+  scope (`type=` narrows it to some paths) matches the IRI exactly, then the label slots and the
+  `rp_lookup` slots by contained text, ignoring case; a second read takes the hits' labels as a
+  summary shows them. JSON only, `limit` 1 to 200 (20 by default), no `total`.
+
+None of these reads counts what it leaves out: no `hidden_count`
+(xref:architecture/access-control.adoc#collaboration[what stays hidden]). How a client uses them is
+in xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up by text and stream a
+listing].
 
 *The OpenAPI document* is FastAPI's (`/openapi.json`), completed from the schema. It lists every
 aggregate type's routes with their request and response bodies, a query parameter per filterable
-slot (and a `<slot>~` parameter, `minLength: 1`, per string-ranged slot), the problem responses of
+slot (and a `<slot>~` parameter, `minLength: 1`, per string-ranged slot), the `id`, `fields` and
+`cursor` parameters every aggregate listing shares (as components), a `<Class>Summary` and a
+`<Class>SummaryPage` schema per class, each listing's NDJSON answer, the `rp-lookup` route, the problem responses of
 each route (413 on every operation with a body; the 409 `in-use` only on the DELETE route of a
 refusing class, with `InUseProblem` added as a component only when such a class exists), the `ETag`,
 `If-Match` and `Location` headers, and a
@@ -406,6 +447,71 @@ is the new version token, in quotes; `Vary: Accept` is set.
 A `POST` takes the same path without step 6, with `modify` on the tenant instead of on the
 aggregate in step 4, a minted IRI in step 10 (a body that names an `id` is refused) and
 `Session.add_graph` in step 13; it answers 201 with a `Location`.
+
+[#anatomy-listing]
+=== A listing and a lookup
+
+_What happens when a client lists aggregates or looks one up?_
+
+`GET /{tenant_segment}/{t}/{rp_path}?…` takes steps 1 to 3 above for the tenant alone, then checks `read` on it
+(`Gate.tenant`, a dependency of the route), and goes on in `DocumentApi.listing`
+(`api/entrypoints/router.py`):
+
+[cols="1,3,3,1",options="header"]
+|===
+|# |Step |Where |Refusal
+
+|1
+|Pick the representation: JSON, JSON-LD or NDJSON; JSON-LD is not offered when `fields` is in the
+query.
+|`api/entrypoints/catalogue_routes.py`, `accepted_aggregate_listing_type`
+|406
+
+|2
+|Take the caller's hidden graphs (the aggregates a `read` Prohibition hides).
+|`AccessRules.hidden_graphs`
+|—
+
+|3
+|Parse the query string: `id`, `fields` and `cursor` first, then filters, `absent`, `sort`,
+`limit` and `offset`.
+|`persistence/services/list_parameters.py`, `http_list_request`, which calls `list_request`
+(`listing.py`) for the rest
+|400
+
+|4
+|Turn the request into a `ListPlan`: conditions typed by each slot's range, the class's family as
+targets, the `id` IRIs, the hidden graphs.
+|`Listings.plan` (`persistence/services/listing.py`)
+|400
+
+|5a
+|NDJSON: refuse `limit`, `offset` and `cursor`; check `fields` and `sort` against the readable
+slots; read the first keyset page, then answer a `StreamingResponse` that reads the next page in a
+new session as each one is written.
+|`catalogue_routes.py`, `stream_listing`, `ndjson_lines`; `Session.catalogue.page`
+|400, 503 before the first line
+
+|5b
+|`fields` given: the same checks, the plan in summary projection, a `cursor` turned into its
+keyset position; one page, framed once.
+|`catalogue_routes.py`, `summary_listing`; `persistence/services/cursor.py`;
+`Documents.summaries`
+|400
+
+|5c
+|Otherwise one `CONSTRUCT` counts the matches and reads the page's graphs; each item is framed in
+the negotiated type.
+|`Session.page`, which calls `SparqlCatalogue.construct`; `items_of`, `total_of`
+|—
+|===
+
+`GET /{tenant_segment}/{t}/rp-lookup?text=…` checks only the token at the route
+(`catalogue_routes.py`, `lookup_page`, which takes JSON only), then `ServiceKit.lookup` checks
+`read` on the tenant as a listing's gate does. `Lookups` (`api/services/lookup.py`) builds a
+`LookupPlan` (the candidate IRIs of the text, the label and `rp_lookup` slots of each served class
+in scope, the hidden graphs), `Catalogue.lookup` answers the roots in rank order with one SELECT,
+and one summary read gives their labels.
 
 [#why]
 == Why it is built this way

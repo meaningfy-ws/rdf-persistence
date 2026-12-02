@@ -160,25 +160,25 @@ one row by the end of its stage (`make check-map`).
 
 ## 5. Stage 4: lookup, the perf guard, docs
 
-- [ ] 5.1 **[manifest]** `LookupItem` and `LookupPage` in
+- [x] 5.1 **[manifest]** `LookupItem` and `LookupPage` in
   `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml` ([D-7](design.md#d-7),
   [D-14](design.md#d-14), [D-17](design.md#d-17)); `make generate`. No test of its own.
-- [ ] 5.2 Tiers `tests/unit` (ranking and label rule) and `tests/integration` (the queries on
+- [x] 5.2 Tiers `tests/unit` (ranking and label rule) and `tests/integration` (the queries on
   Fuseki): the lookup service ([D-14](design.md#d-14), [D-17](design.md#d-17), Q-13, Q-16):
   exact IRI (full, compact, path id, case-sensitive) within the served types in scope, label and
   marked slots by contains in every language, the rank order, the label as the body shows it.
   Spec: `rp-catalogue` "Lookup finds aggregates across types by text".
-- [ ] 5.3 Tier `tests/feature`: the route `GET /{tenant_segment}/{t}/rp-lookup` with `text`
+- [x] 5.3 Tier `tests/feature`: the route `GET /{tenant_segment}/{t}/rp-lookup` with `text`
   (its length cap), `type`, `limit` (default 20); JSON only ([D-14](design.md#d-14)). Spec:
   `rp-service-api` "The router serves a lookup across types"; the contract part of "The contract
   shows…".
-- [ ] 5.4 Tier `tests/feature`: access for lookup: other tenant, Prohibition, outsider, a
+- [x] 5.4 Tier `tests/feature`: access for lookup: other tenant, Prohibition, outsider, a
   comment's IRI, an IRI outside `type=` (DEC-8, [D-14](design.md#d-14)).
-- [ ] 5.5 Tier `tests/perf`: the perf guard `tests/perf/store/test_catalogue_budgets.py`
+- [x] 5.5 Tier `tests/perf`: the perf guard `tests/perf/store/test_catalogue_budgets.py`
   ([the perf guard](design.md#perf-guard); Q-21): medians asserted, p95 recorded. `make test-perf` is outside
   `make check-all`, so the lead runs it before the stage 4 PR. Spec: `rp-catalogue` "The reads
   meet their targets".
-- [ ] 5.6 Docs ([docs](design.md#docs)), checked by `make check-docs`: `architecture/api.adoc`; the hidden-things table in
+- [x] 5.6 Docs ([docs](design.md#docs)), checked by `make check-docs`: `architecture/api.adoc`; the hidden-things table in
   `architecture/access-control.adoc`; the how-to `howto/summaries-lookup-and-streams.adoc` (note:
   a summary listing answers 406 to JSON-LD while the full-body listing serves it); its question in
   `questions.adoc`; a mu-search paragraph in `background/soa/libraries/semantic-works.adoc`
@@ -208,6 +208,14 @@ one row by the end of its stage (`make check-map`).
 - [ ] 7.8 Check `_DISCOVERY` (`persistence/services/dependence.py`) and every other grouped or
   aggregate sub-select for rdflib's one unbound row on no match; guard with `HAVING (BOUND(…))`
   and a test with no match (stage 2 review S2-5, D-39).
+- [ ] 7.9 Escape U+2028, U+2029 and U+0085 in the stream's lines (`ndjson_lines`,
+  `ensure_ascii=False`), with a test of a label holding U+2028: some NDJSON readers split lines on
+  them (full review S4-L1-1, D-49).
+- [ ] 7.10 Take the label predicates of the lookup's label read from every served class the scope
+  matches, not the scope classes only, with a test of a served subclass that declares its own label
+  slot under `type=` of its parent (S4-L4-1, D-49).
+- [ ] 7.11 Give the stream a count-free keyset query: each page now re-runs the listing's count and
+  the `before` count, quadratic in the listing's size (S4-L5-1, D-42, D-49); with EPIC B.
 - [ ] 7.6 On delivery of 2.8, close #493 naming this change; the developer posts it. (Q-24 to
   Q-26 decided by the developer on 2026-12-01, as recommended: 2.8 stands as written.)
 
@@ -215,8 +223,8 @@ one row by the end of its stage (`make check-map`).
 
 - [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
   [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 ·
-  [x] 3.5 · [x] 3.6 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [ ] 5.1 ·
-  [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
+  [x] 3.5 · [x] 3.6 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [x] 5.1 ·
+  [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5 · [x] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
   [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [ ] 7.6
 
 ## Verification

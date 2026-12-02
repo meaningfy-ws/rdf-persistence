@@ -15,6 +15,7 @@ relies on (xref:requirements/capabilities.adoc[Capabilities]).
 
 |xref:howto/reverse-references.adoc[Find who points at a resource] |rp-reverse-references
 |xref:howto/reference-collections.adoc[Group resources you do not own] |rp-reference-collections
+|xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up by text and stream a listing] |rp-catalogue, rp-service-api
 |xref:howto/migrate.adoc[Change a schema that has stored data] |rp-schema-migrations
 |xref:howto/application-data.adoc[Keep data that belongs to no tenant] |rp-tenancy, rp-access
 |xref:howto/uml-to-linkml.adoc[Generate the model from UML] |rp-uml-import, rp-generation

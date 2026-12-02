@@ -2334,6 +2334,171 @@
         ]
       }
     },
+    "/libraries/{t}/rp-lookup": {
+      "get": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "Look up aggregates across types by text",
+        "operationId": "rp_lookup_libraries__t__rp_lookup_get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "The text to find: an aggregate's IRI exactly, or part of its label or of a slot marked for lookup, in any case.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "name": "text",
+            "in": "query"
+          },
+          {
+            "description": "Look only in the aggregates of this `rp_path`. May be repeated.",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "description": "The most items answered.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200.0,
+              "minimum": 1.0,
+              "default": 20
+            },
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/libraries/{t}/books": {
       "get": {
         "tags": [
@@ -2632,7 +2797,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4440,7 +4605,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6141,7 +6306,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7783,7 +7948,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9390,7 +9555,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10757,7 +10922,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12146,7 +12311,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13555,7 +13720,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14935,7 +15100,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -16352,7 +16517,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -17758,7 +17923,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -19243,7 +19408,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -20030,7 +20195,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -21420,7 +21585,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -22810,7 +22975,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -25856,6 +26021,64 @@
         "title": "Loan (write)",
         "description": "A loan of an item; an aggregate root that points at the item, of whichever kind, by IRI."
       },
+      "LookupItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the aggregate in its path."
+          },
+          "iri": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI of the aggregate written."
+          },
+          "label": {
+            "$ref": "#/components/schemas/Any",
+            "description": "The aggregate's label as the label rule shows it: a value, or a list of values, a language string's values as value and language objects; absent when there is none."
+          },
+          "rp_path": {
+            "type": "string",
+            "description": "The path the service serves the aggregate's class at."
+          },
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "description": "The name of the most specific served class of the aggregate."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ],
+        "title": "LookupItem",
+        "description": "One aggregate a lookup found: its IRI, the class name and path it is served at, its id in the path, and its label as the label rule shows it (none when it has no label value)."
+      },
+      "LookupPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LookupItem"
+            },
+            "type": "array",
+            "description": "The objects of the page; framed aggregates, aggregate summaries, or tenant summaries."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "LookupPage",
+        "description": "The aggregates a lookup found, best match first; it counts nothing."
+      },
       "Magazine": {
         "properties": {
           "description": {
@@ -28043,7 +28266,7 @@
         "in": "query"
       },
       "cursor": {
-        "description": "The page after the one that gave this `next_cursor`, of the same listing: the same filters, sort and `fields`. Opaque. Only a summary listing (`fields` given) takes it; it cannot go with `offset`.",
+        "description": "The page after the one that gave this `next_cursor`, of the same listing: the same filters, sort and `fields`. Opaque. Only a summary listing (`fields` given) takes it; it cannot go with `offset`, and the NDJSON answer refuses it.",
         "required": false,
         "schema": {
           "type": "string"

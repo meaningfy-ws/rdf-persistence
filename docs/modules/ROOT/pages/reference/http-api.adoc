@@ -63,6 +63,7 @@ an `rp_path` has these routes.
 | |`POST` |declare a prefix; 201 with the entry; 422 `invalid-prefix-declaration` or 409 `prefix-taken`, each with the `field` at fault |`modify` on the tenant
 |`{prefix}/{tenant_segment}/{t}/rp-prefixes/{prefix_id}` |`PUT` |replace a declaration, with `If-Match` |`modify` on the tenant
 | |`DELETE` |remove it, with `If-Match`; 204 |`modify` on the tenant
+|`{prefix}/{tenant_segment}/{t}/rp-lookup` |`GET` |the aggregates of any served type whose IRI, label or `rp_lookup` slot matches `text`, best first, as a `LookupPage`, JSON only (xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text]) |`read` on the tenant
 |`{prefix}/{tenant_segment}/{t}/rp-events` |`GET` |the tenant's changes as server-sent events (<<events>>) |`read` on the tenant
 |`{prefix}/context.jsonld` |`GET` |the generated JSON-LD context |nothing
 |`/openapi.json` |`GET` |the OpenAPI document, completed from the schema (FastAPI's path, not under `{prefix}`) |nothing
@@ -121,8 +122,9 @@ application's CORS settings expose them; the toolkit sets none.
 A route that answers one aggregate (read, create, replace, and the tenant's root) serves seven
 media types, chosen by `Accept`: `application/json` (the default), `application/ld+json`,
 `text/turtle`, `application/n-triples`, `application/n-quads`, `application/trig` and
-`application/rdf+xml`; on a tie, in that order. A listing is JSON or JSON-LD only. Any other type
-answers 406. The record is xref:adr/adr-005-representations.adoc[ADR-005]; the details are in
+`application/rdf+xml`; on a tie, in that order. A listing is JSON or JSON-LD; an aggregate listing
+also answers `application/x-ndjson`, every match one summary to a line, and a summary listing
+(`fields`) is JSON or NDJSON only. Any other type answers 406. The record is xref:adr/adr-005-representations.adoc[ADR-005]; the details are in
 xref:architecture/api.adoc#representations[Representations].
 
 [#bodies]
@@ -231,7 +233,16 @@ one of the schema's prefixes, as `review:draft`; any other value is matched as w
 every filter must hold, so `absent=s&s=x` matches nothing. An empty value, or a name that is not a
 filterable slot, answers 400. A slot with a default (`ifabsent`) is never absent, because the
 default is stored.
+|`id=<iri>` |Only the aggregates at these IRIs, absolute or compact; may be repeated, up to 50
+distinct. An IRI the caller may not read, or that names nothing, is not listed.
+|`fields=<slot>,…` |Each item as a summary of these slots; empty (`fields=`) is the class's
+default summary. JSON or NDJSON only.
+|`cursor` |The `next_cursor` of the page before, on a summary listing with the same filters,
+`sort` and `fields`; not with `offset`.
 |===
+
+Summaries, the cursor and the NDJSON stream, which refuses `limit`, `offset` and `cursor`, are in
+xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up by text and stream a listing].
 
 Filters, `absent` and `sort` take the slots of the listed class and of its subclasses (its family):
 `GET …/magazines?theme=snow` filters on the `theme` that only a `SpecialIssue` has. On an aggregate
@@ -243,7 +254,8 @@ subclasses have, which two of them declare differently (another `slot_uri`, rang
 filter through references takes the family's slots on its first step only.
 
 The names `limit`, `offset`, `sort` and `absent` are reserved: a slot with one of these names
-cannot be filtered or sorted on, and has no parameter in the OpenAPI document. `?s=` (an empty
+cannot be filtered or sorted on, and has no parameter in the OpenAPI document. Over HTTP, a slot
+named `fields` or `cursor` cannot be filtered on either: the name is read as the parameter. `?s=` (an empty
 value) is an equality filter on the empty string, never absence; use `absent=s`.
 
 The items are the aggregates as the representation frames them. A listing of a class holds the

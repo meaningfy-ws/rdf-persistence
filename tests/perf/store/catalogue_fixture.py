@@ -38,7 +38,8 @@ BOOK, PAMPHLET, MAGAZINE, AUTHOR = (
     URIRef(LIB + "Author"),
 )
 # (rp_path, class, how many): 1,226 in all, as the demo this stands for.
-CLASSES = (
+type Classes = tuple[tuple[str, URIRef, int], ...]
+CLASSES: Classes = (
     ("books", BOOK, 800),
     ("pamphlets", PAMPHLET, 200),
     ("magazines", MAGAZINE, 100),
@@ -65,16 +66,18 @@ class Entry:
         return graph_iri(str(self.root))
 
 
-def _roots() -> list[tuple[URIRef, URIRef, int]]:
+def _roots(classes: Classes, tenant: str) -> list[tuple[URIRef, URIRef, int]]:
     roots: list[tuple[URIRef, URIRef, int]] = []
-    for path, cls, count in CLASSES:
+    for path, cls, count in classes:
         for _ in range(count):
             n = len(roots)
-            roots.append((URIRef(f"{TENANT}/{path}/{UUID(int=n + 1)}"), cls, n))
+            roots.append((URIRef(f"{tenant}/{path}/{UUID(int=n + 1)}"), cls, n))
     return roots
 
 
-def _body(root: URIRef, cls: URIRef, n: int, roots: list[tuple[URIRef, URIRef, int]]) -> Graph:
+def _body(
+    root: URIRef, cls: URIRef, n: int, roots: list[tuple[URIRef, URIRef, int]], authors: int
+) -> Graph:
     graph = Graph()
     graph.add((root, RDF.type, cls))
     for tag, word in (("en", "Dune Chronicle"), ("de", "Dünen Chronik")):
@@ -83,8 +86,8 @@ def _body(root: URIRef, cls: URIRef, n: int, roots: list[tuple[URIRef, URIRef, i
     graph.add((root, CODE, Literal(f"CODE-{n:05d}")))
     for k, slot in enumerate(STRING_SLOTS):
         graph.add((root, slot, Literal(f"value {k} of the entry {n}, a short string")))
-    graph.add((root, WRITTEN_BY, roots[-1 - n % CLASSES[-1][2]][0]))
-    graph.add((root, SEQUEL_OF, roots[(n + 1) % TOTAL][0]))
+    graph.add((root, WRITTEN_BY, roots[-1 - n % authors][0]))
+    graph.add((root, SEQUEL_OF, roots[(n + 1) % len(roots)][0]))
     for part in (1, 2):
         node = URIRef(f"{root}/part/{part}")
         graph.add((root, CHAPTER, node))
@@ -94,16 +97,17 @@ def _body(root: URIRef, cls: URIRef, n: int, roots: list[tuple[URIRef, URIRef, i
     return graph
 
 
-def entries() -> list[Entry]:
-    """The catalogue's 1,226 aggregates, in IRI order within each class."""
-    roots = _roots()
-    return [Entry(root, cls, n, _body(root, cls, n, roots)) for root, cls, n in roots]
+def entries(classes: Classes = CLASSES, tenant: str = TENANT) -> list[Entry]:
+    """The aggregates of ``classes`` (1,226 by default) under ``tenant``, in IRI order within each class."""
+    roots = _roots(classes, tenant)
+    authors = classes[-1][2]
+    return [Entry(root, cls, n, _body(root, cls, n, roots, authors)) for root, cls, n in roots]
 
 
-def dataset(catalogue: list[Entry]) -> Dataset:
-    """The registry graph and one graph per aggregate, as one dataset."""
+def dataset(catalogue: list[Entry], tenant: str = TENANT) -> Dataset:
+    """The registry graph of ``tenant`` and one graph per aggregate, as one dataset."""
     data = Dataset()
-    registry = data.graph(REGISTRY)
+    registry = data.graph(URIRef(f"{tenant}/registry"))
     for entry in catalogue:
         registry.add((entry.name, v.REGISTRY_GRAPH, entry.name))
         registry.add((entry.name, v.REGISTRY_KIND, v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]))

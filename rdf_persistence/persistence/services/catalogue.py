@@ -16,6 +16,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     KeysetPosition,
     ListPlan,
     ListProjection,
+    LookupPlan,
 )
 
 
@@ -59,6 +60,15 @@ class Catalogue(Protocol):
 
     async def page(self, plan: ListPlan) -> CataloguePage:
         """The page ``plan`` asks for, in its projection.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+            StoreUnavailable: The store does not answer.
+        """
+        ...
+
+    async def lookup(self, plan: LookupPlan) -> list[URIRef]:
+        """The roots ``plan``'s text finds, best match first, at most ``plan.limit`` (D-14, D-17).
 
         Raises:
             DatabaseGone: The tenant database does not exist.

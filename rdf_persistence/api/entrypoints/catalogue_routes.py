@@ -8,9 +8,10 @@ for ``application/x-ndjson`` (every match, one summary per line).
 import json
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
-from typing import Any
+from http import HTTPMethod
+from typing import TYPE_CHECKING, Any
 
-from fastapi import Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import StreamingResponse
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -21,6 +22,7 @@ from rdf_persistence.access.services.generated.rp_access_services import (
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import VARY, accepted_among
 from rdf_persistence.api.entrypoints.responses import page_response
+from rdf_persistence.api.services.lookup import DEFAULT_LIMIT
 from rdf_persistence.api.services.summaries import checked_fields, checked_sort
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.media import ACCEPT, JSON, JSON_LD, NDJSON
@@ -38,7 +40,14 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.list_parameters import CURSOR
 from rdf_persistence.persistence.services.listing import LIMIT, OFFSET, PAGE
 
+if TYPE_CHECKING:
+    from rdf_persistence.api.entrypoints.openapi import RouteDocs
+
 log = logging.getLogger(__name__)
+
+# The lookup route under a tenant, beside the other ``rp-`` routes, and its query parameters (D-14, D-15).
+LOOKUP_ROUTE = "rp-lookup"
+LOOKUP_TEXT, LOOKUP_TYPE, LOOKUP_LIMIT = "text", "type", "limit"
 
 # A page of a stream: its summaries and the position the next page starts after, ``None`` on the last.
 Batch = tuple[list[dict[str, Any]], KeysetPosition | None]
@@ -192,4 +201,62 @@ async def stream_listing(  # noqa: PLR0913 - the request, the kit, the class, th
         ndjson_lines(await batch(None), batch, request.is_disconnected),
         media_type=NDJSON,
         headers={VARY: ACCEPT},
+    )
+
+
+def _lookup_asked(request: Request) -> tuple[str, list[str] | None, int]:
+    """The ``text``, the ``type`` values (``None`` when none) and the ``limit`` of a lookup request.
+
+    Raises:
+        BadQuery: ``text`` is missing or given more than once, or ``limit`` is not a whole number or
+            is given more than once. The ranges of ``text`` and ``limit`` are the kit's to check.
+    """
+    query = request.query_params
+    texts, limits = query.getlist(LOOKUP_TEXT), query.getlist(LOOKUP_LIMIT)
+    if len(texts) != 1:
+        raise BadQuery(f"{LOOKUP_TEXT} is required, once")
+    if len(limits) > 1:
+        raise BadQuery(f"{LOOKUP_LIMIT} is given once")
+    try:
+        limit = int(limits[0]) if limits else DEFAULT_LIMIT
+    except ValueError:
+        raise BadQuery(f"{LOOKUP_LIMIT} is a whole number, not {limits[0]!r}") from None
+    return texts[0], query.getlist(LOOKUP_TYPE) or None, limit
+
+
+def add_lookup_route(router: APIRouter, kit: ServiceKit, docs: "RouteDocs") -> None:
+    """``GET /{tenant_segment}/{t}/rp-lookup``, documented as ``docs`` says (D-14, D-15)."""
+    as_caller = Depends(kit.gate.caller)
+
+    async def lookup(t: str, request: Request, caller: VerifiedCaller = as_caller) -> Response:
+        return await lookup_page(request, kit, caller, t)
+
+    docs.add_to(
+        router,
+        f"/{kit.settings.tenant_segment}/{{t}}/{LOOKUP_ROUTE}",
+        HTTPMethod.GET,
+        lookup,
+        name=LOOKUP_ROUTE,
+    )
+
+
+async def lookup_page(
+    request: Request, kit: ServiceKit, caller: VerifiedCaller, tenant: str
+) -> Response:
+    """The lookup of ``tenant`` (its id in the path) across types, as JSON only (D-14, D-8).
+
+    Access is the kit's: ``ServiceKit.lookup`` checks ``read`` on the tenant as a listing's gate
+    does, so the refusals are those of a listing and nothing is checked twice.
+
+    Raises:
+        NotAcceptable: ``Accept`` does not allow JSON.
+        BadQuery: As ``_lookup_asked`` and ``ServiceKit.lookup`` say.
+        NotFound: The tenant is not visible to the caller.
+        Forbidden: The caller may see the tenant but not read it.
+    """
+    accepted_among(request.headers.get(ACCEPT), (JSON,), f"a lookup is served as {JSON}")
+    text, types, limit = _lookup_asked(request)
+    page = await kit.lookup(tenant, caller, text, types, limit)
+    return Response(
+        page.model_dump_json(exclude_none=True), media_type=JSON, headers={VARY: ACCEPT}
     )

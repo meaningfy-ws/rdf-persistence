@@ -29,11 +29,17 @@ from rdf_persistence.access.services.generated.rp_access_services import (
 from rdf_persistence.access.services.identity import Identity, NoIdentity
 from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.auth import Gate
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised, Problem
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    Authorised,
+    LookupItem,
+    LookupPage,
+    Problem,
+)
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.services import file_removal
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.api.services.lookup import DEFAULT_LIMIT, Lookups
 from rdf_persistence.collaboration.domain.generated import (
     rp_collections,
     rp_discussion,
@@ -733,6 +739,37 @@ class ServiceKit:
             readable=readable,
             may_read=may_read,
         )
+
+    @property
+    def lookups(self) -> Lookups:
+        """The lookup service over the kit's current rules (a test may swap them)."""
+        return Lookups(self.view, self.documents, self.aggregates, self.rules)
+
+    async def lookup(
+        self,
+        tenant: str,
+        caller: VerifiedCaller,
+        text: str,
+        types: Sequence[str] | None = None,
+        limit: int = DEFAULT_LIMIT,
+    ) -> LookupPage:
+        """The aggregates of the tenant ``text`` finds across types, best match first, at most ``limit`` (D-14, D-17).
+
+        ``tenant`` is the tenant's id in a path and ``caller`` the verified caller. ``types`` are the
+        paths to look in (each with its family; none: every served path). The text matches an
+        aggregate's IRI exactly, its labels and the slots marked for lookup by contained text, ignoring
+        case; aggregates a ``read`` Prohibition hides from the caller are left out, and nothing is counted.
+
+        Raises:
+            NotFound: The tenant is not a tenant, or not visible to the caller.
+            Forbidden: The caller may see the tenant but not read it.
+            BadQuery: The text is empty or over 200 characters, ``limit`` is not between 1 and 200,
+                or a type is no path the service serves.
+        """
+        access = await self.gate.tenant_access(caller, tenant, Action.READ)
+        async with self.session(access.tenant, caller.principal) as session:
+            items = await self.lookups.find(session.catalogue, caller, access, text, types, limit)
+        return LookupPage(items=[LookupItem.model_validate(item) for item in items])
 
     async def aggregates_with[M: BaseModel](
         self, checked: Authorised, cls: type[M], **equals: object

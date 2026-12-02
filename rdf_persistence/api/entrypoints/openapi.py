@@ -45,6 +45,9 @@ from rdf_persistence.access.services.generated.rp_access_services import GrantSe
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
+    LISTING_ANSWER,
+    lookup_media,
+    lookup_parameters,
     parameter_ref,
     shared_parameters,
     stream_media,
@@ -55,6 +58,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
     InUseProblem,
     LabelUpdate,
+    LookupItem,
+    LookupPage,
     MemberPage,
     PrefixDeclarationBody,
     PrefixProblem,
@@ -138,6 +143,8 @@ TOOLKIT_BODIES = tuple(
         TenantCreate,
         TenantSummary,
         LabelUpdate,
+        LookupItem,
+        LookupPage,
         GrantSet,
         ListRequest,
         WriteBatch,
@@ -485,6 +492,17 @@ class TenantOpenApi:
             parameters=[resume],
         )
 
+    def lookup(self) -> RouteDocs:
+        """The aggregates of any served type that a text finds, as JSON only (catalogue-port D-14)."""
+        found = _success(lookup_media())
+        return route_options(
+            "Look up aggregates across types by text",
+            self.TAG,
+            (HTTPStatus.OK, found),
+            (*_AUTHENTICATED, *_IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
+            parameters=lookup_parameters(),
+        )
+
     def transactions(self) -> RouteDocs:
         """Several aggregates written in one transaction, all or none (PD-14)."""
         written = _success(_media(_ref(WriteBatchResult.__name__), JSON))
@@ -624,7 +642,7 @@ class AggregateOpenApi:
         body_page = _page_of(self._schema)
         summary_page = _ref(summary_page_name(self._cls))
         pages = _document_media(Schema(anyOf=[body_page, summary_page]), rdf=False)
-        page = _success({**pages, **stream_media(self._cls)})
+        page = _success({**pages, **stream_media(self._cls)}, description=LISTING_ANSWER)
         return route_options(
             f"List the {self._tag}",
             self._tag,
