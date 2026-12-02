@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-02
+
 ### ⚠ BREAKING
 - **The create and replace bodies of the generic API are write forms** (`generic-api-client-types`,
   DEC-3, DEC-13). In the OpenAPI document, the body of a create or a replace names `<Class>Write`
@@ -99,6 +101,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FakeAggregateReader.find` matched the exact class only, while the real reader matches the class and
   its descendants; a consumer test that relied on the exact match now sees the derived models too.
   The user manual no longer says that a derived class is found by its own class only.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.25.0).
 
 ## [0.24.0] - 2026-12-01
 
@@ -1435,7 +1439,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.21.0...v0.22.0
