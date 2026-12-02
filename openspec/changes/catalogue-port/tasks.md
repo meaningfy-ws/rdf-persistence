@@ -119,7 +119,7 @@ one row by the end of its stage (`make check-map`).
   lead tells the developer. The marks refused at generation (`id` or `published` marked
   `rp_lookup`, `chapters` marked either) and "a slot named cursor" use throwaway schemas inside
   their tests, not this fixture.
-- [ ] 3.3 Tiers `tests/unit` and `tests/integration`: summary items, the SELECT of summary slots
+- [x] 3.3 Tiers `tests/unit` and `tests/integration`: summary items, the SELECT of summary slots
   and one framing per page with the body's own context ([D-6](design.md#d-6),
   [D-7](design.md#d-7)); summary equals full body for a language-tagged slot, a compact IRI and a
   multivalued slot. Spec: `rp-catalogue` "A summary carries…", "A summary value equals…".
@@ -211,7 +211,7 @@ one row by the end of its stage (`make check-map`).
 ## Roadmap
 
 - [x] 0.1 · [x] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
-  [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
+  [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [ ] 3.4 ·
   [ ] 3.5 · [ ] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 ·
   [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
   [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [ ] 7.6

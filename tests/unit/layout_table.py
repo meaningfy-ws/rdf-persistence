@@ -154,7 +154,16 @@ LAYOUT: tuple[Move, ...] = (
         "collaboration",
     ),
     *_rows("messaging", "services", "messagebus"),
-    *_rows("api", "services", "aggregates", "documents", "file_removal", "components", "shacl"),
+    *_rows(
+        "api",
+        "services",
+        "aggregates",
+        "documents",
+        "file_removal",
+        "components",
+        "shacl",
+        "summaries",
+    ),
     *_rows(
         "api",
         "entrypoints",

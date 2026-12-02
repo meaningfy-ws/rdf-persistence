@@ -642,6 +642,13 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   3.1). Marking an `owned` slot with `rp_summary` through `slot_usage` drops `owned`. This change
   marks only plain slots through `slot_usage` and the generation page says to mark an owned slot on
   the slot itself; the defect is filed as #715 (the developer, 2026-12-02).
+- **D-38 How task 3.3 met D-6 and D-18.** The summary frame is derived from the class's generated
+  frame on its first use and cached per class, not at start-up (same frame, no start-up cost for a
+  class never summarised). A page of 100 frames in 17 ms median, so D-6's fallback is not used.
+  `label` follows the readable-slots seam like any summary slot: a label slot the caller may not
+  read gives no `label` (D-18, RISK-10). A summary sort compares IRIs and language strings by
+  their text and other values natively, decided per value in SPARQL, since the plan carries no
+  slot kind (D-10).
 
 ## Open Questions
 

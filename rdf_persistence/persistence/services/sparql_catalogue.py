@@ -7,7 +7,7 @@ them. The body projection is today's listing ``CONSTRUCT`` (``listing_query``) d
 
 from collections.abc import AsyncIterator, Iterable
 
-from rdflib import Graph, Literal, URIRef
+from rdflib import RDF, Graph, Literal, URIRef
 from rdflib.query import ResultRow
 
 from rdf_persistence.core.domain.generated.rp_core import RegistryKind
@@ -42,6 +42,20 @@ from rdf_persistence.schema.services import vocabulary as v
 
 # The page of roots with the size of the whole listing: the count is the one row with no root.
 _COUNTED_ROOTS = "SELECT ?total ?root ?key WHERE { { %s } UNION { %s } } ORDER BY $order"
+# The summary of a page: its roots' types and summary predicates, and the size of the whole listing (one row, no root).
+_SUMMARY = (
+    "SELECT DISTINCT ?total ?root ?key ?type ?p ?o WHERE { { %s } UNION { { %s } "
+    "GRAPH ?graph { { ?root a ?type } UNION { ?root ?p ?o VALUES ?p { $summary } } } } } ORDER BY $order"
+)
+# A page by a slot: an IRI or a language string sorts by its text, as SPARQL's `<` is no order on them (D-10).
+_SUMMARY_BY_SLOT = (
+    "SELECT ?root ?graph "
+    '(MIN(IF(isIRI(?value), STR(?value), IF(LANG(?value) != "", STR(?value), ?value))) AS ?key) '
+    "WHERE { "
+    + MATCHING
+    + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } } }"
+    + " GROUP BY ?root ?graph ORDER BY $order LIMIT $limit OFFSET $offset"
+)
 # The next roots after one, by IRI, with no count: one more than a page, to know whether more follow.
 _WALK = (
     "SELECT DISTINCT ?root ?graph ?root_key WHERE { "
@@ -73,11 +87,7 @@ class SparqlCatalogue:
         return result.graph or Graph()
 
     async def page(self, plan: ListPlan) -> CataloguePage:
-        """As ``Catalogue.page``.
-
-        Raises:
-            NotImplementedError: The projection is ``summary`` (a later stage).
-        """
+        """As ``Catalogue.page``; a ``summary`` item holds the root's types and the plan's ``summary_predicates``."""
         projection = plan.projection or ListProjection.BODY
         if projection == ListProjection.BODY:
             answer = await self.construct(plan)
@@ -87,7 +97,7 @@ class SparqlCatalogue:
         if projection == ListProjection.GRAPH:
             roots = await self._rows(self._roots_query(plan, plan.limit, plan.offset))
             return CataloguePage(await self._graphs(_unique(roots), plan), plan.offset)
-        raise NotImplementedError("ponytail: the summary projection arrives in stage 2")
+        return await self._summaries(plan)
 
     async def walk(self, plan: ListPlan) -> AsyncIterator[CataloguePage]:
         """As ``Catalogue.walk``.
@@ -153,6 +163,28 @@ class SparqlCatalogue:
         total = next(int(str(r.total)) for r in rows if r.total is not None)
         roots = _unique(rows)
         return CataloguePage([(root, Graph()) for root in roots], plan.offset, total)
+
+    async def _summaries(self, plan: ListPlan) -> CataloguePage:
+        """The page of roots, the whole listing's size, and for each root its types and the plan's summary predicates (D-6).
+
+        The store's order is kept as the roots first appear (D-12); an item's graph holds the
+        statements of the summary alone.
+        """
+        page = _SUMMARY_BY_SLOT if plan.sort_by is not None else PAGE_BY_IRI
+        text = fill(
+            _SUMMARY % (COUNT, page),
+            **self._terms(plan),
+            targets=plan_targets(plan),
+            summary=join(term(URIRef(p)) for p in plan.summary_predicates or []),
+        )
+        rows = await self._rows(text)
+        total = next(int(str(r.total)) for r in rows if r.total is not None)
+        graphs: dict[URIRef, Graph] = {}
+        for row in (r for r in rows if r.root is not None):  # the count's row has no root
+            root = URIRef(row.root)
+            graph = graphs.setdefault(root, Graph())
+            graph.add((root, row.p, row.o) if row.p is not None else (root, RDF.type, row.type))
+        return CataloguePage(list(graphs.items()), plan.offset, total)
 
     async def _rows(self, text: str) -> list[ResultRow]:
         result = await self._store.query(self._database, text)
