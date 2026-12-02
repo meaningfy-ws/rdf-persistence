@@ -248,6 +248,16 @@ export interface KeysetPosition {
   after_root: string;
 }
 
+/** The opaque position of a summary listing, as a page gives it to resume after: the cursor's version, the fingerprint of the listing that gave it and the position after its last item. */
+export interface ListCursor {
+  /** The version of the cursor's layout; the only one is 1. */
+  version: number;
+  /** The first 16 hex digits of the SHA-256 of the canonical listing the cursor belongs to. */
+  fingerprint: string;
+  /** The position after the last item of the page that gave the cursor. */
+  position: KeysetPosition;
+}
+
 /** The IRI, the types and the version token of one stored aggregate, without its content. */
 export interface AggregateHead {
   /** The IRI of the stored aggregate. */

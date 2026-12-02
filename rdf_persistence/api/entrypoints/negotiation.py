@@ -115,6 +115,15 @@ def accepted_listing_type(accept: str | None) -> str:
     return _negotiate(accept, (JSON, JSON_LD), f"a listing is served as {JSON} or {JSON_LD}")
 
 
+def accepted_among(accept: str | None, offered: tuple[str, ...], refusal: str) -> str:
+    """The media type of ``offered`` an ``Accept`` header ranks highest, the first on a tie.
+
+    Raises:
+        NotAcceptable: None of ``offered`` is acceptable to the client; ``refusal`` is the message.
+    """
+    return _negotiate(accept, offered, refusal)
+
+
 def request_media_type(content_type: str | None, allowed: tuple[str, ...]) -> str:
     """The media type of a request body, parameters dropped, if the route takes it.
 

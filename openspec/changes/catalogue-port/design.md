@@ -680,6 +680,14 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   cursor's key is written as N-Triples (rdflib's `n3()` may write a triple-quoted literal). The
   cursor's OpenAPI part (the `cursor` component, `next_cursor` on the summary page) comes with
   task 4.6.
+- **D-42 The tenant listing negotiates `Accept`** (stage 3, task 4.6). The PLAN said the tenant
+  listing "still" refuses NDJSON; it ignored `Accept` and always answered JSON. It now calls
+  `accepted_listing_type` before answering, so an `Accept` that admits neither JSON nor JSON-LD
+  (NDJSON, or Turtle alone) is `406`, as HTTP says; what it answers is unchanged (JSON). The
+  OpenAPI document gains the `406` on `GET /{tenant_segment}`. A client that sent such an `Accept`
+  and read the JSON anyway now gets `406`; the release notes say so. The lead's decision (R-0007);
+  the developer may overrule it. Each stream page runs the summary page's count, unused; a
+  count-free summary walk is a later optimisation (the perf guard of stage 4 measures the stream).
 
 ## Open Questions
 

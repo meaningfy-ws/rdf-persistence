@@ -31,6 +31,7 @@ from rdf_persistence.access.services.generated.rp_access_services import (
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.catalogue_routes import (
     accepted_aggregate_listing_type,
+    stream_listing,
     summary_listing,
 )
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -81,7 +82,14 @@ from rdf_persistence.core.domain.exceptions import (
     PayloadTooLarge,
 )
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.core.domain.media import ACCEPT, CONTENT_LENGTH, CONTENT_TYPE, JSON, JSON_LD
+from rdf_persistence.core.domain.media import (
+    ACCEPT,
+    CONTENT_LENGTH,
+    CONTENT_TYPE,
+    JSON,
+    JSON_LD,
+    NDJSON,
+)
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
@@ -337,6 +345,8 @@ class DocumentApi:
         plan = self._kit.listings.plan(
             self._cls, asked, hidden, expand_iri=self._kit.documents.expand_iri
         )
+        if media_type == NDJSON:
+            return await stream_listing(request, self._kit, self._cls, caller, access, asked, plan)
         if asked.fields is not None:
             return await summary_listing(self._kit, self._cls, caller, access, asked, plan)
         async with self._kit.session(access.tenant, caller.principal) as session:
@@ -790,9 +800,11 @@ class TenantApi:
         """One page of the tenants the caller may read, ordered by IRI.
 
         Raises:
+            NotAcceptable: ``Accept`` is neither JSON nor JSON-LD (NDJSON is an aggregate listing's, D-13).
             BadQuery: The query has a filter or a sort key (tenants are paged only), or a bad
                 ``limit`` or ``offset``.
         """
+        accepted_listing_type(request.headers.get(ACCEPT))
         paging = page_request(
             request.query_params.multi_items(),
             "tenants are listed by IRI; only limit and offset are taken",
