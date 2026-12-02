@@ -2672,6 +2672,8 @@
         "payload",
         "rp_unique_scope",
         "rp_loaded_graph",
+        "rp_summary",
+        "rp_lookup",
         "media_type"
       ],
       "title": "RpAnnotation",
@@ -3439,6 +3441,139 @@
         "skipped_blobs"
       ],
       "title": "TenantSweepReport",
+      "type": "object"
+    },
+    "Term": {
+      "additionalProperties": false,
+      "description": "A term of a vocabulary the library keeps; its label and definition are language strings.",
+      "properties": {
+        "definition": {
+          "additionalProperties": false,
+          "description": "What a term means, in each language it is given.",
+          "properties": {
+            "@language": {
+              "type": "string"
+            },
+            "@value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@value",
+            "@language"
+          ],
+          "type": "object"
+        },
+        "description": {
+          "description": "A free-text description of the object.",
+          "type": "string"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "label": {
+          "description": "The preferred label of the object.",
+          "type": "string"
+        },
+        "term_labels": {
+          "description": "The names of a term, each in a language; the label slot a summary shows first (D-36).",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "@language": {
+                "type": "string"
+              },
+              "@value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "@value",
+              "@language"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "Term",
+      "type": "object"
+    },
+    "TermWrite": {
+      "additionalProperties": false,
+      "description": "A term of a vocabulary the library keeps; its label and definition are language strings.",
+      "properties": {
+        "definition": {
+          "additionalProperties": false,
+          "description": "What a term means, in each language it is given.",
+          "properties": {
+            "@language": {
+              "type": "string"
+            },
+            "@value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@value",
+            "@language"
+          ],
+          "type": "object"
+        },
+        "description": {
+          "description": "A free-text description of the object.",
+          "type": "string"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "label": {
+          "description": "The preferred label of the object.",
+          "type": "string"
+        },
+        "term_labels": {
+          "description": "The names of a term, each in a language; the label slot a summary shows first (D-36).",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "@language": {
+                "type": "string"
+              },
+              "@value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "@value",
+              "@language"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "Term (write)",
       "type": "object"
     },
     "Tracked": {

@@ -103,7 +103,8 @@ from .books import (
     Shelf,
     SpecialIssue,
     SpecialShelf,
-    StudyShelf
+    StudyShelf,
+    Term
 )
 from .books_activities import (
     ApproveBook,

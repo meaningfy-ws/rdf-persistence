@@ -8,6 +8,8 @@ prefixes:
   schema: http://schema.org/
   dcterms: http://purl.org/dc/terms/
   bibo: http://purl.org/ontology/bibo/
+  skos: http://www.w3.org/2004/02/skos/core#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
   rp: https://meaningfy.ws/ns/rdf-persistence#
   review: https://example.org/ns/library/workflows/review/
 default_prefix: lib
@@ -105,6 +107,10 @@ classes:
     class_uri: lib:Magazine
     is_a: LendingItem
     mixins: [Described, Tracked]
+    slot_usage:
+      description:
+        annotations:
+          rp_summary: true
     annotations:
       rp_path: magazines
       database: tenant
@@ -122,6 +128,10 @@ classes:
     class_uri: lib:Pamphlet
     is_a: LendingItem
     mixins: [Described, Tracked]
+    slot_usage:
+      description:
+        annotations:
+          rp_lookup: true
     annotations:
       rp_path: pamphlets
       database: tenant
@@ -134,8 +144,26 @@ classes:
     slot_usage:
       lends:
         required: true
+        annotations:
+          rp_summary: true
+      description:
+        annotations:
+          rp_summary: true
     annotations:
       rp_path: loans
+      database: tenant
+  Term:
+    title: Term
+    description: A term of a vocabulary the library keeps; its label and definition are language strings.
+    class_uri: lib:Term
+    mixins: [AggregateRoot, Described, Tracked]
+    slots: [term_labels, definition]
+    slot_usage:
+      definition:
+        annotations:
+          rp_lookup: true
+    annotations:
+      rp_path: terms
       database: tenant
   Chapter:
     title: Chapter
@@ -245,6 +273,17 @@ slots:
     description: The text of a note.
     slot_uri: schema:text
     range: string
+  term_labels:
+    title: Term labels
+    description: The names of a term, each in a language; the label slot a summary shows first (D-36).
+    slot_uri: rdfs:label
+    range: lang_string
+    multivalued: true
+  definition:
+    title: Definition
+    description: What a term means, in each language it is given.
+    slot_uri: skos:definition
+    range: lang_string
   theme:
     title: Theme
     description: The theme of a special issue.

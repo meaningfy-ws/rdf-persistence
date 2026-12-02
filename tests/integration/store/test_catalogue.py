@@ -15,6 +15,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 )
 from rdf_persistence.persistence.services.session import Session
 from tests.integration.store.sessions import BOOK, book, session_for, title
+from tests.toy import TITLE, WRITTEN_BY, author_iri
 
 
 @pytest.fixture
@@ -36,11 +37,11 @@ async def session(store: FusekiStore) -> AsyncIterator[Session]:
     await store.drop_dataset(database)
 
 
-def plan_of(projection: ListProjection, **update: object) -> ListPlan:
+def plan_of(projection: ListProjection, limit: int = 2, **update: object) -> ListPlan:
     return ListPlan(
         target=str(BOOK),
         targets=[str(BOOK)],
-        limit=2,
+        limit=limit,
         offset=0,
         projection=projection,
         **update,
@@ -78,6 +79,45 @@ async def test_the_graph_projection_gives_each_root_its_whole_graph(session):  #
     for root, graph in page.items:
         assert shared in graph, f"{root} keeps the subject another root of the page states too"
         assert (URIRef(root), RDF.type, BOOK) in graph, f"{root} keeps its own triples"
+
+
+def summary_plan_of(**update: object) -> ListPlan:
+    return plan_of(
+        ListProjection.SUMMARY, summary_predicates=[str(TITLE), str(WRITTEN_BY)], **update
+    )
+
+
+async def test_a_summary_page_holds_the_roots_their_summary_statements_and_the_total(session):
+    page = await session.catalogue.page(summary_plan_of())
+    assert [str(root) for root, _ in page.items] == [book(1), book(2)], "the page, in IRI order"
+    assert page.total == 3, "the whole listing, not the page"
+    assert set(page.items[0][1].predicates()) == {RDF.type, TITLE}, (
+        "the type and the summary predicates the book holds, nothing more"
+    )
+
+
+@pytest.mark.parametrize(
+    ("sort_by", "numbers"),
+    [(TITLE, [6, 5, 4]), (WRITTEN_BY, [5, 6, 4])],
+    ids=["language-string-slot", "iri-valued-slot"],
+)
+async def test_a_summary_page_sorts_a_language_string_or_iri_slot_by_its_text(
+    session, sort_by, numbers
+):
+    for n, (lang_title, author) in {4: ("z", 3), 5: ("m", 1), 6: ("a", 2)}.items():
+        await session.add_graph(
+            book(n),
+            [
+                (URIRef(book(n)), RDF.type, BOOK),
+                (URIRef(book(n)), TITLE, Literal(lang_title, lang="en")),
+                (URIRef(book(n)), WRITTEN_BY, URIRef(author_iri(author))),
+            ],
+        )
+    plan = summary_plan_of(sort_by=str(sort_by), iris=[book(n) for n in (4, 5, 6)], limit=3)
+    page = await session.catalogue.page(plan)
+    assert [str(root) for root, _ in page.items] == [book(n) for n in numbers], (
+        "the store orders by the smallest text of the slot"
+    )
 
 
 async def test_a_walk_resumes_after_the_position_it_is_given(session):

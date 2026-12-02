@@ -1,0 +1,133 @@
+"""What the OpenAPI document says of the catalogue's listings (catalogue-port D-8, D-16, D-30, RISK-6).
+
+The parameters every aggregate listing shares are components, pointed at by ``$ref`` (``id``,
+``fields``; ``cursor`` joins them with the cursor, stage 3). Each aggregate class has one summary
+schema, ``<Class>Summary``, that a listing's page points at when ``fields`` is given.
+"""
+
+import copy
+from collections.abc import Iterable
+
+from fastapi.openapi.models import Parameter, ParameterInType, Reference, Schema
+from linkml_runtime.linkml_model.meta import ClassDefinition
+from linkml_runtime.utils.schemaview import SchemaView
+
+from rdf_persistence.api.services.components import JsonSchema
+from rdf_persistence.api.services.summaries import ID, IRI, LABEL, RP_PATH, TYPE
+from rdf_persistence.core.services.artifacts import REF
+from rdf_persistence.persistence.services import list_parameters
+from rdf_persistence.persistence.services.listing import (
+    family_kinds,
+    family_listable_slots,
+    listable_slots,
+)
+from rdf_persistence.schema.services.schema_structure import DESCRIPTION, json_name, label_slots
+
+PARAMETER_REFERENCES = "#/components/parameters/"
+SCHEMA_REFERENCES = "#/components/schemas/"
+SUMMARY_SUFFIX = "Summary"
+PAGE_SUFFIX = "Page"
+PAGE = "Page"
+# The keys every item holds, whatever slots it shows (D-7).
+_REQUIRED = [IRI, TYPE, RP_PATH, ID]
+
+
+def shared_parameters() -> dict[str, Parameter | Reference]:
+    """The parameters every aggregate listing shares, by component name (RISK-6)."""
+    return {
+        list_parameters.ID: Parameter.model_validate(
+            {
+                "name": list_parameters.ID,
+                "in": ParameterInType.query,
+                "required": False,
+                "explode": True,
+                DESCRIPTION: "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+                "schema": Schema(
+                    type="array",
+                    items=Schema(type="string", format="iri"),
+                    maxItems=list_parameters.MAX_IRIS,
+                ),
+            }
+        ),
+        list_parameters.FIELDS: Parameter.model_validate(
+            {
+                "name": list_parameters.FIELDS,
+                "in": ParameterInType.query,
+                "required": False,
+                "style": "form",
+                "explode": False,
+                DESCRIPTION: (
+                    "Answer each item as a summary of these slots, comma separated: "
+                    "`fields=a,b`. Empty (`fields=`) is the class's default summary. "
+                    "Plain JSON only."
+                ),
+                "schema": Schema(type="array", items=Schema(type="string")),
+            }
+        ),
+    }
+
+
+def parameter_ref(name: str) -> Reference:
+    """The reference to the shared parameter ``name``."""
+    return Reference.model_validate({REF: f"{PARAMETER_REFERENCES}{name}"})
+
+
+def summary_name(cls: ClassDefinition) -> str:
+    """The name of the component schema of the summary of ``cls``."""
+    return f"{cls.name}{SUMMARY_SUFFIX}"
+
+
+def _property(raw: dict[str, JsonSchema], class_name: str, name: str) -> JsonSchema:
+    """A copy of the property ``name`` of the component ``class_name``, without its description."""
+    target = raw[class_name]["properties"][name]
+    return {k: copy.deepcopy(v) for k, v in target.items() if k != DESCRIPTION}
+
+
+def summary_schema(
+    view: SchemaView, cls: ClassDefinition, raw: dict[str, JsonSchema]
+) -> JsonSchema:
+    """The schema of one item of a summary listing of ``cls``: its keys, its label and each slot the listing can show (D-7, D-8).
+
+    A slot's schema is a copy of the class's own (of the first of the family that has it), so a
+    value is described as the body's is and no pointer into a property is left.
+    """
+    kinds = family_kinds(view, cls)
+    properties: dict[str, JsonSchema] = {
+        IRI: {"type": "string", "format": "iri"},
+        TYPE: {"type": "string"},
+        RP_PATH: {"type": "string"},
+        ID: {"type": "string"},
+    }
+    labels = label_slots(view, cls)
+    if labels:
+        properties[LABEL] = _property(raw, cls.name, json_name(labels[0]))
+    for name in sorted(family_listable_slots(view, cls)):
+        kind = next((k for k in kinds if name in listable_slots(view, k)), cls)
+        properties.setdefault(name, _property(raw, kind.name, name))
+    return {"type": "object", "properties": properties, "required": _REQUIRED}
+
+
+def summary_page_name(cls: ClassDefinition) -> str:
+    """The name of the component schema of a summary page of ``cls``."""
+    return f"{summary_name(cls)}{PAGE_SUFFIX}"
+
+
+def summary_page_schema(cls: ClassDefinition) -> JsonSchema:
+    """A summary page of ``cls``: the shared page (``total``, ``limit``, ``offset``) whose items are its summaries."""
+    return {
+        "allOf": [{REF: f"{SCHEMA_REFERENCES}{PAGE}"}],
+        "properties": {
+            "items": {"type": "array", "items": {REF: f"{SCHEMA_REFERENCES}{summary_name(cls)}"}}
+        },
+    }
+
+
+def summary_schemas(
+    view: SchemaView, classes: Iterable[ClassDefinition], raw: dict[str, JsonSchema]
+) -> dict[str, JsonSchema]:
+    """The summary schema of each of ``classes`` by its component name, and its summary page's."""
+    listed = list(classes)
+    return {
+        **{summary_name(cls): summary_schema(view, cls, raw) for cls in listed},
+        **{summary_page_name(cls): summary_page_schema(cls) for cls in listed},
+    }

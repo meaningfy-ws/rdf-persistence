@@ -121,7 +121,8 @@ system database, not a `ListPlan`); the members walk and `heads` (`router.py:286
   when the aggregate holds no value (as the body omits it). <a id="label-rule"></a>**The label
   rule** (also for lookup items, D-17): `label` is the class's label slot exactly as the body shows
   it, all its values: one value, or a list, a language string's values as `{"@value", "@language"}`
-  objects; with two label slots, the first by name; absent when there is none or no value. The identifier slot is shown only as `iri`.
+  objects; with two label slots, a language-string one first, else the first by name (D-36);
+absent when there is none or no value. The identifier slot is shown only as `iri`.
   Reserved keys: `iri`, `type`, `rp_path`, `id`, `label`; a slot so named cannot be a summary slot
   (D-5), except a label slot named `label`, which is the same value.
 - <a id="d-8"></a>**D-8 `fields=`.** Empty (`fields=`) asks for the class's default summary, the
@@ -617,6 +618,55 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   and no named test for the scenarios "an IRI of another class" and "an IRI given twice" of "A
   listing takes any of several IRIs". One fixer corrects the page and adds the two tests; D-21 and
   task 2.8 are corrected by the lead; one `make check-all` follows.
+- **D-35 Stage 2 builders, no tester.** 3.1 with 3.2 (both edit manifest inputs, so one builder
+  runs them in series and runs `make generate`; it also adds D-19's generator warning, D-33
+  S1-10), then 3.3, then 3.4 with 3.5 and 3.6 (the route, its OpenAPI part, moving `id`, `fields`
+  and `cursor` into shared components as D-30 says, and access), one after another in the stage's
+  worktree. No adversarial tester: no task adds an invariant, a write order or concurrent writes
+  (`develop/agents.adoc#challenge`); the parity scenarios of 3.3 and the access scenarios of 3.6
+  guard the stage's risks (RISK-6, RISK-10). GitNexus is rebuilt by `clean` and a forced analyze
+  at each stage start, since `make reindex` failed twice on this worktree (D-29).
+- **D-36 A language-string label slot is the one shown** (the developer, 2026-12-02, two rounds).
+  `make generate` refuses a `slot_usage` that turns the inherited plain `label` into a language
+  string ("a slot keeps its range kind"); every aggregate root must include `Described`, so it
+  always has the plain `label` on `skos:prefLabel`, and no second slot may use that IRI. A class
+  with multilingual labels therefore has a second label slot on `rdfs:label`, and D-7's "first by
+  name" would always show the plain one. The label rule (D-7, D-17) is amended: with two label
+  slots, a language-string one first, else the first by name; `label_slots` answers them in that
+  order. `Term` keeps `Described` and has `term_labels` (`rdfs:label`, language string,
+  multivalued) beside `definition` (`rp_lookup`); a term's test data fills `term_labels`. The
+  scenario "a language-string lookup slot" of `rp-metamodel` reads "whose label slot
+  `term_labels`"; the developer re-signed it by this decision. (A first round chose a `Term`
+  without `Described`; the generator's hard checks refused it.)
+- **D-37 Upstream: a `slot_usage` annotation replaces the slot's own annotations** (found in task
+  3.1). Marking an `owned` slot with `rp_summary` through `slot_usage` drops `owned`. This change
+  marks only plain slots through `slot_usage` and the generation page says to mark an owned slot on
+  the slot itself; the defect is filed as #715 (the developer, 2026-12-02).
+- **D-38 How task 3.3 met D-6 and D-18.** The summary frame is derived from the class's generated
+  frame on its first use and cached per class, not at start-up (same frame, no start-up cost for a
+  class never summarised). A page of 100 frames in 17 ms median, so D-6's fallback is not used.
+  `label` follows the readable-slots seam like any summary slot: a label slot the caller may not
+  read gives no `label` (D-18, RISK-10). A summary sort compares IRIs and language strings by
+  their text and other values natively, decided per value in SPARQL, since the plan carries no
+  slot kind (D-10).
+- **D-39 Stage 2 review: accepted findings** (L2+L3 pass, 7 findings, none labelled Critical).
+  - **S2-1 (Warning, re-labelled Critical: the access seam of D-18 and RISK-10)** a summary page's
+    sort slot is not checked against `readable_slots`; D-18 names the sort keys of summary pages.
+    Fix: refuse a sort on a slot the caller may not read, as an unknown slot is refused, with a test.
+  - **S2-2 (Warning, re-labelled Critical: the published contract every consumer's client is
+    generated from)** a full-body listing's JSON items became `anyOf [bodies…, <Class>Summary]`;
+    "The contract shows…" keeps the full-body page schema unchanged. Fix: the full-body page keeps
+    its schema; a summary page is its own schema (`<Class>SummaryPage`, where stage 3 adds
+    `next_cursor`), the listing's JSON answer `anyOf` the two (not `oneOf`: an empty page matches
+    both, and the contract test refuses that under `oneOf`).
+- **Under the floor** (stage 2 review):
+  - S2-3 the gates on the PR head: `make check-all` and `make test-containers` run after the fix
+    pass.
+  - S2-4 `documents.py` grew by ~59 lines (D-16): within its ceiling; stated in the PR.
+  - S2-5 the empty-group hazard of rdflib may also touch `_DISCOVERY` in `dependence.py`
+    (follow-up 7.8); stage 4's lookup query carries the `HAVING (BOUND(?root))` guard.
+  - S2-6 the summary route assembles its page in the entrypoint (follows S1-4; follow-up 7.7).
+  - S2-7 the frame cache: no change needed (reviewer).
 
 ## Open Questions
 

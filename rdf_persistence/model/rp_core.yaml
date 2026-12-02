@@ -420,6 +420,20 @@ enums:
           Slot annotation, `true` when the slot's values are the IRIs of graphs loaded for the holder's
           aggregate and deleted with it; the converter writes it for an "own graph" composition.
         meaning: rp:AnnotationLoadedGraph
+      rp_summary:
+        title: Summary
+        description: >-
+          Slot annotation, `true` on a slot, or on its `slot_usage` in a class, that a summary of the
+          class carries. A subclass inherits it. A class that marks none has as summary slots its
+          identifier and its label slots. The slot must be one the class's listing takes.
+        meaning: rp:AnnotationSummary
+      rp_lookup:
+        title: Lookup
+        description: >-
+          Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class,
+          that the class's lookup matches besides its label slots. A subclass inherits it. The identifier
+          is always matched exactly and is never marked.
+        meaning: rp:AnnotationLookup
       media_type:
         title: Media type
         description: >-

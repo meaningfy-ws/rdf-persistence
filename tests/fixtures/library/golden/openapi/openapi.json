@@ -2548,19 +2548,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -2632,19 +2623,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/Book"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/BookSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/Book"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -4371,19 +4369,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -4434,29 +4423,36 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
-                            "$ref": "#/components/schemas/Shelf"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/Shelf"
+                              },
+                              {
+                                "$ref": "#/components/schemas/SpecialShelf"
+                              },
+                              {
+                                "$ref": "#/components/schemas/StudyShelf"
+                              }
+                            ]
                           },
-                          {
-                            "$ref": "#/components/schemas/SpecialShelf"
-                          },
-                          {
-                            "$ref": "#/components/schemas/StudyShelf"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ShelfSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -6066,19 +6062,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -6129,19 +6116,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/StudyShelf"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/StudyShelfSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/StudyShelf"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -7702,19 +7696,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -7765,19 +7750,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/BookCollection"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/BookCollectionSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/BookCollection"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -9309,19 +9301,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -9366,19 +9349,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/Display"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/DisplaySummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/Display"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -10673,19 +10663,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -10727,19 +10708,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/Author"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthorSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/Author"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -12053,19 +12041,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -12110,26 +12089,33 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
-                            "$ref": "#/components/schemas/Magazine"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/Magazine"
+                              },
+                              {
+                                "$ref": "#/components/schemas/SpecialIssue"
+                              }
+                            ]
                           },
-                          {
-                            "$ref": "#/components/schemas/SpecialIssue"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/MagazineSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -13459,19 +13445,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -13513,19 +13490,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/Pamphlet"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/PamphletSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/Pamphlet"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -14830,19 +14814,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -14887,19 +14862,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/Loan"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LoanSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/Loan"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -16099,6 +16081,1415 @@
         ]
       }
     },
+    "/libraries/{t}/terms": {
+      "get": {
+        "tags": [
+          "terms"
+        ],
+        "summary": "List the terms",
+        "description": "A filter may go through up to 3 references: `<reference>.<slot>=<value>` or `<reference>.<slot>~=<text>`.",
+        "operationId": "listing_libraries__t__terms_get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Only the terms whose definition is this value.",
+            "required": false,
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@value",
+                "@language"
+              ],
+              "type": "object"
+            },
+            "name": "definition",
+            "in": "query"
+          },
+          {
+            "description": "Only the terms whose description is this value.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "name": "description",
+            "in": "query"
+          },
+          {
+            "description": "Only the terms whose description contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "description~",
+            "in": "query"
+          },
+          {
+            "description": "Only the terms whose label is this value.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "name": "label",
+            "in": "query"
+          },
+          {
+            "description": "Only the terms whose label contains this text, ignoring case. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": "label~",
+            "in": "query"
+          },
+          {
+            "description": "Only the terms whose term_labels is this value. May be repeated: all the values must be present.",
+            "required": false,
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@value",
+                "@language"
+              ],
+              "type": "object"
+            },
+            "name": "term_labels",
+            "in": "query"
+          },
+          {
+            "description": "The most items on the page.",
+            "required": false,
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "description": "The position of the first item.",
+            "required": false,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id",
+                "definition",
+                "description",
+                "label",
+                "term_labels",
+                "-id",
+                "-definition",
+                "-description",
+                "-label",
+                "-term_labels"
+              ]
+            },
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates with no value for this slot. May be repeated: each must hold.",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "definition",
+                  "description",
+                  "label",
+                  "term_labels"
+                ]
+              },
+              "type": "array"
+            },
+            "name": "absent",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/Term"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/TermSummaryPage"
+                    }
+                  ]
+                }
+              },
+              "application/ld+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "terms"
+        ],
+        "summary": "Create a Term",
+        "operationId": "create_libraries__t__terms_post",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Term"
+                }
+              },
+              "application/ld+json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/turtle": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-triples": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-quads": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/trig": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/rdf+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Key conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermWrite"
+              }
+            },
+            "application/ld+json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/libraries/{t}/terms/{aggregate_id}": {
+      "get": {
+        "tags": [
+          "terms"
+        ],
+        "summary": "Read a Term",
+        "operationId": "read_libraries__t__terms__aggregate_id__get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Term"
+                }
+              },
+              "application/ld+json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/turtle": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-triples": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-quads": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/trig": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/rdf+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Allowed-Actions": {
+                "description": "what the caller may do here, comma separated, in the order read, modify, delete, administer, annotate",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Held-Roles": {
+                "description": "the names of the roles the caller holds here, sorted and comma separated; empty when it holds none",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "terms"
+        ],
+        "summary": "Replace a Term",
+        "operationId": "replace_libraries__t__terms__aggregate_id__put",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "The version of the object being replaced or removed, its ETag.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "If-Match",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Term"
+                }
+              },
+              "application/ld+json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/turtle": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-triples": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/n-quads": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/trig": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/rdf+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version conflict or Key conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermWrite"
+              }
+            },
+            "application/ld+json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "terms"
+        ],
+        "summary": "Delete a Term",
+        "operationId": "remove_libraries__t__terms__aggregate_id__delete",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "The version of the object being replaced or removed, its ETag.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "name": "If-Match",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/libraries/{t}/terms/{aggregate_id}/referrers": {
+      "get": {
+        "tags": [
+          "terms"
+        ],
+        "summary": "List what refers to a Term",
+        "operationId": "referrers_libraries__t__terms__aggregate_id__referrers_get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Also each referrer's label, read for this page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "label"
+              ]
+            },
+            "name": "with",
+            "in": "query"
+          },
+          {
+            "description": "The most items on the page.",
+            "required": false,
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "description": "The position of the first item.",
+            "required": false,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferrerPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/libraries/{t}/terms/{aggregate_id}/collections": {
+      "get": {
+        "tags": [
+          "terms"
+        ],
+        "summary": "List the collections that hold a Term",
+        "operationId": "collections_libraries__t__terms__aggregate_id__collections_get",
+        "parameters": [
+          {
+            "name": "t",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "T"
+            }
+          },
+          {
+            "name": "aggregate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aggregate Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "The most items on the page.",
+            "required": false,
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "description": "The position of the first item.",
+            "required": false,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": "offset",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad query",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid token",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/libraries/{t}/reviews": {
       "get": {
         "tags": [
@@ -16224,19 +17615,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -16287,19 +17669,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/Review"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReviewSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/Review"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -17691,19 +19080,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -17766,19 +19146,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/Scan"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ScanSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/Scan"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -18490,19 +19877,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -18547,19 +19925,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/Audit"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuditSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/Audit"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -19874,19 +21259,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -19931,19 +21307,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/AuditResult"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuditResultSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/AuditResult"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -21258,19 +22641,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -21315,19 +22689,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "$ref": "#/components/schemas/AuditFinding"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuditFindingSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "$ref": "#/components/schemas/AuditFinding"
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -22625,6 +24006,55 @@
         "title": "AuditFinding",
         "description": "A finding of an audit result; an aggregate root that depends on its result, and that cannot be deleted while another aggregate still cites it."
       },
+      "AuditFindingSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "of_result": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "AuditFindingSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditFindingSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "AuditFindingWrite": {
         "properties": {
           "description": {
@@ -22696,6 +24126,55 @@
         "title": "AuditResult",
         "description": "The result of an audit; an aggregate root stored apart from its audit, which cannot exist without it."
       },
+      "AuditResultSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "of_audit": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "AuditResultSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditResultSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "AuditResultWrite": {
         "properties": {
           "description": {
@@ -22730,6 +24209,55 @@
         ],
         "title": "AuditResult (write)",
         "description": "The result of an audit; an aggregate root stored apart from its audit, which cannot exist without it."
+      },
+      "AuditSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "cites_finding": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "AuditSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "AuditWrite": {
         "properties": {
@@ -22794,6 +24322,51 @@
         ],
         "title": "Author",
         "description": "An author of the library; an aggregate root that books point at, and that cannot be deleted while a book still does."
+      },
+      "AuthorSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "AuthorSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "AuthorWrite": {
         "properties": {
@@ -22990,6 +24563,65 @@
         "title": "BookCollection",
         "description": "A collection of books, whose member class is fixed to Book by a slot usage."
       },
+      "BookCollectionSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "has_part": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          },
+          "member_class": {
+            "type": "string",
+            "const": "Book"
+          },
+          "nests": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "BookCollectionSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BookCollectionSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "BookCollectionWrite": {
         "properties": {
           "description": {
@@ -23040,6 +24672,109 @@
         ],
         "title": "BookCollection (write)",
         "description": "A collection of books, whose member class is fixed to Book by a slot usage."
+      },
+      "BookSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "assigned_to": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          },
+          "authors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "genre": {
+            "$ref": "#/components/schemas/Genre"
+          },
+          "isbn": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string",
+            "format": "date"
+          },
+          "sequel_of": {
+            "type": "string",
+            "format": "uri"
+          },
+          "shelf": {
+            "type": "string",
+            "format": "uri"
+          },
+          "titles": {
+            "items": {
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "@value",
+                "@language"
+              ]
+            },
+            "type": "array"
+          },
+          "workflow_status": {
+            "type": "string",
+            "format": "uri"
+          },
+          "written_by": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "BookSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BookSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "BookWrite": {
         "properties": {
@@ -23376,6 +25111,58 @@
         ],
         "title": "Display",
         "description": "A display of the library, featuring several books through a slot that is single-valued where it is declared."
+      },
+      "DisplaySummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "features": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "DisplaySummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DisplaySummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "DisplayWrite": {
         "properties": {
@@ -23823,6 +25610,55 @@
         "title": "Loan",
         "description": "A loan of an item; an aggregate root that points at the item, of whichever kind, by IRI."
       },
+      "LoanSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "lends": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "LoanSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LoanSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "LoanWrite": {
         "properties": {
           "description": {
@@ -23887,6 +25723,54 @@
         ],
         "title": "Magazine",
         "description": "A magazine the library lends; a concrete kind of item."
+      },
+      "MagazineSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "MagazineSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MagazineSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "MagazineWrite": {
         "properties": {
@@ -24148,6 +26032,51 @@
         ],
         "title": "Pamphlet",
         "description": "A pamphlet the library lends; a concrete kind of item."
+      },
+      "PamphletSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "PamphletSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PamphletSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "PamphletWrite": {
         "properties": {
@@ -24520,6 +26449,66 @@
         "title": "Review",
         "description": "A review of a book, kept as a root that is also an activity (the guard of DEC-4)."
       },
+      "ReviewSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "ended_at_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_at_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "was_associated_with": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "ReviewSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "ReviewWrite": {
         "properties": {
           "description": {
@@ -24643,6 +26632,76 @@
         "title": "Scan",
         "description": "A scanned copy of a book; an aggregate root whose current content is a stored file."
       },
+      "ScanSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "byte_size": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "scan_of": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "uploaded": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uploaded_by": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "ScanSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScanSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "Shelf": {
         "properties": {
           "description": {
@@ -24693,6 +26752,64 @@
         ],
         "title": "Shelf",
         "description": "A shelf of the library; an aggregate root that books are placed on, and a collection of the books it names."
+      },
+      "ShelfSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "has_part": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          },
+          "member_class": {
+            "type": "string"
+          },
+          "nests": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "ShelfSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShelfSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "ShelfWrite": {
         "properties": {
@@ -24987,6 +27104,64 @@
         "title": "StudyShelf",
         "description": "A shelf of the study room; a subclass collection served at a path of its own."
       },
+      "StudyShelfSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "has_part": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          },
+          "member_class": {
+            "type": "string"
+          },
+          "nests": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "StudyShelfSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StudyShelfSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "StudyShelfWrite": {
         "properties": {
           "description": {
@@ -25108,6 +27283,235 @@
         ],
         "title": "TenantSummary",
         "description": "What the service answers about one tenant, in a listing or after creating it."
+      },
+      "Term": {
+        "properties": {
+          "definition": {
+            "properties": {
+              "@language": {
+                "type": "string"
+              },
+              "@value": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "@value",
+              "@language"
+            ],
+            "description": "What a term means, in each language it is given."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "term_labels": {
+            "items": {
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "@value",
+                "@language"
+              ]
+            },
+            "type": "array",
+            "description": "The names of a term, each in a language; the label slot a summary shows first (D-36)."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "Term",
+        "description": "A term of a vocabulary the library keeps; its label and definition are language strings."
+      },
+      "TermSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "items": {
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "@value",
+                "@language"
+              ]
+            },
+            "type": "array"
+          },
+          "definition": {
+            "properties": {
+              "@language": {
+                "type": "string"
+              },
+              "@value": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "@value",
+              "@language"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "term_labels": {
+            "items": {
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "@value",
+                "@language"
+              ]
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
+      "TermSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TermSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
+      "TermWrite": {
+        "properties": {
+          "definition": {
+            "properties": {
+              "@language": {
+                "type": "string"
+              },
+              "@value": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "@value",
+              "@language"
+            ],
+            "description": "What a term means, in each language it is given."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "term_labels": {
+            "items": {
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "@value",
+                "@language"
+              ]
+            },
+            "type": "array",
+            "description": "The names of a term, each in a language; the label slot a summary shows first (D-36)."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "Term (write)",
+        "description": "A term of a vocabulary the library keeps; its label and definition are language strings."
       },
       "Transition": {
         "properties": {
@@ -25402,6 +27806,37 @@
         ],
         "title": "WriteResult",
         "description": "What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete."
+      }
+    },
+    "parameters": {
+      "id": {
+        "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+        "required": false,
+        "explode": true,
+        "schema": {
+          "items": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": "array",
+          "maxItems": 50
+        },
+        "name": "id",
+        "in": "query"
+      },
+      "fields": {
+        "description": "Answer each item as a summary of these slots, comma separated: `fields=a,b`. Empty (`fields=`) is the class's default summary. Plain JSON only.",
+        "required": false,
+        "style": "form",
+        "explode": false,
+        "schema": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": "fields",
+        "in": "query"
       }
     },
     "securitySchemes": {

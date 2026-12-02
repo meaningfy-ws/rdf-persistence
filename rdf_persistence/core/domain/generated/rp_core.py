@@ -83,6 +83,10 @@ class RpAnnotation(str, _Enum):
     "Annotation of a `unique_keys` entry on an aggregate root (or an ancestor of roots), `tenant` (see UniqueScope): the key holds across the aggregates of a tenant, not inside one aggregate. A key without it keeps its in-aggregate meaning."
     RP_LOADED_GRAPH = "rp_loaded_graph"
     "Slot annotation, `true` when the slot\u0027s values are the IRIs of graphs loaded for the holder\u0027s aggregate and deleted with it; the converter writes it for an \"own graph\" composition."
+    RP_SUMMARY = "rp_summary"
+    "Slot annotation, `true` on a slot, or on its `slot_usage` in a class, that a summary of the class carries. A subclass inherits it. A class that marks none has as summary slots its identifier and its label slots. The slot must be one the class\u0027s listing takes."
+    RP_LOOKUP = "rp_lookup"
+    "Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class\u0027s lookup matches besides its label slots. A subclass inherits it. The identifier is always matched exactly and is never marked."
     MEDIA_TYPE = "media_type"
     "Permissible value annotation: the IANA media type of a serialisation."
 

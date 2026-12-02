@@ -69,6 +69,16 @@ BUILDERS: dict[str, Callable[[Made], Awaitable[dict]]] = {
     "audits": lambda made: _plain(LABELLED),
     "audit-results": _audit_result,
     "audit-findings": _audit_finding,
+    "terms": lambda made: _plain(
+        {
+            **LABELLED,
+            "term_labels": [
+                {"@value": "Term", "@language": "en"},
+                {"@value": "Terme", "@language": "fr"},
+            ],
+            "definition": {"@value": "A word with a meaning.", "@language": "en"},
+        }
+    ),
 }
 CLASSES = _client_written()
 

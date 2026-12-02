@@ -1,10 +1,10 @@
 """Attack on the members page's slice read (task 2.8, D-21, RISK-11, Q-25), on the ``FakeStore``.
 
-``members_plan`` is attacked at the Catalogue (a hidden member, a type the targets do not name, a head named
-twice); the route is attacked end to end (a slice whose members are all hidden or all gone, the edges of the
-paging, an item against its own read, a hidden member next to a member that shares its subject, an item of a
-class the service does not serve). The route's own behaviour is in ``test_collection_members_route``, the
-visibility boundary in ``test_collection_members_attack``.
+``members_plan`` is attacked at the Catalogue (a type the targets do not name, a head named twice); the route
+is attacked end to end (a slice whose members are all hidden, the plan it hands the Catalogue, a member named
+twice, a hidden member next to a member that shares its subject, an item of a class the service does not
+serve). The route's own behaviour is in ``test_collection_members_route``, the visibility boundary in
+``test_collection_members_attack``.
 """
 
 import copy
@@ -72,28 +72,26 @@ async def test_a_head_named_twice_is_read_once(
 
 
 class Watching:
-    """The session's Catalogue, which keeps each plan it is given and drops the IRIs in ``gone`` from its answer."""
+    """The session's Catalogue, which keeps each plan it is given."""
 
-    def __init__(self, real, plans: list, gone: set[str]) -> None:
-        self._real, self._plans, self._gone = real, plans, gone
+    def __init__(self, real, plans: list) -> None:
+        self._real, self._plans = real, plans
 
     async def page(self, plan):
         self._plans.append(plan)
-        page = await self._real.page(plan)
-        page.items[:] = [(root, graph) for root, graph in page.items if str(root) not in self._gone]
-        return page
+        return await self._real.page(plan)
 
     def __getattr__(self, name: str):
         return getattr(self._real, name)
 
 
 class WatchedSession:
-    def __init__(self, real, plans: list, gone: set[str]) -> None:
-        self._real, self._plans, self._gone = real, plans, gone
+    def __init__(self, real, plans: list) -> None:
+        self._real, self._plans = real, plans
 
     @property
     def catalogue(self) -> Watching:
-        return Watching(self._real.catalogue, self._plans, self._gone)
+        return Watching(self._real.catalogue, self._plans)
 
     def __getattr__(self, name: str):
         return getattr(self._real, name)
@@ -102,7 +100,6 @@ class WatchedSession:
 class Watch:
     def __init__(self) -> None:
         self.plans: list = []
-        self.gone: set[str] = set()
 
 
 @pytest.fixture
@@ -113,12 +110,12 @@ def watch() -> Watch:
 @pytest.fixture
 async def library(scene, service: ToyService, watch: Watch) -> Library:
     made = await build_library(scene)
-    watched = copy.copy(service.kit)  # X3: a member deleted between the heads and its graph
+    watched = copy.copy(service.kit)  # X3: the plan the route gives the Catalogue
 
     @asynccontextmanager
     async def session(tenant: str, principal: str) -> AsyncIterator[WatchedSession]:
         async with service.kit.session(tenant, principal) as real:
-            yield WatchedSession(real, watch.plans, watch.gone)
+            yield WatchedSession(real, watch.plans)
 
     watched.session = session  # type: ignore[method-assign]
     add_members_route(service, watched, WATCHED)

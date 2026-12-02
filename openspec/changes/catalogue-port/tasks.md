@@ -33,7 +33,7 @@ one row by the end of its stage (`make check-map`).
 - [x] 0.2 Lead: `make reindex`, then GitNexus impact on `ListPlan`, `Session.page`,
   `Session.find`, `Session.graphs_with`, `items_of`, `DocumentApi.members` and the listing handlers; a HIGH or CRITICAL
   goes to the developer before stage 1.
-- [ ] 0.3 Lead: no release is cut from `develop` while stages 1 to 3 are merged and stage 4 is
+- [x] 0.3 Lead: no release is cut from `develop` while stages 1 to 3 are merged and stage 4 is
   not (DEC-11); tell whoever cuts releases, and note it in the stage PRs.
 
 ## 1. Stage 0: the timing spike (DEC-10, RISK-1)
@@ -99,11 +99,11 @@ one row by the end of its stage (`make check-map`).
 
 ## 3. Stage 2: annotations and summaries (after 0.1)
 
-- [ ] 3.1 **[manifest]** Tiers `tests/generator/unit` (the hard checks) and `tests/unit` (reading
+- [x] 3.1 **[manifest]** Tiers `tests/generator/unit` (the hard checks) and `tests/unit` (reading
   the marks): `rp_summary` and `rp_lookup` in `rp_core.yaml` `RpAnnotation`, read in
   `schema_structure.py`, refused where the spec says ([D-5](design.md#d-5)); `make generate`.
   Spec: `rp-metamodel` "A class marks its summary and lookup slots".
-- [ ] 3.2 **[manifest]** No test of its own: the toy schema `tests/fixtures/library/books.yaml`
+- [x] 3.2 **[manifest]** No test of its own: the toy schema `tests/fixtures/library/books.yaml`
   carries the marks the scenarios name, one set per class (marks are schema-wide); `make generate`:
 
   | Class | Marks |
@@ -119,17 +119,17 @@ one row by the end of its stage (`make check-map`).
   lead tells the developer. The marks refused at generation (`id` or `published` marked
   `rp_lookup`, `chapters` marked either) and "a slot named cursor" use throwaway schemas inside
   their tests, not this fixture.
-- [ ] 3.3 Tiers `tests/unit` and `tests/integration`: summary items, the SELECT of summary slots
+- [x] 3.3 Tiers `tests/unit` and `tests/integration`: summary items, the SELECT of summary slots
   and one framing per page with the body's own context ([D-6](design.md#d-6),
   [D-7](design.md#d-7)); summary equals full body for a language-tagged slot, a compact IRI and a
   multivalued slot. Spec: `rp-catalogue` "A summary carries…", "A summary value equals…".
-- [ ] 3.4 Tiers `tests/unit` (the parser) and `tests/feature` (the route): `fields=`
+- [x] 3.4 Tiers `tests/unit` (the parser) and `tests/feature` (the route): `fields=`
   ([D-8](design.md#d-8)): empty gives the default, unknown or unlistable names are
   `400 bad-query`, JSON-LD is 406. Spec: `rp-service-api` "A listing answers summaries on request".
-- [ ] 3.5 Tier `tests/unit` (the OpenAPI document): `fields`, a per-class summary schema by
+- [x] 3.5 Tier `tests/unit` (the OpenAPI document): `fields`, a per-class summary schema by
   `$ref`; its size before and after recorded in the PR (RISK-6). Spec: `rp-service-api` "The
   contract shows…" (summary part).
-- [ ] 3.6 Tier `tests/feature`: access for summary listings: a hidden aggregate is neither listed
+- [x] 3.6 Tier `tests/feature`: access for summary listings: a hidden aggregate is neither listed
   nor counted (DEC-8, [D-6](design.md#d-6)). Spec: `rp-catalogue` "What the caller may not
   read…" (summary part).
 
@@ -205,14 +205,17 @@ one row by the end of its stage (`make check-map`).
   (`module-size-and-layers` DEC-8).
 - [ ] 7.7 Inject the `Catalogue` into `Session` as the port type and put the body read on the
   port, so EPIC B can swap in an index-backed catalogue (stage 1 review S1-4, D-33; D-1).
+- [ ] 7.8 Check `_DISCOVERY` (`persistence/services/dependence.py`) and every other grouped or
+  aggregate sub-select for rdflib's one unbound row on no match; guard with `HAVING (BOUND(…))`
+  and a test with no match (stage 2 review S2-5, D-39).
 - [ ] 7.6 On delivery of 2.8, close #493 naming this change; the developer posts it. (Q-24 to
   Q-26 decided by the developer on 2026-12-01, as recommended: 2.8 stands as written.)
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
-  [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
-  [ ] 3.5 · [ ] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 ·
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
+  [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 ·
+  [x] 3.5 · [x] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 ·
   [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
   [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [ ] 7.6
 

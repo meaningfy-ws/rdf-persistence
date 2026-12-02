@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence_generation.checks.hard import warning_problems
 from rdf_persistence_generation.checks.importable import import_problems, type_problems
 from rdf_persistence_generation.checks.project_iris import project_iri_problems
 from rdf_persistence_generation.config import cli_flags, python_folder, read_targets, toml_key
@@ -66,6 +68,37 @@ def _freshness(targets: list[GenerationTarget], base: Path) -> list[CheckProblem
     ]
 
 
+def _warnings(targets: list[GenerationTarget], base: Path) -> list[CheckProblem]:
+    """What the generator warns about in each target's schema; a warning never fails the run (D-19)."""
+    found = []
+    for target in targets:
+        path = base / target.schema_file
+        found += [
+            warning.replaced(schema_file=target.schema_file)
+            for warning in warning_problems(load_schema(path), path.parent)
+        ]
+    return found
+
+
+def _written_problems(
+    targets: list[GenerationTarget], base: Path, *, check: bool
+) -> list[CheckProblem]:
+    """What was written imports, and in a check type-checks (#242).
+
+    Without the `generate` extra a check only compares the manifests, as before.
+    """
+    problems = import_problems(targets, base)
+    return [*problems, *type_problems(targets, base)] if check else problems
+
+
+def _print(problems: list[CheckProblem], warnings: list[CheckProblem]) -> None:
+    """The problems, then the warnings, one line each on stderr."""
+    for problem in problems:
+        print(format_problem(problem), file=sys.stderr)
+    for warning in warnings:
+        print(f"warning: {format_problem(warning)}", file=sys.stderr)
+
+
 def _list_python_folders(targets: list[GenerationTarget], base: Path) -> int:
     """Print each target's Python folder, relative to the working folder; a make target reads them."""
     for target in targets:
@@ -88,15 +121,11 @@ def _run(
         reset_lock=args.reset_lock,
         project_checks=(project_iri_problems,) if pipeline_steps is not None else (),
     )
-    # what was written imports, and in a check type-checks (#242); without the `generate` extra a
-    # check only compares the manifests, as before
     if not problems and pipeline_steps is not None:
-        problems += import_problems(targets, base)
-        problems += type_problems(targets, base) if args.check else []
+        problems += _written_problems(targets, base, check=args.check)
     if args.check:
         problems += _freshness(targets, base)
-    for problem in problems:
-        print(format_problem(problem), file=sys.stderr)
+    _print(problems, _warnings(targets, base) if not problems and pipeline_steps else [])
     if problems:
         return EXIT_FAILED
     print(

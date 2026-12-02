@@ -44,6 +44,12 @@ from rdf_persistence.access.services.access import ACTIONS
 from rdf_persistence.access.services.generated.rp_access_services import GrantSet
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
+from rdf_persistence.api.entrypoints.catalogue_openapi import (
+    parameter_ref,
+    shared_parameters,
+    summary_page_name,
+    summary_schemas,
+)
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
     InUseProblem,
@@ -89,7 +95,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
     Page,
 )
-from rdf_persistence.persistence.services.list_parameters import ID, MAX_IRIS
+from rdf_persistence.persistence.services.list_parameters import FIELDS, ID
 from rdf_persistence.persistence.services.listing import (
     ABSENT,
     CONTAINS,
@@ -316,21 +322,6 @@ _PAGING = (
         "The position of the first item.",
     ),
 )
-# The one definition of ``id`` every aggregate listing shares (RISK-6).
-_ID = Parameter.model_validate(
-    {
-        "name": ID,
-        "in": ParameterInType.query,
-        "required": False,
-        "explode": True,
-        DESCRIPTION: "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-        "schema": Schema(
-            type="array",
-            items=Schema(type="string", format="iri"),
-            maxItems=MAX_IRIS,
-        ),
-    }
-)
 
 
 def route_options(
@@ -339,7 +330,7 @@ def route_options(
     success: tuple[HTTPStatus, Response],
     kinds: Iterable[ProblemKind],
     *,
-    parameters: Iterable[Parameter] = (),
+    parameters: Iterable[Parameter | Reference] = (),
     request: RequestBody | None = None,
     description: str | None = None,
     indexed: bool = False,
@@ -607,7 +598,7 @@ class AggregateOpenApi:
             filters.append(_contains(self._tag, name))
         return filters
 
-    def _query_parameters(self) -> list[Parameter]:
+    def _query_parameters(self) -> list[Parameter | Reference]:
         slots = family_listable_slots(self._view, self._cls)
         order = (
             f"The key to order by; a {DESCENDING} sign before it orders descending. "
@@ -616,7 +607,8 @@ class AggregateOpenApi:
         return [
             *(p for name, slot in sorted(slots.items()) for p in self._filters(name, slot)),
             *_PAGING,
-            _ID,
+            parameter_ref(ID),
+            parameter_ref(FIELDS),
             _query(SORT, Schema(type="string", enum=sort_keys(self._view, self._cls)), order),
             _query(
                 ABSENT,
@@ -626,7 +618,10 @@ class AggregateOpenApi:
         ]
 
     def listing(self) -> RouteDocs:
-        page = _success(_document_media(_page_of(self._schema), rdf=False))
+        # the page of full bodies as it was, or the summary page when ``fields`` is given (D-8)
+        body_page = _page_of(self._schema)
+        summary_page = _ref(summary_page_name(self._cls))
+        page = _success(_document_media(Schema(anyOf=[body_page, summary_page]), rdf=False))
         return route_options(
             f"List the {self._tag}",
             self._tag,
@@ -830,7 +825,9 @@ def _inline_property_refs(document: OpenAPI, raw: dict[str, JsonSchema]) -> None
     for path in (p for p in paths if isinstance(p, dict)):
         for method in HTTPMethod:
             for parameter in path.get(method.lower(), {}).get("parameters", []):
-                pointer = parameter["schema"].get(REF, "")
+                pointer = parameter.get("schema", {}).get(
+                    REF, ""
+                )  # a shared parameter has no schema here
                 if PROPERTIES in pointer:
                     parameter["schema"] = _target_in(raw, pointer)
 
@@ -939,7 +936,10 @@ def install_openapi(app: FastAPI, kit: ServiceKit) -> None:
     listed = _listed(kit.refusal_problems)
     refusals = _refusal_components(listed, taken=raw)
     refs = [{REF: f"{COMPONENT_REFERENCES}{cls.__name__}"} for cls in listed]
-    schemas = {name: Schema.model_validate(s) for name, s in {**raw, **refusals}.items()}
+    summaries = summary_schemas(kit.view, kit.documents.aggregates.values(), raw)
+    schemas = {
+        name: Schema.model_validate(s) for name, s in {**raw, **refusals, **summaries}.items()
+    }
     build = app.openapi
 
     def openapi() -> dict[str, object]:
@@ -947,6 +947,7 @@ def install_openapi(app: FastAPI, kit: ServiceKit) -> None:
             document = OpenAPI.model_validate(_without_item_schemas(build()))
             components = document.components or Components()
             components.schemas = dict(sorted({**(components.schemas or {}), **schemas}.items()))
+            components.parameters = shared_parameters()
             components.securitySchemes = {BEARER_AUTH: HTTPBearer(scheme=BEARER_SCHEME)}
             document.components = components
             _inline_property_refs(document, raw)

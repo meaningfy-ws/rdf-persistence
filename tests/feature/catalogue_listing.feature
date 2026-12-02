@@ -71,6 +71,7 @@ Feature: Listings go through the Catalogue and answer as they always did
       | read                                         |
       | lists the books                              |
       | lists the books by the IRI of "Dune"         |
+      | lists the book summaries                     |
       | reads the books whose authors hold "Herbert" |
 
   # spec scenario: not an IRI (rp-service-api)
@@ -92,3 +93,64 @@ Feature: Listings go through the Catalogue and answer as they always did
   Scenario: Fifty IRIs fit the request line
     When Ada asks for the books by 50 distinct IRIs
     Then the request line stays under the server's limit
+
+  # spec scenario: a page of book summaries with two slots (rp-service-api)
+  Scenario: A page of summaries with two slots
+    When Ada lists the books with "fields=genre,authors&sort=-label&limit=2"
+    Then the page holds 2 items
+    And each item holds exactly "iri", "type", "label", "rp_path", "id", "genre" and "authors"
+    And the total is 5
+
+  # spec scenario: the default summary of a class that marks none (rp-service-api)
+  Scenario: A class that marks no summary slot answers its identity and label
+    When Ada lists the books with "fields="
+    Then each item holds exactly "iri", "type", "label", "rp_path", "id"
+
+  # spec scenario: the class's own summary slots (rp-service-api)
+  Scenario: A class answers the summary slots it marks
+    Given Ada has the magazine "Wired" and a loan "L1" of it described "to read"
+    When Ada lists the loans with "fields="
+    Then each item holds exactly "iri", "type", "label", "rp_path", "id", "lends" and "description"
+
+  # spec scenario: a subclass's own slot (rp-service-api)
+  Scenario: A subclass's own slot is in the summary of its own items only
+    Given Ada has the magazine "Wired" and a special issue "Snow" of the theme "snow"
+    When Ada lists the magazines with "fields=theme"
+    Then the item "Snow" holds the theme "snow"
+    And the item "Wired" holds no theme
+
+  # spec scenarios: summaries in JSON-LD, a nested part, an unknown slot, fields given twice (rp-service-api)
+  Scenario Outline: A listing refuses a summary it cannot give
+    When Ada requests the books with "<query>" accepting "<accept>"
+    Then the answer is <status>
+    And the problem names "<named>"
+
+    Examples:
+      | query                       | accept              | status | named    |
+      | fields=genre                | application/ld+json | 406    | application/json |
+      | fields=chapters             | application/json    | 400    | chapters |
+      | fields=genre,colour         | application/json    | 400    | colour   |
+      | fields=*                    | application/json    | 400    | *        |
+      | fields=creator              | application/json    | 400    | creator  |
+      | fields=genre&fields=authors | application/json    | 400    | fields   |
+
+  # spec scenario: summaries by IRI (rp-service-api)
+  Scenario: A listing by IRI answers summaries on request
+    When Ada lists the books by the IRIs of "Emma", "Dune" and "fields=genre"
+    Then the page holds "Dune" and "Emma", in IRI order
+    And each item holds exactly "iri", "type", "label", "rp_path", "id" and "genre"
+
+  # spec scenario: a hidden book in a summary listing (rp-catalogue, DEC-8)
+  Scenario: A summary listing neither shows nor counts a book the caller may not read
+    Given Rita is prohibited from reading "Emma"
+    When Rita lists the books with "fields="
+    Then the page holds "Beloved", "Candide", "Dune", "Ulysses", in IRI order
+    And the total is 4
+
+  # spec scenario: another tenant's book in a summary listing (rp-catalogue, D-9)
+  Scenario: A summary listing holds no book of another library
+    Given Ada has a second library with the book "Zorro" by "Nabokov"
+    When Ada lists the books with "fields="
+    Then the page holds "Beloved", "Candide", "Dune", "Emma", "Ulysses", in IRI order
+    When Ada lists the books of the first library by the IRI of "Zorro" with "fields="
+    Then the page holds nothing

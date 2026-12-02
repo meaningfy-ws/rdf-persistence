@@ -12,7 +12,7 @@ tracking) are bookkeeping, not content, and are left out.
 
 import json
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from functools import cached_property
 from pathlib import Path
 from typing import Any, cast
@@ -24,6 +24,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import RDF, SH, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
+from rdf_persistence.api.services import summaries as summary_items
 from rdf_persistence.api.services.shacl import load_warm_shapes, validate_warm
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
@@ -117,6 +118,7 @@ class Documents:
         self._view = view
         self._folder = folder
         self._frames: dict[str, dict] = {}
+        self._summary_frames: dict[str, dict] = {}
         self.context: dict = json.loads((folder / CONTEXT_FILE).read_text(encoding="utf-8"))[
             CONTEXT_KEY
         ]
@@ -786,6 +788,63 @@ class Documents:
         expanded = jsonld.from_rdf(dataset_of(graph), NATIVE)
         framed: dict = jsonld.frame(expanded, frame, LOADER)
         return framed
+
+    def summary_predicates(
+        self,
+        cls: ClassDefinition,
+        fields: Iterable[str] | None = None,
+        readable: frozenset[str] | None = None,
+    ) -> list[str]:
+        """The predicates a summary page of ``cls`` reads (``ListPlan.summary_predicates``); ``fields`` and ``readable`` as ``summaries`` takes them."""
+        return summary_items.predicates(self._view, cls, fields, readable)
+
+    async def summaries(
+        self,
+        items: Sequence[tuple[URIRef, Graph]],
+        cls: ClassDefinition,
+        *,
+        fields: Iterable[str] | None = None,
+        readable: frozenset[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """The plain JSON summary of each of ``items`` (a ``CataloguePage``'s, listed as ``cls``), in their order (D-6, D-7).
+
+        The page is framed once, with the generated context, so a value is the body's. ``fields``
+        names the slots to show (``None``: the class's default); ``readable`` is the seam's answer
+        for the caller (``AccessRules.readable_slots``, ``None`` for all).
+        """
+        page = Graph()
+        for _, graph in items:
+            page += graph
+        nodes = await anyio.to_thread.run_sync(self._summary_nodes, page, cls)
+        keys = summary_items.item_keys(
+            summary_items.label_slot(self._view, cls, readable),
+            summary_items.shown_slots(self._view, cls, fields, readable),
+        )
+        result = []
+        for root, graph in items:
+            types = [str(t) for t in graph.objects(root, RDF.type)]
+            result.append(
+                summary_items.item_of(
+                    root,
+                    nodes.get(str(root)),
+                    self.rendered_class(types).name,
+                    str(annotation_text(self.served_class(types), RpAnnotation.RP_PATH)),
+                    keys,
+                )
+            )
+        return result
+
+    def _summary_nodes(self, page: Graph, cls: ClassDefinition) -> dict[str, Any]:
+        """The nodes of ``page`` framed once as the summary of ``cls`` and shown as plain JSON, by IRI."""
+        if cls.name not in self._summary_frames:
+            self._summary_frames[cls.name] = summary_items.summary_frame(self._frame_of(cls.name))
+        frame = {**self._summary_frames[cls.name], CONTEXT_KEY: self.context}
+        expanded = jsonld.from_rdf(dataset_of(page), NATIVE)
+        framed = jsonld.frame(expanded, frame, {**LOADER, **summary_items.FRAME_OPTIONS})
+        return {
+            self.expand_iri(node[PLAIN_ID]): self._without_languages(node, cls.name)
+            for node in framed.get(GRAPH_KEY, [])
+        }
 
     def expand_iri(self, text: str) -> str:
         """``text`` as the generated context expands an IRI value: ``prefix:local`` becomes the full IRI.

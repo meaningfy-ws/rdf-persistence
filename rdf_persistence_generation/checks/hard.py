@@ -15,6 +15,7 @@ from linkml_runtime.linkml_model.meta import (
     SlotDefinition,
     UniqueKey,
 )
+from linkml_runtime.utils.formatutils import underscore
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.core.domain.generated.rp_core import (
@@ -27,6 +28,8 @@ from rdf_persistence.core.domain.generated.rp_core import (
     WritesKind,
 )
 from rdf_persistence.iris.domain.layout import LAYOUT_WORDS
+from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS
+from rdf_persistence.persistence.services.listing import family_listable_slots
 from rdf_persistence.schema.services.schema import (
     PACKAGE_DIR,
     SERVED_SCHEMAS,
@@ -43,7 +46,10 @@ from rdf_persistence.schema.services.schema_structure import (
     annotation_text,
     client_written_roots,
     family,
+    flag,
+    holds_lang_string,
     holds_owned_part,
+    holds_text,
     inherits_from_metamodel,
     iri_type_of,
     is_bookkeeping,
@@ -53,6 +59,7 @@ from rdf_persistence.schema.services.schema_structure import (
     is_tenant_root,
     is_toolkit_schema,
     keyed_roots,
+    label_slots,
     own_classes,
     own_schemas,
     owned_classes,
@@ -83,6 +90,7 @@ DESCRIBED = "Described"
 CORE_MODEL = PACKAGE_DIR / "model" / "rp_core.yaml"
 URL_SEGMENT = "url_segment"  # the slot of rp_core whose pattern every route segment follows
 BOOLEAN = ("true", "false")
+LABEL = "label"  # the key of a summary that holds a label slot's value
 VERSION_KEY = "version"  # the root key of a schema's YAML source that holds its version
 RESERVED_PREFIX = "rp-"  # the segments of the toolkit's own roots, such as rp-comments
 SEGMENT_ANNOTATIONS = (
@@ -119,7 +127,11 @@ ALLOWED_ANNOTATIONS = {
     RpAnnotation.PAYLOAD: BOOLEAN,
     RpAnnotation.RP_UNIQUE_SCOPE: tuple(scope.value for scope in UniqueScope),
     RpAnnotation.RP_LOADED_GRAPH: BOOLEAN,
+    RpAnnotation.RP_SUMMARY: BOOLEAN,
+    RpAnnotation.RP_LOOKUP: BOOLEAN,
 }
+# The keys of a summary the toolkit writes itself (D-7); a slot of any of these names cannot be one.
+SUMMARY_KEYS = frozenset({"iri", "type", "rp_path", "id", "label"})
 # The annotations of the generation metamodel the check reads, and their values (D-52).
 GENERATION_ALLOWED_ANNOTATIONS: dict[Enum, tuple[str, ...]] = {
     GenerationAnnotation.FIELD_NAME: ("slot",),
@@ -409,6 +421,66 @@ def _derived_problems(
             yield rule_problem(HardRule.ANNOTATION, cls.name, f"{tag.value}: {text!r}: {reason}")
 
 
+def _summary_reason(
+    slot: SlotDefinition, listable: dict[str, SlotDefinition], labels: set[str]
+) -> str | None:
+    """Why ``slot`` cannot be a summary slot of a class whose listing takes ``listable``; None when it can (D-5)."""
+    name = underscore(slot.name)
+    if name in SUMMARY_KEYS and not (name == LABEL and name in labels):
+        return f"{name!r} is a key of a summary: rename the slot"
+    if name not in listable:
+        return f"{name!r} is not a slot the listing takes (the identifier, an owned part, an internal or a bookkeeping slot)"
+    return None
+
+
+def _lookup_reason(
+    view: SchemaView, slot: SlotDefinition, listable: dict[str, SlotDefinition]
+) -> str | None:
+    """Why ``slot`` cannot be a lookup slot of a class whose listing takes ``listable``; None when it can (D-5)."""
+    name = underscore(slot.name)
+    if slot.identifier:
+        return f"{name!r} is the identifier, which a lookup always matches exactly"
+    if name not in listable:
+        return f"{name!r} is not a slot the listing takes (an owned part, an internal or a bookkeeping slot)"
+    if not (holds_text(view, slot) or holds_lang_string(view, slot)):
+        return f"{name!r} is neither text nor a language string"
+    return None
+
+
+def _mark_problems(view: SchemaView, cls: ClassDefinition) -> Iterator[CheckProblem]:
+    """D-5: the slots ``cls`` marks ``rp_summary`` or ``rp_lookup`` are ones a summary or a lookup can carry."""
+    listable = family_listable_slots(view, cls)
+    labels = {underscore(slot.name) for slot in label_slots(view, cls)}
+    for slot in view.class_induced_slots(cls.name):
+        for tag, reason in (
+            (RpAnnotation.RP_SUMMARY, _summary_reason(slot, listable, labels)),
+            (RpAnnotation.RP_LOOKUP, _lookup_reason(view, slot, listable)),
+        ):
+            if flag(slot, tag) and reason:
+                yield rule_problem(HardRule.ANNOTATION, cls.name, f"{tag.value}: slot {reason}")
+
+
+def warning_problems(view: SchemaView, folder: Path) -> list[CheckProblem]:
+    """What the generator warns about and does not refuse (D-19, D-33 S1-10).
+
+    A listable slot of a served class named like a reserved listing parameter (``fields``,
+    ``cursor``): over HTTP the parameter wins, so the slot can no longer be filtered on; ``Session.find``
+    and the rules still can.
+    """
+    classes = _stored_classes(own_schemas(view, folder), folder)
+    return [
+        CheckProblem(
+            element=cls.name,
+            message=f"slot {name!r} is named like the reserved listing parameter {name!r}: "
+            "a listing over HTTP cannot filter on it; Session.find and rules still can",
+        )
+        for cls in aggregate_roots(view, classes)
+        if annotation_text(cls, RpAnnotation.RP_PATH)
+        for name in sorted(family_listable_slots(view, cls))
+        if name in (FIELDS, CURSOR)
+    ]
+
+
 def _client_written(view: SchemaView) -> set[str]:
     """The classes of the family of a client-written served root, and that root's ``is_a`` ancestors (D-19)."""
     roots = [root.name for root in client_written_roots(view)]
@@ -466,6 +538,8 @@ def _class_problems(
         yield from _key_problems(view, cls, keyed)
         yield from _reserved_segment_problems(cls)
         yield from _workflow_problems(view, cls, roots)
+    for root in roots:
+        yield from _mark_problems(view, root)
     yield from _path_problems(view, roots)
     yield from application_problems(view, classes, roots)
     yield from _described_problems(view, classes, roots)

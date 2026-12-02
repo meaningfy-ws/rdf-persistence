@@ -3,7 +3,7 @@
   "inputs": [
     {
       "path": "rdf_persistence/model/rp_core.yaml",
-      "sha256": "e25aa635959394191f3de7945a8297fdf45e131489d8de7093a52c1c3d1c1c48"
+      "sha256": "66a3af6c1aa4d764886f0262848382f56747c08c3e33c3504d40cac5781be739"
     },
     {
       "path": "rdf_persistence/model/rp_provenance.yaml",
@@ -15,7 +15,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_structure.py",
-      "sha256": "b5ef6a50300df2c69e2c0673bf4d6b799ded9b670ebad4e2f42786a05ce91eab"
+      "sha256": "b88b7d98c83f8a89a0f684d77eb2f352b6f8569143017ae2880d4d6ac90452e0"
     },
     {
       "path": "rdf_persistence_generation/__init__.py",
@@ -43,7 +43,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/hard.py",
-      "sha256": "05992f0bb7550ad492137357f4fc449d8e16e98b141613227426aac0618ce020"
+      "sha256": "dd88442a248d3caa9cfad13c1f3ff1d6e748e22a2e4738e6b3465481c6d478d2"
     },
     {
       "path": "rdf_persistence_generation/checks/importable.py",
@@ -67,7 +67,7 @@
     },
     {
       "path": "rdf_persistence_generation/cli.py",
-      "sha256": "6ad7da106ffd739dc99b17b194d6dfd92bae6af7c86638c5cc4125c6053276e7"
+      "sha256": "b4a6207dae0a8ffdf5112010374655cdf5c739e1eaf18db978663e92a53753cf"
     },
     {
       "path": "rdf_persistence_generation/components.py",
