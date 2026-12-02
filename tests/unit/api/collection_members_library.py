@@ -11,15 +11,40 @@ from pathlib import Path
 
 import httpx
 import pytest
+from fastapi import APIRouter, Depends, Request, Response
 
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import MemberPage
+from rdf_persistence.access.services.generated.rp_access_services import VerifiedCaller
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised, MemberPage
+from rdf_persistence.api.entrypoints.router import DocumentApi
 from tests.scene import Scene, everyone_has_a_role
 from tests.toy import TOY_SCHEMA, graph_of
-from tests.toy_service import body_of, dune_book, nesting_shelf, principal_of
+from tests.toy_service import ToyService, body_of, dune_book, nesting_shelf, principal_of
 
 MEMBERS = "members"
 BOOK_COLLECTION_TAG = "      rp_path: book-collections\n"
+
+
+def add_members_route(service: ToyService, kit, suffix: str) -> None:
+    """``GET …/shelves/{id}/<suffix>`` over a kit whose session drops a member (the real route is on ``members``)."""
+    api = DocumentApi(kit, kit.documents.aggregates["shelves"])
+    as_caller = Depends(kit.gate.caller)
+    may_read = Depends(kit.gate.aggregate("shelves", Action.READ))
+
+    async def members(
+        request: Request,
+        caller: VerifiedCaller = as_caller,
+        checked: Authorised = may_read,
+    ) -> Response:
+        return await api.members(request, caller, checked)
+
+    router = APIRouter()
+    router.add_api_route(
+        f"/{kit.settings.tenant_segment}/{{t}}/shelves/{{aggregate_id}}/{suffix}",
+        members,
+        methods=["GET"],
+    )
+    service.app.include_router(router)
 
 
 @pytest.fixture(scope="module")

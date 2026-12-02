@@ -1199,9 +1199,7 @@ class Session:
             raise RuntimeError("find needs a session opened with listings, e.g. by the service kit")
         definition = self._listings.served_root(cls.__name__)
         request = ListRequest(filters=_filters(equals) or None)
-        return self._listings.plan(definition, request, hidden).model_copy(
-            update={"projection": projection}
-        )
+        return self._listings.plan(definition, request, hidden).replaced(projection=projection)
 
     async def add_graph(
         self,

@@ -1022,6 +1022,20 @@
     required: true
     multivalued: false
     range: uri
+- class_name: KeysetPosition
+  slots:
+  - name: after_key
+    required: false
+    multivalued: false
+    range: string
+  - name: after_key_absent
+    required: false
+    multivalued: false
+    range: boolean
+  - name: after_root
+    required: true
+    multivalued: false
+    range: uri
 - class_name: LabelUpdate
   slots:
   - name: label
@@ -1120,6 +1134,10 @@
     required: false
     multivalued: true
     range: uri
+  - name: iris
+    required: false
+    multivalued: true
+    range: uri
   - name: limit
     required: true
     multivalued: false
@@ -1128,6 +1146,11 @@
     required: true
     multivalued: false
     range: integer
+  - name: plan_after
+    required: false
+    multivalued: false
+    range: KeysetPosition
+    alias: after
   - name: plan_class
     required: true
     multivalued: false
@@ -1138,17 +1161,39 @@
     multivalued: true
     range: uri
     alias: targets
+  - name: plan_projection
+    required: false
+    multivalued: false
+    range: ListProjection
+    alias: projection
   - name: plan_sort
     required: false
     multivalued: false
     range: uri
     alias: sort_by
+  - name: plan_summary
+    required: false
+    multivalued: true
+    range: uri
+    alias: summary_predicates
 - class_name: ListRequest
   slots:
+  - name: cursor
+    required: false
+    multivalued: false
+    range: string
+  - name: fields
+    required: false
+    multivalued: true
+    range: string
   - name: filters
     required: false
     multivalued: true
     range: Filter
+  - name: iris
+    required: false
+    multivalued: true
+    range: uri
   - name: limit
     required: true
     multivalued: false
@@ -1253,6 +1298,10 @@
     required: true
     multivalued: false
     range: integer
+  - name: next_cursor
+    required: false
+    multivalued: false
+    range: string
   - name: offset
     required: true
     multivalued: false
@@ -1351,6 +1400,10 @@
     required: true
     multivalued: false
     range: integer
+  - name: next_cursor
+    required: false
+    multivalued: false
+    range: string
   - name: offset
     required: true
     multivalued: false

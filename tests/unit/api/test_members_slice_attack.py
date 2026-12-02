@@ -24,10 +24,10 @@ from tests.toy import book_iri, dune, graph_of, shelf, shelf_iri
 from tests.toy_service import ToyService, body_of, dune_book, nesting_shelf
 from tests.unit.api.collection_members_library import (  # noqa: F401  (fixture)
     Library,
+    add_members_route,
     build_library,
     service_written_schema,
 )
-from tests.unit.api.test_collection_members_route import add_members_route
 from tests.unit.collaboration.collaboration_data import cascade_put
 
 WATCHED = "members-watched"

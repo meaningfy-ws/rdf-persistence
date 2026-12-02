@@ -573,6 +573,13 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   parameters inline); stage 2 moves `id`, `fields` and `cursor` into components together (RISK-6).
   Until stages 2 and 3 give them a meaning, `fields` and `cursor` answer `400 bad-query` ("not
   supported yet"), never ignored. `id~=` and `absent=id` are refused by the parser.
+- **D-31 Builders run the repository guards their change can trip.** Stage 1's first
+  `make check-all` failed on 8 guard tests no builder ran (the model guard, `model_copy(update=)`
+  outside the mapper, the layout table, cross-test imports, the shape snapshot, the served OpenAPI
+  golden, a renamed constant, a filter-set test). One fixer fixed them without weakening a guard;
+  `CataloguePage` joins the model guard's allow-list as D-3 decided (it holds rdflib Graphs).
+  From stage 2 each brief names these guard tests as narrow checks for a change that adds a
+  module, a model, a dataclass or an OpenAPI parameter.
 
 ## Open Questions
 

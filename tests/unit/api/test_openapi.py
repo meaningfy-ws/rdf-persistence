@@ -16,6 +16,7 @@ from rdf_persistence.api.entrypoints.openapi import PATH_FILTER_DESCRIPTION, Agg
 from rdf_persistence.api.entrypoints.problems import CONFLICT as VERSION_CONFLICT
 from rdf_persistence.api.entrypoints.problems import IN_USE, KEY_CONFLICT, KINDS
 from rdf_persistence.core.domain.media import JSON, JSON_LD, PROBLEM_JSON, REPRESENTATIONS, TURTLE
+from rdf_persistence.persistence.services.list_parameters import PARAMETERS as LISTING_PARAMETERS
 from rdf_persistence.persistence.services.listing import listable_slots
 from rdf_persistence.schema.services.schema_structure import holds_text, is_internal
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
@@ -353,7 +354,11 @@ def test_a_listing_takes_a_contains_parameter_per_text_slot_right_after_its_equa
 
 def test_the_filters_of_a_book_are_typed_by_the_schema(document) -> None:
     op = operation(document, f"{TENANT}/books", "get")
-    params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
+    params = {
+        p["name"]: p
+        for p in op["parameters"]
+        if p["in"] == "query" and p["name"] not in LISTING_PARAMETERS
+    }
     assert params["genre"]["schema"] == {"$ref": f"{COMPONENT}Genre"}, (
         "an enum filter points at the enum component"
     )

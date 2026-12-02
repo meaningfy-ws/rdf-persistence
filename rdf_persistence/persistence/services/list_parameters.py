@@ -76,4 +76,4 @@ def http_list_request(
             ``absent``; ``fields`` or ``cursor`` is given (not supported yet); or as ``list_request``.
     """
     taken, rest = _split(params)
-    return list_request(rest).model_copy(update={"iris": _iris(taken, expand_iri)})
+    return list_request(rest).replaced(iris=_iris(taken, expand_iri))

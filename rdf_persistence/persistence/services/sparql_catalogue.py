@@ -14,7 +14,6 @@ from rdf_persistence.core.domain.generated.rp_core import RegistryKind
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     fill,
-    fill_terms,
     join,
     order_by,
     term,
@@ -39,7 +38,6 @@ from rdf_persistence.persistence.services.listing import (
 )
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.generated.templates.rp_schema_templates import ListingTerms
 
 # The page of roots with the size of the whole listing: the count is the one row with no root.
 _COUNTED_ROOTS = "SELECT ?total ?root ?key WHERE { { %s } UNION { %s } } ORDER BY $order"
@@ -118,14 +116,22 @@ class SparqlCatalogue:
 
     def _terms(
         self, plan: ListPlan, limit: int | None = None, offset: int | None = None
-    ) -> ListingTerms:
-        """The listing terms of a SELECT: those of the ``CONSTRUCT`` that it does not use are left out."""
+    ) -> dict[str, SparqlTerm]:
+        """The listing terms of a SELECT by name: those of the ``CONSTRUCT`` that it does not use are left out.
+
+        ``ListingTerms`` cannot hold a missing term (each is required), so the bundle is the dict that
+        ``fill`` takes, as ``fill_terms`` builds it.
+        """
         terms = plan_terms(self._registry, plan, limit=limit, offset=offset)
-        return terms.model_copy(update={"target": None, "p_listed_in": None, "p_total": None})
+        return {
+            name: value
+            for name, value in terms
+            if value is not None and name not in ("target", "p_listed_in", "p_total")
+        }
 
     def _roots_query(self, plan: ListPlan, limit: int, offset: int) -> str:
         page = PAGE_BY_SLOT if plan.sort_by is not None else PAGE_BY_IRI
-        return fill_terms(page, self._terms(plan, limit, offset), targets=plan_targets(plan))
+        return fill(page, **self._terms(plan, limit, offset), targets=plan_targets(plan))
 
     def _walk_query(self, plan: ListPlan, after: KeysetPosition | None) -> str:
         past = (
@@ -133,16 +139,14 @@ class SparqlCatalogue:
             if after is not None
             else SparqlTerm("")
         )
-        terms = self._terms(plan, PAGE + 1).model_copy(
-            update={"order": order_by(("root_key", False)), "offset": None}
-        )
-        return fill_terms(_WALK, terms, targets=plan_targets(plan), after=past)
+        terms = self._terms(plan, PAGE + 1)
+        terms.pop("offset")
+        terms["order"] = order_by(("root_key", False))
+        return fill(_WALK, **terms, targets=plan_targets(plan), after=past)
 
     async def _counted_roots(self, plan: ListPlan) -> CataloguePage:
         page = PAGE_BY_SLOT if plan.sort_by is not None else PAGE_BY_IRI
-        text = fill_terms(
-            _COUNTED_ROOTS % (COUNT, page), self._terms(plan), targets=plan_targets(plan)
-        )
+        text = fill(_COUNTED_ROOTS % (COUNT, page), **self._terms(plan), targets=plan_targets(plan))
         rows = await self._rows(text)
         total = next(int(str(r.total)) for r in rows if r.total is not None)
         roots = _unique(rows)
