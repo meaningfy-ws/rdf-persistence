@@ -75,7 +75,7 @@ new test ids; the lead adds the rows in each stage's last task.
   loads); in `tests/generator/unit/test_generate_config.py`, an entry with `reseeds = true` reads
   as `True`, one without it as not set, and `cli_flags()` lists no `reseeds` flag. Accept: they
   pass; the diff adds two slots; `config.py` changes only if its known keys are hand-listed.
-- [ ] 2.2 The flag and the step ([D-5](design.md#d-5), DEC-5, DEC-6, DEC-7). Files:
+- [x] 2.2 The flag and the step ([D-5](design.md#d-5), DEC-5, DEC-6, DEC-7). Files:
   `rdf_persistence_generation/cli.py`, `pipeline.py` (`Run.reset_lock`, `generate(...,
   reset_lock=)`), `lock_step.py`, `tests/generator/unit/test_lock_step.py` (with
   `lock_helpers.py`), `tests/generator/unit/test_generate_cli.py`. Test first: T7 (E-10 to E-12,

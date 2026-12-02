@@ -11,7 +11,7 @@ from rdf_persistence_generation.generated.rp_generation import SchemaLock
 from rdf_persistence_generation.lock_step import _write_draft
 from rdf_persistence_generation.manifest import MANIFEST_NAME
 
-from .golden import TOY, Breaker
+from .golden import SCHEMA, TOY, Breaker
 from .lock_helpers import (
     BOOK_SLOTS,
     DROP_SHELF,
@@ -453,6 +453,133 @@ def test_a_long_lock_error_is_cut_in_the_message(bootstrapped: Toy) -> None:
     code, printed = bootstrapped.run()
     assert code == FAILED, printed
     assert len(printed) < MESSAGE_ROOM, f"{len(printed)} characters printed"
+
+
+RESEEDS: Edits = (
+    (
+        "pyproject.toml",
+        'migrations = "migrations"\n',
+        'migrations = "migrations"\nreseeds = true\n',
+    ),
+)
+RESET = "--reset-lock"
+HOLDS_MIGRATIONS = "holds migrations, so this target keeps its data"
+VERSION_CHANGED = "the version changed from 1 to 2"
+
+
+def reset_record(toy: Toy) -> list[str] | None:
+    return SchemaLock.model_validate_json(toy.lock.read_text("utf-8")).reset_changes
+
+
+# ---- --reset-lock on a target that reseeds (DEC-5 to DEC-7; E-10 to E-15, E-19, E-21) -----------
+
+
+@pytest.mark.slow
+def test_a_reset_is_accepted_recorded_kept_by_a_plain_run_and_dropped_at_a_new_version(
+    bootstrapped: Toy,
+) -> None:
+    """E-10 (refused without the flag), then the reset, the record carried and dropped (DEC-7)."""
+    bootstrapped.edit((*RESEEDS, *DROP_SHELF))
+    code, printed = bootstrapped.run()
+    assert code == FAILED, f"E-10: a reseeds target without the flag refuses as today: {printed}"
+    assert "set a new `version:`" in printed, "E-10: the fix is named"
+    printed = bootstrapped.passes(RESET)
+    assert "accepted at version 1" in printed, "each accepted change is printed"
+    recorded = reset_record(bootstrapped)
+    assert recorded, "the accepted changes are recorded in the lock"
+    bootstrapped.passes()
+    assert reset_record(bootstrapped) == recorded, (
+        "a plain run at the same version keeps the record"
+    )
+    bootstrapped.edit(VERSION_2)
+    bootstrapped.passes()
+    assert reset_record(bootstrapped) is None, "a new version drops the record"
+
+
+@pytest.mark.slow
+def test_a_reset_with_nothing_refused_writes_the_plain_runs_lock(bootstrapped: Toy) -> None:
+    """E-15"""
+    bootstrapped.edit(RESEEDS)
+    before = bootstrapped.lock.read_bytes()
+    printed = bootstrapped.passes(RESET)
+    assert bootstrapped.lock.read_bytes() == before, "the lock is the plain run's, no record"
+    assert "accepted at version" not in printed, "nothing is accepted, so nothing is printed"
+
+
+@pytest.mark.parametrize(
+    ("folder_holds_migration", "raised", "expected"),
+    [
+        pytest.param(True, False, [HOLDS_MIGRATIONS], id="E-11-migration-file"),
+        pytest.param(False, True, [VERSION_CHANGED], id="E-12-raised-version"),
+        pytest.param(True, True, [HOLDS_MIGRATIONS, VERSION_CHANGED], id="E-21-both"),
+    ],
+)
+@pytest.mark.slow
+def test_a_reset_is_refused_when_the_target_keeps_its_data(
+    bootstrapped: Toy, folder_holds_migration: bool, raised: bool, expected: list[str]
+) -> None:
+    bootstrapped.edit((*RESEEDS, *DROP_SHELF, *(VERSION_2 if raised else ())))
+    if folder_holds_migration:
+        (bootstrapped.migrations / "9__10.yaml").write_text("{}\n", encoding="utf-8")
+    code, printed = bootstrapped.run(RESET)
+    assert code == FAILED, printed
+    for phrase in expected:
+        assert phrase in printed, f"{phrase!r} is reported"
+    assert ("holds migrations" in printed) is folder_holds_migration, "the folder line only if due"
+    assert ("version changed" in printed) is raised, "the version line only if due"
+
+
+@pytest.mark.parametrize(
+    ("spoil", "named"),
+    [
+        pytest.param(lambda lock: "{not json", LOCK_NAME, id="unreadable"),
+        pytest.param(
+            lambda lock: lock.replace(
+                "https://example.org/ns/library", "https://example.org/ns/x", 1
+            ),
+            "https://example.org/ns/x",
+            id="foreign",
+        ),
+    ],
+)
+def test_a_reset_does_not_accept_an_unreadable_or_foreign_lock(
+    bootstrapped: Toy, spoil, named: str
+) -> None:
+    """E-14"""
+    bootstrapped.edit(RESEEDS)
+    bootstrapped.lock.write_text(spoil(bootstrapped.lock.read_text("utf-8")), encoding="utf-8")
+    code, printed = bootstrapped.run(RESET)
+    assert code == FAILED, printed
+    assert named in printed, "the lock is refused as without the flag"
+
+
+def test_only_the_target_that_reseeds_resets(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """E-19: two targets with migrations, one reseeds; the other refuses as today."""
+    base = tmp_path / "project"
+    base.mkdir()
+    other = SCHEMA.replace("/ns/m", "/ns/n").replace("name: m", "name: n")
+    (base / "m.yaml").write_text(SCHEMA, encoding="utf-8")
+    (base / "n.yaml").write_text(
+        other.replace("rp_path: things", "rp_path: others"), encoding="utf-8"
+    )
+    entry = '[[tool.rp-generate]]\nschema = "{0}.yaml"\npackage = "app.{0}.domain.generated"\nmigrations = "mig_{0}"\n'
+    project = base / "pyproject.toml"
+    project.write_text(entry.format("m") + "reseeds = true\n" + entry.format("n"), encoding="utf-8")
+    assert main(["--project", str(project)]) == 0, "both targets bootstrap"
+    for name, was in (("m", "things"), ("n", "others")):
+        path = base / f"{name}.yaml"
+        path.write_text(
+            path.read_text("utf-8").replace(f"rp_path: {was}", "rp_path: moved"), "utf-8"
+        )
+    capsys.readouterr()
+    code = main(["--project", str(project), RESET])
+    out = capsys.readouterr()
+    assert code == FAILED, out.err
+    assert "mig_n" in out.err or "n.yaml" in out.err, "the target without reseeds is refused"
+    assert "m.yaml" not in out.err, "the target that reseeds is not"
+    assert "accepted at version 1" in out.out, "the target that reseeds accepted its change"
 
 
 def test_a_draft_is_never_written_through_a_link_at_its_path(bootstrapped: Toy) -> None:

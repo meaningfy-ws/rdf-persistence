@@ -48,6 +48,8 @@ class Run:
     view: SchemaView
     targets: tuple[GenerationTarget, ...] = ()
     """The project's targets as the command line gave them, flags applied; ``target`` is one of them."""
+    reset_lock: bool = False
+    """``--reset-lock`` was given: a target that declares ``reseeds`` accepts what its lock refuses."""
 
     @property
     def schema_path(self) -> Path:
@@ -129,19 +131,20 @@ def render_step(
     return Step(name, write, writes=True)
 
 
-def _run_target(
+def _run_target(  # noqa: PLR0913 - one target's whole context, built once by its only caller
     target: GenerationTarget,
     base: Path,
     staging: Path,
     steps: Sequence[Step],
     targets: Sequence[GenerationTarget] = (),
+    reset_lock: bool = False,
 ) -> list[CheckProblem]:
     try:
         view = load_schema(base / target.schema_file)
         view.imports_closure()
     except LOAD_ERRORS as error:
         return [CheckProblem(schema_file=target.schema_file, step="load", message=str(error))]
-    run = Run(target, base, staging, view, tuple(targets))
+    run = Run(target, base, staging, view, tuple(targets), reset_lock)
     for step in steps:
         try:
             step.run(run)
@@ -199,10 +202,14 @@ def _publish(target: GenerationTarget, base: Path, staging: Path) -> list[CheckP
 
 
 def _run_targets(
-    targets: Sequence[GenerationTarget], base: Path, stagings: Sequence[Path], steps: Sequence[Step]
+    targets: Sequence[GenerationTarget],
+    base: Path,
+    stagings: Sequence[Path],
+    steps: Sequence[Step],
+    reset_lock: bool,
 ) -> list[CheckProblem]:
     results = (
-        _run_target(target, base, staging, steps, targets)
+        _run_target(target, base, staging, steps, targets, reset_lock)
         for target, staging in zip(targets, stagings, strict=True)
     )
     return [problem for result in results for problem in result]
@@ -222,7 +229,12 @@ def _unusable_manifests(targets: Sequence[GenerationTarget], base: Path) -> list
 
 
 def generate(
-    targets: Sequence[GenerationTarget], base: Path, steps: Sequence[Step], *, check: bool
+    targets: Sequence[GenerationTarget],
+    base: Path,
+    steps: Sequence[Step],
+    *,
+    check: bool,
+    reset_lock: bool = False,
 ) -> list[CheckProblem]:
     """Run ``steps`` over every target; move all output into place only if nothing failed.
 
@@ -234,6 +246,7 @@ def generate(
         base: The folder of the ``pyproject.toml``.
         steps: The pipeline, in order.
         check: Run only the steps that write nothing, and move nothing.
+        reset_lock: Let a target that declares ``reseeds`` accept what its lock refuses.
 
     Returns:
         The problems found, one line each; empty when the run succeeded. A stale file kept after
@@ -247,7 +260,7 @@ def generate(
         tempfile.TemporaryDirectory(dir=base, prefix=STAGING_PREFIX) as folder,
     ):
         stagings = [Path(folder) / str(index) for index, _ in enumerate(targets)]
-        problems = _run_targets(targets, base, stagings, selected)
+        problems = _run_targets(targets, base, stagings, selected, reset_lock)
         if not problems and not check:
             problems = _publish_all(targets, base, stagings)
     return problems

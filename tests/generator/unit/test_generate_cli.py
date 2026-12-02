@@ -16,7 +16,7 @@ from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.exceptions import StepError
 from rdf_persistence_generation.generated.rp_generation import CheckProblem
 from rdf_persistence_generation.pipeline import Run, Step, generate
-from tests.generator.unit.golden import SCHEMA, project
+from tests.generator.unit.golden import PYPROJECT, SCHEMA, project
 
 OUTPUT = Path("app/domain/generated/m.py")
 PROJECT_FILES = ["app", "m.yaml", "migrations", "pyproject.toml"]  # what a run leaves in the folder
@@ -79,6 +79,36 @@ def test_listing_the_python_folders_needs_no_linkml(
 def test_a_bad_configuration_exits_2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--project", str(tmp_path / "pyproject.toml")]) == 2, "wrong exit code"
     assert "no [tool.rp-generate]" in capsys.readouterr().err, "the problem was not named"
+
+
+@pytest.mark.parametrize(
+    ("flags", "pyproject", "message"),
+    [
+        pytest.param(
+            ["--reset-lock", "--check"],
+            PYPROJECT + "reseeds = true\n",
+            "--reset-lock writes the lock; it cannot run with --check",
+            id="E-13-with-check",
+        ),
+        pytest.param(
+            ["--reset-lock"],
+            PYPROJECT,
+            "--reset-lock needs reseeds = true on a target with migrations",
+            id="E-22-no-target-reseeds",
+        ),
+    ],
+)
+def test_a_reset_lock_that_cannot_run_is_a_usage_error(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    flags: list[str],
+    pyproject: str,
+    message: str,
+) -> None:
+    code = main(["--project", str(project(tmp_path, pyproject=pyproject)), *flags])
+    assert code == 2, "wrong exit code"
+    assert f"rp-generate: {message}" in capsys.readouterr().err, "the problem was not named"
+    assert not (tmp_path / "app").exists(), "something was written"
 
 
 @pytest.mark.parametrize(

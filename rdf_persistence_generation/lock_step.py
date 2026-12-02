@@ -74,14 +74,49 @@ def _existing_migrations(folder: Path) -> tuple[list[Migration], list[CheckProbl
     return found, problems
 
 
-def _change_problems(old: SchemaLock, new: SchemaLock) -> list[CheckProblem]:
-    """What the table of PD-3 refuses for the step from ``old`` to ``new``."""
+def _refused(old: SchemaLock, new: SchemaLock) -> list[LockChange]:
+    """The changes the table of PD-3 refuses for the step from ``old`` to ``new``."""
     found = changes(old, new)
     raised = old.schema_version != new.schema_version
     return [
-        *(_not_migratable(c) for c in found if c.rule == LockRule.NOT_MIGRATABLE),
-        *(_needs_version(c) for c in found if not raised and c.rule not in NOT_STEPPED),
+        *(c for c in found if c.rule == LockRule.NOT_MIGRATABLE),
+        *(c for c in found if not raised and c.rule not in NOT_STEPPED),
     ]
+
+
+def _change_problems(old: SchemaLock, new: SchemaLock) -> list[CheckProblem]:
+    """What the table of PD-3 refuses for the step from ``old`` to ``new``."""
+    return [
+        _not_migratable(c) if c.rule == LockRule.NOT_MIGRATABLE else _needs_version(c)
+        for c in _refused(old, new)
+    ]
+
+
+def _resetting(run: Run) -> bool:
+    """``--reset-lock`` was given and this target declares ``reseeds`` (Q-10 (c))."""
+    return run.reset_lock and bool(run.target.reseeds)
+
+
+def _reset_problems(
+    relative: Path, folder: Path, old: SchemaLock, new: SchemaLock
+) -> list[CheckProblem]:
+    """Why a reset cannot stand for this target: it holds migrations, or the version changed."""
+    problems = []
+    if any(folder.glob("*.yaml")):
+        problems.append(
+            CheckProblem(
+                message=f"--reset-lock: {relative} holds migrations, so this target keeps its data: "
+                "remove reseeds or raise version: instead"
+            )
+        )
+    if old.schema_version != new.schema_version:
+        problems.append(
+            CheckProblem(
+                message="--reset-lock resets at an unchanged version; the version changed from "
+                f"{old.schema_version} to {new.schema_version}: run without it"
+            )
+        )
+    return problems
 
 
 def _not_migratable(change: LockChange) -> CheckProblem:
@@ -94,7 +129,13 @@ def _needs_version(change: LockChange) -> CheckProblem:
     )
 
 
-def _refusals(old: SchemaLock | None, new: SchemaLock, left: dict[str, str]) -> list[CheckProblem]:
+def _refusals(
+    old: SchemaLock | None,
+    new: SchemaLock,
+    left: dict[str, str],
+    reset: list[CheckProblem] | None = None,
+) -> list[CheckProblem]:
+    """What refuses the step; ``reset`` (a reset run's own problems) stands in for the change problems."""
     problems = []
     if new.schema_version in left:
         problems.append(
@@ -113,7 +154,7 @@ def _refusals(old: SchemaLock | None, new: SchemaLock, left: dict[str, str]) -> 
             )
         )
         return problems
-    return [*problems, *_change_problems(old, new)]
+    return [*problems, *(_change_problems(old, new) if reset is None else reset)]
 
 
 def lock_problems(run: Run) -> list[CheckProblem]:
@@ -126,7 +167,11 @@ def lock_problems(run: Run) -> list[CheckProblem]:
     if isinstance(old, CheckProblem):
         return [*problems, old]
     left = {m.from_version: migration_file_name(m.from_version, m.to_version) for m in migrations}
-    return [*problems, *_refusals(old, _current(run), left)]
+    new = _current(run)
+    reset = None
+    if old is not None and _resetting(run):  # a first run is a plain run (E-15)
+        reset = _reset_problems(Path(str(migrations_folder(run.target))), folder, old, new)
+    return [*problems, *_refusals(old, new, left, reset)]
 
 
 def _draft_text(migration: Migration) -> str:
@@ -152,6 +197,24 @@ def _write_draft(folder: Path, old: SchemaLock, new: SchemaLock) -> None:
     print(f"rp-generate: drafted {path}: review it before you commit")
 
 
+def _reset_record(
+    run: Run, old: SchemaLock | CheckProblem | None, new: SchemaLock
+) -> list[str] | None:
+    """The changes accepted at this version: the old lock's, kept, plus this run's (DEC-7)."""
+    kept: list[str] = []
+    if isinstance(old, SchemaLock) and old.schema_version == new.schema_version:
+        kept = list(old.reset_changes or [])
+    accepted = []
+    if isinstance(old, SchemaLock) and _resetting(run):
+        accepted = [described(c) for c in _refused(old, new)]
+        for change in accepted:
+            print(
+                f"rp-generate: --reset-lock: {run.target.schema_file}: "
+                f"accepted at version {new.schema_version}: {change}"
+            )
+    return list(dict.fromkeys(kept + accepted)) or None
+
+
 def write_lock(run: Run) -> None:
     """Stage the lock; with a new version and no file for it yet, draft the migration (PD-3)."""
     relative = migrations_folder(run.target)
@@ -160,6 +223,7 @@ def write_lock(run: Run) -> None:
     folder = run.base / relative
     new = _current(run)
     old = _read_lock(folder / LOCK_NAME)
+    new.reset_changes = _reset_record(run, old, new)
     # an unset reset record stays out of the lock, so a lock without one is unchanged (DEC-7)
     unset = {"reset_changes"} if new.reset_changes is None else None
     text = new.model_dump_json(indent=2, exclude=unset) + "\n"
