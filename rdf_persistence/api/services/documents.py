@@ -51,7 +51,7 @@ from rdf_persistence.core.services.artifacts import (
     SHAPES_FILE,
     TYPE_KEY,
 )
-from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.domain.layout import graph_iri, unskolemised
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services import jsonld
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
@@ -763,10 +763,13 @@ class Documents:
         """
         whole = Dataset() if media_type in DATASET_REPRESENTATIONS else Graph()
         shown = whole.graph(graph_iri) if isinstance(whole, Dataset) else whole
+        framing = media_type in (JSON, JSON_LD)
         for s, p, o in stored:
             if s != graph_iri and p not in self._internal:
+                if framing:  # a part with no identifier is framed inline, with no id (#729)
+                    s, o = unskolemised(graph_iri, s), unskolemised(graph_iri, o)
                 shown.add((s, p, o))
-        if media_type not in (JSON, JSON_LD):
+        if not framing:
             return await anyio.to_thread.run_sync(_serialised, whole, media_type)
         framed = await anyio.to_thread.run_sync(self.frame, shown, cls)
         if media_type == JSON:

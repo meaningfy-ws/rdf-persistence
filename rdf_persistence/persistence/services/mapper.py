@@ -56,7 +56,7 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.sparql import Triple
-from rdf_persistence.iris.domain.layout import is_skolem_of
+from rdf_persistence.iris.domain.layout import unskolemised
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
@@ -665,13 +665,10 @@ def _same_triples(graph_iri: URIRef, stored: Graph, written: Graph) -> bool:
     """Whether ``stored`` holds what ``written`` says: the statements about the graph IRI that the
     session adds are left out, and the skolem IRIs of the graph read as blank nodes."""
 
-    def blank(term: Node) -> Node:
-        return BNode(str(term)) if is_skolem_of(graph_iri, term) else term
-
     def comparable(graph: Graph) -> Graph:
         copy = Graph()
         for s, p, o in without_bookkeeping(graph_iri, cast(Iterable[Triple], graph)):
-            copy.add((blank(s), p, blank(o)))
+            copy.add((unskolemised(graph_iri, s), p, unskolemised(graph_iri, o)))
         return copy
 
     return isomorphic(comparable(stored), comparable(written))
