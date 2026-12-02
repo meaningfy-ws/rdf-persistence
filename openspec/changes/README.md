@@ -279,7 +279,7 @@ until the owner answers.
 
 | # | Issues | Proposed home | Appetite | Why there | Can start |
 |---|---|---|---|---|---|
-| 39 | #662 | new `workflow-route-control`: decline the generic move per class, refuse a shadowed route | SMALL (1 stage) | blocks the first consumer's upgrade past 0.22.0 | now (`service.py`, `router.py`: rebases on `catalogue-port` stage 1) |
+| 39 | #662 | new `workflow-route-control`: decline the generic move per class, refuse a shadowed route | SMALL (1 stage) | blocks the first consumer's upgrade past 0.22.0 | delivered 2026-12-02 (#717), archived `2026-12-02-workflow-route-control` (#727); follow-ups #725, #726 |
 | 40 | #708 | bug fix, no gate (as rows 11, 12): `If-Match` compared before `keep_state` and the validators | TINY | one ordering in the guarded write, the order RFC 9110 §13.2.2 gives | now |
 | 41 | #709, #710, #695 (keyword item) | new `generator-consumer-schemas`: keyword slots get an alias; `canonical_prefixes` takes an `exclude` | SMALL (1 stage) | one consumer schema, one package; #695's `is_dotted_name` is the same keyword rule | now, in its own worktree (manifest inputs: `make generate`) |
 | 42 | #711 | investigation (`opsx:explore`), read-only; its report in the issue, one follow-up issue per consumer-shaped point | none | it decides what, if anything, row 39 generalises next | now |
