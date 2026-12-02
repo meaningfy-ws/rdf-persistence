@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-02
+
+### ⚠ BREAKING
+- **A slot named by a Python keyword dumps and reads under its schema name**
+  (`generator-consumer-schemas`, #709, D-1). The generated field `class_` now carries the alias
+  `class`, so a body, a model and a round trip use `class`, no longer `class_`. Regenerate on
+  upgrade.
+
+### Added
+- **Summary and lookup marks** (`catalogue-port`, DEC-3, DEC-5). The slot annotations `rp_summary`
+  and `rp_lookup` say which slots a class shows in a summary and which it is matched on; generation
+  refuses a mark that cannot work, naming the class and the slot.
+- **Summary listings** (`catalogue-port`, DEC-3, #647). An aggregate listing with `fields=` answers
+  each aggregate's identity and the chosen slots instead of its whole body, typed in the OpenAPI
+  document by a `<Class>SummaryPage`; a full-body page keeps its schema. An unknown, unreadable or
+  reserved slot in `fields=` or in the sort is refused, naming it; JSON-LD summaries answer 406.
+- **A listing by several IRIs** (`catalogue-port`, DEC-4). An aggregate listing takes `id=`,
+  repeatable, at most 50, absolute or compact.
+- **`ServiceKit.aggregates_with(checked, cls, **equals)`** (`catalogue-port`, DEC-7). A service
+  reads aggregates by slot value, with tenancy and prohibitions applied; each aggregate is decoded
+  as its most specific stored class.
+- **`canonical-prefixes-exclude` in `[tool.rp-generate]`** (`generator-consumer-schemas`, #710).
+  It names the prefixes whose binding to a non-canonical namespace the lint accepts.
+
+### Changed
+- **Every read of many aggregates goes through the Catalogue port** (`catalogue-port`, DEC-2).
+  Listings, `find`, the read by slot value and the members page share one port.
+- **A members page reads its slice in one query** (#493): a page costs 3 queries beyond the walk,
+  no longer 2 plus one per member.
+- **A `python_package` with a Python keyword as a part is refused** (`generator-consumer-schemas`),
+  both in the UML converter's prefixes file and in the annotation.
+
+### Fixed
+- **If-Match is evaluated before the write guards on a replace** (#708). A stale If-Match on a
+  guarded `PUT` answers 409, no longer a 422 from a rule run on the stored copy.
+- **A slot-sorted listing that matches nothing answers an empty page**, no longer a 500.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.26.0).
+
 ## [0.25.0] - 2026-12-02
 
 ### ⚠ BREAKING
@@ -1439,7 +1478,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.22.0...v0.23.0
