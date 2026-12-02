@@ -374,3 +374,16 @@ Under the floor, one line each:
   (T9, T11), on different stacks (a direct start, the served scenario).
 - L1 and L3 note the stage 1 range `8bd14ed26..ad7e69a52` caught develop's `jsonld.py` (#666);
   the stage 1 review used the merge base. No finding.
+
+### D-24
+
+**The last rebase** (lead, 2026-12-02). After the post-fix `make check-all` (green at `09f53d35b`:
+10579 unit and feature, 2616 generator passed; `make check-types` green), `develop` moved to
+`35ce781f4` (#674 tenant-prefix-registry, #676 review-floor-sweep, #678 the converter's
+`python_package`, which touch the model, the generator's model and the toy). As D-16, the rebase
+took `develop`'s side of the conflicted files (`git rebase -X ours`, P-0003); every hand-written
+change was then compared with the pre-rebase head file by file: only `CHANGELOG.md` (26 lines) and
+`tests/audit/scenario-map.csv` (23 rows) had lost the stage's lines, and the lead restored them.
+`make generate` and every refresh target changed only manifests; `make typecheck-ts`,
+`make typecheck-openapi-ts` and `make check-map` green. The full gates ran once more on the rebased
+head before the PR.
