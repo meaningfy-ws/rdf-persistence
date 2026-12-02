@@ -199,6 +199,15 @@ Each is a todo: what is to be done, and why.
   repository keeps Protocols in `services/` (DEC-9; already noted as S8-S4 of
   `uml-converter-followups`). Why: the skill and the repository disagree.
 - [ ] **#630**: when stage 3 merges, comment the follow-up issue numbers and let the PR close it.
+- [ ] **`tenant-prefix-registry`'s structure debt** (its full review, under the floor; archived
+  `2026-12-02-tenant-prefix-registry`, `design.md` DD-12, DD-13): when `router.py` and `openapi.py`
+  are split, move `read_model` out of `router.py` so `api/entrypoints/prefix_routes.py` imports it at
+  the top (today a local import hides a cycle); make public, or move into the split's route-docs
+  module, the eight private `openapi.py` helpers `prefix_routes.py` imports (`_ref`, `_media`,
+  `_problem`, `_success`, `_body`, `_AUTHENTICATED`, `_IN_A_TENANT`, `_WRITES`); and give the
+  "schema has `PrefixDeclaration`" test one home (`declares_prefixes(view)` in
+  `collaboration/services/prefixes.py`) for its three callers. Why: these are the files this change
+  splits; fixed before, they would move twice.
 
 ## Verification
 
