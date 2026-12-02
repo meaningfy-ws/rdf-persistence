@@ -49,6 +49,14 @@ class ListProjection(str, _Enum):
     "The whole graph of the aggregate."
 
 
+class LookupKind(str, _Enum):
+    "What a slot a lookup reads is for."
+    LABEL = "label"
+    "A label slot; a match ranks by how the text meets the label."
+    MARKED = "marked"
+    "Another slot marked for lookup; a match ranks last."
+
+
 class WriteMethod(str, _Enum):
     "The HTTP method of one write of a transaction."
     POST = "POST"
@@ -120,6 +128,23 @@ class ListPlan(ConfiguredBaseModel):
     after: _Optional[KeysetPosition] = _Field(default=None, title="Plan after", description="The position a keyset page starts after; none for the first page.")
 
 
+class LookupRow(ConfiguredBaseModel):
+    "One slot a lookup reads: the class IRI it belongs to, the predicate that holds its value, and whether it is a label slot or another marked one."
+    class_iri: str = _Field(default=..., title="Row class", description="The IRI of the class the slot belongs to.")
+    row_predicate: str = _Field(default=..., title="Row predicate", description="The IRI of the predicate that holds the slot\u0027s value.")
+    row_kind: LookupKind = _Field(default=..., title="Row kind", description="Whether the slot is a label slot or another slot a lookup reads.")
+
+
+class LookupPlan(ConfiguredBaseModel):
+    "A lookup of aggregates across types by text: the text, the IRIs the text may stand for, the slots to read in each served class in scope, the graphs the caller may not read, and the page size."
+    lookup_text: str = _Field(default=..., title="Lookup text", description="The text a lookup finds, as the caller sent it.")
+    types: _Optional[list[str]] = _Field(default=None, title="Lookup types", description="The concrete served classes in scope, by class IRI: an aggregate is answered only when it is typed as one of them, however the text matched it.")
+    candidates: _Optional[list[str]] = _Field(default=None, title="Lookup candidates", description="The IRIs the text may stand for, matched exactly (rank 0).")
+    rows: _Optional[list[LookupRow]] = _Field(default=None, title="Lookup rows", description="The slots to read, one row for each slot of each served class in scope.")
+    hidden_graphs: _Optional[list[str]] = _Field(default=None, title="Hidden graphs", description="The IRIs of the graphs of the aggregates a listing leaves out.")
+    limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
+
+
 class KeysetPosition(ConfiguredBaseModel):
     "The position a keyset walk resumes after: the sort key of the last item read, as an N-Triples term, or none when that item holds no value for the sort slot, and its root."
     after_key: _Optional[str] = _Field(default=None, title="After key", description="The sort key of the last item read, as an N-Triples term; absent when it has none.")
@@ -159,6 +184,8 @@ Contains.model_rebuild()
 ListRequest.model_rebuild()
 Condition.model_rebuild()
 ListPlan.model_rebuild()
+LookupRow.model_rebuild()
+LookupPlan.model_rebuild()
 KeysetPosition.model_rebuild()
 ListCursor.model_rebuild()
 AggregateHead.model_rebuild()

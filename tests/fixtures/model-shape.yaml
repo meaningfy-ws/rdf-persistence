@@ -1257,6 +1257,82 @@
     required: false
     multivalued: false
     range: datetime
+- class_name: LookupItem
+  slots:
+  - name: label
+    required: false
+    multivalued: false
+    range: Any
+  - name: problem_type
+    required: true
+    multivalued: false
+    range: uri
+    alias: type
+  - name: result_id
+    required: true
+    multivalued: false
+    range: string
+    alias: id
+  - name: result_iri
+    required: true
+    multivalued: false
+    range: uri
+    alias: iri
+  - name: result_rp_path
+    required: true
+    multivalued: false
+    range: string
+    alias: rp_path
+- class_name: LookupPage
+  slots:
+  - name: items
+    required: true
+    multivalued: true
+    range: LookupItem
+- class_name: LookupPlan
+  slots:
+  - name: hidden_graphs
+    required: false
+    multivalued: true
+    range: uri
+  - name: limit
+    required: true
+    multivalued: false
+    range: integer
+  - name: lookup_candidates
+    required: false
+    multivalued: true
+    range: uri
+    alias: candidates
+  - name: lookup_rows
+    required: false
+    multivalued: true
+    range: LookupRow
+    alias: rows
+  - name: lookup_text
+    required: true
+    multivalued: false
+    range: string
+  - name: lookup_types
+    required: false
+    multivalued: true
+    range: uri
+    alias: types
+- class_name: LookupRow
+  slots:
+  - name: row_class
+    required: true
+    multivalued: false
+    range: uri
+    alias: class_iri
+  - name: row_kind
+    required: true
+    multivalued: false
+    range: LookupKind
+  - name: row_predicate
+    required: true
+    multivalued: false
+    range: uri
 - class_name: Magazine
   slots:
   - name: contributor

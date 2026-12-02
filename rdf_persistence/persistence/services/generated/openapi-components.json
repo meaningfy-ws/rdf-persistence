@@ -363,6 +363,103 @@
       "title": "ListRequest",
       "type": "object"
     },
+    "LookupKind": {
+      "description": "What a slot a lookup reads is for.",
+      "enum": [
+        "label",
+        "marked"
+      ],
+      "title": "LookupKind",
+      "type": "string"
+    },
+    "LookupPlan": {
+      "additionalProperties": false,
+      "description": "A lookup of aggregates across types by text: the text, the IRIs the text may stand for, the slots to read in each served class in scope, the graphs the caller may not read, and the page size.",
+      "properties": {
+        "candidates": {
+          "description": "The IRIs the text may stand for, matched exactly (rank 0).",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hidden_graphs": {
+          "description": "The IRIs of the graphs of the aggregates a listing leaves out.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "description": "The most objects the page can hold.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "lookup_text": {
+          "description": "The text a lookup finds, as the caller sent it.",
+          "type": "string"
+        },
+        "rows": {
+          "description": "The slots to read, one row for each slot of each served class in scope.",
+          "items": {
+            "$ref": "#/components/schemas/LookupRow"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "types": {
+          "description": "The concrete served classes in scope, by class IRI: an aggregate is answered only when it is typed as one of them, however the text matched it.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "lookup_text",
+        "limit"
+      ],
+      "title": "LookupPlan",
+      "type": "object"
+    },
+    "LookupRow": {
+      "additionalProperties": false,
+      "description": "One slot a lookup reads: the class IRI it belongs to, the predicate that holds its value, and whether it is a label slot or another marked one.",
+      "properties": {
+        "class_iri": {
+          "description": "The IRI of the class the slot belongs to.",
+          "format": "uri",
+          "type": "string"
+        },
+        "row_kind": {
+          "$ref": "#/components/schemas/LookupKind",
+          "description": "Whether the slot is a label slot or another slot a lookup reads."
+        },
+        "row_predicate": {
+          "description": "The IRI of the predicate that holds the slot's value.",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_iri",
+        "row_predicate",
+        "row_kind"
+      ],
+      "title": "LookupRow",
+      "type": "object"
+    },
     "Page": {
       "additionalProperties": false,
       "description": "One page of a listing, with the position of the page in the whole listing.",

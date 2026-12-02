@@ -160,10 +160,10 @@ one row by the end of its stage (`make check-map`).
 
 ## 5. Stage 4: lookup, the perf guard, docs
 
-- [ ] 5.1 **[manifest]** `LookupItem` and `LookupPage` in
+- [x] 5.1 **[manifest]** `LookupItem` and `LookupPage` in
   `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml` ([D-7](design.md#d-7),
   [D-14](design.md#d-14), [D-17](design.md#d-17)); `make generate`. No test of its own.
-- [ ] 5.2 Tiers `tests/unit` (ranking and label rule) and `tests/integration` (the queries on
+- [x] 5.2 Tiers `tests/unit` (ranking and label rule) and `tests/integration` (the queries on
   Fuseki): the lookup service ([D-14](design.md#d-14), [D-17](design.md#d-17), Q-13, Q-16):
   exact IRI (full, compact, path id, case-sensitive) within the served types in scope, label and
   marked slots by contains in every language, the rank order, the label as the body shows it.

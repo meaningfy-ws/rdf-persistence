@@ -92,8 +92,9 @@ system database, not a `ListPlan`); the members walk and `heads` (`router.py:286
   descendants, or the types of the IRIs asked" (D-21); `ListRequest` gains
   `iris`, `fields` (absent: body; empty list: the default summary) and `cursor`; `Page` gains
   optional `next_cursor`, and its `items` description names "aggregate summaries" beside the
-  tenant summaries it already holds (the tenant listing's items are also called summaries); new `ListCursor` (version, plan fingerprint, position), `LookupPlan` (text, candidate IRIs,
-  rows of class IRI, predicate and kind `label | marked`, `hidden_graphs`, limit). In the API schema: `LookupItem` (its `label` any JSON value, as `Page.items` is, D-17)
+  tenant summaries it already holds (the tenant listing's items are also called summaries); new `ListCursor` (version, plan fingerprint, position), `LookupPlan` (text, the served class IRIs in
+  scope (D-47), candidate IRIs, rows of class IRI, predicate and kind `label | marked`,
+  `hidden_graphs`, limit). In the API schema: `LookupItem` (its `label` any JSON value, as `Page.items` is, D-17)
   (`iri`, `type`, `rp_path`, `id`, `label`) and `LookupPage` (`items`). All by `make generate`.
 - <a id="d-5"></a>**D-5 Metamodel.** `rp_core.yaml` `RpAnnotation` gains `rp_summary` and `rp_lookup`
   (slot annotations, `true`, on the slot or its `slot_usage`; inherited through induced slots).
@@ -720,6 +721,30 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   - The full gates also found a test that armed a store failure by query count while the event
     relay polled on its 5 s timer: the stream feature's service now polls hourly (commits still
     wake it).
+- **D-45 Stage 4 builders do not use Serena.** Serena is rooted at the main checkout in this
+  session and cannot switch project, so builders read and edit by absolute worktree paths, as
+  `develop/agents.adoc#serena-worktree` allows.
+- **D-46 Stage 4 builders, no tester.** 5.1 with 5.2 (the lookup models, a [manifest] task, and the
+  service that needs them; the builder is alone in the stage's worktree and runs `make generate`
+  there), then 5.3 with 5.4 (the route, its contract and its access), then 5.5 and 5.6 in parallel
+  (the perf guard in `tests/perf`, the docs and the stream's OpenAPI text: no shared file). No
+  adversarial tester: lookup adds no invariant, write order or concurrent write
+  (`develop/agents.adoc#challenge`); its access scenarios (5.4) and the full review guard it. The
+  full review (L1, L2, L3 apart, L4 with L5) runs on this stage for the whole epic (D-32, P-0005).
+- **D-47 How task 5.1 and 5.2 met D-4 and D-14.** `LookupPlan` also carries the served class IRIs
+  in scope (`types`): the exact-IRI branch and every `VALUES ?type` need them, even for a class
+  with no label row, and they are what keeps a comment or a type outside `type=` out. An empty
+  `VALUES` block is left out of the query (rdflib refuses one), and a plan with neither candidates
+  nor rows sends no query. `api/services` may not import the generated API models, so the service
+  answers the summary items and `kit.lookup` builds the `LookupPage`. The first build gave the new
+  slots aliases that already named other terms in the shared generated contexts (`type`, `label`,
+  `iri`, `rp_path`, `items`, `kind`, `text`, `predicate`), which re-mapped existing models' RDF;
+  returned to the builder (T1) with the rule that a context diff adds terms only. `LookupItem`
+  now reuses the slots that already carry its wire keys (`result_iri`, `result_rp_path`,
+  `result_id`, `label` with its range widened to any value, and `problem_type` for `type`, its
+  description overridden: its title and `uri` range still read as a problem's type in the
+  OpenAPI components, a documentation blemish only); `LookupPage` reuses `items`; the plan's
+  colliding slots have no alias (`lookup_text`, `row_predicate`, `row_kind`).
 
 ## Open Questions
 

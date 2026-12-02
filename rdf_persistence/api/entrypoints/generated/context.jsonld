@@ -377,6 +377,24 @@
          "@container": "@set",
          "@id": "sweptLoadedGraph"
       },
+      "candidates": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "lookupCandidate"
+      },
+      "rows": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "lookupRow"
+      },
+      "lookup_text": {
+         "@id": "lookupText"
+      },
+      "types": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "lookupType"
+      },
       "member_iris": {
          "@type": "@id",
          "@container": "@set",
@@ -612,6 +630,22 @@
          "@type": "@id",
          "@id": "rootClass"
       },
+      "class_iri": {
+         "@type": "@id",
+         "@id": "rowClass"
+      },
+      "row_kind": {
+         "@id": "rowKind",
+         "@type": "@vocab",
+         "@context": {
+            "label": "https://meaningfy.ws/ns/rdf-persistence#LookupKindLabel",
+            "marked": "https://meaningfy.ws/ns/rdf-persistence#LookupKindMarked"
+         }
+      },
+      "row_predicate": {
+         "@type": "@id",
+         "@id": "rowPredicate"
+      },
       "skipped_blobs": {
          "@container": "@set",
          "@id": "skippedBlob"
@@ -804,6 +838,24 @@
       },
       "ListRequest": {
          "@id": "ListRequest"
+      },
+      "LookupItem": {
+         "@id": "LookupItem",
+         "@context": {
+            "label": {
+               "@id": "skos:prefLabel",
+               "@type": "@id"
+            }
+         }
+      },
+      "LookupPage": {
+         "@id": "LookupPage"
+      },
+      "LookupPlan": {
+         "@id": "LookupPlan"
+      },
+      "LookupRow": {
+         "@id": "LookupRow"
       },
       "MemberList": {
          "@id": "MemberList"

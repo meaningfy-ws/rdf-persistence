@@ -406,6 +406,24 @@
          "@container": "@set",
          "@id": "rp:sweptLoadedGraph"
       },
+      "candidates": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:lookupCandidate"
+      },
+      "rows": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:lookupRow"
+      },
+      "lookup_text": {
+         "@id": "rp:lookupText"
+      },
+      "types": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:lookupType"
+      },
       "member_iris": {
          "@type": "@id",
          "@container": "@set",
@@ -649,6 +667,22 @@
          "@type": "@id",
          "@id": "rp:rootClass"
       },
+      "class_iri": {
+         "@type": "@id",
+         "@id": "rp:rowClass"
+      },
+      "row_kind": {
+         "@id": "rp:rowKind",
+         "@type": "@vocab",
+         "@context": {
+            "label": "https://meaningfy.ws/ns/rdf-persistence#LookupKindLabel",
+            "marked": "https://meaningfy.ws/ns/rdf-persistence#LookupKindMarked"
+         }
+      },
+      "row_predicate": {
+         "@type": "@id",
+         "@id": "rp:rowPredicate"
+      },
       "skipped_blobs": {
          "@container": "@set",
          "@id": "rp:skippedBlob"
@@ -853,6 +887,24 @@
       },
       "LoanFinding": {
          "@id": "LoanFinding"
+      },
+      "LookupItem": {
+         "@id": "rp:LookupItem",
+         "@context": {
+            "label": {
+               "@id": "skos:prefLabel",
+               "@type": "@id"
+            }
+         }
+      },
+      "LookupPage": {
+         "@id": "rp:LookupPage"
+      },
+      "LookupPlan": {
+         "@id": "rp:LookupPlan"
+      },
+      "LookupRow": {
+         "@id": "rp:LookupRow"
       },
       "MemberList": {
          "@id": "rp:MemberList"

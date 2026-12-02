@@ -549,6 +549,64 @@
       "title": "LabelUpdate",
       "type": "object"
     },
+    "LookupItem": {
+      "additionalProperties": false,
+      "description": "One aggregate a lookup found: its IRI, the class name and path it is served at, its id in the path, and its label as the label rule shows it (none when it has no label value).",
+      "properties": {
+        "id": {
+          "description": "The id of the aggregate in its path.",
+          "type": "string"
+        },
+        "iri": {
+          "description": "The IRI of the aggregate written.",
+          "format": "uri",
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/components/schemas/Any",
+          "description": "The aggregate's label as the label rule shows it: a value, or a list of values, a language string's values as value and language objects; absent when there is none."
+        },
+        "rp_path": {
+          "description": "The path the service serves the aggregate's class at.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The name of the most specific served class of the aggregate.",
+          "format": "uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "iri",
+        "type",
+        "rp_path",
+        "id"
+      ],
+      "title": "LookupItem",
+      "type": "object"
+    },
+    "LookupPage": {
+      "additionalProperties": false,
+      "description": "The aggregates a lookup found, best match first; it counts nothing.",
+      "properties": {
+        "items": {
+          "description": "The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.",
+          "items": {
+            "$ref": "#/components/schemas/LookupItem"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "LookupPage",
+      "type": "object"
+    },
     "MemberPage": {
       "additionalProperties": false,
       "description": "One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them.",

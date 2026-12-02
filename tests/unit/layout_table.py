@@ -110,6 +110,7 @@ LAYOUT: tuple[Move, ...] = (
         "catalogue",
         "cursor",
         "sparql_catalogue",
+        "lookup_query",
         "loading",
         "jsonld",
         "mapper",
@@ -164,6 +165,7 @@ LAYOUT: tuple[Move, ...] = (
         "components",
         "shacl",
         "summaries",
+        "lookup",
     ),
     *_rows(
         "api",

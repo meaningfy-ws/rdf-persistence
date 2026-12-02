@@ -108,6 +108,24 @@
       "limit": {
          "@id": "limit"
       },
+      "candidates": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "lookupCandidate"
+      },
+      "rows": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "lookupRow"
+      },
+      "lookup_text": {
+         "@id": "lookupText"
+      },
+      "types": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "lookupType"
+      },
       "next_cursor": {
          "@id": "nextCursor"
       },
@@ -171,6 +189,22 @@
       "planned_version": {
          "@id": "plannedVersion"
       },
+      "class_iri": {
+         "@type": "@id",
+         "@id": "rowClass"
+      },
+      "row_kind": {
+         "@id": "rowKind",
+         "@type": "@vocab",
+         "@context": {
+            "label": "https://meaningfy.ws/ns/rdf-persistence#LookupKindLabel",
+            "marked": "https://meaningfy.ws/ns/rdf-persistence#LookupKindMarked"
+         }
+      },
+      "row_predicate": {
+         "@type": "@id",
+         "@id": "rowPredicate"
+      },
       "sort": {
          "@id": "sort"
       },
@@ -205,6 +239,12 @@
       },
       "ListRequest": {
          "@id": "ListRequest"
+      },
+      "LookupPlan": {
+         "@id": "LookupPlan"
+      },
+      "LookupRow": {
+         "@id": "LookupRow"
       },
       "Page": {
          "@id": "Page"

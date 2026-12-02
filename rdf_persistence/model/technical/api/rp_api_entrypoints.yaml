@@ -206,6 +206,46 @@ classes:
       hidden_count:
         required: true
 
+  LookupItem:
+    title: Lookup item
+    description: >-
+      One aggregate a lookup found: its IRI, the class name and path it is served at, its id in the
+      path, and its label as the label rule shows it (none when it has no label value).
+    class_uri: rp:LookupItem
+    slots:
+      - result_iri
+      - problem_type
+      - result_rp_path
+      - result_id
+      - label
+    slot_usage:
+      result_iri:
+        required: true
+      problem_type:
+        required: true
+        description: The name of the most specific served class of the aggregate.
+      result_rp_path:
+        required: true
+      result_id:
+        required: true
+      label:
+        range: Any
+        description: >-
+          The aggregate's label as the label rule shows it: a value, or a list of values, a
+          language string's values as value and language objects; absent when there is none.
+
+  LookupPage:
+    title: Lookup page
+    description: The aggregates a lookup found, best match first; it counts nothing.
+    class_uri: rp:LookupPage
+    slots:
+      - items
+    slot_usage:
+      items:
+        required: true
+        range: LookupItem
+        inlined_as_list: true
+
   TransitionRequest:
     title: Transition request
     description: The body of a move of an aggregate along its workflow.
