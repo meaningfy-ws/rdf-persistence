@@ -107,12 +107,14 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
 - [x] (owner): DEC-1 to DEC-9 and the scenarios decided by the owner on 2026-12-01, as
   recommended (`evidence/signoff.md`).
 - [x] (lead, after merge): commented on #652 with the call and the two-call rule on 2026-12-02;
-  the consumer note is drafted in `evidence/consumer-note.md`, not sent.
+  the consumer note (`evidence/consumer-note.md`) was sent on 2026-12-02 as
+  meaningfy-ws/mapping-workbench-v2#253. It points P-8, the fragment lock of
+  `v2-06-coverage-and-checks` (task 4.2, not yet built), at the new call, which closes its N-2.
 - [x] (lead): told the `catalogue-port` session on 2026-12-02 (its access-control.adoc row rebases
   on this one; T1 and T4 guard `Session.find`'s port parity, RISK-2).
-- [ ] TODO (owner): the review findings under the floor (design.md D-11: W1 to W4, S6 to S9, S11)
-  are test and doc tightenings, none a defect; W1 matters most (it guards RISK-2). Open one
-  follow-up issue for them, or drop them.
+- [x] (owner): the review findings under the floor (design.md D-11: W1 to W4, S6 to S9, S11) are
+  filed as one follow-up issue, #692, by the owner's choice on 2026-12-02. W1 comes first: it
+  guards RISK-2 before `catalogue-port`'s port lands.
 
 ## Roadmap
 
