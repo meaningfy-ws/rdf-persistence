@@ -151,12 +151,19 @@ def _write_module(
         or f"The {first} package of the {settings.root_name} model, converted from UML.",
         annotations={MODULE_KIND: annotation(MODULE_KIND, built.kinds.get(path, DOMAIN))},
     )
+    _annotate_package(schema, settings.python_package)
     for element in members:
         _place(schema, element, built)
     for slot_name, slot in sorted(built.shared.definitions.items()):
         if built.shared.home[slot_name] == name:
             schema.slots[slot_name] = slot
     return schema
+
+
+def _annotate_package(schema: SchemaDefinition, python_package: str | None) -> None:
+    """The ``python_package`` annotation, when the settings give one (D-2)."""
+    if python_package:
+        schema.annotations["python_package"] = annotation("python_package", python_package)
 
 
 def _place(schema: SchemaDefinition, element: UmlElement, built: Built) -> None:
@@ -249,5 +256,6 @@ def _root(ctx: Context, module_names: list[str]) -> SchemaDefinition:
         version=settings.schema_version,
         imports=[LINKML_TYPES, *module_names],
     )
+    _annotate_package(root, settings.python_package)
     _prefixes_of(ctx, root)
     return root

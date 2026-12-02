@@ -951,8 +951,10 @@ which is written as the annotation instead; a package's other tagged values are 
 is one the toolkit's metamodel lists (`ModuleKind`: `domain`, `technical`, `access`, `value`, read
 case-blind). `technical` fits only when every converted package is technical: a target generates
 one kind, so `rp-generate` refuses technical modules beside domain ones (`target_kind`). A `value`
-module needs `python_package` added by hand when another target imports it
-(xref:architecture/generation.adoc#value-modules[Value modules]); the converter writes none. Any other
+module needs `python_package` when another target imports it
+(xref:architecture/generation.adoc#value-modules[Value modules]); the converter writes it on every
+module and the root when the prefixes file gives the `python_package` key
+(xref:howto/uml-to-linkml.adoc#python-package[the prefixes file]), and none otherwise. Any other
 value fails the run
 (`[package_module] access: module_kind: 'planet' is not one of ('domain', 'technical', 'access', 'value')`). An
 application's access model is a package tagged `module_kind = access` whose classes generalise

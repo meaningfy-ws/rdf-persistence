@@ -583,6 +583,7 @@ classes:
       - exclude_packages
       - default_mixins
       - not_generated_stereotypes
+      - python_package
     slot_usage:
       schema_base:
         required: true
@@ -2317,6 +2318,10 @@ slots:
     title: Root name
     description: The name of the root schema, and the prefix of the module names.
     slot_uri: rp:umlRootName
+  python_package:
+    title: Python package
+    description: The Python package every converted schema is generated into.
+    slot_uri: rp:umlPythonPackage
   exclude_packages:
     title: Excluded packages
     description: The paths of the packages left out of the conversion with their subtrees.

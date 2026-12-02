@@ -799,6 +799,7 @@ class UmlSettings(ConfiguredBaseModel):
     exclude_packages: _Optional[list[str]] = _Field(default=None, title="Excluded packages", description="The paths of the packages left out of the conversion with their subtrees.")
     default_mixins: _Optional[list[str]] = _Field(default=None, title="Default mixins", description="The mixins a root class and its labelled parts get by default.")
     not_generated_stereotypes: _Optional[list[str]] = _Field(default=None, title="Not-generated stereotypes", description="The stereotypes whose classes are not generated, only listed in the report.")
+    python_package: _Optional[str] = _Field(default=None, title="Python package", description="The Python package every converted schema is generated into.")
 
 
 class UmlElement(ConfiguredBaseModel):

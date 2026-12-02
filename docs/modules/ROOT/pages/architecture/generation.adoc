@@ -524,8 +524,9 @@ A technical or value class may hold a value class.
 *Across targets.* A module another target imports must declare `python_package`, so the importing
 target imports its classes instead of generating a second copy (<<cross-target>>): the toy's technical
 `loan_checks_response` holds `LoanCheck` from `loan_checks`, the one class. A value module converted
-from UML gets no `python_package` from the converter: add the annotation by hand when another target
-imports it. TypeScript is not generated across targets; set `typescript` on the value target itself when
+from UML gets its `python_package` from the converter's settings file: give the
+`python_package` key (xref:howto/uml-to-linkml.adoc#python-package[the prefixes file]) when another
+target imports it. TypeScript is not generated across targets; set `typescript` on the value target itself when
 a consumer needs the types.
 
 [#technical-imports]
