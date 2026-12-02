@@ -617,6 +617,14 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   and no named test for the scenarios "an IRI of another class" and "an IRI given twice" of "A
   listing takes any of several IRIs". One fixer corrects the page and adds the two tests; D-21 and
   task 2.8 are corrected by the lead; one `make check-all` follows.
+- **D-35 Stage 2 builders, no tester.** 3.1 with 3.2 (both edit manifest inputs, so one builder
+  runs them in series and runs `make generate`; it also adds D-19's generator warning, D-33
+  S1-10), then 3.3, then 3.4 with 3.5 and 3.6 (the route, its OpenAPI part, moving `id`, `fields`
+  and `cursor` into shared components as D-30 says, and access), one after another in the stage's
+  worktree. No adversarial tester: no task adds an invariant, a write order or concurrent writes
+  (`develop/agents.adoc#challenge`); the parity scenarios of 3.3 and the access scenarios of 3.6
+  guard the stage's risks (RISK-6, RISK-10). GitNexus is rebuilt by `clean` and a forced analyze
+  at each stage start, since `make reindex` failed twice on this worktree (D-29).
 
 ## Open Questions
 
