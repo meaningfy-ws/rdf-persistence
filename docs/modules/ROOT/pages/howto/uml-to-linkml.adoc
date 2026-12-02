@@ -155,13 +155,15 @@ the toolkit's own metamodel also names, the output uses the metamodel's prefix (
 written `dcterms:`).
 
 [#python-package]
-One key is optional: `python_package`, the dotted Python package the converted schemas are
-generated into. Give it when another `rp-generate` target imports these modules, a value model
-for example: the converter then writes the `python_package` annotation on every module and on the
-root, so the importing target imports the classes instead of generating a second copy
-(xref:architecture/generation.adoc#value-modules[Value modules]). Set it to the `package` of the
-`[[tool.rp-generate]]` entry that generates these schemas; a different value fails that run's
-import check. A value that is not a dotted Python name stops the converter with exit 2.
+The prefixes file takes a fifth key, optional: `python_package`, the dotted Python package the
+converted schemas are generated into. Give it when another `rp-generate` target imports these
+schemas, a value model for example; without it, that target generates a second copy of the
+converted classes. With it, the converter writes a `python_package` annotation on every module and
+on the root, and the other target imports the classes from that package
+(xref:architecture/generation.adoc#value-modules[Value modules]). Copy the value from the
+`package` of the `[[tool.rp-generate]]` entry in `pyproject.toml` that generates these schemas: a
+different value makes `rp-generate` fail its import check, naming the module that cannot be
+imported. A value that is not a dotted Python name stops the converter with exit 2 (step 2).
 
 [source,yaml]
 ----
