@@ -175,7 +175,7 @@ async def test_a_label_in_two_languages_is_shown_whole_and_found_in_either(scene
         ("reading", ["Reading list", "Notice"]),
         ("grain", ["Sand"]),
         ("herbert", []),
-        ("atlas", ["Children of Atlas", "Zebra"]),
+        ("atlas", ["Children of Atlas", "Aardvark"]),
     ],
     ids=[
         "marked-slot",
@@ -191,7 +191,7 @@ async def test_a_marked_slot_adds_to_the_labels_and_an_unmarked_one_is_not_read(
     await made(scene, "pamphlets", "Notice", description="Opening hours of the reading room")
     await made(scene, "pamphlets", "Reading list")
     await term_named(scene, "Sand", definition={"@value": "Grain de dune", "@language": "fr"})
-    await term_named(scene, "Zebra", definition={"@value": "An atlas animal", "@language": "en"})
+    await term_named(scene, "Aardvark", definition={"@value": "An atlas animal", "@language": "en"})
     await term_named(scene, "Children of Atlas")
     page = await looked_up(scene, text, "pamphlets", "terms", "books")
     assert labels(page) == expected, (

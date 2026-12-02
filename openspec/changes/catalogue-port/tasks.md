@@ -208,6 +208,14 @@ one row by the end of its stage (`make check-map`).
 - [ ] 7.8 Check `_DISCOVERY` (`persistence/services/dependence.py`) and every other grouped or
   aggregate sub-select for rdflib's one unbound row on no match; guard with `HAVING (BOUND(…))`
   and a test with no match (stage 2 review S2-5, D-39).
+- [ ] 7.9 Escape U+2028, U+2029 and U+0085 in the stream's lines (`ndjson_lines`,
+  `ensure_ascii=False`), with a test of a label holding U+2028: some NDJSON readers split lines on
+  them (full review S4-L1-1, D-49).
+- [ ] 7.10 Take the label predicates of the lookup's label read from every served class the scope
+  matches, not the scope classes only, with a test of a served subclass that declares its own label
+  slot under `type=` of its parent (S4-L4-1, D-49).
+- [ ] 7.11 Give the stream a count-free keyset query: each page now re-runs the listing's count and
+  the `before` count, quadratic in the listing's size (S4-L5-1, D-42, D-49); with EPIC B.
 - [ ] 7.6 On delivery of 2.8, close #493 naming this change; the developer posts it. (Q-24 to
   Q-26 decided by the developer on 2026-12-01, as recommended: 2.8 stands as written.)
 

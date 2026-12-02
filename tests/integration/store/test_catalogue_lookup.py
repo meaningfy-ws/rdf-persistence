@@ -63,7 +63,9 @@ async def test_the_groups_come_in_rank_order_and_a_label_in_any_language_counts(
     await stored(session, 2, BOOK, label("DUNE"))
     await stored(session, 3, BOOK, label("Dune Messiah"))
     await stored(session, 4, BOOK, label("Children of Dune"))
-    await stored(session, 5, TERM, label("Zebra", "en"), (SKOS.definition, Literal("A dune", "en")))
+    await stored(
+        session, 5, TERM, label("Aardvark", "en"), (SKOS.definition, Literal("A dune", "en"))
+    )
     await stored(session, 6, TERM, label("Sand", "en"), label("Düne", "de"), label("dune", "fr"))
     await stored(session, 7, BOOK, label("Emma"))
     found = await session.catalogue.lookup(plan_for("dune", candidates=[book(1)]))

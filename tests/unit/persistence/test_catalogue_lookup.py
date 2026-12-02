@@ -59,7 +59,7 @@ async def test_the_groups_come_in_rank_order_each_by_its_lowest_label_value_then
         toy_session,
         book_iri(7),
         TERM,
-        (RDFS.label, Literal("Zebra", lang="en")),
+        (RDFS.label, Literal("Aardvark", lang="en")),  # sorts before "Children of Dune"
         (SKOS.definition, Literal("A dune animal", lang="en")),
     )
     await stored(toy_session, book_iri(8), BOOK_CLASS, labelled("Emma"))

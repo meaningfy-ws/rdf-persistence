@@ -200,10 +200,10 @@ stop at the limit asked. The lookup SHALL take no language preference.
 - **THEN** the term is answered
 
 #### Scenario: a label hit before a hit on another marked slot
-- **GIVEN** a term labelled "Zebra"@en whose `definition` holds "A dune animal"@en, and a term
+- **GIVEN** a term labelled "Aardvark"@en whose `definition` holds "A dune animal"@en, and a term
   labelled "Children of Dune"@en
 - **WHEN** the text "dune" is looked up
-- **THEN** "Children of Dune" comes before "Zebra"
+- **THEN** "Children of Dune" comes before "Aardvark", though "Aardvark" sorts first by its label
 
 #### Scenario: a marked slot in a second language
 - **GIVEN** a term labelled "Sand"@en whose `definition` holds "Grain de dune"@fr

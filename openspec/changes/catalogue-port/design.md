@@ -745,6 +745,62 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   description overridden: its title and `uri` range still read as a problem's type in the
   OpenAPI components, a documentation blemish only); `LookupPage` reuses `items`; the plan's
   colliding slots have no alias (`lookup_text`, `row_predicate`, `row_kind`).
+- **D-48 Stage 4 build: the perf guard's numbers and the docs' reach.** The guard (task 5.5) runs
+  through the in-process app on a tenant created by `POST /libraries`: the page and the stream on
+  1,226 books (a route serves one class), the lookup (`text=dun`) on the four-class fixture. The
+  builder's two runs: a summary page of 100, median 73 to 78 ms (p95 100 to 158 ms) against 300 ms;
+  the stream, median 746 to 762 ms (p95 1,135 to 1,299 ms) against the asserted 1,045 ms, so D-22's
+  number stands and the stream's p95 still misses DEC-9's 1 s (EPIC B's trigger, task 7.3); the
+  lookup, median 112 to 150 ms, its guard constant 150 ms (first median) × 1.5. The route uses
+  `ServiceKit.lookup`'s own `read` check, so a lookup is refused as a listing is and checked once.
+  The docs task also brought `reference/http-api.adoc` and `user-manual/serve.adoc` current (both
+  still said a listing is JSON or JSON-LD only); the stream pages through `catalogue.page` with a
+  keyset position, counting each page (D-42's note), not through `walk` as D-13 reads.
+- **D-49 The full review: accepted findings** (L1, L2, L3 apart, L4 with L5, on stage 4 and the
+  epic's modules, 21 findings, none labelled Critical by its reviewer).
+  - **S4-L2-2 (Warning, re-labelled Critical: a spec scenario no test can fail)** "a label hit
+    before a hit on another marked slot": the marked-slot term "Zebra" also sorts after "Children
+    of Dune" by its label, so a rank-4 match given rank 3 passes every test. Fix: the marked hit's
+    label sorts first ("Aardvark") in the scenario and its tests.
+  - **S4-L2-3 (Warning, re-labelled Critical: half of a spec scenario unproven)** "the IRI in full
+    or compact": the compact form is tested only on `Lookups.candidates` with an invented IRI, never
+    on a stored aggregate. Fix: one lookup of a stored aggregate by its compact IRI. The fixer
+    found it cannot be written: the test app mints aggregates under `http://test/library/…`, no
+    prefix of the toy context covers that base, and the toy schema is a manifest input. Taken to
+    the developer with the acceptance sign-off (reword the scenario to "a compact IRI the context
+    expands", which the candidates test proves, or add a prefix in a later change).
+- **Under the floor** (the full review; not fixed in this change, follow-ups in tasks.md §7 where
+  they need one):
+  - S4-L1-1 the stream writes U+2028, U+2029 and U+0085 raw (`ensure_ascii=False`), valid JSON
+    that a reader splitting on `splitlines()` cuts (follow-up 7.9).
+  - S4-L1-2 the cursor's fingerprint leaves out the tenant: a cursor replayed in another tenant
+    only moves the position inside what the caller may read (D-11); adding the tenant would turn
+    it into the "another listing" 400.
+  - S4-L1-3 the lookup's marked slots are matched by contains until `fine-grained-access` fills
+    the readable-slot seam (RISK-10, accepted).
+  - S4-L2-1 the gate logs were incomplete when the reviewers read them; the lead read them whole.
+  - S4-L2-4 many scenarios are tied to tests by "also …" text in `scenario-map.csv`, which
+    `make check-map` cannot check, and "Many aggregates are read by IRI" has no requirement row;
+    the manual acceptance (6.1) is made after the merge.
+  - S4-L2-5 no lookup test sends a quote, backslash or newline (`term()` escapes them).
+  - S4-L3-1 `catalogue_openapi` imports the lookup parameter names from `catalogue_routes`, a
+    cycle hidden by a `TYPE_CHECKING` import; the constants belong in `catalogue_openapi`.
+  - S4-L3-2 the lookup's OpenAPI `limit` maximum uses `MAX_TEXT` instead of `PAGE` (both 200).
+  - S4-L3-3, S4-L5-2 `Lookups` asks the readable-slot seam twice per class (`_rows` directly,
+    `_Seam` later); one `_Seam` per `find` would give it one answer (before `fine-grained-access`).
+  - S4-L3-4 `Lookups.plan` and `candidates` are public for tests only.
+  - S4-L4-1 with `type=` naming a parent class, the label read takes the label predicates of the
+    scope classes only: a served subclass that declares its own label slot would show no `label`
+    (not reachable with the toy schema; follow-up 7.10).
+  - S4-L4-2 a label read with no readable label predicate would render an empty `VALUES` (not
+    reachable: every served root includes `Described`, D-36).
+  - S4-L4-3, S4-L4-4, S4-L4-5 `Lookups` mixes planning and framing; the rank numbers and
+    `"marked"` are literals in the SPARQL; `limit` accepts `int()`'s other digit forms and a
+    whitespace-only `text`.
+  - S4-L5-1 every stream page re-runs the listing's count and the `before` count, quadratic in the
+    listing's size (D-42's note; follow-up 7.11, with EPIC B).
+  - S4-L5-3, S4-L5-4 a page read through the kit repeats its session shape; the lookup's label
+    could come from its first query for a single-label class.
 
 ## Open Questions
 
