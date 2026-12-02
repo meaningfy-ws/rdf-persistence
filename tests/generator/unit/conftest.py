@@ -66,6 +66,19 @@ def break_toy(toy_copy: Path) -> Breaker:
     return apply
 
 
+@pytest.fixture
+def derived_toy(break_toy: Breaker) -> Path:
+    """The root schema of a copy of the toy whose books and magazines derive their label."""
+    break_toy(
+        "books.yaml", "      rp_path: books\n", "      rp_path: books\n      rp_derived: label\n"
+    )
+    return break_toy(
+        "books.yaml",
+        "      rp_path: magazines\n",
+        "      rp_path: magazines\n      rp_derived: label\n",
+    )
+
+
 @pytest.fixture(scope="session")
 def generated_toy(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The toy library generated once per session by ``rp-generate``; read-only, returns its output folder."""

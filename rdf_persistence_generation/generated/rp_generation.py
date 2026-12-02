@@ -71,6 +71,8 @@ class HardRule(str, _Enum):
     "A slot of the application does not take the name of a toolkit slot that a toolkit class carries under another `slot_uri`: LinkML keeps one slot per name, so one of the two would be lost. A toolkit slot that no toolkit class carries gives way to the application\u0027s."
     SLOT_IRI = "slot_iri"
     "Two slots of different names do not resolve to one IRI, whether by the same `slot_uri` or by one slot\u0027s default IRI equal to another\u0027s `slot_uri`: the triples of the two would merge. A slot or attribute marked `identifier` is exempt. Reported by the target that declares one of the slots."
+    WRITE_FORM = "write_form"
+    "No class, and no type the service serves, is named like the write form of a class that has one (the class\u0027s name and `Write`), nor like the write family of a served root (the root\u0027s name and `WriteFamily`): the generated write components and types would collide with it."
     DEFAULT_INSTANCE = "default_instance"
     "A slot annotated `default_instance` ranges over a class, and every required slot of that class has an `ifabsent`, so the class can be built with no argument."
     PYTHON_PACKAGE = "python_package"

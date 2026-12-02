@@ -30,6 +30,7 @@ CLASS_ANNOTATIONS = {
     "rp_writes",
     "rp_on_referenced_delete",
     "rp_dependent_on",
+    "rp_derived",
     "workflow",
 }
 

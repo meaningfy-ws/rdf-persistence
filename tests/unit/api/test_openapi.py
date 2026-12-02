@@ -12,7 +12,7 @@ from openapi_spec_validator import validate
 from pydantic import create_model
 
 from rdf_persistence import Problem
-from rdf_persistence.api.entrypoints.openapi import PATH_FILTER_DESCRIPTION
+from rdf_persistence.api.entrypoints.openapi import PATH_FILTER_DESCRIPTION, AggregateOpenApi
 from rdf_persistence.api.entrypoints.problems import CONFLICT as VERSION_CONFLICT
 from rdf_persistence.api.entrypoints.problems import IN_USE, KEY_CONFLICT, KINDS
 from rdf_persistence.core.domain.media import JSON, JSON_LD, PROBLEM_JSON, REPRESENTATIONS, TURTLE
@@ -559,22 +559,67 @@ def test_a_book_is_created_and_replaced_with_the_json_or_json_ld_body(document) 
     for method, path in (("post", f"{TENANT}/books"), ("put", f"{TENANT}/books/{{aggregate_id}}")):
         body = operation(document, path, method)["requestBody"]
         assert body["required"], f"{method} needs a body"
-        assert schema_of(body["content"][JSON]) == {"$ref": f"{COMPONENT}Book"}, (
-            "a book body is declared in JSON"
+        assert schema_of(body["content"][JSON]) == {"$ref": f"{COMPONENT}BookWrite"}, (
+            "a book body is declared in JSON, as the write form"
         )
         assert JSON_LD in body["content"], "a book body is declared in JSON-LD"
+
+
+def test_the_bodies_name_the_write_forms_and_the_answers_the_class(document, toy) -> None:  # T10
+    books, member = f"{TENANT}/books", f"{TENANT}/books/{{aggregate_id}}"
+    answer = operation(document, books, "post")["responses"]["201"]["content"][JSON]
+    assert schema_of(answer) == {"$ref": f"{COMPONENT}Book"}, (
+        "the answer is the class, not its form"
+    )
+    assert schema_of(operation(document, member, "get")["responses"]["200"]["content"][JSON]) == {
+        "$ref": f"{COMPONENT}Book"
+    }, "a read answers the class"
+    components = set(document["components"]["schemas"])
+    forms = {f"{name}Write" for name in toy.kit.write_set}
+    assert "BookWrite" in forms, "a book is in the write set"
+    assert forms <= components, "component_roots lists every write form of the write set"
+    assert "Book" in components, "and the class stays"
+
+
+@pytest.mark.parametrize(
+    ("write_set", "named"),
+    [
+        (frozenset({"Book"}), "BookWrite"),  # in W: its form
+        (frozenset(), "Book"),  # outside W (another folder's schema): its class, no dangling ref
+    ],
+)
+def test_a_kind_outside_the_write_set_keeps_its_class_in_the_bodies(  # T10
+    toy, write_set: frozenset[str], named: str
+) -> None:
+    view = toy.kit.view
+    docs = AggregateOpenApi(
+        view,
+        view.get_class("Book"),
+        "books",
+        cascades=False,
+        wholes=frozenset(),
+        write_set=write_set,
+    )
+    for route in (docs.create(), docs.replace()):
+        assert route.requestBody is not None, "a write has a body"
+        media = route.requestBody.content[JSON]
+        assert media.schema_ is not None, "the body has a schema"
+        assert media.schema_.ref == f"{COMPONENT}{named}", f"the body names {named}"
 
 
 # -- T11: a route with subclasses lists its family (spec: the OpenAPI lists the family) --
 
 FAMILY = {"anyOf": [{"$ref": f"{COMPONENT}Magazine"}, {"$ref": f"{COMPONENT}SpecialIssue"}]}
+WRITE_FAMILY = {
+    "anyOf": [{"$ref": f"{COMPONENT}MagazineWrite"}, {"$ref": f"{COMPONENT}SpecialIssueWrite"}]
+}
 
 
 def test_the_magazines_bodies_answers_and_items_are_any_of_the_family(document) -> None:
     magazines, member = f"{TENANT}/magazines", f"{TENANT}/magazines/{{aggregate_id}}"
     for method, path in (("post", magazines), ("put", member)):
         body = operation(document, path, method)["requestBody"]["content"]
-        assert schema_of(body[JSON]) == FAMILY, f"the {method} body is any of the family"
+        assert schema_of(body[JSON]) == WRITE_FAMILY, f"the {method} body is any of the write forms"
     for method, path, status in (
         ("post", magazines, "201"),
         ("get", member, "200"),
@@ -599,7 +644,9 @@ def test_the_magazines_listing_filters_and_sorts_on_the_subclass_slot(document) 
 
 def test_a_route_without_subclasses_names_its_class_alone(document) -> None:
     body = operation(document, f"{TENANT}/books", "post")["requestBody"]["content"]
-    assert schema_of(body[JSON]) == {"$ref": f"{COMPONENT}Book"}, "the books' body is Book"
+    assert schema_of(body[JSON]) == {"$ref": f"{COMPONENT}BookWrite"}, (
+        "the books' body is BookWrite alone"
+    )
     assert "theme" not in {
         p["name"] for p in operation(document, f"{TENANT}/books", "get")["parameters"]
     }, "and takes no filter of the magazines'"

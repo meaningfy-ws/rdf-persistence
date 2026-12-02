@@ -2922,7 +2922,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Book"
+                "$ref": "#/components/schemas/BookWrite"
               }
             },
             "application/ld+json": {
@@ -3338,7 +3338,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Book"
+                "$ref": "#/components/schemas/BookWrite"
               }
             },
             "application/ld+json": {
@@ -4709,7 +4709,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Shelf"
+                "$ref": "#/components/schemas/ShelfWrite"
               }
             },
             "application/ld+json": {
@@ -5125,7 +5125,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Shelf"
+                "$ref": "#/components/schemas/ShelfWrite"
               }
             },
             "application/ld+json": {
@@ -6330,7 +6330,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BookCollection"
+                "$ref": "#/components/schemas/BookCollectionWrite"
               }
             },
             "application/ld+json": {
@@ -6746,7 +6746,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BookCollection"
+                "$ref": "#/components/schemas/BookCollectionWrite"
               }
             },
             "application/ld+json": {
@@ -7916,7 +7916,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Display"
+                "$ref": "#/components/schemas/DisplayWrite"
               }
             },
             "application/ld+json": {
@@ -8332,7 +8332,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Display"
+                "$ref": "#/components/schemas/DisplayWrite"
               }
             },
             "application/ld+json": {
@@ -9262,7 +9262,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Author"
+                "$ref": "#/components/schemas/AuthorWrite"
               }
             },
             "application/ld+json": {
@@ -9678,7 +9678,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Author"
+                "$ref": "#/components/schemas/AuthorWrite"
               }
             },
             "application/ld+json": {
@@ -10646,10 +10646,10 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/Magazine"
+                    "$ref": "#/components/schemas/MagazineWrite"
                   },
                   {
-                    "$ref": "#/components/schemas/SpecialIssue"
+                    "$ref": "#/components/schemas/SpecialIssueWrite"
                   }
                 ]
               }
@@ -11083,10 +11083,10 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/Magazine"
+                    "$ref": "#/components/schemas/MagazineWrite"
                   },
                   {
-                    "$ref": "#/components/schemas/SpecialIssue"
+                    "$ref": "#/components/schemas/SpecialIssueWrite"
                   }
                 ]
               }
@@ -12018,7 +12018,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Pamphlet"
+                "$ref": "#/components/schemas/PamphletWrite"
               }
             },
             "application/ld+json": {
@@ -12434,7 +12434,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Pamphlet"
+                "$ref": "#/components/schemas/PamphletWrite"
               }
             },
             "application/ld+json": {
@@ -13377,7 +13377,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Loan"
+                "$ref": "#/components/schemas/LoanWrite"
               }
             },
             "application/ld+json": {
@@ -13793,7 +13793,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Loan"
+                "$ref": "#/components/schemas/LoanWrite"
               }
             },
             "application/ld+json": {
@@ -14762,7 +14762,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Review"
+                "$ref": "#/components/schemas/ReviewWrite"
               }
             },
             "application/ld+json": {
@@ -15178,7 +15178,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Review"
+                "$ref": "#/components/schemas/ReviewWrite"
               }
             },
             "application/ld+json": {
@@ -16992,7 +16992,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Audit"
+                "$ref": "#/components/schemas/AuditWrite"
               }
             },
             "application/ld+json": {
@@ -17408,7 +17408,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Audit"
+                "$ref": "#/components/schemas/AuditWrite"
               }
             },
             "application/ld+json": {
@@ -18361,7 +18361,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuditResult"
+                "$ref": "#/components/schemas/AuditResultWrite"
               }
             },
             "application/ld+json": {
@@ -18777,7 +18777,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuditResult"
+                "$ref": "#/components/schemas/AuditResultWrite"
               }
             },
             "application/ld+json": {
@@ -19730,7 +19730,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuditFinding"
+                "$ref": "#/components/schemas/AuditFindingWrite"
               }
             },
             "application/ld+json": {
@@ -20146,7 +20146,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuditFinding"
+                "$ref": "#/components/schemas/AuditFindingWrite"
               }
             },
             "application/ld+json": {
@@ -20735,6 +20735,41 @@
         "title": "AuditFinding",
         "description": "A finding of an audit result; an aggregate root that depends on its result, and that cannot be deleted while another aggregate still cites it."
       },
+      "AuditFindingWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "of_result": {
+            "type": "string",
+            "format": "uri",
+            "description": "The audit result a finding belongs to, another aggregate, stored as its IRI."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "of_result",
+          "label"
+        ],
+        "title": "AuditFinding (write)",
+        "description": "A finding of an audit result; an aggregate root that depends on its result, and that cannot be deleted while another aggregate still cites it."
+      },
       "AuditResult": {
         "properties": {
           "description": {
@@ -20771,6 +20806,75 @@
         "title": "AuditResult",
         "description": "The result of an audit; an aggregate root stored apart from its audit, which cannot exist without it."
       },
+      "AuditResultWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "of_audit": {
+            "type": "string",
+            "format": "uri",
+            "description": "The audit a result belongs to, another aggregate, stored as its IRI."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "of_audit",
+          "label"
+        ],
+        "title": "AuditResult (write)",
+        "description": "The result of an audit; an aggregate root stored apart from its audit, which cannot exist without it."
+      },
+      "AuditWrite": {
+        "properties": {
+          "cites_finding": {
+            "type": "string",
+            "format": "uri",
+            "description": "A finding the audit cites, another aggregate outside its own parts, stored as its IRI."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "Audit (write)",
+        "description": "An audit of the library; an aggregate root, the whole that its results depend on."
+      },
       "Author": {
         "properties": {
           "description": {
@@ -20799,6 +20903,35 @@
           "label"
         ],
         "title": "Author",
+        "description": "An author of the library; an aggregate root that books point at, and that cannot be deleted while a book still does."
+      },
+      "AuthorWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "Author (write)",
         "description": "An author of the library; an aggregate root that books point at, and that cannot be deleted while a book still does."
       },
       "BodyMediaType": {
@@ -20967,6 +21100,161 @@
         "title": "BookCollection",
         "description": "A collection of books, whose member class is fixed to Book by a slot usage."
       },
+      "BookCollectionWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "has_part": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array",
+            "description": "The IRIs of the aggregates the collection names as its members."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "member_class": {
+            "type": "string",
+            "const": "Book",
+            "description": "The schema name of the class of the aggregates the collection collects."
+          },
+          "membership_rule": {
+            "$ref": "#/components/schemas/MembershipRule",
+            "description": "The rule that says which aggregates of the member class belong to the collection."
+          },
+          "nests": {
+            "type": "boolean",
+            "description": "Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "member_class"
+        ],
+        "title": "BookCollection (write)",
+        "description": "A collection of books, whose member class is fixed to Book by a slot usage."
+      },
+      "BookWrite": {
+        "properties": {
+          "assigned_to": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array",
+            "description": "The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it."
+          },
+          "authors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The names of the book's authors."
+          },
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterWrite"
+            },
+            "type": "array",
+            "description": "The chapters of the book; they live in the book's graph."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "genre": {
+            "$ref": "#/components/schemas/Genre",
+            "description": "The literary genre of the book."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "isbn": {
+            "type": "string",
+            "description": "The International Standard Book Number of the book."
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "published": {
+            "type": "string",
+            "format": "date",
+            "description": "The date the book was published."
+          },
+          "sequel_of": {
+            "type": "string",
+            "format": "uri",
+            "description": "The book this one follows, another aggregate, stored as its IRI."
+          },
+          "shelf": {
+            "type": "string",
+            "format": "uri",
+            "description": "The shelf the book stands on, another aggregate, stored as its IRI."
+          },
+          "titles": {
+            "items": {
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "@value",
+                "@language"
+              ]
+            },
+            "type": "array",
+            "description": "The book's titles, each in the language it was written in (langstring-support PD-18)."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          },
+          "workflow_status": {
+            "type": "string",
+            "format": "uri",
+            "description": "The current state of the aggregate, the IRI of a state of its workflow."
+          },
+          "written_by": {
+            "type": "string",
+            "format": "uri",
+            "description": "The author of the book, another aggregate, stored as its IRI."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "Book (write)",
+        "description": "A book held by a library; an aggregate root that owns its chapters."
+      },
       "Chapter": {
         "properties": {
           "description": {
@@ -21005,6 +21293,43 @@
           "id"
         ],
         "title": "Chapter",
+        "description": "A chapter of a book, known by its number rather than a label; part of the book's aggregate. It owns its notes."
+      },
+      "ChapterWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/NoteWrite"
+            },
+            "type": "array",
+            "description": "The notes on a chapter; they live in the book's graph."
+          },
+          "number": {
+            "type": "integer",
+            "description": "The position of a chapter in its book."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Chapter (write)",
         "description": "A chapter of a book, known by its number rather than a label; part of the book's aggregate. It owns its notes."
       },
       "Charter": {
@@ -21160,6 +21485,44 @@
           "label"
         ],
         "title": "Display",
+        "description": "A display of the library, featuring several books through a slot that is single-valued where it is declared."
+      },
+      "DisplayWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "features": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array",
+            "description": "A book a display features, another aggregate, stored as its IRI; single-valued where declared."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "features",
+          "label"
+        ],
+        "title": "Display (write)",
         "description": "A display of the library, featuring several books through a slot that is single-valued where it is declared."
       },
       "Filter": {
@@ -21551,6 +21914,41 @@
         "title": "Loan",
         "description": "A loan of an item; an aggregate root that points at the item, of whichever kind, by IRI."
       },
+      "LoanWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "lends": {
+            "type": "string",
+            "format": "uri",
+            "description": "The item the loan is of, another aggregate, abstract or concrete, stored as its IRI."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lends",
+          "label"
+        ],
+        "title": "Loan (write)",
+        "description": "A loan of an item; an aggregate root that points at the item, of whichever kind, by IRI."
+      },
       "Magazine": {
         "properties": {
           "description": {
@@ -21579,6 +21977,35 @@
           "label"
         ],
         "title": "Magazine",
+        "description": "A magazine the library lends; a concrete kind of item."
+      },
+      "MagazineWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "Magazine (write)",
         "description": "A magazine the library lends; a concrete kind of item."
       },
       "MemberPage": {
@@ -21691,6 +22118,48 @@
         "title": "Note",
         "description": "A short note on a chapter, with a label of its own."
       },
+      "NoteWrite": {
+        "properties": {
+          "about": {
+            "type": "string",
+            "format": "uri",
+            "description": "The book a note is about, another aggregate, stored as its IRI."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "shade": {
+            "type": "string",
+            "description": "The colour of the note's paper."
+          },
+          "text": {
+            "type": "string",
+            "description": "The text of a note."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "Note (write)",
+        "description": "A short note on a chapter, with a label of its own."
+      },
       "Page": {
         "properties": {
           "items": {
@@ -21761,6 +22230,35 @@
           "label"
         ],
         "title": "Pamphlet",
+        "description": "A pamphlet the library lends; a concrete kind of item."
+      },
+      "PamphletWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "Pamphlet (write)",
         "description": "A pamphlet the library lends; a concrete kind of item."
       },
       "PrefixDeclarationBody": {
@@ -22105,6 +22603,67 @@
         "title": "Review",
         "description": "A review of a book, kept as a root that is also an activity (the guard of DEC-4)."
       },
+      "ReviewWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "ended_at_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time the activity ended."
+          },
+          "generations": {
+            "items": {
+              "$ref": "#/components/schemas/Generation"
+            },
+            "type": "array",
+            "description": "The versions of entities the activity generated."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "invalidations": {
+            "items": {
+              "$ref": "#/components/schemas/Invalidation"
+            },
+            "type": "array",
+            "description": "The versions of entities the activity invalidated."
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "started_at_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time the activity started."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          },
+          "was_associated_with": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array",
+            "description": "A principal that carried out the activity."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "Review (write)",
+        "description": "A review of a book, kept as a root that is also an activity (the guard of DEC-4)."
+      },
       "Scan": {
         "properties": {
           "byte_size": {
@@ -22218,6 +22777,56 @@
         "title": "Shelf",
         "description": "A shelf of the library; an aggregate root that books are placed on, and a collection of the books it names."
       },
+      "ShelfWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "has_part": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array",
+            "description": "The IRIs of the aggregates the collection names as its members."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "member_class": {
+            "type": "string",
+            "description": "The schema name of the class of the aggregates the collection collects."
+          },
+          "membership_rule": {
+            "$ref": "#/components/schemas/MembershipRule",
+            "description": "The rule that says which aggregates of the member class belong to the collection."
+          },
+          "nests": {
+            "type": "boolean",
+            "description": "Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "member_class"
+        ],
+        "title": "Shelf (write)",
+        "description": "A shelf of the library; an aggregate root that books are placed on, and a collection of the books it names."
+      },
       "SlotEquality": {
         "properties": {
           "equals_slot": {
@@ -22274,6 +22883,39 @@
           "label"
         ],
         "title": "SpecialIssue",
+        "description": "A magazine issue on one theme; a subclass with no path of its own, so its parent's route serves it."
+      },
+      "SpecialIssueWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "theme": {
+            "type": "string",
+            "description": "The theme of a special issue."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "SpecialIssue (write)",
         "description": "A magazine issue on one theme; a subclass with no path of its own, so its parent's route serves it."
       },
       "TenantCreate": {

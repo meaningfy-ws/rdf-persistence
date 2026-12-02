@@ -1129,6 +1129,12 @@ ROWS_R20 = [
         _annotated(workflow="review"),
     ),
     Row(
+        "the rp_derived tag is the rp_derived annotation",
+        UmlRule.CLASS_ANNOTATION,
+        _tagged_root(tag(BOOK, "rp_derived", "label")),
+        _annotated(rp_derived="label"),
+    ),
+    Row(
         "a part takes class annotations too",
         UmlRule.CLASS_ANNOTATION,
         _tagged_root(tag(BOOK, "rp_unlabelled", "true"), stereotype=None),

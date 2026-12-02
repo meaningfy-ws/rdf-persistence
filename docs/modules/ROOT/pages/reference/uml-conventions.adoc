@@ -534,7 +534,7 @@ meaning.
 |Tag |Becomes
 
 |A class annotation named in the metamodel (as of this release: `graph`, `database`, `rp_path`,
-`rp_iri_type`, `rp_unlabelled`, `rp_writes`, `rp_on_referenced_delete`, `workflow`)
+`rp_iri_type`, `rp_unlabelled`, `rp_derived`, `rp_writes`, `rp_on_referenced_delete`, `workflow`)
 |That annotation on the class. The names are those the metamodel marks as class annotations, read
 at run time, so an annotation the toolkit adds later needs no change in the converter; see
 xref:architecture/generation.adoc#annotations[Annotations] for the current set. Its value

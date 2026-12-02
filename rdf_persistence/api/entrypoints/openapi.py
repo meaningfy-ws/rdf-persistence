@@ -109,6 +109,7 @@ from rdf_persistence.schema.services.schema_structure import (
     holds_text,
     refuses_deletion,
     refusing_classes,
+    write_form,
 )
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 
@@ -559,10 +560,12 @@ class AggregateOpenApi:
         *,
         cascades: bool,
         wholes: frozenset[str],
+        write_set: Iterable[str],
     ) -> None:
         """``cascades`` is true for a collection class: its delete takes ``cascade`` (PD-8).
 
-        ``wholes`` holds the IRIs of the classes another class depends on (PD-4).
+        ``wholes`` holds the IRIs of the classes another class depends on (PD-4); ``write_set``
+        the classes that have a write form, the body of a create or replace (D-8).
         """
         self._view, self._cls, self._tag = view, cls, rp_path
         self._cascades = cascades
@@ -573,6 +576,9 @@ class AggregateOpenApi:
             if len(self._kinds) == 1
             else Schema(anyOf=[_ref(kind.name) for kind in self._kinds])
         )
+        written = set(write_set)
+        forms = [_ref(write_form(k.name) if k.name in written else k.name) for k in self._kinds]
+        self._write = forms[0] if len(forms) == 1 else Schema(anyOf=forms)
 
     def _filters(self, name: str, slot: SlotDefinition) -> list[Parameter]:
         """The equality parameter of a slot, then its ``<name>~`` contains one when it holds text.
@@ -626,7 +632,7 @@ class AggregateOpenApi:
                 problems.NOT_ACCEPTABLE,
                 *_BODY,
             ),
-            request=_body(self._schema, documents=True),
+            request=_body(self._write, documents=True),
         )
 
     def read(self) -> RouteDocs:
@@ -706,7 +712,7 @@ class AggregateOpenApi:
             (HTTPStatus.OK, replaced),
             kinds,
             parameters=[EXPECTED_VERSION],
-            request=_body(self._schema, documents=True),
+            request=_body(self._write, documents=True),
         )
 
     def transition(self) -> RouteDocs:
@@ -777,6 +783,7 @@ def component_roots(kit: ServiceKit) -> list[str]:
     prefixes = PREFIX_BODIES if kit.view.get_class(DECLARATION) is not None else ()
     return [
         *(cls.name for cls in classes),
+        *(write_form(name) for name in kit.write_set),
         *TOOLKIT_BODIES,
         *prefixes,
         *refusing,

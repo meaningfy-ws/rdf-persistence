@@ -164,6 +164,12 @@ family (the route's class first, then the others by name), with no discriminator
 optional and a body of the parent is also a valid body of a subclass. A generated client sees a
 union for such a route; a route whose class has no subclass names its class alone.
 
+The create and replace bodies name the class's write form, `<Class>Write` (`anyOf` the write forms of
+the family for a route with subclasses), in which the identifier and the slots a write transformer
+derives (`rp_derived`, xref:user-manual/model.adoc#derived-slots[Slots a write transformer fills])
+are optional; a class outside the schema folder of the service keeps its own component. The answers
+of create, replace and read stay the class.
+
 *Bodies are strict.* A key that is not a slot of its class, an `internal` slot, or a subject that is
 not the root or one of its owned parts answers 422. A body over `max_body_bytes` (1 MiB by default)
 or holding more than `max_document_nodes` objects and list values (10 000 by default) answers 413.

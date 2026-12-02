@@ -1029,7 +1029,14 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     ) -> Response:
         return await api.remove(request, caller, checked)
 
-    docs = AggregateOpenApi(kit.view, cls, rp_path, cascades=is_collection, wholes=kit.wholes)
+    docs = AggregateOpenApi(
+        kit.view,
+        cls,
+        rp_path,
+        cascades=is_collection,
+        wholes=kit.wholes,
+        write_set=kit.write_set,
+    )
     docs.listing().add_to(router, collection, HTTPMethod.GET, listing)
     docs.read().add_to(router, member, HTTPMethod.GET, read)
     # a collection class lists its members, also one the consumer writes (PD-2, DEC-4)

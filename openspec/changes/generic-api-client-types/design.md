@@ -268,3 +268,122 @@ ordered). Two generated manifests conflicted; per P-0003 and D-9 the rebase took
 block (both changes appended at the file's end); the lead restored the rows, with S2 of D-15
 corrected. Every other stage 1 change was checked present after the rebase. A second rebase
 onto #665 (docs and `CHANGELOG.md` only, no manifest input) applied cleanly; CI re-ran the gates.
+
+### D-17
+
+**Stage 2 start: anchors, impact, tools** (lead, 2026-12-01, on `develop` at `dda336f8c`).
+Every #613 anchor of `inputs/code-facts.md` still holds; only line numbers moved. `openapi.py`:
+`self._schema` l.560, `create` l.605, `replace` l.683, `component_roots` l.744, `install_openapi`
+l.885. `components.py`: `_shown_properties` l.135, `_trimmed` l.150, `render` l.223.
+`documents.py` `_root` l.680. `kit.py` `_write_transformers` l.330 (it already takes the schema
+`folder`, which D-8's `write_set` can reuse). `aggregate_validators.py` `select` l.585.
+`rp_core.yaml` `rp_dependent_on` l.369. `hard.py` `SLOT_NAME_PATTERN` l.85, `pattern_of` l.228.
+`typescript.py` `range` l.97, `_interface` l.137. The bet holds; no decision changes.
+GitNexus impact (the worktree's own index; the name `rdf-persistence` resolves to the main
+checkout's stale index, so it is queried by path): `AggregateOpenApi.create`, `component_roots`,
+`ServiceKit._write_transformers`, `ToolkitTypescriptGenerator._interface` LOW; `components.render`
+UNKNOWN (no resolved caller), by text search one production caller (`steps.COMPONENTS_STEP`) and
+two test files: LOW. The session started in the stage worktree's parent checkout, so the lead
+activated the worktree in Serena; builders may use Serena (unlike D-12).
+
+### D-18
+
+**Task 2.1 as built** (lead, 2026-12-01). `write_set` and `derived_slots` live in
+`schema_structure.py` as D-5 says; `linkml:Any` is a private constant there, since the library
+never imports the generator's `ANY_CLASS_URI`. The UML converter already takes `rp_derived` (its
+pin in `tests/generator/unit/test_uml_toolkit.py` gained the name; `lead-fixed: 2.1 pin`).
+
+### D-19
+
+**Where `rp_derived` may stand** (lead, 2026-12-02, a builder's question on task 2.2). D-5's
+"a client-written served root nor an `is_a` ancestor of one", read literally, refuses a served
+subclass with no path of its own (the toy's `SpecialIssue` under `Magazine`), though it is a
+client-written aggregate root (the spec's words) with its own write form. The hard check takes any
+class of `family(view, root)` of a client-written served root (abstract descendants included) and
+the root's `is_a` ancestors; a part (`Chapter`) and a service-written root stay refused. The write
+family's name is built from `write_form` (`f"{write_form(name)}Family"`), the suffix's one source.
+The first 2.2 report wrote the tests after the code (no red run); trigger T1: the builder was sent
+back to add the `SpecialIssue` case red first.
+
+### D-20
+
+**Tasks 2.3 and 2.4 as built** (lead, 2026-12-02). Under the floor, one line each:
+- 2.3 dropped the planned "every class component of the toy is byte-identical" test (`make
+  generate` rewrites the committed file it would compare against); the builder compared the 76
+  class components against `HEAD` once (all equal, 15 `*Write` keys added) and kept
+  `test_a_class_component_never_points_at_a_write_form`, written after the code.
+- 2.4's `test_a_family_of_a_service_written_root_has_no_write_family` was green first: a negative
+  case of D-7, not a red-first test.
+- The write set covers every client-written class of the toy's folder, so `audits.ts` and
+  `books_activities.ts` gain write forms beside `books.ts` (RISK-6, accepted). The goldens gained
+  lines only; `make typecheck-ts` and `make typecheck-openapi-ts` pass on them.
+
+### D-21
+
+**Stage 2's first full gates** (lead, 2026-12-02, `make check-all` at `8731ed6b8` after the rebase
+onto `1cb627fd7`, which brought docs and spine only: 10582 passed, 2 failed, 1 xfailed, 2034 s with
+`make check-types`; `make check-types` green). Both failures were the stage's:
+- `test_technical_split`: `typescript.py` copied a write field with `model_copy(update=…)`, which
+  skips validation; it now uses `replaced()` (`lead-fixed`, 9a51fd781).
+- `test_library_tests_stay_apart`: `tests/feature/test_write_bodies.py` ran the generator, and the
+  list of library tests that may (`TOOL_USERS`) is fixed at eleven, "a twelfth is a decision". The
+  lead's choice: not a twelfth entry, but the two generation scenarios of `write_bodies.feature`
+  ("A derived label is not asked" and the outline of refusals) move, text unchanged, to the
+  generator's own feature tier (`tests/generator/feature/write_forms_generation.feature`); the
+  served scenarios stay in `tests/feature/write_bodies.feature`. Tasks.md 2.6 named one file; the
+  scenarios and their sign-off are unchanged.
+
+### D-22
+
+**The full review's lens set** (lead, 2026-12-02). For this MEDIUM change the full review runs once,
+over both stages, as the repository's rule sets it (P-0005; `develop/agents.adoc#challenge`,
+overriding the skill's grouped default): L1, L2 and L3 as three single-lens passes, L4 and L5
+together as one pass; the checker in parallel on stage 2.
+
+### D-23
+
+**The full review, decided** (lead, 2026-12-02). Results: L1 0 findings; L2 5; L3 4; L4+L5 7;
+checker fail, 1. No Critical. The lead accepts five Warnings into the one fix pass, because two
+lenses found the same drift independently, or a signed-off scenario clause is unproven, or the
+review was asked to decide (D-15 W1):
+- F1 (L3 W1 = L4+L5 W1): the client-written served roots are computed in three places
+  (`write_set`, `hard._client_written`, `kit._write_transformers`); one function
+  `client_written_roots(view)` in `schema_structure.py`, read by all three (D-6: W is one source).
+- F2 (L4+L5 W3): "owned or inlined" decides both who joins W and which TypeScript field names a
+  write form; one predicate `is_held(view, slot)` beside `_held_classes`, read by both.
+- F3 (L2 W1): the clause "the SHACL shape of `Book` still requires `label`" of the scenario "a
+  derived label" has no assertion; one step in the generator feature "A derived label is not asked".
+- F4 (L2 W3, deciding D-15 W1): the four T3 tests of `tests/unit/api/test_referrers_route.py` that
+  repeat feature T11 on the same stack are deleted (P-0048); the unit file keeps T1, the refusals,
+  the read-right and route-shape cases.
+- F5 (L4+L5 W2): `linkml:Any` is spelled in `schema_structure.py` (D-18) and
+  `extensions/pydantic_split.py`; the generator imports the library's constant.
+Lead-fixed: the checker's finding and L2 W2 (map rows for "from a UML class tagged value" and "a
+derived slot that is no slot of the class"); L2 S5 (the Tests table: T6 and T7's generation
+scenarios run in `tests/generator/feature/test_write_forms_generation.py`, D-21).
+Under the floor, one line each:
+- L3 W2 the start refusal sits in `kit.py`, not in `WriteTransformers`: D-8 decided its place.
+- L3 S3 = L4+L5 S5 `ToolkitTypescriptGenerator.source_folder` is set by `_generator` after
+  construction: `_generator` is the only construction path today; follow-up.
+- L3 S4 `jsonschema` imported by no package module: `make check-architecture` (in
+  `check-quality`) holds it.
+- L4+L5 S4 `"with"` and `["label"]` repeated in `openapi.py` (stage 1): follow-up.
+- L4+L5 S6 `derived_slots` called per slot in `components.py`: negligible, generation time only.
+- L4+L5 S7 `written` a list used for `in`: negligible.
+- L2 S4 the start refusal proven in the unit (T9) and feature tiers: the PLAN asked for both
+  (T9, T11), on different stacks (a direct start, the served scenario).
+- L1 and L3 note the stage 1 range `8bd14ed26..ad7e69a52` caught develop's `jsonld.py` (#666);
+  the stage 1 review used the merge base. No finding.
+
+### D-24
+
+**The last rebase** (lead, 2026-12-02). After the post-fix `make check-all` (green at `09f53d35b`:
+10579 unit and feature, 2616 generator passed; `make check-types` green), `develop` moved to
+`35ce781f4` (#674 tenant-prefix-registry, #676 review-floor-sweep, #678 the converter's
+`python_package`, which touch the model, the generator's model and the toy). As D-16, the rebase
+took `develop`'s side of the conflicted files (`git rebase -X ours`, P-0003); every hand-written
+change was then compared with the pre-rebase head file by file: only `CHANGELOG.md` (26 lines) and
+`tests/audit/scenario-map.csv` (23 rows) had lost the stage's lines, and the lead restored them.
+`make generate` and every refresh target changed only manifests; `make typecheck-ts`,
+`make typecheck-openapi-ts` and `make check-map` green. The full gates ran once more on the rebased
+head before the PR.

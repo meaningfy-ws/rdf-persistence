@@ -69,6 +69,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import load_schema, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import (
+    ANY_CLASS_URI,
     FIELD_NAME_SLOT,
     TRUE_TEXT,
     annotation_text,
@@ -110,7 +111,6 @@ INIT_DOC = "Completes the classes of the modules that import each other (rp-gene
 BASE_MODEL = "RpModel"
 BASE_MODULE = "base"
 GENERATED_LEAF = "generated"
-ANY_CLASS_URI = "linkml:Any"
 _LIST_DEFAULT = re.compile(
     r"string\((.*)\)"
 )  # the ifabsent of a multivalued slot: its names, comma-separated
