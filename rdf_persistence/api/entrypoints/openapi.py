@@ -45,6 +45,8 @@ from rdf_persistence.access.services.generated.rp_access_services import GrantSe
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
+    lookup_media,
+    lookup_parameters,
     parameter_ref,
     shared_parameters,
     stream_media,
@@ -55,6 +57,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
     InUseProblem,
     LabelUpdate,
+    LookupItem,
+    LookupPage,
     MemberPage,
     PrefixDeclarationBody,
     PrefixProblem,
@@ -138,6 +142,8 @@ TOOLKIT_BODIES = tuple(
         TenantCreate,
         TenantSummary,
         LabelUpdate,
+        LookupItem,
+        LookupPage,
         GrantSet,
         ListRequest,
         WriteBatch,
@@ -483,6 +489,17 @@ class TenantOpenApi:
             (HTTPStatus.OK, stream),
             (*_AUTHENTICATED, *_IN_A_TENANT),
             parameters=[resume],
+        )
+
+    def lookup(self) -> RouteDocs:
+        """The aggregates of any served type that a text finds, as JSON only (catalogue-port D-14)."""
+        found = _success(lookup_media())
+        return route_options(
+            "Look up aggregates across types by text",
+            self.TAG,
+            (HTTPStatus.OK, found),
+            (*_AUTHENTICATED, *_IN_A_TENANT, problems.BAD_QUERY, problems.NOT_ACCEPTABLE),
+            parameters=lookup_parameters(),
         )
 
     def transactions(self) -> RouteDocs:

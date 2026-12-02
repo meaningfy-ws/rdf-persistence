@@ -31,6 +31,7 @@ from rdf_persistence.access.services.generated.rp_access_services import (
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.catalogue_routes import (
     accepted_aggregate_listing_type,
+    add_lookup_route,
     stream_listing,
     summary_listing,
 )
@@ -1152,6 +1153,7 @@ def build_router(kit: ServiceKit, declined_moves: frozenset[str] = frozenset()) 
     add_prefix_routes(router, kit, gate)
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
+    add_lookup_route(router, kit, TenantOpenApi(kit.documents.tenant_root).lookup())
     stored_file = stored_file_class(kit.view)
     # a served class is a collection; the mixin itself, which the map also holds, never is
     collections = set(collection_classes(kit.view).values())
