@@ -332,3 +332,45 @@ onto `1cb627fd7`, which brought docs and spine only: 10582 passed, 2 failed, 1 x
   generator's own feature tier (`tests/generator/feature/write_forms_generation.feature`); the
   served scenarios stay in `tests/feature/write_bodies.feature`. Tasks.md 2.6 named one file; the
   scenarios and their sign-off are unchanged.
+
+### D-22
+
+**The full review's lens set** (lead, 2026-12-02). For this MEDIUM change the full review runs once,
+over both stages, as the repository's rule sets it (P-0005; `develop/agents.adoc#challenge`,
+overriding the skill's grouped default): L1, L2 and L3 as three single-lens passes, L4 and L5
+together as one pass; the checker in parallel on stage 2.
+
+### D-23
+
+**The full review, decided** (lead, 2026-12-02). Results: L1 0 findings; L2 5; L3 4; L4+L5 7;
+checker fail, 1. No Critical. The lead accepts five Warnings into the one fix pass, because two
+lenses found the same drift independently, or a signed-off scenario clause is unproven, or the
+review was asked to decide (D-15 W1):
+- F1 (L3 W1 = L4+L5 W1): the client-written served roots are computed in three places
+  (`write_set`, `hard._client_written`, `kit._write_transformers`); one function
+  `client_written_roots(view)` in `schema_structure.py`, read by all three (D-6: W is one source).
+- F2 (L4+L5 W3): "owned or inlined" decides both who joins W and which TypeScript field names a
+  write form; one predicate `is_held(view, slot)` beside `_held_classes`, read by both.
+- F3 (L2 W1): the clause "the SHACL shape of `Book` still requires `label`" of the scenario "a
+  derived label" has no assertion; one step in the generator feature "A derived label is not asked".
+- F4 (L2 W3, deciding D-15 W1): the four T3 tests of `tests/unit/api/test_referrers_route.py` that
+  repeat feature T11 on the same stack are deleted (P-0048); the unit file keeps T1, the refusals,
+  the read-right and route-shape cases.
+- F5 (L4+L5 W2): `linkml:Any` is spelled in `schema_structure.py` (D-18) and
+  `extensions/pydantic_split.py`; the generator imports the library's constant.
+Lead-fixed: the checker's finding and L2 W2 (map rows for "from a UML class tagged value" and "a
+derived slot that is no slot of the class"); L2 S5 (the Tests table: T6 and T7's generation
+scenarios run in `tests/generator/feature/test_write_forms_generation.py`, D-21).
+Under the floor, one line each:
+- L3 W2 the start refusal sits in `kit.py`, not in `WriteTransformers`: D-8 decided its place.
+- L3 S3 = L4+L5 S5 `ToolkitTypescriptGenerator.source_folder` is set by `_generator` after
+  construction: `_generator` is the only construction path today; follow-up.
+- L3 S4 `jsonschema` imported by no package module: `make check-architecture` (in
+  `check-quality`) holds it.
+- L4+L5 S4 `"with"` and `["label"]` repeated in `openapi.py` (stage 1): follow-up.
+- L4+L5 S6 `derived_slots` called per slot in `components.py`: negligible, generation time only.
+- L4+L5 S7 `written` a list used for `in`: negligible.
+- L2 S4 the start refusal proven in the unit (T9) and feature tiers: the PLAN asked for both
+  (T9, T11), on different stacks (a direct start, the served scenario).
+- L1 and L3 note the stage 1 range `8bd14ed26..ad7e69a52` caught develop's `jsonld.py` (#666);
+  the stage 1 review used the merge base. No finding.
