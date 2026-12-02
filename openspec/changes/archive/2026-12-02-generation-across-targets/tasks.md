@@ -142,9 +142,9 @@ Each is a todo: what is to be done, and why.
   `python_package` in its settings file, replaces its lock deletion with `--reset-lock` in its
   runbook, and may drop its own IRI guard test. Why: each issue's "Until then". The note is
   drafted (`evidence/consumer-note.md`); the owner sends it, with the release that ships it.
-- [ ] **Follow-ups under the floor** (design.md, full review section): file them as issues, the
+- [x] **Follow-ups under the floor** (design.md, full review section): file them as issues, the
   feature split by Rule and the one dotted-name test with a keyword check first. Why: each is
-  below Critical and was not done here.
+  below Critical and was not done here. Filed as #695.
 
 ## Verification
 

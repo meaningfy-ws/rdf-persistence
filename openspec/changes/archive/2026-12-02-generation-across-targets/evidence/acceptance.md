@@ -1,10 +1,8 @@
 # Acceptance: generation-across-targets
 
-**Status: offered, not yet given.** The change delivers three use cases (a converted model reused
-by a value target; a lock reset on a project that re-seeds; one IRI per element across a project),
-so the acceptance demo is offered to the owner. The owner's session prompt (2026-12-01) asked the
-lead to archive the change once stage 3 merges; the lead did so and records here that acceptance
-is the owner's and still to be given.
+**Status: accepted by the owner, 2026-12-02.** The change delivers three use cases (a converted
+model reused by a value target; a lock reset on a project that re-seeds; one IRI per element across
+a project), so the acceptance demo was offered to the owner after the archive (#686).
 
 What the owner can run to accept (no new code):
 
@@ -18,4 +16,5 @@ scenario's module is `app_records`, the name the converter writes) and DD-9 (the
 `ex:item`, the check prints the expanded IRI); the fix pass and the floor of the full review; and
 the owner's call on R1-W2 and R2-W3 (E-rows proven at unit and feature tier).
 
-Verdict: _pending the owner_ (who, date, accepted or what is wrong).
+Verdict: the owner, 2026-12-02: "I accept, complete". Accepted, with the delivery decisions as
+taken. R1-W2 and R2-W3 stay open as the owner's call in #695, with the other follow-ups.
