@@ -242,6 +242,12 @@ Mix `ReferenceCollection` (module `rp_collections`) into an aggregate root: it n
 IRI, by a rule, or both, and holds none of their triples. See
 xref:howto/reference-collections.adoc[Group resources you do not own].
 
+*How do I list short summaries, read many aggregates at once, or find one by its label?*::
+Add `fields=` to a listing for summaries, repeat `id=` for up to 50 IRIs, page by `next_cursor`,
+ask `Accept: application/x-ndjson` for every match, and call `rp-lookup?text=…` to find
+aggregates of any type by text. See
+xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up by text and stream a listing].
+
 *My schema changed and I have stored data: what do I do?*::
 Set a new quoted `version:` in the root schema and run `make generate`: `rp-generate` drafts a
 migration file for you to review, and the service applies it at start-up, once per database,

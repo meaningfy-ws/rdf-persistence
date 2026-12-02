@@ -74,6 +74,30 @@ delta-notifier matches pattern rules, batches, folds and retries (`app.js:19-86`
 
 *Templates.* Python (Flask + SPARQLWrapper) and JS (Express) give a raw SPARQL client that forwards the `mu-*` headers (`helpers.py:115-164`, `sparql.js:13-120`). There is no ORM; that gap is where rdf-persistence fits.
 
+[#mu-search]
+== mu-search
+
+mu-search (v0.12.0) is the stack's search service, read from its README (about 40K of its 71K
+characters) when the toolkit shaped its Catalogue port. It keeps Elasticsearch indexes beside the
+store. A hand-written `config.json` names the indexed types, their `rdf_type` and the property
+paths whose values each document copies (`^` for an inverse path), nested objects included. There
+is one index per type *per authorization group*, chosen at query time from the caller's allowed
+groups. Eager indexing groups may be combined into one index; the README advises that combined
+indexes do not overlap, or a result comes back twice. Updates arrive as deltas from
+delta-notifier and are queued, processed every minute by default; by default an index is
+invalidated and rebuilt before the next search, and real updates happen only with
+`automatic_index_updates`. Indexes are deleted on restart unless `persist_indexes` is set. PDF and
+Word content is indexed through Tika. Requests follow mu-cl-resources' JSON:API; whether a search
+answers documents or ids the README does not say.
+
+*What rdf-persistence took*, as ideas for an index that may later sit behind the Catalogue port
+(xref:architecture/api.adoc#catalogue[Reading many aggregates]): an index per tenant (mu-search's
+split by group, at the tenant level); rights fixed by the backend, never by the caller; property
+paths copied into the document; an index mapping generated from LinkML annotations instead of a
+hand-written configuration; an index that can be thrown away and rebuilt. *Not taken:* updates that
+are only asynchronous (a read must not meet lag, so the toolkit's reads stay on the store for now),
+deltas of quads, and compatibility with semantic.works.
+
 == Scores
 
 [cols="2,1,6",options="header"]

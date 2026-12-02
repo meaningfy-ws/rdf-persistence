@@ -25,6 +25,7 @@
 ** Data
 *** xref:howto/reverse-references.adoc[Find who points at a resource]
 *** xref:howto/reference-collections.adoc[Group resources you do not own]
+*** xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up and stream]
 *** xref:howto/migrate.adoc[Change a schema that has stored data]
 *** xref:howto/application-data.adoc[Keep data that belongs to no tenant]
 *** xref:howto/uml-to-linkml.adoc[Generate the model from UML]

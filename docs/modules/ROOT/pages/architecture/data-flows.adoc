@@ -425,8 +425,12 @@ Answered in one of seven media types (see xref:architecture/api.adoc#representat
 
 |List
 |`GET …/books?…` (`read` on the tenant)
-|Equality filters, sort and paging from the query string (`list_request`); `Session.page` sends one
-`CONSTRUCT` that reads the registry for the books and their graphs, and the total.
+|The query string is parsed (`http_list_request` in `list_parameters.py` takes `id`, `fields` and
+`cursor`, `list_request` the filters, sort and paging) into a `ListPlan` (`Listings.plan`), which
+the Catalogue port runs. A full-body page is one `CONSTRUCT` (`Session.page`) that reads the
+registry for the books, their graphs and the total; a summary page is one SELECT of the summary
+values and the total; a stream (NDJSON) is one such SELECT per keyset page. Every step is in
+xref:architecture/api.adoc#anatomy-listing[A listing and a lookup].
 |Nothing.
 
 |Replace

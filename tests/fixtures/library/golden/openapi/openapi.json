@@ -2797,7 +2797,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4605,7 +4605,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6306,7 +6306,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7948,7 +7948,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9555,7 +9555,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10922,7 +10922,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12311,7 +12311,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13720,7 +13720,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15100,7 +15100,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -16517,7 +16517,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -17923,7 +17923,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -19408,7 +19408,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -20195,7 +20195,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -21585,7 +21585,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -22975,7 +22975,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400).",
             "content": {
               "application/json": {
                 "schema": {
@@ -28266,7 +28266,7 @@
         "in": "query"
       },
       "cursor": {
-        "description": "The page after the one that gave this `next_cursor`, of the same listing: the same filters, sort and `fields`. Opaque. Only a summary listing (`fields` given) takes it; it cannot go with `offset`.",
+        "description": "The page after the one that gave this `next_cursor`, of the same listing: the same filters, sort and `fields`. Opaque. Only a summary listing (`fields` given) takes it; it cannot go with `offset`, and the NDJSON answer refuses it.",
         "required": false,
         "schema": {
           "type": "string"

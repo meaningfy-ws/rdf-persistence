@@ -217,6 +217,11 @@ leaves it out and says how many it left out, in `hidden_count`: no IRI, no class
 |`thread` |— (it has no count) |The comments the caller does not see.
 |`delete_cascade` |The members the collection names that the caller may not delete and may not read: the refusal names the ones it may read and counts the others. |An aggregate that only meets the rule and that the caller may not read: it stays, and refuses nothing.
 |`any_hidden_referrer` (a write rule's reader) |— (it answers yes or no) |Every hidden referrer: no IRI, no count. It narrows by class and slot, which `referrers` may not, because the consumer's code fixes the class and the slot and the writer cannot vary them; and it takes no value, because the reader is bound to the root being written.
+|A summary listing (`fields=`), and a cursor page of one |— (its `total` counts what the caller may read) |Every aggregate the caller may not read. Its sort, its `fields` and its cursor key take only the slots the caller may read.
+|A listing by IRIs (`id=`) |— |An IRI the caller may not read is not listed, as one that names nothing: no 404, so the answer does not tell which of the IRIs exist.
+|The NDJSON stream of a listing |— (it has no count) |Every aggregate the caller may not read, as access stood when the stream started.
+|The lookup (`rp-lookup`) |— (it has no count) |Every aggregate the caller may not read. A count of hidden matches would let a caller probe hidden content by text, word by word.
+|`kit.aggregates_with` |— (it has no count) |Every aggregate the caller may not read.
 |===
 
 One thing is accepted: a save of a collection is refused unless each member it names is a stored

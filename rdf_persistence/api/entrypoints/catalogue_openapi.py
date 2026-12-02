@@ -37,6 +37,11 @@ PAGE_SUFFIX = "Page"
 PAGE = "Page"
 # The keys every item holds, whatever slots it shows (D-7).
 _REQUIRED = [IRI, TYPE, RP_PATH, ID]
+# The listing's success answer: the paging parameters hold for a page, never for the stream (D-13).
+LISTING_ANSWER = (
+    "A page of the listing. The NDJSON answer (`Accept: application/x-ndjson`) gives every "
+    "match, one summary to a line, and refuses `limit`, `offset` and `cursor` (400)."
+)
 
 
 def shared_parameters() -> dict[str, Parameter | Reference]:
@@ -79,7 +84,8 @@ def shared_parameters() -> dict[str, Parameter | Reference]:
                 DESCRIPTION: (
                     "The page after the one that gave this `next_cursor`, of the same listing: "
                     "the same filters, sort and `fields`. Opaque. Only a summary listing "
-                    "(`fields` given) takes it; it cannot go with `offset`."
+                    "(`fields` given) takes it; it cannot go with `offset`, and the NDJSON "
+                    "answer refuses it."
                 ),
                 "schema": Schema(type="string"),
             }

@@ -45,6 +45,7 @@ from rdf_persistence.access.services.generated.rp_access_services import GrantSe
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
+    LISTING_ANSWER,
     lookup_media,
     lookup_parameters,
     parameter_ref,
@@ -641,7 +642,7 @@ class AggregateOpenApi:
         body_page = _page_of(self._schema)
         summary_page = _ref(summary_page_name(self._cls))
         pages = _document_media(Schema(anyOf=[body_page, summary_page]), rdf=False)
-        page = _success({**pages, **stream_media(self._cls)})
+        page = _success({**pages, **stream_media(self._cls)}, description=LISTING_ANSWER)
         return route_options(
             f"List the {self._tag}",
             self._tag,
