@@ -15,6 +15,7 @@ from linkml_runtime.linkml_model import (
 )
 
 from rdf_persistence_generation.generated.rp_generation import (
+    GenerationAnnotation,
     UmlAggregates,
     UmlElement,
     UmlModel,
@@ -163,7 +164,8 @@ def _write_module(
 def _annotate_package(schema: SchemaDefinition, python_package: str | None) -> None:
     """The ``python_package`` annotation, when the settings give one (D-2)."""
     if python_package:
-        schema.annotations["python_package"] = annotation("python_package", python_package)
+        key = GenerationAnnotation.PYTHON_PACKAGE.value
+        schema.annotations[key] = annotation(key, python_package)
 
 
 def _place(schema: SchemaDefinition, element: UmlElement, built: Built) -> None:

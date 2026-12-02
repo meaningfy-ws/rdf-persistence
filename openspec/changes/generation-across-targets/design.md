@@ -215,6 +215,56 @@ Taken by the lead (R-0007), for the owner to validate at the end.
   target needs `migrations`, its root class being stored.
 - **DD-7** Each stage is reviewed by one pass of lenses L2 and L3 together, and the full review
   (L1, L2, L3 apart; L4 with L5) runs once after stage 3 (rule P-0005, `develop/agents.adoc#challenge`).
+- **DD-8** In a `project_iri` problem, an enum value is named `<Enum>.<key>` and a class attribute
+  `<Class>.<attribute>` (D-3 says "name"); a class, an enum and a top-level slot by their own name.
+- **DD-9** The signed-off steps quote the IRI as `"ex:item"`; the check prints it expanded
+  (`http://example.org/item`), so the step expands the CURIE before it compares. The scenario text
+  stays as signed.
+- **DD-10** E-17 (a draft migration stays when the project check then fails) gets no test: a draft
+  is written straight into the migrations folder, as when a later target fails today, so the test
+  would restate `generate`. E-16 is proven by the stage 2 scenario "Only the target that declares
+  re-seeding is reset" (a reset line printed, the other target refused, nothing written).
+- RISK-4 did not occur: with the check wired in, the toolkit's 25 targets and the toy's 3 generate
+  with no `project_iri` problem.
+
+### Full review after stage 3 (L1, L2, L3; L4+L5): the fix pass and the floor
+
+The fix pass (one fixer, one pass) takes the one Critical and, by the lead's choice (R-0007), the
+small items earlier stages sent to the end of the epic plus three Warnings that each cost a few
+lines:
+
+- **C3-1** (L2 W1, raised to Critical: RISK-2, RISK-4) The spec leaves `identifier: true` slots out
+  and passes several enum values on one IRI; neither has a test, so the guard
+  `project_iris.py:57` could go unnoticed. Add both as passing rows of T4.
+- **F3-2** (L2 W2, RISK-7) A refusing row: one slot without `range` in two modules whose
+  `default_range` differ.
+- **F3-3** (R1-W1) A `python_package` that is not a string (`5`) is a usage error.
+- **F3-4** (R2-W2, RISK-3) `--reset-lock` accepts and records a not-migratable change too.
+- **F3-5** (R2-S2) `--reset-lock` with `reseeds = true` on a target without `migrations` is a usage
+  error.
+- **F3-6** (L4 W1) The converter writes and reads the key through
+  `GenerationAnnotation.PYTHON_PACKAGE`, not the literal `"python_package"`.
+- **F3-7** (L5 W3, R2-S1) `_reset_problems` takes whether `_existing_migrations` found a file
+  instead of globbing again.
+
+All seven were fixed in one pass; the new cases passed at once (the behaviour existed), F3-2 was
+shown to fail on a wrong expectation, and C3-1's identifier row would be refused without the guard.
+
+Under the floor, to follow-up issues: **L1-W1** `python_package` accepts a Python keyword
+(`app.class`): D-2 makes the converter agree with `pydantic_split._dotted_package`, which DEC-8
+keeps unedited, so both change together later. **L1-S1** `where()` could use `ids.get`. **L2-W3**
+the E-11 feature step cannot tell the folder name from the phrase (`migrations`). **L2-W4** the
+skipped project check without the `generate` extra has no test. **L3-W1** (R2-W4 grown) split the
+feature by Rule into three feature files and test modules, dropping the `active` dispatch and the
+star imports; **L3-W2** one shared `ProjectRun` test helper; **L3-S3** `_refusals`' `None`
+convention. **L4-W2** `Entry` as a `NamedTuple` with a kind enum. **L5-S1** one `is_dotted_name`
+for the converter and `pydantic_split`; **S2** one LinkML namespace constant; **S3** one
+`element_iri` in `schema.py`; **S4** the `reset_changes` field name as a constant; **S5**
+`_reset_record` returns, `write_lock` prints; **S6** an options model removes the two
+`noqa: PLR0913`; **S7** test constants. Still open from the stages: R1-W3, R1-S1, R2-S3 (tests of
+generated defaults, a branching test), and the owner's call on R1-W2 and R2-W3 (E-rows proven at
+two tiers). L2 S2 (E-21 untested) does not hold: `E-21-both` is a case of
+`test_a_reset_is_refused_when_the_target_keeps_its_data`.
 
 ### Stage 1 review (L2+L3): no Critical; under the floor
 

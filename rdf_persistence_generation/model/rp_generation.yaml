@@ -2471,6 +2471,13 @@ enums:
           The `python_package` of a schema module of the toolkit's own targets equals the `package` of
           the `[[tool.rp-generate]]` entry that generates it.
         meaning: rp:HardRulePythonPackageMismatch
+      project_iri:
+        title: Project IRI
+        description: >-
+          One expanded IRI names one element across the targets of a run: two classes or enums, a
+          class or enum and a slot or value, a slot and a value, or slots of two ranges on one IRI are
+          refused. Checked once over every target's schemas, technical modules left out.
+        meaning: rp:HardRuleProjectIri
   LockRule:
     title: Lock rule
     description: How a change between two locks is treated.

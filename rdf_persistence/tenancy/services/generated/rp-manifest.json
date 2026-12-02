@@ -70,6 +70,10 @@
       "sha256": "0d2150f366a738c4ae858198bce090e66b82b4fb0067699169a51fe3c31416b9"
     },
     {
+      "path": "rdf_persistence_generation/checks/project_iris.py",
+      "sha256": "929669d0815d9317973edc771f3c9f86251f8e45b8e2d03ec5d90ccd3c913356"
+    },
+    {
       "path": "rdf_persistence_generation/checks/python_package.py",
       "sha256": "12095ad0de5472f561b1742de8c67b8d3843a4515a72b8530750ea17def9dbca"
     },
@@ -83,7 +87,7 @@
     },
     {
       "path": "rdf_persistence_generation/cli.py",
-      "sha256": "0f377f21b2fae76dca36b7965560a51ef2d135fe1cfcd1052354cdeeed992d5e"
+      "sha256": "6ad7da106ffd739dc99b17b194d6dfd92bae6af7c86638c5cc4125c6053276e7"
     },
     {
       "path": "rdf_persistence_generation/components.py",
@@ -139,7 +143,7 @@
     },
     {
       "path": "rdf_persistence_generation/lock_step.py",
-      "sha256": "08d0b51f712adb6e938c411309839681a560e737b0cbe891df8d2db45b43335e"
+      "sha256": "8861fbf4a18af00b92c4cf878df5e1a35ce21d8cd0c7d1f031e91f2b2a2ba1fc"
     },
     {
       "path": "rdf_persistence_generation/manifest.py",
@@ -151,7 +155,7 @@
     },
     {
       "path": "rdf_persistence_generation/pipeline.py",
-      "sha256": "1f318faf761c2fd096c1a11205245c317a7e3593a1f0f30fef2929a86a106a6c"
+      "sha256": "d63a2fb22bf671d11b2e6b10f529e9b69c0014b411b381f15bcee5e77d0cc52b"
     },
     {
       "path": "rdf_persistence_generation/problems.py",
@@ -283,7 +287,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/cli.py",
-      "sha256": "ddf25bd8293819b989b000f5ff82ee96de0fbe0f7ae9b792d3c62d503378229c"
+      "sha256": "ae36d8fdd8af4e5b328319e1eee54718027a6e1ccef03f0952d6a38e8b2ccd31"
     },
     {
       "path": "rdf_persistence_generation/uml/models/__init__.py",
@@ -439,7 +443,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/services/schemas.py",
-      "sha256": "968d665a47df39e3feb7a34a02fde897d72ff5813fe651bce7ab441b68940529"
+      "sha256": "a7166833a0d273d2696aea10d79eba5e7e63605e8366c667a5a7292254e1ea56"
     },
     {
       "path": "rdf_persistence_generation/uml/services/shapes.py",

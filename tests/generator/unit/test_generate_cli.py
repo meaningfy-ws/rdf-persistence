@@ -96,6 +96,12 @@ def test_a_bad_configuration_exits_2(tmp_path: Path, capsys: pytest.CaptureFixtu
             "--reset-lock needs reseeds = true on a target with migrations",
             id="E-22-no-target-reseeds",
         ),
+        pytest.param(
+            ["--reset-lock"],
+            PYPROJECT.replace('migrations = "migrations"\n', "") + "reseeds = true\n",
+            "--reset-lock needs reseeds = true on a target with migrations",
+            id="E-22-reseeds-without-migrations",
+        ),
     ],
 )
 def test_a_reset_lock_that_cannot_run_is_a_usage_error(
@@ -202,6 +208,79 @@ def test_a_successful_pipeline_moves_every_staged_file(tmp_path: Path) -> None:
     assert (tmp_path / "app/domain/generated/new.py").read_text() == "new", (
         "the staged file did not arrive"
     )
+
+
+SECOND_TARGET = '\n[[tool.rp-generate]]\nschema = "n.yaml"\npackage = "app.n.domain.generated"\n'
+NEW_FILE = Path("app/domain/generated/new.py")
+
+
+def _write_in_python_folder(run: Run) -> None:
+    run.staged(run.python_dir / "new.py").write_text("new", encoding="utf-8")
+
+
+write_own_file = Step("write", _write_in_python_folder, writes=True)
+
+
+def two_targets(tmp_path: Path, second_schema: str | None = None) -> list:
+    """A project of two targets, ``m.yaml`` and ``n.yaml`` (T5)."""
+    first = PYPROJECT.replace("[tool.rp-generate]", "[[tool.rp-generate]]")
+    pyproject = project(tmp_path, pyproject=first + SECOND_TARGET)
+    second = SCHEMA.replace("ns/m", "ns/n").replace("name: m", "name: n")
+    (tmp_path / "n.yaml").write_text(second_schema or second, encoding="utf-8")
+    return read_targets(pyproject, build_parser().parse_args([]))
+
+
+@pytest.mark.parametrize(
+    ("check", "found", "outcome"),
+    [
+        (False, [], "published"),
+        (False, [CheckProblem(message="clash")], "stopped"),
+        (True, [CheckProblem(message="clash")], "stopped"),
+    ],
+    ids=["passes-and-publishes", "problem-stops-the-publish", "problem-fails-a-check"],
+)
+def test_a_project_check_sees_every_target_and_stops_the_publish(
+    tmp_path: Path, check: bool, found: list[CheckProblem], outcome: str
+) -> None:
+    """T5: the check runs once the targets passed, on every target's view; its problem is a project-check step."""
+    targets = two_targets(tmp_path)
+    seen: list[list[str]] = []
+
+    def project_check(views: object, base: Path) -> list[CheckProblem]:
+        seen.append([str(view.schema.id) for view in views])  # type: ignore[attr-defined]
+        return found
+
+    problems = generate(
+        targets, tmp_path, (write_own_file,), check=check, project_checks=(project_check,)
+    )
+
+    assert seen == [["https://example.org/ns/m", "https://example.org/ns/n"]], (
+        "the check must run once, on the views of both targets"
+    )
+    assert problems == [p.replaced(step="project check") for p in found], "the problems differ"
+    assert (tmp_path / NEW_FILE).exists() == (outcome == "published"), f"output must be {outcome}"
+
+
+def test_a_target_that_fails_to_load_gives_its_problem_and_no_project_check(
+    tmp_path: Path,
+) -> None:
+    """E-9."""
+    targets = two_targets(tmp_path, second_schema="id: [")
+    calls: list[object] = []
+
+    def project_check(views: object, base: Path) -> list[CheckProblem]:
+        calls.append(views)
+        return [CheckProblem(message="clash")]
+
+    problems = generate(
+        targets, tmp_path, (write_own_file,), check=False, project_checks=(project_check,)
+    )
+
+    assert [(p.schema_file, p.step) for p in problems] == [("n.yaml", "load")], (
+        "only the load problem is reported"
+    )
+    assert calls == [], "the project check must not run when a target failed"
+    assert not (tmp_path / NEW_FILE).exists(), "nothing may be published"
 
 
 def test_check_writes_nothing(tmp_path: Path) -> None:

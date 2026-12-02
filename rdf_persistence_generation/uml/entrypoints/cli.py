@@ -24,6 +24,7 @@ from rdf_persistence_generation.exceptions import (
 )
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
+    GenerationAnnotation,
     ReportLine,
     UmlModel,
     UmlPrefix,
@@ -123,7 +124,7 @@ def _check_values(
 
 def _python_package(path: Path, content: Mapping[str, object]) -> str | None:
     """The optional ``python_package`` key: a dotted Python name, else a usage error (D-2)."""
-    value = content.get("python_package")
+    value = content.get(GenerationAnnotation.PYTHON_PACKAGE.value)
     if value is None:
         return None
     if not isinstance(value, str) or not all(part.isidentifier() for part in value.split(".")):

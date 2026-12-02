@@ -391,6 +391,30 @@ Two limits:
   yourself take their OpenAPI schemas from FastAPI, out of the Pydantic models you give them, not
   from that file.
 
+[#project-iri]
+== One IRI names one element across the targets
+
+After every target has passed its own checks, `rp-generate` runs one check over the schemas of all
+of them, before it writes anything, and under `--check` too: an expanded IRI names one element of
+the project (rule `project_iri`). It refuses two classes or enums on one IRI, a class or enum and a
+slot or enum value (`meaning`) on one IRI, a slot and an enum value on one IRI, and slots of two
+ranges on one IRI. It holds inside one target as well, so two classes on one `class_uri` are
+refused. Two slots of different names on one IRI with one range pass, as a property named twice;
+inside one target the hard check's `slot_iri` rule still refuses them. A slot without a `range`
+takes its own module's `default_range`, so give a slot that several roots import a range of its
+own. A schema that several targets import counts once, `technical` schemas are not compared, and
+LinkML's own IRIs (`linkml:Any`) are left out.
+
+The problem names the IRI and each element with its schema file (a toolkit module with its `id`),
+and exits with code 1:
+
+----
+project check: [project_iri] http://example.org/PlanItem: names the class PlanItem of models/values/a.yaml; the class PlanItem of models/values/b.yaml: give each its own IRI, or import one module from the other
+----
+
+Give each element its own IRI, or, when they are the same element, import the module that defines
+it from the other schema instead of defining it twice.
+
 [#options]
 == Command-line options
 

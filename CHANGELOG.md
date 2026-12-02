@@ -15,6 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`make generate` or `rp-generate`), or the start fails (RISK-1): `openapi-components.json` of an
   earlier release has no write form. A client built from the document should be regenerated too.
   No alias is kept.
+- **One IRI names one element across the whole project** (`generation-across-targets`, #649, DEC-3,
+  DEC-4). `rp-generate` runs a project check (rule `project_iri`) after every target passed and
+  before anything is written, `--check` included: two classes or enums, a class or enum and a slot
+  or enum value, a slot and an enum value, or slots of two ranges on one expanded IRI are refused.
+  A clash across targets is refused, **and so is one inside a single target or module**, such as
+  two classes on one `class_uri`, which generation passed before. Technical schemas are not
+  compared; a schema several targets import counts once. Migration (RISK-2): give each element its
+  own IRI, or import the module that defines it.
 
 ### Added
 - **A tenant's prefix registry** (`tenant-prefix-registry`, DEC-1 to DEC-11). A schema that imports

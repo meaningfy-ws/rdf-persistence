@@ -24,6 +24,8 @@ from rdf_persistence_generation.schema_cache import cached_schema_loads
 STAGING_PREFIX = ".rp-generate-"
 NOT_PLAIN_NAMES = ("", ".", "..")  # what a path component can be without naming a file
 PATH_SEPARATORS = ("/", "\\")
+ProjectCheck = Callable[[Sequence[SchemaView], Path], list[CheckProblem]]
+"""A check over the loaded schemas of every target, given the project folder."""
 
 
 @contextmanager
@@ -138,12 +140,14 @@ def _run_target(  # noqa: PLR0913 - one target's whole context, built once by it
     steps: Sequence[Step],
     targets: Sequence[GenerationTarget] = (),
     reset_lock: bool = False,
-) -> list[CheckProblem]:
+) -> tuple[list[CheckProblem], SchemaView | None]:
+    """The problems found in one target, and its loaded view (``None`` when it did not load)."""
     try:
         view = load_schema(base / target.schema_file)
         view.imports_closure()
     except LOAD_ERRORS as error:
-        return [CheckProblem(schema_file=target.schema_file, step="load", message=str(error))]
+        problem = CheckProblem(schema_file=target.schema_file, step="load", message=str(error))
+        return [problem], None
     run = Run(target, base, staging, view, tuple(targets), reset_lock)
     for step in steps:
         try:
@@ -152,8 +156,8 @@ def _run_target(  # noqa: PLR0913 - one target's whole context, built once by it
             return [
                 problem.replaced(schema_file=target.schema_file, step=step.name)
                 for problem in failed.problems
-            ]
-    return []
+            ], view
+    return [], view
 
 
 def _move_into_place(staging: Path, base: Path) -> list[Path]:
@@ -207,12 +211,22 @@ def _run_targets(
     stagings: Sequence[Path],
     steps: Sequence[Step],
     reset_lock: bool,
-) -> list[CheckProblem]:
-    results = (
+) -> tuple[list[CheckProblem], list[SchemaView]]:
+    """Every target's problems, and the views of the targets that loaded."""
+    results = [
         _run_target(target, base, staging, steps, targets, reset_lock)
         for target, staging in zip(targets, stagings, strict=True)
-    )
-    return [problem for result in results for problem in result]
+    ]
+    views = [view for _, view in results if view is not None]
+    return [problem for problems, _ in results for problem in problems], views
+
+
+def _project_problems(
+    checks: Sequence[ProjectCheck], views: Sequence[SchemaView], base: Path
+) -> list[CheckProblem]:
+    return [
+        problem.replaced(step="project check") for check in checks for problem in check(views, base)
+    ]
 
 
 def _publish_all(
@@ -228,13 +242,14 @@ def _unusable_manifests(targets: Sequence[GenerationTarget], base: Path) -> list
     return [p for t in targets if (p := manifest.unreadable_manifest(t, base))]
 
 
-def generate(
+def generate(  # noqa: PLR0913 - the run's whole setting, one keyword each, built by its one caller
     targets: Sequence[GenerationTarget],
     base: Path,
     steps: Sequence[Step],
     *,
     check: bool,
     reset_lock: bool = False,
+    project_checks: Sequence[ProjectCheck] = (),
 ) -> list[CheckProblem]:
     """Run ``steps`` over every target; move all output into place only if nothing failed.
 
@@ -247,6 +262,8 @@ def generate(
         steps: The pipeline, in order.
         check: Run only the steps that write nothing, and move nothing.
         reset_lock: Let a target that declares ``reseeds`` accept what its lock refuses.
+        project_checks: Checks over the views of all targets, run once every target passed and
+            before anything is moved into place, in a ``check`` too.
 
     Returns:
         The problems found, one line each; empty when the run succeeded. A stale file kept after
@@ -260,7 +277,9 @@ def generate(
         tempfile.TemporaryDirectory(dir=base, prefix=STAGING_PREFIX) as folder,
     ):
         stagings = [Path(folder) / str(index) for index, _ in enumerate(targets)]
-        problems = _run_targets(targets, base, stagings, selected, reset_lock)
+        problems, views = _run_targets(targets, base, stagings, selected, reset_lock)
+        if not problems:
+            problems = _project_problems(project_checks, views, base)
         if not problems and not check:
             problems = _publish_all(targets, base, stagings)
     return problems

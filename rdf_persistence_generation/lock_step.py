@@ -98,11 +98,11 @@ def _resetting(run: Run) -> bool:
 
 
 def _reset_problems(
-    relative: Path, folder: Path, old: SchemaLock, new: SchemaLock
+    relative: Path, holds_migrations: bool, old: SchemaLock, new: SchemaLock
 ) -> list[CheckProblem]:
     """Why a reset cannot stand for this target: it holds migrations, or the version changed."""
     problems = []
-    if any(folder.glob("*.yaml")):
+    if holds_migrations:
         problems.append(
             CheckProblem(
                 message=f"--reset-lock: {relative} holds migrations, so this target keeps its data: "
@@ -170,7 +170,8 @@ def lock_problems(run: Run) -> list[CheckProblem]:
     new = _current(run)
     reset = None
     if old is not None and _resetting(run):  # a first run is a plain run (E-15)
-        reset = _reset_problems(Path(str(migrations_folder(run.target))), folder, old, new)
+        relative = Path(str(migrations_folder(run.target)))
+        reset = _reset_problems(relative, bool(migrations or problems), old, new)
     return [*problems, *_refusals(old, new, left, reset)]
 
 

@@ -192,6 +192,7 @@ def test_a_prefixes_value_that_is_unusable_is_a_usage_error(tmp_path, capsys, ol
 @pytest.mark.parametrize(
     ("value", "refused"),
     [
+        pytest.param("5", True, id="not-a-string"),
         pytest.param("app/domain", True, id="slash"),
         pytest.param("app..domain", True, id="empty-part"),
         pytest.param("1app.domain", True, id="digit-first"),
