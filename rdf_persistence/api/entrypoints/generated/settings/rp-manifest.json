@@ -62,6 +62,10 @@
       "sha256": "0d2150f366a738c4ae858198bce090e66b82b4fb0067699169a51fe3c31416b9"
     },
     {
+      "path": "rdf_persistence_generation/checks/project_iris.py",
+      "sha256": "929669d0815d9317973edc771f3c9f86251f8e45b8e2d03ec5d90ccd3c913356"
+    },
+    {
       "path": "rdf_persistence_generation/checks/python_package.py",
       "sha256": "12095ad0de5472f561b1742de8c67b8d3843a4515a72b8530750ea17def9dbca"
     },
