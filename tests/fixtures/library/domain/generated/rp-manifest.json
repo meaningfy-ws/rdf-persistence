@@ -773,7 +773,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "ccbb18f7879a5aa3af73287246865788301525eb74500f333ea09c34e215bee0"
+      "sha256": "799db4546f83d73e8c407e17d9ab29c34237b4aaf0a1c89297764ed66d8bde58"
     },
     {
       "path": "domain/generated/scans.py",

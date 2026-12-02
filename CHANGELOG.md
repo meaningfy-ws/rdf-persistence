@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ⚠ BREAKING
+- **The create and replace bodies of the generic API are write forms** (`generic-api-client-types`,
+  DEC-3, DEC-13). In the OpenAPI document, the body of a create or a replace names `<Class>Write`
+  (`anyOf` the write forms for a route with subclasses), in which the identifier and the slots a
+  write transformer derives are optional; answers stay the class. Regenerate on upgrade
+  (`make generate` or `rp-generate`), or the start fails (RISK-1): `openapi-components.json` of an
+  earlier release has no write form. A client built from the document should be regenerated too.
+  No alias is kept.
+
 ### Added
 - **The UML converter names the Python package of a converted model** (`generation-across-targets`,
   #648, DEC-2). The prefixes file of `rp-uml2linkml` takes an optional `python_package` key; when
