@@ -215,7 +215,7 @@
     },
     {
       "path": "rdf_persistence_generation/lock_step.py",
-      "sha256": "b43846aac18f6ac8573c5bd0c90fef1660f27d75270e1cb654e4e18e2c286528"
+      "sha256": "c01577226e8a3202d8d6977fc2dd2f9052a07f23f041b3a9518f0515f80a36e7"
     },
     {
       "path": "rdf_persistence_generation/manifest.py",

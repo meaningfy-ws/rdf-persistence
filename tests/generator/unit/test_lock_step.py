@@ -111,6 +111,13 @@ def drafts(toy: Toy) -> list[str]:
 # ---- bootstrap, the manifest and the freshness check (TC-12, TC-14) ------------------------------
 
 
+def test_a_lock_written_before_the_reset_record_still_loads_without_one() -> None:
+    lock = SchemaLock.model_validate_json(
+        '{"schema_id": "https://example.org/ns/app", "schema_version": "1"}'
+    )
+    assert lock.reset_changes is None, "an existing lock has no reset record"
+
+
 def test_the_first_run_writes_the_lock_and_no_migration(bootstrapped: Toy) -> None:
     assert bootstrapped.locked_version() == "1", "the lock records the schema's version"
     assert drafts(bootstrapped) == [], "no lock yet is a bootstrap: no migration"

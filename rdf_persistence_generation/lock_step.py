@@ -160,7 +160,9 @@ def write_lock(run: Run) -> None:
     folder = run.base / relative
     new = _current(run)
     old = _read_lock(folder / LOCK_NAME)
-    text = new.model_dump_json(indent=2) + "\n"
+    # an unset reset record stays out of the lock, so a lock without one is unchanged (DEC-7)
+    unset = {"reset_changes"} if new.reset_changes is None else None
+    text = new.model_dump_json(indent=2, exclude=unset) + "\n"
     stage(run, relative, [GeneratedFile(name=LOCK_NAME, text=text)])
     if isinstance(old, SchemaLock) and old.schema_version != new.schema_version:
         _write_draft(folder, old, new)

@@ -34,6 +34,7 @@ classes:
       - openapi
       - regenerate_command
       - migrations
+      - reseeds
     slot_usage:
       schema_file:
         required: true
@@ -52,6 +53,7 @@ classes:
       - schema_version
       - locked_classes
       - locked_enums
+      - reset_changes
     slot_usage:
       schema_id:
         required: true
@@ -1202,6 +1204,17 @@ slots:
       The folder of the target's migration files and schema lock, relative to the folder of the
       `pyproject.toml`; absent for a target that stores nothing of its own.
     slot_uri: rp:migrationsFolder
+  reseeds:
+    title: Re-seeds
+    description: >-
+      This target's deployments are re-seeded, never migrated; `--reset-lock` may reset its lock.
+    slot_uri: rp:targetReseeds
+    range: boolean
+  reset_changes:
+    title: Reset changes
+    description: The refused changes a `--reset-lock` run accepted at this version, in words.
+    slot_uri: rp:lockResetChanges
+    multivalued: true
   schema_id:
     title: Schema id
     description: The id of the schema a lock describes.
