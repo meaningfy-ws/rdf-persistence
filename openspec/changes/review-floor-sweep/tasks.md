@@ -65,7 +65,7 @@ Wave A (parallel, disjoint files): 1.1, 1.2, 1.4, 1.5. Wave B: 1.3 and 1.6 (lead
   Accept: T10 green, its `isinstance(result, InUseProblem)` assert included; every D-10 sentence
   in the pages, the `Operation-Index` sentence for a two-operation commit conflict among them
   (516-2).
-- [ ] 1.6 Map, CHANGELOG, full gate (lead; [D-11](design.md#d-11)). Files:
+- [x] 1.6 Map, CHANGELOG, full gate (lead; [D-11](design.md#d-11)). Files:
   `tests/audit/scenario-map.csv`, `CHANGELOG.md` (*Unreleased*, *Changed*, one line: the cascade,
   move and batch how-tos completed; the cascade's skip moment stated in `rp-reference-collections`). Then `make check-all` once.
   Accept: `make check-map`, `make check-docs`, `make check-all` green; review (SMALL: one pass);
