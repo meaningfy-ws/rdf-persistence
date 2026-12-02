@@ -29,6 +29,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
 from rdf_persistence.iris.domain.layout import LAYOUT_WORDS
 from rdf_persistence.schema.services.schema import (
     PACKAGE_DIR,
+    SERVED_SCHEMAS,
     load_schema,
     slot_iri,
     slot_name_clashes,
@@ -40,10 +41,13 @@ from rdf_persistence.schema.services.schema_structure import (
     aggregate_roots,
     annotation,
     annotation_text,
+    client_written_roots,
+    family,
     holds_owned_part,
     inherits_from_metamodel,
     iri_type_of,
     is_bookkeeping,
+    is_internal,
     is_lang_range,
     is_scoped,
     is_tenant_root,
@@ -53,7 +57,10 @@ from rdf_persistence.schema.services.schema_structure import (
     own_schemas,
     owned_classes,
     root_classes,
+    served_roots,
     workflow_name_of,
+    write_form,
+    write_set,
 )
 from rdf_persistence_generation.checks.application import application_problems
 from rdf_persistence_generation.checks.boundary import technical_classes
@@ -85,7 +92,15 @@ SEGMENT_ANNOTATIONS = (
 SLOT_NAME_PATTERN = (
     "^[a-z][a-z0-9_]*$"  # a snake_case LinkML slot name, the value of rp_dependent_on
 )
-PATTERNED_ANNOTATIONS = (*SEGMENT_ANNOTATIONS, RpAnnotation.WORKFLOW, RpAnnotation.RP_DEPENDENT_ON)
+SLOT_NAMES_PATTERN = (
+    "^[a-z][a-z0-9_]*( [a-z][a-z0-9_]*)*$"  # snake_case slot names, one space apart: rp_derived
+)
+PATTERNED_ANNOTATIONS = (
+    *SEGMENT_ANNOTATIONS,
+    RpAnnotation.WORKFLOW,
+    RpAnnotation.RP_DEPENDENT_ON,
+    RpAnnotation.RP_DERIVED,
+)
 # Read from the toolkit's own metamodel only (permissible values); `vocabulary.media_types` checks it at import.
 METAMODEL_ANNOTATIONS = (RpAnnotation.MEDIA_TYPE,)
 # Every annotation the toolkit reads, and the values it accepts (the enums of rp_core). rp_path takes
@@ -226,7 +241,9 @@ def segment_pattern() -> str:
 
 
 def pattern_of(tag: Enum) -> str:
-    """The pattern the value of a patterned annotation must match: a slot name for ``rp_dependent_on``, else a URL segment."""
+    """The pattern the value of a patterned annotation must match: slot names for ``rp_dependent_on`` and ``rp_derived``, else a URL segment."""
+    if tag == RpAnnotation.RP_DERIVED:
+        return SLOT_NAMES_PATTERN
     return SLOT_NAME_PATTERN if tag == RpAnnotation.RP_DEPENDENT_ON else segment_pattern()
 
 
@@ -358,11 +375,94 @@ def _annotated_workflow_problems(
         )
 
 
-def _class_problems(view: SchemaView, classes: list[ClassDefinition]) -> Iterator[CheckProblem]:
+def _bad_derived_slot(view: SchemaView, cls: ClassDefinition, slot_name: str) -> str | None:
+    """Why a write transformer cannot fill the slot of ``cls``; None when it can."""
+    slot = next((s for s in view.class_induced_slots(cls.name) if s.name == slot_name), None)
+    if slot is None:
+        return f"{slot_name!r} is no slot of {cls.name}"
+    reasons = (
+        (slot.identifier, "the identifier, which the service mints"),
+        (is_internal(slot), "internal"),
+        (is_bookkeeping(slot), "bookkeeping"),
+    )
+    found = next((reason for hit, reason in reasons if hit), None)
+    return None if found is None else f"{slot_name!r} is {found}"
+
+
+def _derived_problems(
+    view: SchemaView, cls: ClassDefinition, written: set[str]
+) -> Iterator[CheckProblem]:
+    """D-5: ``rp_derived`` names induced, client-sendable slots, on a client-written served root or its ``is_a`` ancestor."""
+    tag = RpAnnotation.RP_DERIVED
+    text = annotation_text(cls, tag)
+    if text is None or not re.fullmatch(SLOT_NAMES_PATTERN, text):
+        return  # a value that breaks the pattern is refused by `_annotation_problems`
+    if cls.name not in written:
+        yield rule_problem(
+            HardRule.ANNOTATION,
+            cls.name,
+            f"{tag.value}: {text!r} is on a class that is neither a client-written served root "
+            "nor an ancestor of one",
+        )
+    for slot_name in dict.fromkeys(text.split()):
+        if (reason := _bad_derived_slot(view, cls, slot_name)) is not None:
+            yield rule_problem(HardRule.ANNOTATION, cls.name, f"{tag.value}: {text!r}: {reason}")
+
+
+def _client_written(view: SchemaView) -> set[str]:
+    """The classes of the family of a client-written served root, and that root's ``is_a`` ancestors (D-19)."""
+    roots = [root.name for root in client_written_roots(view)]
+    return {
+        *(kind.name for root in roots for kind in family(view, root)),
+        *(ancestor for root in roots for ancestor in view.class_ancestors(root, mixins=False)),
+    }
+
+
+def _reserved_served_types() -> set[str]:
+    """The names of the classes and enums the served schemas declare, which a declared name may not take."""
+    served = [load_schema(path).schema for path in SERVED_SCHEMAS]
+    return {name for schema in served for name in (*schema.classes, *schema.enums)}
+
+
+def _write_form_problems(
+    view: SchemaView, folder: Path, classes: list[ClassDefinition]
+) -> Iterator[CheckProblem]:
+    """D-5: no class or served type is named like the write form, or the write family, of a class that has one."""
+    written = write_set(view, folder)
+    declared = {cls.name for cls in classes}
+    reserved = _reserved_served_types()
+    families = {root.name for root in served_roots(view)} & set(written)
+    for name in written:
+        yield from _name_clash(write_form(name), "write form", name, declared, reserved)
+    for name in sorted(families):
+        yield from _name_clash(
+            f"{write_form(name)}Family", "write family", name, declared, reserved
+        )
+
+
+def _name_clash(
+    taken: str, kind: str, of: str, declared: set[str], reserved: set[str]
+) -> Iterator[CheckProblem]:
+    """The problem when ``taken``, the ``kind`` of ``of``, is the name of a declared class or a served type."""
+    if taken in declared:
+        yield rule_problem(HardRule.WRITE_FORM, taken, f"{taken} is the {kind} of {of}")
+    elif taken in reserved:
+        yield rule_problem(
+            HardRule.WRITE_FORM, of, f"its {kind} {taken} is a type the service serves"
+        )
+
+
+def _class_problems(
+    view: SchemaView, classes: list[ClassDefinition], folder: Path
+) -> Iterator[CheckProblem]:
     roots = aggregate_roots(view, classes)
     keyed = keyed_roots(view, classes)
+    written = _client_written(view)
     yield from toolkit_filled_problems(view, classes)
+    if classes:
+        yield from _write_form_problems(view, folder, classes)
     for cls in classes:
+        yield from _derived_problems(view, cls, written)
         yield from _key_problems(view, cls, keyed)
         yield from _reserved_segment_problems(cls)
         yield from _workflow_problems(view, cls, roots)
@@ -442,7 +542,7 @@ def hard_problems(view: SchemaView, folder: Path) -> list[CheckProblem]:
         *(p for schema in schemas for p in _schema_problems(schema)),
         *(p for schema in schemas for p in _annotation_problems(schema)),
         *default_instance_problems(view, schemas),
-        *_class_problems(view, classes),
+        *_class_problems(view, classes, folder),
         *_slot_name_problems(view, own),
         *_slot_iri_problems(view, own),
     ]

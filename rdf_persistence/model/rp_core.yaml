@@ -374,6 +374,14 @@ enums:
           stored in a graph of its own, written without touching its whole, and deleted with it. A
           subclass inherits it; mixins do not carry it.
         meaning: rp:AnnotationDependentOn
+      rp_derived:
+        title: Derived
+        description: >-
+          Class annotation on a client-written aggregate root or an is_a ancestor of one: the names of
+          the slots a write transformer fills on the generic writes, separated by one space. The
+          create and replace bodies (the class's write form) leave them, and the identifier, optional.
+          A subclass inherits them; mixins do not carry them.
+        meaning: rp:AnnotationDerived
       workflow:
         title: Workflow
         description: >-

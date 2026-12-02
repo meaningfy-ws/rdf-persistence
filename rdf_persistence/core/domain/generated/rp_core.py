@@ -69,6 +69,8 @@ class RpAnnotation(str, _Enum):
     "Class annotation (see OnReferencedDelete). `refuse` on an aggregate root class: deleting an instance that another aggregate still points at is refused, naming the referrers."
     RP_DEPENDENT_ON = "rp_dependent_on"
     "Class annotation on an aggregate root: the name of its pointer slot, a required single-valued slot that ranges over the root it depends on (its whole). The class is a dependent aggregate: stored in a graph of its own, written without touching its whole, and deleted with it. A subclass inherits it; mixins do not carry it."
+    RP_DERIVED = "rp_derived"
+    "Class annotation on a client-written aggregate root or an is_a ancestor of one: the names of the slots a write transformer fills on the generic writes, separated by one space. The create and replace bodies (the class\u0027s write form) leave them, and the identifier, optional. A subclass inherits them; mixins do not carry them."
     WORKFLOW = "workflow"
     "Class annotation on an aggregate root: the name of the workflow its instances follow, which follows the pattern of the url_segment slot; the root includes UnderWorkflow. A subclass inherits it."
     BOOKKEEPING = "bookkeeping"

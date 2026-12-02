@@ -2447,6 +2447,13 @@ enums:
           slot or attribute marked `identifier` is exempt. Reported by the target that declares one of
           the slots.
         meaning: rp:HardRuleSlotIri
+      write_form:
+        title: Write form
+        description: >-
+          No class, and no type the service serves, is named like the write form of a class that has
+          one (the class's name and `Write`), nor like the write family of a served root (the root's
+          name and `WriteFamily`): the generated write components and types would collide with it.
+        meaning: rp:HardRuleWriteForm
       default_instance:
         title: Default instance
         description: >-

@@ -9,6 +9,7 @@ generator. A standalone JSON Schema file is not a v1 artefact: this one is a fra
 document.
 """
 
+import copy
 import json
 from pathlib import Path
 from typing import Any
@@ -28,10 +29,13 @@ from rdf_persistence.core.services.artifacts import (
 from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, load_schema, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import (
     apply_defaults,
+    derived_slots,
     is_bookkeeping,
     is_internal,
     is_lang_range,
     json_name,
+    write_form,
+    write_set,
 )
 from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.exceptions import SchemaGenerationError
@@ -177,6 +181,58 @@ def _retargeted(node: Any) -> Any:
     return node
 
 
+def _pointed_at_write_forms(node: Any, written: set[str]) -> Any:
+    """``node`` with each reference to a class of ``written`` (directly or under ``items``) pointing at its write form."""
+    if isinstance(node, dict):
+        return {
+            key: _write_form_reference(value, written)
+            if key == REF and isinstance(value, str)
+            else _pointed_at_write_forms(value, written)
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [_pointed_at_write_forms(value, written) for value in node]
+    return node
+
+
+def _write_form_reference(reference: str, written: set[str]) -> str:
+    """``reference`` to a component, as to its write form when the class is in ``written``."""
+    prefix, _, name = reference.rpartition("/")
+    return f"{prefix}/{write_form(name)}" if name in written else reference
+
+
+def _write_form(
+    view: SchemaView, name: str, component: JsonSchema, written: set[str]
+) -> JsonSchema:
+    """The component of the class's write form (D-6): what a client sends on a create or replace.
+
+    A copy of the class's component, its ``required`` less the identifier and the slots a write
+    transformer derives, and its references to a class that has a write form pointing at that form.
+    """
+    left_out = _identifier_properties(view, name) | {
+        json_name(slot)
+        for slot in view.class_induced_slots(name)
+        if slot.name in derived_slots(view, name)
+    }
+    form: JsonSchema = _pointed_at_write_forms(copy.deepcopy(component), written)
+    form["title"] = f"{component.get('title', name)} (write)"
+    required = [prop for prop in component.get("required", []) if prop not in left_out]
+    if required:
+        form["required"] = required
+    else:
+        form.pop("required", None)
+    return form
+
+
+def _with_write_forms(
+    view: SchemaView, folder: Path, schemas: dict[str, JsonSchema]
+) -> dict[str, JsonSchema]:
+    """``schemas`` and the write form of each class of the write set (``write_set``) this file publishes."""
+    written = {name for name in write_set(view, folder) if name in schemas}
+    forms = {write_form(name): _write_form(view, name, schemas[name], written) for name in written}
+    return dict(sorted({**schemas, **forms}.items()))
+
+
 def _declared(schema_path: Path) -> set[str]:
     """The classes and enums the file at ``schema_path`` declares, not those it imports."""
     declared = load_schema(schema_path).schema
@@ -232,5 +288,6 @@ def render(schema_path: Path) -> list[GeneratedFile]:
         for name, definition in sorted(_generated(schema_path).items())
         if name not in left_out
     }
+    schemas = _with_write_forms(view, schema_path.parent, schemas)
     text = json.dumps({SCHEMAS: schemas}, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     return [GeneratedFile(name=COMPONENTS_FILE, text=text)]

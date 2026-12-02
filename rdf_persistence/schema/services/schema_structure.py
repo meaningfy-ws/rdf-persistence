@@ -731,6 +731,76 @@ def inherited_pointer(view: SchemaView, name: str) -> str | None:
     )
 
 
+WRITE_SUFFIX = "Write"
+ANY_CLASS_URI = "linkml:Any"  # the class of an untyped value, as the generator reads it
+
+
+def write_form(name: str) -> str:
+    """The name of the class's write form: the body of a create or replace (D-5), the suffix's one source."""
+    return f"{name}{WRITE_SUFFIX}"
+
+
+def derived_slots(view: SchemaView, name: str) -> tuple[str, ...]:
+    """The slots a write transformer fills for the class: its own ``rp_derived`` and its ``is_a`` ancestors', not its mixins'."""
+    return tuple(
+        sorted(
+            {
+                slot
+                for ancestor in view.class_ancestors(name, mixins=False)
+                for slot in (
+                    annotation_text(view.get_class(ancestor), RpAnnotation.RP_DERIVED) or ""
+                ).split()
+            }
+        )
+    )
+
+
+def is_held(view: SchemaView, slot: SlotDefinition) -> bool:
+    """Whether the slot holds its values (owned or inlined) rather than pointing at them."""
+    return is_owned(slot) or bool(view.is_inlined(slot))
+
+
+def client_written_roots(view: SchemaView) -> list[ClassDefinition]:
+    """The served roots a client writes: those the service does not write itself."""
+    stored_file = stored_file_class(view)
+    return [
+        root
+        for root in served_roots(view)
+        if not is_service_written(view, root, stored_file=stored_file)
+    ]
+
+
+def _held_classes(view: SchemaView, name: str) -> Iterator[str]:
+    """The classes an owned or inlined slot of the class ranges over (not ``linkml:Any``)."""
+    classes = view.all_classes()
+    for slot in view.class_induced_slots(name):
+        held = slot.range in classes and is_held(view, slot)
+        if held and view.get_class(slot.range).class_uri != ANY_CLASS_URI:
+            yield slot.range
+
+
+def write_set(view: SchemaView, folder: Path) -> list[str]:
+    """The classes that get a write form, sorted (D-6): what a client sends on the generic writes.
+
+    The concrete family of each client-written served root, then every class those hold through an
+    owned or inlined slot, to a fixed point; kept only when it is a class of ``folder``'s own schemas
+    (a toolkit class keeps its own form). Read by the generator and the service alike.
+    """
+    found: set[str] = set()
+    pending = [
+        kind.name
+        for root in client_written_roots(view)
+        for kind in family(view, root.name, concrete=True)
+    ]
+    while pending:
+        name = pending.pop()
+        if name not in found:
+            found.add(name)
+            pending.extend(_held_classes(view, name))
+    own = {cls.name for cls in own_classes(own_schemas(view, folder))}
+    return sorted(found & own)
+
+
 def _concrete_iris(view: SchemaView, name: str) -> list[str]:
     """The IRIs of the concrete classes of ``name`` and its ``is_a`` descendants, sorted."""
     return sorted(

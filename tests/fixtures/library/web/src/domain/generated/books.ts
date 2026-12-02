@@ -244,4 +244,234 @@ export interface Note {
   description?: string;
 }
 
+/** The body of a create or replace of a Book: the service mints the id. */
+export interface BookWrite {
+  /** The International Standard Book Number of the book. */
+  isbn?: string;
+  /** The book's titles, each in the language it was written in (langstring-support PD-18). */
+  titles?: { "@value": string; "@language": string }[];
+  /** The names of the book's authors. */
+  authors?: string[];
+  /** The date the book was published. */
+  published?: string;
+  /** The literary genre of the book. */
+  genre?: Genre;
+  /** The chapters of the book; they live in the book's graph. */
+  chapters?: ChapterWrite[];
+  /** The shelf the book stands on, another aggregate, stored as its IRI. */
+  shelf?: string;
+  /** The book this one follows, another aggregate, stored as its IRI. */
+  sequel_of?: string;
+  /** The author of the book, another aggregate, stored as its IRI. */
+  written_by?: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+  /** The current state of the aggregate, the IRI of a state of its workflow. */
+  workflow_status?: string;
+  /** The principals the aggregate is assigned to, each one who may read it. The toolkit owns the slot: only an assignment or a clearing transition changes it. */
+  assigned_to?: string[];
+}
+
+/** The body of a create or replace of a Shelf: the service mints the id. */
+export interface ShelfWrite {
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+  /** The schema name of the class of the aggregates the collection collects. */
+  member_class: string;
+  /** The IRIs of the aggregates the collection names as its members. */
+  has_part?: string[];
+  /** The rule that says which aggregates of the member class belong to the collection. */
+  membership_rule?: MembershipRule;
+  /** Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false. */
+  nests?: boolean;
+}
+
+/** The body of a create or replace of a BookCollection: the service mints the id. */
+export interface BookCollectionWrite {
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The schema name of the class of the aggregates the collection collects. */
+  member_class: string;
+  /** The IRIs of the aggregates the collection names as its members. */
+  has_part?: string[];
+  /** The rule that says which aggregates of the member class belong to the collection. */
+  membership_rule?: MembershipRule;
+  /** Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false. */
+  nests?: boolean;
+}
+
+/** The body of a create or replace of a Display: the service mints the id. */
+export interface DisplayWrite {
+  /** A book a display features, another aggregate, stored as its IRI; single-valued where declared. */
+  features: string[];
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** The body of a create or replace of a Author: the service mints the id. */
+export interface AuthorWrite {
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** The body of a create or replace of a Magazine: the service mints the id. */
+export interface MagazineWrite {
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** The body of a create or replace of a SpecialIssue: the service mints the id. */
+export interface SpecialIssueWrite {
+  /** The theme of a special issue. */
+  theme?: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** The body of a create or replace of a Pamphlet: the service mints the id. */
+export interface PamphletWrite {
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** The body of a create or replace of a Loan: the service mints the id. */
+export interface LoanWrite {
+  /** The item the loan is of, another aggregate, abstract or concrete, stored as its IRI. */
+  lends: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** The body of a create or replace of a Chapter: the service mints the id. */
+export interface ChapterWrite {
+  /** The position of a chapter in its book. */
+  number?: number;
+  /** The notes on a chapter; they live in the book's graph. */
+  notes?: NoteWrite[];
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label?: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
+/** The body of a create or replace of a Note: the service mints the id. */
+export interface NoteWrite {
+  /** The text of a note. */
+  text?: string;
+  /** The book a note is about, another aggregate, stored as its IRI. */
+  about?: string;
+  /** The colour of the note's paper. */
+  shade?: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
 export type MagazineFamily = Magazine | SpecialIssue;
+
+export type MagazineWriteFamily = MagazineWrite | SpecialIssueWrite;

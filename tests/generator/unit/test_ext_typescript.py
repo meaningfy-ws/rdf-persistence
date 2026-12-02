@@ -1,5 +1,6 @@
 """Step 6 (PD-25): the TypeScript types, one file per schema module plus an index, on the toy library."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,14 @@ from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.extensions import typescript
 from rdf_persistence_generation.steps import TYPESCRIPT_STEP
 
-from .golden import ROOT_SCHEMA, TOY_TARGET, assert_matches_golden, assert_matches_toy, run_toy
+from .golden import (
+    ROOT_SCHEMA,
+    TOY_TARGET,
+    Breaker,
+    assert_matches_golden,
+    assert_matches_toy,
+    run_toy,
+)
 
 
 @pytest.fixture(scope="module")
@@ -239,6 +247,120 @@ def test_a_served_class_with_a_subclass_has_a_family_type(staged: Path) -> None:
         "the family lists the class, then its descendants"
     )
     assert "BookFamily" not in books, "a class without descendants has no family type"
+
+
+def interface_body(ts: str, name: str) -> str:
+    """The text of ``export interface <name>``, from its doc comment to its closing brace."""
+    found = re.search(rf"(?:/\*\*[^\n]*\*/\n)?export interface {name} \{{.*?\n\}}", ts, re.DOTALL)
+    assert found, f"no interface {name}"
+    return found.group(0)
+
+
+def test_a_write_form_asks_only_what_the_client_sends(staged: Path) -> None:  # T8, D-7
+    book = interface_body(text(staged, "books"), "BookWrite")
+    assert "  id?: string;" in book, "the service mints the identifier"
+    assert "  label: string;" in book, "the label is still asked"
+    assert "  chapters?: ChapterWrite[];" in book, "a part is sent as its write form"
+    assert "derives" not in book, "nothing is derived in the toy"
+
+
+def test_a_served_family_has_a_write_family_of_the_write_forms_of_its_kinds(staged: Path) -> None:
+    books = text(staged, "books")  # T8, D-7
+    assert "export type MagazineWriteFamily = MagazineWrite | SpecialIssueWrite;" in books, (
+        "the write family lists the write forms of the kinds"
+    )
+    assert "BookWriteFamily" not in books, "a class without descendants has no write family"
+
+
+def test_a_family_of_a_service_written_root_has_no_write_family(break_toy: Breaker) -> None:
+    root = break_toy(
+        "books.yaml",
+        "      rp_path: magazines\n",
+        "      rp_path: magazines\n      rp_writes: service\n",
+    )
+    books = {f.name: f.text for f in typescript.render(root, folder=Path("ts"))}["books.ts"]
+    assert "export type MagazineFamily = Magazine | SpecialIssue;" in books, "its family stays"
+    assert "MagazineWrite" not in books, "its kinds are not written by a client"
+
+
+def test_a_derived_slot_is_optional_in_the_write_form_and_named_in_its_doc(
+    derived_toy: Path,
+) -> None:  # T8, D-7, "a derived label"
+    books = {f.name: f.text for f in typescript.render(derived_toy, folder=Path("ts"))}["books.ts"]
+    book = interface_body(books, "BookWrite")
+    assert "  label?: string;" in book, "a derived slot is not asked"
+    assert "the service mints the id and derives label." in book, "the doc names the slot"
+    assert "  label: string;" in interface_body(books, "Book"), "the class still asks for it"
+
+
+PART_MODULE = """
+id: https://example.org/ns/parts
+name: parts
+title: Parts
+version: "1"
+description: A module of parts.
+prefixes:
+  pa: https://example.org/ns/parts#
+  linkml: https://w3id.org/linkml/
+default_prefix: pa
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+classes:
+  Part:
+    title: Part
+    description: A part of a whole.
+    mixins: [Described]
+"""
+WHOLE_MODULE = """
+id: https://example.org/ns/whole
+name: whole
+title: Whole
+version: "1"
+description: A module whose root owns a part of another module.
+prefixes:
+  wh: https://example.org/ns/whole#
+  linkml: https://w3id.org/linkml/
+default_prefix: wh
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+  - parts
+classes:
+  Whole:
+    title: Whole
+    description: A served root that owns parts.
+    mixins: [AggregateRoot, Described]
+    slots: [pieces]
+    annotations:
+      rp_path: wholes
+      database: tenant
+slots:
+  pieces:
+    title: Pieces
+    description: The parts of the whole.
+    range: Part
+    multivalued: true
+    inlined_as_list: true
+    annotations:
+      owned: true
+"""
+
+
+def test_a_write_form_nested_across_modules_is_imported(tmp_path: Path) -> None:  # T8, D-7
+    (tmp_path / "parts.yaml").write_text(PART_MODULE, encoding="utf-8")
+    (tmp_path / "whole.yaml").write_text(WHOLE_MODULE, encoding="utf-8")
+    files = {f.name: f.text for f in typescript.render(tmp_path / "whole.yaml", folder=Path("ts"))}
+    assert 'import type { Part, PartWrite } from "./parts";' in files["whole.ts"], (
+        "the write form of a part of another module is imported with the part"
+    )
+    assert "  pieces?: PartWrite[];" in interface_body(files["whole.ts"], "WholeWrite"), (
+        "the part is sent as its write form"
+    )
 
 
 MIXIN_FAMILY_SCHEMA = """

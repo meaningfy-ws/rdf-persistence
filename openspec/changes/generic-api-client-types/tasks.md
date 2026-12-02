@@ -78,38 +78,38 @@ impact on `AggregateOpenApi.create`, `component_roots`, `ServiceKit._write_trans
 `components.render`, `ToolkitTypescriptGenerator._interface`). Wave A: 2.1 (lead, alone).
 Wave B: 2.2 → 2.3 → 2.4 (one builder, own worktree). Wave C: 2.5. Wave D: 2.6. Wave E: 2.7.
 
-- [ ] 2.1 The annotation and its readers (model, services; [D-5](design.md#d-5), DEC-2). Files:
+- [x] 2.1 The annotation and its readers (model, services; [D-5](design.md#d-5), DEC-2). Files:
   `rdf_persistence/model/rp_core.yaml` (`rp_derived`), `rdf_persistence/schema/services/schema_structure.py`
   (`derived_slots`, `write_form`, `write_set`), `tests/unit/schema/test_derived_slots.py` (new), `pyproject.toml` (`jsonschema` in the dev
   group: T7 and 2.6 import it, today only a transitive dependency of LinkML); then `uv sync` and
   `make generate` (the lead). Test first: T5. Accept: T5 passes; the generated `RpAnnotation` gains one value.
-- [ ] 2.2 The hard check ([D-5](design.md#d-5), DEC-2, DEC-3). Files:
+- [x] 2.2 The hard check ([D-5](design.md#d-5), DEC-2, DEC-3). Files:
   `rdf_persistence_generation/checks/hard.py`, `tests/generator/unit/test_hard_check.py`,
   `tests/generator/unit/test_uml_rules.py` (a tagged value `rp_derived`, as the `rp_writes` cases).
   Test first: T6. Accept: T6 passes; `tags.py` unchanged.
-- [ ] 2.3 The write components ([D-6](design.md#d-6), DEC-3), after 2.2. Files:
+- [x] 2.3 The write components ([D-6](design.md#d-6), DEC-3), after 2.2. Files:
   `rdf_persistence_generation/components.py`, `tests/generator/unit/test_openapi_components.py`
   (the toy, and a copy in `tmp_path` whose `Book` carries `rp_derived: label`, run with a `Run` on
   the copy as `run_toy` does). Test first: T7. Accept: T7 passes; every class component of the toy
   is byte-identical to before.
-- [ ] 2.4 The write interfaces ([D-7](design.md#d-7), DEC-3, DEC-12), after 2.3. Files:
+- [x] 2.4 The write interfaces ([D-7](design.md#d-7), DEC-3, DEC-12), after 2.3. Files:
   `rdf_persistence_generation/extensions/typescript.py` (and its module template only if a write
   union needs it), `tests/generator/unit/test_ext_typescript.py`. Test first: T8. Accept: T8
   passes; then the lead, in the stage worktree: `make generate`, `make refresh-golden`,
   `make refresh-served-golden`, `make refresh-snapshot`, `make refresh-surface`, `make typecheck-ts`,
   `make typecheck-openapi-ts`; each diff adds write forms (and `MagazineWriteFamily`) only.
-- [ ] 2.5 The served bodies and the start (entrypoints; [D-8](design.md#d-8), DEC-3, DEC-4),
+- [x] 2.5 The served bodies and the start (entrypoints; [D-8](design.md#d-8), DEC-3, DEC-4),
   after 2.4. Files: `rdf_persistence/api/entrypoints/openapi.py`, `rdf_persistence/api/entrypoints/kit.py`
   (`schema_folder`, `write_set`, the refusal), `tests/unit/api/test_openapi.py` (T10, and the three
   rewritten tests of [design.md#tests](design.md#tests), l.522, l.537, l.564), `tests/unit/api/test_write_forms.py`
   (new, T9; a schema copy as `plain_schema` in `test_openapi.py`). Test first: T9, T10. Accept: they
   pass; the OpenAPI golden changes only in the create and replace bodies and the components.
-- [ ] 2.6 The scenarios end to end (feature; T11), after 2.5. Files:
+- [x] 2.6 The scenarios end to end (feature; T11), after 2.5. Files:
   `tests/feature/write_bodies.feature` (copied from `features/write_bodies.feature`),
   `tests/feature/test_write_bodies.py` (new; the served scenarios read the toy's document; the
   generation scenarios generate a schema copy with a `Run` into `tmp_path`, as T7, and check a body
   against its `BookWrite` with `jsonschema`). Accept: every scenario passes.
-- [ ] 2.7 Docs, map, CHANGELOG ([D-5](design.md#d-5) to [D-8](design.md#d-8)), after 2.6. Files:
+- [x] 2.7 Docs, map, CHANGELOG ([D-5](design.md#d-5) to [D-8](design.md#d-8)), after 2.6. Files:
   `docs/modules/ROOT/pages/user-manual/model.adoc` (a section `[#derived-slots]`: `rp_derived`, the
   write forms, a UML class tagged value; the hard-check rows),
   `docs/modules/ROOT/pages/user-manual/serve.adoc` (write transformers: declare the slots, the start
@@ -122,9 +122,9 @@ Wave B: 2.2 → 2.3 → 2.4 (one builder, own worktree). Wave C: 2.5. Wave D: 2.
 ## Roadmap
 
 - [x] owner answers DEC-1 to DEC-14, RISK-1 to RISK-7, the scenarios · [x] 0.1 · [x] 1.1 · [x] 1.2 ·
-  [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] review ∥ checker · [ ] fix · [ ] `make check-all` · [ ] PR 1 ·
-  [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] review ∥ checker ·
-  [ ] fix · [ ] `make check-all` · [ ] PR 2 · [ ] the issue todos below
+  [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] review (L2+L3) · [x] fix (none, D-15) · [x] `make check-all` · [x] PR 1 (#659) ·
+  [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] review ∥ checker (D-22, D-23) ·
+  [x] fix · [x] `make check-all` · [ ] PR 2 · [ ] the issue todos below
 
 ## Open issues
 

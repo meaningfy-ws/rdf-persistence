@@ -93,13 +93,15 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import activity_class_named
 from rdf_persistence.schema.services.schema import service_view
 from rdf_persistence.schema.services.schema_structure import (
+    client_written_roots,
     dependence_links,
+    derived_slots,
+    family,
     iri_types,
-    is_service_written,
     root_paths,
-    stored_file_class,
     tenant_access_class,
     whole_class_iris,
+    write_set,
 )
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services import tenant_dump, tenant_sweep
@@ -278,6 +280,8 @@ class ServiceKit:
         self.workflows = _workflows_of(workflows, view, self.rules)
         self.dependence = tuple(dependence_links(view))
         self.wholes = whole_class_iris(self.dependence)
+        self.schema_folder = schema.parent
+        self.write_set = write_set(view, self.schema_folder)
         access_class = cast(type[TenantAccess], models.named(tenant_access_class(view).name))
         self.tenancy = Tenancy(
             self.store,
@@ -311,7 +315,7 @@ class ServiceKit:
             self.documents,
             self.tenancy,
             self.iris,
-            transformers=self._write_transformers(write_transformers, schema.parent),
+            transformers=self._write_transformers(write_transformers, self.schema_folder),
         )
         self.event_bus = event_bus
         self.hub = EventHub(events=self.toolkit.events)
@@ -332,17 +336,12 @@ class ServiceKit:
     ) -> WriteTransformers:
         """The registry over the classes the generic routes write: the served ones the client writes (PD-6)."""
         view, models, mapper = self.view, self.models, self.mapper
-        stored_file = stored_file_class(view)
-        written = [
-            cls.name
-            for cls in self.documents.aggregates.values()
-            if not is_service_written(view, cls, stored_file=stored_file)
-        ]
+        written = [cls.name for cls in client_written_roots(view)]
 
         def decode(name: str, iri: str, graph: Graph, tracked_in: URIRef | None) -> BaseModel:
             return mapper.from_graph(models.named(name), iri, graph, tracked_in)
 
-        return WriteTransformers(
+        registry = WriteTransformers(
             view,
             mapping,
             folder,
@@ -350,6 +349,12 @@ class ServiceKit:
             written=written,
             tenant_root=self.documents.tenant_root.name,
         )
+        for name in written:
+            for kind in family(view, name, concrete=True):
+                slots = derived_slots(view, kind.name)
+                if slots and not registry.select(kind.name):
+                    raise ValueError(f"{kind.name}: no write transformer derives {' '.join(slots)}")
+        return registry
 
     async def _publish(self, activity: Activity, session: Session) -> None:
         """The sessions' ``on_commit``: hand the activity to the bus, if one is set by now (PD-17), then wake the relay."""
