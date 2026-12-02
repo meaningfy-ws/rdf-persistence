@@ -132,6 +132,14 @@ Recorded by the lead on 2026-12-01 (R-0007); the owner may overrule any.
 - **D-7 Adversarial tester after 1.1** (the owner's request; the stage-loop condition sets none at
   SMALL): 1.1 adds an access-control boundary, so a tester runs on 1.1's diff right after its
   commit. Its findings are decided with the review's, under the floor.
-- **D-8 Sign-off record.** `evidence/signoff.md` is on PR #672 (open); this branch keeps develop's
-  copy of the PLAN, whose substance #672 does not change. Row 38 of `openspec/changes/README.md`
-  is updated after #672 merges, or rebased onto it.
+- **D-8 Sign-off record.** `evidence/signoff.md` came with PR #672, which merged during the stage;
+  the branch is rebased onto it, and #672 changed no substance of this PLAN.
+- **D-9 The sort of the tester's tests** (step 4; no finding). Kept, each alone covering a branch or
+  a decision: a hidden referrer of another tenant does not count (D-4), the call is read-only and
+  asks the store once (DEC-6). Deleted: a multi-valued match and paging past the first page
+  (`Session.find`'s classes, tested at its tier), a removed hidden referrer beside another one
+  (T1's class), a falsy and a failing `may_read` (no error-matrix row; `may_read` returns a bool),
+  seven refusal cases (T2's classes).
+- **D-10 As built.** `aggregate_validators` re-exports `find_items`, `checked_find_values` and
+  `_adapter`; `refuse_values_not_of_the_slot` is imported for its own use, so every name the tests
+  import from it still resolves (D-1 named four re-exports).
