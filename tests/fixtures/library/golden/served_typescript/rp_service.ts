@@ -21,6 +21,13 @@ export type ListProjection =
   /** The whole graph of the aggregate. */
   | "graph";
 
+/** What a slot a lookup reads is for. */
+export type LookupKind =
+  /** A label slot; a match ranks by how the text meets the label. */
+  | "label"
+  /** Another slot marked for lookup; a match ranks last. */
+  | "marked";
+
 /** The HTTP method of one write of a transaction. */
 export type WriteMethod =
   /** Create a new aggregate. */
@@ -236,6 +243,32 @@ export interface ListPlan {
   summary_predicates?: string[];
   /** The position a keyset page starts after; none for the first page. */
   after?: KeysetPosition;
+}
+
+/** One slot a lookup reads: the class IRI it belongs to, the predicate that holds its value, and whether it is a label slot or another marked one. */
+export interface LookupRow {
+  /** The IRI of the class the slot belongs to. */
+  class_iri: string;
+  /** The IRI of the predicate that holds the slot's value. */
+  row_predicate: string;
+  /** Whether the slot is a label slot or another slot a lookup reads. */
+  row_kind: LookupKind;
+}
+
+/** A lookup of aggregates across types by text: the text, the IRIs the text may stand for, the slots to read in each served class in scope, the graphs the caller may not read, and the page size. */
+export interface LookupPlan {
+  /** The text a lookup finds, as the caller sent it. */
+  lookup_text: string;
+  /** The concrete served classes in scope, by class IRI: an aggregate is answered only when it is typed as one of them, however the text matched it. */
+  types?: string[];
+  /** The IRIs the text may stand for, matched exactly (rank 0). */
+  candidates?: string[];
+  /** The slots to read, one row for each slot of each served class in scope. */
+  rows?: LookupRow[];
+  /** The IRIs of the graphs of the aggregates a listing leaves out. */
+  hidden_graphs?: string[];
+  /** The most objects the page can hold. */
+  limit: number;
 }
 
 /** The position a keyset walk resumes after: the sort key of the last item read, as an N-Triples term, or none when that item holds no value for the sort slot, and its root. */
@@ -612,6 +645,26 @@ export interface CollectionPage {
   offset: number;
   /** The number of referrers or members the caller may not read, so are not listed. */
   hidden_count: number;
+}
+
+/** One aggregate a lookup found: its IRI, the class name and path it is served at, its id in the path, and its label as the label rule shows it (none when it has no label value). */
+export interface LookupItem {
+  /** The IRI of the aggregate written. */
+  iri: string;
+  /** The name of the most specific served class of the aggregate. */
+  type: string;
+  /** The path the service serves the aggregate's class at. */
+  rp_path: string;
+  /** The id of the aggregate in its path. */
+  id: string;
+  /** The aggregate's label as the label rule shows it: a value, or a list of values, a language string's values as value and language objects; absent when there is none. */
+  label?: unknown;
+}
+
+/** The aggregates a lookup found, best match first; it counts nothing. */
+export interface LookupPage {
+  /** The objects of the page; framed aggregates, aggregate summaries, or tenant summaries. */
+  items: LookupItem[];
 }
 
 /** The body of a move of an aggregate along its workflow. */
