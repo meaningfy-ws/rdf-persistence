@@ -245,7 +245,10 @@ def _asks_second(library: Library) -> None:
     assert library.code == EXIT_FAILED, f"generation must exit {EXIT_FAILED}: {library.err}"
     assert NEW_VERSION in library.err, f"the fix is not named: {library.err}"
     assert "n.yaml" in library.err, f"the second schema is not named: {library.err}"
-    assert "books.yaml" not in library.err, "the library, which re-seeds, is not refused"
+    assert "library.yaml" not in library.err, (
+        f"the library, which re-seeds, is refused: {library.err}"
+    )
+    assert ACCEPTED in library.out, f"the library's change is not accepted: {library.out}"
 
 
 @then("the command stops as unusable")
