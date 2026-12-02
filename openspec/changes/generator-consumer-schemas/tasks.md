@@ -55,9 +55,8 @@ each spec scenario is named by at least one row.
 
 ## Follow-ups (open, R-0012)
 
-- [ ] F-1 RISK-4: an issue for the mapper reading a slot with a Python alias other than its name
-  (`alias: klass` → field `klass`, mapper `getattr(obj, "class_")` fails); draft in the PR body,
-  filed on the owner's yes.
+- [x] F-1 RISK-4: filed as #713 (the mapper reading a slot with a Python alias other than its
+  name), on the owner's yes.
 - [ ] F-2 Review findings under the floor R-W1, R-W2, R-W3, R-S5 (design.md, Delivery decisions):
   test-only and comment chores; fold into the next change that touches
   `test_lint_exclude.py` or `schema_structure.py`, so the stage's gates are not re-run for them.
