@@ -81,7 +81,8 @@ How often two aggregates share a subject in this toolkit:
 Hence Q-26 recommends the `graph` projection: identical by construction, one query, no new
 mapping, and the shape already exists in `READ_GRAPHS_WITH`.
 
-Cost after: 3 queries beyond the walk (2 for a page past the end), whatever `limit`.
+Cost after: 4 queries beyond the walk (2 for a page past the end), whatever `limit` (corrected by
+D-34; this input first said 3).
 
 ## Why the behaviour cannot change
 

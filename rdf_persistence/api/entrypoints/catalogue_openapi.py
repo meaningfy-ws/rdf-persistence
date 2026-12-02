@@ -1,19 +1,20 @@
 """What the OpenAPI document says of the catalogue's listings (catalogue-port D-8, D-16, D-30, RISK-6).
 
-The parameters every aggregate listing shares are components, pointed at by ``$ref`` (``id``,
-``fields``; ``cursor`` joins them with the cursor, stage 3). Each aggregate class has one summary
-schema, ``<Class>Summary``, that a listing's page points at when ``fields`` is given.
+The parameters every aggregate listing shares are components, pointed at by ``$ref`` (``id``, ``fields``, ``cursor``). Each aggregate class has one summary schema, ``<Class>Summary``,
+that a listing's page points at when ``fields`` is given, and that each line of its NDJSON stream
+holds.
 """
 
 import copy
 from collections.abc import Iterable
 
-from fastapi.openapi.models import Parameter, ParameterInType, Reference, Schema
+from fastapi.openapi.models import MediaType, Parameter, ParameterInType, Reference, Schema
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.api.services.components import JsonSchema
 from rdf_persistence.api.services.summaries import ID, IRI, LABEL, RP_PATH, TYPE
+from rdf_persistence.core.domain.media import NDJSON
 from rdf_persistence.core.services.artifacts import REF
 from rdf_persistence.persistence.services import list_parameters
 from rdf_persistence.persistence.services.listing import (
@@ -62,6 +63,19 @@ def shared_parameters() -> dict[str, Parameter | Reference]:
                     "Plain JSON only."
                 ),
                 "schema": Schema(type="array", items=Schema(type="string")),
+            }
+        ),
+        list_parameters.CURSOR: Parameter.model_validate(
+            {
+                "name": list_parameters.CURSOR,
+                "in": ParameterInType.query,
+                "required": False,
+                DESCRIPTION: (
+                    "The page after the one that gave this `next_cursor`, of the same listing: "
+                    "the same filters, sort and `fields`. Opaque. Only a summary listing "
+                    "(`fields` given) takes it; it cannot go with `offset`."
+                ),
+                "schema": Schema(type="string"),
             }
         ),
     }
@@ -113,12 +127,25 @@ def summary_page_name(cls: ClassDefinition) -> str:
 
 
 def summary_page_schema(cls: ClassDefinition) -> JsonSchema:
-    """A summary page of ``cls``: the shared page (``total``, ``limit``, ``offset``) whose items are its summaries."""
+    """A summary page of ``cls``: the shared page (``total``, ``limit``, ``offset``) whose items are its summaries, and that carries ``next_cursor``."""
     return {
         "allOf": [{REF: f"{SCHEMA_REFERENCES}{PAGE}"}],
         "properties": {
-            "items": {"type": "array", "items": {REF: f"{SCHEMA_REFERENCES}{summary_name(cls)}"}}
+            "items": {"type": "array", "items": {REF: f"{SCHEMA_REFERENCES}{summary_name(cls)}"}},
+            "next_cursor": {
+                "type": "string",
+                DESCRIPTION: "The cursor of the page that follows; absent on the last page.",
+            },
         },
+    }
+
+
+def stream_media(cls: ClassDefinition) -> dict[str, MediaType]:
+    """The NDJSON answer of an aggregate listing of ``cls``: one summary of the class to a line (D-13)."""
+    return {
+        NDJSON: MediaType(
+            schema=Schema.model_validate({REF: f"{SCHEMA_REFERENCES}{summary_name(cls)}"})
+        )
     }
 
 

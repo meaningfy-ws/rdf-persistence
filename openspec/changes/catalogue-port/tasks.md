@@ -135,25 +135,25 @@ one row by the end of its stage (`make check-map`).
 
 ## 4. Stage 3: cursor and stream
 
-- [ ] 4.1 **[manifest]** `ListCursor` in `model/technical/persistence/`
+- [x] 4.1 **[manifest]** `ListCursor` in `model/technical/persistence/`
   ([D-11](design.md#d-11)); `make generate`. No test of its own; 4.2 covers it.
-- [ ] 4.2 Tiers `tests/unit` (the cursor) and `tests/integration` (the keyset on Fuseki): the
+- [x] 4.2 Tiers `tests/unit` (the cursor) and `tests/integration` (the keyset on Fuseki): the
   keyset order and cursor ([D-10](design.md#d-10) to [D-12](design.md#d-12)), on summary
   listings only (Q-18): opaque, bound to its canonical query, refused with `offset`, on a
   full-body listing, when tampered with and after a schema change; IRI-valued sort keys compared
   as text; `next_cursor`, `total` and `offset` on each page. Spec: `rp-service-api` "A listing
   pages by cursor".
-- [ ] 4.3 Tier `tests/integration`: the cursor walk under a create and a delete between pages
+- [x] 4.3 Tier `tests/integration`: the cursor walk under a create and a delete between pages
   neither repeats nor skips an item present throughout ([D-10](design.md#d-10), RISK-4). Spec:
   `rp-catalogue` "A cursor walks a listing…".
-- [ ] 4.4 Tiers `tests/unit` and `tests/feature`: the NDJSON stream ([D-13](design.md#d-13)):
+- [x] 4.4 Tiers `tests/unit` and `tests/feature`: the NDJSON stream ([D-13](design.md#d-13)):
   first page read before answering (a failure there is 503), paged inside, stops on client
   disconnect, refuses `limit`, `offset` and `cursor`, aborts on a later store failure, equals the
   concatenated cursor pages. Spec: `rp-service-api` "A listing streams every match as NDJSON",
   the modified "Plain JSON by default…", `rp-catalogue` "The stream gives every match".
-- [ ] 4.5 Tier `tests/feature`: access for the cursor and the stream (DEC-8,
+- [x] 4.5 Tier `tests/feature`: access for the cursor and the stream (DEC-8,
   [D-13](design.md#d-13), RISK-9).
-- [ ] 4.6 Tier `tests/unit` (the OpenAPI document) and `tests/feature` (negotiation): `cursor`,
+- [x] 4.6 Tier `tests/unit` (the OpenAPI document) and `tests/feature` (negotiation): `cursor`,
   `next_cursor` and the `application/x-ndjson` answer of the aggregate listing; the tenant
   listing and the members route still refuse NDJSON ([D-13](design.md#d-13)). Spec:
   `rp-service-api` "The contract shows…" (cursor and stream part).
@@ -215,7 +215,7 @@ one row by the end of its stage (`make check-map`).
 
 - [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
   [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 ·
-  [x] 3.5 · [x] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 ·
+  [x] 3.5 · [x] 3.6 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [ ] 5.1 ·
   [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
   [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [ ] 7.6
 

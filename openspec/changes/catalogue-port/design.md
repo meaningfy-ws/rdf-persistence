@@ -667,6 +667,59 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
     (follow-up 7.8); stage 4's lookup query carries the `HAVING (BOUND(?root))` guard.
   - S2-6 the summary route assembles its page in the entrypoint (follows S1-4; follow-up 7.7).
   - S2-7 the frame cache: no change needed (reviewer).
+- **D-40 Stage 3 builders and its tester.** 4.1 with 4.2 and 4.3 (the cursor model, the keyset
+  and its walk under writes: one invariant, never repeat or skip an item present throughout), then
+  4.4 with 4.5 and 4.6 (the stream, its access and its contract), one after another in the
+  stage's worktree. The riskiest task is 4.2 (it adds the keyset invariant and walks under
+  concurrent writes, RISK-4): the adversarial tester runs on the diff of 4.1 to 4.3 right after
+  its commit (`develop/agents.adoc#challenge`).
+- **D-41 One message for a cursor of another listing or an older schema.** Both rows of the error
+  matrix are the same check (the fingerprint differs), which cannot tell them apart, so both answer
+  `400 bad-query` "the cursor belongs to another listing or an older schema; start again without
+  it". A cursor page's `offset` counts the matches up to its position in the same request. The
+  cursor's key is written as N-Triples (rdflib's `n3()` may write a triple-quoted literal). The
+  cursor's OpenAPI part (the `cursor` component, `next_cursor` on the summary page) comes with
+  task 4.6.
+- **D-42 The tenant listing negotiates `Accept`** (stage 3, task 4.6). The PLAN said the tenant
+  listing "still" refuses NDJSON; it ignored `Accept` and always answered JSON. It now calls
+  `accepted_listing_type` before answering, so an `Accept` that admits neither JSON nor JSON-LD
+  (NDJSON, or Turtle alone) is `406`, as HTTP says; what it answers is unchanged (JSON). The
+  OpenAPI document gains the `406` on `GET /{tenant_segment}`. A client that sent such an `Accept`
+  and read the JSON anyway now gets `406`; the release notes say so. The lead's decision (R-0007);
+  the developer may overrule it. Each stream page runs the summary page's count, unused; a
+  count-free summary walk is a later optimisation (the perf guard of stage 4 measures the stream).
+- **D-43 Stage 3 tester: accepted findings** (11 tests, 43 cases, 6 failed first), decided before
+  the stage's full gates so the PR opens green.
+  - **T3-1 (Critical: D-10's order on the fake store, the testkit every consumer tests with)**
+    rdflib evaluates the summary key `MIN(IF(isIRI(?value), …))` over an unbound `?value` to a
+    bound error-text literal, so an aggregate with no value for the sort slot is not first
+    ascending and last descending, and its cursor carries that text. Fix: guard `BOUND(?value)`
+    inside the key expression, so an unbound key stays unbound on every store.
+  - **T3-2 (Critical: a 500 on untrusted input)** a deeply nested JSON cursor raises
+    `RecursionError` out of `cursor.decode`. Fix: any failure to decode a cursor is `400
+    bad-query`.
+  - A forged key of another datatype only narrows the caller's own page (it can read nothing
+    else): accepted as D-11 says ("only moves the caller's position inside what it may read").
+- **D-44 Stage 3 review: accepted findings** (L2+L3 pass, 5 findings).
+  - **S3-1 (Critical: a 500 on untrusted input)** rdflib parses a key whose datatype IRI `term()`
+    refuses (`}`, an escaped space), so the keyset query raised `SparqlError`. Fix: `decode` also
+    renders the key through `term()`; two rows added to the tampered-cursor table.
+  - Under the floor: S3-2 a `cursor` sent to a stream without `fields` is refused by the cursor's
+    own check first (still 400, wording only); S3-3 the tenant listing now admits JSON-LD in
+    `Accept` and answers JSON (D-42; the spec text is synced at archive); S3-4 the stream's abort is
+    logged by the route and by the server (harmless); S3-5 the stream's OpenAPI still lists `limit`
+    and `offset`, which it refuses (stage 4's docs task notes it).
+  - The stage check (verdict fail, 3 findings): the scenario "sorted by an enum" had no test
+    (Critical, added to `catalogue_stream.feature`); `inputs/amendment-493.md` still said 3 queries
+    (annotated, D-34); the stream-equals-walk scenario runs on 205 books, not 450 (still crosses a
+    page boundary; under the floor).
+  - Pre-existing, not this change's: `test_every_json_body_is_valid_against_its_schema[POST
+    /libraries/{t}/reviews]` fails when schemathesis sends a review with two invalidations of one
+    entity: the 201 body gives each invalidation an `id` (a skolem IRI) that `Invalidation`'s schema
+    forbids. It reproduces on `develop` at `4555e4dc8`, before any stage 3 code; filed as #729.
+  - The full gates also found a test that armed a store failure by query count while the event
+    relay polled on its 5 s timer: the stream feature's service now polls hourly (commits still
+    wake it).
 
 ## Open Questions
 

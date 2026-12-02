@@ -99,7 +99,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/persistence/rp_persistence_services.yaml",
-      "sha256": "23837a94de68913642bd9660d78ad4fe2622051de6c944372ddfca6543f548f6"
+      "sha256": "d30776a48e0f53276e5968df9d8d23780f1aac0b573a26538cf0f93392516d51"
     },
     {
       "path": "rdf_persistence/model/technical/tenancy/rp_tenancy_services.yaml",
@@ -861,7 +861,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_service.ts",
-      "sha256": "7fc7fe6c8c705842f2f5f609990a713cf8fce48b12193521a7e7020a645534a5"
+      "sha256": "80f8af64d869cad3bcc2a97643f7dfc539d4291496aab9a0cb0bc27aa91676a2"
     },
     {
       "path": "web/src/domain/generated/rp_tenancy.ts",

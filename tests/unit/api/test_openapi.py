@@ -15,7 +15,14 @@ from rdf_persistence import Problem
 from rdf_persistence.api.entrypoints.openapi import PATH_FILTER_DESCRIPTION, AggregateOpenApi
 from rdf_persistence.api.entrypoints.problems import CONFLICT as VERSION_CONFLICT
 from rdf_persistence.api.entrypoints.problems import IN_USE, KEY_CONFLICT, KINDS
-from rdf_persistence.core.domain.media import JSON, JSON_LD, PROBLEM_JSON, REPRESENTATIONS, TURTLE
+from rdf_persistence.core.domain.media import (
+    JSON,
+    JSON_LD,
+    NDJSON,
+    PROBLEM_JSON,
+    REPRESENTATIONS,
+    TURTLE,
+)
 from rdf_persistence.persistence.services.list_parameters import PARAMETERS as LISTING_PARAMETERS
 from rdf_persistence.persistence.services.listing import listable_slots
 from rdf_persistence.schema.services.schema_structure import holds_text, is_internal
@@ -74,7 +81,7 @@ def aggregate_routes(
 
 
 ROUTES = [
-    (TENANTS, "get", {200, 400, 401, 503}),
+    (TENANTS, "get", {200, 400, 401, 406, 503}),
     (TENANTS, "post", {201, 401, 413, 415, 422, 503}),
     (TENANT, "get", READ),
     (TENANT, "put", REPLACE),
@@ -291,8 +298,9 @@ def test_a_listing_takes_a_parameter_per_slot_of_the_type_and_the_paging_ones(
     queries = {p["name"] for p in op["parameters"] if p["in"] == "query"}
     slots = listable_slots(toy.kit.view, cls)
     contains = {f"{name}~" for name, slot in slots.items() if holds_text(toy.kit.view, slot)}
-    assert queries == {*slots, *contains, "limit", "offset", "sort", "absent", "id", "fields"}, (
-        "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent, id and fields"
+    paging = {"limit", "offset", "sort", "absent", "id", "fields", "cursor"}
+    assert queries == {*slots, *contains, *paging}, (
+        "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent, id, fields and cursor"
     )
 
 
@@ -315,8 +323,18 @@ def test_a_listing_takes_a_comma_separated_fields_parameter(document) -> None:  
     assert (fields["style"], fields["explode"]) == ("form", False), "sent as fields=a,b"
 
 
+def test_a_listing_takes_an_opaque_cursor_parameter_of_text(document) -> None:  # D-11, D-30
+    cursor = document["components"]["parameters"]["cursor"]
+    assert (cursor["name"], cursor["in"], cursor["required"]) == ("cursor", "query", False), (
+        "cursor is an optional query parameter"
+    )
+    assert cursor["schema"] == {"type": "string"}, (
+        "an opaque text, as a page's next_cursor gives it"
+    )
+
+
 @pytest.mark.parametrize("rp_path", ["books", "shelves", "magazines"])
-def test_every_aggregate_listing_refers_to_the_shared_id_and_fields_parameters(
+def test_every_aggregate_listing_refers_to_the_shared_id_fields_and_cursor_parameters(
     document, rp_path
 ) -> None:  # D-30, RISK-6
     refs = [
@@ -324,9 +342,9 @@ def test_every_aggregate_listing_refers_to_the_shared_id_and_fields_parameters(
         for p in document["paths"][f"{TENANT}/{rp_path}"]["get"]["parameters"]
         if "$ref" in p
     ]
-    assert sorted(refs) == ["#/components/parameters/fields", "#/components/parameters/id"], (
-        "the listing points at the one definition of id and of fields, and holds no copy"
-    )
+    assert sorted(refs) == [
+        f"#/components/parameters/{name}" for name in ("cursor", "fields", "id")
+    ], "the listing points at the one definition of id, fields and cursor, and holds no copy"
 
 
 def test_a_listing_answers_a_summary_page_by_a_schema_of_the_class(document) -> None:  # D-8, RISK-6
@@ -460,12 +478,28 @@ def test_a_listing_answers_a_page_of_the_type(document) -> None:
         "properties": {"items": {"items": {"$ref": f"{COMPONENT}Book"}, "type": "array"}},
     }, "the full-body page is exactly the page of the listed type, unchanged by summaries"
     assert summary_page == {"$ref": f"{COMPONENT}BookSummaryPage"}, "or the summary page"
-    assert document["components"]["schemas"]["BookSummaryPage"] == {
-        "allOf": [{"$ref": f"{COMPONENT}Page"}],
-        "properties": {"items": {"items": {"$ref": f"{COMPONENT}BookSummary"}, "type": "array"}},
+    summary_properties = document["components"]["schemas"]["BookSummaryPage"]["properties"]
+    assert summary_properties["items"] == {
+        "items": {"$ref": f"{COMPONENT}BookSummary"},
+        "type": "array",
     }, "the summary page is its own component, its items the class's summary"
+    assert summary_properties["next_cursor"]["type"] == "string", "and it names its next_cursor"
+    assert "next_cursor" not in body_page["properties"], "which the full-body page does not"
     assert JSON_LD in ok, "and the same page as JSON-LD"
     assert TURTLE not in ok, "never Turtle"
+    assert schema_of(ok[NDJSON]) == {"$ref": f"{COMPONENT}BookSummary"}, (
+        "the stream answers one summary of the class to a line"
+    )
+
+
+@pytest.mark.parametrize(
+    "path", [TENANTS, f"{TENANT}/shelves/{{aggregate_id}}/members"], ids=["tenants", "members"]
+)
+def test_the_tenant_listing_and_the_members_route_document_no_ndjson_answer(
+    document, path: str
+) -> None:  # D-13
+    ok = operation(document, path, "get")["responses"]["200"]["content"]
+    assert NDJSON not in ok, "only an aggregate listing streams"
 
 
 MEMBERS_PATHS = [

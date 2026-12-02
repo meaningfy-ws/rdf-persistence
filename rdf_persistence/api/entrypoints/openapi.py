@@ -47,6 +47,7 @@ from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
     parameter_ref,
     shared_parameters,
+    stream_media,
     summary_page_name,
     summary_schemas,
 )
@@ -95,7 +96,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
     Page,
 )
-from rdf_persistence.persistence.services.list_parameters import FIELDS, ID
+from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS, ID
 from rdf_persistence.persistence.services.listing import (
     ABSENT,
     CONTAINS,
@@ -398,7 +399,7 @@ class TenantOpenApi:
 
     def listing(self) -> RouteDocs:
         page = _success(_media(_page_of(_ref(TenantSummary.__name__)), JSON))
-        kinds = (*_AUTHENTICATED, problems.BAD_QUERY)
+        kinds = (*_AUTHENTICATED, problems.BAD_QUERY, problems.NOT_ACCEPTABLE)
         return route_options(
             "List the tenants the caller may read",
             self.TAG,
@@ -609,6 +610,7 @@ class AggregateOpenApi:
             *_PAGING,
             parameter_ref(ID),
             parameter_ref(FIELDS),
+            parameter_ref(CURSOR),
             _query(SORT, Schema(type="string", enum=sort_keys(self._view, self._cls)), order),
             _query(
                 ABSENT,
@@ -621,7 +623,8 @@ class AggregateOpenApi:
         # the page of full bodies as it was, or the summary page when ``fields`` is given (D-8)
         body_page = _page_of(self._schema)
         summary_page = _ref(summary_page_name(self._cls))
-        page = _success(_document_media(Schema(anyOf=[body_page, summary_page]), rdf=False))
+        pages = _document_media(Schema(anyOf=[body_page, summary_page]), rdf=False)
+        page = _success({**pages, **stream_media(self._cls)})
         return route_options(
             f"List the {self._tag}",
             self._tag,

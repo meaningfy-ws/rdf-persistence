@@ -6,6 +6,7 @@ them. The body projection is today's listing ``CONSTRUCT`` (``listing_query``) d
 """
 
 from collections.abc import AsyncIterator, Iterable
+from typing import cast
 
 from rdflib import RDF, Graph, Literal, URIRef
 from rdflib.query import ResultRow
@@ -20,6 +21,7 @@ from rdf_persistence.core.domain.sparql import (
     term_list,
 )
 from rdf_persistence.persistence.services.catalogue import CataloguePage
+from rdf_persistence.persistence.services.cursor import key_of, literal_text
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     KeysetPosition,
     ListPlan,
@@ -42,20 +44,33 @@ from rdf_persistence.schema.services import vocabulary as v
 
 # The page of roots with the size of the whole listing: the count is the one row with no root.
 _COUNTED_ROOTS = "SELECT ?total ?root ?key WHERE { { %s } UNION { %s } } ORDER BY $order"
-# The summary of a page: its roots' types and summary predicates, and the size of the whole listing (one row, no root).
+# The summary of a page: its roots' types and summary predicates, the size of the whole listing and, past
+# a position, the matches up to it (each one row with no root).
 _SUMMARY = (
-    "SELECT DISTINCT ?total ?root ?key ?type ?p ?o WHERE { { %s } UNION { { %s } "
+    "SELECT DISTINCT ?total ?before ?root ?key ?root_key ?type ?p ?o WHERE { { %s } %s UNION { { %s } "
     "GRAPH ?graph { { ?root a ?type } UNION { ?root ?p ?o VALUES ?p { $summary } } } } } ORDER BY $order"
 )
-# A page by a slot: an IRI or a language string sorts by its text, as SPARQL's `<` is no order on them (D-10).
-_SUMMARY_BY_SLOT = (
-    "SELECT ?root ?graph "
-    '(MIN(IF(isIRI(?value), STR(?value), IF(LANG(?value) != "", STR(?value), ?value))) AS ?key) '
+# The matches up to a position: those the keyset filter leaves out.
+_BEFORE = " UNION { SELECT (COUNT(DISTINCT ?root) AS ?before) WHERE { %s $before } }"
+# Each root with the text it is ordered by, the root's own text last (D-10, D-12).
+_KEYED_BY_IRI = MATCHING + " BIND (STR(?root) AS ?root_key)"
+# By a slot: an IRI or a language string sorts by its text, as SPARQL's `<` is no order on them (D-10).
+_KEYED_BY_SLOT = (
+    "{ SELECT ?root ?graph "
+    "(MIN(?text) AS ?key) "
     "WHERE { "
     + MATCHING
-    + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } } }"
+    + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } }"
+    # A BIND over no value leaves ?text unbound on every store; inside the aggregate the same
+    # error would be a bound error-text literal in rdflib (D-43).
+    + ' BIND (IF(isIRI(?value), STR(?value), IF(LANG(?value) != "", STR(?value), ?value)) AS ?text) }'
     # With no match the engine still answers one group with no root, which would join every graph.
-    + " GROUP BY ?root ?graph HAVING (BOUND(?root)) ORDER BY $order LIMIT $limit OFFSET $offset"
+    + " GROUP BY ?root ?graph HAVING (BOUND(?root)) } BIND (STR(?root) AS ?root_key)"
+)
+# A keyset page: the roots past the position, in order, one more than a page to know whether more follow.
+_KEYSET_PAGE = (
+    "SELECT DISTINCT ?root ?graph ?key ?root_key WHERE { %s $after } "
+    "ORDER BY $order LIMIT $limit OFFSET $offset"
 )
 # The next roots after one, by IRI, with no count: one more than a page, to know whether more follow.
 _WALK = (
@@ -169,23 +184,50 @@ class SparqlCatalogue:
         """The page of roots, the whole listing's size, and for each root its types and the plan's summary predicates (D-6).
 
         The store's order is kept as the roots first appear (D-12); an item's graph holds the
-        statements of the summary alone.
+        statements of the summary alone. The page is a keyset page (D-10): past ``plan.after`` it
+        starts after that position (``plan.offset`` is then not read) and its ``offset`` is the
+        number of matches up to it; it asks one root more than ``plan.limit`` to know whether more
+        follow, and then ``next_after`` is the position after its last item.
         """
-        page = _SUMMARY_BY_SLOT if plan.sort_by is not None else PAGE_BY_IRI
-        text = fill(
-            _SUMMARY % (COUNT, page),
-            **self._terms(plan),
+        rows = await self._rows(self._summary_query(plan))
+        total = next(int(str(r.total)) for r in rows if r.total is not None)
+        graphs: dict[URIRef, Graph] = {}
+        keys: dict[URIRef, Literal | None] = {}
+        for row in (r for r in rows if r.root is not None):  # the count's rows have no root
+            root = URIRef(row.root)
+            graph = graphs.setdefault(root, Graph())
+            keys[root] = cast(Literal | None, row.key)  # a key is a text or a native literal
+            graph.add((root, row.p, row.o) if row.p is not None else (root, RDF.type, row.type))
+        offset = next((int(str(r.before)) for r in rows if r.before is not None), plan.offset)
+        items = list(graphs.items())
+        if len(items) <= plan.limit:
+            return CataloguePage(items, offset, total)
+        last = items[plan.limit - 1][0]
+        position = _position(last, keys[last], by_slot=plan.sort_by is not None)
+        return CataloguePage(items[: plan.limit], offset, total, position)
+
+    def _summary_query(self, plan: ListPlan) -> str:
+        """The keyset query of a summary page: one root more than ``plan.limit``, past ``plan.after``."""
+        by_slot, down = plan.sort_by is not None, bool(plan.descending)
+        keyed = _KEYED_BY_SLOT if by_slot else _KEYED_BY_IRI
+        past = _keyset_filter(plan)
+        terms = self._terms(plan, plan.limit + 1, offset=0 if past else None)
+        terms["order"] = (
+            order_by(("key", down), ("root_key", False))
+            if by_slot
+            else order_by(("root_key", down))
+        )
+        terms["after"] = SparqlTerm(f"FILTER ({past})" if past else "")
+        before = ""
+        if past:
+            before = _BEFORE % keyed
+            terms["before"] = SparqlTerm(f"FILTER (!({past}))")
+        return fill(
+            _SUMMARY % (COUNT, before, _KEYSET_PAGE % keyed),
+            **terms,
             targets=plan_targets(plan),
             summary=join(term(URIRef(p)) for p in plan.summary_predicates or []),
         )
-        rows = await self._rows(text)
-        total = next(int(str(r.total)) for r in rows if r.total is not None)
-        graphs: dict[URIRef, Graph] = {}
-        for row in (r for r in rows if r.root is not None):  # the count's row has no root
-            root = URIRef(row.root)
-            graph = graphs.setdefault(root, Graph())
-            graph.add((root, row.p, row.o) if row.p is not None else (root, RDF.type, row.type))
-        return CataloguePage(list(graphs.items()), plan.offset, total)
 
     async def _rows(self, text: str) -> list[ResultRow]:
         result = await self._store.query(self._database, text)
@@ -209,6 +251,36 @@ class SparqlCatalogue:
         for row in await self._rows(text):
             graphs.setdefault(URIRef(row.root), Graph()).add((row.s, row.p, row.o))
         return [(root, graphs[root]) for root in roots if root in graphs]
+
+
+def _position(root: URIRef, key: Literal | None, *, by_slot: bool) -> KeysetPosition:
+    """The position after ``root``, whose sort key is ``key`` (none: it holds no value of the sort slot)."""
+    if key is None:
+        return KeysetPosition(after_key_absent=by_slot, after_root=str(root))
+    return KeysetPosition(after_key=literal_text(key), after_root=str(root))
+
+
+def _keyset_filter(plan: ListPlan) -> str | None:
+    """The condition, on ``?key`` and ``?root_key``, that holds for the matches after ``plan.after``; none without a position.
+
+    The total order is the sort key, then the root's text ascending (D-10): no key comes first
+    ascending and last descending, as SPARQL orders an unbound variable. Every comparison of the key
+    is guarded by ``BOUND``, so the condition never errors and ``!(...)`` counts the matches up to
+    the position.
+    """
+    after = plan.after
+    if after is None:
+        return None
+    later = f"?root_key > {term(Literal(after.after_root))}"
+    down = bool(plan.descending)
+    if plan.sort_by is None:
+        return f"?root_key {'<' if down else '>'} {term(Literal(after.after_root))}"
+    key = key_of(after)
+    if key is None:
+        return f"!BOUND(?key) && {later}" if down else f"(!BOUND(?key) && {later}) || BOUND(?key)"
+    if down:
+        return f"!BOUND(?key) || ?key < {term(key)} || (?key = {term(key)} && {later})"
+    return f"BOUND(?key) && (?key > {term(key)} || (?key = {term(key)} && {later}))"
 
 
 def _unique(rows: Iterable[ResultRow]) -> list[URIRef]:

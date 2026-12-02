@@ -1,0 +1,151 @@
+"""The list cursor of a summary listing (catalogue-port D-11, D-16): its text, its fingerprint, its checks.
+
+A cursor is the base64url of the JSON of a generated ``ListCursor``: version ``1``, the fingerprint
+of the listing that gave it and the position after that page's last item. It is not signed: a
+forged cursor only moves the caller's position inside what the caller may read, and its key and
+root are written into a query through ``term()``.
+"""
+
+import base64
+import hashlib
+import json
+
+from rdflib import Graph, Literal, URIRef
+from rdflib.exceptions import Error as RdflibError
+
+from rdf_persistence.core.domain.exceptions import BadQuery, SparqlError
+from rdf_persistence.core.domain.media import N_TRIPLES
+from rdf_persistence.core.domain.sparql import is_absolute_iri, term
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    Condition,
+    KeysetPosition,
+    ListCursor,
+    ListPlan,
+    ListProjection,
+)
+
+VERSION = 1
+FINGERPRINT_DIGITS = 16
+_SUBJECT, _PREDICATE = URIRef("urn:rp:cursor"), URIRef("urn:rp:key")
+_OTHER_LISTING = "the cursor belongs to another listing or an older schema; start again without it"
+
+
+def encode(cursor: ListCursor) -> str:
+    """The text of ``cursor``: base64url of its JSON, without padding."""
+    payload = json.dumps(cursor.model_dump(mode="json", exclude_none=True), separators=(",", ":"))
+    return base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
+
+
+def _key_term(text: str) -> Literal:
+    """The literal an N-Triples ``text`` writes, and nothing else.
+
+    Raises:
+        BadQuery: ``text`` is not exactly one N-Triples literal.
+    """
+    graph = Graph()
+    try:
+        graph.parse(data=f"<{_SUBJECT}> <{_PREDICATE}> {text} .\n", format=N_TRIPLES)
+    except (RdflibError, ValueError) as error:
+        raise BadQuery("the cursor is not one this service gave") from error
+    keys = list(graph.objects(_SUBJECT, _PREDICATE))
+    if len(graph) != 1 or not isinstance(keys[0], Literal):
+        raise BadQuery("the cursor is not one this service gave")
+    try:
+        term(keys[0])  # rdflib parses datatype IRIs that a query refuses (S3-1)
+    except SparqlError as error:
+        raise BadQuery("the cursor is not one this service gave") from error
+    return keys[0]
+
+
+def decode(text: str) -> ListCursor:
+    """The cursor ``text`` holds.
+
+    Raises:
+        BadQuery: ``text`` is not base64url JSON of a cursor, its version is not ``1``, its root is
+            no absolute IRI or its key no N-Triples literal.
+    """
+    try:
+        raw = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+        cursor = ListCursor.model_validate(json.loads(raw))
+    except Exception as error:  # any failure to read is a bad query (D-43)
+        raise BadQuery("the cursor is not one this service gave") from error
+    if cursor.version != VERSION:
+        raise BadQuery("the cursor is not one this service gave")
+    position = cursor.position
+    if not is_absolute_iri(position.after_root):
+        raise BadQuery("the cursor is not one this service gave")
+    if position.after_key is not None:
+        _key_term(position.after_key)
+    return cursor
+
+
+def key_of(position: KeysetPosition) -> Literal | None:
+    """The sort key a decoded ``position`` holds, ``None`` when it holds none."""
+    return None if position.after_key is None else _key_term(position.after_key)
+
+
+def literal_text(key: Literal) -> str:
+    """``key`` as one N-Triples literal (rdflib's ``n3()`` can write a triple-quoted one)."""
+    graph = Graph()
+    graph.add((_SUBJECT, _PREDICATE, key))
+    line = graph.serialize(format=N_TRIPLES).strip()
+    return line.removeprefix(f"<{_SUBJECT}> <{_PREDICATE}> ").removesuffix(" .")
+
+
+def _condition_order(condition: Condition) -> tuple:
+    flags = (condition.reference, condition.contains, condition.absent)
+    return (
+        condition.predicate,
+        condition.value,
+        tuple(condition.via or ()),
+        condition.datatype or "",
+        flags,
+    )
+
+
+def _sorted(values: list[str] | None) -> list[str] | None:
+    return None if values is None else sorted(values)
+
+
+def fingerprint(plan: ListPlan) -> str:
+    """The first 16 hex digits of the SHA-256 of the canonical listing ``plan`` asks for (D-11).
+
+    It holds the class and its family, the conditions, the IRIs, the sort key and direction, the
+    projection and the summary predicates, each set in sorted order; so the order of a query string
+    does not matter and a schema change that moves a predicate changes it. The page, the position
+    and the hidden graphs are not part of it.
+    """
+    canonical = {
+        "target": plan.target,
+        "targets": _sorted(plan.targets),
+        "conditions": [
+            c.model_dump(mode="json", exclude_none=True)
+            for c in sorted(plan.conditions or [], key=_condition_order)
+        ]
+        if plan.conditions is not None
+        else None,
+        "iris": _sorted(plan.iris),
+        "sort_by": plan.sort_by,
+        "descending": bool(plan.descending),
+        "projection": ListProjection(plan.projection).value if plan.projection else None,
+        "summary_predicates": _sorted(plan.summary_predicates),
+    }
+    text = json.dumps(canonical, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()[:FINGERPRINT_DIGITS]
+
+
+def next_cursor(plan: ListPlan, position: KeysetPosition) -> str:
+    """The cursor text that resumes ``plan``'s listing after ``position``."""
+    return encode(ListCursor(version=VERSION, fingerprint=fingerprint(plan), position=position))
+
+
+def position_after(text: str, plan: ListPlan) -> KeysetPosition:
+    """The position the cursor ``text`` holds, given back to the listing ``plan`` that gave it.
+
+    Raises:
+        BadQuery: As ``decode``; or the cursor was given by another listing or an older schema.
+    """
+    cursor = decode(text)
+    if cursor.fingerprint != fingerprint(plan):
+        raise BadQuery(_OTHER_LISTING)
+    return cursor.position

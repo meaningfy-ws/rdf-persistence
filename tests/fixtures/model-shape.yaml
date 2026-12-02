@@ -1120,6 +1120,23 @@
     required: false
     multivalued: false
     range: string
+- class_name: ListCursor
+  slots:
+  - name: cursor_fingerprint
+    required: true
+    multivalued: false
+    range: string
+    alias: fingerprint
+  - name: cursor_position
+    required: true
+    multivalued: false
+    range: KeysetPosition
+    alias: position
+  - name: cursor_version
+    required: true
+    multivalued: false
+    range: integer
+    alias: version
 - class_name: ListPlan
   slots:
   - name: conditions

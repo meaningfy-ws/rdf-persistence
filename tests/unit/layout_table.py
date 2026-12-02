@@ -108,6 +108,7 @@ LAYOUT: tuple[Move, ...] = (
         "listing",
         "list_parameters",
         "catalogue",
+        "cursor",
         "sparql_catalogue",
         "loading",
         "jsonld",

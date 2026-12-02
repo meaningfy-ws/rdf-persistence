@@ -127,6 +127,13 @@ class KeysetPosition(ConfiguredBaseModel):
     after_root: str = _Field(default=..., title="After root", description="The IRI of the root of the last item read.")
 
 
+class ListCursor(ConfiguredBaseModel):
+    "The opaque position of a summary listing, as a page gives it to resume after: the cursor\u0027s version, the fingerprint of the listing that gave it and the position after its last item."
+    version: int = _Field(default=..., title="Cursor version", description="The version of the cursor\u0027s layout; the only one is 1.")
+    fingerprint: str = _Field(default=..., title="Cursor fingerprint", description="The first 16 hex digits of the SHA-256 of the canonical listing the cursor belongs to.")
+    position: KeysetPosition = _Field(default=..., title="Cursor position", description="The position after the last item of the page that gave the cursor.")
+
+
 class AggregateHead(ConfiguredBaseModel):
     "The IRI, the types and the version token of one stored aggregate, without its content."
     head_iri: str = _Field(default=..., title="Head IRI", description="The IRI of the stored aggregate.")
@@ -153,5 +160,6 @@ ListRequest.model_rebuild()
 Condition.model_rebuild()
 ListPlan.model_rebuild()
 KeysetPosition.model_rebuild()
+ListCursor.model_rebuild()
 AggregateHead.model_rebuild()
 PlannedWrite.model_rebuild()

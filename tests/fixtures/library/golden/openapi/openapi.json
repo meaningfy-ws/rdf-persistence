@@ -120,6 +120,16 @@
               }
             }
           },
+          "406": {
+            "description": "Not acceptable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Service unavailable",
             "content": {
@@ -2554,6 +2564,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -2648,6 +2661,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookSummary"
                 }
               }
             }
@@ -4375,6 +4393,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -4458,6 +4479,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfSummary"
                 }
               }
             }
@@ -6068,6 +6094,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -6141,6 +6170,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyShelfSummary"
                 }
               }
             }
@@ -7702,6 +7736,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -7775,6 +7812,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookCollectionSummary"
                 }
               }
             }
@@ -9307,6 +9349,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -9374,6 +9419,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisplaySummary"
                 }
               }
             }
@@ -10669,6 +10719,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -10733,6 +10786,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorSummary"
                 }
               }
             }
@@ -12047,6 +12105,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -12121,6 +12182,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/MagazineSummary"
                 }
               }
             }
@@ -13451,6 +13517,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -13515,6 +13584,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/PamphletSummary"
                 }
               }
             }
@@ -14820,6 +14894,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -14887,6 +14964,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanSummary"
                 }
               }
             }
@@ -16226,6 +16308,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -16296,6 +16381,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermSummary"
                 }
               }
             }
@@ -17621,6 +17711,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -17694,6 +17787,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSummary"
                 }
               }
             }
@@ -19086,6 +19184,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -19171,6 +19272,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSummary"
                 }
               }
             }
@@ -19883,6 +19989,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -19950,6 +20059,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditSummary"
                 }
               }
             }
@@ -21265,6 +21379,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -21332,6 +21449,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditResultSummary"
                 }
               }
             }
@@ -22647,6 +22769,9 @@
             "$ref": "#/components/parameters/fields"
           },
           {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -22714,6 +22839,11 @@
               "application/ld+json": {
                 "schema": {
                   "type": "object"
+                }
+              },
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditFindingSummary"
                 }
               }
             }
@@ -24052,6 +24182,10 @@
               "$ref": "#/components/schemas/AuditFindingSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -24172,6 +24306,10 @@
               "$ref": "#/components/schemas/AuditResultSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -24256,6 +24394,10 @@
               "$ref": "#/components/schemas/AuditSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -24365,6 +24507,10 @@
               "$ref": "#/components/schemas/AuthorSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -24619,6 +24765,10 @@
               "$ref": "#/components/schemas/BookCollectionSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -24773,6 +24923,10 @@
               "$ref": "#/components/schemas/BookSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -25161,6 +25315,10 @@
               "$ref": "#/components/schemas/DisplaySummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -25656,6 +25814,10 @@
               "$ref": "#/components/schemas/LoanSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -25769,6 +25931,10 @@
               "$ref": "#/components/schemas/MagazineSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -26089,6 +26255,10 @@
               "$ref": "#/components/schemas/PamphletSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -26520,6 +26690,10 @@
               "$ref": "#/components/schemas/ReviewSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -26713,6 +26887,10 @@
               "$ref": "#/components/schemas/ScanSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -26822,6 +27000,10 @@
               "$ref": "#/components/schemas/ShelfSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -27173,6 +27355,10 @@
               "$ref": "#/components/schemas/StudyShelfSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -27458,6 +27644,10 @@
               "$ref": "#/components/schemas/TermSummary"
             },
             "type": "array"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent on the last page."
           }
         }
       },
@@ -27850,6 +28040,15 @@
           "type": "array"
         },
         "name": "fields",
+        "in": "query"
+      },
+      "cursor": {
+        "description": "The page after the one that gave this `next_cursor`, of the same listing: the same filters, sort and `fields`. Opaque. Only a summary listing (`fields` given) takes it; it cannot go with `offset`.",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "name": "cursor",
         "in": "query"
       }
     },

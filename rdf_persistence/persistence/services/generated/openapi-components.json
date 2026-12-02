@@ -175,6 +175,35 @@
       "title": "KeysetPosition",
       "type": "object"
     },
+    "ListCursor": {
+      "additionalProperties": false,
+      "description": "The opaque position of a summary listing, as a page gives it to resume after: the cursor's version, the fingerprint of the listing that gave it and the position after its last item.",
+      "properties": {
+        "fingerprint": {
+          "description": "The first 16 hex digits of the SHA-256 of the canonical listing the cursor belongs to.",
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/components/schemas/KeysetPosition",
+          "description": "The position after the last item of the page that gave the cursor."
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the cursor's layout; the only one is 1.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "fingerprint",
+        "position"
+      ],
+      "title": "ListCursor",
+      "type": "object"
+    },
     "ListPlan": {
       "additionalProperties": false,
       "description": "A listing resolved against the slots of the listed type: the class, the typed conditions, the predicate to order by (none orders by IRI), the page, and the graphs of the aggregates the caller may not read.",
