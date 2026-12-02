@@ -231,6 +231,22 @@ Taken by the lead (R-0007), for the owner to validate at the end.
 - `lead-fixed`: the `rp-uml-import` delta's first scenario named module `records` and ended in a
   cut sentence (DD-5).
 
+### Stage 2 review (L2+L3): one Critical, fixed; the rest under the floor
+
+- **R2-C1** (was the reviewer's W1, raised by the lead) "Only the target that declares re-seeding
+  is reset" asserted `books.yaml` absent from the errors, which never names it, so the scenario
+  proved nothing about the re-seeding target. `lead-fixed`: it now asserts `library.yaml` is not
+  refused and its change is accepted (also E-16's "after a reset line printed").
+- **R2-W2** No test resets a not-migratable change, which D-5 accepts too. To the end-of-epic fix
+  pass.
+- **R2-W3** E-11, E-12, E-13, E-19, E-22 and the kept record are proven at unit and feature tier
+  (T7 and T8 as planned); like R1-W2, the owner's call.
+- **R2-W4** The feature module dispatches two worlds on `library.active` and star-imports
+  `reset_lock_steps`. To the end-of-epic full review (L3).
+- **R2-S1** `_reset_problems` globs `*.yaml` again instead of using `_existing_migrations`'s result.
+  **R2-S2** `reseeds = true` without `migrations` has no usage-error case. **R2-S3** two tests check
+  generated defaults (as R1-W3). To the end-of-epic fix pass.
+
 ## Open Questions
 
 DEC-1 to DEC-8, RISK-1 to RISK-7: the owner's (`inputs/qa.md`); todos in `tasks.md`.

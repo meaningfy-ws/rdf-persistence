@@ -13,5 +13,6 @@
 |`--diagrams-out DIAGRAMS` |overrides the `diagrams` key
 |`--docs-out DOCS` |overrides the `docs` key
 |`--check` |lint and check; write nothing
+|`--reset-lock` |accept, at an unchanged version, the changes the lock refuses, and record them in the lock
 |`--list-python-folders` |print the Python output folder of each target, relative to the working folder, and exit
 |===

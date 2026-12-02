@@ -30,3 +30,58 @@ Feature: A project with several generation targets
         | app/domain    |
         | app..domain   |
         | 1app.domain   |
+
+  # rp-schema-migrations / A project that re-seeds may reset the lock at an unchanged version
+  Rule: A lock is reset only on purpose, and the lock says so
+
+    Background:
+      Given the library schema at version "1" with its lock
+      And the project declares that the library's deployments are re-seeded
+      And the slot "shelf" of the book is renamed "location" at version "1"
+
+    # spec scenario: a rename at the same version without the flag
+    Scenario: Without the reset the rename is refused
+      When the developer generates the project
+      Then generation stops and asks for a new version
+
+    # spec scenario: a rename at the same version with the flag
+    Scenario: With the reset the rename is accepted and recorded
+      When the developer generates the project, resetting the lock
+      Then generation succeeds and lists each accepted change
+      And the lock at version "1" records the accepted changes
+
+    # spec scenario: the next run keeps the record
+    Scenario: A later generation keeps the record
+      Given the developer generated the project, resetting the lock
+      When the developer generates the project again
+      Then the lock is unchanged
+
+    # spec scenarios: a project that keeps data; a raised version
+    Scenario Outline: The reset is refused where it could hide stored data
+      Given <situation>
+      When the developer generates the project, resetting the lock
+      Then generation stops, naming <named>
+      And nothing is written
+
+      Examples:
+        | situation                                  | named                        |
+        | the migrations folder holds a migration    | the migrations folder        |
+        | the schema's version is raised to "2"      | the versions "1" and "2"     |
+
+    # spec scenario: a target that does not declare it re-seeds
+    Scenario: A project that has not declared re-seeding cannot reset
+      Given the project no longer declares that the library's deployments are re-seeded
+      When the developer generates the project, resetting the lock
+      Then the command stops as unusable, naming the missing declaration
+      And nothing is written
+
+    # spec scenario: two targets with migrations
+    Scenario: Only the target that declares re-seeding is reset
+      Given a second schema with its own lock, not declared as re-seeded, with a slot renamed
+      When the developer generates the project, resetting the lock
+      Then generation stops, asking the second schema for a new version
+      And nothing is written
+
+    Scenario: The reset cannot be combined with a check
+      When the developer checks the project, resetting the lock
+      Then the command stops as unusable

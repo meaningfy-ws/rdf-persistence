@@ -630,6 +630,13 @@
       "required": {
          "@id": "required"
       },
+      "reseeds": {
+         "@id": "targetReseeds"
+      },
+      "reset_changes": {
+         "@container": "@set",
+         "@id": "lockResetChanges"
+      },
       "resolved_name": {
          "@type": "@id",
          "@id": "umlElementName"

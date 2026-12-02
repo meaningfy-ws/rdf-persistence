@@ -31,6 +31,11 @@ def build_parser() -> argparse.ArgumentParser:
         )
     parser.add_argument("--check", action="store_true", help="lint and check; write nothing")
     parser.add_argument(
+        "--reset-lock",
+        action="store_true",
+        help="accept, at an unchanged version, the changes the lock refuses, and record them in the lock",
+    )
+    parser.add_argument(
         "--list-python-folders",
         action="store_true",
         help="print the Python output folder of each target, relative to the working folder, and exit",
@@ -74,7 +79,9 @@ def _run(
     pipeline_steps: tuple[Step, ...] | None,
 ) -> int:
     """Generate (or check) the targets and report; the exit code is 0 or 1."""
-    problems = generate(targets, base, pipeline_steps or (), check=args.check)
+    problems = generate(
+        targets, base, pipeline_steps or (), check=args.check, reset_lock=args.reset_lock
+    )
     # what was written imports, and in a check type-checks (#242); without the `generate` extra a
     # check only compares the manifests, as before
     if not problems and pipeline_steps is not None:
@@ -92,6 +99,17 @@ def _run(
     return EXIT_OK
 
 
+def _reset_lock_usage(args: argparse.Namespace, targets: list[GenerationTarget]) -> str | None:
+    """Why ``--reset-lock`` cannot run with these arguments and targets, or ``None``."""
+    if not args.reset_lock:
+        return None
+    if args.check:
+        return "--reset-lock writes the lock; it cannot run with --check"
+    if not any(t.migrations and t.reseeds for t in targets):
+        return "--reset-lock needs reseeds = true on a target with migrations"
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run ``rp-generate``; return the exit code: 0 done, 1 problems found, 2 unusable setup."""
     args = build_parser().parse_args(argv)
@@ -104,6 +122,9 @@ def main(argv: list[str] | None = None) -> int:
         targets = read_targets(args.project, args)
     except ConfigError as error:
         print(f"rp-generate: {error}", file=sys.stderr)
+        return EXIT_USAGE
+    if refusal := _reset_lock_usage(args, targets):
+        print(f"rp-generate: {refusal}", file=sys.stderr)
         return EXIT_USAGE
     base = args.project.resolve().parent
     if args.list_python_folders:

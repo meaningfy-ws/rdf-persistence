@@ -352,6 +352,7 @@ class GenerationTarget(ConfiguredBaseModel):
     openapi: _Optional[bool] = _Field(default=True, title="OpenAPI components", description="Whether the OpenAPI component schemas of the classes (`openapi-components.json`) are written next to the context. Only a schema whose classes a service serves needs them; on unless set to false.")
     regenerate_command: _Optional[str] = _Field(default=None, alias="regenerate-command", title="Regenerate command", description="The command that regenerates this entry, named in the hint of a failed freshness check (TOML key `regenerate-command`); `rp-generate` when absent.")
     migrations: _Optional[str] = _Field(default=None, title="Migrations folder", description="The folder of the target\u0027s migration files and schema lock, relative to the folder of the `pyproject.toml`; absent for a target that stores nothing of its own.")
+    reseeds: _Optional[bool] = _Field(default=None, title="Re-seeds", description="This target\u0027s deployments are re-seeded, never migrated; `--reset-lock` may reset its lock.")
 
     @field_validator("schema_file")
     def pattern_schema_file(cls, v):
@@ -464,6 +465,7 @@ class SchemaLock(ConfiguredBaseModel):
     schema_version: str = _Field(default=..., title="Schema version", description="The `version` of the schema when the lock was written.")
     locked_classes: _Optional[list[LockedClass]] = _Field(default=None, title="Locked classes", description="The stored classes of a lock, sorted by class IRI.")
     locked_enums: _Optional[list[LockedEnum]] = _Field(default=None, title="Locked enums", description="The enums a lock records, sorted by name.")
+    reset_changes: _Optional[list[str]] = _Field(default=None, title="Reset changes", description="The refused changes a `--reset-lock` run accepted at this version, in words.")
 
 
 class LockedClass(ConfiguredBaseModel):

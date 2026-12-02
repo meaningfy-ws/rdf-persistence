@@ -180,6 +180,12 @@ changed
 |refused
 |Fails, naming the changes: set a new `version:`.
 
+|Any change that is not safe, version unchanged, run with `--reset-lock` on a target that declares
+`reseeds = true` and holds no migration file
+|reset
+|Accepts the changes, rewrites the lock and records them under `reset_changes`. No migration. See
+<<reset>>.
+
 |The lock has another schema id; the new version is one the chain already left; the lock is
 unreadable
 |refused
@@ -538,6 +544,46 @@ make generate
 ----
 
 Do not rework a version that has been merged and deployed: add the next version instead.
+
+[#reset]
+== Accept a change at the same version, for a project that re-seeds
+
+Some deployments never keep their data: each one is loaded afresh from a seed. Such a target has
+nothing to migrate, yet the lock still refuses a change that is not safe at an unchanged version.
+Deleting the lock to get past it also deletes what it protects. Reset it instead.
+
+. Declare, on the target's `[[tool.rp-generate]]` entry, that its deployments are re-seeded:
++
+[source,toml]
+----
+reseeds = true
+----
+. Run `rp-generate --reset-lock` (or your `make generate` with the flag passed through). For each
+  change the lock would have refused, it prints one line and records the change in the lock's
+  `reset_changes`:
++
+----
+rp-generate: --reset-lock: app.yaml: accepted at version 1: slot removed (deletes data): <http://example.org/app#note> of <http://example.org/app#Book>
+----
+. Commit the lock. The next plain run keeps the record while the version stays the same; the first
+  run at a new version drops it.
+
+The flag resets only the targets that declare `reseeds`; every other target's lock is checked as
+without it. It is refused when:
+
+* the target's migrations folder holds a migration file (committed or a fresh draft): that target
+  keeps its data, so `rp-generate` prints `--reset-lock: <folder> holds migrations, so this target
+  keeps its data: remove reseeds or raise version: instead`;
+* the version changed: `--reset-lock resets at an unchanged version; the version changed from <old>
+  to <new>: run without it`, since a new version drafts a migration as usual (both lines print when
+  both hold);
+* it runs with `--check` (exit 2: the flag writes the lock), or no target of the run has both
+  `migrations` and `reseeds = true` (exit 2).
+
+WARNING: A reset tells the toolkit that no stored data needs the refused change. If a deployment of
+that target does keep its data, the data no longer matches the schema and nothing migrates it. Keep
+`reseeds = true` only on targets whose every deployment is re-seeded, and read the printed lines
+before you commit the lock.
 
 [#startup]
 == 7. What happens at start-up

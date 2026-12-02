@@ -53,6 +53,7 @@ may write it as a single `[tool.rp-generate]` table. The example has two entries
 |`docs` |no |the folder of the model reference, one AsciiDoc fragment per module; none are written when absent (<<reference>>)
 |`openapi` |no (default `true`) |`false` leaves out `openapi-components.json`
 |`regenerate-command` |no |the command named when the freshness check fails; `rp-generate` when absent
+|`reseeds` |no |`true` when every deployment of this target is re-seeded, never migrated: `--reset-lock` may then reset its lock (xref:howto/migrate.adoc#reset[Accept a change at the same version]). No flag sets it
 |===
 
 Without `schema` or `package`, `rp-generate` exits with code 2 and names the missing key; an
@@ -404,5 +405,10 @@ Run with no option, `rp-generate` generates every entry of `./pyproject.toml`.
   `--schema` and `--package` together make one. With several entries, any of them exits with
   code 2.
 * `--check` writes nothing (<<check>>).
+* `--reset-lock` accepts, at an unchanged version, the changes the lock refuses, and records them
+  in the lock, on the entries that declare `reseeds = true` only
+  (xref:howto/migrate.adoc#reset[Accept a change at the same version]). It cannot run with
+  `--check`, and it needs at least one entry with both `migrations` and `reseeds = true`; otherwise
+  it exits with code 2.
 * `--list-python-folders` prints the Python folder of each entry, relative to the folder you run
   it from, and exits; a make target can read it.
