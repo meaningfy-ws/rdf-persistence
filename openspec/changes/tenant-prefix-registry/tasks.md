@@ -102,7 +102,7 @@ Wave A: 1.1 (lead, alone). Wave B: 1.2 ∥ 1.3. Wave C: 1.4. Wave D: 1.5 ∥ 1.6
   `features/prefix_registry.feature` verbatim to `tests/feature/prefix_registry.feature`, steps in
   `tests/feature/test_prefix_registry.py`, driven through `collaboration.prefixes`; the route
   scenarios are tagged `@stage2` and skipped with that reason. Accept: the stage-1 scenarios pass.
-- [ ] 1.8 Lead: scenario-map rows; `make check-all`; the MEDIUM review set; fixes; PR 1.
+- [x] 1.8 Lead: scenario-map rows; `make check-all`; the MEDIUM review set; fixes; PR 1.
 
 ## 2. Stage 2: the routes
 
