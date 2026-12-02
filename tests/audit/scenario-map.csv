@@ -952,6 +952,12 @@ tests/unit/api/test_openapi.py::test_the_tenant_routes_answer_their_models,requi
 tests/unit/api/test_openapi.py::test_the_events_route_answers_text_event_stream,requirement,rp-service-api,The contract is published,,medium,name; the document states the events route's media type
 tests/unit/api/test_openapi.py::test_the_events_route_documents_each_event_as_event_data_id_and_retry,requirement,rp-service-api,The contract is published,,medium,name; sibling of the TC-45 events-route test
 tests/unit/api/test_problems.py::test_a_fault_of_the_service_hides_its_text,capability,rp-service-api,,,medium,covered code
+tests/unit/api/test_problems.py::test_a_prefix_problem_names_the_field_and_keeps_its_detail,scenario,rp-service-api,The router serves a tenant's prefix declarations,a refused field,high,name;spec id
+tests/unit/api/test_problems.py::test_a_plain_key_conflict_still_has_no_field_and_no_detail,requirement,rp-service-api,A key clash is a problem of its own type,,high,name;covered code
+tests/unit/api/test_prefix_models.py::test_the_body_takes_any_text_so_a_rule_of_form_is_the_services_422,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,name;covered code
+tests/unit/api/test_prefix_models.py::test_a_prefix_problem_carries_its_field_under_the_key_field,scenario,rp-service-api,The router serves a tenant's prefix declarations,a refused field,high,name;spec id
+tests/unit/api/test_prefix_models.py::test_a_prefix_problem_without_its_field_is_refused,requirement,rp-service-api,The router serves a tenant's prefix declarations,,medium,covered code
+tests/unit/api/test_prefix_models.py::test_the_two_kinds_have_their_slug_and_status,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,name;covered code
 tests/unit/api/test_problems.py::test_a_key_conflict_has_its_own_kind_and_a_version_conflict_keeps_its_own,requirement,rp-service-api,A key clash is a problem of its own type,,high,name;covered code;spec id
 tests/unit/api/test_problems.py::test_a_method_the_route_lacks_is_a_problem_that_keeps_the_allow_header,capability,rp-service-api,,,medium,covered code
 tests/unit/api/test_problems.py::test_a_pydantic_validation_error_is_an_invalid_body_naming_the_field,requirement,rp-service-api,One generic router serves every aggregate type,,medium,covered code

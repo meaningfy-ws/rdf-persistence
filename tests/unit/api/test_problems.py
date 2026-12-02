@@ -9,7 +9,11 @@ from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ValidationError
 
 from rdf_persistence import LabelUpdate, Problem, ProblemKind, Referrer
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import InUseProblem, ProblemSlug
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    InUseProblem,
+    PrefixProblem,
+    ProblemSlug,
+)
 from rdf_persistence.api.entrypoints.problems import (
     KINDS,
     install_problem_handlers,
@@ -37,12 +41,12 @@ ROWS = [
     (exceptions.TenantGone, 404, "not-found"),
     (exceptions.Conflict, 409, "conflict"),
     (exceptions.KeyConflict, 409, "key-conflict"),
-    (exceptions.PrefixTaken, 409, "key-conflict"),  # stage 1: falls to its base; stage 2 changes it
+    (exceptions.PrefixTaken, 409, "prefix-taken"),
     (exceptions.Refused, 409, "refused"),
     (exceptions.InUse, 409, "in-use"),
     (exceptions.PreconditionRequired, 428, "precondition-required"),
     (exceptions.InvalidBody, 422, "invalid-body"),
-    (exceptions.InvalidPrefixDeclaration, 422, "invalid-body"),  # stage 1: falls to its base
+    (exceptions.InvalidPrefixDeclaration, 422, "invalid-prefix-declaration"),
     (exceptions.InvalidGraph, 422, "invalid-body"),
     (exceptions.InvalidGrant, 422, "invalid-body"),
     (exceptions.UnknownRole, 422, "invalid-body"),
@@ -133,7 +137,12 @@ async def test_an_error_answers_with_its_status_and_problem_type(
     error: type[PersistenceError], status: int, slug: str
 ) -> None:
     response = await get(app_raising(built(error, "detail")))
-    problem = (InUseProblem if slug == "in-use" else Problem).model_validate(response.json())
+    model = {
+        "in-use": InUseProblem,
+        "prefix-taken": PrefixProblem,
+        "invalid-prefix-declaration": PrefixProblem,
+    }.get(slug, Problem)
+    problem = model.model_validate(response.json())
     assert response.status_code == status, "status"
     assert (problem.type, problem.title, problem.status) == (
         f"{BASE}problems/{slug}",
@@ -183,6 +192,40 @@ async def test_a_refusal_by_a_rule_keeps_its_message_and_a_version_conflict_keep
     assert refused.detail == "b1 is on loan", "the text a rule's author wrote is sent"
     plain = assert_problem(await get(app_raising(exceptions.Conflict(SECRET))), 409, "conflict")
     assert plain.detail is None, "a version conflict sends no text"
+
+
+@pytest.mark.parametrize(
+    ("error", "field"),
+    [
+        (
+            exceptions.InvalidPrefixDeclaration(
+                "prefix_name: must be lowercase", field="prefix_name"
+            ),
+            "prefix_name",
+        ),
+        (
+            exceptions.InvalidPrefixDeclaration(
+                "namespace_iri: not absolute", field="namespace_iri"
+            ),
+            "namespace_iri",
+        ),
+        (exceptions.PrefixTaken("ex"), "prefix_name"),
+    ],
+    ids=["invalid-prefix-name", "invalid-namespace", "taken"],
+)
+async def test_a_prefix_problem_names_the_field_and_keeps_its_detail(
+    error: exceptions.PersistenceError, field: str
+) -> None:  # D-4
+    response = await get(app_raising(error))
+    problem = PrefixProblem.model_validate(response.json())
+    assert problem.field == field, "the field at fault is served as field"
+    assert problem.detail == str(error), "the detail names only what the caller sent, 409 too"
+
+
+async def test_a_plain_key_conflict_still_has_no_field_and_no_detail() -> None:
+    body = (await get(app_raising(exceptions.KeyConflict(SECRET)))).json()
+    assert body["type"] == f"{BASE}problems/key-conflict", "its own kind"
+    assert not {"field", "detail"} & set(body), "a plain key conflict sends neither"
 
 
 async def test_a_rejected_body_says_why() -> None:
