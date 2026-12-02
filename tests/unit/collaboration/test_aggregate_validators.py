@@ -820,17 +820,15 @@ async def test_a_new_body_that_does_not_decode_is_an_invalid_body():
             await session.add_graph(shelf_iri(1), [(URIRef(shelf_iri(1)), RDF.type, URIRef(SHELF))])
 
 
-async def test_a_stale_replace_a_rule_refuses_is_invalid_body_and_one_it_accepts_is_a_conflict():  # T-11
+async def test_a_stale_replace_is_a_conflict_whether_a_rule_would_refuse_it_or_not():  # T-11, #708
     async with fake_session(
         tenant_iri=TENANT, guards=guarded({"Shelf": [no_bad_label]})
     ) as session:
         await stored_shelf(session)
-        refused = toy_mapper().to_triples(relabelled(shelf_iri(1), "bad"))
-        with pytest.raises(InvalidBody, match="no bad labels"):
-            await session.replace_graph(shelf_iri(1), refused, "stale")
-        accepted = toy_mapper().to_triples(relabelled(shelf_iri(1), "fine"))
-        with pytest.raises(Conflict):
-            await session.replace_graph(shelf_iri(1), accepted, "stale")
+        for label in ("bad", "fine"):  # the precondition is evaluated before any rule
+            triples = toy_mapper().to_triples(relabelled(shelf_iri(1), label))
+            with pytest.raises(Conflict):
+                await session.replace_graph(shelf_iri(1), triples, "an older version")
 
 
 # The reader hands over an aggregate (aggregate-guards D-1 to D-4: T1, T2, T4 to T7b)

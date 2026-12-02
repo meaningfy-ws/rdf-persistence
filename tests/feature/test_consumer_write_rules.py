@@ -13,7 +13,7 @@ import httpx
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from rdf_persistence import RuleRefusal, aggregate_rules
+from rdf_persistence import InvalidBody, RuleRefusal, aggregate_rules
 from rdf_persistence.testkit import FakeAggregateReader
 from tests.fixtures.library.domain.generated.books import Book
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
@@ -30,6 +30,14 @@ from tests.toy_service import (
 
 scenarios("consumer_write_rules.feature")
 
+FROZEN = "frozen"
+
+
+def frozen_isbn(old: Any, _new: Book, *_: Any) -> None:
+    """Refuse (422) any replace of a book whose stored isbn is frozen: a rule that reads ``old``."""
+    if old is not None and getattr(old, "isbn", None) == FROZEN:
+        raise InvalidBody("a book with a frozen isbn cannot change")
+
 
 class Run:
     """One toy service with the rule, a scene on it, and what the scenario has done so far."""
@@ -38,7 +46,7 @@ class Run:
         self.runner = asyncio.Runner()
         self.stack = AsyncExitStack()
         self.toy = ToyService(
-            aggregate_validators=dict([aggregate_rules(Book, held_isbn)]),
+            aggregate_validators=dict([aggregate_rules(Book, held_isbn, frozen_isbn)]),
             refusal_problems=(HeldKeyProblem,),
         )
         self.scene: Scene
@@ -48,6 +56,7 @@ class Run:
         self.other_book = ""
         self.reader: FakeAggregateReader
         self.refusal: RuleRefusal | None = None
+        self.first: httpx.Response
 
     def go[T](self, work: Awaitable[T]) -> T:
         return self.runner.run(work)  # type: ignore[arg-type]
@@ -102,6 +111,40 @@ def _stored(run: Run, isbn: str) -> None:
 def _stored_unreadable(run: Run, isbn: str) -> None:
     _stored(run, isbn)
     run.go(ban_reading(run.scene, run.stored))
+
+
+@given(parsers.parse('a stored book with isbn "{isbn}" read at its first version'))
+def _stored_and_read(run: Run, isbn: str) -> None:
+    run.first = run.go(run.create(isbn))
+    assert run.first.status_code == 201, run.first.text
+
+
+def _replace(run: Run, etag: str, **changes: str) -> httpx.Response:
+    url = run.first.headers["location"]
+    body = {**run.first.json(), **changes}
+    headers = {**run.scene.headers("ada"), "If-Match": etag}
+    return run.go(run.scene.http.put(url, json=body, headers=headers))
+
+
+@given(
+    parsers.parse(
+        'the book is then replaced with the isbn "{isbn}", which the frozen-isbn rule guards'
+    )
+)
+def _frozen(run: Run, isbn: str) -> None:
+    second = _replace(run, run.first.headers["etag"], isbn=isbn)
+    assert second.status_code == 200, second.text
+
+
+@when("the writer replaces the book with If-Match of its first version")
+def _stale_replace(run: Run) -> None:
+    run.answer = _replace(run, run.first.headers["etag"], isbn="978-1")
+
+
+@then("the answer is 409 conflict, not the rule's refusal")
+def _stale_conflict(run: Run) -> None:
+    assert run.answer.status_code == 409, run.answer.text
+    assert run.answer.json()["type"].endswith("problems/conflict"), run.answer.text
 
 
 @given(parsers.parse('a book with isbn "{isbn}" stored only in another tenant'))
