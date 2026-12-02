@@ -211,6 +211,15 @@ flows) and `Aggregates.replace` HIGH. The owner chose on 2026-12-02 to add an ad
 the diff of 2.2 and 2.3, after 2.3, attacking `If-Match` and the batch's refusal order; its
 findings are decided with the review's, under the floor.
 
+### D-21
+(Stage 3, as built.) Two enumerations of the toy the D-15 table missed, fixed with it:
+`test_openapi.py`'s cascade 409 (`InUseProblem`) set gains `study-shelves`;
+`test_write_guards.py`'s "a class with no subclass" names `Author` (`Shelf` has two now). T17
+was written after `specificity.py`, so not seen red (its red is the missing module). Observed by
+the 3.4 builder, not changed (out of scope, as before the change): a `StudyShelf` created through
+`POST …/shelves` gets a `shelves/` IRI, while its address is `study-shelves/<id>`, which answers
+404 under the nested IRI policy; the steps create a study shelf through its own route.
+
 ### Stage 2 review (L2+L3, D-18; tester D-20)
 - **S2-W1, re-labelled Critical (accepted):** the kept probe `test_a_write_all_of_another_class_is_not_found_before_its_parts_are_judged` proves "nothing written" by counting store updates; the "Don't" table asks for a graph compare. Fix: assert with `same(before, snapshot)` as `test_write_all.py` does; moving the probe beside its kin there is the fixer's means (S2-S1 folds in).
 - Under the floor: S2-S2 `DocumentApi._version_of`'s docstring repeats `_version_reader`'s.

@@ -123,7 +123,7 @@ Wave A: 3.1 (lead, alone). Wave B: 3.2 ∥ 3.3 (disjoint files). Wave C: 3.4 →
 builder, in order: 3.4 and 3.6 edit `tests/unit/api/test_collections_route.py`, 3.4 and 3.5 the
 shared rule's callers). Wave D: 3.7 (lead).
 
-- [ ] 3.1 The toy's subclass collections (lead; fixture schema, generated; [D-15](design.md#d-15);
+- [x] 3.1 The toy's subclass collections (lead; fixture schema, generated; [D-15](design.md#d-15);
   Q-12). Files: `tests/fixtures/library/books.yaml` (two classes, design details D-15), then
   `make generate`, `make refresh-served-golden`, `make refresh-snapshot`; and every test of the
   D-15 table (`test_documents.py`, `test_openapi.py`, `test_allowed_actions_adversarial.py`,
@@ -137,7 +137,7 @@ shared rule's callers). Wave D: 3.7 (lead).
   tests/generator/unit/test_ext_jsonld_context.py tests/generator/unit/test_ext_typescript.py
   tests/unit/api/test_collections_route.py`). No `make check-all` here: 3.7 runs it once; a red
   there outside the D-15 table is fixed in the fix pass and added to the table.
-- [ ] 3.2 One most-specific rule (services; [D-13](design.md#d-13), DEC-9). Files:
+- [x] 3.2 One most-specific rule (services; [D-13](design.md#d-13), DEC-9). Files:
   `rdf_persistence/schema/services/specificity.py` (new), `rdf_persistence/api/services/documents.py`
   (`_most_specific` delegates; nothing else), `tests/unit/schema/test_specificity.py` (new). Test
   first: T17, red on the missing module. Accept: T17 green; `tests/unit/api/test_documents.py`
@@ -145,12 +145,12 @@ shared rule's callers). Wave D: 3.7 (lead).
   `specificity.py`; `Documents._most_specific` only calls it); `make check-architecture` green
   (the lead's `make check-all`); `rdf_persistence_generation/` and `schema_structure.py` do not
   import `specificity`.
-- [ ] 3.3 `fake_session` opens a named database (testkit; [D-12](design.md#d-12); #645). Files:
+- [x] 3.3 `fake_session` opens a named database (testkit; [D-12](design.md#d-12); #645). Files:
   `rdf_persistence/testkit/fakes.py`, `tests/unit/testkit/test_fakes.py`,
   `docs/modules/ROOT/pages/user-manual/test.adoc` (the signature row). Test first: T12, red on the
   unknown keyword. Accept: T12 and every `test_fakes.py` test green; no existing call of
   `fake_session` changed. (The 500 test switches to it in 3.6.)
-- [ ] 3.4 The collections route and `located` (entrypoints, services; [D-13](design.md#d-13),
+- [x] 3.4 The collections route and `located` (entrypoints, services; [D-13](design.md#d-13),
   [D-17](design.md#d-17); #644, Q-13 b, Q-14), after 3.2. Files: `router.py` (`collection_items`
   and its docstring only), `rdf_persistence/collaboration/services/referrer_naming.py` (`located`),
   `tests/unit/collaboration/test_referrer_location.py`, `tests/unit/api/test_collection_holder_class.py`
@@ -164,7 +164,7 @@ shared rule's callers). Wave D: 3.7 (lead).
   `tests/unit/api/subclass_issue.py:61-68` does. Accept: T13a, T13b, T16 green; T6, the referrer
   route tests (`tests/unit/api/test_referrers_route.py`) and `test_collections_of_route.py`
   unchanged and green (a served root's address does not move).
-- [ ] 3.5 `collection_class` (services; [D-16](design.md#d-16); Q-13 b), after 3.4. Files:
+- [x] 3.5 `collection_class` (services; [D-16](design.md#d-16); Q-13 b), after 3.4. Files:
   `rdf_persistence/collaboration/services/reference_collections.py` (`collection_class` and its two
   calls), `rdf_persistence/collaboration/services/write_guards.py` (its two calls),
   `tests/unit/collaboration/test_collection_class.py` (new), the nesting outline of
@@ -173,7 +173,7 @@ shared rule's callers). Wave D: 3.7 (lead).
   (a pin over HTTP), T15b. Accept: they pass; every existing test of `tests/unit/collaboration/`
   and the nesting and cascade feature tests unchanged and green; no call of `collection_class`
   left without the view.
-- [ ] 3.6 #643 and #645's use (unit; [D-14](design.md#d-14), [D-12](design.md#d-12)), after 3.3 and
+- [x] 3.6 #643 and #645's use (unit; [D-14](design.md#d-14), [D-12](design.md#d-12)), after 3.3 and
   3.5. Files: `tests/unit/api/test_collections_route.py`. No new test: drop the four tests of
   D-14, keep the rest and the `held` fixture; the 500 test uses `fake_session(…, database=…)`
   instead of `open_session(…)`; rewrite the module docstring to say what stays and why (P-0048).

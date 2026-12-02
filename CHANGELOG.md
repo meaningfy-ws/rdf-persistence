@@ -73,6 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gains the optional fields `referred`, `derived_iri`, `hidden_derived_iri`, `other_slot`,
   `other_value` and `other_ref_slot`, and the module gains `ROOT_CASES`. A class of a consumer that
   implements `AggregateReader` itself must add the method.
+- **`testkit.fake_session` takes `database`** (`review-floor-sweep`, #645, D-12), to write into a
+  served tenant's database (`await kit.bucket_of(tenant)`); keyword-only, default the fake's own.
 
 ### Changed
 - **The cascade, move and batch how-tos completed** (`review-floor-sweep`, #608, #607, #516). The
@@ -85,6 +87,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unused `caller` (not public API).
 
 ### Fixed
+- **A collection is named by its most specific class** (`review-floor-sweep`, #644, D-13, D-16,
+  D-17). `…/collections`, the referrers' address and the nesting check name a collection by its
+  most specific class, and address a subclass where the router reads it: a holder or referrer of a
+  subclass with no path of its own now has its nearest served ancestor's address (it had none). A
+  holder stored as a class and its parent is named by the class, not the parent (a client keyed on
+  the parent's name sees the subclass, RISK-6); a collection stored with two types is decoded,
+  checked and cascaded as the subclass (RISK-8). Single-type data written through the API sees no
+  change.
 - **The fake reader's `find` matches derived classes** (`write-rule-hidden-matches`, DEC-9).
   `FakeAggregateReader.find` matched the exact class only, while the real reader matches the class and
   its descendants; a consumer test that relied on the exact match now sees the derived models too.
