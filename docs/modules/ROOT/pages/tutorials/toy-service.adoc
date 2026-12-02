@@ -561,7 +561,7 @@ The in-process client and the live server serve the same `app`:
   the report and the redrawing of a model.
 * xref:user-manual/serve.adoc[Serve the application] builds the same service over Fuseki, Zitadel
   and S3, with the adapters opened in `async with`.
-* xref:howto/workflow.adoc[Put a resource through review] goes further with the workflow: history,
+* xref:howto/workflow.adoc[Give a resource a workflow] goes further with the workflow: history,
   assignees, the moves to offer a caller.
 * xref:user-manual/test.adoc#whole-service[The whole service over the fakes] uses the same set-up in
   tests.
