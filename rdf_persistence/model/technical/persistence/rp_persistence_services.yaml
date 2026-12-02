@@ -168,6 +168,23 @@ classes:
         ifabsent: "false"
       after_root:
         required: true
+  ListCursor:
+    title: List cursor
+    description: >-
+      The opaque position of a summary listing, as a page gives it to resume after: the cursor's
+      version, the fingerprint of the listing that gave it and the position after its last item.
+    class_uri: rp:ListCursor
+    slots:
+      - cursor_version
+      - cursor_fingerprint
+      - cursor_position
+    slot_usage:
+      cursor_version:
+        required: true
+      cursor_fingerprint:
+        required: true
+      cursor_position:
+        required: true
   AggregateHead:
     title: Aggregate head
     description: The IRI, the types and the version token of one stored aggregate, without its content.
@@ -381,6 +398,24 @@ slots:
     description: The position a keyset page starts after; none for the first page.
     slot_uri: rp:planAfter
     alias: after
+    range: KeysetPosition
+  cursor_version:
+    title: Cursor version
+    description: The version of the cursor's layout; the only one is 1.
+    slot_uri: rp:cursorVersion
+    alias: version
+    range: integer
+  cursor_fingerprint:
+    title: Cursor fingerprint
+    description: The first 16 hex digits of the SHA-256 of the canonical listing the cursor belongs to.
+    slot_uri: rp:cursorFingerprint
+    alias: fingerprint
+    range: string
+  cursor_position:
+    title: Cursor position
+    description: The position after the last item of the page that gave the cursor.
+    slot_uri: rp:cursorPosition
+    alias: position
     range: KeysetPosition
   after_key:
     title: After key

@@ -673,6 +673,13 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   stage's worktree. The riskiest task is 4.2 (it adds the keyset invariant and walks under
   concurrent writes, RISK-4): the adversarial tester runs on the diff of 4.1 to 4.3 right after
   its commit (`develop/agents.adoc#challenge`).
+- **D-41 One message for a cursor of another listing or an older schema.** Both rows of the error
+  matrix are the same check (the fingerprint differs), which cannot tell them apart, so both answer
+  `400 bad-query` "the cursor belongs to another listing or an older schema; start again without
+  it". A cursor page's `offset` counts the matches up to its position in the same request. The
+  cursor's key is written as N-Triples (rdflib's `n3()` may write a triple-quoted literal). The
+  cursor's OpenAPI part (the `cursor` component, `next_cursor` on the summary page) comes with
+  task 4.6.
 
 ## Open Questions
 

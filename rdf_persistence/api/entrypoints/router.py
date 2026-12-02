@@ -338,9 +338,7 @@ class DocumentApi:
             self._cls, asked, hidden, expand_iri=self._kit.documents.expand_iri
         )
         if asked.fields is not None:
-            return await summary_listing(
-                self._kit, self._cls, caller, access, asked.fields, plan, asked.sort
-            )
+            return await summary_listing(self._kit, self._cls, caller, access, asked, plan)
         async with self._kit.session(access.tenant, caller.principal) as session:
             answer = await session.page(plan)
         items = [await self._item(*item, media_type) for item in items_of(answer, plan)]

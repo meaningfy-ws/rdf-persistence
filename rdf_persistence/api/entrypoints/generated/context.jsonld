@@ -183,6 +183,16 @@
       "cursor": {
          "@id": "cursor"
       },
+      "fingerprint": {
+         "@id": "cursorFingerprint"
+      },
+      "position": {
+         "@type": "@id",
+         "@id": "cursorPosition"
+      },
+      "version": {
+         "@id": "version"
+      },
       "data_schema_version": {
          "@id": "dataSchemaVersion"
       },
@@ -586,9 +596,6 @@
          "@type": "@id",
          "@id": "resultIri"
       },
-      "version": {
-         "@id": "version"
-      },
       "results": {
          "@type": "@id",
          "@container": "@set",
@@ -788,6 +795,9 @@
       },
       "LabelUpdate": {
          "@id": "LabelUpdate"
+      },
+      "ListCursor": {
+         "@id": "ListCursor"
       },
       "ListPlan": {
          "@id": "ListPlan"

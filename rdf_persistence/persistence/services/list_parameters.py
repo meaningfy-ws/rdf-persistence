@@ -2,8 +2,8 @@
 
 They are taken out of the query string before ``list_request`` reads the rest, so ``RESERVED`` in
 ``listing.py`` is unchanged and ``Session.find``, collection rules and validators keep filtering on
-a slot of any of these names (RISK-7). ``id`` and ``fields`` have a meaning; ``cursor`` is a
-reserved name that a listing refuses until the cursor exists.
+a slot of any of these names (RISK-7). ``cursor`` pages a summary listing (D-11, Q-18): it is read
+here as text; ``cursor.position_after`` checks it against the listing that gives it.
 """
 
 from collections.abc import Callable, Iterable
@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterable
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.sparql import is_absolute_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import ListRequest
-from rdf_persistence.persistence.services.listing import ABSENT, CONTAINS, list_request
+from rdf_persistence.persistence.services.listing import ABSENT, CONTAINS, OFFSET, list_request
 
 ID, FIELDS, CURSOR = "id", "fields", "cursor"
 PARAMETERS = frozenset({ID, FIELDS, CURSOR})
@@ -40,13 +40,11 @@ def _iris(values: list[str], expand_iri: Callable[[str], str]) -> list[str] | No
 
 
 def _refuse(name: str, value: str) -> None:
-    """Refuse a parameter an HTTP listing does not serve yet or ``id`` cannot be filtered by.
+    """Refuse what ``id`` cannot be filtered by.
 
     Raises:
-        BadQuery: ``cursor``; ``id~``; or ``absent`` naming ``id``.
+        BadQuery: ``id~``; or ``absent`` naming ``id``.
     """
-    if name == CURSOR:
-        raise BadQuery(f"{name} is not supported yet")
     if name == f"{ID}{CONTAINS}" or (name == ABSENT and value == ID):
         raise BadQuery("id is the identifier: it takes IRIs, not a contains or absent filter")
 
@@ -69,10 +67,11 @@ def _fields(given: list[str]) -> list[str] | None:
 
 def _split(
     params: Iterable[tuple[str, str]],
-) -> tuple[list[str], list[str], list[tuple[str, str]]]:
-    """The ``id`` values, the ``fields`` values and the other parameters, each refused as ``_refuse`` says."""
+) -> tuple[list[str], list[str], list[str], list[tuple[str, str]]]:
+    """The ``id``, ``fields`` and ``cursor`` values and the other parameters, each refused as ``_refuse`` says."""
     ids: list[str] = []
     fields: list[str] = []
+    cursors: list[str] = []
     rest: list[tuple[str, str]] = []
     for name, value in params:
         _refuse(name, value)
@@ -80,9 +79,29 @@ def _split(
             ids.append(value)
         elif name == FIELDS:
             fields.append(value)
+        elif name == CURSOR:
+            cursors.append(value)
         else:
             rest.append((name, value))
-    return ids, fields, rest
+    return ids, fields, cursors, rest
+
+
+def _cursor(given: list[str], fields: list[str] | None, rest: list[tuple[str, str]]) -> str | None:
+    """The cursor text sent; ``None`` when there is none.
+
+    Raises:
+        BadQuery: ``cursor`` is given more than once, on a listing with no ``fields`` (a full-body
+            listing pages by ``limit`` and ``offset``), or with an ``offset``.
+    """
+    if not given:
+        return None
+    if len(given) > 1:
+        raise BadQuery(f"{CURSOR} must be given once")
+    if fields is None:
+        raise BadQuery(f"a {CURSOR} pages a summary listing: give {FIELDS} with it")
+    if any(name == OFFSET for name, _ in rest):
+        raise BadQuery(f"a {CURSOR} gives the page's position: {OFFSET} cannot go with it")
+    return given[0]
 
 
 def http_list_request(
@@ -95,8 +114,11 @@ def http_list_request(
 
     Raises:
         BadQuery: ``id`` is not an IRI, is more than ``MAX_IRIS`` distinct, is named in ``id~`` or
-            ``absent``; ``fields`` is given twice; ``cursor`` is given (not supported yet); or as
+            ``absent``; ``fields`` is given twice; ``cursor`` is as ``_cursor`` refuses; or as
             ``list_request``.
     """
-    ids, fields, rest = _split(params)
-    return list_request(rest).replaced(iris=_iris(ids, expand_iri), fields=_fields(fields))
+    ids, fields, cursors, rest = _split(params)
+    asked = _fields(fields)
+    return list_request(rest).replaced(
+        iris=_iris(ids, expand_iri), fields=asked, cursor=_cursor(cursors, asked, rest)
+    )

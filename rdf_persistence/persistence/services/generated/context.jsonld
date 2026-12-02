@@ -47,6 +47,16 @@
       "cursor": {
          "@id": "cursor"
       },
+      "fingerprint": {
+         "@id": "cursorFingerprint"
+      },
+      "position": {
+         "@type": "@id",
+         "@id": "cursorPosition"
+      },
+      "version": {
+         "@id": "cursorVersion"
+      },
       "descending": {
          "@id": "descending"
       },
@@ -186,6 +196,9 @@
       },
       "KeysetPosition": {
          "@id": "KeysetPosition"
+      },
+      "ListCursor": {
+         "@id": "ListCursor"
       },
       "ListPlan": {
          "@id": "ListPlan"

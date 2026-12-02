@@ -202,6 +202,16 @@
       "cursor": {
          "@id": "rp:cursor"
       },
+      "fingerprint": {
+         "@id": "rp:cursorFingerprint"
+      },
+      "position": {
+         "@type": "@id",
+         "@id": "rp:cursorPosition"
+      },
+      "version": {
+         "@id": "rp:version"
+      },
       "data_schema_version": {
          "@id": "rp:dataSchemaVersion"
       },
@@ -623,9 +633,6 @@
          "@type": "@id",
          "@id": "rp:resultIri"
       },
-      "version": {
-         "@id": "rp:version"
-      },
       "results": {
          "@type": "@id",
          "@container": "@set",
@@ -828,6 +835,9 @@
       },
       "LabelUpdate": {
          "@id": "rp:LabelUpdate"
+      },
+      "ListCursor": {
+         "@id": "rp:ListCursor"
       },
       "ListPlan": {
          "@id": "rp:ListPlan"

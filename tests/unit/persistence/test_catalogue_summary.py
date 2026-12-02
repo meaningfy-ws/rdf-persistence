@@ -127,3 +127,63 @@ async def test_a_listing_that_matches_nothing_holds_no_item(books, params):
         )
     )
     assert body.items == [], "the body listing agrees"
+
+
+async def walked(session: Session, *params: tuple[str, str], slots=(SKOS.prefLabel,), limit: int):
+    """Every page of a summary listing, each asked after the previous page's ``next_after``."""
+    plan = summary_plan(("limit", str(limit)), *params, slots=slots)
+    pages = []
+    while True:
+        page = await session.catalogue.page(plan)
+        pages.append(page)
+        if page.next_after is None:
+            return pages
+        plan = plan.replaced(after=page.next_after)
+
+
+@pytest.mark.parametrize(
+    ("params", "slots", "numbers"),
+    [
+        ([], (SKOS.prefLabel,), [1, 2, 3, 4, 5]),
+        ([("sort", "-id")], (SKOS.prefLabel,), [5, 4, 3, 2, 1]),
+        ([("sort", "label")], (SKOS.prefLabel,), [5, 4, 1, 2, 3]),
+        ([("sort", "-label")], (SKOS.prefLabel,), [3, 2, 1, 4, 5]),
+        ([("sort", "titles")], (TITLE,), [4, 3, 2, 1, 5]),
+        ([("sort", "-titles")], (TITLE,), [5, 1, 2, 3, 4]),
+        ([("sort", "written_by")], (WRITTEN_BY,), [5, 4, 2, 3, 1]),
+        ([("sort", "-written_by")], (WRITTEN_BY,), [1, 3, 2, 4, 5]),
+    ],
+    ids=[
+        "by-iri",
+        "by-iri-descending",
+        "by-label",
+        "by-label-descending",
+        "by-language-string",
+        "by-language-string-descending",
+        "by-iri-valued-slot-no-value-first",
+        "by-iri-valued-slot-descending-no-value-last",
+    ],
+)
+async def test_walking_the_cursors_gives_the_order_of_one_page_with_no_repeat_or_skip(
+    books, params, slots, numbers
+):
+    pages = await walked(books, *params, slots=slots, limit=2)
+    assert [number_of(root) for page in pages for root, _ in page.items] == numbers, (
+        "every match once, in the plan's order"
+    )
+    assert all(len(page.items) <= 2 for page in pages), (
+        "a page holds `limit` items, not the extra row"
+    )
+    assert [page.total for page in pages] == [5] * 3, "each page counts the whole listing"
+    assert [page.offset for page in pages] == [0, 2, 4], (
+        "a page's offset is the number of matches before it"
+    )
+    assert [page.next_after is None for page in pages] == [False, False, True], (
+        "only the last page has no position to resume after"
+    )
+
+
+async def test_a_page_that_ends_exactly_at_the_last_match_has_no_next_position(books):
+    pages = await walked(books, limit=5)
+    assert len(pages) == 1, "five books on a page of five"
+    assert pages[0].next_after is None, "nothing follows"

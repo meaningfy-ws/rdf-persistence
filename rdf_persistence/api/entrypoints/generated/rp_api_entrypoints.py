@@ -97,6 +97,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Contains,
     Filter,
     KeysetPosition,
+    ListCursor,
     ListPlan,
     ListProjection,
     ListRequest,

@@ -12,6 +12,7 @@ from typing import cast
 import pytest
 from rdflib import BNode, Dataset, Graph, Literal, URIRef
 from rdflib.compare import graph_diff, isomorphic
+from rdflib.namespace import XSD
 from rdflib.query import ResultRow
 
 from rdf_persistence.core.domain.exceptions import (
@@ -89,6 +90,19 @@ async def a_literal_with_codepoint_escape_text_is_stored_as_sent(
         await store.update(dataset, triple_text(INSERT, obj))
     result = await store.query(dataset, "SELECT ?o WHERE { GRAPH ?g { ?s ?p ?o } }")
     assert {row.o for row in cast(Iterable[ResultRow], result)} == sent
+
+
+async def a_keyset_filter_compares_dates(store: Store, dataset: str) -> None:
+    """The keyset filter of a summary page tests ``?key > <date>``: ``xsd:date`` ``<`` is a Jena extension (RISK-8)."""
+    for day in ("2020-01-01", "2020-06-01", "2021-01-01"):
+        await store.update(dataset, triple_text(INSERT, Literal(day, datatype=XSD.date)))
+    after = term(Literal("2020-06-01", datatype=XSD.date))
+    result = await store.query(
+        dataset, f"SELECT ?o WHERE {{ GRAPH ?g {{ ?s ?p ?o FILTER (?o > {after}) }} }}"
+    )
+    assert {str(row.o) for row in cast(Iterable[ResultRow], result)} == {"2021-01-01"}, (
+        "only the later date is past the key"
+    )
 
 
 async def construct_returns_a_graph(store: Store, dataset: str) -> None:
@@ -248,6 +262,7 @@ CASES: tuple[Case, ...] = (
     update_then_ask,
     select_returns_rdflib_terms,
     a_literal_with_codepoint_escape_text_is_stored_as_sent,
+    a_keyset_filter_compares_dates,
     construct_returns_a_graph,
     put_graph_replaces_the_named_graph_and_only_it,
     graph_iri_with_reserved_characters_is_one_graph,

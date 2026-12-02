@@ -17,9 +17,11 @@ from rdf_persistence.api.entrypoints.responses import page_response
 from rdf_persistence.api.services.summaries import checked_fields, checked_sort
 from rdf_persistence.core.domain.exceptions import NotAcceptable
 from rdf_persistence.core.domain.media import JSON
+from rdf_persistence.persistence.services.cursor import next_cursor, position_after
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ListPlan,
     ListProjection,
+    ListRequest,
     Page,
 )
 from rdf_persistence.persistence.services.list_parameters import FIELDS
@@ -37,30 +39,40 @@ def accepted_aggregate_listing_type(accept: str | None, *, summary: bool) -> str
     return media_type
 
 
-async def summary_listing(  # noqa: PLR0913 - the kit, the class, the caller and its access, the names asked for, the plan
+async def summary_listing(  # noqa: PLR0913 - the kit, the class, the caller and its access, what was asked, the plan
     kit: ServiceKit,
     cls: ClassDefinition,
     caller: VerifiedCaller,
     access: CallerAccess,
-    fields: list[str],
+    asked: ListRequest,
     plan: ListPlan,
-    sort: str | None,
 ) -> Response:
-    """The page ``plan`` asks for, each item as a summary: the slots named by ``fields``, or the class's default when none is.
+    """The page ``plan`` asks for, each item as a summary: the slots named by ``asked.fields``, or the class's default when none is.
+
+    A page that is not the last carries ``next_cursor``; given ``asked.cursor``, the page starts after
+    its position (D-11).
 
     Raises:
-        BadQuery: A name of ``fields`` is not a slot the listing takes and the caller may read.
+        BadQuery: A name of ``fields`` is not a slot the listing takes and the caller may read; the
+            sort is a slot the caller may not read; or the cursor is not one this listing gave.
     """
     readable = kit.rules.readable_slots(caller, access, cls)
-    checked_sort(kit.view, cls, sort, readable)
-    shown = checked_fields(kit.view, cls, fields, readable) or None
-    asked = plan.replaced(
+    checked_sort(kit.view, cls, asked.sort, readable)
+    shown = checked_fields(kit.view, cls, asked.fields or [], readable) or None
+    summary = plan.replaced(
         projection=ListProjection.SUMMARY,
         summary_predicates=kit.documents.summary_predicates(cls, shown, readable),
     )
+    after = None if asked.cursor is None else position_after(asked.cursor, summary)
     async with kit.session(access.tenant, caller.principal) as session:
-        answer = await session.catalogue.page(asked)
+        answer = await session.catalogue.page(summary.replaced(after=after))
     assert answer.total is not None, "a summary page counts the whole listing"
     items = await kit.documents.summaries(answer.items, cls, fields=shown, readable=readable)
-    page = Page(items=items, total=answer.total, limit=plan.limit, offset=plan.offset)
+    page = Page(
+        items=items,
+        total=answer.total,
+        limit=plan.limit,
+        offset=answer.offset,
+        next_cursor=None if answer.next_after is None else next_cursor(summary, answer.next_after),
+    )
     return page_response(kit.context_url, page, JSON)

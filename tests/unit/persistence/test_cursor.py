@@ -1,0 +1,188 @@
+"""The list cursor (catalogue-port D-11, D-16): its encoding, its fingerprint and what it refuses."""
+
+import base64
+import json
+
+import pytest
+
+from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.persistence.services.cursor import (
+    decode,
+    encode,
+    fingerprint,
+    next_cursor,
+    position_after,
+)
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    Condition,
+    KeysetPosition,
+    ListCursor,
+    ListPlan,
+    ListProjection,
+)
+
+BOOK = "https://example.org/ns/library#Book"
+MAGAZINE = "https://example.org/ns/library#Magazine"
+GENRE = "http://schema.org/genre"
+ISBN = "http://schema.org/isbn"
+TITLE = "https://example.org/ns/library#title"
+ROOT = "https://example.org/t1/book/3c9"
+FICTION = Condition(predicate=GENRE, value="http://schema.org/Fiction", reference=True)
+POETRY = Condition(predicate=GENRE, value="http://schema.org/Poetry", reference=True)
+EXACT = Condition(predicate=ISBN, value="1")
+
+
+def plan_of(**changes: object) -> ListPlan:
+    base: dict[str, object] = {
+        "target": BOOK,
+        "targets": [BOOK, MAGAZINE],
+        "conditions": [FICTION, EXACT],
+        "iris": [ROOT, ROOT + "x"],
+        "sort_by": TITLE,
+        "descending": False,
+        "limit": 3,
+        "offset": 0,
+        "projection": ListProjection.SUMMARY,
+        "summary_predicates": [TITLE, ISBN],
+    }
+    return ListPlan(**(base | changes))
+
+
+def raw(payload: object) -> str:
+    """A cursor text made by hand: base64url of the JSON of ``payload``."""
+    return base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+
+
+def cursor_of(**position: object) -> ListCursor:
+    return ListCursor(
+        version=1,
+        fingerprint=fingerprint(plan_of()),
+        position=KeysetPosition(**({"after_root": ROOT} | position)),
+    )
+
+
+@pytest.mark.parametrize(
+    "position",
+    [
+        {"after_key": '"history"'},
+        {"after_key": '"7"^^<http://www.w3.org/2001/XMLSchema#integer>'},
+        {"after_key_absent": True},
+        {},
+    ],
+    ids=["string-key", "typed-key", "no-key", "iri-order"],
+)
+def test_a_cursor_decodes_to_the_one_that_was_encoded(position) -> None:
+    cursor = cursor_of(**position)
+    text = encode(cursor)
+    assert decode(text) == cursor, "the cursor comes back whole"
+    assert not set(text) & set("+/= "), "the text is base64url, safe in a query string"
+
+
+def test_the_fingerprint_is_sixteen_hex_digits_and_ignores_the_order_of_what_it_sorts() -> None:
+    shuffled = plan_of(
+        targets=[MAGAZINE, BOOK],
+        conditions=[EXACT, FICTION],
+        iris=[ROOT + "x", ROOT],
+        summary_predicates=[ISBN, TITLE],
+    )
+    assert len(fingerprint(plan_of())) == 16, "sixteen digits"
+    assert int(fingerprint(plan_of()), 16) >= 0, "all of them hexadecimal"
+    assert fingerprint(shuffled) == fingerprint(plan_of()), "query order does not matter"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"limit": 50, "offset": 4},
+        {"hidden_graphs": ["https://example.org/t1/book/3c9/graph"]},
+        {"after": KeysetPosition(after_root=ROOT)},
+    ],
+    ids=["the-page", "what-the-caller-may-not-read", "the-position"],
+)
+def test_the_fingerprint_does_not_hold_the_page_the_caller_or_the_position(changes) -> None:
+    assert fingerprint(plan_of(**changes)) == fingerprint(plan_of()), "the same listing"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"target": MAGAZINE},
+        {"targets": [BOOK]},
+        {"conditions": [POETRY, EXACT]},
+        {"conditions": [FICTION]},
+        {"iris": [ROOT]},
+        {"sort_by": ISBN},
+        {"descending": True},
+        {"projection": ListProjection.BODY},
+        {"summary_predicates": [TITLE]},
+    ],
+    ids=[
+        "class",
+        "family",
+        "a-filter-value",
+        "a-filter-less",
+        "iris",
+        "sort",
+        "direction",
+        "projection",
+        "summary-predicate",
+    ],
+)
+def test_the_fingerprint_changes_with_each_part_of_the_listing(changes) -> None:
+    assert fingerprint(plan_of(**changes)) != fingerprint(plan_of()), "another listing"
+
+
+def test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position() -> None:
+    position = KeysetPosition(after_key='"history"', after_root=ROOT)
+    text = next_cursor(plan_of(), position)
+    assert position_after(text, plan_of(limit=50)) == position, (
+        "the listing may change its page size"
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "abc",
+        "!!!!",
+        base64.urlsafe_b64encode(b"not json").decode(),
+        raw([1, 2]),
+        raw({"version": 1}),
+        raw({"version": 2, "fingerprint": "f" * 16, "position": {"after_root": ROOT}}),
+        raw({"version": 1, "fingerprint": "f" * 16, "position": {"after_root": "not an iri"}}),
+        raw(
+            {
+                "version": 1,
+                "fingerprint": "f" * 16,
+                "position": {"after_root": ROOT, "after_key": "<https://example.org/x>"},
+            }
+        ),
+        raw(
+            {
+                "version": 1,
+                "fingerprint": "f" * 16,
+                "position": {"after_root": ROOT, "after_key": "no term"},
+            }
+        ),
+    ],
+    ids=[
+        "too-short",
+        "not-base64",
+        "not-json",
+        "not-an-object",
+        "missing-parts",
+        "unknown-version",
+        "root-not-an-iri",
+        "key-not-a-literal",
+        "key-not-a-term",
+    ],
+)
+def test_a_text_that_is_no_cursor_the_service_gave_is_refused(text) -> None:
+    with pytest.raises(BadQuery):
+        decode(text)
+
+
+def test_a_cursor_of_another_listing_is_refused_naming_it() -> None:
+    text = next_cursor(plan_of(), KeysetPosition(after_root=ROOT))
+    with pytest.raises(BadQuery, match="belongs to another listing"):
+        position_after(text, plan_of(conditions=[POETRY]))

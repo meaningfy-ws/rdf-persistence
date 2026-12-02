@@ -55,14 +55,24 @@ def test_id_and_the_reserved_names_are_not_filters() -> None:
         pytest.param([("id~", BASE)], id="contains"),
         pytest.param([("absent", "id")], id="absent"),
         pytest.param([("fields", "isbn"), ("fields", "genre")], id="fields-twice"),
-        pytest.param([("cursor", "x")], id="cursor-not-yet"),
+        pytest.param([("fields", ""), ("cursor", "x"), ("cursor", "y")], id="cursor-twice"),
+        pytest.param([("fields", ""), ("cursor", "x"), ("offset", "2")], id="cursor-with-offset"),
     ],
 )
-def test_what_id_cannot_mean_fields_twice_and_the_cursor_not_yet_served_are_bad_queries(
+def test_what_id_cannot_mean_fields_twice_and_a_cursor_given_twice_or_with_an_offset_are_bad_queries(
     params,
 ) -> None:
     with pytest.raises(BadQuery):
         http_list_request(params, expand)
+
+
+def test_a_cursor_is_read_with_the_listing_that_takes_it_and_refused_on_a_full_body_one() -> None:
+    assert http_list_request([("fields", ""), ("cursor", "abc")], expand).cursor == "abc", (
+        "a summary listing keeps the cursor as sent"
+    )
+    assert http_list_request([("fields", "")], expand).cursor is None, "none sent, none read"
+    with pytest.raises(BadQuery, match="a cursor pages a summary listing"):
+        http_list_request([("cursor", "abc")], expand)
 
 
 @pytest.mark.parametrize(
