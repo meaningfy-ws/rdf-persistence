@@ -201,10 +201,12 @@ Delivery decisions D-18 to D-21 and the reviews):
   (`tests/feature/holder_steps.py`, `tests/unit/api/graph_helpers.py`); the toy's enumerations the
   D-15 table missed were edited with it (`test_openapi.py`, `test_write_guards.py`,
   `test_collection_members_route.py`, `tests/unit/layout_table.py`, `test_lock.py`).
-- Promised but not done: the checker of stages 1 and 2 (MEDIUM's review set has one per stage)
-  did not run; stage 3's did (pass). Stage 2's fix pass skipped a second `make check-all`
-  (P-0049), which let a cross-test import reach `develop` (red `test_no_cross_test_imports`
-  until stage 3 merges).
-- Out of scope, proposed as follow-up issues: a referrer stored with two types is listed twice
-  (Q-20); a `StudyShelf` created through `POST …/shelves` is addressed at `study-shelves` (D-21);
-  `aggregate_validators._most_specific` is an older, stricter second rule (the full review).
+- Late: the checker of stages 1 and 2 (MEDIUM's review set has one per stage) did not run at its
+  stage; it ran after the archive (2026-12-02): both pass (design.md, Delivery decisions). Stage 3's
+  ran in its stage (pass). Stage 2's fix pass skipped a second `make check-all` (P-0049), which let
+  a cross-test import reach `develop`: `test_no_cross_test_imports` red from #687 until #689.
+- Acceptance demo: skipped by the owner, recorded in `evidence/acceptance.md`.
+- Out of scope, opened as follow-up issues: a referrer stored with two types is listed twice
+  (#691, Q-20); a `StudyShelf` created through `POST …/shelves` is addressed at `study-shelves`
+  (#693, D-21); `aggregate_validators._most_specific` is an older, stricter second rule (#694, the
+  full review).
