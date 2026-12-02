@@ -205,6 +205,12 @@ flows: every read and write route). Task 3.2 keeps its logic (it delegates to `m
 owner chose on 2026-12-02 to proceed as planned, proven by `test_documents.py` unchanged, T17 and
 `make check-all`.
 
+### D-20
+(Impact, stage 2.) GitNexus rates `DocumentApi._version_of` CRITICAL (4 direct callers, 8 write
+flows) and `Aggregates.replace` HIGH. The owner chose on 2026-12-02 to add an adversarial tester on
+the diff of 2.2 and 2.3, after 2.3, attacking `If-Match` and the batch's refusal order; its
+findings are decided with the review's, under the floor.
+
 ### Stage 1 review (L2+L3, D-18): no Critical; under the floor
 - S1-W1 T11 asserts 401 and the content type, not the problem `type` (`test_transitions_route.py:140`): the status already proves authentication.
 - S1-W2 the generator lane re-run after a time limit: a gate state, not a defect; settled before the PR.
