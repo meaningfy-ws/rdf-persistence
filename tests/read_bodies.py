@@ -58,6 +58,7 @@ async def _plain(body: dict) -> dict:
 BUILDERS: dict[str, Callable[[Made], Awaitable[dict]]] = {
     "books": lambda made: _plain(DUNE_BODY),
     "shelves": lambda made: _plain(SHELF_BODY),
+    "study-shelves": lambda made: _plain(SHELF_BODY),
     "book-collections": lambda made: _plain({**LABELLED, "member_class": "Book"}),
     "displays": _display,
     "authors": lambda made: _plain(AUTHOR_BODY),

@@ -111,8 +111,10 @@ ROUTES = [
     *aggregate_routes("reviews"),
     *aggregate_routes("scans", written=False),
     *aggregate_routes("shelves", collects=True),
+    *aggregate_routes("study-shelves", collects=True),
     (f"{TENANT}/book-collections/{{aggregate_id}}/members", "get", LIST),
     (f"{TENANT}/shelves/{{aggregate_id}}/members", "get", LIST),
+    (f"{TENANT}/study-shelves/{{aggregate_id}}/members", "get", LIST),
 ]
 IDS = [f"{method.upper()} {path}" for path, method, _ in ROUTES]
 # The aggregates ROUTES declares with ``written=False``: listed (``get``) but with no ``post``.
@@ -207,6 +209,7 @@ def test_a_problem_response_is_an_rfc_9457_problem_with_the_fixed_title(
             f"{TENANT}/audit-findings/{{aggregate_id}}",
             # a cascade may be refused for a member that is referred to (PD-8)
             f"{TENANT}/shelves/{{aggregate_id}}",
+            f"{TENANT}/study-shelves/{{aggregate_id}}",
             f"{TENANT}/book-collections/{{aggregate_id}}",
         }
         schema = (

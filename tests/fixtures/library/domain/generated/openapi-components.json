@@ -3023,6 +3023,107 @@
       "title": "SpecialIssue (write)",
       "type": "object"
     },
+    "SpecialShelf": {
+      "additionalProperties": false,
+      "description": "A shelf kept apart; a subclass collection with no path of its own, so the shelves' route serves it.",
+      "properties": {
+        "description": {
+          "description": "A free-text description of the object.",
+          "type": "string"
+        },
+        "has_part": {
+          "description": "The IRIs of the aggregates the collection names as its members.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "label": {
+          "description": "The preferred label of the object.",
+          "type": "string"
+        },
+        "member_class": {
+          "description": "The schema name of the class of the aggregates the collection collects.",
+          "type": "string"
+        },
+        "membership_rule": {
+          "$ref": "#/components/schemas/MembershipRule",
+          "description": "The rule that says which aggregates of the member class belong to the collection."
+        },
+        "nests": {
+          "description": "Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "member_class"
+      ],
+      "title": "SpecialShelf",
+      "type": "object"
+    },
+    "SpecialShelfWrite": {
+      "additionalProperties": false,
+      "description": "A shelf kept apart; a subclass collection with no path of its own, so the shelves' route serves it.",
+      "properties": {
+        "description": {
+          "description": "A free-text description of the object.",
+          "type": "string"
+        },
+        "has_part": {
+          "description": "The IRIs of the aggregates the collection names as its members.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "label": {
+          "description": "The preferred label of the object.",
+          "type": "string"
+        },
+        "member_class": {
+          "description": "The schema name of the class of the aggregates the collection collects.",
+          "type": "string"
+        },
+        "membership_rule": {
+          "$ref": "#/components/schemas/MembershipRule",
+          "description": "The rule that says which aggregates of the member class belong to the collection."
+        },
+        "nests": {
+          "description": "Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "member_class"
+      ],
+      "title": "SpecialShelf (write)",
+      "type": "object"
+    },
     "StoredFile": {
       "additionalProperties": false,
       "description": "A mixin for the current content of a kept file; the bytes live in the tenant's bucket under the file key.",
@@ -3060,6 +3161,107 @@
         }
       },
       "title": "StoredFile",
+      "type": "object"
+    },
+    "StudyShelf": {
+      "additionalProperties": false,
+      "description": "A shelf of the study room; a subclass collection served at a path of its own.",
+      "properties": {
+        "description": {
+          "description": "A free-text description of the object.",
+          "type": "string"
+        },
+        "has_part": {
+          "description": "The IRIs of the aggregates the collection names as its members.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "label": {
+          "description": "The preferred label of the object.",
+          "type": "string"
+        },
+        "member_class": {
+          "description": "The schema name of the class of the aggregates the collection collects.",
+          "type": "string"
+        },
+        "membership_rule": {
+          "$ref": "#/components/schemas/MembershipRule",
+          "description": "The rule that says which aggregates of the member class belong to the collection."
+        },
+        "nests": {
+          "description": "Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "member_class"
+      ],
+      "title": "StudyShelf",
+      "type": "object"
+    },
+    "StudyShelfWrite": {
+      "additionalProperties": false,
+      "description": "A shelf of the study room; a subclass collection served at a path of its own.",
+      "properties": {
+        "description": {
+          "description": "A free-text description of the object.",
+          "type": "string"
+        },
+        "has_part": {
+          "description": "The IRIs of the aggregates the collection names as its members.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The IRI that identifies the object.",
+          "format": "uri",
+          "readOnly": true,
+          "type": "string"
+        },
+        "label": {
+          "description": "The preferred label of the object.",
+          "type": "string"
+        },
+        "member_class": {
+          "description": "The schema name of the class of the aggregates the collection collects.",
+          "type": "string"
+        },
+        "membership_rule": {
+          "$ref": "#/components/schemas/MembershipRule",
+          "description": "The rule that says which aggregates of the member class belong to the collection."
+        },
+        "nests": {
+          "description": "Whether the collection may hold collections of its own class and member class as members, to any depth. Absent means false.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "member_class"
+      ],
+      "title": "StudyShelf (write)",
       "type": "object"
     },
     "Template": {

@@ -45,6 +45,21 @@ classes:
     annotations:
       rp_path: shelves
       database: tenant
+  SpecialShelf:
+    title: Special shelf
+    description: A shelf kept apart; a subclass collection with no path of its own, so the shelves' route serves it.
+    class_uri: lib:SpecialShelf
+    is_a: Shelf
+    annotations:
+      database: tenant
+  StudyShelf:
+    title: Study shelf
+    description: A shelf of the study room; a subclass collection served at a path of its own.
+    class_uri: lib:StudyShelf
+    is_a: Shelf
+    annotations:
+      rp_path: study-shelves
+      database: tenant
   BookCollection:
     title: Book collection
     description: A collection of books, whose member class is fixed to Book by a slot usage.

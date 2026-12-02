@@ -3,7 +3,11 @@
   "@omitGraph": true,
   "@embed": "@always",
   "@omitDefault": true,
-  "@type": "Shelf",
+  "@type": [
+    "Shelf",
+    "SpecialShelf",
+    "StudyShelf"
+  ],
   "creator": {
     "@embed": "@never",
     "@omitDefault": true

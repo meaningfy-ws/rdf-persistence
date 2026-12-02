@@ -144,6 +144,7 @@ def test_the_aggregate_types_are_the_roots_with_a_path_in_the_tenant_database(
         "reviews",
         "scans",
         "shelves",
+        "study-shelves",
     ], "the tenant root and the access record have no generic route"
 
 

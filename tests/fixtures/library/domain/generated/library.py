@@ -101,7 +101,9 @@ from .books import (
     Note,
     Pamphlet,
     Shelf,
-    SpecialIssue
+    SpecialIssue,
+    SpecialShelf,
+    StudyShelf
 )
 from .books_activities import (
     ApproveBook,

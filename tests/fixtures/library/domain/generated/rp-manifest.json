@@ -7,7 +7,7 @@
     },
     {
       "path": "books.yaml",
-      "sha256": "a9b4161f8b25f6c87c072fab53faf944a9cc0ec06a69041951183f3f7568457c"
+      "sha256": "c6ac69e1356a7270f3f452c4e3bb1bc0544366ca90aee0c3a62b07b989accec2"
     },
     {
       "path": "books_activities.yaml",
@@ -669,7 +669,7 @@
     },
     {
       "path": "domain/generated/Shelf.frame.jsonld",
-      "sha256": "5d172662f8ec93b313949b86cc3053438681d518ed802d144dab7876b3722d07"
+      "sha256": "1cfcdb18c7a8e74fff220e4324163306a4a210b5dc5c6e7630b6ee57e7c22be2"
     },
     {
       "path": "domain/generated/ShelveBooks.frame.jsonld",
@@ -678,6 +678,14 @@
     {
       "path": "domain/generated/SpecialIssue.frame.jsonld",
       "sha256": "5a518f9a63c51f9f96cdaa2908571ee91a56a47422c598a3144236505ae4dccb"
+    },
+    {
+      "path": "domain/generated/SpecialShelf.frame.jsonld",
+      "sha256": "43dc2974360199e8b51b78fb5dd9175fd859c4ffeba10d22effaed78a4ac9585"
+    },
+    {
+      "path": "domain/generated/StudyShelf.frame.jsonld",
+      "sha256": "c5380b14fba78c8303d1993e851ef47a28fd09dee841ce09693e6ae232e8f70a"
     },
     {
       "path": "domain/generated/Template.frame.jsonld",
@@ -697,7 +705,7 @@
     },
     {
       "path": "domain/generated/books.py",
-      "sha256": "661afc2dac90c085ad023546ee9680fb88ed84f1f42a99d64ab83432ef3de60c"
+      "sha256": "8a534056fee02f8d914f0b5975d3b01512e838f23fa51beb3da3a68ca23a2a0f"
     },
     {
       "path": "domain/generated/books_activities.py",
@@ -705,7 +713,7 @@
     },
     {
       "path": "domain/generated/context.jsonld",
-      "sha256": "e2227ce4b6b8c19c949b78205b6339a6dc12725640c7e8febca6c75ceb88af71"
+      "sha256": "fc9755d29ad5b17d041b4ba1877709be17ccb75f2de3ef452d52b44b32508869"
     },
     {
       "path": "domain/generated/diagrams/audits.mmd",
@@ -713,7 +721,7 @@
     },
     {
       "path": "domain/generated/diagrams/books.mmd",
-      "sha256": "4224134e89e4353e3b85e846d79a2ae67e6292a5d5cf9a26a60bb751ea80e3d3"
+      "sha256": "bfee28135545d6a5555db28260417b0e0b3eaba9500f49d86db29fc91ca8794c"
     },
     {
       "path": "domain/generated/diagrams/books_activities.mmd",
@@ -741,7 +749,7 @@
     },
     {
       "path": "domain/generated/docs/books.adoc",
-      "sha256": "0faaf786372283143e56af5968805f67b101a4b383d42bb8e47dacae38bf5c38"
+      "sha256": "d3281716d32d380aac2b570bf05ab151c80a3536fd30f9bebf2d27a686903fea"
     },
     {
       "path": "domain/generated/docs/books_activities.adoc",
@@ -765,7 +773,7 @@
     },
     {
       "path": "domain/generated/library.py",
-      "sha256": "5b13b89cbccc7580ec473815be5f1b467cc10e68f90f806cfb6af59bb18829b4"
+      "sha256": "3fabbe24ef6ca6668ae86f1b495352eb77daa78cf56e7f5d0436a3ce31a1bd95"
     },
     {
       "path": "domain/generated/library_access.py",
@@ -777,7 +785,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "799db4546f83d73e8c407e17d9ab29c34237b4aaf0a1c89297764ed66d8bde58"
+      "sha256": "c27d27580f52942c04eb639600b23a050e0a721acb7455c4e2f9391f90895bee"
     },
     {
       "path": "domain/generated/scans.py",
@@ -785,7 +793,7 @@
     },
     {
       "path": "domain/generated/shapes.ttl",
-      "sha256": "d9b855652539b87ee7e364198b8f7389a6056c468752d4491cc5570c76542fe3"
+      "sha256": "db9681e44acb4e4410a38f15c35912b77c613a489b2491bd573600a949e4a883"
     },
     {
       "path": "domain/generated/templates.py",
@@ -793,7 +801,7 @@
     },
     {
       "path": "migrations/schema.lock.json",
-      "sha256": "94bbc8b9b05f4d52727f05a436235df9d40e13cf0f3858a66ffc1126af9e372f"
+      "sha256": "0dd9ecd52f796caee4da30dd608f1358c7d570d49dc91298a4a0517df7d7a4c1"
     },
     {
       "path": "web/src/domain/generated/audits.ts",
@@ -801,7 +809,7 @@
     },
     {
       "path": "web/src/domain/generated/books.ts",
-      "sha256": "c38b3dcacd98f2f44192df6ccc36c80cf0ab8ebfc3273fa7dbe1abedc7c7ee9d"
+      "sha256": "d27e482e906a2dc2f4ffe2c7fc71fb15d2ea8827d94f8634faa82e5845c4bd30"
     },
     {
       "path": "web/src/domain/generated/books_activities.ts",

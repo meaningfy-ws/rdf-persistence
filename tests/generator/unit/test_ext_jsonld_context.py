@@ -92,6 +92,8 @@ def test_one_frame_per_aggregate_type_the_tenant_root_and_each_activity(staged: 
             "Scan.frame.jsonld",
             "Shelf.frame.jsonld",
             "SpecialIssue.frame.jsonld",
+            "SpecialShelf.frame.jsonld",
+            "StudyShelf.frame.jsonld",
             "Template.frame.jsonld",
             "ApproveBook.frame.jsonld",
             "ShelveBooks.frame.jsonld",
