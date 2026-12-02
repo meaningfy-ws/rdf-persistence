@@ -25,6 +25,7 @@ from rdf_persistence.core.domain.sparql import (
     contains_patterns,
     count,
     fill_terms,
+    fragment,
     hop_patterns,
     is_absolute_iri,
     join,
@@ -42,6 +43,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
 )
 from rdf_persistence.schema.services import vocabulary as v
+from rdf_persistence.schema.services.generated.templates.rp_schema_templates import ListingTerms
 from rdf_persistence.schema.services.schema_structure import (
     AGGREGATE_ROOT,
     database_of,
@@ -75,21 +77,21 @@ _DIGITS = re.compile(r"[0-9]+")
 
 # The aggregates of the class whose graphs are registered, that hold every filter's statement and are
 # not hidden from the caller. Used by the count and by the page, which differ in what they select.
-_MATCHING = """
+MATCHING = """
   GRAPH $registry { ?graph $p_kind $aggregate ; $p_owned_by ?root }
   GRAPH ?graph { ?root a ?type . VALUES ?type { $targets } $patterns }
   FILTER (?graph NOT IN ($hidden))
 """
-_COUNT = "SELECT (COUNT(DISTINCT ?root) AS ?total) WHERE { " + _MATCHING + " }"
-_PAGE_BY_IRI = (
+COUNT = "SELECT (COUNT(DISTINCT ?root) AS ?total) WHERE { " + MATCHING + " }"
+PAGE_BY_IRI = (
     "SELECT DISTINCT ?root ?graph WHERE { "
-    + _MATCHING
+    + MATCHING
     + " } ORDER BY $order LIMIT $limit OFFSET $offset"
 )
 # A slot may hold several values: an aggregate sorts by the smallest of them.
-_PAGE_BY_SLOT = (
+PAGE_BY_SLOT = (
     "SELECT ?root ?graph (MIN(?value) AS ?key) WHERE { "
-    + _MATCHING
+    + MATCHING
     + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } } }"
     + " GROUP BY ?root ?graph ORDER BY $order LIMIT $limit OFFSET $offset"
 )
@@ -543,24 +545,51 @@ class Listings:
         )
 
 
-def listing_query(registry: URIRef, plan: ListPlan) -> str:
-    """The query for ``plan`` over the tenant's registry graph ``registry``."""
+def plan_targets(plan: ListPlan) -> SparqlTerm:
+    """The types ``plan`` lists by, as the list of ``MATCHING``'s ``$targets``."""
+    return join(term(URIRef(iri)) for iri in plan.targets or [plan.target])
+
+
+def _asked_roots(iris: list[str]) -> SparqlTerm:
+    """The pattern that keeps the roots in ``iris``; none asked keeps none (some engines refuse an empty ``VALUES``)."""
+    if not iris:
+        return SparqlTerm("FILTER (?root != ?root)")
+    return fragment("VALUES ?root { $roots }", roots=join(term(URIRef(iri)) for iri in iris))
+
+
+def plan_terms(
+    registry: URIRef, plan: ListPlan, *, limit: int | None = None, offset: int | None = None
+) -> ListingTerms:
+    """The terms of the listing templates for ``plan``: its conditions and ``iris`` as patterns, its order and its page.
+
+    ``limit`` and ``offset`` replace the plan's page.
+    """
     by_slot = plan.sort_by is not None
-    descending = bool(plan.descending)
-    page = _PAGE_BY_SLOT if by_slot else _PAGE_BY_IRI
-    keys = (("key", descending), ("root", False)) if by_slot else (("root", descending),)
-    terms = v.listing_terms(
+    keys = (
+        (("key", bool(plan.descending)), ("root", False))
+        if by_slot
+        else (("root", bool(plan.descending)),)
+    )
+    patterns = condition_patterns("root", plan.conditions or [], plan.hidden_graphs or [])
+    asked = [] if plan.iris is None else [_asked_roots(plan.iris)]
+    return v.listing_terms(
         registry,
         target=URIRef(plan.target),
-        patterns=condition_patterns("root", plan.conditions or [], plan.hidden_graphs or []),
+        patterns=join([patterns, *asked]),
         hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
         order=order_by(*keys),
-        limit=count(plan.limit),
-        offset=count(plan.offset),
+        limit=count(plan.limit if limit is None else limit),
+        offset=count(plan.offset if offset is None else offset),
         sort=URIRef(plan.sort_by) if plan.sort_by is not None else None,
     )
-    targets = join(term(URIRef(iri)) for iri in plan.targets or [plan.target])
-    return fill_terms(_LISTING % (_COUNT, page), terms, targets=targets)
+
+
+def listing_query(registry: URIRef, plan: ListPlan) -> str:
+    """The query for ``plan`` over the tenant's registry graph ``registry``."""
+    page = PAGE_BY_SLOT if plan.sort_by is not None else PAGE_BY_IRI
+    return fill_terms(
+        _LISTING % (COUNT, page), plan_terms(registry, plan), targets=plan_targets(plan)
+    )
 
 
 def total_of(answer: Graph, plan: ListPlan) -> int:

@@ -76,19 +76,13 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Contains,
     Filter,
     ListPlan,
+    ListProjection,
     ListRequest,
 )
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.persistence.services.listing import (
-    PAGE,
-    Listings,
-    condition_patterns,
-    items_of,
-    listing_query,
-    total_of,
-)
+from rdf_persistence.persistence.services.listing import Listings, condition_patterns
 from rdf_persistence.persistence.services.loading import parse_graph
 from rdf_persistence.persistence.services.referrers import (
     READ_REFERRERS,
@@ -103,6 +97,7 @@ from rdf_persistence.persistence.services.referrers import (
     row_key,
     row_of,
 )
+from rdf_persistence.persistence.services.sparql_catalogue import SparqlCatalogue
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.unique_keys import (
     KeyClaim,
@@ -670,6 +665,11 @@ class Session:
         self._registry = iris.registry(tenant_iri)
 
     @property
+    def catalogue(self) -> SparqlCatalogue:
+        """The port every read of many aggregates goes through: ``page`` and ``find`` here, the members route and the checked read."""
+        return SparqlCatalogue(self._store, self._database, self._registry)
+
+    @property
     def principal(self) -> Principal:
         """The principal this session writes for."""
         return self._principal
@@ -826,8 +826,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        result = await self._store.query(self._database, listing_query(self._registry, plan))
-        return result.graph or Graph()
+        return await self.catalogue.construct(plan)
 
     async def referrer_rows(self, iri: str) -> list[ReferrerRow]:
         """What the tenant's aggregate graphs say that refers to ``iri``, one row per referrer, type and link.
@@ -1170,15 +1169,10 @@ class Session:
             raise RuntimeError("find needs a session opened with listings, e.g. by the service kit")
         definition = self._listings.served_root(cls.__name__)
         filters = _filters(equals)
-        found: list[str] = []
-        while True:
-            request = ListRequest(filters=filters or None, limit=PAGE, offset=len(found))
-            plan = self._listings.plan(definition, request)
-            answer = await self.page(plan)
-            items = items_of(answer, plan)
-            found += [str(root) for root, _ in items]
-            if not items or len(found) >= total_of(answer, plan):
-                return found
+        plan = self._listings.plan(definition, ListRequest(filters=filters or None)).model_copy(
+            update={"projection": ListProjection.IRI}
+        )
+        return [str(root) async for page in self.catalogue.walk(plan) for root, _ in page.items]
 
     async def add_graph(
         self,

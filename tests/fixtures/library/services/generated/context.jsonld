@@ -50,6 +50,16 @@
          "@type": "@id",
          "@id": "prov:activity"
       },
+      "after_key": {
+         "@id": "rp:afterKey"
+      },
+      "after_key_absent": {
+         "@id": "rp:afterKeyAbsent"
+      },
+      "after_root": {
+         "@type": "@id",
+         "@id": "rp:afterRoot"
+      },
       "assignable": {
          "@id": "rp:assignable"
       },
@@ -189,6 +199,9 @@
          "@type": "@id",
          "@id": "dcterms:creator"
       },
+      "cursor": {
+         "@id": "rp:cursor"
+      },
       "data_schema_version": {
          "@id": "rp:dataSchemaVersion"
       },
@@ -223,6 +236,10 @@
       },
       "expected_version": {
          "@id": "rp:expectedVersion"
+      },
+      "fields": {
+         "@container": "@set",
+         "@id": "rp:field"
       },
       "absent": {
          "@id": "rp:filterAbsent"
@@ -308,6 +325,11 @@
          "@type": "@id",
          "@container": "@set",
          "@id": "rp:invalidation"
+      },
+      "iris": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:iri"
       },
       "items": {
          "@type": "@id",
@@ -398,6 +420,9 @@
          "@type": "@id",
          "@id": "rp:namespaceIri"
       },
+      "next_cursor": {
+         "@id": "rp:nextCursor"
+      },
       "offset": {
          "@id": "rp:offset"
       },
@@ -448,6 +473,10 @@
          "@container": "@set",
          "@id": "rp:partClass"
       },
+      "after": {
+         "@type": "@id",
+         "@id": "rp:planAfter"
+      },
       "target": {
          "@type": "@id",
          "@id": "ODRL:target"
@@ -457,9 +486,24 @@
          "@container": "@set",
          "@id": "rp:planFamily"
       },
+      "projection": {
+         "@id": "rp:planProjection",
+         "@type": "@vocab",
+         "@context": {
+            "body": "https://meaningfy.ws/ns/rdf-persistence#ListProjectionBody",
+            "summary": "https://meaningfy.ws/ns/rdf-persistence#ListProjectionSummary",
+            "iri": "https://meaningfy.ws/ns/rdf-persistence#ListProjectionIri",
+            "graph": "https://meaningfy.ws/ns/rdf-persistence#ListProjectionGraph"
+         }
+      },
       "sort_by": {
          "@type": "@id",
          "@id": "rp:planSort"
+      },
+      "summary_predicates": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "rp:planSummary"
       },
       "planned_body": {
          "@id": "rp:plannedBody"
@@ -778,6 +822,9 @@
       },
       "KeyDuplicate": {
          "@id": "rp:KeyDuplicate"
+      },
+      "KeysetPosition": {
+         "@id": "rp:KeysetPosition"
       },
       "LabelUpdate": {
          "@id": "rp:LabelUpdate"

@@ -1,0 +1,59 @@
+"""The Catalogue port (catalogue-port D-1 to D-3): every read that finds many aggregates of a tenant.
+
+It sits beside the ``Store`` port. A read is a ``ListPlan``; what each item shows of its aggregate is
+the plan's ``projection``. ``SparqlCatalogue`` (``sparql_catalogue.py``) is the implementation over
+any ``Store``; an index-backed one would be an adapter.
+"""
+
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from typing import Protocol
+
+from rdflib import Graph, URIRef
+
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    KeysetPosition,
+    ListPlan,
+)
+
+
+@dataclass(frozen=True)
+class CataloguePage:
+    """One page of a read: the items in order, as ``items_of`` gives them, and where the page sits.
+
+    An item is the root IRI of an aggregate and its triples: all of them for the ``body`` and
+    ``graph`` projections, none for ``iri``. ``total`` is the size of the whole listing, absent on
+    ``walk`` pages and in ``graph`` projection, which count nothing. ``next_after`` is the position
+    the next page starts after, absent on the last page.
+    """
+
+    items: list[tuple[URIRef, Graph]]
+    offset: int
+    total: int | None = None
+    next_after: KeysetPosition | None = None
+
+
+class Catalogue(Protocol):
+    """The reads of many aggregates of one tenant database, by plan."""
+
+    async def page(self, plan: ListPlan) -> CataloguePage:
+        """The page ``plan`` asks for, in its projection.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+            StoreUnavailable: The store does not answer.
+        """
+        ...
+
+    def walk(self, plan: ListPlan) -> AsyncIterator[CataloguePage]:
+        """Every aggregate ``plan`` matches, in IRI order, as keyset pages of the largest page size.
+
+        No count is made; ``plan``'s ``limit`` and ``offset`` are not read. A page's ``next_after``
+        is the position the walk resumes after.
+
+        Raises:
+            ValueError: ``plan`` orders by a slot or descending (a sorted walk is a later stage).
+            DatabaseGone: The tenant database does not exist.
+            StoreUnavailable: The store does not answer.
+        """
+        ...

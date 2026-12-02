@@ -34,6 +34,7 @@ classes:
       - total
       - limit
       - offset
+      - next_cursor
     slot_usage:
       items:
         required: true
@@ -85,6 +86,9 @@ classes:
       - offset
       - sort
       - filters
+      - iris
+      - fields
+      - cursor
     slot_usage:
       limit:
         required: true
@@ -134,6 +138,10 @@ classes:
       - limit
       - offset
       - hidden_graphs
+      - iris
+      - plan_projection
+      - plan_summary
+      - plan_after
     slot_usage:
       plan_class:
         required: true
@@ -142,6 +150,23 @@ classes:
       limit:
         required: true
       offset:
+        required: true
+      plan_projection:
+        ifabsent: ListProjection(body)
+  KeysetPosition:
+    title: Keyset position
+    description: >-
+      The position a keyset walk resumes after: the sort key of the last item read, as an N-Triples
+      term, or none when that item holds no value for the sort slot, and its root.
+    class_uri: rp:KeysetPosition
+    slots:
+      - after_key
+      - after_key_absent
+      - after_root
+    slot_usage:
+      after_key_absent:
+        ifabsent: "false"
+      after_root:
         required: true
   AggregateHead:
     title: Aggregate head
@@ -180,7 +205,7 @@ classes:
 slots:
   items:
     title: Items
-    description: The objects of the page; framed aggregates, or tenant summaries.
+    description: The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.
     slot_uri: rp:items
     range: Any
     multivalued: true
@@ -281,8 +306,9 @@ slots:
   plan_family:
     title: Plan family
     description: >-
-      The IRIs of the listed class and its descendants, sorted; an aggregate typed as any of them is
-      listed. None lists the plan class's aggregates only.
+      The types an aggregate is listed by: a class and its descendants, or the types of the IRIs
+      asked; sorted. An aggregate typed as any of them is listed. None lists the plan class's
+      aggregates only.
     slot_uri: rp:planFamily
     alias: targets
     range: uri
@@ -311,6 +337,66 @@ slots:
     slot_uri: rp:hiddenGraph
     range: uri
     multivalued: true
+  iris:
+    title: IRIs
+    description: >-
+      The IRIs of the aggregates asked for; an aggregate is listed when its root is any of them, and
+      the other filters hold. Absent: no restriction by IRI.
+    slot_uri: rp:iri
+    range: uri
+    multivalued: true
+  fields:
+    title: Fields
+    description: >-
+      The slots a summary listing shows. Absent means full bodies; an empty list means the class's
+      default summary.
+    slot_uri: rp:field
+    range: string
+    multivalued: true
+  cursor:
+    title: Cursor
+    description: The opaque position a summary listing resumes after, as an earlier page gave it.
+    slot_uri: rp:cursor
+    range: string
+  next_cursor:
+    title: Next cursor
+    description: The cursor of the page that follows; absent when no item follows.
+    slot_uri: rp:nextCursor
+    range: string
+  plan_projection:
+    title: Plan projection
+    description: What a page shows of each aggregate it lists.
+    slot_uri: rp:planProjection
+    alias: projection
+    range: ListProjection
+  plan_summary:
+    title: Plan summary
+    description: The IRIs of the predicates a summary projection reads.
+    slot_uri: rp:planSummary
+    alias: summary_predicates
+    range: uri
+    multivalued: true
+  plan_after:
+    title: Plan after
+    description: The position a keyset page starts after; none for the first page.
+    slot_uri: rp:planAfter
+    alias: after
+    range: KeysetPosition
+  after_key:
+    title: After key
+    description: The sort key of the last item read, as an N-Triples term; absent when it has none.
+    slot_uri: rp:afterKey
+    range: string
+  after_key_absent:
+    title: After key absent
+    description: Whether the last item read holds no value for the sort slot.
+    slot_uri: rp:afterKeyAbsent
+    range: boolean
+  after_root:
+    title: After root
+    description: The IRI of the root of the last item read.
+    slot_uri: rp:afterRoot
+    range: uri
   head_iri:
     title: Head IRI
     description: The IRI of the stored aggregate.
@@ -373,6 +459,26 @@ slots:
     range: string
 
 enums:
+  ListProjection:
+    title: List projection
+    description: What a page shows of each aggregate it lists.
+    permissible_values:
+      body:
+        title: Body
+        description: The aggregate's full body.
+        meaning: rp:ListProjectionBody
+      summary:
+        title: Summary
+        description: The summary slots of the aggregate.
+        meaning: rp:ListProjectionSummary
+      iri:
+        title: IRI
+        description: The IRI of the aggregate, nothing else.
+        meaning: rp:ListProjectionIri
+      graph:
+        title: Graph
+        description: The whole graph of the aggregate.
+        meaning: rp:ListProjectionGraph
   WriteMethod:
     title: Write method
     description: The HTTP method of one write of a transaction.

@@ -54,13 +54,13 @@ one row by the end of its stage (`make check-map`).
 
 ## 2. Stage 1: the port, parity, many by IRI, the public read
 
-- [ ] 2.1 **[manifest]** The plan models ([D-4](design.md#d-4)) in `model/technical/persistence/`;
+- [x] 2.1 **[manifest]** The plan models ([D-4](design.md#d-4)) in `model/technical/persistence/`;
   `make generate`. No test of its own; 2.2 covers it.
-- [ ] 2.2 Tiers `tests/unit` (on a fake store) and `tests/integration` (the queries on Fuseki):
+- [x] 2.2 Tiers `tests/unit` (on a fake store) and `tests/integration` (the queries on Fuseki):
   the `Catalogue` protocol and `SparqlCatalogue` in services over the `Store` port
   ([D-1](design.md#d-1) to [D-3](design.md#d-3)). Spec: `rp-catalogue` "Reads that find
   aggregates go through the Catalogue", "One aggregate read by IRI is answered by the store".
-- [ ] 2.3 No new tier: `Session.page` and `Session.find` delegate to the Catalogue
+- [x] 2.3 No new tier: `Session.page` and `Session.find` delegate to the Catalogue
   ([D-2](design.md#d-2)); the existing listing and `find` tests pass unchanged (port parity).
 - [ ] 2.4 Tiers `tests/unit` (the parser) and `tests/feature` (the route): any-of-IRIs `id=`
   ([D-9](design.md#d-9)), parsed in the new request-parser module with HTTP-only reserved names

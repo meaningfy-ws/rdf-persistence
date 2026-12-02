@@ -556,6 +556,18 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
 - **D-26 Stage 0 has no review pass.** It ships evidence and one `tests/perf` helper with no test
   and no production code; `make check-all` is its check, and the helper is reviewed with the perf
   guard in stage 4.
+- **D-27 Stage 1 builders and its tester.** Tasks that share files and have no test of their own
+  go to one builder: 2.1 to 2.3 (the models, the port, parity), 2.7 with 2.4 (the seam and the
+  first read that takes it), then 2.8, 2.5 and 2.6 one by one, all in the stage's worktree, one
+  after another. The riskiest task is 2.8 (the members page's slice under the caller's hidden
+  graphs, RISK-11, a security boundary): the adversarial tester runs on its diff right after its
+  commit (`develop/agents.adoc#challenge`).
+- **D-28 Tasks 2.1 to 2.3 were not built red-first.** The builder wrote the port before its
+  tests; only the empty-`iris` case failed first. The tests stand as written; the stage's review
+  pass (L2) and the tester judge their strength. Later briefs repeat the red-first rule.
+- **D-29 The GitNexus index was rebuilt at stage 1's start.** `make reindex` failed on a duplicate
+  embedding key; the lead ran `gitnexus clean --force` and a forced analyze, as
+  `develop/agents.adoc#reindex` says.
 
 ## Open Questions
 
