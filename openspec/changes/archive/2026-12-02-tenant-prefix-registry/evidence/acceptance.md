@@ -1,9 +1,9 @@
 # Acceptance: tenant-prefix-registry
 
-**Status: offered, not yet given.** The change delivers a use case (a tenant keeps its prefix
-declarations; a service and a job read the mapping), so the acceptance demo is offered to the owner.
-The owner's session prompt (2026-12-01) asked the lead to archive the change once stage 2 merges; the
-lead did so and records here that acceptance is the owner's and still to be given.
+**Status: accepted by the owner on 2026-12-02.** The change delivers a use case (a tenant keeps its
+prefix declarations; a service and a job read the mapping), so the acceptance demo was offered. The
+owner's session prompt (2026-12-01) asked the lead to archive the change once stage 2 merged; the
+lead did so with acceptance pending, and the owner then accepted.
 
 What the owner can run to accept (no new code):
 
@@ -15,4 +15,6 @@ What the owner can run to accept (no new code):
 To validate with it: DD-11 (an unreadable body answers 422 `invalid-body`, not 400 as DEC-3's
 wording said) and the delivery decisions DD-1 to DD-14 (`design.md`).
 
-Verdict: _pending the owner_ (who, date, accepted or what is wrong).
+Verdict: **accepted**, by the owner, 2026-12-02, in the epic session ("I accept, as you
+recommend"), on the lead's summary of what shipped and the evidence above, without a live demo run.
+DD-11 validated as recommended: 422 `invalid-body` stands (`design.md`).
