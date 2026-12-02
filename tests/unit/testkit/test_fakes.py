@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator
 import pytest
 
 from rdf_persistence import Conflict, Principal, Session, UnitOfWork
-from rdf_persistence.core.domain.exceptions import BadQuery, DatabaseGone, InvalidIri
+from rdf_persistence.core.domain.exceptions import BadQuery, DatabaseGone, InvalidIri, NotFound
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import iri_types
@@ -67,6 +67,21 @@ async def test_two_fake_sessions_over_one_store_see_the_same_data(no_network):  
         assert (await read(ben, book_iri(1))).creator == ADA, (
             "two sessions over one store see the same data"
         )
+
+
+async def test_the_fake_session_writes_into_the_database_it_is_given(no_network):  # noqa: F811
+    store = FakeStore()
+    async with fake_session(store, tenant_iri=TENANT, database="other") as writer:
+        work = UnitOfWork(writer, toy_mapper())
+        work.add(dune(book_iri(1)))
+        await work.commit()
+    async with fake_session(store, tenant_iri=TENANT, database="other") as same:
+        assert (await read(same, book_iri(1))).id == book_iri(1), (
+            "a second session on the same named database reads what the first wrote"
+        )
+    async with fake_session(store, tenant_iri=TENANT) as default:
+        with pytest.raises(NotFound):  # the fake's own database does not hold the named one's
+            await read(default, book_iri(1))
 
 
 # --- fake_session under a consumer's IRI policy (iri-policy) -------------------------------

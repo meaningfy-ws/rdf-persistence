@@ -546,6 +546,7 @@ async def fake_session(
     removals: RemovalRefusal | None = None,
     dependence: Sequence[DependenceLink] = (),
     limits: LimitSettings | None = None,
+    database: str = FAKE_DATABASE,
 ) -> AsyncIterator[Session]:
     """A real ``Session`` over a ``FakeStore``, for unit tests of domain services.
 
@@ -555,13 +556,15 @@ async def fake_session(
     ``record_activities`` and ``on_commit`` are the session's (message-bus PD-9, PD-10).
     ``removals`` are the session's: the classes whose roots it refuses to remove while referenced.
     ``dependence`` and ``limits`` are the session's links of dependence and central limits.
+    ``database`` is the store database the session reads and writes (default: the fake's own); pass a
+    served tenant's (``await kit.bucket_of(tenant)``) to write into what a route reads.
     """
     store = store or FakeStore()
-    if FAKE_DATABASE not in await store.list_datasets():
-        await store.create_dataset(FAKE_DATABASE)
+    if database not in await store.list_datasets():
+        await store.create_dataset(database)
     async with open_session(
         store,
-        database=FAKE_DATABASE,
+        database=database,
         tenant_iri=tenant_iri,
         principal=principal,
         clock=clock,
