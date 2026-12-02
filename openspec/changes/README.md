@@ -269,7 +269,7 @@ by the owner on 2026-12-01 ("all as recommended"; each change's `evidence/signof
 |---|---|---|---|---|---|---|
 | 36 | `generation-across-targets` | MEDIUM (3 stages, in series) | #648, #651, #649 | the generator package (`rp_generation.yaml`, `cli.py`, `pipeline.py`; manifest inputs); BREAKING for a project with an IRI clash | value targets that hold converted domain classes; its IRI guard test; its re-seed runbook | delivered 2026-12-02 (#678, #681, #684) |
 | 37 | `tenant-prefix-registry` | MEDIUM (2 stages) | #653 | a new module, the collaboration and four routes; with `catalogue-port`, whichever merges first, the other rebases (DEC-11) | #187: false `unknown_prefix` findings; `v2-06-coverage-and-checks` RISK-6 waits on it | delivered 2026-12-02 (#674, #680) |
-| 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | gated 8.8, accepted; ready |
+| 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | delivered 2026-12-02 (#679) |
 
 ### Why this order
 
