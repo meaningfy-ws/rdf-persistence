@@ -100,7 +100,7 @@ amendment's tasks, first planned here as 2.5 to 2.7, are stage 3 (DEC-10).
   tests/unit/api/test_tenant_write_validators_adversarial.py`.
   Accept: they pass unchanged; `mint_aggregate`, "cannot name its parts" and `internal_values`
   each appear once in the file.
-- [ ] 2.4 Gate and PR (lead; [D-6](design.md#d-6), [D-7](design.md#d-7)). `CHANGELOG.md` *Unreleased*, *Changed*, one line: the batch route's
+- [x] 2.4 Gate and PR (lead; [D-6](design.md#d-6), [D-7](design.md#d-7)). `CHANGELOG.md` *Unreleased*, *Changed*, one line: the batch route's
   internals tidied, no behaviour change. `make check-all` once; review (one pass); GitNexus
   `detect_changes` before the last commit; PR into `develop`. Accept: green; the review's Critical
   findings fixed, the rest recorded under *Delivery decisions* in `design.md`.
