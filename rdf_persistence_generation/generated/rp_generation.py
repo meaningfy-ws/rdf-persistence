@@ -79,6 +79,8 @@ class HardRule(str, _Enum):
     "A schema module of the toolkit\u0027s own targets carries the `python_package` annotation."
     PYTHON_PACKAGE_MISMATCH = "python_package_mismatch"
     "The `python_package` of a schema module of the toolkit\u0027s own targets equals the `package` of the `[[tool.rp-generate]]` entry that generates it."
+    PROJECT_IRI = "project_iri"
+    "One expanded IRI names one element across the targets of a run: two classes or enums, a class or enum and a slot or value, a slot and a value, or slots of two ranges on one IRI are refused. Checked once over every target\u0027s schemas, technical modules left out."
 
 
 class LockRule(str, _Enum):
