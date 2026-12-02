@@ -20,12 +20,19 @@ as a graph name. A tenant's root object SHALL live in the tenant's designated `m
 A commit SHALL write in one guarded update that succeeds only if the stored version token of
 every aggregate it replaces or removes equals the one the caller read, and SHALL confirm the
 outcome with an `ASK` for the new tokens. A guard that does not match SHALL raise a conflict and
-change nothing.
+change nothing. A replace SHALL compare the version the caller read with the stored one before the
+write guards run (the workflow's kept state and the consumer's aggregate rules), so a stale replace
+is a conflict and never a rule's refusal (RFC 9110 §13.2.2, #708).
 
 #### Scenario: two editors
 - **WHEN** two sessions read version v7 of a book and both commit
 - **THEN** the first commit stores a new version token and the second raises a conflict, and the
   stored book is the first one's
+
+#### Scenario: a stale replace meets a rule that would refuse
+- **WHEN** a client replaces a book with `If-Match` of a version since replaced, and a consumer rule
+  reading the stored book would refuse the write
+- **THEN** the answer is 409 `conflict`, the rule does not run, and the stored book is unchanged
 
 ### Requirement: SPARQL is never built by concatenating input
 

@@ -25,6 +25,13 @@ Feature: A consumer's write rules refuse in its own terms and find what a write 
     Then the rule finds no holder
     And the answer is the key-conflict problem, which names no holder
 
+  Scenario: a stale If-Match is a conflict before any rule reads the stored book
+    # Issue #708; RFC 9110 §13.2.2: the precondition is evaluated before the method.
+    Given a stored book with isbn "978-0" read at its first version
+    And the book is then replaced with the isbn "frozen", which the frozen-isbn rule guards
+    When the writer replaces the book with If-Match of its first version
+    Then the answer is 409 conflict, not the rule's refusal
+
   Scenario: a rule under unit test with the testkit's reader
     Given a fake reader seeded with two books with isbn "978-0", one unreadable by the writer
     When the held-isbn rule is called for a new book with isbn "978-0"

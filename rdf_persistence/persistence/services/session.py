@@ -34,7 +34,6 @@ from rdflib.query import ResultRow
 
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
-    Forbidden,
     InUse,
     InvalidIri,
     NotFound,
@@ -1241,8 +1240,8 @@ class Session:
                 graph is not one it mints for ``iri`` or is owned by another aggregate; nothing is
                 written.
             NotFound: The aggregate has no graph.
-            Conflict: Its version is not ``if_version``; nothing changed. This also answers a write
-                the guards would refuse for its state when the version is not ``if_version``.
+            Conflict: Its version is not ``if_version``; nothing changed. The write guards run only
+                when it is, so a stale write never meets a guard's refusal (#708).
             Forbidden: The write guards refuse the state or the class of an aggregate under a workflow.
             KeyConflict: Another aggregate of the tenant holds a value of a key the aggregate claims.
             InvalidBody: A key slot has two values or more; nothing is written.
@@ -1645,23 +1644,21 @@ class Transaction:
         graph = self._claim(iri)
         await session._check_commit(iri, loaded_graphs or [])
         found, stored, was = await session._stored(graph, iri)
-        if session._write_guards is not None:
-            try:
-                triples = await session._write_guards.prepare(
-                    session,
-                    iri,
-                    triples,
-                    stored,
-                    self._allowed.get(str(iri)),
-                    allowed_assignees=self._allowed_assignees.get(str(iri)),
-                    context=self._context(),
-                )
-            except Forbidden as refusal:
-                if (
-                    found != if_version
-                ):  # the client read an older state: a conflict, not a refusal (PD-32)
-                    raise Conflict(changed_text(str(iri), found), iris=(str(iri),)) from refusal
-                raise
+        if found != if_version:
+            # the precondition comes first (#708, RFC 9110 §13.2.2): no guard reads a stale copy,
+            # and a guard on a version no store holds makes the commit fail whatever happens to
+            # the graph meanwhile, its diagnosis naming this root with every other stale one
+            if_version = _NEVER_STORED
+        elif session._write_guards is not None:
+            triples = await session._write_guards.prepare(
+                session,
+                iri,
+                triples,
+                stored,
+                self._allowed.get(str(iri)),
+                allowed_assignees=self._allowed_assignees.get(str(iri)),
+                context=self._context(),
+            )
         if (link := self._cascade.note_part(iri, triples)) is not None:
             await self._keep_pointer(iri, link)
         key_claims = claims_of(session._keys, iri, triples)
@@ -2131,6 +2128,9 @@ class Transaction:
             or "the commit lost a race with another writer; read again and retry",
             iris=tuple(reasons),
         )
+
+
+_NEVER_STORED = "stale"  # a version token is a UUID: no graph ever holds this one
 
 
 def changed_text(root: str, found: str | None) -> str:
