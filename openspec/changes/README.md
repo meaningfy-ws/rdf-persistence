@@ -271,23 +271,26 @@ by the owner on 2026-12-01 ("all as recommended"; each change's `evidence/signof
 | 37 | `tenant-prefix-registry` | MEDIUM (2 stages) | #653 | a new module, the collaboration and four routes; with `catalogue-port`, whichever merges first, the other rebases (DEC-11) | #187: false `unknown_prefix` findings; `v2-06-coverage-and-checks` RISK-6 waits on it | delivered 2026-12-02 (#674, #680), archived `2026-12-02-tenant-prefix-registry` (#685) |
 | 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | delivered 2026-12-02 (#679), archived `2026-12-02-write-rule-hidden-matches` (#688); follow-up #692 |
 
-### The eighth wave (triaged 2026-12-02, proposed)
+### The eighth wave (triaged 2026-12-02)
 
 The issues opened while the seventh wave was delivered, and the sixth and seventh waves'
-follow-ups. Each is proposed for a change of its own or for an open change; nothing is decided
-until the owner answers.
+follow-ups. Each has a change of its own, an open change or a bug-fix session; the homes were
+decided by the owner on 2026-12-02. Rows 44 to 46 hold the issues opened while rows 39 to 42
+were delivered.
 
 | # | Issues | Proposed home | Appetite | Why there | Can start |
 |---|---|---|---|---|---|
 | 39 | #662 | new `workflow-route-control`: decline the generic move per class, refuse a shadowed route | SMALL (1 stage) | blocks the first consumer's upgrade past 0.22.0 | delivered 2026-12-02 (#717), archived `2026-12-02-workflow-route-control` (#727); follow-ups #725, #726 |
-| 40 | #708 | bug fix, no gate (as rows 11, 12): `If-Match` compared before `keep_state` and the validators | TINY | one ordering in the guarded write, the order RFC 9110 §13.2.2 gives | now |
-| 41 | #709, #710, #695 (keyword item) | new `generator-consumer-schemas`: keyword slots get an alias; `canonical_prefixes` takes an `exclude` | SMALL (1 stage) | one consumer schema, one package; #695's `is_dotted_name` is the same keyword rule | now, in its own worktree (manifest inputs: `make generate`) |
-| 42 | #711 | investigation (`opsx:explore`), read-only; its report in the issue, one follow-up issue per consumer-shaped point | none | it decides what, if anything, row 39 generalises next | now |
-| 43 | #669, #673, #670, #693, #694, #691 | new `class-hierarchy-parts`: a part or aggregate is read, written and addressed as its most specific class, by one rule | MEDIUM to LARGE, to shape | one rule (`specificity.py`) behind the mapper, the documents service, the converter and the referrers | shaping now; delivery after `catalogue-port` |
-| — | #692 | `catalogue-port` stage 2: W1 first (guards RISK-2 of the new port), W2 to S9 as chores | inside an open change | W1 must land with the port it guards | with stage 2 |
+| 40 | #708 | bug fix, no gate (as rows 11, 12): `If-Match` compared before `keep_state` and the validators | TINY | one ordering in the guarded write, the order RFC 9110 §13.2.2 gives | delivered 2026-12-02 (#721) |
+| 41 | #709, #710, #695 (keyword item) | new `generator-consumer-schemas`: keyword slots get an alias; `canonical_prefixes` takes an `exclude` | SMALL (1 stage) | one consumer schema, one package; #695's `is_dotted_name` is the same keyword rule | delivered 2026-12-02 (#714), archived `2026-12-02-generator-consumer-schemas` (#722); BREAKING: a keyword slot dumps as `class`, not `class_`; follow-ups #713 and tasks.md F-2 |
+| 42 | #711 | investigation (`opsx:explore`), read-only; its report in the issue, one follow-up issue per consumer-shaped point | none | it decides what, if anything, row 39 generalises next | delivered 2026-12-02: the report in #711; its one follow-up, the workflow how-to, in #724 |
+| 43 | #669, #673, #670, #693, #694, #691 | new `class-hierarchy-parts`: a part or aggregate is read, written and addressed as its most specific class, by one rule | MEDIUM to LARGE, to shape | one rule (`specificity.py`) behind the mapper, the documents service, the converter and the referrers | shaped in PR #716 (open); delivery after `catalogue-port` |
 | — | #698, #695 (the rest) | `module-size-and-layers`: it moves `openapi.py`, `typescript.py`, `pipeline.py` and the feature tests anyway | inside an open change | fold rather than touch the files twice | with row 35 |
+| 44 | #729 (#726 is the same defect), #725, #692 | bug-fix session "contract and test hygiene": the 201 `Invalidation` answers an `id` its schema forbids; the no-`rp-comments` route check that cannot fail; the hidden-referrer test and doc chores | TINY to SMALL, no gate | contract and test chores, no shared change | now |
+| 45 | #713, #715, #656 | bug-fix session "slot naming and usage": the mapper and a slot whose alias is another Python name; a `slot_usage` annotation that drops `owned`; an IRI read from a string slot | SMALL, no gate | how a slot's name, alias and annotations reach the mapper and the reader | now, in its own worktree if it edits manifest inputs (`make generate`) |
+| 46 | #719 | its own debugging session (`systematic-debugging`): a service kit keeps about 28 MB that is never freed | to find | the cause is not known yet | now |
 
-#656 (an IRI in a string slot) stays on its own as a bug fix. #652 and #653 are delivered and
+#692 was not folded into `catalogue-port`; it moved to row 44. #652 and #653 are delivered and
 accepted: close them.
 
 ### Why this order
