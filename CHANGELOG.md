@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-02
+
+### ⚠ BREAKING
+- **A route that repeats a toolkit route stops the start** (`workflow-route-control`, #662, DEC-4).
+  A route added after `install_service` with the method and path pattern of a toolkit route
+  (included routers and prefixes count) makes the start fail with a `ValueError` naming the method,
+  both paths and, for a move, `declined_moves`. Such a route was never reached. Routes registered
+  before `install_service` still override, as before.
+
+### Added
+- **`install_service(..., declined_moves={...})`** (`workflow-route-control`, #662, D-1). For each
+  named class under a workflow, the toolkit mounts no generic `POST …/{aggregate_id}/transitions`
+  and no OpenAPI operation, so the service can keep its own move; the `GET` history stays, and a
+  `POST` with no consumer route answers 405. A name that is not a served root class under a
+  workflow stops `install_service` with a `ValueError`. See "Keep your own move" in the workflow
+  how-to.
+- **A keyset cursor on summary listings** (`catalogue-port`, DEC-6). A summary page carries
+  `next_cursor`; `cursor=` walks a long listing without repeating or skipping an item present
+  throughout, even under writes. A cursor is refused with `offset`, on a full-body listing, given
+  twice, forged or taken from another listing.
+- **NDJSON summary streams** (`catalogue-port`, DEC-6). An aggregate listing negotiated as NDJSON
+  answers every match line by line, in keyset pages of 200; a store failure before the first line
+  is a 503; `limit`, `offset` and `cursor` are refused. The tenant listing now negotiates `Accept`.
+
+### Fixed
+- **A summary sorted by a slot some aggregates lack places them consistently**: an absent value
+  stays unbound, first ascending and last descending, on every store.
+- **A malformed or forged cursor is refused as a bad query**, no longer answered with a 500.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.27.0).
+
 ## [0.26.0] - 2026-12-02
 
 ### ⚠ BREAKING
@@ -1478,7 +1509,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.23.0...v0.24.0
