@@ -261,9 +261,20 @@ are the generated enum `HardRule`. It fails generation when:
   also list the module among its own `generated_schemas`; otherwise the rule fails with
   `<module> names python_package <package>, whose target <root schema> does not generate it`. An
   application's run does not apply these two rules: the toolkit's `pyproject.toml` is not in the
-  wheel, so it has nothing to compare the annotation with.
+  wheel, so it has nothing to compare the annotation with;
+. one expanded IRI names two elements of the run (rule `PROJECT_IRI`, `checks/project_iris.py`):
+  two classes or enums, a class or enum and a slot or permissible value (its `meaning`), a slot and
+  a value, or slots of two ranges. Unlike the rules above it runs once, after every target passed,
+  over the modules of every target's view: a module that several targets import counts once, a
+  `technical` module is left out, and an IRI in LinkML's own namespace (`linkml:Any`) is no clash.
+  It holds inside one target too: two classes on one `class_uri` are refused. Two slots of
+  different names but one range on one IRI pass here, and `SLOT_IRI` still refuses them inside a
+  target. A slot's range is its defining module's (`default_range` when it has none). The problem
+  names the IRI and each element with its file, or with its module's `id` when the file lies outside
+  the project (a toolkit module); give each its own IRI, or import one module from the other. It
+  runs under `--check` too, and stops the run before anything is written.
 
-The checks cover the schema's own modules only; the metamodel's are exempt. The two
+The other checks cover the schema's own modules only; the metamodel's are exempt. The two
 `python_package` rules apply to every module of a toolkit target, `rp.yaml` among them. The `module_kind`
 import rule belongs to the boundary check (<<toolchain>>, step 2).
 

@@ -215,6 +215,17 @@ Taken by the lead (R-0007), for the owner to validate at the end.
   target needs `migrations`, its root class being stored.
 - **DD-7** Each stage is reviewed by one pass of lenses L2 and L3 together, and the full review
   (L1, L2, L3 apart; L4 with L5) runs once after stage 3 (rule P-0005, `develop/agents.adoc#challenge`).
+- **DD-8** In a `project_iri` problem, an enum value is named `<Enum>.<key>` and a class attribute
+  `<Class>.<attribute>` (D-3 says "name"); a class, an enum and a top-level slot by their own name.
+- **DD-9** The signed-off steps quote the IRI as `"ex:item"`; the check prints it expanded
+  (`http://example.org/item`), so the step expands the CURIE before it compares. The scenario text
+  stays as signed.
+- **DD-10** E-17 (a draft migration stays when the project check then fails) gets no test: a draft
+  is written straight into the migrations folder, as when a later target fails today, so the test
+  would restate `generate`. E-16 is proven by the stage 2 scenario "Only the target that declares
+  re-seeding is reset" (a reset line printed, the other target refused, nothing written).
+- RISK-4 did not occur: with the check wired in, the toolkit's 25 targets and the toy's 3 generate
+  with no `project_iri` problem.
 
 ### Stage 1 review (L2+L3): no Critical; under the floor
 

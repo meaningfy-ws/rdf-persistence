@@ -95,20 +95,20 @@ new test ids; the lead adds the rows in each stage's last task.
 
 ## 3. Stage 3: one IRI, one element, across the project (#649)
 
-- [ ] 3.1 The rule (model; [D-1](design.md#d-1), DEC-4). Lead, alone. File: `rp_generation.yaml`
+- [x] 3.1 The rule (model; [D-1](design.md#d-1), DEC-4). Lead, alone. File: `rp_generation.yaml`
   (`HardRule.project_iri`), then `make generate`. Accept: the diff adds one value.
-- [ ] 3.2 The check ([D-3](design.md#d-3), [D-6](design.md#d-6), DEC-3). Files:
+- [x] 3.2 The check ([D-3](design.md#d-3), [D-6](design.md#d-6), DEC-3). Files:
   `rdf_persistence_generation/checks/project_iris.py` (new),
   `tests/generator/unit/test_project_iris.py` (new; schemas written to `tmp_path` and loaded with
   `load_schema`). Test first: T4, a positive and a negative case per rule, including two classes
   on one IRI in one module (E-18) and a clash naming a toolkit module outside `base`, named by its
   `id` (E-20). Accept: T4 passes.
-- [ ] 3.3 The pipeline ([D-4](design.md#d-4)), after 3.2. Files: `pipeline.py`, `cli.py`,
+- [x] 3.3 The pipeline ([D-4](design.md#d-4)), after 3.2. Files: `pipeline.py`, `cli.py`,
   `tests/generator/unit/test_generate_cli.py`; the second `Rule` of the feature file into the
   feature, its steps in `test_generation_across_targets.py`. Test first: T5 (a project check
   sees every target's view; it runs only when every target passed; its problem stops the publish;
   it runs under `--check`; E-9), T6, T8's E-16. Accept: they pass.
-- [ ] 3.4 Docs and map. Files: `user-manual/generate.adoc` (a section on the project check, its
+- [x] 3.4 Docs and map. Files: `user-manual/generate.adoc` (a section on the project check, its
   rule and its message), `architecture/generation.adoc` section `[#hard-check]` (line 198: the
   rule `project_iri`, run once over every target), `CHANGELOG.md` (**BREAKING**: a clash across
   targets, and one inside a single target or module, such as two classes on one `class_uri`, is
