@@ -16,7 +16,7 @@ the relay-timer test fix).
 - No release from `develop` until stage 4 merges (DEC-11, task 0.3). Release 0.26.0 (#712) was cut
   from `develop` with stages 1 and 2 in it; the developer is told.
 - Pre-existing contract failure on `develop` (D-44): a review with two invalidations of one entity
-  answers each with an `id` its schema forbids; it fails `make check-all` now and then. Issue to file.
+  answers each with an `id` its schema forbids; it fails `make check-all` now and then (#729).
 - Follow-ups in tasks.md §7: 7.7 (inject the port), 7.8 (rdflib's unbound group elsewhere).
 - Stage 4's docs (5.6): `api.adoc:255` still says a listing answers only JSON and JSON-LD (NDJSON
   now, D-13); the stream's OpenAPI lists `limit`/`offset` it refuses (S3-5); S1-9 `data-flows.adoc`.

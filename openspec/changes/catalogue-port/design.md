@@ -716,8 +716,7 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   - Pre-existing, not this change's: `test_every_json_body_is_valid_against_its_schema[POST
     /libraries/{t}/reviews]` fails when schemathesis sends a review with two invalidations of one
     entity: the 201 body gives each invalidation an `id` (a skolem IRI) that `Invalidation`'s schema
-    forbids. It reproduces on `develop` at `4555e4dc8`, before any stage 3 code; reported to the
-    developer for an issue.
+    forbids. It reproduces on `develop` at `4555e4dc8`, before any stage 3 code; filed as #729.
   - The full gates also found a test that armed a store failure by query count while the event
     relay polled on its 5 s timer: the stream feature's service now polls hourly (commits still
     wake it).
