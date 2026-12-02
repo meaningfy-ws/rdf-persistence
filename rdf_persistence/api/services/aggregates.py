@@ -216,13 +216,12 @@ class Aggregates:
             InvalidBody: The body is not a valid ``cls`` (see ``Documents.parse`` and ``validate``), or,
                 with parts beside their root, names a part (PD-7).
         """
-        iri = str(self._iris.mint_aggregate(tenant, iri_type_of(cls), rp_path))
+        iri = self._new_iri(tenant, cls, rp_path)
         data, media_type = await self._transformed(
             tenant, principal, cls, iri, data, media_type, creating=True, may_read=may_read
         )
         triples, named = await self._triples(tenant, data, media_type, cls, iri, creating=True)
-        if named:
-            raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
+        self._require_no_parts(cls, named)
         self._documents.require_form(triples, represented_as)
         async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
             await session.add_graph(iri, triples)
@@ -275,10 +274,8 @@ class Aggregates:
             await self._tenancy.vet_root(tenant, triples, principal)
         async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
             found = await session.get_graph(iri)
-            self._require_class(found, iri, cls)
-            self._require_own_parts(found, named, iri)
-            kept = self._documents.internal_values(found[0], triples)
-            await session.replace_graph(iri, [*triples, *kept], if_version)
+            replacement = self._replacement(found, cls, named, iri, triples)
+            await session.replace_graph(iri, replacement, if_version)
             return await session.get_graph(iri)
 
     async def remove(
@@ -372,7 +369,7 @@ class Aggregates:
         creating = write.planned_method == WriteMethod.POST
         iri = write.planned_iri or ""
         if creating:
-            iri = str(self._iris.mint_aggregate(tenant, iri_type_of(cls), write.planned_rp_path))
+            iri = self._new_iri(tenant, cls, write.planned_rp_path)
         if write.planned_method == WriteMethod.DELETE:
             return _Planned(write, iri, cls, [], set())
         kind, read = (
@@ -392,8 +389,8 @@ class Aggregates:
             stored=read,
         )
         triples, named = await self._triples(tenant, body, media_type, kind, iri, creating=creating)
-        if creating and named:
-            raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
+        if creating:
+            self._require_no_parts(cls, named)
         return _Planned(write, iri, cls, triples, named)
 
     async def _apply(self, session: Session, t: "Transaction", step: "_Planned") -> PlannedWrite:
@@ -404,13 +401,12 @@ class Aggregates:
             version = await t.add_graph(iri, step.triples)
         else:
             found = await session.get_graph(iri)
-            self._require_class(found, iri, step.cls)
             expected = write.planned_version or ""
             if write.planned_method == WriteMethod.PUT:
-                self._require_own_parts(found, step.named, iri)
-                kept = self._documents.internal_values(found[0], step.triples)
-                version = await t.replace_graph(iri, [*step.triples, *kept], expected)
+                replacement = self._replacement(found, step.cls, step.named, iri, step.triples)
+                version = await t.replace_graph(iri, replacement, expected)
             else:
+                self._require_class(found, iri, step.cls)
                 await t.remove(iri, expected)
         return PlannedWrite(
             planned_method=write.planned_method,
@@ -419,6 +415,34 @@ class Aggregates:
             planned_version=version,
             planned_body=write.planned_body,
         )
+
+    def _new_iri(self, tenant: str, cls: ClassDefinition, rp_path: str) -> str:
+        """The IRI a new aggregate of ``cls`` served at ``rp_path`` gets."""
+        return str(self._iris.mint_aggregate(tenant, iri_type_of(cls), rp_path))
+
+    @staticmethod
+    def _require_no_parts(cls: ClassDefinition, named: set[URIRef]) -> None:
+        """A new aggregate may name no part: none is stored yet (PD-7)."""
+        if named:
+            raise InvalidBody(f"a new {cls.name} cannot name its parts, found {min(named)}")
+
+    def _replacement(
+        self,
+        found: Stored,
+        cls: ClassDefinition,
+        named: set[URIRef],
+        iri: str,
+        triples: list[Triple],
+    ) -> list[Triple]:
+        """The triples a replace stores: the body's, and the service's ``internal`` values kept.
+
+        Raises:
+            NotFound: ``found`` is not an aggregate of ``cls``.
+            InvalidBody: The body names a part ``found`` does not have.
+        """
+        self._require_class(found, iri, cls)
+        self._require_own_parts(found, named, iri)
+        return [*triples, *self._documents.internal_values(found[0], triples)]
 
     @staticmethod
     def _require_own_parts(found: Stored, named: set[URIRef], iri: str) -> None:
