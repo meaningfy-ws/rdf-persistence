@@ -688,6 +688,18 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   and read the JSON anyway now gets `406`; the release notes say so. The lead's decision (R-0007);
   the developer may overrule it. Each stream page runs the summary page's count, unused; a
   count-free summary walk is a later optimisation (the perf guard of stage 4 measures the stream).
+- **D-43 Stage 3 tester: accepted findings** (11 tests, 43 cases, 6 failed first), decided before
+  the stage's full gates so the PR opens green.
+  - **T3-1 (Critical: D-10's order on the fake store, the testkit every consumer tests with)**
+    rdflib evaluates the summary key `MIN(IF(isIRI(?value), …))` over an unbound `?value` to a
+    bound error-text literal, so an aggregate with no value for the sort slot is not first
+    ascending and last descending, and its cursor carries that text. Fix: guard `BOUND(?value)`
+    inside the key expression, so an unbound key stays unbound on every store.
+  - **T3-2 (Critical: a 500 on untrusted input)** a deeply nested JSON cursor raises
+    `RecursionError` out of `cursor.decode`. Fix: any failure to decode a cursor is `400
+    bad-query`.
+  - A forged key of another datatype only narrows the caller's own page (it can read nothing
+    else): accepted as D-11 says ("only moves the caller's position inside what it may read").
 
 ## Open Questions
 
