@@ -233,7 +233,10 @@ Under the floor: L2-W3 (a `limit=1&offset=1` window after hiding, dropped with #
 - **S2-W1, re-labelled Critical (accepted):** the kept probe `test_a_write_all_of_another_class_is_not_found_before_its_parts_are_judged` proves "nothing written" by counting store updates; the "Don't" table asks for a graph compare. Fix: assert with `same(before, snapshot)` as `test_write_all.py` does; moving the probe beside its kin there is the fixer's means (S2-S1 folds in).
 - Under the floor: S2-S2 `DocumentApi._version_of`'s docstring repeats `_version_reader`'s.
 - Tester: 16 probe cases in 6 tests, 0 findings; 5 tests (14 cases) deleted in the sort (each repeated a behaviour existing tests prove).
-- After the fix pass (P-0049): the fixed test file, `make lint check-quality` and `make check-map`, not a second `make check-all`: the fix touches one test file.
+- After the fix pass (P-0049): the fixed test file, `make lint check-quality` and `make check-map`, not a second `make check-all`: the fix touches one test file. It was not enough: the fix imported a test module, which only `tests/unit/tooling/test_no_cross_test_imports.py` (in `make check-all`) catches; red on `develop` from #687 until #689.
+
+### Checkers of stages 1 and 2 (late, after the archive, 2026-12-02)
+- Stage 1 (#676): pass, no finding. Stage 2 (#687): pass; one finding for the owner: the fix-pass gate P-0049 allows (`make lint check-quality`) does not run `test_no_cross_test_imports`, so a fix that adds an import is not covered (the incident above).
 
 ### Stage 1 review (L2+L3, D-18): no Critical; under the floor
 - S1-W1 T11 asserts 401 and the content type, not the problem `type` (`test_transitions_route.py:140`): the status already proves authentication.
