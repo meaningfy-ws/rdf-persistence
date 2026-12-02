@@ -3,8 +3,9 @@
 ## Done
 Stage 1 (#648), PR #678; stage 2 (#651), PR #681; stage 3 (#649, the project IRI check, BREAKING)
 on branch `feat/project-iri-check`, merged after this note on the owner's grant (local
-`make check-all` green, its one red generator test fixed and re-run; no wait for GitHub CI). The
-full review ran once after stage 3 and its fix pass is in this PR.
+`make check-all` green, its one red generator test fixed and re-run, then green again after the
+rebase onto #682; no wait for GitHub CI). The full review ran once after stage 3 and its fix pass
+is in this PR.
 
 ## Decided since the PLAN
 DD-1 to DD-10, the stage 1 and stage 2 review records, the full review's fix pass and floor
