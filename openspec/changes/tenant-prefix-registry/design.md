@@ -161,6 +161,12 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   its current version for `If-Match: *` and tag lists. `prefix_routes.py` imports `read_model` inside
   `add_prefix_routes`: `router.py` holds it and imports this module (moving the body readers out of
   `router.py` is a follow-up for `module-size-and-layers`).
+- **DD-13 (2.4).** On `POST` and `PUT`, 422 is shared by `invalid-prefix-declaration` and
+  `invalid-body`, and 409 by `prefix-taken` and `conflict`; only the prefix kinds carry `field`, which
+  `PrefixProblem` requires (D-2). Those answers are documented `anyOf` `Problem` and `PrefixProblem`,
+  not `PrefixProblem` alone (unlike `InUseProblem`, whose extras are optional). `openapi.py` adds the
+  four prefix models to the components when the schema has `PrefixDeclaration` (`prefix_routes.py`
+  imports `openapi.py`, so the list cannot live there).
 
 ### Stage 1 review (L2+L3, PR #674): accepted findings
 

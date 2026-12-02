@@ -954,6 +954,8 @@ tests/unit/api/test_openapi.py::test_the_events_route_documents_each_event_as_ev
 tests/unit/api/test_problems.py::test_a_fault_of_the_service_hides_its_text,capability,rp-service-api,,,medium,covered code
 tests/unit/api/test_problems.py::test_a_prefix_problem_names_the_field_and_keeps_its_detail,scenario,rp-service-api,The router serves a tenant's prefix declarations,a refused field,high,name;spec id
 tests/unit/api/test_problems.py::test_a_plain_key_conflict_still_has_no_field_and_no_detail,requirement,rp-service-api,A key clash is a problem of its own type,,high,name;covered code
+tests/integration/api/test_prefix_routes_fuseki.py::test_two_creates_of_one_prefix_in_flight_leave_one_declaration,requirement,rp-prefix-registry,A declaration is checked on write,,high,name;spec requirement text (two writes at once)
+tests/unit/api/test_prefix_routes.py::test_the_document_lists_the_four_prefix_operations,requirement,rp-service-api,The router serves a tenant's prefix declarations,,high,name;spec requirement text (OpenAPI)
 tests/unit/api/test_prefix_routes.py::test_the_routes_answer_their_rows_through_the_worked_examples,scenario,rp-service-api,The router serves a tenant's prefix declarations,create then list,high,name;spec id
 tests/unit/api/test_prefix_routes.py::test_a_body_that_cannot_be_read_or_breaks_its_form_is_refused,scenario,rp-service-api,The router serves a tenant's prefix declarations,a refused field,high,name;spec id
 tests/unit/api/test_prefix_routes.py::test_if_match_decides_a_replace,scenario,rp-service-api,The router serves a tenant's prefix declarations,replace and delete need the current version,high,name;spec id

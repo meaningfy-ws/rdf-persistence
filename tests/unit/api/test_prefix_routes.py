@@ -17,7 +17,7 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
 )
 from tests.scene import Scene
 from tests.toy import TOY_SCHEMA
-from tests.toy_service import ADA, OMAR, RITA, assert_problem
+from tests.toy_service import ADA, OMAR, RITA, ToyService, assert_problem
 from tests.unit.api.transition_scene import served
 
 EPO = "http://data.europa.eu/a4g/ontology#"
@@ -163,6 +163,83 @@ async def test_the_tenant_gate_answers_before_the_body_is_read(
     assert_problem(response, status, slug)
 
 
+def _prefix_operations(document: dict) -> dict[tuple[str, str], dict]:
+    """The operations of the document on a prefix path, by (method, path from ``/rp-prefixes``)."""
+    return {
+        (method, "/rp-prefixes" + path.split("/rp-prefixes")[1]): operation
+        for path, item in document["paths"].items()
+        if "/rp-prefixes" in path
+        for method, operation in item.items()
+    }
+
+
+EITHER = "Problem|PrefixProblem"  # DD-13: the status is shared with problems that carry no field
+
+
+def _schema_name(content: dict) -> str:
+    media = content.get("application/json") or content["application/problem+json"]
+    schema = media["schema"]
+    refs = [alternative["$ref"] for alternative in schema.get("anyOf", [schema])]
+    return "|".join(ref.rsplit("/", 1)[1] for ref in refs)
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "success", "answer", "body", "problems"),
+    [
+        ("get", "/rp-prefixes", "200", "PrefixList", None, {}),
+        (
+            "post",
+            "/rp-prefixes",
+            "201",
+            "PrefixEntry",
+            "PrefixDeclarationBody",
+            {"422": EITHER, "409": EITHER, "415": "Problem"},
+        ),
+        (
+            "put",
+            "/rp-prefixes/{prefix_id}",
+            "200",
+            "PrefixEntry",
+            "PrefixDeclarationBody",
+            {"422": EITHER, "409": EITHER, "428": "Problem"},
+        ),
+        (
+            "delete",
+            "/rp-prefixes/{prefix_id}",
+            "204",
+            None,
+            None,
+            {"409": "Problem", "428": "Problem"},
+        ),
+    ],
+)
+def test_the_document_lists_the_four_prefix_operations(
+    method: str,
+    path: str,
+    success: str,
+    answer: str | None,
+    body: str | None,
+    problems: dict[str, str],
+) -> None:
+    """T6: each operation names its body, its answer and its problems; the prefix ones carry the field."""
+    document = ToyService().app.openapi()
+    operation = _prefix_operations(document)[(method, path)]
+    components = document["components"]["schemas"]
+    for name in ("PrefixDeclarationBody", "PrefixEntry", "PrefixList", "PrefixProblem"):
+        assert name in components, f"{name} is a component of the document"
+    responses = operation["responses"]
+    assert success in responses, "the success answer is documented"
+    if answer:
+        assert _schema_name(responses[success]["content"]) == answer, "the answer's schema"
+    request = operation.get("requestBody")
+    assert (_schema_name(request["content"]) if request else None) == body, "the request body"
+    for status, schema in problems.items():
+        named = _schema_name(responses[status]["content"]) if status in responses else None
+        assert named == schema, f"{status} is answered with {schema}"
+    for status in ("401", "403", "404"):
+        assert status in responses, f"{status} is documented"
+
+
 async def test_a_schema_without_the_module_has_no_prefix_route(tmp_path: Path) -> None:
     """T6, E8: no ``rp_prefixes`` import, no route."""
     project = tmp_path / "library"
@@ -174,4 +251,6 @@ async def test_a_schema_without_the_module_has_no_prefix_route(tmp_path: Path) -
     (project / "library.yaml").write_text(schema.replace(line, ""))
     async with served(schema=project / "library.yaml") as scene:
         absent = await scene.http.get(f"{scene.tenant}/rp-prefixes", headers=scene.headers(ADA))
+        listed = await scene.http.get("/openapi.json")
     assert absent.status_code == 404, "the router mounts no prefix route"
+    assert not _prefix_operations(listed.json()), "the document lists no prefix operation"
