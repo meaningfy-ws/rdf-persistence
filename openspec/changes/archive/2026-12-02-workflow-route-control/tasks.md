@@ -41,11 +41,11 @@ on the last. Builders never commit, never run `make generate` or `uv sync`, neve
 
 ## 2. Follow-ups (not this stage)
 
-- [ ] **2.1 Open an issue**: `tests/unit/api/test_comment_routes_adversarial.py:57` collects
+- [x] **2.1 Open an issue** (#725): `tests/unit/api/test_comment_routes_adversarial.py:57` collects
   `toy.app.routes` with `hasattr(route, "path")`, which on FastAPI 0.162 never sees the toolkit's
   lazily included routes, so its "no rp-comments route" check passes whatever is mounted. Why: a
   test that cannot fail (found by this PLAN's gate, outside its scope).
-- [ ] **2.2 Open an issue**: `tests/unit/api/test_contract.py::test_every_json_body_is_valid_against_its_schema[POST /libraries/{t}/reviews]`
+- [x] **2.2 Open an issue** (#726): `tests/unit/api/test_contract.py::test_every_json_body_is_valid_against_its_schema[POST /libraries/{t}/reviews]`
   failed once under `make check-all` on 2026-12-02 (schemathesis: "Additional properties are not
   allowed ('id' was unexpected)" in `/components/schemas/Invalidation` of the 201) and passed
   alone. Why: the response and its schema disagree on a nested activity's `id`; a random search

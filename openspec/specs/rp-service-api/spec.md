@@ -1511,6 +1511,10 @@ on a refusal. A class under no workflow SHALL have no such route. On a parent's 
 aggregate of a subclass SHALL move by the workflow its stored class follows. The OpenAPI document
 SHALL describe the operation.
 
+A class the consumer names in `install_service`'s `declined_moves` SHALL have no such route and no
+such operation in the OpenAPI document; its `GET …/transitions` SHALL stay. A name that is not a
+served root class under a workflow SHALL stop `install_service` with a `ValueError` naming it.
+
 #### Scenario: a librarian sends a book to review
 - **GIVEN** a book in `draft` and a caller granted `librarian`
 - **WHEN** it posts `{"target_state": "in_review"}` to the book's `transitions` with the book's `ETag` in `If-Match`
@@ -1553,6 +1557,22 @@ SHALL describe the operation.
 - **GIVEN** a served root whose class follows no workflow
 - **WHEN** a caller posts a move to one of its aggregates, or reads its moves
 - **THEN** each answer is 404 and the OpenAPI document describes neither operation for that class
+
+#### Scenario: a declined move is not served
+- **GIVEN** a service that names a class under a workflow in `declined_moves`
+- **WHEN** a caller posts a move to one of its aggregates
+- **THEN** the answer is 405 and the aggregate's state is unchanged
+- **AND** the OpenAPI document describes no move for that class and still describes its moves' history
+- **AND** a move of another class under the workflow still answers 200
+
+#### Scenario: the consumer's own move on a declined path
+- **GIVEN** a class in `declined_moves` and a consumer route `POST …/transitions` for it added after `install_service`
+- **WHEN** a caller posts to it
+- **THEN** the consumer's route answers
+
+#### Scenario: a declined name that cannot be declined
+- **WHEN** `declined_moves` names a class the schema does not serve, or a served class under no workflow
+- **THEN** `install_service` raises `ValueError` naming it
 
 ### Requirement: The router serves an aggregate's moves
 
@@ -1847,3 +1867,42 @@ transformer applies to it. What a write accepts, refuses and stores SHALL NOT ch
 - **GIVEN** a schema whose `Book` carries `rp_derived: label`
 - **WHEN** the service starts with no write transformer that applies to `Book`
 - **THEN** it refuses to start, naming `Book` and `label`
+
+### Requirement: A route that repeats a toolkit route stops the start
+
+When the service starts, a route registered after `install_service` whose method and path (its
+parameter names aside) equal those of a route the toolkit mounted SHALL stop the start with a
+`ValueError` naming the method and the path, before any database is created or migrated. Routes
+registered before `install_service`, routes with another method, and mounted applications SHALL
+not stop it.
+
+#### Scenario: a later route repeats the move
+- **GIVEN** a service that declines no move, and a consumer route `POST …/transitions` of a class under a workflow, added after `install_service` with other parameter names
+- **WHEN** the service starts
+- **THEN** it raises `ValueError` naming `POST`, the path and `declined_moves`
+- **AND** no database was created
+
+#### Scenario: a later included router repeats the move
+- **GIVEN** a consumer router holding `POST …/transitions` of a class under a workflow, included after `install_service`
+- **WHEN** the service starts
+- **THEN** it raises `ValueError` naming `POST` and the path
+
+#### Scenario: a later route repeats another generic route
+- **GIVEN** a consumer route `PUT` on an aggregate's member path, added after `install_service`
+- **WHEN** the service starts
+- **THEN** it raises `ValueError` naming `PUT` and the path
+
+#### Scenario: routes that do not clash
+- **GIVEN** a later `PATCH` on an aggregate's member path, a later `GET` on a path the toolkit does not serve, and a mounted application
+- **WHEN** the service starts
+- **THEN** it starts
+
+#### Scenario: an earlier route keeps overriding
+- **GIVEN** a consumer route `POST …/transitions` registered before `install_service`
+- **WHEN** the service starts and a caller posts to it
+- **THEN** it starts and the consumer's route answers
+
+#### Scenario: a prefix
+- **GIVEN** a service installed with `prefix="/api"` and a later clashing route under `/api`
+- **WHEN** the service starts
+- **THEN** it raises `ValueError` naming the full path
