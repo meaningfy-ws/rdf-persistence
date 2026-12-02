@@ -74,9 +74,8 @@ none was replaced after its version was read for the cascade, and each member th
 rule still matches it when the delete is applied; otherwise nothing SHALL be deleted. A member that
 another writer removed before the cascade added its removal to the request SHALL be skipped; one
 removed after that SHALL refuse the cascade with a `Conflict` naming it, and nothing SHALL be
-deleted. A
-refusal for the right to delete SHALL name the members that caused it which the caller may read
-and count the other named members. An aggregate that only matches the rule and that the caller may
+deleted. A refusal for the right to delete SHALL name the members that caused it which the caller
+may read and count the other named members. An aggregate that only matches the rule and that the caller may
 not `read` SHALL NOT be deleted and SHALL NOT cause a refusal, so that a refusal cannot tell the
 author of a rule that something hidden matches it. A refusal because a member changed SHALL name it; one because a member stopped matching the rule
 MAY name no member. A cascade SHALL delete only stored aggregates of the collection's member
@@ -114,6 +113,11 @@ limit of roots and the caller's right to delete every member.
 - **GIVEN** a nesting collection L1 of `Book` holding a nested collection L2 of `Book`
 - **WHEN** a caller deletes L1 with cascade, and another writer rewrites L2 with the same member class after the cascade read the members' versions and before it checked L2
 - **THEN** the cascade relies on the version of L2 it checked, the cascade is refused with a `Conflict` naming L2, and L1 and L2 remain
+
+#### Scenario: a member removed before the cascade added its removal
+- **GIVEN** a collection naming books b1 and b2
+- **WHEN** a caller deletes the collection with cascade, and another writer removes b2 before the cascade adds b2's removal to the request
+- **THEN** b2 is skipped, the cascade succeeds, and the collection and b1 are gone
 
 #### Scenario: a member removed after the cascade read it
 - **GIVEN** a collection naming books b1 and b2
@@ -169,7 +173,10 @@ SHALL NOT state `prov:hadMember`. Every collection service (`members`, `collecti
 ### Requirement: A collection may nest collections of its own kind
 
 A collection with `nests: true` SHALL accept as members collections of exactly the same collection
-class and `member_class`, which may themselves have `nests` false. It SHALL refuse a cycle with
+class and `member_class`, which may themselves have `nests` false. A stored collection's class,
+for this check, for its decoding and wherever the toolkit reads a collection, SHALL be the most
+specific of the collection classes it is stored as (one that none of the others descends from,
+through `is_a` or a mixin; of two unrelated ones, the first by schema name). It SHALL refuse a cycle with
 `InvalidBody` naming the saved collection and the member that closes the cycle, and counting the
 collections between on the shortest way back without naming them; a save that loses a race which
 would otherwise store a cycle SHALL be refused with a conflict. A collection the same transaction
@@ -264,6 +271,16 @@ class SHALL NOT set `nests`. A collection without `nests` SHALL behave as before
 - **GIVEN** nesting shelves where Y names X and Z names Y
 - **WHEN** one transaction removes Y and then saves X naming Z
 - **THEN** both are stored and no cycle is refused
+
+#### Scenario: a nesting subclass collection holds its own kind only
+- **GIVEN** a nesting special shelf of `Book`, `SpecialShelf` deriving from `Shelf`
+- **WHEN** it is saved holding a special shelf of `Book`, or holding a plain shelf of `Book`
+- **THEN** the first is accepted and the second is refused as a member of the wrong class
+
+#### Scenario: a collection stored as a class and its parent is read as the class
+- **GIVEN** a collection stored with the types `Shelf` and `StudyShelf`, held by a nesting study shelf of `Book`
+- **WHEN** the nesting study shelf is saved, or the collection is read or deleted with cascade
+- **THEN** the collection is taken as a `StudyShelf` every time: accepted as a member, decoded as a `StudyShelf`
 
 ### Requirement: A membership rule names slots of the member class only
 
