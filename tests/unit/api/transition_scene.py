@@ -1,7 +1,7 @@
 """A served toy with a review workflow, and the moves of its books, for the transition route tests."""
 
 import shutil
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Iterable, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -44,9 +44,15 @@ async def served(
     schema: Path = TOY_SCHEMA,
     workflows: Sequence[Path] = (REVIEW_WORKFLOW,),
     iri_policy: IriPolicy | None = None,
+    declined_moves: Iterable[str] = (),
 ) -> AsyncIterator[Scene]:
     """A tenant with a book, ada the librarian and rita the reader, over the toy served with ``schema``."""
-    service = ToyService(schema=schema, workflows=workflows, iri_policy=iri_policy)
+    service = ToyService(
+        schema=schema,
+        workflows=workflows,
+        iri_policy=iri_policy,
+        declined_moves=declined_moves,
+    )
     async with service.app.router.lifespan_context(service.app), service.client() as http:
         yield await Scene.set_up(service, http)
 

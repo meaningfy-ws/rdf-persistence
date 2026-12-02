@@ -188,6 +188,15 @@ IRI policy (xref:user-manual/iri-policy.adoc#policy-cannot-change[The policy can
 one access record class. Its `write_transformers` keyword fills slots the client does not send on
 the generic writes; see xref:user-manual/access.adoc#derive-slots[Derive slots on the generic writes].
 
+[#shadowed-routes]
+Add your own routes after `install_service`. When the app starts, a route of yours that repeats
+the method and path pattern of a route the toolkit serves (parameter names aside; a parameter
+with another converter is another pattern) stops the start with
+`ValueError`, naming the method and both paths: Starlette serves the first route that matches, so
+yours would never be reached. To serve your own move on an aggregate's `transitions`, decline the
+generic one with `declined_moves`
+(xref:howto/workflow.adoc#own-move[Keep your own move]).
+
 [#write-transformers]
 Declare the slots a transformer derives in the model, with the class annotation `rp_derived`
 (xref:user-manual/model.adoc#derived-slots[Slots a write transformer fills]), so the generated

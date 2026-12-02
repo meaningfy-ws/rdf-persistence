@@ -937,10 +937,13 @@ def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
     docs: AggregateOpenApi,
     member: str,
     rp_path: str,
+    *,
+    declined: bool = False,
 ) -> None:
     """``POST …/{aggregate_id}/transitions`` for a class whose own class has a workflow (DEC-5).
 
     The gate is ``read``: the edge's roles decide inside ``Collaboration.transition`` (DEC-2).
+    ``declined`` leaves the ``POST`` to the consumer's own route; the ``GET`` history stays.
     """
     if kit.workflows.for_class(cls.name) is None:
         return
@@ -957,7 +960,8 @@ def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
     async def transitions(request: Request, checked: Authorised = may_read) -> Response:
         return await api.transitions(request, checked)
 
-    docs.transition().add_to(router, f"{member}/transitions", HTTPMethod.POST, transition)
+    if not declined:
+        docs.transition().add_to(router, f"{member}/transitions", HTTPMethod.POST, transition)
     docs.transitions().add_to(router, f"{member}/transitions", HTTPMethod.GET, transitions)
 
 
@@ -999,10 +1003,12 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     *,
     stored_file: str | None,
     has_collections: bool,
+    declined_moves: frozenset[str] = frozenset(),
 ) -> None:
     """``/{tenant_segment}/{t}/{rp_path}`` and ``…/{aggregate_id}`` for one aggregate type (PD-13).
 
     ``stored_file`` is the schema's stored-file class, found once for all the aggregates (PD-6).
+    ``declined_moves`` names the classes whose move ``POST`` is left to the consumer.
     ``has_collections`` is true when some served class is a collection, found once too: every
     aggregate type then has ``…/{aggregate_id}/collections``.
     """
@@ -1079,7 +1085,9 @@ def add_aggregate_routes(  # noqa: PLR0913 - the router, the kit, the gate, the 
     # what holds the aggregate, by name or by rule, when some served class is a collection (DEC-1)
     add_collections_route(router, gate, api, docs, member, rp_path, has_collections=has_collections)
     # a move is by the edge's roles, so a service-written root under a workflow has it too (DEC-5)
-    add_workflow_routes(router, kit, gate, cls, api, docs, member, rp_path)
+    add_workflow_routes(
+        router, kit, gate, cls, api, docs, member, rp_path, declined=cls.name in declined_moves
+    )
     # the consumer writes it through a session (PD-3)
     if is_service_written(kit.view, cls, stored_file=stored_file):
         return
@@ -1112,8 +1120,21 @@ def add_context_route(router: APIRouter, kit: ServiceKit) -> None:
     )
 
 
-def build_router(kit: ServiceKit) -> APIRouter:
-    """The router of the service: the context, the tenant routes, and the routes of each aggregate type."""
+def build_router(kit: ServiceKit, declined_moves: frozenset[str] = frozenset()) -> APIRouter:
+    """The router of the service: the context, the tenant routes, and the routes of each aggregate type.
+
+    ``declined_moves`` are the served root classes under a workflow whose move ``POST`` is not
+    mounted; a name that is none of them raises ``ValueError``.
+    """
+    movable = {
+        cls.name
+        for cls in kit.documents.aggregates.values()
+        if kit.workflows.for_class(cls.name) is not None
+    }
+    if unknown := sorted(declined_moves - movable):
+        raise ValueError(
+            f"declined_moves names {unknown[0]}, which is no served root class under a workflow"
+        )
     router = APIRouter()
     gate = kit.gate
     add_context_route(router, kit)
@@ -1134,5 +1155,6 @@ def build_router(kit: ServiceKit) -> APIRouter:
             cls,
             stored_file=stored_file,
             has_collections=has_collections,
+            declined_moves=declined_moves,
         )
     return router

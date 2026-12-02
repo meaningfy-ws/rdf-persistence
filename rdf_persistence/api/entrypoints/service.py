@@ -1,15 +1,19 @@
 """``install_service``: mounts the generic router on a consumer's FastAPI app (PD-13)."""
 
 import asyncio
-from collections.abc import AsyncIterator, Iterable, Mapping, Sequence
+import re
+from collections.abc import AsyncIterator, Iterable, Iterator, Mapping, Sequence
 from contextlib import asynccontextmanager
 from functools import partial
+from http import HTTPMethod
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.routing import iter_route_contexts
 from pydantic import BaseModel
+from starlette.routing import BaseRoute, compile_path
 
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
 from rdf_persistence.access.services.identity import Identity
@@ -38,6 +42,8 @@ from rdf_persistence.tenancy.services.iri_policy_guard import guard_iri_policy
 from rdf_persistence.tenancy.services.migration_runner import migrate_shared, migrate_tenants
 from rdf_persistence.tenancy.services.sweep import sweep
 from rdf_persistence.tenancy.services.tenancy import GrantValidator, RootValidator
+
+_GROUP_NAME = re.compile(r"\(\?P<\w+>")
 
 LIFESPAN_STARTED = "rp_lifespan_started"
 """The ``app.state`` attribute that is true while the lifespan the toolkit installs runs (PD-3)."""
@@ -68,6 +74,7 @@ def install_service(
     event_bus: EventBus | None = None,
     toolkit: ToolkitSettings | None = None,
     refusal_problems: Iterable[type[BaseModel]] = (),
+    declined_moves: Iterable[str] = (),
 ) -> ServiceKit:
     """Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
 
@@ -149,6 +156,12 @@ def install_service(
     component schemas, in the ``409`` and ``422`` of the generic create and replace, and in every
     operation's ``default``.
 
+    ``declined_moves`` names the served root classes under a workflow whose ``POST …/transitions`` the
+    toolkit does not mount, so the consumer serves its own: the ``GET`` history stays, and a ``POST``
+    with no consumer route answers 405. A consumer route added after this call that repeats the
+    method and path of a route the toolkit mounted stops the start-up (``ValueError``): decline the
+    move first to serve your own on its path.
+
     Returns the kit the routes share, for the consumer's own routes: its ``tenancy``, ``store``,
     ``files`` and ``identity``, and ``require`` and ``require_aggregate``, the token and access check
     of the toolkit's routes.
@@ -164,8 +177,13 @@ def install_service(
             the generic routes write is or derives from it (the message names the key).
         ValueError: ``stores`` has the key ``default``, or one ``Store`` object is wired under two names
             (the default included); the message names the key.
+        ValueError: ``declined_moves`` names a class that is no served root class under a workflow;
+            the message names it.
         ValueError: ``event_bus`` is given and ``settings.deployment`` is empty: the deployments
             could not tell their own messages from the others'.
+        ValueError: (at start-up) a route added after this call has the method and path (parameter
+            names aside) of a route the toolkit mounted; the message names both, and, for the move,
+            ``declined_moves``. Nothing is created before it.
         StoreNotWired: (at start-up) an access record names a store that is not wired.
         InvalidIri: the verifier mints principals by another ``principal_template`` than ``settings``
             say (build it with ``iris=Iris(settings)``).
@@ -217,9 +235,11 @@ def install_service(
         partial(located, kit.view, kit.iris),
         refusal_problems=kit.refusal_problems,
     )
-    app.include_router(build_router(kit), prefix=prefix)
+    first = len(app.router.routes)
+    app.include_router(build_router(kit, frozenset(declined_moves)), prefix=prefix)
+    ours = app.router.routes[first:]
     install_openapi(app, kit)
-    _run_at_startup(app, kit)
+    _run_at_startup(app, kit, ours)
     return kit
 
 
@@ -234,12 +254,41 @@ def _require_same_principals(kit: ServiceKit) -> None:
         )
 
 
-def _run_at_startup(app: FastAPI, kit: ServiceKit) -> None:
-    """Make the app's lifespan create the system database, guard the IRI policy, create the application database, migrate the shared databases, sweep and migrate the tenants (PD-9), then run the app's own."""
+def _route_keys(routes: Sequence[BaseRoute]) -> Iterator[tuple[tuple[str, str], str]]:
+    """``((method, compiled path), full path)`` of each route of ``routes``, mounts and routes with no method left out."""
+    for context in iter_route_contexts(routes):
+        if context.path is None or context.methods is None:
+            continue
+        pattern = _GROUP_NAME.sub("(", compile_path(context.path)[0].pattern)
+        for method in sorted(context.methods):
+            yield (method, pattern), context.path
+
+
+def _refuse_shadowed(routes: Sequence[BaseRoute], ours: Sequence[BaseRoute]) -> None:
+    """Refuse a route after the toolkit's whose method and path repeat one of the toolkit's: it is never reached (DEC-3, DEC-4)."""
+    last = next(i for i, route in enumerate(routes) if route is ours[-1])
+    mine = dict(_route_keys(ours))
+    for key, path in _route_keys(routes[last + 1 :]):
+        if key in mine:
+            method = key[0]
+            hint = (
+                "; decline it with declined_moves"
+                if method == HTTPMethod.POST and mine[key].endswith("/transitions")
+                else ""
+            )
+            raise ValueError(
+                f"{method} {path} repeats {mine[key]}, which the toolkit serves; "
+                f"a route added after install_service is never reached{hint}"
+            )
+
+
+def _run_at_startup(app: FastAPI, kit: ServiceKit, ours: Sequence[BaseRoute]) -> None:
+    """Make the app's lifespan refuse a shadowed route, create the system database, guard the IRI policy, create the application database, migrate the shared databases, sweep and migrate the tenants (PD-9), then run the app's own."""
     inner = app.router.lifespan_context
 
     @asynccontextmanager
     async def lifespan(scope_app: FastAPI) -> AsyncIterator[Any]:
+        _refuse_shadowed(app.router.routes, ours)
         await kit.tenancy.ensure_system_database()
         await guard_iri_policy(kit.store, kit.tenancy, kit.settings)
         await kit.tenancy.ensure_application_database()

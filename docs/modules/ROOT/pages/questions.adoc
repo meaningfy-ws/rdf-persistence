@@ -267,7 +267,9 @@ the target untouched. See xref:howto/discussion.adoc[Comment on a resource witho
 *How do I put a resource through review?*::
 Give its class a workflow, a YAML file of states and transitions, each with the roles that may make
 it; `collab.transition(iri, to, if_version=...)` moves the resource and records the move. See
-xref:howto/workflow.adoc[Put a resource through review].
+xref:howto/workflow.adoc[Put a resource through review]. To check more than the workflow on a
+move, decline the generic move for the class and serve your own route:
+xref:howto/workflow.adoc#own-move[Keep your own move].
 
 *Why does my delete take comments with it, and not the history?*::
 A comment is an aggregate about one aggregate, so every delete through the kit drops the comments
