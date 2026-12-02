@@ -59,6 +59,7 @@ from rdf_persistence.api.entrypoints.negotiation import (
     request_media_type,
 )
 from rdf_persistence.api.entrypoints.openapi import DEEP, AggregateOpenApi, TenantOpenApi
+from rdf_persistence.api.entrypoints.prefix_routes import add_prefix_routes
 from rdf_persistence.api.entrypoints.responses import (
     document_response,
     model_response,
@@ -1077,6 +1078,7 @@ def build_router(kit: ServiceKit) -> APIRouter:
     gate = kit.gate
     add_context_route(router, kit)
     add_tenant_routes(router, kit, gate)
+    add_prefix_routes(router, kit, gate)
     # before the aggregates; ``rp-events`` is under the reserved prefix (D-15)
     add_events_route(router, kit, sse=kit.toolkit.sse)
     stored_file = stored_file_class(kit.view)

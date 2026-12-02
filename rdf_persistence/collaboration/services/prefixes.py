@@ -146,6 +146,18 @@ class PrefixDeclarations:
         """
         await self._session.remove(await self._resolve(object_id), if_version)
 
+    async def version_of(self, object_id: str) -> str:
+        """The current version of a declaration, for an ``If-Match`` that names ``*`` or several tags.
+
+        Raises:
+            NotFound: ``object_id`` names no declaration.
+        """
+        iri = await self._resolve(object_id)
+        heads = await self._session.heads([iri])
+        if not heads:  # removed since the resolve
+            raise NotFound(f"no prefix declaration {object_id!r}")
+        return heads[0].head_version
+
     async def _resolve(self, object_id: str) -> str:
         """The IRI of the declaration whose id in its path is ``object_id``.
 
@@ -219,6 +231,11 @@ class PrefixRegistry:
         """Replace a declaration if it still has ``if_version`` (``PrefixDeclarations.replace``)."""
         self._require(Action.MODIFY)
         return await self._core.replace(object_id, prefix_name, namespace_iri, if_version)
+
+    async def version_of(self, object_id: str) -> str:
+        """The current version of a declaration (``PrefixDeclarations.version_of``)."""
+        self._require(Action.MODIFY)
+        return await self._core.version_of(object_id)
 
     async def remove(self, object_id: str, if_version: str) -> None:
         """Remove a declaration if it still has ``if_version`` (``PrefixDeclarations.remove``)."""

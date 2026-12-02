@@ -153,6 +153,14 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   the full review (L1, L2 and L3 as separate passes, L4 and L5 as one) runs once after stage 2: the
   owner's rule P-0005 and `develop/agents.adoc#challenge`, which override `epic-delivery`'s MEDIUM set
   (L1+L2; L3+L4+L5) in this repository.
+- **DD-11 (2.3).** A body that does not parse, lacks a key or has another answers **422**
+  `invalid-body`, not 400 as the `rp-service-api` delta and E4 said: the toolkit maps `invalid-body`
+  to 422 everywhere (living `rp-service-api`, `problems.py`). The delta's sentence and E4 are
+  corrected; no scenario changed. To be validated by the owner.
+- **DD-12 (2.3).** `PrefixRegistry.version_of(object_id)` (access `modify`) gives `matched_version`
+  its current version for `If-Match: *` and tag lists. `prefix_routes.py` imports `read_model` inside
+  `add_prefix_routes`: `router.py` holds it and imports this module (moving the body readers out of
+  `router.py` is a follow-up for `module-size-and-layers`).
 
 ### Stage 1 review (L2+L3, PR #674): accepted findings
 
@@ -213,7 +221,7 @@ Under the floor (not fixed):
 | E1 | Prefix not `PN_PREFIX` (empty, `1a`, `a.`, `_a`, `a b`) | model pattern | 422, `field` `prefix_name` | T1, F2 |
 | E2 | Namespace relative, or not ending `#`/`/` | model pattern | 422, `namespace_iri` | T1, F2 |
 | E3 | Prefix held by another declaration (create, rename, concurrent) | key guard at commit | 409 `prefix-taken` | T2, T7, F3 |
-| E4 | Media type not JSON / body not parsing, key missing or extra | `read_model` | 415 / 400 `invalid-body` | T5 |
+| E4 | Media type not JSON / body not parsing, key missing or extra | `read_model` | 415 / 422 `invalid-body` (DD-11) | T5 |
 | E5 | No `If-Match` / stale version | `matched_version`, `replace_graph` | 428 / 409 `conflict` | T5, F4 |
 | E6 | Id not mintable, no aggregate, or not a declaration | `iris.aggregate`, `heads` | 404 | T3, T5 |
 | E7 | Caller lacks `modify` (sees tenant) / sees nothing | tenant gate, `rules.require` | 403 / 404 | T4, F5 |

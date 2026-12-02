@@ -11,7 +11,7 @@ every declaration with its id, prefix, namespace and version, sorted by prefix, 
 another version. A rule of form SHALL answer `422 invalid-prefix-declaration` and a held prefix
 `409 prefix-taken`, each a problem whose JSON key `field` names the field, with a detail naming the
 value sent. A body of another media type than JSON SHALL answer 415; a JSON body that does not
-parse, lacks a field or has another SHALL answer `400 invalid-body`; an `id` that
+parse, lacks a field or has another SHALL answer `422 invalid-body`; an `id` that
 is not a declaration of the tenant SHALL answer 404. Each listed entry SHALL carry the `id` its
 `PUT` and `DELETE` paths take. The OpenAPI document and the served TypeScript SHALL carry the body, the entry,
 the list and the problem.

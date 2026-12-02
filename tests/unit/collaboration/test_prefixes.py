@@ -71,6 +71,7 @@ async def test_rename_and_remove_follow_the_versions(registry: PrefixDeclaration
     held = await registry.declare("epo-not", EPO)
     with pytest.raises(PrefixTaken) as taken:
         await registry.replace(held.prefix_id, "epo", EPO, held.version)
+    assert await registry.version_of(held.prefix_id) == held.version, "the current version is read"
     renamed = await registry.replace(held.prefix_id, "epo-con", M8G, held.version)
     with pytest.raises(Conflict):
         await registry.remove(held.prefix_id, held.version)
@@ -138,6 +139,8 @@ async def test_an_id_that_is_no_declaration_is_not_found(
         await registry.replace(object_id, "epo", EPO, "v1")
     with pytest.raises(NotFound):
         await registry.remove(object_id, "v1")
+    with pytest.raises(NotFound):
+        await registry.version_of(object_id)
 
 
 async def test_a_stored_declaration_that_does_not_decode_fails_loud(
