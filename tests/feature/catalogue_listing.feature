@@ -96,7 +96,7 @@ Feature: Listings go through the Catalogue and answer as they always did
 
   # spec scenario: a page of book summaries with two slots (rp-service-api)
   Scenario: A page of summaries with two slots
-    When Ada lists the books with "fields=genre,authors&limit=2"
+    When Ada lists the books with "fields=genre,authors&sort=-label&limit=2"
     Then the page holds 2 items
     And each item holds exactly "iri", "type", "label", "rp_path", "id", "genre" and "authors"
     And the total is 5
