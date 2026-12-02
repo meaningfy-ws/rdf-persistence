@@ -18,6 +18,9 @@ from rdf_persistence_generation.uml.models.modules import module_name
 from tests.generator.uml_library_stage2 import PREFIXES, write_prefixes
 from tests.generator.uml_qea import QeaBuilder
 
+from . import reset_lock_steps
+from .reset_lock_steps import *  # noqa: F403  (the steps and fixtures of the third Rule)
+
 scenarios("generation_across_targets.feature")
 
 ROOT_NAME = "app"
@@ -167,8 +170,11 @@ def _settings_name(world: World, package: str) -> None:
 
 
 @when("the developer generates the project")
-def _generates(world: World) -> None:
-    world.generate()
+def _generates(world: World, library: reset_lock_steps.Library) -> None:
+    if library.active:
+        library.run()
+    else:
+        world.generate()
 
 
 @when("the developer converts the model")
@@ -213,7 +219,10 @@ def _unusable(world: World, package: str) -> None:
 
 
 @then("nothing is written")
-def _nothing_written(world: World) -> None:
+def _nothing_written(world: World, library: reset_lock_steps.Library) -> None:
+    if library.active:
+        reset_lock_steps.nothing_written(library)
+        return
     assert not world.out.exists() or not list(world.out.iterdir()), "no file may be written"
 
 
