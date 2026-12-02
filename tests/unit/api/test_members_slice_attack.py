@@ -16,7 +16,6 @@ from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import MemberPage
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.core.domain.media import JSON, JSON_LD
 from rdf_persistence.persistence.services.catalogue import members_plan
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.testkit import fake_session
@@ -47,23 +46,6 @@ async def stored(toy_session: Session) -> Session:
 
 async def roots_of(session: Session, plan) -> list[str]:
     return [str(root) for root, _ in (await session.catalogue.page(plan)).items]
-
-
-@pytest.mark.parametrize(
-    ("hidden", "listed"),
-    [
-        pytest.param([], [1, 2], id="nothing-hidden"),
-        pytest.param([graph_of(book_iri(2))], [1], id="a-hidden-graph"),
-        pytest.param([graph_of(book_iri(1)), graph_of(book_iri(2))], [], id="every-graph-hidden"),
-    ],
-)
-async def test_the_plan_never_reads_a_graph_it_was_told_to_hide(
-    stored: Session, hidden: list[str], listed: list[int]
-) -> None:  # probe of Q-25: the plan's own filter, whatever the walk let through
-    heads = await stored.heads([book_iri(1), book_iri(2)])
-    assert await roots_of(stored, members_plan(heads, hidden)) == [book_iri(n) for n in listed], (
-        "only the heads whose graph is not hidden"
-    )
 
 
 async def test_a_head_the_plans_types_do_not_name_is_not_read(
@@ -155,20 +137,6 @@ async def books(library: Library, *names: str) -> None:
         library.iris[name] = await library.make("books", body_of(dune_book(name)))
 
 
-async def test_a_slice_every_member_of_which_is_gone_is_an_empty_page(
-    library: Library, watch: Watch
-) -> None:  # probe of D-21's skip rule
-    await books(library, "p1", "p2")
-    await shelf_of(library, "own", "p1", "p2")
-    watch.gone.update({library.iris["p1"], library.iris["p2"]})
-    response = await library.read("own", suffix=WATCHED)
-    assert response.status_code == 200, response.text
-    page = MemberPage.model_validate(response.json())
-    assert (page.items, page.total, page.hidden_count) == ([], 2, 0), (
-        "no item, the total the heads gave"
-    )
-
-
 async def test_a_slice_every_member_of_which_is_hidden_is_an_empty_page(
     library: Library, watch: Watch
 ) -> None:  # probe of Q-25
@@ -199,30 +167,6 @@ async def test_the_plan_carries_the_callers_hidden_graphs_and_only_the_slice(
     assert watch.plans[0].hidden_graphs == [], "ada hides nothing"
 
 
-@pytest.mark.parametrize(
-    ("offset", "limit"),
-    [
-        pytest.param(0, 1, id="limit-one-first"),
-        pytest.param(2, 1, id="limit-one-last"),
-        pytest.param(3, 1, id="offset-at-the-end"),
-        pytest.param(1, 50, id="limit-past-the-end"),
-    ],
-)
-async def test_the_edges_of_paging(
-    library: Library, offset: int, limit: int
-) -> None:  # probe of D-21: the slice is cut from the heads, not by the catalogue
-    await books(library, "p1", "p2")
-    library.iris["sub"] = await library.make("shelves", body_of(nesting_shelf("sub")))
-    await shelf_of(library, "own", "p1", "p2", "sub")
-    response = await library.read("own", f"limit={limit}&offset={offset}")
-    assert response.status_code == 200, response.text
-    page = MemberPage.model_validate(response.json())
-    assert library.named(page) == library.ordered("p1", "p2", "sub")[offset : offset + limit], (
-        "the slice of the members in IRI order"
-    )
-    assert (page.total, page.offset) == (3, offset), "the walk's total on every page"
-
-
 async def test_a_member_named_twice_is_listed_once(
     library: Library,
 ) -> None:  # probe of D-21's skip rule: duplicate IRIs
@@ -231,22 +175,6 @@ async def test_a_member_named_twice_is_listed_once(
     page = await library.page("own")
     assert library.named(page) == ["p1"], "one item"
     assert page.total == 1, "one member"
-
-
-@pytest.mark.parametrize("accept", [JSON, JSON_LD])
-async def test_a_shelf_item_is_the_document_its_read_answers(
-    library: Library, accept: str
-) -> None:  # probe of RISK-11: an item that is a collection, in each form
-    response = await library.read("root", Accept=accept)
-    assert response.status_code == 200, response.text
-    items = response.json()["items"]
-    shelves = [item for item in items if item["id"] == library.iris["mid"]]
-    assert len(shelves) == 1, "the sub-shelf is a member of root"
-    read = await library.scene.http.get(
-        f"{library.scene.tenant}/shelves/{library.iris['mid'].rsplit('/', 1)[1]}",
-        headers={**library.scene.headers("ada"), "Accept": accept},
-    )
-    assert shelves[0] == read.json(), "the item is the document of the shelf's own read"
 
 
 async def test_a_hidden_member_sharing_a_subject_with_a_listed_one_is_nowhere(

@@ -5,10 +5,11 @@ import pytest
 from rdf_persistence import Authorised
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.core.domain.exceptions import BadQuery, NotFound
-from tests.fixtures.library.domain.generated.books import Book
+from tests.fixtures.library.domain.generated.books import Book, Magazine, SpecialIssue
 from tests.scene import Scene, ban_reading
 from tests.toy_service import principal_of
 from tests.unit.api.aggregates_with_scene import author_at, book_at, share_a_chapter
+from tests.unit.api.subclass_issue import store
 
 
 async def checked_for(scene: Scene, who: str = "ada") -> Authorised:
@@ -72,3 +73,15 @@ async def test_a_name_that_is_not_a_listable_slot_is_refused_naming_slot_and_cla
     await library(scene)
     with pytest.raises(BadQuery, match=r"Book.*colour|colour.*Book"):
         await read_books(scene, colour="red")
+
+
+async def test_a_stored_subclass_of_the_family_is_decoded_as_its_own_class(scene) -> None:
+    """D-33 S1-1: a special issue read through its parent keeps the slot only the subclass has."""
+    await store(scene, "SpecialIssue", {"label": "Winter", "theme": "snow"})
+    await store(scene, "Magazine", {"label": "Plain"})
+    checked = await checked_for(scene)
+    found = [m async for m in scene.service.kit.aggregates_with(checked, Magazine)]
+    by_label = {m.label: m for m in found}
+    assert isinstance(by_label["Winter"], SpecialIssue), "the subclass is decoded as itself"
+    assert getattr(by_label["Winter"], "theme", None) == "snow", "its own slot survives"
+    assert type(by_label["Plain"]) is Magazine, "a plain magazine stays a Magazine"

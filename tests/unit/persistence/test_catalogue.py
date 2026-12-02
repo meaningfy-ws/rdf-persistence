@@ -3,16 +3,23 @@
 import pytest
 from rdflib import RDF, URIRef
 
+from rdf_persistence.core.domain.generated.rp_core import RegistryKind
+from rdf_persistence.core.domain.sparql import term
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ListPlan,
     ListProjection,
 )
 from rdf_persistence.persistence.services.listing import PAGE, Listings, list_request
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.testkit import FakeStore, fake_session
+from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.fixtures.library.domain.generated.books import Genre
-from tests.toy import BOOK_CLASS, TOY_SCHEMA, book_iri, dune, graph_of, toy_mapper
+from tests.toy import BOOK_CLASS, TENANT, TOY_SCHEMA, book_iri, dune, graph_of, toy_mapper
 
+EX_SECRET = "https://example.org/ns/library#secret"
 LABELS = {1: "Dune", 2: "Emma", 3: "Ulysses", 4: "Candide", 5: "Beloved"}
 NONFICTION = (2, 4)
 
@@ -133,6 +140,37 @@ async def test_a_graph_walk_holds_each_aggregates_whole_graph(books):
     assert len(pages) == 1, "five aggregates are one page"
     assert [number_of(root) for root, _ in pages[0].items] == [1, 2, 3, 4, 5], "in IRI order"
     assert all(len(graph) > 1 for _, graph in pages[0].items), "each with its whole graph"
+
+
+@pytest.mark.parametrize("reading", ["page", "walk"])
+async def test_a_hidden_graph_of_a_root_with_two_aggregate_graphs_reaches_no_item(reading):
+    """D-33 S1-2: the graph projection's second read leaves out the caller's hidden graphs too."""
+    store = FakeStore()
+    root, hidden = book_iri(1), "https://example.org/hidden-graph"
+    async with fake_session(
+        store, tenant_iri=TENANT, listings=Listings(load_schema(TOY_SCHEMA))
+    ) as session:
+        await session.add_graph(root, [(URIRef(root), RDF.type, BOOK_CLASS)])
+        registry = DEFAULT_IRIS.registry(TENANT)
+        await store.update(
+            FAKE_DATABASE,
+            f"INSERT DATA {{ GRAPH {term(URIRef(hidden))} {{ {term(URIRef(root))} "
+            f'{term(URIRef(EX_SECRET))} "secret" }} '
+            f"GRAPH {term(registry)} {{ {term(URIRef(hidden))} {term(v.REGISTRY_KIND)} "
+            f"{term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE])} ; "
+            f"{term(v.REGISTRY_OWNED_BY)} {term(URIRef(root))} }} }}",
+        )
+        plan = plan_of(projection=ListProjection.GRAPH, hidden_graphs=[hidden])
+        if reading == "page":
+            items = (await session.catalogue.page(plan)).items
+        else:
+            items = [i async for page in session.catalogue.walk(plan) for i in page.items]
+        assert [str(r) for r, _ in items] == [root], (
+            "the root is still listed through its other graph"
+        )
+        assert not list(items[0][1].triples((None, URIRef(EX_SECRET), None))), (
+            "no triple of the hidden graph reaches the item"
+        )
 
 
 @pytest.mark.parametrize(

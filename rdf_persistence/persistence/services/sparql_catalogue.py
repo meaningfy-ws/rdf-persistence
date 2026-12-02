@@ -17,6 +17,7 @@ from rdf_persistence.core.domain.sparql import (
     join,
     order_by,
     term,
+    term_list,
 )
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -53,6 +54,7 @@ SELECT DISTINCT ?root ?s ?p ?o WHERE {
   VALUES ?root { $roots }
   GRAPH $registry { ?g $p_kind $aggregate ; $p_owned_by ?root }
   GRAPH ?g { ?s ?p ?o }
+  FILTER (?g NOT IN ($hidden))
 }
 """
 
@@ -84,7 +86,7 @@ class SparqlCatalogue:
             return await self._counted_roots(plan)
         if projection == ListProjection.GRAPH:
             roots = await self._rows(self._roots_query(plan, plan.limit, plan.offset))
-            return CataloguePage(await self._graphs(_unique(roots)), plan.offset)
+            return CataloguePage(await self._graphs(_unique(roots), plan), plan.offset)
         raise NotImplementedError("ponytail: the summary projection arrives in stage 2")
 
     async def walk(self, plan: ListPlan) -> AsyncIterator[CataloguePage]:
@@ -105,7 +107,7 @@ class SparqlCatalogue:
             more = len(roots) > PAGE
             roots = roots[:PAGE]
             items = (
-                await self._graphs(roots)
+                await self._graphs(roots, plan)
                 if projection == ListProjection.GRAPH
                 else [(root, Graph()) for root in roots]
             )
@@ -156,8 +158,9 @@ class SparqlCatalogue:
         result = await self._store.query(self._database, text)
         return [row for row in result if isinstance(row, ResultRow)]
 
-    async def _graphs(self, roots: list[URIRef]) -> list[tuple[URIRef, Graph]]:
-        """The whole graph of each of ``roots``, in the order of ``roots``; a root with no graph is left out."""
+    async def _graphs(self, roots: list[URIRef], plan: ListPlan) -> list[tuple[URIRef, Graph]]:
+        """The whole graph of each of ``roots``, in the order of ``roots``, without the graphs ``plan`` hides;
+        a root with no graph is left out."""
         if not roots:
             return []
         text = fill(
@@ -167,6 +170,7 @@ class SparqlCatalogue:
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
             p_owned_by=term(v.REGISTRY_OWNED_BY),
             roots=join(term(root) for root in roots),
+            hidden=term_list(URIRef(graph) for graph in plan.hidden_graphs or []),
         )
         graphs: dict[URIRef, Graph] = {}
         for row in await self._rows(text):

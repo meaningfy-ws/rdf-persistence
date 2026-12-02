@@ -11,7 +11,7 @@ from typing import BinaryIO, cast
 
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
-from rdflib import Graph, URIRef
+from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.access.domain.generated import rp_access, rp_tenancy
 from rdf_persistence.access.domain.generated.rp_access import Action
@@ -737,8 +737,8 @@ class ServiceKit:
     async def aggregates_with[M: BaseModel](
         self, checked: Authorised, cls: type[M], **equals: object
     ) -> AsyncIterator[M]:
-        """The aggregates of ``cls`` (its family included) whose slots equal ``equals``, as ``cls``
-        objects, in IRI order, for the caller of ``checked``: the public, stable read by slot value.
+        """The aggregates of ``cls`` (its family included) whose slots equal ``equals``, each as its
+        most specific stored class (a ``cls`` or a subclass), in IRI order, for the caller of ``checked``: the public, stable read by slot value.
 
         ``equals`` takes the forms of ``Session.find``: a value, a list (all its items), a
         ``Contains``, ``None`` for absence, a dotted path through references. Each aggregate is
@@ -760,9 +760,12 @@ class ServiceKit:
         access = checked.caller_access
         self.rules.require(caller, access, access.tenant, Action.READ)
         hidden = self.rules.hidden_graphs(caller, access)
+        asked = self.view.get_class(cls.__name__)
         async with self.session(access.tenant, checked.principal) as session:
             async for root, graph in session.find_graphs(cls, hidden, **equals):
-                yield self.mapper.from_graph(cls, str(root), graph, graph_iri(str(root)))
+                stored = self.documents.stored_class(asked, map(str, graph.objects(root, RDF.type)))
+                found = cast(type[M], self.models.named(stored.name))
+                yield self.mapper.from_graph(found, str(root), graph, graph_iri(str(root)))
 
     @asynccontextmanager
     async def collaboration(self, authorised: Authorised) -> AsyncIterator[Collaboration]:
