@@ -29,7 +29,7 @@ in its report; the lead adds the rows in 1.5.
 
 ## 0. Before the stage
 
-- [ ] 0.1 Lead: branch `feat/write-rule-hidden-matches` from `develop`; re-read the anchors of
+- [x] 0.1 Lead: branch `feat/write-rule-hidden-matches` from `develop`; re-read the anchors of
   [inputs/leak-analysis.md](inputs/leak-analysis.md) §1 on it; `make reindex`; GitNexus impact on
   `_Reader`, `AggregateReader`, `AggregateValidators.reader`, `DeleteValidators.reader`,
   `WriteTransformers.reader`, `FakeAggregateReader`, `Seeded`. A HIGH or CRITICAL goes to the owner
@@ -45,7 +45,7 @@ in its report; the lead adds the rows in 1.5.
 
 Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
 
-- [ ] 1.1 The question in the real reader (services; [D-1](design.md#d-1) to
+- [x] 1.1 The question in the real reader (services; [D-1](design.md#d-1) to
   [D-4](design.md#d-4), DEC-1 to DEC-5). Files: `rdf_persistence/collaboration/services/find_checks.py`
   (new: the helpers D-1 lists, moved unchanged), `rdf_persistence/collaboration/services/hidden_referrers.py`
   (new, imports `find_checks` only from this package), `rdf_persistence/collaboration/services/aggregate_validators.py`
@@ -60,7 +60,7 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   from `aggregate_validators`, which re-exports them as `import name as name`, D-1); `make lint`
   green (no `F401`); `make check-architecture` green (no cycle);
   `hidden_referrers.py` under 60 lines, `find_checks.py` under 100.
-- [ ] 1.2 The fake and the conformance cases (testkit; DEC-8, DEC-9, T5, T6), after 1.1. Files:
+- [x] 1.2 The fake and the conformance cases (testkit; DEC-8, DEC-9, T5, T6), after 1.1. Files:
   `rdf_persistence/testkit/fakes.py` (`root=`, the method, `find` and the method matching `cls`
   and its descendants by `isinstance`, the docstring), `rdf_persistence/testkit/reader_conformance.py`
   (`Seeded`'s optional `referred`, `derived_iri`, `hidden_derived_iri`, `other_slot`,
@@ -72,7 +72,7 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   T6; the derived `find` case is red on today's fake (`fakes.py` l.632 `type(model) is cls`).
   Accept: they pass on the fake and the real reader; `tests/unit/collaboration/test_find_adversarial.py`
   (another `Seeded`, none of the new fields) passes unchanged.
-- [ ] 1.3 The feature (feature; DEC-1, DEC-3, T4), after 1.1. Files:
+- [x] 1.3 The feature (feature; DEC-1, DEC-3, T4), after 1.1. Files:
   `tests/feature/write_rule_hidden_referrers.feature` (copied from
   [features/](features/write_rule_hidden_referrers.feature)),
   `tests/feature/test_write_rule_hidden_referrers.py` (new): a `ToyService` with a write rule and a
@@ -81,7 +81,7 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   `ada`, so the feature's Bob is the scene's `ada`, banned after the books are stored). Test first:
   the scenarios, red before 1.1 (no such method). Accept: every scenario passes; the refusals'
   bodies hold no IRI of `b2`.
-- [ ] 1.4 Docs (docs; D-5, DEC-3, DEC-9, RISK-1, RISK-6, RISK-7). Files:
+- [x] 1.4 Docs (docs; D-5, DEC-3, DEC-9, RISK-1, RISK-6, RISK-7). Files:
   `docs/modules/ROOT/pages/user-manual/access.adoc`: l.428 "A model of a derived class is found by
   its own class only." becomes "A model of a class derived from `cls` is found too." (one line,
   DEC-9); a subsection after [#find], "Refuse while a hidden aggregate refers to the root", with the
@@ -94,14 +94,14 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   and *Fixed* (D-5). Accept: the new row says why this call may narrow by class and slot while the
   `referrers` count may not (l.214): the consumer's code fixes the class and slot, and the writer
   cannot vary them; the checker runs `make check-docs` green; no consumer term.
-- [ ] 1.5 Gate and PR (lead). Scenario-map rows for T1 to T7 and T3b; `make check-all` once, in the
+- [x] 1.5 Gate and PR (lead). Scenario-map rows for T1 to T7 and T3b; `make check-all` once, in the
   background; `make reindex` and GitNexus `detect_changes` before the last commit; PR into
   `develop` naming #652 and `catalogue-port` (DEC-7). Accept: green; the PR body has Why, What,
   how tested, Trace.
 
 ## Open items (R-0012)
 
-- [ ] TODO (1.4): `user-manual/access.adoc` l.428 wrongly says `find` matches a derived class's
+- [x] (1.4): `user-manual/access.adoc` l.428 wrongly says `find` matches a derived class's
   model "by its own class only" (the real `find` matches the family, `listing.py` l.536); fixed in
   1.4 as one line (DEC-9).
 - [x] (owner): DEC-1 to DEC-9 and the scenarios decided by the owner on 2026-12-01, as
@@ -110,10 +110,13 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   consumer can revisit its `v2-06-coverage-and-checks` OQ-1 (leak-analysis §4).
 - [ ] TODO (lead): tell `catalogue-port`'s session that its access-control.adoc row rebases on
   this one and that T4 guards `Session.find`'s port parity (RISK-2).
+- [ ] TODO (owner): the review findings under the floor (design.md D-11: W1 to W4, S6 to S9, S11)
+  are test and doc tightenings, none a defect; W1 matters most (it guards RISK-2). Open one
+  follow-up issue for them, or drop them.
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5
+- [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5
 
 ## Verification
 

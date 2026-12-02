@@ -141,3 +141,12 @@ None.
 `api/services/aggregates.py` (one argument), `testkit/fakes.py`, `testkit/reader_conformance.py`;
 tests in `tests/unit/collaboration/`, `tests/unit/testkit/`, `tests/feature/`; the three docs pages;
 `CHANGELOG.md`; `tests/audit/scenario-map.csv`.
+
+**As delivered** (PR #679, P-0004): everything above, as planned. The delivery added the following:
+- `tests/unit/layout_table.py` (rows for the two new modules);
+- `tests/unit/collaboration/reading_helpers.py` (helpers moved out of a test module, which tests
+  may not import);
+- `tests/unit/collaboration/test_hidden_referrers_adversarial.py` (two tester probes, D-9).
+
+`aggregate_validators` re-exports three helpers rather than four (D-10). Nothing the shape promised
+was left out. The review findings under the floor are listed in design.md D-11.

@@ -24,7 +24,7 @@ xref:user-manual/generated-classes.adoc#guard[Guard the model in your tests].
 |`fake_session(store, *, tenant_iri, principal, clock, iris, listings)` |a real `Session` over a `FakeStore`,
 for a domain service's unit test; pass `iris` to test under your own IRI policy, and
 `listings=Listings(view)` (both from `rdf_persistence`) to use `find`
-|`FakeAggregateReader(aggregates, *, roots, unreadable=())` |the `AggregateReader` a write rule receives: see <<reader-fake>>
+|`FakeAggregateReader(aggregates, *, roots, unreadable=(), root=None)` |the `AggregateReader` a write rule receives: see <<reader-fake>>
 |===
 
 `file_key(path, algorithm="RS256")` answers the private key kept in the PEM file at `path`, and
@@ -56,6 +56,12 @@ the rule over `FakeAggregateReader`, seeded with generated models (keyed by thei
 * `roots` names the classes `find` accepts, as the real reader accepts only aggregate roots with a
 path;
 * `unreadable` lists IRIs the writer may not read: they answer as absent;
+* `root` is the IRI of the aggregate the rule guards, as the real reader is bound to it: with it,
+`any_hidden_referrer(cls, slot)` answers `True` when a seeded unreadable model of `cls` or of a class
+derived from it holds `root` in `slot`. Without it the call raises `RuntimeError`, as a real reader
+built with no root does;
+* `find` and `any_hidden_referrer` match `cls` and the classes derived from it, as the real reader
+does;
 * `calls` lists `(method, args, kwargs)` for each call, in order, refused calls included.
 
 It refuses what the real reader refuses, in the same order: `find` with no slot (`ValueError`), a

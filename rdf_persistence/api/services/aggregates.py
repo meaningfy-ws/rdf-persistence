@@ -146,7 +146,7 @@ class Aggregates:
                 old,
                 body,
                 principal,
-                transformers.reader(session),
+                transformers.reader(session, iri),
                 fields=self._documents.field_names(named) - {"id", "type"},
             )
         return json.dumps(body).encode(), JSON

@@ -63,6 +63,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `rp_derived` is checked under `annotation`. A consumer class named `<X>Write` (or
   `<Root>WriteFamily`) for a class that has a write form now fails generation, as does one named
   like a type the service serves; rename it.
+- **A write rule can refuse while a hidden aggregate refers to its root** (`write-rule-hidden-matches`,
+  #652, DEC-1 to DEC-9). `await reader.any_hidden_referrer(cls, slot)` answers `True` when an
+  aggregate of `cls` (or a class derived from it) that the writer may not read holds the root the rule
+  guards in `slot`; never which one, never a count. The rule asks `find(cls, **{slot: new.id})` for
+  the readable referrers, then this call for the hidden ones. The reader of an aggregate validator,
+  a delete validator and a write transformer is bound to its root: `reader(..., root=)` on the three
+  registries, and `root=` on `FakeAggregateReader`. `Seeded` of `rdf_persistence.testkit.reader_conformance`
+  gains the optional fields `referred`, `derived_iri`, `hidden_derived_iri`, `other_slot`,
+  `other_value` and `other_ref_slot`, and the module gains `ROOT_CASES`. A class of a consumer that
+  implements `AggregateReader` itself must add the method.
 
 ### Changed
 - **The cascade, move and batch how-tos completed** (`review-floor-sweep`, #608, #607, #516). The
@@ -73,6 +83,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the router plans a batch without reaching into another route's handler, and `Aggregates` shares
   `create`'s and `replace`'s rules with `write_all`. `DocumentApi.transitions` no longer takes the
   unused `caller` (not public API).
+
+### Fixed
+- **The fake reader's `find` matches derived classes** (`write-rule-hidden-matches`, DEC-9).
+  `FakeAggregateReader.find` matched the exact class only, while the real reader matches the class and
+  its descendants; a consumer test that relied on the exact match now sees the derived models too.
+  The user manual no longer says that a derived class is found by its own class only.
 
 ## [0.24.0] - 2026-12-01
 

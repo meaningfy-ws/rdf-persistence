@@ -146,6 +146,8 @@ LAYOUT: tuple[Move, ...] = (
         "write_guards",
         "aggregate_validators",
         "prefixes",
+        "find_checks",
+        "hidden_referrers",
         "collaboration",
     ),
     *_rows("messaging", "services", "messagebus"),

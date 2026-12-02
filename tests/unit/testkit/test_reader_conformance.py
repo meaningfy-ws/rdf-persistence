@@ -1,7 +1,7 @@
 """The reader conformance kit: one set of cases, run against the fake and against the real reader (consumer-write-rules PD-14, TC-13)."""
 
-from collections.abc import AsyncIterator, Callable
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
 from uuid import UUID
@@ -18,17 +18,27 @@ from rdf_persistence.persistence.services.session import GuardContext, open_sess
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeAggregateReader, FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
-from rdf_persistence.testkit.reader_conformance import CASES, Case, Seeded
+from rdf_persistence.testkit.reader_conformance import (
+    CASES,
+    ROOT_CASES,
+    Bind,
+    Case,
+    RootCase,
+    Seeded,
+)
 from tests.fixtures.library.domain.generated.books import (
     Book,
     Chapter,
     LendingItem,
     Magazine,
+    SpecialIssue,
 )
 from tests.toy import ADA, MODULES, TENANT, TOY_SCHEMA, book_iri, dune, shelf_iri, toy_mapper
 
 UNREADABLE = book_iri(2)
 MAGAZINE = f"{TENANT}/magazines/{UUID(int=1)}"
+SPECIAL = f"{TENANT}/magazines/{UUID(int=2)}"
+HIDDEN_SPECIAL = f"{TENANT}/magazines/{UUID(int=3)}"
 PUBLISHED = date(2020, 1, 1)
 AUTHORS = ("Herbert", "Asimov")
 
@@ -52,26 +62,41 @@ SEEDED = Seeded(
     iri_value=shelf_iri(1),
     multi_slot="authors",
     multi_values=AUTHORS,
+    referred=shelf_iri(2),
+    derived_iri=SPECIAL,
+    hidden_derived_iri=HIDDEN_SPECIAL,
+    other_slot="label",
+    other_value="Wired",
+    other_ref_slot="description",
 )
+UNREADABLE_ALL = [UNREADABLE, HIDDEN_SPECIAL]
 
 
-def models() -> list[Book | Magazine]:
+def models() -> list[Book | Magazine | SpecialIssue]:
     readable = dune(book_iri(1), chapters=0).model_copy(
         update={"published": PUBLISHED, "shelf": shelf_iri(1), "authors": list(AUTHORS)}
     )
     unreadable = dune(UNREADABLE, chapters=0).model_copy(
-        update={"published": PUBLISHED, "authors": ["Herbert"]}
+        update={"published": PUBLISHED, "authors": ["Herbert"], "shelf": shelf_iri(2)}
     )
-    return [readable, unreadable, Magazine(id=MAGAZINE, label="Wired")]
+    return [
+        readable,
+        unreadable,
+        Magazine(id=MAGAZINE, label="Wired"),
+        SpecialIssue(id=SPECIAL, label="Wired"),
+        SpecialIssue(id=HIDDEN_SPECIAL, label="Other", description=shelf_iri(2)),
+    ]
 
 
 @asynccontextmanager
-async def fake_reader() -> AsyncIterator[AggregateReader]:
-    yield FakeAggregateReader(models(), roots=[Book, Magazine], unreadable=[UNREADABLE])
+async def fake_reader(root: str) -> AsyncIterator[AggregateReader]:
+    yield FakeAggregateReader(
+        models(), roots=[Book, Magazine], unreadable=UNREADABLE_ALL, root=root
+    )
 
 
 @asynccontextmanager
-async def real_reader() -> AsyncIterator[AggregateReader]:
+async def real_reader(root: str) -> AsyncIterator[AggregateReader]:
     """The real reader over a ``FakeStore`` session with listings, whose ``may_read`` refuses ``unreadable``."""
     store = FakeStore()
     await store.create_dataset(FAKE_DATABASE)
@@ -82,7 +107,7 @@ async def real_reader() -> AsyncIterator[AggregateReader]:
         tenant_iri=TENANT,
         principal=Principal(id=ADA),
         listings=Listings(view),
-        may_read=lambda iri: iri != UNREADABLE,
+        may_read=lambda iri: iri not in UNREADABLE_ALL,
     ) as session:
         for model in models():
             await session.add_graph(model.id, toy_mapper().to_triples(model))
@@ -93,10 +118,11 @@ async def real_reader() -> AsyncIterator[AggregateReader]:
             lambda name, iri, graph, tracked: toy_mapper().from_graph(
                 loaded.named(name), iri, graph, tracked
             ),
+            root=root,
         )
 
 
-READERS: dict[str, Callable[[], AbstractAsyncContextManager[AggregateReader]]] = {
+READERS: dict[str, Bind] = {
     "fake": fake_reader,
     "real": real_reader,
 }
@@ -105,8 +131,15 @@ READERS: dict[str, Callable[[], AbstractAsyncContextManager[AggregateReader]]] =
 @pytest.mark.parametrize("kind", READERS)
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_the_reader_keeps_the_contract(case: Case, kind: str):  # TC-13
-    async with READERS[kind]() as reader:
+    assert SEEDED.referred is not None
+    async with READERS[kind](SEEDED.referred) as reader:
         await case(reader, SEEDED)
+
+
+@pytest.mark.parametrize("kind", READERS)
+@pytest.mark.parametrize("case", ROOT_CASES, ids=lambda case: case.__name__)
+async def test_the_reader_bound_to_a_root_keeps_the_contract(case: RootCase, kind: str):  # T6
+    await case(READERS[kind], SEEDED)
 
 
 def test_the_kit_lists_each_case_of_the_contract():

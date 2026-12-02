@@ -4,7 +4,7 @@ import asyncio
 import contextvars
 import re
 from collections import defaultdict
-from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Iterator, Sequence
 from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import ClassVar, cast
@@ -17,7 +17,7 @@ from rdflib.query import Result
 from rdflib.term import Node
 
 from rdf_persistence.access.services.generated.rp_access_services import AccountSummary
-from rdf_persistence.collaboration.services.aggregate_validators import (
+from rdf_persistence.collaboration.services.find_checks import (
     find_items,
     refuse_values_not_of_the_slot,
 )
@@ -586,8 +586,12 @@ class FakeAggregateReader:
     a path; ``unreadable`` are seeded ids the writer may not read, which no method then shows.
     ``calls`` records ``(method, args, kwargs)`` of every call in order, refused calls included.
 
-    ``find`` answers the sorted ids of the readable models of exactly ``cls`` whose slots equal the
-    values: on a multivalued slot a single value means "one of the values is it", a list "all its
+    ``root`` is the IRI of the aggregate a write rule guards: ``any_hidden_referrer(cls, slot)`` answers
+    whether a seeded unreadable model of ``cls`` or a derived class holds it in ``slot``; without
+    ``root`` it raises ``RuntimeError("this reader guards no root")``, as the real reader does.
+
+    ``find`` answers the sorted ids of the readable models of ``cls`` or a class derived from it
+    (as the real reader does) whose slots equal the values: on a multivalued slot a single value means "one of the values is it", a list "all its
     items are among them". It refuses what the real reader refuses, in its order: no keyword,
     a dotted keyword, a ``None`` or an empty list, a value not of its slot's type, a class that is no
     root, an unknown slot (``ValueError``, ``TypeError``, ``BadQuery``). A ``Contains`` is the fake's
@@ -601,9 +605,11 @@ class FakeAggregateReader:
         *,
         roots: Iterable[type[BaseModel]],
         unreadable: Iterable[str] = (),
+        root: str | None = None,
     ) -> None:
         # a root has an ``id``; ``BaseModel`` does not say so
         self._models = {str(getattr(model, "id")): model for model in aggregates}  # noqa: B009
+        self._root = root
         self._roots = tuple(roots)
         self._unreadable = frozenset(unreadable)
         self.calls: list[tuple[str, tuple[object, ...], dict[str, object]]] = []
@@ -623,14 +629,28 @@ class FakeAggregateReader:
 
     async def find(self, cls: type[BaseModel], **equals: object) -> list[str]:
         self.calls.append(("find", (cls,), dict(equals)))
+        return sorted(self._matching(cls, equals, readable=True))
+
+    async def any_hidden_referrer(self, cls: type[BaseModel], slot: str) -> bool:
+        """Whether a seeded unreadable model of ``cls`` or a class derived from it holds the bound root
+        in ``slot``; refuses what ``find`` refuses, and ``RuntimeError`` when no root is bound."""
+        self.calls.append(("any_hidden_referrer", (cls, slot), {}))
+        if self._root is None:
+            raise RuntimeError("this reader guards no root")
+        return any(True for _ in self._matching(cls, {slot: self._root}, readable=False))
+
+    def _matching(
+        self, cls: type[BaseModel], equals: dict[str, object], *, readable: bool
+    ) -> Iterator[str]:
+        """The ids of the readable (or the unreadable) models of ``cls`` or a derived class holding ``equals``."""
         wanted = find_items(cls, equals)  # the real reader's order: items, values, root, slots
         refuse_values_not_of_the_slot(cls, wanted)
         self._refuse_after_the_values(cls, wanted)
-        return sorted(
+        return (
             iri
             for iri, model in self._models.items()
-            if type(model) is cls
-            and iri not in self._unreadable
+            if isinstance(model, cls)
+            and (iri not in self._unreadable) is readable
             and all(self._holds(model, slot, wants) for slot, wants in wanted.items())
         )
 
