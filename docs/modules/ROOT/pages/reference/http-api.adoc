@@ -59,6 +59,10 @@ an `rp_path` has these routes.
 | |`GET` |one page of its recorded moves, oldest first (xref:howto/workflow.adoc#read-the-history[Read the history]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection` (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/rp-transactions` |`POST` |write several aggregates (creates, replaces, deletes) in one transaction, all or nothing; answers the `WriteBatchResult` (xref:user-manual/serve.adoc#transactions[Write several aggregates at once]) |`read` on the tenant, and each operation's own permission
+|`{prefix}/{tenant_segment}/{t}/rp-prefixes` |`GET` |the tenant's prefix declarations, ordered by prefix, when the schema imports `rp_prefixes` (xref:howto/prefix-registry.adoc#routes[Keep a tenant's prefixes]) |`read` on the tenant
+| |`POST` |declare a prefix; 201 with the entry; 422 `invalid-prefix-declaration` or 409 `prefix-taken`, each with the `field` at fault |`modify` on the tenant
+|`{prefix}/{tenant_segment}/{t}/rp-prefixes/{prefix_id}` |`PUT` |replace a declaration, with `If-Match` |`modify` on the tenant
+| |`DELETE` |remove it, with `If-Match`; 204 |`modify` on the tenant
 |`{prefix}/{tenant_segment}/{t}/rp-events` |`GET` |the tenant's changes as server-sent events (<<events>>) |`read` on the tenant
 |`{prefix}/context.jsonld` |`GET` |the generated JSON-LD context |nothing
 |`/openapi.json` |`GET` |the OpenAPI document, completed from the schema (FastAPI's path, not under `{prefix}`) |nothing

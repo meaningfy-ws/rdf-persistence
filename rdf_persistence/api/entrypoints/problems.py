@@ -20,6 +20,7 @@ from starlette.exceptions import HTTPException
 from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     InUseProblem,
+    PrefixProblem,
     Problem,
     ProblemKind,
     ProblemSlug,
@@ -61,6 +62,11 @@ _ROWS = {
     ProblemSlug.PAYLOAD_TOO_LARGE: ("Payload too large", HTTPStatus.REQUEST_ENTITY_TOO_LARGE),
     ProblemSlug.METHOD_NOT_ALLOWED: ("Method not allowed", HTTPStatus.METHOD_NOT_ALLOWED),
     ProblemSlug.INTERNAL_ERROR: ("Internal error", HTTPStatus.INTERNAL_SERVER_ERROR),
+    ProblemSlug.INVALID_PREFIX_DECLARATION: (
+        "Invalid prefix declaration",
+        HTTPStatus.UNPROCESSABLE_ENTITY,
+    ),
+    ProblemSlug.PREFIX_TAKEN: ("Prefix taken", HTTPStatus.CONFLICT),
 }
 
 
@@ -86,6 +92,8 @@ TENANT_BEHIND = _kind(ProblemSlug.TENANT_BEHIND)
 PAYLOAD_TOO_LARGE = _kind(ProblemSlug.PAYLOAD_TOO_LARGE)
 METHOD_NOT_ALLOWED = _kind(ProblemSlug.METHOD_NOT_ALLOWED)
 INTERNAL_ERROR = _kind(ProblemSlug.INTERNAL_ERROR)
+INVALID_PREFIX_DECLARATION = _kind(ProblemSlug.INVALID_PREFIX_DECLARATION)
+PREFIX_TAKEN = _kind(ProblemSlug.PREFIX_TAKEN)
 
 KINDS = tuple(_kind(slug) for slug in ProblemSlug)
 # The error matrix: each error class of the toolkit and the problem it becomes. The base class has
@@ -98,9 +106,11 @@ ERROR_KINDS: tuple[tuple[type[PersistenceError], ProblemKind], ...] = (
     (errors.TenantGone, NOT_FOUND),
     (errors.Refused, REFUSED),  # found through the class first, so it wins over its base
     (errors.Conflict, CONFLICT),
+    (errors.PrefixTaken, PREFIX_TAKEN),  # above its base, KeyConflict
     (errors.KeyConflict, KEY_CONFLICT),  # found through the class first, so it wins over its base
     (errors.InUse, IN_USE),  # likewise
     (errors.PreconditionRequired, PRECONDITION_REQUIRED),
+    (errors.InvalidPrefixDeclaration, INVALID_PREFIX_DECLARATION),  # above its base, InvalidBody
     (errors.InvalidBody, INVALID_BODY),
     (errors.InvalidGraph, INVALID_BODY),
     (errors.InvalidGrant, INVALID_BODY),
@@ -210,6 +220,32 @@ def in_use_problem(
         more_count=error.more_count,
         hidden_count=error.hidden_count,
     )
+
+
+def prefix_problem(
+    base: str, error: errors.InvalidPrefixDeclaration | errors.PrefixTaken
+) -> PrefixProblem:
+    """The problem of a refused prefix declaration (D-4): it names the ``field`` and keeps the detail.
+
+    The detail, the 409's too, names only what the caller sent, so it is not hidden as a refusal's is.
+    """
+    kind = kind_of(error)
+    assert kind is not None, "both prefix errors are mapped"
+    plain = problem_for(base, kind)
+    return PrefixProblem(**{**plain.model_dump(), "detail": str(error)}, field=error.field)
+
+
+def structured_problem(
+    base: str,
+    error: Exception,
+    locate: Callable[[str, str], tuple[str, str] | None] | None = None,
+) -> Problem | None:
+    """The problem of an error that carries members of its own (in use, a prefix declaration); None for any other."""
+    if isinstance(error, errors.InUse):
+        return in_use_problem(base, error, locate)
+    if isinstance(error, errors.InvalidPrefixDeclaration | errors.PrefixTaken):
+        return prefix_problem(base, error)
+    return None
 
 
 def problem_response(problem: Problem, headers: Mapping[str, str] | None = None) -> Response:
@@ -325,9 +361,8 @@ def install_problem_handlers(
                 exc_info=error if refusal is None else None,
                 extra=log_extra(context),
             )
-        if isinstance(error, errors.InUse):
-            return problem_response(in_use_problem(base, error, locate))
-        return problem_response(problem_for(base, kind, str(error)))
+        structured = structured_problem(base, error, locate)
+        return problem_response(structured or problem_for(base, kind, str(error)))
 
     async def invalid_body(request: Request, error: Exception) -> Response:
         assert isinstance(error, ValidationError)

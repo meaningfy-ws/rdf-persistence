@@ -145,3 +145,25 @@ Every consumer, importer or not: the four served names `PrefixDeclarationBody`, 
 `PrefixEntry`, `PrefixList` become names its schemas may not declare (`typescript.py:250-264`; the
 first consumer declares none), and its toolkit TypeScript gains `rp_prefixes.ts`, because served
 schemas import the module (`typescript.py:337`). Owner questions Q-15, Q-16.
+
+## As delivered
+
+Reconciled with what was built (P-0004); decisions in `design.md` § Delivery decisions.
+
+| Part | Delivered | PR |
+|---|---|---|
+| `rp_prefixes` module, `PrefixEntry`/`PrefixList`, exports | as planned; the three models exported with the module (DD-2) | #674 |
+| Errors `InvalidPrefixDeclaration`, `PrefixTaken` | as planned | #674 |
+| `PrefixDeclarations`, `PrefixRegistry`, `Collaboration.prefixes` | as planned; `entries()` reads IRIs, heads, then content, since `Session.find` refuses toolkit-written roots (DD-5); the registry is built per access (DD-7); ids resolved from the schema's annotations (F-6) | #674, #680 |
+| `declare_prefixes` | as planned | #674 |
+| Served models and kinds | as planned | #680 |
+| Problems with `field` | as planned; the 422 detail names the value sent (F-4) | #680 |
+| Four routes | as planned; `version_of` gives `If-Match` its current version (DD-12) | #680 |
+| OpenAPI | as planned; shared 422 and 409 documented as `Problem` or `PrefixProblem` (DD-13) | #680 |
+| Docs | the how-to (cold-read and revised), its question, four HTTP API rows, the `CHANGELOG.md` entry | #680 |
+
+Differs from the shape: a body that does not parse answers **422** `invalid-body`, not 400, as
+everywhere in the toolkit (DD-11; the `rp-service-api` delta corrected; for the owner to validate).
+Nothing the shape promised is missing. Follow-up, not in scope: the structure debt the full review
+left under the floor in `router.py` and `openapi.py` (the local `read_model` import, private helpers,
+the module-imported test in three places), for `module-size-and-layers`.

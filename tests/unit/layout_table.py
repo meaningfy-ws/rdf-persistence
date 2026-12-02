@@ -158,6 +158,7 @@ LAYOUT: tuple[Move, ...] = (
         "kit",
         "negotiation",
         "openapi",
+        "prefix_routes",
         "problems",
         "responses",
         "router",

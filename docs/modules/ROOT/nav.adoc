@@ -32,6 +32,7 @@
 *** xref:howto/discussion.adoc[Comment on a resource]
 *** xref:howto/workflow.adoc[Put a resource through review]
 *** xref:howto/event-driven.adoc[React to changes]
+*** xref:howto/prefix-registry.adoc[Keep a tenant's prefixes]
 ** Operations
 *** xref:howto/settings.adoc[Configure the deployment values]
 *** xref:howto/dump-restore.adoc[Back up or copy a tenant]

@@ -40,7 +40,6 @@ Feature: A tenant's prefix declarations
     Then the declaration is refused as taken, naming the field "prefix_name"
 
   # F4: rp-service-api "replace and delete need the current version" (E5)
-  @stage2
   Scenario Outline: A change needs the declaration's current version
     Given "t1" declares "ex" for "http://example.org/" and it was replaced once since
     When "mia" removes "ex" giving <version>
@@ -53,7 +52,6 @@ Feature: A tenant's prefix declarations
       | the current version  | done                          |
 
   # F5: "a reader without modify" (E7)
-  @stage2
   Scenario: A reader reads and cannot write
     Given "t1" declares "dct" for "http://purl.org/dc/terms/"
     When "rob" lists the declarations of "t1"
@@ -74,7 +72,6 @@ Feature: A tenant's prefix declarations
     Then the prefix mapping of that tenant holds "epo" and "dct"
 
   # F8: "the module is not imported"; "no module, no route" (E8)
-  @stage2
   Scenario: Without the registry in the schema there is nothing to reach
     Given a tenant whose schema leaves out the prefix registry
     When a reader lists its prefix declarations

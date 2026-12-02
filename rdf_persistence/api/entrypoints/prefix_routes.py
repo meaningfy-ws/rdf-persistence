@@ -1,0 +1,200 @@
+"""The routes of a tenant's prefix registry: ``…/{t}/rp-prefixes`` (tenant-prefix-registry D-5).
+
+Each route is a thin closure on a tenant gate: it builds the caller's ``Authorised``, opens the
+collaboration and calls ``Collaboration.prefixes``, which checks access again (the gate answers 403
+or 404 before the body is read). Only a schema that imports ``rp_prefixes`` gets the routes.
+"""
+
+from http import HTTPMethod, HTTPStatus
+from typing import Any
+
+from fastapi import APIRouter, Depends, Request, Response
+from fastapi.openapi.models import Response as ResponseDocs
+from fastapi.openapi.models import Schema
+
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.services.generated.rp_access_services import (
+    CallerAccess,
+    VerifiedCaller,
+)
+from rdf_persistence.api.entrypoints import problems
+from rdf_persistence.api.entrypoints.auth import Gate
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
+    PrefixDeclarationBody,
+    PrefixProblem,
+    Problem,
+    ProblemKind,
+)
+from rdf_persistence.api.entrypoints.kit import ServiceKit
+from rdf_persistence.api.entrypoints.negotiation import IF_MATCH, matched_version
+from rdf_persistence.api.entrypoints.openapi import (
+    _AUTHENTICATED,
+    _BODY,
+    _IN_A_TENANT,
+    _WRITES,
+    EXPECTED_VERSION,
+    RouteDocs,
+    TenantOpenApi,
+    _body,
+    _media,
+    _problem,
+    _ref,
+    _success,
+    route_options,
+)
+from rdf_persistence.api.entrypoints.responses import model_response
+from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
+    PrefixEntry,
+    PrefixList,
+)
+from rdf_persistence.collaboration.services.prefixes import DECLARATION
+from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence.core.domain.media import JSON, PROBLEM_JSON
+from rdf_persistence.schema.services.schema_structure import annotation_text
+
+
+class PrefixOpenApi:
+    """What the document says about each prefix route (D-5), over the tenant routes' pieces."""
+
+    TAG = TenantOpenApi.TAG
+    _PREFIX_KINDS = (problems.INVALID_PREFIX_DECLARATION, problems.PREFIX_TAKEN)
+
+    def _operation(
+        self,
+        summary: str,
+        success: tuple[HTTPStatus, ResponseDocs],
+        kinds: tuple[ProblemKind, ...],
+        **options: Any,
+    ) -> RouteDocs:
+        """The operation, its answers of the prefix kinds' statuses a ``Problem`` or a ``PrefixProblem``.
+
+        The status is shared with ``invalid-body`` and ``conflict``, which carry no ``field`` (DD-13).
+        """
+        docs = route_options(summary, self.TAG, success, kinds, **options)
+        responses = docs.responses or {}
+        either = Schema(anyOf=[_ref(Problem.__name__), _ref(PrefixProblem.__name__)])
+        for kind in (k for k in self._PREFIX_KINDS if k in kinds):
+            title = responses[str(kind.status)].description
+            answer = _problem(kind, title)
+            answer.content = _media(either, PROBLEM_JSON)
+            responses[str(kind.status)] = answer
+        docs.responses = responses
+        return docs
+
+    def listing(self) -> RouteDocs:
+        listed = _success(_media(_ref(PrefixList.__name__), JSON))
+        return self._operation(
+            "List the prefixes a tenant declares",
+            (HTTPStatus.OK, listed),
+            (*_AUTHENTICATED, *_IN_A_TENANT),
+        )
+
+    def declare(self) -> RouteDocs:
+        created = _success(_media(_ref(PrefixEntry.__name__), JSON), versioned=True, located=True)
+        return self._operation(
+            "Declare a prefix of a tenant",
+            (HTTPStatus.CREATED, created),
+            (*_WRITES, *_BODY, *self._PREFIX_KINDS),
+            request=_body(_ref(PrefixDeclarationBody.__name__)),
+        )
+
+    def replace(self) -> RouteDocs:
+        replaced = _success(_media(_ref(PrefixEntry.__name__), JSON), versioned=True)
+        return self._operation(
+            "Replace a prefix declaration of a tenant",
+            (HTTPStatus.OK, replaced),
+            (*_WRITES, *_BODY, problems.PRECONDITION_REQUIRED, *self._PREFIX_KINDS),
+            parameters=[EXPECTED_VERSION],
+            request=_body(_ref(PrefixDeclarationBody.__name__)),
+        )
+
+    def remove(self) -> RouteDocs:
+        removed = _success(description="Removed")
+        return self._operation(
+            "Remove a prefix declaration of a tenant",
+            (HTTPStatus.NO_CONTENT, removed),
+            (*_WRITES, problems.PRECONDITION_REQUIRED),
+            parameters=[EXPECTED_VERSION],
+        )
+
+
+def add_prefix_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> None:
+    """``GET`` and ``POST …/{t}/rp-prefixes``, ``PUT`` and ``DELETE …/{t}/rp-prefixes/{prefix_id}``.
+
+    No route when the schema has no ``PrefixDeclaration``: the module is not imported (E8).
+    """
+    declaration = kit.view.get_class(DECLARATION)
+    if declaration is None:
+        return
+    # the path is the class's ``rp_path``, as the service mints and resolves it
+    rp_path = annotation_text(declaration, RpAnnotation.RP_PATH)
+    # router.py imports this module to mount it, and holds ``read_model``: import it once mounted
+    from rdf_persistence.api.entrypoints.router import read_model
+
+    as_caller = Depends(gate.caller)
+    may_read = Depends(gate.tenant(Action.READ))
+    may_modify = Depends(gate.tenant(Action.MODIFY))
+    collection = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}"
+    member = f"{collection}/{{prefix_id}}"
+
+    async def listing(
+        caller: VerifiedCaller = as_caller, access: CallerAccess = may_read
+    ) -> Response:
+        async with kit.collaboration(Gate.authorised(caller, access, access.tenant)) as opened:
+            return model_response(await opened.prefixes.entries())
+
+    async def declare(
+        request: Request, caller: VerifiedCaller = as_caller, access: CallerAccess = may_modify
+    ) -> Response:
+        body = await read_model(request, PrefixDeclarationBody, kit.max_body_bytes)
+        async with kit.collaboration(Gate.authorised(caller, access, access.tenant)) as opened:
+            entry = await opened.prefixes.declare(body.prefix_name, body.namespace_iri)
+        location = f"{request.url.path.rstrip('/')}/{entry.prefix_id}"
+        return model_response(
+            entry, status=HTTPStatus.CREATED, version=entry.version, location=location
+        )
+
+    async def replace(
+        request: Request,
+        prefix_id: str,
+        caller: VerifiedCaller = as_caller,
+        access: CallerAccess = may_modify,
+    ) -> Response:
+        async with kit.collaboration(Gate.authorised(caller, access, access.tenant)) as opened:
+            registry = opened.prefixes
+
+            async def current() -> str:
+                return await registry.version_of(prefix_id)
+
+            expected = await matched_version(request.headers.get(IF_MATCH), current)
+            body = await read_model(request, PrefixDeclarationBody, kit.max_body_bytes)
+            entry = await registry.replace(
+                prefix_id, body.prefix_name, body.namespace_iri, expected
+            )
+        return model_response(entry, version=entry.version)
+
+    async def remove(
+        request: Request,
+        prefix_id: str,
+        caller: VerifiedCaller = as_caller,
+        access: CallerAccess = may_modify,
+    ) -> Response:
+        async with kit.collaboration(Gate.authorised(caller, access, access.tenant)) as opened:
+            registry = opened.prefixes
+
+            async def current() -> str:
+                return await registry.version_of(prefix_id)
+
+            expected = await matched_version(request.headers.get(IF_MATCH), current)
+            await registry.remove(prefix_id, expected)
+        return Response(status_code=HTTPStatus.NO_CONTENT)
+
+    docs = PrefixOpenApi()
+    routes = (
+        (collection, HTTPMethod.GET, listing, docs.listing()),
+        (collection, HTTPMethod.POST, declare, docs.declare()),
+        (member, HTTPMethod.PUT, replace, docs.replace()),
+        (member, HTTPMethod.DELETE, remove, docs.remove()),
+    )
+    for path, method, endpoint, doc in routes:
+        doc.add_to(router, path, method, endpoint)

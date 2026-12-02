@@ -141,6 +141,10 @@ class ProblemSlug(str, _Enum):
     "The write lost a race, or the thing to create already exists."
     KEY_CONFLICT = "key_conflict"
     "The write would give an aggregate a key value that another aggregate of its class holds."
+    PREFIX_TAKEN = "prefix_taken"
+    "The tenant already declares the prefix the declaration sends; the answer names the field."
+    INVALID_PREFIX_DECLARATION = "invalid_prefix_declaration"
+    "The prefix or the namespace of a declaration breaks its rule of form; the answer names the field."
     REFUSED = "refused"
     "A delete rule of the application refuses the removal; the answer carries the rule\u0027s message."
     IN_USE = "in_use"
@@ -227,6 +231,22 @@ class InUseProblem(Problem):
     referrers: _Optional[list[Referrer]] = _Field(default=None, title="Referrers", description="The aggregates that point at the resource, ordered by IRI and slot.")
     hidden_count: _Optional[int] = _Field(default=None, title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
     more_count: _Optional[int] = _Field(default=None, title="More count", description="The number of referrers the caller may read but the answer does not name, past the limit.", ge=0)
+    type: str = _Field(default=..., title="Problem type", description="The IRI that identifies the kind of problem.")
+    title: str = _Field(default=..., title="Problem title", description="A short, fixed summary of the kind of problem.")
+    status: int = _Field(default=..., title="Problem status", description="The HTTP status code of the answer.")
+    detail: _Optional[str] = _Field(default=None, title="Problem detail", description="An explanation of this occurrence of the problem.")
+    instance: _Optional[str] = _Field(default=None, title="Problem instance", description="The IRI that identifies this occurrence of the problem.")
+
+
+class PrefixDeclarationBody(ConfiguredBaseModel):
+    "The body that declares or replaces a prefix of the tenant. It carries no pattern: a prefix or a namespace of the wrong form is the service\u0027s refusal, naming the field, not the parser\u0027s (tenant-prefix-registry D-2)."
+    prefix_name: str = _Field(default=..., title="Prefix name", description="The prefix a tenant declares, as written before the colon of a compact IRI.")
+    namespace_iri: str = _Field(default=..., title="Namespace IRI", description="The namespace IRI a prefix stands for.")
+
+
+class PrefixProblem(Problem):
+    "The problem detail of a prefix declaration refused for its form or because the tenant already declares the prefix: it names the field at fault."
+    field: str = _Field(default=..., title="Problem field", description="The name of the field of the body the problem is about.")
     type: str = _Field(default=..., title="Problem type", description="The IRI that identifies the kind of problem.")
     title: str = _Field(default=..., title="Problem title", description="A short, fixed summary of the kind of problem.")
     status: int = _Field(default=..., title="Problem status", description="The HTTP status code of the answer.")
@@ -353,6 +373,8 @@ LabelUpdate.model_rebuild()
 Authorised.model_rebuild()
 Problem.model_rebuild()
 InUseProblem.model_rebuild()
+PrefixDeclarationBody.model_rebuild()
+PrefixProblem.model_rebuild()
 MemberPage.model_rebuild()
 ReferrerPage.model_rebuild()
 CollectionRef.model_rebuild()

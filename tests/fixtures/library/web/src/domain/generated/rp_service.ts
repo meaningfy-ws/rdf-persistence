@@ -38,6 +38,10 @@ export type ProblemSlug =
   | "conflict"
   /** The write would give an aggregate a key value that another aggregate of its class holds. */
   | "key_conflict"
+  /** The tenant already declares the prefix the declaration sends; the answer names the field. */
+  | "prefix_taken"
+  /** The prefix or the namespace of a declaration breaks its rule of form; the answer names the field. */
+  | "invalid_prefix_declaration"
   /** A delete rule of the application refuses the removal; the answer carries the rule's message. */
   | "refused"
   /** The delete would leave other aggregates pointing at a class that refuses it; the answer names the referrers the caller may read, up to a limit, and counts the rest. */
@@ -469,6 +473,30 @@ export interface InUseProblem {
   hidden_count?: number;
   /** The number of referrers the caller may read but the answer does not name, past the limit. */
   more_count?: number;
+  /** The IRI that identifies the kind of problem. */
+  type: string;
+  /** A short, fixed summary of the kind of problem. */
+  title: string;
+  /** The HTTP status code of the answer. */
+  status: number;
+  /** An explanation of this occurrence of the problem. */
+  detail?: string;
+  /** The IRI that identifies this occurrence of the problem. */
+  instance?: string;
+}
+
+/** The body that declares or replaces a prefix of the tenant. It carries no pattern: a prefix or a namespace of the wrong form is the service's refusal, naming the field, not the parser's (tenant-prefix-registry D-2). */
+export interface PrefixDeclarationBody {
+  /** The prefix a tenant declares, as written before the colon of a compact IRI. */
+  prefix_name: string;
+  /** The namespace IRI a prefix stands for. */
+  namespace_iri: string;
+}
+
+/** The problem detail of a prefix declaration refused for its form or because the tenant already declares the prefix: it names the field at fault. */
+export interface PrefixProblem {
+  /** The name of the field of the body the problem is about. */
+  field: string;
   /** The IRI that identifies the kind of problem. */
   type: string;
   /** A short, fixed summary of the kind of problem. */

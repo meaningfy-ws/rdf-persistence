@@ -474,6 +474,9 @@
       "detail": {
          "@id": "problemDetail"
       },
+      "field": {
+         "@id": "problemField"
+      },
       "instance": {
          "@type": "@id",
          "@id": "problemInstance"
@@ -772,11 +775,17 @@
       "PrefixDeclaration": {
          "@id": "PrefixDeclaration"
       },
+      "PrefixDeclarationBody": {
+         "@id": "PrefixDeclarationBody"
+      },
       "PrefixEntry": {
          "@id": "PrefixEntry"
       },
       "PrefixList": {
          "@id": "PrefixList"
+      },
+      "PrefixProblem": {
+         "@id": "PrefixProblem"
       },
       "Principal": {
          "@id": "prov:Agent"

@@ -29,25 +29,25 @@ from rdf_persistence.core.domain.exceptions import (
     PrefixTaken,
     StoredDataInvalid,
 )
+from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.schema.services.schema_structure import annotation_text, iri_type_of
 
 DECLARATION = "PrefixDeclaration"
 PREFIX_KEY = "prefix_key"
-IRI_TYPE = "rp-prefix"
-RP_PATH = "rp-prefixes"
 PREFIX_NAME = "prefix_name"
 NAMESPACE_IRI = "namespace_iri"
 MODULE_MISSING = "the schema does not import rdf_persistence/model/rp_prefixes"
 
-# the detail of a refusal by field (plan-detail §2); the value sent is not echoed
+# the detail of a refusal by field (plan-detail §2): the value sent, then its rule (D-4)
 DETAILS = {
     PREFIX_NAME: (
-        "the prefix must be a Turtle PN_PREFIX: a letter first, then letters, digits, '_', '-' "
-        "or '.', not ending in '.'"
+        "the prefix '{sent}' must be a Turtle PN_PREFIX: a letter first, then letters, digits, "
+        "'_', '-' or '.', not ending in '.'"
     ),
-    NAMESPACE_IRI: "the namespace must be an absolute IRI ending in '#' or '/'",
+    NAMESPACE_IRI: "the namespace '{sent}' must be an absolute IRI ending in '#' or '/'",
 }
 
 
@@ -64,6 +64,11 @@ class PrefixDeclarations:
             raise LookupError(MODULE_MISSING)
         self._class = cls
         self._type = URIRef(view.get_uri(cls, expand=True))
+        path = annotation_text(cls, RpAnnotation.RP_PATH)
+        if path is None:  # the same refusal as ``mint_iri``
+            raise LookupError(f"the class {cls.name} has no rp_path")
+        self._iri_type = iri_type_of(cls)
+        self._path = path
 
     async def entries(self) -> PrefixList:
         """The declarations of the tenant, ordered by prefix.
@@ -146,13 +151,25 @@ class PrefixDeclarations:
         """
         await self._session.remove(await self._resolve(object_id), if_version)
 
+    async def version_of(self, object_id: str) -> str:
+        """The current version of a declaration, for an ``If-Match`` that names ``*`` or several tags.
+
+        Raises:
+            NotFound: ``object_id`` names no declaration.
+        """
+        iri = await self._resolve(object_id)
+        heads = await self._session.heads([iri])
+        if not heads:  # removed since the resolve
+            raise NotFound(f"no prefix declaration {object_id!r}")
+        return heads[0].head_version
+
     async def _resolve(self, object_id: str) -> str:
         """The IRI of the declaration whose id in its path is ``object_id``.
 
         Raises:
             NotFound: The id cannot be minted, nothing is stored there, or it is another class.
         """
-        iri = str(self._iris.aggregate(self._session.tenant, IRI_TYPE, RP_PATH, object_id))
+        iri = str(self._iris.aggregate(self._session.tenant, self._iri_type, self._path, object_id))
         heads = await self._session.heads([iri])
         if not heads or str(self._type) not in heads[0].head_types:
             raise NotFound(f"no prefix declaration {object_id!r}")
@@ -220,6 +237,11 @@ class PrefixRegistry:
         self._require(Action.MODIFY)
         return await self._core.replace(object_id, prefix_name, namespace_iri, if_version)
 
+    async def version_of(self, object_id: str) -> str:
+        """The current version of a declaration (``PrefixDeclarations.version_of``)."""
+        self._require(Action.MODIFY)
+        return await self._core.version_of(object_id)
+
     async def remove(self, object_id: str, if_version: str) -> None:
         """Remove a declaration if it still has ``if_version`` (``PrefixDeclarations.remove``)."""
         self._require(Action.MODIFY)
@@ -233,7 +255,8 @@ def _declaration(iri: str, prefix_name: str, namespace_iri: str) -> PrefixDeclar
     except ValidationError as refused:
         fields = {str(e["loc"][0]) for e in refused.errors() if e["loc"]}
         field = PREFIX_NAME if PREFIX_NAME in fields else NAMESPACE_IRI
-        raise InvalidPrefixDeclaration(DETAILS[field], field=field) from refused
+        sent = prefix_name if field == PREFIX_NAME else namespace_iri
+        raise InvalidPrefixDeclaration(DETAILS[field].format(sent=sent), field=field) from refused
 
 
 def _taken(conflict: KeyConflict, prefix_name: str) -> KeyConflict:

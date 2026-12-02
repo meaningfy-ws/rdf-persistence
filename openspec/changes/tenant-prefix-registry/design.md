@@ -153,6 +153,60 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   the full review (L1, L2 and L3 as separate passes, L4 and L5 as one) runs once after stage 2: the
   owner's rule P-0005 and `develop/agents.adoc#challenge`, which override `epic-delivery`'s MEDIUM set
   (L1+L2; L3+L4+L5) in this repository.
+- **DD-11 (2.3).** A body that does not parse, lacks a key or has another answers **422**
+  `invalid-body`, not 400 as the `rp-service-api` delta and E4 said: the toolkit maps `invalid-body`
+  to 422 everywhere (living `rp-service-api`, `problems.py`). The delta's sentence and E4 are
+  corrected; no scenario changed. To be validated by the owner, with DEC-3's own wording ("a
+  malformed body stays `400 invalid-body`", `proposal.md`): "stays" meant the toolkit's existing
+  answer, which is 422; the owner's text is left as decided.
+- **DD-12 (2.3).** `PrefixRegistry.version_of(object_id)` (access `modify`) gives `matched_version`
+  its current version for `If-Match: *` and tag lists. `prefix_routes.py` imports `read_model` inside
+  `add_prefix_routes`: `router.py` holds it and imports this module (moving the body readers out of
+  `router.py` is a follow-up for `module-size-and-layers`).
+- **DD-13 (2.4).** On `POST` and `PUT`, 422 is shared by `invalid-prefix-declaration` and
+  `invalid-body`, and 409 by `prefix-taken` and `conflict`; only the prefix kinds carry `field`, which
+  `PrefixProblem` requires (D-2). Those answers are documented `anyOf` `Problem` and `PrefixProblem`,
+  not `PrefixProblem` alone (unlike `InUseProblem`, whose extras are optional). `openapi.py` adds the
+  four prefix models to the components when the schema has `PrefixDeclaration` (`prefix_routes.py`
+  imports `openapi.py`, so the list cannot live there).
+- **DD-14 (2.7).** F4, F5 and F8 run; the `@stage2` hook is gone. F5's "declares … refused as
+  forbidden" reuses the service step of the same wording, so it is refused `Forbidden` by the
+  registry, not 403 by the route: the route's 403 is proven in `test_prefix_routes.py` (E7), and a
+  route-only wording would change signed-off text.
+
+### Full review (L1, L2, L3; L4+L5; PR #680): accepted findings
+
+Re-labelled Critical by the lead, with the reason; fixed in the one fix pass.
+
+- **F-4** (L2) `rp-service-api` says a refusal carries "a detail naming the value sent"; the 422
+  detail is a fixed rule text (`prefixes.py` `DETAILS`) and the how-to says the detail never repeats
+  the value. Critical: the code breaks a signed-off SHALL (plan-detail §2's texts contradicted it).
+  Fix: the 422 detail names the value sent with its rule; the how-to says so; a test asserts it.
+- **F-5** (L2) `howto/prefix-registry.adoc` awaits `fake_session(...)`, an async context manager.
+  Critical: the published example fails when run. Fix: `async with fake_session(...) as session:`.
+- **F-6** (L5) `PrefixDeclarations._resolve` builds the IRI from hard-coded `IRI_TYPE` and `RP_PATH`
+  while `declare` mints from the schema's `rp_iri_type` and `rp_path`. Critical: it breaks principle
+  2 (LinkML is the single source); a changed annotation would stop minted ids resolving. Fix:
+  resolve with the class's annotations, read once in `__init__`.
+
+Under the floor (not fixed):
+
+- L1 S no cap on declarations: decided, RISK-4 and Q-13.
+- L3 W `read_model` imported locally (a hidden cycle) and L3 W / L5 W `prefix_routes.py` imports nine
+  private helpers of `openapi.py`: structure debt in `router.py`/`openapi.py`, the files
+  `module-size-and-layers` splits; follow-up there (DD-12).
+- L3 S, L5 S the module-imported test in three places (`declares_prefixes(view)`): follow-up with the
+  above.
+- L5 W `field = "prefix_name"` restated in the domain error and the service: two constants of one
+  name; no behaviour risk.
+- L5 S `prefix_problem` keeps the detail beside `problem_for`'s `_EXPLAINED`; L5 S `route_options`
+  patched after the fact; L5 S `version_of` reads heads twice: local tidy-ups.
+- L4 S repeated `current()` closure; L4 S `replace` reads the body after the resolve (it needs the
+  version first only for `*`; harmless); L4 S field names as strings.
+- L2 S the feature module's docstring says "stage 1"; L2 S `test_if_match_decides_a_replace`'s map
+  row (DELETE is covered by F4 and the worked examples).
+- Checker: no route-level test sends a listed entry's `prefix_id` to `PUT`/`DELETE`; the round trip
+  is proven at service level (F-1, `test_rename_and_remove_follow_the_versions`).
 
 ### Stage 1 review (L2+L3, PR #674): accepted findings
 
@@ -213,7 +267,7 @@ Under the floor (not fixed):
 | E1 | Prefix not `PN_PREFIX` (empty, `1a`, `a.`, `_a`, `a b`) | model pattern | 422, `field` `prefix_name` | T1, F2 |
 | E2 | Namespace relative, or not ending `#`/`/` | model pattern | 422, `namespace_iri` | T1, F2 |
 | E3 | Prefix held by another declaration (create, rename, concurrent) | key guard at commit | 409 `prefix-taken` | T2, T7, F3 |
-| E4 | Media type not JSON / body not parsing, key missing or extra | `read_model` | 415 / 400 `invalid-body` | T5 |
+| E4 | Media type not JSON / body not parsing, key missing or extra | `read_model` | 415 / 422 `invalid-body` (DD-11) | T5 |
 | E5 | No `If-Match` / stale version | `matched_version`, `replace_graph` | 428 / 409 `conflict` | T5, F4 |
 | E6 | Id not mintable, no aggregate, or not a declaration | `iris.aggregate`, `heads` | 404 | T3, T5 |
 | E7 | Caller lacks `modify` (sees tenant) / sees nothing | tenant gate, `rules.require` | 403 / 404 | T4, F5 |

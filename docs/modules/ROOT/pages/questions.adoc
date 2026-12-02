@@ -291,6 +291,12 @@ Not in the process that committed, where delivery is at most once; observers in 
 get every commit at least once through the relay. See xref:howto/event-driven.adoc#limits[the
 limits] and xref:howto/event-driven.adoc#relay[the relay].
 
+*Where does a tenant keep its prefixes, and how does a job read them?*::
+Import the module `rp_prefixes`: the tenant gets four routes under `…/rp-prefixes` and
+`collaboration.prefixes.mapping()` answers its `prefix -> namespace` mapping from a service or a job.
+The toolkit never expands a compact name with it. See xref:howto/prefix-registry.adoc[Keep a tenant's
+prefixes].
+
 *How do other deployments, or a browser, follow my commits?*::
 Install `rdf-persistence[events]` and pass a `RedisEventBus` to `install_service`: the relay
 publishes every commit to the other deployments, and a browser reads them as server-sent events.

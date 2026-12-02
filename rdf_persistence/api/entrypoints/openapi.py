@@ -49,6 +49,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     InUseProblem,
     LabelUpdate,
     MemberPage,
+    PrefixDeclarationBody,
+    PrefixProblem,
     Problem,
     ProblemKind,
     ReferrerPage,
@@ -75,6 +77,11 @@ from rdf_persistence.api.entrypoints.negotiation import (
 )
 from rdf_persistence.api.entrypoints.problems import WWW_AUTHENTICATE
 from rdf_persistence.api.services.components import JsonSchema, component_schemas, served_folders
+from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
+    PrefixEntry,
+    PrefixList,
+)
+from rdf_persistence.collaboration.services.prefixes import DECLARATION
 from rdf_persistence.collaboration.services.reference_collections import collection_classes
 from rdf_persistence.core.domain.media import JSON, JSON_LD, PROBLEM_JSON, REPRESENTATIONS
 from rdf_persistence.core.services.artifacts import COMPONENT_REFERENCES, PROPERTIES, REF
@@ -130,6 +137,10 @@ TOOLKIT_BODIES = tuple(
         WriteResult,
         WriteBatchResult,
     )
+)
+# The bodies of the prefix routes, which only a schema that imports ``rp_prefixes`` mounts (D-5).
+PREFIX_BODIES = tuple(
+    cls.__name__ for cls in (PrefixDeclarationBody, PrefixEntry, PrefixList, PrefixProblem)
 )
 DEFAULT = "default"
 CURIE_NOTE = "A compact IRI with one of the schema's prefixes is read as the full IRI."
@@ -769,10 +780,12 @@ def component_roots(kit: ServiceKit) -> list[str]:
         )
         else []
     )
+    prefixes = PREFIX_BODIES if kit.view.get_class(DECLARATION) is not None else ()
     return [
         *(cls.name for cls in classes),
         *(write_form(name) for name in kit.write_set),
         *TOOLKIT_BODIES,
+        *prefixes,
         *refusing,
         *collecting,
         *moving,
