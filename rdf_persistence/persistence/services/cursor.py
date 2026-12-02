@@ -62,7 +62,7 @@ def decode(text: str) -> ListCursor:
     try:
         raw = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
         cursor = ListCursor.model_validate(json.loads(raw))
-    except ValueError as error:  # not base64, not JSON, not a cursor: each is a ValueError
+    except Exception as error:  # any failure to read is a bad query (D-43)
         raise BadQuery("the cursor is not one this service gave") from error
     if cursor.version != VERSION:
         raise BadQuery("the cursor is not one this service gave")

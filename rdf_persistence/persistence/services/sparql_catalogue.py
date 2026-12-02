@@ -57,10 +57,13 @@ _KEYED_BY_IRI = MATCHING + " BIND (STR(?root) AS ?root_key)"
 # By a slot: an IRI or a language string sorts by its text, as SPARQL's `<` is no order on them (D-10).
 _KEYED_BY_SLOT = (
     "{ SELECT ?root ?graph "
-    '(MIN(IF(isIRI(?value), STR(?value), IF(LANG(?value) != "", STR(?value), ?value))) AS ?key) '
+    "(MIN(?text) AS ?key) "
     "WHERE { "
     + MATCHING
-    + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } } }"
+    + " OPTIONAL { GRAPH ?graph { ?root $p_sort ?value } }"
+    # A BIND over no value leaves ?text unbound on every store; inside the aggregate the same
+    # error would be a bound error-text literal in rdflib (D-43).
+    + ' BIND (IF(isIRI(?value), STR(?value), IF(LANG(?value) != "", STR(?value), ?value)) AS ?text) }'
     # With no match the engine still answers one group with no root, which would join every graph.
     + " GROUP BY ?root ?graph HAVING (BOUND(?root)) } BIND (STR(?root) AS ?root_key)"
 )
