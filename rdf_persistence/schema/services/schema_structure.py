@@ -23,7 +23,7 @@ from linkml_runtime.linkml_model.meta import (
 )
 from linkml_runtime.utils.formatutils import underscore
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, XSD, Graph, Literal, URIRef
+from rdflib import RDF, RDFS, SKOS, XSD, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.core.domain.exceptions import InvalidBody
@@ -60,6 +60,7 @@ ABSENT = PresenceEnum(PresenceEnum.ABSENT)
 FIELD_NAME_SLOT = "slot"  # the one value of the ``field_name`` annotation
 TRUE_TEXT = "true"  # an annotation switched on, as written
 URI_TYPES = frozenset({"uri", "uriorcurie"})
+LABEL_PREDICATES = frozenset({SKOS.prefLabel, RDFS.label})  # the properties of a label slot
 _SUPPORTED_CONDITION_FIELDS = {"name", "required", "value_presence"}
 
 KEBAB_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
@@ -833,6 +834,42 @@ def dependence_links(view: SchemaView) -> list[DependenceLink]:
 def whole_class_iris(links: Iterable[DependenceLink]) -> frozenset[str]:
     """The IRIs of the classes another class depends on: the union of the links' ``whole_classes``; their delete cascades to the parts (PD-5)."""
     return frozenset(iri for link in links for iri in link.whole_classes)
+
+
+def label_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]:
+    """The slots of ``cls`` whose ``slot_uri`` expands to ``skos:prefLabel`` or ``rdfs:label`` (D-5).
+
+    A language-string slot comes first, then the others by name (D-36): the first is the one shown.
+    """
+    found = [
+        slot
+        for slot in view.class_induced_slots(cls.name)
+        if URIRef(view.get_uri(slot, expand=True)) in LABEL_PREDICATES
+    ]
+    return sorted(found, key=lambda slot: (not holds_lang_string(view, slot), str(slot.name)))
+
+
+def _marked_slots(
+    view: SchemaView, cls: ClassDefinition, tag: RpAnnotation
+) -> list[SlotDefinition]:
+    """The slots of ``cls`` annotated ``tag: true``, on the slot or in a ``slot_usage``, an ancestor's included."""
+    return [slot for slot in view.class_induced_slots(cls.name) if flag(slot, tag)]
+
+
+def summary_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]:
+    """The slots a summary of ``cls`` carries: its identifier, then the slots it marks ``rp_summary``, else its label slots (D-5)."""
+    identifiers = [slot for slot in view.class_induced_slots(cls.name) if slot.identifier]
+    marked = _marked_slots(view, cls, RpAnnotation.RP_SUMMARY)
+    return [*identifiers, *(marked or label_slots(view, cls))]
+
+
+def lookup_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]:
+    """The slots a lookup of ``cls`` matches besides its IRI: the label slots, then the slots it marks ``rp_lookup`` (D-5).
+
+    A mark adds to the label slots and never replaces them; the identifier is matched exactly, apart.
+    """
+    found = [*label_slots(view, cls), *_marked_slots(view, cls, RpAnnotation.RP_LOOKUP)]
+    return list({str(slot.name): slot for slot in found}.values())
 
 
 def keyed_slots(view: SchemaView, cls: ClassDefinition) -> list[tuple[SlotDefinition, UniqueKey]]:

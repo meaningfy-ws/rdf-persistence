@@ -122,6 +122,7 @@ Aggregate role:: root; path `loans`
 |===
 |Slot |IRI |Range |Cardinality |Description
 |`lends` |`lib:lends` |<<lib_LendingItem,LendingItem>> |1 |The item the loan is of, another aggregate, abstract or concrete, stored as its IRI.
+|`description` |`dcterms:description` |`string` |0..1 |A free-text description of the object.
 |===
 
 [#lib_Magazine]
@@ -134,6 +135,12 @@ IRI:: `lib:Magazine`
 Parent:: <<lib_LendingItem,LendingItem>>
 Mixins:: `Described`, `Tracked`
 Aggregate role:: root; path `magazines`
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`description` |`dcterms:description` |`string` |0..1 |A free-text description of the object.
+|===
 
 [#lib_Note]
 == Note
@@ -163,6 +170,12 @@ IRI:: `lib:Pamphlet`
 Parent:: <<lib_LendingItem,LendingItem>>
 Mixins:: `Described`, `Tracked`
 Aggregate role:: root; path `pamphlets`
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`description` |`dcterms:description` |`string` |0..1 |A free-text description of the object.
+|===
 
 [#lib_Shelf]
 == Shelf
@@ -209,6 +222,23 @@ A shelf of the study room; a subclass collection served at a path of its own.
 IRI:: `lib:StudyShelf`
 Parent:: <<lib_Shelf,Shelf>>
 Aggregate role:: root; path `study-shelves`
+
+[#lib_Term]
+== Term
+
+A term of a vocabulary the library keeps; its label and definition are language strings.
+
+[horizontal]
+IRI:: `lib:Term`
+Mixins:: `AggregateRoot`, `Described`, `Tracked`
+Aggregate role:: root; path `terms`
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`term_labels` |`rdfs:label` |`lang_string` |* |The names of a term, each in a language; the label slot a summary shows first (D-36).
+|`definition` |`skos:definition` |`lang_string` |0..1 |What a term means, in each language it is given.
+|===
 
 [#lib_Genre]
 == Genre

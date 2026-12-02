@@ -266,6 +266,28 @@ export interface Loan {
   contributor?: string[];
 }
 
+/** A term of a vocabulary the library keeps; its label and definition are language strings. */
+export interface Term {
+  /** The names of a term, each in a language; the label slot a summary shows first (D-36). */
+  term_labels?: { "@value": string; "@language": string }[];
+  /** What a term means, in each language it is given. */
+  definition?: { "@value": string; "@language": string };
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
 /** A chapter of a book, known by its number rather than a label; part of the book's aggregate. It owns its notes. */
 export interface Chapter {
   /** The position of a chapter in its book. */
@@ -530,6 +552,28 @@ export interface PamphletWrite {
 export interface LoanWrite {
   /** The item the loan is of, another aggregate, abstract or concrete, stored as its IRI. */
   lends: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+  /** The time the graph was first committed. */
+  created?: string;
+  /** The time the graph was last committed. */
+  modified?: string;
+  /** The principal that first committed the graph. */
+  creator?: string;
+  /** A principal that committed a later version of the graph. */
+  contributor?: string[];
+}
+
+/** The body of a create or replace of a Term: the service mints the id. */
+export interface TermWrite {
+  /** The names of a term, each in a language; the label slot a summary shows first (D-36). */
+  term_labels?: { "@value": string; "@language": string }[];
+  /** What a term means, in each language it is given. */
+  definition?: { "@value": string; "@language": string };
   /** The IRI that identifies the object. */
   id?: string;
   /** The preferred label of the object. */

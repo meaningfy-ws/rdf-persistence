@@ -45,6 +45,10 @@ export type RpAnnotation =
   | "rp_unique_scope"
   /** Slot annotation, `true` when the slot's values are the IRIs of graphs loaded for the holder's aggregate and deleted with it; the converter writes it for an "own graph" composition. */
   | "rp_loaded_graph"
+  /** Slot annotation, `true` on a slot, or on its `slot_usage` in a class, that a summary of the class carries. A subclass inherits it. A class that marks none has as summary slots its identifier and its label slots. The slot must be one the class's listing takes. */
+  | "rp_summary"
+  /** Slot annotation, `true` on a text or language-string slot, or on its `slot_usage` in a class, that the class's lookup matches besides its label slots. A subclass inherits it. The identifier is always matched exactly and is never marked. */
+  | "rp_lookup"
   /** Permissible value annotation: the IANA media type of a serialisation. */
   | "media_type";
 

@@ -30,6 +30,7 @@ classDiagram
     }
     class Magazine {
         <<root>>
+        +string description
     }
     class SpecialIssue {
         <<root>>
@@ -37,9 +38,16 @@ classDiagram
     }
     class Pamphlet {
         <<root>>
+        +string description
     }
     class Loan {
         <<root>>
+        +string description
+    }
+    class Term {
+        <<root>>
+        +List~lang_string~ term_labels
+        +lang_string definition
     }
     class Chapter {
         <<owned>>

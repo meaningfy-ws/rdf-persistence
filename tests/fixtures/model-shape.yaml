@@ -2489,6 +2489,44 @@
     required: true
     multivalued: false
     range: uri
+- class_name: Term
+  slots:
+  - name: contributor
+    required: false
+    multivalued: true
+    range: Principal
+  - name: created
+    required: false
+    multivalued: false
+    range: datetime
+  - name: creator
+    required: false
+    multivalued: false
+    range: Principal
+  - name: definition
+    required: false
+    multivalued: false
+    range: lang_string
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: true
+    multivalued: false
+    range: string
+  - name: modified
+    required: false
+    multivalued: false
+    range: datetime
+  - name: term_labels
+    required: false
+    multivalued: true
+    range: lang_string
 - class_name: Tracked
   slots:
   - name: contributor

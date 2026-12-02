@@ -136,6 +136,9 @@
       "data_schema_version": {
          "@id": "rp:dataSchemaVersion"
       },
+      "definition": {
+         "@id": "skos:definition"
+      },
       "description": {
          "@id": "dcterms:description"
       },
@@ -437,6 +440,10 @@
          "@type": "@id",
          "@id": "rp:tenant"
       },
+      "term_labels": {
+         "@container": "@set",
+         "@id": "rdfs:label"
+      },
       "text": {
          "@id": "schema:text"
       },
@@ -711,6 +718,9 @@
       },
       "TenantSweepReport": {
          "@id": "rp:TenantSweepReport"
+      },
+      "Term": {
+         "@id": "Term"
       },
       "Tracked": {
          "@id": "rp:Tracked"

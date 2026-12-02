@@ -99,11 +99,11 @@ one row by the end of its stage (`make check-map`).
 
 ## 3. Stage 2: annotations and summaries (after 0.1)
 
-- [ ] 3.1 **[manifest]** Tiers `tests/generator/unit` (the hard checks) and `tests/unit` (reading
+- [x] 3.1 **[manifest]** Tiers `tests/generator/unit` (the hard checks) and `tests/unit` (reading
   the marks): `rp_summary` and `rp_lookup` in `rp_core.yaml` `RpAnnotation`, read in
   `schema_structure.py`, refused where the spec says ([D-5](design.md#d-5)); `make generate`.
   Spec: `rp-metamodel` "A class marks its summary and lookup slots".
-- [ ] 3.2 **[manifest]** No test of its own: the toy schema `tests/fixtures/library/books.yaml`
+- [x] 3.2 **[manifest]** No test of its own: the toy schema `tests/fixtures/library/books.yaml`
   carries the marks the scenarios name, one set per class (marks are schema-wide); `make generate`:
 
   | Class | Marks |

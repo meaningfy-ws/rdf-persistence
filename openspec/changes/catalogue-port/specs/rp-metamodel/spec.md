@@ -32,8 +32,8 @@ range is not a string or a language string.
 - **THEN** the lookup matches a pamphlet on its `label` and on its `description`
 
 #### Scenario: a language-string lookup slot
-- **GIVEN** `Term`, whose `label` is a language string, with the language-string slot
-  `definition` annotated `rp_lookup: true`
+- **GIVEN** `Term`, whose label slot `term_labels` is a language string, with the language-string
+  slot `definition` annotated `rp_lookup: true`
 - **WHEN** a service is built from the schema
 - **THEN** the lookup matches a term on its `label` and its `definition`, in every language
 

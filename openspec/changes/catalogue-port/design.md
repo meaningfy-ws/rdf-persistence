@@ -121,7 +121,8 @@ system database, not a `ListPlan`); the members walk and `heads` (`router.py:286
   when the aggregate holds no value (as the body omits it). <a id="label-rule"></a>**The label
   rule** (also for lookup items, D-17): `label` is the class's label slot exactly as the body shows
   it, all its values: one value, or a list, a language string's values as `{"@value", "@language"}`
-  objects; with two label slots, the first by name; absent when there is none or no value. The identifier slot is shown only as `iri`.
+  objects; with two label slots, a language-string one first, else the first by name (D-36);
+absent when there is none or no value. The identifier slot is shown only as `iri`.
   Reserved keys: `iri`, `type`, `rp_path`, `id`, `label`; a slot so named cannot be a summary slot
   (D-5), except a label slot named `label`, which is the same value.
 - <a id="d-8"></a>**D-8 `fields=`.** Empty (`fields=`) asks for the class's default summary, the
@@ -625,6 +626,22 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   (`develop/agents.adoc#challenge`); the parity scenarios of 3.3 and the access scenarios of 3.6
   guard the stage's risks (RISK-6, RISK-10). GitNexus is rebuilt by `clean` and a forced analyze
   at each stage start, since `make reindex` failed twice on this worktree (D-29).
+- **D-36 A language-string label slot is the one shown** (the developer, 2026-12-02, two rounds).
+  `make generate` refuses a `slot_usage` that turns the inherited plain `label` into a language
+  string ("a slot keeps its range kind"); every aggregate root must include `Described`, so it
+  always has the plain `label` on `skos:prefLabel`, and no second slot may use that IRI. A class
+  with multilingual labels therefore has a second label slot on `rdfs:label`, and D-7's "first by
+  name" would always show the plain one. The label rule (D-7, D-17) is amended: with two label
+  slots, a language-string one first, else the first by name; `label_slots` answers them in that
+  order. `Term` keeps `Described` and has `term_labels` (`rdfs:label`, language string,
+  multivalued) beside `definition` (`rp_lookup`); a term's test data fills `term_labels`. The
+  scenario "a language-string lookup slot" of `rp-metamodel` reads "whose label slot
+  `term_labels`"; the developer re-signed it by this decision. (A first round chose a `Term`
+  without `Described`; the generator's hard checks refused it.)
+- **D-37 Upstream: a `slot_usage` annotation replaces the slot's own annotations** (found in task
+  3.1). Marking an `owned` slot with `rp_summary` through `slot_usage` drops `owned`. This change
+  marks only plain slots through `slot_usage` and the generation page says to mark an owned slot on
+  the slot itself; the defect is filed as #715 (the developer, 2026-12-02).
 
 ## Open Questions
 

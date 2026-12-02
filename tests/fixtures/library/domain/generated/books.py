@@ -210,6 +210,19 @@ class Loan(Tracked, Described, AggregateRoot):
     contributor: _Optional[list[str]] = _Field(default=None, title="Contributor", description="A principal that committed a later version of the graph.")
 
 
+class Term(Tracked, Described, AggregateRoot):
+    "A term of a vocabulary the library keeps; its label and definition are language strings."
+    term_labels: _Optional[list[LangString]] = _Field(default=None, title="Term labels", description="The names of a term, each in a language; the label slot a summary shows first (D-36).")
+    definition: _Optional[LangString] = _Field(default=None, title="Definition", description="What a term means, in each language it is given.")
+    id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
+    label: str = _Field(default=..., title="Label", description="The preferred label of the object.")
+    description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")
+    created: _Optional[datetime ] = _Field(default=None, title="Created", description="The time the graph was first committed.")
+    modified: _Optional[datetime ] = _Field(default=None, title="Modified", description="The time the graph was last committed.")
+    creator: _Optional[str] = _Field(default=None, title="Creator", description="The principal that first committed the graph.")
+    contributor: _Optional[list[str]] = _Field(default=None, title="Contributor", description="A principal that committed a later version of the graph.")
+
+
 class Chapter(Described):
     "A chapter of a book, known by its number rather than a label; part of the book\u0027s aggregate. It owns its notes."
     number: _Optional[int] = _Field(default=None, title="Chapter number", description="The position of a chapter in its book.")
@@ -243,5 +256,6 @@ Magazine.model_rebuild()
 SpecialIssue.model_rebuild()
 Pamphlet.model_rebuild()
 Loan.model_rebuild()
+Term.model_rebuild()
 Chapter.model_rebuild()
 Note.model_rebuild()

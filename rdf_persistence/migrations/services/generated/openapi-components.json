@@ -458,6 +458,8 @@
         "payload",
         "rp_unique_scope",
         "rp_loaded_graph",
+        "rp_summary",
+        "rp_lookup",
         "media_type"
       ],
       "title": "RpAnnotation",

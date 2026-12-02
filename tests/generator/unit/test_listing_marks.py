@@ -1,0 +1,112 @@
+"""The hard checks of ``rp_summary`` and ``rp_lookup``, and the warning for a slot named like a reserved parameter (catalogue-port D-5, D-19)."""
+
+import pytest
+
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence_generation.checks.hard import warning_problems
+from rdf_persistence_generation.cli import main
+from rdf_persistence_generation.generated.rp_generation import HardRule
+from rdf_persistence_generation.problems import format_problem
+
+from .checks import hard_check_problems as problems_of
+from .golden import Breaker
+
+BOOK_SLOTS = (
+    "    slots: [isbn, titles, authors, published, genre, chapters, shelf, sequel_of, written_by]\n"
+)
+SLOTS_SECTION = "slots:\n  isbn:"
+ANNOTATION = HardRule.ANNOTATION.value
+# A slot the module declares carries its mark in its own annotations (a `slot_usage` annotation
+# replaces them, an owned part would stop being owned); one the metamodel declares, in the `slot_usage`.
+DECLARED = {
+    "chapters": ("      owned: true\n  number:", "      owned: true\n      {tag}: true\n  number:"),
+    "published": ("    range: date\n", "    range: date\n    annotations:\n      {tag}: true\n"),
+}
+
+
+def _marked(break_toy: Breaker, slot: str, tag: str) -> list[str]:
+    """The problems of the toy where ``slot`` of ``Book`` is annotated ``tag: true``."""
+    if slot in DECLARED:
+        old, new = DECLARED[slot]
+        return problems_of(break_toy("books.yaml", old, new.format(tag=tag)))
+    usage = f"    slot_usage:\n      {slot}:\n        annotations:\n          {tag}: true\n"
+    return problems_of(break_toy("books.yaml", BOOK_SLOTS, BOOK_SLOTS + usage))
+
+
+def _with_slot(break_toy: Breaker, name: str, usage: str = "") -> list[str]:
+    """The problems of the toy where ``Book`` has a plain string slot ``name``, and ``usage`` as its ``slot_usage``."""
+    slot = (
+        f"  {name}:\n    title: Probe\n    description: A probe.\n    slot_uri: lib:{name}Probe\n"
+    )
+    break_toy("books.yaml", SLOTS_SECTION, f"slots:\n{slot}  isbn:")
+    plant = BOOK_SLOTS.replace("[isbn,", f"[{name}, isbn,") + usage
+    return problems_of(break_toy("books.yaml", BOOK_SLOTS, plant))
+
+
+def _named(problems: list[str], slot: str) -> list[str]:
+    return [p for p in problems if p.startswith(f"[{ANNOTATION}] Book: ") and f"'{slot}'" in p]
+
+
+@pytest.mark.parametrize(
+    ("slot", "tag", "refused"),
+    [
+        ("description", "rp_summary", False),
+        ("description", "rp_lookup", False),
+        ("chapters", "rp_summary", True),
+        ("chapters", "rp_lookup", True),
+        ("id", "rp_lookup", True),
+        ("published", "rp_lookup", True),
+    ],
+    ids=[
+        "summary-text",
+        "lookup-text",
+        "nested-part-summary",
+        "nested-part-lookup",
+        "identifier-lookup",
+        "date-lookup",
+    ],
+)
+def test_a_mark_that_cannot_work_is_refused_naming_the_class_and_the_slot(
+    break_toy: Breaker, slot: str, tag: str, refused: bool
+) -> None:
+    """Spec "A class marks its summary and lookup slots": the refused scenarios, and a mark that works."""
+    problems = _marked(break_toy, slot, tag)
+    named = _named(problems, slot)
+    assert bool(named) is refused, f"{tag} on {slot}: refused={refused}, problems {problems}"
+    assert all(tag in p for p in named), f"the problem names the annotation {tag}: {named}"
+
+
+@pytest.mark.parametrize(
+    ("name", "refused"), [("type", True), ("shade", False)], ids=["reserved-key", "other-name"]
+)
+def test_a_summary_slot_named_like_a_summary_key_is_refused(
+    break_toy: Breaker, name: str, refused: bool
+) -> None:
+    """D-5: ``iri``, ``type``, ``rp_path``, ``id`` and ``label`` are the keys of a summary."""
+    usage = f"    slot_usage:\n      {name}:\n        annotations:\n          rp_summary: true\n"
+    problems = _with_slot(break_toy, name, usage)
+    assert bool(_named(problems, name)) is refused, f"slot {name}: refused={refused}: {problems}"
+
+
+@pytest.mark.parametrize(("name", "warned"), [("cursor", True), ("fields", True), ("shade", False)])
+def test_a_listable_slot_named_like_a_reserved_parameter_is_warned_about(
+    break_toy: Breaker, name: str, warned: bool
+) -> None:
+    """D-19, D-33 S1-10: over HTTP the slot can no longer be filtered; ``find`` still can, so it is a warning."""
+    _with_slot(break_toy, name)
+    root = break_toy("books.yaml", "  Book:\n", "  Book:\n")
+    found = [format_problem(p) for p in warning_problems(load_schema(root), root.parent)]
+    assert bool(found) is warned, f"slot {name}: warned={warned}: {found}"
+    assert all("Book" in p and name in p for p in found), (
+        f"the warning names class and slot: {found}"
+    )
+
+
+def test_a_warning_is_printed_and_does_not_fail_the_run(
+    break_toy: Breaker, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The run exits 0 and says so on stderr."""
+    _with_slot(break_toy, "cursor")
+    root = break_toy("books.yaml", "  Book:\n", "  Book:\n")
+    assert main(["--project", str(root.parent / "pyproject.toml")]) == 0, "a warning fails the run"
+    assert "warning" in capsys.readouterr().err, "the warning is not printed"
