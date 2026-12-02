@@ -8,6 +8,7 @@ fake store.
 import json
 
 import pytest
+from rdflib import Dataset, Graph
 
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.core.domain.exceptions import NotFound
@@ -30,6 +31,7 @@ from tests.unit.api.iri_policy_helpers import (
     create,
     session_on,
 )
+from tests.unit.api.test_write_all import same
 
 PUT, DELETE = WriteMethod.PUT, WriteMethod.DELETE
 
@@ -52,6 +54,12 @@ class Flat:
         other = await create(self.aggregates, body({"number": 1}))
         (foreign,) = chapter_ids(await self.aggregates.read(TENANT, ADA, other, BOOK_CLASS))
         return foreign
+
+    async def snapshot(self) -> dict[str, Graph]:
+        """Every graph of the database, by name."""
+        data = Dataset()
+        data.parse(data=await self.store.export_quads(FAKE_DATABASE), format="nquads")
+        return {str(g.identifier): Graph() + g for g in data.graphs()}
 
     async def write_all(self, *writes: PlannedWrite) -> list[PlannedWrite]:
         return await self.aggregates.write_all(
@@ -77,7 +85,7 @@ async def test_a_write_all_of_another_class_is_not_found_before_its_parts_are_ju
     _, _, version = await flat.aggregates.read(
         TENANT, ADA, magazine, DOCUMENTS.aggregates["magazines"]
     )
-    updates = len(flat.store.sent("update"))
+    before = await flat.snapshot()
     named = {
         "label": "Dune",
         "description": "A planet.",
@@ -95,4 +103,4 @@ async def test_a_write_all_of_another_class_is_not_found_before_its_parts_are_ju
         await flat.write_all(write)
 
     assert flat.marks[-1] == 0, "the refusal names the write"
-    assert len(flat.store.sent("update")) == updates, "nothing was written"
+    assert same(before, await flat.snapshot()), "nothing was written"
