@@ -657,7 +657,8 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
     generated from)** a full-body listing's JSON items became `anyOf [bodies…, <Class>Summary]`;
     "The contract shows…" keeps the full-body page schema unchanged. Fix: the full-body page keeps
     its schema; a summary page is its own schema (`<Class>SummaryPage`, where stage 3 adds
-    `next_cursor`), the listing's JSON answer one of the two.
+    `next_cursor`), the listing's JSON answer `anyOf` the two (not `oneOf`: an empty page matches
+    both, and the contract test refuses that under `oneOf`).
 - **Under the floor** (stage 2 review):
   - S2-3 the gates on the PR head: `make check-all` and `make test-containers` run after the fix
     pass.

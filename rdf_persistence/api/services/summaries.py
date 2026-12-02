@@ -13,7 +13,7 @@ from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery
-from rdf_persistence.persistence.services.listing import family_listable_slots
+from rdf_persistence.persistence.services.listing import DESCENDING, family_listable_slots
 from rdf_persistence.schema.services.schema_structure import json_name, label_slots, summary_slots
 
 # The keys an item holds before its slots; no slot is shown under one of them (D-7).
@@ -55,6 +55,27 @@ def checked_fields(
         if slot is None or not _readable(slot, readable) or (name in IDENTITY and name != LABEL):
             raise BadQuery(f"fields: {name!r} is not a slot this listing can show")
     return fields
+
+
+def checked_sort(
+    view: SchemaView,
+    cls: ClassDefinition,
+    sort: str | None,
+    readable: frozenset[str] | None,
+) -> None:
+    """Refuse a ``sort`` key that names a slot the caller may not read, as an unknown one is (D-18).
+
+    The key itself is valid (the plan resolved it); the identifier is no slot of the listing and is always allowed.
+
+    Raises:
+        BadQuery: ``sort`` names a listable slot that ``readable`` leaves out.
+    """
+    if sort is None:
+        return
+    name = sort.removeprefix(DESCENDING)
+    slot = family_listable_slots(view, cls).get(name)
+    if slot is not None and not _readable(slot, readable):
+        raise BadQuery(f"sort: {name!r} is not a slot this listing can sort by")
 
 
 def label_slot(

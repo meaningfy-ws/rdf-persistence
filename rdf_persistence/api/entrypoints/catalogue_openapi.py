@@ -24,7 +24,10 @@ from rdf_persistence.persistence.services.listing import (
 from rdf_persistence.schema.services.schema_structure import DESCRIPTION, json_name, label_slots
 
 PARAMETER_REFERENCES = "#/components/parameters/"
+SCHEMA_REFERENCES = "#/components/schemas/"
 SUMMARY_SUFFIX = "Summary"
+PAGE_SUFFIX = "Page"
+PAGE = "Page"
 # The keys every item holds, whatever slots it shows (D-7).
 _REQUIRED = [IRI, TYPE, RP_PATH, ID]
 
@@ -104,8 +107,27 @@ def summary_schema(
     return {"type": "object", "properties": properties, "required": _REQUIRED}
 
 
+def summary_page_name(cls: ClassDefinition) -> str:
+    """The name of the component schema of a summary page of ``cls``."""
+    return f"{summary_name(cls)}{PAGE_SUFFIX}"
+
+
+def summary_page_schema(cls: ClassDefinition) -> JsonSchema:
+    """A summary page of ``cls``: the shared page (``total``, ``limit``, ``offset``) whose items are its summaries."""
+    return {
+        "allOf": [{REF: f"{SCHEMA_REFERENCES}{PAGE}"}],
+        "properties": {
+            "items": {"type": "array", "items": {REF: f"{SCHEMA_REFERENCES}{summary_name(cls)}"}}
+        },
+    }
+
+
 def summary_schemas(
     view: SchemaView, classes: Iterable[ClassDefinition], raw: dict[str, JsonSchema]
 ) -> dict[str, JsonSchema]:
-    """The summary schema of each of ``classes`` by its component name."""
-    return {summary_name(cls): summary_schema(view, cls, raw) for cls in classes}
+    """The summary schema of each of ``classes`` by its component name, and its summary page's."""
+    listed = list(classes)
+    return {
+        **{summary_name(cls): summary_schema(view, cls, raw) for cls in listed},
+        **{summary_page_name(cls): summary_page_schema(cls) for cls in listed},
+    }

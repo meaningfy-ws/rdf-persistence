@@ -454,11 +454,16 @@ def test_no_parameter_points_into_a_property(document) -> None:
 
 def test_a_listing_answers_a_page_of_the_type(document) -> None:
     ok = operation(document, f"{TENANT}/books", "get")["responses"]["200"]["content"]
-    page = schema_of(ok[JSON])
-    assert page["allOf"] == [{"$ref": f"{COMPONENT}Page"}], "a listing answers a page"
-    assert page["properties"]["items"]["items"] == {
-        "anyOf": [{"$ref": f"{COMPONENT}Book"}, {"$ref": f"{COMPONENT}BookSummary"}]
-    }, "the page's items are of the listed type, or its summaries when fields is given"
+    body_page, summary_page = schema_of(ok[JSON])["anyOf"]
+    assert body_page == {
+        "allOf": [{"$ref": f"{COMPONENT}Page"}],
+        "properties": {"items": {"items": {"$ref": f"{COMPONENT}Book"}, "type": "array"}},
+    }, "the full-body page is exactly the page of the listed type, unchanged by summaries"
+    assert summary_page == {"$ref": f"{COMPONENT}BookSummaryPage"}, "or the summary page"
+    assert document["components"]["schemas"]["BookSummaryPage"] == {
+        "allOf": [{"$ref": f"{COMPONENT}Page"}],
+        "properties": {"items": {"items": {"$ref": f"{COMPONENT}BookSummary"}, "type": "array"}},
+    }, "the summary page is its own component, its items the class's summary"
     assert JSON_LD in ok, "and the same page as JSON-LD"
     assert TURTLE not in ok, "never Turtle"
 
@@ -694,9 +699,11 @@ def test_the_magazines_bodies_answers_and_items_are_any_of_the_family(document) 
         answer = operation(document, path, method)["responses"][status]["content"]
         assert schema_of(answer[JSON]) == FAMILY, f"the {method} answer is any of the family"
     page = schema_of(operation(document, magazines, "get")["responses"]["200"]["content"][JSON])
-    assert page["properties"]["items"]["items"] == {
-        "anyOf": [*FAMILY["anyOf"], {"$ref": f"{COMPONENT}MagazineSummary"}]
-    }, "the listing's items are too, or the route's summaries"
+    body_page = page["anyOf"][0]
+    assert body_page["properties"]["items"]["items"] == FAMILY, "the listing's items are too"
+    assert page["anyOf"][1] == {"$ref": f"{COMPONENT}MagazineSummaryPage"}, (
+        "or the route's summary page"
+    )
 
 
 def test_the_magazines_listing_filters_and_sorts_on_the_subclass_slot(document) -> None:

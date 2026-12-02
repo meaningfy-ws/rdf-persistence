@@ -47,7 +47,7 @@ from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.catalogue_openapi import (
     parameter_ref,
     shared_parameters,
-    summary_name,
+    summary_page_name,
     summary_schemas,
 )
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -583,10 +583,6 @@ class AggregateOpenApi:
             if len(self._kinds) == 1
             else Schema(anyOf=[_ref(kind.name) for kind in self._kinds])
         )
-        # a listing's item: a document of the family, or its summary when ``fields`` is given (D-8)
-        self._item = Schema(
-            anyOf=[*(_ref(kind.name) for kind in self._kinds), _ref(summary_name(cls))]
-        )
         written = set(write_set)
         forms = [_ref(write_form(k.name) if k.name in written else k.name) for k in self._kinds]
         self._write = forms[0] if len(forms) == 1 else Schema(anyOf=forms)
@@ -622,7 +618,10 @@ class AggregateOpenApi:
         ]
 
     def listing(self) -> RouteDocs:
-        page = _success(_document_media(_page_of(self._item), rdf=False))
+        # the page of full bodies as it was, or the summary page when ``fields`` is given (D-8)
+        body_page = _page_of(self._schema)
+        summary_page = _ref(summary_page_name(self._cls))
+        page = _success(_document_media(Schema(anyOf=[body_page, summary_page]), rdf=False))
         return route_options(
             f"List the {self._tag}",
             self._tag,

@@ -14,7 +14,7 @@ from rdf_persistence.access.services.generated.rp_access_services import (
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import accepted_listing_type
 from rdf_persistence.api.entrypoints.responses import page_response
-from rdf_persistence.api.services.summaries import checked_fields
+from rdf_persistence.api.services.summaries import checked_fields, checked_sort
 from rdf_persistence.core.domain.exceptions import NotAcceptable
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -44,6 +44,7 @@ async def summary_listing(  # noqa: PLR0913 - the kit, the class, the caller and
     access: CallerAccess,
     fields: list[str],
     plan: ListPlan,
+    sort: str | None,
 ) -> Response:
     """The page ``plan`` asks for, each item as a summary: the slots named by ``fields``, or the class's default when none is.
 
@@ -51,6 +52,7 @@ async def summary_listing(  # noqa: PLR0913 - the kit, the class, the caller and
         BadQuery: A name of ``fields`` is not a slot the listing takes and the caller may read.
     """
     readable = kit.rules.readable_slots(caller, access, cls)
+    checked_sort(kit.view, cls, sort, readable)
     shown = checked_fields(kit.view, cls, fields, readable) or None
     asked = plan.replaced(
         projection=ListProjection.SUMMARY,

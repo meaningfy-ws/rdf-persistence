@@ -2623,26 +2623,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/Book"
                           },
-                          {
-                            "$ref": "#/components/schemas/BookSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/BookSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -4423,32 +4423,36 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/Shelf"
+                              },
+                              {
+                                "$ref": "#/components/schemas/SpecialShelf"
+                              },
+                              {
+                                "$ref": "#/components/schemas/StudyShelf"
+                              }
+                            ]
+                          },
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ShelfSummaryPage"
                     }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
-                            "$ref": "#/components/schemas/Shelf"
-                          },
-                          {
-                            "$ref": "#/components/schemas/SpecialShelf"
-                          },
-                          {
-                            "$ref": "#/components/schemas/StudyShelf"
-                          },
-                          {
-                            "$ref": "#/components/schemas/ShelfSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
-                    }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -6112,26 +6116,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/StudyShelf"
                           },
-                          {
-                            "$ref": "#/components/schemas/StudyShelfSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/StudyShelfSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -7746,26 +7750,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/BookCollection"
                           },
-                          {
-                            "$ref": "#/components/schemas/BookCollectionSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/BookCollectionSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -9345,26 +9349,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/Display"
                           },
-                          {
-                            "$ref": "#/components/schemas/DisplaySummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/DisplaySummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -10704,26 +10708,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/Author"
                           },
-                          {
-                            "$ref": "#/components/schemas/AuthorSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthorSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -12085,29 +12089,33 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
-                            "$ref": "#/components/schemas/Magazine"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/Magazine"
+                              },
+                              {
+                                "$ref": "#/components/schemas/SpecialIssue"
+                              }
+                            ]
                           },
-                          {
-                            "$ref": "#/components/schemas/SpecialIssue"
-                          },
-                          {
-                            "$ref": "#/components/schemas/MagazineSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/MagazineSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -13482,26 +13490,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/Pamphlet"
                           },
-                          {
-                            "$ref": "#/components/schemas/PamphletSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/PamphletSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -14854,26 +14862,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/Loan"
                           },
-                          {
-                            "$ref": "#/components/schemas/LoanSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/LoanSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -16263,26 +16271,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/Term"
                           },
-                          {
-                            "$ref": "#/components/schemas/TermSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/TermSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -17661,26 +17669,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/Review"
                           },
-                          {
-                            "$ref": "#/components/schemas/ReviewSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReviewSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -19138,26 +19146,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/Scan"
                           },
-                          {
-                            "$ref": "#/components/schemas/ScanSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ScanSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -19917,26 +19925,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/Audit"
                           },
-                          {
-                            "$ref": "#/components/schemas/AuditSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuditSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -21299,26 +21307,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/AuditResult"
                           },
-                          {
-                            "$ref": "#/components/schemas/AuditResultSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuditResultSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -22681,26 +22689,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
+                  "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Page"
-                    }
-                  ],
-                  "properties": {
-                    "items": {
-                      "items": {
-                        "anyOf": [
-                          {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        }
+                      ],
+                      "properties": {
+                        "items": {
+                          "items": {
                             "$ref": "#/components/schemas/AuditFinding"
                           },
-                          {
-                            "$ref": "#/components/schemas/AuditFindingSummary"
-                          }
-                        ]
-                      },
-                      "type": "array"
+                          "type": "array"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuditFindingSummaryPage"
                     }
-                  }
+                  ]
                 }
               },
               "application/ld+json": {
@@ -24032,6 +24040,21 @@
           "id"
         ]
       },
+      "AuditFindingSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditFindingSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "AuditFindingWrite": {
         "properties": {
           "description": {
@@ -24137,6 +24160,21 @@
           "id"
         ]
       },
+      "AuditResultSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditResultSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "AuditResultWrite": {
         "properties": {
           "description": {
@@ -24205,6 +24243,21 @@
           "rp_path",
           "id"
         ]
+      },
+      "AuditSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "AuditWrite": {
         "properties": {
@@ -24299,6 +24352,21 @@
           "rp_path",
           "id"
         ]
+      },
+      "AuthorSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "AuthorWrite": {
         "properties": {
@@ -24539,6 +24607,21 @@
           "id"
         ]
       },
+      "BookCollectionSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BookCollectionSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "BookCollectionWrite": {
         "properties": {
           "description": {
@@ -24677,6 +24760,21 @@
           "rp_path",
           "id"
         ]
+      },
+      "BookSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BookSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "BookWrite": {
         "properties": {
@@ -25050,6 +25148,21 @@
           "rp_path",
           "id"
         ]
+      },
+      "DisplaySummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DisplaySummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "DisplayWrite": {
         "properties": {
@@ -25531,6 +25644,21 @@
           "id"
         ]
       },
+      "LoanSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LoanSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "LoanWrite": {
         "properties": {
           "description": {
@@ -25628,6 +25756,21 @@
           "rp_path",
           "id"
         ]
+      },
+      "MagazineSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MagazineSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "MagazineWrite": {
         "properties": {
@@ -25919,6 +26062,21 @@
           "rp_path",
           "id"
         ]
+      },
+      "PamphletSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PamphletSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "PamphletWrite": {
         "properties": {
@@ -26336,6 +26494,21 @@
           "id"
         ]
       },
+      "ReviewSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "ReviewWrite": {
         "properties": {
           "description": {
@@ -26514,6 +26687,21 @@
           "id"
         ]
       },
+      "ScanSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScanSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "Shelf": {
         "properties": {
           "description": {
@@ -26607,6 +26795,21 @@
           "rp_path",
           "id"
         ]
+      },
+      "ShelfSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShelfSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "ShelfWrite": {
         "properties": {
@@ -26944,6 +27147,21 @@
           "id"
         ]
       },
+      "StudyShelfSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StudyShelfSummary"
+            },
+            "type": "array"
+          }
+        }
+      },
       "StudyShelfWrite": {
         "properties": {
           "description": {
@@ -27213,6 +27431,21 @@
           "rp_path",
           "id"
         ]
+      },
+      "TermSummaryPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page"
+          }
+        ],
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TermSummary"
+            },
+            "type": "array"
+          }
+        }
       },
       "TermWrite": {
         "properties": {

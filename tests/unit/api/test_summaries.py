@@ -10,7 +10,7 @@ from rdflib import RDF, SKOS, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.api.services.summaries import checked_fields
+from rdf_persistence.api.services.summaries import checked_fields, checked_sort
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -232,3 +232,31 @@ def test_fields_name_slots_the_listing_takes_and_the_caller_reads(fields, readab
         return
     with pytest.raises(BadQuery, match=re.escape(refused)):
         checked_fields(view, view.get_class("Book"), fields, readable)
+
+
+@pytest.mark.parametrize(
+    ("sort", "readable", "refused"),
+    [
+        (None, frozenset({"genre"}), None),
+        ("isbn", None, None),
+        ("-isbn", frozenset({"isbn"}), None),
+        ("id", frozenset({"genre"}), None),
+        ("isbn", frozenset({"genre"}), "isbn"),
+        ("-isbn", frozenset({"genre"}), "isbn"),
+    ],
+    ids=[
+        "no-sort",
+        "all-readable",
+        "readable-descending",
+        "identifier",
+        "unreadable",
+        "unreadable-descending",
+    ],
+)
+def test_a_summary_sort_names_a_slot_the_caller_reads(sort, readable, refused):  # D-18
+    view = load_schema(TOY_SCHEMA)
+    if refused is None:
+        checked_sort(view, view.get_class("Book"), sort, readable)
+        return
+    with pytest.raises(BadQuery, match=re.escape(refused)):
+        checked_sort(view, view.get_class("Book"), sort, readable)
