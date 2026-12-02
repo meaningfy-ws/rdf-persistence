@@ -119,7 +119,7 @@
     },
     {
       "path": "rdf_persistence_generation/model/rp_generation.yaml",
-      "sha256": "62a380abb37a7ebc308e5594ecbc2c3b5e8e31e15b4a3c5ac85e20e780a90490"
+      "sha256": "979a016b95087943aa6bca6f61b3fdd4bd13f864656548655a7db22a65f1cd14"
     },
     {
       "path": "rdf_persistence_generation/module_cycles.py",
@@ -469,7 +469,7 @@
     },
     {
       "path": "rdf_persistence_generation/generated/rp_generation.py",
-      "sha256": "2700df7b1841450285d986e58a5e8a36798b410066174b218c9f5a3b3a9dac6d"
+      "sha256": "60fd6c528816da2549cd9e640dbdbbd18abaeecc490183ad6aedd1e4e3c4b575"
     },
     {
       "path": "rdf_persistence_generation/generated/shapes.ttl",

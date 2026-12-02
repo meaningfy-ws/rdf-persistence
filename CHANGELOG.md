@@ -31,6 +31,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a changed version, with `--check`, or when no entry has both `migrations` and `reseeds`.
   Compatibility (RISK-6): a lock with `reset_changes`, or an entry with `reseeds`, is refused by an
   older toolkit; regenerate after upgrading.
+- **`rp_derived`, the slots a write transformer fills** (`generic-api-client-types`, DEC-2, D-5,
+  D-19). A class annotation, its value the slot names one space apart, on a client-written served
+  root, a class of its family or an `is_a` ancestor of such a root; a subclass inherits it, a mixin
+  does not. A UML class tagged value `rp_derived` becomes it. See "Slots a write transformer
+  fills" in the model guide.
+- **Write forms and write families** (`generic-api-client-types`, DEC-3, D-6, D-7). For each class a
+  client writes, the generator emits the component `<Class>Write` and the TypeScript interface
+  `<Class>Write` (the identifier and the derived slots optional, parts as their write forms), and,
+  for a root with subclasses, the TypeScript union `<Root>WriteFamily`.
+- **The start refuses a class whose derived slots no write transformer fills** (`generic-api-client-types`,
+  DEC-4, D-8): `ValueError`, `<Class>: no write transformer derives <slots>`.
+- **The hard check has the rule `write_form`** (`generic-api-client-types`, D-5, RISK-2), and
+  `rp_derived` is checked under `annotation`. A consumer class named `<X>Write` (or
+  `<Root>WriteFamily`) for a class that has a write form now fails generation, as does one named
+  like a type the service serves; rename it.
 
 ### Changed
 - **The cascade, move and batch how-tos completed** (`review-floor-sweep`, #608, #607, #516). The
