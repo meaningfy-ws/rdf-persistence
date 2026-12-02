@@ -13,9 +13,9 @@ import json
 from rdflib import Graph, Literal, URIRef
 from rdflib.exceptions import Error as RdflibError
 
-from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.core.domain.exceptions import BadQuery, SparqlError
 from rdf_persistence.core.domain.media import N_TRIPLES
-from rdf_persistence.core.domain.sparql import is_absolute_iri
+from rdf_persistence.core.domain.sparql import is_absolute_iri, term
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     KeysetPosition,
@@ -50,6 +50,10 @@ def _key_term(text: str) -> Literal:
     keys = list(graph.objects(_SUBJECT, _PREDICATE))
     if len(graph) != 1 or not isinstance(keys[0], Literal):
         raise BadQuery("the cursor is not one this service gave")
+    try:
+        term(keys[0])  # rdflib parses datatype IRIs that a query refuses (S3-1)
+    except SparqlError as error:
+        raise BadQuery("the cursor is not one this service gave") from error
     return keys[0]
 
 

@@ -700,6 +700,18 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
     bad-query`.
   - A forged key of another datatype only narrows the caller's own page (it can read nothing
     else): accepted as D-11 says ("only moves the caller's position inside what it may read").
+- **D-44 Stage 3 review: accepted findings** (L2+L3 pass, 5 findings).
+  - **S3-1 (Critical: a 500 on untrusted input)** rdflib parses a key whose datatype IRI `term()`
+    refuses (`}`, an escaped space), so the keyset query raised `SparqlError`. Fix: `decode` also
+    renders the key through `term()`; two rows added to the tampered-cursor table.
+  - Under the floor: S3-2 a `cursor` sent to a stream without `fields` is refused by the cursor's
+    own check first (still 400, wording only); S3-3 the tenant listing now admits JSON-LD in
+    `Accept` and answers JSON (D-42; the spec text is synced at archive); S3-4 the stream's abort is
+    logged by the route and by the server (harmless); S3-5 the stream's OpenAPI still lists `limit`
+    and `offset`, which it refuses (stage 4's docs task notes it).
+  - The full gates also found a test that armed a store failure by query count while the event
+    relay polled on its 5 s timer: the stream feature's service now polls hourly (commits still
+    wake it).
 
 ## Open Questions
 

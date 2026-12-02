@@ -11,8 +11,10 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from rdf_persistence import Action, Page
 from rdf_persistence.access.domain.generated.rp_access import Prohibition
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.core.domain.media import NDJSON, PROBLEM_JSON
+from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.persistence.services.listing import PAGE
 from rdf_persistence.persistence.services.mapper import UnitOfWork
 from tests.toy import dune, graph_of, toy_mapper
@@ -42,7 +44,11 @@ class World:
 
     def __init__(self) -> None:
         self.loop = asyncio.new_event_loop()
-        self.service = ToyService()
+        # A relay round on its timer would add a query between a stream's pages, where a failure is
+        # armed by count; commits still wake it, and those rounds run during the steps that commit.
+        self.service = ToyService(
+            toolkit=ToolkitSettings(events=EventSettings(relay_interval_seconds=3600))
+        )
         self.lifespan = self.service.app.router.lifespan_context(self.service.app)
         self.http: httpx.AsyncClient = self.service.client()
         self.loop.run_until_complete(self.lifespan.__aenter__())
