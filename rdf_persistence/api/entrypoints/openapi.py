@@ -89,6 +89,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
     Page,
 )
+from rdf_persistence.persistence.services.list_parameters import ID, MAX_IRIS
 from rdf_persistence.persistence.services.listing import (
     ABSENT,
     CONTAINS,
@@ -314,6 +315,21 @@ _PAGING = (
         _ref(ListRequest.__name__, f"{PROPERTIES}{OFFSET}"),
         "The position of the first item.",
     ),
+)
+# The one definition of ``id`` every aggregate listing shares (RISK-6).
+_ID = Parameter.model_validate(
+    {
+        "name": ID,
+        "in": ParameterInType.query,
+        "required": False,
+        "explode": True,
+        DESCRIPTION: "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+        "schema": Schema(
+            type="array",
+            items=Schema(type="string", format="iri"),
+            maxItems=MAX_IRIS,
+        ),
+    }
 )
 
 
@@ -600,6 +616,7 @@ class AggregateOpenApi:
         return [
             *(p for name, slot in sorted(slots.items()) for p in self._filters(name, slot)),
             *_PAGING,
+            _ID,
             _query(SORT, Schema(type="string", enum=sort_keys(self._view, self._cls)), order),
             _query(
                 ABSENT,

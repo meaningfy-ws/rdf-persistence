@@ -279,8 +279,22 @@ def test_a_listing_takes_a_parameter_per_slot_of_the_type_and_the_paging_ones(
     queries = {p["name"] for p in op["parameters"] if p["in"] == "query"}
     slots = listable_slots(toy.kit.view, cls)
     contains = {f"{name}~" for name, slot in slots.items() if holds_text(toy.kit.view, slot)}
-    assert queries == {*slots, *contains, "limit", "offset", "sort", "absent"}, (
-        "a listing takes a parameter per slot, a contains one per text slot, the paging ones and absent"
+    assert queries == {*slots, *contains, "limit", "offset", "sort", "absent", "id"}, (
+        "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent and id"
+    )
+
+
+def test_a_listing_takes_a_repeatable_id_parameter_of_iris(document) -> None:  # D-9
+    op = operation(document, f"{TENANT}/books", "get")
+    id_ = next(p for p in op["parameters"] if p["name"] == "id")
+    assert id_["schema"]["type"] == "array", "id may be repeated"
+    assert id_["schema"]["items"] == {"type": "string", "format": "iri"}, "each value is an IRI"
+    assert id_["schema"]["maxItems"] == 50, "at most fifty values"
+    assert id_["required"] is False, "id is optional"
+    assert id_["explode"] is True, "each value is its own id="
+    other = operation(document, f"{TENANT}/shelves", "get")
+    assert next(p for p in other["parameters"] if p["name"] == "id") == id_, (
+        "every aggregate listing shares the one definition"
     )
 
 

@@ -1,0 +1,74 @@
+"""The HTTP-only parameters of a listing: ``id`` parsed, ``fields`` and ``cursor`` reserved (D-9, D-19, RISK-7)."""
+
+import pytest
+from linkml_runtime.linkml_model.meta import SlotDefinition
+
+from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.persistence.services.list_parameters import MAX_IRIS, http_list_request
+from rdf_persistence.persistence.services.listing import Listings, list_request
+from rdf_persistence.schema.services.schema import load_schema
+from tests.toy import TOY_SCHEMA
+
+BASE = "https://example.org/books/"
+PREFIX = "ex:"
+
+
+def expand(text: str) -> str:
+    """A stand-in for ``Documents.expand_iri``: one prefix, anything else as it is."""
+    return BASE + text.removeprefix(PREFIX) if text.startswith(PREFIX) else text
+
+
+def ids(*values: str) -> list[tuple[str, str]]:
+    return [("id", value) for value in values]
+
+
+@pytest.mark.parametrize(
+    ("params", "iris"),
+    [
+        pytest.param([], None, id="no-id-asks-no-restriction"),
+        pytest.param(ids(f"{BASE}3", f"{BASE}1"), [f"{BASE}3", f"{BASE}1"], id="in-order-sent"),
+        pytest.param(ids(f"{BASE}1", f"{BASE}1"), [f"{BASE}1"], id="deduplicated"),
+        pytest.param(ids("ex:2"), [f"{BASE}2"], id="compact-iri-expanded"),
+        pytest.param(
+            ids(*(f"{BASE}{n}" for n in range(MAX_IRIS)), f"{BASE}0"),
+            [f"{BASE}{n}" for n in range(MAX_IRIS)],
+            id="fifty-distinct-and-a-repeat",
+        ),
+    ],
+)
+def test_id_is_read_as_the_iris_asked_for(params, iris) -> None:
+    assert http_list_request(params, expand).iris == iris, "the distinct absolute IRIs, as sent"
+
+
+def test_id_and_the_reserved_names_are_not_filters() -> None:
+    request = http_list_request([*ids(f"{BASE}1"), ("genre", "fiction"), ("limit", "2")], expand)
+    assert [f.slot for f in request.filters or []] == ["genre"], "only genre is a filter"
+    assert request.limit == 2, "the rest is read as any listing is"
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        pytest.param(ids("dune"), id="not-an-iri"),
+        pytest.param(ids(""), id="empty"),
+        pytest.param(ids(*(f"{BASE}{n}" for n in range(MAX_IRIS + 1))), id="fifty-one-distinct"),
+        pytest.param([("id~", BASE)], id="contains"),
+        pytest.param([("absent", "id")], id="absent"),
+        pytest.param([("fields", "")], id="fields-not-yet"),
+        pytest.param([("cursor", "x")], id="cursor-not-yet"),
+    ],
+)
+def test_what_id_cannot_mean_and_the_names_not_yet_served_are_bad_queries(params) -> None:
+    with pytest.raises(BadQuery):
+        http_list_request(params, expand)
+
+
+def test_a_slot_named_cursor_is_still_filtered_by_a_find() -> None:  # RISK-7
+    view = load_schema(TOY_SCHEMA)
+    view.add_slot(SlotDefinition(name="cursor", range="string"))
+    view.get_class("Book").slots.append("cursor")
+    view.set_modified()
+    plan = Listings(view).plan(view.get_class("Book"), list_request([("cursor", "x")]))
+    assert [c.value for c in plan.conditions or []] == ["x"], (
+        "the plan of a find filters on the slot: the parameter names bind HTTP listings only"
+    )

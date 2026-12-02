@@ -10,7 +10,9 @@ from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.iris.services.iris import (
     DEFAULT_IRIS,
 )
+from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import (
+    TOY_SCHEMA,
     BOB,
     ROLES,
     TENANT,
@@ -448,3 +450,11 @@ def test_the_actions_listed_are_those_the_routes_on_the_target_allow(
     rules = AccessRules(load_role_definitions(ROLES))
     actions = rules.allowed_actions(caller(), access, target)
     assert [a.value for a in actions] == listed.split(), case
+
+
+def test_a_caller_may_read_every_slot_until_fine_grained_access_narrows_them() -> None:  # D-18
+    cls = load_schema(TOY_SCHEMA).get_class("Book")
+    rules = AccessRules(load_role_definitions(ROLES))
+    assert rules.readable_slots(caller(), held(role("reader")), cls) is None, (
+        "None means every listable slot: the seam answers all until a protected property exists"
+    )

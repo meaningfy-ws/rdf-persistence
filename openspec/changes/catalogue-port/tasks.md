@@ -62,7 +62,7 @@ one row by the end of its stage (`make check-map`).
   aggregates go through the Catalogue", "One aggregate read by IRI is answered by the store".
 - [x] 2.3 No new tier: `Session.page` and `Session.find` delegate to the Catalogue
   ([D-2](design.md#d-2)); the existing listing and `find` tests pass unchanged (port parity).
-- [ ] 2.4 Tiers `tests/unit` (the parser) and `tests/feature` (the route): any-of-IRIs `id=`
+- [x] 2.4 Tiers `tests/unit` (the parser) and `tests/feature` (the route): any-of-IRIs `id=`
   ([D-9](design.md#d-9)), parsed in the new request-parser module with HTTP-only reserved names
   ([D-19](design.md#d-19), RISK-7), its cap and refusals (error matrix), and its OpenAPI
   parameter. Spec: `rp-catalogue` "Many aggregates are read by IRI", `rp-service-api` "A listing
@@ -77,7 +77,7 @@ one row by the end of its stage (`make check-map`).
 - [ ] 2.6 Tier `tests/feature`: access for stage 1's reads: other tenant, Prohibition, outsider,
   nothing counted (DEC-8, [D-2](design.md#d-2), [D-9](design.md#d-9), [D-15](design.md#d-15)).
   Spec: `rp-catalogue` "What the caller may not read is neither listed nor counted".
-- [ ] 2.7 Tier `tests/unit`: the per-caller readable-slots seam ([D-18](design.md#d-18), Q-19,
+- [x] 2.7 Tier `tests/unit`: the per-caller readable-slots seam ([D-18](design.md#d-18), Q-19,
   RISK-10): one function every new read takes its slot set from; today it answers all listable
   slots.
 - [ ] 2.8 Tiers `tests/unit` (`tests/unit/api/test_collection_members_route.py`, on the

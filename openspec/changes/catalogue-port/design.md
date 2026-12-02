@@ -568,6 +568,11 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
 - **D-29 The GitNexus index was rebuilt at stage 1's start.** `make reindex` failed on a duplicate
   embedding key; the lead ran `gitnexus clean --force` and a forced analyze, as
   `develop/agents.adoc#reindex` says.
+- **D-30 `id`, `fields` and `cursor` over HTTP in stage 1.** `id=` is one shared parameter object
+  on every aggregate listing, not yet a `components.parameters` `$ref` (the document's readers take
+  parameters inline); stage 2 moves `id`, `fields` and `cursor` into components together (RISK-6).
+  Until stages 2 and 3 give them a meaning, `fields` and `cursor` answer `400 bad-query` ("not
+  supported yet"), never ignored. `id~=` and `absent=id` are refused by the parser.
 
 ## Open Questions
 

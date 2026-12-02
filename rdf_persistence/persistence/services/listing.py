@@ -537,6 +537,7 @@ class Listings:
             target=self._view.get_uri(cls, expand=True),
             targets=self._family(cls),
             conditions=conditions or None,
+            iris=request.iris,
             sort_by=str(sort) if sort else None,
             descending=descending,
             limit=request.limit,

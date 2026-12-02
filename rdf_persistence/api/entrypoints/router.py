@@ -88,9 +88,9 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     PlannedWrite,
     WriteMethod,
 )
+from rdf_persistence.persistence.services.list_parameters import http_list_request
 from rdf_persistence.persistence.services.listing import (
     items_of,
-    list_request,
     page_request,
     total_of,
 )
@@ -326,7 +326,9 @@ class DocumentApi:
         hidden = self._kit.rules.hidden_graphs(caller, access)
         plan = self._kit.listings.plan(
             self._cls,
-            list_request(request.query_params.multi_items()),
+            http_list_request(
+                request.query_params.multi_items(), self._kit.documents.expand_iri
+            ),
             hidden,
             expand_iri=self._kit.documents.expand_iri,
         )
