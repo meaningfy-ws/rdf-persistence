@@ -19,6 +19,7 @@ START_TIMEOUT = 30  # seconds the threads wait for each other at the barrier
 # Seconds the whole race may take before a thread still running counts as stuck: a hang, not a
 # speed. All calls run one at a time under the lock; a nightly runner took 83 s (#703), local 2 s.
 RACE_TIMEOUT = 240
+WORKER_NAME = "race-"  # the prefix of the race's thread names
 
 
 def tiny_pyld_caches(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -52,14 +53,20 @@ def race(
             with guard:
                 failures.append(error)
 
-    workers = [threading.Thread(target=run, daemon=True) for _ in range(threads)]
+    workers = [
+        threading.Thread(target=run, name=f"{WORKER_NAME}{index}", daemon=True)
+        for index in range(threads)
+    ]
     for worker in workers:
         worker.start()
     for worker in workers:
         worker.join(timeout=max(0.0, deadline - time.monotonic()))
         if worker.is_alive():
             failures.append(
-                TimeoutError(f"{worker.name} still ran {timeout} s in; threads:\n{_stacks()}")
+                TimeoutError(
+                    f"{worker.name} still running {timeout} s after the race started;"
+                    f" threads:\n{_stacks()}"
+                )
             )
     return failures
 

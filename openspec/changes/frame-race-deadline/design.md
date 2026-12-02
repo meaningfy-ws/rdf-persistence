@@ -30,6 +30,11 @@ is 120 s (`pytest.ini`, `timeout_method = signal`).
 
 - **D-1 Evidence** (lead, 2026-12-02): the investigation runs and their numbers are in #703 and
   proposal.md *Why*; the stack and timing instrumentation became `_stacks` and the junit times.
+- **D-2 Review** (one pass L2+L3, TINY; no Critical). Lead-fixed: W1 TC-1 asserts one stack per
+  worker (`--- race-` twice), not a substring; W2 TC-1 joins the workers it released; S3 the timeout
+  message reads "still running … after the race started". Under the floor: S3's single dump per
+  race (one stuck thread is the case seen); S4 TC-2 kept (the helper's one no-failure check, red
+  first).
 
 ## Risks
 

@@ -2,7 +2,7 @@
 
 import threading
 
-from tests.pyld_race import RACE_TIMEOUT, race
+from tests.pyld_race import RACE_TIMEOUT, WORKER_NAME, race
 
 
 def test_a_thread_still_running_at_the_deadline_is_reported_with_where_it_waits() -> None:
@@ -11,11 +11,14 @@ def test_a_thread_still_running_at_the_deadline_is_reported_with_where_it_waits(
         failures = race(released.wait, threads=2, calls=1, timeout=0)
     finally:
         released.set()
+        for thread in threading.enumerate():  # no worker outlives the test
+            if thread.name.startswith(WORKER_NAME):
+                thread.join(timeout=RACE_TIMEOUT)
     assert [type(failure) for failure in failures] == [TimeoutError, TimeoutError], (
         "each thread alive at the deadline is one TimeoutError"
     )
-    assert "in wait" in str(failures[0]), (
-        "the report shows the threads' stacks, so a hang names where it waits"
+    assert str(failures[0]).count(f"--- {WORKER_NAME}") == 2, (
+        "the report holds the stack of each worker, so a hang names where it waits"
     )
 
 
