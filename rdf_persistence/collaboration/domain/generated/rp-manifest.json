@@ -7,7 +7,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_collaboration.yaml",
-      "sha256": "68960be346c4ade9e7eccc615de7166567e21216c7c283fffccd31824a881062"
+      "sha256": "70357977ccea62a62ff1901588cd0cc79a2e145f0c88522e4bebc27305718aaf"
     },
     {
       "path": "rdf_persistence/model/rp_collections.yaml",
@@ -20,6 +20,10 @@
     {
       "path": "rdf_persistence/model/rp_discussion.yaml",
       "sha256": "1c287d17a3544324c3ed073447ec0f20c732e99f73af4b89c95eb2d002fe3562"
+    },
+    {
+      "path": "rdf_persistence/model/rp_prefixes.yaml",
+      "sha256": "5fa48a397f7a2b137844b50cd08f553d44a15ca47fcebf9d9055635e7436d4e6"
     },
     {
       "path": "rdf_persistence/model/rp_provenance.yaml",
@@ -508,6 +512,10 @@
       "sha256": "baf7bd5caf2b40099a69387ed69daf86fe8e28d8be4e1ca869e2235c4207286f"
     },
     {
+      "path": "rdf_persistence/collaboration/domain/generated/PrefixDeclaration.frame.jsonld",
+      "sha256": "0a023467dfdd6d761c650513c31ee0d10ff2b16c4c0e42510b46957dcdfbde65"
+    },
+    {
       "path": "rdf_persistence/collaboration/domain/generated/Remove.frame.jsonld",
       "sha256": "9f0be40601b5cf509e93bf10eff5c334905062c6c63647b0651d97d8fda124fc"
     },
@@ -525,7 +533,7 @@
     },
     {
       "path": "rdf_persistence/collaboration/domain/generated/context.jsonld",
-      "sha256": "e5108b362fc0ea3c40772ddf8f7d82e5aa2f375e50443901dee85ac5e029dfec"
+      "sha256": "de423118c52ecddf385adc0f7b767f0f3050017614b4f00a89078fad02530e42"
     },
     {
       "path": "rdf_persistence/collaboration/domain/generated/rp_collections.py",
@@ -536,12 +544,16 @@
       "sha256": "d72b883cc8837513103a65b6afaefb46fe7b325c88001b8fb71aad4419df5951"
     },
     {
+      "path": "rdf_persistence/collaboration/domain/generated/rp_prefixes.py",
+      "sha256": "0776cc5b2c7d408d07b2bfc8410eacaec0e6684a9ff31f3854209a6b09076703"
+    },
+    {
       "path": "rdf_persistence/collaboration/domain/generated/rp_workflow.py",
       "sha256": "ca22234b0f2f55f2b6d2c84bea6a55555769fd6e5ad3542a7ed21c6fa6fa7c3a"
     },
     {
       "path": "rdf_persistence/collaboration/domain/generated/shapes.ttl",
-      "sha256": "94f56b9adc471def3dee2b8090f91883663475c085aada994f8825dd5a5afa4f"
+      "sha256": "8351cb05290669af5a00d915ce59f71aff7390b095fc2fcc23024d6560bb8e57"
     }
   ]
 }

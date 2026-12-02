@@ -54,6 +54,7 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     PostComment,
     PostReply
 )
+from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Assignment,
     Transition,
@@ -63,6 +64,8 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import (
 )
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     MemberList,
+    PrefixEntry,
+    PrefixList,
     Referrer,
     ReferrerList
 )

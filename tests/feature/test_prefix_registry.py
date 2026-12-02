@@ -1,0 +1,265 @@
+"""Steps of ``prefix_registry.feature``: a tenant's prefix declarations (tenant-prefix-registry, stage 1).
+
+One toy service on the fakes, one event loop for the whole scenario. ``mia`` is the librarian who made the
+tenant (the scene's ``ada``), ``rob`` its reader (the scene's ``rita``). Every read and write goes through
+``collaboration.prefixes`` as a job does: ``kit.require_principal``, then ``kit.collaboration``. The
+``@stage2`` scenarios need the routes and are skipped by ``conftest.py``.
+"""
+
+import asyncio
+from collections.abc import Awaitable, Iterator
+from contextlib import AbstractAsyncContextManager
+from typing import Any
+
+import pytest
+from pytest_bdd import given, parsers, scenarios, then, when
+
+from rdf_persistence import InvalidPrefixDeclaration, PrefixTaken
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.services.generated.rp_access_services import (
+    CallerAccess,
+    TenantState,
+)
+from rdf_persistence.collaboration.services.prefixes import PrefixDeclarations, PrefixRegistry
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS
+from rdf_persistence.persistence.services.listing import Listings
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.schema.services.schema_structure import aggregate_keys
+from rdf_persistence.testkit import declare_prefixes, fake_session
+from tests.scene import Scene
+from tests.toy import TOY_SCHEMA, caller, direct, toy_mapper, toy_rules
+from tests.toy_service import ADA, RITA, TENANT_BODY, ToyService, principal_of
+
+scenarios("prefix_registry.feature")
+
+MEMBERS = {"mia": ADA, "rob": RITA}
+NAMESPACES = {"epo": "http://data.europa.eu/a4g/ontology#", "dct": "http://purl.org/dc/terms/"}
+QUOTED = r'"(?P<{}>[^"]*)"'
+
+
+class World:
+    """One service with the tenant ``t1`` made, and what the last write answered."""
+
+    def __init__(self) -> None:
+        self.loop = asyncio.new_event_loop()
+        self.service = ToyService()
+        self.kit = self.service.kit
+        self.lifespan = self.service.app.router.lifespan_context(self.service.app)
+        self.http = self.service.client()
+        self.loop.run_until_complete(self.lifespan.__aenter__())
+        scene = self.loop.run_until_complete(Scene.set_up(self.service, self.http))
+        self.tenants = {"t1": scene.tenant_iri}
+        self.scene = scene
+        self.refusal: Exception | None = None
+        self.mapping: dict[str, str] = {}
+        self.memory: AbstractAsyncContextManager[Session] | None = None
+        self.memory_session: Session | None = None
+
+    def run(self, coroutine: Awaitable[Any]) -> Any:
+        return self.loop.run_until_complete(coroutine)
+
+    def close(self) -> None:
+        if self.memory is not None:
+            self.run(self.memory.__aexit__(None, None, None))
+        self.run(self.http.aclose())
+        self.run(self.lifespan.__aexit__(None, None, None))
+        self.loop.close()
+
+    async def make_tenant(self, name: str) -> None:
+        made = await self.http.post("/libraries", json=TENANT_BODY, headers=self.scene.headers(ADA))
+        assert made.status_code == 201, made.text
+        self.tenants[name] = made.json()["id"]
+
+    async def declare(self, who: str, tenant: str, prefix: str, namespace: str) -> None:
+        """Declare as ``who``; keep the refusal of the form or of a held prefix."""
+        self.refusal = None
+        principal = await self.kit.require_principal(
+            self.tenants[tenant], principal_of(MEMBERS[who]), Action.MODIFY
+        )
+        try:
+            async with self.kit.collaboration(principal) as collaboration:
+                await collaboration.prefixes.declare(prefix, namespace)
+        except (InvalidPrefixDeclaration, PrefixTaken) as refused:
+            self.refusal = refused
+
+    async def read(self, who: str, tenant: str) -> dict[str, str]:
+        """The prefix mapping of ``tenant`` as ``who`` reads it (a member or a job acting for one)."""
+        principal = await self.kit.require_principal(
+            self.tenants[tenant], principal_of(MEMBERS[who]), Action.READ
+        )
+        async with self.kit.collaboration(principal) as collaboration:
+            return await collaboration.prefixes.mapping()
+
+
+@pytest.fixture
+def world() -> Iterator[World]:
+    made = World()
+    yield made
+    made.close()
+
+
+# -- the background
+
+
+@given(parsers.re(r'a tenant "t1" whose schema includes the prefix registry'))
+def _tenant_t1(world: World) -> None:
+    assert world.run(world.read("mia", "t1")) == {}, "the tenant starts with no declarations"
+
+
+@given(parsers.re(r'a member "mia" allowed to modify "t1"'))
+def _mia(world: World) -> None:
+    principal = world.run(
+        world.kit.require_principal(world.tenants["t1"], principal_of(ADA), Action.MODIFY)
+    )
+    assert principal.principal == principal_of(ADA), "mia may modify t1"
+
+
+@given(parsers.re(r'a reader "rob" allowed only to read "t1"'))
+def _rob(world: World) -> None:
+    principal = world.run(
+        world.kit.require_principal(world.tenants["t1"], principal_of(RITA), Action.READ)
+    )
+    assert principal.principal == principal_of(RITA), "rob may read t1"
+
+
+# -- given
+
+
+@given(parsers.re(r'a tenant "(?P<tenant>t2)" with no declarations'))
+def _tenant_t2(world: World, tenant: str) -> None:
+    world.run(world.make_tenant(tenant))
+
+
+@given(
+    parsers.re(
+        f"{QUOTED.format('tenant')} declares {QUOTED.format('prefix')} for {QUOTED.format('namespace')}$"
+    )
+)
+def _tenant_declares(world: World, tenant: str, prefix: str, namespace: str) -> None:
+    world.run(world.declare("mia", tenant, prefix, namespace))
+    assert world.refusal is None, f"the given declaration is accepted: {world.refusal!r}"
+
+
+@given("a tenant on the in-memory store")
+def _in_memory_tenant(world: World) -> None:
+    """The tenant of a test is a session over the fake store; the test brings its own."""
+    view = load_schema(TOY_SCHEMA)
+    world.memory = fake_session(keys=aggregate_keys(view), listings=Listings(view))
+    world.memory_session = world.run(world.memory.__aenter__())
+
+
+# -- when
+
+
+@when(
+    parsers.re(
+        f"{QUOTED.format('who')} declares {QUOTED.format('prefix')} for {QUOTED.format('namespace')} in {QUOTED.format('tenant')}$"
+    )
+)
+def _declares(world: World, who: str, prefix: str, namespace: str, tenant: str) -> None:
+    world.run(world.declare(who, tenant, prefix, namespace))
+
+
+@when(
+    parsers.re(
+        f"a job acting for {QUOTED.format('who')} without a token reads the prefix mapping of {QUOTED.format('tenant')}$"
+    )
+)
+def _job_reads(world: World, who: str, tenant: str) -> None:
+    world.mapping = world.run(world.read(who, tenant))
+
+
+@when(parsers.re(r'a test declares "epo" and "dct" for that tenant'))
+def _test_declares(world: World) -> None:
+    assert world.memory_session is not None, "the tenant is open"
+    world.run(
+        declare_prefixes(
+            world.memory_session,
+            NAMESPACES,
+            view=load_schema(TOY_SCHEMA),
+            iris=DEFAULT_IRIS,
+            mapper=toy_mapper(),
+        )
+    )
+
+
+# -- then
+
+
+@then(
+    parsers.re(
+        f"the prefix mapping of {QUOTED.format('tenant')} binds {QUOTED.format('prefix')} to {QUOTED.format('namespace')}$"
+    )
+)
+def _binds(world: World, tenant: str, prefix: str, namespace: str) -> None:
+    mapping = world.run(world.read("mia", tenant))
+    assert mapping.get(prefix) == namespace, f"{tenant} binds {prefix} to its namespace"
+
+
+@then(parsers.re(f"the prefix mapping of {QUOTED.format('tenant')} is empty$"))
+def _empty(world: World, tenant: str) -> None:
+    assert world.run(world.read("mia", tenant)) == {}, f"{tenant} holds none of t1's declarations"
+
+
+@then(
+    parsers.re(
+        f"the declaration is refused for its form, naming the field {QUOTED.format('field')}$"
+    )
+)
+def _refused_for_form(world: World, field: str) -> None:
+    assert isinstance(world.refusal, InvalidPrefixDeclaration), "the form is refused"
+    assert world.refusal.field == field, "the refusal names the field at fault"
+
+
+@then(parsers.re(f"{QUOTED.format('tenant')} has no declarations$"))
+def _none(world: World, tenant: str) -> None:
+    assert world.run(world.read("mia", tenant)) == {}, "the refused declaration was not kept"
+
+
+@then(
+    parsers.re(
+        f"{QUOTED.format('tenant')} lists both {QUOTED.format('first')} and {QUOTED.format('second')} for {QUOTED.format('namespace')}$"
+    )
+)
+def _aliases(world: World, tenant: str, first: str, second: str, namespace: str) -> None:
+    mapping = world.run(world.read("mia", tenant))
+    assert (mapping.get(first), mapping.get(second)) == (namespace, namespace), (
+        "both aliases are kept"
+    )
+
+
+@then(
+    parsers.re(f"the declaration is refused as taken, naming the field {QUOTED.format('field')}$")
+)
+def _refused_taken(world: World, field: str) -> None:
+    assert isinstance(world.refusal, PrefixTaken), "the held prefix is refused as taken"
+    assert world.refusal.field == field, "the refusal names the field at fault"
+
+
+@then(parsers.re(f"the mapping binds {QUOTED.format('prefix')} to {QUOTED.format('namespace')}$"))
+def _job_mapping(world: World, prefix: str, namespace: str) -> None:
+    assert world.mapping.get(prefix) == namespace, "the job gets what was declared"
+
+
+@then(
+    parsers.re(
+        f"the prefix mapping of that tenant holds {QUOTED.format('first')} and {QUOTED.format('second')}$"
+    )
+)
+def _holds(world: World, first: str, second: str) -> None:
+    session = world.memory_session
+    assert session is not None, "the tenant is open"
+    core = PrefixDeclarations(
+        session, view=load_schema(TOY_SCHEMA), iris=DEFAULT_IRIS, mapper=toy_mapper()
+    )
+    access = CallerAccess(
+        tenant=session.tenant,
+        state=TenantState.ACTIVE,
+        grants=[direct(Action.READ, target=session.tenant)],
+    )
+    registry = PrefixRegistry(core, rules=toy_rules(), caller=caller(), access=access)
+    assert world.run(registry.mapping()) == {
+        first: NAMESPACES[first],
+        second: NAMESPACES[second],
+    }, "the test's prefixes are the tenant's mapping"

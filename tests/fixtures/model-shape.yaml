@@ -1515,6 +1515,48 @@
     required: false
     multivalued: true
     range: Principal
+- class_name: PrefixDeclaration
+  slots:
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: namespace_iri
+    required: true
+    multivalued: false
+    range: uri
+  - name: prefix_name
+    required: true
+    multivalued: false
+    range: string
+- class_name: PrefixEntry
+  slots:
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: namespace_iri
+    required: true
+    multivalued: false
+    range: uri
+  - name: prefix_id
+    required: true
+    multivalued: false
+    range: string
+  - name: prefix_name
+    required: true
+    multivalued: false
+    range: string
+  - name: version
+    required: true
+    multivalued: false
+    range: string
+- class_name: PrefixList
+  slots:
+  - name: entries
+    required: true
+    multivalued: true
+    range: PrefixEntry
 - class_name: Principal
   slots:
   - name: id

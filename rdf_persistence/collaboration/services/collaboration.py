@@ -25,6 +25,7 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
     MemberList,
     ReferrerList,
 )
+from rdf_persistence.collaboration.services.prefixes import PrefixDeclarations, PrefixRegistry
 from rdf_persistence.collaboration.services.reference_collections import ReferenceCollections
 from rdf_persistence.collaboration.services.referrer_naming import located, named, referrer_item
 from rdf_persistence.collaboration.services.transitions import Transitions
@@ -59,6 +60,7 @@ class Collaboration:
         self._view = view
         self._rules = rules
         self._iris = iris
+        self._mapper = mapper
         self._caller = caller
         self._access = access
         self._collections = ReferenceCollections(
@@ -113,6 +115,14 @@ class Collaboration:
     def tenant(self) -> str:
         """The IRI of the tenant this collaboration was opened for."""
         return self._access.tenant
+
+    @property
+    def prefixes(self) -> PrefixRegistry:
+        """The tenant's prefix declarations behind the caller's access; ``LookupError`` if the schema lacks ``rp_prefixes``."""
+        core = PrefixDeclarations(
+            self._session, view=self._view, iris=self._iris, mapper=self._mapper
+        )
+        return PrefixRegistry(core, rules=self._rules, caller=self._caller, access=self._access)
 
     async def referrers(
         self, iri: str, *, class_name: str | None = None, slot: str | None = None

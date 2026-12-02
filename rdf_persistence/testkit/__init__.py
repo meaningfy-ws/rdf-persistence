@@ -36,6 +36,7 @@ from rdf_persistence.testkit.shape_snapshot import (
 if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.testkit.access import prohibit
     from rdf_persistence.testkit.graphs import assert_isomorphic
+    from rdf_persistence.testkit.prefixes import declare_prefixes
     from rdf_persistence.testkit.streams import open_event_stream
     from rdf_persistence.testkit.tokens import TokenSigner, file_key, new_key, shared_key
     from rdf_persistence.testkit.zitadel import access_token, create_machine_user, provision_project
@@ -53,6 +54,7 @@ _LAZY_NAMES = {
     "assert_isomorphic": ("rdf_persistence.testkit.graphs", "assert_isomorphic"),
     "open_event_stream": ("rdf_persistence.testkit.streams", "open_event_stream"),
     "prohibit": ("rdf_persistence.testkit.access", "prohibit"),
+    "declare_prefixes": ("rdf_persistence.testkit.prefixes", "declare_prefixes"),
 }
 
 
@@ -68,6 +70,7 @@ def __getattr__(name: str) -> Any:
 
 __all__ = [
     "assert_isomorphic",
+    "declare_prefixes",
     "assert_models_generated",
     "assert_public_imports",
     "FakeAggregateReader",

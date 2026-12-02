@@ -54,6 +54,7 @@ from rdf_persistence import (
     Policy,
     PostComment,
     PostReply,
+    PrefixDeclaration,
     Principal,
     Prohibition,
     Provenanced,

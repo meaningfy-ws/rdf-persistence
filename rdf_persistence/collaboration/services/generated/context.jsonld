@@ -23,6 +23,11 @@
       "data_schema_version": {
          "@id": "dataSchemaVersion"
       },
+      "entries": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "prefixEntry"
+      },
       "graph": {
          "@type": "@id",
          "@id": "graph"
@@ -78,6 +83,10 @@
       "more_count": {
          "@id": "moreCount"
       },
+      "namespace_iri": {
+         "@type": "@id",
+         "@id": "namespaceIri"
+      },
       "owned_by": {
          "@type": "@id",
          "@id": "ownedBy"
@@ -90,6 +99,12 @@
       "pointer": {
          "@type": "@id",
          "@id": "pointer"
+      },
+      "prefix_id": {
+         "@id": "prefixId"
+      },
+      "prefix_name": {
+         "@id": "prefixName"
       },
       "referrer": {
          "@type": "@id",
@@ -156,6 +171,15 @@
       },
       "PendingLoad": {
          "@id": "PendingLoad"
+      },
+      "PrefixDeclaration": {
+         "@id": "PrefixDeclaration"
+      },
+      "PrefixEntry": {
+         "@id": "PrefixEntry"
+      },
+      "PrefixList": {
+         "@id": "PrefixList"
       },
       "Principal": {
          "@id": "prov:Agent"

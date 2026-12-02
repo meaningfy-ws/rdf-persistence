@@ -109,6 +109,80 @@ session must carry `aggregate_keys(view)` (RISK-6).
 `reference/http-api.adoc`, and the release note: contents in
 [plan-detail §6](inputs/plan-detail.md#6-docs-and-release-note-design-d-7) (Q-15, Q-16).
 
+## Delivery decisions
+
+Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
+
+- **DD-1 (0.1).** Stage 1 branches from `1cf729401` (PR #672, the owner's decisions and
+  `evidence/signoff.md`), not from `develop`, so builders read the decided PLAN; the branch is rebased
+  once #672 merges. Serena runs on the worktree through `activate_project`.
+- **DD-2 (1.1).** `PrefixDeclaration`, `PrefixEntry` and `PrefixList` are exported from
+  `rdf_persistence` in 1.1, not 1.6: the toy library's generated code imports toolkit classes from the
+  package root, so `make generate` fails without them. 1.6 keeps the two errors.
+- **DD-3 (1.1).** The toy's `tests/fixtures/library/migrations/schema.lock.json` does not change: a
+  consumer's lock holds its own classes only (it holds no toolkit `Comment` either). Only the toolkit
+  lock gains `PrefixDeclaration`, as a class added, with no migration drafted.
+- **DD-4 (1.2, 1.3).** 1.2 runs before 1.3, not beside it: `PrefixDeclarations.declare` maps to
+  1.2's `InvalidPrefixDeclaration` and `PrefixTaken`, so 1.3 cannot go red then green without them.
+  The lead fixed their constructors in 1.2's brief: `InvalidPrefixDeclaration(detail, *, field)`,
+  `PrefixTaken(prefix_name, *, iris=(), keys=())`.
+- **DD-5 (1.3).** `entries()` reads `graphs_with(RDF.type, rp:PrefixDeclaration)` for the IRIs, then
+  `heads(iris)`, then `graphs_with` again for the content, joined by IRI. D-3's first step,
+  `find(PrefixDeclaration)`, cannot work: `served_roots` leaves out a toolkit-written root (PD-11),
+  as it does `Comment`, so `Session.find` refuses it. The guarantee of D-3 and E11 holds (no listed
+  version newer than its content; unjoined dropped) at the cost of one more query. No library change.
+- **DD-6 (0.1, 1.4).** The stage-start GitNexus index was not ready (`make reindex` queued behind
+  other sessions' runs for over 30 minutes; the old index was 753 commits behind). Impact on
+  `Collaboration.__init__` was read with Serena and Grep instead: its signature does not change and
+  its ten constructors keep working (LOW). `ERROR_KINDS` is read in `problems.py` only (LOW).
+  GitNexus impact runs before the stage's last commit, as the gate table asks.
+- **DD-7 (1.4).** `Collaboration.prefixes` builds the registry on each access, not once: both
+  objects hold only references, and the core's constructor raises E8's `LookupError`
+  (`MODULE_MISSING`, stated once in `prefixes.py`). W3 sits in `tests/unit/api/` beside the kit it
+  needs.
+- **DD-8 (1.7).** F4, F5 and F8 are tagged `@stage2` and skipped by a `pytest_bdd_apply_tag` hook in
+  `tests/feature/conftest.py`, removed in 2.7. F8 is skipped whole: pytest-bdd runs no half
+  scenario and its first step is a route; its service half is proven by the unit E8 test.
+- **DD-9 (1.8).** Four inventory guards the PLAN's "Tests moved or rewritten" missed failed the
+  first `make check-all`: the collaboration root's imports, the model files, the toy's scoped keys
+  (TC-01 now names the toolkit's `prefix_key` as its one exception) and the frames. Their expected
+  values gain the module; two were renamed for the count in their names and re-keyed in the map.
+  A fifth, the generator's root frames (`test_ext_jsonld_context.py`), failed the T3 run (the first
+  run stopped before the generator lane); the lead fixed its expected list.
+- **DD-10 (1.8, 2.7).** Each stage is reviewed by one grouped pass of **L2 and L3 together**, and
+  the full review (L1, L2 and L3 as separate passes, L4 and L5 as one) runs once after stage 2: the
+  owner's rule P-0005 and `develop/agents.adoc#challenge`, which override `epic-delivery`'s MEDIUM set
+  (L1+L2; L3+L4+L5) in this repository.
+
+### Stage 1 review (L2+L3, PR #674): accepted findings
+
+Re-labelled Critical by the lead, with the reason; fixed in the one fix pass.
+
+- **F-1** `prefixes.py` `_entry` builds `prefix_id` by `rsplit("/")`. Critical: under an IRI policy
+  whose id is not the last segment, the id a client gets cannot address its own declaration; and it
+  bypasses our `Iris.aggregate_id_of`. Fix: `prefix_id` from `self._iris.aggregate_id_of`; the test
+  asserts the round trip through `replace`/`remove` instead of the split.
+- **F-2** No test proves `rp-prefix-registry` "Prefixes SHALL be compared as sent, case included".
+  Critical: a requirement with no test. Fix: in `test_prefixes.py`, `epo` and `EPO` in one tenant are
+  both kept.
+- **F-3** F7's steps read through `PrefixDeclarations`, not the collaboration's mapping the scenario
+  names, and its Given sets state nothing reads. Critical: a signed-off scenario not exercised as
+  written. Fix: the Given opens the in-memory tenant; the Then reads `collaboration.prefixes.mapping()`
+  (or the face over that session).
+
+Under the floor (not fixed):
+
+- L2 W "no green full gate on the head": met by the full gates after the fix pass (T3).
+- L2 S W3 repeats F6, T8 repeats F7: kept; each is the one check of its tier the PLAN names (T4, T8).
+- L2 S branch inside `test_a_write_needs_modify`: style; the cases stay one per row.
+- L2 S `tasks.md` 1.2 says 400: corrected in the text by the lead (the code answers 422).
+- L3 S `entries()` reads content twice (DD-5): accepted cost; a `Session` IRI listing is a follow-up
+  only if another toolkit-written root needs it.
+- L3 S a `ValidationError` on `id` is reported as `namespace_iri`: the id is minted or resolved by the
+  service, never sent; unreachable from a caller.
+- Lead LF-2 `_taken` returns the same `KeyConflict`, raised `from` itself: harmless self-cause, no
+  behaviour change.
+
 ## Worked examples
 
 **W1 (aliases, tenants).** Tenant t1: `POST …/t1/rp-prefixes` `{"prefix_name": "epo",

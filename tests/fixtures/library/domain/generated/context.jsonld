@@ -310,6 +310,10 @@
             "replying": "http://www.w3.org/ns/oa#replying"
          }
       },
+      "namespace_iri": {
+         "@type": "@id",
+         "@id": "rp:namespaceIri"
+      },
       "nests": {
          "@id": "rp:nests"
       },
@@ -347,6 +351,9 @@
       "pointer": {
          "@type": "@id",
          "@id": "rp:pointer"
+      },
+      "prefix_name": {
+         "@id": "rp:prefixName"
       },
       "prohibitions": {
          "@type": "@id",
@@ -635,6 +642,9 @@
       },
       "PostReply": {
          "@id": "rp:PostReply"
+      },
+      "PrefixDeclaration": {
+         "@id": "rp:PrefixDeclaration"
       },
       "Principal": {
          "@id": "prov:Agent"

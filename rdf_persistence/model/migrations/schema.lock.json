@@ -167,6 +167,35 @@
       ]
     },
     {
+      "class_uri": "https://meaningfy.ws/ns/rdf-persistence#PrefixDeclaration",
+      "iri_type": "rp-prefix",
+      "root_path": "rp-prefixes",
+      "root_database": "tenant",
+      "locked_slots": [
+        {
+          "slot_uri": "http://purl.org/dc/terms/identifier",
+          "range": "http://www.w3.org/2001/XMLSchema#anyURI",
+          "required": true,
+          "multivalued": false,
+          "inlined": false
+        },
+        {
+          "slot_uri": "https://meaningfy.ws/ns/rdf-persistence#namespaceIri",
+          "range": "http://www.w3.org/2001/XMLSchema#anyURI",
+          "required": true,
+          "multivalued": false,
+          "inlined": false
+        },
+        {
+          "slot_uri": "https://meaningfy.ws/ns/rdf-persistence#prefixName",
+          "range": "http://www.w3.org/2001/XMLSchema#string",
+          "required": true,
+          "multivalued": false,
+          "inlined": false
+        }
+      ]
+    },
+    {
       "class_uri": "https://meaningfy.ws/ns/rdf-persistence#TenantAccess",
       "iri_type": "tenant-access",
       "root_path": "access",

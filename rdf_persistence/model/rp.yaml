@@ -18,6 +18,7 @@ imports:
   - rp_files
   - rp_collections
   - rp_discussion
+  - rp_prefixes
   - rp_workflow
 annotations:
   python_package: rdf_persistence.core.domain.generated

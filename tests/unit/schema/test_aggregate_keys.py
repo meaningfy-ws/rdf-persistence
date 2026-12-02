@@ -10,6 +10,7 @@ from rdf_persistence.schema.services.schema_structure import aggregate_keys
 from tests.toy import BIBO, TOY_SCHEMA
 
 R = "https://example.org/ns/r#"
+RP = "https://meaningfy.ws/ns/rdf-persistence#"
 
 HEAD = """
 id: https://example.org/ns/keys
@@ -104,10 +105,20 @@ def keys_of(tmp_path: Path, schema: str) -> list[AggregateKey]:
     return aggregate_keys(load_schema(path))
 
 
-def test_the_toy_library_has_one_key_across_aggregates() -> None:
-    assert aggregate_keys(load_schema(TOY_SCHEMA)) == [
+def test_the_toy_library_has_one_own_key_across_aggregates() -> None:
+    # tenant-prefix-registry D-1: the toy imports rp_prefixes, so the toolkit's own scoped key of
+    # PrefixDeclaration is the one exception beside the toy's.
+    prefix_declaration = f"{RP}PrefixDeclaration"
+    keys = aggregate_keys(load_schema(TOY_SCHEMA))
+
+    assert [k for k in keys if k.root_class != prefix_declaration] == [
         AggregateKey(key_name="isbn_key", root_class=f"{BIBO}Book", key_predicates=[f"{BIBO}isbn"])
-    ], "TC-01: Book's isbn_key, and no other root has a scoped key"
+    ], "TC-01: Book's isbn_key, and no other root of the toy has a scoped key"
+    assert [k for k in keys if k.root_class == prefix_declaration] == [
+        AggregateKey(
+            key_name="prefix_key", root_class=prefix_declaration, key_predicates=[f"{RP}prefixName"]
+        )
+    ], "the toolkit's prefix_key of PrefixDeclaration, imported with rp_prefixes"
 
 
 def test_a_root_gets_the_scoped_keys_it_inherits_and_the_nearest_declaration_wins(

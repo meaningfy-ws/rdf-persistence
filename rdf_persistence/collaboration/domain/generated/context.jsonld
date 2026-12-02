@@ -199,6 +199,10 @@
             "replying": "http://www.w3.org/ns/oa#replying"
          }
       },
+      "namespace_iri": {
+         "@type": "@id",
+         "@id": "namespaceIri"
+      },
       "nests": {
          "@id": "nests"
       },
@@ -214,6 +218,9 @@
       "pointer": {
          "@type": "@id",
          "@id": "pointer"
+      },
+      "prefix_name": {
+         "@id": "prefixName"
       },
       "released_principals": {
          "@type": "@id",
@@ -354,6 +361,9 @@
       },
       "PostReply": {
          "@id": "PostReply"
+      },
+      "PrefixDeclaration": {
+         "@id": "PrefixDeclaration"
       },
       "Principal": {
          "@id": "prov:Agent"
