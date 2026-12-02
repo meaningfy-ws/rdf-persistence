@@ -211,6 +211,12 @@ flows) and `Aggregates.replace` HIGH. The owner chose on 2026-12-02 to add an ad
 the diff of 2.2 and 2.3, after 2.3, attacking `If-Match` and the batch's refusal order; its
 findings are decided with the review's, under the floor.
 
+### Stage 2 review (L2+L3, D-18; tester D-20)
+- **S2-W1, re-labelled Critical (accepted):** the kept probe `test_a_write_all_of_another_class_is_not_found_before_its_parts_are_judged` proves "nothing written" by counting store updates; the "Don't" table asks for a graph compare. Fix: assert with `same(before, snapshot)` as `test_write_all.py` does; moving the probe beside its kin there is the fixer's means (S2-S1 folds in).
+- Under the floor: S2-S2 `DocumentApi._version_of`'s docstring repeats `_version_reader`'s.
+- Tester: 16 probe cases in 6 tests, 0 findings; 5 tests (14 cases) deleted in the sort (each repeated a behaviour existing tests prove).
+- After the fix pass (P-0049): the fixed test file, `make lint check-quality` and `make check-map`, not a second `make check-all`: the fix touches one test file.
+
 ### Stage 1 review (L2+L3, D-18): no Critical; under the floor
 - S1-W1 T11 asserts 401 and the content type, not the problem `type` (`test_transitions_route.py:140`): the status already proves authentication.
 - S1-W2 the generator lane re-run after a time limit: a gate state, not a defect; settled before the PR.
