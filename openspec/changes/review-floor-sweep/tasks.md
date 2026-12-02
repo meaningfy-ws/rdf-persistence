@@ -181,7 +181,7 @@ shared rule's callers). Wave D: 3.7 (lead).
   tests/feature/test_collections_of_route.py` green; the report lists the dropped test ids for the
   lead's map edit (the `scenario-map.csv` rows of those four test ids go; the rows of
   `tests/feature/test_collections_of_route.py::…` still name each scenario).
-- [ ] 3.7 Map, CHANGELOG, gate and PR (lead; [D-11](design.md#d-11) for the rows,
+- [x] 3.7 Map, CHANGELOG, gate and PR (lead; [D-11](design.md#d-11) for the rows,
   [D-12](design.md#d-12) to [D-17](design.md#d-17) for the CHANGELOG lines). `scenario-map.csv`: rows for T12, T13a, T13b, T15,
   T15a, T15b, T16, T17 (the feature and unit rows `scenario` for the four new spec scenarios:
   "a holder of a subclass collection", "… with a path of its own", "a holder stored as a class and

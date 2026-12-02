@@ -181,3 +181,30 @@ goldens and the tests that enumerate the toy (design details D-15); new unit and
 `user-manual/test.adoc`. Consumer impact: a new optional testkit argument; a subclass collection
 or referrer gets its own class name and the address the router reads it at, and a collection
 stored with two types decodes as the subclass (CHANGELOG *Fixed*).
+
+## As delivered
+
+| Stage | PR | State |
+|---|---|---|
+| 1: tooling, tests, docs and docstrings (#620, #608, #607, #516) | #676 | merged |
+| 2: the batch route's tidies (#516, #607) | #687 | merged |
+| 3: one most-specific rule, subclass collections (#643, #644, #645, Q-13 b) | stage 3's PR | merged with this text |
+
+What Changes, Capabilities and Impact hold as written, with these differences (design.md,
+Delivery decisions D-18 to D-21 and the reviews):
+- Stage 2 kept one adversarial probe the owner asked for (D-20), `test_batch_refactor_attack.py`.
+- Stage 3: `most_specific` takes an optional `family_iris`, so `Documents` keeps its precomputed
+  family table (F1); `served_root` has no `roots` option (F2); five more pages state the new
+  address rule (`architecture/api.adoc`, `howto/reverse-references.adoc`,
+  `user-manual/store-and-read.adoc`, `reference/http-api.adoc`, `howto/reference-collections.adoc`,
+  F3); shared feature steps and the graph compare moved to non-test helper modules
+  (`tests/feature/holder_steps.py`, `tests/unit/api/graph_helpers.py`); the toy's enumerations the
+  D-15 table missed were edited with it (`test_openapi.py`, `test_write_guards.py`,
+  `test_collection_members_route.py`, `tests/unit/layout_table.py`, `test_lock.py`).
+- Promised but not done: the checker of stages 1 and 2 (MEDIUM's review set has one per stage)
+  did not run; stage 3's did (pass). Stage 2's fix pass skipped a second `make check-all`
+  (P-0049), which let a cross-test import reach `develop` (red `test_no_cross_test_imports`
+  until stage 3 merges).
+- Out of scope, proposed as follow-up issues: a referrer stored with two types is listed twice
+  (Q-20); a `StudyShelf` created through `POST …/shelves` is addressed at `study-shelves` (D-21);
+  `aggregate_validators._most_specific` is an older, stricter second rule (the full review).
