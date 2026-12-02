@@ -109,6 +109,8 @@ async def test_a_declaration_that_breaks_its_form_is_refused(
     with pytest.raises(InvalidPrefixDeclaration) as refused:
         await registry.declare(prefix, namespace)
     assert refused.value.field == field, "the offending field is named"
+    sent = prefix if field == "prefix_name" else namespace
+    assert f"'{sent}'" in str(refused.value), "the detail names the value sent"
     assert (await registry.entries()).entries == [], "nothing was stored"
 
 

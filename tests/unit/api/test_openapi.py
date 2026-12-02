@@ -83,6 +83,15 @@ ROUTES = [
     (f"{TENANT}/label", "put", {200, 401, 403, 404, 409, 413, 415, 422, 428, 503}),
     (f"{TENANT}/rp-events", "get", {200, 401, 403, 404, 503}),
     (f"{TENANT}/rp-transactions", "post", BATCH),
+    # the prefix registry's routes (tenant-prefix-registry D-5), answering its two kinds besides the write kinds
+    (f"{TENANT}/rp-prefixes", "get", {200, 401, 403, 404, 503}),
+    (f"{TENANT}/rp-prefixes", "post", {201, 401, 403, 404, 409, 413, 415, 422, 503}),
+    (
+        f"{TENANT}/rp-prefixes/{{prefix_id}}",
+        "put",
+        {200, 401, 403, 404, 409, 413, 415, 422, 428, 503},
+    ),
+    (f"{TENANT}/rp-prefixes/{{prefix_id}}", "delete", DELETE),
     *aggregate_routes("audit-findings"),
     *aggregate_routes("audit-results", whole=True),
     *aggregate_routes("audits", whole=True),
@@ -203,9 +212,11 @@ def test_a_problem_response_is_an_rfc_9457_problem_with_the_fixed_title(
         schema = (
             "InUseProblem" if refusing else "Problem"
         )  # a refusing class's 409 may say who refers
-        assert schema_of(response["content"][PROBLEM_JSON]) == {"$ref": f"{COMPONENT}{schema}"}, (
-            f"{status} is a {schema}"
-        )
+        answered = {"$ref": f"{COMPONENT}{schema}"}
+        if "rp-prefixes" in path and method in {"post", "put"} and status in {409, 422}:
+            # the statuses of the two prefix kinds also answer a PrefixProblem (D-5)
+            answered = {"anyOf": [answered, {"$ref": f"{COMPONENT}PrefixProblem"}]}
+        assert schema_of(response["content"][PROBLEM_JSON]) == answered, f"{status} is a {schema}"
         titles = [k.title for k in KINDS if k.status == status]
         assert any(title in response["description"] for title in titles), (
             f"{status} carries the problem's title"

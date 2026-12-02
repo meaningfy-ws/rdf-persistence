@@ -115,14 +115,14 @@ from rdf_persistence.testkit import declare_prefixes, fake_session
 
 view = service_view(load_schema("models/app.yaml"))   # your schema, which imports rp_prefixes
 mapper = Mapper(view, generated_models(rp_prefixes))
-session = await fake_session(keys=aggregate_keys(view))
-entries = await declare_prefixes(
-    session,
-    {"epo": "http://data.europa.eu/a4g/ontology#"},
-    view=view,
-    iris=DEFAULT_IRIS,      # or the Iris of your application
-    mapper=mapper,
-)
+async with fake_session(keys=aggregate_keys(view)) as session:
+    entries = await declare_prefixes(
+        session,
+        {"epo": "http://data.europa.eu/a4g/ontology#"},
+        view=view,
+        iris=DEFAULT_IRIS,      # or the Iris of your application
+        mapper=mapper,
+    )
 ----
 
 It returns the entries in the order of the mapping. *The session must carry `aggregate_keys(view)`.*
@@ -142,12 +142,12 @@ top-level `field` naming the field of the body at fault:
   "type": "https://example.org/library/problems/invalid-prefix-declaration",
   "title": "Invalid prefix declaration",
   "status": 422,
-  "detail": "the namespace must be an absolute IRI ending in '#' or '/'",
+  "detail": "the namespace 'data.europa.eu/a4g/ontology#' must be an absolute IRI ending in '#' or '/'",
   "field": "namespace_iri"
 }
 ----
 
-When both fields are wrong, `field` is `prefix_name`. The `detail` never repeats the value sent.
+When both fields are wrong, `field` is `prefix_name`. The `detail` names the value sent and its rule, and never another declaration's IRI.
 
 [cols="1,2,4",options="header"]
 |===

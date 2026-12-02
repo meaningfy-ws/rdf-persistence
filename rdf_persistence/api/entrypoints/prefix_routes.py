@@ -47,8 +47,10 @@ from rdf_persistence.collaboration.services.generated.rp_collaboration_services 
     PrefixEntry,
     PrefixList,
 )
-from rdf_persistence.collaboration.services.prefixes import DECLARATION, RP_PATH
+from rdf_persistence.collaboration.services.prefixes import DECLARATION
+from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.media import JSON, PROBLEM_JSON
+from rdf_persistence.schema.services.schema_structure import annotation_text
 
 
 class PrefixOpenApi:
@@ -121,15 +123,18 @@ def add_prefix_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> None:
 
     No route when the schema has no ``PrefixDeclaration``: the module is not imported (E8).
     """
-    if kit.view.get_class(DECLARATION) is None:
+    declaration = kit.view.get_class(DECLARATION)
+    if declaration is None:
         return
+    # the path is the class's ``rp_path``, as the service mints and resolves it
+    rp_path = annotation_text(declaration, RpAnnotation.RP_PATH)
     # router.py imports this module to mount it, and holds ``read_model``: import it once mounted
     from rdf_persistence.api.entrypoints.router import read_model
 
     as_caller = Depends(gate.caller)
     may_read = Depends(gate.tenant(Action.READ))
     may_modify = Depends(gate.tenant(Action.MODIFY))
-    collection = f"/{kit.settings.tenant_segment}/{{t}}/{RP_PATH}"
+    collection = f"/{kit.settings.tenant_segment}/{{t}}/{rp_path}"
     member = f"{collection}/{{prefix_id}}"
 
     async def listing(
