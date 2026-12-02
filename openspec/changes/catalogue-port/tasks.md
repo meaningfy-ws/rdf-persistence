@@ -174,7 +174,7 @@ one row by the end of its stage (`make check-map`).
   shows…".
 - [x] 5.4 Tier `tests/feature`: access for lookup: other tenant, Prohibition, outsider, a
   comment's IRI, an IRI outside `type=` (DEC-8, [D-14](design.md#d-14)).
-- [ ] 5.5 Tier `tests/perf`: the perf guard `tests/perf/store/test_catalogue_budgets.py`
+- [x] 5.5 Tier `tests/perf`: the perf guard `tests/perf/store/test_catalogue_budgets.py`
   ([the perf guard](design.md#perf-guard); Q-21): medians asserted, p95 recorded. `make test-perf` is outside
   `make check-all`, so the lead runs it before the stage 4 PR. Spec: `rp-catalogue` "The reads
   meet their targets".
@@ -216,7 +216,7 @@ one row by the end of its stage (`make check-map`).
 - [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
   [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 ·
   [x] 3.5 · [x] 3.6 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [x] 5.1 ·
-  [x] 5.2 · [x] 5.3 · [x] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
+  [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
   [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [ ] 7.6
 
 ## Verification
