@@ -108,7 +108,7 @@ Wave A: 1.1 (lead, alone). Wave B: 1.2 ∥ 1.3. Wave C: 1.4. Wave D: 1.5 ∥ 1.6
 
 Wave A: 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4 ∥ 2.5 ∥ 2.6. Wave E: 2.7.
 
-- [ ] 2.1 Models and kinds (lead; [D-2](design.md#d-2) its `rp_api_entrypoints.yaml` half,
+- [x] 2.1 Models and kinds (lead; [D-2](design.md#d-2) its `rp_api_entrypoints.yaml` half,
   [D-4](design.md#d-4) its `_ROWS` entries). In `rp_api_entrypoints.yaml`: the import of
   `rdf_persistence/model/rp_prefixes`, `PrefixDeclarationBody`, `PrefixProblem` (`problem_field`,
   `alias: field`), and `ProblemSlug` values `invalid_prefix_declaration`, `prefix_taken`. In the
@@ -120,7 +120,7 @@ Wave A: 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4 ∥ 2.5 ∥ 2.6
   `problem_field` and dumps it by alias as `field`; `problems.INVALID_PREFIX_DECLARATION` is 422
   `invalid-prefix-declaration`, `problems.PREFIX_TAKEN` 409 `prefix-taken`. Accept: passes; the
   diff adds only the D-2 models, the two slugs and the two kinds.
-- [ ] 2.2 Problems ([D-4](design.md#d-4) `ERROR_KINDS` rows, `prefix_problem`, the `mapped_error`
+- [x] 2.2 Problems ([D-4](design.md#d-4) `ERROR_KINDS` rows, `prefix_problem`, the `mapped_error`
   branch at `problems.py:308-334`), after 2.1. File `problems.py`. Test first, unit
   `tests/unit/api/test_problems.py`: each new error answers its status, slug, `field` and its detail
   (the 409 too, though 409 is not in `_EXPLAINED`); a plain `KeyConflict` still answers
@@ -128,18 +128,18 @@ Wave A: 2.1 (lead, alone). Wave B: 2.2. Wave C: 2.3. Wave D: 2.4 ∥ 2.5 ∥ 2.6
   `ROWS` rows move to `invalid-prefix-declaration` 422 and `prefix-taken` 409, and the check at
   l.125 validates those answers as `PrefixProblem` (a plain `Problem` forbids the `field` key).
   Accept: passes.
-- [ ] 2.3 Routes ([D-5](design.md#d-5)), after 2.2. Files `api/entrypoints/prefix_routes.py` (new),
+- [x] 2.3 Routes ([D-5](design.md#d-5)), after 2.2. Files `api/entrypoints/prefix_routes.py` (new),
   `router.py` (one call), `tests/unit/layout_table.py` (the row `api.entrypoints.prefix_routes`).
   Test first, unit `tests/unit/api/test_prefix_routes.py` (T5, T6): each row of D-5's table; E4 (415
-  and 400), E5 (including `If-Match: *`, read through `heads`), E6, E7; no route without the module.
+  and 422, DD-11), E5 (including `If-Match: *`, read through `heads`), E6, E7; no route without the module.
   Accept: passes, `test_theme_layout.py` too.
-- [ ] 2.4 OpenAPI ([D-5](design.md#d-5) `PrefixOpenApi`), after 2.3: `PrefixOpenApi`; test first in `test_prefix_routes.py`: the four
+- [x] 2.4 OpenAPI ([D-5](design.md#d-5) `PrefixOpenApi`), after 2.3: `PrefixOpenApi`; test first in `test_prefix_routes.py`: the four
   operations, their problems, absent without the module. Lead: `make refresh-served-golden`, reads the
   diff (only these operations and models). Accept: passes; `make typecheck-openapi-ts` passes.
-- [ ] 2.5 Integration ([D-5](design.md#d-5), E3 of [design.md#error-matrix](design.md#error-matrix)), after 2.3: `tests/integration/api/test_prefix_routes_fuseki.py` (T7), two
+- [x] 2.5 Integration ([D-5](design.md#d-5), E3 of [design.md#error-matrix](design.md#error-matrix)), after 2.3: `tests/integration/api/test_prefix_routes_fuseki.py` (T7), two
   concurrent creates of one prefix on Fuseki. Accept: `make test-containers` passes it (lead).
-- [ ] 2.6 Docs ([D-7](design.md#d-7)). Accept: `make check-docs` passes.
-- [ ] 2.7 Lead: F1, F4, F5, F8 route steps un-skipped and passing; scenario-map rows;
+- [x] 2.6 Docs ([D-7](design.md#d-7)). Accept: `make check-docs` passes.
+- [x] 2.7 Lead: F1, F4, F5, F8 route steps un-skipped and passing; scenario-map rows;
   `make check-all`; `make test-containers`; the review set; fixes; PR 2; acceptance; release note
   naming the consumer's one import line.
 
