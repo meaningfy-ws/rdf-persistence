@@ -1,0 +1,180 @@
+= Keep a tenant's prefixes
+:description: How to give a tenant a registry of prefix declarations, import its module, call its four routes, read the mapping from a request or a job, declare prefixes in a test, what each refusal answers, and what the toolkit does not do.
+
+_Where does a tenant keep its prefixes? How does a job read them? Does the toolkit expand a compact
+name for me?_
+
+A tenant can declare *prefixes*: each one binds a prefix (`epo`) to a namespace
+(`http://data.europa.eu/a4g/ontology#`). The toolkit stores each declaration as an aggregate of its
+own in the tenant's database, serves four routes to manage them, and gives your code the mapping.
+It never uses the mapping itself: see <<limits>>.
+
+*Before you start:* a schema and a composition root as in the user manual
+(xref:user-manual/model.adoc[step 3], xref:user-manual/serve.adoc[step 12]). In the snippets,
+`t` is a tenant id, `kit` the service kit, and `Action` is imported from `rdf_persistence`.
+
+[#import]
+== 1. Import the module
+
+Add `rdf_persistence/model/rp_prefixes` to the `imports` of your application schema, then regenerate
+with `rp-generate` (xref:user-manual/generate.adoc#run[Run the generator]):
+
+[source,yaml]
+----
+imports:
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_prefixes
+----
+
+This import is the only one the registry needs (`rp_core` is the import every application schema
+already has). The module adds a class, `PrefixDeclaration`, and nothing else to set up: no migration
+and no configuration. A tenant that declares nothing has an empty registry, and `mapping()` answers
+`{}`.
+
+The module also reserves four names for the service model: `PrefixDeclarationBody`, `PrefixProblem`,
+`PrefixEntry` and `PrefixList`. Your schema may not declare a class of any of them.
+
+[#routes]
+== 2. Call the four routes
+
+The routes are under `/{tenant_segment}/{t}/rp-prefixes`, where `{tenant_segment}` is the tenant path
+segment of your service settings and `{t}` the tenant's id (the path conventions are in
+xref:reference/http-api.adoc#routes[the HTTP API]). A schema that does not import the module has none
+of them.
+
+[cols="2,1,4",options="header"]
+|===
+|Route |Method |Does
+
+|`rp-prefixes` |`GET` |`{"entries": [...]}`, every declaration ordered by prefix; needs `read`
+|`rp-prefixes` |`POST` |declare a prefix: 201 with the entry, `Location` and `ETag`; needs `modify`
+|`rp-prefixes/{prefix_id}` |`PUT` |replace a declaration, with `If-Match`; 200 with the entry; needs `modify`
+|`rp-prefixes/{prefix_id}` |`DELETE` |remove it, with `If-Match`; 204; needs `modify`
+|===
+
+The body of `POST` and `PUT` has exactly two keys:
+
+[source,json]
+----
+{"prefix_name": "epo", "namespace_iri": "http://data.europa.eu/a4g/ontology#"}
+----
+
+Each entry carries `id` (the declaration's IRI), `prefix_id` (the id to put in the path of `PUT` and
+`DELETE`), `prefix_name`, `namespace_iri` and `version`, which is also the `ETag`. `PUT` and `DELETE`
+take that `ETag` in `If-Match` as answered, quotes included (`If-Match: "<version>"`), or `*`.
+
+The rules of form: a prefix is a Turtle `PN_PREFIX` (a letter first, then letters, digits, `_`, `-`
+or `.`, not ending in `.`); a namespace is an absolute IRI ending in `#` or `/`. Prefixes are
+case-sensitive: `EPO` and `epo` are two declarations. Several prefixes may share one namespace.
+
+All four routes answer 404 when the caller sees nothing of the tenant, and 403 when the caller sees
+it but lacks the action (<<errors>>).
+
+[#read]
+== 3. Read the mapping in your code
+
+A collaboration opened for a caller has `prefixes`. In a route, `authorised` is the answer of
+`kit.require` for the request's `Authorization` header (see
+xref:user-manual/serve.adoc#the-service-kit[the service kit]):
+
+[source,python]
+----
+authorised = await kit.require(request.headers.get("authorization"), t, Action.READ)
+async with kit.collaboration(authorised) as collaboration:
+    mapping = await collaboration.prefixes.mapping()   # {"epo": "http://data.europa.eu/a4g/ontology#"}
+    entries = await collaboration.prefixes.entries()   # a PrefixList
+----
+
+`entries()` and `mapping()` need `read` on the tenant; `declare`, `replace` and `remove` need
+`modify`. A caller who sees the tenant but lacks the action gets `Forbidden`; one who sees nothing of
+it gets `NotFound`.
+
+*A job* has no request and no token, so it asks for the access of the principal it acts for.
+`member` is that principal's IRI, which the job must have from a verified request, never from an
+incoming message:
+
+[source,python]
+----
+authorised = await kit.require_principal(t, member, Action.READ)
+async with kit.collaboration(authorised) as collaboration:
+    mapping = await collaboration.prefixes.mapping()
+----
+
+[#testkit]
+== 4. Declare prefixes in a test
+
+`declare_prefixes` is a coroutine: `await` it. It needs a session that carries the schema's keys, the
+schema view, the IRI policy and a mapper for the registry's class:
+
+[source,python]
+----
+from rdf_persistence import DEFAULT_IRIS, Mapper, generated_models, load_schema, service_view
+from rdf_persistence.collaboration.domain.generated import rp_prefixes
+from rdf_persistence.schema.services.schema_structure import aggregate_keys
+from rdf_persistence.testkit import declare_prefixes, fake_session
+
+view = service_view(load_schema("models/app.yaml"))   # your schema, which imports rp_prefixes
+mapper = Mapper(view, generated_models(rp_prefixes))
+session = await fake_session(keys=aggregate_keys(view))
+entries = await declare_prefixes(
+    session,
+    {"epo": "http://data.europa.eu/a4g/ontology#"},
+    view=view,
+    iris=DEFAULT_IRIS,      # or the Iris of your application
+    mapper=mapper,
+)
+----
+
+It returns the entries in the order of the mapping. *The session must carry `aggregate_keys(view)`.*
+Without the keys the session cannot tell that a prefix is taken, so it stores the same prefix twice
+and the registry refuses to read the tenant back.
+
+[#errors]
+== 5. Handle the refusals
+
+Every error answers an RFC 9457 problem (`application/problem+json`), as on
+xref:reference/http-api.adoc#problems[the HTTP API page]. A refused declaration adds a
+top-level `field` naming the field of the body at fault:
+
+[source,json]
+----
+{
+  "type": "https://example.org/library/problems/invalid-prefix-declaration",
+  "title": "Invalid prefix declaration",
+  "status": 422,
+  "detail": "the namespace must be an absolute IRI ending in '#' or '/'",
+  "field": "namespace_iri"
+}
+----
+
+When both fields are wrong, `field` is `prefix_name`. The `detail` never repeats the value sent.
+
+[cols="1,2,4",options="header"]
+|===
+|Status |Problem type |When
+
+|422 |`invalid-prefix-declaration` |The prefix or the namespace breaks its rule of form; `field` says which.
+|409 |`prefix-taken` |The tenant already declares the prefix, on a create, on a rename to a held prefix, or when two requests race; `field` is `prefix_name`. It never names the other declaration.
+|422 |`invalid-body` |The body does not parse, lacks a key or has another.
+|415 |`unsupported-media-type` |The body is not JSON.
+|428 |`precondition-required` |`PUT` or `DELETE` without `If-Match`.
+|409 |`conflict` |`If-Match` is stale: the declaration changed since you read it; read it again and retry.
+|403 |`forbidden` |The caller sees the tenant but lacks `modify` (or `read`).
+|404 |`not-found` |No such declaration, or the caller sees nothing of the tenant.
+|===
+
+*In code* (no HTTP): `collaboration.prefixes` raises `LookupError` when the schema does not import
+`rp_prefixes`, and its message names `rdf_persistence/model/rp_prefixes`. A registry read over a
+session without the keys of <<testkit>> raises `StoredDataInvalid`, which a route answers as 500
+`internal-error`.
+
+[#limits]
+== 6. What the toolkit does not do
+
+* It serves the mapping and never expands or compacts a compact name (CURIE) for you.
+* It does not merge the declarations with prefixes from your files, and decides no precedence between
+  them: that stays with your code.
+* It does not use the declarations in served JSON-LD, Turtle, listing filters or the generated
+  context.
+* It does not find prefixes for you (no lookup service, no loaded files).
+* It sets no cap on the number of declarations, and the list is not paged.

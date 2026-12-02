@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A tenant's prefix registry** (`tenant-prefix-registry`, DEC-1 to DEC-11). A schema that imports
+  `rdf_persistence/model/rp_prefixes` has `GET` and `POST …/{t}/rp-prefixes` and `PUT` and `DELETE
+  …/{t}/rp-prefixes/{prefix_id}`, the read `collaboration.prefixes.mapping()` for a service or a job,
+  and the test helper `declare_prefixes`. The toolkit never expands or compacts a name with the
+  declarations. To adopt it, add the import line `- rdf_persistence/model/rp_prefixes` to the
+  schema's `imports` and regenerate. Behaviour notes: a consumer schema may no longer declare a
+  class named `PrefixDeclarationBody`, `PrefixProblem`, `PrefixEntry` or `PrefixList` (the module
+  reserves them); and `rp_prefixes.ts` is now written for every consumer, since served schemas
+  import the module.
+
 ### Changed
 - **The cascade, move and batch how-tos completed** (`review-floor-sweep`, #608, #607, #516). The
   reference-collections, workflow and serve pages name every answer their routes can reach, and
