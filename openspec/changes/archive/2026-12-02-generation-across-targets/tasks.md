@@ -32,7 +32,7 @@ new test ids; the lead adds the rows in each stage's last task.
 
 ## 0. Before each stage
 
-- [ ] 0.1 Branch `feat/generation-across-targets-<n>` from `develop` (stage 2 and 3: holding the
+- [x] 0.1 Branch `feat/generation-across-targets-<n>` from `develop` (stage 2 and 3: holding the
   stage before), `make reindex`, GitNexus impact on the symbols the stage edits (stage 1:
   `load_settings`, `_write_module`, `_root`; stage 2: `lock_problems`, `write_lock`,
   `_change_problems`, `generate`, `Run`; stage 3: `generate`, `_run_target`, `_run`); a HIGH or
@@ -117,28 +117,34 @@ new test ids; the lead adds the rows in each stage's last task.
 
 ## Roadmap
 
-- [x] owner decides DEC-1 to DEC-8, RISK-1 to RISK-7, the scenarios · [ ] 0.1 · [ ] 1.1 · [ ] 1.2 ·
-  [ ] 1.3 · [ ] 1.4 · [ ] review ∥ checker · [ ] `make check-all` · [ ] PR 1 · [ ] 0.1 · [ ] 2.1 ·
-  [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] review ∥ checker · [ ] `make check-all` · [ ] PR 2 · [ ] 0.1 ·
-  [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] review ∥ checker · [ ] `make check-all` · [ ] PR 3
+- [x] owner decides DEC-1 to DEC-8, RISK-1 to RISK-7, the scenarios · [x] 0.1 · [x] 1.1 · [x] 1.2 ·
+  [x] 1.3 · [x] 1.4 · [x] review ∥ checker · [x] `make check-all` · [x] PR 1 (#678) · [x] 0.1 ·
+  [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] review ∥ checker · [x] `make check-all` · [x] PR 2
+  (#681) · [x] 0.1 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] full review ∥ checker ·
+  [x] `make check-all` · [x] PR 3 (#684)
 
 ## Open issues
 
 Each is a todo: what is to be done, and why.
 
-- [ ] **Owner decides DEC-1 to DEC-8 and RISK-1 to RISK-7** (`inputs/qa.md` Q-1 to Q-17), before
+- [x] **Owner decides DEC-1 to DEC-8 and RISK-1 to RISK-7** (`inputs/qa.md` Q-1 to Q-17), before
   the first brief. Why: the planner proposed them without the owner; DEC-3 (which pairs are
   refused), DEC-6 (the reset's guard, Q-10: a migration file only, the `reseeds` key only, or
   both, recommended; the PLAN is written for both) and RISK-3 (a reset on stored data) are the owner's.
-- [ ] **Owner signs off the scenarios** (`features/generation_across_targets.feature`, the spec
+- [x] **Owner signs off the scenarios** (`features/generation_across_targets.feature`, the spec
   deltas; Q-18). Why: they are what each stage must prove.
-- [ ] **Order against `module-size-and-layers`** (DEC-8). Why: if it merges first, its size guard
+- [x] **Order against `module-size-and-layers`** (DEC-8). Why: if it merges first, its size guard
   applies to the new module and every edited one; nothing here grows a ceiling-listed module.
-- [ ] **Issues #648, #649, #651**: comment and let each stage's PR close its issue. Why: each
+  This change merged first; every edited module is under 300 lines (`pipeline.py` 285).
+- [x] **Issues #648, #649, #651**: comment and let each stage's PR close its issue. Why: each
   offered options; the comment names the one taken (DEC-2, DEC-3, DEC-5) and the No-gos.
 - [ ] **Consumer trace (D-12)**: tell the first consumer the change id and the release, so it sets
   `python_package` in its settings file, replaces its lock deletion with `--reset-lock` in its
-  runbook, and may drop its own IRI guard test. Why: each issue's "Until then".
+  runbook, and may drop its own IRI guard test. Why: each issue's "Until then". The note is
+  drafted (`evidence/consumer-note.md`); the owner sends it, with the release that ships it.
+- [ ] **Follow-ups under the floor** (design.md, full review section): file them as issues, the
+  feature split by Rule and the one dotted-name test with a keyword check first. Why: each is
+  below Critical and was not done here.
 
 ## Verification
 

@@ -180,8 +180,8 @@ changed
 |refused
 |Fails, naming the changes: set a new `version:`.
 
-|Any change that is not safe, version unchanged, run with `--reset-lock` on a target that declares
-`reseeds = true` and holds no migration file
+|Any change that is not safe, `not migratable` included, version unchanged, run with
+`--reset-lock` on a target that declares `reseeds = true` and holds no migration file
 |reset
 |Accepts the changes, rewrites the lock and records them under `reset_changes`. No migration. See
 <<reset>>.
@@ -549,16 +549,24 @@ Do not rework a version that has been merged and deployed: add the next version 
 == Accept a change at the same version, for a project that re-seeds
 
 Some deployments never keep their data: each one is loaded afresh from a seed. Such a target has
-nothing to migrate, yet the lock still refuses a change that is not safe at an unchanged version.
-Deleting the lock to get past it also deletes what it protects. Reset it instead.
+nothing to migrate, yet the schema lock (`schema.lock.json`, <<change>>) still refuses, at an
+unchanged version, every change that is not safe (<<rules>>). Deleting the lock to get past the
+refusal also deletes the record of what is stored. Reset the lock instead.
 
-. Declare, on the target's `[[tool.rp-generate]]` entry, that its deployments are re-seeded:
+WARNING: A reset tells the toolkit that no stored data needs the refused change, whatever its rule,
+`not migratable` included. If a deployment of that target does keep its data, the data no longer
+matches the schema and nothing migrates it. Keep `reseeds = true` only on targets whose every
+deployment is re-seeded, and read the printed lines before you commit the lock.
+
+. In `pyproject.toml`, on the target's `[[tool.rp-generate]]` entry (the one with `migrations`),
+  declare that its deployments are re-seeded:
 +
 [source,toml]
 ----
 reseeds = true
 ----
-. Run `rp-generate --reset-lock` (or your `make generate` with the flag passed through). For each
+. Run `rp-generate --reset-lock` (the flag goes to `rp-generate` itself, however your project
+  runs it). For each
   change the lock would have refused, it prints one line and records the change in the lock's
   `reset_changes`:
 +
@@ -580,10 +588,8 @@ without it. It is refused when:
 * it runs with `--check` (exit 2: the flag writes the lock), or no target of the run has both
   `migrations` and `reseeds = true` (exit 2).
 
-WARNING: A reset tells the toolkit that no stored data needs the refused change. If a deployment of
-that target does keep its data, the data no longer matches the schema and nothing migrates it. Keep
-`reseeds = true` only on targets whose every deployment is re-seeded, and read the printed lines
-before you commit the lock.
+A project that keeps its data raises `version:` instead, and reviews the migration `rp-generate`
+drafts (<<change>>).
 
 [#startup]
 == 7. What happens at start-up
