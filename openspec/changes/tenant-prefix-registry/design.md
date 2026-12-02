@@ -172,6 +172,38 @@ Taken by the lead during delivery (rule R-0007), shown to the owner at the end.
   registry, not 403 by the route: the route's 403 is proven in `test_prefix_routes.py` (E7), and a
   route-only wording would change signed-off text.
 
+### Full review (L1, L2, L3; L4+L5; PR #680): accepted findings
+
+Re-labelled Critical by the lead, with the reason; fixed in the one fix pass.
+
+- **F-4** (L2) `rp-service-api` says a refusal carries "a detail naming the value sent"; the 422
+  detail is a fixed rule text (`prefixes.py` `DETAILS`) and the how-to says the detail never repeats
+  the value. Critical: the code breaks a signed-off SHALL (plan-detail §2's texts contradicted it).
+  Fix: the 422 detail names the value sent with its rule; the how-to says so; a test asserts it.
+- **F-5** (L2) `howto/prefix-registry.adoc` awaits `fake_session(...)`, an async context manager.
+  Critical: the published example fails when run. Fix: `async with fake_session(...) as session:`.
+- **F-6** (L5) `PrefixDeclarations._resolve` builds the IRI from hard-coded `IRI_TYPE` and `RP_PATH`
+  while `declare` mints from the schema's `rp_iri_type` and `rp_path`. Critical: it breaks principle
+  2 (LinkML is the single source); a changed annotation would stop minted ids resolving. Fix:
+  resolve with the class's annotations, read once in `__init__`.
+
+Under the floor (not fixed):
+
+- L1 S no cap on declarations: decided, RISK-4 and Q-13.
+- L3 W `read_model` imported locally (a hidden cycle) and L3 W / L5 W `prefix_routes.py` imports nine
+  private helpers of `openapi.py`: structure debt in `router.py`/`openapi.py`, the files
+  `module-size-and-layers` splits; follow-up there (DD-12).
+- L3 S, L5 S the module-imported test in three places (`declares_prefixes(view)`): follow-up with the
+  above.
+- L5 W `field = "prefix_name"` restated in the domain error and the service: two constants of one
+  name; no behaviour risk.
+- L5 S `prefix_problem` keeps the detail beside `problem_for`'s `_EXPLAINED`; L5 S `route_options`
+  patched after the fact; L5 S `version_of` reads heads twice: local tidy-ups.
+- L4 S repeated `current()` closure; L4 S `replace` reads the body after the resolve (it needs the
+  version first only for `*`; harmless); L4 S field names as strings.
+- L2 S the feature module's docstring says "stage 1"; L2 S `test_if_match_decides_a_replace`'s map
+  row (DELETE is covered by F4 and the worked examples).
+
 ### Stage 1 review (L2+L3, PR #674): accepted findings
 
 Re-labelled Critical by the lead, with the reason; fixed in the one fix pass.
