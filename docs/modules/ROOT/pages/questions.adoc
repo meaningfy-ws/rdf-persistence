@@ -264,10 +264,11 @@ Yes: import the module `rp_discussion` and give the reviewer's role the action `
 not `modify`. `collab.comment(iri, text)` stores the comment as an aggregate of its own and leaves
 the target untouched. See xref:howto/discussion.adoc[Comment on a resource without editing it].
 
-*How do I put a resource through review?*::
+*How do I give a resource a workflow, a review or any other?*::
 Give its class a workflow, a YAML file of states and transitions, each with the roles that may make
-it; `collab.transition(iri, to, if_version=...)` moves the resource and records the move. See
-xref:howto/workflow.adoc[Put a resource through review]. To check more than the workflow on a
+it; `collab.transition(iri, to, if_version=...)` moves the resource and records the move. A
+service may hold several workflows, one per class. See
+xref:howto/workflow.adoc[Give a resource a workflow]. To check more than the workflow on a
 move, decline the generic move for the class and serve your own route:
 xref:howto/workflow.adoc#own-move[Keep your own move].
 

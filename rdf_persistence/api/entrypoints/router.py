@@ -940,7 +940,7 @@ def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
     *,
     declined: bool = False,
 ) -> None:
-    """``POST …/{aggregate_id}/transitions`` for a class whose own class has a workflow (DEC-5).
+    """``POST`` and ``GET …/{aggregate_id}/transitions`` for a class that follows a workflow, its own or inherited (DEC-5).
 
     The gate is ``read``: the edge's roles decide inside ``Collaboration.transition`` (DEC-2).
     ``declined`` leaves the ``POST`` to the consumer's own route; the ``GET`` history stays.

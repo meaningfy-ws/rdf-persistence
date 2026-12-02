@@ -207,7 +207,7 @@ class that has derived slots and no write transformer, with `ValueError`:
 [#workflows]
 If a class of your schema follows a workflow, pass the workflow files too, as a sequence of paths:
 `install_service(app, ..., workflows=[Path("models/workflows/review.workflow.yaml")])`. They are checked
-here, before the service serves. See xref:howto/workflow.adoc[Put a resource through review].
+here, before the service serves. See xref:howto/workflow.adoc[Give a resource a workflow].
 
 * *Paths.* A relative path is opened as given (`install_service` does not resolve it against the
   schema or the file that holds the call), so it is relative to the working directory of the
@@ -278,7 +278,7 @@ policy does not mint such an id
 |`iris` |The one `Iris` of the service, built from the settings and the schema; the services the kit
 wires and its `rules` all use it
 |`collaboration(authorised)` |An async context manager: comments, transitions, collections and
-reverse references for the caller `require` authorised, each call checked (xref:howto/discussion.adoc[Comment on a resource], xref:howto/workflow.adoc[Put a resource through review])
+reverse references for the caller `require` authorised, each call checked (xref:howto/discussion.adoc[Comment on a resource], xref:howto/workflow.adoc[Give a resource a workflow])
 |`remove_with_files(tenant, principal, iri, if_version)` |Remove an aggregate and the blobs only it
 names (xref:user-manual/files.adoc#keep-a-files-bytes[Keep a file's bytes])
 |`sweep_tenant(tenant, ...)` |Find, and optionally delete, the loaded graphs and blobs nothing
@@ -295,7 +295,7 @@ archive; create a new tenant from one (xref:howto/dump-restore.adoc[Back up or c
 carries every commit to it and to the event stream, the hub of the live streams, and what the event
 bus delivers to (xref:howto/event-driven.adoc#relay[Carry commits to other deployments])
 |`mapper`, `models` |The mapper and the generated classes, for a `UnitOfWork` (xref:user-manual/store-and-read.adoc[Store and read aggregates])
-|`workflows` |The loaded workflow files (xref:howto/workflow.adoc[Put a resource through review])
+|`workflows` |The loaded workflow files (xref:howto/workflow.adoc[Give a resource a workflow])
 |`gate`, `rules`, `verifier` |The token and access checks the routes run, the access rules, the
 token verifier (`gate.caller` verifies a token where there is no tenant yet, as
 xref:howto/dump-restore.adoc[the restore] does)
