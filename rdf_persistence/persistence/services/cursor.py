@@ -14,6 +14,7 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.exceptions import Error as RdflibError
 
 from rdf_persistence.core.domain.exceptions import BadQuery
+from rdf_persistence.core.domain.media import N_TRIPLES
 from rdf_persistence.core.domain.sparql import is_absolute_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
@@ -43,7 +44,7 @@ def _key_term(text: str) -> Literal:
     """
     graph = Graph()
     try:
-        graph.parse(data=f"<{_SUBJECT}> <{_PREDICATE}> {text} .\n", format="nt")
+        graph.parse(data=f"<{_SUBJECT}> <{_PREDICATE}> {text} .\n", format=N_TRIPLES)
     except (RdflibError, ValueError) as error:
         raise BadQuery("the cursor is not one this service gave") from error
     keys = list(graph.objects(_SUBJECT, _PREDICATE))
@@ -83,7 +84,7 @@ def literal_text(key: Literal) -> str:
     """``key`` as one N-Triples literal (rdflib's ``n3()`` can write a triple-quoted one)."""
     graph = Graph()
     graph.add((_SUBJECT, _PREDICATE, key))
-    line = graph.serialize(format="nt").strip()
+    line = graph.serialize(format=N_TRIPLES).strip()
     return line.removeprefix(f"<{_SUBJECT}> <{_PREDICATE}> ").removesuffix(" .")
 
 

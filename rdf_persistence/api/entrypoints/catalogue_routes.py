@@ -24,6 +24,8 @@ from rdf_persistence.api.entrypoints.responses import page_response
 from rdf_persistence.api.services.summaries import checked_fields, checked_sort
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.media import ACCEPT, JSON, JSON_LD, NDJSON
+from rdf_persistence.core.services.generated.rp_core_services import LogContext
+from rdf_persistence.core.services.telemetry import error_type, log_extra
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.cursor import next_cursor, position_after
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -143,11 +145,18 @@ async def ndjson_lines(
             if after is None:
                 return
             if await disconnected():
-                log.debug("stream stopped: the client went away")
+                log.debug(
+                    "stream stopped: the client went away",
+                    extra=log_extra(LogContext(step="stream-listing")),
+                )
                 return
             items, after = await more(after)
-    except Exception:
-        log.error("stream aborted: the store failed after the first page", exc_info=True)
+    except Exception as error:
+        log.error(
+            "stream aborted: the store failed after the first page",
+            exc_info=True,
+            extra=log_extra(LogContext(step="stream-listing", error_type=error_type(error))),
+        )
         raise
 
 
