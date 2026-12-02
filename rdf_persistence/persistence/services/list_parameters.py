@@ -19,19 +19,49 @@ PARAMETERS = frozenset({ID, FIELDS, CURSOR})
 MAX_IRIS = 50
 
 
+def _absolute(value: str, expand_iri: Callable[[str], str]) -> str:
+    """``value`` as an absolute IRI, a compact one expanded; ``BadQuery`` when it is neither."""
+    iri = expand_iri(value)
+    if not is_absolute_iri(iri):
+        raise BadQuery(f"id takes an IRI, and {value!r} is not one")
+    return iri
+
+
 def _iris(values: list[str], expand_iri: Callable[[str], str]) -> list[str] | None:
     """The distinct absolute IRIs of the ``id`` values, in the order sent; ``None`` when none was sent.
 
     Raises:
         BadQuery: A value is not an absolute or compact IRI, or more than ``MAX_IRIS`` are distinct.
     """
-    for value in values:
-        if not is_absolute_iri(expand_iri(value)):
-            raise BadQuery(f"id takes an IRI, and {value!r} is not one")
-    iris = list(dict.fromkeys(expand_iri(value) for value in values))
+    iris = list(dict.fromkeys(_absolute(value, expand_iri) for value in values))
     if len(iris) > MAX_IRIS:
         raise BadQuery(f"id takes at most {MAX_IRIS} distinct IRIs")
     return iris or None
+
+
+def _refuse(name: str, value: str) -> None:
+    """Refuse a parameter an HTTP listing does not serve yet or ``id`` cannot be filtered by.
+
+    Raises:
+        BadQuery: ``fields`` or ``cursor``; ``id~``; or ``absent`` naming ``id``.
+    """
+    if name in (FIELDS, CURSOR):
+        raise BadQuery(f"{name} is not supported yet")
+    if name == f"{ID}{CONTAINS}" or (name == ABSENT and value == ID):
+        raise BadQuery("id is the identifier: it takes IRIs, not a contains or absent filter")
+
+
+def _split(params: Iterable[tuple[str, str]]) -> tuple[list[str], list[tuple[str, str]]]:
+    """The ``id`` values and the other parameters, each refused as ``_refuse`` says."""
+    taken: list[str] = []
+    rest: list[tuple[str, str]] = []
+    for name, value in params:
+        _refuse(name, value)
+        if name == ID:
+            taken.append(value)
+        else:
+            rest.append((name, value))
+    return taken, rest
 
 
 def http_list_request(
@@ -45,15 +75,5 @@ def http_list_request(
         BadQuery: ``id`` is not an IRI, is more than ``MAX_IRIS`` distinct, is named in ``id~`` or
             ``absent``; ``fields`` or ``cursor`` is given (not supported yet); or as ``list_request``.
     """
-    taken: list[str] = []
-    rest: list[tuple[str, str]] = []
-    for name, value in params:
-        if name in (FIELDS, CURSOR):
-            raise BadQuery(f"{name} is not supported yet")
-        if name == f"{ID}{CONTAINS}" or (name == ABSENT and value == ID):
-            raise BadQuery("id is the identifier: it takes IRIs, not a contains or absent filter")
-        if name == ID:
-            taken.append(value)
-        else:
-            rest.append((name, value))
+    taken, rest = _split(params)
     return list_request(rest).model_copy(update={"iris": _iris(taken, expand_iri)})

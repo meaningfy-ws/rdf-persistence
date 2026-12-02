@@ -364,8 +364,8 @@ class DocumentApi:
             graphs: dict[URIRef, Graph] = {}
             if wanted:  # one read for the page's graphs (D-21)
                 hidden = self._kit.rules.hidden_graphs(caller, checked.caller_access)
-                page = await session.catalogue.page(members_plan(wanted, hidden))
-                graphs = dict(page.items)
+                slice_page = await session.catalogue.page(members_plan(wanted, hidden))
+                graphs = dict(slice_page.items)
             items: list[object] = []
             for member in wanted:
                 graph = graphs.get(URIRef(member.head_iri))
