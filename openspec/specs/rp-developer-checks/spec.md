@@ -49,6 +49,13 @@ their own lane (`make test-perf`), outside `make check-all` and CI.
 - **THEN** a pattern of more than `MAX_TRIPLE_PATTERNS` triple patterns is refused as too long to
   check, as it is at the default limit
 
+#### Scenario: the frame race on a slow runner
+- **GIVEN** a runner on which the frame race's calls, one at a time under the pyld lock, take more
+  than a minute in all
+- **WHEN** `test_threads_framing_at_once_do_not_break_pyld_s_caches` runs
+- **THEN** it passes whenever no call fails and every thread ends within the race's one deadline,
+  and a thread still running at that deadline is reported with every thread's stack
+
 ### Requirement: CI runs the static checks and the tests in parallel jobs, without containers
 
 The CI workflow SHALL run on pull requests into `develop`, one job per make group, in parallel:
