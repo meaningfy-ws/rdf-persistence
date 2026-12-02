@@ -600,8 +600,11 @@ def test_a_fault_names_only_the_broken_element(break_toy: Breaker) -> None:
 
 
 def test_every_rule_has_a_row_in_the_table() -> None:
-    # the stored-schema rules need the target's settings, the package rules a toolkit target
-    planted = {f.rule for f in FAULTS} | STORED_SCHEMA_RULES | PACKAGE_RULES
+    # the stored-schema rules need the target's settings, the package rules a toolkit target; the
+    # project rule runs over every target at once, planted in test_project_iris.py
+    planted = (
+        {f.rule for f in FAULTS} | STORED_SCHEMA_RULES | PACKAGE_RULES | {HardRule.PROJECT_IRI}
+    )
     assert planted == set(HardRule), "a hard rule has no planted fault"
 
 

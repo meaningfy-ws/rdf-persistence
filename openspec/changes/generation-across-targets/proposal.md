@@ -156,3 +156,16 @@ None.
 `rdf_persistence_generation/{cli.py,pipeline.py,lock_step.py}`, new `checks/project_iris.py`;
 `rdf_persistence_generation/uml/entrypoints/cli.py`, `uml/services/schemas.py`; tests under
 `tests/generator/{unit,feature}`; `tests/audit/scenario-map.csv`; the docs above; `CHANGELOG.md`.
+
+## Delivered
+
+| Stage | Issue | PR | As shaped? |
+|---|---|---|---|
+| 1, the converter names the package | #648 | #678 | Yes. The scenario's module is `app_records`, the name the converter writes (DD-5) |
+| 2, the lock reset | #651 | #681 | Yes, with Q-10 (c). An unset record is left out of the lock text, so existing locks are unchanged |
+| 3, one IRI across the project | #649 | the stage 3 PR | Yes, BREAKING inside one target too. No toolkit or fixture schema clashed (RISK-4) |
+
+Also delivered: `architecture/generation.adoc` (the converter's key; the rule `project_iri`) and the
+`rp-generate` usage partial. Not delivered, and why: the follow-ups under the floor in `design.md`
+(full review section), each below Critical; and the owner's call on proving E-rows at two tiers
+(R1-W2, R2-W3).
