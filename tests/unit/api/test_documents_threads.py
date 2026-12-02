@@ -4,7 +4,7 @@ import pytest
 
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.schema.services.schema import load_schema
-from tests.pyld_race import race, tiny_pyld_caches
+from tests.pyld_race import RACE_TIMEOUT, race, tiny_pyld_caches
 from tests.toy import BOOK, GENERATED, TOY_SCHEMA, dune, toy_mapper
 
 
@@ -14,6 +14,7 @@ def documents() -> Documents:
     return Documents(load_schema(TOY_SCHEMA), GENERATED)
 
 
+@pytest.mark.timeout(RACE_TIMEOUT + 60)  # the race reports a stuck thread before pytest stops it
 def test_threads_framing_at_once_do_not_break_pyld_s_caches(
     documents: Documents, monkeypatch: pytest.MonkeyPatch
 ) -> None:
