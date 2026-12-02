@@ -18,7 +18,8 @@ from rdf_persistence_generation.uml.models.modules import module_name
 from tests.generator.uml_library_stage2 import PREFIXES, write_prefixes
 from tests.generator.uml_qea import QeaBuilder
 
-from . import reset_lock_steps
+from . import project_iri_steps, reset_lock_steps
+from .project_iri_steps import *  # noqa: F403  (the steps and fixtures of the second Rule)
 from .reset_lock_steps import *  # noqa: F403  (the steps and fixtures of the third Rule)
 
 scenarios("generation_across_targets.feature")
@@ -170,8 +171,12 @@ def _settings_name(world: World, package: str) -> None:
 
 
 @when("the developer generates the project")
-def _generates(world: World, library: reset_lock_steps.Library) -> None:
-    if library.active:
+def _generates(
+    world: World, library: reset_lock_steps.Library, iri_project: project_iri_steps.IriProject
+) -> None:
+    if iri_project.active:
+        iri_project.run()
+    elif library.active:
         library.run()
     else:
         world.generate()
@@ -219,8 +224,12 @@ def _unusable(world: World, package: str) -> None:
 
 
 @then("nothing is written")
-def _nothing_written(world: World, library: reset_lock_steps.Library) -> None:
-    if library.active:
+def _nothing_written(
+    world: World, library: reset_lock_steps.Library, iri_project: project_iri_steps.IriProject
+) -> None:
+    if iri_project.active:
+        project_iri_steps.iri_nothing_written(iri_project)
+    elif library.active:
         reset_lock_steps.nothing_written(library)
         return
     assert not world.out.exists() or not list(world.out.iterdir()), "no file may be written"

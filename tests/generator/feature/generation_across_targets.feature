@@ -31,6 +31,50 @@ Feature: A project with several generation targets
         | app..domain   |
         | 1app.domain   |
 
+  # rp-generation / One IRI names one element across a project's targets
+  Rule: One IRI names one thing across the project
+
+    # spec scenarios: one class IRI in two value targets; a slot in one target and an enum value
+    # in another; one property with two ranges
+    Scenario Outline: Two schemas of the project give one IRI to two different things
+      Given a schema of one target with <first> on the IRI "ex:item"
+      And a schema of another target with <second> on the IRI "ex:item"
+      When the developer generates the project
+      Then generation stops, naming "ex:item" and both elements with their schemas
+      And nothing is written
+
+      Examples:
+        | first                     | second                     |
+        | the class "PlanItem"      | the class "PlanItem"       |
+        | the enum "Kind"           | the class "Item"           |
+        | the slot "status"         | an enum value meaning it   |
+        | the class "Item"          | the slot "item"            |
+        | the text slot "item"      | the number slot "item"     |
+
+    # spec scenario: two classes on one IRI inside one target
+    Scenario: Two classes of one schema on one IRI are refused
+      Given a schema with the classes "Item" and "Entry", both on the IRI "ex:Item"
+      When the developer generates the project
+      Then generation stops, naming "ex:Item" and both classes
+
+    # spec scenario: a module shared by two targets
+    Scenario: A schema both targets import counts once
+      Given two targets that import one schema with the class "PlanItem" on "ex:PlanItem"
+      When the developer generates the project
+      Then generation succeeds
+
+    # spec scenario: one property under two names
+    Scenario: One property under two names, both text, passes
+      Given a slot "release_tag" in one target and a slot "tag" in another, both text, on one IRI
+      When the developer generates the project
+      Then generation succeeds
+
+    # spec scenario: technical modules
+    Scenario: Technical schemas are not compared
+      Given two technical targets whose schemas give one IRI to a slot and an enum value
+      When the developer generates the project
+      Then generation succeeds
+
   # rp-schema-migrations / A project that re-seeds may reset the lock at an unchanged version
   Rule: A lock is reset only on purpose, and the lock says so
 
