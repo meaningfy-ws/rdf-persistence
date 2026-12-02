@@ -4,7 +4,7 @@ import uuid
 from collections.abc import AsyncIterator
 
 import pytest
-from rdflib import RDF, URIRef
+from rdflib import RDF, RDFS, Literal, URIRef
 
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
@@ -65,6 +65,19 @@ async def test_a_graph_page_narrowed_by_iris_holds_each_whole_graph_and_no_total
     )
     assert (URIRef(book(3)), RDF.type, BOOK) in page.items[0][1], "with its graph"
     assert page.total is None, "a graph page counts nothing"
+
+
+async def test_the_graph_projection_gives_each_root_its_whole_graph(session):  # RISK-11, Q-26
+    shared = (URIRef("https://example.org/shared"), RDFS.label, Literal("shared"))
+    for n in (4, 5):
+        await session.add_graph(
+            book(n), [(URIRef(book(n)), RDF.type, BOOK), *title(book(n), f"b{n}"), shared]
+        )
+    page = await session.catalogue.page(plan_of(ListProjection.GRAPH, iris=[book(5), book(4)]))
+    assert [str(root) for root, _ in page.items] == [book(4), book(5)], "both, in IRI order"
+    for root, graph in page.items:
+        assert shared in graph, f"{root} keeps the subject another root of the page states too"
+        assert (URIRef(root), RDF.type, BOOK) in graph, f"{root} keeps its own triples"
 
 
 async def test_a_walk_resumes_after_the_position_it_is_given(session):

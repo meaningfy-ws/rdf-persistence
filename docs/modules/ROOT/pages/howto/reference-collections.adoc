@@ -339,9 +339,10 @@ deleted member that the caller may not read stays in `hidden_count`, as `members
 the route cannot tell it from a stored one without looking past the caller's access.
 
 *The cost of a page.* Every page repeats the whole walk, then asks the store once for the heads of
-all the members, and once more for each item of the page: 2 + `limit` queries beyond the walk. A
-page of 50 items is 52 queries. This is fine for collections of tens to hundreds of members, and
-slow for thousands in one tree.
+all the members, then reads the page's items in two more: their roots, then the whole graph of each.
+That is 3 queries beyond the walk, whatever `limit` is (a page past the end reads no items, so
+it sends 1). The walk itself still reads each nested collection, so a collection of thousands of members
+in one tree is slower than one of tens to hundreds.
 
 *A consumer route at the same path is shadowed.* The generic router is built when the service kit
 is installed, before the consumer's routes, so the route above answers first.

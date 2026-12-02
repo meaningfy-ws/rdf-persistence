@@ -3,7 +3,6 @@
 import asyncio
 import re
 from collections.abc import Iterator
-
 from urllib.parse import quote
 from uuid import UUID
 
@@ -14,7 +13,7 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from rdf_persistence import Action, Page
 from rdf_persistence.access.domain.generated.rp_access import Prohibition
 from tests.toy import graph_of
-from tests.toy_service import RITA, ADA, ToyService, principal_of
+from tests.toy_service import ADA, RITA, ToyService, principal_of
 from tests.unit.api.listing_shelf import Shelf
 
 scenarios("catalogue_listing.feature")

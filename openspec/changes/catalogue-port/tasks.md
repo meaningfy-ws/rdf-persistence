@@ -80,7 +80,7 @@ one row by the end of its stage (`make check-map`).
 - [x] 2.7 Tier `tests/unit`: the per-caller readable-slots seam ([D-18](design.md#d-18), Q-19,
   RISK-10): one function every new read takes its slot set from; today it answers all listable
   slots.
-- [ ] 2.8 Tiers `tests/unit` (`tests/unit/api/test_collection_members_route.py`, on the
+- [x] 2.8 Tiers `tests/unit` (`tests/unit/api/test_collection_members_route.py`, on the
   `FakeStore`) and `tests/integration` (the `graph` projection on Fuseki), after 2.1 to 2.4: a
   members page reads its slice in one query ([D-21](design.md#d-21), #493). Tests, their reasons
   and the rewritten test:

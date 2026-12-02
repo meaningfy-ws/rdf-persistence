@@ -12,10 +12,10 @@ from rdf_persistence.iris.services.iris import (
 )
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import (
-    TOY_SCHEMA,
     BOB,
     ROLES,
     TENANT,
+    TOY_SCHEMA,
     ban,
     book_iri,
     caller,

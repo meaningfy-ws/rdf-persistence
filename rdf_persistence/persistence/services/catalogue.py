@@ -5,15 +5,17 @@ the plan's ``projection``. ``SparqlCatalogue`` (``sparql_catalogue.py``) is the 
 any ``Store``; an index-backed one would be an adapter.
 """
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
 from rdflib import Graph, URIRef
 
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    AggregateHead,
     KeysetPosition,
     ListPlan,
+    ListProjection,
 )
 
 
@@ -31,6 +33,25 @@ class CataloguePage:
     offset: int
     total: int | None = None
     next_after: KeysetPosition | None = None
+
+
+def members_plan(heads: Sequence[AggregateHead], hidden: Sequence[str]) -> ListPlan:
+    """The plan that reads the whole graph of each of ``heads`` (a members page's slice) in one query (D-21).
+
+    It lists by every type of the heads, served or not, so an item of no served class still reaches
+    the caller; the order is the caller's own (it walks ``heads``), so the plan sorts nothing.
+    ``heads`` is not empty: an empty slice has nothing to read.
+    """
+    targets = sorted({type_iri for head in heads for type_iri in head.head_types})
+    return ListPlan(
+        target=targets[0],
+        targets=targets,
+        limit=len(heads),
+        offset=0,
+        hidden_graphs=list(hidden),
+        iris=[head.head_iri for head in heads],
+        projection=ListProjection.GRAPH,
+    )
 
 
 class Catalogue(Protocol):
