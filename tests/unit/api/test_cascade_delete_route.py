@@ -21,7 +21,7 @@ from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from tests.scene import PROBLEMS, Scene
+from tests.scene import Scene
 from tests.toy_service import ToyService, assert_problem
 from tests.unit.api.cascade_shelves import (
     AUTHOR_BODY,
@@ -52,9 +52,8 @@ async def test_a_shelf_goes_with_its_books(shelves: Shelves) -> None:
 
 
 def in_use_naming(answer: httpx.Response, referrer: str) -> None:
-    assert answer.status_code == 409, answer.text
-    body = InUseProblem.model_validate(answer.json())
-    assert body.type == f"{PROBLEMS}in-use", f"the problem type: {body.type}"
+    body = assert_problem(answer, 409, "in-use", model=InUseProblem)
+    assert isinstance(body, InUseProblem), "the body is an in-use problem"
     assert [r.referrer for r in body.referrers or []] == [referrer], "the outside book is named"
 
 

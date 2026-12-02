@@ -11,14 +11,16 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     TransitionRequest,
 )
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
+from rdf_persistence.testkit import assert_isomorphic
 from tests.scene import Scene
-from tests.toy import REVIEW_WORKFLOW
+from tests.toy import REVIEW_WORKFLOW, graph_of
 from tests.toy_service import DUNE_BODY, ToyService, assert_problem, body_of, nesting_shelf
 from tests.unit.api.transition_scene import (
     BOOK_TAG,
     ISSUE_WORKFLOW,
     MAGAZINE_TAG,
     SPECIAL_ISSUE_TAG,
+    graph_stored,
     library_with,
     move,
     moved_issue,
@@ -127,15 +129,22 @@ async def test_a_move_the_workflow_or_the_request_refuses_changes_nothing(  # T1
     assert read.headers["etag"] == current, "nothing is stored"
 
 
-async def test_a_move_to_an_iri_of_another_class_is_not_found(reviewed: Scene) -> None:  # T1
-    made = await reviewed.http.post(
-        f"{reviewed.tenant}/shelves",
+async def test_a_move_to_an_iri_of_another_class_is_not_found(flat_reviewed: Scene) -> None:  # T1
+    scene = flat_reviewed
+    made = await scene.http.post(
+        f"{scene.tenant}/shelves",
         json=body_of(nesting_shelf("Poetry")),
-        headers=reviewed.headers("ada"),
+        headers=scene.headers("ada"),
     )
+    shelf_iri = made.json()["id"]
     shelf_as_book = made.headers["location"].replace("/shelves/", "/books/")
-    response = await move(reviewed, "ada", {"target_state": "in_review"}, '"v1"', shelf_as_book)
+    asked = f"{scene.tenant_iri}/{shelf_as_book.rsplit('/', 1)[1]}"
+    assert asked == shelf_iri, "the book route asks the IRI of the shelf"
+    before = await graph_stored(scene, graph_of(shelf_iri))
+    assert len(before) > 0, "the shelf's graph is there to compare"
+    response = await move(scene, "ada", {"target_state": "in_review"}, '"v1"', shelf_as_book)
     assert_problem(response, 404, "not-found")
+    assert_isomorphic(before, await graph_stored(scene, graph_of(shelf_iri)))
 
 
 async def test_the_comment_of_a_move_lands_in_the_thread(reviewed: Scene) -> None:  # T1

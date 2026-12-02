@@ -253,6 +253,13 @@ def _unknown_names(row: dict[str, str], names: dict[str, SpecNames]) -> list[str
 
 def check(map_text: str, collected: set[str], names: dict[str, SpecNames]) -> dict[str, list[str]]:
     """What is wrong with the map, listed under CHECK_HEADINGS; an empty list is a sound aspect."""
+    return checked(map_text, collected, names)[0]
+
+
+def checked(
+    map_text: str, collected: set[str], names: dict[str, SpecNames]
+) -> tuple[dict[str, list[str]], int]:
+    """`check`'s report and the number of rows of the map it parsed."""
     _, records = _records(map_text, CHECKED_COLUMNS)
     report: dict[str, list[str]] = {heading: [] for heading in CHECK_HEADINGS}
     held = {record[TEST_COLUMN] for record in records}
@@ -264,7 +271,7 @@ def check(map_text: str, collected: set[str], names: dict[str, SpecNames]) -> di
         problem = _inconsistency(record)
         if problem:
             report[INCONSISTENT_HEADING].append(f"{test}: {problem}")
-    return report
+    return report, len(records)
 
 
 def refresh(map_text: str, collected: set[str], moves: dict[str, str] | None = None) -> Refresh:
@@ -323,7 +330,7 @@ def _write_whole(path: Path, text: str) -> None:
 
 def _check_main(map_text: str, collected: set[str], args: argparse.Namespace) -> int:
     """`--check`: print what is wrong with the map under its headings; write nothing."""
-    report = check(map_text, collected, spec_names(args.openspec))
+    report, rows = checked(map_text, collected, spec_names(args.openspec))
     if args.allow_unmapped:
         report[UNMAPPED_HEADING] = []
     for heading, lines in report.items():
@@ -332,7 +339,6 @@ def _check_main(map_text: str, collected: set[str], args: argparse.Namespace) ->
             print("\n".join(f"  {line}" for line in lines))
     if any(report.values()):
         return EXIT_MAP_UNSOUND
-    rows = len(_records(map_text)[1])
     print(PASS_LINE.format(rows=rows, ids=len(collected)))
     return EXIT_OK
 

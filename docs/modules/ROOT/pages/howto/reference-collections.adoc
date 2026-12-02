@@ -147,7 +147,9 @@ print(found.hidden_count)    # 0
 ----
 
 `checked.checked_target` is the IRI the route's access check was made on (see
-xref:user-manual/serve.adoc#the-service-kit[The service kit]). `members` returns a `MemberList`, a generated model: `member_iris`, the sorted IRIs of the members
+xref:user-manual/serve.adoc#the-service-kit[The service kit].
+
+`members` returns a `MemberList`, a generated model: `member_iris`, the sorted IRIs of the members
 the caller may read (`None` when there is none, so read it as `found.member_iris or []`), and
 `hidden_count`, the number of the other members that the collection *names*.
 
@@ -457,7 +459,7 @@ the checks the route makes first are under <<cascade-over-http>>.
 |2 |The schema |`LookupError` |The schema does not import `rp_collections`. |None: without a collection class, `cascade` is 400 `bad-query` first.
 |3 |The IRI |`InvalidIri` |The IRI is not one the IRI policy mints for the tenant. |None: the route builds the IRI itself. The error would be 422 `invalid-body`.
 |4 |The caller's right on the collection |`NotFound`, `Forbidden` |`NotFound`: the tenant is not active, or the caller sees nothing of the collection. `Forbidden`: it may see the collection but not delete it. |404, 403, answered by the route's own check before the cascade starts.
-|5 |Read the collection |`NotFound`, `BadQuery`, `StoredDataInvalid`, `DatabaseGone` |No graph is stored; the aggregate is not a collection; the stored collection cannot be decoded (`StoredDataInvalid`: the schema no longer accepts what is stored, see <<Errors of the reads>>); the tenant database does not exist. This is the first read of the store. |404; 400 `bad-query`; 500; 404.
+|5 |Read the collection |`NotFound`, `BadQuery`, `StoredDataInvalid`, `DatabaseGone` |No graph is stored; the aggregate is not a collection; the stored collection cannot be decoded (`StoredDataInvalid`: the schema no longer accepts what is stored, see <<Errors of the reads>>); the tenant database does not exist. This is the first read of the store. |404; 400 `bad-query`; 500; 404. The 400 and the 404 for no stored graph are answered by the route first (steps 3 and 5 of the route list under <<cascade-over-http>>).
 |6 |The member class |`StoredDataInvalid` |The member class is not an aggregate root the schema serves. |500
 |7 |The rule |`StoredDataInvalid` |The stored rule is no longer one the schema accepts. |500
 |8 |The size |`CommitTooLarge` |The collection and its members are more than `max_roots` (see <<root-limit,The root limit>>). The message gives the limit. |413 `payload-too-large`, with that message as `detail`.
@@ -467,7 +469,7 @@ the checks the route makes first are under <<cascade-over-http>>.
 |12 |Nested collections |`StoredDataInvalid` |A nested collection of a member is of another member class. |500
 |13 |The rule's plan |`StoredDataInvalid` |The rule cannot be planned. |500
 |14 |Remove the collection |`NotFound` |The collection went since step 5. |404
-|15 |The commit |`Conflict`, `InUse` |`Conflict`: the collection is not at `if_version`; a member changed, or was removed, after the cascade read it (the member is named); a nested collection changed after step 12 (named); a rule member stopped meeting the rule (no member is named, `Conflict.iris` is empty). `InUse`: a member of a class that refuses deletion while referenced (`rp_on_referenced_delete: refuse`, see xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to]) is referred to from outside the cascade, and no version explains the refusal. |409 `conflict`, with no `detail`; 409 `in-use`, with `referrers`, `more_count` and `hidden_count`.
+|15 |The commit |`Conflict`, `InUse` |`Conflict`: the collection is not at `if_version`; a member changed, or was removed, after the cascade read it (the member is named); a nested collection changed after step 12 (named); a rule member stopped meeting the rule (no member is named). `Conflict.iris` holds the IRIs the conflict names, and is empty when it names none. `InUse`: a member of a class that refuses deletion while referenced (`rp_on_referenced_delete: refuse`, see xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to]) is referred to from outside the cascade, and the refusal is not a stale version. |409 `conflict`, with no `detail`; 409 `in-use`, with `referrers`, `more_count` and `hidden_count`.
 |===
 
 Two moments are skips, not refusals (see *What is deleted*). After step 9 the cascade reads the head
@@ -475,8 +477,8 @@ of each member, and a member gone by then is skipped. Between steps 14 and 15 it
 each member to the commit it is building, and a member gone by its turn is skipped too. A member
 removed after its turn makes step 15 a `Conflict`.
 
-Over HTTP every refusal is a problem document (`type`, `title`, `status`). Of the answers in the
-table, only 400 and 413 add a `detail`; 404, 403, 409 and 500 carry none, and 409 `in-use` adds its
+Over HTTP every refusal is a problem document (`type`, `title`, `status`). Of the answers the
+route can reach, only 400 and 413 add a `detail`; 404, 403, 409 and 500 carry none, and 409 `in-use` adds its
 referrer fields instead.
 
 *A stale `if_version`.* From Python the version of the collection is checked only at the commit,
@@ -527,7 +529,8 @@ The route checks, in this order, before the cascade starts:
   `bad-query`, with or without `If-Match`.
 . No `If-Match`: 428. A list of tags, or only weak tags, that names no stored version: 409
   `conflict`. A single tag is not compared here (see *A stale `if_version`* under
-  <<Delete a collection>>).
+  <<Delete a collection>>). `If-Match: *` matches any version, so it reads the current one: a
+  missing collection is 404 here.
 . Nothing of the route's class stored at the IRI: 404.
 
 The route then calls `delete_cascade`. Every other refusal is in the table under
@@ -547,7 +550,8 @@ For a shelf `s1` that names books b1 and b2:
 
 ----
 DELETE /libraries/t/shelves/s1?cascade=members
-If-Match: "<the version of s1>"
+Authorization: Bearer <token>
+If-Match: "<the ETag of a GET of s1>"
 ----
 
 The answer is 204, and `s1`, b1 and b2 are gone.

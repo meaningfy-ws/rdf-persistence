@@ -22,7 +22,7 @@ and renamed test ids in the report; the lead writes the rows in 1.6 and 3.7.
 
 ## 0. Before the stages
 
-- [ ] 0.1 Branch `chore/review-floor-sweep-s1` (lead; the anchors of [D-1](design.md#d-1) to
+- [x] 0.1 Branch `chore/review-floor-sweep-s1` (lead; the anchors of [D-1](design.md#d-1) to
   [D-11](design.md#d-11))
   from `develop`; re-read the anchors of `inputs/triage.md` on it; `make reindex`; GitNexus impact
   on `check_changelog`, `delete_cascade` (docstring only: expected LOW). Accept: every anchor
@@ -32,31 +32,31 @@ and renamed test ids in the report; the lead writes the rows in 1.6 and 3.7.
 
 Wave A (parallel, disjoint files): 1.1, 1.2, 1.4, 1.5. Wave B: 1.3 and 1.6 (lead).
 
-- [ ] 1.1 Tooling (tooling; [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3);
+- [x] 1.1 Tooling (tooling; [D-1](design.md#d-1), [D-2](design.md#d-2), [D-3](design.md#d-3);
   620-1 to 620-4). Files: `docs/tools/check_docs.py`, `tests/audit/refresh_map.py`,
   `tests/unit/tooling/test_check_docs.py`, `tests/unit/tooling/test_refresh_map.py`. Test first:
   T1 (red only if `part_at` is wrong: then stop and report a defect); the folder case as its own
   test; a test that `checked` returns the row count of the map it parsed. Accept: T1, T2, T3
   green; no message of `check_changelog` or `refresh_map` changes (`git diff` of the tests shows
   no edited expected text).
-- [ ] 1.2 The cascade's docstrings and how-to (services docstrings, docs; [D-4](design.md#d-4);
+- [x] 1.2 The cascade's docstrings and how-to (services docstrings, docs; [D-4](design.md#d-4);
   608-1 to 608-7, 516-14). Files: `rdf_persistence/collaboration/services/reference_collections.py`
   (docstrings only), `docs/modules/ROOT/pages/howto/reference-collections.adoc`. No test (text
   only). Accept: `git diff` of the `.py` touches docstrings only; each D-4 bullet is in the page;
   `make check-docs` green (the lead or checker runs it).
-- [ ] 1.3 The spec delta (lead; spec; DEC-2, [D-11](design.md#d-11) for its map rows; 608-8). Files: none in the code: the change's
+- [x] 1.3 The spec delta (lead; spec; DEC-2, [D-11](design.md#d-11) for its map rows; 608-8). Files: none in the code: the change's
   `specs/rp-reference-collections/spec.md` is already written; the lead checks it against the
   living requirement (`openspec/specs/rp-reference-collections/spec.md:60-119`): every scenario
   copied, only the line break mended and the new scenario added. Accept:
   `openspec validate review-floor-sweep --strict` passes; T4's two tests exist with the names the
   map will cite.
-- [ ] 1.4 The transition route tests (unit; [D-5](design.md#d-5), DEC-3; 607-1, 607-2, 607-4).
+- [x] 1.4 The transition route tests (unit; [D-5](design.md#d-5), DEC-3; 607-1, 607-2, 607-4).
   Files: `tests/unit/api/transition_scene.py`, `tests/unit/api/conftest.py`,
   `tests/unit/api/test_transition_route.py`, `tests/unit/api/test_transitions_route.py`. Test
   first: T5 (each first asserts the IRI the book route asks is the shelf's own IRI: red under the
   default policy, green under the flat one), T6, T7, T11. Accept: they pass; the shelf's graph is unchanged after
   the refused move (graph compare); no production file changes.
-- [ ] 1.5 `assert_problem` and the move and batch docs (tests helper, docs; [D-9](design.md#d-9),
+- [x] 1.5 `assert_problem` and the move and batch docs (tests helper, docs; [D-9](design.md#d-9),
   [D-10](design.md#d-10); 516-12, 516-16, 607-7); no file shared with 1.4. Files:
   `tests/toy_service.py`, `tests/unit/api/test_delete_in_use.py` (one call), the other unit and
   feature callers of `InUseProblem.model_validate` where the switch is one line (not
@@ -65,7 +65,7 @@ Wave A (parallel, disjoint files): 1.1, 1.2, 1.4, 1.5. Wave B: 1.3 and 1.6 (lead
   Accept: T10 green, its `isinstance(result, InUseProblem)` assert included; every D-10 sentence
   in the pages, the `Operation-Index` sentence for a two-operation commit conflict among them
   (516-2).
-- [ ] 1.6 Map, CHANGELOG, full gate (lead; [D-11](design.md#d-11)). Files:
+- [x] 1.6 Map, CHANGELOG, full gate (lead; [D-11](design.md#d-11)). Files:
   `tests/audit/scenario-map.csv`, `CHANGELOG.md` (*Unreleased*, *Changed*, one line: the cascade,
   move and batch how-tos completed; the cascade's skip moment stated in `rp-reference-collections`). Then `make check-all` once.
   Accept: `make check-map`, `make check-docs`, `make check-all` green; review (SMALL: one pass);

@@ -35,7 +35,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 )
 from tests.events_follow import reshape_grants
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
-from tests.scene import PROBLEMS, Scene
+from tests.scene import Scene
 from tests.toy_service import (
     A_UUID,
     DUNE_BODY,
@@ -329,9 +329,8 @@ async def test_unlink_and_delete_in_one_batch_is_in_use(holder: tuple[Library, s
         op(DELETE, "authors", iri=a1, if_match=author_version),
     )
 
-    assert answer.status_code == 409, answer.text
-    problem = InUseProblem.model_validate(answer.json())
-    assert problem.type == f"{PROBLEMS}in-use", f"the problem type: {problem.type}"
+    problem = assert_problem(answer, 409, "in-use", model=InUseProblem)
+    assert isinstance(problem, InUseProblem), "the body is an in-use problem"
     assert [r.referrer for r in problem.referrers or []] == [h], "the shelf holding it is named"
     assert answer.headers.get(INDEX) == "1", "the delete is the operation that is in use"
     same(before, await library.shelves.stored(h, a1), "the refused batch")

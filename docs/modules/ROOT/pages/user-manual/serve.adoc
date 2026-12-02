@@ -385,12 +385,14 @@ whole batch is.
 route would answer. When one operation is at fault, the response also carries the `Operation-Index`
 header: the position of that operation in `operations`, counted from 0. The header is absent when no
 single operation is at fault: a batch of too many operations (413), a body that is not a
-`WriteBatch` (415, 413, 422), or a commit refusal that names none of the batch's aggregates.
+`WriteBatch` (415, 413, 422), or a commit refusal that names none of the batch's aggregates. A
+caller without `read` on the tenant gets 404 with no `Operation-Index`. A commit conflict between
+two operations of the batch (a key, or a reference) names the first of them in `Operation-Index`.
 
 *The limits:*
 
-* From 1 to `max_roots` operations; more answers 413.
-* The body stays within the body limit (`max_body_bytes`); more answers 413.
+* From 1 to `max_roots` operations; more answers 413 (see xref:howto/settings.adoc[Settings]).
+* The body stays within the body limit (`max_body_bytes`, see xref:howto/settings.adoc[Settings]); more answers 413.
 * An aggregate appears once in a batch. Naming it twice answers 422 at the second operation.
 * Only classes the generic routes write. A class the service writes itself (`rp_writes: service`)
   or a file record answers 422.
@@ -412,7 +414,8 @@ names the author `a1`, and a batch of `PUT h` without the link and `DELETE a1` a
 
 *No operation can name the new IRI of another.* The service mints the IRI of a created aggregate
 while it writes the batch, after the client has written every body. A body that names an aggregate
-which is not stored is checked as the single routes check it.
+which is not stored is checked as the single routes check it. To use a new IRI, send the create
+first, read its `iri` from the result, then send the operations that name it.
 
 *A retry.* A batch of replaces and deletes is guarded by the versions: a retry after a success
 answers 409 or 404 and writes nothing twice, and a retry after a refusal is safe, since nothing was

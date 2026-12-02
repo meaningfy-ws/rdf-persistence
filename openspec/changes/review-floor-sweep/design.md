@@ -187,5 +187,28 @@ scenarios (design-details D-14).
 
 ## Open Questions
 
-The owner answered Q-1 to Q-17 on 2026-12-01 (Q-12 and Q-13 changed from the recommendation).
-Round 3 (Q-18 to Q-20, the re-plan's own choices) open.
+The owner answered Q-1 to Q-17 on 2026-12-01 (Q-12 and Q-13 changed from the recommendation),
+and Round 3 (Q-18 to Q-20) the same day, as recommended (`inputs/qa.md`).
+
+## Delivery decisions
+
+The lead's, recorded during delivery (R-0007); the owner may overrule any.
+
+### D-18
+(Review set, P-0005.) Each stage gets one grouped review pass of L2 and L3; the full review (L1,
+L2 and L3 as separate passes, L4 and L5 as one) runs once, on stage 3's PR, the epic's last.
+`tasks.md`'s "SMALL: one pass" (1.6, 2.4) predates DEC-10 and reads as this pass.
+
+### D-19
+(Impact, stage 3.) GitNexus rates `Documents._most_specific` CRITICAL (2 direct callers, 11
+flows: every read and write route). Task 3.2 keeps its logic (it delegates to `most_specific`); the
+owner chose on 2026-12-02 to proceed as planned, proven by `test_documents.py` unchanged, T17 and
+`make check-all`.
+
+### Stage 1 review (L2+L3, D-18): no Critical; under the floor
+- S1-W1 T11 asserts 401 and the content type, not the problem `type` (`test_transitions_route.py:140`): the status already proves authentication.
+- S1-W2 the generator lane re-run after a time limit: a gate state, not a defect; settled before the PR.
+- S1-S3 `graph_stored` a third way to read a stored graph (`transition_scene.py:54`).
+- S1-S4 the "another class" set-up repeated in two tests.
+- S1-S5 `assert_problem` not generic on `model`, so callers narrow with `isinstance`.
+- S1-S6 the move's status table puts 406 and 413 after 409 (`workflow.adoc:237-239`).
