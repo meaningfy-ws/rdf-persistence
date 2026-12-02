@@ -37,6 +37,10 @@
          "@container": "@set",
          "@id": "umlBelow"
       },
+      "canonical_prefixes_exclude": {
+         "@container": "@set",
+         "@id": "canonicalPrefixesExclude"
+      },
       "cardinality": {
          "@id": "docCardinality"
       },

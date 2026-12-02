@@ -57,6 +57,7 @@ classDiagram
         <<owned>>
         +string text
         +string shade
+        +List~uriorcurie~ class
     }
     Book "1" *-- "*" Chapter : chapters
     Book "1" --> "0..1" Shelf : shelf

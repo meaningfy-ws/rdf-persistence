@@ -53,6 +53,7 @@ may write it as a single `[tool.rp-generate]` table. The example has two entries
 |`docs` |no |the folder of the model reference, one AsciiDoc fragment per module; none are written when absent (<<reference>>)
 |`openapi` |no (default `true`) |`false` leaves out `openapi-components.json`
 |`regenerate-command` |no |the command named when the freshness check fails; `rp-generate` when absent
+|`canonical-prefixes-exclude` |no |a list of prefixes, for example `["rml"]`, that the lint's `canonical_prefixes` rule leaves alone. Use it when a vocabulary you must keep binds a prefix to another namespace, or under another name, than the registry does; every other prefix is still checked
 |`reseeds` |no |`true` when every deployment of this target is re-seeded, never migrated: `--reset-lock` may then reset its lock (xref:howto/migrate.adoc#reset[Accept a change at the same version]). No flag sets it
 |===
 

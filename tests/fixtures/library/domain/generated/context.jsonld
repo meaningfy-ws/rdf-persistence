@@ -320,6 +320,11 @@
       "nests": {
          "@id": "rp:nests"
       },
+      "class": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "class"
+      },
       "shade": {
          "@id": "shade"
       },

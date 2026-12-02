@@ -15,6 +15,7 @@ import yaml
 from linkml_runtime.utils.metamodelcore import NCName
 from linkml_runtime.utils.uri_validator import validate_uri
 
+from rdf_persistence.schema.services.schema_structure import is_dotted_name
 from rdf_persistence_generation.exceptions import (
     OutputError,
     PrefixesFileError,
@@ -127,7 +128,7 @@ def _python_package(path: Path, content: Mapping[str, object]) -> str | None:
     value = content.get(GenerationAnnotation.PYTHON_PACKAGE.value)
     if value is None:
         return None
-    if not isinstance(value, str) or not all(part.isidentifier() for part in value.split(".")):
+    if not isinstance(value, str) or not is_dotted_name(value):
         raise PrefixesFileError(f"{path}: python_package {value} is not a dotted Python name")
     return value
 

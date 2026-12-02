@@ -8,6 +8,7 @@ from linkml_runtime.utils.formatutils import underscore
 from pydantic import BaseModel
 from pydantic.fields import FieldInfo
 
+from rdf_persistence.schema.services.schema_structure import field_name
 from rdf_persistence.testkit.generated.rp_testkit import ClassShape, FieldFlags, SlotShape
 
 
@@ -67,7 +68,7 @@ def _field_lines(shape: ClassShape, model: type[BaseModel]) -> list[str]:
 def _field_key(slot: SlotShape, fields: Mapping[str, FieldInfo]) -> str:
     """The field of a slot: named after the alias (the stock rule), or after the slot when the slot
     opted in with ``field_name: slot`` (D-52); the alias-form name when neither is a field."""
-    by_alias, by_name = str(underscore(slot.alias or slot.name)), str(underscore(slot.name))
+    by_alias, by_name = str(underscore(slot.alias or slot.name)), field_name(slot.name)
     return by_name if by_alias not in fields and by_name in fields else by_alias
 
 

@@ -91,6 +91,18 @@ def test_a_backslash_followed_by_r_in_text_is_not_read_as_a_carriage_return() ->
     round_trip(toy, book, "Book")
 
 
+def test_a_book_whose_note_sets_a_keyword_named_slot_survives_json_rdf_and_a_frame() -> None:
+    """T2: the note's ``class`` slot (field ``class_``) crosses the graph and the frame."""
+    toy = opened(TOY_SCHEMA)
+    root = f"{IRI_BASE}1"
+    note = {"id": f"{root}/parts/n1", "label": "n", "class": [f"{IRI_BASE}kind"]}
+    chapter = {"id": f"{root}/parts/c1", "number": 1, "notes": [note]}
+    book = toy.models["Book"].model_validate(
+        {"id": root, "label": "Dune", "description": "A planet.", "chapters": [chapter]}
+    )
+    round_trip(toy, book, "Book")
+
+
 def test_a_round_trip_that_loses_a_value_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
     toy = opened(TOY_SCHEMA)
     book = toy.models["Book"].model_validate(

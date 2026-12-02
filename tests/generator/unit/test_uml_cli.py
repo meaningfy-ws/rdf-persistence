@@ -196,6 +196,8 @@ def test_a_prefixes_value_that_is_unusable_is_a_usage_error(tmp_path, capsys, ol
         pytest.param("app/domain", True, id="slash"),
         pytest.param("app..domain", True, id="empty-part"),
         pytest.param("1app.domain", True, id="digit-first"),
+        pytest.param("app.class", True, id="keyword-part"),
+        pytest.param("app.match", False, id="soft-keyword-part"),
         pytest.param("app.domain.generated", False, id="dotted-name"),
     ],
 )

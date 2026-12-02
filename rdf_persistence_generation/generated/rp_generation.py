@@ -357,6 +357,7 @@ class GenerationTarget(ConfiguredBaseModel):
     regenerate_command: _Optional[str] = _Field(default=None, alias="regenerate-command", title="Regenerate command", description="The command that regenerates this entry, named in the hint of a failed freshness check (TOML key `regenerate-command`); `rp-generate` when absent.")
     migrations: _Optional[str] = _Field(default=None, title="Migrations folder", description="The folder of the target\u0027s migration files and schema lock, relative to the folder of the `pyproject.toml`; absent for a target that stores nothing of its own.")
     reseeds: _Optional[bool] = _Field(default=None, title="Re-seeds", description="This target\u0027s deployments are re-seeded, never migrated; `--reset-lock` may reset its lock.")
+    canonical_prefixes_exclude: _Optional[list[str]] = _Field(default=None, alias="canonical-prefixes-exclude", title="Canonical prefixes exclude", description="The prefixes the lint\u0027s `canonical_prefixes` rule leaves alone (TOML key `canonical-prefixes-exclude`): a schema that binds one of them to a namespace or under a name other than the registry\u0027s, because its vocabulary does, passes the lint. Any other prefix is still checked; a name the schema does not bind has no effect.")
 
     @field_validator("schema_file")
     def pattern_schema_file(cls, v):

@@ -1370,6 +1370,10 @@
     required: false
     multivalued: false
     range: Book
+  - name: class
+    required: false
+    multivalued: true
+    range: uriorcurie
   - name: description
     required: false
     multivalued: false

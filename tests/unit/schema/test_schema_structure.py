@@ -33,6 +33,7 @@ from rdf_persistence.schema.services.schema_structure import (
     iri_type_of,
     iri_types,
     is_bookkeeping,
+    is_dotted_name,
     is_internal,
     is_owned,
     is_service_written,
@@ -771,3 +772,19 @@ def test_a_root_under_a_system_database_ancestor_is_no_served_root() -> None:
     """F-5: the database annotation is inherited, as in_system_database reads it."""
     view = SchemaView(SYSTEM_BASE)
     assert [root.name for root in served_roots(view)] == ["Book"], "only the book is a served root"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        pytest.param("app.models", True, id="dotted-name"),
+        pytest.param("app.match", True, id="soft-keyword-part"),
+        pytest.param("app", True, id="single-name"),
+        pytest.param("app.class", False, id="keyword-part"),
+        pytest.param("1app", False, id="digit-first"),
+        pytest.param("app..x", False, id="empty-part"),
+        pytest.param("", False, id="empty"),
+    ],
+)
+def test_a_dotted_name_is_identifiers_that_are_not_keywords(text: str, expected: bool) -> None:
+    assert is_dotted_name(text) is expected, f"{text!r} is a dotted Python name: {expected}"

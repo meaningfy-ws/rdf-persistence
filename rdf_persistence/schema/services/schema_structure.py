@@ -7,6 +7,7 @@ generated classes and the generated shapes both enforce: the presence alternativ
 so the mapper and the freshness check can use it without the ``generate`` extra.
 """
 
+import keyword
 import re
 from collections.abc import Iterable, Iterator
 from enum import Enum
@@ -139,6 +140,17 @@ def is_owned(slot: object) -> bool:
 def json_name(slot: SlotDefinition) -> str:
     """The key of the slot in a JSON body: its alias, else its name, in snake case. The context uses it too."""
     return str(underscore(slot.alias or slot.name))
+
+
+def field_name(name: str) -> str:
+    """The generated field of the slot ``name``: snake case, with ``_`` after a Python keyword (D-1)."""
+    text = str(underscore(name))
+    return f"{text}_" if keyword.iskeyword(text) else text
+
+
+def is_dotted_name(text: str) -> bool:
+    """True when every dot-separated part of ``text`` is a Python identifier that is not a keyword."""
+    return all(part.isidentifier() and not keyword.iskeyword(part) for part in text.split("."))
 
 
 def holds_owned_part(view: SchemaView, slot: SlotDefinition) -> bool:

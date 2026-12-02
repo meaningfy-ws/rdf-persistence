@@ -75,6 +75,7 @@ from rdf_persistence.schema.services.schema_structure import (
     annotation_text,
     apply_defaults,
     generated_schemas,
+    is_dotted_name,
     is_generated_with,
     is_internal,
     is_lang_range,
@@ -265,7 +266,7 @@ def _dotted_package(schema: SchemaDefinition) -> str:
     """The ``python_package`` of ``schema``: a dotted name of identifiers, or a refusal naming it."""
     tag = GenerationAnnotation.PYTHON_PACKAGE
     package = _required_annotation(schema, tag)
-    if not all(part.isidentifier() for part in package.split(".")):
+    if not is_dotted_name(package):
         raise SchemaGenerationError(
             f"{schema.name}: the {tag.value} annotation ({package!r}) is not a dotted Python name"
         )
@@ -472,9 +473,7 @@ class SplitPydanticGenerator(PydanticGenerator):
         fields["range"] = alias_heads(str(slot.attribute.range))  # #243
         if _named_after_slot(slot):
             fields["name"] = make_valid_python_identifier(underscore(slot.source.name))
-            fields["alias"] = (
-                slot.source.alias
-            )  # the stock generator names the field by it and drops it
+            fields["alias"] = slot.source.alias or slot.attribute.alias  # stock's, e.g. `class`
         if slot.source.multivalued and slot.source.ifabsent is not None:
             fields["predefined"] = _list_default(slot.source)
         factory = _default_factory(slot.source)

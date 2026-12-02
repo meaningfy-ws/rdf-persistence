@@ -7,7 +7,7 @@
     },
     {
       "path": "books.yaml",
-      "sha256": "dd89b3504c1e05c124cc7e506d6009b3a48d4b7051db1e1064b050b12fa8fee0"
+      "sha256": "bf526e5f9fd7c40013c3365ee66d144f855e3158958bf7c50f5238058bc0a014"
     },
     {
       "path": "books_activities.yaml",
@@ -111,7 +111,7 @@
     },
     {
       "path": "rdf_persistence/schema/services/schema_structure.py",
-      "sha256": "b88b7d98c83f8a89a0f684d77eb2f352b6f8569143017ae2880d4d6ac90452e0"
+      "sha256": "8e95ff984eeae3964e21d36f5383448b00e7c9934a18c49e5f6866789b00c8d5"
     },
     {
       "path": "rdf_persistence_generation/__init__.py",
@@ -195,7 +195,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_split.py",
-      "sha256": "eefd1b196c120020e554b909d6a38081edec1ed570e7e13c336faeb52af6076a"
+      "sha256": "696c5684067f208bb06b4d4417437ce8047b262bd5dc7ab28ad90ac46218282d"
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_validators.py",
@@ -243,7 +243,7 @@
     },
     {
       "path": "rdf_persistence_generation/steps.py",
-      "sha256": "4a7559594e95f25c86cdd60d3b84fc7b87b9706004014710908f4ba2f36196c7"
+      "sha256": "5ef7376e422bd207a24dc71765d7186575079f38edb2518342b0769f4606ceaf"
     },
     {
       "path": "rdf_persistence_generation/technical_checks.py",
@@ -363,7 +363,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/cli.py",
-      "sha256": "ae36d8fdd8af4e5b328319e1eee54718027a6e1ccef03f0952d6a38e8b2ccd31"
+      "sha256": "41a03e16f253e6789450765cb147148e646cc4de316a5675ad7a6e8d0cea476c"
     },
     {
       "path": "rdf_persistence_generation/uml/models/__init__.py",
@@ -709,7 +709,7 @@
     },
     {
       "path": "domain/generated/books.py",
-      "sha256": "de171c962532a13dd60c0f25b588609026cb870c03ddb5b296e813487ba595eb"
+      "sha256": "eb6918ec7a82ae1dc73bef7654c9e90b4692459b9ee08cfbd55b06dd1861012a"
     },
     {
       "path": "domain/generated/books_activities.py",
@@ -717,7 +717,7 @@
     },
     {
       "path": "domain/generated/context.jsonld",
-      "sha256": "ddc2a83672b6a88aea4ecca907f8d369a6d97777639b9624bfa66054a3b933af"
+      "sha256": "e4b8beaf994cbc7b8f10473df467c22c91a60c8916523e6d8f633dcd58a775fd"
     },
     {
       "path": "domain/generated/diagrams/audits.mmd",
@@ -725,7 +725,7 @@
     },
     {
       "path": "domain/generated/diagrams/books.mmd",
-      "sha256": "3c08c3b8a3fcf168604026e33a22b04ff611bedcefaeec4df64b30f208dab1a3"
+      "sha256": "f4ed265b6aab048f0808f9c49b9908d74075c0d82f6ca3375e723241c6209c1d"
     },
     {
       "path": "domain/generated/diagrams/books_activities.mmd",
@@ -753,7 +753,7 @@
     },
     {
       "path": "domain/generated/docs/books.adoc",
-      "sha256": "683fbb4431304be1c3b831785d87dfcaab260f6f9554fb44a0d26841645a390a"
+      "sha256": "59880eaca390a5598e1d32117b2633b5a483e71bc60bf1b63b406d10eae1aeea"
     },
     {
       "path": "domain/generated/docs/books_activities.adoc",
@@ -789,7 +789,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "dc3fb9164184cf415c6c9ff49e7e46f117ded59404d2c0c4f17663b0e6624612"
+      "sha256": "d1b76cdf4590799eb975bae2c350f14c930d7e5f065e281c2962f39d4248a5bc"
     },
     {
       "path": "domain/generated/scans.py",
@@ -797,7 +797,7 @@
     },
     {
       "path": "domain/generated/shapes.ttl",
-      "sha256": "823d5f61bc6d56bb9b817aa048efb2b9088a2acca19778a2609abc8bac9d92c5"
+      "sha256": "298834245edcda7bc22d9ae1b838a3993eb151f796f5fc04214d0a2617eaf3c0"
     },
     {
       "path": "domain/generated/templates.py",
@@ -805,7 +805,7 @@
     },
     {
       "path": "migrations/schema.lock.json",
-      "sha256": "fecb3a981c0e1dbf16b9d4a73e8f3fa282bf3cc81efb8841783821479c558a26"
+      "sha256": "10b390e2af6f8c3cbe57d293f93bb453fc9974560581e846500fc1d048148c49"
     },
     {
       "path": "web/src/domain/generated/audits.ts",
@@ -813,7 +813,7 @@
     },
     {
       "path": "web/src/domain/generated/books.ts",
-      "sha256": "d6754a483f46694739cc73cbc74f1983d2a8ec16796a2d95af71ba7ea0e28f08"
+      "sha256": "1d13b585fc44f161e4bc7b884286b619dffc440d757894a5ff22113bd02e2749"
     },
     {
       "path": "web/src/domain/generated/books_activities.ts",

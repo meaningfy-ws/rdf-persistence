@@ -1834,6 +1834,13 @@
           "format": "uri",
           "type": "string"
         },
+        "class": {
+          "description": "The classes a note is filed under, a name that is a Python keyword.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "description": {
           "description": "A free-text description of the object.",
           "type": "string"
@@ -1876,6 +1883,13 @@
           "description": "The book a note is about, another aggregate, stored as its IRI.",
           "format": "uri",
           "type": "string"
+        },
+        "class": {
+          "description": "The classes a note is filed under, a name that is a Python keyword.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "description": {
           "description": "A free-text description of the object.",

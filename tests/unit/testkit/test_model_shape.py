@@ -18,6 +18,12 @@ class Aliased(BaseModel):
     title: str = Field(default=...)
 
 
+class Keyworded(BaseModel):
+    """A slot named after a Python keyword: the field is ``class_``, the alias the slot's name."""
+
+    class_: str = Field(alias="class")
+
+
 def _shape(name: str, slot: str, alias: str) -> list[ClassShape]:
     return [
         ClassShape(
@@ -35,6 +41,17 @@ def test_a_field_named_after_its_slot_matches_a_shape_that_carries_the_alias() -
 
 def test_a_field_named_after_the_alias_still_matches() -> None:
     assert model_shape_diff(_shape("Aliased", "label", "title"), [Aliased]) == []
+
+
+def test_a_field_named_after_a_keyword_slot_matches_its_slot() -> None:
+    """T3: neither "slot without a field" nor "field without a slot" for slot ``class``."""
+    shape = [
+        ClassShape(
+            class_name="Keyworded",
+            slots=[SlotShape(name="class", required=True, multivalued=False, range="string")],
+        )
+    ]
+    assert model_shape_diff(shape, [Keyworded]) == []
 
 
 def test_a_field_with_neither_name_is_still_reported() -> None:

@@ -39,7 +39,7 @@ from types import ModuleType
 from typing import Any, cast
 
 from linkml_runtime.linkml_model.meta import SlotDefinition
-from linkml_runtime.utils.formatutils import camelcase, underscore
+from linkml_runtime.utils.formatutils import camelcase
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
 from rdflib import RDF, BNode, Graph, Literal, URIRef
@@ -66,6 +66,7 @@ from rdf_persistence.provenance.services.provenance import Served
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (
     aggregate_roots,
+    field_name,
     flag,
     holds_iri,
     holds_lang_string,
@@ -206,7 +207,7 @@ class Mapper:
         if (name := self._schema_names.get(type(command).__name__)) is None:
             raise ValueError(f"{type(command).__name__} is not a class of the schema")
         payload = {
-            underscore(s.name): None
+            field_name(s.name): None
             for s, _ in self._slots_of(name)
             if flag(s, RpAnnotation.PAYLOAD)
         }
@@ -250,7 +251,7 @@ class Mapper:
         for slot, predicate in self._slots_of(name):
             if is_bookkeeping(slot):
                 continue
-            for value in _listed(getattr(obj, underscore(slot.name))):
+            for value in _listed(getattr(obj, field_name(slot.name))):
                 graph.add((subject, predicate, self._term(slot, value, graph, values=values)))
 
     def _term(
@@ -351,9 +352,9 @@ class Mapper:
     def _keep(data: dict[str, Any], slot: SlotDefinition, found: list[Any], values: bool) -> None:
         """Put what was read for ``slot`` in ``data``; on the value path a multivalued slot keeps ``[]`` (DEC-4)."""
         if found:
-            data[underscore(slot.name)] = found if slot.multivalued else found[0]
+            data[field_name(slot.name)] = found if slot.multivalued else found[0]
         elif values and slot.multivalued:
-            data[underscore(slot.name)] = []
+            data[field_name(slot.name)] = []
 
     def _in_order(self, slot: SlotDefinition, found: list[Any], values: bool) -> list[Any]:
         """On the value path, nested values sorted by their JSON (DEC-5); otherwise as read."""
@@ -402,7 +403,7 @@ class Mapper:
 
     def _identifier(self, name: str) -> str | None:
         slot = self.view.get_identifier_slot(name, use_key=False)
-        return underscore(slot.name) if slot else None
+        return field_name(slot.name) if slot else None
 
     def _slots_of(self, name: str) -> list[tuple[SlotDefinition, URIRef]]:
         """The induced slots of a class other than its identifier, each with its predicate."""
