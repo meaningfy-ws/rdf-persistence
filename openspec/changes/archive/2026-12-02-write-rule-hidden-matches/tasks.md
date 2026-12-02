@@ -106,10 +106,10 @@ Wave A: 1.1. Wave B: 1.2 and 1.3 (different files). Wave C: 1.4. Wave D: 1.5.
   1.4 as one line (DEC-9).
 - [x] (owner): DEC-1 to DEC-9 and the scenarios decided by the owner on 2026-12-01, as
   recommended (`evidence/signoff.md`).
-- [ ] TODO (lead, after merge): comment on #652 with the call and the two-call rule, so the first
-  consumer can revisit its `v2-06-coverage-and-checks` OQ-1 (leak-analysis §4).
-- [ ] TODO (lead): tell `catalogue-port`'s session that its access-control.adoc row rebases on
-  this one and that T4 guards `Session.find`'s port parity (RISK-2).
+- [x] (lead, after merge): commented on #652 with the call and the two-call rule on 2026-12-02;
+  the consumer note is drafted in `evidence/consumer-note.md`, not sent.
+- [x] (lead): told the `catalogue-port` session on 2026-12-02 (its access-control.adoc row rebases
+  on this one; T1 and T4 guard `Session.find`'s port parity, RISK-2).
 - [ ] TODO (owner): the review findings under the floor (design.md D-11: W1 to W4, S6 to S9, S11)
   are test and doc tightenings, none a defect; W1 matters most (it guards RISK-2). Open one
   follow-up issue for them, or drop them.
