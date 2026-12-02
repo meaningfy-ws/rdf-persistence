@@ -558,8 +558,8 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   guard in stage 4.
 - **D-27 Stage 1 builders and its tester.** Tasks that share files and have no test of their own
   go to one builder: 2.1 to 2.3 (the models, the port, parity), 2.7 with 2.4 (the seam and the
-  first read that takes it), then 2.8, 2.5 and 2.6 one by one, all in the stage's worktree, one
-  after another. The riskiest task is 2.8 (the members page's slice under the caller's hidden
+  first read that takes it), 2.8 alone, then 2.5 with 2.6 (the public read and the access tests
+  that cover it with the stage's other reads), all in the stage's worktree, one after another. The riskiest task is 2.8 (the members page's slice under the caller's hidden
   graphs, RISK-11, a security boundary): the adversarial tester runs on its diff right after its
   commit (`develop/agents.adoc#challenge`).
 - **D-28 Tasks 2.1 to 2.3 were not built red-first.** The builder wrote the port before its

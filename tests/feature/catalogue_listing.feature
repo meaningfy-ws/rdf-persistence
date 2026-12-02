@@ -30,6 +30,38 @@ Feature: Listings go through the Catalogue and answer as they always did
     Then the page holds "Dune", in that order
     And the total is 1
 
+  # spec scenario: a hidden book in a listing, through the port (rp-catalogue, D-2, DEC-8)
+  Scenario: A listing neither shows nor counts a book the caller may not read
+    Given Rita is prohibited from reading "Emma"
+    When Rita lists the books with ""
+    Then the page holds "Beloved", "Candide", "Dune", "Ulysses", in IRI order
+    And the total is 4
+
+  # spec scenario: a hidden book by slot value (rp-catalogue, D-15)
+  Scenario: A read by slot value leaves out a book the caller may not read
+    Given Rita is prohibited from reading "Ulysses"
+    When Rita reads the books whose authors hold "Herbert"
+    Then the books given are "Dune"
+
+  # spec scenario: another tenant's book (rp-catalogue, D-9, D-15)
+  Scenario: A book of another library is not answered
+    Given Ada has a second library with the book "Zorro" by "Nabokov"
+    When Ada lists the books of the first library by the IRI of "Zorro"
+    Then the page holds nothing
+    When Ada reads the books of the first library whose authors hold "Nabokov"
+    Then the books given are none
+
+  # spec scenario: an outsider (rp-catalogue, D-2, D-9, D-15)
+  Scenario Outline: An outsider is refused
+    When Omar <read> in Ada's library
+    Then the read is refused and nothing is answered
+
+    Examples:
+      | read                                         |
+      | lists the books                              |
+      | lists the books by the IRI of "Dune"         |
+      | reads the books whose authors hold "Herbert" |
+
   # spec scenario: not an IRI (rp-service-api)
   Scenario: A listing refuses an id that is not an IRI
     When Ada asks for the books with "id=dune"

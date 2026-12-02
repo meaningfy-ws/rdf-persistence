@@ -12,8 +12,19 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from rdf_persistence import Action, Page
 from rdf_persistence.access.domain.generated.rp_access import Prohibition
+from rdf_persistence.core.domain.exceptions import NotFound
+from tests.fixtures.library.domain.generated.books import Book
 from tests.toy import graph_of
-from tests.toy_service import ADA, RITA, ToyService, principal_of
+from tests.toy_service import (
+    ADA,
+    OMAR,
+    RITA,
+    TENANT_BODY,
+    ToyService,
+    body_of,
+    dune_book,
+    principal_of,
+)
 from tests.unit.api.listing_shelf import Shelf
 
 scenarios("catalogue_listing.feature")
@@ -35,6 +46,9 @@ class World:
         self.page: Page | None = None
         self.status = 0
         self.target = ""
+        self.given: list[str] = []  # the labels the kit's read by slot value gave
+        self.refused = False
+        self.foreign: dict[str, str] = {}  # label -> IRI of a book of the second library
 
     def close(self) -> None:
         self.loop.run_until_complete(self.http.aclose())
@@ -54,11 +68,94 @@ def _library(world: World) -> None:
     assert len(world.shelf.books) == 5, "the shelf holds five books"
 
 
-@when(parsers.parse('Ada lists the books with "{query}"'))
-def _list(world: World, query: str) -> None:
-    answer = world.loop.run_until_complete(world.shelf.page_of(query))
+@when(parsers.re(r'(?P<who>Ada|Rita) lists the books with "(?P<query>[^"]*)"'))
+def _list(world: World, who: str, query: str) -> None:
+    answer = world.loop.run_until_complete(world.shelf.page_of(query, _login(who)))
     assert answer.status_code == 200, answer.text
     world.page = Page.model_validate(answer.json())
+
+
+def _login(who: str) -> str:
+    return {"Ada": ADA, "Rita": RITA, "Omar": OMAR}[who]
+
+
+async def _by_slot_value(world: World, who: str, author: str) -> None:
+    """The kit's read by slot value, as ``who``: the labels it gives, or the refusal."""
+    kit = world.service.kit
+    tenant_id = world.shelf.tenant_iri.rsplit("/", 1)[-1]
+    try:
+        checked = await kit.require(
+            world.shelf.headers(_login(who))["Authorization"], tenant_id, Action.READ
+        )
+        world.given = [b.label async for b in kit.aggregates_with(checked, Book, authors=author)]
+    except NotFound:
+        world.refused = True
+
+
+@when(parsers.re(r'(?P<who>Ada|Rita) reads the books whose authors hold "(?P<author>[^"]+)"'))
+@when(
+    parsers.re(
+        r'(?P<who>Ada) reads the books of the first library whose authors hold "(?P<author>[^"]+)"'
+    )
+)
+def _read_by_slot_value(world: World, who: str, author: str) -> None:
+    world.loop.run_until_complete(_by_slot_value(world, who, author))
+
+
+@given(parsers.parse('Ada has a second library with the book "{label}" by "{author}"'))
+def _second_library(world: World, label: str, author: str) -> None:
+    async def make() -> str:
+        headers = world.shelf.headers(ADA)
+        made = await world.http.post("/libraries", json=TENANT_BODY, headers=headers)
+        book = dune_book(label).model_copy(update={"authors": [author]})
+        created = await world.http.post(
+            f"{made.headers['location']}/books", json=body_of(book), headers=headers
+        )
+        assert created.status_code == 201, created.text
+        return str(created.json()["id"])
+
+    world.foreign[label] = world.loop.run_until_complete(make())
+
+
+@when(parsers.parse('Ada lists the books of the first library by the IRI of "{label}"'))
+def _list_foreign(world: World, label: str) -> None:
+    answer = world.loop.run_until_complete(
+        world.shelf.page_of(_by_iris([world.foreign[label]]), ADA)
+    )
+    assert answer.status_code == 200, answer.text
+    world.page = Page.model_validate(answer.json())
+
+
+@when(parsers.re(r"Omar (?P<read>.+) in Ada's library"))
+def _outsider_reads(world: World, read: str) -> None:
+    if read.startswith("reads the books whose authors hold"):
+        author = re.findall(r'"([^"]+)"', read)[0]
+        world.loop.run_until_complete(_by_slot_value(world, "Omar", author))
+        return
+    iris = [_iri_of(world, label) for label in re.findall(r'"([^"]+)"', read)]
+    answer = world.loop.run_until_complete(world.shelf.page_of(_by_iris(iris), OMAR))
+    world.refused = answer.status_code == 404
+    if answer.status_code == 200:
+        world.page = Page.model_validate(answer.json())
+
+
+@then(parsers.parse("the books given are {labels}"))
+def _given(world: World, labels: str) -> None:
+    expected = [] if labels == "none" else re.findall(r'"([^"]+)"', labels)
+    assert world.given == expected, "the labels the kit gave, in IRI order"
+
+
+@then("the page holds nothing")
+def _holds_nothing(world: World) -> None:
+    assert world.page is not None, "a page was read"
+    assert (world.page.items, world.page.total) == ([], 0), "no item, and none counted"
+
+
+@then("the read is refused and nothing is answered")
+def _refused(world: World) -> None:
+    assert world.refused, "the read was refused as a listing of the library is"
+    assert world.given == [], "the kit gave no book"
+    assert world.page is None, "no page was answered"
 
 
 @given(parsers.parse('Rita is prohibited from reading "{label}"'))

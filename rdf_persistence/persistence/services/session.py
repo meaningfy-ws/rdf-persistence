@@ -938,6 +938,9 @@ class Session:
         Triples about another subject inside an aggregate's graph stay in that aggregate's graph.
         No access is checked and no schema name is known: the caller decodes each graph.
 
+        Internal to the toolkit's own services (D-15): a consumer's code reads by slot value with
+        ``ServiceKit.aggregates_with``, which checks access.
+
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
@@ -1165,14 +1168,40 @@ class Session:
                 a slot that is not text or has an empty text.
             DatabaseGone: The tenant database does not exist.
         """
+        plan = self._walk_plan(cls, (), equals, ListProjection.IRI)
+        return [str(root) async for page in self.catalogue.walk(plan) for root, _ in page.items]
+
+    async def find_graphs(
+        self, cls: type[BaseModel], hidden: Iterable[str], /, **equals: object
+    ) -> AsyncIterator[tuple[URIRef, Graph]]:
+        """The aggregates of ``cls`` whose slots equal ``equals`` (as in ``find``), each as its root IRI
+        and its whole graph, in IRI order, leaving out the ``hidden`` graphs.
+
+        The graph of an aggregate holds every subject it stores, even one another aggregate stores
+        too. Access is the caller's: the service kit checks it and passes the hidden graphs.
+
+        Raises:
+            RuntimeError, ValueError, BadQuery, DatabaseGone: As ``find``.
+        """
+        plan = self._walk_plan(cls, hidden, equals, ListProjection.GRAPH)
+        async for page in self.catalogue.walk(plan):
+            for item in page.items:
+                yield item
+
+    def _walk_plan(
+        self,
+        cls: type[BaseModel],
+        hidden: Iterable[str],
+        equals: dict[str, object],
+        projection: ListProjection,
+    ) -> ListPlan:
         if self._listings is None:
             raise RuntimeError("find needs a session opened with listings, e.g. by the service kit")
         definition = self._listings.served_root(cls.__name__)
-        filters = _filters(equals)
-        plan = self._listings.plan(definition, ListRequest(filters=filters or None)).model_copy(
-            update={"projection": ListProjection.IRI}
+        request = ListRequest(filters=_filters(equals) or None)
+        return self._listings.plan(definition, request, hidden).model_copy(
+            update={"projection": projection}
         )
-        return [str(root) async for page in self.catalogue.walk(plan) for root, _ in page.items]
 
     async def add_graph(
         self,

@@ -68,13 +68,13 @@ one row by the end of its stage (`make check-map`).
   parameter. Spec: `rp-catalogue` "Many aggregates are read by IRI", `rp-service-api` "A listing
   takes any of several IRIs", "Reserved listing parameters bind HTTP listings only", the `id`
   part of "The contract shows…".
-- [ ] 2.5 Tiers `tests/unit` and `tests/integration`: the public read by slot value
+- [x] 2.5 Tiers `tests/unit` and `tests/integration`: the public read by slot value
   `kit.aggregates_with` ([D-15](design.md#d-15), DEC-7, Q-17), in `graph` projection: failing first
   `test_two_aggregates_sharing_a_subject_each_keep_it` (the setup of
   `tests/unit/persistence/test_listing_query.py:378`; RISK-11); tenant `read` check, hidden
   aggregates left out, generated objects answered, an unknown slot refused naming slot and class
   (error matrix). Spec: `rp-catalogue` "Aggregates are read by slot value".
-- [ ] 2.6 Tier `tests/feature`: access for stage 1's reads: other tenant, Prohibition, outsider,
+- [x] 2.6 Tier `tests/feature`: access for stage 1's reads: other tenant, Prohibition, outsider,
   nothing counted (DEC-8, [D-2](design.md#d-2), [D-9](design.md#d-9), [D-15](design.md#d-15)).
   Spec: `rp-catalogue` "What the caller may not read is neither listed nor counted".
 - [x] 2.7 Tier `tests/unit`: the per-caller readable-slots seam ([D-18](design.md#d-18), Q-19,
@@ -206,8 +206,8 @@ one row by the end of its stage (`make check-map`).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 2.2 ·
-  [ ] 2.3 · [ ] 2.7 · [ ] 2.4 · [ ] 2.8 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
+- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
+  [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
   [ ] 3.5 · [ ] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 ·
   [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
   [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [ ] 7.6

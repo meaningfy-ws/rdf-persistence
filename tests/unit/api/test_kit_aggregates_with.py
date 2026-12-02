@@ -1,0 +1,74 @@
+"""``ServiceKit.aggregates_with``: the public read of aggregates by slot value (catalogue-port D-15, DEC-7)."""
+
+import pytest
+
+from rdf_persistence import Authorised
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.core.domain.exceptions import BadQuery, NotFound
+from tests.fixtures.library.domain.generated.books import Book
+from tests.scene import Scene, ban_reading
+from tests.toy_service import principal_of
+from tests.unit.api.aggregates_with_scene import author_at, book_at, share_a_chapter
+
+
+async def checked_for(scene: Scene, who: str = "ada") -> Authorised:
+    tenant_id = scene.tenant_iri.rsplit("/", 1)[-1]
+    return await scene.service.kit.require(
+        scene.headers(who)["Authorization"], tenant_id, Action.READ
+    )
+
+
+async def read_books(scene: Scene, who: str = "ada", **equals: object) -> list[Book]:
+    checked = await checked_for(scene, who)
+    return [book async for book in scene.service.kit.aggregates_with(checked, Book, **equals)]
+
+
+async def library(scene: Scene) -> tuple[str, list[str]]:
+    """Books b1 and b2 by author A and b3 by author B: A's IRI and the books' IRIs."""
+    toy, http, tenant = scene.service, scene.http, scene.tenant
+    a = await author_at(http, toy, tenant, "A")
+    b = await author_at(http, toy, tenant, "B")
+    books = [await book_at(http, toy, tenant, f"b{n}", a if n < 3 else b) for n in (1, 2, 3)]
+    return a, books
+
+
+async def test_two_aggregates_sharing_a_subject_each_keep_it(scene) -> None:
+    """RISK-11: a subject stored in two aggregates' graphs goes to each of them, not to one only."""
+    a, books = await library(scene)
+    chapter = await share_a_chapter(scene.service.kit, scene.tenant_iri, books[0], books[1])
+    found = await read_books(scene, written_by=a)
+    assert [book.id for book in found] == sorted(books[:2]), "both books of A, in IRI order"
+    for book in found:
+        assert chapter in {part.id for part in book.chapters or []}, (
+            f"{book.label} keeps the chapter it shares"
+        )
+
+
+async def test_the_books_of_an_author_are_answered_as_generated_books_in_iri_order(scene) -> None:
+    a, books = await library(scene)
+    found = await read_books(scene, written_by=a)
+    assert all(isinstance(book, Book) for book in found), "each is a Book"
+    assert [book.id for book in found] == sorted(books[:2]), "b1 and b2, in IRI order; b3 is B's"
+
+
+async def test_a_book_a_prohibition_hides_is_left_out(scene) -> None:
+    a, books = await library(scene)
+    await ban_reading(scene, books[1])
+    found = await read_books(scene, written_by=a)
+    assert [book.id for book in found] == [books[0]], "b1 only: b2 is hidden from the caller"
+
+
+async def test_a_caller_without_read_on_the_tenant_is_refused_and_given_no_book(scene) -> None:
+    a, _ = await library(scene)
+    outsider = (await checked_for(scene)).model_copy(update={"principal": principal_of("omar")})
+    seen: list[Book] = []
+    with pytest.raises(NotFound):
+        async for book in scene.service.kit.aggregates_with(outsider, Book, written_by=a):
+            seen.append(book)
+    assert seen == [], "no book is given"
+
+
+async def test_a_name_that_is_not_a_listable_slot_is_refused_naming_slot_and_class(scene) -> None:
+    await library(scene)
+    with pytest.raises(BadQuery, match=r"Book.*colour|colour.*Book"):
+        await read_books(scene, colour="red")
