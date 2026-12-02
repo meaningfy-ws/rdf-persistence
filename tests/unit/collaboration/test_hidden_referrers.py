@@ -29,7 +29,7 @@ from tests.fixtures.library.domain.generated.books import (
     SpecialIssue,
 )
 from tests.toy import MODULES, TENANT, TOY_SCHEMA, dune, shelf_iri, toy_mapper
-from tests.unit.collaboration.test_aggregate_validators import (
+from tests.unit.collaboration.reading_helpers import (
     FOLDER,
     WHO,
     context,

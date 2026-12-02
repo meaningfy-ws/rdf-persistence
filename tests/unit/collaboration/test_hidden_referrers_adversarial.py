@@ -15,7 +15,7 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore
 from tests.fixtures.library.domain.generated.books import Book
 from tests.toy import MODULES, TOY_SCHEMA, dune, shelf_iri, toy_mapper
-from tests.unit.collaboration.test_aggregate_validators import (
+from tests.unit.collaboration.reading_helpers import (
     FOLDER,
     context,
     counting_queries,

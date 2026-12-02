@@ -6,7 +6,6 @@ from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
 from typing import Any
-from uuid import UUID
 
 import pytest
 from linkml_runtime.utils.schemaview import SchemaView
@@ -41,14 +40,13 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, state_iri
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.session import GuardContext, Session, open_session
+from rdf_persistence.persistence.services.session import Session, open_session
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import aggregate_keys
 from rdf_persistence.testkit import FakeAggregateReader, FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.fixtures.library.domain.generated.books import Book, Chapter, Genre
 from tests.toy import (
-    ADA,
     MODULES,
     REVIEW_WORKFLOW,
     ROLES,
@@ -62,13 +60,19 @@ from tests.toy import (
     toy_mapper,
 )
 from tests.unit.collaboration.collaboration_data import save
+from tests.unit.collaboration.reading_helpers import (
+    FOLDER,
+    WHO,
+    context,
+    counting_queries,
+    finding_session,
+    isbn_book_iri,
+)
 
-FOLDER = TOY_SCHEMA.parent
 TOY_NS = "https://example.org/ns/library#"
 SHAPES_NS = "https://example.org/ns/shapes#"
 SHELF = TOY_NS + "Shelf"
 LIBRARY = str(load_schema(TOY_SCHEMA).get_uri("Library", expand=True))
-WHO = Principal(id=ADA)
 
 # The toy library has no abstract parent of a root, no root derived from a root and no second root on
 # another line, so these shapes live in a schema of their own (no change to the toy schema).
@@ -476,13 +480,6 @@ async def reading_session(
         yield session
 
 
-def context(
-    collected: dict[str, list] | None = None, removed: frozenset[str] = frozenset()
-) -> GuardContext:
-    held = {iri: tuple(triples) for iri, triples in (collected or {}).items()}
-    return GuardContext(collected=held, rely_on=lambda *_: None, removed=removed)
-
-
 def reader_of(
     session: Session,
     collected: dict[str, list] | None = None,
@@ -501,19 +498,6 @@ def reader_of(
 async def store_both(session: Session) -> None:
     for model in (shelf(shelf_iri(1)), dune(book_iri(1))):
         await session.add_graph(str(model.id), toy_mapper().to_triples(model))
-
-
-def counting_queries(store: FakeStore) -> list[str]:
-    """Every query the store answers from now on."""
-    seen: list[str] = []
-    original = store.query
-
-    async def spy(dataset: str, text: str):
-        seen.append(text)
-        return await original(dataset, text)
-
-    store.query = spy  # type: ignore[method-assign]
-    return seen
 
 
 async def test_a_stored_aggregate_answers_with_its_own_class_not_its_ancestors():  # T-6
@@ -1152,32 +1136,6 @@ async def test_an_aggregate_read_then_removed_by_the_unit_leaves_both_changes_in
 
 OTHER_TENANT = "https://example.org/libraries/0badc0de"
 ISBN = "978-0-441"
-
-
-def isbn_book_iri(n: int, tenant: str = TENANT) -> str:
-    return f"{tenant}/books/{UUID(int=n)}"
-
-
-@asynccontextmanager
-async def finding_session(
-    store: FakeStore,
-    *,
-    tenant: str = TENANT,
-    may_read: Callable[[str], bool] | None = None,
-    listings: bool = True,
-) -> AsyncIterator[Session]:
-    """A session with listings, as the kit opens one, so that ``find`` works (``listings=False``: none)."""
-    if FAKE_DATABASE not in await store.list_datasets():
-        await store.create_dataset(FAKE_DATABASE)
-    async with open_session(
-        store,
-        database=FAKE_DATABASE,
-        tenant_iri=tenant,
-        principal=WHO,
-        listings=Listings(load_schema(TOY_SCHEMA)) if listings else None,
-        may_read=may_read,
-    ) as session:
-        yield session
 
 
 async def add_isbn_book(session: Session, n: int, isbn: str, tenant: str = TENANT) -> str:
