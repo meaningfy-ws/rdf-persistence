@@ -268,7 +268,9 @@ the target untouched. See xref:howto/discussion.adoc[Comment on a resource witho
 Give its class a workflow, a YAML file of states and transitions, each with the roles that may make
 it; `collab.transition(iri, to, if_version=...)` moves the resource and records the move. A
 service may hold several workflows, one per class. See
-xref:howto/workflow.adoc[Give a resource a workflow].
+xref:howto/workflow.adoc[Give a resource a workflow]. To check more than the workflow on a
+move, decline the generic move for the class and serve your own route:
+xref:howto/workflow.adoc#own-move[Keep your own move].
 
 *Why does my delete take comments with it, and not the history?*::
 A comment is an aggregate about one aggregate, so every delete through the kit drops the comments

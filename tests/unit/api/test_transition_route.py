@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from fastapi import FastAPI
 from pydantic import ValidationError
 
 from rdf_persistence import Action
@@ -14,7 +15,14 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import Transitio
 from rdf_persistence.testkit import assert_isomorphic
 from tests.scene import Scene
 from tests.toy import REVIEW_WORKFLOW, graph_of
-from tests.toy_service import DUNE_BODY, ToyService, assert_problem, body_of, nesting_shelf
+from tests.toy_service import (
+    DUNE_BODY,
+    ToyService,
+    assert_problem,
+    body_of,
+    installed,
+    nesting_shelf,
+)
 from tests.unit.api.transition_scene import (
     BOOK_TAG,
     ISSUE_WORKFLOW,
@@ -236,3 +244,54 @@ async def test_a_special_issue_moves_by_the_workflow_it_names(
     async with served(schema, [REVIEW_WORKFLOW, own]) as scene:
         answered, body = await moved_issue(scene, state)
     assert answered == status, body
+
+
+# -- a declined move (workflow-route-control, DEC-1, DEC-2, D-1) --
+
+
+async def test_a_declined_move_answers_405_and_keeps_the_history() -> None:  # E1
+    async with served(declined_moves=["Book"]) as scene:
+        response = await move(scene, "ada", {"target_state": "in_review"}, scene.book_etag)
+        assert response.status_code == 405, "the class has no move route"
+        assert response.headers["allow"] == "GET", "only the history is left"
+        read = await scene.http.get(scene.book, headers=scene.headers("ada"))
+        assert read.headers["etag"] == scene.book_etag, "the book's state is unchanged"
+        history = await scene.http.get(f"{scene.book}/transitions", headers=scene.headers("ada"))
+        assert history.status_code == 200, "the history of the moves stays"
+        operations = scene.service.app.openapi()["paths"][
+            "/libraries/{t}/books/{aggregate_id}/transitions"
+        ]
+    assert "post" not in operations, "the document describes no move"
+    assert "get" in operations, "the document keeps the history"
+
+
+async def test_the_consumers_own_move_answers_on_a_declined_path() -> None:  # E2
+    async with served(declined_moves=["Book"]) as scene:
+        app = scene.service.app
+
+        @app.post("/libraries/{t}/books/{aggregate_id}/transitions")
+        async def own_move(t: str, aggregate_id: str) -> dict:
+            return {"mine": aggregate_id}
+
+        response = await move(scene, "ada", {"target_state": "in_review"}, scene.book_etag)
+    assert response.status_code == 200, response.text
+    assert response.json()["mine"] == scene.book.rsplit("/", 1)[1], (
+        "the consumer's endpoint answered"
+    )
+
+
+async def test_a_declined_class_leaves_another_class_under_the_workflow_moving(
+    tmp_path: Path,
+) -> None:  # E3
+    schema = library_with(tmp_path, (MAGAZINE_TAG, f"{MAGAZINE_TAG}      workflow: review\n"))
+    async with served(schema, declined_moves=["Book"]) as scene:
+        status, body = await moved_issue(scene, "accepted")
+        declined = await move(scene, "ada", {"target_state": "in_review"}, scene.book_etag)
+    assert status == 200, body
+    assert declined.status_code == 405, "the declined class still has no move"
+
+
+@pytest.mark.parametrize("name", ["Nope", "Shelf"], ids=["not-served", "under-no-workflow"])
+def test_a_name_that_cannot_be_declined_stops_install_service(name: str) -> None:  # E4
+    with pytest.raises(ValueError, match=name):
+        installed(FastAPI(), ToyService(), declined_moves=[name])

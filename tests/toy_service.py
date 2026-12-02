@@ -1,7 +1,7 @@
 """The toy library served over the API with fakes, for the router's tests."""
 
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -234,6 +234,7 @@ class ToyService:
         toolkit: ToolkitSettings | None = None,
         refusal_problems: Sequence[type[BaseModel]] = (),
         signing_key: SigningKey | None = None,
+        declined_moves: Iterable[str] = (),
     ) -> None:
         self.signer = TokenSigner(key=shared_key() if signing_key is None else signing_key)
         self.store = store or FakeStore()
@@ -281,6 +282,7 @@ class ToyService:
             event_bus=event_bus,
             toolkit=toolkit,
             refusal_problems=refusal_problems,
+            declined_moves=declined_moves,
         )
 
     def client(self) -> httpx.AsyncClient:

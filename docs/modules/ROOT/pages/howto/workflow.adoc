@@ -241,8 +241,9 @@ that lands between the move and that read shows in the answer's `ETag`; the move
 |Status |When
 |`403` |The caller holds no role of the transition, or a Prohibition applies (see the checks below), or the caller sees the aggregate but may not read it.
 |`404` |The caller sees nothing of the aggregate, the IRI holds another class, or the class follows no workflow (the route does not exist).
-|`409` |The `If-Match` version is stale or weak, there is no transition from the current state to `target_state`, or no such state. Nothing changes.
+|`405` |The class's move is declined (`declined_moves`, <<own-move>>) and no route of yours serves it.
 |`406` |`Accept` names no form the aggregate has.
+|`409` |The `If-Match` version is stale or weak, there is no transition from the current state to `target_state`, or no such state. Nothing changes.
 |`413` |The body is larger than `max_body_bytes`.
 |`415` |The body is not JSON.
 |`422` |The body is not a `TransitionRequest`, or the transition requires a comment and none is sent.
@@ -253,6 +254,38 @@ The workflow is the stored aggregate's: on a parent's route, an aggregate of a s
 the workflow its own class follows. The route is registered on the class of the route: a class
 under no workflow has no `transitions`, even when a subclass it serves names one. A move through a
 `command` (a `Transition` subclass of yours) is not taken over HTTP; send it in process.
+
+[#own-move]
+=== Keep your own move
+
+The generic move runs no write transformer and no aggregate validator. When a move of a class must
+check more than the edge (a review gate on data your service gathers), decline the generic move for
+that class and mount your own route on the same path:
+
+[source,python]
+----
+kit = install_service(app, ..., declined_moves={"Book"})
+
+@app.post("/libraries/{t}/books/{book_id}/transitions")
+async def move_book(...):
+    ...    # your checks, then collab.transition as in the next section
+----
+
+* `declined_moves` takes class names. For each, the service mounts no `POST …/transitions` and the
+  OpenAPI document lists no move; `GET …/transitions`, the history, stays. A `POST` there with no
+  route of yours answers `405`, because the path is still served for `GET`.
+* A name matches the class of a route exactly: a subclass served on its own path keeps its move
+  unless you name it too. A name that is no served root class under a workflow stops
+  `install_service` with `ValueError`, naming it.
+* Forget to decline, and the service does not start: a route added after `install_service` that
+  repeats a method and path the toolkit serves stops the start with `ValueError`, naming the method,
+  both paths and, for a move, `declined_moves`. This holds for every generic route, not only the
+  move. Parameter names do not matter: `{book_id}` repeats `{aggregate_id}`. A parameter with
+  another converter (`{book_id:path}`) is another pattern and is not compared.
+* The check runs when the app starts (its lifespan); a client that never starts the app, such as
+  a test that skips the lifespan, is not checked. A route registered *before* `install_service`
+  is not refused: it answers instead of the toolkit's, as Starlette serves the first match.
+  Prefer declining to that.
 
 === From your own code
 
@@ -614,5 +647,5 @@ assignable. It is also a `ValueError`.
   Each is an aggregate like any other: `referrers` of its aggregate lists it under the class IRI
   `rp:TransitionRecord`, and a session removes it as it removes any aggregate.
   `transitions` of an aggregate that is not stored is `NotFound`.
-* *No route for a transition.* As for the other collaboration calls, you write your own, with the
-  kit.
+* *The generic move checks only the workflow.* To run checks of your own on a move, decline it for
+  the class and serve your own route (<<own-move>>).
