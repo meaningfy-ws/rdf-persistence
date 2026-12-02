@@ -13,7 +13,7 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     WriteTransformer,
     WriteTransformers,
 )
-from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, NotFound
+from rdf_persistence.core.domain.exceptions import Conflict, InvalidBody, InvalidIri, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
@@ -263,3 +263,54 @@ async def test_a_transformer_refusal_in_the_second_write_names_it_and_stores_not
 
     assert same(before, await world.snapshot()), "nothing was stored"
     assert world.marks[-1] == 1, "the refusal names the second write (Operation-Index: 1)"
+
+
+# -- the "" fallbacks of a write that lacks a field (T8, DEC-6, RISK-3) --
+
+
+def without(write: PlannedWrite, field: str) -> PlannedWrite:
+    """``write`` with one planned field left out; a body naming the IRI drops its ``id`` too, so the
+    missing IRI is what the write is refused for, not a body that names another."""
+    left = write.model_copy(update={field: None})
+    if field == "planned_iri" and left.planned_body:
+        body = {k: v for k, v in json.loads(left.planned_body).items() if k != "id"}
+        left = left.model_copy(update={"planned_body": json.dumps(body)})
+    return left
+
+
+@pytest.mark.parametrize(
+    ("method", "field", "refusal"),
+    [
+        (WriteMethod.PUT, "planned_version", Conflict),
+        (WriteMethod.DELETE, "planned_version", Conflict),
+        (WriteMethod.PUT, "planned_iri", InvalidIri),
+        (WriteMethod.DELETE, "planned_iri", InvalidIri),
+        (WriteMethod.PUT, "planned_body", InvalidBody),
+        (WriteMethod.POST, "planned_body", InvalidBody),
+    ],
+    ids=[
+        "PUT without a version",
+        "DELETE without a version",
+        "PUT without an IRI",
+        "DELETE without an IRI",
+        "PUT without a body",
+        "POST without a body",
+    ],
+)
+async def test_a_write_lacking_a_field_is_refused_and_stores_nothing(
+    documents: Documents, method: WriteMethod, field: str, refusal: type[Exception]
+) -> None:
+    world = World(documents)
+    await world.open()
+    iri, version = await world.seed("authors", "A")
+    before = await world.snapshot()
+    complete = {
+        WriteMethod.PUT: replace("authors", iri, version, "A2"),
+        WriteMethod.DELETE: delete("authors", iri, version),
+        WriteMethod.POST: create("authors", "New"),
+    }[method]
+
+    with pytest.raises(refusal):
+        await world.write_all([without(complete, field)])
+
+    assert same(before, await world.snapshot()), "nothing was stored"

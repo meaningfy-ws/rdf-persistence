@@ -80,11 +80,11 @@ After stage 1 merges, and after re-checking `router.py` and `aggregates.py` agai
 owner). Wave A: 2.1. Wave B (one builder, same file): 2.2. Wave C: 2.3. Wave D: 2.4 (lead). The
 amendment's tasks, first planned here as 2.5 to 2.7, are stage 3 (DEC-10).
 
-- [ ] 2.1 The characterisation (unit; [D-8](design.md#d-8), DEC-6; 516-3). Files:
+- [x] 2.1 The characterisation (unit; [D-8](design.md#d-8), DEC-6; 516-3). Files:
   `tests/unit/api/test_write_all.py`. Test first: T8, the six cases of D-8. Accept: each raises the toolkit
   error the builder pins and stores nothing (graph compare); **a case that stores stops the task**
   and goes to the lead (RISK-3).
-- [ ] 2.2 The router (entrypoints; [D-6](design.md#d-6); 516-6, 516-7, 516-8, 607-6). Files:
+- [x] 2.2 The router (entrypoints; [D-6](design.md#d-6); 516-6, 516-7, 516-8, 607-6). Files:
   `rdf_persistence/api/entrypoints/router.py`, `tests/unit/api/test_transactions_route.py`. Test
   first: one characterisation case, a `PUT` with no id and no body answers 422 with the id rule's
   `detail` and `Operation-Index` (green before the edit, pins the order, attack A-1). Otherwise no
@@ -93,14 +93,14 @@ amendment's tasks, first planned here as 2.5 to 2.7, are stage 3 (DEC-10).
   pass unchanged; no `assert` left in `TenantApi`; no `._version_of` call outside `DocumentApi`;
   `operation_index` written in one function; the served OpenAPI golden unchanged (the lead's
   `make check-all` covers it).
-- [ ] 2.3 `Aggregates`' shared rules (services; [D-7](design.md#d-7); 516-9), after 2.2. Files:
+- [x] 2.3 `Aggregates`' shared rules (services; [D-7](design.md#d-7); 516-9), after 2.2. Files:
   `rdf_persistence/api/services/aggregates.py`. No new test: T8, T9 and the existing `create`/
   `replace` tests are the proof: `uv run pytest tests/unit/api/test_write_all.py
   tests/unit/api/test_replace_internal_values.py tests/unit/api/test_iri_policy_checks.py
   tests/unit/api/test_tenant_write_validators_adversarial.py`.
   Accept: they pass unchanged; `mint_aggregate`, "cannot name its parts" and `internal_values`
   each appear once in the file.
-- [ ] 2.4 Gate and PR (lead; [D-6](design.md#d-6), [D-7](design.md#d-7)). `CHANGELOG.md` *Unreleased*, *Changed*, one line: the batch route's
+- [x] 2.4 Gate and PR (lead; [D-6](design.md#d-6), [D-7](design.md#d-7)). `CHANGELOG.md` *Unreleased*, *Changed*, one line: the batch route's
   internals tidied, no behaviour change. `make check-all` once; review (one pass); GitNexus
   `detect_changes` before the last commit; PR into `develop`. Accept: green; the review's Critical
   findings fixed, the rest recorded under *Delivery decisions* in `design.md`.

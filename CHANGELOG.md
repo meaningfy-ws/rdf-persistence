@@ -69,6 +69,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reference-collections, workflow and serve pages name every answer their routes can reach, and
   `rp-reference-collections` states when the cascade skips a member another writer removed (before
   it added that member's removal to the request).
+- **The batch route's internals tidied** (`review-floor-sweep`, #516, #607), no behaviour change:
+  the router plans a batch without reaching into another route's handler, and `Aggregates` shares
+  `create`'s and `replace`'s rules with `write_all`. `DocumentApi.transitions` no longer takes the
+  unused `caller` (not public API).
 
 ## [0.24.0] - 2026-12-01
 

@@ -248,6 +248,29 @@ async def read_model[M: BaseModel](request: Request, model: type[M], limit: int)
     return model.model_validate_json(await limited_body(request, limit))
 
 
+def _version_reader(
+    kit: ServiceKit, cls: ClassDefinition, tenant: str, principal: Principal, iri: str
+) -> Callable[[], Awaitable[str]]:
+    """A read of the version ``iri`` has now, in the caller's session, for ``If-Match`` to match."""
+
+    async def current() -> str:
+        return (await kit.aggregates.read(tenant, principal, iri, cls))[2]
+
+    return current
+
+
+def _operation_marker(request: Request) -> Callable[[int | None], None]:
+    """Sets ``request.state.operation_index`` to an index, or removes it for ``None`` (PD-13)."""
+
+    def mark(index: int | None) -> None:
+        if index is not None:
+            request.state.operation_index = index
+        elif hasattr(request.state, "operation_index"):
+            del request.state.operation_index
+
+    return mark
+
+
 class DocumentApi:
     """Reads, creates, replaces and removes the documents of one class of the schema (PD-14)."""
 
@@ -419,9 +442,7 @@ class DocumentApi:
         )
         return model_response(page)
 
-    async def transitions(
-        self, request: Request, caller: VerifiedCaller, checked: Authorised
-    ) -> Response:
+    async def transitions(self, request: Request, checked: Authorised) -> Response:
         """One page of the recorded moves of the aggregate ``checked`` names, oldest first (DEC-9).
 
         The records and their order are ``Collaboration.transitions``'s own; ``total`` counts all of
@@ -489,11 +510,7 @@ class DocumentApi:
         self, tenant: str, principal: Principal, iri: str
     ) -> Callable[[], Awaitable[str]]:
         """A read of the version ``iri`` has now, in the caller's session, for ``If-Match`` to match."""
-
-        async def current() -> str:
-            return (await self._kit.aggregates.read(tenant, principal, iri, self._cls))[2]
-
-        return current
+        return _version_reader(self._kit, self._cls, tenant, principal, iri)
 
     async def replace(
         self, request: Request, caller: VerifiedCaller, access: CallerAccess, iri: str
@@ -650,16 +667,11 @@ class TenantApi:
             raise CommitTooLarge(f"a transaction holds at most {limit} operations")
         principal = Principal(id=caller.principal)
         planned: list[PlannedWrite] = []
+        mark = _operation_marker(request)
         for index, operation in enumerate(batch.operations):
-            request.state.operation_index = index
+            mark(index)
             planned.append(await self._plan(operation, caller, access, principal, planned))
-        del request.state.operation_index
-
-        def mark(index: int | None) -> None:
-            if index is not None:
-                request.state.operation_index = index
-            elif hasattr(request.state, "operation_index"):
-                del request.state.operation_index
+        mark(None)
 
         async with kit.collaboration(kit.gate.authorised(caller, access, access.tenant)) as c:
             done = await kit.aggregates.write_all(
@@ -693,12 +705,13 @@ class TenantApi:
                 planned_media_type=_media_type_of(operation),
                 planned_body=json.dumps(operation.body),
             )
-        assert operation.id is not None, "checked above: a PUT and a DELETE name an id"
+        if operation.id is None:
+            raise InvalidBody("a POST names no id, a PUT and a DELETE name one")
         iri = kit.aggregates.iri_of(tenant, rp_path, operation.id)
         if any(iri == write.planned_iri for write in planned):
             raise InvalidBody("an aggregate is written once per transaction")
         kit.rules.require(caller, access, iri, Action.DELETE if deleting else Action.MODIFY)
-        current = DocumentApi(kit, cls)._version_of(tenant, principal, iri)
+        current = _version_reader(kit, cls, tenant, principal, iri)
         expected = await matched_version(operation.if_match, current)
         return PlannedWrite(
             planned_method=method,
@@ -917,12 +930,8 @@ def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
     ) -> Response:
         return await api.transition(request, caller, checked)
 
-    async def transitions(
-        request: Request,
-        caller: VerifiedCaller = as_caller,
-        checked: Authorised = may_read,
-    ) -> Response:
-        return await api.transitions(request, caller, checked)
+    async def transitions(request: Request, checked: Authorised = may_read) -> Response:
+        return await api.transitions(request, checked)
 
     docs.transition().add_to(router, f"{member}/transitions", HTTPMethod.POST, transition)
     docs.transitions().add_to(router, f"{member}/transitions", HTTPMethod.GET, transitions)
