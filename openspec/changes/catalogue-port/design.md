@@ -649,6 +649,23 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   read gives no `label` (D-18, RISK-10). A summary sort compares IRIs and language strings by
   their text and other values natively, decided per value in SPARQL, since the plan carries no
   slot kind (D-10).
+- **D-39 Stage 2 review: accepted findings** (L2+L3 pass, 7 findings, none labelled Critical).
+  - **S2-1 (Warning, re-labelled Critical: the access seam of D-18 and RISK-10)** a summary page's
+    sort slot is not checked against `readable_slots`; D-18 names the sort keys of summary pages.
+    Fix: refuse a sort on a slot the caller may not read, as an unknown slot is refused, with a test.
+  - **S2-2 (Warning, re-labelled Critical: the published contract every consumer's client is
+    generated from)** a full-body listing's JSON items became `anyOf [bodies…, <Class>Summary]`;
+    "The contract shows…" keeps the full-body page schema unchanged. Fix: the full-body page keeps
+    its schema; a summary page is its own schema (`<Class>SummaryPage`, where stage 3 adds
+    `next_cursor`), the listing's JSON answer one of the two.
+- **Under the floor** (stage 2 review):
+  - S2-3 the gates on the PR head: `make check-all` and `make test-containers` run after the fix
+    pass.
+  - S2-4 `documents.py` grew by ~59 lines (D-16): within its ceiling; stated in the PR.
+  - S2-5 the empty-group hazard of rdflib may also touch `_DISCOVERY` in `dependence.py`
+    (follow-up 7.8); stage 4's lookup query carries the `HAVING (BOUND(?root))` guard.
+  - S2-6 the summary route assembles its page in the entrypoint (follows S1-4; follow-up 7.7).
+  - S2-7 the frame cache: no change needed (reviewer).
 
 ## Open Questions
 

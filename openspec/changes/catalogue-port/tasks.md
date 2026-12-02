@@ -205,6 +205,9 @@ one row by the end of its stage (`make check-map`).
   (`module-size-and-layers` DEC-8).
 - [ ] 7.7 Inject the `Catalogue` into `Session` as the port type and put the body read on the
   port, so EPIC B can swap in an index-backed catalogue (stage 1 review S1-4, D-33; D-1).
+- [ ] 7.8 Check `_DISCOVERY` (`persistence/services/dependence.py`) and every other grouped or
+  aggregate sub-select for rdflib's one unbound row on no match; guard with `HAVING (BOUND(…))`
+  and a test with no match (stage 2 review S2-5, D-39).
 - [ ] 7.6 On delivery of 2.8, close #493 naming this change; the developer posts it. (Q-24 to
   Q-26 decided by the developer on 2026-12-01, as recommended: 2.8 stands as written.)
 
