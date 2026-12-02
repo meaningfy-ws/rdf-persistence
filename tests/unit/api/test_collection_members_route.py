@@ -14,15 +14,22 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from fastapi import APIRouter, Depends, Request, Response
 
-from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.generated.rp_access_services import VerifiedCaller
-from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised, MemberPage
-from rdf_persistence.api.entrypoints.router import DocumentApi
-from rdf_persistence.core.domain.exceptions import NotFound
+from rdf_persistence import GrantSet
+from rdf_persistence.access.domain.generated.rp_access import (
+    Action,
+    Grant,
+    RoleDefinition,
+    RoleLevel,
+)
+from rdf_persistence.access.services.access import load_role_definitions
+from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import MemberPage
+from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.testkit import fake_session
 from tests.fixtures.library.domain.generated.books import BookCollection
-from tests.scene import Scene
+from tests.scene import Scene, ada_and_mia_are_members, use_roles
+from tests.toy import ROLES, dune
 from tests.toy_service import (
     DUNE_BODY,
     ToyService,
@@ -30,49 +37,44 @@ from tests.toy_service import (
     body_of,
     dune_book,
     nesting_shelf,
+    principal_of,
 )
 from tests.unit.api.collection_members_library import (  # noqa: F401  (fixture)
     MEMBERS,
     Library,
+    add_members_route,
     build_library,
     service_written_schema,
 )
+from tests.unit.collaboration.collaboration_data import cascade_put
 
 DROPPING = "members-dropping"
 
 
-def add_members_route(service: ToyService, kit, suffix: str) -> None:
-    """``GET …/shelves/{id}/<suffix>`` over a kit whose session drops a member (the real route is on ``members``)."""
-    api = DocumentApi(kit, kit.documents.aggregates["shelves"])
-    as_caller = Depends(kit.gate.caller)
-    may_read = Depends(kit.gate.aggregate("shelves", Action.READ))
-
-    async def members(
-        request: Request,
-        caller: VerifiedCaller = as_caller,
-        checked: Authorised = may_read,
-    ) -> Response:
-        return await api.members(request, caller, checked)
-
-    router = APIRouter()
-    router.add_api_route(
-        f"/{kit.settings.tenant_segment}/{{t}}/shelves/{{aggregate_id}}/{suffix}",
-        members,
-        methods=["GET"],
-    )
-    service.app.include_router(router)
-
-
-class DroppingSession:
-    """The session of the kit, but ``b2`` is gone when its graph is read (deleted since the heads)."""
+class DroppingCatalogue:
+    """The session's Catalogue, but ``dropped`` is gone from its answer (deleted since the heads were read)."""
 
     def __init__(self, real, dropped: str) -> None:
         self._real, self._dropped = real, dropped
 
-    async def get_graph(self, iri: str):
-        if iri == self._dropped:
-            raise NotFound(f"no graph {iri}")
-        return await self._real.get_graph(iri)
+    async def page(self, plan):
+        page = await self._real.page(plan)
+        page.items[:] = [(root, graph) for root, graph in page.items if str(root) != self._dropped]
+        return page
+
+    def __getattr__(self, name: str):
+        return getattr(self._real, name)
+
+
+class DroppingSession:
+    """The session of the kit, but ``b2`` is gone when the page's graphs are read (deleted since the heads)."""
+
+    def __init__(self, real, dropped: str) -> None:
+        self._real, self._dropped = real, dropped
+
+    @property
+    def catalogue(self) -> DroppingCatalogue:
+        return DroppingCatalogue(self._real.catalogue, self._dropped)
 
     def __getattr__(self, name: str):
         return getattr(self._real, name)
@@ -213,6 +215,111 @@ async def test_a_member_deleted_between_the_heads_and_its_graph_is_skipped(
     page = MemberPage.model_validate(response.json())
     assert library.named(page) == library.ordered("b1", "b3", "b4", "b5"), "b2 is skipped"
     assert page.total == 5, "the total is the one the heads gave"
+    assert library.iris["b2"] not in response.text, "b2 is nowhere in the answer"
+
+
+async def queries_of(library: Library, query: str) -> int:
+    """The queries one members request sends to the store."""
+    store = library.scene.service.store
+    before = len(store.sent("query"))
+    await library.page("root", query)
+    return len(store.sent("query")) - before
+
+
+async def test_a_members_page_sends_as_many_queries_for_one_item_as_for_five(
+    library: Library,
+) -> None:  # one query for the page's graphs (#493)
+    one = await queries_of(library, "deep=true&limit=1")
+    five = await queries_of(library, "deep=true&limit=5")
+    assert one > 0, "the counter sees the request's own queries"
+    assert five == one, "the walk's queries do not depend on the limit: no read per item"
+
+
+async def test_a_page_past_the_end_reads_no_graphs(library: Library) -> None:
+    five = await queries_of(library, "deep=true&limit=5")
+    past = await queries_of(library, "deep=true&offset=50")
+    assert past == five - 2, "an empty slice sends neither the roots query nor the graphs query"
+
+
+async def test_each_member_item_is_the_document_its_read_answers(library: Library) -> None:
+    headers = library.scene.headers("ada")
+    page = await library.page("root", "deep=true")
+    assert len(page.items) == 5, "the five books"
+    for item in page.items:
+        read = await library.scene.http.get(
+            f"{library.scene.tenant}/books/{item['id'].rsplit('/', 1)[1]}", headers=headers
+        )
+        assert item == read.json(), f"{item['id']} is the document its own read answers"
+
+
+async def test_two_members_sharing_a_subject_each_keep_it(
+    library: Library,
+) -> None:  # RISK-11, Q-26
+    scene, kit = library.scene, library.scene.service.kit
+    first, second = (
+        str(kit.iris.mint_aggregate(scene.tenant_iri, "book", "books")) for _ in range(2)
+    )
+    shared = dune(first, chapters=1)
+    twin = dune(second, chapters=1).model_copy(update={"chapters": shared.chapters})
+    async with fake_session(
+        scene.service.store,
+        database=await kit.bucket_of(scene.tenant_iri),
+        tenant_iri=scene.tenant_iri,
+        principal=Principal(id="ada"),
+        iris=kit.iris,
+        guards=None,
+    ) as session:  # the Session takes triples the HTTP write path would refuse
+        await cascade_put(session, shared)
+        await cascade_put(session, twin)
+    library.iris.update({"s1": first, "s2": second})
+    library.iris["twins"] = await library.make(
+        "shelves", body_of(nesting_shelf("twins", [first, second]))
+    )
+    page = await library.page("twins")
+    chapter = str(shared.chapters[0].id)
+    assert library.named(page) == library.ordered("s1", "s2"), "both books are listed"
+    for item in page.items:
+        assert [c["id"] for c in item["chapters"]] == [chapter], (
+            f"{item['id']} holds the chapter both books state"
+        )
+
+
+async def test_a_reader_granted_only_the_collection_and_members_gets_its_page(
+    library: Library,
+) -> None:
+    scene = library.scene
+    scene.access_etag = await ada_and_mia_are_members(scene)
+    use_roles(
+        scene,
+        [
+            *load_role_definitions(ROLES),
+            RoleDefinition(role="reader", level=RoleLevel.AGGREGATE, actions=[Action.READ]),
+        ],
+    )
+    held = ["own", "p1"]
+    library.iris["p1"] = await library.make("books", body_of(dune_book("p1")))
+    library.iris["own"] = await library.make(
+        "shelves", body_of(nesting_shelf("own", [library.iris["p1"]]))
+    )
+    await scene.set_grants(
+        GrantSet(
+            grants=[
+                Grant(assignee=principal_of("ada"), target=scene.tenant_iri, role="librarian"),
+                *(
+                    Grant(
+                        assignee=principal_of("nina"),
+                        target=str(graph_iri(library.iris[name])),
+                        role="reader",
+                    )
+                    for name in held
+                ),
+            ]
+        )
+    )
+    response = await library.read("own", who="nina")
+    assert response.status_code == 200, response.text
+    page = MemberPage.model_validate(response.json())
+    assert library.named(page) == ["p1"], "the member, though nina holds no tenant read"
 
 
 async def test_the_read_right_on_the_collection(library: Library) -> None:

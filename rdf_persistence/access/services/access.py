@@ -14,6 +14,7 @@ from collections.abc import Iterable
 from functools import cache
 from pathlib import Path
 
+from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import ValidationError
 from rdflib import Graph, URIRef
 
@@ -359,6 +360,18 @@ class AccessRules:
                 if p.assignee == caller.principal and p.action == Action.READ
             }
         )
+
+    @staticmethod
+    def readable_slots(
+        caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition
+    ) -> frozenset[str] | None:
+        """The slots of ``cls`` the caller may read, or ``None`` for every listable one (D-18).
+
+        The one place every new read takes its slot set from, once per request. Nothing protects a
+        property yet, so the answer is always ``None``; ``fine-grained-access`` fills this method
+        (RISK-10).
+        """
+        return None
 
     def _scope(self, tenant: str, target_iri: str) -> set[str]:
         """The targets whose rules apply to ``target_iri``: the tenant, and the aggregate's graph."""

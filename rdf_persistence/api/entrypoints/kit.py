@@ -11,7 +11,7 @@ from typing import BinaryIO, cast
 
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
-from rdflib import Graph, URIRef
+from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.access.domain.generated import rp_access, rp_tenancy
 from rdf_persistence.access.domain.generated.rp_access import Action
@@ -72,7 +72,7 @@ from rdf_persistence.events.services.generated.rp_events_services import EventEn
 from rdf_persistence.events.services.relay import Relay
 from rdf_persistence.files.domain.generated import rp_files
 from rdf_persistence.files.services.files import FileStore
-from rdf_persistence.iris.domain.layout import system_database_name
+from rdf_persistence.iris.domain.layout import graph_iri, system_database_name
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
 from rdf_persistence.iris.services.iris import IdSource, Iris, draw_id
 from rdf_persistence.messaging.services.messagebus import MessageBus
@@ -733,6 +733,39 @@ class ServiceKit:
             readable=readable,
             may_read=may_read,
         )
+
+    async def aggregates_with[M: BaseModel](
+        self, checked: Authorised, cls: type[M], **equals: object
+    ) -> AsyncIterator[M]:
+        """The aggregates of ``cls`` (its family included) whose slots equal ``equals``, each as its
+        most specific stored class (a ``cls`` or a subclass), in IRI order, for the caller of ``checked``: the public, stable read by slot value.
+
+        ``equals`` takes the forms of ``Session.find``: a value, a list (all its items), a
+        ``Contains``, ``None`` for absence, a dotted path through references. Each aggregate is
+        decoded from its whole graph, so a subject another aggregate stores too stays in both.
+        Aggregates a ``read`` Prohibition hides from the caller are left out. A slot a body may not
+        show is not checked here (``fine-grained-access``).
+
+        ``checked`` is the answer of ``require`` or ``require_principal``; ``read`` on the tenant is
+        checked again here. Nothing is read until the iteration starts.
+
+        Raises:
+            NotFound: The tenant is not active or the caller can see nothing of it.
+            Forbidden: The caller may see the tenant but not read it.
+            BadQuery: A name is not a slot of ``cls`` a listing may filter on, or a value is not a
+                value of its slot (see ``Session.find``).
+            ValueError: ``cls`` is not an aggregate root with a path.
+        """
+        caller = VerifiedCaller(principal=checked.principal, global_roles=checked.global_roles)
+        access = checked.caller_access
+        self.rules.require(caller, access, access.tenant, Action.READ)
+        hidden = self.rules.hidden_graphs(caller, access)
+        asked = self.view.get_class(cls.__name__)
+        async with self.session(access.tenant, checked.principal) as session:
+            async for root, graph in session.find_graphs(cls, hidden, **equals):
+                stored = self.documents.stored_class(asked, map(str, graph.objects(root, RDF.type)))
+                found = cast(type[M], self.models.named(stored.name))
+                yield self.mapper.from_graph(found, str(root), graph, graph_iri(str(root)))
 
     @asynccontextmanager
     async def collaboration(self, authorised: Authorised) -> AsyncIterator[Collaboration]:

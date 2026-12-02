@@ -54,33 +54,35 @@ one row by the end of its stage (`make check-map`).
 
 ## 2. Stage 1: the port, parity, many by IRI, the public read
 
-- [ ] 2.1 **[manifest]** The plan models ([D-4](design.md#d-4)) in `model/technical/persistence/`;
-  `make generate`. No test of its own; 2.2 covers it.
-- [ ] 2.2 Tiers `tests/unit` (on a fake store) and `tests/integration` (the queries on Fuseki):
+- [x] 2.1 **[manifest]** The plan models ([D-4](design.md#d-4)) in `model/technical/persistence/`;
+  `make generate`. No test of its own; 2.2 covers it. (Stage 1 part only: `ListCursor` comes with
+  4.1, `LookupPlan` with 5.1; D-19's generator warning on a listable slot named `fields` or
+  `cursor` comes with 3.1, which touches the generator's checks. D-33 S1-10.)
+- [x] 2.2 Tiers `tests/unit` (on a fake store) and `tests/integration` (the queries on Fuseki):
   the `Catalogue` protocol and `SparqlCatalogue` in services over the `Store` port
   ([D-1](design.md#d-1) to [D-3](design.md#d-3)). Spec: `rp-catalogue` "Reads that find
   aggregates go through the Catalogue", "One aggregate read by IRI is answered by the store".
-- [ ] 2.3 No new tier: `Session.page` and `Session.find` delegate to the Catalogue
+- [x] 2.3 No new tier: `Session.page` and `Session.find` delegate to the Catalogue
   ([D-2](design.md#d-2)); the existing listing and `find` tests pass unchanged (port parity).
-- [ ] 2.4 Tiers `tests/unit` (the parser) and `tests/feature` (the route): any-of-IRIs `id=`
+- [x] 2.4 Tiers `tests/unit` (the parser) and `tests/feature` (the route): any-of-IRIs `id=`
   ([D-9](design.md#d-9)), parsed in the new request-parser module with HTTP-only reserved names
   ([D-19](design.md#d-19), RISK-7), its cap and refusals (error matrix), and its OpenAPI
   parameter. Spec: `rp-catalogue` "Many aggregates are read by IRI", `rp-service-api` "A listing
   takes any of several IRIs", "Reserved listing parameters bind HTTP listings only", the `id`
   part of "The contract shows…".
-- [ ] 2.5 Tiers `tests/unit` and `tests/integration`: the public read by slot value
+- [x] 2.5 Tiers `tests/unit` and `tests/integration`: the public read by slot value
   `kit.aggregates_with` ([D-15](design.md#d-15), DEC-7, Q-17), in `graph` projection: failing first
   `test_two_aggregates_sharing_a_subject_each_keep_it` (the setup of
   `tests/unit/persistence/test_listing_query.py:378`; RISK-11); tenant `read` check, hidden
   aggregates left out, generated objects answered, an unknown slot refused naming slot and class
   (error matrix). Spec: `rp-catalogue` "Aggregates are read by slot value".
-- [ ] 2.6 Tier `tests/feature`: access for stage 1's reads: other tenant, Prohibition, outsider,
+- [x] 2.6 Tier `tests/feature`: access for stage 1's reads: other tenant, Prohibition, outsider,
   nothing counted (DEC-8, [D-2](design.md#d-2), [D-9](design.md#d-9), [D-15](design.md#d-15)).
   Spec: `rp-catalogue` "What the caller may not read is neither listed nor counted".
-- [ ] 2.7 Tier `tests/unit`: the per-caller readable-slots seam ([D-18](design.md#d-18), Q-19,
+- [x] 2.7 Tier `tests/unit`: the per-caller readable-slots seam ([D-18](design.md#d-18), Q-19,
   RISK-10): one function every new read takes its slot set from; today it answers all listable
   slots.
-- [ ] 2.8 Tiers `tests/unit` (`tests/unit/api/test_collection_members_route.py`, on the
+- [x] 2.8 Tiers `tests/unit` (`tests/unit/api/test_collection_members_route.py`, on the
   `FakeStore`) and `tests/integration` (the `graph` projection on Fuseki), after 2.1 to 2.4: a
   members page reads its slice in one query ([D-21](design.md#d-21), #493). Tests, their reasons
   and the rewritten test:
@@ -92,8 +94,8 @@ one row by the end of its stage (`make check-map`).
   `test_a_reader_granted_only_the_collection_and_members_gets_its_page`; on Fuseki,
   `test_the_graph_projection_gives_each_root_its_whole_graph`. Rewritten:
   `test_a_member_deleted_between_the_heads_and_its_graph_is_skipped`. Every other members test passes
-  unchanged. Docs: *The cost of a page* in `howto/reference-collections.adoc` (3 queries beyond the
-  walk). No spec delta (no client-visible change).
+  unchanged. Docs: *The cost of a page* in `howto/reference-collections.adoc` (4 queries beyond the
+  walk, 2 past the end; D-34). No spec delta (no client-visible change).
 
 ## 3. Stage 2: annotations and summaries (after 0.1)
 
@@ -201,13 +203,15 @@ one row by the end of its stage (`make check-map`).
 - [ ] 7.4 Ask `graphql-read-api` to resolve its listings through the Catalogue.
 - [ ] 7.5 For EPIC B: an index adapter needs `ListPlan` reachable from `adapters`
   (`module-size-and-layers` DEC-8).
+- [ ] 7.7 Inject the `Catalogue` into `Session` as the port type and put the body read on the
+  port, so EPIC B can swap in an index-backed catalogue (stage 1 review S1-4, D-33; D-1).
 - [ ] 7.6 On delivery of 2.8, close #493 naming this change; the developer posts it. (Q-24 to
   Q-26 decided by the developer on 2026-12-01, as recommended: 2.8 stands as written.)
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 2.1 · [ ] 2.2 ·
-  [ ] 2.3 · [ ] 2.7 · [ ] 2.4 · [ ] 2.8 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
+- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
+  [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
   [ ] 3.5 · [ ] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 ·
   [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
   [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [ ] 7.6

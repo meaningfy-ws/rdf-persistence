@@ -559,7 +559,7 @@
           "type": "integer"
         },
         "items": {
-          "description": "The objects of the page; framed aggregates, or tenant summaries.",
+          "description": "The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.",
           "items": {
             "$ref": "#/components/schemas/Any"
           },
@@ -570,6 +570,10 @@
           "maximum": 200,
           "minimum": 1,
           "type": "integer"
+        },
+        "next_cursor": {
+          "description": "The cursor of the page that follows; absent when no item follows.",
+          "type": "string"
         },
         "offset": {
           "description": "The position of the page's first object in the whole listing.",

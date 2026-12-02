@@ -37,6 +37,18 @@ from rdf_persistence.core.domain.base import RpModel as ConfiguredBaseModel
 
 linkml_meta = None
 
+class ListProjection(str, _Enum):
+    "What a page shows of each aggregate it lists."
+    BODY = "body"
+    "The aggregate\u0027s full body."
+    SUMMARY = "summary"
+    "The summary slots of the aggregate."
+    IRI = "iri"
+    "The IRI of the aggregate, nothing else."
+    GRAPH = "graph"
+    "The whole graph of the aggregate."
+
+
 class WriteMethod(str, _Enum):
     "The HTTP method of one write of a transaction."
     POST = "POST"
@@ -50,10 +62,11 @@ class WriteMethod(str, _Enum):
 
 class Page(ConfiguredBaseModel):
     "One page of a listing, with the position of the page in the whole listing."
-    items: list[_Any] = _Field(default=..., title="Items", description="The objects of the page; framed aggregates, or tenant summaries.")
+    items: list[_Any] = _Field(default=..., title="Items", description="The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.")
     total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
     limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
     offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+    next_cursor: _Optional[str] = _Field(default=None, title="Next cursor", description="The cursor of the page that follows; absent when no item follows.")
 
 
 class Filter(ConfiguredBaseModel):
@@ -75,6 +88,9 @@ class ListRequest(ConfiguredBaseModel):
     offset: int = _Field(default=0, title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
     sort: _Optional[str] = _Field(default=None, title="Sort", description="The slot a listing is ordered by, ascending, or descending when its name starts with a minus sign; absent, the listing is ordered by IRI.")
     filters: _Optional[list[Filter]] = _Field(default=None, title="Filters", description="The filters of a listing; all of them must hold.")
+    iris: _Optional[list[str]] = _Field(default=None, title="IRIs", description="The IRIs of the aggregates asked for; an aggregate is listed when its root is any of them, and the other filters hold. Absent: no restriction by IRI.")
+    fields: _Optional[list[str]] = _Field(default=None, title="Fields", description="The slots a summary listing shows. Absent means full bodies; an empty list means the class\u0027s default summary.")
+    cursor: _Optional[str] = _Field(default=None, title="Cursor", description="The opaque position a summary listing resumes after, as an earlier page gave it.")
 
 
 class Condition(ConfiguredBaseModel):
@@ -91,13 +107,24 @@ class Condition(ConfiguredBaseModel):
 class ListPlan(ConfiguredBaseModel):
     "A listing resolved against the slots of the listed type: the class, the typed conditions, the predicate to order by (none orders by IRI), the page, and the graphs of the aggregates the caller may not read."
     target: str = _Field(default=..., title="Plan class", description="The IRI of the class of the aggregates listed.")
-    targets: _Optional[list[str]] = _Field(default=None, title="Plan family", description="The IRIs of the listed class and its descendants, sorted; an aggregate typed as any of them is listed. None lists the plan class\u0027s aggregates only.")
+    targets: _Optional[list[str]] = _Field(default=None, title="Plan family", description="The types an aggregate is listed by: a class and its descendants, or the types of the IRIs asked; sorted. An aggregate typed as any of them is listed. None lists the plan class\u0027s aggregates only.")
     conditions: _Optional[list[Condition]] = _Field(default=None, title="Conditions", description="The conditions of a listing; all of them must hold.")
     sort_by: _Optional[str] = _Field(default=None, title="Plan sort", description="The IRI of the predicate a listing is ordered by; absent, it is ordered by IRI.")
     descending: _Optional[bool] = _Field(default=False, title="Descending", description="Whether the order is reversed.")
     limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
     offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
     hidden_graphs: _Optional[list[str]] = _Field(default=None, title="Hidden graphs", description="The IRIs of the graphs of the aggregates a listing leaves out.")
+    iris: _Optional[list[str]] = _Field(default=None, title="IRIs", description="The IRIs of the aggregates asked for; an aggregate is listed when its root is any of them, and the other filters hold. Absent: no restriction by IRI.")
+    projection: _Optional[ListProjection] = _Field(default=ListProjection("body"), title="Plan projection", description="What a page shows of each aggregate it lists.")
+    summary_predicates: _Optional[list[str]] = _Field(default=None, title="Plan summary", description="The IRIs of the predicates a summary projection reads.")
+    after: _Optional[KeysetPosition] = _Field(default=None, title="Plan after", description="The position a keyset page starts after; none for the first page.")
+
+
+class KeysetPosition(ConfiguredBaseModel):
+    "The position a keyset walk resumes after: the sort key of the last item read, as an N-Triples term, or none when that item holds no value for the sort slot, and its root."
+    after_key: _Optional[str] = _Field(default=None, title="After key", description="The sort key of the last item read, as an N-Triples term; absent when it has none.")
+    after_key_absent: _Optional[bool] = _Field(default=False, title="After key absent", description="Whether the last item read holds no value for the sort slot.")
+    after_root: str = _Field(default=..., title="After root", description="The IRI of the root of the last item read.")
 
 
 class AggregateHead(ConfiguredBaseModel):
@@ -125,5 +152,6 @@ Contains.model_rebuild()
 ListRequest.model_rebuild()
 Condition.model_rebuild()
 ListPlan.model_rebuild()
+KeysetPosition.model_rebuild()
 AggregateHead.model_rebuild()
 PlannedWrite.model_rebuild()

@@ -10,6 +10,17 @@ export type IdKind =
   /** Characters drawn at random from an alphabet. */
   | "random";
 
+/** What a page shows of each aggregate it lists. */
+export type ListProjection =
+  /** The aggregate's full body. */
+  | "body"
+  /** The summary slots of the aggregate. */
+  | "summary"
+  /** The IRI of the aggregate, nothing else. */
+  | "iri"
+  /** The whole graph of the aggregate. */
+  | "graph";
+
 /** The HTTP method of one write of a transaction. */
 export type WriteMethod =
   /** Create a new aggregate. */
@@ -133,7 +144,7 @@ export interface IriPolicy {
 
 /** One page of a listing, with the position of the page in the whole listing. */
 export interface Page {
-  /** The objects of the page; framed aggregates, or tenant summaries. */
+  /** The objects of the page; framed aggregates, aggregate summaries, or tenant summaries. */
   items: unknown[];
   /** The number of objects in the whole listing. */
   total: number;
@@ -141,6 +152,8 @@ export interface Page {
   limit: number;
   /** The position of the page's first object in the whole listing. */
   offset: number;
+  /** The cursor of the page that follows; absent when no item follows. */
+  next_cursor?: string;
 }
 
 /** One filter of a listing, the name of a slot of the listed type and the value it must have, or whose text it must contain, as the text the caller sent. */
@@ -171,6 +184,12 @@ export interface ListRequest {
   sort?: string;
   /** The filters of a listing; all of them must hold. */
   filters?: Filter[];
+  /** The IRIs of the aggregates asked for; an aggregate is listed when its root is any of them, and the other filters hold. Absent: no restriction by IRI. */
+  iris?: string[];
+  /** The slots a summary listing shows. Absent means full bodies; an empty list means the class's default summary. */
+  fields?: string[];
+  /** The opaque position a summary listing resumes after, as an earlier page gave it. */
+  cursor?: string;
 }
 
 /** A filter of a listing resolved against the slots of the listed type: the aggregate has this statement, or a statement whose text contains the value. The value is an IRI when it is a reference, else a literal of the datatype. */
@@ -195,7 +214,7 @@ export interface Condition {
 export interface ListPlan {
   /** The IRI of the class of the aggregates listed. */
   target: string;
-  /** The IRIs of the listed class and its descendants, sorted; an aggregate typed as any of them is listed. None lists the plan class's aggregates only. */
+  /** The types an aggregate is listed by: a class and its descendants, or the types of the IRIs asked; sorted. An aggregate typed as any of them is listed. None lists the plan class's aggregates only. */
   targets?: string[];
   /** The conditions of a listing; all of them must hold. */
   conditions?: Condition[];
@@ -209,6 +228,24 @@ export interface ListPlan {
   offset: number;
   /** The IRIs of the graphs of the aggregates a listing leaves out. */
   hidden_graphs?: string[];
+  /** The IRIs of the aggregates asked for; an aggregate is listed when its root is any of them, and the other filters hold. Absent: no restriction by IRI. */
+  iris?: string[];
+  /** What a page shows of each aggregate it lists. */
+  projection?: ListProjection;
+  /** The IRIs of the predicates a summary projection reads. */
+  summary_predicates?: string[];
+  /** The position a keyset page starts after; none for the first page. */
+  after?: KeysetPosition;
+}
+
+/** The position a keyset walk resumes after: the sort key of the last item read, as an N-Triples term, or none when that item holds no value for the sort slot, and its root. */
+export interface KeysetPosition {
+  /** The sort key of the last item read, as an N-Triples term; absent when it has none. */
+  after_key?: string;
+  /** Whether the last item read holds no value for the sort slot. */
+  after_key_absent?: boolean;
+  /** The IRI of the root of the last item read. */
+  after_root: string;
 }
 
 /** The IRI, the types and the version token of one stored aggregate, without its content. */
@@ -513,7 +550,7 @@ export interface PrefixProblem {
 export interface MemberPage {
   /** The number of referrers or members the caller may not read, so are not listed. */
   hidden_count: number;
-  /** The objects of the page; framed aggregates, or tenant summaries. */
+  /** The objects of the page; framed aggregates, aggregate summaries, or tenant summaries. */
   items: unknown[];
   /** The number of objects in the whole listing. */
   total: number;
@@ -521,6 +558,8 @@ export interface MemberPage {
   limit: number;
   /** The position of the page's first object in the whole listing. */
   offset: number;
+  /** The cursor of the page that follows; absent when no item follows. */
+  next_cursor?: string;
 }
 
 /** One page of the aggregates that refer to one aggregate and that the caller may read, and the number of referrer aggregates left out because the caller may not read them. */

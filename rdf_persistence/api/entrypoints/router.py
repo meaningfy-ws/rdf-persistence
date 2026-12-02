@@ -81,6 +81,7 @@ from rdf_persistence.core.domain.media import ACCEPT, CONTENT_LENGTH, CONTENT_TY
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.persistence.services.catalogue import members_plan
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
     ListRequest,
@@ -88,9 +89,9 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     PlannedWrite,
     WriteMethod,
 )
+from rdf_persistence.persistence.services.list_parameters import http_list_request
 from rdf_persistence.persistence.services.listing import (
     items_of,
-    list_request,
     page_request,
     total_of,
 )
@@ -326,7 +327,7 @@ class DocumentApi:
         hidden = self._kit.rules.hidden_graphs(caller, access)
         plan = self._kit.listings.plan(
             self._cls,
-            list_request(request.query_params.multi_items()),
+            http_list_request(request.query_params.multi_items(), self._kit.documents.expand_iri),
             hidden,
             expand_iri=self._kit.documents.expand_iri,
         )
@@ -359,15 +360,24 @@ class DocumentApi:
             async with self._kit.collaboration(checked) as collaboration:
                 listed = await collaboration.members(iri, deep=deep)
             stored = await session.heads(listed.member_iris or [])
+            wanted = stored[offset : offset + limit]
+            graphs: dict[URIRef, Graph] = {}
+            if wanted:  # one read for the page's graphs (D-21)
+                hidden = self._kit.rules.hidden_graphs(caller, checked.caller_access)
+                slice_page = await session.catalogue.page(members_plan(wanted, hidden))
+                graphs = dict(slice_page.items)
             items: list[object] = []
-            for member in stored[offset : offset + limit]:
-                try:
-                    graph, member_graph, _ = await session.get_graph(member.head_iri)
-                except NotFound:  # deleted since the heads were read
+            for member in wanted:
+                graph = graphs.get(URIRef(member.head_iri))
+                if graph is None:  # deleted since the heads were read
                     continue
                 item_cls = documents.rendered_class(member.head_types)
                 items.append(
-                    json.loads(await documents.render(graph, member_graph, item_cls, media_type))
+                    json.loads(
+                        await documents.render(
+                            graph, graph_iri(member.head_iri), item_cls, media_type
+                        )
+                    )
                 )
         page = MemberPage(
             items=items,

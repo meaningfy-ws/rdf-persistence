@@ -324,11 +324,11 @@ def test_an_iri_that_could_change_the_querys_meaning_is_refused_before_a_model_e
 def test_no_stale_class_from_or_schema_placeholder_remains_in_a_migrated_template():
     """Attacks the renames ``$class`` to ``$target``, ``$from`` to ``$from_version``, ``$schema`` to ``$schema_id``."""
     migrated = {
-        "listing._MATCHING": listing._MATCHING,
+        "listing.MATCHING": listing.MATCHING,
         "listing._LISTING": listing._LISTING,
-        "listing._COUNT": listing._COUNT,
-        "listing._PAGE_BY_IRI": listing._PAGE_BY_IRI,
-        "listing._PAGE_BY_SLOT": listing._PAGE_BY_SLOT,
+        "listing.COUNT": listing.COUNT,
+        "listing.PAGE_BY_IRI": listing.PAGE_BY_IRI,
+        "listing.PAGE_BY_SLOT": listing.PAGE_BY_SLOT,
         "migrations._STEP": migrations._STEP,
         "migrations._ROTATION": migrations._ROTATION,
         "migrations._STAMP_MOVE": migrations._STAMP_MOVE,

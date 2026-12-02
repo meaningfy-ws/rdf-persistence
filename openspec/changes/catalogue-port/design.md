@@ -251,7 +251,8 @@ system database, not a `ListPlan`); the members walk and `heads` (`router.py:286
   `READ_GRAPHS_WITH`, `session.py:249`), decoded per root, with no count: each member keeps its whole
   graph, as `get_graph` gives it, even a subject another member's graph also states (Q-26). Items are
   taken in the heads' order; a missing one is skipped as `NotFound` is today; an empty slice sends no
-  query. 2 + `limit` queries beyond the walk become 3. Detail:
+  query. 2 + `limit` queries beyond the walk become 4 (the collection's stored check, the members'
+heads, the slice's roots and their graphs; 2 for a page past the end), counted as before (D-34). Detail:
   [inputs/amendment-493.md](inputs/amendment-493.md#what-changes-d-21).
 
 ## Algorithm / approach
@@ -556,6 +557,66 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
 - **D-26 Stage 0 has no review pass.** It ships evidence and one `tests/perf` helper with no test
   and no production code; `make check-all` is its check, and the helper is reviewed with the perf
   guard in stage 4.
+- **D-27 Stage 1 builders and its tester.** Tasks that share files and have no test of their own
+  go to one builder: 2.1 to 2.3 (the models, the port, parity), 2.7 with 2.4 (the seam and the
+  first read that takes it), 2.8 alone, then 2.5 with 2.6 (the public read and the access tests
+  that cover it with the stage's other reads), all in the stage's worktree, one after another. The riskiest task is 2.8 (the members page's slice under the caller's hidden
+  graphs, RISK-11, a security boundary): the adversarial tester runs on its diff right after its
+  commit (`develop/agents.adoc#challenge`).
+- **D-28 Tasks 2.1 to 2.3 were not built red-first.** The builder wrote the port before its
+  tests; only the empty-`iris` case failed first. The tests stand as written; the stage's review
+  pass (L2) and the tester judge their strength. Later briefs repeat the red-first rule.
+- **D-29 The GitNexus index was rebuilt at stage 1's start.** `make reindex` failed on a duplicate
+  embedding key; the lead ran `gitnexus clean --force` and a forced analyze, as
+  `develop/agents.adoc#reindex` says.
+- **D-30 `id`, `fields` and `cursor` over HTTP in stage 1.** `id=` is one shared parameter object
+  on every aggregate listing, not yet a `components.parameters` `$ref` (the document's readers take
+  parameters inline); stage 2 moves `id`, `fields` and `cursor` into components together (RISK-6).
+  Until stages 2 and 3 give them a meaning, `fields` and `cursor` answer `400 bad-query` ("not
+  supported yet"), never ignored. `id~=` and `absent=id` are refused by the parser.
+- **D-31 Builders run the repository guards their change can trip.** Stage 1's first
+  `make check-all` failed on 8 guard tests no builder ran (the model guard, `model_copy(update=)`
+  outside the mapper, the layout table, cross-test imports, the shape snapshot, the served OpenAPI
+  golden, a renamed constant, a filter-set test). One fixer fixed them without weakening a guard;
+  `CataloguePage` joins the model guard's allow-list as D-3 decided (it holds rdflib Graphs).
+  From stage 2 each brief names these guard tests as narrow checks for a change that adds a
+  module, a model, a dataclass or an OpenAPI parameter.
+- **D-32 Review set per stage: one L2+L3 pass.** As rule P-0005 and `develop/agents.adoc#challenge`
+  set for this repository (overriding the LARGE set of `epic-delivery`), each stage gets one pass
+  of L2 and L3 together; the full review (L1, L2 and L3 as separate passes, L4 and L5 as one) runs
+  once, on stage 4, for the whole epic.
+- **D-33 Stage 1 review: accepted findings** (L2+L3 pass, 11 findings).
+  - **S1-1 (Critical)** `kit.aggregates_with` decodes every aggregate as the asked class, so a
+    stored subclass loses its own slots (spec "Aggregates are read by slot value": "its family
+    included … as their generated classes"). Fix: decode each by its most specific stored class,
+    as the router renders it; a test with a family subclass.
+  - **S1-2 (Warning, re-labelled Critical: the access boundary of RISK-11 and Q-25)** the `graph`
+    projection's second read (`_GRAPHS_OF`) joins the registry without the caller's hidden graphs;
+    safe only while a root has one graph. Fix: carry the plan's hidden graphs into that read, with
+    a test.
+- **Under the floor** (stage 1 review; not fixed in this stage, each a follow-up in tasks.md
+  §7 where it needs one):
+  - S1-3 the members page's cost on `howto/reference-collections.adoc` and in D-21 counts queries
+    differently from the old text; verified and corrected in task 5.6 (docs).
+  - S1-4 `Session.catalogue` returns the concrete `SparqlCatalogue` and `Session.page` calls
+    `construct`, not on the port: the port is not yet injectable (follow-up 7.7, before EPIC B).
+  - S1-5 `listing.py` 608 → 638 and `session.py` 2214 → 2235 lines: the ceilings held
+    (`make check-quality`); the PR states the growth (DEC-3).
+  - S1-6 `make test-containers` and `make check-docs` not on the PR's head: both run after the
+    fix pass.
+  - S1-7 `graph` projection tests assert some triples, not isomorphism with `get_graph`.
+  - S1-8 `model_copy(update=)` in six new test sites (testing checklist rule 6).
+  - S1-9 `architecture/data-flows.adoc` still names `list_request` (task 5.6).
+  - S1-10 tasks.md 2.1 does not say `ListCursor` and `LookupPlan` come in stages 3 and 4, nor
+    which task carries D-19's generator warning (noted in tasks.md).
+  - S1-11 `Session.find_graphs` is not marked internal.
+- **D-34 Stage 1 check: the members page's cost and two `id=` scenarios, fixed now** (the
+  developer, 2026-12-02, as recommended). The checker found the page's cost wrong (3 queries
+  beyond the walk in D-21, task 2.8 and `howto/reference-collections.adoc`; the code sends 4, 2
+  past the end, counted as the old "2 + `limit`" was), which takes S1-3 out from under the floor;
+  and no named test for the scenarios "an IRI of another class" and "an IRI given twice" of "A
+  listing takes any of several IRIs". One fixer corrects the page and adds the two tests; D-21 and
+  task 2.8 are corrected by the lead; one `make check-all` follows.
 
 ## Open Questions
 

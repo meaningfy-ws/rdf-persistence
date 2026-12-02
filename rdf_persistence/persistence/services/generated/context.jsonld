@@ -7,6 +7,16 @@
       "shex": "http://www.w3.org/ns/shex#",
       "skos": "http://www.w3.org/2004/02/skos/core#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
+      "after_key": {
+         "@id": "afterKey"
+      },
+      "after_key_absent": {
+         "@id": "afterKeyAbsent"
+      },
+      "after_root": {
+         "@type": "@id",
+         "@id": "afterRoot"
+      },
       "datatype": {
          "@type": "@id",
          "@id": "conditionDatatype"
@@ -34,8 +44,15 @@
       "text": {
          "@id": "containsText"
       },
+      "cursor": {
+         "@id": "cursor"
+      },
       "descending": {
          "@id": "descending"
+      },
+      "fields": {
+         "@container": "@set",
+         "@id": "field"
       },
       "absent": {
          "@id": "filterAbsent"
@@ -68,6 +85,11 @@
          "@container": "@set",
          "@id": "hiddenGraph"
       },
+      "iris": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "iri"
+      },
       "items": {
          "@type": "@id",
          "@container": "@set",
@@ -76,8 +98,15 @@
       "limit": {
          "@id": "limit"
       },
+      "next_cursor": {
+         "@id": "nextCursor"
+      },
       "offset": {
          "@id": "offset"
+      },
+      "after": {
+         "@type": "@id",
+         "@id": "planAfter"
       },
       "target": {
          "@type": "@id",
@@ -88,9 +117,24 @@
          "@container": "@set",
          "@id": "planFamily"
       },
+      "projection": {
+         "@id": "planProjection",
+         "@type": "@vocab",
+         "@context": {
+            "body": "https://meaningfy.ws/ns/rdf-persistence#ListProjectionBody",
+            "summary": "https://meaningfy.ws/ns/rdf-persistence#ListProjectionSummary",
+            "iri": "https://meaningfy.ws/ns/rdf-persistence#ListProjectionIri",
+            "graph": "https://meaningfy.ws/ns/rdf-persistence#ListProjectionGraph"
+         }
+      },
       "sort_by": {
          "@type": "@id",
          "@id": "planSort"
+      },
+      "summary_predicates": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "planSummary"
       },
       "planned_body": {
          "@id": "plannedBody"
@@ -139,6 +183,9 @@
       },
       "Filter": {
          "@id": "Filter"
+      },
+      "KeysetPosition": {
+         "@id": "KeysetPosition"
       },
       "ListPlan": {
          "@id": "ListPlan"

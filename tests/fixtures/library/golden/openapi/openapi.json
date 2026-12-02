@@ -2548,6 +2548,21 @@
             "in": "query"
           },
           {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -4356,6 +4371,21 @@
             "in": "query"
           },
           {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -6036,6 +6066,21 @@
             "in": "query"
           },
           {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -7657,6 +7702,21 @@
             "in": "query"
           },
           {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -9249,6 +9309,21 @@
             "in": "query"
           },
           {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -10595,6 +10670,21 @@
               "type": "integer"
             },
             "name": "offset",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
             "in": "query"
           },
           {
@@ -11960,6 +12050,21 @@
               "type": "integer"
             },
             "name": "offset",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
             "in": "query"
           },
           {
@@ -13354,6 +13459,21 @@
             "in": "query"
           },
           {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -14707,6 +14827,21 @@
               "type": "integer"
             },
             "name": "offset",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
             "in": "query"
           },
           {
@@ -16086,6 +16221,21 @@
               "type": "integer"
             },
             "name": "offset",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
             "in": "query"
           },
           {
@@ -17541,6 +17691,21 @@
             "in": "query"
           },
           {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -18322,6 +18487,21 @@
               "type": "integer"
             },
             "name": "offset",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
             "in": "query"
           },
           {
@@ -19694,6 +19874,21 @@
             "in": "query"
           },
           {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
+            "in": "query"
+          },
+          {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
             "required": false,
             "schema": {
@@ -21060,6 +21255,21 @@
               "type": "integer"
             },
             "name": "offset",
+            "in": "query"
+          },
+          {
+            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "items": {
+                "type": "string",
+                "format": "iri"
+              },
+              "type": "array",
+              "maxItems": 50
+            },
+            "name": "id",
             "in": "query"
           },
           {
@@ -23521,12 +23731,31 @@
       },
       "ListRequest": {
         "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "The opaque position a summary listing resumes after, as an earlier page gave it."
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The slots a summary listing shows. Absent means full bodies; an empty list means the class's default summary."
+          },
           "filters": {
             "items": {
               "$ref": "#/components/schemas/Filter"
             },
             "type": "array",
             "description": "The filters of a listing; all of them must hold."
+          },
+          "iris": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array",
+            "description": "The IRIs of the aggregates asked for; an aggregate is listed when its root is any of them, and the other filters hold. Absent: no restriction by IRI."
           },
           "limit": {
             "type": "integer",
@@ -23700,13 +23929,17 @@
               "$ref": "#/components/schemas/Any"
             },
             "type": "array",
-            "description": "The objects of the page; framed aggregates, or tenant summaries."
+            "description": "The objects of the page; framed aggregates, aggregate summaries, or tenant summaries."
           },
           "limit": {
             "type": "integer",
             "maximum": 200.0,
             "minimum": 1.0,
             "description": "The most objects the page can hold."
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent when no item follows."
           },
           "offset": {
             "type": "integer",
@@ -23847,13 +24080,17 @@
               "$ref": "#/components/schemas/Any"
             },
             "type": "array",
-            "description": "The objects of the page; framed aggregates, or tenant summaries."
+            "description": "The objects of the page; framed aggregates, aggregate summaries, or tenant summaries."
           },
           "limit": {
             "type": "integer",
             "maximum": 200.0,
             "minimum": 1.0,
             "description": "The most objects the page can hold."
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "The cursor of the page that follows; absent when no item follows."
           },
           "offset": {
             "type": "integer",

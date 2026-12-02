@@ -96,7 +96,9 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     Condition,
     Contains,
     Filter,
+    KeysetPosition,
     ListPlan,
+    ListProjection,
     ListRequest,
     Page,
     PlannedWrite,
@@ -257,10 +259,11 @@ class PrefixProblem(Problem):
 class MemberPage(Page):
     "One page of the members of a collection that the caller may read, and the number of members left out because the caller may not read them."
     hidden_count: int = _Field(default=..., title="Hidden count", description="The number of referrers or members the caller may not read, so are not listed.", ge=0)
-    items: list[_Any] = _Field(default=..., title="Items", description="The objects of the page; framed aggregates, or tenant summaries.")
+    items: list[_Any] = _Field(default=..., title="Items", description="The objects of the page; framed aggregates, aggregate summaries, or tenant summaries.")
     total: int = _Field(default=..., title="Total", description="The number of objects in the whole listing.", ge=0)
     limit: int = _Field(default=..., title="Limit", description="The most objects the page can hold.", ge=1, le=200)
     offset: int = _Field(default=..., title="Offset", description="The position of the page\u0027s first object in the whole listing.", ge=0, le=9007199254740991)
+    next_cursor: _Optional[str] = _Field(default=None, title="Next cursor", description="The cursor of the page that follows; absent when no item follows.")
 
 
 class ReferrerPage(ConfiguredBaseModel):
