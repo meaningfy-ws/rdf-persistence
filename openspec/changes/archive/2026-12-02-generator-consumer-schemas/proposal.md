@@ -88,3 +88,13 @@ All decided by the owner on 2026-12-02 (inputs/qa.md).
 `rdf_persistence/schema/services/schema_structure.py`, `rdf_persistence/persistence/services/mapper.py`,
 `rdf_persistence/testkit/model_shape.py`, `docs/…/user-manual/generate.adoc`. Manifest inputs:
 `make generate`.
+
+**As delivered** (PR #714, P-0004): everything above, as planned. The delivery added the following:
+- the test bed: the toy library's `Note` gains `class` as an attribute, not a schema slot (D-8), so
+  the planted-fault tests' text anchors in `books.yaml` stay; its generated files, goldens, lock and
+  the shape snapshot `tests/fixtures/model-shape.yaml` carry only that slot (D-7);
+- `tests/audit/scenario-map.csv` rows for the new tests;
+- `CHANGELOG.md` (0.26.0) carries the BREAKING note of DEC-5.
+
+Nothing the shape promised was left out. Open after the archive: the review findings under the
+floor (tasks.md F-2, design.md) and #713 (RISK-4, the mapper and a slot with another Python alias).
