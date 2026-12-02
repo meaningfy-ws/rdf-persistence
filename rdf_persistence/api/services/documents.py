@@ -219,7 +219,9 @@ class Documents:
 
     def _most_specific(self, found: list[ClassDefinition]) -> ClassDefinition | None:
         """Of ``found``, a class none of the others descends from; the first by name; or None."""
-        chosen = most_specific(self._view, [cls.name for cls in found])
+        chosen = most_specific(
+            self._view, [cls.name for cls in found], family_iris=self._family.__getitem__
+        )
         return None if chosen is None else self._view.get_class(chosen)
 
     def _frame_of(self, class_name: str) -> dict:

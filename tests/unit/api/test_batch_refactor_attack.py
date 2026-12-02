@@ -19,6 +19,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 )
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
+from tests.unit.api.graph_helpers import same
 from tests.unit.api.iri_policy_helpers import (
     ADA,
     BOOK_CLASS,
@@ -31,7 +32,6 @@ from tests.unit.api.iri_policy_helpers import (
     create,
     session_on,
 )
-from tests.unit.api.test_write_all import same
 
 PUT, DELETE = WriteMethod.PUT, WriteMethod.DELETE
 

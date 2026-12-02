@@ -26,6 +26,17 @@ classes:
   B:
     is_a: A
     class_uri: ex:Same
+  AggregateRoot:
+    mixin: true
+  RootB:
+    mixins: [AggregateRoot]
+    annotations: {rp_path: bs}
+  RootA:
+    mixins: [AggregateRoot]
+    annotations: {rp_path: as}
+  Both:
+    is_a: RootB
+    mixins: [RootA]
 """
 
 
@@ -67,15 +78,24 @@ def test_most_specific_inline(inline: SchemaView, names: list[str], expected: st
 
 
 @pytest.mark.parametrize(
-    ("name", "expected"),
+    ("schema", "name", "expected"),
     [
-        ("SpecialShelf", "Shelf"),
-        ("StudyShelf", "StudyShelf"),
-        ("Shelf", "Shelf"),
-        ("Chapter", None),
+        ("toy", "SpecialShelf", "Shelf"),
+        ("toy", "StudyShelf", "StudyShelf"),
+        ("toy", "Shelf", "Shelf"),
+        ("toy", "Chapter", None),
+        ("inline", "Both", "RootA"),
     ],
-    ids=["no-path-takes-ancestor-root", "own-path", "root-itself", "part-class"],
+    ids=[
+        "no-path-takes-ancestor-root",
+        "own-path",
+        "root-itself",
+        "part-class",
+        "unrelated-roots-first-by-name",
+    ],
 )
-def test_served_root_of_the_toy(toy: SchemaView, name: str, expected: str | None) -> None:
-    root = served_root(toy, name)
+def test_served_root_of_the_toy(
+    request: pytest.FixtureRequest, schema: str, name: str, expected: str | None
+) -> None:
+    root = served_root(request.getfixturevalue(schema), name)
     assert (root.name if root else None) == expected, f"served root of {name}"

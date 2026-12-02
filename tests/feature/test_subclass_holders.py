@@ -1,20 +1,20 @@
 """Steps of ``subclass_holders.feature``: a referring shelf says where to read it (T16), and a nesting
 special shelf holds special shelves only (T15a).
 
-The world and the shared steps are those of ``collection_holder_class.feature``.
+The world and the shared steps are those of ``holder_steps``, shared with ``collection_holder_class.feature``.
 """
 
 from pytest_bdd import given, parsers, scenario, then, when
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ReferrerPage
-from tests.feature import test_collection_holder_class as holders
-from tests.feature.test_collection_holder_class import World
+from tests.feature import holder_steps
+from tests.feature.holder_steps import World
 from tests.toy_service import assert_problem, body_of, nesting_shelf
 
 # The world fixture and the steps both outlines share, registered as fixtures of this module too.
 globals().update(
-    {name: fixture for name, fixture in vars(holders).items() if name.startswith("pytestbdd_")}
-    | {"world": holders.world}
+    {name: fixture for name, fixture in vars(holder_steps).items() if name.startswith("pytestbdd_")}
+    | {"world": holder_steps.world}
 )
 
 
@@ -52,7 +52,7 @@ def _member(world: World, kind: str, name: str) -> None:
     if kind == "special shelf":
         world.run(world.make("shelves", name, {**body, "type": "SpecialShelf"}))
     else:
-        world.run(world.make(holders.ROUTE_OF[kind], name, body))
+        world.run(world.make(holder_steps.ROUTE_OF[kind], name, body))
 
 
 @when(parsers.parse('Ada saves a nesting special shelf of books holding "{member}"'))
@@ -62,7 +62,7 @@ def _saves(world: World, member: str) -> None:
         world.http.post(
             f"{world.scene.tenant}/shelves",
             json={**body, "type": "SpecialShelf"},
-            headers=world.scene.headers(holders.ADA),
+            headers=world.scene.headers(holder_steps.ADA),
         )
     )
 
