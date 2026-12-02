@@ -1529,6 +1529,16 @@
     required: true
     multivalued: false
     range: string
+- class_name: PrefixDeclarationBody
+  slots:
+  - name: namespace_iri
+    required: true
+    multivalued: false
+    range: uri
+  - name: prefix_name
+    required: true
+    multivalued: false
+    range: string
 - class_name: PrefixEntry
   slots:
   - name: id
@@ -1557,6 +1567,38 @@
     required: true
     multivalued: true
     range: PrefixEntry
+- class_name: PrefixProblem
+  slots:
+  - name: problem_detail
+    required: false
+    multivalued: false
+    range: string
+    alias: detail
+  - name: problem_field
+    required: true
+    multivalued: false
+    range: string
+    alias: field
+  - name: problem_instance
+    required: false
+    multivalued: false
+    range: uri
+    alias: instance
+  - name: problem_status
+    required: true
+    multivalued: false
+    range: integer
+    alias: status
+  - name: problem_title
+    required: true
+    multivalued: false
+    range: string
+    alias: title
+  - name: problem_type
+    required: true
+    multivalued: false
+    range: uri
+    alias: type
 - class_name: Principal
   slots:
   - name: id

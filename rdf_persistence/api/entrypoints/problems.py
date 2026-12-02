@@ -61,6 +61,11 @@ _ROWS = {
     ProblemSlug.PAYLOAD_TOO_LARGE: ("Payload too large", HTTPStatus.REQUEST_ENTITY_TOO_LARGE),
     ProblemSlug.METHOD_NOT_ALLOWED: ("Method not allowed", HTTPStatus.METHOD_NOT_ALLOWED),
     ProblemSlug.INTERNAL_ERROR: ("Internal error", HTTPStatus.INTERNAL_SERVER_ERROR),
+    ProblemSlug.INVALID_PREFIX_DECLARATION: (
+        "Invalid prefix declaration",
+        HTTPStatus.UNPROCESSABLE_ENTITY,
+    ),
+    ProblemSlug.PREFIX_TAKEN: ("Prefix taken", HTTPStatus.CONFLICT),
 }
 
 
@@ -86,6 +91,8 @@ TENANT_BEHIND = _kind(ProblemSlug.TENANT_BEHIND)
 PAYLOAD_TOO_LARGE = _kind(ProblemSlug.PAYLOAD_TOO_LARGE)
 METHOD_NOT_ALLOWED = _kind(ProblemSlug.METHOD_NOT_ALLOWED)
 INTERNAL_ERROR = _kind(ProblemSlug.INTERNAL_ERROR)
+INVALID_PREFIX_DECLARATION = _kind(ProblemSlug.INVALID_PREFIX_DECLARATION)
+PREFIX_TAKEN = _kind(ProblemSlug.PREFIX_TAKEN)
 
 KINDS = tuple(_kind(slug) for slug in ProblemSlug)
 # The error matrix: each error class of the toolkit and the problem it becomes. The base class has

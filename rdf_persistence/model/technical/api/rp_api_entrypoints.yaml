@@ -20,6 +20,7 @@ imports:
   - rdf_persistence/model/rp_access
   - rdf_persistence/model/rp_tenancy
   - rdf_persistence/model/rp_workflow
+  - rdf_persistence/model/rp_prefixes
   - ../persistence/rp_persistence_services
   - ../access/rp_access_services
   - ../collaboration/rp_collaboration_services
@@ -95,6 +96,33 @@ classes:
     slot_usage:
       referrers:
         inlined_as_list: true
+  PrefixDeclarationBody:
+    title: Prefix declaration body
+    description: >-
+      The body that declares or replaces a prefix of the tenant. It carries no pattern: a prefix or a
+      namespace of the wrong form is the service's refusal, naming the field, not the parser's
+      (tenant-prefix-registry D-2).
+    class_uri: rp:PrefixDeclarationBody
+    slots:
+      - prefix_name
+      - namespace_iri
+    slot_usage:
+      prefix_name:
+        required: true
+      namespace_iri:
+        required: true
+  PrefixProblem:
+    title: Prefix problem
+    description: >-
+      The problem detail of a prefix declaration refused for its form or because the tenant already
+      declares the prefix: it names the field at fault.
+    class_uri: rp:PrefixProblem
+    is_a: Problem
+    slots:
+      - problem_field
+    slot_usage:
+      problem_field:
+        required: true
   MemberPage:
     title: Member page
     description: >-
@@ -345,6 +373,12 @@ slots:
     slot_uri: rp:problemInstance
     alias: instance
     range: uri
+  problem_field:
+    title: Problem field
+    description: The name of the field of the body the problem is about.
+    slot_uri: rp:problemField
+    alias: field
+    range: string
   operation_method:
     title: Operation method
     description: "`POST` creates, `PUT` replaces and `DELETE` deletes the aggregate."
@@ -517,6 +551,14 @@ enums:
         title: Key conflict
         meaning: rp:keyConflict
         description: The write would give an aggregate a key value that another aggregate of its class holds.
+      prefix_taken:
+        title: Prefix taken
+        meaning: rp:prefixTaken
+        description: The tenant already declares the prefix the declaration sends; the answer names the field.
+      invalid_prefix_declaration:
+        title: Invalid prefix declaration
+        meaning: rp:invalidPrefixDeclaration
+        description: The prefix or the namespace of a declaration breaks its rule of form; the answer names the field.
       refused:
         title: Refused
         meaning: rp:refused

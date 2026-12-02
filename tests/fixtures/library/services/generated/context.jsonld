@@ -503,6 +503,9 @@
       "detail": {
          "@id": "rp:problemDetail"
       },
+      "field": {
+         "@id": "rp:problemField"
+      },
       "instance": {
          "@type": "@id",
          "@id": "rp:problemInstance"
@@ -821,11 +824,17 @@
       "PrefixDeclaration": {
          "@id": "rp:PrefixDeclaration"
       },
+      "PrefixDeclarationBody": {
+         "@id": "rp:PrefixDeclarationBody"
+      },
       "PrefixEntry": {
          "@id": "rp:PrefixEntry"
       },
       "PrefixList": {
          "@id": "rp:PrefixList"
+      },
+      "PrefixProblem": {
+         "@id": "rp:PrefixProblem"
       },
       "Principal": {
          "@id": "prov:Agent"

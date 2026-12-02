@@ -89,6 +89,8 @@ TITLES = {
     "payload-too-large": "Payload too large",
     "method-not-allowed": "Method not allowed",
     "internal-error": "Internal error",
+    "invalid-prefix-declaration": "Invalid prefix declaration",
+    "prefix-taken": "Prefix taken",
 }
 SECRET = "http://fuseki.internal:3030/lib-t-0001 refused the connection"
 

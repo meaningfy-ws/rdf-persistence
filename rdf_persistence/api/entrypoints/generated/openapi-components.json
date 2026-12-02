@@ -768,6 +768,71 @@
       "title": "PostReply",
       "type": "object"
     },
+    "PrefixDeclarationBody": {
+      "additionalProperties": false,
+      "description": "The body that declares or replaces a prefix of the tenant. It carries no pattern: a prefix or a namespace of the wrong form is the service's refusal, naming the field, not the parser's (tenant-prefix-registry D-2).",
+      "properties": {
+        "namespace_iri": {
+          "description": "The namespace IRI a prefix stands for.",
+          "format": "uri",
+          "type": "string"
+        },
+        "prefix_name": {
+          "description": "The prefix a tenant declares, as written before the colon of a compact IRI.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "prefix_name",
+        "namespace_iri"
+      ],
+      "title": "PrefixDeclarationBody",
+      "type": "object"
+    },
+    "PrefixProblem": {
+      "additionalProperties": false,
+      "description": "The problem detail of a prefix declaration refused for its form or because the tenant already declares the prefix: it names the field at fault.",
+      "properties": {
+        "detail": {
+          "description": "An explanation of this occurrence of the problem.",
+          "type": "string"
+        },
+        "field": {
+          "description": "The name of the field of the body the problem is about.",
+          "type": "string"
+        },
+        "instance": {
+          "description": "The IRI that identifies this occurrence of the problem.",
+          "format": "uri",
+          "type": "string"
+        },
+        "status": {
+          "description": "The HTTP status code of the answer.",
+          "type": "integer"
+        },
+        "title": {
+          "description": "A short, fixed summary of the kind of problem.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The IRI that identifies the kind of problem.",
+          "format": "uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "type",
+        "title",
+        "status"
+      ],
+      "title": "PrefixProblem",
+      "type": "object"
+    },
     "Problem": {
       "additionalProperties": false,
       "description": "An RFC 9457 problem detail, the body of every error answer of the service.",
@@ -841,6 +906,8 @@
         "not_found",
         "conflict",
         "key_conflict",
+        "prefix_taken",
+        "invalid_prefix_declaration",
         "refused",
         "in_use",
         "precondition_required",
