@@ -123,8 +123,8 @@ Wave B: 2.2 → 2.3 → 2.4 (one builder, own worktree). Wave C: 2.5. Wave D: 2.
 
 - [x] owner answers DEC-1 to DEC-14, RISK-1 to RISK-7, the scenarios · [x] 0.1 · [x] 1.1 · [x] 1.2 ·
   [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] review (L2+L3) · [x] fix (none, D-15) · [x] `make check-all` · [x] PR 1 (#659) ·
-  [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [ ] review ∥ checker ·
-  [ ] fix · [ ] `make check-all` · [ ] PR 2 · [ ] the issue todos below
+  [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] review ∥ checker (D-22, D-23) ·
+  [x] fix · [x] `make check-all` · [ ] PR 2 · [ ] the issue todos below
 
 ## Open issues
 

@@ -189,3 +189,17 @@ OpenAPI and TypeScript goldens, `tests/fixtures/public-surface.json`, `tests/fix
 tests under `tests/unit/{api,persistence}`, `tests/generator/unit`, `tests/feature`;
 `tests/audit/scenario-map.csv`; the docs above; `CHANGELOG.md`. A consumer regenerates on upgrade:
 a components file without the write forms stops its start (RISK-1).
+
+## As delivered
+
+| Shaped | Delivered | PR |
+|---|---|---|
+| Referrers labelled on request (#633): `referrer_label`, `Session.root_texts`, `with=label` | As shaped; the referrers refusal names `with` (D-13) | #659 |
+| `rp_derived` and `derived_slots` (DEC-2) | As shaped, with `write_form` (the suffix's one source), `write_set`, `client_written_roots` and `is_held` in `schema_structure.py` (D-5, D-6, D-23) | stage 2 |
+| The hard check on `rp_derived` | Also allowed on any class of a client-written root's family (D-19); a new rule `write_form` refuses a class or served type named like a write form or write family (D-5, RISK-2) | stage 2 |
+| `<Class>Write` and `<Root>WriteFamily` in the components and TypeScript (DEC-3, DEC-12) | As shaped; every client-written class of the target's folder gets one (RISK-6, D-20) | stage 2 |
+| The bodies name the write forms; the start refusal (DEC-3, DEC-4) | As shaped; BREAKING, no alias (DEC-13) | stage 2 |
+| Docs and CHANGELOG | Also `architecture/index.adoc` (`root_texts`), `architecture/generation.adoc` and `reference/uml-conventions.adoc` (`rp_derived`) | both |
+| Tests | Also `tests/generator/feature/` for the two generation scenarios (D-21); `jsonschema` in the dev group | stage 2 |
+
+Not delivered: nothing the shape promised. Out, as decided: typed members (#497, DEC-9).
