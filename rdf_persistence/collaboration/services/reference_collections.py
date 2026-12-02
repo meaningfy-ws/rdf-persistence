@@ -50,6 +50,7 @@ from rdf_persistence.schema.services.schema_structure import (
     is_service_written,
     stored_file_class,
 )
+from rdf_persistence.schema.services.specificity import most_specific
 
 COLLECTION_MIXIN = "ReferenceCollection"
 
@@ -66,15 +67,20 @@ def collection_classes(view: SchemaView) -> dict[URIRef, str]:
     }
 
 
-def collection_class(classes: dict[URIRef, str], iri: str, graph: Graph) -> str | None:
-    """The schema name of the collection class ``iri`` is typed with in ``graph``, if any."""
-    return next(
-        (
+def collection_class(
+    view: SchemaView, classes: dict[URIRef, str], iri: str, graph: Graph
+) -> str | None:
+    """The schema name of the most specific collection class ``iri`` is typed with in ``graph``, if any.
+
+    A collection stored as a class and its parent is the class (D-16).
+    """
+    return most_specific(
+        view,
+        {
             classes[t]
             for t in graph.objects(URIRef(iri), RDF.type)
             if isinstance(t, URIRef) and t in classes
-        ),
-        None,
+        },
     )
 
 
@@ -517,7 +523,7 @@ class ReferenceCollections:
         return self._decoded(iri, graph)
 
     def _decoded(self, iri: str, graph: Graph) -> ReferenceCollection:
-        name = collection_class(self._collection_classes, iri, graph)
+        name = collection_class(self._view, self._collection_classes, iri, graph)
         if name is None:
             raise BadQuery(f"{iri} is not a reference collection")
         with self._stored_valid(iri, ValueError):  # the generated class refuses the triples
@@ -545,7 +551,7 @@ class ReferenceCollections:
             return set()
         held = set()
         for root, graph in sorted((await self._session.graphs_with(v.MEMBERSHIP_RULE)).items()):
-            if collection_class(self._collection_classes, root, graph) is None:
+            if collection_class(self._view, self._collection_classes, root, graph) is None:
                 continue  # a stray rule triple on another aggregate is no collection
             collection = self._decoded(root, graph)
             self._require_served(root, collection)  # a class the schema no longer has: no IRI

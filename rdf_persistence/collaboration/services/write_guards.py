@@ -132,7 +132,7 @@ class WriteGuards:
             Forbidden: The triples of an aggregate under a workflow change its state.
         """
         graph = self._graph_of(triples)
-        name = collection_class(self._collections, iri, graph)
+        name = collection_class(self._mapper.view, self._collections, iri, graph)
         if name is not None:
             decoded = self._decoded(name, iri, graph)
             await self._check_collection(
@@ -307,7 +307,7 @@ class WriteGuards:
         A graph that does not decode is none: it is another collection's corruption, which neither
         blocks this save nor is named by it.
         """
-        if collection_class(self._collections, iri, graph) != name:
+        if collection_class(self._mapper.view, self._collections, iri, graph) != name:
             return None
         try:
             return decode_collection(self._mapper, self._models, name, iri, graph)

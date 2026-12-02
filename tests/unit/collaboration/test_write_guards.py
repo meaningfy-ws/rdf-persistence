@@ -209,7 +209,7 @@ async def test_a_member_class_change_through_a_context_built_by_hand_is_a_progra
 def test_the_classes_of_a_member_class_are_it_and_its_descendants():  # PD-27: no root subclass in the toy
     view = load_schema(TOY_SCHEMA)
     lib = "https://example.org/ns/library#"
-    assert member_class_iris(view, "Shelf") == {f"{lib}Shelf"}, "a class with no subclass"
+    assert member_class_iris(view, "Author") == {f"{lib}Author"}, "a class with no subclass"
     assert f"{lib}LibraryAccess" in member_class_iris(view, "TenantAccess"), (
         "a subclass is accepted"
     )
