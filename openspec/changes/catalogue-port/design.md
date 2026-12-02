@@ -667,6 +667,12 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
     (follow-up 7.8); stage 4's lookup query carries the `HAVING (BOUND(?root))` guard.
   - S2-6 the summary route assembles its page in the entrypoint (follows S1-4; follow-up 7.7).
   - S2-7 the frame cache: no change needed (reviewer).
+- **D-40 Stage 3 builders and its tester.** 4.1 with 4.2 and 4.3 (the cursor model, the keyset
+  and its walk under writes: one invariant, never repeat or skip an item present throughout), then
+  4.4 with 4.5 and 4.6 (the stream, its access and its contract), one after another in the
+  stage's worktree. The riskiest task is 4.2 (it adds the keyset invariant and walks under
+  concurrent writes, RISK-4): the adversarial tester runs on the diff of 4.1 to 4.3 right after
+  its commit (`develop/agents.adoc#challenge`).
 
 ## Open Questions
 
