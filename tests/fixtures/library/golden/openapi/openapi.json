@@ -2548,19 +2548,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -2640,7 +2631,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/Book"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/Book"
+                          },
+                          {
+                            "$ref": "#/components/schemas/BookSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -4371,19 +4369,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -4451,6 +4440,9 @@
                           },
                           {
                             "$ref": "#/components/schemas/StudyShelf"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ShelfSummary"
                           }
                         ]
                       },
@@ -6066,19 +6058,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -6137,7 +6120,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/StudyShelf"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/StudyShelf"
+                          },
+                          {
+                            "$ref": "#/components/schemas/StudyShelfSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -7702,19 +7692,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -7773,7 +7754,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/BookCollection"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/BookCollection"
+                          },
+                          {
+                            "$ref": "#/components/schemas/BookCollectionSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -9309,19 +9297,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -9374,7 +9353,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/Display"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/Display"
+                          },
+                          {
+                            "$ref": "#/components/schemas/DisplaySummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -10673,19 +10659,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -10735,7 +10712,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/Author"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/Author"
+                          },
+                          {
+                            "$ref": "#/components/schemas/AuthorSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -12053,19 +12037,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -12124,6 +12099,9 @@
                           },
                           {
                             "$ref": "#/components/schemas/SpecialIssue"
+                          },
+                          {
+                            "$ref": "#/components/schemas/MagazineSummary"
                           }
                         ]
                       },
@@ -13459,19 +13437,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -13521,7 +13490,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/Pamphlet"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/Pamphlet"
+                          },
+                          {
+                            "$ref": "#/components/schemas/PamphletSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -14830,19 +14806,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -14895,7 +14862,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/Loan"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/Loan"
+                          },
+                          {
+                            "$ref": "#/components/schemas/LoanSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -16238,19 +16212,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -16306,7 +16271,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/Term"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/Term"
+                          },
+                          {
+                            "$ref": "#/components/schemas/TermSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -17635,19 +17607,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -17706,7 +17669,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/Review"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/Review"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ReviewSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -19102,19 +19072,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -19185,7 +19146,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/Scan"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/Scan"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ScanSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -19901,19 +19869,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -19966,7 +19925,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/Audit"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/Audit"
+                          },
+                          {
+                            "$ref": "#/components/schemas/AuditSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -21285,19 +21251,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -21350,7 +21307,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/AuditResult"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/AuditResult"
+                          },
+                          {
+                            "$ref": "#/components/schemas/AuditResultSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -22669,19 +22633,10 @@
             "in": "query"
           },
           {
-            "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
-            "required": false,
-            "explode": true,
-            "schema": {
-              "items": {
-                "type": "string",
-                "format": "iri"
-              },
-              "type": "array",
-              "maxItems": 50
-            },
-            "name": "id",
-            "in": "query"
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/fields"
           },
           {
             "description": "The key to order by; a - sign before it orders descending. By IRI if absent.",
@@ -22734,7 +22689,14 @@
                   "properties": {
                     "items": {
                       "items": {
-                        "$ref": "#/components/schemas/AuditFinding"
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/AuditFinding"
+                          },
+                          {
+                            "$ref": "#/components/schemas/AuditFindingSummary"
+                          }
+                        ]
                       },
                       "type": "array"
                     }
@@ -24036,6 +23998,40 @@
         "title": "AuditFinding",
         "description": "A finding of an audit result; an aggregate root that depends on its result, and that cannot be deleted while another aggregate still cites it."
       },
+      "AuditFindingSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "of_result": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
       "AuditFindingWrite": {
         "properties": {
           "description": {
@@ -24107,6 +24103,40 @@
         "title": "AuditResult",
         "description": "The result of an audit; an aggregate root stored apart from its audit, which cannot exist without it."
       },
+      "AuditResultSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "of_audit": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
       "AuditResultWrite": {
         "properties": {
           "description": {
@@ -24141,6 +24171,40 @@
         ],
         "title": "AuditResult (write)",
         "description": "The result of an audit; an aggregate root stored apart from its audit, which cannot exist without it."
+      },
+      "AuditSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "cites_finding": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
       },
       "AuditWrite": {
         "properties": {
@@ -24205,6 +24269,36 @@
         ],
         "title": "Author",
         "description": "An author of the library; an aggregate root that books point at, and that cannot be deleted while a book still does."
+      },
+      "AuthorSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
       },
       "AuthorWrite": {
         "properties": {
@@ -24401,6 +24495,50 @@
         "title": "BookCollection",
         "description": "A collection of books, whose member class is fixed to Book by a slot usage."
       },
+      "BookCollectionSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "has_part": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          },
+          "member_class": {
+            "type": "string",
+            "const": "Book"
+          },
+          "nests": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
       "BookCollectionWrite": {
         "properties": {
           "description": {
@@ -24451,6 +24589,94 @@
         ],
         "title": "BookCollection (write)",
         "description": "A collection of books, whose member class is fixed to Book by a slot usage."
+      },
+      "BookSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "assigned_to": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          },
+          "authors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "genre": {
+            "$ref": "#/components/schemas/Genre"
+          },
+          "isbn": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string",
+            "format": "date"
+          },
+          "sequel_of": {
+            "type": "string",
+            "format": "uri"
+          },
+          "shelf": {
+            "type": "string",
+            "format": "uri"
+          },
+          "titles": {
+            "items": {
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "@value",
+                "@language"
+              ]
+            },
+            "type": "array"
+          },
+          "workflow_status": {
+            "type": "string",
+            "format": "uri"
+          },
+          "written_by": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
       },
       "BookWrite": {
         "properties": {
@@ -24787,6 +25013,43 @@
         ],
         "title": "Display",
         "description": "A display of the library, featuring several books through a slot that is single-valued where it is declared."
+      },
+      "DisplaySummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "features": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
       },
       "DisplayWrite": {
         "properties": {
@@ -25234,6 +25497,40 @@
         "title": "Loan",
         "description": "A loan of an item; an aggregate root that points at the item, of whichever kind, by IRI."
       },
+      "LoanSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "lends": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
       "LoanWrite": {
         "properties": {
           "description": {
@@ -25298,6 +25595,39 @@
         ],
         "title": "Magazine",
         "description": "A magazine the library lends; a concrete kind of item."
+      },
+      "MagazineSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
       },
       "MagazineWrite": {
         "properties": {
@@ -25559,6 +25889,36 @@
         ],
         "title": "Pamphlet",
         "description": "A pamphlet the library lends; a concrete kind of item."
+      },
+      "PamphletSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
       },
       "PamphletWrite": {
         "properties": {
@@ -25931,6 +26291,51 @@
         "title": "Review",
         "description": "A review of a book, kept as a root that is also an activity (the guard of DEC-4)."
       },
+      "ReviewSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "ended_at_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_at_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "was_associated_with": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
       "ReviewWrite": {
         "properties": {
           "description": {
@@ -26054,6 +26459,61 @@
         "title": "Scan",
         "description": "A scanned copy of a book; an aggregate root whose current content is a stored file."
       },
+      "ScanSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "byte_size": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "scan_of": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "uploaded": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uploaded_by": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
       "Shelf": {
         "properties": {
           "description": {
@@ -26104,6 +26564,49 @@
         ],
         "title": "Shelf",
         "description": "A shelf of the library; an aggregate root that books are placed on, and a collection of the books it names."
+      },
+      "ShelfSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "has_part": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          },
+          "member_class": {
+            "type": "string"
+          },
+          "nests": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
       },
       "ShelfWrite": {
         "properties": {
@@ -26398,6 +26901,49 @@
         "title": "StudyShelf",
         "description": "A shelf of the study room; a subclass collection served at a path of its own."
       },
+      "StudyShelfSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "has_part": {
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "type": "array"
+          },
+          "member_class": {
+            "type": "string"
+          },
+          "nests": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
+      },
       "StudyShelfWrite": {
         "properties": {
           "description": {
@@ -26586,6 +27132,87 @@
         ],
         "title": "Term",
         "description": "A term of a vocabulary the library keeps; its label and definition are language strings."
+      },
+      "TermSummary": {
+        "properties": {
+          "iri": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": {
+            "type": "string"
+          },
+          "rp_path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "items": {
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "@value",
+                "@language"
+              ]
+            },
+            "type": "array"
+          },
+          "definition": {
+            "properties": {
+              "@language": {
+                "type": "string"
+              },
+              "@value": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "@value",
+              "@language"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "term_labels": {
+            "items": {
+              "properties": {
+                "@language": {
+                  "type": "string"
+                },
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "@value",
+                "@language"
+              ]
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iri",
+          "type",
+          "rp_path",
+          "id"
+        ]
       },
       "TermWrite": {
         "properties": {
@@ -26946,6 +27573,37 @@
         ],
         "title": "WriteResult",
         "description": "What one write of a transaction did: the HTTP status its own route would answer, the IRI and address of the aggregate and its new version, none for a delete."
+      }
+    },
+    "parameters": {
+      "id": {
+        "description": "Only the aggregates at these IRIs, an absolute or a compact IRI. May be repeated.",
+        "required": false,
+        "explode": true,
+        "schema": {
+          "items": {
+            "type": "string",
+            "format": "iri"
+          },
+          "type": "array",
+          "maxItems": 50
+        },
+        "name": "id",
+        "in": "query"
+      },
+      "fields": {
+        "description": "Answer each item as a summary of these slots, comma separated: `fields=a,b`. Empty (`fields=`) is the class's default summary. Plain JSON only.",
+        "required": false,
+        "style": "form",
+        "explode": false,
+        "schema": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": "fields",
+        "in": "query"
       }
     },
     "securitySchemes": {

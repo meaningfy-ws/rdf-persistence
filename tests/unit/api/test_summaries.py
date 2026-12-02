@@ -1,13 +1,17 @@
 """Summary items of a page of aggregates (catalogue-port D-6, D-7, D-18): their keys, and their values equal the full body's."""
 
 import json
+import re
 from typing import Any
 
 import pytest
+from linkml_runtime.linkml_model.meta import SlotDefinition
 from rdflib import RDF, SKOS, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.api.services.documents import Documents
+from rdf_persistence.api.services.summaries import checked_fields
+from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.media import JSON
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services import jsonld
@@ -189,3 +193,42 @@ async def test_the_summary_predicates_are_those_of_the_label_and_the_summary_slo
             "http://purl.org/dc/terms/description",
         ]
     ), "the label, then the marked slots"
+
+
+@pytest.mark.parametrize(
+    ("fields", "readable", "refused"),
+    [
+        (["isbn", "written_by"], None, None),
+        ([], None, None),
+        (["isbn"], frozenset({"isbn"}), None),
+        (["isbn", "colour"], None, "colour"),
+        (["*"], None, "*"),
+        (["chapters"], None, "chapters"),
+        (["creator"], None, "creator"),
+        (["isbn"], frozenset({"genre"}), "isbn"),
+        (["type"], None, "type"),
+    ],
+    ids=[
+        "listable-slots",
+        "the-default",
+        "readable-slot",
+        "unknown",
+        "wildcard",
+        "owned-part",
+        "bookkeeping",
+        "unreadable",
+        "reserved-key",
+    ],
+)
+def test_fields_name_slots_the_listing_takes_and_the_caller_reads(fields, readable, refused):  # D-8
+    view = load_schema(TOY_SCHEMA)
+    view.add_slot(SlotDefinition(name="type", range="string"))
+    view.get_class("Book").slots.append("type")
+    view.set_modified()
+    if refused is None:
+        assert checked_fields(view, view.get_class("Book"), fields, readable) == fields, (
+            "the names asked for, as they are"
+        )
+        return
+    with pytest.raises(BadQuery, match=re.escape(refused)):
+        checked_fields(view, view.get_class("Book"), fields, readable)

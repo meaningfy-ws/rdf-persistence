@@ -12,6 +12,7 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
+from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.listing import family_listable_slots
 from rdf_persistence.schema.services.schema_structure import json_name, label_slots, summary_slots
 
@@ -32,6 +33,28 @@ def summary_frame(frame: dict) -> dict:
 def _readable(slot: SlotDefinition, readable: frozenset[str] | None) -> bool:
     """Whether the caller may read ``slot``: ``readable`` is the seam's answer, ``None`` for every slot (D-18)."""
     return readable is None or json_name(slot) in readable
+
+
+def checked_fields(
+    view: SchemaView,
+    cls: ClassDefinition,
+    fields: list[str],
+    readable: frozenset[str] | None,
+) -> list[str]:
+    """``fields`` when each names a slot a listing of ``cls`` takes, that the caller may read and that no item key is (D-8).
+
+    An unreadable slot is refused as an unknown one is, so the answer does not tell it exists.
+
+    Raises:
+        BadQuery: A name is not in ``family_listable_slots`` (an unknown name, ``*``, a path, an
+            owned part, an internal or bookkeeping slot), is unreadable, or is an item key other than ``label``.
+    """
+    listable = family_listable_slots(view, cls)
+    for name in fields:
+        slot = listable.get(name)
+        if slot is None or not _readable(slot, readable) or (name in IDENTITY and name != LABEL):
+            raise BadQuery(f"fields: {name!r} is not a slot this listing can show")
+    return fields
 
 
 def label_slot(

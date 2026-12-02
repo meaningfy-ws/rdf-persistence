@@ -29,6 +29,10 @@ from rdf_persistence.access.services.generated.rp_access_services import (
     VerifiedCaller,
 )
 from rdf_persistence.api.entrypoints.auth import Gate
+from rdf_persistence.api.entrypoints.catalogue_routes import (
+    accepted_aggregate_listing_type,
+    summary_listing,
+)
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     CollectionPage,
@@ -89,7 +93,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     PlannedWrite,
     WriteMethod,
 )
-from rdf_persistence.persistence.services.list_parameters import http_list_request
+from rdf_persistence.persistence.services.list_parameters import FIELDS, http_list_request
 from rdf_persistence.persistence.services.listing import (
     items_of,
     page_request,
@@ -323,14 +327,18 @@ class DocumentApi:
         self, request: Request, caller: VerifiedCaller, access: CallerAccess
     ) -> Response:
         """One page of the documents of the class, filtered and sorted as the query string says."""
-        media_type = accepted_listing_type(request.headers.get(ACCEPT))
-        hidden = self._kit.rules.hidden_graphs(caller, access)
-        plan = self._kit.listings.plan(
-            self._cls,
-            http_list_request(request.query_params.multi_items(), self._kit.documents.expand_iri),
-            hidden,
-            expand_iri=self._kit.documents.expand_iri,
+        media_type = accepted_aggregate_listing_type(
+            request.headers.get(ACCEPT), summary=FIELDS in request.query_params
         )
+        hidden = self._kit.rules.hidden_graphs(caller, access)
+        asked = http_list_request(
+            request.query_params.multi_items(), self._kit.documents.expand_iri
+        )
+        plan = self._kit.listings.plan(
+            self._cls, asked, hidden, expand_iri=self._kit.documents.expand_iri
+        )
+        if asked.fields is not None:
+            return await summary_listing(self._kit, self._cls, caller, access, asked.fields, plan)
         async with self._kit.session(access.tenant, caller.principal) as session:
             answer = await session.page(plan)
         items = [await self._item(*item, media_type) for item in items_of(answer, plan)]

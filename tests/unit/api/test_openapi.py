@@ -113,6 +113,7 @@ ROUTES = [
     *aggregate_routes("scans", written=False),
     *aggregate_routes("shelves", collects=True),
     *aggregate_routes("study-shelves", collects=True),
+    *aggregate_routes("terms"),
     (f"{TENANT}/book-collections/{{aggregate_id}}/members", "get", LIST),
     (f"{TENANT}/shelves/{{aggregate_id}}/members", "get", LIST),
     (f"{TENANT}/study-shelves/{{aggregate_id}}/members", "get", LIST),
@@ -136,8 +137,18 @@ def document(toy: ToyService) -> dict[str, Any]:
     return toy.app.openapi()
 
 
+def resolved(document: dict, parameter: dict) -> dict:
+    """The parameter a ``$ref`` of ``#/components/parameters/`` names, or ``parameter`` itself."""
+    ref = parameter.get("$ref")
+    return document["components"]["parameters"][ref.rsplit("/", 1)[-1]] if ref else parameter
+
+
 def operation(document: dict, path: str, method: str) -> dict:
-    return document["paths"][path][method]
+    """The operation at ``path``, its parameters resolved: a shared parameter is read as an inline one."""
+    op = document["paths"][path][method]
+    if "parameters" not in op:
+        return op
+    return {**op, "parameters": [resolved(document, p) for p in op["parameters"]]}
 
 
 def statuses(op: dict) -> set[int]:
@@ -280,22 +291,55 @@ def test_a_listing_takes_a_parameter_per_slot_of_the_type_and_the_paging_ones(
     queries = {p["name"] for p in op["parameters"] if p["in"] == "query"}
     slots = listable_slots(toy.kit.view, cls)
     contains = {f"{name}~" for name, slot in slots.items() if holds_text(toy.kit.view, slot)}
-    assert queries == {*slots, *contains, "limit", "offset", "sort", "absent", "id"}, (
-        "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent and id"
+    assert queries == {*slots, *contains, "limit", "offset", "sort", "absent", "id", "fields"}, (
+        "a listing takes a parameter per slot, a contains one per text slot, the paging ones, absent, id and fields"
     )
 
 
 def test_a_listing_takes_a_repeatable_id_parameter_of_iris(document) -> None:  # D-9
-    op = operation(document, f"{TENANT}/books", "get")
-    id_ = next(p for p in op["parameters"] if p["name"] == "id")
+    id_ = document["components"]["parameters"]["id"]
+    assert id_["name"] == "id", "the component is the id parameter"
     assert id_["schema"]["type"] == "array", "id may be repeated"
     assert id_["schema"]["items"] == {"type": "string", "format": "iri"}, "each value is an IRI"
     assert id_["schema"]["maxItems"] == 50, "at most fifty values"
     assert id_["required"] is False, "id is optional"
     assert id_["explode"] is True, "each value is its own id="
-    other = operation(document, f"{TENANT}/shelves", "get")
-    assert next(p for p in other["parameters"] if p["name"] == "id") == id_, (
-        "every aggregate listing shares the one definition"
+
+
+def test_a_listing_takes_a_comma_separated_fields_parameter(document) -> None:  # D-8
+    fields = document["components"]["parameters"]["fields"]
+    assert (fields["name"], fields["in"], fields["required"]) == ("fields", "query", False), (
+        "fields is an optional query parameter"
+    )
+    assert fields["schema"] == {"type": "array", "items": {"type": "string"}}, "a list of names"
+    assert (fields["style"], fields["explode"]) == ("form", False), "sent as fields=a,b"
+
+
+@pytest.mark.parametrize("rp_path", ["books", "shelves", "magazines"])
+def test_every_aggregate_listing_refers_to_the_shared_id_and_fields_parameters(
+    document, rp_path
+) -> None:  # D-30, RISK-6
+    refs = [
+        p["$ref"]
+        for p in document["paths"][f"{TENANT}/{rp_path}"]["get"]["parameters"]
+        if "$ref" in p
+    ]
+    assert sorted(refs) == ["#/components/parameters/fields", "#/components/parameters/id"], (
+        "the listing points at the one definition of id and of fields, and holds no copy"
+    )
+
+
+def test_a_listing_answers_a_summary_page_by_a_schema_of_the_class(document) -> None:  # D-8, RISK-6
+    summary = document["components"]["schemas"]["BookSummary"]
+    assert summary["required"] == ["iri", "type", "rp_path", "id"], "the keys every item holds"
+    names = set(summary["properties"])
+    assert {"iri", "type", "rp_path", "id", "label", "genre", "authors", "isbn"} <= names, (
+        "the identity, the label and each slot the listing can show"
+    )
+    assert not {"chapters", "creator"} & names, "no owned part, no bookkeeping slot"
+    assert "/properties/" not in json.dumps(summary), "no pointer into a property"
+    assert "theme" in document["components"]["schemas"]["MagazineSummary"]["properties"], (
+        "a route's summary schema shows the slots of its family"
     )
 
 
@@ -402,7 +446,7 @@ def test_no_parameter_points_into_a_property(document) -> None:
         (path, p["name"])
         for path, methods in document["paths"].items()
         for op in methods.values()
-        for p in op.get("parameters", [])
+        for p in (resolved(document, p) for p in op.get("parameters", []))
         if "/properties/" in json.dumps(p["schema"])
     ]
     assert pointing == [], "no parameter points into a property"
@@ -412,9 +456,9 @@ def test_a_listing_answers_a_page_of_the_type(document) -> None:
     ok = operation(document, f"{TENANT}/books", "get")["responses"]["200"]["content"]
     page = schema_of(ok[JSON])
     assert page["allOf"] == [{"$ref": f"{COMPONENT}Page"}], "a listing answers a page"
-    assert page["properties"]["items"]["items"] == {"$ref": f"{COMPONENT}Book"}, (
-        "the page's items are of the listed type"
-    )
+    assert page["properties"]["items"]["items"] == {
+        "anyOf": [{"$ref": f"{COMPONENT}Book"}, {"$ref": f"{COMPONENT}BookSummary"}]
+    }, "the page's items are of the listed type, or its summaries when fields is given"
     assert JSON_LD in ok, "and the same page as JSON-LD"
     assert TURTLE not in ok, "never Turtle"
 
@@ -477,7 +521,7 @@ def test_no_other_operation_takes_with(document) -> None:  # T4
         path
         for path, item in document["paths"].items()
         for op in item.values()
-        if any(p["name"] == "with" for p in op.get("parameters", []))
+        if any(resolved(document, p)["name"] == "with" for p in op.get("parameters", []))
     }
     assert {p.rsplit("/", 2)[-1] for p in holders} == {"referrers"}, "only the referrers routes"
 
@@ -650,7 +694,9 @@ def test_the_magazines_bodies_answers_and_items_are_any_of_the_family(document) 
         answer = operation(document, path, method)["responses"][status]["content"]
         assert schema_of(answer[JSON]) == FAMILY, f"the {method} answer is any of the family"
     page = schema_of(operation(document, magazines, "get")["responses"]["200"]["content"][JSON])
-    assert page["properties"]["items"]["items"] == FAMILY, "the listing's items are too"
+    assert page["properties"]["items"]["items"] == {
+        "anyOf": [*FAMILY["anyOf"], {"$ref": f"{COMPONENT}MagazineSummary"}]
+    }, "the listing's items are too, or the route's summaries"
 
 
 def test_the_magazines_listing_filters_and_sorts_on_the_subclass_slot(document) -> None:

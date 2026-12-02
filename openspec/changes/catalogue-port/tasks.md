@@ -33,7 +33,7 @@ one row by the end of its stage (`make check-map`).
 - [x] 0.2 Lead: `make reindex`, then GitNexus impact on `ListPlan`, `Session.page`,
   `Session.find`, `Session.graphs_with`, `items_of`, `DocumentApi.members` and the listing handlers; a HIGH or CRITICAL
   goes to the developer before stage 1.
-- [ ] 0.3 Lead: no release is cut from `develop` while stages 1 to 3 are merged and stage 4 is
+- [x] 0.3 Lead: no release is cut from `develop` while stages 1 to 3 are merged and stage 4 is
   not (DEC-11); tell whoever cuts releases, and note it in the stage PRs.
 
 ## 1. Stage 0: the timing spike (DEC-10, RISK-1)
@@ -123,13 +123,13 @@ one row by the end of its stage (`make check-map`).
   and one framing per page with the body's own context ([D-6](design.md#d-6),
   [D-7](design.md#d-7)); summary equals full body for a language-tagged slot, a compact IRI and a
   multivalued slot. Spec: `rp-catalogue` "A summary carries…", "A summary value equals…".
-- [ ] 3.4 Tiers `tests/unit` (the parser) and `tests/feature` (the route): `fields=`
+- [x] 3.4 Tiers `tests/unit` (the parser) and `tests/feature` (the route): `fields=`
   ([D-8](design.md#d-8)): empty gives the default, unknown or unlistable names are
   `400 bad-query`, JSON-LD is 406. Spec: `rp-service-api` "A listing answers summaries on request".
-- [ ] 3.5 Tier `tests/unit` (the OpenAPI document): `fields`, a per-class summary schema by
+- [x] 3.5 Tier `tests/unit` (the OpenAPI document): `fields`, a per-class summary schema by
   `$ref`; its size before and after recorded in the PR (RISK-6). Spec: `rp-service-api` "The
   contract shows…" (summary part).
-- [ ] 3.6 Tier `tests/feature`: access for summary listings: a hidden aggregate is neither listed
+- [x] 3.6 Tier `tests/feature`: access for summary listings: a hidden aggregate is neither listed
   nor counted (DEC-8, [D-6](design.md#d-6)). Spec: `rp-catalogue` "What the caller may not
   read…" (summary part).
 
@@ -210,9 +210,9 @@ one row by the end of its stage (`make check-map`).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
-  [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [ ] 3.4 ·
-  [ ] 3.5 · [ ] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 ·
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
+  [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 ·
+  [x] 3.5 · [x] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 · [ ] 5.1 ·
   [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
   [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [ ] 7.6
 

@@ -49,6 +49,7 @@ class World:
         self.given: list[str] = []  # the labels the kit's read by slot value gave
         self.refused = False
         self.foreign: dict[str, str] = {}  # label -> IRI of a book of the second library
+        self.problem: dict = {}  # the problem the last request was refused with
 
     def close(self) -> None:
         self.loop.run_until_complete(self.http.aclose())
@@ -117,10 +118,14 @@ def _second_library(world: World, label: str, author: str) -> None:
     world.foreign[label] = world.loop.run_until_complete(make())
 
 
-@when(parsers.parse('Ada lists the books of the first library by the IRI of "{label}"'))
-def _list_foreign(world: World, label: str) -> None:
+@when(
+    parsers.re(
+        r'Ada lists the books of the first library by the IRI of "(?P<label>[^"]+)"(?: with "(?P<query>[^"]*)")?'
+    )
+)
+def _list_foreign(world: World, label: str, query: str | None) -> None:
     answer = world.loop.run_until_complete(
-        world.shelf.page_of(_by_iris([world.foreign[label]]), ADA)
+        world.shelf.page_of(_by_iris([world.foreign[label]], query or ""), ADA)
     )
     assert answer.status_code == 200, answer.text
     world.page = Page.model_validate(answer.json())
@@ -133,7 +138,8 @@ def _outsider_reads(world: World, read: str) -> None:
         world.loop.run_until_complete(_by_slot_value(world, "Omar", author))
         return
     iris = [_iri_of(world, label) for label in re.findall(r'"([^"]+)"', read)]
-    answer = world.loop.run_until_complete(world.shelf.page_of(_by_iris(iris), OMAR))
+    query = _by_iris(iris, "fields=" if read == "lists the book summaries" else "")
+    answer = world.loop.run_until_complete(world.shelf.page_of(query, OMAR))
     world.refused = answer.status_code == 404
     if answer.status_code == 200:
         world.page = Page.model_validate(answer.json())
@@ -246,3 +252,87 @@ def _holds(world: World, labels: str) -> None:
 def _total(world: World, total: int) -> None:
     assert world.page is not None, "a page was read"
     assert world.page.total == total, "the total counts every match, not the page"
+
+
+async def _create(world: World, rp_path: str, body: dict) -> str:
+    """The IRI of the aggregate Ada creates at ``rp_path`` of the first library."""
+    created = await world.http.post(
+        f"{world.shelf.tenant}/{rp_path}", json=body, headers=world.shelf.headers(ADA)
+    )
+    assert created.status_code == 201, created.text
+    return str(created.json()["id"])
+
+
+@given(parsers.parse('Ada has the magazine "{label}" and a loan "L1" of it described "{text}"'))
+def _loan(world: World, label: str, text: str) -> None:
+    async def make() -> None:
+        magazine = await _create(world, "magazines", {"label": label, "description": "d"})
+        body = {"label": "L1", "description": text, "lends": magazine}
+        await _create(world, "loans", body)
+
+    world.loop.run_until_complete(make())
+
+
+@given(
+    parsers.parse(
+        'Ada has the magazine "{plain}" and a special issue "{special}" of the theme "{theme}"'
+    )
+)
+def _special_issue(world: World, plain: str, special: str, theme: str) -> None:
+    async def make() -> None:
+        await _create(world, "magazines", {"label": plain, "description": "d"})
+        issue = {"label": special, "description": "d", "type": "SpecialIssue", "theme": theme}
+        await _create(world, "magazines", issue)
+
+    world.loop.run_until_complete(make())
+
+
+@when(parsers.re(r'Ada lists the (?P<rp_path>loans|magazines) with "(?P<query>[^"]*)"'))
+def _list_of(world: World, rp_path: str, query: str) -> None:
+    path = f"{world.shelf.tenant}/{rp_path}?{query}"
+    answer = world.loop.run_until_complete(world.http.get(path, headers=world.shelf.headers(ADA)))
+    assert answer.status_code == 200, answer.text
+    world.page = Page.model_validate(answer.json())
+
+
+@when(parsers.parse('Ada requests the books with "{query}" accepting "{accept}"'))
+def _request(world: World, query: str, accept: str) -> None:
+    answer = world.loop.run_until_complete(world.shelf.page_of(query, ADA, Accept=accept))
+    world.status = answer.status_code
+    world.problem = answer.json()
+
+
+@then(parsers.parse('the problem names "{named}"'))
+def _problem_names(world: World, named: str) -> None:
+    assert named in world.problem["detail"], f"the problem names {named}: {world.problem}"
+
+
+@then(parsers.parse("the page holds {count:d} items"))
+def _holds_count(world: World, count: int) -> None:
+    assert world.page is not None, "a page was read"
+    assert len(world.page.items) == count, "the page holds as many items as the limit allows"
+
+
+@then(parsers.re(r"each item holds exactly (?P<keys>.+)"))
+def _item_keys(world: World, keys: str) -> None:
+    assert world.page is not None, "a page was read"
+    expected = re.findall(r'"([^"]+)"', keys)
+    assert world.page.items, "the page holds an item"
+    assert [set(item) for item in world.page.items] == [set(expected)] * len(world.page.items), (
+        "each item holds the identity, the label and the slots asked for, and no other key"
+    )
+
+
+def _item(world: World, label: str) -> dict:
+    assert world.page is not None, "a page was read"
+    return next(item for item in world.page.items if item["label"] == label)
+
+
+@then(parsers.parse('the item "{label}" holds the theme "{theme}"'))
+def _has_theme(world: World, label: str, theme: str) -> None:
+    assert _item(world, label)["theme"] == theme, "the subclass's own slot is shown"
+
+
+@then(parsers.parse('the item "{label}" holds no theme'))
+def _has_no_theme(world: World, label: str) -> None:
+    assert "theme" not in _item(world, label), "an item without a value omits the slot"

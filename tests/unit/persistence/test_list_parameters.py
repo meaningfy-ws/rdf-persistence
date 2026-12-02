@@ -1,4 +1,4 @@
-"""The HTTP-only parameters of a listing: ``id`` parsed, ``fields`` and ``cursor`` reserved (D-9, D-19, RISK-7)."""
+"""The HTTP-only parameters of a listing: ``id`` and ``fields`` parsed, ``cursor`` reserved (D-8, D-9, D-19, RISK-7)."""
 
 import pytest
 from linkml_runtime.linkml_model.meta import SlotDefinition
@@ -54,13 +54,31 @@ def test_id_and_the_reserved_names_are_not_filters() -> None:
         pytest.param(ids(*(f"{BASE}{n}" for n in range(MAX_IRIS + 1))), id="fifty-one-distinct"),
         pytest.param([("id~", BASE)], id="contains"),
         pytest.param([("absent", "id")], id="absent"),
-        pytest.param([("fields", "")], id="fields-not-yet"),
+        pytest.param([("fields", "isbn"), ("fields", "genre")], id="fields-twice"),
         pytest.param([("cursor", "x")], id="cursor-not-yet"),
     ],
 )
-def test_what_id_cannot_mean_and_the_names_not_yet_served_are_bad_queries(params) -> None:
+def test_what_id_cannot_mean_fields_twice_and_the_cursor_not_yet_served_are_bad_queries(
+    params,
+) -> None:
     with pytest.raises(BadQuery):
         http_list_request(params, expand)
+
+
+@pytest.mark.parametrize(
+    ("params", "fields"),
+    [
+        pytest.param([], None, id="absent-is-full-bodies"),
+        pytest.param([("fields", "")], [], id="empty-is-the-default-summary"),
+        pytest.param([("fields", "isbn,written_by")], ["isbn", "written_by"], id="names-in-order"),
+        pytest.param([("fields", " isbn , genre ")], ["isbn", "genre"], id="spaces-trimmed"),
+        pytest.param([("fields", "isbn,isbn")], ["isbn"], id="a-name-given-twice-is-one"),
+    ],
+)
+def test_fields_is_read_as_the_slots_asked_for(params, fields) -> None:  # D-8
+    assert http_list_request(params, expand).fields == fields, (
+        "none for full bodies, an empty list for the default summary, else the names"
+    )
 
 
 def test_a_slot_named_cursor_is_still_filtered_by_a_find() -> None:  # RISK-7

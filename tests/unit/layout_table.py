@@ -168,6 +168,8 @@ LAYOUT: tuple[Move, ...] = (
         "api",
         "entrypoints",
         "auth",
+        "catalogue_openapi",
+        "catalogue_routes",
         "environment",
         "kit",
         "negotiation",

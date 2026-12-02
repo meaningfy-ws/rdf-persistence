@@ -2,8 +2,8 @@
 
 They are taken out of the query string before ``list_request`` reads the rest, so ``RESERVED`` in
 ``listing.py`` is unchanged and ``Session.find``, collection rules and validators keep filtering on
-a slot of any of these names (RISK-7). Only ``id`` has a meaning yet: ``fields`` and ``cursor``
-are reserved names that a listing refuses until the summary listing and the cursor exist.
+a slot of any of these names (RISK-7). ``id`` and ``fields`` have a meaning; ``cursor`` is a
+reserved name that a listing refuses until the cursor exists.
 """
 
 from collections.abc import Callable, Iterable
@@ -43,37 +43,60 @@ def _refuse(name: str, value: str) -> None:
     """Refuse a parameter an HTTP listing does not serve yet or ``id`` cannot be filtered by.
 
     Raises:
-        BadQuery: ``fields`` or ``cursor``; ``id~``; or ``absent`` naming ``id``.
+        BadQuery: ``cursor``; ``id~``; or ``absent`` naming ``id``.
     """
-    if name in (FIELDS, CURSOR):
+    if name == CURSOR:
         raise BadQuery(f"{name} is not supported yet")
     if name == f"{ID}{CONTAINS}" or (name == ABSENT and value == ID):
         raise BadQuery("id is the identifier: it takes IRIs, not a contains or absent filter")
 
 
-def _split(params: Iterable[tuple[str, str]]) -> tuple[list[str], list[tuple[str, str]]]:
-    """The ``id`` values and the other parameters, each refused as ``_refuse`` says."""
-    taken: list[str] = []
+def _fields(given: list[str]) -> list[str] | None:
+    """The slot names ``fields`` asks for, distinct and in the order sent; ``None`` when it was not sent.
+
+    ``fields=`` is an empty list: the class's default summary (D-8).
+
+    Raises:
+        BadQuery: ``fields`` is given more than once.
+    """
+    if len(given) > 1:
+        raise BadQuery(f"{FIELDS} is a comma-separated list: give it once")
+    if not given:
+        return None
+    text = given[0].strip()
+    return list(dict.fromkeys(name.strip() for name in text.split(","))) if text else []
+
+
+def _split(
+    params: Iterable[tuple[str, str]],
+) -> tuple[list[str], list[str], list[tuple[str, str]]]:
+    """The ``id`` values, the ``fields`` values and the other parameters, each refused as ``_refuse`` says."""
+    ids: list[str] = []
+    fields: list[str] = []
     rest: list[tuple[str, str]] = []
     for name, value in params:
         _refuse(name, value)
         if name == ID:
-            taken.append(value)
+            ids.append(value)
+        elif name == FIELDS:
+            fields.append(value)
         else:
             rest.append((name, value))
-    return taken, rest
+    return ids, fields, rest
 
 
 def http_list_request(
     params: Iterable[tuple[str, str]], expand_iri: Callable[[str], str]
 ) -> ListRequest:
-    """The listing an HTTP query string asks for: ``list_request`` of the rest, with the ``id`` IRIs.
+    """The listing an HTTP query string asks for: ``list_request`` of the rest, with the ``id`` IRIs and the ``fields``.
 
-    ``expand_iri`` reads a compact IRI as the full one (``Documents.expand_iri``).
+    ``expand_iri`` reads a compact IRI as the full one (``Documents.expand_iri``). The ``fields``
+    names are not checked against a class here (``summaries.checked_fields`` does).
 
     Raises:
         BadQuery: ``id`` is not an IRI, is more than ``MAX_IRIS`` distinct, is named in ``id~`` or
-            ``absent``; ``fields`` or ``cursor`` is given (not supported yet); or as ``list_request``.
+            ``absent``; ``fields`` is given twice; ``cursor`` is given (not supported yet); or as
+            ``list_request``.
     """
-    taken, rest = _split(params)
-    return list_request(rest).replaced(iris=_iris(taken, expand_iri))
+    ids, fields, rest = _split(params)
+    return list_request(rest).replaced(iris=_iris(ids, expand_iri), fields=_fields(fields))
