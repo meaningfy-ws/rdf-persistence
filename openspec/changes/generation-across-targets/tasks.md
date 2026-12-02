@@ -68,7 +68,7 @@ new test ids; the lead adds the rows in each stage's last task.
 
 ## 2. Stage 2: the lock reset (#651)
 
-- [ ] 2.1 The record and the key (model; [D-1](design.md#d-1), DEC-6, DEC-7). Lead, alone. File:
+- [x] 2.1 The record and the key (model; [D-1](design.md#d-1), DEC-6, DEC-7). Lead, alone. File:
   `rp_generation.yaml` (`SchemaLock.reset_changes`; `GenerationTarget.reseeds`, no `cli_flag`
   annotation), then `make generate`. Test first: in `tests/generator/unit/test_lock_step.py`, a
   `SchemaLock` read from a lock text without the field has it `None` (an existing lock still
@@ -82,11 +82,11 @@ new test ids; the lead adds the rows in each stage's last task.
   E-14, E-15, E-19, E-21, the record carried at the same version and dropped at another) and T8's
   E-13 and E-22.
   Accept: they pass; every existing test of both files passes unchanged.
-- [ ] 2.3 The scenarios end to end (feature; T8), after 2.2. Files: the third `Rule` of the
+- [x] 2.3 The scenarios end to end (feature; T8), after 2.2. Files: the third `Rule` of the
   feature file, verbatim, into `tests/generator/feature/generation_across_targets.feature`; its
   steps in `test_generation_across_targets.py` (a project in `tmp_path` with `migrations`).
   Accept: every scenario passes.
-- [ ] 2.4 Docs and map. Files: `docs/modules/ROOT/pages/howto/migrate.adoc` (a section "Accept a
+- [x] 2.4 Docs and map. Files: `docs/modules/ROOT/pages/howto/migrate.adoc` (a section "Accept a
   change at the same version, for a project that re-seeds": the flag, when it is refused, the
   record, the consequence for stored data, RISK-3; the table of §2 gains the row),
   `user-manual/generate.adoc` (*Configure it*: the `reseeds` key; *Command-line options*:
