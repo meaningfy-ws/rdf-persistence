@@ -228,7 +228,9 @@ def _renamed(run: Run, shelf: str) -> None:
 
 @then("the answer is not the library's isbn refusal")
 def _not_isbn_refusal(run: Run) -> None:
-    assert run.answer.json().get("type") != HELD, "the held-isbn rule did not refuse"
+    # the rule saw no holder; the store's isbn key, checked after the rules, answers (a crash cannot pass)
+    assert run.answer.status_code == 409, run.answer.text
+    assert run.answer.json()["type"].endswith("problems/key-conflict"), "the key, not the rule"
 
 
 @then("no book Bob may not read is named")

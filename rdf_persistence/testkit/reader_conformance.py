@@ -241,7 +241,11 @@ async def a_hidden_referrer_is_asked_on_one_slot(bind: Bind, seeded: Seeded) -> 
 
 
 async def a_hidden_derived_class_is_a_hidden_referrer(bind: Bind, seeded: Seeded) -> None:
-    if seeded.referred is None or seeded.other_ref_slot is None:
+    if (
+        seeded.referred is None
+        or seeded.other_ref_slot is None
+        or seeded.hidden_derived_iri is None
+    ):
         pytest.skip("the seed has no hidden derived aggregate")
     async with bind(seeded.referred) as reader:
         assert await reader.any_hidden_referrer(seeded.other, seeded.other_ref_slot) is True

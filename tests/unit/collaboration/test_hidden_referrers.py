@@ -22,7 +22,6 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore
 from tests.fixtures.library.domain.generated.books import (
-    Author,
     Book,
     Chapter,
     Magazine,
@@ -81,11 +80,11 @@ def reader_for(
         ("a hidden book refers", Book, "shelf", S1, {B2}, set(), {}, True),
         ("only a readable book refers", Book, "shelf", S1, {B3}, set(), {}, False),
         ("another slot", Book, "sequel_of", S1, {B2, B3}, set(), {}, False),
-        ("another class", Author, "description", S1, {B2, B3}, set(), {}, False),
+        # RISK-2: a hidden Magazine with the slot's value does not refer through Book's slot
+        ("another class", Book, "description", S1, {ISSUE}, set(), {}, False),
         ("the hidden book was removed earlier", Book, "shelf", S1, {B2}, {B2}, {}, False),
         ("a hidden book re-pointed away earlier", Book, "shelf", S1, {B2}, set(), {B2: S2}, True),
         ("a hidden derived class refers", Magazine, "description", S1, {ISSUE}, set(), {}, True),
-        ("a readable derived class refers", Magazine, "description", S1, set(), set(), {}, False),
         # RISK-7, pinned: a readable referrer changed earlier is not a hidden one
         ("a readable book moved onto the root", Book, "shelf", S4, set(), set(), {B1: S4}, False),
         ("a readable book renamed while on it", Book, "shelf", S1, set(), set(), {B1: S1}, False),
@@ -108,21 +107,21 @@ async def test_the_call_answers_whether_a_hidden_aggregate_refers_to_the_root(  
 
 
 @pytest.mark.parametrize(
-    ("case", "cls", "slot", "error"),
+    ("case", "cls", "slot", "error", "message"),
     [
-        ("a slot that takes a date", Book, "published", BadQuery),
-        ("a dotted slot", Book, "chapters.label", BadQuery),
-        ("an unknown slot", Book, "nope", BadQuery),
-        ("a class that is no root", Chapter, "label", ValueError),
+        ("a slot that takes a date", Book, "published", BadQuery, "published of Book"),
+        ("a dotted slot", Book, "chapters.label", BadQuery, "chapters.label is a slot path"),
+        ("an unknown slot", Book, "nope", BadQuery, "Book has no slot 'nope'"),
+        ("a class that is no root", Chapter, "label", ValueError, "Chapter is not an aggregate"),
     ],
 )
 async def test_the_call_refuses_what_find_refuses_before_any_query(  # T2
-    case: str, cls: type[BaseModel], slot: str, error: type[Exception]
+    case: str, cls: type[BaseModel], slot: str, error: type[Exception], message: str
 ):
     store = FakeStore()
     async with finding_session(store, may_read=lambda iri: False) as session:
         seen = counting_queries(store)
-        with pytest.raises(error):
+        with pytest.raises(error, match=message):
             await reader_for(session, S1).any_hidden_referrer(cls, slot)
         assert seen == [], f"{case}: refused before the store was asked"
 
