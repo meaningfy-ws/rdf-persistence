@@ -580,6 +580,35 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
   `CataloguePage` joins the model guard's allow-list as D-3 decided (it holds rdflib Graphs).
   From stage 2 each brief names these guard tests as narrow checks for a change that adds a
   module, a model, a dataclass or an OpenAPI parameter.
+- **D-32 Review set per stage: one L2+L3 pass.** As rule P-0005 and `develop/agents.adoc#challenge`
+  set for this repository (overriding the LARGE set of `epic-delivery`), each stage gets one pass
+  of L2 and L3 together; the full review (L1, L2 and L3 as separate passes, L4 and L5 as one) runs
+  once, on stage 4, for the whole epic.
+- **D-33 Stage 1 review: accepted findings** (L2+L3 pass, 11 findings).
+  - **S1-1 (Critical)** `kit.aggregates_with` decodes every aggregate as the asked class, so a
+    stored subclass loses its own slots (spec "Aggregates are read by slot value": "its family
+    included … as their generated classes"). Fix: decode each by its most specific stored class,
+    as the router renders it; a test with a family subclass.
+  - **S1-2 (Warning, re-labelled Critical: the access boundary of RISK-11 and Q-25)** the `graph`
+    projection's second read (`_GRAPHS_OF`) joins the registry without the caller's hidden graphs;
+    safe only while a root has one graph. Fix: carry the plan's hidden graphs into that read, with
+    a test.
+- **Under the floor** (stage 1 review; not fixed in this stage, each a follow-up in tasks.md
+  §7 where it needs one):
+  - S1-3 the members page's cost on `howto/reference-collections.adoc` and in D-21 counts queries
+    differently from the old text; verified and corrected in task 5.6 (docs).
+  - S1-4 `Session.catalogue` returns the concrete `SparqlCatalogue` and `Session.page` calls
+    `construct`, not on the port: the port is not yet injectable (follow-up 7.7, before EPIC B).
+  - S1-5 `listing.py` 608 → 638 and `session.py` 2214 → 2235 lines: the ceilings held
+    (`make check-quality`); the PR states the growth (DEC-3).
+  - S1-6 `make test-containers` and `make check-docs` not on the PR's head: both run after the
+    fix pass.
+  - S1-7 `graph` projection tests assert some triples, not isomorphism with `get_graph`.
+  - S1-8 `model_copy(update=)` in six new test sites (testing checklist rule 6).
+  - S1-9 `architecture/data-flows.adoc` still names `list_request` (task 5.6).
+  - S1-10 tasks.md 2.1 does not say `ListCursor` and `LookupPlan` come in stages 3 and 4, nor
+    which task carries D-19's generator warning (noted in tasks.md).
+  - S1-11 `Session.find_graphs` is not marked internal.
 
 ## Open Questions
 

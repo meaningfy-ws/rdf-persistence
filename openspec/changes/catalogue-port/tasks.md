@@ -55,7 +55,9 @@ one row by the end of its stage (`make check-map`).
 ## 2. Stage 1: the port, parity, many by IRI, the public read
 
 - [x] 2.1 **[manifest]** The plan models ([D-4](design.md#d-4)) in `model/technical/persistence/`;
-  `make generate`. No test of its own; 2.2 covers it.
+  `make generate`. No test of its own; 2.2 covers it. (Stage 1 part only: `ListCursor` comes with
+  4.1, `LookupPlan` with 5.1; D-19's generator warning on a listable slot named `fields` or
+  `cursor` comes with 3.1, which touches the generator's checks. D-33 S1-10.)
 - [x] 2.2 Tiers `tests/unit` (on a fake store) and `tests/integration` (the queries on Fuseki):
   the `Catalogue` protocol and `SparqlCatalogue` in services over the `Store` port
   ([D-1](design.md#d-1) to [D-3](design.md#d-3)). Spec: `rp-catalogue` "Reads that find
@@ -201,6 +203,8 @@ one row by the end of its stage (`make check-map`).
 - [ ] 7.4 Ask `graphql-read-api` to resolve its listings through the Catalogue.
 - [ ] 7.5 For EPIC B: an index adapter needs `ListPlan` reachable from `adapters`
   (`module-size-and-layers` DEC-8).
+- [ ] 7.7 Inject the `Catalogue` into `Session` as the port type and put the body read on the
+  port, so EPIC B can swap in an index-backed catalogue (stage 1 review S1-4, D-33; D-1).
 - [ ] 7.6 On delivery of 2.8, close #493 naming this change; the developer posts it. (Q-24 to
   Q-26 decided by the developer on 2026-12-01, as recommended: 2.8 stands as written.)
 
