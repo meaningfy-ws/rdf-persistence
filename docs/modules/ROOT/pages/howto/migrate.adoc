@@ -323,7 +323,7 @@ steps:
 Never edit a migration that has been deployed. A database that is already stamped does not run it
 again. Add a new version and a new migration instead.
 
-== 4. Five recipes
+== 4. Six recipes
 
 Each recipe is a complete step. Put it in the `steps` list of the file. The patterns match every
 triple in a graph, so an owned part (a chapter, a note) is migrated with its book, in the book's
@@ -438,6 +438,28 @@ steps:
     where_pattern: "?s <http://www.w3.org/ns/adms#status> <https://example.org/ns/library/workflows/review/in_review>"
     delete_pattern: "?s <http://www.w3.org/ns/adms#status> <https://example.org/ns/library/workflows/review/in_review>"
     insert_pattern: "?s <http://www.w3.org/ns/adms#status> <https://example.org/ns/library/workflows/review/draft>"
+----
+
+[#abstract-part]
+=== Retype a part stored as an abstract class
+
+The slot `Book.formats` (`lib:format`) holds a `Format`, an abstract class with the members `PrintFormat` and
+`DigitalFormat`. The mapper reads a part as the most specific of its stored types that is a member.
+A format stored only as `lib:Format` has none, so the read is refused with `StoredDataInvalid`:
+
+----
+Book.formats holds <https://example.org/books/1/parts/f1> typed <https://example.org/ns/library#Format>, which is none of PrintFormat, DigitalFormat
+----
+
+The toolkit does not guess a class: you choose it. This update retypes every such part to
+`lib:PrintFormat`. It leaves a part that already has another type alone. Choose the member
+that fits your data, or select the parts with a further pattern when they differ. The three parts
+of the update are a `where_pattern`, a `delete_pattern` and an `insert_pattern` when you put it in
+a migration step.
+
+[source,sparql]
+----
+include::example$retype-abstract-part.rq[]
 ----
 
 [#roles]

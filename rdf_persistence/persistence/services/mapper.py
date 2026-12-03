@@ -19,9 +19,10 @@ slots are written (the toolkit persists them). The tracking slots (``bookkeeping
 written: the session writes them as statements about the graph IRI, and ``from_graph`` reads them
 from there.
 
-Shortcut: an owned part is read as the slot's range class, so a subclass comes back as its parent;
-upgrade when a schema owns a hierarchy. A ``uri`` value is taken as an absolute IRI; CURIEs are not
-expanded.
+An owned part is read as the most specific of its stored types among the members of the slot's
+range (the range, when concrete, and its concrete descendants); any other part is refused with
+``StoredDataInvalid`` (class-hierarchy-parts D-4, DEC-3). A ``uri`` value is taken as an absolute
+IRI; CURIEs are not expanded.
 
 The value path: ``value_to_graph`` and ``value_from_graph`` write and read a value, a class with no
 identifier, at a root IRI the caller names and keeps (never a blank node: nothing would name it).

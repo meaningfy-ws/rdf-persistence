@@ -155,3 +155,20 @@ def test_a_part_with_no_type_over_a_range_with_members_is_refused() -> None:
     retype(graph, format_node(graph, PRINT))
     with pytest.raises(StoredDataInvalid, match=r"Book\.formats"):
         read(graph)
+
+
+RETYPE_UPDATE = (
+    Path(__file__).parents[3] / "docs" / "modules" / "ROOT" / "examples" / "retype-abstract-part.rq"
+)
+
+
+def test_the_documented_update_retypes_an_abstract_part_so_it_reads() -> None:  # DEC-3
+    graph = toy_mapper().to_graph(a_book())
+    node = format_node(graph, PRINT)
+    retype(graph, node, FORMAT)
+    with pytest.raises(StoredDataInvalid, match=r"Book\.formats holds .*Format>, which is none of"):
+        read(graph)
+    graph.update(RETYPE_UPDATE.read_text())
+    assert set(graph.objects(node, RDF.type)) == {PRINT}, "the part is typed PrintFormat only"
+    kinds = sorted(type(f).__name__ for f in read(graph).formats)
+    assert kinds == ["DigitalFormat", "PrintFormat"], "the read now succeeds"

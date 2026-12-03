@@ -1,0 +1,10 @@
+DELETE { ?part a <https://example.org/ns/library#Format> }
+INSERT { ?part a <https://example.org/ns/library#PrintFormat> }
+WHERE {
+  ?book <https://example.org/ns/library#format> ?part .
+  ?part a <https://example.org/ns/library#Format> .
+  FILTER NOT EXISTS {
+    ?part a ?other .
+    FILTER (?other != <https://example.org/ns/library#Format>)
+  }
+}

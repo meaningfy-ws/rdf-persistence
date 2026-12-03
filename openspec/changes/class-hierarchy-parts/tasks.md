@@ -80,7 +80,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
   abstract range) and a new `tests/feature/class_hierarchy_parts.feature`. Write "a read then a
   replace keeps both kinds" first. Accept ([api](specs/rp-service-api/spec.md)): "A plain JSON
   part is typed by the class it names", its five scenarios. After 1.5.
-- [ ] 1.7 Docs: the "known limit" sentences out of `architecture/index.adoc` (§Mapper),
+- [x] 1.7 Docs: the "known limit" sentences out of `architecture/index.adoc` (§Mapper),
   `architecture/generation.adoc` (*Kinds*) and the `mapper.py` module docstring, the rule stated
   ([D-1](design.md#d-1), [D-4](design.md#d-4), [D-13](design.md#d-13)); in the how-to on stored
   data, the SPARQL update that retypes a part stored as an abstract class (DEC-3), with the
@@ -136,7 +136,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 ## Verification
 

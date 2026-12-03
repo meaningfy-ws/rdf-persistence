@@ -178,8 +178,11 @@ xref:architecture/data-flows.adoc[Where data lives and what each operation does]
 under the root's (by default `{root_iri}/parts/{uuid4}`, per the IRI policy) when their class
 includes `Described`, otherwise as blank nodes skolemised on write; references to other aggregates
 are IRIs; multi-valued slots are sets. The mapper reads the class the caller asks for (it does not
-use `designates_type`), and an owned part as its slot's range class, so a subclass in an owned slot
-comes back as its parent: a known limit, lifted when a schema owns a class hierarchy.
+use `designates_type`). A slot that holds a class inline, whose range has concrete descendants, is
+typed as the union of the concrete family. The mapper reads an owned part as the most specific of
+its stored types that is a member of that family, and refuses anything else with
+`StoredDataInvalid`. A union member's dump carries `type`, and a write body's part is typed by the
+class it names; an abstract class is refused.
 |N-1
 
 |Session and unit of work
