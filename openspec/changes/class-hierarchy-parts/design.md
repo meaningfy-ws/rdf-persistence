@@ -292,3 +292,18 @@ refusals have no side effect; nothing is retried.
 ## Open Questions
 
 None open. A-1, A-2 and A-3 (inputs/qa.md) were confirmed by the developer on 2026-12-02.
+
+## Delivery decisions
+
+Taken by the lead on the developer's behalf (R-0007), for validation at the end.
+
+- **DD-1** (stage 1, task 0.2) GitNexus rates `RpModel` CRITICAL (every generated model inherits
+  it) and `Mapper._value`, `Documents._typed_parts` and `_double_value` HIGH or CRITICAL by process
+  count (their shared-axes risk is LOW); the index is stale (evidence/delivery.md). Gone ahead on
+  the PLAN's own mitigation: D-13's serializer touches marked classes only, D-4 and D-5 add a branch
+  for slots whose range has members, and `make check-all` runs every test before the PR.
+- **DD-2** (stage 1, step 1) The `@manual` demo feature lives in
+  `tests/manual/class_hierarchy_parts_demo.feature`, not `tests/feature/` as task 3.1 wrote:
+  `bdd-gherkin` keeps manual features apart from the automated ones. The automated feature
+  `tests/feature/class_hierarchy_parts.feature` carries every HTTP scenario of S1 to S8; S2, S3,
+  S9, S10 and S11 are proven by unit and generator tests, as their tasks say.

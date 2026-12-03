@@ -30,12 +30,12 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## 0. Before the stages
 
-- [ ] 0.1 Wait for `catalogue-port` to merge into `develop` (RISK-2). Then the lead re-reads on
+- [x] 0.1 Wait for `catalogue-port` to merge into `develop` (RISK-2). Then the lead re-reads on
   `develop` every symbol design.md cites (its Context table and D-1 to D-14), notes what
   `_settle`'s replace guard answers for a served subclass through its parent's route
   ([D-7](design.md#d-7)), and amends design.md where a symbol moved. Accept: a line in
   `evidence/delivery.md` "symbols re-read on <sha>", with any amendment named.
-- [ ] 0.2 Lead: `make reindex`, then GitNexus impact on `after_generate_slot`, `render`
+- [x] 0.2 Lead: `make reindex`, then GitNexus impact on `after_generate_slot`, `render`
   (pydantic_split), `build_frame`, `Mapper._value`, `Documents._typed_parts`,
   `Documents._double_value`, `Documents._settle`, `referrer_naming.named`, `most_specific`,
   `aggregate_validators._select`, `shared_slots.share`, `RpModel`; a HIGH or CRITICAL goes to the
@@ -116,7 +116,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 ## 3. Acceptance
 
 - [ ] 3.1 Lead: the acceptance demo (`epic-delivery`), a `@manual` feature
-  (`tests/feature/class_hierarchy_parts_demo.feature`): S1 to S11 against the toy, the converter
+  (`tests/manual/class_hierarchy_parts_demo.feature`, DD-2): S1 to S11 against the toy, the converter
   refusal on its fixture. The developer accepts or lists what is missing.
 - [ ] 3.2 Lead: the stage PRs close #669, #673, #670, #693, #694, #691 (`Closes #n`); row 43 of
   `openspec/changes/README.md` marked delivered.
