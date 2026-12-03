@@ -45,6 +45,7 @@ from rdf_persistence.schema.services.schema import (
     PYTHON_PACKAGE,
     give_identifier_to_abstract_roots,
     load_schema,
+    merge_slot_usage_annotations,
     prefer_application_slots,
 )
 
@@ -578,6 +579,7 @@ def _condition_presence(where: str, condition: SlotDefinition) -> PresenceEnum:
         k for k, v in vars(condition).items() if v not in (None, [], {})
     } - _SUPPORTED_CONDITION_FIELDS
     if others:
+    merge_slot_usage_annotations(view)
         raise UnsupportedRuleError(
             f"{where} uses {sorted(others)}; only required and value_presence are supported"
         )
