@@ -41,6 +41,10 @@ types are allowed only where a field holds a run-time object LinkML cannot expre
 The layers import downward only: `entrypoints | adapters > services > domain`.
 `make check-architecture` enforces this.
 
+A hand-written module holds at most 300 lines; the larger ones are listed, each with its ceiling,
+in `CEILINGS` of `tests/unit/tooling/test_module_size.py`, and a change that grows one past its
+ceiling either splits it or raises that ceiling in the same diff, where review sees it.
+
 == Make targets
 
 _Which tests do I run while developing?_ Three lanes, from the quickest: `make test-changed` while

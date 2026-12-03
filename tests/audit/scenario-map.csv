@@ -4588,7 +4588,7 @@ tests/unit/tooling/test_old_paths_gone.py::test_no_tooling_or_source_file_names_
 tests/unit/tooling/test_old_paths_gone.py::test_the_durations_file_names_only_tests_that_exist,requirement,rp-developer-checks,Check timings come from a repeatable profile,,medium,name; docstring (shard balancer file)
 tests/unit/tooling/test_old_paths_gone.py::test_the_old_folders_are_gone,requirement,rp-generation,The generator is a sibling package installed with the library,,medium,name; docstring TC-14c
 tests/unit/package/test_packaging.py::test_every_tracked_file_of_a_package_is_in_the_wheel,scenario,rp-package-boundaries,The package declares its types,"one wheel, two packages",high,name; docstring (the generator's model and templates)
-tests/unit/package/test_packaging.py::test_the_wheel_points_rp_generate_at_the_generator,requirement,rp-generation,The generator is a sibling package installed with the library,,high,name; docstring TC-08 (the rp-generate command)
+tests/unit/package/test_packaging.py::test_the_wheel_points_each_script_at_the_generator,requirement,rp-generation,The generator is a sibling package installed with the library,,high,name; docstring TC-08 (the rp-generate command); C4 module-size-and-layers D-7 (rp-uml2linkml)
 tests/unit/package/test_packaging.py::test_the_wheel_ships_the_generator_as_a_sibling_package,scenario,rp-package-boundaries,The package declares its types,"one wheel, two packages",high,name; docstring TC-07
 tests/unit/tooling/test_refresh_map.py::test_a_folder_prefix_does_not_match_a_sibling_sharing_the_text,capability,rp-developer-checks,,,medium,name (audit tooling; PD-16 moved)
 tests/unit/tooling/test_refresh_map.py::test_a_folder_prefix_move_re_keys_every_file_under_it,capability,rp-developer-checks,,,medium,name (audit tooling; PD-16 moved)
@@ -5946,9 +5946,6 @@ tests/generator/unit/test_uml_context_writes.py::test_the_collector_sees_a_modul
 tests/generator/unit/test_uml_context_writes.py::test_the_name_check_flags_a_context_parameter_not_named_ctx,none,,,,none,design decision S3; uml-converter-followups
 tests/generator/unit/test_uml_ea_terms.py::test_the_collector_reads_a_tuple_target,none,,,,none,design decision S4; uml-converter-followups
 tests/generator/unit/test_uml_ea_terms.py::test_the_collector_sees_a_module_below_a_sub_package,none,,,,none,design decision S6; uml-converter-followups
-tests/generator/unit/test_uml_module_size.py::test_every_module_is_short_but_the_oversized_ones,none,,,,none,design decision S5; uml-converter-followups
-tests/generator/unit/test_uml_module_size.py::test_every_oversized_module_still_exists_and_is_still_over_the_limit,none,,,,none,design decision S5; uml-converter-followups
-tests/generator/unit/test_uml_module_size.py::test_the_rule_flags_a_module_over_the_limit_and_only_that,none,,,,none,design decision S5; uml-converter-followups
 tests/generator/unit/test_uml_passes_pure.py::test_the_collector_sees_a_module_below_a_sub_package,none,,,,none,design decision S6; uml-converter-followups
 tests/generator/unit/test_uml_pass_signatures.py::test_a_pass_runs_on_empty_hand_built_inputs,none,,,,none,design decision PD-19a
 tests/generator/unit/test_uml_pass_signatures.py::test_no_pass_takes_a_context,none,,,,none,design decision PD-19a
@@ -7052,3 +7049,15 @@ tests/unit/tooling/test_check_docs.py::test_an_include_must_resolve_to_a_file_an
 tests/unit/tooling/test_check_docs.py::test_an_include_must_resolve_to_a_file_and_its_tags,scenario,rp-developer-checks,Every docs include resolves,an include shown as syntax,high,name; toy-library-example T5 D-5 (row: escaped include)
 tests/unit/tooling/test_check_docs.py::test_an_include_through_a_symlinked_folder_passes,scenario,rp-developer-checks,Every docs include resolves,includes in step,high,name; toy-library-example T5 D-5 (symlinked examples folder)
 tests/unit/tooling/test_lanes.py::test_the_docs_build_fails_on_a_warning_and_the_example_runs_the_docs_workflow,scenario,rp-developer-checks,Every docs include resolves,a warning in the docs build,high,name; toy-library-example T7 D-7 DEC-12
+tests/unit/tooling/test_module_size.py::test_g1_a_module_not_listed_is_flagged_over_300_and_not_at_300,scenario,rp-developer-checks,A module holds at most 300 lines,a new module over the limit,high,name; module-size-and-layers G1 D-2
+tests/unit/tooling/test_module_size.py::test_g1_a_module_not_listed_is_flagged_over_300_and_not_at_300,scenario,rp-developer-checks,A module holds at most 300 lines,a module at the limit,high,name; module-size-and-layers G1 D-2
+tests/unit/tooling/test_module_size.py::test_g2_a_listed_module_is_flagged_over_its_ceiling_and_not_at_it,scenario,rp-developer-checks,A module holds at most 300 lines,a listed module grows past its ceiling,high,name; module-size-and-layers G2 D-2
+tests/unit/tooling/test_module_size.py::test_g2_a_listed_module_is_flagged_over_its_ceiling_and_not_at_it,scenario,rp-developer-checks,A module holds at most 300 lines,a listed module that was split,high,name; module-size-and-layers G2 D-2 (shrunk to 300)
+tests/unit/tooling/test_module_size.py::test_g3_a_listed_or_exempt_path_that_is_gone_is_flagged_stale,scenario,rp-developer-checks,A module holds at most 300 lines,a listed module that was split,high,name; module-size-and-layers G3 D-2 (removed)
+tests/unit/tooling/test_module_size.py::test_g4_the_real_tree_has_no_size_problem,requirement,rp-developer-checks,A module holds at most 300 lines,,high,name; module-size-and-layers G4 D-3
+tests/unit/tooling/test_module_size.py::test_g5_a_generated_module_is_not_counted_and_the_exempt_one_is_not_named,scenario,rp-developer-checks,A module holds at most 300 lines,a generated module,high,name; module-size-and-layers G5 D-2
+tests/unit/tooling/test_module_size.py::test_g5_a_generated_module_is_not_counted_and_the_exempt_one_is_not_named,scenario,rp-developer-checks,A module holds at most 300 lines,an exempt module,high,name; module-size-and-layers G5 DEC-4
+tests/generator/unit/test_uml_package_contracts.py::test_every_split_package_of_the_converter_is_the_container_of_a_layers_contract,none,,,,none,design decision D-4; module-size-and-layers DEC-5 C1
+tests/generator/unit/test_uml_package_contracts.py::test_a_package_with_two_modules_and_no_contract_is_named,none,,,,none,design decision D-4; module-size-and-layers DEC-5 C1
+tests/generator/unit/test_uml_package_contracts.py::test_an_import_against_the_sibling_order_breaks_the_contract_of_its_package,none,,,,none,design decision D-4; module-size-and-layers DEC-5 C2
+tests/generator/unit/test_uml_pass_signatures.py::test_a_listed_pass_that_no_module_defines_fails_and_is_named,none,,,,none,design decision D-6; module-size-and-layers C3

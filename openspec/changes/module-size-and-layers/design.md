@@ -175,6 +175,28 @@ test and new or modified scenario.
 
 <a id="follow-ups"></a>F1 to F7 in DEC-7's order: [inputs/follow-ups.md](inputs/follow-ups.md).
 
+## Delivery decisions
+
+Stage 1 (lead, 2026-12-03; R-0007):
+
+- **DD-1** Wave A was briefed while `make reindex` was still running (the owner asked for maximum
+  parallelism); impact ran afterwards. Stage 1 edits only test modules and `.importlinter`, whose
+  importers all sit in `tests/`, inside the owner's pre-approval.
+- **DD-2** The four wave-A builders share one worktree on disjoint files, so each ran its edited
+  test files and `make lint` only (stage-loop step 2); the stage's tests run once in the lead's
+  `make check-all`. Serena was activated on the worktree before the briefs.
+- **DD-3** No adversarial tester: the PLAN has no `## Invariants` row naming one and stage 1 adds
+  guards, not behaviour (`tester: no`).
+- **DD-4** `develop` drifted since the record (RISK-1): G4 measured 19 listed modules larger and
+  two new modules over 300 (`api/entrypoints/service.py` 315, `schema/services/schema.py` 335).
+  Per D-3 and the error matrix, each takes its measured lines as its ceiling: `CEILINGS` holds 38
+  entries, not 37. The full old → new list is in the PR body.
+- **DD-5** Two ceilings of the record sat above their module's measured lines
+  (`aggregate_validators.py` 738 → 694, `pydantic_split.py` 734 → 733); the lead set them to the
+  measured value, so every ceiling is a measurement (D-3). `rdf_persistence/__init__.py` measures
+  527, not the 514 of the scenario text; it is exempt, and the scenario's number is only an
+  example, so the text stays.
+
 ## Open Questions
 
 None. DEC-1 to DEC-15 were decided by the owner on 2026-12-01, as recommended
