@@ -68,7 +68,7 @@ Wave A: 1.1 ∥ 1.2. Wave B: 1.3 (needs both). Wave C: 1.4. Wave D: 1.5, 1.6 (le
   T1 to T4, T8 and the 1.4 tests; the scenarios of *The toy-library example runs as its tutorial
   shows it* named; *a change to the example only* mapped to T8), `CHANGELOG.md` *Unreleased* (the example, `make check-example`, the CI job). Accept:
   `make check-map` green.
-- [ ] 1.6 Gates and the time budget (lead; [D-3](design.md#d-3), RISK-4 in
+- [x] 1.6 Gates and the time budget (lead; [D-3](design.md#d-3), RISK-4 in
   [design.md#risks--trade-offs](design.md#risks--trade-offs)). `make check-all` (it runs `check-example`); PR. The PR's first
   run is cold by construction (no cache yet under `cache-suffix: example`): record its job time,
   and a second, warm run's, in `evidence/ci-time.md`. Then a scratch branch off the PR renames the
@@ -107,8 +107,8 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4 (lead).
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 ∥ [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] review (MEDIUM: two grouped runs)
-  ∥ checker · [ ] fix to the floor · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] review ∥ checker ·
+- [x] 0.1 · [x] 1.1 ∥ [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] review (MEDIUM: two grouped runs)
+  ∥ checker · [x] fix to the floor · [x] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] review ∥ checker ·
   [ ] fix · [ ] 2.4 · [ ] PR · [ ] the issue todos below
 
 ## Open issues
