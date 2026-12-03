@@ -58,7 +58,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
   using `concrete_members` on the views they already build over the whole root. Accept: the
   TypeScript and OpenAPI halves of "the union in Python, TypeScript and OpenAPI" (on the
   fixture). After 1.1.
-- [ ] 1.3 [manifest] The member's dump ([D-13](design.md#d-13)) and the testkit strategies
+- [x] 1.3 [manifest] The member's dump ([D-13](design.md#d-13)) and the testkit strategies
   ([D-14](design.md#d-14)): the generator's `__rp_member__` mark, `RpModel`'s wrap serializer
   (skipping `_keeps_type` classes), `strategies._slot_values` over the members. Tests:
   `tests/unit/core/` (a marked class dumps `type`; an unmarked one and a `_keeps_type` one do not)
@@ -136,7 +136,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 ## Verification
 

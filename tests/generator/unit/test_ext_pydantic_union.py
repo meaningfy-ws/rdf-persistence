@@ -93,3 +93,30 @@ def test_the_generated_package_imports_and_validates_each_member(
     finally:
         for name in [m for m in sys.modules if m.split(".")[0] == PACKAGE]:
             del sys.modules[name]
+
+
+def test_a_dump_validates_back_as_the_same_member(
+    hierarchy_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:  # D-13, "a dump validates back as the same member"
+    package = tmp_path / PACKAGE
+    package.mkdir()
+    for file in render_modules(hierarchy_root):
+        (package / file.name).write_text(file.text, encoding="utf-8")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    try:
+        core = importlib.import_module(f"{PACKAGE}.hier_core")
+        books = importlib.import_module(f"{PACKAGE}.hier_books")
+        marks = {cls.__name__: cls.__rp_member__ for cls in (core.PrintFormat, books.Plaque)}
+        assert marks == {"PrintFormat": True, "Plaque": False}, (
+            "a member is marked, a lone class not"
+        )
+        shelf = core.Shelf(id="s1", formats=[core.PrintFormat(id="f1")])  # its own slot unset
+        dumped = shelf.model_dump(exclude_none=True)
+        assert dumped["formats"] == [{"id": "f1", "type": "PrintFormat"}], (
+            "the member's dump names it"
+        )
+        back = core.Shelf.model_validate(dumped)
+        assert [type(f).__name__ for f in back.formats] == ["PrintFormat"], "the same member"
+    finally:
+        for name in [m for m in sys.modules if m.split(".")[0] == PACKAGE]:
+            del sys.modules[name]

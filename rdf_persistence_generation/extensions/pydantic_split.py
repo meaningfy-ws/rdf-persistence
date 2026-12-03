@@ -92,6 +92,8 @@ from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.extensions.pydantic_members import (
     Members,
     as_union,
+    is_member,
+    marked_member,
     members_of_run,
 )
 from rdf_persistence_generation.extensions.pydantic_validators import with_validators
@@ -505,7 +507,8 @@ class SplitPydanticGenerator(PydanticGenerator):
         cls.cls.description = cls.source.description
         if cls.cls.type_alias_value:  # a union_of class
             cls.cls.type_alias_value = alias_heads(cls.cls.type_alias_value)
-        return with_validators(cls, sv)
+        cls = with_validators(cls, sv)
+        return marked_member(cls) if is_member(self.members, cls.source.name) else cls
 
     def after_generate_slot(self, slot: SlotResult, sv: SchemaView) -> SlotResult:
         fields = {name: getattr(slot.attribute, name) for name in PydanticAttribute.model_fields}

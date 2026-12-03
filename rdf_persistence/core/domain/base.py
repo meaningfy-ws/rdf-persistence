@@ -1,8 +1,14 @@
 """RpModel, the strict base of every metamodel class and of every consumer's generated class."""
 
-from typing import Any, Self
+from typing import Any, ClassVar, Self
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 _TYPE = "type"  # the key a read body names its class under
 _ALLOW = "allow"  # the extra setting of a class that models an outside service's answer
@@ -35,6 +41,23 @@ class RpModel(BaseModel):
         validate_default=True,
         use_enum_values=True,
     )
+
+    __rp_member__: ClassVar[bool] = (
+        False  # the generator sets True on a member of a generated union (D-13)
+    )
+
+    @model_serializer(mode="wrap")
+    def _dump_member_type(self, handler: SerializerFunctionWrapHandler) -> Any:
+        """Name the class under ``type`` in the dump of a union member, so the dump validates back as it.
+
+        Only a marked class gets the key, and never one that holds ``type`` itself; every other model
+        dumps as the handler does. A subclass held in a union field reaches here as itself.
+        """
+        data = handler(self)
+        cls = type(self)
+        if cls.__rp_member__ and not _keeps_type(cls) and isinstance(data, dict):
+            data[_TYPE] = cls.__name__
+        return data
 
     @model_validator(mode="before")
     @classmethod
