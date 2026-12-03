@@ -220,3 +220,42 @@ Stage 1, taken by the lead (R-0007), for the owner's validation at the end.
   - S1 (L2) the `examples/` scan row maps to *The toolkit depends on no consumer*, whose text names
     the package and tests only: under the floor.
   - S2 (L2) the green-run row's confidence `high` overstates a faked run: under the floor.
+
+Stage 2, taken by the lead (R-0007), for the owner's validation at the end.
+
+- **Review set of stage 2.** The run's lead asked for one pass; a single L1–L5 run was refused by
+  the reviewer (`meaningfy-code-review` allows at most one lens group per run), so stage 2 took the
+  MEDIUM default: two grouped runs, L1+L2 and L3+L4+L5, which also serve as the epic's full review
+  (P-0005). A cold reader read the rewritten tutorial (a tutorial changed).
+- **Relabelled Critical, fixed by the lead** (`lead-fixed`, one commit): the tutorial said the key
+  file is made in step 7 by `app.py`'s first start (it is made in step 6, when `try_it.py` imports
+  `app`); it explained the import order by a ruff setting the example does not have; it never told
+  the reader to create `sign_token.py`; the CHANGELOG said every block is included. Reason: the
+  EPIC's success measure is a page that states what the code does (proposal, *How it succeeds*
+  row 2); a false or missing instruction on it defeats the EPIC. Raised by L1+L2 W1, W2, S7 and the
+  cold reader.
+- **Under the floor** (L1+L2, L3+L4+L5, cold reader):
+  - L2 W3: the `:` skip of `check_includes` is unreachable (the regex rejects such targets) and
+    the `{` skip has no test.
+  - L2 W4: no test of a `partial$` target, an include inside a partial, or a missing second tag of
+    a `tags=` list.
+  - L2 S5: the T7 row's confidence `high` (it proves the flag; the behaviour is shown by the
+    clone build and the scratch run, `evidence/acceptance.md`, PR body).
+  - L2 S6: the tag check matches `tag::x[]` as a substring, not per line.
+  - L4 W: a `../` target that leaves the module passes `check_includes` (`is_file`, not the
+    existing `is_present`); `make build-docs` now fails on Antora's warning for it.
+  - L3 W: `app.py`'s `ISSUER = "https://idp.test"` copies the testkit's private constant; the
+    testkit exports no issuer (as the getting-started example and `user-manual/test.adoc` already
+    do). No toolkit change in this EPIC (No-gos): an upstream issue is drafted in the lead's report.
+  - L4 S: `kit = install_service(...)` is unused in the example; L4 S: `execute`/`require` in
+    `check_example.py` lack type annotations.
+  - Cold reader: 17 further Confusing or Minor items, most about prose that predates this EPIC
+    (the `level` column, the mixins, `signer.audience`, the curl round-trips): none blocks a reader.
+- **GitNexus `detect_changes` rated stage 2 "high"** against `develop`: the eight flows it names
+  all start at `docs/tools/check_docs.py` `main`, which now also runs `check_includes`; no library or
+  generator symbol is touched. Taken as safe: `make check-docs` and its unit tests are green on the
+  tree, and the docs workflow ran it (scratch PR #746 red as designed). Shown to the owner in the
+  report rather than held.
+- **Gates after the fix.** The fix changes only prose in `toy-service.adoc` and `CHANGELOG.md`;
+  per P-0049 the lead re-ran `make check-docs` (the only check those files feed), not a second
+  `make check-all`.

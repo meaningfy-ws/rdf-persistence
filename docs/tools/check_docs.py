@@ -7,6 +7,7 @@
 4. Every playbook serves the pinned mermaid.
 5. Every xref and cross reference resolves to a page and an anchor (documentation-improvements
    DEC-7).
+6. Every `include::example$` and `include::partial$` names a file and tagged regions that exist.
 """
 
 import ast
@@ -439,6 +440,49 @@ def check_changelog() -> list[str]:
     return errors
 
 
+INCLUDE = re.compile(r"^include::(example|partial)\$([^\[]+)\[([^\]]*)\]")
+TAG_WILDCARDS = {"*", "**"}
+TAG_EXCLUDE = "!"
+
+
+def include_tags(attributes: str) -> list[str]:
+    """The region names an include asks for: `tag=` and `tags=` values, without wildcards and exclusions."""
+    names = []
+    for attribute in attributes.split(","):
+        key, _, value = attribute.strip().partition("=")
+        if key in ("tag", "tags"):
+            names += value.strip("\"'").split(";")
+    return [n for n in names if n and n not in TAG_WILDCARDS and not n.startswith(TAG_EXCLUDE)]
+
+
+def check_includes() -> list[str]:
+    """Every `include::example$` and `include::partial$` names a file that exists and the tagged regions it asks for (D-5)."""
+    errors = []
+    sources = {rel(p): p for p in pages()} | {
+        p.relative_to(MODULE).as_posix(): p for p in sorted((MODULE / "partials").rglob("*.adoc"))
+    }
+    for name, page in sources.items():
+        for line in page.read_text().splitlines():
+            found = INCLUDE.match(line)
+            if not found:
+                continue
+            family, target, attributes = found.groups()
+            if MODULE_MARK in target or ATTRIBUTE_MARK in target:
+                continue  # another module, or an attribute: not ours to resolve
+            file = MODULE / f"{family}s" / target
+            shown = f"{family}${target}"
+            if not file.is_file():
+                errors.append(f"{name}: includes a file that does not exist: {shown}")
+                continue
+            text = file.read_text(errors="replace")
+            errors += [
+                f"{name}: includes tag {tag} that {shown} does not open and close"
+                for tag in include_tags(attributes)
+                if f"tag::{tag}[]" not in text or f"end::{tag}[]" not in text
+            ]
+    return errors
+
+
 def main() -> int:
     if sys.argv[1:2] == [MERMAID_FLAG]:
         Path(sys.argv[2]).write_text(mermaid_markdown())
@@ -453,6 +497,7 @@ def main() -> int:
         + check_testkit_names()
         + check_mermaid_pin()
         + check_links()
+        + check_includes()
         + check_spec_links()
         + check_changelog()
     )

@@ -563,6 +563,76 @@ def test_check_changelog_judges_the_changelog_against_the_version(
         assert fragment in errors[0], "the error names what to write"
 
 
+_APP = "# tag::service[]\nx = 1\n# end::service[]\n# tag::setup[]\n# end::setup[]\n"
+
+
+def _include_errors(tmp_path, monkeypatch, line: str, app: str | None = _APP, linked=False):
+    """The `check_includes` errors for a page holding `line`, beside the example's app file."""
+    monkeypatch.setattr(check_docs, "MODULE", tmp_path / "module")
+    folder = tmp_path / ("outside" if linked else "module/examples/toy-library")
+    folder.mkdir(parents=True)
+    if linked:
+        (tmp_path / "module/examples").mkdir(parents=True)
+        (tmp_path / "module/examples/toy-library").symlink_to(folder, target_is_directory=True)
+    if app is not None:
+        (folder / "app.py").write_text(app)
+    page = tmp_path / "module/pages/tutorials/t.adoc"
+    page.parent.mkdir(parents=True)
+    page.write_text(f"= T\n\n----\n{line}\n----\n")
+    return check_docs.check_includes()
+
+
+@pytest.mark.parametrize(
+    ("line", "app", "fragment"),
+    [
+        ("include::example$toy-library/app.py[tag=service]", _APP, None),
+        ("include::example$toy-library/app.py[tag=gone]", _APP, "includes tag gone that"),
+        (
+            "include::example$toy-library/app.py[tag=service]",
+            "# tag::service[]\n",
+            "includes tag service that",
+        ),
+        ("include::example$toy-library/gone.py[]", _APP, "includes a file that does not exist"),
+        ("include::example$toy-library/app.py[tags=**]", "x = 1\n", None),
+        (
+            "include::example$toy-library/app.py[tags=setup;!service]",
+            "# tag::setup[]\n# end::setup[]\n",
+            None,
+        ),
+        ("\\include::partial$model/books.adoc[]", None, None),
+        ("include::other:ROOT:example$x.py[tag=a]", None, None),
+    ],
+    ids=[
+        "tag present",
+        "tag missing",
+        "tag never closed",
+        "file missing",
+        "all tags, none present",
+        "excluded tag skipped",
+        "escaped include",
+        "another module",
+    ],
+)
+def test_an_include_must_resolve_to_a_file_and_its_tags(tmp_path, monkeypatch, line, app, fragment):
+    errors = _include_errors(tmp_path, monkeypatch, line, app)
+
+    if fragment is None:
+        assert errors == [], "the include passes or is not checked"
+    else:
+        assert len(errors) == 1, errors
+        assert errors[0].startswith("tutorials/t.adoc: "), "the page is named"
+        assert fragment in errors[0], "the file or the tag is named"
+        assert "example$toy-library/" in errors[0], "the target is named"
+
+
+def test_an_include_through_a_symlinked_folder_passes(tmp_path, monkeypatch):
+    errors = _include_errors(
+        tmp_path, monkeypatch, "include::example$toy-library/app.py[tag=service]", linked=True
+    )
+
+    assert errors == [], "a symlink is followed"
+
+
 def test_links_in_listings_and_comments_are_ignored(tmp_path, monkeypatch):
     page = "= A\n\n----\nxref:x.adoc[] <<y>>\n----\n\n// xref:z.adoc[]\n\n....\n<<w>>\n....\n"
     _site(tmp_path, monkeypatch, {"a.adoc": page})

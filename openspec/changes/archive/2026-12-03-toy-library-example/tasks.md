@@ -80,11 +80,11 @@ Wave A: 1.1 ∥ 1.2. Wave B: 1.3 (needs both). Wave C: 1.4. Wave D: 1.5, 1.6 (le
 
 Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4 (lead).
 
-- [ ] 2.1 The include check (tooling; [D-5](design.md#d-5), [D-7](design.md#d-7), DEC-5, DEC-12).
+- [x] 2.1 The include check (tooling; [D-5](design.md#d-5), [D-7](design.md#d-7), DEC-5, DEC-12).
   Files: `docs/tools/check_docs.py` (`check_includes`, in `main`), `tests/unit/tooling/test_check_docs.py`
   (T5), `docs/modules/ROOT/pages/user-manual/generate.adoc` l.260 escaped. Test first: T5 red.
   Accept: T5 green; `make check-docs` green on the tree (it failed on l.260 before the escape).
-- [ ] 2.2 The page (docs; [D-6](design.md#d-6), DEC-5, DEC-6, DEC-13), after stage 1 merged. Files:
+- [x] 2.2 The page (docs; [D-6](design.md#d-6), DEC-5, DEC-6, DEC-13), after stage 1 merged. Files:
   the symlink `docs/modules/ROOT/examples/toy-library`, `docs/modules/ROOT/pages/tutorials/toy-service.adoc`,
   `docs/modules/ROOT/pages/develop/testing.adoc`; also (stage-1 review W1) `develop/index.adoc`
   l.77–80 (a `check-example` row, `check-all` runs it, the `example` job) and `testing.adoc`
@@ -95,12 +95,12 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4 (lead).
   shared main checkout alone) and sees the includes
   rendered; the drawing
   prose of step 2 unchanged; no consumer term.
-- [ ] 2.3 The docs workflow (CI; [D-3](design.md#d-3), [D-7](design.md#d-7)), after 2.1. Files:
+- [x] 2.3 The docs workflow (CI; [D-3](design.md#d-3), [D-7](design.md#d-7)), after 2.1. Files:
   `.github/workflows/docs.yaml` (`examples/**` in both `paths`), `Makefile` (`build-docs`
   `--log-failure-level=warn`), `tests/unit/tooling/test_lanes.py` (T7). Test first: T7 red.
   Accept: T7 green; the PR's docs run is green; a scratch branch with a missing
   tag turns `check-docs` red (recorded in the PR).
-- [ ] 2.4 Map, CHANGELOG, acceptance (lead; [design.md#tests](design.md#tests) M1, DEC-8). Files: `tests/audit/scenario-map.csv` (T5 and T7
+- [x] 2.4 Map, CHANGELOG, acceptance (lead; [design.md#tests](design.md#tests) M1, DEC-8). Files: `tests/audit/scenario-map.csv` (T5 and T7
   rows; the scenarios of *Every docs include resolves* named, *a warning in the docs build* by T7), `CHANGELOG.md`, `evidence/acceptance.md` (M1
   run once: scenario, pass or fail, date, machine). Accept: `make check-all` green; `git diff --stat
   develop -- tests/fixtures tests/toy_service.py` empty over both stages.
@@ -108,8 +108,8 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4 (lead).
 ## Roadmap
 
 - [x] 0.1 · [x] 1.1 ∥ [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] review (MEDIUM: two grouped runs)
-  ∥ checker · [x] fix to the floor · [x] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] review ∥ checker ·
-  [ ] fix · [ ] 2.4 · [ ] PR · [ ] the issue todos below
+  ∥ checker · [x] fix to the floor · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] review ∥ checker ·
+  [x] fix · [x] 2.4 · [x] PR · [ ] the issue todos below
 
 ## Open issues
 
