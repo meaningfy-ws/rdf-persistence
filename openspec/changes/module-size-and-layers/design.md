@@ -222,6 +222,12 @@ Stage 1 findings (review L2+L3: 4; checker: 2; none Critical, so none is fixed i
 - Under the floor, R-4 (L2 Suggestion): C2's scratch tree writes no root `__init__.py`; the
   broken cases still prove the scratch tree was linted.
 - Noted: `.test_durations` keeps the old packaging test id until its next refresh.
+- **DD-8** `make check-all` on `6f9ec92d8`: every check green but one generated case,
+  `test_contract.py::test_every_json_body_is_valid_against_its_schema[POST /libraries/{t}/reviews]`
+  (schemathesis found two invalidations of one entity answered with a skolem `id`). It is the
+  open defect #729 / #736, in code this stage does not touch; it passed alone on one re-run.
+  No second `check-all`: the rebase onto `a35f82a45` brought only another change's spine files
+  (P-0049).
 
 ## Open Questions
 
