@@ -1,0 +1,6 @@
+schema_base: https://example.org/ns/library/
+default_prefix: lib
+version: "1"
+prefixes:
+  lib: https://example.org/ns/library#
+  rp: https://meaningfy.ws/ns/rdf-persistence#

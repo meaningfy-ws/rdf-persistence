@@ -1,0 +1,5 @@
+not-generated	RoleDefinition	drawn as the toolkit's RoleDefinition, not generated
+role	librarian	librarian at tenant: read, modify, delete, administer
+role	reviewer	reviewer at tenant: read
+root	Book	no parts
+workflow	lib:review	3 states, 3 transitions
