@@ -120,7 +120,90 @@ anchor `#how-long-the-checks-take` that the session brief called undefined resol
 refuted). The nightly failures are one slow test past its 120 s timeout in a lane that should skip
 slow tests (F-P2-001/002). The session's own pin check could not work (S-5).
 
+PR 2: #754, merged 2026-12-03 (owner's yes; F-P1B-005 kept `high` by the owner).
+
+## Stage B and C (running together, S-8)
+
+- M3 P2 done (19 findings, 27 historical rows, 21 drift rows), accepted by the owner with S-9.
+  Nightly failures explained: F-P2-001/002. Open for the owner (P8): 422 vs 400 on a bad prefix
+  body and exact vs contains catalogue lookup (F-P2-018); DEC-37's typed query fields, drop or
+  keep (M3 recommends recording the drop unless P5 needs typed queries).
+- M4 docs inventory done (above). M5 on P3 (has P2's rows). V2 verifying docs inventory, then P2.
+- M6 P7 done (21 findings): little real redundancy (614 of 1,060 scenarios have one test); the
+  cost is set-up, 66 unit files building a fresh `ToyService` per test hold 68 % of unit time
+  (F-P7-001); recommended S1 shared service fixture, est. 30 to 53 % off unit serial time; then
+  S2 sharding; `.test_durations` stale (1,438 of 5,180 unit functions missing, F-P7-008); CI time
+  is worker-bound (generator lane 1:46 locally on 17 workers vs 27 min on CI, F-P7-011). Seven
+  open questions in the file, to P8. V3 spawned (9 of 9) and verifying P7.
+- Lead: user stories drafted in `p5-target.md` (await the owner); MWBv2 notes in
+  `temp/lead-p6-notes.md` (front end ~47k hand-written lines vs ~9k backend).
+
+- V2: docs inventory accepted (1 wrong: F-DOC-006 count, fixed by M4 with the audience counts and
+  a new F-DOC-016); P2 accepted (1 wrong: F-P2-018/D20, fixed by M3 with F-P2-004/005/012).
+- V3: P7 NOT accepted (3 wrong: F-P7-001 68 % is all test time in those files, not build cost,
+  builds ≤ 40 %; F-P7-008 211 files not 126; F-P7-011 test counts changed too; S1 "30 to 53 %"
+  unsupported, about 20 to 40 %). Fix pass sent to M6; the lead re-checks the four items after.
+- M5 P3 done: 341/341 requirements in the catalogue (25 `rp-*` specs + `soa-review`; "27 specs"
+  counted README); 277 rows: 222 built-declared-documented, 12 built-declared-undocumented, 3
+  built-documented-unspecified, 8 built only, 3 declared-unbuilt, 26 historical only, 3
+  contradicts (all tooling or docs: the `rp-developer-checks` hook not shipped; `AGENTS.md` layer
+  direction vs spec and import contract, #630; nightly runs slow tests though `testing.adoc` says
+  not). 179/187 P1 rows confirmed as declared; NFR-flexibility-02 and FR-listing-05 refuted in
+  part. No requirement says who may create a tenant (F-P3-005). Open, to P8: tenant-creation
+  policy in `rp-access`, closed by default (M5 recommends); a status for requirements met by a
+  document or manual step (M5: keep `declared, unbuilt` with a note); keep `soa-review` in the
+  living specs or not.
+- S-10: no GitNexus index for this EPIC; S-11: stories confirmed.
+
+- V2: P3 NOT accepted (F-P3-011 docs judged from headings; F-P3-015 "nothing proves" vs a map
+  gap); catalogue rows accepted (FR-tenancy-92 a no-go read as intent). Fix pass sent to M5,
+  including the no-go pattern over all P2-origin rows, NFR-flexibility-02, FR-persistence-91.
+- P7 accepted after M6's fix pass; the lead re-checked F-P7-001/008/011, S1, OQ 7.
+- Lead stage C: 4.1, 4.3, 4.5, 4.6 done. Model: `model/target_concepts.yaml` (52 concepts, 6
+  packages) → `temp/qea/write_target.py` (rows copied from EA-written MWBv2 rows) →
+  `model/target.qea` → `rp-uml2linkml --check` (3 accepted lines) → `model/target*.yaml` (42
+  classes + 10 reused toolkit classes; 36 slots = 51 associations − 15 from toolkit classes) →
+  `model/target.md` (6 Mermaid diagrams, `temp/qea/draw_mermaid.py`, run with
+  `uv run --no-sync --with linkml==1.12.1`, since the worktree has no `generate` extra and no
+  `uv sync` was run). P5: 12 findings (3 critical: F-P5-001 no routes for half the
+  collaboration, F-P5-002 only REST, F-P5-005 enforcement at the REST gate). P6: options A, B
+  (recommended: generate contracts, configure behaviour in W3C forms), C; 4 findings.
+  V3 verifying P5, then P6.
+
+## Stage B summary (for the owner, task 3.6)
+
+Verification (`verification/stage-B.md`, V2): docs inventory accepted (9/10, the wrong count fixed);
+P2 accepted (9/10, F-P2-018 fixed); P3 not accepted at first (8/10), accepted after M5's fix pass
+and the lead's re-check (six rows moved to documented by page-body Grep; F-P3-015 restated as a
+map gap; 12 P2 rows marked "(no-go)"); ten catalogue rows accepted (9/10, FR-tenancy-92 fixed).
+
+**Catalogue (277 rows, 341/341 spec requirements).** 228 built, declared, documented; 6 built,
+declared, undocumented; 3 built, documented, unspecified; 8 built only; 2 declared, unbuilt; 27
+historical only (12 of them no-gos, never intended); 3 contradicts, all tooling or docs (the
+`rp-developer-checks` hook not shipped; `AGENTS.md` layer direction against the spec, the import
+contract and the architecture pages, #630; the nightly runs slow tests though `testing.adoc` says
+not). Per-capability counts: `p3-declared.md` § Status counts per capability. Reading: what is
+built is declared and documented to an unusual degree; the gaps are not between code and spec but
+between the toolkit and the target (P5).
+
+**P2 history (M3, 19 findings, 123 changes).** The nightly fails on one slow test past 120 s in a
+lane that should skip slow tests (F-P2-001/002); the PR gate grew from ~3 to 16.8 min in a week
+(F-P2-003); DEC-21 reversed without a record, docs still state it (F-P2-004); decision ids reused
+across changes, the code cites bare ids (F-P2-006); at least eleven reversals unnamed (F-P2-007);
+admin merges and skipped generator lanes routine (F-P2-008); archived changes carry unticked or
+wrongly ticked tasks (F-P2-009).
+
+**P3 declared (M5, 15 findings).** 179 of 187 code rows confirmed as declared; the catalogue is
+not injectable though a requirement implied it could be replaced (F-P3-003); no requirement says
+who may create a tenant (F-P3-005); 16 requirements have no scenario-map row (F-P3-015).
+
+**Docs inventory (M4, 16 findings, 89 pages).** 42 explanation (32 background study), 17 mixed,
+16 how-to, 8 reference, 2 tutorial; the first page an adopter reads installs `v0.7.0` against
+`0.27.0` (F-DOC-003); the first hour ends with no API, client or React (F-DOC-004/005);
+`:page-revised:` no longer means reviewed (F-DOC-008); the anchor the session brief called broken
+resolves (F-DOC-001 refuted).
+
 ## Next
 
-Owner's yes on the stage A summary (S-4), then PR 2 (S-2) with the stage A files only. Stage B is
-already running (S-8): P2 done, docs inventory done, M5 on P3, V2 verifying.
+User stories confirmed (S-11). Lead: concept list, `.qea` write (4.3), walk-throughs
+(4.5), P6 (4.6); M5 finishes P3; V2 over P2, P3, ten catalogue rows; V3 over P5, P6.
