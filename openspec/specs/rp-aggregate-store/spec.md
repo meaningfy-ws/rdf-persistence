@@ -645,7 +645,10 @@ another aggregate SHALL be read back as the IRI it holds, unchanged. A multivalu
 or IRI values SHALL NOT keep the order its values were written or added in: the reader SHALL
 return them in the code-point order of their text, then of their language tag, so the same triples
 read in the same order on every read. This requirement does not state the order of nested values. A graph holds a statement once, so equal values of a multivalued slot SHALL come back
-as one value.
+as one value. An IRI read from a slot whose range is neither an IRI type nor a class SHALL be
+refused as stored data that cannot be decoded (`StoredDataInvalid`), with a message that names the
+class and the slot, as a language-tagged literal in such a slot is; it SHALL NOT be read as its
+text (#656).
 
 #### Scenario: each slot kind round-trips
 - **GIVEN** a book with the ISBN `978-0`, published on 1965-08-01, of the genre fiction, with
@@ -670,3 +673,9 @@ as one value.
 - **GIVEN** a book whose authors are given as `Ann` and `Ann`
 - **WHEN** it is written and read back
 - **THEN** its authors are `Ann`, once
+
+#### Scenario: an IRI in a string slot is refused
+- **GIVEN** the graph of a book whose authors also hold the IRI `urn:x`
+- **WHEN** the book is read from the graph
+- **THEN** the read is refused as stored data that cannot be decoded
+- **AND** the message names `Book.authors` and the IRI

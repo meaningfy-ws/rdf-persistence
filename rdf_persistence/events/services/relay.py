@@ -16,7 +16,7 @@ from pydantic import ValidationError
 from rdflib import Graph
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
-from rdf_persistence.core.domain.exceptions import DatabaseGone
+from rdf_persistence.core.domain.exceptions import DatabaseGone, StoredDataInvalid
 from rdf_persistence.core.services.generated.rp_core_services import LogContext
 from rdf_persistence.core.services.telemetry import error_type, log_extra, traced
 from rdf_persistence.events.services.event_hub import Offer
@@ -208,7 +208,7 @@ class Relay:
                 found.append(
                     (iri, decode_activity(self._view, self._models, self._mapper, iri, graph))
                 )
-            except (LookupError, ValueError) as error:
+            except (LookupError, ValueError, StoredDataInvalid) as error:
                 found.append((iri, error))
         return found
 

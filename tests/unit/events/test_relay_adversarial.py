@@ -256,8 +256,17 @@ def poison(name: str, body: str) -> str:
         f"<{v.HAS_GENERATION}> 'not a node'",
         f"<{v.HAS_INVALIDATION}> <urn:part:missing>",
         f"<{v.ACTIVITY_STARTED}> 'not a time'",
+        f"<{v.ACTIVITY_STARTED}> <urn:not-a-time>",  # StoredDataInvalid (#656)
+        f"<{v.ACTIVITY_STARTED}> 'a time'@en",  # StoredDataInvalid (PD-14)
     ],
-    ids=["generation-missing", "generation-literal", "invalidation-missing", "bad-time"],
+    ids=[
+        "generation-missing",
+        "generation-literal",
+        "invalidation-missing",
+        "bad-time",
+        "iri-time",
+        "tagged-time",
+    ],
 )
 async def test_a_malformed_pending_activity_is_given_up_and_the_database_goes_on(world, body):
     await insert_in_provenance(world, world.tenant, poison("bad", body))

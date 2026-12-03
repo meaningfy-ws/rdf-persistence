@@ -372,6 +372,7 @@ class Mapper:
         """The Python value of ``term`` in ``slot`` of the class ``owner``; a language string keeps its literal.
 
         Raises:
+                Or ``term`` is an IRI in a slot that holds no IRI (#656).
             StoredDataInvalid: ``term`` is not a language-tagged literal in a ``lang_string`` slot, or
                 it is a language-tagged literal in any other slot (PD-14); the tag is never dropped.
         """
@@ -392,9 +393,14 @@ class Mapper:
                 f"{owner}.{slot.name} holds a language-tagged literal (@{tag}); "
                 "range the slot lang_string"
             )
-        if isinstance(term, Literal) and not holds_iri(self.view, slot):
-            return term.toPython()
-        return str(term)
+        if holds_iri(self.view, slot):
+            return str(term)
+        if isinstance(term, URIRef):
+            raise StoredDataInvalid(
+                f"{owner}.{slot.name} holds the IRI {term.n3()}; its range {slot.range} holds no "
+                "IRI: fix the data with a SPARQL migration"
+            )
+        return term.toPython() if isinstance(term, Literal) else str(term)
 
     # -- the schema --------------------------------------------------------------------------
 
