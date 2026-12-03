@@ -251,6 +251,11 @@ Stage 2, taken by the lead (R-0007), for the owner's validation at the end.
     `check_example.py` lack type annotations.
   - Cold reader: 17 further Confusing or Minor items, most about prose that predates this EPIC
     (the `level` column, the mixins, `signer.audience`, the curl round-trips): none blocks a reader.
+- **GitNexus `detect_changes` rated stage 2 "high"** against `develop`: the eight flows it names
+  all start at `docs/tools/check_docs.py` `main`, which now also runs `check_includes`; no library or
+  generator symbol is touched. Taken as safe: `make check-docs` and its unit tests are green on the
+  tree, and the docs workflow ran it (scratch PR #746 red as designed). Shown to the owner in the
+  report rather than held.
 - **Gates after the fix.** The fix changes only prose in `toy-service.adoc` and `CHANGELOG.md`;
   per P-0049 the lead re-ran `make check-docs` (the only check those files feed), not a second
   `make check-all`.
