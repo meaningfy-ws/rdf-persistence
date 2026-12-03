@@ -1,0 +1,10 @@
+library 201 /libraries/861fef1f-893c-460f-a6fc-8a3d2024c408
+book 201 lib:review/draft
+ada: in_review 200
+grant rita reviewer 200
+rita reads 200 lib:review/in_review held roles: reviewer
+rita edits 403
+ada: accepted 403
+rita: accepted 200
+moves 200 2
+book lib:review/accepted

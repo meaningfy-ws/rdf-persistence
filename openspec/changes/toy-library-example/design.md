@@ -191,3 +191,32 @@ l.507) lists six jobs; it stays in the unit lane and still proves no unit or gen
 ## Open Questions
 
 None; DECs and RISKs decided (`evidence/signoff.md`).
+
+## Delivery decisions
+
+Stage 1, taken by the lead (R-0007), for the owner's validation at the end.
+
+- **Task 0.1, drift.** Re-read on `develop` at `e7ef4e2bf` (VERSION 0.27.0): every fact of
+  `inputs/code-facts.md` holds; the only drift is the PR-gate test's line in `test_lanes.py`
+  (l.503, not l.507). Nothing to fold into the PLAN. `make reindex` was skipped: the lead of the run
+  had re-indexed `develop` just before.
+- **Review set of stage 1.** One reviewer pass of L2 and L3 (rule P-0005) and the checker, in place
+  of the MEDIUM default of two grouped runs; the full review comes once, at the end of stage 2.
+- **`tests/changed.py`.** Adding the `examples/` rule pushed `classify` over the complexity limit;
+  the manifest and examples rules moved into one helper, `_own_check`, with no change of behaviour.
+- **Scenario map.** `test_all_steps_green_prints_passed` is mapped to *a token from another
+  process* and `test_a_failing_step_is_named_and_exits_1` to *a stale example lock* (it also covers
+  the refused-token negative); *a toolkit change breaks the tutorial* is mapped to the
+  failing-`try_it.py` test.
+- **Stage-1 review (L2+L3), no Critical finding; all five under the floor:**
+  - W1 (L2) `develop/index.adoc` l.77–80 and `develop/testing.adoc` l.101–103 still describe the
+    old `check-all` and the five PR jobs: carried into task 2.2 (a todo there), where those pages
+    change anyway.
+  - W2 (L2) `test_all_steps_green_prints_passed` does not prove the key is deleted before signing
+    nor the step order: under the floor; the real cross-process proof is T6 (`make check-example`
+    deletes the key and signs in its own process).
+  - W3 (L2) the stale-lock test does not assert that nothing is generated after a failed sync:
+    under the floor; the code raises before any generate call.
+  - S1 (L2) the `examples/` scan row maps to *The toolkit depends on no consumer*, whose text names
+    the package and tests only: under the floor.
+  - S2 (L2) the green-run row's confidence `high` overstates a faked run: under the floor.

@@ -504,9 +504,32 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
     """ci-minimal-gate DEC-2: no unit or generator tests on a PR."""
     ci = _workflow("ci.yaml")
 
-    assert _jobs(ci) == ["style", "types", "architecture", "spec-docs-generation", "feature"]
+    assert _jobs(ci) == [
+        "style",
+        "types",
+        "architecture",
+        "spec-docs-generation",
+        "feature",
+        "example",
+    ]
     assert "make test-unit" not in ci, "the PR gate runs no unit lane"
     assert "make test-generator" not in ci, "the PR gate runs no generator tests"
+
+
+def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> None:
+    """toy-library-example T8: no setup action, its own cache, its own target; examples/ is not ignored."""
+    ci = _workflow("ci.yaml")
+    match = re.search(r"^  example:\n(.*?)(?=^  \S|\Z)", ci, re.DOTALL | re.MULTILINE)
+    assert match, "ci.yaml has no job example"
+    job = match.group(1)
+    ignored = re.search(r"paths-ignore:\n((?:\s+- .*\n)+)", ci)
+    assert ignored, "ci.yaml has no paths-ignore"
+
+    assert "./.github/actions/setup" not in job, "the example job installs no toolkit extras"
+    assert "make install" not in job, "the example job runs no make install"
+    assert "cache-suffix: example" in job, "the job's cache must not be the other jobs'"
+    assert "run: make check-example" in job, "the job runs the example's check"
+    assert "examples" not in ignored.group(1), "a change to the example must run the PR gate"
 
 
 def test_the_pr_gate_runs_on_pull_requests_only() -> None:

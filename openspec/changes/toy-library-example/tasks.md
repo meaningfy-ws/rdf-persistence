@@ -22,7 +22,7 @@ adds the rows (1.5, 2.4).
 
 ## 0. Before stage 1
 
-- [ ] 0.1 Branch `feat/toy-library-example` from `develop`, re-read
+- [x] 0.1 Branch `feat/toy-library-example` from `develop`, re-read
   [inputs/code-facts.md](inputs/code-facts.md) on it (routes, `file_key`), `make reindex`. RISK-1
   to RISK-6 are those of [design.md#risks--trade-offs](design.md#risks--trade-offs) (the one
   numbering; the EPIC's shaping risks are superseded by them). Accept: the facts still hold; a
@@ -32,7 +32,7 @@ adds the rows (1.5, 2.4).
 
 Wave A: 1.1 ∥ 1.2. Wave B: 1.3 (needs both). Wave C: 1.4. Wave D: 1.5, 1.6 (lead).
 
-- [ ] 1.1 The drawing test and `models/` (generator tests; [D-4](design.md#d-4), DEC-1). Files:
+- [x] 1.1 The drawing test and `models/` (generator tests; [D-4](design.md#d-4), DEC-1). Files:
   `tests/generator/uml_toy_library.py` (new helper), `tests/generator/integration/test_toy_library_example.py`
   (new, T4), `examples/toy-library/uml/prefixes.yaml` (the page's five lines; the test reads it),
   `examples/toy-library/models/` (written by
@@ -40,12 +40,12 @@ Wave A: 1.1 ∥ 1.2. Wave B: 1.3 (needs both). Wave C: 1.4. Wave D: 1.5, 1.6 (le
   The helper is ported from [inputs/draw_tutorial.py](inputs/draw_tutorial.py).
   Test first: T4 red (no `models/`). Accept: T4 green without the variable;
   `models/library.uml-report.txt` equals the five lines of `toy-service.adoc` step 3.
-- [ ] 1.2 The runner (tooling; [D-2](design.md#d-2), DEC-3, DEC-8). Files:
+- [x] 1.2 The runner (tooling; [D-2](design.md#d-2), DEC-3, DEC-8). Files:
   `docs/tools/check_example.py` (new), `tests/unit/tooling/test_check_example.py` (new; loads the
   script as `test_check_docs.py` does). Test first: T1, T2, T3, `subprocess.run` replaced by a fake
   recording calls and returning scripted results. Accept: they pass; the script imports only the
   standard library; no `os.environ` or `os.getenv`.
-- [ ] 1.3 The example project (example; [D-1](design.md#d-1), DEC-2, DEC-4, DEC-6, DEC-11, DEC-13),
+- [x] 1.3 The example project (example; [D-1](design.md#d-1), DEC-2, DEC-4, DEC-6, DEC-11, DEC-13),
   after 1.1 and 1.2. Files: `examples/toy-library/{pyproject.toml, uv.lock, .gitignore, app.py,
   try_it.py, try_it.expected, sign_token.py}`, with the tags of D-1
   (`app.py`: `setup`, `service`, `main`; `pyproject.toml`: `project`, `generate`). The lock by `uv
@@ -55,7 +55,7 @@ Wave A: 1.1 ∥ 1.2. Wave B: 1.3 (needs both). Wave C: 1.4. Wave D: 1.5, 1.6 (le
   `generated/`, `migrations/`, `.venv` or `toy-key.pem`; `make lint` green over `examples/` (the
   code is ruff-formatted, so it may differ in layout from the page's literal text; judged on
   behaviour and names, D-6's changes aside).
-- [ ] 1.4 The wiring (tooling, CI; [D-3](design.md#d-3), DEC-3, DEC-7), after 1.3. Files:
+- [x] 1.4 The wiring (tooling, CI; [D-3](design.md#d-3), DEC-3, DEC-7), after 1.3. Files:
   `Makefile` (`check-example`, `check-all`, `lock`, `PYTHON_PATHS`), `.github/workflows/ci.yaml`
   (job `example`), `release-please-config.json`, `docs/tools/check_docs.py` (`CODE_DIRS`, the
   `.venv` skip), `tests/unit/tooling/test_check_docs.py` (a planted term under `examples/` is found,
@@ -64,11 +64,11 @@ Wave A: 1.1 ∥ 1.2. Wave B: 1.3 (needs both). Wave C: 1.4. Wave D: 1.5, 1.6 (le
   `tests/unit/tooling/test_lanes.py` (l.507's job list becomes six; T8 new). Test first: those
   test changes. Accept: they pass; `make check-example` passes; `make lint` covers `examples/`;
   `make help` lists `check-example`.
-- [ ] 1.5 Spec, map, CHANGELOG (lead; [design.md#tests](design.md#tests), DEC-9), after 1.4. Files: `tests/audit/scenario-map.csv` (rows for
+- [x] 1.5 Spec, map, CHANGELOG (lead; [design.md#tests](design.md#tests), DEC-9), after 1.4. Files: `tests/audit/scenario-map.csv` (rows for
   T1 to T4, T8 and the 1.4 tests; the scenarios of *The toy-library example runs as its tutorial
   shows it* named; *a change to the example only* mapped to T8), `CHANGELOG.md` *Unreleased* (the example, `make check-example`, the CI job). Accept:
   `make check-map` green.
-- [ ] 1.6 Gates and the time budget (lead; [D-3](design.md#d-3), RISK-4 in
+- [x] 1.6 Gates and the time budget (lead; [D-3](design.md#d-3), RISK-4 in
   [design.md#risks--trade-offs](design.md#risks--trade-offs)). `make check-all` (it runs `check-example`); PR. The PR's first
   run is cold by construction (no cache yet under `cache-suffix: example`): record its job time,
   and a second, warm run's, in `evidence/ci-time.md`. Then a scratch branch off the PR renames the
@@ -86,7 +86,9 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4 (lead).
   Accept: T5 green; `make check-docs` green on the tree (it failed on l.260 before the escape).
 - [ ] 2.2 The page (docs; [D-6](design.md#d-6), DEC-5, DEC-6, DEC-13), after stage 1 merged. Files:
   the symlink `docs/modules/ROOT/examples/toy-library`, `docs/modules/ROOT/pages/tutorials/toy-service.adoc`,
-  `docs/modules/ROOT/pages/develop/testing.adoc`. Accept: no code, model, report or output block of
+  `docs/modules/ROOT/pages/develop/testing.adoc`; also (stage-1 review W1) `develop/index.adoc`
+  l.77–80 (a `check-example` row, `check-all` runs it, the `example` job) and `testing.adoc`
+  l.101–103 (the PR gate's jobs). Accept: no code, model, report or output block of
   the page is literal except the git sources line, the shell commands and the `curl` calls; `make
   check-docs` green; the lead builds the site from a fresh `git clone` of the branch under `temp/`
   (`make install-antora build-docs`; Antora refuses a linked worktree, P8; a clone leaves the
@@ -105,8 +107,8 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4 (lead).
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 1.1 ∥ [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] review (MEDIUM: two grouped runs)
-  ∥ checker · [ ] fix to the floor · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] review ∥ checker ·
+- [x] 0.1 · [x] 1.1 ∥ [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] review (MEDIUM: two grouped runs)
+  ∥ checker · [x] fix to the floor · [x] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] review ∥ checker ·
   [ ] fix · [ ] 2.4 · [ ] PR · [ ] the issue todos below
 
 ## Open issues

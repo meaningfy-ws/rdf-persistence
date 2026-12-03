@@ -18,8 +18,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = ROOT / "docs/modules/ROOT"
-CODE_DIRS = ["rdf_persistence", "rdf_persistence_generation", "tests"]
+CODE_DIRS = ["rdf_persistence", "rdf_persistence_generation", "tests", "examples"]
 BYTECODE_DIR = "__pycache__"
+VENV_DIR = ".venv"
 ALL_NAME = "__all__"
 MERMAID_PIN = "mermaid@"
 CODE_SUFFIXES = {
@@ -56,7 +57,7 @@ def code_files() -> list[Path]:
         f
         for d in CODE_DIRS
         for f in (ROOT / d).rglob("*")
-        if f.suffix in CODE_SUFFIXES and BYTECODE_DIR not in f.parts
+        if f.suffix in CODE_SUFFIXES and BYTECODE_DIR not in f.parts and VENV_DIR not in f.parts
     )
 
 

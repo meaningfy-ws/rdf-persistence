@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`examples/toy-library/`, the toy-service tutorial as a project** (`toy-library-example`, #597,
+  DEC-1, DEC-2, DEC-6). Its `pyproject.toml` (with its own `uv.lock`), the model the converter writes
+  for the tutorial's drawing, `app.py`, `try_it.py` and its expected output, and `sign_token.py`.
+  It uses the toolkit's generic `…/transitions` routes and a key file, with no route or token
+  printing of its own. A generator test draws the tutorial's model and checks the conversion
+  equals `models/` byte for byte.
+- **`make check-example`** (DEC-3, DEC-7). It syncs the example's own environment against the local
+  toolkit, generates and checks its code, compares `try_it.py`'s output with the expected file
+  (UUIDs masked), and checks that a token signed in one process is accepted by the app in another.
+  `make check-all` runs it, `make lock` also locks the example, and release-please bumps its lock.
+- **CI job "Example (the toy-library tutorial)"** runs `make check-example` on every PR, with Python
+  and uv only (DEC-3).
+
 ## [0.27.0] - 2026-12-02
 
 ### ⚠ BREAKING
