@@ -88,3 +88,16 @@ All decided by the owner on 2026-12-02 (inputs/qa.md).
 `rdf_persistence/schema/services/schema_structure.py`, `rdf_persistence/persistence/services/mapper.py`,
 `rdf_persistence/testkit/model_shape.py`, `docs/…/user-manual/generate.adoc`. Manifest inputs:
 `make generate`.
+
+## As delivered
+
+Delivered as shaped in one stage, PR #714 (merged 2026-12-02); #709 and #710 closed. What
+Changes, Capabilities and Impact hold as written; the `rp-generation` delta is true of the code.
+
+- **Differs from the PLAN, not the shape:** the toy's `class` is a `Note` attribute, not a schema
+  slot in `Note.slots` (design.md D-8): the generated field, goldens and lock are the same.
+- **#695 stays open:** this change took only its keyword item (`python_package`); the issue's
+  other review findings belong to `generation-across-targets`'s floor.
+- **Not done:** the review findings under the floor R-W1, R-W2, R-W3, R-S5 (tasks.md F-2), folded
+  into the next change that touches `test_lint_exclude.py` or `schema_structure.py`. RISK-4 is
+  #713.

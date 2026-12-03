@@ -48,7 +48,7 @@ each spec scenario is named by at least one row.
   `tests/generator/unit/test_lint_exclude.py`, through real linkml: the error-matrix rows marked T4.
   Then `make refresh-served-golden`; the lead reads the golden and lock diff (RISK-3).
   Accept: T4 green; `make check-docs` green.
-- [ ] 1.5 Lead: scenario-map rows; `make check-all` (and `make test-containers`: the mapper
+- [x] 1.5 Lead: scenario-map rows; `make check-all` (and `make test-containers`: the mapper
   changed); review (one pass, SMALL); fix pass; draft the follow-up issue of RISK-4 (the mapper and
   a slot with a Python alias other than its name) for the owner; PR `feat!: …` with
   `BREAKING CHANGE:` naming the `class_` → `class` dump key.
