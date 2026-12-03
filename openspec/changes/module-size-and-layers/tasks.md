@@ -42,7 +42,7 @@ last commit.
 Branch `refactor/module-size-and-layers` from `develop`. Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 (no shared
 file but `scenario-map.csv`, which only the lead edits). Wave B: 1.5.
 
-- [ ] 1.1 The size guard (tooling; [D-1](design.md#d-1) to [D-3](design.md#d-3), DEC-2 to DEC-4).
+- [x] 1.1 The size guard (tooling; [D-1](design.md#d-1) to [D-3](design.md#d-3), DEC-2 to DEC-4).
   Files: `tests/unit/tooling/test_module_size.py` (new); `tests/generator/unit/test_uml_module_size.py`
   (removed). The 37 ceilings come from [inputs/ceilings.md](inputs/ceilings.md#the-ceiling-list-of-stage-1-dec-3-designmdd-3);
   a ceiling G4 finds moved on the branch head is replaced by the measured lines G4 prints. Test first: G1, G2, G3, G5 on
