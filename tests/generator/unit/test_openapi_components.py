@@ -389,3 +389,53 @@ def test_a_language_string_slot_is_a_value_object_and_a_string_slot_is_not(tmp_p
     assert props["captions"]["type"] == "array", "a multivalued slot stays a list"
     assert props["captions"]["items"] == LANG_OBJECT, "each item is the value object"
     assert props["name"]["type"] == "string", "a string slot stays a string"
+
+
+def _refs(schema: dict) -> list[str]:
+    return [option["$ref"].rpartition("/")[2] for option in schema["anyOf"]]
+
+
+@pytest.mark.parametrize(
+    ("component", "prop", "members", "write_members"),
+    [
+        pytest.param(
+            "Book",
+            "kinds",
+            ["DigitalFormat", "PrintFormat", "Scan"],
+            ["DigitalFormatWrite", "PrintFormatWrite", "ScanWrite"],
+            id="an-abstract-range",
+        ),
+        pytest.param(
+            "Brochure", "kinds", ["DigitalFormat", "Scan"], None, id="a-slot-usage-narrows-it"
+        ),
+        pytest.param(
+            "Book",
+            "notes",
+            ["Note", "MarginNote"],
+            ["NoteWrite", "MarginNoteWrite"],
+            id="a-concrete-range",
+        ),
+    ],
+)
+def test_a_held_slot_over_a_class_family_is_any_of_its_members_in_both_forms(
+    hierarchy_root: Path,
+    component: str,
+    prop: str,
+    members: list[str],
+    write_members: list[str] | None,
+) -> None:  # D-3, "the union in Python, TypeScript and OpenAPI"
+    schemas = json.loads(render(hierarchy_root)[0].text)["schemas"]
+    items = schemas[component]["properties"][prop]["items"]
+    assert _refs(items) == members, f"the items of {component}.{prop} are any of the read schemas"
+    if write_members is not None:
+        written = schemas[f"{component}Write"]["properties"][prop]["items"]
+        assert _refs(written) == write_members, "and, as written, any of the write forms"
+
+
+def test_a_reference_and_a_lone_range_are_not_unions_in_the_components(
+    hierarchy_root: Path,
+) -> None:
+    book = json.loads(render(hierarchy_root)[0].text)["schemas"]["Book"]["properties"]
+    assert "anyOf" not in book["lends"], "a reference stays as the stock schema gives it"
+    assert book["plaque"]["$ref"] == "#/components/schemas/Plaque", "a lone range is unchanged"
+    assert "anyOf" not in book["plaque"], "and is no union"

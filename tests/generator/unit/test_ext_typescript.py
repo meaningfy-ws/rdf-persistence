@@ -405,6 +405,54 @@ def test_a_class_that_takes_a_served_class_as_a_mixin_joins_its_family_type(
     )
 
 
+@pytest.mark.parametrize(
+    ("module", "interface", "line"),
+    [
+        pytest.param(
+            "hier_books",
+            "Book",
+            "  kinds?: (DigitalFormat | PrintFormat | Scan)[];",
+            id="an-abstract-range",
+        ),
+        pytest.param(
+            "hier_books",
+            "BookWrite",
+            "  kinds?: (DigitalFormatWrite | PrintFormatWrite | ScanWrite)[];",
+            id="its-write-form-is-the-union-of-the-write-forms",
+        ),
+        pytest.param(
+            "hier_books",
+            "Brochure",
+            "  kinds?: (DigitalFormat | Scan)[];",
+            id="a-slot-usage-narrows-it",
+        ),
+        pytest.param(
+            "hier_books", "Book", "  notes?: (Note | MarginNote)[];", id="a-concrete-range-first"
+        ),
+        pytest.param("hier_books", "Book", "  lends?: string;", id="a-reference-is-an-iri"),
+        pytest.param("hier_books", "Book", "  plaque?: Plaque;", id="a-lone-range-is-unchanged"),
+        pytest.param(
+            "hier_core",
+            "Shelf",
+            "  formats?: (DigitalFormat | PrintFormat | Scan)[];",
+            id="a-member-of-an-importing-module",
+        ),
+    ],
+)
+def test_a_held_slot_over_a_class_family_is_the_union_of_its_members(
+    hierarchy_root: Path, module: str, interface: str, line: str
+) -> None:  # D-3, "the union in Python, TypeScript and OpenAPI"
+    files = {f.name: f.text for f in typescript.render(hierarchy_root, folder=Path("ts"))}
+    assert line in interface_body(files[f"{module}.ts"], interface), f"{interface} in {module}"
+
+
+def test_a_union_member_of_another_module_is_imported(hierarchy_root: Path) -> None:  # D-3
+    files = {f.name: f.text for f in typescript.render(hierarchy_root, folder=Path("ts"))}
+    imported = re.search(r'import type \{([^}]*)\} from "\./hier_extra";', files["hier_core.ts"])
+    assert imported, "the core imports from the module that declares a member"
+    assert "DigitalFormat" in imported.group(1), "the member its slot names is imported"
+
+
 def test_the_families_are_computed_once_per_generator_run() -> None:  # F-S23
     generator = typescript._generator(MEASURES)
     assert generator.families is generator.families, "a second read recomputed the families"

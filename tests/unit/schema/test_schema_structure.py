@@ -23,6 +23,7 @@ from rdf_persistence.schema.services.schema_structure import (
     UnsupportedRuleError,
     annotation,
     apply_defaults,
+    concrete_members,
     family,
     flag,
     generation_view,
@@ -766,6 +767,27 @@ def test_a_family_is_the_class_then_its_descendants_by_name_a_mixin_user_include
 
 def test_a_class_without_descendants_is_its_own_family() -> None:
     assert [c.name for c in family(SchemaView(FAMILY), "Aside")] == ["Aside"], "only itself"
+
+
+ABSTRACT_FAMILY = FAMILY.replace(
+    "    class_uri: r:Root\n", "    abstract: true\n    class_uri: r:Root\n", 1
+)
+
+
+@pytest.mark.parametrize(
+    ("schema", "name", "expected"),
+    [
+        pytest.param(FAMILY, "Root", ["Root", "Child", "User"], id="concrete-range-first"),
+        pytest.param(ABSTRACT_FAMILY, "Root", ["Child", "User"], id="abstract-range-left-out"),
+        pytest.param(FAMILY, "Aside", ["Aside"], id="no-descendant-is-itself"),
+        pytest.param(ABSTRACT_FAMILY, "Hollow", [], id="abstract-with-no-concrete-descendant"),
+    ],
+)
+def test_the_concrete_members_of_a_range_are_the_range_first_then_its_concrete_descendants(
+    schema: str, name: str, expected: list[str]
+) -> None:
+    """D-1: an abstract or mixin range is no member; a descendant that is abstract or a mixin is none either."""
+    assert concrete_members(SchemaView(schema), name) == expected, "range first, then by name"
 
 
 def test_a_root_under_a_system_database_ancestor_is_no_served_root() -> None:

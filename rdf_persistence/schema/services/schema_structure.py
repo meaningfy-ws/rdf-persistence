@@ -730,6 +730,19 @@ def family(view: SchemaView, name: str, *, concrete: bool = False) -> list[Class
     return [view.get_class(name), *kinds]
 
 
+def concrete_members(view: SchemaView, name: str) -> list[str]:
+    """The classes a part ranging over ``name`` may be (D-1): the one definition of its concrete family.
+
+    ``name`` first when it is concrete, then its concrete descendants by name (``family`` with
+    ``concrete``); an abstract or mixin ``name`` is no member. It applies only to a slot that holds
+    its class inline (``is_held``), never to a reference, which stays an IRI: the caller checks that.
+    Callers: the Python and TypeScript generators and the OpenAPI components.
+    """
+    kinds = [str(kind.name) for kind in family(view, name, concrete=True)]
+    own = view.get_class(name)
+    return kinds[1:] if own.abstract or own.mixin else kinds
+
+
 def concrete_class_names(view: SchemaView, name: str) -> list[str]:
     """The concrete classes of ``name`` and its ``is_a`` descendants, sorted by name."""
     return sorted(
@@ -807,13 +820,27 @@ def client_written_roots(view: SchemaView) -> list[ClassDefinition]:
     ]
 
 
+def held_members(view: SchemaView, slot: SlotDefinition) -> list[str]:
+    """The members of the class a held slot ranges over when there are two or more (D-1); else none.
+
+    A reference is never a union, and a slot with one member or none keeps the type it has today.
+    The whole-root views of the TypeScript generator and the OpenAPI components call this.
+    """
+    held = slot.range in view.all_classes() and is_held(view, slot)
+    if not held or view.get_class(slot.range).class_uri == ANY_CLASS_URI:
+        return []
+    found = concrete_members(view, str(slot.range))
+    return found if len(found) > 1 else []
+
+
 def _held_classes(view: SchemaView, name: str) -> Iterator[str]:
-    """The classes an owned or inlined slot of the class ranges over (not ``linkml:Any``)."""
+    """The classes an owned or inlined slot of the class ranges over, its members too (not ``linkml:Any``)."""
     classes = view.all_classes()
     for slot in view.class_induced_slots(name):
         held = slot.range in classes and is_held(view, slot)
         if held and view.get_class(slot.range).class_uri != ANY_CLASS_URI:
             yield slot.range
+            yield from held_members(view, slot)
 
 
 def write_set(view: SchemaView, folder: Path) -> list[str]:

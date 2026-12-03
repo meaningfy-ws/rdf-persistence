@@ -1,0 +1,70 @@
+id: https://example.org/ns/hier_books
+name: hier_books
+title: Hierarchy books
+description: The root of the fixture, with slots over an abstract range, a concrete range, a narrowed range, a reference and a lone class.
+prefixes: {x: "https://example.org/ns/x#", linkml: "https://w3id.org/linkml/"}
+default_prefix: x
+default_range: string
+imports:
+  - linkml:types
+  - rdf_persistence/model/rp_core
+  - rdf_persistence/model/rp_annotations
+  - hier_core
+  - hier_extra
+slots:
+  kinds:
+    title: Kinds
+    description: Its formats.
+    range: Format
+    multivalued: true
+    inlined_as_list: true
+classes:
+  Note:
+    title: Note
+    description: A concrete note.
+    attributes:
+      id: {identifier: true, title: Id, description: Its id.}
+  MarginNote:
+    title: Margin note
+    description: A note in the margin.
+    is_a: Note
+    attributes:
+      side: {title: Side, description: Its side.}
+  Plaque:
+    title: Plaque
+    description: A class with no subclass.
+    attributes:
+      id: {identifier: true, title: Id, description: Its id.}
+  Book:
+    title: Book
+    description: A served book with parts of every shape.
+    mixins: [AggregateRoot, Described]
+    slots: [kinds]
+    annotations:
+      rp_path: books
+      database: tenant
+    attributes:
+      notes:
+        range: Note
+        multivalued: true
+        inlined_as_list: true
+        title: Notes
+        description: Its notes, over a concrete range.
+      plaque:
+        range: Plaque
+        inlined: true
+        title: Plaque
+        description: Its plaque, over a class with no subclass.
+      lends:
+        range: Format
+        title: Lends
+        description: A reference over the abstract range.
+  Brochure:
+    title: Brochure
+    description: A book whose kinds are narrowed to the digital formats.
+    slots: [kinds]
+    slot_usage:
+      kinds:
+        range: DigitalFormat
+    attributes:
+      id: {identifier: true, title: Id, description: Its id.}

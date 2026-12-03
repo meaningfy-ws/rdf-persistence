@@ -44,7 +44,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## 1. Stage 1: the type follows the part ([D-15](design.md#d-15))
 
-- [ ] 1.1 [manifest] `schema_structure.concrete_members` ([D-1](design.md#d-1)) and the Python
+- [x] 1.1 [manifest] `schema_structure.concrete_members` ([D-1](design.md#d-1)) and the Python
   union ([D-2](design.md#d-2)): the members on the target root's view, passed to each module's
   generator; the member imports in the first pass. Tests in `tests/generator/unit/` on a fixture
   schema of two modules: an abstract range with two concrete subclasses, one of them in the
@@ -54,7 +54,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
   unchanged. Accept ([gen](specs/rp-generation/spec.md)): "a member declared in an importing
   module", "a concrete range keeps its place first" (on the fixture), "a reference stays an IRI",
   "a range with no concrete descendant is unchanged".
-- [ ] 1.2 [manifest] TypeScript and OpenAPI components ([D-3](design.md#d-3)), on 1.1's fixture,
+- [x] 1.2 [manifest] TypeScript and OpenAPI components ([D-3](design.md#d-3)), on 1.1's fixture,
   using `concrete_members` on the views they already build over the whole root. Accept: the
   TypeScript and OpenAPI halves of "the union in Python, TypeScript and OpenAPI" (on the
   fixture). After 1.1.
@@ -136,7 +136,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 ## Verification
 

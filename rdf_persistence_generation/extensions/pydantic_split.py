@@ -77,6 +77,7 @@ from rdf_persistence.schema.services.schema_structure import (
     generated_schemas,
     is_dotted_name,
     is_generated_with,
+    is_held,
     is_internal,
     is_lang_range,
     is_python_name,
@@ -88,6 +89,11 @@ from rdf_persistence.schema.services.schema_structure import (
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.config import METAMODEL_ROOT, toolkit_roots
 from rdf_persistence_generation.exceptions import SchemaGenerationError
+from rdf_persistence_generation.extensions.pydantic_members import (
+    Members,
+    as_union,
+    members_of_run,
+)
 from rdf_persistence_generation.extensions.pydantic_validators import with_validators
 from rdf_persistence_generation.generated.rp_generation import (
     GeneratedFile,
@@ -286,6 +292,12 @@ class SplitPydanticGenerator(PydanticGenerator):
     class_names: list[str] = field(
         default_factory=list, init=False
     )  # the classes the module defines, in order
+    members: Members = field(default_factory=Members)  # D-2: of the whole run, not of this module
+
+    def _members_of(self, slot: SlotDefinition) -> list[str]:
+        """The members a slot's range is typed as: two or more for a held class range, else none (D-1)."""
+        found = self.members.by_range.get(str(slot.range), [])
+        return found if found and is_held(self.schemaview, slot) else []
 
     def generate_module_import(self, schema: SchemaDefinition, context: dict | None = None) -> str:
         module: str = super().generate_module_import(schema, context)
@@ -422,6 +434,10 @@ class SplitPydanticGenerator(PydanticGenerator):
         imports = super()._get_imports(element) + self._python_imports(element)
         if not self.split or (self.split_mode == SplitMode.FULL and element is not None):
             return imports
+        return imports + self._member_imports(element) + self._enum_imports(element)
+
+    def _enum_imports(self, element: ClassDefinition | SlotDefinition | None) -> Imports:
+        """The imports of the enums of other modules that a slot (or, for None, the whole schema) ranges over."""
         sv = self.schemaview
         if element is None:
             used = list(sv.all_enums())
@@ -430,10 +446,34 @@ class SplitPydanticGenerator(PydanticGenerator):
         else:
             used = []
         local = sv.all_enums(imports=False)
+        imports = Imports()
         for name in used:
             if name not in local:
                 imports += self._get_element_import(name)
         return imports
+
+    def _member_imports(self, slot: ClassDefinition | SlotDefinition | None) -> Imports:
+        """The import of each member of a slot's range that another module declares (D-2).
+
+        The module's own view may not know a member (it is declared in a module that imports this one),
+        so the declaring module comes from the run's map, not from the stock ``_get_element_import``.
+        """
+        if not isinstance(slot, SlotDefinition):
+            return Imports()
+        local = self.schemaview.all_classes(imports=False)
+        return Imports(
+            imports=[
+                Import(
+                    module=self.generate_module_import(
+                        self.members.homes[name], self.split_context
+                    ),
+                    objects=[ObjectImport(name=self._get_class_python_name(name))],
+                    is_schema=True,
+                )
+                for name in self._members_of(slot)
+                if name not in local
+            ]
+        )
 
     def _python_imports(self, element: ClassDefinition | SlotDefinition | None) -> Imports:
         """``from <python_import> import <repr>`` for each type a slot ranges over that declares both."""
@@ -471,6 +511,12 @@ class SplitPydanticGenerator(PydanticGenerator):
         fields = {name: getattr(slot.attribute, name) for name in PydanticAttribute.model_fields}
         fields["description"] = slot.source.description  # the raw text, as for classes
         fields["range"] = alias_heads(str(slot.attribute.range))  # #243
+        if members := self._members_of(slot.source):
+            fields["range"] = as_union(
+                str(fields["range"]),
+                self._get_class_python_name(str(slot.source.range)),
+                [self._get_class_python_name(name) for name in members],
+            )
         if _named_after_slot(slot):
             fields["name"] = make_valid_python_identifier(underscore(slot.source.name))
             fields["alias"] = slot.source.alias or slot.attribute.alias  # stock's, e.g. `class`
@@ -625,14 +671,26 @@ def _is_under(narrow: str | None, wide: str | None, sv: SchemaView) -> bool:
     return False  # two enums that differ, or two kinds that differ
 
 
+@dataclass(frozen=True)
+class _Run:
+    """What every module's generator of one render shares: the folder, the root's package and the run's members (D-2).
+
+    The members are the whole run's: a module's own view would miss one declared in a module that imports it.
+    """
+
+    folder: Path
+    root_package: str | None
+    members: Members
+
+
 def _generator(
     path: Path,
-    folder: Path,
     mode: SplitMode,
-    root_package: str | None,
+    run: _Run,
     deferred: dict[str, tuple[str, ...]] | None = None,
 ) -> SplitPydanticGenerator:
     """The generator of one module; ``deferred`` is None outside a cycle, else the names it defers per source module (PD-5)."""
+    folder = run.folder
     generator = SplitPydanticGenerator(
         str(path),
         importmap=metamodel_importmap(),
@@ -643,9 +701,10 @@ def _generator(
         split_mode=mode,
         toolkit=is_toolkit_schema(folder, roots=toolkit_roots()),
         folder=folder.resolve(),
-        root_package=root_package,
+        root_package=run.root_package,
         deferred=deferred or {},
         in_cycle=deferred is not None,
+        members=run.members,
     )
     apply_defaults(generator.schemaview, folder, roots=toolkit_roots())
     return generator
@@ -678,18 +737,19 @@ def render(schema_path: Path) -> list[GeneratedFile]:
             and not schema.classes
         )
     ]
+    run = _Run(
+        folder, root_package, members_of_run(view)
+    )  # D-2: the whole run's view, never a module's own
     first: dict[str, tuple[Path, SplitMode, str]] = {}  # pass 1: name -> (schema, mode, text)
     for path, _ in wanted:
         is_root = path.resolve() == schema_path.resolve()
         mode = SplitMode.FULL if is_root and not shared else SplitMode.AUTO
-        generator = _generator(path, folder, mode, root_package)
+        generator = _generator(path, mode, run)
         name = generator.generate_module_import(generator.schema).lstrip(".")
         first[name] = (path, mode, generator.serialize())
     analysis = analyse({name: text for name, (_, _, text) in first.items()})  # PD-1 to PD-3
     deferred = deferred_by_module(analysis)
-    modules, classes = _second_pass(
-        first, modules_in_cycles(analysis), deferred, folder, root_package
-    )
+    modules, classes = _second_pass(first, modules_in_cycles(analysis), deferred, run)
     modules.append(GeneratedFile(name=INIT, text=_package_init(deferred, classes)))
     return sorted(modules, key=lambda module: module.name)
 
@@ -698,15 +758,14 @@ def _second_pass(
     first: dict[str, tuple[Path, SplitMode, str]],
     in_cycles: frozenset[str],
     deferred: dict[str, dict[str, tuple[str, ...]]],
-    folder: Path,
-    root_package: str | None,
+    run: _Run,
 ) -> tuple[list[GeneratedFile], dict[str, list[str]]]:
     """The files of pass 1, the modules of a cycle re-rendered with their deferred names (PD-7), and their classes."""
     modules: list[GeneratedFile] = []
     classes: dict[str, list[str]] = {}
     for name, (path, mode, text) in first.items():
         if name in in_cycles:
-            generator = _generator(path, folder, mode, root_package, deferred.get(name, {}))
+            generator = _generator(path, mode, run, deferred.get(name, {}))
             text = generator.serialize()
             classes[name] = generator.class_names
         modules.append(GeneratedFile(name=f"{name}.py", text=text))

@@ -30,6 +30,7 @@ from rdf_persistence.schema.services.schema import SERVED_SCHEMAS, load_schema, 
 from rdf_persistence.schema.services.schema_structure import (
     apply_defaults,
     derived_slots,
+    held_members,
     is_bookkeeping,
     is_internal,
     is_lang_range,
@@ -125,7 +126,8 @@ def _rewrites(view: SchemaView, class_name: str) -> dict[str, JsonSchema]:
     """The schema a read gives, by JSON name, for the slots of a class the stock schema gets wrong.
 
     Decimal and float are strings though the stock schema says number; a language string is a value
-    object though it says string.
+    object though it says string; a part over a class family is any of its members (the stock schema
+    names the range only).
     """
     found: dict[str, JsonSchema] = {}
     for slot in view.class_induced_slots(class_name):
@@ -133,6 +135,8 @@ def _rewrites(view: SchemaView, class_name: str) -> dict[str, JsonSchema]:
             found[json_name(slot)] = STRING_SCHEMA
         elif is_lang_range(view, slot.range):
             found[json_name(slot)] = LANG_STRING_SCHEMA
+        elif members := held_members(view, slot):  # D-3: a part is any of the concrete family
+            found[json_name(slot)] = {"anyOf": [{REF: f"{DEFINITIONS}{name}"} for name in members]}
     return found
 
 
