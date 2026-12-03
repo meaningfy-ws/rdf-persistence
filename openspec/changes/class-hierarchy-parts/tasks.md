@@ -134,9 +134,17 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 - [ ] 4.4 Propose an issue (RISK-3), triggered when a schema makes a part member by mixin only:
   its closed SHACL shape refuses the member's own slots.
 
+- [ ] 4.5 Propose an issue (DD-12): a JSON read lists a multivalued slot's values in no set order
+  (`Documents.frame` frames an unordered graph), so two reads of the same aggregate may differ;
+  decide whether the read sorts them (a behaviour change) or the spec states no order.
+- [ ] 4.6 Propose an issue (DD-7, DD-12): `RpModel`'s wrap serializer warns
+  `PydanticSerializationUnexpectedValue` ("Expected 7 fields but got 6: Expected `Note`") when a
+  `list[Note | MarginNote]` holds a `Note`; the dump is right today, the warning hides real ones.
+  Look at it in stage 2, before the full review.
+
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
 
 ## Verification
 
