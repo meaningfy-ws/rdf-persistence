@@ -192,11 +192,17 @@ def test_the_titles_come_back_in_one_order_whatever_the_order_they_were_added_in
     )
 
 
-def test_an_iri_among_the_objects_of_a_string_slot_does_not_break_the_order():
+def test_the_objects_of_a_string_slot_come_back_in_the_order_of_their_text():
     graph = toy_mapper().to_graph(dune(BOOK_IRI))
-    for obj in (Literal("b"), URIRef("urn:x"), Literal("a")):
+    for obj in (Literal("b"), Literal("urn:x"), Literal("a")):
         graph.add((URIRef(BOOK_IRI), AUTHOR, obj))
-    assert read(graph).authors == ["Herbert", "a", "b", "urn:x"], "sorted by text, an IRI as text"
+    assert read(graph).authors == ["Herbert", "a", "b", "urn:x"], "sorted by text"
+
+
+def test_an_iri_in_a_string_slot_is_refused_as_stored_data_naming_the_class_and_the_slot():
+    """#656: the stored term fits the slot's range no more than a tagged literal does."""
+    with pytest.raises(StoredDataInvalid, match=r"Book\.authors holds the IRI <urn:x>"):
+        read(with_statement(dune(BOOK_IRI), AUTHOR, URIRef("urn:x")))
 
 
 # -- rdf_term -----------------------------------------------------------------------------------

@@ -5,24 +5,20 @@ declare a slot whose field shadows one of the toolkit class it extends. The tool
 checked.
 """
 
-import keyword
 from pathlib import Path
 
-from linkml.generators.pydanticgen.pydanticgen import make_valid_python_identifier
-from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
-from linkml_runtime.utils.formatutils import camelcase, underscore
+from linkml_runtime.linkml_model.meta import ClassDefinition
+from linkml_runtime.utils.formatutils import camelcase
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema_structure import (
-    FIELD_NAME_SLOT,
-    annotation_text,
     is_toolkit_schema,
     own_schemas,
+    slot_field,
 )
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.exceptions import SchemaGenerationError
-from rdf_persistence_generation.generated.rp_generation import GenerationAnnotation
 
 METAMODEL_DIR = METAMODEL.parent
 
@@ -30,23 +26,6 @@ METAMODEL_DIR = METAMODEL.parent
 def is_toolkit_technical(path: Path) -> bool:
     """Whether the schema file is one of the toolkit's technical modules (``model/technical/``)."""
     return (METAMODEL_DIR / "technical").resolve() in path.resolve().parents
-
-
-def is_python_name(alias: str | None) -> bool:
-    """Whether the stock field name, which is the slot's alias when it has one, can stand as it is.
-
-    The stock generator names a field after the alias and sets ``alias=`` only when the two differ;
-    a dotted alias (``rp.step``) would become ``rp_step``. Such a slot is named after itself instead.
-    """
-    return alias is None or (alias.isidentifier() and not keyword.iskeyword(alias))
-
-
-def _field_name(slot: SlotDefinition) -> str:
-    """The Python field a slot becomes: its alias when that is a Python name, else the slot's own name."""
-    opted_in = annotation_text(slot, GenerationAnnotation.FIELD_NAME) == FIELD_NAME_SLOT
-    if slot.alias and is_python_name(slot.alias) and not opted_in:
-        return str(slot.alias)
-    return str(make_valid_python_identifier(underscore(slot.name)))
 
 
 def _exported_names() -> frozenset[str]:
@@ -121,9 +100,9 @@ def _refuse_shadowing(cls: ClassDefinition, view: SchemaView, technical: dict[st
     for ancestor in view.class_ancestors(cls.name, reflexive=False):
         if ancestor not in technical:
             continue
-        fields = {_field_name(slot): slot.name for slot in view.class_induced_slots(ancestor)}
+        fields = {slot_field(slot): slot.name for slot in view.class_induced_slots(ancestor)}
         for slot in own:
-            field_name = _field_name(slot)
+            field_name = slot_field(slot)
             if fields.get(field_name, slot.name) != slot.name:
                 raise SchemaGenerationError(
                     f"{cls.name}.{slot.name} shadows {ancestor}.{field_name}"

@@ -29,7 +29,13 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     PostComment,
     PostReply,
 )
-from rdf_persistence.core.domain.exceptions import InvalidBody, InvalidIri, NotFound, UnknownRole
+from rdf_persistence.core.domain.exceptions import (
+    InvalidBody,
+    InvalidIri,
+    NotFound,
+    StoredDataInvalid,
+    UnknownRole,
+)
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
@@ -77,7 +83,7 @@ def decode_typed[M: BaseModel](
         return None
     try:
         return mapper.from_graph(model, iri, graph, graph_iri(iri))
-    except ValueError:  # pydantic's refusal of the triples
+    except (ValueError, StoredDataInvalid):  # pydantic's refusal of the triples, or the mapper's
         return None
 
 

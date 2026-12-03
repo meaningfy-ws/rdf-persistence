@@ -10,6 +10,7 @@ from typing import Any, Protocol
 from rdflib import RDF, Graph, URIRef
 
 from rdf_persistence.collaboration.services.discussion import moment_of
+from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
@@ -46,7 +47,7 @@ def _decode[A: Activity](
         return None
     try:
         return mapper.from_graph(activity_class, iri, graph, None)
-    except ValueError:  # pydantic's refusal of the triples
+    except (ValueError, StoredDataInvalid):  # pydantic's refusal of the triples, or the mapper's
         return None
 
 

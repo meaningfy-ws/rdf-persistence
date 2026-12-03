@@ -2,11 +2,13 @@
 
 import ast
 import importlib
+import importlib.util
 import keyword
 import shutil
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from linkml.generators.pydanticgen.pydanticgen import make_valid_python_identifier
@@ -16,11 +18,14 @@ from linkml_runtime.utils.formatutils import underscore
 from pydantic import ValidationError
 
 from rdf_persistence.files.domain.generated.rp_files import StoredFile
+from rdf_persistence.persistence.services.mapper import Mapper, generated_models
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import (
+    FIELD_NAME,
     field_name,
     generated_schemas,
     own_schemas,
+    slot_field,
 )
 from rdf_persistence_generation import config
 from rdf_persistence_generation.checks.python_package import python_package_problems
@@ -288,6 +293,11 @@ def test_a_field_name_is_what_the_generator_names_the_field() -> None:
     assert [field_name(n) for n in names] == [
         str(make_valid_python_identifier(underscore(n))) for n in names
     ], "the same name as the stock generator gives"
+
+
+def test_the_library_reads_the_field_name_annotation_the_generator_defines() -> None:
+    """#713: the library cannot import ``GenerationAnnotation``; its copy of the tag is pinned here."""
+    assert GenerationAnnotation.FIELD_NAME.value == FIELD_NAME, "one tag"
 
 
 ENUM_MODULE = """
@@ -714,15 +724,61 @@ default_range: string
 imports:
   - linkml:types
 slots:
+  id: {identifier: true, range: uriorcurie}
   step: {alias: rp.step, required: true}
   tenant_id: {alias: rp.tenant.id}
   wire_name: {alias: wireName}
   schema_file: {alias: schema, annotations: {field_name: slot}}
   plain: {}
+  class: {}
 classes:
   Aliased:
-    slots: [step, tenant_id, wire_name, schema_file, plain]
+    slots: [id, step, tenant_id, wire_name, schema_file, plain, class]
 """
+# A value for each slot of ``Aliased``, under the key a JSON body gives it.
+ALIASED = {
+    "id": "https://example.org/a1",
+    "rp.step": "s",
+    "rp.tenant.id": "t",
+    "wireName": "w",
+    "schema": "f",
+    "plain": "p",
+    "class": "k",
+}
+
+
+def _aliases_module(tmp_path: Path) -> ModuleType:
+    """The module the generator writes for ``ALIAS_MODULE``, imported."""
+    (tmp_path / "aliases.yaml").write_text(ALIAS_MODULE, encoding="utf-8")
+    text = {f.name: f.text for f in render_modules(tmp_path / "aliases.yaml")}["aliases.py"]
+    (tmp_path / "aliases.py").write_text(text, encoding="utf-8")
+    spec = importlib.util.spec_from_file_location(
+        f"aliases_{tmp_path.name}", tmp_path / "aliases.py"
+    )
+    assert spec is not None, "the module has a spec"
+    assert spec.loader is not None, "the module can be loaded"
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_field_of_every_slot_is_the_one_the_generator_names(tmp_path: Path) -> None:
+    """#713: ``slot_field`` is the generator's naming rule, for every kind of alias (D-1, D-52)."""
+    module = _aliases_module(tmp_path)
+    view = load_schema(tmp_path / "aliases.yaml")
+    named = {slot_field(slot) for slot in view.class_induced_slots("Aliased")}
+    assert named == set(module.Aliased.model_fields), "one field per slot, as generated"
+
+
+def test_the_mapper_writes_and_reads_a_slot_whose_field_is_named_after_its_alias(
+    tmp_path: Path,
+) -> None:
+    """#713 (RISK-4): ``wire_name``'s field is ``wireName``; the keyword slot ``class`` still works (#709)."""
+    module = _aliases_module(tmp_path)
+    mapper = Mapper(load_schema(tmp_path / "aliases.yaml"), generated_models(module))
+    obj = module.Aliased.model_validate(ALIASED)
+    back = mapper.from_graph(module.Aliased, ALIASED["id"], mapper.to_graph(obj), None)
+    assert back == obj, "every slot comes back as written"
 
 
 def _aliased_fields(tmp_path: Path) -> dict[str, str | None]:

@@ -45,6 +45,7 @@ from rdf_persistence.schema.services.schema import (
     PYTHON_PACKAGE,
     give_identifier_to_abstract_roots,
     load_schema,
+    merge_slot_usage_annotations,
     prefer_application_slots,
 )
 
@@ -59,6 +60,8 @@ ANY_OF = "any_of"
 PRESENT = PresenceEnum(PresenceEnum.PRESENT)
 ABSENT = PresenceEnum(PresenceEnum.ABSENT)
 FIELD_NAME_SLOT = "slot"  # the one value of the ``field_name`` annotation
+# The generator's ``GenerationAnnotation.FIELD_NAME``, which the library cannot import; a test pins it.
+FIELD_NAME = "field_name"
 TRUE_TEXT = "true"  # an annotation switched on, as written
 URI_TYPES = frozenset({"uri", "uriorcurie"})
 LABEL_PREDICATES = frozenset({SKOS.prefLabel, RDFS.label})  # the properties of a label slot
@@ -74,14 +77,13 @@ class UnsupportedRuleError(ValueError):
     """A rule the schema declares in a form that the generated classes and shapes cannot enforce."""
 
 
-def annotation_text(element: object, tag: Enum) -> str | None:
-    """The value of the element's annotation ``tag`` (a member of a generated annotation enum) as written; None when it has none."""
+def annotation_text(element: object, tag: Enum | str) -> str | None:
+    """The value of the element's annotation ``tag`` (a member of a generated annotation enum, or its text) as written; None when it has none."""
     annotations = getattr(element, "annotations", None) or {}
+    name = tag.value if isinstance(tag, Enum) else tag
     # a class read from the schema holds a dict, an induced slot a JsonObj
     found = (
-        annotations.get(tag.value)
-        if isinstance(annotations, dict)
-        else getattr(annotations, tag.value, None)
+        annotations.get(name) if isinstance(annotations, dict) else getattr(annotations, name, None)
     )
     return None if found is None else str(found.value)
 
@@ -146,6 +148,27 @@ def field_name(name: str) -> str:
     """The generated field of the slot ``name``: snake case, with ``_`` after a Python keyword (D-1)."""
     text = str(underscore(name))
     return f"{text}_" if keyword.iskeyword(text) else text
+
+
+def is_python_name(alias: str | None) -> bool:
+    """Whether the stock field name, which is the slot's alias when it has one, can stand as it is.
+
+    The stock generator names a field after the alias and sets ``alias=`` only when the two differ;
+    a dotted alias (``rp.step``) would become ``rp_step``. Such a slot is named after itself instead.
+    """
+    return alias is None or (alias.isidentifier() and not keyword.iskeyword(alias))
+
+
+def slot_field(slot: SlotDefinition) -> str:
+    """The field the generated model has for ``slot``: the one naming rule, which the generator follows (#713).
+
+    The slot's alias when that is a Python name and the slot does not opt in with
+    ``field_name: slot`` (D-52); else the slot's own name, by ``field_name``.
+    """
+    opted_in = annotation_text(slot, FIELD_NAME) == FIELD_NAME_SLOT
+    if slot.alias and is_python_name(slot.alias) and not opted_in:
+        return str(slot.alias)
+    return field_name(slot.name)
 
 
 def is_dotted_name(text: str) -> bool:
@@ -556,6 +579,7 @@ def apply_defaults(
     """
     prefer_application_slots(view)
     give_identifier_to_abstract_roots(view)
+    merge_slot_usage_annotations(view)
     if is_toolkit_schema(folder, roots=roots):
         return
     classes = own_classes(own_schemas(view, folder))

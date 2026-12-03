@@ -66,7 +66,6 @@ from rdf_persistence.provenance.services.provenance import Served
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (
     aggregate_roots,
-    field_name,
     flag,
     holds_iri,
     holds_lang_string,
@@ -75,6 +74,7 @@ from rdf_persistence.schema.services.schema_structure import (
     is_tenant_root,
     kebab_case,
     rdf_term,
+    slot_field,
 )
 
 
@@ -207,9 +207,7 @@ class Mapper:
         if (name := self._schema_names.get(type(command).__name__)) is None:
             raise ValueError(f"{type(command).__name__} is not a class of the schema")
         payload = {
-            field_name(s.name): None
-            for s, _ in self._slots_of(name)
-            if flag(s, RpAnnotation.PAYLOAD)
+            slot_field(s): None for s, _ in self._slots_of(name) if flag(s, RpAnnotation.PAYLOAD)
         }
         types = v.activity_types(name, self.view)  # the mapper's view knows a consumer's classes
         own = command.model_copy(update={**payload, **dict.fromkeys(v.SESSION_FILLED)})
@@ -251,7 +249,7 @@ class Mapper:
         for slot, predicate in self._slots_of(name):
             if is_bookkeeping(slot):
                 continue
-            for value in _listed(getattr(obj, field_name(slot.name))):
+            for value in _listed(getattr(obj, slot_field(slot))):
                 graph.add((subject, predicate, self._term(slot, value, graph, values=values)))
 
     def _term(
@@ -352,9 +350,9 @@ class Mapper:
     def _keep(data: dict[str, Any], slot: SlotDefinition, found: list[Any], values: bool) -> None:
         """Put what was read for ``slot`` in ``data``; on the value path a multivalued slot keeps ``[]`` (DEC-4)."""
         if found:
-            data[field_name(slot.name)] = found if slot.multivalued else found[0]
+            data[slot_field(slot)] = found if slot.multivalued else found[0]
         elif values and slot.multivalued:
-            data[field_name(slot.name)] = []
+            data[slot_field(slot)] = []
 
     def _in_order(self, slot: SlotDefinition, found: list[Any], values: bool) -> list[Any]:
         """On the value path, nested values sorted by their JSON (DEC-5); otherwise as read."""
@@ -374,6 +372,7 @@ class Mapper:
         Raises:
             StoredDataInvalid: ``term`` is not a language-tagged literal in a ``lang_string`` slot, or
                 it is a language-tagged literal in any other slot (PD-14); the tag is never dropped.
+                Or ``term`` is an IRI in a slot that holds no IRI (#656).
         """
         if self._nests(slot, walk.values):
             return self._read(self._model(slot.range), term, None, walk)
@@ -392,9 +391,14 @@ class Mapper:
                 f"{owner}.{slot.name} holds a language-tagged literal (@{tag}); "
                 "range the slot lang_string"
             )
-        if isinstance(term, Literal) and not holds_iri(self.view, slot):
-            return term.toPython()
-        return str(term)
+        if holds_iri(self.view, slot):
+            return str(term)
+        if isinstance(term, URIRef):
+            raise StoredDataInvalid(
+                f"{owner}.{slot.name} holds the IRI {term.n3()}; its range {slot.range} holds no "
+                "IRI: fix the data with a SPARQL migration"
+            )
+        return term.toPython() if isinstance(term, Literal) else str(term)
 
     # -- the schema --------------------------------------------------------------------------
 
@@ -403,7 +407,7 @@ class Mapper:
 
     def _identifier(self, name: str) -> str | None:
         slot = self.view.get_identifier_slot(name, use_key=False)
-        return field_name(slot.name) if slot else None
+        return slot_field(slot) if slot else None
 
     def _slots_of(self, name: str) -> list[tuple[SlotDefinition, URIRef]]:
         """The induced slots of a class other than its identifier, each with its predicate."""

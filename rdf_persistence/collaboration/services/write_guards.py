@@ -34,7 +34,13 @@ from rdf_persistence.collaboration.services.reference_collections import (
     rule_plan,
 )
 from rdf_persistence.collaboration.services.workflows import Workflows
-from rdf_persistence.core.domain.exceptions import BadQuery, Conflict, InvalidBody, InvalidIri
+from rdf_persistence.core.domain.exceptions import (
+    BadQuery,
+    Conflict,
+    InvalidBody,
+    InvalidIri,
+    StoredDataInvalid,
+)
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.domain.layout import graph_iri
@@ -221,7 +227,7 @@ class WriteGuards:
             return self._mapper.from_graph(
                 self._models.named(name), iri, self._graph_of(triples), None
             )
-        except ValueError as error:
+        except (ValueError, StoredDataInvalid) as error:
             raise InvalidBody(f"the triples of {iri} are not those of a {name}") from error
 
     async def _decoded_stored(
@@ -240,8 +246,8 @@ class WriteGuards:
     def _decoded(self, name: str, iri: str, graph: Graph) -> ReferenceCollection:
         try:
             return decode_collection(self._mapper, self._models, name, iri, graph)
-        except ValueError as error:
-            # the generated class refuses the triples; its text names internals
+        except (ValueError, StoredDataInvalid) as error:
+            # the generated class (or the mapper) refuses the triples; its text names internals
             raise InvalidBody(f"the triples of {iri} are not those of a {name}") from error
 
     async def _check_collection(self, check: _CollectionCheck) -> None:
@@ -311,7 +317,7 @@ class WriteGuards:
             return None
         try:
             return decode_collection(self._mapper, self._models, name, iri, graph)
-        except ValueError:
+        except (ValueError, StoredDataInvalid):
             return None
 
     def _decoded_if_nesting(self, name: str, iri: str, graph: Graph) -> ReferenceCollection | None:

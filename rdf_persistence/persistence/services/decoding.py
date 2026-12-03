@@ -20,6 +20,8 @@ def decode_activity(
     Raises:
         LookupError: No class of the schema is one of its types.
         ValueError: The class refuses the triples.
+        StoredDataInvalid: The mapper refuses a stored term: an IRI or a language-tagged literal in
+            a slot that holds none (PD-14, #656).
     """
     cls = activity_class_of(view, models, graph.objects(URIRef(iri), RDF.type))
     return mapper.from_graph(cls, iri, graph, None)

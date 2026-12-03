@@ -38,6 +38,7 @@ from rdf_persistence.core.domain.exceptions import (
     InvalidRoleDefinition,
     NotFound,
     SparqlError,
+    StoredDataInvalid,
     UnknownRole,
 )
 from rdf_persistence.core.domain.generated import rp_core
@@ -164,7 +165,7 @@ def _caller_access(tenant: str, record: URIRef, stored: Graph) -> CallerAccess:
         decoded = _access_mapper().from_graph(
             TenantAccess, str(record), stored, graph_iri(str(record))
         )
-    except (ValidationError, ValueError) as error:
+    except (ValidationError, ValueError, StoredDataInvalid) as error:
         raise NotFound(f"the access record of {tenant} cannot be read: {error}") from error
     return CallerAccess(
         tenant=tenant,

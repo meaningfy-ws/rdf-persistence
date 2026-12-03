@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition, SlotDefinition
+from linkml_runtime.utils.formatutils import items
 from linkml_runtime.utils.schemaview import SchemaView
 
 PACKAGE = "rdf_persistence"
@@ -97,6 +98,7 @@ def load_schema(path: str | Path) -> SchemaView:
     view = SchemaView(str(path), importmap=metamodel_importmap())
     prefer_application_slots(view)
     give_identifier_to_abstract_roots(view)
+    merge_slot_usage_annotations(view)
     return view
 
 
@@ -275,6 +277,41 @@ def toolkit_carriers(view: SchemaView, name: str) -> list[str]:
         for cls in schema.classes.values()
         if name in cls.slots or name in cls.slot_usage
     )
+
+
+def merge_slot_usage_annotations(view: SchemaView) -> None:
+    """Merge the annotations of each ``slot_usage`` over the slot's own (#715).
+
+    ``SchemaView.induced_slot`` takes the annotations of the nearest ``slot_usage`` that has any as
+    a whole, so a usage that marks ``rp_summary`` would drop the slot's ``owned``. Each such usage
+    is given the slot's own annotations, then those of the usages of the class's ancestors, the
+    nearest last, then its own: a usage overrides a key and never drops one. A module is copied
+    before it changes; the loaded module may be shared.
+    """
+    merged: dict[str, dict[tuple[str, str], dict]] = {}
+    for key, module in view.schema_map.items():
+        for cls in module.classes.values():
+            for name, usage in cls.slot_usage.items():
+                if not usage.annotations:
+                    continue
+                slot = view.get_slot(name)
+                found = _annotations(slot)
+                for ancestor in reversed(view.class_ancestors(cls.name, mixins=True)):
+                    found.update(_annotations(view.get_class(ancestor).slot_usage.get(name)))
+                merged.setdefault(key, {})[(cls.name, name)] = found
+    for key, changes in merged.items():
+        module = deepcopy(view.schema_map[key])
+        for (cls_name, name), annotations in changes.items():
+            module.classes[cls_name].slot_usage[name].annotations = annotations
+        view.schema_map[key] = module
+    if merged:
+        view.set_modified()
+
+
+def _annotations(slot: SlotDefinition | None) -> dict:
+    """The annotations of ``slot`` by tag; a slot read from a file holds a dict, a changed one a ``JsonObj``."""
+    annotations = getattr(slot, "annotations", None) or {}
+    return dict(annotations if isinstance(annotations, dict) else items(annotations))
 
 
 def prefer_application_slots(view: SchemaView) -> None:

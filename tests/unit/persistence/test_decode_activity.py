@@ -5,11 +5,12 @@ Transition and the consumer's subclass), read back with ``Session.activities``, 
 """
 
 import pytest
-from rdflib import RDF, URIRef
+from rdflib import RDF, Literal, URIRef
 from rdflib.namespace import PROV
 
 from rdf_persistence import generated_models
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
+from rdf_persistence.core.domain.exceptions import StoredDataInvalid
 from rdf_persistence.persistence.services.decoding import decode_activity
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Add, Remove, Replace
 from rdf_persistence.provenance.services.provenance import activity_class_named, activity_class_of
@@ -118,6 +119,17 @@ async def test_a_decode_of_triples_the_class_refuses_is_a_value_error(store):
         await session.add_graph(B1, book(B1))
     ((iri, graph),) = (await stored(store)).items()
     graph.remove((URIRef(iri), v.ACTIVITY_STARTED, None))
-    graph.add((URIRef(iri), v.ACTIVITY_STARTED, URIRef("https://elsewhere.example/not-a-time")))
+    graph.add((URIRef(iri), v.ACTIVITY_STARTED, Literal("not-a-time")))
     with pytest.raises(ValueError):
+        decode_activity(VIEW, MODELS, toy_mapper(), iri, graph)
+
+
+async def test_a_decode_of_an_iri_in_a_slot_that_holds_none_is_stored_data_invalid(store):
+    """#656: the mapper refuses it before the class sees it."""
+    async with opened(store) as session:
+        await session.add_graph(B1, book(B1))
+    ((iri, graph),) = (await stored(store)).items()
+    graph.remove((URIRef(iri), v.ACTIVITY_STARTED, None))
+    graph.add((URIRef(iri), v.ACTIVITY_STARTED, URIRef("https://elsewhere.example/not-a-time")))
+    with pytest.raises(StoredDataInvalid, match="holds the IRI"):
         decode_activity(VIEW, MODELS, toy_mapper(), iri, graph)
