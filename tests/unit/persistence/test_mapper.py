@@ -142,14 +142,6 @@ def test_a_graph_with_skolemised_blank_nodes_gives_the_same_object(data: st.Data
 def test_the_graph_is_the_one_the_generated_context_gives(name: str, data: st.DataObject) -> None:
     """Mapper and context agree on predicates, types, enum meanings and references."""
     obj = data.draw(aggregate(toy(), name))
-    if name == "Book":
-        # class-hierarchy-parts 1.6 (D-5) teaches the plain-JSON walk to type a part by its own
-        # class; until then the context side cannot read a drawn format or margin note.
-        chapters = [
-            c.model_copy(update={"notes": [n for n in c.notes or [] if type(n) is Note] or None})
-            for c in obj.chapters or []
-        ]
-        obj = obj.model_copy(update={"formats": None, "chapters": chapters or None})
     view = toy_mapper().view
     internal = {
         URIRef(view.get_uri(s, expand=True))

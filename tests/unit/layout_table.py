@@ -166,6 +166,7 @@ LAYOUT: tuple[Move, ...] = (
         "shacl",
         "summaries",
         "lookup",
+        created=("part_types",),
     ),
     *_rows(
         "api",

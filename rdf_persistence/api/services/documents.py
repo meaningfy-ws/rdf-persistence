@@ -25,6 +25,7 @@ from rdflib import RDF, SH, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.api.services import summaries as summary_items
+from rdf_persistence.api.services.part_types import named_part_class
 from rdf_persistence.api.services.shacl import load_warm_shapes, validate_warm
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
@@ -504,10 +505,18 @@ class Documents:
         if slot is None:
             return value
         if holds_owned_part(self._view, slot):
-            return self._double_values(value, str(slot.range))
+            return self._double_parts(value, str(slot.range))
         if self._is_double(slot):
             return _typed_doubles(value, key)
         return _tagged(value, key) if holds_lang_string(self._view, slot) else value
+
+    def _double_parts(self, value: Any, range_name: str) -> Any:
+        """The owned parts ``value`` of a slot ranging over ``range_name``, each walked as the class it names (D-5)."""
+        if isinstance(value, list):
+            return [self._double_parts(item, range_name) for item in value]
+        if not isinstance(value, dict):
+            return value
+        return self._double_values(value, self._part_class(value, range_name, linked=True))
 
     def _named_class(self, node: dict, class_name: str, everywhere: bool = False) -> str:
         """The class a node says it is, when it names ``class_name`` or a subclass of it (any class, if ``everywhere``); else ``class_name``."""
@@ -524,7 +533,21 @@ class Documents:
     def _typed_parts(self, value: Any, class_name: str) -> Any:
         if isinstance(value, list):
             return [self._typed_parts(item, class_name) for item in value]
-        return self._typed(value, class_name) if isinstance(value, dict) else value
+        if not isinstance(value, dict):
+            return value
+        part = self._part_class(value, class_name)
+        # the type is decided: ``_typed`` gives the part the IRI of its class
+        return self._typed({k: v for k, v in value.items() if k not in TYPE_KEYS}, part)
+
+    def _part_class(self, node: dict, range_name: str, linked: bool = False) -> str:
+        """The class the part ``node`` of a slot ranging over ``range_name`` is (D-5); ``linked``: a JSON-LD body, whose names may be compact IRIs."""
+        named = next((node[key] for key in TYPE_KEYS if key in node), None)
+
+        def class_named(value: Any) -> str:
+            text = self.expand_iri(value) if linked and isinstance(value, str) else value
+            return str(self._class_of[URIRef(self._type_of(text, range_name))].name)
+
+        return named_part_class(self._view, named, range_name, class_named)
 
     def _plain(self, value: Any) -> Any:
         """A value that is no part: a literal, or a reference, an IRI string or an object holding only its ``@id``."""

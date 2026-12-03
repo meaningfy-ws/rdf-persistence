@@ -236,14 +236,30 @@ async def test_a_typeless_part_is_refused_whatever_the_template():
             await parsed(documents, {"number": 1}, root, tenant)
 
 
+# A node of a class that is not owned, held through a predicate that is no owned-part slot: a part of
+# the wrong class under a slot is refused earlier, as a body that cannot be typed (D-5), whatever the
+# template, so this is the only way to reach the minting guard and the stray guard.
+async def stray_book(documents: Documents, root: str, tenant: str):
+    body = {
+        "@context": [documents.context, {"schema": "http://schema.org/"}],
+        "@type": BOOK_TYPE,
+        "label": "Dune",
+        "description": "A planet.",
+        "schema:hasPart": {"@type": BOOK_TYPE, "label": "Other", "description": "Another."},
+    }
+    return await documents.parse(
+        encoded(body), JSON_LD, documents.aggregates["books"], root, creating=False, tenant=tenant
+    )
+
+
 async def test_a_part_of_a_class_that_is_not_owned_is_refused_when_the_template_needs_a_type():
     with pytest.raises(InvalidBody, match="needs a type that is an owned class"):
-        await parsed(FLAT_DOCUMENTS, {"@type": BOOK_TYPE, "number": 1}, FLAT_ROOT, FLAT_TENANT)
+        await stray_book(FLAT_DOCUMENTS, FLAT_ROOT, FLAT_TENANT)
 
 
 async def test_under_the_default_template_that_part_is_refused_as_before():
-    with pytest.raises(InvalidBody, match="wrong type"):
-        await parsed(DEFAULT_DOCUMENTS, {"@type": BOOK_TYPE, "number": 1}, book_iri(1), TENANT)
+    with pytest.raises(InvalidBody, match="not part of the aggregate"):
+        await stray_book(DEFAULT_DOCUMENTS, book_iri(1), TENANT)
 
 
 async def test_a_typed_part_is_named_by_its_class():

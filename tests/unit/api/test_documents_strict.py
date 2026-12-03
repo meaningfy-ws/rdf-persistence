@@ -227,7 +227,8 @@ async def test_a_part_of_another_class_than_the_slot_ranges_over_is_refused(
         **book_json(),
         "chapters": [{"id": f"{BOOK}/parts/c1", "type": "Scan", "number": 1}],
     }
-    with pytest.raises(InvalidBody, match="not part of"):
+    # D-5: refused before the walk
+    with pytest.raises(InvalidBody, match="a Chapter cannot be typed 'Scan'"):
         await parsed(documents, book_class, body, JSON_LD, iri=BOOK)
 
 

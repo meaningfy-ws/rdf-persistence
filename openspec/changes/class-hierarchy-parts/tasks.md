@@ -75,7 +75,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 - [x] 1.5 [manifest] The frames ([D-12](design.md#d-12)): `build_frame` over the members' slots.
   Test in `tests/generator/unit/test_ext_jsonld_context.py`: `Book`'s frame nests `checksums`
   under `formats` and keeps `printed_by` at `@embed: @never`. After 1.4.
-- [ ] 1.6 The write-body part class and the abstract refusal ([D-5](design.md#d-5)), in
+- [x] 1.6 The write-body part class and the abstract refusal ([D-5](design.md#d-5)), in
   `tests/unit/api/` (the three checks in order, a list `@type`, a type outside the family over an
   abstract range) and a new `tests/feature/class_hierarchy_parts.feature`. Write "a read then a
   replace keeps both kinds" first. Accept ([api](specs/rp-service-api/spec.md)): "A plain JSON
@@ -136,7 +136,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 ## Verification
 
