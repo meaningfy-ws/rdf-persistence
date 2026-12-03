@@ -74,7 +74,12 @@ def generated_folder(schema_path: Path) -> Path:
         KeyError: The schema has no ``python_package`` annotation.
         ValueError: The package is not one of this library's.
     """
-    package = str(load_schema(schema_path).schema.annotations[PYTHON_PACKAGE].value)
+    # The root file's annotation, not a SchemaView: a view built here stays pinned by SchemaView's
+    # lru_caches, and every kit asks for all served folders (#719).
+    annotation = yaml.safe_load(schema_path.read_text(encoding="utf-8"))["annotations"][
+        PYTHON_PACKAGE
+    ]
+    package = str(annotation["value"] if isinstance(annotation, dict) else annotation)
     root, *parts = package.split(".")
     if root != PACKAGE:
         raise ValueError(f"{package}, the package of {schema_path.name}, is not part of {PACKAGE}")
