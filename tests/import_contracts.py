@@ -23,10 +23,12 @@ LINT_IMPORTS = Path(sys.executable).parent / "lint-imports"
 BROKEN = "BROKEN"
 
 
-def write_package(tmp_path: Path, files: Mapping[str, str]) -> None:
-    """Write ``files`` (path relative to the package, text) under ``tmp_path / rdf_persistence``."""
+def write_package(
+    tmp_path: Path, files: Mapping[str, str], *, root_package: str = ROOT_PACKAGE
+) -> None:
+    """Write ``files`` (path relative to the package, text) under ``tmp_path / <root_package>``."""
     for rel, text in files.items():
-        path = tmp_path / ROOT_PACKAGE / rel
+        path = tmp_path / root_package / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
@@ -35,6 +37,8 @@ def scratch_config(
     contracts: tuple[str, ...],
     overrides: Mapping[str, Mapping[str, str]] | None = None,
     source: Path = ROOT / ".importlinter",
+    *,
+    root_package: str = ROOT_PACKAGE,
 ) -> configparser.ConfigParser:
     """The named contracts of ``source`` on the scratch root package, each named by its key.
 
@@ -45,7 +49,7 @@ def scratch_config(
     parsed.read(source, encoding="utf-8")
     scratch = configparser.ConfigParser(interpolation=None)
     scratch["importlinter"] = {
-        "root_packages": f"\n{ROOT_PACKAGE}",
+        "root_packages": f"\n{root_package}",
         "include_external_packages": "True",
     }
     for key in contracts:
@@ -91,12 +95,14 @@ def lint_contracts(
     files: Mapping[str, str],
     contracts: tuple[str, ...],
     overrides: Mapping[str, Mapping[str, str]] | None = None,
+    *,
+    root_package: str = ROOT_PACKAGE,
 ) -> Linted:
     """Plant ``files``, lint the named contracts, and keep the report (it names the modules)."""
-    write_package(tmp_path, files)
+    write_package(tmp_path, files, root_package=root_package)
     config = tmp_path / "scratch.importlinter"
     with config.open("w", encoding="utf-8") as handle:
-        scratch_config(contracts, overrides).write(handle)
+        scratch_config(contracts, overrides, root_package=root_package).write(handle)
     done = subprocess.run(
         [str(LINT_IMPORTS), "--config", config.name],
         cwd=tmp_path,
