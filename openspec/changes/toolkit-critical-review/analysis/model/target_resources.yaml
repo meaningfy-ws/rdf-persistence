@@ -1,0 +1,270 @@
+name: target_resources
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: What is stored and read; transactions, validation, files and search.
+title: Resources
+id: https://example.org/ns/target/target_resources
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+- target_collaboration
+- target_observability
+prefixes:
+  dcterms:
+    prefix_prefix: dcterms
+    prefix_reference: http://purl.org/dc/terms/
+  ldp:
+    prefix_prefix: ldp
+    prefix_reference: http://www.w3.org/ns/ldp#
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+  sh:
+    prefix_prefix: sh
+    prefix_reference: http://www.w3.org/ns/shacl#
+  tgt:
+    prefix_prefix: tgt
+    prefix_reference: https://example.org/ns/target#
+default_prefix: tgt
+default_range: string
+slots:
+  changes:
+    name: changes
+    description: The aggregates the unit of work writes.
+    title: Changes
+    slot_uri: tgt:changes
+    range: Aggregate
+    required: true
+    multivalued: true
+  conforms_to:
+    name: conforms_to
+    description: The shape the aggregate is validated against.
+    title: Conforms to
+    slot_uri: dcterms:conformsTo
+    range: NodeShape
+    required: true
+  described_by:
+    name: described_by
+    description: The RDF description of the file.
+    title: Described by
+    slot_uri: tgt:describedBy
+    range: RDFSource
+    required: true
+  frames:
+    name: frames
+    description: The aggregates the view reads.
+    title: Frames
+    slot_uri: tgt:frames
+    range: Aggregate
+    required: true
+    multivalued: true
+  has_part:
+    name: has_part
+    description: The parts stored with the aggregate.
+    title: Has part
+    slot_uri: tgt:hasPart
+    range: Part
+    multivalued: true
+  has_revision:
+    name: has_revision
+    description: The committed states of the aggregate.
+    title: Has revision
+    slot_uri: tgt:hasRevision
+    range: Revision
+    required: true
+    multivalued: true
+  holds:
+    name: holds
+    description: The unit of work the handle keeps open.
+    title: Holds
+    slot_uri: tgt:holds
+    range: UnitOfWork
+    required: true
+  in_state:
+    name: in_state
+    description: The aggregate's current state.
+    title: In state
+    slot_uri: tgt:inState
+    range: State
+  indexes:
+    name: indexes
+    description: The resources the index covers.
+    title: Indexes
+    slot_uri: tgt:indexes
+    range: RDFSource
+    multivalued: true
+  reports:
+    name: reports
+    description: The report of a refused commit.
+    title: Reports
+    slot_uri: tgt:reports
+    range: ValidationReport
+classes:
+  Aggregate:
+    name: Aggregate
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: aggregates
+    description: A root resource and its parts, stored, loaded, validated and authorised
+      as one unit.
+    title: Aggregate
+    is_a: RDFSource
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - conforms_to
+    - has_part
+    - has_revision
+    - in_state
+  NodeShape:
+    name: NodeShape
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: node-shapes
+    description: A SHACL shape generated from the model that a resource must conform
+      to.
+    title: Node shape
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    class_uri: sh:NodeShape
+  NonRDFSource:
+    name: NonRDFSource
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: non-rdf-sources
+    description: 'A file: bytes stored outside the triple store, with an RDF description
+      and the same policy (W3C LDP).'
+    title: Non RDF source
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - described_by
+    class_uri: ldp:NonRDFSource
+  Part:
+    name: Part
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: parts
+    description: A resource that exists only inside its aggregate and goes with it.
+    title: Part
+    is_a: RDFSource
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+  RDFSource:
+    name: RDFSource
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: rdf-sources
+    description: Any stored resource described in RDF, addressable by its IRI (W3C
+      LDP).
+    title: RDF source
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    class_uri: ldp:RDFSource
+  Revision:
+    name: Revision
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: revisions
+    description: One committed state of an aggregate; its token is the ETag a conditional
+      write must match.
+    title: Revision
+    is_a: Entity
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+  SearchIndex:
+    name: SearchIndex
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: search-indexes
+    description: A text or vector index over resources, queried through views under
+      the caller's policy.
+    title: Search index
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - indexes
+  UnitOfWork:
+    name: UnitOfWork
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: unit-of-works
+    description: A set of changes to one or more aggregates that commit together or
+      not at all.
+    title: Unit of work
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - changes
+    - reports
+  ValidationReport:
+    name: ValidationReport
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: validation-reports
+    description: The SHACL result of validating a change, returned to the caller on
+      refusal.
+    title: Validation report
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    class_uri: sh:ValidationReport
+  View:
+    name: View
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: views
+    description: A named read over aggregates, shaped by a JSON-LD frame and filtered
+      by the caller's policy before paging.
+    title: View
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - frames
+  WorkHandle:
+    name: WorkHandle
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: work-handles
+    description: A caller-bound handle that keeps a unit of work open across calls,
+      re-authorised on each (MCP has no session).
+    title: Work handle
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - holds

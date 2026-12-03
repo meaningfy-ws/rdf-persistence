@@ -1,0 +1,13 @@
+schema_base: https://example.org/ns/target/
+default_prefix: tgt
+version: "0.1"
+prefixes:
+  tgt: https://example.org/ns/target#
+  prov: http://www.w3.org/ns/prov#
+  oa: http://www.w3.org/ns/oa#
+  odrl: http://www.w3.org/ns/odrl/2/
+  ldp: http://www.w3.org/ns/ldp#
+  sh: http://www.w3.org/ns/shacl#
+  org: http://www.w3.org/ns/org#
+  dcterms: http://purl.org/dc/terms/
+  rp: https://meaningfy.ws/ns/rdf-persistence#

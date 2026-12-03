@@ -56,7 +56,7 @@ worktree from it (D-13).
   `docs/modules/ROOT/pages/` listed (nav and partials excluded).
 - [x] 3.5 Dispatch V2 over the three documents and ten catalogue rows (D-12) →
   `verification/stage-B.md`; one fix pass where one fails; the lead re-checks the fixed items.
-- [ ] 3.6 Write the stage B summary (status counts per capability, RISK-6) and `handover.md`;
+- [x] 3.6 Write the stage B summary (status counts per capability, RISK-6) and `handover.md`;
   `make check-spec-docs`; commit; PR 3 after the owner's yes.
 
 ## 4. Stage C: target, tests, generate or configure (lead, M6, the owner, then V3)
@@ -77,6 +77,8 @@ worktree from it (D-13).
 - [ ] 4.4 Owner: open the copy in EA, run the Project Integrity Check, revise. The lead reads it back
   again and replaces `target.qea`. Done as D-9 defines it. If no revision comes before 4.6, record
   it and go on with `target.yaml` (error matrix).
+  Recorded 2026-12-03: the owner has not yet checked the copy in EA; stage C goes on with the
+  current read-back. Open as an owner item until the EA revision is read back.
 - [x] 4.5 Walk each user story through the target and today's toolkit, step by step (D-10), and
   through the API surfaces in DEC-13's order → `p5-target.md` with the gap list as findings.
 - [x] 4.6 Read MWBv2 at `3adb83ce` (its models, what it generates, what it writes by hand, its
@@ -84,11 +86,11 @@ worktree from it (D-13).
   to run-time configuration over W3C standards, each assessed for MWBv2 and for this toolkit's
   own code (DEC-14), with a recommendation. Done: two or three options, each assessed twice, one
   recommendation, every claim with evidence.
-- [ ] 4.7 Dispatch V3 over `p5-target.md`, `p6-generate-or-configure.md` and
+- [x] 4.7 Dispatch V3 over `p5-target.md`, `p6-generate-or-configure.md` and
   `p7-maintainability-tests.md` (D-12) → `verification/stage-C.md`; one fix pass where one fails;
   the lead re-checks the fixed items.
-- [ ] 4.8 The owner decides P6 on the verified paper. Done: the decision recorded in the paper.
-- [ ] 4.9 Write the stage C summary and `handover.md`; `make check-spec-docs`; commit (the `.qea`
+- [x] 4.8 The owner decides P6 on the verified paper. Done: the decision recorded in the paper.
+- [x] 4.9 Write the stage C summary and `handover.md`; `make check-spec-docs`; commit (the `.qea`
   included); PR 4 after the owner's yes.
 
 ## 5. Stage D: synthesis (lead, the owner)

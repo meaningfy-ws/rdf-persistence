@@ -203,7 +203,67 @@ who may create a tenant (F-P3-005); 16 requirements have no scenario-map row (F-
 `:page-revised:` no longer means reviewed (F-DOC-008); the anchor the session brief called broken
 resolves (F-DOC-001 refuted).
 
-## Next
+PR 3: #755, merged 2026-12-03 (owner's yes).
 
-User stories confirmed (S-11). Lead: concept list, `.qea` write (4.3), walk-throughs
+## Stage C summary (for the owner, task 4.9)
+
+Verification (`verification/stage-C.md`, V3): P7 not accepted at first (3 wrong), accepted after
+M6's fix pass and the lead's re-check; P5 accepted 10/10; P6 accepted 9/10 (front-end count
+corrected to 43,888 lines). Owner decisions: stories S1 to S8 confirmed (S-11); P6 **option B**
+(4.8, 2026-12-03); 4.4 the EA check not done yet, recorded and left open, stage C went on with
+the current read-back.
+
+**Target model (lead, 4.1, 4.3).** 52 concepts in 6 packages over all 17 D-8 areas, written into
+`model/target.qea` from EA-written MWBv2 rows and read back by `rp-uml2linkml --check`: 42
+generated classes, 10 reused toolkit classes, 36 slots, 6 Mermaid diagrams; three
+`drawn-toolkit-parent` lines kept on purpose.
+
+**P5 target and walk-through (lead, 12 findings).** Critical: half the library's collaboration
+has no REST route (comments, assignments, files, dump and restore, F-P5-001); only REST exists, no
+MCP, SPARQL or GraphQL (F-P5-002); enforcement sits in the REST gate, not the core, so every new
+surface must re-implement it (F-P5-005). High: the generated TS is types only, no client
+(F-P5-003); no form or view schema (F-P5-004); no acting-for service agent (F-P5-006); any
+token holder can create a tenant (F-P5-009).
+
+**P6 generate or configure (lead, 4 findings).** The toolkit is already an unplanned hybrid; the
+generation boundary sits where MWBv2 writes least (~44k front-end lines against ~9k back end).
+Decided: B, generate contracts, configure behaviour in W3C forms.
+
+**P7 maintainability and tests (M6, 21 findings).** Little real redundancy (614 of 1,060
+scenarios have one test); unit time is dominated by files that build a fresh `ToyService` per
+test (F-P7-001, builds at most 40 %); a shared service fixture (S1) est. 20 to 40 % off unit
+serial time, then sharding; `.test_durations` stale in 211 files (F-P7-008); CI time is
+worker-bound (F-P7-011).
+
+## Next (state at the compaction, 2026-12-03)
+
+Done: tasks 1.2 to 4.3, 4.5, 4.6 ticked; PRs #754 (stage A) and #755 (stage B) merged; the branch
+is kept. All nine agents spawned (cap raised by S-9). Uncommitted (stage C, for PR 4):
+`p5-target.md`, `p6-generate-or-configure.md`, `p7-maintainability-tests.md`,
+`verification/stage-C.md`, `model/` (target.qea populated, target_concepts.yaml,
+target_prefixes.yaml, target*.yaml, target.uml-report.txt, target.md), tasks.md, handover.md.
+
+V3 done (4.7 ticked): P7 accepted after fix; P5 accepted 10/10 (read-back reworded: `--check`
+exits 1 on three lines kept on purpose); P6 accepted 9/10 evidence claims (front end corrected to
+43,888 lines in `frontend/src`, "~44k of ~53k", in P5 and P6). No agent is running now.
+
+Update 2026-12-03, after the compaction: 4.8 decided (B) and ticked; 4.4 recorded as not done
+and left open (owner item, also a backlog line in P8). Stage C summary above; PR 4 follows the
+owner's yes.
+
+Owner item still open:
+- 4.4: open `analysis/model/target.qea` in EA, run Project Integrity Check, check the six package
+  diagrams, revise. Then re-read it with `uv run --no-sync rp-uml2linkml <qea> --package Target
+  --prefixes analysis/model/target_prefixes.yaml --check`, regenerate `target*.yaml` with `--out
+  temp/qea/out --root-name target` and copy into `model/`, redraw `target.md` with
+  `uv run --no-sync --with linkml==1.12.1 python temp/qea/draw_mermaid.py`. If no revision comes
+  before 4.8, record it and go on (error matrix).
+
+Then: 4.9 (stage C summary in this file, `make check-spec-docs` in the background, the owner's
+yes, commit including the `.qea`, PR 4, `gh pr merge <n> --merge --admin`, keep the branch).
+Stage D: 5.1 `p8-synthesis.md` (findings ranked by value, cost, risk; backlog of follow-up EPICs
+with size, why, findings answered, MWBv2 cost, order; Diátaxis docs restructure from
+`docs-inventory.md` and P4's benchmark), 5.2 owner approves the backlog, 5.3 reconcile
+`proposal.md` (P-0004) and a todo per open issue in `tasks.md` (R-0012), PR 5, 5.4 archive with
+`spec-stewardship` (`skip_specs`). Open owner questions for P8 are listed per pass above. Lead: concept list, `.qea` write (4.3), walk-throughs
 (4.5), P6 (4.6); M5 finishes P3; V2 over P2, P3, ten catalogue rows; V3 over P5, P6.

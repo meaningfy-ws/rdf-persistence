@@ -1,0 +1,270 @@
+name: target_surfaces
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The API surfaces in DEC-13's order, LLM exposure, clients, operations
+  and docs.
+title: Surfaces
+id: https://example.org/ns/target/target_surfaces
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+- target_access
+- target_modelling
+- target_resources
+prefixes:
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+  tgt:
+    prefix_prefix: tgt
+    prefix_reference: https://example.org/ns/target#
+default_prefix: tgt
+default_range: string
+slots:
+  calls:
+    name: calls
+    description: The surfaces the client calls.
+    title: Calls
+    slot_uri: tgt:calls
+    range: ApiSurface
+    required: true
+    multivalued: true
+  documents:
+    name: documents
+    description: The generated artefacts the page describes.
+    title: Documents
+    slot_uri: tgt:documents
+    range: GeneratedArtefact
+    multivalued: true
+  enforced_by:
+    name: enforced_by
+    description: The point that applies the policy on this surface.
+    title: Enforced by
+    slot_uri: tgt:enforcedBy
+    range: EnforcementPoint
+    required: true
+  exposes:
+    name: exposes
+    description: The operations the surface offers.
+    title: Exposes
+    slot_uri: tgt:exposes
+    range: Operation
+    required: true
+    multivalued: true
+  hosts:
+    name: hosts
+    description: The tenants it hosts.
+    title: Hosts
+    slot_uri: tgt:hosts
+    range: Tenant
+    multivalued: true
+  in_group:
+    name: in_group
+    description: The group the tool belongs to.
+    title: In group
+    slot_uri: tgt:inGroup
+    range: ToolGroup
+    required: true
+  opens:
+    name: opens
+    description: The unit of work a writing operation runs in.
+    title: Opens
+    slot_uri: tgt:opens
+    range: UnitOfWork
+  reads:
+    name: reads
+    description: The views the operation reads.
+    title: Reads
+    slot_uri: tgt:reads
+    range: View
+    multivalued: true
+  runs:
+    name: runs
+    description: The surfaces the deployment serves.
+    title: Runs
+    slot_uri: tgt:runs
+    range: ApiSurface
+    required: true
+    multivalued: true
+  serves:
+    name: serves
+    description: The model version it runs.
+    title: Serves
+    slot_uri: tgt:serves
+    range: ModelVersion
+    required: true
+classes:
+  ApiSurface:
+    name: ApiSurface
+    description: One way to call the middleware; every surface goes through the same
+      enforcement point.
+    title: Api surface
+    abstract: true
+    mixins:
+    - AggregateRoot
+    slots:
+    - enforced_by
+    - exposes
+  ClientPackage:
+    name: ClientPackage
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: client-packages
+    description: A typed TypeScript client (types and calls) generated from the model
+      for a React app.
+    title: Client package
+    is_a: GeneratedArtefact
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - calls
+  Deployment:
+    name: Deployment
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: deployments
+    description: 'A running instance: its stores, tenants, surfaces and the model
+      version it serves.'
+    title: Deployment
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - hosts
+    - runs
+    - serves
+  DocPage:
+    name: DocPage
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: doc-pages
+    description: A documentation page with its Diátaxis quadrant and the date it was
+      last checked against the code, readable by people and agents.
+    title: Doc page
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - documents
+  GraphQLSurface:
+    name: GraphQLSurface
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: graph-ql-surfaces
+    description: The GraphQL surface over the same views; fourth in DEC-13's order.
+    title: Graph QL surface
+    is_a: ApiSurface
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+  McpSurface:
+    name: McpSurface
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: mcp-surfaces
+    description: 'The MCP surface: tools acting as the caller, an OAuth 2.1 resource
+      server; second in DEC-13''s order.'
+    title: Mcp surface
+    is_a: ApiSurface
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+  McpTool:
+    name: McpTool
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: mcp-tools
+    description: An MCP tool with an output schema from the model, acting as the caller.
+    title: Mcp tool
+    is_a: Operation
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - in_group
+  Operation:
+    name: Operation
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: operations
+    description: One callable operation of a surface, generated from the model.
+    title: Operation
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - opens
+    - reads
+  RestSurface:
+    name: RestSurface
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: rest-surfaces
+    description: The REST surface, described by OpenAPI generated from the model;
+      first in DEC-13's order.
+    title: Rest surface
+    is_a: ApiSurface
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+  SparqlSurface:
+    name: SparqlSurface
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: sparql-surfaces
+    description: 'The gated SPARQL endpoint: queries rewritten or restricted by the
+      policy; third in DEC-13''s order.'
+    title: Sparql surface
+    is_a: ApiSurface
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+  ToolGroup:
+    name: ToolGroup
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: tool-groups
+    description: A switchable group of tools (read-only, write, admin), deletes off
+      by default.
+    title: Tool group
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+  UiSchema:
+    name: UiSchema
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: ui-schemas
+    description: Forms and views derived from the shapes (SHACL UI) that a React app
+      renders without hand-written forms.
+    title: Ui schema
+    is_a: GeneratedArtefact
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked

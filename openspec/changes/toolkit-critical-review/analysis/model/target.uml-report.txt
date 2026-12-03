@@ -1,0 +1,54 @@
+drawn-toolkit-parent	ChangeEvent	prefer rp_mixins=Activity
+drawn-toolkit-parent	ServiceAgent	prefer rp_mixins=Principal
+drawn-toolkit-parent	User	prefer rp_mixins=Principal
+not-generated	Activity	drawn as the toolkit's Activity, not generated
+not-generated	Agent	drawn as the toolkit's Principal, not generated
+not-generated	Annotation	drawn as the toolkit's Comment, not generated
+not-generated	Assignment	drawn as the toolkit's Assignment, not generated
+not-generated	Permission	drawn as the toolkit's Grant, not generated
+not-generated	Prohibition	drawn as the toolkit's Prohibition, not generated
+not-generated	Rule	drawn as the toolkit's Rule, not generated
+not-generated	Set	drawn as the toolkit's Policy, not generated
+not-generated	Transition	drawn as the toolkit's Transition, not generated
+not-generated	Workflow	drawn as the toolkit's Workflow, not generated
+root	Aggregate	no parts
+root	ChangeEvent	no parts
+root	ClientPackage	no parts
+root	Constraint	no parts
+root	Deployment	no parts
+root	DocPage	no parts
+root	DomainModel	no parts
+root	EnforcementPoint	no parts
+root	Entity	no parts
+root	GeneratedArtefact	no parts
+root	GraphQLSurface	no parts
+root	McpSurface	no parts
+root	McpTool	no parts
+root	Membership	no parts
+root	Migration	no parts
+root	ModelDiagram	no parts
+root	ModelModule	no parts
+root	ModelVersion	no parts
+root	NodeShape	no parts
+root	NonRDFSource	no parts
+root	Operation	no parts
+root	Part	no parts
+root	RDFSource	no parts
+root	RestSurface	no parts
+root	Revision	no parts
+root	Role	no parts
+root	SearchIndex	no parts
+root	Selector	no parts
+root	ServiceAgent	no parts
+root	SparqlSurface	no parts
+root	State	no parts
+root	Subscription	no parts
+root	Tenant	no parts
+root	ToolGroup	no parts
+root	Trace	no parts
+root	UiSchema	no parts
+root	UnitOfWork	no parts
+root	User	no parts
+root	ValidationReport	no parts
+root	View	no parts
+root	WorkHandle	no parts

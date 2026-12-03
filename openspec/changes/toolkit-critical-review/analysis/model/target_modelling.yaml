@@ -1,0 +1,156 @@
+name: target_modelling
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: The model is the single source; both modelling paths (DEC-18) and what
+  is generated from it.
+title: Modelling
+id: https://example.org/ns/target/target_modelling
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+prefixes:
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+  tgt:
+    prefix_prefix: tgt
+    prefix_reference: https://example.org/ns/target#
+default_prefix: tgt
+default_range: string
+slots:
+  depicts:
+    name: depicts
+    description: The modules the diagram shows.
+    title: Depicts
+    slot_uri: tgt:depicts
+    range: ModelModule
+    required: true
+    multivalued: true
+  from_version:
+    name: from_version
+    description: The version the data is in before.
+    title: From version
+    slot_uri: tgt:fromVersion
+    range: ModelVersion
+    required: true
+  generates:
+    name: generates
+    description: What the version generates.
+    title: Generates
+    slot_uri: tgt:generates
+    range: GeneratedArtefact
+    multivalued: true
+  has_module:
+    name: has_module
+    description: The modules the model is made of.
+    title: Has module
+    slot_uri: tgt:hasModule
+    range: ModelModule
+    required: true
+    multivalued: true
+  has_version:
+    name: has_version
+    description: The released states of the model.
+    title: Has version
+    slot_uri: tgt:hasVersion
+    range: ModelVersion
+    multivalued: true
+  to_version:
+    name: to_version
+    description: The version the data is in after.
+    title: To version
+    slot_uri: tgt:toVersion
+    range: ModelVersion
+    required: true
+classes:
+  DomainModel:
+    name: DomainModel
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: domain-models
+    description: 'An application''s LinkML model: the single source of its classes,
+      shapes, contexts, frames, API contract, client and UI schema.'
+    title: Domain model
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - has_module
+    - has_version
+  GeneratedArtefact:
+    name: GeneratedArtefact
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: generated-artefacts
+    description: An artefact generated from one model version (classes, SHACL, JSON-LD
+      context and frames, OpenAPI, typed client, UI schema).
+    title: Generated artefact
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+  Migration:
+    name: Migration
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: migrations
+    description: The change that brings stored data from one model version to the
+      next without stopping the running app.
+    title: Migration
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - from_version
+    - to_version
+  ModelDiagram:
+    name: ModelDiagram
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: model-diagrams
+    description: 'A UML view of a domain model: the source in the EA-first path, a
+      generated review view in the LinkML-first path.'
+    title: Model diagram
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - depicts
+  ModelModule:
+    name: ModelModule
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: model-modules
+    description: One module of a domain model; drawn as one EA package or written
+      as one LinkML file.
+    title: Model module
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+  ModelVersion:
+    name: ModelVersion
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: model-versions
+    description: A released state of a domain model; stored data and running apps
+      are tied to one.
+    title: Model version
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - generates

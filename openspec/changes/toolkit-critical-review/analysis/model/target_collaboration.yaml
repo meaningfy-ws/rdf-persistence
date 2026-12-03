@@ -1,0 +1,51 @@
+name: target_collaboration
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: Discussions and annotations (W3C Web Annotation) and workflow over aggregates.
+title: Collaboration
+id: https://example.org/ns/target/target_collaboration
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+prefixes:
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+  oa:
+    prefix_prefix: oa
+    prefix_reference: http://www.w3.org/ns/oa#
+  tgt:
+    prefix_prefix: tgt
+    prefix_reference: https://example.org/ns/target#
+default_prefix: tgt
+default_range: string
+classes:
+  Selector:
+    name: Selector
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: selectors
+    description: The part of a resource an annotation is anchored to, such as a paragraph
+      or a text range.
+    title: Selector
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    class_uri: oa:Selector
+  State:
+    name: State
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: states
+    description: One state of a workflow, such as 'open' or 'approved'.
+    title: State
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
