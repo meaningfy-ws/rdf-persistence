@@ -25,7 +25,6 @@ verifier = JwksTokenVerifier(
 )
 # end::setup[]
 
-# tag::service[]
 app = FastAPI()
 kit = install_service(
     app,
