@@ -1,6 +1,7 @@
 """A test worker releases memory between test modules (PD-9): the caches, the hook's decision, the effect."""
 
 import gc
+import tracemalloc
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -68,6 +69,38 @@ def test_release_leaves_no_service_kit_of_dropped_services() -> None:
     del services
     release_memory()
     assert live_kits() == before, "no ServiceKit outlives its dropped service after release"
+
+
+KITS = 4
+KEPT_PER_KIT = 1 * 2**20  # bytes; a kit kept about 18 MB before #719
+
+
+def test_a_dropped_kit_keeps_no_memory_once_fastapi_caches_are_cleared() -> None:
+    """FastAPI's bounded caches hold a kit until cleared (the plugin does it after each test); nothing else may (#719)."""
+    ToyService()  # warm-up: imports, the shared view and first-call caches are not a kit's
+    clear_fastapi_caches()
+    gc.collect()
+    tracemalloc.start()
+    try:
+        before = tracemalloc.get_traced_memory()[0]
+        for _ in range(KITS):
+            ToyService()
+            clear_fastapi_caches()
+            gc.collect()
+        kept = tracemalloc.get_traced_memory()[0] - before
+    finally:
+        tracemalloc.stop()
+    assert kept < KITS * KEPT_PER_KIT, (
+        f"{KITS} dropped kits keep {kept / 2**20:.1f} MB: something outside FastAPI's caches holds them"
+    )
+
+
+def clear_fastapi_caches() -> None:
+    from fastapi.dependencies import models
+
+    for value in vars(models).values():
+        if callable(getattr(value, "cache_clear", None)):
+            value.cache_clear()
 
 
 def _item(module: object) -> SimpleNamespace:
