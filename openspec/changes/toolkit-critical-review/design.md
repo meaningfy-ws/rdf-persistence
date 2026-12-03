@@ -294,3 +294,44 @@ into the catalogue keys rows by id, so merging twice adds nothing.
 
 None blocking. Owner inputs are scheduled as tasks rather than left open: the empty `target.qea`
 (task 1.4), the user stories (task 4.1), the EA revision (task 4.4) and the P6 decision (task 4.8).
+
+## Delivery decisions
+
+The owner's session decisions (2026-12-03, R-0007); where they differ from the PLAN, they win.
+
+- **S-1 One session for all stages.** Replaces D-13's fresh session per stage and P-0016. Each
+  stage ends with `analysis/handover.md` (state, next task, open questions) and a `/compact`;
+  everything the next stage needs is in files.
+- **S-2 Skip CI.** After a stage's local `make check-spec-docs` is green and the owner says yes:
+  commit, push, open the stage PR into `develop`, merge it at once with
+  `gh pr merge <n> --merge --admin`, without waiting for checks. The branch is kept and pushed
+  again for the next stage.
+- **S-3 Never rebase or merge develop into the worktree** (an exception to P-0002): the analysed
+  code stays at `1431881bb`. Stage PRs touch only this change folder.
+- **S-4 The owner's yes at every checkpoint the tasks name** (stage summaries, 4.1, 4.4, 4.8, 5.2),
+  one question round at a time (R-0014).
+- **S-5 The pin check** (lead, stage A start). `1431881bb` is a merge commit with no change of its
+  own to the code folders, so `git log -1 --format=%h -- rdf_persistence rdf_persistence_generation
+  tests` (D-13, the error matrix) prints its parent `d2e5247d6` and can never print the pin. The
+  check used instead: `git diff --quiet 1431881bb HEAD -- rdf_persistence
+  rdf_persistence_generation tests` exits 0.
+- **S-6 Serena** (lead, stage A start). The session started in the main checkout; the lead
+  activated the worktree as Serena project `toolkit-critical-review` and checked one
+  `get_symbols_overview` reads it (`develop/agents.adoc#serena-worktree`).
+- **S-7 The starting `.qea`** (owner, 2026-12-03; replaces task 1.4's empty EA project). The lead
+  takes MWBv2's `docs/mwb2_ea_model_v1.qea` at `088c5ca7` with `git show` (MWBv2's checkout is not
+  touched), deletes its packages, elements, connectors, attributes and diagrams below the model
+  root, and writes the target concepts into that copy (task 4.3). EA's own tables and settings come
+  with it, so fewer rows are written by hand.
+- **S-8 Pipeline the passes** (owner, 2026-12-03: "as parallel as possible"). Within the nine
+  agents of D-5, a pass starts as soon as its own inputs exist, not at the stage boundary: M3 goes
+  from P0 to P2 and M4 from P4 to the docs inventory as soon as each finishes (neither reads P1);
+  V1 to V3 verify each document as it arrives, by SendMessage; M5 starts once the catalogue is
+  merged. The stage PRs, the owner's checkpoints and the D-12 acceptance per document are kept;
+  a fix pass reaches a busy member by SendMessage.
+- **S-9 The agent cap is raised** (owner, 2026-12-03). M3 read the 123 archived changes for P2
+  with 11 read-only helper agents of its own, past DEC-9's "under ten agents" and D-5's
+  owner's-yes for a tenth spawn. The owner accepted P2 as written and raised the cap for this
+  EPIC: a member may use read-only helper agents for wide reading. Helpers write nothing but notes
+  in the member's `temp/` folder; the member owns its output and its evidence; V1 to V3 verify as
+  before.
