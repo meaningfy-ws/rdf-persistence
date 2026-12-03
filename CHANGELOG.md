@@ -20,6 +20,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `make check-all` runs it, `make lock` also locks the example, and release-please bumps its lock.
 - **CI job "Example (the toy-library tutorial)"** runs `make check-example` on every PR, with Python
   and uv only (DEC-3).
+- **`make check-docs` checks every include** (`toy-library-example`, DEC-5). An `example$` or
+  `partial$` include must name a file that exists and tags the file opens and closes; an escaped
+  `\include::` and another module's target are skipped, and a symlinked examples folder is
+  followed.
+
+### Changed
+- **The toy-service tutorial includes the tested example** (DEC-5, DEC-6, DEC-13). Every code,
+  model, report and output block of `tutorials/toy-service.adoc` comes from `examples/toy-library/`.
+  It no longer teaches its own `/moves` route or tokens printed by the server process: moves use the
+  generic `…/transitions` routes, and tokens come from `sign_token.py` and a shared key file.
+- **`make build-docs` fails on an Asciidoctor warning** (DEC-12), so a missing include tag no longer
+  leaves a blank block on the site; the docs workflow also runs when `examples/` changes.
 
 ## [0.27.0] - 2026-12-02
 
