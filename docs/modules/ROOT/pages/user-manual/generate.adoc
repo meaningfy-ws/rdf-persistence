@@ -259,7 +259,7 @@ schema's module, which then gets a fragment even if it defines no class.
 [source,asciidoc]
 ----
 === The books module
-include::partial$model/books.adoc[leveloffset=+2]
+\include::partial$model/books.adoc[leveloffset=+2]
 ----
 
 Include all the fragments of one target on one page. A link to a class of another module is an
