@@ -1,0 +1,174 @@
+name: target_access
+annotations:
+  module_kind:
+    tag: module_kind
+    value: domain
+description: Identity, tenancy and the one access policy every surface enforces (DEC-13).
+title: Access
+id: https://example.org/ns/target/target_access
+imports:
+- linkml:types
+- rdf_persistence/model/rp_annotations
+- rdf_persistence/model/rp_core
+prefixes:
+  ODRL:
+    prefix_prefix: ODRL
+    prefix_reference: http://www.w3.org/ns/odrl/2/
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+  org:
+    prefix_prefix: org
+    prefix_reference: http://www.w3.org/ns/org#
+  tgt:
+    prefix_prefix: tgt
+    prefix_reference: https://example.org/ns/target#
+default_prefix: tgt
+default_range: string
+slots:
+  acts_for:
+    name: acts_for
+    description: The user whose rights bound the agent's.
+    title: Acts for
+    slot_uri: tgt:actsFor
+    range: User
+  enforces:
+    name: enforces
+    description: The policy the point applies.
+    title: Enforces
+    slot_uri: tgt:enforces
+    range: uri
+    required: true
+  has_policy:
+    name: has_policy
+    description: The tenant's policy, including who may create a tenant at all.
+    title: Has policy
+    slot_uri: tgt:hasPolicy
+    range: uri
+    required: true
+  member:
+    name: member
+    description: The member.
+    title: Member
+    slot_uri: org:member
+    range: uri
+    required: true
+  organization:
+    name: organization
+    description: The tenant.
+    title: Organization
+    slot_uri: org:organization
+    range: Tenant
+    required: true
+  role:
+    name: role
+    description: The role held.
+    title: Role
+    slot_uri: org:role
+    range: Role
+    required: true
+classes:
+  Constraint:
+    name: Constraint
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: constraints
+    description: A condition on a rule, evaluated per resource (row) or per property,
+      such as 'assigned to me' or 'review open'.
+    title: Constraint
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    class_uri: ODRL:Constraint
+  EnforcementPoint:
+    name: EnforcementPoint
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: enforcement-points
+    description: Where a surface applies the policy, as a filter before paging for
+      reads and a check before commit for writes.
+    title: Enforcement point
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - enforces
+  Membership:
+    name: Membership
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: memberships
+    description: An agent's membership of a tenant in a role (W3C ORG).
+    title: Membership
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - member
+    - organization
+    - role
+    class_uri: org:Membership
+  Role:
+    name: Role
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: roles
+    description: A named role in a tenant, the usual assignee of a policy rule (W3C
+      ORG).
+    title: Role
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    class_uri: org:Role
+  ServiceAgent:
+    name: ServiceAgent
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: service-agents
+    description: A program acting for itself or on a user's behalf, such as an LLM
+      assistant; never more rights than the user it acts for.
+    title: Service agent
+    is_a: Principal
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - acts_for
+  Tenant:
+    name: Tenant
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: tenants
+    description: An isolated space (its own data, files and policies) that an organisation
+      works in.
+    title: Tenant
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked
+    slots:
+    - has_policy
+  User:
+    name: User
+    annotations:
+      rp_path:
+        tag: rp_path
+        value: users
+    description: A person who signs in.
+    title: User
+    is_a: Principal
+    mixins:
+    - AggregateRoot
+    - Described
+    - Tracked

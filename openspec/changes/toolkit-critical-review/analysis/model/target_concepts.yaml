@@ -1,0 +1,157 @@
+# The target middleware's concepts (P5, D-9): concept level only. The lead writes them into
+# target.qea with temp/qea/write_target.py; LinkML is derived from the .qea (target.yaml).
+# A class named by a W3C term reuses that term (model2owl convention); an unprefixed name takes
+# the default prefix `tgt`. Areas are D-8's numbers (analysis/README.md).
+
+packages:
+  modelling:
+    note: The model is the single source; both modelling paths (DEC-18) and what is generated from it.
+    classes:
+      DomainModel: {areas: [1], note: "An application's LinkML model: the single source of its classes, shapes, contexts, frames, API contract, client and UI schema."}
+      ModelModule: {areas: [1], note: "One module of a domain model; drawn as one EA package or written as one LinkML file."}
+      ModelVersion: {areas: [1, 16], note: "A released state of a domain model; stored data and running apps are tied to one."}
+      ModelDiagram: {areas: [1], note: "A UML view of a domain model: the source in the EA-first path, a generated review view in the LinkML-first path."}
+      GeneratedArtefact: {areas: [1, 15], note: "An artefact generated from one model version (classes, SHACL, JSON-LD context and frames, OpenAPI, typed client, UI schema)."}
+      Migration: {areas: [16], note: "The change that brings stored data from one model version to the next without stopping the running app."}
+    associations:
+      - [DomainModel, hasModule, ModelModule, "1..*", "The modules the model is made of."]
+      - [DomainModel, hasVersion, ModelVersion, "0..*", "The released states of the model."]
+      - [ModelVersion, generates, GeneratedArtefact, "0..*", "What the version generates."]
+      - [ModelDiagram, depicts, ModelModule, "1..*", "The modules the diagram shows."]
+      - [Migration, fromVersion, ModelVersion, "1", "The version the data is in before."]
+      - [Migration, toVersion, ModelVersion, "1", "The version the data is in after."]
+
+  resources:
+    note: What is stored and read; transactions, validation, files and search.
+    classes:
+      "ldp:RDFSource": {areas: [2], note: "Any stored resource described in RDF, addressable by its IRI (W3C LDP)."}
+      Aggregate: {areas: [2, 3], note: "A root resource and its parts, stored, loaded, validated and authorised as one unit."}
+      Part: {areas: [2], note: "A resource that exists only inside its aggregate and goes with it."}
+      Revision: {areas: [3, 10], note: "One committed state of an aggregate; its token is the ETag a conditional write must match."}
+      UnitOfWork: {areas: [3], note: "A set of changes to one or more aggregates that commit together or not at all."}
+      WorkHandle: {areas: [3, 14], note: "A caller-bound handle that keeps a unit of work open across calls, re-authorised on each (MCP has no session)."}
+      "sh:NodeShape": {areas: [4], note: "A SHACL shape generated from the model that a resource must conform to."}
+      "sh:ValidationReport": {areas: [4], note: "The SHACL result of validating a change, returned to the caller on refusal."}
+      View: {areas: [2, 13], note: "A named read over aggregates, shaped by a JSON-LD frame and filtered by the caller's policy before paging."}
+      "ldp:NonRDFSource": {areas: [11], note: "A file: bytes stored outside the triple store, with an RDF description and the same policy (W3C LDP)."}
+      SearchIndex: {areas: [12], note: "A text or vector index over resources, queried through views under the caller's policy."}
+    generalisations:
+      - [Aggregate, "ldp:RDFSource"]
+      - [Part, "ldp:RDFSource"]
+    associations:
+      - [Aggregate, hasPart, Part, "0..*", "The parts stored with the aggregate."]
+      - [Aggregate, hasRevision, Revision, "1..*", "The committed states of the aggregate."]
+      - [UnitOfWork, changes, Aggregate, "1..*", "The aggregates the unit of work writes."]
+      - [WorkHandle, holds, UnitOfWork, "1", "The unit of work the handle keeps open."]
+      - [Aggregate, "dcterms:conformsTo", "sh:NodeShape", "1", "The shape the aggregate is validated against."]
+      - [UnitOfWork, reports, "sh:ValidationReport", "0..1", "The report of a refused commit."]
+      - [View, frames, Aggregate, "1..*", "The aggregates the view reads."]
+      - ["ldp:NonRDFSource", describedBy, "ldp:RDFSource", "1", "The RDF description of the file."]
+      - [SearchIndex, indexes, "ldp:RDFSource", "0..*", "The resources the index covers."]
+
+  access:
+    note: Identity, tenancy and the one access policy every surface enforces (DEC-13).
+    classes:
+      "prov:Agent": {areas: [5, 10], note: "Anyone or anything that acts: a person, a service, an LLM assistant (W3C PROV-O)."}
+      User: {areas: [5], note: "A person who signs in."}
+      ServiceAgent: {areas: [5, 14], note: "A program acting for itself or on a user's behalf, such as an LLM assistant; never more rights than the user it acts for."}
+      Tenant: {areas: [5], note: "An isolated space (its own data, files and policies) that an organisation works in."}
+      "org:Membership": {areas: [5], note: "An agent's membership of a tenant in a role (W3C ORG)."}
+      "org:Role": {areas: [5, 6], note: "A named role in a tenant, the usual assignee of a policy rule (W3C ORG)."}
+      "odrl:Set": {areas: [6], note: "The access policy: one set of rules compiled into every surface (ODRL as the vocabulary; evaluation is the target's own)."}
+      "odrl:Rule": {areas: [6], abstract: true, note: "One rule of a policy: who may or may not do what on which resources."}
+      "odrl:Permission": {areas: [6], note: "A rule that allows an action."}
+      "odrl:Prohibition": {areas: [6], note: "A rule that forbids an action, winning over permissions."}
+      "odrl:Constraint": {areas: [6], note: "A condition on a rule, evaluated per resource (row) or per property, such as 'assigned to me' or 'review open'."}
+      EnforcementPoint: {areas: [6, 13], note: "Where a surface applies the policy, as a filter before paging for reads and a check before commit for writes."}
+    generalisations:
+      - [User, "prov:Agent"]
+      - [ServiceAgent, "prov:Agent"]
+      - ["odrl:Permission", "odrl:Rule"]
+      - ["odrl:Prohibition", "odrl:Rule"]
+    associations:
+      - ["org:Membership", "org:member", "prov:Agent", "1", "The member."]
+      - ["org:Membership", "org:organization", Tenant, "1", "The tenant."]
+      - ["org:Membership", "org:role", "org:Role", "1", "The role held."]
+      - [ServiceAgent, actsFor, User, "0..1", "The user whose rights bound the agent's."]
+      - ["odrl:Set", hasRule, "odrl:Rule", "1..*", "The rules of the policy."]
+      - ["odrl:Rule", "odrl:assignee", "org:Role", "0..*", "Who the rule applies to."]
+      - ["odrl:Rule", "odrl:target", "ldp:RDFSource", "0..*", "The resources the rule is about."]
+      - ["odrl:Rule", "odrl:constraint", "odrl:Constraint", "0..*", "The conditions of the rule."]
+      - [EnforcementPoint, enforces, "odrl:Set", "1", "The policy the point applies."]
+      - [Tenant, hasPolicy, "odrl:Set", "1", "The tenant's policy, including who may create a tenant at all."]
+
+  collaboration:
+    note: Discussions and annotations (W3C Web Annotation) and workflow over aggregates.
+    classes:
+      "oa:Annotation": {areas: [7], note: "A comment, reply, tag or assessment on a resource or a part of one (W3C Web Annotation)."}
+      "oa:Selector": {areas: [7], note: "The part of a resource an annotation is anchored to, such as a paragraph or a text range."}
+      "rp:Workflow": {areas: [8], note: "(Reuses the toolkit's class.) The states an aggregate type moves through and the transitions between them, declared in the model."}
+      State: {areas: [8], note: "One state of a workflow, such as 'open' or 'approved'."}
+      "rp:Transition": {areas: [8], note: "(Reuses the toolkit's class.) A move between two states, allowed only under its policy rule and recorded as an activity."}
+      "rp:Assignment": {areas: [8, 6], note: "(Reuses the toolkit's class.) An agent given a task on an aggregate in a role, such as reviewer of one document."}
+    associations:
+      - ["oa:Annotation", "oa:hasTarget", "ldp:RDFSource", "1..*", "What the annotation is about."]
+      - ["oa:Annotation", repliesTo, "oa:Annotation", "0..1", "The annotation this one answers, making a thread."]
+      - ["oa:Annotation", hasSelector, "oa:Selector", "0..1", "The anchor inside the target."]
+      - ["rp:Workflow", hasState, State, "1..*", "The states of the workflow."]
+      - ["rp:Transition", fromState, State, "1", "The state before."]
+      - ["rp:Transition", toState, State, "1", "The state after."]
+      - ["rp:Transition", guardedBy, "odrl:Rule", "0..1", "The rule that allows the move."]
+      - [Aggregate, inState, State, "0..1", "The aggregate's current state."]
+      - ["rp:Assignment", assignee, "prov:Agent", "1", "Who is assigned."]
+      - ["rp:Assignment", onResource, Aggregate, "1", "The aggregate the assignment is about."]
+
+  observability:
+    note: Events and change feeds, provenance and tracing (W3C PROV-O).
+    classes:
+      "prov:Entity": {areas: [10], note: "A thing with provenance: a revision, a file, a generated artefact (W3C PROV-O)."}
+      "prov:Activity": {areas: [10], note: "Something that happened over time and used or generated entities (W3C PROV-O)."}
+      ChangeEvent: {areas: [9], note: "The record of one committed change, published after commit to its subscribers."}
+      Subscription: {areas: [9], note: "A caller's feed of change events, filtered by the caller's policy (deletes included), with a stated delivery guarantee."}
+      Trace: {areas: [10, 16], note: "The activities of one request across surfaces, store and events, for audit and diagnosis."}
+    generalisations:
+      - [Revision, "prov:Entity"]
+      - [ChangeEvent, "prov:Activity"]
+    associations:
+      - ["prov:Activity", "prov:wasAssociatedWith", "prov:Agent", "1..*", "Who did it."]
+      - ["prov:Activity", "prov:generated", "prov:Entity", "0..*", "What it produced."]
+      - [ChangeEvent, about, Aggregate, "1", "The aggregate that changed."]
+      - [Subscription, subscriber, "prov:Agent", "1", "Who receives the events."]
+      - [Subscription, filteredBy, "odrl:Set", "1", "The policy the feed is filtered by."]
+      - [Trace, groups, "prov:Activity", "1..*", "The activities of the request."]
+
+  surfaces:
+    note: The API surfaces in DEC-13's order, LLM exposure, clients, operations and docs.
+    classes:
+      ApiSurface: {areas: [13], abstract: true, note: "One way to call the middleware; every surface goes through the same enforcement point."}
+      RestSurface: {areas: [13], note: "The REST surface, described by OpenAPI generated from the model; first in DEC-13's order."}
+      McpSurface: {areas: [13, 14], note: "The MCP surface: tools acting as the caller, an OAuth 2.1 resource server; second in DEC-13's order."}
+      SparqlSurface: {areas: [13], note: "The gated SPARQL endpoint: queries rewritten or restricted by the policy; third in DEC-13's order."}
+      GraphQLSurface: {areas: [13], note: "The GraphQL surface over the same views; fourth in DEC-13's order."}
+      Operation: {areas: [13], note: "One callable operation of a surface, generated from the model."}
+      McpTool: {areas: [14], note: "An MCP tool with an output schema from the model, acting as the caller."}
+      ToolGroup: {areas: [14], note: "A switchable group of tools (read-only, write, admin), deletes off by default."}
+      ClientPackage: {areas: [15], note: "A typed TypeScript client (types and calls) generated from the model for a React app."}
+      UiSchema: {areas: [15], note: "Forms and views derived from the shapes (SHACL UI) that a React app renders without hand-written forms."}
+      Deployment: {areas: [16], note: "A running instance: its stores, tenants, surfaces and the model version it serves."}
+      DocPage: {areas: [17], note: "A documentation page with its Diátaxis quadrant and the date it was last checked against the code, readable by people and agents."}
+    generalisations:
+      - [RestSurface, ApiSurface]
+      - [McpSurface, ApiSurface]
+      - [SparqlSurface, ApiSurface]
+      - [GraphQLSurface, ApiSurface]
+      - [McpTool, Operation]
+      - [ClientPackage, GeneratedArtefact]
+      - [UiSchema, GeneratedArtefact]
+    associations:
+      - [ApiSurface, exposes, Operation, "1..*", "The operations the surface offers."]
+      - [ApiSurface, enforcedBy, EnforcementPoint, "1", "The point that applies the policy on this surface."]
+      - [Operation, reads, View, "0..*", "The views the operation reads."]
+      - [Operation, opens, UnitOfWork, "0..1", "The unit of work a writing operation runs in."]
+      - [McpTool, inGroup, ToolGroup, "1", "The group the tool belongs to."]
+      - [ClientPackage, calls, ApiSurface, "1..*", "The surfaces the client calls."]
+      - [Deployment, runs, ApiSurface, "1..*", "The surfaces the deployment serves."]
+      - [Deployment, hosts, Tenant, "0..*", "The tenants it hosts."]
+      - [Deployment, serves, ModelVersion, "1", "The model version it runs."]
+      - [DocPage, documents, GeneratedArtefact, "0..*", "The generated artefacts the page describes."]

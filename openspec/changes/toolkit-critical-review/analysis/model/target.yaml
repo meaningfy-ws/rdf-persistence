@@ -1,0 +1,22 @@
+name: target
+description: The target model, converted from UML.
+title: Target
+id: https://example.org/ns/target/target
+version: '0.1'
+imports:
+- linkml:types
+- target_access
+- target_collaboration
+- target_modelling
+- target_observability
+- target_resources
+- target_surfaces
+prefixes:
+  linkml:
+    prefix_prefix: linkml
+    prefix_reference: https://w3id.org/linkml/
+  tgt:
+    prefix_prefix: tgt
+    prefix_reference: https://example.org/ns/target#
+default_prefix: tgt
+default_range: string
