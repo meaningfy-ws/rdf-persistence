@@ -79,6 +79,7 @@ from rdf_persistence.schema.services.schema_structure import (
     is_generated_with,
     is_internal,
     is_lang_range,
+    is_python_name,
     is_switched_on,
     is_toolkit_schema,
     own_schemas,
@@ -98,7 +99,6 @@ from rdf_persistence_generation.module_cycles import (
     modules_in_cycles,
 )
 from rdf_persistence_generation.technical_checks import (
-    is_python_name,
     is_toolkit_technical,
     refuse_unsupported_extensions,
     unexported_technical,
