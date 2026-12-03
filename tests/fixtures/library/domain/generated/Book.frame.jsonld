@@ -52,6 +52,15 @@
       "Format",
       "PrintFormat",
       "DigitalFormat"
-    ]
+    ],
+    "printed_by": {
+      "@embed": "@never",
+      "@omitDefault": true
+    },
+    "checksums": {
+      "@embed": "@always",
+      "@omitDefault": true,
+      "@type": "Checksum"
+    }
   }
 }

@@ -72,7 +72,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
   commit, each named in its body. Accept ([store](specs/rp-aggregate-store/spec.md)): "An owned
   part is read as the class it is stored as", its four scenarios; ([gen](specs/rp-generation/spec.md))
   "the union in Python, TypeScript and OpenAPI" and "a dump validates back" on the toy. After 1.3.
-- [ ] 1.5 [manifest] The frames ([D-12](design.md#d-12)): `build_frame` over the members' slots.
+- [x] 1.5 [manifest] The frames ([D-12](design.md#d-12)): `build_frame` over the members' slots.
   Test in `tests/generator/unit/test_ext_jsonld_context.py`: `Book`'s frame nests `checksums`
   under `formats` and keeps `printed_by` at `@embed: @never`. After 1.4.
 - [ ] 1.6 The write-body part class and the abstract refusal ([D-5](design.md#d-5)), in
@@ -136,7 +136,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 ## Verification
 

@@ -111,7 +111,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",
-      "sha256": "e514d77a3d826dc151694c5d0f782cb2a376e868fdf1bd3f0fcf28995bf40242"
+      "sha256": "c65acc2d849e71b27feb00b4412863a6d9ddfb54ebca015d43e5ab6c64d47fe6"
     },
     {
       "path": "rdf_persistence_generation/extensions/mermaid.py",

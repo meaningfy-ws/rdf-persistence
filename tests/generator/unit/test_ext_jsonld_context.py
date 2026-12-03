@@ -139,6 +139,17 @@ def test_the_book_frame_nests_chapters_and_their_notes(staged: Path) -> None:
     assert frame["chapters"]["notes"]["@embed"] == "@always", "notes nest under chapters"
 
 
+def test_the_book_frame_nests_the_members_slots_of_a_part_and_keeps_references_as_iris(
+    staged: Path,
+) -> None:
+    formats = read(staged, "Book.frame.jsonld")["formats"]
+    assert formats["checksums"]["@embed"] == "@always", "an owned part of a member nests"
+    assert formats["printed_by"]["@embed"] == "@never", "a reference of a member stays an IRI"
+    assert set(formats["@type"]) >= {"Format", "PrintFormat", "DigitalFormat"}, (
+        "the types are the range's family"
+    )
+
+
 def test_the_output_is_reproducible(staged: Path, tmp_path: Path) -> None:
     again = run_toy(CONTEXT_STEP, tmp_path) / str(TOY_TARGET.python)
     first = {p.name: p.read_bytes() for p in staged.iterdir()}
