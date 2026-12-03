@@ -270,6 +270,7 @@ by the owner on 2026-12-01 ("all as recommended"; each change's `evidence/signof
 | 36 | `generation-across-targets` | MEDIUM (3 stages, in series) | #648, #651, #649 | the generator package (`rp_generation.yaml`, `cli.py`, `pipeline.py`; manifest inputs); BREAKING for a project with an IRI clash | value targets that hold converted domain classes; its IRI guard test; its re-seed runbook | delivered 2026-12-02 (#678, #681, #684) |
 | 37 | `tenant-prefix-registry` | MEDIUM (2 stages) | #653 | a new module, the collaboration and four routes; with `catalogue-port`, whichever merges first, the other rebases (DEC-11) | #187: false `unknown_prefix` findings; `v2-06-coverage-and-checks` RISK-6 waits on it | delivered 2026-12-02 (#674, #680) |
 | 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | delivered 2026-12-02 (#679) |
+| – | `catalogue-port` | LARGE (5 stages) | #647, #493 | after rows 37 and 38; stages released together (DEC-11), but 0.26.0 and 0.27.0 went out with stages 1 to 3 | #220 (slow browsing), #224 (search) | delivered 2026-12-03 (#675, #707, #718, #720, #731), archived `2026-12-03-catalogue-port`; #647 and #493 closed; demo measurement owed (7.12); EPIC B `search-index` drafted (the stream misses DEC-9 at p95) |
 
 ### Why this order
 

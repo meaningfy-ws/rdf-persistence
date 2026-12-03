@@ -170,3 +170,28 @@ Taken by the developer on 2026-12-01; options and evidence in `inputs/qa.md`.
 - Docs: `architecture/api.adoc`, `architecture/access-control.adoc` (the new reads in the
   hidden-things table), a how-to for summaries, lookup and the stream; `questions.adoc`.
 - Background study: a mu-search paragraph in `background/soa/libraries/semantic-works.adoc`.
+
+## Reconciliation with the shape (2026-12-03)
+
+Five stages merged: stage 0 (the timing spike) as #675, stage 1 (the port, many by IRI, the public
+read, #493's members page) as #707, stage 2 (annotations, summaries) as #718, stage 3 (cursor,
+stream) as #720, stage 4 (lookup, the perf guard, docs) as #731; archived in the close PR. Each row
+is a recorded decision in [design.md](design.md) (*Delivery decisions*, D-22 to D-50); the text
+above "What Changes" is left as shaped. Everything not listed was built as shaped: the appetite,
+DEC-1 to DEC-8, the no-gos, the access proofs of "Proved by", and every spec scenario, each traced
+to a test by the stage checkers (the manual one aside, below).
+
+| The shape said | What was built | Why | Decision | State |
+|---|---|---|---|---|
+| DEC-11: one release with everything | Releases 0.26.0 (stages 1 and 2) and 0.27.0 (stage 3) were cut from `develop` before stage 4 merged | Releases were cut from `develop` meanwhile; task 0.3's hold did not reach whoever cut them | DEC-11, task 0.3 | not held; the developer is told |
+| DEC-9: a summary page of 100 at p95 ≤ 300 ms, the stream of 1,226 in ≤ 1 s | The page meets it (spike 156 ms p95; guard median 73 to 78 ms); the stream misses at p95 (spike 1,030 ms; guard 1,135 to 1,299 ms), its median 746 to 871 ms | SPARQL without a text index, on a shared machine | DEC-10, D-22, D-48 | page met; stream missed: EPIC B `search-index` drafted (7.3) |
+| DEC-9: an `@manual` check on the demo with MWB2 | Not made: the demo runs 0.22.0; archived on the guard's numbers, the demo measurement owed | The consumer takes the release after this change | D-24, D-50 | owed (7.12) |
+| DEC-10: the spike times lookup through jena-text too | Skipped | Fuseki 5.6.0's admin refuses an uploaded service configuration | D-23 | not done; EPIC B starts from mounting the assembler |
+| DEC-5: lookup matches the identifier by contains | The identifier (the IRI) is matched exactly, full, compact or path id, case-sensitive; labels and marked slots by contains | Q-13: a fragment of an IRI must not match | D-14 | built (#731) |
+| Lookup answers `(IRI, type, label)` | Items carry `iri`, `type`, `rp_path`, `id`, `label`; `label` follows the summary's label rule, a language-string label slot first | One item shape for summaries and lookup | D-7, D-17, D-36 | built (#718, #731) |
+| Impact: "API: additive only" | The tenant listing answers 406 when `Accept` admits neither JSON nor JSON-LD (it ignored `Accept` before) | HTTP's rule, as every other route | D-42 (the lead's; kept by the developer, D-50) | built (#720) |
+| Modified capability `rp-aggregate-store` (`find` through the port) | `find` and listings run through the Catalogue; no spec delta | No visible change: the existing scenarios pass unchanged (port parity) | D-2 | built (#707) |
+| Impact: the metamodel's `rp_annotations.yaml` | The annotations live in `rp_core.yaml` (`RpAnnotation`) | That is where the metamodel's annotations are | D-5 | built (#718) |
+| A stream "paged internally" through the walk | It pages by keyset through `catalogue.page`, each page also counting the listing | Reuse of the summary page's query | D-42, D-48 | built (#720); count-free query owed (7.11) |
+| Not in the shape: the lookup's plan models | `LookupPlan` carries the served classes in scope; `LookupItem` reuses the slots that carry its wire keys | The scope and the JSON-LD contexts (no existing term may change) | D-47 | built (#731) |
+| Not in the shape: the quality floor | Findings below Critical of five reviews and four checks | Below the Critical bar | D-33, D-39, D-43, D-44, D-49 | accepted; follow-ups 7.7 to 7.11 |

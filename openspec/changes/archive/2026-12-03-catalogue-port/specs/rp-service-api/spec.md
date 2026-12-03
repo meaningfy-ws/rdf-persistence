@@ -169,7 +169,8 @@ caller SHALL be answered with the listing's problem response before any line; a 
 before the first line SHALL be answered with the listing's problem response (503 when the tenant's
 database is gone), and after the first line SHALL abort the connection, with no error line. A
 route that is not an aggregate listing (the tenant listing, a collection's members) SHALL answer
-`Accept: application/x-ndjson` with 406.
+`Accept: application/x-ndjson` with 406. The tenant listing SHALL answer JSON to an `Accept` that
+admits JSON or JSON-LD, and 406 to one that admits neither.
 
 #### Scenario: all fiction books
 - **GIVEN** 450 books, 300 of genre fiction

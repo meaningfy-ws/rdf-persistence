@@ -801,6 +801,16 @@ Taken by the lead during delivery (R-0007), shown to the developer for validatio
     listing's size (D-42's note; follow-up 7.11, with EPIC B).
   - S4-L5-3, S4-L5-4 a page read through the kit repeats its session shape; the lookup's label
     could come from its first query for a single-label class.
+  - The stage check (verdict pass, 2 notes): the Zitadel re-run's output saved with the gate logs;
+    "the targets are missed" reworded at archive to the guard D-22 built.
+- **D-50 Acceptance and the close** (the developer, 2026-12-03, each as recommended). 6.1: the
+  first consumer's demo runs rdf-persistence 0.22.0, so the change is archived on the perf guard's
+  numbers (`evidence/acceptance.md`) and the demo measurement is owed (follow-up 7.12). 6.2: signed
+  off. S4-L2-3: the scenario "the IRI in full or compact" now says a compact IRI is matched as the
+  full IRI the generated context expands it to, which the candidates test proves. D-42 kept: the
+  tenant listing answers JSON to an `Accept` admitting JSON or JSON-LD and 406 otherwise, synced into
+  `rp-service-api` at archive (S3-3). "The reads meet their targets" now reads per target: the guard
+  asserts the recorded median × 1.2 only for the target the spike missed (D-22).
 
 ## Open Questions
 
