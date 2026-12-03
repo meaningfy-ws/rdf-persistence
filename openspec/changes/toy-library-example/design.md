@@ -191,3 +191,20 @@ l.507) lists six jobs; it stays in the unit lane and still proves no unit or gen
 ## Open Questions
 
 None; DECs and RISKs decided (`evidence/signoff.md`).
+
+## Delivery decisions
+
+Stage 1, taken by the lead (R-0007), for the owner's validation at the end.
+
+- **Task 0.1, drift.** Re-read on `develop` at `e7ef4e2bf` (VERSION 0.27.0): every fact of
+  `inputs/code-facts.md` holds; the only drift is the PR-gate test's line in `test_lanes.py`
+  (l.503, not l.507). Nothing to fold into the PLAN. `make reindex` was skipped: the lead of the run
+  had re-indexed `develop` just before.
+- **Review set of stage 1.** One reviewer pass of L2 and L3 (rule P-0005) and the checker, in place
+  of the MEDIUM default of two grouped runs; the full review comes once, at the end of stage 2.
+- **`tests/changed.py`.** Adding the `examples/` rule pushed `classify` over the complexity limit;
+  the manifest and examples rules moved into one helper, `_own_check`, with no change of behaviour.
+- **Scenario map.** `test_all_steps_green_prints_passed` is mapped to *a token from another
+  process* and `test_a_failing_step_is_named_and_exits_1` to *a stale example lock* (it also covers
+  the refused-token negative); *a toolkit change breaks the tutorial* is mapped to the
+  failing-`try_it.py` test.
