@@ -186,10 +186,11 @@ one row by the end of its stage (`make check-map`).
 
 ## 6. Acceptance
 
-- [ ] 6.1 `@manual`: on the demo with the first consumer, a summary page of 100 and the stream of
+- [x] 6.1 `@manual`: on the demo with the first consumer, a summary page of 100 and the stream of
   all field summaries, p95 against DEC-9 (Q-21); numbers in `evidence/acceptance.md`. Spec:
-  `rp-catalogue` "The reads meet their targets" (the manual scenario).
-- [ ] 6.2 The developer signs off the scenarios and the acceptance numbers.
+  `rp-catalogue` "The reads meet their targets" (the manual scenario). Settled by the developer on
+  2026-12-03 on the perf guard's numbers; the demo measurement is owed (7.12, D-50).
+- [x] 6.2 The developer signs off the scenarios and the acceptance numbers (2026-12-03, D-50).
 
 ## 7. Follow-ups (R-0012)
 
@@ -216,16 +217,22 @@ one row by the end of its stage (`make check-map`).
   slot under `type=` of its parent (S4-L4-1, D-49).
 - [ ] 7.11 Give the stream a count-free keyset query: each page now re-runs the listing's count and
   the `before` count, quadratic in the listing's size (S4-L5-1, D-42, D-49); with EPIC B.
-- [ ] 7.6 On delivery of 2.8, close #493 naming this change; the developer posts it. (Q-24 to
-  Q-26 decided by the developer on 2026-12-01, as recommended: 2.8 stands as written.)
+- [ ] 7.12 Measure on the first consumer's demo, once it runs a release with stage 4: a summary
+  page of 100 and the stream of all 1,226 field summaries, p95 against DEC-9; numbers into this
+  change's `evidence/acceptance.md` (6.1 owed, D-50).
+- [x] 7.6 On delivery of 2.8, close #493 naming this change (closed by the lead with the PR links,
+  on the developer's grant of 2026-12-03). (Q-24 to Q-26 decided by the developer on 2026-12-01,
+  as recommended: 2.8 stands as written.)
+
+7.1, 7.2 and 7.3 are drafted for the developer, who posts them (2026-12-03).
 
 ## Roadmap
 
 - [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 2.1 · [x] 2.2 ·
   [x] 2.3 · [x] 2.7 · [x] 2.4 · [x] 2.8 · [x] 2.5 · [x] 2.6 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 ·
   [x] 3.5 · [x] 3.6 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6 · [x] 5.1 ·
-  [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5 · [x] 5.6 · [ ] 6.1 · [ ] 6.2 · [ ] 7.1 · [ ] 7.2 ·
-  [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [ ] 7.6
+  [x] 5.2 · [x] 5.3 · [x] 5.4 · [x] 5.5 · [x] 5.6 · [x] 6.1 · [x] 6.2 · [ ] 7.1 · [ ] 7.2 ·
+  [ ] 7.3 · [ ] 7.4 · [ ] 7.5 · [x] 7.6
 
 ## Verification
 

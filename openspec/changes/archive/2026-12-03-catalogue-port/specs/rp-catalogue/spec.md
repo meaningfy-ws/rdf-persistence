@@ -169,8 +169,9 @@ stop at the limit asked. The lookup SHALL take no language preference.
 
 #### Scenario: the IRI in full or compact
 - **GIVEN** a book b1 labelled "Emma"
-- **WHEN** b1's full IRI is looked up, and then its compact IRI
-- **THEN** each answers b1
+- **WHEN** b1's full IRI is looked up
+- **THEN** b1 is answered
+- **AND** a compact IRI is matched as the full IRI the generated context expands it to
 
 #### Scenario: an IRI in another case does not match exactly
 - **GIVEN** a book b1 labelled "Emma"
@@ -382,8 +383,8 @@ line. A guard in the perf lane SHALL, on a generated fixture of 1,226 aggregates
 against the local store, assert that the median page time and the median stream time are within
 the targets, and SHALL record the 95th percentiles. Whether the 95th percentiles meet the targets
 SHALL be judged by the timing spike and by a manual acceptance check on a deployment of that size.
-If the SPARQL Catalogue misses the targets, the measured numbers SHALL be recorded, and the guard
-SHALL then assert the measured medians multiplied by 1.2 instead of the targets.
+If the SPARQL Catalogue misses a target, the measured numbers SHALL be recorded, and the guard
+SHALL then assert, for that target, the measured median multiplied by 1.2 instead of the target.
 
 #### Scenario: a page of summaries
 - **GIVEN** the fixture of 1,226 aggregates of one class
@@ -397,9 +398,10 @@ SHALL then assert the measured medians multiplied by 1.2 instead of the targets.
   each stream holds 1,226 lines
 
 #### Scenario: the targets are missed
-- **GIVEN** the timing spike measured medians above the targets, and the numbers recorded
+- **GIVEN** the timing spike missed the stream's target, met the page's, and the numbers recorded
 - **WHEN** the perf guard runs
-- **THEN** it asserts each median is at most 1.2 times the recorded median
+- **THEN** it asserts the stream's median is at most 1.2 times the recorded median, and the page's
+  median within its target
 
 #### Scenario: manual acceptance on a deployment
 - **GIVEN** a deployment holding 1,226 aggregates of one class, on its local store (`@manual`)
