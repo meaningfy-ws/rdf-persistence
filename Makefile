@@ -16,7 +16,7 @@ REPO_ROOT    = $(shell pwd)
 PACKAGE_NAME = rdf_persistence
 GENERATOR_NAME = rdf_persistence_generation
 TEST_PATH    = $(REPO_ROOT)/tests
-PYTHON_PATHS = $(PACKAGE_NAME) $(GENERATOR_NAME) $(TEST_PATH) $(REPO_ROOT)/docs/tools
+PYTHON_PATHS = $(PACKAGE_NAME) $(GENERATOR_NAME) $(TEST_PATH) $(REPO_ROOT)/docs/tools $(REPO_ROOT)/examples
 BUILD_PATH   = $(REPO_ROOT)/dist
 
 # The release version: VERSION is the one source; release-please writes it and mirrors it into
@@ -118,6 +118,7 @@ install: install-uv ## Install project dependencies (all groups and extras; does
 lock: ## Update uv.lock
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Locking dependencies$(END_BUILD_PRINT)"
 	@ uv lock
+	@ uv lock --directory examples/toy-library
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Lock file updated$(END_BUILD_PRINT)"
 
 TOY_PROJECT = tests/fixtures/library/pyproject.toml
@@ -375,7 +376,12 @@ check-quality: check-style check-types check-architecture check-bindings check-s
 check-map: ## Fail on any stale, unmapped, unknown-name or inconsistent row of the scenario map (writes nothing; collects the suite, about 40 s)
 	@ uv run python -m tests.audit.refresh_map --check
 
-check-all: check-quality check-map test ## Full suite: quality + unit and feature tests (containers, locally only: make test-containers)
+check-example: ## The toy-library example generates and runs as its tutorial shows (CI job "example")
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the toy-library example$(END_BUILD_PRINT)"
+	@ python3 -I docs/tools/check_example.py examples/toy-library
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The toy-library example passed$(END_BUILD_PRINT)"
+
+check-all: check-quality check-example check-map test ## Full suite: quality + unit and feature tests (containers, locally only: make test-containers)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
 
 #-----------------------------------------------------------------------------

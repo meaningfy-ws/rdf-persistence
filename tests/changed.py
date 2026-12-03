@@ -81,6 +81,8 @@ def _is_shared_infrastructure(parts: tuple[str, ...]) -> bool:
 
 # The tests of the rdf_persistence/ files that are in no theme (PD-11).
 PACKAGE_TESTS = "tests/unit/package/"
+# The examples have their own check, `make check-example`: a change under them selects no test.
+EXAMPLES_ROOT = "examples"
 # The test a change under docs/ selects.
 DOCS_CHECK_TEST = "tests/unit/tooling/test_check_docs.py"
 
@@ -112,14 +114,22 @@ def _selection(
     return ChangedSelection(paths=paths or [], hints=hints or [], fallback_reasons=reasons or [])
 
 
+def _own_check(parts: tuple[str, ...]) -> str | None:
+    """The make target that covers a path no unit test covers: a manifest or an example file."""
+    if parts[-1] == MANIFEST_NAME:
+        return "make check-freshness"
+    return "make check-example" if parts[0] == EXAMPLES_ROOT else None
+
+
 def classify(path: str) -> ChangedSelection:
     """What one changed path selects, hints and falls back on; the first matching rule wins."""
     parts = PurePosixPath(path).parts
     name = parts[-1]
     if parts[0] in NO_TEST_ROOTS or (len(parts) == 1 and name.endswith(".md")):
         return _selection()
-    if name == MANIFEST_NAME:
-        return _selection(hints=[f"{path}: make check-freshness covers it"])
+    own_check = _own_check(parts)
+    if own_check:
+        return _selection(hints=[f"{path}: {own_check} covers it"])
     if parts[0] == "docs":
         return _selection([DOCS_CHECK_TEST])
     if _is_shared_infrastructure(parts):

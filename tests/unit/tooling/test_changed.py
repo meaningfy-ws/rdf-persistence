@@ -138,6 +138,16 @@ def test_a_changed_generator_file_selects_the_generator_tests(changed):
     assert not selection.fallback_reasons, f"{changed} must not fall back"
 
 
+def test_a_changed_example_file_selects_nothing_and_hints_at_its_check():
+    path = "examples/toy-library/app/main.py"
+
+    selection = _select([path])
+
+    assert selection.paths == [], "the example's own check covers it, no test is selected"
+    assert selection.fallback_reasons == [], "no fallback to the fast suite"
+    assert selection.hints == [f"{path}: make check-example covers it"], selection.hints
+
+
 def test_the_folders_of_the_package_are_the_themes_and_the_testkit():
     """Every package folder is a theme the mapper knows or the testkit (PD-11, TC-70)."""
     folders = {p.parent.name for p in (REPO / "rdf_persistence").glob("*/__init__.py")}

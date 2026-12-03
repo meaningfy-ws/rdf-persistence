@@ -50,6 +50,25 @@ def test_code_files_scans_the_package_and_the_tests(tmp_path, monkeypatch):
     )
 
 
+@pytest.mark.parametrize(
+    ("rel", "scanned"),
+    [
+        ("examples/toy-library/app.py", True),
+        ("examples/toy-library/.venv/lib/site.py", False),
+    ],
+)
+def test_code_files_scans_the_examples_but_not_their_virtualenv(
+    tmp_path, monkeypatch, rel, scanned
+):
+    monkeypatch.setattr(check_docs, "ROOT", tmp_path)
+    (tmp_path / rel).parent.mkdir(parents=True)
+    (tmp_path / rel).write_text("")
+
+    found = {f.relative_to(tmp_path).as_posix() for f in check_docs.code_files()}
+
+    assert (rel in found) is scanned, f"{rel}: scanned={scanned}, found {found}"
+
+
 def _testkit_with_page(tmp_path, monkeypatch, page_text):
     """A tmp repo whose testkit exports `exported`, plus a testing page with `page_text`."""
     monkeypatch.setattr(check_docs, "ROOT", tmp_path)
