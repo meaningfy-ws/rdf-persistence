@@ -100,7 +100,7 @@ def load_schema(path: str | Path) -> SchemaView:
     return view
 
 
-SERVICE_VIEWS = 8  # the most views the store keeps; the oldest used leaves first
+SERVICE_VIEWS = 8  # the most views the store keeps; the oldest used leaves first, and is freed
 # One entry per resolved path, the least recently used first; an index, guarded by the lock. An entry
 # is ``((size, sha256 of the bytes), view)``: the content decides, not the modification time, so a
 # rewrite within the clock's step is a new key. Imported modules are not hashed, only the root file.
@@ -123,7 +123,8 @@ def service_view(
     """The view of the schema at ``path``, shared by every caller until the file's content changes.
 
     The view is shared: never modify it (copy it or ``load_schema`` your own). ``generation_view``
-    modifies the views it loads, so it never comes here. Up to ``SERVICE_VIEWS`` views are kept.
+    modifies the views it loads, so it never comes here. Up to ``SERVICE_VIEWS`` views are kept; a
+    view the store drops (evicted or replaced) is freed by clearing ``SchemaView``'s caches.
     Only the root file is hashed, so an edit to a schema it imports is not seen until the store is
     cleared (RISK-2). A view is stored only if the file's key is the same after loading as before.
 
@@ -143,18 +144,36 @@ def service_view(
         view = load(path)
         if _content_key(resolved) != key:
             return view  # the file changed while it loaded: the view may not match the key
+        dropped = entry is not None
         _SERVICE_STORE[resolved] = (key, view)
         _SERVICE_STORE.move_to_end(resolved)
         while len(_SERVICE_STORE) > SERVICE_VIEWS:
             _SERVICE_STORE.popitem(last=False)
+            dropped = True
+        if dropped:
+            _free_dropped_views()
         return view
 
 
+def _free_dropped_views() -> None:
+    """Clear every ``SchemaView`` method cache, so a view the store dropped is no longer pinned (#735).
+
+    linkml-runtime's caches are ``lru_cache(None)`` per method, keyed on ``self``: a dropped view stays
+    alive until they are cleared. They hold no per-view entry to remove, so all are cleared; the views
+    still in use recompute what they ask for next.
+    """
+    for value in vars(SchemaView).values():
+        clear = getattr(value, "cache_clear", None)
+        if callable(clear):
+            clear()
+
+
 def clear_service_views() -> int:
-    """Empty the store of shared views; the number of views it held."""
+    """Empty the store of shared views and free them; the number of views it held."""
     with _SERVICE_LOCK:
         held = len(_SERVICE_STORE)
         _SERVICE_STORE.clear()
+        _free_dropped_views()
         return held
 
 

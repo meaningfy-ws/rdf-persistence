@@ -1,6 +1,8 @@
 """service_view: kits built from one schema file share one parse (test-memory-followups PD-2, DEC-2)."""
 
+import gc
 import threading
+import weakref
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -151,6 +153,45 @@ def test_a_service_view_is_shared_exactly_while_the_file_content_is_the_same(
 ) -> None:
     outcome = case(tmp_path)
     assert (outcome.first is outcome.second) is outcome.same, outcome.message
+
+
+def evicted_by_more_files(directory: Path) -> None:
+    for n in range(1, SERVICE_VIEWS + 1):
+        service_view(written(directory, f"s{n}.yaml", str(n)))
+
+
+def rewritten_with_new_content(directory: Path) -> None:
+    service_view(written(directory, "s0.yaml", "other"))
+
+
+def cleared(_: Path) -> None:
+    clear_service_views()
+
+
+def still_stored(_: Path) -> None:
+    """Nothing drops the view."""
+
+
+DROPS: dict[str, tuple[Callable[[Path], None], bool]] = {
+    "evicted": (evicted_by_more_files, True),
+    "replaced": (rewritten_with_new_content, True),
+    "cleared": (cleared, True),
+    "still stored": (still_stored, False),
+}
+
+
+@pytest.mark.parametrize(("drop", "freed"), DROPS.values(), ids=DROPS.keys())
+def test_a_view_the_store_drops_is_freed(
+    drop: Callable[[Path], None], freed: bool, tmp_path: Path
+) -> None:
+    """SchemaView's lru_caches hold every view they saw until cleared; a dropped one must not stay (#735)."""
+    view = service_view(written(tmp_path, "s0.yaml", "0"))
+    view.all_classes()  # fills the caches keyed on the view
+    alive = weakref.ref(view)
+    del view
+    drop(tmp_path)
+    gc.collect()
+    assert (alive() is None) is freed, "a view leaves memory exactly when the store drops it"
 
 
 def test_two_threads_started_together_on_one_file_load_it_once(tmp_path: Path) -> None:
