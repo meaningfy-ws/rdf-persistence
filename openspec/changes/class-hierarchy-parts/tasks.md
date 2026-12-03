@@ -64,7 +64,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
   `tests/unit/core/` (a marked class dumps `type`; an unmarked one and a `_keeps_type` one do not)
   and 1.1's fixture (dump with `exclude_none`, validate back). Accept: "a dump validates back as
   the same member" (on the fixture); every existing dump test unchanged. After 1.2 and 0.3.
-- [ ] 1.4 [manifest] The toy additions ([D-11](design.md#d-11)) and the mapper's part class
+- [x] 1.4 [manifest] The toy additions ([D-11](design.md#d-11)) and the mapper's part class
   ([D-4](design.md#d-4)), one task (the toy's union needs the mapper: attack E), in its own
   worktree. Write the mapper tests in `tests/unit/persistence/` against the toy first; edit
   `books.yaml`; `make generate`; then `Mapper._value`. The enumerating tests that go red (OpenAPI
@@ -136,7 +136,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
 
 ## Verification
 

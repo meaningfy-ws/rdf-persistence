@@ -7,7 +7,11 @@
       "dcat": "http://www.w3.org/ns/dcat#",
       "dcterms": "http://purl.org/dc/terms/",
       "dctypes": "http://purl.org/dc/dcmitype/",
-      "formats": "http://www.w3.org/ns/formats/",
+      "formats": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "format"
+      },
       "lib": "https://example.org/ns/library#",
       "linkml": "https://w3id.org/linkml/",
       "oa": "http://www.w3.org/ns/oa#",
@@ -53,6 +57,9 @@
          "@type": "@id",
          "@id": "prov:activity"
       },
+      "algorithm": {
+         "@id": "algorithm"
+      },
       "assignable": {
          "@id": "rp:assignable"
       },
@@ -96,6 +103,11 @@
       "charter": {
          "@type": "@id",
          "@id": "charter"
+      },
+      "checksums": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "checksum"
       },
       "cites_finding": {
          "@type": "@id",
@@ -172,6 +184,9 @@
       },
       "file_name": {
          "@id": "rp:fileName"
+      },
+      "file_size": {
+         "@id": "fileSize"
       },
       "from_state": {
          "@id": "rp:fromStateName"
@@ -291,6 +306,9 @@
          "@container": "@set",
          "@id": "rp:sweptLoadedGraph"
       },
+      "margin_side": {
+         "@id": "marginSide"
+      },
       "media_type": {
          "@id": "rp:mediaType"
       },
@@ -351,6 +369,9 @@
          "@type": "@id",
          "@id": "rp:ownedBy"
       },
+      "pages": {
+         "@id": "schema:numberOfPages"
+      },
       "part_classes": {
          "@type": "@id",
          "@container": "@set",
@@ -362,6 +383,10 @@
       },
       "prefix_name": {
          "@id": "rp:prefixName"
+      },
+      "printed_by": {
+         "@type": "@id",
+         "@id": "printedBy"
       },
       "prohibitions": {
          "@type": "@id",
@@ -489,6 +514,9 @@
          "@type": "@id",
          "@id": "prov:used"
       },
+      "value": {
+         "@id": "checksumValue"
+      },
       "version": {
          "@id": "dcat:version"
       },
@@ -582,6 +610,9 @@
       "Charter": {
          "@id": "Charter"
       },
+      "Checksum": {
+         "@id": "Checksum"
+      },
       "Comment": {
          "@id": "oa:Annotation"
       },
@@ -597,6 +628,9 @@
       "Described": {
          "@id": "rp:Described"
       },
+      "DigitalFormat": {
+         "@id": "DigitalFormat"
+      },
       "Display": {
          "@id": "Display",
          "@context": {
@@ -606,6 +640,9 @@
                "@container": "@set"
             }
          }
+      },
+      "Format": {
+         "@id": "Format"
       },
       "Generation": {
          "@id": "prov:Generation"
@@ -634,6 +671,9 @@
       "Magazine": {
          "@id": "Magazine"
       },
+      "MarginNote": {
+         "@id": "MarginNote"
+      },
       "MembershipRule": {
          "@id": "rp:MembershipRule"
       },
@@ -660,6 +700,9 @@
       },
       "Principal": {
          "@id": "prov:Agent"
+      },
+      "PrintFormat": {
+         "@id": "PrintFormat"
       },
       "Prohibition": {
          "@id": "ODRL:Prohibition"

@@ -24745,6 +24745,20 @@
             "type": "string",
             "description": "A free-text description of the object."
           },
+          "formats": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DigitalFormat"
+                },
+                {
+                  "$ref": "#/components/schemas/PrintFormat"
+                }
+              ]
+            },
+            "type": "array",
+            "description": "The formats the book is published in; they live in the book's graph."
+          },
           "genre": {
             "$ref": "#/components/schemas/Genre",
             "description": "The literary genre of the book."
@@ -25123,6 +25137,20 @@
             "type": "string",
             "description": "A free-text description of the object."
           },
+          "formats": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DigitalFormatWrite"
+                },
+                {
+                  "$ref": "#/components/schemas/PrintFormatWrite"
+                }
+              ]
+            },
+            "type": "array",
+            "description": "The formats the book is published in; they live in the book's graph."
+          },
           "genre": {
             "$ref": "#/components/schemas/Genre",
             "description": "The literary genre of the book."
@@ -25217,7 +25245,14 @@
           },
           "notes": {
             "items": {
-              "$ref": "#/components/schemas/Note"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Note"
+                },
+                {
+                  "$ref": "#/components/schemas/MarginNote"
+                }
+              ]
             },
             "type": "array",
             "description": "The notes on a chapter; they live in the book's graph."
@@ -25257,7 +25292,14 @@
           },
           "notes": {
             "items": {
-              "$ref": "#/components/schemas/NoteWrite"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/NoteWrite"
+                },
+                {
+                  "$ref": "#/components/schemas/MarginNoteWrite"
+                }
+              ]
             },
             "type": "array",
             "description": "The notes on a chapter; they live in the book's graph."
@@ -25305,6 +25347,77 @@
         ],
         "title": "Charter",
         "description": "A library's charter, an owned part of the tenant root; the service mints its IRI."
+      },
+      "Checksum": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "description": "The algorithm that computed a checksum."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          },
+          "value": {
+            "type": "string",
+            "description": "The value of a checksum."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Checksum",
+        "description": "A checksum of a digital file, by its algorithm; part of the book's aggregate."
+      },
+      "ChecksumWrite": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "description": "The algorithm that computed a checksum."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          },
+          "value": {
+            "type": "string",
+            "description": "The value of a checksum."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Checksum (write)",
+        "description": "A checksum of a digital file, by its algorithm; part of the book's aggregate."
       },
       "CollectionPage": {
         "properties": {
@@ -25391,6 +25504,83 @@
         ],
         "title": "CollectionRef",
         "description": "One collection that holds an aggregate: its IRI, its schema class, the address it is served at, and whether it holds the aggregate only by its rule."
+      },
+      "DigitalFormat": {
+        "properties": {
+          "checksums": {
+            "items": {
+              "$ref": "#/components/schemas/Checksum"
+            },
+            "type": "array",
+            "description": "The checksums of the files of a digital format; they live in the book's graph."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "file_size": {
+            "type": "integer",
+            "description": "The size of a digital format, in megabytes."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "DigitalFormat",
+        "description": "A digital format of a book, with its size and the checksums of its files; it owns them."
+      },
+      "DigitalFormatWrite": {
+        "properties": {
+          "checksums": {
+            "items": {
+              "$ref": "#/components/schemas/ChecksumWrite"
+            },
+            "type": "array",
+            "description": "The checksums of the files of a digital format; they live in the book's graph."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "file_size": {
+            "type": "integer",
+            "description": "The size of a digital format, in megabytes."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DigitalFormat (write)",
+        "description": "A digital format of a book, with its size and the checksums of its files; it owns them."
       },
       "Display": {
         "properties": {
@@ -25556,6 +25746,32 @@
         ],
         "title": "Filter",
         "description": "One filter of a listing, the name of a slot of the listed type and the value it must have, or whose text it must contain, as the text the caller sent."
+      },
+      "FormatWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Format (write)",
+        "description": "A format a book is published in; abstract, so a part is always one of its kinds."
       },
       "Generation": {
         "properties": {
@@ -26190,6 +26406,113 @@
         "title": "Magazine (write)",
         "description": "A magazine the library lends; a concrete kind of item."
       },
+      "MarginNote": {
+        "properties": {
+          "about": {
+            "type": "string",
+            "format": "uri",
+            "description": "The book a note is about, another aggregate, stored as its IRI."
+          },
+          "class": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The classes a note is filed under, a name that is a Python keyword."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "margin_side": {
+            "type": "string",
+            "description": "The side of the page a margin note is written on."
+          },
+          "shade": {
+            "type": "string",
+            "description": "The colour of the note's paper."
+          },
+          "text": {
+            "type": "string",
+            "description": "The text of a note."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "MarginNote",
+        "description": "A note written in the margin of a chapter; a subclass of the note, kept with its side."
+      },
+      "MarginNoteWrite": {
+        "properties": {
+          "about": {
+            "type": "string",
+            "format": "uri",
+            "description": "The book a note is about, another aggregate, stored as its IRI."
+          },
+          "class": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The classes a note is filed under, a name that is a Python keyword."
+          },
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "margin_side": {
+            "type": "string",
+            "description": "The side of the page a margin note is written on."
+          },
+          "shade": {
+            "type": "string",
+            "description": "The colour of the note's paper."
+          },
+          "text": {
+            "type": "string",
+            "description": "The text of a note."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "MarginNote (write)",
+        "description": "A note written in the margin of a chapter; a subclass of the note, kept with its side."
+      },
       "MemberPage": {
         "properties": {
           "hidden_count": {
@@ -26637,6 +26960,79 @@
         ],
         "title": "PrefixProblem",
         "description": "The problem detail of a prefix declaration refused for its form or because the tenant already declares the prefix: it names the field at fault."
+      },
+      "PrintFormat": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "pages": {
+            "type": "integer",
+            "description": "The number of pages of a print format."
+          },
+          "printed_by": {
+            "type": "string",
+            "format": "uri",
+            "description": "The author who printed a print format, another aggregate, stored as its IRI."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "PrintFormat",
+        "description": "A printed format of a book, with its page count and the author who printed it."
+      },
+      "PrintFormatWrite": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A free-text description of the object."
+          },
+          "id": {
+            "type": "string",
+            "format": "uri",
+            "description": "The IRI that identifies the object.",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "description": "The preferred label of the object."
+          },
+          "pages": {
+            "type": "integer",
+            "description": "The number of pages of a print format."
+          },
+          "printed_by": {
+            "type": "string",
+            "format": "uri",
+            "description": "The author who printed a print format, another aggregate, stored as its IRI."
+          },
+          "type": {
+            "type": "string",
+            "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PrintFormat (write)",
+        "description": "A printed format of a book, with its page count and the author who printed it."
       },
       "Problem": {
         "properties": {

@@ -400,6 +400,10 @@
     required: false
     multivalued: false
     range: string
+  - name: formats
+    required: false
+    multivalued: true
+    range: Format
   - name: genre
     required: false
     multivalued: false
@@ -526,6 +530,28 @@
     range: uri
   - name: label
     required: true
+    multivalued: false
+    range: string
+- class_name: Checksum
+  slots:
+  - name: algorithm
+    required: false
+    multivalued: false
+    range: string
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: false
+    multivalued: false
+    range: string
+  - name: value
+    required: false
     multivalued: false
     range: string
 - class_name: CollectionPage
@@ -738,6 +764,28 @@
     required: true
     multivalued: false
     range: string
+- class_name: DigitalFormat
+  slots:
+  - name: checksums
+    required: false
+    multivalued: true
+    range: Checksum
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: file_size
+    required: false
+    multivalued: false
+    range: integer
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: false
+    multivalued: false
+    range: string
 - class_name: Display
   slots:
   - name: contributor
@@ -812,6 +860,20 @@
     multivalued: false
     range: string
     alias: value
+- class_name: Format
+  slots:
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: false
+    multivalued: false
+    range: string
 - class_name: Generation
   slots:
   - name: activity
@@ -1363,6 +1425,40 @@
     required: false
     multivalued: false
     range: datetime
+- class_name: MarginNote
+  slots:
+  - name: about
+    required: false
+    multivalued: false
+    range: Book
+  - name: class
+    required: false
+    multivalued: true
+    range: uriorcurie
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: true
+    multivalued: false
+    range: string
+  - name: margin_side
+    required: false
+    multivalued: false
+    range: string
+  - name: shade
+    required: false
+    multivalued: false
+    range: string
+  - name: text
+    required: false
+    multivalued: false
+    range: string
 - class_name: MemberList
   slots:
   - name: by_rule_iris
@@ -1755,6 +1851,28 @@
     required: true
     multivalued: false
     range: uri
+- class_name: PrintFormat
+  slots:
+  - name: description
+    required: false
+    multivalued: false
+    range: string
+  - name: id
+    required: true
+    multivalued: false
+    range: uri
+  - name: label
+    required: false
+    multivalued: false
+    range: string
+  - name: pages
+    required: false
+    multivalued: false
+    range: integer
+  - name: printed_by
+    required: false
+    multivalued: false
+    range: Author
 - class_name: Problem
   slots:
   - name: problem_detail

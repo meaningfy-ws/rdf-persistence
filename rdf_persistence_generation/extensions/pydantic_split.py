@@ -89,13 +89,6 @@ from rdf_persistence.schema.services.schema_structure import (
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.config import METAMODEL_ROOT, toolkit_roots
 from rdf_persistence_generation.exceptions import SchemaGenerationError
-from rdf_persistence_generation.extensions.pydantic_members import (
-    Members,
-    as_union,
-    is_member,
-    marked_member,
-    members_of_run,
-)
 from rdf_persistence_generation.extensions.pydantic_validators import with_validators
 from rdf_persistence_generation.generated.rp_generation import (
     GeneratedFile,
@@ -105,6 +98,13 @@ from rdf_persistence_generation.module_cycles import (
     analyse,
     deferred_by_module,
     modules_in_cycles,
+)
+from rdf_persistence_generation.pydantic_members import (
+    Members,
+    as_union,
+    is_member,
+    marked_member,
+    members_of_run,
 )
 from rdf_persistence_generation.technical_checks import (
     is_toolkit_technical,

@@ -30,6 +30,17 @@ classes:
     class_uri: bibo:Book
     mixins: [AggregateRoot, Described, Tracked, UnderWorkflow]
     slots: [isbn, titles, authors, published, genre, chapters, shelf, sequel_of, written_by]
+    # An attribute, so the anchors the planted-fault tests edit (the `slots:` line) stay.
+    attributes:
+      formats:
+        title: Formats
+        description: The formats the book is published in; they live in the book's graph.
+        slot_uri: lib:format
+        range: Format
+        multivalued: true
+        inlined_as_list: true
+        annotations:
+          owned: true
     unique_keys:
       isbn_key:
         unique_key_slots: [isbn]
@@ -193,6 +204,40 @@ classes:
         slot_uri: lib:class
         range: uriorcurie
         multivalued: true
+  MarginNote:
+    title: Margin note
+    description: A note written in the margin of a chapter; a subclass of the note, kept with its side.
+    class_uri: lib:MarginNote
+    is_a: Note
+    slots: [margin_side]
+  Format:
+    title: Format
+    description: A format a book is published in; abstract, so a part is always one of its kinds.
+    class_uri: lib:Format
+    abstract: true
+    mixins: [Described]
+    annotations:
+      rp_unlabelled: true
+  PrintFormat:
+    title: Print format
+    description: A printed format of a book, with its page count and the author who printed it.
+    class_uri: lib:PrintFormat
+    is_a: Format
+    slots: [pages, printed_by]
+  DigitalFormat:
+    title: Digital format
+    description: A digital format of a book, with its size and the checksums of its files; it owns them.
+    class_uri: lib:DigitalFormat
+    is_a: Format
+    slots: [file_size, checksums]
+  Checksum:
+    title: Checksum
+    description: A checksum of a digital file, by its algorithm; part of the book's aggregate.
+    class_uri: lib:Checksum
+    mixins: [Described]
+    slots: [algorithm, value]
+    annotations:
+      rp_unlabelled: true
 
 slots:
   isbn:
@@ -295,6 +340,45 @@ slots:
     title: Theme
     description: The theme of a special issue.
     slot_uri: lib:theme
+    range: string
+  pages:
+    title: Pages
+    description: The number of pages of a print format.
+    slot_uri: schema:numberOfPages
+    range: integer
+  printed_by:
+    title: Printed by
+    description: The author who printed a print format, another aggregate, stored as its IRI.
+    slot_uri: lib:printedBy
+    range: Author
+  file_size:
+    title: File size
+    description: The size of a digital format, in megabytes.
+    slot_uri: lib:fileSize
+    range: integer
+  checksums:
+    title: Checksums
+    description: The checksums of the files of a digital format; they live in the book's graph.
+    slot_uri: lib:checksum
+    range: Checksum
+    multivalued: true
+    inlined_as_list: true
+    annotations:
+      owned: true
+  algorithm:
+    title: Algorithm
+    description: The algorithm that computed a checksum.
+    slot_uri: lib:algorithm
+    range: string
+  value:
+    title: Value
+    description: The value of a checksum.
+    slot_uri: lib:checksumValue
+    range: string
+  margin_side:
+    title: Margin side
+    description: The side of the page a margin note is written on.
+    slot_uri: lib:marginSide
     range: string
 
 enums:

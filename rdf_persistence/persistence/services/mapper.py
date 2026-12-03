@@ -60,6 +60,7 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
+from rdf_persistence.persistence.services.part_class import PartClasses
 from rdf_persistence.persistence.services.session import Session, without_bookkeeping
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import Served
@@ -165,6 +166,7 @@ class Mapper:
         self._models = models
         self._schema_names = {camelcase(name): name for name in view.all_classes()}
         self._slots: dict[str, list[tuple[SlotDefinition, URIRef]]] = {}
+        self._parts = PartClasses(view)
         classes = list(view.all_classes().values())
         self._roots = {c.name for c in aggregate_roots(view, classes)} | {
             c.name for c in classes if is_tenant_root(c)
@@ -317,9 +319,7 @@ class Mapper:
         tracked_by: URIRef | None,
         walk: _Walk,
     ) -> M:
-        if node in walk.path:
-            raise ValueError(f"the owned parts of the graph form a cycle at {node}")
-        walk = walk.into(node)
+        walk = self._enter(node, walk)
         name = self._schema_names[cls.__name__]
         data = self._identity(cls, name, node)
         for slot, predicate in self._slots_of(name):
@@ -336,6 +336,13 @@ class Mapper:
             )
             self._keep(data, slot, found, walk.values)
         return cls.model_validate(data)
+
+    @staticmethod
+    def _enter(node: Node, walk: _Walk) -> _Walk:
+        """``walk`` one node further down; a node already on the path is a cycle."""
+        if node in walk.path:
+            raise ValueError(f"the owned parts of the graph form a cycle at {node}")
+        return walk.into(node)
 
     def _identity(self, cls: type[BaseModel], name: str, node: Node) -> dict[str, Any]:
         """The identifier entry of the model's data: the node's IRI, or nothing for a class with none."""
@@ -375,7 +382,9 @@ class Mapper:
                 Or ``term`` is an IRI in a slot that holds no IRI (#656).
         """
         if self._nests(slot, walk.values):
-            return self._read(self._model(slot.range), term, None, walk)
+            self._enter(term, walk)  # a cycle is named as one, whatever its nodes are typed
+            part = self._parts.of(owner, slot, term, walk.graph)
+            return self._read(self._model(part), term, None, walk)
         if self._is_enum(slot):
             return self._enum_text(slot.range, term)
         tag = term.language if isinstance(term, Literal) else None

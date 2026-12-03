@@ -59,10 +59,31 @@ classDiagram
         +string shade
         +List~uriorcurie~ class
     }
+    class MarginNote {
+        <<owned>>
+        +string margin_side
+    }
+    class Format {
+        <<owned>>
+    }
+    class PrintFormat {
+        <<owned>>
+        +integer pages
+    }
+    class DigitalFormat {
+        <<owned>>
+        +integer file_size
+    }
+    class Checksum {
+        <<owned>>
+        +string algorithm
+        +string value
+    }
     Book "1" *-- "*" Chapter : chapters
     Book "1" --> "0..1" Shelf : shelf
     Book "1" --> "0..1" Book : sequel_of
     Book "1" --> "0..1" Author : written_by
+    Book "1" *-- "*" Format : formats
     Shelf <|-- SpecialShelf
     Shelf <|-- StudyShelf
     Display "1" --> "1..*" Book : features
@@ -72,3 +93,8 @@ classDiagram
     Loan "1" --> "1" LendingItem : lends
     Chapter "1" *-- "*" Note : notes
     Note "1" --> "0..1" Book : about
+    Note <|-- MarginNote
+    PrintFormat "1" --> "0..1" Author : printed_by
+    Format <|-- PrintFormat
+    DigitalFormat "1" *-- "*" Checksum : checksums
+    Format <|-- DigitalFormat

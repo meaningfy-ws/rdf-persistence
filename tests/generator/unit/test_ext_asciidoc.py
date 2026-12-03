@@ -43,6 +43,7 @@ BOOK_SLOTS = [
     "shelf",
     "sequel_of",
     "written_by",
+    "formats",
 ]
 
 

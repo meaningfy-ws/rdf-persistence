@@ -35,11 +35,23 @@
     "notes": {
       "@embed": "@always",
       "@omitDefault": true,
-      "@type": "Note",
+      "@type": [
+        "Note",
+        "MarginNote"
+      ],
       "about": {
         "@embed": "@never",
         "@omitDefault": true
       }
     }
+  },
+  "formats": {
+    "@embed": "@always",
+    "@omitDefault": true,
+    "@type": [
+      "Format",
+      "PrintFormat",
+      "DigitalFormat"
+    ]
   }
 }

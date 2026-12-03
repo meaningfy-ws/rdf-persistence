@@ -69,6 +69,7 @@ class Book(UnderWorkflow, Tracked, Described, AggregateRoot):
     shelf: _Optional[str] = _Field(default=None, title="Shelf", description="The shelf the book stands on, another aggregate, stored as its IRI.")
     sequel_of: _Optional[str] = _Field(default=None, title="Sequel of", description="The book this one follows, another aggregate, stored as its IRI.")
     written_by: _Optional[str] = _Field(default=None, title="Written by", description="The author of the book, another aggregate, stored as its IRI.")
+    formats: _Optional[list[DigitalFormat | PrintFormat]] = _Field(default=None, title="Formats", description="The formats the book is published in; they live in the book\u0027s graph.")
     id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
     label: str = _Field(default=..., title="Label", description="The preferred label of the object.")
     description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")
@@ -226,7 +227,7 @@ class Term(Tracked, Described, AggregateRoot):
 class Chapter(Described):
     "A chapter of a book, known by its number rather than a label; part of the book\u0027s aggregate. It owns its notes."
     number: _Optional[int] = _Field(default=None, title="Chapter number", description="The position of a chapter in its book.")
-    notes: _Optional[list[Note]] = _Field(default=None, title="Notes", description="The notes on a chapter; they live in the book\u0027s graph.")
+    notes: _Optional[list[Note | MarginNote]] = _Field(default=None, title="Notes", description="The notes on a chapter; they live in the book\u0027s graph.")
     id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
     label: _Optional[str] = _Field(default=None, title="Label", description="The preferred label of the object.")  # type: ignore[assignment]
     description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")
@@ -234,12 +235,66 @@ class Chapter(Described):
 
 class Note(Described):
     "A short note on a chapter, with a label of its own."
+    __rp_member__: _ClassVar[bool] = True
+
     text: _Optional[str] = _Field(default=None, title="Text", description="The text of a note.")
     about: _Optional[str] = _Field(default=None, title="About", description="The book a note is about, another aggregate, stored as its IRI.")
     shade: _Optional[str] = _Field(default=None, title="Shade", description="The colour of the note\u0027s paper.")
     class_: _Optional[list[str]] = _Field(default=None, alias="class", title="Class", description="The classes a note is filed under, a name that is a Python keyword.")
     id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
     label: str = _Field(default=..., title="Label", description="The preferred label of the object.")
+    description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")
+
+
+class MarginNote(Note):
+    "A note written in the margin of a chapter; a subclass of the note, kept with its side."
+    __rp_member__: _ClassVar[bool] = True
+
+    margin_side: _Optional[str] = _Field(default=None, title="Margin side", description="The side of the page a margin note is written on.")
+    text: _Optional[str] = _Field(default=None, title="Text", description="The text of a note.")
+    about: _Optional[str] = _Field(default=None, title="About", description="The book a note is about, another aggregate, stored as its IRI.")
+    shade: _Optional[str] = _Field(default=None, title="Shade", description="The colour of the note\u0027s paper.")
+    class_: _Optional[list[str]] = _Field(default=None, alias="class", title="Class", description="The classes a note is filed under, a name that is a Python keyword.")
+    id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
+    label: str = _Field(default=..., title="Label", description="The preferred label of the object.")
+    description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")
+
+
+class Format(Described):
+    "A format a book is published in; abstract, so a part is always one of its kinds."
+    id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
+    label: _Optional[str] = _Field(default=None, title="Label", description="The preferred label of the object.")  # type: ignore[assignment]
+    description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")
+
+
+class PrintFormat(Format):
+    "A printed format of a book, with its page count and the author who printed it."
+    __rp_member__: _ClassVar[bool] = True
+
+    pages: _Optional[int] = _Field(default=None, title="Pages", description="The number of pages of a print format.")
+    printed_by: _Optional[str] = _Field(default=None, title="Printed by", description="The author who printed a print format, another aggregate, stored as its IRI.")
+    id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
+    label: _Optional[str] = _Field(default=None, title="Label", description="The preferred label of the object.")  # type: ignore[assignment]
+    description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")
+
+
+class DigitalFormat(Format):
+    "A digital format of a book, with its size and the checksums of its files; it owns them."
+    __rp_member__: _ClassVar[bool] = True
+
+    file_size: _Optional[int] = _Field(default=None, title="File size", description="The size of a digital format, in megabytes.")
+    checksums: _Optional[list[Checksum]] = _Field(default=None, title="Checksums", description="The checksums of the files of a digital format; they live in the book\u0027s graph.")
+    id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
+    label: _Optional[str] = _Field(default=None, title="Label", description="The preferred label of the object.")  # type: ignore[assignment]
+    description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")
+
+
+class Checksum(Described):
+    "A checksum of a digital file, by its algorithm; part of the book\u0027s aggregate."
+    algorithm: _Optional[str] = _Field(default=None, title="Algorithm", description="The algorithm that computed a checksum.")
+    value: _Optional[str] = _Field(default=None, title="Value", description="The value of a checksum.")
+    id: str = _Field(default=..., title="Identifier", description="The IRI that identifies the object.")
+    label: _Optional[str] = _Field(default=None, title="Label", description="The preferred label of the object.")  # type: ignore[assignment]
     description: _Optional[str] = _Field(default=None, title="Description", description="A free-text description of the object.")
 
 
@@ -260,3 +315,8 @@ Loan.model_rebuild()
 Term.model_rebuild()
 Chapter.model_rebuild()
 Note.model_rebuild()
+MarginNote.model_rebuild()
+Format.model_rebuild()
+PrintFormat.model_rebuild()
+DigitalFormat.model_rebuild()
+Checksum.model_rebuild()

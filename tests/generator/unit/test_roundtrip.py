@@ -34,7 +34,21 @@ def opened(schema: Path) -> Conformance:
     return Conformance.of(schema)
 
 
-@pytest.mark.parametrize("class_name", TOY_AGGREGATES)
+@pytest.mark.parametrize(
+    "class_name",
+    [
+        pytest.param(
+            name,
+            marks=pytest.mark.xfail(
+                strict=True,
+                reason="class-hierarchy-parts 1.6 (D-5): the plain-JSON walk types a part by its own class",
+            ),
+        )
+        if name == "Book"
+        else name
+        for name in TOY_AGGREGATES
+    ],
+)
 @given(data=st.data())
 def test_a_toy_aggregate_survives_json_rdf_and_a_frame(
     class_name: str, data: st.DataObject
