@@ -208,3 +208,15 @@ Stage 1, taken by the lead (R-0007), for the owner's validation at the end.
   process* and `test_a_failing_step_is_named_and_exits_1` to *a stale example lock* (it also covers
   the refused-token negative); *a toolkit change breaks the tutorial* is mapped to the
   failing-`try_it.py` test.
+- **Stage-1 review (L2+L3), no Critical finding; all five under the floor:**
+  - W1 (L2) `develop/index.adoc` l.77–80 and `develop/testing.adoc` l.101–103 still describe the
+    old `check-all` and the five PR jobs: carried into task 2.2 (a todo there), where those pages
+    change anyway.
+  - W2 (L2) `test_all_steps_green_prints_passed` does not prove the key is deleted before signing
+    nor the step order: under the floor; the real cross-process proof is T6 (`make check-example`
+    deletes the key and signs in its own process).
+  - W3 (L2) the stale-lock test does not assert that nothing is generated after a failed sync:
+    under the floor; the code raises before any generate call.
+  - S1 (L2) the `examples/` scan row maps to *The toolkit depends on no consumer*, whose text names
+    the package and tests only: under the floor.
+  - S2 (L2) the green-run row's confidence `high` overstates a faked run: under the floor.

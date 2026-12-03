@@ -86,7 +86,9 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4 (lead).
   Accept: T5 green; `make check-docs` green on the tree (it failed on l.260 before the escape).
 - [ ] 2.2 The page (docs; [D-6](design.md#d-6), DEC-5, DEC-6, DEC-13), after stage 1 merged. Files:
   the symlink `docs/modules/ROOT/examples/toy-library`, `docs/modules/ROOT/pages/tutorials/toy-service.adoc`,
-  `docs/modules/ROOT/pages/develop/testing.adoc`. Accept: no code, model, report or output block of
+  `docs/modules/ROOT/pages/develop/testing.adoc`; also (stage-1 review W1) `develop/index.adoc`
+  l.77–80 (a `check-example` row, `check-all` runs it, the `example` job) and `testing.adoc`
+  l.101–103 (the PR gate's jobs). Accept: no code, model, report or output block of
   the page is literal except the git sources line, the shell commands and the `curl` calls; `make
   check-docs` green; the lead builds the site from a fresh `git clone` of the branch under `temp/`
   (`make install-antora build-docs`; Antora refuses a linked worktree, P8; a clone leaves the
