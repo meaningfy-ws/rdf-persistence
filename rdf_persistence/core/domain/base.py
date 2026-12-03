@@ -5,12 +5,16 @@ from typing import Any, ClassVar, Self
 from pydantic import (
     BaseModel,
     ConfigDict,
+    GetJsonSchemaHandler,
     SerializerFunctionWrapHandler,
     model_serializer,
     model_validator,
 )
+from pydantic.json_schema import JsonSchemaValue
+from pydantic_core import CoreSchema
 
 _TYPE = "type"  # the key a read body names its class under
+_SERIALIZATION = "serialization"  # the JSON-schema mode that describes a dump
 _ALLOW = "allow"  # the extra setting of a class that models an outside service's answer
 
 
@@ -47,17 +51,30 @@ class RpModel(BaseModel):
     )
 
     @model_serializer(mode="wrap")
-    def _dump_member_type(self, handler: SerializerFunctionWrapHandler) -> Any:
+    def _dump_member_type(self, handler: SerializerFunctionWrapHandler):
         """Name the class under ``type`` in the dump of a union member, so the dump validates back as it.
 
         Only a marked class gets the key, and never one that holds ``type`` itself; every other model
         dumps as the handler does. A subclass held in a union field reaches here as itself.
+        The return is left unannotated on purpose: an ``Any`` return makes pydantic's serialization
+        JSON schema of every model ``{}`` (DD-7).
         """
         data = handler(self)
         cls = type(self)
         if cls.__rp_member__ and not _keeps_type(cls) and isinstance(data, dict):
             data[_TYPE] = cls.__name__
         return data
+
+    @classmethod
+    def __get_pydantic_json_schema__(
+        cls, core_schema: CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        """Add the optional ``type`` the dump of a marked class carries to its serialization schema (DD-7)."""
+        schema = handler(core_schema)
+        if handler.mode == _SERIALIZATION and cls.__rp_member__ and not _keeps_type(cls):
+            target = handler.resolve_ref_schema(schema)
+            target.setdefault("properties", {})[_TYPE] = {"title": "Type", "type": "string"}
+        return schema
 
     @model_validator(mode="before")
     @classmethod
