@@ -1,0 +1,20 @@
+# tag::project[]
+[project]
+name = "toy-library"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["rdf-persistence", "uvicorn"]
+
+[dependency-groups]
+dev = ["rdf-persistence[generate]"]
+# end::project[]
+
+[tool.uv.sources]
+rdf-persistence = { path = "../..", editable = true }
+
+# tag::generate[]
+[tool.rp-generate]
+schema = "models/library.yaml"
+package = "library.domain.generated"
+migrations = "migrations"
+# end::generate[]
