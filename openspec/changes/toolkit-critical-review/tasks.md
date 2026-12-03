@@ -10,39 +10,39 @@ worktree from it (D-13).
 - [ ] 1.1 The owner says yes to the gated PLAN; commit the EPIC, the PLAN, `inputs/`, `evidence/`
   and the rule changes (P-0052, P-0053, P-0032); `make check-spec-docs` once; open PR 1 (D-11).
   Done: PR 1 open, check green.
-- [ ] 1.2 Write `analysis/README.md`: the finding format (D-2), the severity scale (D-3), the
+- [x] 1.2 Write `analysis/README.md`: the finding format (D-2), the severity scale (D-3), the
   catalogue format (D-4), the file index (D-1), the feature areas (D-8). Done: every column and
   status of D-2 to D-4 appears with one example.
-- [ ] 1.3 Start the session in the worktree; `make reindex` there; check the analysed code's last
+- [x] 1.3 Start the session in the worktree; `make reindex` there; check the analysed code's last
   commit is `1431881bb` and the index reports it (D-13). Done: both recorded in `handover.md`.
-- [ ] 1.4 Owner: create an empty EA project at `analysis/model/target.qea` (D-9). Not blocking
-  until task 4.3.
+- [x] 1.4 Lead (S-7, was the owner's): copy MWBv2's `.qea` at `088c5ca7`, emptied of its model
+  content, to `analysis/model/target.qea` (D-9). Not blocking until task 4.3.
 
 ## 2. Stage A: code, baseline, landscape (M1 to M4 in parallel, then V1)
 
-- [ ] 2.1 Brief and dispatch M1 (P1, library core and its testkit, blind) →
+- [x] 2.1 Brief and dispatch M1 (P1, library core and its testkit, blind) →
   `p1-code-library.md`, `catalogue-rows-p1a.md`. Done: both files exist, every finding and row in
   [D-2](design.md#d-2-finding-format) and [D-4](design.md#d-4-the-catalogue) format, the report
   lists the folders read.
-- [ ] 2.2 Brief and dispatch M2 (P1, API and generator, blind; follows endpoints into the library,
+- [x] 2.2 Brief and dispatch M2 (P1, API and generator, blind; follows endpoints into the library,
   RISK-5) → `p1-code-api-generator.md`, `catalogue-rows-p1b.md`. Done: as 2.1.
-- [ ] 2.3 Brief and dispatch M3 (P0, [D-6](design.md#d-6-p0-metrics)) → `p0-baseline.md`. Done:
+- [x] 2.3 Brief and dispatch M3 (P0, [D-6](design.md#d-6-p0-metrics)) → `p0-baseline.md`. Done:
   every metric of D-6 with the command or source that produced it.
-- [ ] 2.4 Brief and dispatch M4 (P4, [D-7](design.md#d-7-p4-scope), dated primary sources) →
+- [x] 2.4 Brief and dispatch M4 (P4, [D-7](design.md#d-7-p4-scope), dated primary sources) →
   `p4-landscape.md` with the feature matrix over D-8's areas and the docs benchmark. Done: every
   product and standard of D-7 has a matrix row, every claim a source, version and date or
   `unverified`.
-- [ ] 2.5 Read the four reports: the folders M1 and M2 read (no `openspec/`, `docs/`, tests), no
+- [x] 2.5 Read the four reports: the folders M1 and M2 read (no `openspec/`, `docs/`, tests), no
   test lane run, every finding in D-2's format. Done: each report accepted, or its member
   re-briefed once by SendMessage.
-- [ ] 2.6 Dispatch V1 over the four documents (D-12) → `verification/stage-A.md`; one fix pass
+- [x] 2.6 Dispatch V1 over the four documents (D-12) → `verification/stage-A.md`; one fix pass
   where a document fails; the lead re-checks the fixed items. Done: each document accepted.
 - [ ] 2.7 Write the stage A summary for the owner (one page per pass, top findings, anything
   unexpected) and `handover.md`; `make check-spec-docs`; commit; PR 2 after the owner's yes.
 
 ## 3. Stage B: catalogue, history, declared, docs (lead, then M3, M4, M5 in parallel, then V2)
 
-- [ ] 3.1 Merge `catalogue-rows-p1a.md` and `catalogue-rows-p1b.md` into
+- [x] 3.1 Merge `catalogue-rows-p1a.md` and `catalogue-rows-p1b.md` into
   `requirements-catalogue.md`, keyed by id, matching cross-package rows by symbol (RISK-5). Done:
   no duplicate id, every row with evidence.
 - [ ] 3.2 SendMessage M3 → `p2-history.md`: intent, decisions, dropped scope and drift across the
