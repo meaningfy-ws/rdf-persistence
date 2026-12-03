@@ -74,10 +74,7 @@ async def test_a_part_is_the_most_specific_class_it_names(
     kinds = set(graph.objects(None, RDF.type)) & {
         URIRef(_iri(n)) for n in ("Format", "PrintFormat", "DigitalFormat")
     }
-    assert URIRef(_iri(expected)) in kinds, "the part is that class"
-    # a JSON-LD body is used as it is: the read picks the most specific (A-2)
-    if media_type == JSON:
-        assert len(kinds) == 1, "a plain JSON part is stored as that class alone"
+    assert kinds == {URIRef(_iri(expected))}, "the part is stored as that class alone (DD-8)"
 
 
 async def test_a_part_keys_are_checked_on_the_class_it_names(documents: Documents) -> None:

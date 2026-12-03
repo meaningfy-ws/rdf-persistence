@@ -516,7 +516,11 @@ class Documents:
             return [self._double_parts(item, range_name) for item in value]
         if not isinstance(value, dict):
             return value
-        return self._double_values(value, self._part_class(value, range_name, linked=True))
+        part = self._part_class(value, range_name, linked=True)
+        # the type is decided: the node keeps that class alone, as a plain JSON part does (DD-8)
+        key = next((key for key in TYPE_KEYS if key in value), None)
+        typed = {k: (camelcase(part) if k == key else v) for k, v in value.items()}
+        return self._double_values(typed, part)
 
     def _named_class(self, node: dict, class_name: str, everywhere: bool = False) -> str:
         """The class a node says it is, when it names ``class_name`` or a subclass of it (any class, if ``everywhere``); else ``class_name``."""
