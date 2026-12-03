@@ -40,7 +40,7 @@ toy-library/                    <- the project folder; run every command here
 ├── app.py                      <- the service (you write it, step 5)
 ├── try_it.py                   <- an in-process client (you write it, step 6)
 ├── sign_token.py               <- prints a token for a user (you write it, step 7)
-└── toy-key.pem                 <- the signing key, made on first use (step 7); never edit it
+└── toy-key.pem                 <- the signing key, made on first use (step 6); never edit it
 ----
 
 Every path in the files you write is relative to `toy-library/`: `pyproject.toml` names
@@ -247,9 +247,7 @@ service, over the toolkit's in-memory fakes."""`, which is not repeated here):
 include::example$toy-library/app.py[tag=setup]
 ----
 
-`library.domain` sits with the third-party imports and `rdf_persistence` after them because ruff's
-import sorter, as the example configures it, takes `library`, the package you generated, for a
-third-party package. `ISSUER` and `KEY_FILE` are constants: `try_it.py` imports `ISSUER`, and
+`ISSUER` and `KEY_FILE` are constants: `try_it.py` imports `ISSUER`, and
 `KEY_FILE` names the signing key's file (step 7).
 
 Those five settings are all a toy needs; the others have defaults
@@ -370,14 +368,14 @@ uv run python app.py
 
 It prints uvicorn's log and nothing else: uvicorn runs the app's lifespan itself, so nothing more is
 needed. Leave it running. A client needs a token, and the server does not print one. In a second
-terminal, from `toy-library/`, sign one for Ada with `sign_token.py`:
+terminal, from `toy-library/`, create `sign_token.py` and sign one for Ada with it:
 
 [source,python]
 ----
 include::example$toy-library/sign_token.py[tags=**]
 ----
 
-It reads the same key file as `app.py` (`toy-key.pem`, which `app.py` made on its first start), so
+It reads the same key file as `app.py` (`toy-key.pem`, made the first time `app` was imported, in step 6), so
 the running service accepts the token. Put the token, valid for an hour, in a variable and call the
 service:
 

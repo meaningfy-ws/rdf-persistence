@@ -27,7 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **The toy-service tutorial includes the tested example** (DEC-5, DEC-6, DEC-13). Every code,
-  model, report and output block of `tutorials/toy-service.adoc` comes from `examples/toy-library/`.
+  model, report and output block of `tutorials/toy-service.adoc` comes from `examples/toy-library/`,
+  except the shell commands and the git line that fetches the toolkit.
   It no longer teaches its own `/moves` route or tokens printed by the server process: moves use the
   generic `…/transitions` routes, and tokens come from `sign_token.py` and a shared key file.
 - **`make build-docs` fails on an Asciidoctor warning** (DEC-12), so a missing include tag no longer
