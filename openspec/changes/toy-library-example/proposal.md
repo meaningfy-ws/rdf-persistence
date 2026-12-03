@@ -291,5 +291,33 @@ None.
 
 The `Makefile`, two workflows, `release-please-config.json`, `docs/tools/check_docs.py`, a new
 `docs/tools/check_example.py`, `tests/changed.py`, tests in `tests/unit/tooling/` and one generator
-test, two docs pages and a one-line escape in a third, a new example folder with its lock and a
+test, three docs pages (`tutorials/toy-service.adoc`, `develop/testing.adoc`,
+`develop/index.adoc`) and a one-line escape in a fourth, a new example folder with its lock and a
 symlink. No library, generator, adapter, port, migration or public-API change.
+
+## Reconciliation (as delivered, 2026-12-03)
+
+| Shaped | Delivered | PR |
+|---|---|---|
+| The example project (DEC-1, DEC-2, DEC-4, DEC-6, DEC-11, DEC-13) | `examples/toy-library/` as D-1; `try_it.py` prints ten lines; key file and generated code git-ignored | #743 |
+| The drawing proved (DEC-1, Q-1 c) | `tests/generator/integration/test_toy_library_example.py`; the report equals the page's five lines byte for byte | #743 |
+| `make check-example`, in `check-all`, CI job `example` (DEC-3, DEC-7) | as D-2 and D-3; job 38 s cold, 35 s warm (budget 3 min); a scratch PR renaming the routes turned it red naming line 3 (`evidence/ci-time.md`) | #743 |
+| `make lock` and release-please refresh the example's lock (DEC-2) | as D-3 | #743 |
+| Includes checked (DEC-5) | `check_includes` in `make check-docs`; a scratch PR dropping `tag::service[]` turned the docs job red naming the tag | stage-2 PR |
+| The build fails on a warning (DEC-12) | `build-docs --log-failure-level=warn`; `generate.adoc`'s syntax include escaped; `docs.yaml` runs on `examples/**` | stage-2 PR |
+| The tutorial includes, never copies (DEC-5, DEC-6, DEC-13) | every code, model, report and output block included, except shell commands, `curl` and the git sources line; no `/moves`, no printed tokens; the site built from a clone with every include rendered | stage-2 PR |
+| The live server stays manual (DEC-8) | M1 run once, three scenarios pass (`evidence/acceptance.md`); the developer's verdict pending | stage-2 PR |
+| The test toy untouched | `git diff --stat` of `tests/fixtures` and `tests/toy_service.py` empty for each stage against its merge base with `develop` (other PRs changed fixture manifests meanwhile) | both |
+
+**Differences from the shape, with the reason.**
+- `develop/index.adoc` also changed (it named the old `check-all` and five PR jobs; stage-1 review
+  W1).
+- `tests/changed.py` gained a helper, `_own_check`, to keep `classify` under the complexity limit.
+- The review set: stage 1 one L2+L3 pass (P-0005), stage 2 two grouped runs as the epic's full
+  review (`design.md` *Delivery decisions*).
+- Not delivered here, as planned: the issues of *Open issues* (the `v0.7.0` pin, `make build-docs`
+  in a linked worktree) and the #344 comment, drafted by the lead for the developer to file; a
+  testkit gap found in review (no exported issuer, `app.py` copies `https://idp.test`) is drafted as
+  an issue too (No-gos: no toolkit change here).
+
+The spec delta (`specs/rp-developer-checks/spec.md`) is true of the code as merged.

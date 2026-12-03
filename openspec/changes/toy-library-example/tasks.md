@@ -100,7 +100,7 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4 (lead).
   `--log-failure-level=warn`), `tests/unit/tooling/test_lanes.py` (T7). Test first: T7 red.
   Accept: T7 green; the PR's docs run is green; a scratch branch with a missing
   tag turns `check-docs` red (recorded in the PR).
-- [ ] 2.4 Map, CHANGELOG, acceptance (lead; [design.md#tests](design.md#tests) M1, DEC-8). Files: `tests/audit/scenario-map.csv` (T5 and T7
+- [x] 2.4 Map, CHANGELOG, acceptance (lead; [design.md#tests](design.md#tests) M1, DEC-8). Files: `tests/audit/scenario-map.csv` (T5 and T7
   rows; the scenarios of *Every docs include resolves* named, *a warning in the docs build* by T7), `CHANGELOG.md`, `evidence/acceptance.md` (M1
   run once: scenario, pass or fail, date, machine). Accept: `make check-all` green; `git diff --stat
   develop -- tests/fixtures tests/toy_service.py` empty over both stages.
@@ -108,8 +108,8 @@ Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4 (lead).
 ## Roadmap
 
 - [x] 0.1 · [x] 1.1 ∥ [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] review (MEDIUM: two grouped runs)
-  ∥ checker · [x] fix to the floor · [x] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] review ∥ checker ·
-  [ ] fix · [ ] 2.4 · [ ] PR · [ ] the issue todos below
+  ∥ checker · [x] fix to the floor · [x] 1.6 · [x] 2.1 ∥ [x] 2.2 · [x] 2.3 · [x] review ∥ checker ·
+  [x] fix · [x] 2.4 · [x] PR · [ ] the issue todos below
 
 ## Open issues
 
