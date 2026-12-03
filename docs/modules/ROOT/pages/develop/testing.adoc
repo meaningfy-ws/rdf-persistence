@@ -99,13 +99,20 @@ A test is slow when its set-up and its call add up to 2 s or more, run alone
 (`uv run pytest <node id> -p no:randomly --durations=0 -n 0`). Session start-up does not count.
 `make test-fast` leaves slow tests out; `make test-changed` and `make check-all` run them.
 The PR gate (`ci.yaml`) runs no unit or generator tests: only the static checks, the generated
-code and `make test-feature`, a few minutes in all. Your local `make check-all` is the gate that
+code, `make test-feature` and the job "example" (`make check-example`), a few minutes in
+all. Your local `make check-all` is the gate that
 runs every unit, feature and generator test, slow ones included, so run it before every PR. The
 nightly workflow (`nightly.yaml`, on `develop`, or by hand with
 `gh workflow run nightly.yaml --ref develop`) runs `make test-unit-ci` in 8 shards, balanced by
 the durations in `.test_durations` (`make test-durations` refreshes them when the shards drift
 apart), `make coverage-combine` on their union, `make test-generator` and the SonarCloud scan. It
 leaves the slow tests out too.
+
+`make check-example` runs the toy-library example of the tutorial
+xref:tutorials/toy-service.adoc[From a UML model to a running service] as a reader would: it syncs
+`examples/toy-library/` from its lock, generates the code, runs `try_it.py` and compares its output
+with `try_it.expected`, then signs a token with `sign_token.py` and has the service accept it. `make
+check-all` runs it, and CI runs it as the job "example" on every pull request.
 
 * Mark the test itself: `@pytest.mark.slow` on the function or the class. Never a module
   `pytestmark`: it would hide the fast tests of the file, and `tests/conftest.py` stamps the other

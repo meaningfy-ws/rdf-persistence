@@ -38,7 +38,9 @@ toy-library/                    <- the project folder; run every command here
 ├── migrations/                 <- written by rp-generate (step 4): the schema lock
 ├── library/domain/generated/   <- written by rp-generate (step 4): the Python package
 ├── app.py                      <- the service (you write it, step 5)
-└── try_it.py                   <- an in-process client (you write it, step 6)
+├── try_it.py                   <- an in-process client (you write it, step 6)
+├── sign_token.py               <- prints a token for a user (you write it, step 7)
+└── toy-key.pem                 <- the signing key, made on first use (step 7); never edit it
 ----
 
 Every path in the files you write is relative to `toy-library/`: `pyproject.toml` names
@@ -52,22 +54,22 @@ Write `pyproject.toml`:
 
 [source,toml]
 ----
-[project]
-name = "toy-library"
-version = "0.1.0"
-requires-python = ">=3.12"
-dependencies = ["rdf-persistence", "uvicorn"]
+include::example$toy-library/pyproject.toml[tag=project]
+----
 
-[dependency-groups]
-dev = ["rdf-persistence[generate]"]
+Tell uv where to fetch the toolkit from:
 
+[source,toml]
+----
 [tool.uv.sources]
 rdf-persistence = { git = "https://github.com/meaningfy-ws/rdf-persistence", branch = "develop" }
+----
 
-[tool.rp-generate]
-schema = "models/library.yaml"
-package = "library.domain.generated"
-migrations = "migrations"
+Then name the root schema, the package and the schema lock for `rp-generate`:
+
+[source,toml]
+----
+include::example$toy-library/pyproject.toml[tag=generate]
 ----
 
 `uvicorn` serves the app in step 7. The `generate` extra brings LinkML, which only generating
@@ -181,12 +183,7 @@ definitions' class is `rp:RoleDefinition`:
 
 [source,yaml]
 ----
-schema_base: https://example.org/ns/library/
-default_prefix: lib
-version: "1"
-prefixes:
-  lib: https://example.org/ns/library#
-  rp: https://meaningfy.ws/ns/rdf-persistence#
+include::example$toy-library/uml/prefixes.yaml[]
 ----
 
 Check the model, then convert it:
@@ -206,11 +203,7 @@ root schema that imports them, the roles file and the workflow file.
 Open `models/library.uml-report.txt`:
 
 ----
-not-generated	RoleDefinition	drawn as the toolkit's RoleDefinition, not generated
-role	librarian	librarian at tenant: read, modify, delete, administer
-role	reviewer	reviewer at tenant: read
-root	Book	no parts
-workflow	lib:review	3 states, 3 transitions
+include::example$toy-library/models/library.uml-report.txt[]
 ----
 
 `root Book` is the derived root, and the `role` and `workflow` lines are what you drew. A `no-note`
@@ -245,42 +238,19 @@ You write no `__init__.py` for `library/` or `library/domain/`: the generator wr
 [#service]
 == 5. Write the service
 
-Create `app.py` in `toy-library/`. It is shown in three parts, in file order. First, the imports,
-the settings and the token verifier:
+Create `app.py` in `toy-library/`. It is shown in two parts, in file order. First, the imports,
+the settings and the token verifier (the file starts with a one-line docstring, `"""The toy library
+service, over the toolkit's in-memory fakes."""`, which is not repeated here):
 
 [source,python]
 ----
-"""The toy library service, over the toolkit's in-memory fakes."""
-
-from pathlib import Path
-
-from fastapi import FastAPI, Request
-from pydantic import BaseModel
-
-from library.domain import generated
-from rdf_persistence import (
-    Action,
-    JwksTokenVerifier,
-    ServiceSettings,
-    expected_version,
-    install_service,
-)
-from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore, TokenSigner
-
-ISSUER = "https://idp.test"  # the issuer TokenSigner signs for
-
-settings = ServiceSettings(
-    base="https://example.org/library/",
-    prefix="lib",
-    tenant_segment="libraries",
-    creator_role="librarian",
-    roles_claim="roles",
-)
-signer = TokenSigner(roles_claim=settings.roles_claim)
-verifier = JwksTokenVerifier(
-    ISSUER, signer.audience, settings.roles_claim, transport=signer.transport
-)
+include::example$toy-library/app.py[tag=setup]
 ----
+
+`library.domain` sits with the third-party imports and `rdf_persistence` after them because ruff's
+import sorter, as the example configures it, takes `library`, the package you generated, for a
+third-party package. `ISSUER` and `KEY_FILE` are constants: `try_it.py` imports `ISSUER`, and
+`KEY_FILE` names the signing key's file (step 7).
 
 Those five settings are all a toy needs; the others have defaults
 (xref:howto/settings.adoc[Configure the deployment values]):
@@ -298,8 +268,9 @@ Zitadel's claim, which carries the project id (`zitadel_roles_claim(project_id)`
 Zitadel and no project id: any name does, as long as the signer and the verifier use the same one.
 |===
 
-`TokenSigner` is the testkit's identity provider. It holds a signing key made when it is built,
-signs tokens with `issue`, and serves its public keys on `transport`, an in-memory HTTP transport.
+`TokenSigner` is the testkit's identity provider. It holds a signing key, signs tokens with `issue`,
+and serves its public keys on `transport`, an in-memory HTTP transport. `file_key(KEY_FILE)` gives
+it the key from the file `toy-key.pem`, and makes the file the first time (step 7 says why).
 `JwksTokenVerifier` is the real verifier: given the issuer, the audience and the roles claim, it
 fetches the keys and checks every token. With `transport=signer.transport` it fetches them from the
 signer, in memory, so it never calls `https://idp.test`.
@@ -308,20 +279,7 @@ Second, the service itself:
 
 [source,python]
 ----
-app = FastAPI()
-kit = install_service(
-    app,
-    schema=Path("models/library.yaml"),
-    generated=generated,
-    store=FakeStore(),
-    files=FakeFileStore(),
-    identity=FakeIdentity(),
-    verifier=verifier,
-    settings=settings,
-    migrations=Path("migrations"),
-    rules=Path("models/library.roles.yaml"),
-    workflows=[Path("models/workflows/review.workflow.yaml")],
-)
+include::example$toy-library/app.py[tag=service]
 ----
 
 `install_service` reads the schema, the roles file, the workflow file and the generated package,
@@ -329,36 +287,11 @@ checks that they agree, and wires the routes into `app`. It starts no server. `F
 `FakeFileStore` and `FakeIdentity` stand in for Fuseki, S3 and Zitadel; their data lives as long as
 the process. Each workflow file is listed, one path each: a folder is not read.
 
-Third, a route to move a book. The toolkit serves the generic routes (create, read, replace, delete,
-grants) but no route for a transition; an application adds its own, with the same token and
-checks:
-
-[source,python]
-----
-class Move(BaseModel):
-    to: str
-    comment: str | None = None
-
-
-@app.post("/libraries/{t}/books/{book_id}/moves")
-async def move(t: str, book_id: str, body: Move, request: Request) -> dict[str, str]:
-    checked = await kit.require_aggregate(
-        request.headers.get("authorization"), t, "books", book_id, Action.READ
-    )
-    async with kit.collaboration(checked) as collab:
-        version = await collab.transition(
-            checked.checked_target,
-            body.to,
-            if_version=expected_version(request.headers.get("if-match")),
-            comment=body.comment,
-        )
-    return {"version": version}
-----
-
-`require_aggregate` verifies the token and checks that the caller may read the book: the roles on
-the transition decide the move, not `modify`. `collab.transition` then checks the rest (the
-version in `If-Match`, the transition, the caller's role, the comment) and writes the new state.
-A refusal answers as a problem response, like the generic routes. The details are in
+The service needs no route of your own for a move. For every class under a workflow,
+`install_service` serves `POST …/{id}/transitions`, which moves the resource to the state in the
+body, and `GET …/{id}/transitions`, which lists the moves it has made; the routes are in
+xref:reference/http-api.adoc#routes[The HTTP API]. The roles on the transition decide who may move
+a book, so a caller needs `read` on it, not `modify`. The details of a move are in
 xref:howto/workflow.adoc#make-a-transition[Make a transition].
 
 [#in-process]
@@ -369,83 +302,7 @@ Create `try_it.py` in `toy-library/`:
 
 [source,python]
 ----
-"""Call the toy library in process: no server, no network."""
-
-import asyncio
-
-import httpx
-
-from app import ISSUER, app, signer
-
-
-def bearer(sub: str) -> dict[str, str]:
-    """The Authorization header of the user `sub`, with no global roles."""
-    return {"Authorization": f"Bearer {signer.issue(sub=sub, roles=[])}"}
-
-
-async def main() -> None:
-    ada, rita = bearer("ada"), bearer("rita")
-    async with app.router.lifespan_context(app):  # the service's start-up
-        transport = httpx.ASGITransport(app=app)
-        async with httpx.AsyncClient(transport=transport, base_url="http://toy") as client:
-            # Ada creates a library: she becomes its librarian (creator_role)
-            created = await client.post(
-                "/libraries",
-                json={"label": "Ghent", "root": {"description": "Books for all.", "city": "Ghent"}},
-                headers=ada,
-            )
-            library, library_iri = created.headers["location"], created.json()["id"]
-            print("library", created.status_code, library)
-
-            # Ada adds a book: it starts in the workflow's initial state
-            book = await client.post(
-                f"{library}/books",
-                json={"label": "Dune", "description": "A planet.", "author": ["Frank Herbert"]},
-                headers=ada,
-            )
-            path = book.headers["location"]
-            print("book", book.status_code, book.json()["workflow_status"])
-
-            # Ada sends it to review: draft -> in_review is a librarian's move
-            moved = await client.post(
-                f"{path}/moves", json={"to": "in_review"},
-                headers={**ada, "If-Match": book.headers["etag"]},
-            )
-            print("ada: in_review", moved.status_code)
-
-            # Ada grants Rita the reviewer role on the library
-            grants = await client.get(f"{library}/grants", headers=ada)
-            grant_set = grants.json()
-            grant_set["grants"].append(
-                {"assignee": f"{ISSUER}/users/rita", "target": library_iri, "role": "reviewer"}
-            )
-            granted = await client.put(
-                f"{library}/grants", json=grant_set,
-                headers={**ada, "If-Match": grants.headers["etag"]},
-            )
-            print("grant rita reviewer", granted.status_code)
-
-            # Rita reads the book, may not edit it, and accepts it
-            read = await client.get(path, headers=rita)
-            etag = read.headers["etag"]
-            print("rita reads", read.status_code, read.json()["workflow_status"],
-                  "held roles:", read.headers["held-roles"])
-            edit = await client.put(path, json=read.json(), headers={**rita, "If-Match": etag})
-            print("rita edits", edit.status_code)
-            refused = await client.post(
-                f"{path}/moves", json={"to": "accepted"}, headers={**ada, "If-Match": etag}
-            )
-            print("ada: accepted", refused.status_code)
-            accepted = await client.post(
-                f"{path}/moves", json={"to": "accepted"}, headers={**rita, "If-Match": etag}
-            )
-            print("rita: accepted", accepted.status_code)
-
-            final = await client.get(path, headers=ada)
-            print("book", final.json()["workflow_status"])
-
-
-asyncio.run(main())
+include::example$toy-library/try_it.py[tags=**]
 ----
 
 Run it from `toy-library/`:
@@ -458,15 +315,7 @@ uv run python try_it.py
 It prints (the tenant id differs on every run):
 
 ----
-library 201 /libraries/861fef1f-893c-460f-a6fc-8a3d2024c408
-book 201 lib:review/draft
-ada: in_review 200
-grant rita reviewer 200
-rita reads 200 lib:review/in_review held roles: reviewer
-rita edits 403
-ada: accepted 403
-rita: accepted 200
-book lib:review/accepted
+include::example$toy-library/try_it.expected[]
 ----
 
 What each part did:
@@ -483,7 +332,11 @@ What each part did:
   a read tells a caller the roles it holds.
 * *The workflow.* Rita, with `read` only, may not edit the book (403) but may accept it, since
   `in_review -> accepted` is a reviewer's move. Ada may edit it, but she is not a reviewer, so her
-  move is refused (403). Each move sends the `ETag` of the book it read as `If-Match`.
+  move is refused (403). Each move is a `POST` to the book's `…/transitions` with the target state
+  in the body, and sends the `ETag` of the book it read as `If-Match`.
+* *The moves.* `GET …/transitions` lists the moves a book has made, oldest first. The two that
+  succeeded are there, the librarian's `in_review` and the reviewer's `accepted`, so `total` is 2:
+  the refused move left nothing behind.
 
 A token role counts only when the roles file defines that role at the `system` level: a token that
 says `reviewer` gives no right on a library, since the file defines `reviewer` at `tenant` level
@@ -500,16 +353,12 @@ process ends.
 [#live]
 == 7. Serve it live
 
-A live server listens on a port and any client can call it. Add this to the end of `app.py`:
+A live server listens on a port and any client can call it. The end of `app.py` starts one when
+you run the file itself:
 
 [source,python]
 ----
-if __name__ == "__main__":
-    import uvicorn
-
-    for sub in ("ada", "rita"):
-        print(f"{sub}: {signer.issue(sub=sub, roles=[], expires_in=3600)}", flush=True)
-    uvicorn.run(app, port=8000)
+include::example$toy-library/app.py[tag=main]
 ----
 
 Start it from `toy-library/`:
@@ -519,13 +368,22 @@ Start it from `toy-library/`:
 uv run python app.py
 ----
 
-It prints a token for Ada and one for Rita, each valid for an hour, then uvicorn's log. Uvicorn runs
-the app's lifespan itself, so nothing else is needed. Leave it running and, in a second terminal,
-put Ada's token (the text after `ada: `) in a variable and call the service:
+It prints uvicorn's log and nothing else: uvicorn runs the app's lifespan itself, so nothing more is
+needed. Leave it running. A client needs a token, and the server does not print one. In a second
+terminal, from `toy-library/`, sign one for Ada with `sign_token.py`:
+
+[source,python]
+----
+include::example$toy-library/sign_token.py[tags=**]
+----
+
+It reads the same key file as `app.py` (`toy-key.pem`, which `app.py` made on its first start), so
+the running service accepts the token. Put the token, valid for an hour, in a variable and call the
+service:
 
 [source,shell]
 ----
-ADA=<Ada's token>
+ADA=$(uv run python sign_token.py ada)
 curl -i -X POST http://127.0.0.1:8000/libraries \
   -H "Authorization: Bearer $ADA" -H 'Content-Type: application/json' \
   -d '{"label": "Ghent", "root": {"description": "Books for all."}}'
@@ -537,10 +395,12 @@ actions Ada may take on it. Without a token, a call answers `401`. The same step
 with `curl`; the routes and bodies are in xref:reference/http-api.adoc[The HTTP API], and the
 OpenAPI document is at `http://127.0.0.1:8000/openapi.json`. Stop the server with Ctrl+C.
 
-*Why the tokens come from the server process.* The signer makes its key when `app.py` is imported,
-so only that process can sign a token its verifier accepts. A script of its own would build another
-signer, with another key, and its tokens would be refused (`401`). Every restart makes a new key, so
-take the new tokens from the new start. The data goes too: the fakes keep it in memory.
+*Why a key file.* `file_key(KEY_FILE)` makes the signing key on first use and writes it to
+`toy-key.pem`; every later call reads that file. So any process that builds a `TokenSigner` with the
+same file signs tokens the service accepts, `sign_token.py` as well as `app.py`. A restart keeps the
+key, so a token stays good until it expires; the data goes, because the fakes keep it in memory.
+The file holds a private key in clear text: this suits tests and toys, never a production service,
+which gets its tokens from a real identity provider.
 
 The in-process client and the live server serve the same `app`:
 
@@ -549,7 +409,7 @@ The in-process client and the live server serve the same `app`:
 | |In process (step 6) |Live (step 7)
 |Server |None: `ASGITransport` calls `app` |uvicorn, on a port
 |Start-up |You enter `app.router.lifespan_context(app)` |uvicorn runs it
-|Tokens |`signer.issue` in the same script |Printed by the server process at start
+|Tokens |`signer.issue` in the same script |`sign_token.py`, from the shared key file
 |Clients |The script |Any HTTP client: `curl`, a browser app, another service
 |Use it for |Tests and scripts |Trying the API by hand, a front end in development
 |===
