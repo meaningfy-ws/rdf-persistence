@@ -335,3 +335,12 @@ The owner's session decisions (2026-12-03, R-0007); where they differ from the P
   EPIC: a member may use read-only helper agents for wide reading. Helpers write nothing but notes
   in the member's `temp/` folder; the member owns its output and its evidence; V1 to V3 verify as
   before.
+- **S-10 No GitNexus index for this EPIC** (lead, 2026-12-03; the owner may overrule). The
+  worktree's `make reindex` (embeddings) ran 30 minutes and was stopped at the tool's time limit,
+  on a machine shared with other sessions' reindexes. All passes that would use it were done
+  without it: capabilities rest on a symbol plus a test name (RISK-2's alternative), coupling on
+  the static import graph (P0 metric 4). Not restarted: the code is pinned, so flows would confirm
+  but not add evidence, at a cost of another long CPU-heavy run. The D-13 index check is
+  therefore not met; recorded, not hidden.
+- **S-11 User stories confirmed** (owner, 2026-12-03): all eight stories S1 to S8 of
+  `p5-target.md`, as drafted (task 4.1).

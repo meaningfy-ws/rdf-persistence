@@ -37,7 +37,7 @@ worktree from it (D-13).
   re-briefed once by SendMessage.
 - [x] 2.6 Dispatch V1 over the four documents (D-12) → `verification/stage-A.md`; one fix pass
   where a document fails; the lead re-checks the fixed items. Done: each document accepted.
-- [ ] 2.7 Write the stage A summary for the owner (one page per pass, top findings, anything
+- [x] 2.7 Write the stage A summary for the owner (one page per pass, top findings, anything
   unexpected) and `handover.md`; `make check-spec-docs`; commit; PR 2 after the owner's yes.
 
 ## 3. Stage B: catalogue, history, declared, docs (lead, then M3, M4, M5 in parallel, then V2)
@@ -45,41 +45,41 @@ worktree from it (D-13).
 - [x] 3.1 Merge `catalogue-rows-p1a.md` and `catalogue-rows-p1b.md` into
   `requirements-catalogue.md`, keyed by id, matching cross-package rows by symbol (RISK-5). Done:
   no duplicate id, every row with evidence.
-- [ ] 3.2 SendMessage M3 → `p2-history.md`: intent, decisions, dropped scope and drift across the
+- [x] 3.2 SendMessage M3 → `p2-history.md`: intent, decisions, dropped scope and drift across the
   123 archived changes, each drift citing the change and the code. Done: every archived change
   read, every finding in D-2 format.
-- [ ] 3.3 Brief and dispatch M5 → `p3-declared.md`: every `rp-*` requirement found or not in the
+- [x] 3.3 Brief and dispatch M5 → `p3-declared.md`: every `rp-*` requirement found or not in the
   catalogue, each P1 claim confirmed or refuted (RISK-2), and the catalogue's status column (D-4).
   Done: all 341 requirements of the 27 specs appear in the catalogue.
-- [ ] 3.4 SendMessage M4 → `docs-inventory.md`: every docs page, its Diátaxis quadrant, its
+- [x] 3.4 SendMessage M4 → `docs-inventory.md`: every docs page, its Diátaxis quadrant, its
   `:page-revised:` date, and the code it describes. Done: all 89 pages under
   `docs/modules/ROOT/pages/` listed (nav and partials excluded).
-- [ ] 3.5 Dispatch V2 over the three documents and ten catalogue rows (D-12) →
+- [x] 3.5 Dispatch V2 over the three documents and ten catalogue rows (D-12) →
   `verification/stage-B.md`; one fix pass where one fails; the lead re-checks the fixed items.
 - [ ] 3.6 Write the stage B summary (status counts per capability, RISK-6) and `handover.md`;
   `make check-spec-docs`; commit; PR 3 after the owner's yes.
 
 ## 4. Stage C: target, tests, generate or configure (lead, M6, the owner, then V3)
 
-- [ ] 4.1 Draft the target concept list over D-8's areas from the catalogue and `p4-landscape.md`,
+- [x] 4.1 Draft the target concept list over D-8's areas from the catalogue and `p4-landscape.md`,
   and the 5 to 8 user stories of the invented application
   ([D-10](design.md#d-10-the-invented-application)); the owner confirms the stories. Done: every
   D-8 area has at least one concept, the stories confirmed in `p5-target.md`.
-- [ ] 4.2 Brief and dispatch M6 (P7, DEC-16), running beside 4.3 to 4.5 →
+- [x] 4.2 Brief and dispatch M6 (P7, DEC-16), running beside 4.3 to 4.5 →
   `p7-maintainability-tests.md`: splits and merges with evidence, redundant tests mapped through
   `scenario-map.csv`, what could be generated or configured instead of hand-written, and a run
   strategy with its expected effect on full runs. Done: the three DEC-16 questions answered, each
   finding in D-2 format.
-- [ ] 4.3 Write `model/target_prefixes.yaml`; write the concepts into a working copy of
+- [x] 4.3 Write `model/target_prefixes.yaml`; write the concepts into a working copy of
   `target.qea` (script in `temp/`, rows modelled on EA-written rows, D-9); read it back with
   `rp-uml2linkml --check` into `model/target.yaml`; check the diff; generate the Mermaid view into
   `model/target.md`. Done: clean read-back as D-9 defines it.
 - [ ] 4.4 Owner: open the copy in EA, run the Project Integrity Check, revise. The lead reads it back
   again and replaces `target.qea`. Done as D-9 defines it. If no revision comes before 4.6, record
   it and go on with `target.yaml` (error matrix).
-- [ ] 4.5 Walk each user story through the target and today's toolkit, step by step (D-10), and
+- [x] 4.5 Walk each user story through the target and today's toolkit, step by step (D-10), and
   through the API surfaces in DEC-13's order → `p5-target.md` with the gap list as findings.
-- [ ] 4.6 Read MWBv2 at `3adb83ce` (its models, what it generates, what it writes by hand, its
+- [x] 4.6 Read MWBv2 at `3adb83ce` (its models, what it generates, what it writes by hand, its
   `frontend/`) and write `p6-generate-or-configure.md`: two or three options from full generation
   to run-time configuration over W3C standards, each assessed for MWBv2 and for this toolkit's
   own code (DEC-14), with a recommendation. Done: two or three options, each assessed twice, one

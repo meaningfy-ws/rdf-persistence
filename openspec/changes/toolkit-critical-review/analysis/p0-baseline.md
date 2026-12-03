@@ -168,6 +168,9 @@ GitNexus: the index for this worktree (`path` exactly
 checkout (`e7ef4e2bf`) and `workflow-route-control`, which the brief excludes. Clusters and
 communities are therefore **not measured** here.
 
+The static import edge list below is the coupling record; GitNexus clusters were not produced
+because the worktree index never completed (design.md S-10).
+
 Command (the accepted check): a Python `ast` walk of every module in both packages, collecting
 absolute `import` / `from ... import` of `rdf_persistence*`, aggregated theme to theme
 (`temp/M3/imports.txt`). Edge weight = number of import statements.
