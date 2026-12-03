@@ -972,8 +972,8 @@ def add_workflow_routes(  # noqa: PLR0913 - the router, the kit, the gate, the c
         return await api.transitions(request, checked)
 
     if not declined:
-        docs.transition().add_to(router, f"{member}/transitions", HTTPMethod.POST, transition)
-    docs.transitions().add_to(router, f"{member}/transitions", HTTPMethod.GET, transitions)
+        docs.transition().add_to(router, f"{member}/moves-to", HTTPMethod.POST, transition)
+    docs.transitions().add_to(router, f"{member}/moves-to", HTTPMethod.GET, transitions)
 
 
 def add_collections_route(  # noqa: PLR0913 - the router, the gate, the class's api and documents, its member path and rp_path
