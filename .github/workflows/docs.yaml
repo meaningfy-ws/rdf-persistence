@@ -11,10 +11,12 @@ on:
     branches: [develop]
     paths:
       - "docs/**"
+      - "examples/**"
   pull_request:
     branches: [develop]
     paths:
       - "docs/**"
+      - "examples/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

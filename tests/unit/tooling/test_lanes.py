@@ -532,6 +532,18 @@ def test_the_example_job_stands_alone_and_a_change_to_the_example_runs_it() -> N
     assert "examples" not in ignored.group(1), "a change to the example must run the PR gate"
 
 
+def test_the_docs_build_fails_on_a_warning_and_the_example_runs_the_docs_workflow() -> None:
+    """toy-library-example T7: a warning fails the build (D-7); examples/** triggers the docs workflow (D-3)."""
+    build = " ".join(recipe_of("build-docs"))
+    docs = _workflow("docs.yaml")
+    path_lists = re.findall(r"^    paths:\n((?:      - .*\n)+)", docs, re.MULTILINE)
+
+    assert "--log-failure-level=warn" in build, "build-docs must fail on an Antora warning"
+    assert len(path_lists) == 2, "docs.yaml has a paths list for push and for pull_request"
+    for paths in path_lists:
+        assert '"examples/**"' in paths, "a change under examples/ must run the docs workflow"
+
+
 def test_the_pr_gate_runs_on_pull_requests_only() -> None:
     """ci-minimal-gate DEC-1: the merge into develop does not run the gate again."""
     assert _triggers(_workflow("ci.yaml")) == ["pull_request"]
