@@ -16,7 +16,9 @@ aggregate graphs of the tenant database by the toolkit. The link that makes a co
 transition's among them, are not aggregates and SHALL NOT be listed; a transition record stored
 before this change (`rp:TransitionRecord`) is an ordinary aggregate and SHALL be listed like any
 other. The caller SHALL need `read` on `iri`. A referrer that refers by
-several slots SHALL be listed once per slot. The call SHALL accept an optional class and an
+several slots SHALL be listed once per slot. A referrer stored with several types SHALL be listed
+once per slot, as the most specific of the schema classes among its types (of unrelated ones, the
+first by name), and counted once in `total`. The call SHALL accept an optional class and an
 optional slot that narrow the result. An IRI the IRI policy does not mint for the tenant SHALL be
 refused as invalid; an IRI nothing refers to SHALL give an empty result.
 
@@ -33,6 +35,12 @@ refused as invalid; an IRI nothing refers to SHALL give an empty result.
 #### Scenario: an unused resource
 - **WHEN** a session lists the referrers of a shelf that no aggregate refers to
 - **THEN** it gets an empty list and a hidden count of zero
+
+#### Scenario: a referrer stored with two types
+- **GIVEN** a shelf stored with the types `Shelf` and `StudyShelf` whose members name book b
+- **WHEN** a session lists the referrers of b
+- **THEN** the shelf is listed once, with class `StudyShelf`, at the `study-shelves` path, and the
+  total is 1
 
 ### Requirement: Referrers the caller may not read are counted, not listed
 
