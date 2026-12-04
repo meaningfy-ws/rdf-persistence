@@ -254,6 +254,18 @@ None (owner, 2026-12-04).
   (docstrings and one string constant); the before-commit `detect_changes` stays. (e) Tester: no,
   the stage changes no code. Risk not recorded: RISK-2 (in-flight pages) is handled by the rebase
   before the PR.
+- **D-24 (lead, 2026-12-04): the stage 2 cold reads.** Neither reader was stuck on any task
+  (`evidence/cold-read.md`). Three hesitations are fixed as light chores in the fix pass: the HTTP
+  API link first in the team door, the four-kinds sentence of `index.adoc` naming the Explanation
+  and Contribute sections, and step 14's timing said once on `howto/index.adoc`. The other
+  hesitations are under the floor, each with its reason in `evidence/cold-read.md`. No second read:
+  the fixes reorder links and trim one clause, on pages where nothing was stuck.
+- **2.1 red in `make check-all` (lead-fixed, 2026-12-04).** `test_adopt_step6.py` and
+  `test_adopt_validators.py` read their guide pages by path, not only in the docstring the brief
+  named; the lead re-pointed both (`9ad814cb4`, amended as `78658bafe`). The full gates then passed
+  in two parts: the first run reached the background time limit while queued behind other
+  sessions' runs after lint, the examples and the unit lane passed; `make test-feature
+  test-generator` finished it on the same commit.
 
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 
