@@ -90,25 +90,25 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## 2. Stage 2: the rule's other users ([D-15](design.md#d-15))
 
-- [ ] 2.1 The strict mode ([D-8](design.md#d-8)): `most_specific(…, unrelated=…)`;
+- [x] 2.1 The strict mode ([D-8](design.md#d-8)): `most_specific(…, unrelated=…)`;
   `aggregate_validators` calls it with its `is_a` relation as `family_iris`; `_most_specific`
   deleted. Tests in `tests/unit/schema/test_specificity.py` (two unrelated types: first by name by
   default, None with `"none"`) and `tests/unit/collaboration/test_aggregate_validators.py` (new: a
   root typed `{A, B}`, `B` taking `A` as a mixin, still refused). Accept: S9; the existing
   validator tests unchanged and green.
-- [ ] 2.2 `specificity.served_elsewhere`, called in `Documents._settle` when creating
+- [x] 2.2 `specificity.served_elsewhere`, called in `Documents._settle` when creating
   ([D-6](design.md#d-6)); the OpenAPI create body ([D-7](design.md#d-7)). Tests:
   `tests/unit/schema/test_specificity.py`, the feature file of 1.6 (S7: single, batch, plain JSON,
   JSON-LD with two root types), the OpenAPI test. Accept ([api](specs/rp-service-api/spec.md)): "A
   route serves its class's subclasses as themselves", its two new scenarios, the others unchanged.
-- [ ] 2.3 Referrers once ([D-9](design.md#d-9)), the `named` unit tests and
+- [x] 2.3 Referrers once ([D-9](design.md#d-9)), the `named` unit tests and
   `tests/feature/aggregate_referrers.feature`. Accept ([refs](specs/rp-reverse-references/spec.md)):
   "a referrer stored with two types"; `test_without_narrowing_a_part_that_refers_names_its_aggregate`
   and the other referrer scenarios unchanged.
 - [x] 2.4 [manifest] The converter rule ([D-10](design.md#d-10)), `tests/generator/unit/` with a
   two-association model and the abstract-parent model. Accept ([uml](specs/rp-uml-import/spec.md)):
   "One role of a class ranges over one class", both scenarios.
-- [ ] 2.5 Docs: a section "which class a node is" (the rule, its strict mode, its users: routes,
+- [x] 2.5 Docs: a section "which class a node is" (the rule, its strict mode, its users: routes,
   mapper, documents, referrers, validators, the create refusal) beside the mapper's description in
   `architecture/index.adoc`; `specificity.py`'s module docstring lists the same users;
   `questions.adoc` gains the question if a new page is made. Accept: `make check-docs` (checker).
@@ -144,7 +144,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
 
 ## Verification
 
