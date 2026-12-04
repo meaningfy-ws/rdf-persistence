@@ -250,12 +250,57 @@ Stage 2 (lead, 2026-12-04; R-0007):
 - **DD-12** 2.2's builder found the old order in `CONTRIBUTING.md:37`, a page the task did not
   list; the lead rewrote that sentence to the owner's order (light chore, three lines). 2.2 adds the
   row `toolkit-v1-foundation` PD-1 to the Superseded decisions table of `architecture/index.adoc`
-  and drops the note that deferred it (P-0056). 2.3 maps the five scenarios stage 2 tests (an
-  adapter imports a service or an entrypoint; a service imports an adapter or a wire model; an
-  entrypoint imports an adapter); the four that need stage 3's moves (an entrypoint imports a
-  technical model of an adapters layer, reaches an adapter through a service, logs through
-  telemetry; a technical model used by a service and an adapter) and the `rp-generation` delta are
-  mapped with L4 in 3.1 to 3.4.
+  and drops the note that deferred it (P-0056). 2.3 maps the four scenarios stage 2 tests (an
+  adapter imports a service or an entrypoint; a service imports an adapter or a wire model); the
+  five that need stage 3's L4 (an entrypoint imports an adapter, imports a technical model of an
+  adapters layer, reaches an adapter through a service, logs through telemetry; a technical model
+  used by a service and an adapter) and the `rp-generation` delta are mapped with L4 in 3.1 to 3.4
+  (corrected after review finding R-3).
+- **DD-13** `make check-all` ran once, on `2128b1c40`: exit 0 in 3275 s (unit 11257 passed, feature
+  373, generator 2746; the #729 / #736 case did not fail this time). Before the push, `develop` had
+  gained `safe-defaults-and-green-nightly` stages 1 and 2 and `docs-first-hour` stage 2; the rebase
+  onto `e9d227672` was clean. It touched none of this stage's files nor the inputs of its tests, so
+  per P-0049 the lead ran only what the merged work could break: `make check-architecture`
+  (27 kept, 0 broken, with the new collaboration services), `check-map`, `check-docs`,
+  `check-bindings`, all green; the adapters still hold exactly the 20 waiting import lines. No
+  second `check-all`. GitNexus: `scratch_config` HIGH, all 12 dependents in `tests/` (pre-approved);
+  `detect_changes` low, no flow affected.
+
+Stage 2 findings (review L2+L3: 8, none labelled Critical; checker: pass, 3). The lead re-labels
+two to Critical and fixes three, each a light chore (`lead-fixed`):
+
+- **R-1 → Critical, fixed** (L2 Warning). `architecture/index.adoc:678-680`, the contract table,
+  said services import no adapters and adapters may import services: the reverse of D-8, on the
+  page whose words are 2.2's job. Re-label reason: the stage's own deliverable states the wrong rule.
+  Now it lists 2/4 and 3/4 as D-8 has them.
+- **R-3 → Critical, fixed** (L2 Warning). The map row of
+  `test_an_adapter_or_entrypoint_reaching_across_a_layer…` named "an entrypoint imports an
+  adapter", but its entrypoint case plants `access.adapters.generated`, which that requirement
+  lets an entrypoint import from stage 3 on. Re-label reason: a false traceability record. The row
+  now names its adapter-through-a-helper case ("an adapter imports a service"), and DD-12 is
+  corrected; the entrypoint scenario is mapped with L4 in stage 3.
+- **K-3, fixed** (checker). `openspec/config.yaml` did not name the two exceptions that 2.2's
+  accept line asks every listed page to name; it now does.
+- Under the floor, R-2 (L2 Warning): `test_theme_contracts.py:252` and the feature scenario "A
+  service may import an adapter" plant a cross-theme edge (`persistence/services` →
+  `access.adapters`) that `themes-ordered` forbids; the scratch lints only the layer contracts, so
+  "passes" holds there, and the spec's same-theme case is not planted. For stage 3 (L4 edits the
+  same files).
+- Under the floor, R-4 (L2 Warning): the planted adapter cases assert the contract key, not that
+  the report names both modules, as the spec's "fails and names both modules" says.
+- Under the floor, R-5 (L2 Warning): only `themes-layered`'s 9 pairs are pinned; a new cross-theme
+  pair added with its import to the adapters contract's list passes every test (D-9 allows it;
+  RISK-3). L6 empties the list in stage 3.
+- Under the floor, R-6 (L2 Suggestion): the pages name the two entrypoint exceptions in the present
+  tense; 4/4 forbids the first until 3.1, and telemetry still sits in services.
+- Under the floor, R-7 (L2 Suggestion): the dead-pair message does not say "drop it from the
+  waiting list", as the change's feature line 104 does.
+- Under the floor, R-8 (L2 Suggestion): TC-10 now repeats L2's adapter-to-service case.
+- Under the floor, K-1 (checker Suggestion): ragged line wrapping in `CONTRIBUTING.md:37-39`,
+  `AGENTS.md` principle 1 and `questions.adoc:39`.
+- Under the floor, K-2 (checker Suggestion): the pages do not give the waiting list's size (20).
+- Under the floor, the cold read (checker): the exceptions read as jargon for a newcomer, and
+  stage-3 history sits inside a standing principle; one plain sentence each, once stage 3 lands.
 
 ## Open Questions
 

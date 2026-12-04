@@ -676,8 +676,9 @@ the generator package may import any layer.
 exhaustive: a theme holds no module outside its four layers.
 |`themes-ordered` |A theme importing a theme above it, or a theme of its own row (the order of <<themes>>).
 |`layers-across-themes` (four forbidden contracts) |The `domain` of any theme importing the `services`,
-`adapters` or `entrypoints` of any theme; the `services` of any theme importing `adapters` or
-`entrypoints`; the `adapters` importing `entrypoints`, and the `entrypoints` importing `adapters`.
+`adapters` or `entrypoints` of any theme; the `adapters` of any theme importing `services` or
+`entrypoints` (but the waiting list, until stage 3); the `services` importing `entrypoints`; and the
+`entrypoints` importing `adapters`.
 Since every technical model sits in a `services`, `adapters` or `entrypoints` folder, no domain
 imports one (<<models-in-themes>>).
 |`domain-pure` |A `domain` importing an I/O, web, token or validation
