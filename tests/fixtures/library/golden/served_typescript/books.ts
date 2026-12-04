@@ -30,6 +30,8 @@ export interface Book {
   sequel_of?: string;
   /** The author of the book, another aggregate, stored as its IRI. */
   written_by?: string;
+  /** The formats the book is published in; they live in the book's graph. */
+  formats?: (DigitalFormat | PrintFormat)[];
   /** The IRI that identifies the object. */
   id: string;
   /** The preferred label of the object. */
@@ -293,7 +295,7 @@ export interface Chapter {
   /** The position of a chapter in its book. */
   number?: number;
   /** The notes on a chapter; they live in the book's graph. */
-  notes?: Note[];
+  notes?: (Note | MarginNote)[];
   /** The IRI that identifies the object. */
   id: string;
   /** The preferred label of the object. */
@@ -320,6 +322,78 @@ export interface Note {
   description?: string;
 }
 
+/** A note written in the margin of a chapter; a subclass of the note, kept with its side. */
+export interface MarginNote {
+  /** The side of the page a margin note is written on. */
+  margin_side?: string;
+  /** The text of a note. */
+  text?: string;
+  /** The book a note is about, another aggregate, stored as its IRI. */
+  about?: string;
+  /** The colour of the note's paper. */
+  shade?: string;
+  /** The classes a note is filed under, a name that is a Python keyword. */
+  class?: string[];
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
+/** A format a book is published in; abstract, so a part is always one of its kinds. */
+export interface Format {
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label?: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
+/** A printed format of a book, with its page count and the author who printed it. */
+export interface PrintFormat {
+  /** The number of pages of a print format. */
+  pages?: number;
+  /** The author who printed a print format, another aggregate, stored as its IRI. */
+  printed_by?: string;
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label?: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
+/** A digital format of a book, with its size and the checksums of its files; it owns them. */
+export interface DigitalFormat {
+  /** The size of a digital format, in megabytes. */
+  file_size?: number;
+  /** The checksums of the files of a digital format; they live in the book's graph. */
+  checksums?: Checksum[];
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label?: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
+/** A checksum of a digital file, by its algorithm; part of the book's aggregate. */
+export interface Checksum {
+  /** The algorithm that computed a checksum. */
+  algorithm?: string;
+  /** The value of a checksum. */
+  value?: string;
+  /** The IRI that identifies the object. */
+  id: string;
+  /** The preferred label of the object. */
+  label?: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
 /** The body of a create or replace of a Book: the service mints the id. */
 export interface BookWrite {
   /** The International Standard Book Number of the book. */
@@ -340,6 +414,8 @@ export interface BookWrite {
   sequel_of?: string;
   /** The author of the book, another aggregate, stored as its IRI. */
   written_by?: string;
+  /** The formats the book is published in; they live in the book's graph. */
+  formats?: (DigitalFormatWrite | PrintFormatWrite)[];
   /** The IRI that identifies the object. */
   id?: string;
   /** The preferred label of the object. */
@@ -597,7 +673,7 @@ export interface ChapterWrite {
   /** The position of a chapter in its book. */
   number?: number;
   /** The notes on a chapter; they live in the book's graph. */
-  notes?: NoteWrite[];
+  notes?: (NoteWrite | MarginNoteWrite)[];
   /** The IRI that identifies the object. */
   id?: string;
   /** The preferred label of the object. */
@@ -620,6 +696,78 @@ export interface NoteWrite {
   id?: string;
   /** The preferred label of the object. */
   label: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
+/** The body of a create or replace of a MarginNote: the service mints the id. */
+export interface MarginNoteWrite {
+  /** The side of the page a margin note is written on. */
+  margin_side?: string;
+  /** The text of a note. */
+  text?: string;
+  /** The book a note is about, another aggregate, stored as its IRI. */
+  about?: string;
+  /** The colour of the note's paper. */
+  shade?: string;
+  /** The classes a note is filed under, a name that is a Python keyword. */
+  class?: string[];
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
+/** The body of a create or replace of a Format: the service mints the id. */
+export interface FormatWrite {
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label?: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
+/** The body of a create or replace of a PrintFormat: the service mints the id. */
+export interface PrintFormatWrite {
+  /** The number of pages of a print format. */
+  pages?: number;
+  /** The author who printed a print format, another aggregate, stored as its IRI. */
+  printed_by?: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label?: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
+/** The body of a create or replace of a DigitalFormat: the service mints the id. */
+export interface DigitalFormatWrite {
+  /** The size of a digital format, in megabytes. */
+  file_size?: number;
+  /** The checksums of the files of a digital format; they live in the book's graph. */
+  checksums?: ChecksumWrite[];
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label?: string;
+  /** A free-text description of the object. */
+  description?: string;
+}
+
+/** The body of a create or replace of a Checksum: the service mints the id. */
+export interface ChecksumWrite {
+  /** The algorithm that computed a checksum. */
+  algorithm?: string;
+  /** The value of a checksum. */
+  value?: string;
+  /** The IRI that identifies the object. */
+  id?: string;
+  /** The preferred label of the object. */
+  label?: string;
   /** A free-text description of the object. */
   description?: string;
 }

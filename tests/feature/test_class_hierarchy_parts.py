@@ -1,0 +1,252 @@
+"""Steps of ``class_hierarchy_parts.feature``, stage 1: a part is written as the class it names (D-5).
+
+Over HTTP on the toy library. The world and its harness are those of ``holder_steps``. The stage-2
+scenarios of the feature (the shelves) are bound with task 2.2 and 2.4.
+"""
+
+import json
+from collections.abc import Iterator
+
+import httpx
+import pytest
+from pytest_bdd import given, parsers, scenario, then, when
+
+from rdf_persistence.core.domain.media import JSON, JSON_LD
+from tests.feature import holder_steps
+from tests.feature.holder_steps import ADA, World
+from tests.toy_service import EXAMPLE_POLICY, assert_problem, body_of, dune_book
+
+# The world fixture and the steps the other holder features share, registered as fixtures of this module too.
+globals().update(
+    {name: fixture for name, fixture in vars(holder_steps).items() if name.startswith("pytestbdd_")}
+    | {"world": holder_steps.world}
+)
+
+FEATURE = "class_hierarchy_parts.feature"
+
+
+class Draft:
+    """What the scenario has built or read, and what the library held before it wrote."""
+
+    def __init__(self) -> None:
+        self.books_before: set[str] = set()
+        self.body: dict = {}
+        self.read: dict = {}
+        self.etag = ""
+        self.author = ""
+
+
+@pytest.fixture
+def draft() -> Iterator[Draft]:
+    yield Draft()
+
+
+@scenario(FEATURE, "A read then a replace keeps both kinds of format and of note")
+def test_a_read_then_a_replace_keeps_both_kinds_of_format_and_of_note():
+    """A book read as plain JSON is replaced by that body and reads back the same."""
+
+
+@scenario(FEATURE, "A format that names no kind is refused with the kinds it may name")
+def test_a_format_that_names_no_kind_is_refused_with_the_kinds_it_may_name():
+    """Each example is a plain JSON part with no kind, over the abstract format."""
+
+
+@scenario(FEATURE, "A linked-data format typed only as a format is refused")
+def test_a_linked_data_format_typed_only_as_a_format_is_refused():
+    """A JSON-LD part typed as the abstract class alone answers the same."""
+
+
+@scenario(FEATURE, "A format that names a kind of note is refused")
+def test_a_format_that_names_a_kind_of_note_is_refused():
+    """A class outside the format's family is refused as it always was."""
+
+
+@scenario(FEATURE, "A format that names its kind is stored as that kind")
+def test_a_format_that_names_its_kind_is_stored_as_that_kind():
+    """A typed part is stored, and reads back as its class."""
+
+
+@scenario(FEATURE, "The refusal is the same when a part's IRI names its kind")
+def test_the_refusal_is_the_same_when_a_part_iri_names_its_kind():
+    """Under a policy whose part IRIs carry the kind, an untyped part is refused all the same."""
+
+
+def _books(world: World) -> set[str]:
+    listed = world.run(world.get("books"))
+    assert listed.status_code == 200, listed.text
+    return {str(item["id"]) for item in listed.json()["items"]}
+
+
+@given(
+    parsers.parse("the library service runs under a policy whose part IRIs name the part's kind")
+)
+def _policy(world: World) -> None:
+    world.restart(EXAMPLE_POLICY)
+
+
+@given("Ada has a library")
+def _library(world: World, draft: Draft) -> None:
+    draft.books_before = _books(world)
+
+
+@given(
+    "a book with a print format of 300 pages printed by an author and a digital format with one checksum"
+)
+def _book_with_formats(world: World, draft: Draft) -> None:
+    world.run(world.make("authors", "author", {"label": "Herbert", "description": "An author."}))
+    draft.body = body_of(dune_book("Dune")) | {
+        "formats": [
+            {"type": "PrintFormat", "pages": 300, "printed_by": world.iris["author"]},
+            {
+                "type": "DigitalFormat",
+                "file_size": 4,
+                "checksums": [{"algorithm": "sha256", "value": "abc"}],
+            },
+        ]
+    }
+
+
+@given("a chapter of the book with a note and a margin note on the left side")
+def _book_with_chapter(world: World, draft: Draft) -> None:
+    note = {"type": "Note", "label": "n", "description": "d", "text": "t"}
+    margin = {"type": "MarginNote", "label": "m", "description": "d", "margin_side": "left"}
+    draft.body["chapters"] = [{"number": 1, "notes": [note, margin]}]
+    world.run(world.make("books", "book", draft.body))
+
+
+def _book_path(world: World) -> str:
+    return f"books/{world.id_of('book')}"
+
+
+@when("Ada reads the book")
+def _read(world: World, draft: Draft) -> None:
+    answer = world.run(world.get(_book_path(world)))
+    assert answer.status_code == 200, answer.text
+    draft.read, draft.etag = answer.json(), answer.headers["etag"]
+
+
+@when("Ada replaces the book with what she read")
+def _replace(world: World, draft: Draft) -> None:
+    world.answer = world.run(
+        world.http.put(
+            f"{world.scene.tenant}/{_book_path(world)}",
+            json=draft.read,
+            headers=world.scene.headers(ADA, **{"If-Match": draft.etag, "Content-Type": JSON}),
+        )
+    )
+
+
+@then("the replace is accepted")
+def _replaced(world: World) -> None:
+    assert world.answer is not None, "the book was replaced"
+    assert world.answer.status_code == 200, world.answer.text
+
+
+def _read_back(world: World) -> dict:
+    answer = world.run(world.get(_book_path(world)))
+    assert answer.status_code == 200, answer.text
+    return answer.json()
+
+
+def _in_any_order(value):
+    """``value`` with every list sorted by its items' JSON (ids included): a read body lists a slot's values in no set order (the framing walks an unordered graph)."""
+    if isinstance(value, dict):
+        return {k: _in_any_order(v) for k, v in value.items()}
+    if isinstance(value, list):
+        items = [_in_any_order(v) for v in value]
+        return sorted(items, key=lambda v: json.dumps(v, sort_keys=True))
+    return value
+
+
+def _without_stamps(body: dict) -> dict:
+    kept = {k: v for k, v in body.items() if k not in {"modified", "contributor"}}
+    return _in_any_order(kept)
+
+
+@then("the book read back is unchanged")
+def _unchanged(world: World, draft: Draft) -> None:
+    assert _without_stamps(_read_back(world)) == _without_stamps(draft.read), (
+        "the replace kept every part as it was read"
+    )
+
+
+def _format(world: World, kind: str) -> dict:
+    (found,) = [f for f in _read_back(world)["formats"] if f["type"] == kind]
+    return found
+
+
+@then("its print format has 300 pages and names the author by IRI")
+def _print_format(world: World) -> None:
+    printed = _format(world, "PrintFormat")
+    assert printed["pages"] == 300, "its pages"
+    assert printed["printed_by"] == world.iris["author"], "the author is an IRI"
+
+
+@then("its digital format holds its checksum nested")
+def _digital_format(world: World) -> None:
+    (checksum,) = _format(world, "DigitalFormat")["checksums"]
+    assert checksum["algorithm"] == "sha256", "the checksum is nested in the format"
+
+
+@then("its note is a plain note and its margin note keeps the left side")
+def _notes(world: World) -> None:
+    notes = _read_back(world)["chapters"][0]["notes"]
+    assert sorted(n["type"] for n in notes) == ["MarginNote", "Note"], "each note keeps its kind"
+    (margin,) = [n for n in notes if n["type"] == "MarginNote"]
+    assert margin["margin_side"] == "left", "the margin note keeps its side"
+
+
+def _post(world: World, body: dict, content_type: str = JSON) -> None:
+    world.answer = world.run(
+        world.http.post(
+            f"{world.scene.tenant}/books",
+            content=json.dumps(body),
+            headers=world.scene.headers(ADA, **{"Content-Type": content_type}),
+        )
+    )
+
+
+@when(parsers.parse("Ada creates a book with the formats {formats}"))
+def _create(world: World, formats: str) -> None:
+    _post(world, body_of(dune_book("Dune")) | {"formats": json.loads(formats)})
+
+
+@when("Ada creates a book in linked data with a format typed only as a format")
+def _create_linked(world: World) -> None:
+    body = {
+        "@context": world.service.kit.documents.context,
+        "type": "Book",
+        "label": "Dune",
+        "description": "A planet.",
+        "formats": [{"type": "Format"}],
+    }
+    _post(world, body, JSON_LD)
+
+
+def _answer(world: World) -> httpx.Response:
+    assert world.answer is not None, "the book was sent"
+    return world.answer
+
+
+@then(parsers.parse("the create is refused as an invalid body naming {names}"))
+def _refused(world: World, names: str) -> None:
+    problem = assert_problem(_answer(world), 422, "invalid-body")
+    for name in names.replace(" and ", ", ").split(", "):
+        assert name in str(problem.detail), f"the refusal names {name}: {problem.detail}"
+
+
+@then("the create is accepted")
+def _accepted(world: World) -> None:
+    assert _answer(world).status_code == 201, _answer(world).text
+    world.iris["book"] = str(_answer(world).json()["id"])
+
+
+@then("no book is stored")
+def _none_stored(world: World, draft: Draft) -> None:
+    assert _books(world) == draft.books_before, "the library holds the books it held"
+
+
+@then("the book read back holds a print format of 300 pages")
+def _holds_print_format(world: World) -> None:
+    printed = _format(world, "PrintFormat")
+    assert printed["pages"] == 300, "its pages"

@@ -1,0 +1,32 @@
+id: https://example.org/ns/hier_core
+name: hier_core
+title: Hierarchy core
+description: The abstract format and a shelf that holds formats; a format of another module closes an import cycle.
+prefixes: {x: "https://example.org/ns/x#", linkml: "https://w3id.org/linkml/"}
+default_prefix: x
+default_range: string
+imports: [linkml:types]
+classes:
+  Format:
+    title: Format
+    description: An abstract format.
+    abstract: true
+    attributes:
+      id: {identifier: true, title: Id, description: Its id.}
+  PrintFormat:
+    title: Print format
+    description: A printed format.
+    is_a: Format
+    attributes:
+      pages: {range: integer, title: Pages, description: Its pages.}
+  Shelf:
+    title: Shelf
+    description: A shelf that holds formats, one of them declared in a module that imports this one.
+    attributes:
+      id: {identifier: true, title: Id, description: Its id.}
+      formats:
+        range: Format
+        multivalued: true
+        inlined_as_list: true
+        title: Formats
+        description: Its formats.

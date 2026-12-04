@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ⚠ BREAKING
+- **A slot over a class family becomes a union** (`class-hierarchy-parts`, RISK-1, D-1). A slot
+  that holds a class inline, and whose range has concrete descendants, is typed as the union of the
+  concrete family on the next `make generate`. Code that read such a part as the range class must
+  narrow it with `isinstance`:
+  ```python
+  for fmt in book.formats:          # PrintFormat | DigitalFormat
+      if isinstance(fmt, PrintFormat):
+          pages = fmt.pages
+  ```
+  A union member's dump carries `type` (D-13). A part stored only as an abstract class (a format
+  typed only `lib:Format`) is refused on read with `StoredDataInvalid`; the how-to "Change a schema
+  that has stored data" has the SPARQL update that retypes it (DEC-3). A write body's part over an
+  abstract range must name its class, or it is refused (D-5).
+
 ### Added
 - **`examples/toy-library/`, the toy-service tutorial as a project** (`toy-library-example`, #597,
   DEC-1, DEC-2, DEC-6). Its `pyproject.toml` (with its own `uv.lock`), the model the converter writes

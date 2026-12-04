@@ -15,7 +15,7 @@ import pytest
 from pytest_bdd import given, parsers, then, when
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import CollectionPage
-from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdSpec
+from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdSpec, IriPolicy
 from rdf_persistence.iris.services.iris import draw_id
 from tests.scene import Scene
 from tests.toy_service import ToyService, body_of, dune_book, nesting_shelf
@@ -27,7 +27,7 @@ ROUTE_OF = {"shelf": "shelves", "study shelf": "study-shelves"}
 class World:
     """One service, its library and what the scenario has seen of it so far."""
 
-    def __init__(self) -> None:
+    def __init__(self, iri_policy: IriPolicy | None = None) -> None:
         counter = itertools.count(1)
 
         def id_source(spec: IdSpec) -> str:
@@ -36,7 +36,7 @@ class World:
             return draw_id(spec)
 
         self.loop = asyncio.new_event_loop()
-        self.service = ToyService(id_source=id_source)
+        self.service = ToyService(id_source=id_source, iri_policy=iri_policy)
         self.lifespan = self.service.app.router.lifespan_context(self.service.app)
         self.http = self.service.client()
         self.loop.run_until_complete(self.lifespan.__aenter__())
@@ -47,6 +47,11 @@ class World:
 
     def run(self, coroutine):
         return self.loop.run_until_complete(coroutine)
+
+    def restart(self, iri_policy: IriPolicy | None) -> None:
+        """The same scenario's service, started again under ``iri_policy``, before it has seen anything."""
+        self.close()
+        self.__init__(iri_policy)  # type: ignore[misc]
 
     def close(self) -> None:
         self.run(self.http.aclose())

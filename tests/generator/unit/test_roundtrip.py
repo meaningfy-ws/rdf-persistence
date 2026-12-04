@@ -4,20 +4,24 @@ import subprocess
 import sys
 from functools import cache
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
-from hypothesis import given
+from hypothesis import find, given
 from hypothesis import strategies as st
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import TypeAdapter
 from rdflib import Graph, Literal
 
 from rdf_persistence.core.domain.lang_string import LangString
+from rdf_persistence.schema.services.schema_structure import generation_view
+from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.testkit.conformance import Conformance
 from rdf_persistence_generation.testkit.roundtrip import round_trip
-from rdf_persistence_generation.testkit.strategies import IRI_BASE, aggregate
+from rdf_persistence_generation.testkit.strategies import IRI_BASE, _part, aggregate
 
 ROOT = Path(__file__).parents[3]
+HIERARCHY_SCHEMA = Path(__file__).parents[1] / "fixtures" / "hierarchy" / "hier_books.yaml"
 TOY_SCHEMA = ROOT / "tests" / "fixtures" / "library" / "library.yaml"
 METAMODEL_SCHEMA = ROOT / "rdf_persistence" / "model" / "rp.yaml"
 TOY_AGGREGATES = ["Book", "Scan", "Library", "LibraryAccess"]
@@ -116,6 +120,14 @@ def test_a_round_trip_that_loses_a_value_is_caught(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(toy.documents, "frame", lossy)  # X3
     with pytest.raises(AssertionError, match="objects differ"):
         round_trip(toy, book, "Book")
+
+
+@pytest.mark.parametrize("member", ["DigitalFormat", "PrintFormat", "Scan"])
+def test_an_owned_slot_over_a_family_draws_every_member(member: str) -> None:  # D-14
+    view = generation_view(HIERARCHY_SCHEMA, roots=toolkit_roots())
+    slot = view.induced_slot("kinds", "Book")
+    found = find(_part(SimpleNamespace(view=view), slot, 1), lambda part: part["type"] == member)
+    assert found["type"] == member, "the strategy meets this member, never only the abstract range"
 
 
 def test_the_strategies_name_hypothesis_when_it_is_missing() -> None:

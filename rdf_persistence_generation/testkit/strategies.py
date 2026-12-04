@@ -21,6 +21,7 @@ from rdf_persistence.schema.services.schema_structure import (
     ANY_OF,
     EXACTLY_ONE_OF,
     Alternative,
+    concrete_members,
     holds_lang_string,
     holds_owned_part,
     is_owned,
@@ -75,9 +76,19 @@ def _scalar(conformance: Conformance, slot: SlotDefinition) -> st.SearchStrategy
     return next(values for name, values in TYPE_VALUES if name in ancestors)
 
 
+def _part(conformance: Conformance, slot: SlotDefinition, depth: int) -> st.SearchStrategy:
+    """An owned slot's value: the fields of one of the range's members when it has two or more (D-14)."""
+    found = concrete_members(conformance.view, str(slot.range))
+    if len(found) <= 1:  # a lone class is no union
+        return _fields(conformance, slot.range, depth)
+    return st.sampled_from(found).flatmap(  # `type` names the member, as a read body does
+        lambda member: _fields(conformance, member, depth).map(lambda v: {**v, "type": member})
+    )
+
+
 def _slot_values(conformance: Conformance, slot: SlotDefinition, depth: int) -> st.SearchStrategy:
     owned = holds_owned_part(conformance.view, slot)
-    one = _fields(conformance, slot.range, depth - 1) if owned else _scalar(conformance, slot)
+    one = _part(conformance, slot, depth - 1) if owned else _scalar(conformance, slot)
     if not slot.multivalued:
         return one
     return st.lists(one, min_size=1, max_size=MAX_ITEMS, unique_by=repr)

@@ -92,6 +92,11 @@ HAND_WRITTEN = (
     # holds a ClassDefinition and rdflib triples, one planned write of write_all
     # (generic-api-collection-routes PD-12)
     "rdf_persistence/api/services/aggregates.py:_Planned",
+    # holds a SchemaDefinition per member, the schema its generator imports from (class-hierarchy-parts D-2)
+    "rdf_persistence_generation/pydantic_members.py:Members",
+    # holds the Members above and the render's folder, what every module's generator shares
+    # (class-hierarchy-parts D-2)
+    "rdf_persistence_generation/extensions/pydantic_split.py:_Run",
 )
 
 

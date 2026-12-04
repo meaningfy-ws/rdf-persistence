@@ -33,12 +33,17 @@ __all__ = [
 FRAMING_KEYS = {CONTEXT_KEY, TYPE_KEY, "type"}  # the context aliases @type as `type`
 
 
-def without_framing(value: object) -> object:
-    """``value`` without the context and the type markers the frame adds at every level."""
+def without_framing(value: object, keep_type: bool = False) -> object:
+    """``value`` without the context and the type markers the frame adds at every level.
+
+    ``keep_type`` leaves the ``type`` the context compacts ``@type`` to: a model takes it when it
+    names its class, and a union member is read as that class only by it (D-13).
+    """
+    drop = FRAMING_KEYS - {"type"} if keep_type else FRAMING_KEYS
     if isinstance(value, list):
-        return [without_framing(item) for item in value]
+        return [without_framing(item, keep_type) for item in value]
     if isinstance(value, dict):
-        return {k: without_framing(v) for k, v in value.items() if k not in FRAMING_KEYS}
+        return {k: without_framing(v, keep_type) for k, v in value.items() if k not in drop}
     return value
 
 
@@ -73,7 +78,7 @@ def round_trip(conformance: Conformance, original: BaseModel, class_name: str) -
     graph = conformance.graph_of(original, class_name)
     body = original.model_dump(mode="json", by_alias=True, exclude_none=True)
     cls = conformance.view.get_class(class_name)
-    framed = without_framing(conformance.documents.frame(graph, cls))
+    framed = without_framing(conformance.documents.frame(graph, cls), keep_type=True)
     assert isinstance(framed, dict), "a framed aggregate is one object"
     back = conformance.models[class_name].model_validate(
         {**framed, **internal_values(conformance, class_name, body)}

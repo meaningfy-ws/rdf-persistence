@@ -22,6 +22,17 @@ def toy_copy(tmp_path: Path) -> Path:
     return folder
 
 
+HIERARCHY = Path(__file__).parents[1] / "fixtures" / "hierarchy"
+
+
+@pytest.fixture
+def hierarchy_root(tmp_path: Path) -> Path:
+    """The two-module class hierarchy fixture copied to ``tmp_path``; returns its root schema (``hier_books``)."""
+    folder = tmp_path / "hierarchy"
+    shutil.copytree(HIERARCHY, folder)
+    return folder / "hier_books.yaml"
+
+
 METAMODEL_DIR = Path(__file__).parents[3] / "rdf_persistence" / "model"
 TOOLKIT_DOMAIN = theme_package(THEME_OF_ROOT["rp"])
 

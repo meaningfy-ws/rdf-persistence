@@ -292,3 +292,119 @@ refusals have no side effect; nothing is retried.
 ## Open Questions
 
 None open. A-1, A-2 and A-3 (inputs/qa.md) were confirmed by the developer on 2026-12-02.
+
+## Delivery decisions
+
+Taken by the lead on the developer's behalf (R-0007), for validation at the end.
+
+- **DD-1** (stage 1, task 0.2) GitNexus rates `RpModel` CRITICAL (every generated model inherits
+  it) and `Mapper._value`, `Documents._typed_parts` and `_double_value` HIGH or CRITICAL by process
+  count (their shared-axes risk is LOW); the index is stale (evidence/delivery.md). Gone ahead on
+  the PLAN's own mitigation: D-13's serializer touches marked classes only, D-4 and D-5 add a branch
+  for slots whose range has members, and `make check-all` runs every test before the PR.
+- **DD-2** (stage 1, step 1) The `@manual` demo feature lives in
+  `tests/manual/class_hierarchy_parts_demo.feature`, not `tests/feature/` as task 3.1 wrote:
+  `bdd-gherkin` keeps manual features apart from the automated ones. The automated feature
+  `tests/feature/class_hierarchy_parts.feature` carries every HTTP scenario of S1 to S8; S2, S3,
+  S9, S10 and S11 are proven by unit and generator tests, as their tasks say.
+- **DD-3** (stage 1, Challenge) Serena is not activated on the stage worktree; the reviewer, the
+  checker and the fixers read with Read, Grep and git only, every path absolute.
+- **DD-4** (stage 1, Challenge) On the developer's request to work in parallel, the reviewer and the
+  checker ran while `make check-all` ran, on the same head; neither ran tests, and the gate result
+  is in the PR body.
+- **DD-5** (stage 1, rebase) The rebase onto `origin/develop` (11 commits) conflicted only in
+  `tests/audit/scenario-map.csv`, both sides appending rows: both kept. No generated file
+  conflicted, so no `make generate`. The first `make check-all` stopped at `ruff format` on
+  `tests/unit/api/test_documents_strict.py` (a comment past the line limit): lead-fixed and folded
+  into task 1.6's commit. `make reindex` could not take the index lock (another session's analyze);
+  `detect_changes` and `impact` ran on the existing index (24 commits behind). Outside DD-1 they
+  rate `Mapper._read` and `Documents._named_class` CRITICAL and `Documents._unknown` HIGH (by
+  process count; 1 to 4 direct callers, shared-axes risk LOW): taken to the developer with the PR.
+- **DD-6** (stage 1, Challenge) The review set is one L2+L3 pass (P-0005 and the developer's stage
+  brief), run as `reviewer-merged` (opus), not the five single lenses `epic-delivery` sets for a
+  LARGE stage with a recorded risk; the full review runs at the end of stage 2. The skill and the
+  `code-reviewer` contract do not list an L2+L3 group: a skillery feedback item.
+- **DD-7** (stage 1, finding W4, re-labelled Critical) D-13's wrap serializer, annotated `-> Any`,
+  makes `model_json_schema(mode="serialization")` `{}` for every `RpModel` subclass, marked or not
+  (probe on the stage head). D-13 promised every other model dumps as today and DD-1 went ahead on
+  that; a consumer using a `response_model` loses its schema. Fix: the serialization schema of an
+  unmarked model is the handler's, pinned by a test; a marked model's still validates its dump.
+- **DD-8** (stage 1, finding W1, re-labelled Critical) A JSON-LD part sent with `@type` `[Format,
+  PrintFormat]` is read as `PrintFormat` but stored with both types, against the rp-service-api
+  requirement this stage adds ("an abstract class SHALL never be stored as a part's type"). Fix: the
+  JSON-LD walk sets the part's `@type` to the chosen class, as the plain-JSON walk does; one stored
+  type asserted for both media types.
+- **DD-9** (stage 1, gates) The first full `make check-all` on 183b68cde passed every non-test
+  check (lint, types, architecture, bindings, docs, generated code matches its sources, the toy
+  example) and was stopped in the unit lane by the 30-minute background limit, the machine shared
+  with about ten other sessions. The fixers of DD-7 and DD-8 worked in their own worktrees
+  meanwhile. One `make check-all` on the head with both fixes stands as the pre-PR run and T3;
+  the PR body carries it.
+- **DD-10** (stage 1, gates) That run (78d346b5e) passed every non-test check and the toy example,
+  and the unit lane gave 11202 passed, 1 failed: `test_contract.py::
+  test_every_json_body_is_valid_against_its_schema[POST /libraries/{t}/reviews]`, schemathesis
+  finding a review whose `Invalidation` part answers an `id` its schema forbids. That is the open
+  #736 (and #729), filed before this stage on a class with no subclass (`Invalidation` keeps its
+  type, D-1): not a defect of this stage, not fixed here. `make test` stops at the first red lane,
+  so the feature and generator lanes ran on their own afterwards, on the same head: feature 368
+  passed; generator 2735 passed, 2 failed, both this stage's (the toy additions of task 1.4,
+  D-11): the hard check's planted `owned: maybe` now lands on `formats`, the first owned slot,
+  not `chapters`; the lock test's rename of `Note` missed `MarginNote`'s `is_a: Note`. Both
+  lead-fixed (one line each, no new test).
+- **DD-11** (stage 1, gates) The T3 `make check-all` runs with the one #736 case deselected
+  (`PYTEST_ADDOPTS=--deselect …[POST /libraries/{t}/reviews]`), so `make test` reaches every lane;
+  the PR body names the deselection.
+- **DD-12** (stage 1, gates) That T3 run (4d7f2d37f) passed every non-test check and the unit lane
+  (11202 passed), and failed one feature scenario this stage added, "a read then a replace keeps
+  both kinds", about once in twenty runs: a JSON read lists a multivalued slot's parts in no set
+  order (`Documents.frame` walks an unordered graph) and the step compared two reads list against
+  list. One fixer (systematic debugging) refuted a second copy of the toy's classes and the
+  mapper's order (the ids were equal, the order not the mapper's IRI order); the step now compares
+  lists in any order, ids included (0 failures in 60 runs). The feature and generator lanes then
+  ran on the fixed head (P-0049: the fix is test-only; the unit lane and every non-test check were
+  green on 4d7f2d37f). Follow-ups 4.5 and 4.6.
+- **DD-13** (stage 1, rebase after #757) `module-size-and-layers` stage 1 merged first and brought
+  the size guard (`tests/unit/tooling/test_module_size.py`, ceilings measured on develop). This
+  stage grew five listed modules past them: `documents.py` 949 → 976, `mapper.py` 667 → 677,
+  `schema_structure.py` 925 → 952, `pydantic_split.py` 733 → 795, `typescript.py` 576 → 594. The
+  ceilings are raised in this PR, as `develop/index.adoc` allows ("raises that ceiling in the same
+  diff, where review sees it"), not split: the stage was built before the guard, its new logic
+  already sits in new modules (`part_class.py`, `part_types.py`, `pydantic_members.py`), and
+  `module-size-and-layers` stages 2 and 3, which merge after this one, are the splitting stages.
+  Re-run after the rebase (P-0049): `make lint check-architecture check-map` and the tests #757
+  added or changed (69 passed).
+- **DD-5 answer** (2026-12-03) The developer accepted going ahead on `Mapper._read`,
+  `Documents._named_class` and `Documents._unknown` on the same mitigation as DD-1.
+
+Under the floor (stage 1, reviewer L2+L3 and checker; none fixed in this stage):
+- W2 a flattened JSON-LD body (a part as its own `@graph` node, `{"@id"}` in the slot) gets a false
+  422 over an abstract range, and the `@graph` node is not checked by D-5; no regression for a
+  range without members. For stage 2 or a follow-up issue.
+- W3 the abstract refusal names the chosen class, not the range, when a part names an abstract
+  intermediate class; the toy has none.
+- W5 no test reads or refuses a nested value over a family through `value_from_graph`.
+- W6 / checker 1 the scenario "an empty part over an abstract range" has no row of its own in
+  `scenario-map.csv` (the case is tested, `test_part_types.py`; `make check-map` green).
+- W7 `howto/migrate.adoc` quotes the members as "PrintFormat, DigitalFormat"; the code orders them
+  by name.
+- W8 / checker 2 commits 7f31ffc2e and 28cdb99d1 do not name every existing test they edited
+  (`test_documents_strict.py`, `test_iri_policy_minting.py`, `test_model_guard.py`,
+  `layout_table.py`); listed here instead.
+- checker 4 the toy's "union in Python, TypeScript and OpenAPI" is proven by its regenerated goldens
+  and the toy round-trip strategies, the scenario's own tests run on the fixture.
+- S1 two feature scenarios repeat unit cases of `test_part_types.py` (P-0048).
+- S2 the spec delta and CHANGELOG write `PrintFormat | DigitalFormat`; the generated order is by
+  name.
+- S3 no import-linter contract keeps `specificity.py` out of the generator (it holds today).
+- S4 a docstring cites 2.2 and 2.4 for the referrers task 2.3; `FORMATS` unused in
+  `test_mapper_part_class.py`. The Roadmap ticks of 0.1 to 0.3 (checker 3) are synced with the
+  hand-over.
+- From the earlier session's L2+L3 pass on the same range (rdf-persistence-ce, handed over
+  2026-12-03), beyond the above: D-4's "untyped part, members `[R]`" branch has no positive test;
+  the "held with two or more members" predicate is restated in four places (`held_members`,
+  `members_of_run`/`_members_of`, `strategies._part`, `jsonld_context._member_slots`; D-1
+  anti-pattern); `part_types.py` recomputes `concrete_members` per part (no cache);
+  `documents.py` (972) and `schema_structure.py` (952 lines) near the module ceiling; an abstract
+  range with no concrete descendant gives "name one of " empty; `mapper._value` calls `_enter`
+  twice; `UNION = " | "` defined twice; `_member_slots` keeps the first slot of a name across
+  members; `pytest.ini` has no `filterwarnings = error`.

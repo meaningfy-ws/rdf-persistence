@@ -1,0 +1,22 @@
+id: https://example.org/ns/hier_extra
+name: hier_extra
+title: Hierarchy extra
+description: Formats declared in a module that imports the core, one of them pointing back at a core class.
+prefixes: {x: "https://example.org/ns/x#", linkml: "https://w3id.org/linkml/"}
+default_prefix: x
+default_range: string
+imports: [linkml:types, hier_core]
+classes:
+  DigitalFormat:
+    title: Digital format
+    description: A digital format; it refers to its shelf, so the two modules import each other.
+    is_a: Format
+    attributes:
+      file_size: {range: integer, title: File size, description: Its size.}
+      shelf: {range: Shelf, title: Shelf, description: Its shelf as a reference.}
+  Scan:
+    title: Scan
+    description: A scanned digital format.
+    is_a: DigitalFormat
+    attributes:
+      dpi: {range: integer, title: Dpi, description: Its resolution.}

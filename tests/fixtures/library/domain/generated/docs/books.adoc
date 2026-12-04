@@ -36,6 +36,7 @@ Workflow:: `review` (`https://example.org/ns/library/workflows/review`)
 |`shelf` |`lib:shelf` |<<lib_Shelf,Shelf>> |0..1 |The shelf the book stands on, another aggregate, stored as its IRI.
 |`sequel_of` |`lib:sequelOf` |<<lib_Book,Book>> |0..1 |The book this one follows, another aggregate, stored as its IRI.
 |`written_by` |`lib:writtenBy` |<<lib_Author,Author>> |0..1 |The author of the book, another aggregate, stored as its IRI.
+|`formats` |`lib:format` |<<lib_Format,Format>>, owned |* |The formats the book is published in; they live in the book's graph.
 |===
 
 .Workflow `review`
@@ -82,6 +83,40 @@ Aggregate role:: part; part of <<lib_Book,Book>> through `chapters`
 |`notes` |`lib:note` |<<lib_Note,Note>>, owned |* |The notes on a chapter; they live in the book's graph.
 |===
 
+[#lib_Checksum]
+== Checksum
+
+A checksum of a digital file, by its algorithm; part of the book's aggregate.
+
+[horizontal]
+IRI:: `lib:Checksum`
+Mixins:: `Described`
+Aggregate role:: part; part of <<lib_DigitalFormat,DigitalFormat>> through `checksums`
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`algorithm` |`lib:algorithm` |`string` |0..1 |The algorithm that computed a checksum.
+|`value` |`lib:checksumValue` |`string` |0..1 |The value of a checksum.
+|===
+
+[#lib_DigitalFormat]
+== DigitalFormat
+
+A digital format of a book, with its size and the checksums of its files; it owns them.
+
+[horizontal]
+IRI:: `lib:DigitalFormat`
+Parent:: <<lib_Format,Format>>
+Aggregate role:: part; part of <<lib_Book,Book>> through `formats`
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`file_size` |`lib:fileSize` |`integer` |0..1 |The size of a digital format, in megabytes.
+|`checksums` |`lib:checksum` |<<lib_Checksum,Checksum>>, owned |* |The checksums of the files of a digital format; they live in the book's graph.
+|===
+
 [#lib_Display]
 == Display
 
@@ -97,6 +132,16 @@ Aggregate role:: root; path `displays`
 |Slot |IRI |Range |Cardinality |Description
 |`features` |`lib:features` |<<lib_Book,Book>> |1..* |A book a display features, another aggregate, stored as its IRI; single-valued where declared.
 |===
+
+[#lib_Format]
+== Format
+
+A format a book is published in; abstract, so a part is always one of its kinds.
+
+[horizontal]
+IRI:: `lib:Format`
+Mixins:: `Described`
+Aggregate role:: abstract
 
 [#lib_LendingItem]
 == LendingItem
@@ -142,6 +187,22 @@ Aggregate role:: root; path `magazines`
 |`description` |`dcterms:description` |`string` |0..1 |A free-text description of the object.
 |===
 
+[#lib_MarginNote]
+== MarginNote
+
+A note written in the margin of a chapter; a subclass of the note, kept with its side.
+
+[horizontal]
+IRI:: `lib:MarginNote`
+Parent:: <<lib_Note,Note>>
+Aggregate role:: part; part of <<lib_Chapter,Chapter>> through `notes`
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`margin_side` |`lib:marginSide` |`string` |0..1 |The side of the page a margin note is written on.
+|===
+
 [#lib_Note]
 == Note
 
@@ -176,6 +237,23 @@ Aggregate role:: root; path `pamphlets`
 |===
 |Slot |IRI |Range |Cardinality |Description
 |`description` |`dcterms:description` |`string` |0..1 |A free-text description of the object.
+|===
+
+[#lib_PrintFormat]
+== PrintFormat
+
+A printed format of a book, with its page count and the author who printed it.
+
+[horizontal]
+IRI:: `lib:PrintFormat`
+Parent:: <<lib_Format,Format>>
+Aggregate role:: part; part of <<lib_Book,Book>> through `formats`
+
+[cols="2,2,2,1,4",options="header"]
+|===
+|Slot |IRI |Range |Cardinality |Description
+|`pages` |`schema:numberOfPages` |`integer` |0..1 |The number of pages of a print format.
+|`printed_by` |`lib:printedBy` |<<lib_Author,Author>> |0..1 |The author who printed a print format, another aggregate, stored as its IRI.
 |===
 
 [#lib_Shelf]

@@ -90,6 +90,9 @@ class ValidatedClass(PydanticClass):
 
     rule_validators: dict[str, PresenceValidator | UniqueKeysValidator] = {}
     allows_extra: bool = False
+    rp_member: bool = (
+        False  # D-13: the class is a member of a generated union, so its dump names it
+    )
 
     def _validators(self) -> dict[str, PresenceValidator | UniqueKeysValidator] | None:
         return {**(super()._validators() or {}), **self.rule_validators} or None

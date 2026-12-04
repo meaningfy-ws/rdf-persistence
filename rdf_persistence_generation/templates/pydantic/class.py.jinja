@@ -12,6 +12,10 @@ class {{ name }}({% if bases is string %}{{ bases }}{% else %}{{ bases | join(',
     linkml_meta: _ClassVar[LinkMLMeta] = LinkMLMeta({{ meta | pprint | indent(width=8) }})
 
     {% endif %}
+    {% if rp_member %}
+    __rp_member__: _ClassVar[bool] = True
+
+    {% endif %}
     {% if allows_extra %}
     model_config = _ConfigDict(extra="allow")
 

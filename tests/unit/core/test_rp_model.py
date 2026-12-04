@@ -3,6 +3,7 @@
 import json
 from importlib import import_module
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 from pydantic import ConfigDict, ValidationError
@@ -163,6 +164,77 @@ class _OutsideAnswer(RpModel):
 def test_a_class_that_allows_extra_fields_keeps_a_foreign_type() -> None:
     answer = _OutsideAnswer.model_validate({"type": "serviceaccount", "key": "pem"})
     assert answer.model_extra == {"type": "serviceaccount"}, "an outside answer's type is its own"
+
+
+class _Marked(RpModel):
+    __rp_member__: ClassVar[bool] = True
+
+    name: str | None = None
+
+
+class _MarkedWithType(_Marked):
+    type: str = "own"
+
+
+class _MarkedAllowingExtra(_Marked):
+    model_config = ConfigDict(extra="allow")
+
+
+class _MarkedHolder(RpModel):
+    part: _Marked | None = None
+    parts: list[_Marked] = []
+
+
+@pytest.mark.parametrize(
+    ("model", "dumped"),
+    [
+        pytest.param(_Marked(name="x"), {"name": "x", "type": "_Marked"}, id="a-marked-class"),
+        pytest.param(_Marked(), {"name": None, "type": "_Marked"}, id="a-marked-class-unset"),
+        pytest.param(Plain(name="x"), {"name": "x"}, id="an-unmarked-class"),
+        pytest.param(_MarkedWithType(), {"name": None, "type": "own"}, id="a-type-field-kept"),
+        pytest.param(
+            _MarkedAllowingExtra(type="foreign"),
+            {"name": None, "type": "foreign"},
+            id="extra-fields-allowed-kept",
+        ),
+    ],
+)
+def test_only_a_marked_class_dumps_its_type(model: RpModel, dumped: dict) -> None:  # D-13
+    assert model.model_dump() == dumped, "the dump"
+    assert json.loads(model.model_dump_json()) == dumped, "the JSON dump is the same"
+
+
+def test_an_unmarked_class_keeps_its_serialization_schema() -> None:  # DD-7
+    schema = Plain.model_json_schema(mode="serialization")
+    assert schema["type"] == "object", "the object schema, not the empty one"
+    assert set(schema["properties"]) == {"name"}, "its fields, and no type"
+
+
+def test_a_marked_class_serialization_schema_lists_its_fields_and_its_type() -> None:  # DD-7
+    schema = _Marked.model_json_schema(mode="serialization")
+    assert schema["type"] == "object", "the object schema, not the empty one"
+    assert set(schema["properties"]) == {"name", "type"}, "its fields and the type it dumps"
+    assert schema["properties"]["type"]["type"] == "string", "the type is a string"
+    assert "type" not in schema.get("required", []), "the type is optional"
+    assert "type" not in _Marked.model_json_schema(mode="validation")["properties"], (
+        "the input schema is unchanged"
+    )
+
+
+def test_a_class_with_a_type_field_keeps_its_own_type_in_the_schema() -> None:  # DD-7
+    schema = _MarkedWithType.model_json_schema(mode="serialization")
+    assert schema["properties"]["type"]["default"] == "own", "the field's own type is untouched"
+
+
+def test_a_marked_part_dumps_its_type_inside_its_holder_and_under_exclude_none() -> None:  # D-13
+    holder = _MarkedHolder(part=_Marked(), parts=[_Marked(name="y")])
+    assert holder.model_dump(exclude_none=True) == {
+        "part": {"type": "_Marked"},
+        "parts": [{"name": "y", "type": "_Marked"}],
+    }, "a nested part is typed, the unset slot dropped"
+    assert _MarkedHolder.model_validate(holder.model_dump(exclude_none=True)) == holder, (
+        "and validates back"
+    )
 
 
 def test_a_part_type_is_checked_by_the_part_class() -> None:

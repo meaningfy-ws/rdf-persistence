@@ -277,6 +277,7 @@ RENAME_SLOT: Edits = (
 RENAME_PART: Edits = (
     ("books.yaml", "  Note:\n    title: Note", "  Remark:\n    title: Note"),
     ("books.yaml", "range: Note", "range: Remark"),
+    ("books.yaml", "is_a: Note", "is_a: Remark"),
 )
 
 

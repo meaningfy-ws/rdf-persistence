@@ -27,6 +27,7 @@ from rdf_persistence.schema.services.schema_structure import (
     ACTIVITY,
     FIELD_NAME_SLOT,
     annotation_text,
+    concrete_members,
     is_internal,
     is_lang_range,
     is_owned,
@@ -216,10 +217,29 @@ def _term(view: SchemaView, name: str) -> list[str]:
     return [camelcase(c) for c in view.class_descendants(name)]
 
 
-def build_frame(view: SchemaView, cls: str, seen: tuple[str, ...] = ()) -> Frame:
-    """The frame of ``cls``: its owned parts nested, recursively; its references left as IRIs."""
+def _member_slots(view: SchemaView, cls: str) -> list[SlotDefinition]:
+    """The induced slots of ``cls``, or of the union of its concrete members when it has several (D-12)."""
+    members = concrete_members(view, cls)
+    if members in ([], [cls]):
+        return list(view.class_induced_slots(cls))
+    union: dict[str, SlotDefinition] = {}
+    for member in members:
+        for slot in view.class_induced_slots(member):
+            union.setdefault(slot.name, slot)
+    return list(union.values())
+
+
+def build_frame(
+    view: SchemaView, cls: str, seen: tuple[str, ...] = (), *, part: bool = False
+) -> Frame:
+    """The frame of ``cls``: its owned parts nested, recursively; its references left as IRIs.
+
+    A part (the range of an owned slot) with several concrete members is framed from the union
+    of their slots (D-12); a root frame keeps its own slots.
+    """
     frame = Frame(type_terms=_term(view, cls), references=[], parts=[])
-    for slot in view.class_induced_slots(cls):
+    slots = _member_slots(view, cls) if part else view.class_induced_slots(cls)
+    for slot in slots:
         if is_internal(slot) or slot.range not in view.all_classes():
             continue
         if not is_owned(slot):
@@ -228,7 +248,7 @@ def build_frame(view: SchemaView, cls: str, seen: tuple[str, ...] = ()) -> Frame
             nested = Frame(type_terms=_term(view, slot.range), references=[], parts=[])
             frame.parts.append(FramePart(name=slot.name, frame=nested))
         else:
-            nested = build_frame(view, slot.range, (*seen, cls))
+            nested = build_frame(view, slot.range, (*seen, cls), part=True)
             frame.parts.append(FramePart(name=slot.name, frame=nested))
     return frame
 

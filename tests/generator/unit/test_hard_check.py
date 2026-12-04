@@ -191,7 +191,7 @@ FAULTS = (
     Fault(
         HardRule.ANNOTATION, "books.yaml", "module_kind: domain", "module_kind: dommain", "books"
     ),
-    Fault(HardRule.ANNOTATION, "books.yaml", "owned: true", "owned: maybe", "chapters"),
+    Fault(HardRule.ANNOTATION, "books.yaml", "owned: true", "owned: maybe", "formats"),
     Fault(HardRule.ANNOTATION, "books.yaml", "rp_path: books", "rp_path: Books", "Book"),
     Fault(HardRule.ANNOTATION, "books.yaml", "rp_path: books", "rp_path: ''", "Book"),
     Fault(  # T-9: there is no value that opts a file root back into generic writes

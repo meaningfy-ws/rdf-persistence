@@ -31,6 +31,7 @@ from rdf_persistence.schema.services.schema_structure import (
     apply_defaults,
     derived_slots,
     family,
+    held_members,
     is_held,
     is_internal,
     is_lang_range,
@@ -67,6 +68,7 @@ INDEX_NAME = "index.ts"
 NUMBER_URIS = frozenset({XSD.integer, XSD.double})
 # A language string is a JSON value object, written inline, not an alias type (PD-13, P-4).
 LANG_STRING_TYPE = '{ "@value": string; "@language": string }'
+UNION = " | "
 
 
 def _has_interface(cls: ClassDefinition) -> bool:
@@ -82,6 +84,13 @@ def family_name(class_name: str) -> str:
 def _suffix(slot: SlotDefinition) -> str:
     """``[]`` after the type of a multivalued slot."""
     return "[]" if slot.multivalued else ""
+
+
+def _array_of(type_: str, slot: SlotDefinition) -> str:
+    """``type_`` as the type of the slot's values: a union is parenthesised before ``[]``."""
+    if slot.multivalued and UNION in type_:
+        return f"({type_})[]"
+    return f"{type_}{_suffix(slot)}"
 
 
 def doc(text: str | None) -> str:
@@ -125,6 +134,8 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
             cls = view.get_class(slot.range)
             if cls.class_uri == ANY_CLASS_URI:
                 return "unknown"
+            if members := held_members(view, slot):  # D-3: the union of the concrete family
+                return UNION.join(self.name(view.get_class(member)) for member in members)
             return self.name(cls) if is_held(view, slot) else "string"
         if slot.range in view.all_enums():
             return str(self.name(view.get_enum(slot.range)))
@@ -151,7 +162,7 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         optional = not (slot.required or slot.identifier)
         return TsField(
             name=self.name(slot),
-            type=f"{self.range(slot)}{_suffix(slot)}",
+            type=_array_of(self.range(slot), slot),
             optional=optional,
             doc=doc(slot.description),
         )
@@ -171,8 +182,12 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         update: dict[str, object] = {
             "optional": field.optional or bool(slot.identifier) or slot.name in derived
         }
-        if slot.range in self.written and is_held(view, slot):
-            update["type"] = f"{write_form(self.name(view.get_class(slot.range)))}{_suffix(slot)}"
+        members = held_members(view, slot)
+        if members and all(member in self.written for member in members):  # D-3
+            forms = [write_form(self.name(view.get_class(member))) for member in members]
+            update["type"] = _array_of(UNION.join(forms), slot)  # the union of the write forms
+        elif slot.range in self.written and is_held(view, slot):
+            update["type"] = _array_of(write_form(self.name(view.get_class(slot.range))), slot)
         return field.replaced(**update)
 
     def _write_interface(self, cls: ClassDefinition) -> TsInterface:
@@ -204,7 +219,10 @@ class ToolkitTypescriptGenerator(TypescriptGenerator):
         defined_in = self.module_of_type()
         wanted: dict[str, set[str]] = {}
         names = [
-            item.type.removesuffix("[]") for interface in interfaces for item in interface.fields
+            name
+            for interface in interfaces
+            for item in interface.fields
+            for name in item.type.removesuffix("[]").strip("()").split(UNION)
         ]
         names += [member for union in unions for member in union.members]
         for name in names:

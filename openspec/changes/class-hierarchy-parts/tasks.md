@@ -30,12 +30,12 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## 0. Before the stages
 
-- [ ] 0.1 Wait for `catalogue-port` to merge into `develop` (RISK-2). Then the lead re-reads on
+- [x] 0.1 Wait for `catalogue-port` to merge into `develop` (RISK-2). Then the lead re-reads on
   `develop` every symbol design.md cites (its Context table and D-1 to D-14), notes what
   `_settle`'s replace guard answers for a served subclass through its parent's route
   ([D-7](design.md#d-7)), and amends design.md where a symbol moved. Accept: a line in
   `evidence/delivery.md` "symbols re-read on <sha>", with any amendment named.
-- [ ] 0.2 Lead: `make reindex`, then GitNexus impact on `after_generate_slot`, `render`
+- [x] 0.2 Lead: `make reindex`, then GitNexus impact on `after_generate_slot`, `render`
   (pydantic_split), `build_frame`, `Mapper._value`, `Documents._typed_parts`,
   `Documents._double_value`, `Documents._settle`, `referrer_naming.named`, `most_specific`,
   `aggregate_validators._select`, `shared_slots.share`, `RpModel`; a HIGH or CRITICAL goes to the
@@ -44,7 +44,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## 1. Stage 1: the type follows the part ([D-15](design.md#d-15))
 
-- [ ] 1.1 [manifest] `schema_structure.concrete_members` ([D-1](design.md#d-1)) and the Python
+- [x] 1.1 [manifest] `schema_structure.concrete_members` ([D-1](design.md#d-1)) and the Python
   union ([D-2](design.md#d-2)): the members on the target root's view, passed to each module's
   generator; the member imports in the first pass. Tests in `tests/generator/unit/` on a fixture
   schema of two modules: an abstract range with two concrete subclasses, one of them in the
@@ -54,17 +54,17 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
   unchanged. Accept ([gen](specs/rp-generation/spec.md)): "a member declared in an importing
   module", "a concrete range keeps its place first" (on the fixture), "a reference stays an IRI",
   "a range with no concrete descendant is unchanged".
-- [ ] 1.2 [manifest] TypeScript and OpenAPI components ([D-3](design.md#d-3)), on 1.1's fixture,
+- [x] 1.2 [manifest] TypeScript and OpenAPI components ([D-3](design.md#d-3)), on 1.1's fixture,
   using `concrete_members` on the views they already build over the whole root. Accept: the
   TypeScript and OpenAPI halves of "the union in Python, TypeScript and OpenAPI" (on the
   fixture). After 1.1.
-- [ ] 1.3 [manifest] The member's dump ([D-13](design.md#d-13)) and the testkit strategies
+- [x] 1.3 [manifest] The member's dump ([D-13](design.md#d-13)) and the testkit strategies
   ([D-14](design.md#d-14)): the generator's `__rp_member__` mark, `RpModel`'s wrap serializer
   (skipping `_keeps_type` classes), `strategies._slot_values` over the members. Tests:
   `tests/unit/core/` (a marked class dumps `type`; an unmarked one and a `_keeps_type` one do not)
   and 1.1's fixture (dump with `exclude_none`, validate back). Accept: "a dump validates back as
   the same member" (on the fixture); every existing dump test unchanged. After 1.2 and 0.3.
-- [ ] 1.4 [manifest] The toy additions ([D-11](design.md#d-11)) and the mapper's part class
+- [x] 1.4 [manifest] The toy additions ([D-11](design.md#d-11)) and the mapper's part class
   ([D-4](design.md#d-4)), one task (the toy's union needs the mapper: attack E), in its own
   worktree. Write the mapper tests in `tests/unit/persistence/` against the toy first; edit
   `books.yaml`; `make generate`; then `Mapper._value`. The enumerating tests that go red (OpenAPI
@@ -72,15 +72,15 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
   commit, each named in its body. Accept ([store](specs/rp-aggregate-store/spec.md)): "An owned
   part is read as the class it is stored as", its four scenarios; ([gen](specs/rp-generation/spec.md))
   "the union in Python, TypeScript and OpenAPI" and "a dump validates back" on the toy. After 1.3.
-- [ ] 1.5 [manifest] The frames ([D-12](design.md#d-12)): `build_frame` over the members' slots.
+- [x] 1.5 [manifest] The frames ([D-12](design.md#d-12)): `build_frame` over the members' slots.
   Test in `tests/generator/unit/test_ext_jsonld_context.py`: `Book`'s frame nests `checksums`
   under `formats` and keeps `printed_by` at `@embed: @never`. After 1.4.
-- [ ] 1.6 The write-body part class and the abstract refusal ([D-5](design.md#d-5)), in
+- [x] 1.6 The write-body part class and the abstract refusal ([D-5](design.md#d-5)), in
   `tests/unit/api/` (the three checks in order, a list `@type`, a type outside the family over an
   abstract range) and a new `tests/feature/class_hierarchy_parts.feature`. Write "a read then a
   replace keeps both kinds" first. Accept ([api](specs/rp-service-api/spec.md)): "A plain JSON
   part is typed by the class it names", its five scenarios. After 1.5.
-- [ ] 1.7 Docs: the "known limit" sentences out of `architecture/index.adoc` (§Mapper),
+- [x] 1.7 Docs: the "known limit" sentences out of `architecture/index.adoc` (§Mapper),
   `architecture/generation.adoc` (*Kinds*) and the `mapper.py` module docstring, the rule stated
   ([D-1](design.md#d-1), [D-4](design.md#d-4), [D-13](design.md#d-13)); in the how-to on stored
   data, the SPARQL update that retypes a part stored as an abstract class (DEC-3), with the
@@ -116,7 +116,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 ## 3. Acceptance
 
 - [ ] 3.1 Lead: the acceptance demo (`epic-delivery`), a `@manual` feature
-  (`tests/feature/class_hierarchy_parts_demo.feature`): S1 to S11 against the toy, the converter
+  (`tests/manual/class_hierarchy_parts_demo.feature`, DD-2): S1 to S11 against the toy, the converter
   refusal on its fixture. The developer accepts or lists what is missing.
 - [ ] 3.2 Lead: the stage PRs close #669, #673, #670, #693, #694, #691 (`Closes #n`); row 43 of
   `openspec/changes/README.md` marked delivered.
@@ -134,9 +134,17 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 - [ ] 4.4 Propose an issue (RISK-3), triggered when a schema makes a part member by mixin only:
   its closed SHACL shape refuses the member's own slots.
 
+- [ ] 4.5 Propose an issue (DD-12): a JSON read lists a multivalued slot's values in no set order
+  (`Documents.frame` frames an unordered graph), so two reads of the same aggregate may differ;
+  decide whether the read sorts them (a behaviour change) or the spec states no order.
+- [ ] 4.6 Propose an issue (DD-7, DD-12): `RpModel`'s wrap serializer warns
+  `PydanticSerializationUnexpectedValue` ("Expected 7 fields but got 6: Expected `Note`") when a
+  `list[Note | MarginNote]` holds a `Note`; the dump is right today, the warning hides real ones.
+  Look at it in stage 2, before the full review.
+
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 0.3 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 3.1 · [ ] 3.2 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
 
 ## Verification
 
