@@ -114,7 +114,7 @@ async with app.router.lifespan_context(app):     # start-up: the system database
 
 `https://idp.test` is the issuer `TokenSigner` signs for. The token carries the global role `founder`,
 the one `tenant_creator_roles` lets create a tenant in those settings; with `roles=[]` the post is
-refused (403).`ASGITransport` does not run the app's
+refused (403). `ASGITransport` does not run the app's
 lifespan, so the test enters it itself; without it the system database does not exist.
 
 [#event-stream]

@@ -250,7 +250,7 @@ include::example$toy-library/app.py[tag=setup]
 `ISSUER` and `KEY_FILE` are constants: `try_it.py` imports `ISSUER`, and
 `KEY_FILE` names the signing key's file (step 7).
 
-Those five settings are all a toy needs; the others have defaults
+Those six settings are all a toy needs; the others have defaults
 (xref:howto/settings.adoc[Configure the deployment values]):
 
 [cols="1,4",options="header"]
@@ -340,9 +340,10 @@ What each part did:
   succeeded are there, the librarian's `in_review` and the reviewer's `accepted`, so `total` is 2:
   the refused move left nothing behind.
 
-A token role counts only when the roles file defines that role at the `system` level: a token that
-says `reviewer` gives no right on a library, since the file defines `reviewer` at `tenant` level
-(the library answers `404`, as if it did not exist).
+For a right on a library, a token role counts only when the roles file defines that role at the
+`system` level: a token that says `reviewer` gives no right on a library, since the file defines
+`reviewer` at `tenant` level (the library answers `404`, as if it did not exist). `founder` needs no
+entry in the roles file: it only lets its holder create a library, through `tenant_creator_roles`.
 
 *Do the fakes need `async with`?* No. `FakeStore`, `FakeFileStore` and `FakeIdentity` are plain
 objects that hold nothing to close, and are built and passed as they are. The real adapters are

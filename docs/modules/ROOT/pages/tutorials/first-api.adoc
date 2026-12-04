@@ -179,8 +179,9 @@ The settings a first API needs; the others have defaults
 |`prefix` |Starts the names of the service's databases.
 |`tenant_segment` |The tenant collection in the routes: `/libraries`.
 |`creator_role` |The role a caller gets on a library it creates: `librarian`, from the roles file.
-|`tenant_creator_roles` |The global roles whose holders may create a library: `founder` here. Left
-unset, nobody may, and creating a library answers `403`.
+|`tenant_creator_roles` |The global roles whose holders may create a library: `founder` here, a
+role of the token that needs no entry in the roles file. Left unset, nobody may, and creating a
+library answers `403`.
 |`roles_claim` |The token claim that holds the caller's global roles. With no real identity
 provider, any name does, as long as the signer and the verifier use the same one.
 |===
