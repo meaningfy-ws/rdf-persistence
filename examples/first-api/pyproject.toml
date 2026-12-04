@@ -1,0 +1,24 @@
+# tag::project[]
+[project]
+name = "first-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["rdf-persistence", "uvicorn"]
+
+[dependency-groups]
+dev = ["rdf-persistence[generate]"]
+
+[tool.uv.sources]
+rdf-persistence = { git = "https://github.com/meaningfy-ws/rdf-persistence", tag = "v0.28.0" }  # x-release-please-version
+# end::project[]
+
+# tag::generate[]
+[tool.rp-generate]
+schema = "models/library.yaml"
+package = "library.domain.generated"
+migrations = "migrations"
+# end::generate[]
+
+[tool.check-example]
+key_file = "first-api-key.pem"
+token_check = { path = "/libraries", body = { label = "Ghent", root = { description = "Books for all." } }, status = 201 }
