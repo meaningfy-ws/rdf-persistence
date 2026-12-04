@@ -1,0 +1,215 @@
+# Design: docs-first-hour
+
+> Derives from: EPIC `docs-first-hour` ([proposal.md](proposal.md)), backlog B15. DEC-1 to DEC-12
+> are the owner's or follow from them (answers of 2026-12-04, [inputs/qa.md](inputs/qa.md)); cited,
+> not restated. Facts: [inputs/recheck.md](inputs/recheck.md). Page tables:
+> [page-map.md](page-map.md). Planning decisions are D-n headings.
+
+## Context
+
+89 pages (55 product, 34 background) in one nav; the one LinkML-first tutorial pins `v0.7.0` and
+ends in memory. The tested-example pattern (`examples/toy-library`, `check_example.py`, CI job
+`example`) and the include check exist and are reused. `check-docs` rules are requirements of
+`rp-developer-checks`: [spec delta](specs/rp-developer-checks/spec.md).
+
+## Goals / Non-Goals
+
+**Goals:** the proposal's Solution outline. **Non-Goals:** its No-gos; prose rewrites beyond a split.
+
+## Decisions
+
+### D-1
+
+**The first-api example** (DEC-3, DEC-8): `examples/first-api/`, symlinked as
+`docs/modules/ROOT/examples/first-api`. No `uv.lock` (a reader's first project has none).
+
+| File | Content | On the page |
+|---|---|---|
+| `pyproject.toml` | `[project]` (`rdf-persistence`, `uvicorn`), dev group `rdf-persistence[generate]`, `[tool.uv.sources] rdf-persistence = { git = "https://github.com/meaningfy-ws/rdf-persistence", tag = "v<VERSION>" }  # x-release-please-version`, `[tool.rp-generate]`, `[tool.check-example]` (D-2) | tag `project` (to the sources line), tag `generate` |
+| `models/library.yaml` | today's getting-started model, unchanged | tags `header`, `book`, `slot`, `tenant` |
+| `app.py` | `install_service` over `FakeStore`, `FakeFileStore`, `FakeIdentity`; `TokenSigner(roles_claim="roles", key=file_key("first-api-key.pem"))`; `__main__` runs uvicorn on 8000 | tags `setup`, `service`, `main` |
+| `sign_token.py`, `try_it.py`, `try_it.expected` | a token for `argv[1]`; over `ASGITransport`: create a library, a book in it, read it back, one line per call | whole |
+
+Part 2 shows the live run: `uv run python app.py`, `curl` with the signed token, `/docs`.
+
+### D-2
+
+**The runner** `docs/tools/check_example.py`, `main(argv)` taking `<example> [--against=tree|release]`:
+
+| Example's source | `tree` (default) | `release` |
+|---|---|---|
+| a path (`toy-library`) | in place, `--locked`, as today | refused: "release mode needs a git-tag source" |
+| a git tag (`first-api`) | copied to a temporary folder, the sources line rewritten to `{ path = "<repo>", editable = true }`, no `--locked` | copied unchanged, no `--locked` |
+
+`[tool.check-example]` (`tomllib`) gives `key_file` and `token_check = { path, body, status }` (a `POST`);
+without it, today's `toy-key.pem` and `POST /libraries` → 201. `make check-example` runs both
+examples in tree mode; `make check-example-release` runs first-api in release mode.
+
+### D-3
+
+**The pin rule** in `check_docs.py`: a regex reads `tag = "v…"` of the `rdf-persistence` source in
+`examples/first-api/pyproject.toml`; it must equal `v` + `VERSION`; the error names file, found,
+expected. `release-please-config.json` gains a `generic` extra-file for that file (the marker
+comment). The page says in one sentence that the comment marks the line the release updates.
+
+### D-4
+
+**Nightly job** `example-release` in `nightly.yaml`: checkout, setup-python 3.12, setup-uv,
+`make check-example-release`, `timeout-minutes: 10`, its own job. Network to GitHub, as a reader;
+no test under `tests/` uses it.
+
+### D-5
+
+**getting-started retires into first-api** (alias, [page-map.md#moves](page-map.md#moves) row 16).
+`test_getting_started_example.py`: `test_the_example_stores_a_book_and_reads_it_back` is removed (the
+PR job `example` now proves it over HTTP); `test_every_element_…_identically_in_the_toy` moves to
+`test_first_api_example.py`, path updated, still run by nightly `test-generator`.
+
+### D-6
+
+**Navigation:** [page-map.md#navigation](page-map.md#navigation) (DEC-1, DEC-2).
+
+### D-7
+
+**Start page** (`index.adoc`): the opening paragraph kept; three doors as table rows: *Build an app
+from a model* (first-api, howto/index, architecture/index), *Work on an application team*
+(howto/index, reference/index, reference/http-api, reference/upgrade-notes), *Change the toolkit*
+(develop/index, adr/index); one sentence names the four kinds; the archive linked once at the foot.
+
+### D-8
+
+**Moves:** [page-map.md#moves](page-map.md#moves). Every xref, `README.md` link and docstring
+naming an old path is updated (recheck.md lists them). The manual's step numbers leave the titles.
+
+### D-9
+
+**Splits:** [page-map.md#splits](page-map.md#splits) (DEC-6). An anchor moves with its text; every
+xref to it is re-pointed. Each new page adds its question to `questions.adoc`.
+
+### D-10
+
+**`reference/upgrade-notes.adoc`** (DEC-7): one `==` per version needing more than a regeneration,
+newest first: *What breaks*, *What to do*, *How to check*. Seeded from splits 3, 7, 9.
+`CHANGELOG.md`'s intro links it. `test_old_paths_gone.py` `MIGRATION_NOTE` follows the note:
+`howto/change-model.adoc` in stage 2, `reference/upgrade-notes.adoc` in stage 3.
+
+### D-11
+
+**Tags** (DEC-4): `:page-quadrant:` and `:page-checked:` on the lines after `:description:`;
+archive pages `archive`, no date; `:page-revised:` removed. `check_docs.py` reads the header (to the
+first blank line). Until 4.6 a constant `ENFORCE_PAGE_TAGS = False` limits the rule to archive pages.
+
+### D-12
+
+**Page check** (stage 4) per product page: each backticked toolkit name exists (F-DOC-013's
+method, script in `temp/`); each command, default, route and status matches the code; each xref
+says what it claims. A wrong fact is fixed in the task; a needed rewrite becomes a todo. One row per
+page in `evidence/page-check.md`. `develop/agents.adoc#revised` (title "Pages checked against the
+code") and `AGENTS.md:122` say: every page carries both attributes; whoever changes a page's claims
+checks the whole page and moves the date.
+
+### D-13
+
+**ADRs** (G11): one per decision D-1 to D-13 of `open-decisions.adoc` still in force, from
+ADR-006 in the log's order, in ADR-001's template, dated 2026-11-05, "recorded from the decision
+log"; a later narrowing is named (D-1 → ADR-005). `generation.adoc` `[#revision]` becomes one ADR.
+The log gains a column "Now" (ADR or "superseded by …") and moves to Archive. A decision an in-flight
+change alters is recorded as taken; that change supersedes it.
+
+### D-14
+
+**`howto/linkml-from-diagrams.adoc`** (G6): edit the LinkML model, `rp-generate`, open the
+generated diagrams, revise; where they are written; how `--check` guards them. Uses first-api.
+
+### D-15
+
+**Small fixes:** `develop/testing.adoc:101-103` links the durations table instead of "a few
+minutes" (F-P0-010); `id_source` on `howto/iri-policy.adoc`, the catalogue's time targets on
+`howto/summaries-lookup-and-streams.adoc`, the escaping rule as one sentence on
+`reference/http-api.adoc` (F-P3-011).
+
+## Algorithm / approach
+
+Order: first hour (new files), structure (moves touch each xref once), splits (each page split once
+at its final path), tags (each page checked once, after its last edit).
+
+**Example 1, `user-manual/serve.adoc`:** stage 2 moves it to `howto/serve.adoc` with its alias and
+updates its xrefs; stage 3 cuts `== The routes` into `reference/http-api.adoc` and re-points xrefs to
+its anchors; stage 4 checks it against `install_service` and sets `how-to` and the date.
+
+**Example 2, a release:** release-please opens "release 0.28.0", moving `VERSION` and the pin line
+to `v0.28.0` together; `check-docs` passes on that PR; after the tag is pushed, the next nightly
+`example-release` installs `v0.28.0` and runs the example. Had the marker failed, the release PR's
+`check-docs` names `examples/first-api/pyproject.toml`, `v0.27.0`, `v0.28.0`.
+
+### Anti-patterns
+
+| Do not | Instead | Why |
+|---|---|---|
+| copy code into the tutorial | `include::` the example by tag | copies drift; includes are checked |
+| move a page without its alias, or delete a broken xref | add `:page-aliases:`, re-point the xref | old URLs and archived links must resolve |
+| set `:page-checked:` without D-12's check | check, then date | the date is F-DOC-008 again |
+| edit prose while splitting | move text verbatim | a split must be reviewable as a move |
+| write a new explanation page for the structure | let the start page and nav carry it | not asked; adds pages to check |
+
+## Error matrix
+
+| Failure | Detected by | Response | Fallback |
+|---|---|---|---|
+| pin lags `VERSION` | `check-docs` pin rule | release-please moves it | edit the line the error names |
+| a toolkit PR breaks the first hour | PR job `example` | fix toolkit or example and page together | revert the PR |
+| page teaches what the release lacks | nightly `example-release` | hold the page change until released | release |
+| pinned tag not yet pushed | nightly fails at `uv sync` | re-run after the tag | step in `develop/index.adoc#release` |
+| moved page lost its alias | link check; built-site 404 (M3) | add the alias | none needed |
+| anchor moved by a split | link check (anchors) | re-point the xref | none |
+| include names a moved file or tag | include check; build fails on warning | fix the include | none |
+| missing or bad tag or date | tag rule | fix the header | none |
+| archive page out of the nav | `check_nav` | add under Archive | none |
+| alias collides with a page | `make build-docs` | rename the alias | none |
+| cold reader stuck | `evidence/cold-read.md` | fix the page, read again | none |
+
+## Risks / Trade-offs
+
+(R-0002: what outside changes, who is hurt, what we do, what we accept.)
+
+| Id | Risk | Likely, impact | Response |
+|---|---|---|---|
+| RISK-1 | findings drift | likely, low | re-checked 2026-12-04; each stage re-reads its rows |
+| RISK-2 | in-flight changes edit the same pages (`module-size-and-layers`, `class-hierarchy-parts`; `fine-grained-access`, `graphql-read-api` cite the log; `ldes-view` edits `questions.adoc`) | likely, medium, the later PR's author | rebase per stage; those splits last in stage 3 (3.5); aliases keep xrefs |
+| RISK-3 | B1 or B3 modifies the same CI requirement | possible, low | the second to archive merges the text |
+| RISK-4 | release-please marker does not move the tag | possible, low | release PR fails `check-docs` naming the fix; checked at the first release |
+| RISK-5 | page check costs more (55 pages × ~40 min) | possible, medium | cut line DEC-11 |
+| RISK-6 | `python3` older than 3.11 lacks `tomllib` | unlikely | CI pins 3.12; accepted |
+| RISK-7 | nightly network failure | possible, low | own job, read before acting |
+
+Trade-off: reference text moved by hand now (DEC-6) is replaced by B16.
+
+## Size
+
+| Stage | Work | Days |
+|---|---|---|
+| 1 | runner, pin rule, example, nightly, tutorial, cold read | 7 |
+| 2 | nav, start page, 14 moves, merge, xrefs | 5 |
+| 3 | 16 splits, upgrade page, small fixes | 8 |
+| 4 | tag rule, every page tagged, product pages checked, up to 14 ADRs, G6 | 8 |
+| | **Total** | **28** |
+
+## Tests
+
+Tier `unit`, `tests/unit/tooling/`, unless named.
+
+| Id | Test | Proves |
+|---|---|---|
+| T1 | `test_check_docs.py`: pin behind, in step | spec "names the current release" |
+| T2 | `test_check_docs.py`: no quadrant, bad quadrant, no date, future, malformed, archive without date, `:page-revised:`, valid | spec "states its quadrant" |
+| T3 | `test_check_example.py`: rewritten l.88-99 (in-place `cwd` and key deletion hold for path examples); tree mode copies and rewrites a git source; release mode copies unchanged; release mode on a path refused; `[tool.check-example]` key and request; a failing step in release mode names it | D-2; spec "teaches what the release lacks" |
+| T4 | `test_lanes.py`: nightly job `example-release` runs `make check-example-release` | MODIFIED CI scenario |
+| T5 | `tests/generator/integration/test_first_api_example.py` (moved, D-5) | model is a cut of the toy |
+| M1-M4 | [features/docs_first_hour_manual.feature](features/docs_first_hour_manual.feature) `@manual` | cold reads, old URLs, first pinned run |
+
+`test_old_paths_gone.py` keeps running in the unit lane (D-10). Every new test gets its row in
+`tests/audit/scenario-map.csv`.
+
+## Open Questions
+
+None (owner, 2026-12-04).
