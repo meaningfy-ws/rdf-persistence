@@ -32,6 +32,7 @@ Summary: 10 still true, 2 changed (still open, new evidence), 1 already fixed (d
 | Stage | Date, commit | Drift folded in |
 |---|---|---|
 | 1 | 2026-12-04, `9e05eca44` | release 0.28.0 is out (`VERSION` `0.28.0`, tag `v0.28.0`): the example pins `v0.28.0`. The rows for F-DOC-003, F-DOC-004, the token step and the release-please extra-files still hold; no commit since `a6768f990` touched the getting-started tutorial, `check_example.py`, the Makefile or the workflows |
+| 2 | 2026-12-04, `77001d3f2` | the rows for the moves hold (13 pages under `user-manual/`, `requirements/capabilities.adoc` with its alias, `architecture/models.adoc`; every xref to them is a full `xref:<folder>/<page>`, 329 in all, none relative); since stage 1 only `architecture/index.adoc` changed (class-hierarchy-parts, #783). New: `INSTALL.md:5` links `user-manual/install.adoc` (added to 2.1). The plans of four in-flight changes (`enforcement-in-the-core`, `generator-boundary`, `module-size-and-layers`, `safe-defaults-and-green-nightly`) name `user-manual/` paths: their own text, left to them (D-23); the aliases keep their links working. `CHANGELOG.md:1236` is history, left |
 
 ## Other facts found on develop that shape the PLAN
 

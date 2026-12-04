@@ -85,8 +85,9 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4, 2.5 (lead).
   `tests/unit/tooling/test_adopt_validators.py:1`, `tests/unit/testkit/test_adopt_step6.py:1`,
   `tests/unit/tooling/test_old_paths_gone.py:32` (`MIGRATION_NOTE` → `howto/change-model.adoc`,
   [D-10](design.md#d-10)). Test first: `uv run pytest tests/unit/tooling/test_old_paths_gone.py` red
-  after the move, green with the constant. Accept: `git grep 'user-manual/'` finds only aliases,
-  archived changes and spec examples; `make check-docs` green.
+  after the move, green with the constant. `INSTALL.md:5` (stage re-read, D-23). Accept:
+  `git grep 'user-manual/'` finds only aliases, archived changes, spec examples, the PLANs of other
+  changes and `CHANGELOG.md` history (D-23); `make check-docs` green.
 - [ ] 2.2 The how-to index absorbs the manual (docs; [D-8](design.md#d-8), page-map row 15, DEC-2),
   after 2.1. Files: `howto/index.adoc` (the "Build an application" ordered list, then by task),
   removal of `user-manual/index.adoc`, its aliases carried. Accept: every former manual step is one

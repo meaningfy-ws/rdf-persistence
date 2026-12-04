@@ -242,6 +242,19 @@ None (owner, 2026-12-04).
   the lead as light chores: the whole model shown once, the `app.py` docstring inside the `setup`
   tag, `+__init__.py+` escaped, "Python 3.12 or later".
 
+- **D-23 (lead, 2026-12-04): stage 2 Prepare.** (a) The plans of `enforcement-in-the-core`,
+  `generator-boundary`, `module-size-and-layers` and `safe-defaults-and-green-nightly` name
+  `user-manual/` paths; they are those changes' own text and are left as they are: the aliases
+  keep their links working, and each re-points its paths when it next edits those pages (hand-over
+  note). 2.1's accept line reads "finds only aliases, archived changes, spec examples, the PLANs of
+  other changes and `CHANGELOG.md` history". (b) `INSTALL.md:5` joins 2.1 (the stage re-read).
+  (c) The session's Serena serves the main checkout and cannot be switched; the stage edits only
+  pages, three docstrings and a test constant, so builders read and edit with Read, Grep and Edit
+  on absolute worktree paths, no Serena. (d) No impact run per task: no symbol's behaviour changes
+  (docstrings and one string constant); the before-commit `detect_changes` stays. (e) Tester: no,
+  the stage changes no code. Risk not recorded: RISK-2 (in-flight pages) is handled by the rebase
+  before the PR.
+
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 
 Accepted, re-labelled Critical:
