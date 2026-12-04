@@ -9,11 +9,19 @@ How aggregates are stored as RDF: one named graph per aggregate at a derived IRI
 
 The session SHALL store each aggregate (its root and owned parts) in one named graph whose IRI is
 `graph_iri(root)`, derived from the root's IRI by one function, and SHALL never use the root's IRI
-as a graph name. A tenant's root object SHALL live in the tenant's designated `meta` graph.
+as a graph name. A tenant's root object SHALL live in the tenant's designated `meta` graph; the
+session SHALL treat an IRI as its tenant root when its text equals the tenant IRI, whether either
+is given as a string or as an rdflib `URIRef`.
 
 #### Scenario: graph name
 - **WHEN** a book with IRI `<b>` is committed
 - **THEN** its triples are in the graph `graph_iri(<b>)` and no graph is named `<b>`
+
+#### Scenario: URIRef tenant, string IRI
+- **GIVEN** a session opened with the tenant IRI as a `URIRef`
+- **WHEN** the tenant root is written and read with the IRI as a `str`
+- **THEN** it is stored in the tenant's `meta` graph and the registry holds no `Aggregate` entry
+  for it (and the same with the types swapped)
 
 ### Requirement: Stale writes are refused
 
@@ -313,17 +321,6 @@ already exists with the same triples, bookkeeping excluded, counts as committed.
   first batch
 - **WHEN** a new unit of work adds the same three books and commits in batch mode
 - **THEN** the store holds the three books once each
-
-### Requirement: The tenant root is recognised whatever the IRI's type
-
-A session SHALL treat an IRI as its tenant root when its text equals the tenant IRI, whether
-either is given as a string or as an rdflib `URIRef`.
-
-#### Scenario: URIRef tenant, string IRI
-- **GIVEN** a session opened with the tenant IRI as a `URIRef`
-- **WHEN** the tenant root is written and read with the IRI as a `str`
-- **THEN** it is stored in the tenant's `meta` graph and the registry holds no `Aggregate` entry
-  for it (and the same with the types swapped)
 
 ### Requirement: Unique keys hold across the aggregates of a tenant
 

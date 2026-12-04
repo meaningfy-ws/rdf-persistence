@@ -88,7 +88,7 @@ archived, the change is history too (DEC-10).
 - [x] 2.2 Lead: one review pass (SMALL), no checker (D-9 overrides
   [D-6](design.md#d-6-one-stage-lead-heavy)); fixes; reconcile the proposal (P-0004). Accept: no
   open finding.
-- [ ] 2.3 Lead, in a second PR after the stage PR merges (D-8): `openspec archive
+- [x] 2.3 Lead, in a second PR after the stage PR merges (D-8): `openspec archive
   record-rules-and-decisions --yes`, then `make fix-spec-links`; delete the empty
   `openspec/specs/soa-review/`; add the map rows of the two ADDED requirements and re-key those of
   the removed tenant-root requirement; `make check-all` once, in the background
@@ -119,7 +119,7 @@ the review's backlog), since B2 adds no test (No-gos).
 ## Roadmap
 
 - [x] 0.0 · [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 (1.1 to 1.4 in parallel) · [x] 1.5 ·
-  [x] 1.6 · [x] 2.1 · [ ] 2.2 · [ ] 2.3
+  [x] 1.6 · [x] 2.1 · [x] 2.2 · [x] 2.3
 
 ## Verification
 
