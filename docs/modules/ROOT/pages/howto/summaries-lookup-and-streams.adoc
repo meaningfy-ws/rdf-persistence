@@ -185,6 +185,11 @@ async for book in kit.aggregates_with(checked, Book, written_by=author_iri):
 
 == Limits
 
+The catalogue's reads have two time targets (requirement "The reads meet their targets" of
+`rp-catalogue`): a summary page of 100 answered at the 95th percentile in at most 300 ms, and the
+stream of all 1,226 summaries of one class taking at most 1 s from the request to the last line.
+They are measured against the local store on a fixture of 1,226 aggregates of one class.
+
 * The lookup and summaries have no text index: a lookup reads every label and marked value in
   scope, so it slows as the tenant grows. `type` narrows it.
 * Over HTTP a slot named `fields` or `cursor` cannot be filtered on, since the name is read as the

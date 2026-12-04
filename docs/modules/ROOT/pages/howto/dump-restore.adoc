@@ -96,67 +96,11 @@ with open(path, "rb") as src:
     copy = await kit.restore_tenant(src, creator=caller.principal)
 ----
 
-[#format]
-== 3. The archive format (version 1)
-
-One gzipped tar. The members come in this order, and restore reads them in this order:
-
-[cols="1,4",options="header"]
-|===
-|Member |Content
-
-|`manifest.json`
-|The `TenantDump` record, as JSON. At most `max_manifest_bytes` (64 KiB by default).
-
-|`graphs.nq`
-|Every named graph of the tenant's database as plain N-Quads, so any triple store tool can read it.
-
-|`blobs/<key>`
-|One regular file per blob of the tenant's bucket, named by its key. Zero or more.
-
-|`end`
-|An empty regular file, always last. It shows that the dump finished: an archive without it, or with
-anything after it, was cut short and is refused.
-|===
-
-The manifest holds:
-
-[cols="1,4",options="header"]
-|===
-|Field |Meaning
-
-|`format_version`
-|`1`. Restore refuses any other.
-
-|`created_at`
-|When the dump was made.
-
-|`toolkit_version`
-|The installed `rdf-persistence` version, or `unknown` when run from an uninstalled source tree.
-
-|`schema_id`, `schema_version`
-|The schema the data conforms to. `schema_version` is the version the tenant's own data follows,
-read from the tenant's stamp, not the version the running service has. It is absent (`null`) when
-the tenant holds no stamp, and a restore refuses such a dump. A LinkML schema declares it in
-its top-level `version:` key.
-
-|`source_tenant`, `source_tenant_id`
-|The IRI and the id of the tenant that was dumped.
-
-|`label`
-|The tenant's label in its *access record*, for a person choosing among dumps. The restored tenant
-does not take it: it takes the label of the dumped *root* (the tenant's root object, which holds the
-label the tenant answers with). The two differ only if a rename was cut short between writing the root
-and the record.
-
-|`iri_policy`
-|The effective IRI policy of the service that made the dump.
-|===
-
-The format is a contract: a change to it raises `format_version`.
+The members of the archive and the fields of its manifest are listed in
+xref:reference/tenant-archive.adoc[The tenant archive format].
 
 [#left-out]
-== 4. What is not dumped
+== 3. What is not dumped
 
 * *The access record and its grants and prohibitions.* They live in the system database, and
   principals and roles differ between deployments. The restorer alone gets the creator role in the
@@ -165,7 +109,7 @@ The format is a contract: a change to it raises `format_version`.
   stores.
 
 [#limits]
-== 5. Limits
+== 4. Limits
 
 *Same IRI policy.* Restore refuses a dump made under another effective IRI policy (base, deployment
 slug, templates, id rules) and names the fields that differ. A dump restores into the deployment that
@@ -222,7 +166,7 @@ too. With random ids this is negligible. The rewrite is the same everywhere, so 
 consistent, and a result that no longer fits the policy is refused.
 
 [#errors]
-== 6. What a caller sees
+== 5. What a caller sees
 
 Over HTTP the toolkit answers each error with a status (the table of
 xref:architecture/data-flows.adoc#rules[Rules]; `problem_for` in `api/entrypoints/problems.py` builds the
