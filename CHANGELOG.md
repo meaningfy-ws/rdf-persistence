@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The *Getting started* tutorial** (`tutorials/getting-started.adoc`), replaced by *Your first
   API*; its old URL redirects there (DEC-9).
 
+### Fixed
+- **`opentelemetry-api` is capped below 1.46.** Version 1.46.0 made `get_logger` keyword-only, and
+  FastAPI's telemetry still calls it positionally, so every request of an install without a lock
+  raised `TypeError`. The cap lifts when a FastAPI release calls it by keyword (FastAPI discussion
+  16870).
+
 ## [0.28.0] - 2026-12-04
 
 ### ⚠ BREAKING
