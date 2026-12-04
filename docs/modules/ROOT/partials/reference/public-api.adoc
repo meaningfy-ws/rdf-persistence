@@ -100,6 +100,7 @@
 |`NotAcceptable` |class |The request's ``Accept`` names no representation the service produces.
 |`NotFound` |class |The named thing does not exist.
 |`OnReferencedDelete` |class |What a delete does with an instance that is still referenced, the values of the rp_on_referenced_delete annotation.
+|`open_schema_session` |function |A session on ``database`` for ``principal`` that enforces ``view``'s invariants, but those named in ``without``.
 |`open_session` |function |Open a session on the tenant database ``database`` for ``principal``; ``iris`` is the IRI policy (default: the default policy); ``listings`` lets the session ``find`` aggregates.
 |`Page` |class |One page of a listing, with the position of the page in the whole listing.
 |`PayloadTooLarge` |class |A request body is larger than the service takes: too many bytes, or too many nodes.
@@ -138,10 +139,12 @@
 |`Rule` |class |An ODRL rule that gives an assignee a ruling on an action over a target.
 |`RuleRefusal` |class |A write rule of the application refuses a write with a problem of its own (consumer-write-rules PD-5).
 |`S3FileStore` |class |A ``FileStore`` over an S3-compatible endpoint.
+|`schema_invariants` |function |The invariants of ``view``, less the fields named in ``without`` (each gives its empty value).
 |`service_view` |function |The view of the schema at ``path``, shared by every caller until the file's content changes.
 |`ServiceKit` |class |The collaborators of the routes.
 |`ServiceSettings` |class |The settings of `install_service`: where the service is mounted, how it names tenants and which role its callers get on a tenant they create.
 |`Session` |class |Reads and commits whole graphs of one tenant database on behalf of one principal.
+|`SessionInvariants` |class |What a session enforces that the schema decides: the keys across aggregates, the removal refusal, the records a remove drops and the links of dependence.
 |`settings_from_env` |function |Build ``model`` from the variables ``<prefix><SLOT>`` and ``<prefix><GROUP>__<SLOT>``.
 |`SlotEquality` |class |One condition of a membership rule, a slot of the member class and the value it must equal.
 |`SseSettings` |class |The lifetime, the access check, the keep-alive and the resume window of the events route.

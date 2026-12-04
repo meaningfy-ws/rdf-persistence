@@ -55,10 +55,7 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
 )
 from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.discussion import (
-    dependent_records as discussion_dependent_records,
-)
-from rdf_persistence.collaboration.services.referenced_removals import ReferencedRemovals
+from rdf_persistence.collaboration.services.schema_sessions import schema_invariants
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
@@ -100,7 +97,6 @@ from rdf_persistence.provenance.services.provenance import activity_class_named
 from rdf_persistence.schema.services.schema import service_view
 from rdf_persistence.schema.services.schema_structure import (
     client_written_roots,
-    dependence_links,
     derived_slots,
     family,
     iri_types,
@@ -284,7 +280,8 @@ class ServiceKit:
         mapper = Mapper(view, models, limits=self.toolkit.limits)
         self.mapper, self.models = mapper, models
         self.workflows = _workflows_of(workflows, view, self.rules)
-        self.dependence = tuple(dependence_links(view))
+        invariants = schema_invariants(view, self.toolkit.limits)
+        self.dependence = tuple(invariants.dependence)
         self.wholes = whole_class_iris(self.dependence)
         self.schema_folder = schema.parent
         self.write_set = write_set(view, self.schema_folder)
@@ -307,10 +304,10 @@ class ServiceKit:
                 validators=AggregateValidators(view, aggregate_validators, schema.parent),
                 delete_validators=DeleteValidators(view, delete_validators, schema.parent),
             ),
-            removals=ReferencedRemovals(view, self.toolkit.limits),
+            removals=invariants.removals,
             grant_validators=grant_validators,
             root_validators=root_validators,
-            dependent_records=discussion_dependent_records(view),
+            dependent_records=invariants.dependent_records,
             dependence=self.dependence,
             limits=self.toolkit.limits,
             stamps=[(schema_id, current_version(chain)) for schema_id, chain in self.chains],
