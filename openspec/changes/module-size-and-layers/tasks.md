@@ -167,9 +167,9 @@ Branch `refactor/module-size-and-layers-stage-3` from `develop` after stage 2 me
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 · [x] 1.5 · [ ] stage-1 review ∥ checker · [ ] fix ·
-  [ ] `make check-all` · [ ] PR 1 · [ ] 2.1 · [ ] 2.2 ∥ 2.3 · [ ] stage-2 review ∥ checker ·
-  [ ] fix · [ ] `make check-all` · [ ] PR 2 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
+- [x] 0.1 · [x] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 · [x] 1.5 · [x] stage-1 review ∥ checker · [x] fix ·
+  [x] `make check-all` · [x] PR 1 (#757) · [x] 2.1 · [x] 2.2 ∥ 2.3 · [x] stage-2 review ∥ checker ·
+  [x] fix · [x] `make check-all` · [x] PR 2 (#795) · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
   [ ] stage-3 review (the full LARGE set) ∥ checker · [ ] fix · [ ] `make check-all`,
   `make test-containers` · [ ] PR 3 · [ ] the issue todos below
 

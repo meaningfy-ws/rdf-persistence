@@ -299,6 +299,14 @@ two to Critical and fixes three, each a light chore (`lead-fixed`):
 - Under the floor, K-1 (checker Suggestion): ragged line wrapping in `CONTRIBUTING.md:37-39`,
   `AGENTS.md` principle 1 and `questions.adoc:39`.
 - Under the floor, K-2 (checker Suggestion): the pages do not give the waiting list's size (20).
+- T3: `make check-all` on `1f0834c97` (the fix pass), exit 0 in 3678 s (unit 11311 passed, feature
+  380, generator 2746). A second rebase, onto `750b8c51e` (0.29.0, the archive of
+  `safe-defaults-and-green-nightly`, a `class-hierarchy-parts` fix), is checked as in DD-13.
+- **DD-14** CI's "Check and build the docs" failed on the first push of the note: the new
+  Superseded-table row quoted `entrypoints | adapters`, and its `|` split the cell ("dropping cells
+  from incomplete row"). `make check-docs` does not run the Antora build, and Antora cannot build
+  from a git worktree (its content source must be a repository), so the lead escaped the pipe
+  (`\|`) and CI's build is the check. The fix sits before the note, which is re-committed last.
 - Under the floor, the cold read (checker): the exceptions read as jargon for a newcomer, and
   stage-3 history sits inside a standing principle; one plain sentence each, once stage 3 lands.
 
