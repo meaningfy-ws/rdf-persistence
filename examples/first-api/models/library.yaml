@@ -18,6 +18,7 @@ imports:
   - rdf_persistence/model/rp_annotations
   - rdf_persistence/model/rp_access
   - rdf_persistence/model/rp_tenancy
+  - rdf_persistence/model/rp_provenance
 # end::header[]
 
 classes:

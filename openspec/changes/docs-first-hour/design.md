@@ -231,3 +231,13 @@ None (owner, 2026-12-04).
   to `ServiceKit` without `app`, with `rules=AccessRules(load_role_definitions(path))`. Rejected: a
   copied `ServiceKit` block (untested, it drifts) and a `ServiceKit` file in the example (code no
   check runs). Stage 3 splits that page.
+- **D-19 (lead, 2026-12-04): the first-api model imports `rp_provenance`.** The cold read (1.6)
+  met an error logged on every write: the event relay cannot decode the write's `Add` activity
+  when the schema lacks the activity classes (`relay.py` `_drain`, `LookupError`), on `v0.28.0`
+  and on `develop`; `rp-generate` reports no problem. The toy library has the classes through
+  `rp_workflow`. The example now imports `rp_provenance` (one line of the `header` tag; D-1's
+  "model unchanged" is amended by this line); the page says why. The toolkit gap (the generator
+  accepts a writing model without the activity classes, and `generation.adoc` calls the module
+  optional) is an open issue for the owner, not worked around here. Cold-reader fixes applied by
+  the lead as light chores: the whole model shown once, the `app.py` docstring inside the `setup`
+  tag, `+__init__.py+` escaped, "Python 3.12 or later".

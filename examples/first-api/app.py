@@ -1,6 +1,6 @@
+# tag::setup[]
 """The first API: the library model served over the toolkit's in-memory fakes."""
 
-# tag::setup[]
 from pathlib import Path
 
 from fastapi import FastAPI

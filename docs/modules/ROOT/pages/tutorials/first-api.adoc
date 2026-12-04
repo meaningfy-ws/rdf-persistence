@@ -8,7 +8,7 @@ serve the model as an API, sign a token, create a library and a book in it with 
 book back and open the API's OpenAPI page. Everything runs in memory: no triple store, no identity
 provider, no Docker. It takes about twenty minutes.
 
-You need Python 3.12, https://docs.astral.sh/uv/[uv], `git` (uv fetches the toolkit from its
+You need Python 3.12 or later, https://docs.astral.sh/uv/[uv], `git` (uv fetches the toolkit from its
 repository) and `curl` 7.84 or later.
 
 The code on this page is the example `examples/first-api/` of the toolkit's repository, which runs
@@ -67,7 +67,8 @@ uv sync
 === 2. Write the model
 
 The model is a LinkML schema. Create `models/library.yaml`. It starts with the header the toolkit
-needs: an id, prefixes, a quoted `version`, and the toolkit's metamodel among the imports.
+needs: an id, prefixes, a quoted `version`, and the toolkit's metamodel among the imports
+(`rp_provenance` holds the record the service keeps of every change).
 
 [source,yaml]
 ----
@@ -103,6 +104,13 @@ record that holds who may access it. Put them in the `classes:` key too.
 include::example$first-api/models/library.yaml[tag=tenant]
 ----
 
+The whole file, in order:
+
+[source,yaml]
+----
+include::example$first-api/models/library.yaml[]
+----
+
 NOTE: The toy library keeps these classes in separate files. This example uses one, and so leaves
 out the `module_kind` annotation: the generator refuses a module marked `domain` that imports the
 access modules, which `LibraryAccess` needs.
@@ -131,7 +139,7 @@ and the OpenAPI components into `library/domain/generated/`, and the schema lock
 `migrations/`, creating both folders. It prints `rp-generate: generated 1 target(s), no problems`.
 You never edit what it writes: change the model and run it again.
 
-You write no `__init__.py` for `library/` or `library/domain/`: the generator writes one for
+You write no `+__init__.py+` for `library/` or `library/domain/`: the generator writes one for
 `generated/`, and Python imports the two folders above it as namespace packages, found in
 `first-api/`, the folder of the script you run.
 
@@ -154,7 +162,7 @@ The service checks every call against these role definitions, so it needs the fi
 === 5. Write the service
 
 Create `app.py`. It is shown in three parts, in file order. First, the imports, the settings and
-the token verifier (the file starts with a one-line docstring, not repeated here):
+the token verifier:
 
 [source,python]
 ----

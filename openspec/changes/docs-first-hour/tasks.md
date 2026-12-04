@@ -164,6 +164,11 @@ Wave A: 4.1. Wave B: 4.2 ∥ 4.3 ∥ 4.4 ∥ 4.5. Wave C: 4.6. Wave D: 4.7 (lead
   with no default, so the first-api example carries a one-role `models/library.roles.yaml`; a
   default (the creator role with every tenant action) would cut a file from the first hour. Why:
   found by task 1.3; a behaviour change is a No-go here.
+- [ ] Ask the owner to file (toolkit, not this EPIC): a model without `rp_provenance` generates with
+  "no problems", then the relay logs `a pending activity cannot be decoded` on every write
+  (`rdf_persistence/events/services/relay.py` `_drain`); either `rp-generate` refuses such a model
+  or the relay decodes the toolkit's own activity classes, and `architecture/generation.adoc:170-173`
+  stops calling the module optional. Why: D-19; the first-api example now imports it.
 
 ## Roadmap
 
