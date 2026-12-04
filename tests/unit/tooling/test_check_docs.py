@@ -37,6 +37,24 @@ def test_forbidden_in_reports_whole_word_terms(tmp_path, monkeypatch, text, expe
     assert len(errors) == expected, errors
 
 
+@pytest.mark.parametrize(
+    ("folder", "reported"),
+    [("reference", True), ("background", False)],
+)
+def test_forbidden_terms_are_read_in_every_page_but_the_background(
+    tmp_path, monkeypatch, folder, reported
+):
+    monkeypatch.setattr(check_docs, "ROOT", tmp_path)
+    monkeypatch.setattr(check_docs, "MODULE", tmp_path / "docs/modules/ROOT")
+    page = tmp_path / "docs/modules/ROOT/pages" / folder / "planted.adoc"
+    page.parent.mkdir(parents=True)
+    page.write_text(f"see the {_TERM} adapter")
+
+    errors = check_docs.check_forbidden_terms()
+
+    assert bool(errors) is reported, f"{folder}: reported={reported}, errors {errors}"
+
+
 def test_code_files_scans_the_package_and_the_tests(tmp_path, monkeypatch):
     monkeypatch.setattr(check_docs, "ROOT", tmp_path)
     for rel in ["rdf_persistence/a.py", "tests/b.yaml", "tests/__pycache__/c.py", "docs/d.py"]:

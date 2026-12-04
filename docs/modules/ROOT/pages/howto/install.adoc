@@ -6,7 +6,7 @@
 _How do I start an application?_
 
 This page adds rdf-persistence to an application's `pyproject.toml` and sets out the folders the
-rest of the manual uses. Afterwards `uv sync` has installed the library, the `rp-generate` command
+rest of Build an application uses. Afterwards `uv sync` has installed the library, the `rp-generate` command
 and the testkit, and you are ready to xref:howto/model.adoc[write the model].
 
 [#dependencies]
@@ -58,7 +58,7 @@ tests/
 
 The domain services are the subject of xref:howto/store-and-read.adoc[Store and read
 aggregates], the composition root of xref:howto/serve.adoc[Serve the application]. Every
-example in this manual uses these paths; `rp-generate` takes them from its configuration
+example in this guide uses these paths; `rp-generate` takes them from its configuration
 (xref:howto/generate.adoc[Generate the code]).
 
 Generated files go only in folders named `generated`, except the diagrams, which the file guard

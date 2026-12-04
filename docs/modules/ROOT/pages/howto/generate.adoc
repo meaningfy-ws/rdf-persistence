@@ -91,7 +91,7 @@ that already runs your other generators. Set the optional `regenerate-command` t
 type to run that target, as in the example above: `make generate`. It is only shown, never run: when
 generated code is stale, the freshness check ends with "run `make generate` to regenerate, then
 commit the result". Without it, the check names `rp-generate`, which skips `uv run` and anything
-else your target does. The make target in this manual is called `generate`:
+else your target does. The make target in this guide is called `generate`:
 
 [source,makefile]
 ----

@@ -8,8 +8,8 @@ The toolkit's deployment values are generated settings models, one group for eac
 slot defaulting to the value the toolkit always used. Your composition root builds them once and
 passes each group to the adapter or service that uses it. If you pass nothing, nothing changes.
 
-*Before you start:* a composition root that calls `install_service`, as in step 12 of the user
-manual, xref:howto/serve.adoc[Serve the application].
+*Before you start:* a composition root that calls `install_service`, as in step 12 of
+Build an application, xref:howto/serve.adoc[Serve the application].
 
 Every group imports from `rdf_persistence`. The groups are generated from the settings schemas of
 the themes that use them, under `rdf_persistence/model/technical/`

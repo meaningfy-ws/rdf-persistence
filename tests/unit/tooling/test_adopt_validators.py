@@ -1,4 +1,4 @@
-"""The manual's validator example runs as shown (``howto/access.adoc`` ``[#validators]``, PD-7,
+"""The access guide's validator example runs as shown (``howto/access.adoc`` ``[#validators]``, PD-7,
 R2-5).
 
 The test reads the guide's own listing, so the guide and the test cannot drift.

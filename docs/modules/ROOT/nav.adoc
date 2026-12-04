@@ -7,18 +7,6 @@
 
 .How-to: build an application
 * xref:howto/index.adoc#build-an-application[Build an application]
-** xref:howto/install.adoc[Install and lay out]
-** xref:howto/model.adoc[Write the model]
-** xref:howto/generate.adoc[Generate the code]
-** xref:howto/generated-classes.adoc[Use and guard the generated classes]
-** xref:howto/change-model.adoc[Change the model]
-** xref:howto/store-and-read.adoc[Store and read aggregates]
-** xref:howto/tenants.adoc[Create tenants]
-** xref:howto/files.adoc[Keep files]
-** xref:howto/access.adoc[Control access]
-** xref:howto/serve.adoc[Serve the application]
-** xref:howto/test.adoc[Test the service]
-** xref:howto/iri-policy.adoc[Configure the IRI policy]
 
 .How-to: model and generate
 * xref:howto/model.adoc[Write the model]

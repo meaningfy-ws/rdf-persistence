@@ -20,17 +20,17 @@ Pick the door that fits what you are doing.
 |from a model to an API answering over HTTP, the steps in order, and the design behind them
 
 |Work on an application team
-|xref:howto/index.adoc[How-to guides], xref:reference/index.adoc[Reference] and xref:reference/http-api.adoc[The HTTP API]
-|one guide per task, the public Python API and the `rp-generate` command, and the token, routes, headers, bodies and event stream for a front end
+|xref:reference/http-api.adoc[The HTTP API], xref:howto/index.adoc[How-to guides] and xref:reference/index.adoc[Reference]
+|the token, routes, headers, bodies and event stream for a front end, one guide per task, and the public Python API and the `rp-generate` command
 
 |Change the toolkit
 |xref:develop/index.adoc[Developer manual] and xref:adr/index.adoc[Decision records]
 |the library, the generator, testing, working with agents, and why the choices were made
 |===
 
-The pages come in four kinds. Tutorials and how-to guides come first in the navigation (Start
-here, then How-to), reference follows them, and explanation (architecture, data flows, use cases)
-comes after that.
+The pages come in four kinds, each with its own section of the navigation: tutorials (Start here),
+how-to guides (How-to), reference (Reference) and explanation (Explanation, starting at the
+architecture overview). Contribute holds the pages for working on the toolkit itself.
 
 Short answers to the usual questions, with links into all of the above, are on
 xref:questions.adoc[Common questions].
