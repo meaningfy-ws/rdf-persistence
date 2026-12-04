@@ -78,7 +78,7 @@ Wave A: 1.1. Wave B: 1.3. Wave C: 1.2 ∥ 1.4 ∥ 1.5. Wave D: 1.6, 1.7 (lead).
 
 Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4, 2.5 (lead).
 
-- [ ] 2.1 Moves with aliases (docs, test constant; [D-8](design.md#d-8),
+- [x] 2.1 Moves with aliases (docs, test constant; [D-8](design.md#d-8),
   [page-map.md#moves](page-map.md#moves) rows 1 to 14, DEC-9). Files: the moved pages, every page
   with an xref to them, `README.md:24,55,57`, docstrings of
   `rdf_persistence/testkit/{selection_data,run_queue,changed_tests}.py`,
@@ -88,16 +88,18 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4, 2.5 (lead).
   after the move, green with the constant. `INSTALL.md:5` (stage re-read, D-23). Accept:
   `git grep 'user-manual/'` finds only aliases, archived changes, spec examples, the PLANs of other
   changes and `CHANGELOG.md` history (D-23); `make check-docs` green.
-- [ ] 2.2 The how-to index absorbs the manual (docs; [D-8](design.md#d-8), page-map row 15, DEC-2),
+- [x] 2.2 The how-to index absorbs the manual (docs; [D-8](design.md#d-8), page-map row 15, DEC-2),
   after 2.1. Files: `howto/index.adoc` (the "Build an application" ordered list, then by task),
   removal of `user-manual/index.adoc`, its aliases carried. Accept: every former manual step is one
   list item linking its page.
-- [ ] 2.3 Navigation and start page (docs; [D-6](design.md#d-6), [D-7](design.md#d-7), DEC-1), after
+- [x] 2.3 Navigation and start page (docs; [D-6](design.md#d-6), [D-7](design.md#d-7), DEC-1), after
   2.1. Files: `nav.adoc`, `index.adoc`. Accept: the nav matches
   [page-map.md#navigation](page-map.md#navigation); the 34 background pages sit under "Archive";
   the start page has three doors and names the four kinds; `check_nav` green.
-- [ ] 2.4 Lead: `questions.adoc` links checked (F-DOC-014 kept: every product page linked); M3 of
-  the `@manual` feature on the built site ([D-8](design.md#d-8)); `docs-owed.md` rows.
+- [x] 2.4 Lead: `questions.adoc` links checked (F-DOC-014 kept: every product page linked); M3 of
+  the `@manual` feature on the built site ([D-8](design.md#d-8)); `docs-owed.md` rows. Done: every
+  product page linked; the built site (clone under `temp/`, no warnings) redirects all 19 old paths to pages that exist,
+  M3's three rows included; the owner runs M3 at acceptance.
 - [ ] 2.5 Lead: checker and L2+L3 pass ([D-6](design.md#d-6) to [D-8](design.md#d-8)); `make
   check-all`; PR 2.
 
