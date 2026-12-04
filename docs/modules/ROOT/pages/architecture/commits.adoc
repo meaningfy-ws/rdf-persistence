@@ -34,7 +34,7 @@ D is still on the shelf.
 
 Up to and including 0.2.0 each root was written on its own, so a conflict could leave the first
 roots written. What changed for existing code is in
-xref:howto/store-and-read.adoc#transaction-change[Changed in 0.3.0]. Now a `Conflict` means one thing:
+xref:reference/upgrade-notes.adoc#transaction-change[Changed in 0.3.0]. Now a `Conflict` means one thing:
 nothing was written, with one rare exception (see <<diagnosis>>).
 
 == The version token: how the store knows you read an old copy

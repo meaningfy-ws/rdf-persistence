@@ -162,6 +162,7 @@ to `v0.28.0` together; `check-docs` passes on that PR; after the tag is pushed, 
 | pinned tag not yet pushed | nightly fails at `uv sync` | re-run after the tag | step in `develop/index.adoc#release` |
 | moved page lost its alias | link check; built-site 404 (M3) | add the alias | none needed |
 | anchor moved by a split | link check (anchors) | re-point the xref | none |
+| old link with a `#fragment` to a split section | M3 on the built site; lands at the how-to's top | the split point's sentence links the target (D-27) | none |
 | include names a moved file or tag | include check; build fails on warning | fix the include | none |
 | missing or bad tag or date | tag rule | fix the header | none |
 | archive page out of the nav | `check_nav` | add under Archive | none |
@@ -327,6 +328,29 @@ included), feature (373) and generator (2746) green; `check-example` red on firs
   found D-24 (c) unmet: the step 14 item still gave a timing ("decide it before step 9"), beside
   the note's. The owner chose to fix it now with one full-gates run: the item now points to the
   note for the timing (lead-fixed, one line).
+- **D-27 (lead, 2026-12-04): stage 3 Prepare.** (a) Old links with a `#fragment`: no stub anchor
+  is left at a split point. An anchor moves with its text, and each split point keeps one sentence
+  linking the target. Reason: the static redirect from `user-manual/` drops the fragment anyway,
+  so a stub serves only links to the `howto/` paths stage 2 created days ago. A stub would also
+  hide an xref not re-pointed from the anchor check. The error matrix gains the row. (b) Builders
+  re-point xrefs only in the pages they own and list the rest; one writer applies the lists after
+  each wave, so no two members edit a file at once. (c) A docs-only task's gate is
+  `make check-docs`; `make lint check-quality` runs only for 3.1, which edits a test. (d) The
+  upgrade notes keep their texts' own headings under one `==` per version; D-10's *What breaks*,
+  *What to do*, *How to check* is not imposed, since the split moves text verbatim. (e) The one
+  allowed heading-text edit is renumbering a how-to's numbered sections after a section leaves.
+  (f) No Serena, as D-23 (c); no tester, as D-23 (e); risk not recorded: RISK-2 is handled by the
+  rebase before 3.5.
+- **D-28 (lead, 2026-12-04): what the splits left.** (a) Row 6: `reference/http-api.adoc` already
+  lists every route of `howto/serve.adoc`'s `== The routes` table, with more columns, so the table
+  is deleted, not moved (a second copy would drift). The section's sentences, its example and its
+  two subsections stay on the how-to as task text. (b) The upgrade sections the page map did not
+  list (3.1 accept line, "no Changed in or upgrade section left in a how-to") move to
+  `reference/upgrade-notes.adoc`: `iri-policy.adoc`'s 0.3.0 and 0.15.0 (in 3.3), `files.adoc`'s
+  0.2.0 and `observability.adoc`'s "Migrate your log queries" (0.5.0). Two one-line "Changed in
+  0.3.0" bullets inside lists (`application-data.adoc`, `workflow.adoc`) stay: they are list items,
+  not sections, and moving them would break their lists. (c) Inside moved text, a step number or
+  "the table above" that names content left behind becomes an xref, like a `<<anchor>>`.
 
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 
