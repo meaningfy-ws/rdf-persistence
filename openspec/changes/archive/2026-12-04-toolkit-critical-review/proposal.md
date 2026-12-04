@@ -175,7 +175,7 @@ The shape against what was produced. Owner decisions taken during delivery are S
 | Outcome 2, target model and gap list (DEC-5, DEC-13, DEC-17) | done on paper: 52 concepts, stories S1 to S8 walked, 12 findings. The `.qea` was written by the agent and read back by `rp-uml2linkml`; **the owner's EA revision (task 4.4) is not done**, carried as an open todo | `analysis/p5-target.md`, `analysis/model/` | #756 |
 | Outcome 3, generate or configure (DEC-14) | done; the owner decided option B | `analysis/p6-generate-or-configure.md` | #756 |
 | Outcome 4, maintainability and tests (DEC-16) | done, 21 findings and a run strategy | `analysis/p7-maintainability-tests.md` | #756 |
-| Outcome 5, backlog and docs restructure (DEC-1, DEC-15) | done; approved by the owner (task 5.2) | `analysis/p8-synthesis.md` | PR 5 |
+| Outcome 5, backlog and docs restructure (DEC-1, DEC-15) | done; approved by the owner (task 5.2) | `analysis/p8-synthesis.md` | #758 |
 | DEC-9 under ten agents | not held: the owner raised the cap (S-9, S-12); members used read-only helpers, stage D a team of four | `design.md` S-9, S-12 | - |
 | DEC-11 verify before the next pass starts | changed: passes were pipelined and each verified as it arrived (S-8); one session for all stages (S-1) | `analysis/verification/` | - |
 | D-13 GitNexus index at the pin | not met: the re-index was stopped and not restarted (S-10); evidence rests on symbols, tests and the import graph | `design.md` S-10 | - |

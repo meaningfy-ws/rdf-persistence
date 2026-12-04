@@ -7,9 +7,9 @@ worktree from it (D-13).
 
 ## 1. Ready (lead, the owner)
 
-- [ ] 1.1 The owner says yes to the gated PLAN; commit the EPIC, the PLAN, `inputs/`, `evidence/`
+- [x] 1.1 The owner says yes to the gated PLAN; commit the EPIC, the PLAN, `inputs/`, `evidence/`
   and the rule changes (P-0052, P-0053, P-0032); `make check-spec-docs` once; open PR 1 (D-11).
-  Done: PR 1 open, check green.
+  Done: PR 1 open, check green. (Done as #748, merged before this session.)
 - [x] 1.2 Write `analysis/README.md`: the finding format (D-2), the severity scale (D-3), the
   catalogue format (D-4), the file index (D-1), the feature areas (D-8). Done: every column and
   status of D-2 to D-4 appears with one example.
@@ -103,7 +103,7 @@ worktree from it (D-13).
   recorded in `p8-synthesis.md`.
 - [x] 5.3 Reconcile `proposal.md` with what was produced (P-0004); leave a todo for each open issue
   in this `tasks.md` (R-0012, the owner's vault rulebook); `make check-spec-docs`; commit; PR 5 after the owner's yes.
-- [ ] 5.4 After PR 5 merges, archive the change (`spec-stewardship`; `skip_specs`, so no spec sync).
+- [x] 5.4 After PR 5 merges, archive the change (`spec-stewardship`; `skip_specs`, so no spec sync).
 
 ## Open issues (todos, R-0012)
 
@@ -143,11 +143,11 @@ the owner decided (5.2) to settle each when the backlog EPIC named here is shape
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 (owner, any time before 4.3) · [ ] 2.1 · [ ] 2.2 ·
-  [ ] 2.3 · [ ] 2.4 (2.1 to 2.4 in parallel) · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.1 · [ ] 3.2 ·
-  [ ] 3.3 · [ ] 3.4 (3.2 to 3.4 in parallel) · [ ] 3.5 · [ ] 3.6 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 ·
-  [ ] 4.4 · [ ] 4.5 · [ ] 4.6 (4.2 beside 4.3 to 4.6) · [ ] 4.7 · [ ] 4.8 · [ ] 4.9 · [ ] 5.1 ·
-  [ ] 5.2 · [ ] 5.3 · [ ] 5.4
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 (lead, S-7) · [x] 2.1 · [x] 2.2 ·
+  [x] 2.3 · [x] 2.4 (2.1 to 2.4 in parallel) · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.1 · [x] 3.2 ·
+  [x] 3.3 · [x] 3.4 (3.2 to 3.4 in parallel) · [x] 3.5 · [x] 3.6 · [x] 4.1 · [x] 4.2 · [x] 4.3 ·
+  [ ] 4.4 (owner, open todo) · [x] 4.5 · [x] 4.6 (4.2 beside 4.3 to 4.6) · [x] 4.7 · [x] 4.8 ·
+  [x] 4.9 · [x] 5.1 · [x] 5.2 · [x] 5.3 · [x] 5.4
 
 ## Verification
 
