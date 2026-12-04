@@ -1,5 +1,6 @@
 """The generic routes and the kit against comments (rp-discussion): no route for them, and a removal drops them."""
 
+from fastapi.routing import iter_route_contexts
 from rdflib import Literal, URIRef
 
 from rdf_persistence.schema.services import vocabulary as v
@@ -54,7 +55,8 @@ async def test_the_generic_router_has_no_route_for_comments_whatever_the_method(
                     (RP.audience, Literal("librarian")),
                 ),
             )
-        paths = [route.path for route in toy.app.routes if hasattr(route, "path")]
+        # the toolkit's routes sit in an included router: flatten them as _refuse_shadowed does (#725)
+        paths = [route.path for route in iter_route_contexts(toy.app.routes) if route.path]
         assert not [p for p in paths if "rp-comments" in p], "no route names the comments path"
         uuid = comment.rsplit("/", 1)[1]
         seen = {}

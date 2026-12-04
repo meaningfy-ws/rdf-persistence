@@ -206,7 +206,8 @@ raises `LookupError` before all of them):
 The how-to is xref:howto/workflow.adoc#make-a-transition[Make a transition].
 
 *Hidden things are counted, never named.* A list that would hold what the caller may not read
-leaves it out and says how many it left out, in `hidden_count`: no IRI, no class, no slot.
+leaves it out and says how many it left out, in `hidden_count`: no IRI, no class, no slot, except
+`any_hidden_referrer`, below.
 
 [cols="2,3,3",options="header"]
 |===

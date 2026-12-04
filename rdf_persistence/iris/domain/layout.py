@@ -7,7 +7,7 @@ use it. What a policy shapes (templates, ids, ``Iris``) is in ``iris.services.ir
 import re
 from uuid import UUID, uuid4
 
-from rdflib import URIRef
+from rdflib import BNode, URIRef
 
 from rdf_persistence.core.domain.exceptions import InvalidIri
 
@@ -72,6 +72,11 @@ def skolem_iri(graph: str) -> URIRef:
 def is_skolem_of(graph: str, term: object) -> bool:
     """Whether ``term`` is a skolem IRI minted under ``graph`` (the inverse of ``skolem_iri``)."""
     return isinstance(term, URIRef) and term.startswith(f"{graph}{GENID}")
+
+
+def unskolemised[T](graph: str, term: T) -> T | BNode:
+    """``term`` as a blank node when it is a skolem IRI minted under ``graph``, else ``term`` itself."""
+    return BNode(str(term)) if is_skolem_of(graph, term) else term
 
 
 def toolkit_principal_iri(base: str) -> URIRef:

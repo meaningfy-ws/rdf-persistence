@@ -96,7 +96,7 @@ async def test_find_refuses(
 
 
 async def test_any_hidden_referrer_is_true_for_an_unreadable_holder_and_is_recorded():  # T5
-    holder = dune(book_iri(2), chapters=0).model_copy(update={"shelf": shelf_iri(1)})
+    holder = dune(book_iri(2), chapters=0, shelf=shelf_iri(1))
     reader = FakeAggregateReader(
         [holder], roots=[Book], unreadable=[book_iri(2)], root=shelf_iri(1)
     )
