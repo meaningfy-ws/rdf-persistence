@@ -267,6 +267,47 @@ None (owner, 2026-12-04).
   sessions' runs after lint, the examples and the unit lane passed; `make test-feature
   test-generator` finished it on the same commit.
 
+### Stage 2 review (PR #790; L1+L2 8 findings, L3+L4+L5 9 findings)
+
+Accepted, re-labelled Critical (one fixer, one pass):
+
+- **F-3** `nav.adoc:10-21` (L2 W5, L3 W1): the 12 manual pages listed again under "How-to: build an
+  application", where page-map.md puts `howto/index` alone. Reason: 2.3's accept line ("the nav
+  matches page-map.md#navigation") is unmet, and Antora marks two entries current. The lead's 2.3
+  brief asked for the children; the page map wins. Fix: the section keeps its one entry.
+- **F-4** `howto/settings.adoc:11-12`, `howto/install.adoc:9,61`, `test_adopt_validators.py:1` (L2
+  W1): the "user manual" name survives (split over a line, or as "the manual"). Reason: 2.2's accept
+  line and the `docs-owed.md` row state it is gone. Fix: "Build an application, step N", "this
+  guide".
+- **F-5** `docs/tools/check_docs.py:78` (L2 W3): the consumer-term scan reads only `architecture/`
+  pages, so `reference/models.adoc` left the guard of `rp-package-boundaries` ("The toolkit depends
+  on no consumer") when it moved. Reason: a guard the spec requires silently stopped covering a
+  page. Fix: scan every page except `background/` (the exemption the spec names; 54 pages, none
+  uses a term today), one test.
+- **F-6** `howto/index.adoc:63,75` (L2 W4, L4 S4): "Collaboration and events" and "Operations" stay
+  level 2 beside "=== Data", so the page's outline breaks. Reason: the page this stage rewrote
+  renders the wrong structure. Fix: level 3. (The 2.2 report said all three were level 3: T1, noted.)
+- With them, D-24's three cold-read chores.
+
+Under the floor (not fixed in this stage):
+
+- "step N" cited as text on about 50 lines (L5 W3): D-8 keeps the numbers; the list on
+  `howto/index.adoc` is their one home. Stage 4's page check may cite by title instead.
+- Old `user-manual/*.html#fragment` links land at the page top (L4 W4): Antora's static redirect
+  drops the fragment. Stage 3 adds an error-matrix row and decides on stub anchors at its split
+  points (hand-over).
+- Other changes' PLANs name `user-manual/` paths (L4 W2): D-23; the hand-over lists old and new
+  paths per change.
+- The guides' groups on `howto/index.adoc` differ from the nav's (L5 S1, L2 S7): the index tables
+  are the old guides' text; stage 4's page check aligns them.
+- "Developer manual" label and the section list in `questions.adoc:4-6` (L2 S6): stage 4 page check.
+- `check_docs.py:211-213` lets an alias overwrite a page silently (L4 S2): candidate for stage 4's
+  tooling (4.1); Antora fails the build on it today.
+- The pages root built by hand in three tests (L5 S3); `test_old_paths_gone.py:3-4` docstring
+  wording (L4 S5).
+- The gate ran on `78658bafe`, not the rebased head (L2 S8): the second run, after the fix pass,
+  names the head.
+
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 
 Accepted, re-labelled Critical:
