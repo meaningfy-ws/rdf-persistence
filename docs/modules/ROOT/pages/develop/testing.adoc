@@ -99,8 +99,8 @@ A test is slow when its set-up and its call add up to 2 s or more, run alone
 (`uv run pytest <node id> -p no:randomly --durations=0 -n 0`). Session start-up does not count.
 `make test-fast` leaves slow tests out; `make test-changed` and `make check-all` run them.
 The PR gate (`ci.yaml`) runs no unit tests: only the static checks, the generated
-code, `make test-feature` and the job "example" (`make check-example`), a few minutes in
-all. A second workflow, `generator` (`generator.yaml`), runs the generator's tests, slow ones
+code, `make test-feature` and the job "example" (`make check-example`), timed in the
+xref:develop/index.adoc#how-long-the-checks-take[durations table]. A second workflow, `generator` (`generator.yaml`), runs the generator's tests, slow ones
 included, when a pull request touches a path the generator reads or is built from. It runs
 `make test-generator-ci` in 3 shards, then `make coverage-combine-generator` on their union for the
 80 % floor. It is not a required check: a workflow skipped by its paths never reports, so a
