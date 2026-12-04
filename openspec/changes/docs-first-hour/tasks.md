@@ -54,18 +54,19 @@ Wave A: 1.1. Wave B: 1.3. Wave C: 1.2 ∥ 1.4 ∥ 1.5. Wave D: 1.6, 1.7 (lead).
   Test first: `python3 -I docs/tools/check_example.py examples/first-api` red (no `app.py`). Accept:
   it passes; with `try_it.expected` line 1 edited it fails naming line 1 (edit undone); `git status`
   shows no generated files.
-- [ ] 1.4 Wiring (tooling, CI; [D-2](design.md#d-2), [D-4](design.md#d-4)), after 1.3. Files:
+- [x] 1.4 Wiring (tooling, CI; [D-2](design.md#d-2), [D-4](design.md#d-4)), after 1.3. Files:
   `Makefile` (`check-example` runs both, `check-example-release`), `.github/workflows/nightly.yaml`
   (job `example-release`), `tests/unit/tooling/test_lanes.py`. Test first: T4. Accept: T4 green;
   `make help` lists both targets.
-- [ ] 1.5 The tutorial (docs; [D-1](design.md#d-1), [D-5](design.md#d-5), DEC-3), after 1.3. Files:
+- [x] 1.5 The tutorial (docs; [D-1](design.md#d-1), [D-5](design.md#d-5), DEC-3), after 1.3. Files:
   `pages/tutorials/first-api.adoc` (new, alias `tutorials/getting-started.adoc`; part 1 install,
   model, generate; part 2 serve, token, create and read over HTTP, OpenAPI page; "where next"); removal
   of `tutorials/getting-started.adoc` and `docs/modules/ROOT/examples/getting-started/`; `nav.adoc`
   and `index.adoc` rows re-pointed; `tutorials/toy-service.adoc` labelled "the EA-first path";
   `questions.adoc`; `README.md:54`. Accept: every code block is an include; `make check-docs` green.
-- [ ] 1.6 Lead: M1 of the `@manual` feature (cold read of `first-api.adoc`; [D-1](design.md#d-1))
+- [x] 1.6 Lead: M1 of the `@manual` feature (cold read of `first-api.adoc`; [D-1](design.md#d-1))
   → `evidence/cold-read.md`; fix and read again until nothing is stuck; `make build-docs`.
+  Done as the stage's cold read (two reads, none stuck); the owner runs M1 itself at acceptance.
 - [ ] 1.7 Lead: scenario-map rows (T1, T3, T4, T5), `CHANGELOG.md` *Unreleased*,
   `evidence/docs-owed.md` stage-1 rows ([D-1](design.md#d-1) to [D-5](design.md#d-5)); checker and
   L2+L3 pass; `make check-all`; PR 1. After the next release: M4 (`make check-example-release`),

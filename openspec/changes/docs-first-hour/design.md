@@ -241,3 +241,33 @@ None (owner, 2026-12-04).
   optional) is an open issue for the owner, not worked around here. Cold-reader fixes applied by
   the lead as light chores: the whole model shown once, the `app.py` docstring inside the `setup`
   tag, `+__init__.py+` escaped, "Python 3.12 or later".
+
+### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
+
+Accepted, re-labelled Critical:
+
+- **F-1** `docs/tools/check_example.py:146` (L4 Warning, re-labelled): in tree mode, a sources
+  line the regex misses (say, reformatted over several lines) is left as the pinned tag, so the PR
+  gate passes while testing the release, not the checkout. Reason for the re-label: a false green
+  of the check this stage adds. Fix: replace with `subn` and fail the step unless exactly one line
+  was replaced; one test.
+- **F-2** `user-manual/store-and-read.adoc:145` (L2 Warning, re-labelled): `kit = build_kit()`
+  calls the helper this stage removed. Reason: a broken instruction on a product page. Fix
+  (lead-fixed): `ServiceKit(...)` with the keywords the paragraph names, imported.
+
+Under the floor (Warnings and Suggestions, not fixed in this stage):
+
+- `check_example.py:138` an unknown `token_check` key raises a bare `TypeError`; the config is
+  the repository's own.
+- `check_example.py:88-90` a TOML body with a boolean or null renders invalid Python (both runs);
+  no example sends one. Candidate for the stage 4 or B16 tooling pass.
+- `check_example.py:154` the `uv sync` reason names a lock even for a git-source example.
+- `release-please-config.json:31` the tag move has no unit test: RISK-4, checked at the first
+  release by the release PR's `check-docs` (Example 2 of the design); M4 records it.
+- D-19 (L3, "workaround" read): the L1+L2 run reads the import as correct modelling; the gap is
+  the toolkit's, an open issue for the owner (tasks.md), not worked around in code.
+- Suggestions: toy defaults in the generic runner; the key file name in three files; two regexes
+  over the sources line; `REPO_ROOT` not TOML-escaped; the temp copy also copies `generated/` and
+  `migrations/`; `ci.yaml:90` job name still names the toy only; the PR job resolves first-api
+  without a lock (network, upstream drift); T4 does not assert "Python and uv only";
+  `check_example_pin` on a missing file raises instead of a FAIL line.
