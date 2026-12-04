@@ -376,10 +376,16 @@ check-quality: check-style check-types check-architecture check-bindings check-s
 check-map: ## Fail on any stale, unmapped, unknown-name or inconsistent row of the scenario map (writes nothing; collects the suite, about 40 s)
 	@ uv run python -m tests.audit.refresh_map --check
 
-check-example: ## The toy-library example generates and runs as its tutorial shows (CI job "example")
-	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the toy-library example$(END_BUILD_PRINT)"
+check-example: ## The toy-library and first-api examples generate and run as their tutorials show, against this tree (CI job "example")
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the toy-library and first-api examples$(END_BUILD_PRINT)"
 	@ python3 -I docs/tools/check_example.py examples/toy-library
-	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The toy-library example passed$(END_BUILD_PRINT)"
+	@ python3 -I docs/tools/check_example.py examples/first-api
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The examples passed$(END_BUILD_PRINT)"
+
+check-example-release: ## The first-api example runs against its pinned release, over the network (nightly job "example-release")
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the first-api example against its release$(END_BUILD_PRINT)"
+	@ python3 -I docs/tools/check_example.py examples/first-api --against=release
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The first-api example passed against its release$(END_BUILD_PRINT)"
 
 check-all: check-quality check-example check-map test ## Full suite: quality + unit and feature tests (containers, locally only: make test-containers)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
