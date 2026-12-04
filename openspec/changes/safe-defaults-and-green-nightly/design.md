@@ -288,6 +288,11 @@ task 0.2 read `develop` at `77001d3f2`.
     behaviour objects, not data).
   - `tests/fixtures/model-shape.yaml` by `make refresh-snapshot`: the one added slot,
     `ServiceSettings.tenant_creator_roles`, reviewed.
+  - After the fix pass, the full gates (T3, on `57319f508`) and the new PR generator workflow both
+    failed one generator test, `test_the_toy_typescript_equals_the_golden_files`: the served
+    TypeScript golden lacked the new slot. `make refresh-served-golden` added exactly that slot
+    (reviewed); the test re-run alone: green. The new PR lane caught on the PR what the nightly
+    would have found a day late (DEC-7).
 
 - **D-14** (owner, 2026-12-04; external library) CI's example job on PR #789 failed in the
   `first-api` example, which installs without a lock: `opentelemetry-api` 1.46.0 made
