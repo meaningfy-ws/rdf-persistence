@@ -43,7 +43,9 @@ dependencies = [
     "anyio==4.16.0",
     "pyyaml==6.0.3",  # latest on 2026-11-06 (PD-2); reads the role definitions
     "python-mimeparse==2.0.0",  # parses the Accept header (PD-5)
-    "opentelemetry-api>=1.44,<2",
+    # <1.46: 1.46.0 made get_logger's arguments keyword-only and fastapi 0.162.0 still passes them
+    # by position, so every request fails (safe-defaults-and-green-nightly D-14); lift with fastapi
+    "opentelemetry-api>=1.44,<1.46",
 ]
 
 [project.scripts]
