@@ -225,6 +225,13 @@ merges it; the steps are in xref:develop/index.adoc#release[Cutting a release].
   run `gitnexus clean --force`, then `gitnexus analyze --embeddings --force --skip-agents-md
   --skip-skills` (≈ 4 min, in the background), then revert anything it wrote to `AGENTS.md`,
   `CLAUDE.md` or `.claude/skills/`.
+[#record]
+* *Keep the record readable* (developer, 2026-12-04, `record-rules-and-decisions` DEC-9): cite a
+  decision as `<change-id> DEC-n` (P-0055); a change that reverses or narrows an earlier decision
+  names it and adds its row to the
+  xref:architecture/index.adoc#superseded-decisions[superseded decisions table] (P-0056); before
+  an archive, every task box is ticked or struck with the reason (P-0057). Archived changes are
+  never edited.
 * *Durations from ordinary runs:* the
   xref:develop/index.adoc#how-long-the-checks-take[durations table] stays honest without the cost
   of profiling.

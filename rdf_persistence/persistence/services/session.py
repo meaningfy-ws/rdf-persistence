@@ -1791,7 +1791,7 @@ class Transaction:
         )
 
     async def commit(self) -> None:
-        """Send the request and confirm it (PD-2, PD-3); nothing is sent if there is no change.
+        """Send and confirm the request (atomic-commit PD-2, PD-3); nothing is sent if no change.
 
         Raises:
             KeyConflict: Two changes claim one value of a key (nothing is sent), or another

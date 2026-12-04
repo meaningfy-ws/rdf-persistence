@@ -158,3 +158,12 @@ None.
 
 No API, behaviour or dependency change. MWBv2 cost: none (records and specs; typed query fields are
 dropped, not built, DEC-4). Later EPICs cite O-3 (B5, B10, B11, B17) and the record rules (all).
+
+## As delivered (P-0004, 2026-12-04)
+
+Delivered as shaped, in two PRs instead of one (`design.md` D-8): the stage PR carries every
+What Changes item except the archive; the archive PR merges the deltas, deletes `soa-review` and
+adds the map rows of the two ADDED requirements, which the strict map refuses before the archive.
+The superseded table holds 16 rows: one beyond the seeds (`soa-python-rdf-orm` DEC-35), and
+`agent-test-control` DEC-6 left out as not a reversal. The three rules are P-0055 to P-0057.
+Requirements still without a test are B3 todos in `tasks.md` § Open issues.

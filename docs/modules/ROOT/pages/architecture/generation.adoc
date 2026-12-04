@@ -28,7 +28,8 @@ _Which code is generated, and which is written once in the toolkit?_
 toolkit's templates. Since 2026-11-05 (D-2) the classes and the mapper serve *domain services* only;
 the API path needs neither (xref:architecture/api.adoc[API]). The mapper, the repositories and the routes are not generated: they are generic
 code that reads the schema at run time. A per-aggregate generator (repositories, routes) is built only
-if hand-written routes start repeating themselves across applications.
+if hand-written routes start repeating themselves across applications. O-1 is the Python half of
+O-3 (xref:architecture/index.adoc#decisions-taken[Decisions taken]).
 
 Rejected for v1: generating mappers, repositories and routes per aggregate (the background study's
 "approach B"), because it means owning a code generator before a second application exists; and a

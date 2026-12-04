@@ -19,7 +19,7 @@ the removed requirement in 2.3.
 - [x] 0.0 Shaping: the owner's answers folded in (2026-12-04); clarity gate run
   ([evidence/clarity-gate.md](evidence/clarity-gate.md)). The owner signed off the scenarios of
   the spec deltas on 2026-12-04.
-- [ ] 0.1 Lead: rebase `docs/record-rules-and-decisions` on `develop`; repeat
+- [x] 0.1 Lead: rebase `docs/record-rules-and-decisions` on `develop`; repeat
   [inputs/recheck.md](inputs/recheck.md) for the files this PLAN edits; `make reindex`. Accept: a
   drifted fact is folded into this PLAN first.
 
@@ -28,13 +28,13 @@ the removed requirement in 2.3.
 Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 (one builder each, or one builder in that order). Wave B (lead):
 1.5, 1.6.
 
-- [ ] 1.1 Option B as principle and decision O-3 (DEC-1,
+- [x] 1.1 Option B as principle and decision O-3 (DEC-1,
   [D-1](design.md#d-1-the-text-of-principle-2)). Files: `AGENTS.md` principle 2;
   `docs/modules/ROOT/pages/architecture/index.adoc` § Decisions taken (row O-3);
   `docs/modules/ROOT/pages/architecture/generation.adoc` § The decision (one sentence). Accept:
   the D-1 substance is present (contracts generated, behaviour configured, W3C forms named, today's
   state, the Working Draft risk); `make check-bindings` and `make check-docs` green.
-- [ ] 1.2 Superseded decisions (DEC-2, DEC-3, DEC-4,
+- [x] 1.2 Superseded decisions (DEC-2, DEC-3, DEC-4,
   [D-2](design.md#d-2-the-superseded-table)). Re-read each seed row's archived
   change, then write `== Superseded decisions` on `architecture/index.adoc`; mark DEC-21 (summary
   row `:49-51` and `=== Commit policy strict`) superseded by `atomic-commit` and DEC-37's typed
@@ -43,7 +43,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 (one builder each, or one builder in that or
   row cites `<change-id> DEC-n` both ways or is listed as unconfirmed for the PR body; a later
   change that keeps part of a decision reads "narrowed by …", not "superseded"; `make check-docs`
   green.
-- [ ] 1.3 Specs and map (DEC-6, DEC-11, DEC-12, DEC-13, DEC-14,
+- [x] 1.3 Specs and map (DEC-6, DEC-11, DEC-12, DEC-13, DEC-14,
   [D-5](design.md#d-5-scenario-map-rows-dec-16), [D-7](design.md#d-7-the-altitude-paragraph-and-the-theme-column)).
   Confirm the two ADDED
   `rp-service-api` requirements against `api/entrypoints/router.py` (tenant listing),
@@ -55,17 +55,17 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 (one builder each, or one builder in that or
   and for each ADDED scenario to the tests of D-5's table. Accept: `openspec validate
   record-rules-and-decisions --strict` green; each new row names a test that exercises the
   requirement; the requirements with no test are listed in the report for 2.1.
-- [ ] 1.4 The archive ledger (DEC-10, [D-4](design.md#d-4-the-archive-ledger-dec-10)). Write `inputs/archive-ledger.md` in this change from
+- [x] 1.4 The archive ledger (DEC-10, [D-4](design.md#d-4-the-archive-ledger-dec-10)). Write `inputs/archive-ledger.md` in this change from
   `git log`, the PRs and later changes, for F-P2-009's lines, the other non-todo unticked boxes of
   the archive, and F-DOC-002's four targets. Accept: every row has an answer or "unknown" with what
   was searched; no archived file changed (`git diff --stat -- openspec/changes/archive` empty).
-- [ ] 1.5 Lead only, never a builder: the three record rules (DEC-9,
+- [x] 1.5 Lead only, never a builder: the three record rules (DEC-9,
   [D-3](design.md#d-3-the-three-rules-dec-9)) written through `rules.py` with the owner's words of
   2026-12-04 as `source`. The owner's "as written" approved the wording (inputs/qa.md, Q-B2-2), so
   no `rule-learner` draft or rule card precedes it. `develop/agents.adoc` § Habits cites the new
   rule ids. Accept: three `docs/rules/P-00nn` files written by `rules.py`, each with that source;
   the PR still shows them to the owner.
-- [ ] 1.6 Lead: `pyproject.toml` `description` names library, generator and service kit (DEC-15);
+- [x] 1.6 Lead: `pyproject.toml` `description` names library, generator and service kit (DEC-15);
   `persistence/services/session.py:1794` reads `(atomic-commit PD-2, PD-3)` (DEC-8, after GitNexus
   impact, docstring only, [D-6](design.md#d-6-one-stage-lead-heavy)). Accept: `make lint
   check-quality` green.
@@ -75,7 +75,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 (one builder each, or one builder in that or
 Everything that edits this change's own files (2.1, 2.2) comes before the archive (2.3): once
 archived, the change is history too (DEC-10).
 
-- [ ] 2.1 Lead: todos (R-0012) in this file, under a new `## Open issues`, for each requirement
+- [x] 2.1 Lead: todos (R-0012) in this file, under a new `## Open issues`, for each requirement
   left without a test, each naming B3 and why. In `openspec/changes/README.md`, under
   `## The backlog, in order (reshaped 2026-11-12)`: if no subsection
   `### The review's backlog (shaped 2026-12-04)` exists yet (B1 or B15 may add it first), add it
@@ -85,18 +85,41 @@ archived, the change is history too (DEC-10).
   (MWB2) | State |`); then add this change's row (`record-rules-and-decisions`, SMALL, state
   "delivered") and the row `scenario-map-from-markers` (MEDIUM, overlaps "after B3", state "not
   shaped", DEC-7). Accept: each todo says what and why; both rows present.
-- [ ] 2.2 Lead: one review pass (SMALL) and the checker over the stage
-  ([D-6](design.md#d-6-one-stage-lead-heavy)); fixes; reconcile the proposal (P-0004). Accept: no
+- [x] 2.2 Lead: one review pass (SMALL), no checker (D-9 overrides
+  [D-6](design.md#d-6-one-stage-lead-heavy)); fixes; reconcile the proposal (P-0004). Accept: no
   open finding.
-- [ ] 2.3 Lead: `openspec archive record-rules-and-decisions --yes` in the branch; delete the empty
-  `openspec/specs/soa-review/`; re-key the map rows of the removed tenant-root requirement; `make
-  check-all` once, in the background ([error matrix](design.md#error-matrix)); PR into `develop`
-  (the owner merges). Accept: green; the PR body lists any unconfirmed superseded row.
+- [ ] 2.3 Lead, in a second PR after the stage PR merges (D-8): `openspec archive
+  record-rules-and-decisions --yes`, then `make fix-spec-links`; delete the empty
+  `openspec/specs/soa-review/`; add the map rows of the two ADDED requirements and re-key those of
+  the removed tenant-root requirement; `make check-all` once, in the background
+  ([error matrix](design.md#error-matrix)); PR into `develop`, merged by the lead on green CI.
+  Accept: green; the stage PR body lists any unconfirmed superseded row.
+
+## Open issues
+
+Requirements still without a test after task 1.3 (R-0012); each goes to B3 (test-suite work of
+the review's backlog), since B2 adds no test (No-gos).
+
+- [ ] B3: `rp-developer-checks` "Mutation testing runs on demand": no test runs or reads
+  `make mutation`; add one that proves the target exists and runs on a named module.
+- [ ] B3: `rp-developer-checks` "The coverage floor covers the adapters": no test reads the
+  `.coveragerc` omit list; add one that refuses an omitted adapter.
+- [ ] B3: `rp-developer-checks` "The lint selection is the Meaningfy template's": no test checks
+  the ruff selection (`PT018` among it); add one over `ruff.toml`.
+- [ ] B3: `rp-developer-checks` scenario "a test that serves no requirement": no test proves
+  `make check-map` refuses a test with no row; add it beside the map tests.
+- [ ] B3: `rp-release` "Releases are proposed from Conventional Commits and merged by a human"
+  and "`main` holds the last release": met by the release-please workflow and a documented step,
+  not by a test; they keep `declared, unbuilt` with this note (`record-rules-and-decisions`
+  DEC-5) unless B3 finds a check worth writing.
+- [ ] B3: four map rows are `medium` (a test proves part of the requirement), the first being
+  `rp-catalogue` "Many aggregates are read by IRI" (page order, another class's IRI and an IRI
+  given twice untested); the rows' `evidence` names what is missing.
 
 ## Roadmap
 
-- [x] 0.0 · [ ] 0.1 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 (1.1 to 1.4 in parallel) · [ ] 1.5 ·
-  [ ] 1.6 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3
+- [x] 0.0 · [x] 0.1 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 (1.1 to 1.4 in parallel) · [x] 1.5 ·
+  [x] 1.6 · [x] 2.1 · [ ] 2.2 · [ ] 2.3
 
 ## Verification
 

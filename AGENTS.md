@@ -59,6 +59,17 @@ instructions are missing, route by the skills' descriptions and say so once.
    never write or edit one by hand. Change the schema and run `make generate`; where a stock
    generator falls short, extend it in `rdf_persistence_generation/` with its own test. Data goes
    through the generated models, not bare dicts (PD-24 to PD-28).
+
+   **Generate contracts, configure behaviour** (option B, owner 2026-12-03, `toolkit-critical-review`
+   P6; `record-rules-and-decisions` DEC-1). The split is about *code*. Generated code is only what a
+   compiler or type checker reads: the Python classes, the TypeScript types and, once built, a typed
+   client. Everything that says what the server or the UI *does* with a model (routes, validation,
+   payload shape, forms, access, workflows) is model-derived *data*, read at start-up by generic
+   code, in a W3C form where one fits: SHACL (and SHACL UI hints), JSON-LD contexts and frames, the
+   ODRL vocabulary. That data is still generated from LinkML, never written by hand: the first
+   sentence of this principle holds for both sides. Today routes and validation already follow it;
+   roles and workflows are the one known exception: configured, but not yet derived from the model
+   nor in a W3C form, until the backlog's B5 and B10 (`openspec/changes/README.md`). A new artefact names which side it is on.
 3. **Generic only.** No consumer terms in the package, the tests or the architecture pages
    (`make check-docs`).
 4. **Tests first**, in their tier (`unit`, `feature`, `integration`, `e2e`), stamped by folder.
