@@ -31,7 +31,7 @@ Cold reader: stage 1 (first-api) and stage 4 (G6), the `@manual` scenarios of
 - [x] 0.2 Planner: the clarity gate on design.md + tasks.md, logged in `evidence/clarity-gate.md`.
 - [x] 0.3 Lead: the owner signs off the spec scenarios (`specs/rp-developer-checks/spec.md`) and
   the `@manual` feature: signed off on 2026-12-04.
-- [ ] 0.4 Lead: branch `docs/docs-first-hour` from `develop`, re-read inputs/recheck.md rows for
+- [x] 0.4 Lead: branch `docs/docs-first-hour` from `develop`, re-read inputs/recheck.md rows for
   stage 1 ([RISK-1](design.md#risks--trade-offs)), `make reindex`. Accept: the facts still hold, or
   the drift is folded in first.
 
@@ -39,14 +39,14 @@ Cold reader: stage 1 (first-api) and stage 4 (G6), the `@manual` scenarios of
 
 Wave A: 1.1. Wave B: 1.3. Wave C: 1.2 ∥ 1.4 ∥ 1.5. Wave D: 1.6, 1.7 (lead).
 
-- [ ] 1.1 Runner modes, key file and token request (tooling; [D-2](design.md#d-2)). Files:
+- [x] 1.1 Runner modes, key file and token request (tooling; [D-2](design.md#d-2)). Files:
   `docs/tools/check_example.py`, `tests/unit/tooling/test_check_example.py` (l.88-99 rewritten, T3
   added). Test first: T3. Accept: T3 green; `make check-example` on `toy-library` passes in place,
   same steps.
-- [ ] 1.2 Pin rule and release move (tooling; [D-3](design.md#d-3)), after 1.3. Files:
+- [x] 1.2 Pin rule and release move (tooling; [D-3](design.md#d-3)), after 1.3. Files:
   `docs/tools/check_docs.py`, `tests/unit/tooling/test_check_docs.py`, `release-please-config.json`.
   Test first: T1. Accept: T1 green; `make check-docs` green on the example of 1.3.
-- [ ] 1.3 The example (example; [D-1](design.md#d-1), [D-5](design.md#d-5)), after 1.1. Files:
+- [x] 1.3 The example (example; [D-1](design.md#d-1), [D-5](design.md#d-5)), after 1.1. Files:
   `examples/first-api/*` (with a `.gitignore`: `.venv/`, `generated/`, `migrations/`, `*.pem`,
   `__pycache__/`), the symlink `docs/modules/ROOT/examples/first-api`,
   `tests/generator/integration/test_first_api_example.py` (moved from

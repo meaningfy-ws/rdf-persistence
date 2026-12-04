@@ -638,3 +638,33 @@ def test_links_in_listings_and_comments_are_ignored(tmp_path, monkeypatch):
     _site(tmp_path, monkeypatch, {"a.adoc": page})
 
     assert check_docs.check_links() == [], "verbatim blocks and comments are not links"
+
+
+_PIN_FILE = "examples/first-api/pyproject.toml"
+_PIN_LINE = (
+    'rdf-persistence = {{ git = "https://example.org/rdf-persistence", tag = "{tag}" }}'
+    "  # x-release-please-version\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("pyproject", "expected"),
+    [
+        (_PIN_LINE.format(tag="v0.28.0"), []),
+        (
+            _PIN_LINE.format(tag="v0.27.0"),
+            [f"{_PIN_FILE}: pins v0.27.0, expected v0.28.0"],
+        ),
+        (
+            '[project]\nname = "first-api"\n',
+            [f"{_PIN_FILE}: has no rdf-persistence tag pin, expected v0.28.0"],
+        ),
+    ],
+)
+def test_the_first_api_pin_follows_the_release(tmp_path, monkeypatch, pyproject, expected):
+    monkeypatch.setattr(check_docs, "ROOT", tmp_path)
+    (tmp_path / "VERSION").write_text("0.28.0\n")
+    (tmp_path / _PIN_FILE).parent.mkdir(parents=True)
+    (tmp_path / _PIN_FILE).write_text(pyproject)
+
+    assert check_docs.check_example_pin() == expected, "the pin equals v plus VERSION"

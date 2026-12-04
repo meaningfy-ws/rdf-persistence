@@ -27,7 +27,8 @@
         {"type": "toml", "path": "uv.lock",
          "jsonpath": "$.package[?(@.name.value=='rdf-persistence')].version"},
         {"type": "toml", "path": "examples/toy-library/uv.lock",
-         "jsonpath": "$.package[?(@.name.value=='rdf-persistence')].version"}
+         "jsonpath": "$.package[?(@.name.value=='rdf-persistence')].version"},
+        {"type": "generic", "path": "examples/first-api/pyproject.toml"}
       ]
     }
   }

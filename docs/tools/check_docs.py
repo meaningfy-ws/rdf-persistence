@@ -440,6 +440,21 @@ def check_changelog() -> list[str]:
     return errors
 
 
+EXAMPLE_PIN_FILE = "examples/first-api/pyproject.toml"
+EXAMPLE_PIN = re.compile(r'^rdf-persistence\s*=\s*\{[^}]*\btag\s*=\s*"([^"]+)"', re.M)
+
+
+def check_example_pin() -> list[str]:
+    """The first tutorial's example pins the release in `VERSION`: its `tag = "v…"` equals `v` + `VERSION` (D-3)."""
+    expected = f"v{(ROOT / 'VERSION').read_text().strip()}"
+    pin = EXAMPLE_PIN.search((ROOT / EXAMPLE_PIN_FILE).read_text())
+    if not pin:
+        return [f"{EXAMPLE_PIN_FILE}: has no rdf-persistence tag pin, expected {expected}"]
+    if pin.group(1) != expected:
+        return [f"{EXAMPLE_PIN_FILE}: pins {pin.group(1)}, expected {expected}"]
+    return []
+
+
 INCLUDE = re.compile(r"^include::(example|partial)\$([^\[]+)\[([^\]]*)\]")
 TAG_WILDCARDS = {"*", "**"}
 TAG_EXCLUDE = "!"
@@ -500,6 +515,7 @@ def main() -> int:
         + check_includes()
         + check_spec_links()
         + check_changelog()
+        + check_example_pin()
     )
     for e in errors:
         print(f"FAIL {e}")
