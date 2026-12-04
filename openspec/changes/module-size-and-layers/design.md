@@ -175,6 +175,60 @@ test and new or modified scenario.
 
 <a id="follow-ups"></a>F1 to F7 in DEC-7's order: [inputs/follow-ups.md](inputs/follow-ups.md).
 
+## Delivery decisions
+
+Stage 1 (lead, 2026-12-03; R-0007):
+
+- **DD-1** Wave A was briefed while `make reindex` was still running (the owner asked for maximum
+  parallelism); impact ran afterwards. Stage 1 edits only test modules and `.importlinter`, whose
+  importers all sit in `tests/`, inside the owner's pre-approval.
+- **DD-2** The four wave-A builders share one worktree on disjoint files, so each ran its edited
+  test files and `make lint` only (stage-loop step 2); the stage's tests run once in the lead's
+  `make check-all`. Serena was activated on the worktree before the briefs.
+- **DD-3** No adversarial tester: the PLAN has no `## Invariants` row naming one and stage 1 adds
+  guards, not behaviour (`tester: no`).
+- **DD-4** `develop` drifted since the record (RISK-1): G4 measured 19 listed modules larger and
+  two new modules over 300 (`api/entrypoints/service.py` 315, `schema/services/schema.py` 335).
+  Per D-3 and the error matrix, each takes its measured lines as its ceiling: `CEILINGS` holds 39
+  entries, not 37 (the record's 37 plus the 2 new; commit `02ab03ee4`'s body says 38 by mistake,
+  corrected here and in the PR body, checker finding K-1). The full old → new list is in the PR
+  body.
+- **DD-5** Two ceilings of the record sat above their module's measured lines
+  (`aggregate_validators.py` 738 → 694, `pydantic_split.py` 734 → 733); the lead set them to the
+  measured value, so every ceiling is a measurement (D-3). `rdf_persistence/__init__.py` measures
+  527, not the 514 of the scenario text; it is exempt, and the scenario's number is only an
+  example, so the text stays.
+- **DD-6** The L2+L3 reviewer and the checker started on `7501030e7..6f9ec92d8` while the lead's
+  `make check-all` ran on the same head (the owner asked for maximum parallelism); each got the
+  gate result by message. The PR opens only after the owner's yes, so they read the diff range,
+  not a PR.
+- **DD-7** Each stage's review is one `code-reviewer` pass grouping L2 and L3, per the owner's
+  rule P-0005 (`docs/rules/`) and `develop/agents.adoc#challenge`; the LARGE set of
+  `epic-delivery` (L1+L2, L3+L4+L5) runs once, at the end of stage 3. The skill's review set does
+  not list the L2+L3 group, so this record authorises it for the reviewer.
+
+Stage 1 findings (review L2+L3: 4; checker: 2; none Critical, so none is fixed in this stage):
+
+- K-1 (checker) `CEILINGS` holds 39, not 38: the record is corrected in DD-4 and the PR body;
+  the commit body of `02ab03ee4` keeps 38 (no rewrite of a commit message).
+- Under the floor, K-2 (checker, Suggestion): the `develop/index.adoc` sentence does not say the
+  generated modules and the exempt package root are outside `CEILINGS`.
+- Under the floor, R-1 (L2 Warning): `tests/import_contracts.py`'s docstring names two users of
+  the helpers; `test_uml_package_contracts.py` is a third. Stage 2 rewrites that file (2.1).
+- Under the floor, R-2 (L2 Warning): no test checks that an `EXEMPT` entry carries a non-blank
+  reason (the spec's "reason written beside"); today's one entry has it.
+- Under the floor, R-3 (L2 Suggestion): C3 has no case for a listed module that is gone
+  (`_find`'s `ModuleNotFoundError` branch).
+- Under the floor, R-4 (L2 Suggestion): C2's scratch tree writes no root `__init__.py`; the
+  broken cases still prove the scratch tree was linted.
+- Noted: `.test_durations` keeps the old packaging test id until its next refresh.
+- **DD-8** `make check-all` on `6f9ec92d8`: every check green but one generated case,
+  `test_contract.py::test_every_json_body_is_valid_against_its_schema[POST /libraries/{t}/reviews]`
+  (schemathesis found two invalidations of one entity answered with a skolem `id`). It is the
+  open defect #729 / #736, in code this stage does not touch; it passed alone on one re-run.
+  No second `check-all`: the rebase onto `a35f82a45` brought only another change's spine files
+  (P-0049).
+
 ## Open Questions
 
 None. DEC-1 to DEC-15 were decided by the owner on 2026-12-01, as recommended

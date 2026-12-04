@@ -1,0 +1,186 @@
+"""The size guard: a module holds at most 300 lines, unless listed with a ceiling or exempt (DEC-2 to DEC-4).
+
+Reads both packages by path and imports neither. ``CEILINGS`` holds the modules over the limit, each
+at the lines it had when the guard came; a listed module may not grow, and leaves the list when it
+is split to 300 or fewer. A module of a ``generated`` package is not counted.
+"""
+
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Final
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[3]
+PACKAGES: Final = ("rdf_persistence", "rdf_persistence_generation")
+LIMIT: Final = 300
+
+CEILINGS: Final[Mapping[str, int]] = {
+    "rdf_persistence/access/services/access.py": 425,
+    "rdf_persistence/api/entrypoints/kit.py": 1002,
+    "rdf_persistence/api/entrypoints/openapi.py": 980,
+    "rdf_persistence/api/entrypoints/problems.py": 385,
+    "rdf_persistence/api/entrypoints/router.py": 1172,
+    "rdf_persistence/api/entrypoints/service.py": 315,
+    "rdf_persistence/api/services/aggregates.py": 470,
+    "rdf_persistence/api/services/documents.py": 949,
+    "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
+    "rdf_persistence/collaboration/services/assignments.py": 324,
+    "rdf_persistence/collaboration/services/collaboration.py": 337,
+    "rdf_persistence/collaboration/services/discussion.py": 320,
+    "rdf_persistence/collaboration/services/reference_collections.py": 570,
+    "rdf_persistence/collaboration/services/workflows.py": 454,
+    "rdf_persistence/collaboration/services/write_guards.py": 468,
+    "rdf_persistence/core/domain/sparql.py": 454,
+    "rdf_persistence/iris/services/iris.py": 785,
+    "rdf_persistence/messaging/services/messagebus.py": 327,
+    "rdf_persistence/migrations/services/migrations.py": 543,
+    "rdf_persistence/persistence/services/listing.py": 639,
+    "rdf_persistence/persistence/services/mapper.py": 667,
+    "rdf_persistence/persistence/services/session.py": 2235,
+    "rdf_persistence/schema/services/schema.py": 335,
+    "rdf_persistence/schema/services/schema_structure.py": 925,
+    "rdf_persistence/schema/services/vocabulary.py": 305,
+    "rdf_persistence/tenancy/services/migration_runner.py": 338,
+    "rdf_persistence/tenancy/services/tenancy.py": 1047,
+    "rdf_persistence/tenancy/services/tenant_dump.py": 467,
+    "rdf_persistence/testkit/changed_tests.py": 402,
+    "rdf_persistence/testkit/fakes.py": 737,
+    "rdf_persistence/testkit/run_queue.py": 425,
+    "rdf_persistence/testkit/selection_data.py": 409,
+    "rdf_persistence_generation/checks/boundary.py": 387,
+    "rdf_persistence_generation/checks/hard.py": 666,
+    "rdf_persistence_generation/extensions/asciidoc.py": 409,
+    "rdf_persistence_generation/extensions/pydantic_split.py": 733,
+    "rdf_persistence_generation/extensions/typescript.py": 576,
+    "rdf_persistence_generation/lock.py": 321,
+    "rdf_persistence_generation/steps.py": 317,
+}
+EXEMPT: Final[Mapping[str, str]] = {
+    "rdf_persistence/__init__.py": "the table of the library's public names, one line each (DEC-4)",
+}
+
+
+def counted(root: Path) -> dict[str, int]:
+    """Lines of every module of both packages under ``root``, by POSIX path, skipping ``generated``."""
+    return {
+        path.relative_to(root).as_posix(): len(path.read_text(encoding="utf-8").splitlines())
+        for package in PACKAGES
+        for path in sorted((root / package).rglob("*.py"))
+        if "generated" not in path.relative_to(root).parts
+    }
+
+
+def size_problems(
+    lines: Mapping[str, int], ceilings: Mapping[str, int], exempt: Mapping[str, str]
+) -> list[str]:
+    """One sentence per breach, sorted: over the limit, over a ceiling, stale, or gone."""
+    problems = []
+    for name, count in lines.items():
+        if name in exempt:
+            continue
+        if name not in ceilings:
+            if count > LIMIT:
+                problems.append(f"{name}: {count} lines, over {LIMIT}: split it by concern")
+        elif count <= LIMIT:
+            problems.append(f"{name}: {count} lines, at or under {LIMIT}: drop it from CEILINGS")
+        elif count > ceilings[name]:
+            problems.append(
+                f"{name}: {count} lines, over its ceiling {ceilings[name]}: split it, or raise the ceiling in this diff"
+            )
+    problems += [f"{name}: gone: drop it from CEILINGS" for name in ceilings if name not in lines]
+    problems += [f"{name}: gone: drop it from EXEMPT" for name in exempt if name not in lines]
+    return sorted(problems)
+
+
+def _write(root: Path, name: str, lines: int) -> None:
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n" * lines, encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("package", "lines", "problems"),
+    [
+        ("rdf_persistence", 300, []),
+        (
+            "rdf_persistence",
+            301,
+            ["rdf_persistence/big.py: 301 lines, over 300: split it by concern"],
+        ),
+        ("rdf_persistence_generation", 300, []),
+        (
+            "rdf_persistence_generation",
+            301,
+            ["rdf_persistence_generation/big.py: 301 lines, over 300: split it by concern"],
+        ),
+    ],
+)
+def test_g1_a_module_not_listed_is_flagged_over_300_and_not_at_300(
+    tmp_path: Path, package: str, lines: int, problems: list[str]
+) -> None:
+    _write(tmp_path, f"{package}/big.py", lines)
+    assert size_problems(counted(tmp_path), {}, {}) == problems, f"{lines} lines in {package}"
+
+
+@pytest.mark.parametrize(
+    ("lines", "problems"),
+    [
+        (2188, []),
+        (
+            2189,
+            [
+                "rdf_persistence/s.py: 2189 lines, over its ceiling 2188: split it, or raise the ceiling in this diff"
+            ],
+        ),
+        (300, ["rdf_persistence/s.py: 300 lines, at or under 300: drop it from CEILINGS"]),
+    ],
+)
+def test_g2_a_listed_module_is_flagged_over_its_ceiling_and_not_at_it(
+    tmp_path: Path, lines: int, problems: list[str]
+) -> None:
+    _write(tmp_path, "rdf_persistence/s.py", lines)
+    assert size_problems(counted(tmp_path), {"rdf_persistence/s.py": 2188}, {}) == problems, (
+        f"{lines} lines"
+    )
+
+
+@pytest.mark.parametrize(
+    ("ceilings", "exempt", "problems"),
+    [
+        (
+            {"rdf_persistence/gone.py": 400},
+            {},
+            ["rdf_persistence/gone.py: gone: drop it from CEILINGS"],
+        ),
+        (
+            {},
+            {"rdf_persistence/gone.py": "why"},
+            ["rdf_persistence/gone.py: gone: drop it from EXEMPT"],
+        ),
+        ({"rdf_persistence/here.py": 400}, {}, []),
+    ],
+)
+def test_g3_a_listed_or_exempt_path_that_is_gone_is_flagged_stale(
+    tmp_path: Path, ceilings: dict[str, int], exempt: dict[str, str], problems: list[str]
+) -> None:
+    _write(tmp_path, "rdf_persistence/here.py", 400)
+    listed = {"rdf_persistence/here.py": 400, **ceilings}
+    assert size_problems(counted(tmp_path), listed, exempt) == problems, "the stale entry is named"
+
+
+def test_g4_the_real_tree_has_no_size_problem() -> None:
+    lines = counted(REPO)
+    assert not size_problems(lines, CEILINGS, EXEMPT), "fix each, measured lines: " + str(
+        {p: lines.get(p) for p in sorted(CEILINGS)}
+    )
+
+
+def test_g5_a_generated_module_is_not_counted_and_the_exempt_one_is_not_named(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "rdf_persistence/core/domain/generated/rp_core.py", 1135)
+    _write(tmp_path, "rdf_persistence/__init__.py", 514)
+    found = counted(tmp_path)
+    assert "rdf_persistence/core/domain/generated/rp_core.py" not in found, "generated is skipped"
+    assert size_problems(found, {}, {"rdf_persistence/__init__.py": "table"}) == [], "exempt passes"

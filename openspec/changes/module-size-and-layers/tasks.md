@@ -42,29 +42,29 @@ last commit.
 Branch `refactor/module-size-and-layers` from `develop`. Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 (no shared
 file but `scenario-map.csv`, which only the lead edits). Wave B: 1.5.
 
-- [ ] 1.1 The size guard (tooling; [D-1](design.md#d-1) to [D-3](design.md#d-3), DEC-2 to DEC-4).
+- [x] 1.1 The size guard (tooling; [D-1](design.md#d-1) to [D-3](design.md#d-3), DEC-2 to DEC-4).
   Files: `tests/unit/tooling/test_module_size.py` (new); `tests/generator/unit/test_uml_module_size.py`
   (removed). The 37 ceilings come from [inputs/ceilings.md](inputs/ceilings.md#the-ceiling-list-of-stage-1-dec-3-designmdd-3);
   a ceiling G4 finds moved on the branch head is replaced by the measured lines G4 prints. Test first: G1, G2, G3, G5 on
   `tmp_path` trees (red: the module does not exist), then G4 on the real tree. Accept: G1 to G5
   pass; `CEILINGS` holds 37 entries whose paths match the survey's §1 rows but the exempt root
   (any other difference is in the report); no entry below `uml/`; the file is at most 300 lines.
-- [ ] 1.2 The converter's sibling contracts (tooling; [D-4](design.md#d-4), [D-5](design.md#d-5),
+- [x] 1.2 The converter's sibling contracts (tooling; [D-4](design.md#d-4), [D-5](design.md#d-5),
   DEC-5). Files: `.importlinter` (six contracts after `uml-passes-are-pure`, each with a comment
   citing this change), `tests/import_contracts.py` (`root_package` keyword),
   `tests/generator/unit/test_uml_package_contracts.py` (new). Test first: C1 (red: no contract
   names `adapters.qea`), C2 (red: the contracts are absent). Accept: C1, C2 pass;
   `make check-architecture` green; every existing caller of the helpers unchanged and
   `tests/unit/tooling/test_import_contracts.py` green.
-- [ ] 1.3 The signature test fails on a missing pass (tooling; [D-6](design.md#d-6)). File:
+- [x] 1.3 The signature test fails on a missing pass (tooling; [D-6](design.md#d-6)). File:
   `tests/generator/unit/test_uml_pass_signatures.py`. Test first: C3, a case that lists a missing
   pass and expects `pytest.fail` (red: it skips). Accept: C3 passes; every listed pass is found
   (no skip in the file's run).
-- [ ] 1.4 The packaging test names `rp-uml2linkml` (tooling; [D-7](design.md#d-7)). File:
+- [x] 1.4 The packaging test names `rp-uml2linkml` (tooling; [D-7](design.md#d-7)). File:
   `tests/unit/package/test_packaging.py`. The test pins a fact that already holds, so it is green
   on arrival; its negative case is shown by the builder once, by running it with the expected line
   misspelt (red), and reported. Accept: C4 passes on the real wheel.
-- [ ] 1.5 Map, docs, #629 (lead; [design.md#test-design](design.md#test-design), DEC-6). Files: `tests/audit/scenario-map.csv` (three rows out, a row per
+- [x] 1.5 Map, docs, #629 (lead; [design.md#test-design](design.md#test-design), DEC-6). Files: `tests/audit/scenario-map.csv` (three rows out, a row per
   new test, the six scenarios of "A module holds at most 300 lines" named),
   `docs/modules/ROOT/pages/develop/index.adoc` (one sentence: modules at most 300 lines, the
   ceiling list in `tests/unit/tooling/test_module_size.py`, and how to raise a ceiling).
@@ -167,7 +167,7 @@ Branch `refactor/module-size-and-layers-stage-3` from `develop` after stage 2 me
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 · [ ] 1.5 · [ ] stage-1 review ∥ checker · [ ] fix ·
+- [x] 0.1 · [x] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 · [x] 1.5 · [ ] stage-1 review ∥ checker · [ ] fix ·
   [ ] `make check-all` · [ ] PR 1 · [ ] 2.1 · [ ] 2.2 ∥ 2.3 · [ ] stage-2 review ∥ checker ·
   [ ] fix · [ ] `make check-all` · [ ] PR 2 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
   [ ] stage-3 review (the full LARGE set) ∥ checker · [ ] fix · [ ] `make check-all`,

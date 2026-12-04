@@ -191,6 +191,81 @@ forbidden_modules =
     rdf_persistence_generation.uml.adapters.write
     rdf_persistence_generation.uml.entrypoints
 
+; The converter's split packages keep one sibling order (module-size-and-layers DEC-5, D-4): top first,
+; `|` = siblings that import neither the other. The order is today's; an import against it fails here,
+; and tests/generator/unit/test_uml_package_contracts.py fails for a split package with no contract.
+[importlinter:contract:uml-qea-order]
+name = the QEA reader modules keep their sibling order (module-size-and-layers DEC-5)
+type = layers
+containers =
+    rdf_persistence_generation.uml.adapters.qea
+layers =
+    reading
+    class_rows | connector_rows | diagram_rows | package_rows | state_machines
+    subtree
+    database | rows
+exhaustive = true
+
+; module-size-and-layers DEC-5, D-4.
+[importlinter:contract:uml-aggregates-order]
+name = the aggregate passes keep their sibling order (module-size-and-layers DEC-5)
+type = layers
+containers =
+    rdf_persistence_generation.uml.services.aggregates
+layers =
+    derivation
+    roots | pointers
+    reach | owned_ends
+    screening
+    findings
+exhaustive = true
+
+; module-size-and-layers DEC-5, D-4.
+[importlinter:contract:uml-classes-order]
+name = the class passes keep their sibling order (module-size-and-layers DEC-5)
+type = layers
+containers =
+    rdf_persistence_generation.uml.services.classes
+layers =
+    enumerations | classification | generalisations
+    class_definitions
+exhaustive = true
+
+; module-size-and-layers DEC-5, D-4.
+[importlinter:contract:uml-links-order]
+name = the link passes keep their sibling order (module-size-and-layers DEC-5)
+type = layers
+containers =
+    rdf_persistence_generation.uml.services.links
+layers =
+    link_slots
+    refusals
+    dependent_parts
+exhaustive = true
+
+; module-size-and-layers DEC-5, D-4.
+[importlinter:contract:uml-conventions-order]
+name = the convention passes keep their sibling order (module-size-and-layers DEC-5)
+type = layers
+containers =
+    rdf_persistence_generation.uml.services.conventions
+layers =
+    lines
+    drawings | names | notes
+exhaustive = true
+
+; module-size-and-layers DEC-5, D-4.
+[importlinter:contract:uml-workflows-order]
+name = the workflow passes keep their sibling order (module-size-and-layers DEC-5)
+type = layers
+containers =
+    rdf_persistence_generation.uml.services.workflows
+layers =
+    entries
+    statechart
+    placement
+exhaustive = true
+
 [importlinter:contract:collaboration-layers]
 name = the collaboration modules layer above the session: messagebus > collaboration > transitions | assignments | write_guards | referenced_removals > aggregate_activities > discussion | reference_collections | workflows | referrer_naming > access > session (PD-28, PD-32, review-floors PD-2)
 ; access sits above session, not beside it: it reaches the session through the mapper (access -> mapper -> session).

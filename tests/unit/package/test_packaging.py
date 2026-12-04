@@ -54,13 +54,21 @@ def test_the_wheel_ships_the_generator_as_a_sibling_package(wheel: zipfile.ZipFi
     assert not [n for n in names if n.startswith("rdf_persistence/generation/")], "the old folder"
 
 
-def test_the_wheel_points_rp_generate_at_the_generator(wheel: zipfile.ZipFile) -> None:
-    """TC-08 (PD-7)."""
+@pytest.mark.parametrize(
+    "script",
+    [
+        "rp-generate = rdf_persistence_generation.cli:main",
+        "rp-uml2linkml = rdf_persistence_generation.uml.entrypoints.cli:main",
+    ],
+    ids=["rp-generate", "rp-uml2linkml"],
+)
+def test_the_wheel_points_each_script_at_the_generator(wheel: zipfile.ZipFile, script: str) -> None:
+    """TC-08 (PD-7); C4 (module-size-and-layers D-7)."""
     (entry_points,) = [n for n in wheel.namelist() if n.endswith(".dist-info/entry_points.txt")]
 
     lines = wheel.read(entry_points).decode().splitlines()
 
-    assert "rp-generate = rdf_persistence_generation.cli:main" in lines, lines
+    assert script in lines, lines
 
 
 @pytest.mark.slow

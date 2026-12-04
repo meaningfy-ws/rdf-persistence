@@ -1,8 +1,8 @@
 """PD-19a of `aggregate-composition`: the new passes take arguments and return values, never a ``Context``.
 
 The five functions of its PD-19 are inspected by their annotations and called with empty, hand-built
-inputs. A pass that a later task adds (stage 2) is skipped until its module has it, so this
-file is green alone and starts to bind the day the function lands; ``check_pointers`` (1.7) binds.
+inputs. A listed pass that no module defines fails the run and is named (D-6): move the entry
+with the pass.
 """
 
 import importlib
@@ -33,7 +33,7 @@ def _find(module: str, name: str) -> Any:
     except ModuleNotFoundError:
         found = None
     if found is None:
-        pytest.skip(f"{module}.{name} arrives in a later task")
+        pytest.fail(f"{module}.{name} is listed but not found: move the entry with the pass")
     return found
 
 
@@ -66,6 +66,13 @@ def _empty(hint: Any) -> Any:
     if origin in (set, frozenset):
         return set()
     return hint()
+
+
+def test_a_listed_pass_that_no_module_defines_fails_and_is_named() -> None:
+    module = "rdf_persistence_generation.uml.services.aggregates.derivation"
+    named = f"{module}.no_such_pass is listed but not found"
+    with pytest.raises(pytest.fail.Exception, match=named):
+        _find(module, "no_such_pass")
 
 
 @pytest.fixture(params=PASSES, ids=lambda each: each[1])
