@@ -336,7 +336,7 @@ Each user decides something different with the same answer:
 |The mapper's part class (`persistence/services/part_class.py`) |Which class an owned part is read as, among the members of its slot's family.
 |Documents (`Documents.served_class` and `stored_class` in `api/services/documents.py`; `named_part_class` in `api/services/part_types.py` for the parts of a write body) |Which class a read or a write builds.
 |Referrers (`named` in `collaboration/services/referrer_naming.py`) |Under which type a referrer is listed: one item per slot, under the most specific known type.
-|The aggregate validators (`_model_class` in `collaboration/services/aggregate_validators.py`) |Which model class a stored aggregate is checked as. It passes its own `is_a`-only relation and uses the strict mode, so a root whose types lie on two lines gives no class and the write is refused.
+|The aggregate validators (`_model_class` in `collaboration/services/aggregate_validators.py`) |Which model class a stored aggregate is checked as. It passes its own `is_a`-only relation and uses the strict mode, so a root whose types lie on two lines gives no class, and the write is refused when a validator applies to one of those types.
 |The create refusal (`served_elsewhere` in `specificity.py`, through `refuse_served_elsewhere` in `api/services/create_guard.py`) |Whether a body belongs to another route. Every root type of the body counts, not only the one class a read would pick: a body typed as two classes is judged on each, and refused when one of them is served by another route.
 |===
 

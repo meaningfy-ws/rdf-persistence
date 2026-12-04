@@ -1,7 +1,7 @@
 """Steps of ``class_hierarchy_parts.feature``, stage 1: a part is written as the class it names (D-5).
 
 Over HTTP on the toy library. The world and its harness are those of ``holder_steps``. Stage 2: the create
-refusal of the shelves (task 2.2, S7); the referrers' scenario is bound with task 2.4.
+refusal of the shelves (task 2.2, S7); the referrers' scenario (S8, task 2.3) lives in aggregate_referrers.feature.
 """
 
 import json

@@ -305,7 +305,8 @@ Taken by the lead on the developer's behalf (R-0007), for validation at the end.
 - **DD-2** (stage 1, step 1) The `@manual` demo feature lives in
   `tests/manual/class_hierarchy_parts_demo.feature`, not `tests/feature/` as task 3.1 wrote:
   `bdd-gherkin` keeps manual features apart from the automated ones. The automated feature
-  `tests/feature/class_hierarchy_parts.feature` carries every HTTP scenario of S1 to S8; S2, S3,
+  `tests/feature/class_hierarchy_parts.feature` carries every HTTP scenario of S1 to S7, and S8
+  sits beside the other referrer scenarios in `aggregate_referrers.feature` (amended by DD-20); S2, S3,
   S9, S10 and S11 are proven by unit and generator tests, as their tasks say.
 - **DD-3** (stage 1, Challenge) Serena is not activated on the stage worktree; the reviewer, the
   checker and the fixers read with Read, Grep and git only, every path absolute.
@@ -408,6 +409,37 @@ Taken by the lead on the developer's behalf (R-0007), for validation at the end.
   `test_events_route.py::test_a_reader_whose_queue_filled_resumes_and_gets_every_missed_activity_once`,
   timed out at 3 s under load (the TC-36 flake its file's history chases) and passed alone: not this
   stage's code, not chased (P-0049); the next `make check-all` runs it again.
+- **DD-20** (stage 2, Decide and fix) The review set was one L2+L3 pass (`reviewer-merged`, opus)
+  and one checker, at once on 05bd8bcd4 (P-0005, the developer's stage brief; as DD-4 and DD-6).
+  No Critical finding was raised. Two are re-labelled Critical and lead-fixed (at most ten lines,
+  no new test): **W1 / checker 2**, the S8 scenario in `class_hierarchy_parts.feature` was bound
+  by no step module (a signed-off scenario that looks proven there and never runs; DD-2 said the
+  file carries every HTTP scenario of S1 to S8): the unbound copy is removed, the header and the
+  step module's docstring point at `aggregate_referrers.feature`, where task 2.3 proves S8 (DD-2
+  amended to that); **W2**, the new architecture section said the validators refuse every root on
+  two lines, while `_select` refuses only when a rule applies to one of them: the sentence now says
+  so. The fix pass is test text and one doc sentence: per P-0049, the T3 run is the checks those
+  edits could break (the edited feature step module, `make lint check-docs check-map`), not a
+  second `make check-all`; CI runs on the head.
+
+Under the floor (stage 2, reviewer L2+L3 and checker; none fixed in this stage):
+- W3 S10's second scenario asserts no problem only, not that the converted slot ranges over the
+  abstract parent unnarrowed; its row draws a plain class, not one marked abstract.
+- W4 `create_body._served_by` restates the rule `served_elsewhere` holds (one call would do).
+- W5 `create_body.py` copies `openapi.py`'s form choice and the one-or-`anyOf` step; one helper
+  would also give back `openapi.py`'s two ceiling lines (DD-17).
+- S1 the converter's problem names the first two targets when a role is drawn to three or more.
+- S2 `create_body` would return `anyOf: []` for a route that serves none of its kinds (an abstract
+  route class whose members are all served elsewhere); no schema has one.
+- S3 `aggregate_validators.py`'s ceiling stays 694 while the file is 689 lines.
+- S4 `create_guard._class_at` maps the path back to its class (a 500 if two served roots shared a
+  path); `served_elsewhere` could return the class, against D-6's `str`.
+- 2.1 `_select` calls `_model_class` rather than repeating D-8's call at both sites (the ceiling).
+- 2.3 `named`'s `or min(names)` fallback is never reached under the default mode.
+- 2.3 and 2.4: tests written after the code (never seen red); each commit body judges why the
+  outcome is not in doubt. The 2.3 builder ran one bare `git stash` (restored by its SHA, the
+  shared stash list left empty).
+- checker 1 the PR body's Results placeholder: filled before the merge.
 
 Under the floor (stage 1, reviewer L2+L3 and checker; none fixed in this stage):
 - W2 a flattened JSON-LD body (a part as its own `@graph` node, `{"@id"}` in the slot) gets a false

@@ -6,7 +6,8 @@
 # 1.4, 2.1, 2.4); the acceptance demo walks them all (tests/manual/class_hierarchy_parts_demo.feature).
 # Requirements: rp-service-api / A plain JSON part is typed by the class it names (stage 1);
 #               rp-service-api / A route serves its class's subclasses as themselves (stage 2);
-#               rp-reverse-references / A session lists the referrers of a resource (stage 2).
+# S8 (rp-reverse-references / A session lists the referrers of a resource) is proven over HTTP
+# beside the other referrer scenarios, in tests/feature/aggregate_referrers.feature.
 
 Feature: A part is read and written as the class it is
   A client writes a book's formats and a chapter's notes each as its own kind, reads them back as
@@ -79,12 +80,3 @@ Feature: A part is read and written as the class it is
       | a study shelf as one operation of a batch                    | that operation is refused as an invalid body naming study-shelves | no shelf is stored        |
       | a linked-data shelf typed both special shelf and study shelf | the create is refused as an invalid body naming study-shelves     | no shelf is stored        |
       | a shelf whose kind is special shelf                          | the create is accepted                                            | a special shelf is stored |
-
-  # S8 · spec scenario: a referrer stored with two types (stage 2)
-  Scenario: A shelf stored as two kinds is listed once as the more special one
-    Given Ada has a library
-    And a book "b1"
-    And a shelf stored as a shelf and as a study shelf that names "b1"
-    When Ada lists the referrers of "b1"
-    Then the shelf is listed once, as a study shelf at the study-shelves path
-    And the total is 1
