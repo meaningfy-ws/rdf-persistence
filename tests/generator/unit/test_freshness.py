@@ -424,7 +424,9 @@ def test_a_fresh_project_through_the_installed_command_exits_0_silently(generate
     assert (done.returncode, done.stderr) == (0, ""), "a fresh check was not silent success"
 
 
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_a_change_to_the_service_schema_makes_a_typescript_target_stale(
     toy_copy: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

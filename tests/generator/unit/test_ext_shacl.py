@@ -33,7 +33,9 @@ def ignored(shapes: Graph, shape: str) -> set[URIRef]:
     return set(Collection(shapes, node))  # type: ignore[arg-type]
 
 
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_the_toy_shapes_equal_the_committed_tree(tmp_path: Path) -> None:
     assert_matches_toy(run_toy(SHAPES_STEP, tmp_path), "domain/generated/shapes.ttl")
 

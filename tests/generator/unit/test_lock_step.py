@@ -123,7 +123,9 @@ def test_the_first_run_writes_the_lock_and_no_migration(bootstrapped: Toy) -> No
     assert drafts(bootstrapped) == [], "no lock yet is a bootstrap: no migration"
 
 
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_the_lock_is_a_manifest_output_and_a_second_run_changes_nothing(bootstrapped: Toy) -> None:
     manifest = (bootstrapped.folder / "domain" / "generated" / MANIFEST_NAME).read_text("utf-8")
     assert "migrations/schema.lock.json" in manifest, "the lock is listed like a generated file"
@@ -183,7 +185,9 @@ def test_a_change_that_cannot_be_migrated_fails_with_any_version(
 
 
 @pytest.mark.parametrize("version", [(), VERSION_2], ids=["same-version", "new-version"])
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_a_slot_that_was_inlined_when_the_lock_was_written_is_not_migratable(
     bootstrapped: Toy, version: Edits
 ) -> None:
@@ -200,7 +204,9 @@ def test_a_slot_that_was_inlined_when_the_lock_was_written_is_not_migratable(
     assert drafts(bootstrapped) == [], "nothing is drafted for a change no step can do"
 
 
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_safe_changes_with_the_version_unchanged_rewrite_the_lock_only(bootstrapped: Toy) -> None:
     """TC-09"""
     bootstrapped.edit(ADD_SUBTITLE)
@@ -212,7 +218,9 @@ def test_safe_changes_with_the_version_unchanged_rewrite_the_lock_only(bootstrap
     assert drafts(bootstrapped) == [], "no new version, no migration"
 
 
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_safe_changes_with_a_new_version_draft_a_migration_with_no_steps(
     bootstrapped: Toy,
 ) -> None:
@@ -311,7 +319,9 @@ def lock_as_before_the_rename(toy: Toy) -> None:
     toy.lock.write_text(lock.model_dump_json(indent=2) + "\n", encoding="utf-8")
 
 
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_a_lock_naming_had_member_with_the_version_unchanged_is_refused(bootstrapped: Toy) -> None:
     """TC-9: a consumer that regenerates without a new version is told which slot went."""
     lock_as_before_the_rename(bootstrapped)
@@ -345,7 +355,9 @@ def test_a_lock_naming_had_member_with_a_new_version_drafts_one_drop_and_nothing
     bootstrapped.passes("--check")
 
 
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_a_draft_that_exists_is_not_overwritten_when_the_lock_names_had_member(
     bootstrapped: Toy,
 ) -> None:
@@ -449,6 +461,9 @@ def test_an_unreadable_lock_is_refused(bootstrapped: Toy) -> None:
     assert LOCK_NAME in printed, "the lock is named"
 
 
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_a_lock_that_is_not_utf8_is_refused_with_a_problem(bootstrapped: Toy) -> None:
     """PD-22.10: bytes that are not text are a problem line, not a traceback."""
     bootstrapped.lock.write_bytes(b"\xff\xfe{")
@@ -458,6 +473,9 @@ def test_a_lock_that_is_not_utf8_is_refused_with_a_problem(bootstrapped: Toy) ->
     assert "Traceback" not in printed, "a problem line, not a crash"
 
 
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_a_long_lock_error_is_cut_in_the_message(bootstrapped: Toy) -> None:
     """PD-22.10: the pydantic text of a lock full of faults does not fill the screen."""
     bootstrapped.lock.write_text(
@@ -546,7 +564,9 @@ def test_a_reset_accepts_a_not_migratable_change_at_an_unchanged_version(
         pytest.param(True, True, [HOLDS_MIGRATIONS, VERSION_CHANGED], id="E-21-both"),
     ],
 )
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_a_reset_is_refused_when_the_target_keeps_its_data(
     bootstrapped: Toy, folder_holds_migration: bool, raised: bool, expected: list[str]
 ) -> None:

@@ -9,9 +9,48 @@ to the module that declares it.
 from pathlib import Path
 
 import pytest
-from pytest_bdd import given, parsers, scenarios, then, when
+from pytest_bdd import given, parsers, scenario, scenarios, then, when
 
 from .toy_run import TOY, copy_toy, edit, generate, tree
+
+
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario("model_reference.feature", "A reference page edited by hand is reported")
+def test_a_reference_page_edited_by_hand_is_reported() -> None:
+    pass
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario("model_reference.feature", "A role added without regenerating is reported as stale")
+def test_a_role_added_without_regenerating_is_reported_as_stale() -> None:
+    pass
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario("model_reference.feature", "A workflow changed without regenerating is reported as stale")
+def test_a_workflow_changed_without_regenerating_is_reported_as_stale() -> None:
+    pass
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario(
+    "model_reference.feature", "An invalid roles file stops generation and nothing is written"
+)
+def test_an_invalid_roles_file_stops_generation_and_nothing_is_written() -> None:
+    pass
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario("model_reference.feature", "An invalid workflow stops generation and nothing is written")
+def test_an_invalid_workflow_stops_generation_and_nothing_is_written() -> None:
+    pass
+
 
 scenarios("model_reference.feature")
 
