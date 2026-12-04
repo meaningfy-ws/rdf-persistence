@@ -408,7 +408,10 @@ Under the floor (not fixed in this stage):
   spec's target; the guard's tolerance is the spec's own clause.
 - `reference/access-rules.adoc`'s "After an upgrade, set `tenant_creator_roles`" (L2 S7) is an
   upgrade instruction outside the upgrade notes: moved verbatim; stage 4's page check.
-- `develop/index.adoc` names the archive folder, not the one file row 16 moved to (L2 S7).
+- **D-31 (owner, 2026-12-04): the checker's one unmet item.** The checker (verdict fail, one
+  item) found row 16's "linked" unmet: `develop/index.adoc` named the archive folder, not the file
+  the row moved to (L2 S7 had listed it under the floor). The owner chose to fix it now: the
+  sentence names the file (lead-fixed, one line), before the post-fix full gates.
 - `CHANGELOG.md` history lines name old paths (L4 W8): history, left.
 - In-flight changes cite moved lines (L4 W9): `module-size-and-layers` (`architecture/index.adoc`
   "around line 523", `howto/settings.adoc:246`), `class-hierarchy-parts` (`howto/migrate.adoc`
