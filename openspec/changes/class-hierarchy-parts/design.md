@@ -396,6 +396,18 @@ Taken by the lead on the developer's behalf (R-0007), for validation at the end.
   import and the call (979 → 982) and `openapi.py` the import and `self._create` (980 → 982). Both
   ceilings are raised by those lines in the same diff, as `develop/index.adoc` allows; the lead had
   bounded it at six lines before the brief.
+- **DD-18** (stage 2, gates) DD-10's deselection is dropped: #736 and #729 were fixed by #740, and
+  the first stage-2 `make check-all` (4ddf225f2) ran the unit lane without it, the
+  `test_contract.py` case `POST /libraries/{t}/reviews` included, and that case passed. #736 is
+  still open on GitHub: the developer may close it.
+- **DD-19** (stage 2, gates) That run passed every non-test check and the toy example; the unit lane
+  gave 11233 passed, 3 failed. Two were task 2.2's omissions, lead-fixed: the two new modules had no
+  row in `tests/unit/layout_table.py`; the served OpenAPI golden still listed `StudyShelfWrite` in
+  the shelves create body, which D-7 removes on purpose (`make refresh-served-golden`: three lines
+  of `openapi.json`, the TypeScript golden unchanged). The third,
+  `test_events_route.py::test_a_reader_whose_queue_filled_resumes_and_gets_every_missed_activity_once`,
+  timed out at 3 s under load (the TC-36 flake its file's history chases) and passed alone: not this
+  stage's code, not chased (P-0049); the next `make check-all` runs it again.
 
 Under the floor (stage 1, reviewer L2+L3 and checker; none fixed in this stage):
 - W2 a flattened JSON-LD body (a part as its own `@graph` node, `{"@id"}` in the slot) gets a false
