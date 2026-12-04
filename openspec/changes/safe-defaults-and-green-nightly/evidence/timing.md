@@ -47,3 +47,16 @@ The largest single call that is not framework, not the test function and not a r
 ## Verdict
 
 1.2b not needed (largest single call: `test_lock_step.py:bootstrapped_template`, 25.1 %, below the 30 % threshold)
+
+## The nightly after the merge (task 2.1)
+
+Both runs triggered by hand on `develop` (`gh workflow run nightly.yaml --ref develop`), 2026-12-04.
+
+| Run | `develop` at | Generator job | Tests | Lane time | Result |
+|---|---|---|---|---|---|
+| 47408569406 | `68e7b6940` (PR #789) | 36 min 33 s | 2 failed, 2744 passed, 1 xfailed | 2150.28 s | red: two BDD scenarios of `test_generation_across_targets.py` past the 120 s cap (design.md D-16) |
+| 47422160553 | `e9d227672` (PR #793, D-16) | 25 min 59 s | 2746 passed, 1 xfailed; coverage 97.37 % | 1524.83 s | **green** |
+
+The job's limit is 45 minutes (task 1.2). In both runs the job `example-release` failed, as D-8
+expects, until a release moves the first-api example's pin past `v0.28.0`. The unit shards and
+their coverage floor were green in both.

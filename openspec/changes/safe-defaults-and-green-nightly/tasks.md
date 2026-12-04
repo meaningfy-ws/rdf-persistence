@@ -113,14 +113,16 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
 
 ## 2. After merge
 
-- [ ] 2.1 Trigger the nightly by hand on `develop` (`gh workflow run nightly.yaml --ref develop`)
+- [x] 2.1 Trigger the nightly by hand on `develop` (`gh workflow run nightly.yaml --ref develop`)
   and record its generator job time and result in `evidence/timing.md` (lead). Accept: green.
-- [ ] 2.2 Tell MWBv2's owner the setting to add and the change id to name (lead, through the
-  owner; nothing sent without consent).
+  Green on the second run, after PR #793 (D-16); both runs in `evidence/timing.md`.
+- [x] 2.2 Tell MWBv2's owner the setting to add and the change id to name (lead, through the
+  owner; nothing sent without consent). The note is `evidence/consumer-note.md`, handed to the
+  owner on 2026-12-04 to pass on.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.3 ∥ [x] 1.5 · [x] 1.2 · ~~1.2b~~ · [x] 1.4 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [ ] 2.1 · [ ] 2.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.3 ∥ [x] 1.5 · [x] 1.2 · ~~1.2b~~ · [x] 1.4 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [x] 2.1 · [x] 2.2
 
 ## Verification
 
