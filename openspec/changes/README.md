@@ -249,7 +249,7 @@ decision accepted by the owner on 2026-12-01 ("all as recommended"; each change'
 | # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
 |---|---|---|---|---|---|---|
 | 30 | `framing-and-context-fixes` | SMALL (1 stage) | #640, #612 | delivered 2026-12-01 (#660; re-planned at stage start, re-gated 9.0) | concurrent listings answer 500; consumer contexts keep `"id": "@id"` | delivered |
-| 31 | `generic-api-client-types` | MEDIUM (2 stages) | #613, #633 | planned before row 29 was delivered (#642): re-read its `inputs/code-facts.md` anchors in `router.py` and `openapi.py` at stage start; stage 2 is breaking (0.x minor, migration note) | derived slots not required in create bodies; referrer labels | delivered 2026-12-02 (#659, #682) |
+| 31 | `generic-api-client-types` | MEDIUM (2 stages) | #613, #633 | planned before row 29 was delivered (#642): re-read its `inputs/code-facts.md` anchors in `router.py` and `openapi.py` at stage start; stage 2 is breaking (0.x minor, migration note) | derived slots not required in create bodies; referrer labels | delivered 2026-12-02 (#659, #682), archived `2026-12-02-generic-api-client-types`; follow-up #698 |
 | 32 | `spec-grooming-guarded-behaviour` | MEDIUM (2 stages) | #635 | specs and `tests/audit/scenario-map.csv` only: any time | none | delivered 2026-12-01 (#657, #658), archived; follow-up #656 on an IRI in a string slot |
 | 33 | `toy-library-example` | MEDIUM (2 stages) | #597 | CI workflow (sixth job), `check_docs.py`, the tutorial | none | gated 9.1, accepted; **low priority** (owner, 2026-12-01): not delivered in this wave |
 | 34 | `review-floor-sweep` | MEDIUM (3 stages; was SMALL, amended 2026-12-01, DEC-10) | #620, #608, #607, #516, #252, #125; stage 3: #643, #644, #645 | stage 2 in `router.py` / `aggregates.py`; stage 3 the class rule and the toy fixture schema (`make generate`): before row 35 | none (review floors) | delivered 2026-12-02 (#676, #687, #689), archived `2026-12-02-review-floor-sweep`; #620, #608, #607, #516, #643, #644, #645 closed, #252 and #125 trimmed to their load triggers; demo skipped by the owner; follow-ups #691 (a referrer stored with two types listed twice, Q-20), #693 (a subclass created through its parent's route), #694 (a second most-specific rule) |
@@ -267,10 +267,27 @@ by the owner on 2026-12-01 ("all as recommended"; each change's `evidence/signof
 
 | # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
 |---|---|---|---|---|---|---|
-| 36 | `generation-across-targets` | MEDIUM (3 stages, in series) | #648, #651, #649 | the generator package (`rp_generation.yaml`, `cli.py`, `pipeline.py`; manifest inputs); BREAKING for a project with an IRI clash | value targets that hold converted domain classes; its IRI guard test; its re-seed runbook | delivered 2026-12-02 (#678, #681, #684) |
-| 37 | `tenant-prefix-registry` | MEDIUM (2 stages) | #653 | a new module, the collaboration and four routes; with `catalogue-port`, whichever merges first, the other rebases (DEC-11) | #187: false `unknown_prefix` findings; `v2-06-coverage-and-checks` RISK-6 waits on it | delivered 2026-12-02 (#674, #680) |
-| 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | delivered 2026-12-02 (#679) |
+| 36 | `generation-across-targets` | MEDIUM (3 stages, in series) | #648, #651, #649 | the generator package (`rp_generation.yaml`, `cli.py`, `pipeline.py`; manifest inputs); BREAKING for a project with an IRI clash | value targets that hold converted domain classes; its IRI guard test; its re-seed runbook | delivered 2026-12-02 (#678, #681, #684), archived `2026-12-02-generation-across-targets` (#686); follow-up #695 |
+| 37 | `tenant-prefix-registry` | MEDIUM (2 stages) | #653 | a new module, the collaboration and four routes; with `catalogue-port`, whichever merges first, the other rebases (DEC-11) | #187: false `unknown_prefix` findings; `v2-06-coverage-and-checks` RISK-6 waits on it | delivered 2026-12-02 (#674, #680), archived `2026-12-02-tenant-prefix-registry` (#685) |
+| 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | delivered 2026-12-02 (#679), archived `2026-12-02-write-rule-hidden-matches` (#688); follow-up #692 |
 | – | `catalogue-port` | LARGE (5 stages) | #647, #493 | after rows 37 and 38; stages released together (DEC-11), but 0.26.0 and 0.27.0 went out with stages 1 to 3 | #220 (slow browsing), #224 (search) | delivered 2026-12-03 (#675, #707, #718, #720, #731), archived `2026-12-03-catalogue-port`; #647 and #493 closed; demo measurement owed (7.12); EPIC B `search-index` drafted (the stream misses DEC-9 at p95) |
+
+### The eighth wave (triaged 2026-12-02, state 2026-12-04)
+
+The issues opened while the seventh wave was delivered, and the sixth and seventh waves'
+follow-ups. The owner decided each home on 2026-12-02.
+
+| # | Issues | Home | State |
+|---|---|---|---|
+| 39 | #662 | `workflow-route-control` (SMALL): decline the generic move per class, refuse a shadowed route | delivered 2026-12-02 (#717), archived `2026-12-02-workflow-route-control` (#727); follow-ups #725, #726 (closed as a duplicate of #729) |
+| 40 | #708 | bug fix (TINY): `If-Match` compared before the validators | delivered 2026-12-02 (#721) |
+| 41 | #709, #710, #695 (keyword item) | `generator-consumer-schemas` (SMALL): keyword slots get an alias; `canonical_prefixes` takes an `exclude` | delivered 2026-12-02 (#714), archived `2026-12-03-generator-consumer-schemas` (#738); BREAKING: a keyword slot dumps as `class`, not `class_`; follow-up #713 closed |
+| 42 | #711 | investigation, report in the issue | done: one follow-up, the workflow how-to, #724 |
+| 43 | #669, #673, #670, #693, #694, #691 | `class-hierarchy-parts` (MEDIUM to LARGE): one most-specific class rule | shaped (#716), stage 1 delivered (#764) |
+| — | #698, #695 (the rest) | folded into `module-size-and-layers` | stage 1 delivered (#757); both issues still open |
+| 44 | #729, #725, #692 | bug-fix session "contract and test hygiene" | closed (PR #740) |
+| 45 | #713, #715, #656 | bug-fix session "slot naming and usage" | closed |
+| 46 | #719 | debugging session: a service kit keeps about 28 MB | closed |
 
 ### Why this order
 
