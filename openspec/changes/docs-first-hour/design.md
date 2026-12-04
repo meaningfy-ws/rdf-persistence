@@ -351,6 +351,14 @@ included), feature (373) and generator (2746) green; `check-example` red on firs
   0.3.0" bullets inside lists (`application-data.adoc`, `workflow.adoc`) stay: they are list items,
   not sections, and moving them would break their lists. (c) Inside moved text, a step number or
   "the table above" that names content left behind becomes an xref, like a `<<anchor>>`.
+- **D-29 (lead, 2026-12-04): rows 13, 15 and 16.** (a) Row 13's "public API theme map" is
+  `[#exports]` "What a consumer imports" (by theme); `[#themes]` "Where a module lives" is the
+  layout and stays, as `module-size-and-layers` edits it. (b) Row 15 moves nothing: the one
+  candidate, the `[#toolchain]` intro of `generation.adoc`, repeats what `howto/generate.adoc`
+  already teaches (configure, run, check); a second copy would drift. `[#revision]` stays for
+  stage 4. (c) Row 16: every row of the durations table is dated, so "current" means the newest
+  row per target; older rows for the same target move to the archived change they came from
+  (`evidence/durations.md`), and "Before:" notes inside a kept row stay.
 
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 
