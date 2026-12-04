@@ -138,6 +138,21 @@ def test_a_git_source_runs_in_a_copy_unlocked_and_only_tree_mode_rewrites_it(
     assert (_GIT_SOURCE in fake.sources[0]) is not rewritten, "release mode keeps the tag"
 
 
+def test_tree_mode_fails_when_the_source_line_cannot_be_matched(tmp_path, monkeypatch, capsys):
+    table_form = (
+        '[tool.uv.sources.rdf-persistence]\ngit = "https://example.org/rp"\ntag = "v1.2.3"\n'
+    )
+
+    code, out, fake = _run(
+        tmp_path, monkeypatch, capsys, _green(), "--against=tree", pyproject=table_form
+    )
+
+    assert code == 1, "an unmatched source exits 1"
+    assert out.splitlines()[0].startswith("check-example: tree mode: "), "the step is named"
+    assert "single-line" in out.splitlines()[0], "the reason names the single-line source"
+    assert not fake.calls, "no uv step ran against the pinned release"
+
+
 def test_release_mode_refuses_a_path_example(tmp_path, monkeypatch, capsys):
     code, out, fake = _run(tmp_path, monkeypatch, capsys, _green(), "--against=release")
 

@@ -143,7 +143,14 @@ def load_example(folder: Path) -> Example:
 def point_source_at_checkout(workdir: Path) -> None:
     pyproject = workdir / "pyproject.toml"
     local = f'rdf-persistence = {{ path = "{REPO_ROOT}", editable = true }}'
-    pyproject.write_text(SOURCE_LINE.sub(lambda _: local, pyproject.read_text()))
+    text, replaced = SOURCE_LINE.subn(lambda _: local, pyproject.read_text())
+    if replaced != 1:
+        raise StepError(
+            "tree mode",
+            "needs a single-line `rdf-persistence = { ... }` source in [tool.uv.sources]"
+            f" (found {replaced})",
+        )
+    pyproject.write_text(text)
 
 
 def run_steps(workdir: Path, example: Example) -> None:
