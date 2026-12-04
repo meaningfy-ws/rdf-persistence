@@ -229,6 +229,25 @@ Stage 1 findings (review L2+L3: 4; checker: 2; none Critical, so none is fixed i
   No second `check-all`: the rebase onto `a35f82a45` brought only another change's spine files
   (P-0049).
 
+Stage 2 (lead, 2026-12-04; R-0007):
+
+- **DD-9** 2.1 was briefed while `make reindex` ran (as DD-1): it edits `.importlinter` and test
+  modules only, whose importers all sit in `tests/` (six files import `tests/import_contracts.py`),
+  inside the owner's pre-approval. Impact ran once the index was ready. A grep of the stage head
+  found exactly the 20 waiting pairs (20 import lines in 7 adapters, none into an entrypoint), so
+  the list of `inputs/ceilings.md` stands unchanged. Serena was activated on the worktree.
+- **DD-10** No adversarial tester (`tester: no`): the PLAN has no `## Invariants` row naming one,
+  and stage 2 declares contracts and words, no behaviour.
+- **DD-11** Three test files the PLAN did not name break under D-8 and are brought into 2.1:
+  `tests/unit/tooling/test_import_contracts.py` (the scratch key names the old 2/4 contract; the
+  jsonld case lost its `ignore_imports` to the emptying `scratch_config`), and
+  `tests/feature/technical_models.feature` with `tests/feature/test_technical_models.py`, whose
+  scenarios "A service may not import an adapter" and "… a wire model" state the old rule. The
+  signed-off delta (`specs/rp-package-boundaries`, "a service imports an adapter", "a service
+  imports a wire model") already says both pass, so the two scenarios are rewritten to it: this
+  carries out a signed-off scenario and changes no decision (no PLAN change, P-0019). The waiting
+  pairs carry one block comment per list citing this change, not a comment per line.
+
 ## Open Questions
 
 None. DEC-1 to DEC-15 were decided by the owner on 2026-12-01, as recommended

@@ -10,13 +10,14 @@ BROKEN (TC-60, TC-61 included); a control run on the unplanted layout is KEPT, s
 plant's doing.
 """
 
+import ast
 import configparser
 import fnmatch
 from pathlib import Path
 
 import pytest
 
-from tests.import_contracts import lint_contracts, run_contracts
+from tests.import_contracts import CONTRACT_ADAPTERS, lint_contracts, run_contracts
 from tests.unit.layout_table import TURNED_ON
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -93,7 +94,11 @@ def _lint(
     files |= SCRATCH_MODULES
     overrides = {
         # the scratch layout has no generator package
-        EVENT_BUS_LIBRARIES: {"source_modules": "\nrdf_persistence"}
+        # and the one module that may import faststream is the contract's own ignore
+        EVENT_BUS_LIBRARIES: {
+            "source_modules": "\nrdf_persistence",
+            "ignore_imports": f"\nrdf_persistence.events.adapters.redis_events -> {FASTSTREAM}",
+        }
     }
     return run_contracts(tmp_path, {**files, **planted}, contracts, overrides)
 
@@ -173,9 +178,6 @@ def test_provenance_importing_files_names_both_themes_in_the_failure(tmp_path):
     assert "rdf_persistence.files.domain" in linted.report, "the imported module is named"
 
 
-SERVICES_NO_ADAPTERS = "services-of-a-theme-import-no-adapters-or-entrypoints"
-
-
 LIBRARY = "rdf_persistence"
 REMOVED_SHIMS = ("rdf_persistence.domain", "rdf_persistence.adapters")
 
@@ -230,18 +232,46 @@ def test_a_domain_module_importing_a_service_of_another_theme_breaks_layers_acro
     assert _breaks(tmp_path, DOMAIN_CONTRACT, planted)
 
 
-def test_a_service_of_a_theme_importing_a_wire_model_of_a_theme_breaks_layers_across_themes(
-    tmp_path,
-):  # TC-51
-    planted = {"tenancy/services/x.py": _importing("access.adapters.generated")}
-
-    assert _breaks(tmp_path, SERVICES_NO_ADAPTERS, planted)
+SERVICES_NO_ENTRYPOINTS = "services-of-themes-import-no-entrypoints"
 
 
-def test_a_service_of_a_theme_importing_an_adapter_of_a_theme_breaks_layers_across_themes(tmp_path):
-    planted = {"persistence/services/x.py": _importing("access.adapters")}
+@pytest.mark.parametrize(
+    ("planted", "broken"),
+    [
+        pytest.param(  # L2, D-8: an adapter reaches no service of any theme
+            {"access/adapters/x.py": _importing("persistence.services")},
+            [CONTRACT_ADAPTERS],
+            id="adapter-to-service",
+        ),
+        pytest.param(  # L2
+            {"access/adapters/x.py": _importing("api.entrypoints")},
+            [CONTRACT_ADAPTERS],
+            id="adapter-to-entrypoint",
+        ),
+        pytest.param(  # L3: a service may use the adapters layer
+            {"persistence/services/x.py": _importing("access.adapters")},
+            [],
+            id="service-to-adapter",
+        ),
+        pytest.param(  # L3, TC-51: and a wire model of it
+            {"tenancy/services/x.py": _importing("access.adapters.generated")},
+            [],
+            id="service-to-wire-model",
+        ),
+        pytest.param(  # the one thing a service may not reach
+            {"persistence/services/x.py": _importing("api.entrypoints")},
+            [SERVICES_NO_ENTRYPOINTS],
+            id="service-to-entrypoint",
+        ),
+    ],
+)
+def test_a_planted_import_against_the_layer_direction_breaks_exactly_its_contract(
+    tmp_path, planted, broken
+):
+    code, found = _lint(tmp_path, planted, (CONTRACT_ADAPTERS, SERVICES_NO_ENTRYPOINTS))
 
-    assert _breaks(tmp_path, SERVICES_NO_ADAPTERS, planted)
+    assert found == broken, f"the contracts broken are {found}"
+    assert (code == 0) == (not broken), "the exit code follows the verdict"
 
 
 # --- the theme contracts name every turned-on theme (thematic-structure D-17 W2), on a modified config text ---
@@ -351,3 +381,148 @@ def test_a_services_module_of_events_importing_faststream_breaks_the_one_module_
     planted = {"events/services/relay.py": f"import {FASTSTREAM}\n"}
 
     assert _breaks(tmp_path, EVENT_BUS_LIBRARIES, planted)
+
+
+# --- stage 2 of module-size-and-layers: the layer order and its waiting list (D-8, D-9) ---
+
+LAYERED_ORDER = ["(entrypoints)", "(services)", "(adapters)", "(domain)"]
+_WAITING_SAME_THEME = {  # adapter module -> the service modules of its own theme it still imports
+    "access.adapters.jwks": (
+        "access.services.generated.rp_access_services",
+        "access.services.generated.settings.rp_access_settings",
+        "access.services.tokens",
+    ),
+    "access.adapters.zitadel": (
+        "access.services.generated.rp_access_services",
+        "access.services.generated.settings.rp_access_settings",
+    ),
+    "core.adapters._http": ("core.services.generated.rp_core_services",),
+    "events.adapters.redis_events": (
+        "events.services.events",
+        "events.services.generated.rp_events_services",
+        "events.services.generated.settings.rp_events_settings",
+    ),
+}
+# the adapter-to-service imports inside one theme: the only waiting pairs `themes-layered` can see
+WAITING_SAME_THEME = sorted(
+    f"rdf_persistence.{adapter} -> rdf_persistence.{service}"
+    for adapter, services in _WAITING_SAME_THEME.items()
+    for service in services
+)
+
+
+def _layered_problems(text: str) -> list[str]:
+    """What differs in ``themes-layered`` from the order and the waiting pairs of D-8."""
+    layered = _contracts(text)[LAYERED]
+    problems = []
+    if layered.get("layers") != LAYERED_ORDER:
+        problems.append(f"layers are {layered.get('layers')}, not {LAYERED_ORDER}")
+    if layered.get("exhaustive") != ["true"]:
+        problems.append("the contract is not exhaustive")
+    if sorted(layered.get("ignore_imports", [])) != WAITING_SAME_THEME:
+        problems.append(f"ignore_imports are {layered.get('ignore_imports')}")
+    return problems
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "named"),
+    [
+        pytest.param("", "", None, id="the real list"),
+        pytest.param(
+            "    (services)\n    (adapters)\n",
+            "    (adapters)\n    (services)\n",
+            "layers are",
+            id="swapped",
+        ),
+        pytest.param(
+            "ignore_imports =\n",  # the first one in the file is themes-layered's
+            "ignore_imports =\n    rdf_persistence.core.adapters.x -> rdf_persistence.core.services.x\n",
+            "ignore_imports are",
+            id="an added pair",
+        ),
+    ],
+)
+def test_the_themes_layered_list_is_pinned(old, new, named):  # L1
+    text = _config_text()
+    if old:
+        assert old in text, f"{old!r} is not in .importlinter"
+        text = text.replace(old, new, 1)
+
+    problems = _layered_problems(text)
+
+    assert len(problems) == (named is not None), problems
+    assert all(named in problem for problem in problems), problems
+
+
+def _imported_by(module: str, root: Path) -> set[str]:
+    """The absolute modules (and ``from`` names) a library module imports; empty when it is gone."""
+    base = root.joinpath(*module.split("."))
+    path = next((p for p in (base.with_suffix(".py"), base / "__init__.py") if p.is_file()), None)
+    if path is None:
+        return set()
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names.add(node.module)
+            names |= {f"{node.module}.{alias.name}" for alias in node.names}
+    return names
+
+
+def _waiting_problems(pairs: list[str], root: Path) -> list[str]:
+    """The pairs that are not an adapter-to-service import, or that no longer import (stale)."""
+    problems = []
+    for pair in pairs:
+        source, _, target = (part.strip() for part in pair.partition("->"))
+        if (source.split(".")[2], target.split(".")[2]) != ("adapters", "services"):
+            problems.append(f"{pair}: not an adapter-to-service pair")
+        elif target not in _imported_by(source, root):
+            problems.append(f"{pair}: dead, {source} does not import {target}")
+    return problems
+
+
+@pytest.mark.parametrize(
+    ("source_file", "text", "pair", "named"),
+    [
+        pytest.param(
+            "core/adapters/s3.py",
+            "from rdf_persistence.core.services import telemetry\n",
+            "rdf_persistence.core.adapters.s3 -> rdf_persistence.core.services.telemetry",
+            None,
+            id="live",
+        ),
+        pytest.param(
+            "core/adapters/s3.py",
+            "import os\n",
+            "rdf_persistence.core.adapters.s3 -> rdf_persistence.core.services.telemetry",
+            "dead",
+            id="dead",
+        ),
+        pytest.param(
+            "core/services/x.py",
+            "import rdf_persistence.core.services.telemetry\n",
+            "rdf_persistence.core.services.x -> rdf_persistence.core.services.telemetry",
+            "not an adapter-to-service pair",
+            id="service-sourced",
+        ),
+    ],
+)
+def test_a_waiting_pair_is_a_live_import_from_an_adapter_to_a_service(
+    tmp_path, source_file, text, pair, named
+):  # L5
+    module = tmp_path / "rdf_persistence" / source_file
+    module.parent.mkdir(parents=True)
+    module.write_text(text, encoding="utf-8")
+
+    problems = _waiting_problems([pair], tmp_path)
+
+    assert len(problems) == (named is not None), problems
+    assert all(named in problem for problem in problems), problems
+
+
+def test_every_waiting_pair_of_the_adapters_contract_is_live():  # L5
+    pairs = _contracts()[CONTRACT_ADAPTERS].get("ignore_imports", [])
+
+    assert pairs, "the waiting list is the stage-2 baseline: stage 3 empties it (L6)"
+    assert _waiting_problems(pairs, ROOT) == []

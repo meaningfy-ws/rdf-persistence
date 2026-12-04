@@ -151,6 +151,12 @@ def _check_fails(run: Run) -> None:
     assert run.lint.broken, "a contract is broken"
 
 
+@then("the check passes")
+def _check_passes(run: Run) -> None:
+    assert run.lint is not None, "the architecture was checked"
+    assert (run.lint.code, run.lint.broken) == (0, []), run.lint.report
+
+
 @then(parsers.re(r"it names the (?P<first>.+) module and the (?P<second>.+) module"))
 def _names_both(run: Run) -> None:
     assert run.lint is not None, "the architecture was checked"

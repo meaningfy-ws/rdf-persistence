@@ -76,7 +76,7 @@ file but `scenario-map.csv`, which only the lead edits). Wave B: 1.5.
 Branch `refactor/module-size-and-layers-stage-2` from `develop` after stage 1 merged. Wave A: 2.1.
 Wave B: 2.2 ∥ 2.3.
 
-- [ ] 2.1 The contracts in the owner's order, with the waiting list (tooling;
+- [x] 2.1 The contracts in the owner's order, with the waiting list (tooling;
   [D-8](design.md#d-8), [D-9](design.md#d-9), DEC-6, DEC-12). Files: `.importlinter`,
   `tests/import_contracts.py` (constants; `scratch_config` empties `ignore_imports`),
   `tests/unit/package/test_theme_contracts.py`, `tests/unit/package/test_technical_split.py`

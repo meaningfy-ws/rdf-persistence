@@ -18,10 +18,10 @@ import pytest
 import yaml
 
 from tests.import_contracts import (
+    CONTRACT_ADAPTERS,
     CONTRACT_DOMAIN,
     CONTRACT_ENTRYPOINTS,
     CONTRACT_RUNTIME,
-    CONTRACT_SERVICES,
     lint_scratch,
 )
 
@@ -83,13 +83,15 @@ def test_a_domain_module_importing_the_service_models_breaks_the_domain_contract
     assert CONTRACT_DOMAIN in broken, broken
 
 
-def test_a_service_module_importing_the_wire_models_breaks_the_services_contract(tmp_path):  # TC-10
+def test_an_adapter_module_importing_the_service_models_breaks_the_adapters_contract(
+    tmp_path,
+):  # TC-10
     code, broken = _lint(
         tmp_path,
-        {"persistence/services/session.py": f"import {WIRE}\n"},
+        {"access/adapters/jwks.py": f"import {SERVICE_MODELS}\n"},
     )
     assert code != 0, broken
-    assert CONTRACT_SERVICES in broken, broken
+    assert CONTRACT_ADAPTERS in broken, broken
 
 
 def test_the_policy_free_layout_importing_the_service_models_breaks_the_domain_contract(
@@ -104,6 +106,7 @@ def test_the_policy_free_layout_importing_the_service_models_breaks_the_domain_c
 
 
 WIRE = "rdf_persistence.access.adapters.generated.rp_access_adapters"
+SERVICE_MODELS = "rdf_persistence.persistence.services.session"
 TESTKIT_MODELS = "rdf_persistence.testkit.generated"
 PLANT_TESTKIT = {"testkit/__init__.py": "", "testkit/generated/__init__.py": ""}
 HELPER = "from rdf_persistence.{theme}.{layer} import helper\n"
@@ -154,13 +157,11 @@ def test_a_domain_module_reaching_a_technical_model_indirectly_breaks_a_contract
     [
         pytest.param(
             {
-                "persistence/services/session.py": HELPER.format(
-                    theme="persistence", layer="services"
-                ),
-                "persistence/services/helper.py": f"import {WIRE}\n",
+                "access/adapters/jwks.py": HELPER.format(theme="access", layer="adapters"),
+                "access/adapters/helper.py": f"import {SERVICE_MODELS}\n",
             },
-            CONTRACT_SERVICES,
-            id="service-through-a-helper",
+            CONTRACT_ADAPTERS,
+            id="adapter-through-a-helper",
         ),
         pytest.param(
             {"api/entrypoints/router.py": f"import {WIRE}\n"},
@@ -169,10 +170,10 @@ def test_a_domain_module_reaching_a_technical_model_indirectly_breaks_a_contract
         ),
     ],
 )
-def test_a_service_or_entrypoint_reaching_a_wire_model_breaks_a_layer_contract(
+def test_an_adapter_or_entrypoint_reaching_across_a_layer_breaks_a_layer_contract(
     tmp_path, planted, contract
 ):
-    """Row 4: probe of PD-2; the entrypoint, and a service that reaches it through a helper."""
+    """Row 4: probe of PD-2; the entrypoint, and an adapter that reaches a service through a helper."""
     code, broken = _lint(tmp_path, planted)
     assert code != 0, broken
     assert contract in broken, broken
