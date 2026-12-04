@@ -1417,12 +1417,17 @@ family inducing it induces as listable with the same predicate, range and multip
 slot SHALL answer 400 `bad-query`. A filter through references SHALL take these slots on its first
 hop only. An equality or contains filter SHALL never match an aggregate without a value for the
 slot, `absent` SHALL match it whatever its class, and a sort SHALL place it as an aggregate with no
-value. A create SHALL accept a body whose `type` names the route's class or a descendant, single or
-in a batch, and SHALL mint the IRI the route reads. For a route whose class has descendants, the
-OpenAPI document SHALL give the request bodies as `anyOf` the write forms of the concrete classes
-of the family (as "A create or replace body asks only what the client sends" states), the answers
-and the listing items as `anyOf` the concrete classes of the family, and its filter and sort
-parameters SHALL be the family's; for any other route they SHALL be those of its one class.
+value. A create SHALL accept a body whose `type` names the route's class or a descendant that the
+route serves (one whose most specific served root is the route's class), single or in a batch, and
+SHALL mint the IRI the route reads. A create whose body, of any media type, names a descendant
+served by a route of its own (among its root types, one whose most specific served root is another class) SHALL answer 422
+`invalid-body` naming that route's path, and SHALL store nothing. For a route whose class has
+descendants, the OpenAPI document SHALL give the create request body as `anyOf` the write forms of
+the concrete classes of the family that the route serves (as "A create or replace body asks only
+what the client sends" states), the replace request body as `anyOf` the write forms of every
+concrete class of the family, the answers and the listing items as `anyOf` the concrete classes
+of the family, and its filter and sort parameters SHALL be the family's; for any other route they
+SHALL be those of its one class.
 
 #### Scenario: a subclass read through its parent's path
 - **GIVEN** a special issue, a kind of magazine with no path of its own, stored under the magazines' path with a theme
@@ -1453,6 +1458,11 @@ parameters SHALL be the family's; for any other route they SHALL be those of its
 - **WHEN** a client reads the OpenAPI document
 - **THEN** the magazines' create body is `anyOf` `MagazineWrite` and `SpecialIssueWrite`, their answers `anyOf` `Magazine` and `SpecialIssue`, the listing takes a `theme` filter, and the books' bodies are `BookWrite` and their answers `Book`
 
+#### Scenario: the OpenAPI create body leaves out a subclass served elsewhere
+- **WHEN** a client reads the OpenAPI document
+- **THEN** the shelves' create body names `ShelfWrite` and `SpecialShelfWrite` and not
+  `StudyShelfWrite`, and the shelves' answers include `StudyShelf`
+
 #### Scenario: a member of a collection
 - **GIVEN** a shelf naming the special issue
 - **WHEN** a client reads the shelf's members
@@ -1461,6 +1471,13 @@ parameters SHALL be the family's; for any other route they SHALL be those of its
 #### Scenario: a subclass created through its parent's path
 - **WHEN** a client creates a magazine with a body whose `type` names `SpecialIssue`
 - **THEN** the answer is 201, the body is a special issue, and it is read back at its `Location`
+
+#### Scenario: a subclass with a path of its own created through its parent's path
+- **WHEN** a client creates a shelf with a body whose `type` names `StudyShelf`, alone or as a
+  `POST` operation of a batch, or with a JSON-LD body whose root is typed both `SpecialShelf` and
+  `StudyShelf`
+- **THEN** the answer (or that operation's result) is 422 `invalid-body` naming `study-shelves`,
+  and no shelf is stored
 
 #### Scenario: the class's own slot stays filterable
 - **GIVEN** a class whose descendant declares one of the class's own slots with another range
@@ -2244,3 +2261,45 @@ when the service is mounted, then the context file's name. It SHALL NOT follow t
 #### Scenario: a forged Host header
 - **WHEN** a caller lists a tenant's aggregates with `Host: evil.example`
 - **THEN** the `Link` header does not name `evil.example`
+
+### Requirement: A plain JSON part is typed by the class it names
+
+A plain JSON write SHALL read each owned part as the class its `type` names, the slot's range or
+a descendant of it, and SHALL check the part's keys against that class; a part without a `type` is
+the range. A part whose class, after this, is abstract (in a plain JSON or a JSON-LD body) SHALL
+answer 422 `invalid-body` naming the range and its concrete classes; an abstract class SHALL never
+be stored as a part's type. A `type` naming a class outside the range's family SHALL answer 422
+`invalid-body`, as it does. A plain JSON read of an aggregate holding a part stored typed none of
+its slot's concrete classes SHALL be refused as the `Mapper` refuses it (`StoredDataInvalid`,
+500 `internal-error`); the JSON-LD and RDF forms SHALL show the stored data as it is.
+
+#### Scenario: a part without a type over an abstract range
+- **WHEN** a client creates a book with `"formats": [{"pages": 300}]`
+- **THEN** the answer is 422 `invalid-body` naming `Format`, and nothing is stored
+
+#### Scenario: an empty part over an abstract range
+- **WHEN** a client creates a book with `"formats": [{}]`
+- **THEN** the answer is 422 `invalid-body` naming `Format`, `DigitalFormat` and `PrintFormat`
+
+#### Scenario: a typed part
+- **WHEN** a client creates a book with `"formats": [{"type": "PrintFormat", "pages": 300}]`
+- **THEN** the answer is 201 and the book read back holds a print format of 300 pages
+
+#### Scenario: a read then a replace keeps both kinds
+- **GIVEN** a book holding a print format and a digital format, and a chapter holding a note and a
+  margin note
+- **WHEN** a client reads the book as plain JSON and replaces it with that body
+- **THEN** the answer is 200 and the book read back is unchanged: both formats (the digital
+  format's checksum nested, the print format's `printed_by` an IRI), the note still a `Note`, the
+  margin note still a `MarginNote` with its `margin_side`
+
+#### Scenario: a plain JSON read of a part stored as the abstract class
+- **GIVEN** a book whose print format is stored typed only `lib:Format`
+- **WHEN** a client reads the book as plain JSON
+- **THEN** the answer is 500 `internal-error`, and the read as JSON-LD still shows the format typed
+  `Format`
+
+#### Scenario: the refusal does not depend on the IRI policy
+- **GIVEN** an IRI policy whose part template uses the part's type
+- **WHEN** a client creates a book with `"formats": [{}]`
+- **THEN** the answer is 422 `invalid-body` naming `Format`, `DigitalFormat` and `PrintFormat`

@@ -1,7 +1,7 @@
 # Acceptance demo of the EPIC class-hierarchy-parts (task 3.1, epic-delivery): the developer runs
 # it against the toy library service and the converter, then accepts or lists what is missing.
 # Scenarios S1 to S11 of design.md, signed off 2026-12-02. No step definitions: a person runs it.
-# Record each run in openspec/changes/class-hierarchy-parts/evidence/acceptance.md (scenario,
+# Record each run in openspec/changes/archive/2026-12-04-class-hierarchy-parts/evidence/acceptance.md (scenario,
 # pass or fail, date, environment).
 
 @manual
