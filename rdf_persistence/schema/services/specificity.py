@@ -5,12 +5,15 @@ It lives here, below ``api`` and ``collaboration``, so both reach it without imp
 
 from collections.abc import Callable, Iterable
 from functools import partial
+from typing import Final, Literal
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
 from rdf_persistence.schema.services.schema_structure import family, served_roots
+
+_STRICT: Final = "none"
 
 
 def _iri_of(view: SchemaView, cls: ClassDefinition) -> URIRef:
@@ -26,8 +29,12 @@ def most_specific(
     names: Iterable[str],
     *,
     family_iris: Callable[[str], set[URIRef]] | None = None,
+    unrelated: Literal["first", "none"] = "first",
 ) -> str | None:
     """Of ``names``, one whose family holds none of the others; of several, the first by name; or None.
+
+    ``unrelated`` says what several leaves give: ``"first"`` (the default) the first by name,
+    ``"none"`` None (the strict mode: the caller refuses what it cannot order).
 
     "Descends from" is ``family`` (``is_a`` and mixins), decided by class IRI as the routes read a
     stored aggregate: two classes that share a ``class_uri`` descend from each other, so neither is
@@ -43,6 +50,8 @@ def most_specific(
         for name in iris
         if not any(iris[other] in families[name] for other in iris if other != name)
     ]
+    if unrelated == _STRICT and len(leaves) > 1:
+        return None
     return min(leaves, default=None)
 
 

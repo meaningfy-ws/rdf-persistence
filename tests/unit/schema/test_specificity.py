@@ -1,6 +1,7 @@
 """T17: one rule for the most specific class, over the toy view and two inline schemas."""
 
 from pathlib import Path
+from typing import Literal
 
 import pytest
 from linkml_runtime.utils.schemaview import SchemaView
@@ -75,6 +76,19 @@ def test_most_specific_of_the_toy(toy: SchemaView, names: list[str], expected: s
 )
 def test_most_specific_inline(inline: SchemaView, names: list[str], expected: str | None) -> None:
     assert most_specific(inline, names) == expected, f"most specific of {names}"
+
+
+@pytest.mark.parametrize(
+    ("unrelated", "expected"),
+    [("first", "BookCollection"), ("none", None)],
+    ids=["first-by-name-by-default", "none-in-the-strict-mode"],
+)
+def test_two_unrelated_types_answer_by_the_unrelated_mode(
+    toy: SchemaView, unrelated: Literal["first", "none"], expected: str | None
+) -> None:
+    assert most_specific(toy, ["Shelf", "BookCollection"], unrelated=unrelated) == expected, (
+        f"unrelated={unrelated}"
+    )
 
 
 @pytest.mark.parametrize(

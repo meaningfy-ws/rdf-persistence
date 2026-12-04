@@ -47,6 +47,7 @@ from rdf_persistence.schema.services.schema_structure import (
     own_schemas,
     root_classes,
 )
+from rdf_persistence.schema.services.specificity import most_specific
 
 
 class AggregateReader(Protocol):
@@ -132,11 +133,9 @@ class AggregateValidators:
     ) -> None:
         roots = _checked_roots(view, mapping, folder)
         chains = {_iri(view, name): _chain(view, name) for name in roots}
+        self._view = view
         self._names = {_iri(view, name): name for name in roots}
         self._class_names = {_iri(view, name): name for name in view.all_classes()}
-        self._lines = {
-            iri: frozenset(_iri(view, kin) for kin in chain) for iri, chain in chains.items()
-        }
         gathered = {iri: _gather(chain, mapping) for iri, chain in chains.items()}
         self._rules = {iri: found for iri, found in gathered.items() if found}
 
@@ -155,7 +154,7 @@ class AggregateValidators:
             InvalidBody: The types are on two lines and a rule applies to one of them, so a client cannot
                 pick a type that escapes a rule.
         """
-        return _select(root_iri, type_iris, self._names, self._lines, self._rules)
+        return _select(root_iri, type_iris, self._names, self._view, self._rules)
 
     def reader(
         self, session: Session, context: GuardContext, decode: Decode, root: str | None = None
@@ -172,7 +171,7 @@ class AggregateValidators:
 
         None also when they lie on two lines: no single class decodes such a root.
         """
-        return _model_class(type_iris, self._names, self._lines)
+        return _model_class(type_iris, self._names, self._view)
 
 
 # old, who, reader; returns None, or an awaitable of None
@@ -227,11 +226,9 @@ class DeleteValidators:
     ) -> None:
         roots = _checked_roots(view, mapping, folder, "delete validator")
         chains = {_iri(view, name): _chain(view, name) for name in roots}
+        self._view = view
         self._names = {_iri(view, name): name for name in roots}
         self._class_names = {_iri(view, name): name for name in view.all_classes()}
-        self._lines = {
-            iri: frozenset(_iri(view, kin) for kin in chain) for iri, chain in chains.items()
-        }
         gathered = {iri: _gather(chain, mapping) for iri, chain in chains.items()}
         self._rules = {iri: found for iri, found in gathered.items() if found}
 
@@ -247,7 +244,7 @@ class DeleteValidators:
             InvalidBody: The types are on two lines and a rule applies to one of them, so a client cannot
                 pick a type that escapes a rule.
         """
-        return _select(root_iri, type_iris, self._names, self._lines, self._rules)
+        return _select(root_iri, type_iris, self._names, self._view, self._rules)
 
     def reader(
         self, session: Session, context: GuardContext, decode: Decode, root: str | None = None
@@ -260,43 +257,45 @@ class DeleteValidators:
 
     def model_class(self, type_iris: Iterable[str]) -> str | None:
         """The class name to decode a root typed ``type_iris`` as; None when its root types name none."""
-        return _model_class(type_iris, self._names, self._lines)
+        return _model_class(type_iris, self._names, self._view)
 
 
 def _named_types(type_iris: Iterable[str], names: Mapping[str, str]) -> list[str]:
     return sorted({iri for iri in type_iris if iri in names})
 
 
-def _most_specific(types: list[str], lines: Mapping[str, frozenset[str]]) -> str | None:
-    """The type every other one is an ancestor of; None when there is none, or no type at all."""
-    return next((iri for iri in types if all(other in lines[iri] for other in types)), None)
-
-
 def _model_class(
-    type_iris: Iterable[str], names: Mapping[str, str], lines: Mapping[str, frozenset[str]]
+    type_iris: Iterable[str], names: Mapping[str, str], view: SchemaView
 ) -> str | None:
-    most_specific = _most_specific(_named_types(type_iris, names), lines)
-    return None if most_specific is None else names[most_specific]
+    """The one root type every other lies below on an ``is_a`` chain; None when none (D-8)."""
+    return most_specific(
+        view,
+        [names[iri] for iri in _named_types(type_iris, names)],
+        family_iris=lambda n: {
+            URIRef(_iri(view, d)) for d in view.class_descendants(n, mixins=False)
+        },
+        unrelated="none",
+    )
 
 
 def _select[Rule](
     root_iri: str,
     type_iris: Iterable[str],
     names: Mapping[str, str],
-    lines: Mapping[str, frozenset[str]],
+    view: SchemaView,
     rules: Mapping[str, tuple[Rule, ...]],
 ) -> tuple[str, tuple[Rule, ...]] | None:
     """The model class and rules of the root ``root_iri``; None when no rule applies (PD-3)."""
     types = _named_types(type_iris, names)
-    most_specific = _most_specific(types, lines)
-    if most_specific is None:
+    chosen = _model_class(types, names, view)
+    if chosen is None:
         if any(iri in rules for iri in types):
             raise InvalidBody(
                 f"{root_iri} has root types on two lines: {', '.join(sorted(names[i] for i in types))}"
             )
         return None
-    found = rules.get(most_specific)
-    return None if found is None else (names[most_specific], found)
+    found = rules.get(_iri(view, chosen))
+    return None if found is None else (chosen, found)
 
 
 class _Reader:
@@ -523,10 +522,6 @@ class WriteTransformers:
         self._decode = decode
         self._names = {_iri(view, name): name for name in roots}
         self._class_names = {_iri(view, name): name for name in view.all_classes()}
-        self._lines = {
-            _iri(view, name): frozenset(_iri(view, kin) for kin in _chain(view, name))
-            for name in roots
-        }
 
     def applies_to(self, cls_name: str) -> bool:
         """Whether a key is the class, one of its ancestors or one of its descendants."""
@@ -549,7 +544,7 @@ class WriteTransformers:
 
     def model_class(self, type_iris: Iterable[str]) -> str | None:
         """The class name to decode a root typed ``type_iris`` as; None when they name none."""
-        return _model_class(type_iris, self._names, self._lines)
+        return _model_class(type_iris, self._names, self._view)
 
     def decode_stored(self, iri: str, stored: Stored) -> BaseModel:
         """The stored root as its class, tracking included.
