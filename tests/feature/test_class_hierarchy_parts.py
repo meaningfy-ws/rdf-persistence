@@ -77,6 +77,11 @@ def test_a_study_shelf_is_created_only_at_its_own_path():
     """A study shelf through the shelves' path is refused, alone, in a batch or in linked data; a special shelf is accepted."""
 
 
+@scenario(FEATURE, "A plain JSON read of a part stored as the abstract class is refused")
+def test_a_plain_json_read_of_a_part_stored_as_the_abstract_class_is_refused():
+    """Plain JSON refuses the stored part as the mapper does; linked data shows it as stored (DD-21)."""
+
+
 def _items(world: World, route: str) -> list[dict]:
     listed = world.run(world.get(route))
     assert listed.status_code == 200, listed.text
@@ -323,6 +328,55 @@ def _no_shelf_stored(world: World, draft: Draft) -> None:
 def _special_shelf_stored(world: World, draft: Draft) -> None:
     (added,) = [i for i in _items(world, "shelves") if str(i["id"]) not in draft.shelves_before]
     assert added["type"] == "SpecialShelf", "the shelves' route reads it as a special shelf"
+
+
+LIB = "https://example.org/ns/library#"
+RETYPE_PRINT_FORMAT = (
+    f"DELETE {{ GRAPH ?g {{ ?part a <{LIB}PrintFormat> }} }} "
+    f"INSERT {{ GRAPH ?g {{ ?part a <{LIB}Format> }} }} "
+    f"WHERE {{ GRAPH ?g {{ ?part a <{LIB}PrintFormat> }} }}"
+)
+
+
+@given("the store holds the book's print format typed only as a format")
+def _store_print_format_as_format(world: World) -> None:
+    kit = world.service.kit
+    database = kit.tenancy.database_of(kit.tenant_iri(world.scene.tenant.rsplit("/", 1)[-1]))
+    world.run(world.service.store.update(database, RETYPE_PRINT_FORMAT))
+
+
+def _read_as(world: World, media_type: str) -> None:
+    world.answer = world.run(
+        world.http.get(
+            f"{world.scene.tenant}/{_book_path(world)}",
+            headers=world.scene.headers(ADA, Accept=media_type),
+        )
+    )
+
+
+@when("Ada reads the book as plain JSON")
+def _read_json(world: World) -> None:
+    _read_as(world, JSON)
+
+
+@when("Ada reads the book as linked data")
+def _read_linked_data(world: World) -> None:
+    _read_as(world, JSON_LD)
+
+
+@then("the read is refused as an internal error")
+def _read_refused(world: World) -> None:
+    problem = assert_problem(_answer(world), 500, "internal-error")
+    assert "Book.formats" in str(problem.detail) or problem.detail is None, f"{problem.detail}"
+
+
+@then("the read shows the print format typed as a format")
+def _read_shows_format(world: World) -> None:
+    assert _answer(world).status_code == 200, _answer(world).text
+    kinds = sorted(str(f["type"]) for f in _answer(world).json()["formats"])
+    assert kinds == ["DigitalFormat", "Format"], (
+        f"the part keeps the type it is stored with: {kinds}"
+    )
 
 
 @then("the book read back holds a print format of 300 pages")

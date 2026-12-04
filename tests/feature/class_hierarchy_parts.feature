@@ -67,6 +67,17 @@ Feature: A part is read and written as the class it is
     Then the create is refused as an invalid body naming Format, DigitalFormat and PrintFormat
     And no book is stored
 
+  # DD-21 · spec scenario: a plain JSON read of a part stored as the abstract class (fix stage)
+  Scenario: A plain JSON read of a part stored as the abstract class is refused
+    Given Ada has a library
+    And a book with a print format of 300 pages printed by an author and a digital format with one checksum
+    And a chapter of the book with a note and a margin note on the left side
+    And the store holds the book's print format typed only as a format
+    When Ada reads the book as plain JSON
+    Then the read is refused as an internal error
+    When Ada reads the book as linked data
+    Then the read shows the print format typed as a format
+
   # S7 · spec scenario: a subclass with a path of its own created through its parent's path (stage 2)
   Scenario Outline: A study shelf is created only at its own path
     Given Ada has a library
