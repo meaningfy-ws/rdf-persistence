@@ -11,7 +11,7 @@
 [project]
 name = "rdf-persistence"
 version = "0.28.0"
-description = "Serialisation and triple store persistence (incl. transactions)"
+description = "Toolkit for model-driven RDF applications: a persistence library, a LinkML code generator and a service kit"
 authors = [
     { name = "Meaningfy", email = "hi@meaningfy.ws" }
 ]
