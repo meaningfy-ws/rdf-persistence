@@ -243,6 +243,30 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   `make generate` runs. Mitigation: its builder works in its own worktree and runs `make generate`
   there (AGENTS, guards for builders).
 
+## Delivery decisions
+
+Taken by the lead at stage start (2026-12-04, R-0007) unless marked as the owner's; the re-check of
+task 0.2 read `develop` at `77001d3f2`.
+
+- **D-7** The branch is `fix/safe-defaults-and-green-nightly-1`, as the owner's session prompt names
+  it (task 0.2 said `feat/…`). The `feat!` commit type is unchanged.
+- **D-8** (owner, 2026-12-04) Drift: `examples/first-api/` (docs-first-hour, merged after the
+  re-check) creates a tenant with `roles=[]`, and `make check-example` runs it. Task 1.7 updates it as
+  the toy: `app.py` sets `tenant_creator_roles=["founder"]`, its tokens carry `founder`, and
+  `tutorials/first-api.adoc` follows where a line it shows changes. The nightly job
+  `example-release` runs these files against the pinned `v0.28.0`, whose `ServiceSettings` refuses the
+  unknown slot, so it is red from the merge until a release moves the pin; the owner authorised a
+  release right after the merge to close that window. Rejected: a temporary skip of the job (code to
+  remember to remove).
+- **D-9** Drift: docs-first-hour's delta also MODIFIES `rp-developer-checks` "CI runs the static
+  checks and the tests in parallel jobs, without containers". Whichever archives second rebases its
+  delta so the requirement keeps both changes' scenarios.
+- **D-10** Drift, line numbers only: `QUEUED_LANES` is at `tests/unit/tooling/test_lanes.py:249`
+  (was `:238`); the nightly `test-generator` job's `timeout-minutes` is at `nightly.yaml:136` (was
+  `:117`). The other cited lines hold.
+- **D-11** The timing run (1.1) overlapped the lead's `make reindex`; its load averages show the
+  load, and D-3's rule reads shares, not absolute times.
+
 ## Open Questions
 
 None open. Q-01, Q-B1-2, Q-B1-3, Q-14, Q-B1-1 and Q-17 are answered
