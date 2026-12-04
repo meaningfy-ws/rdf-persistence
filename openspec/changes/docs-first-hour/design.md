@@ -213,3 +213,15 @@ Tier `unit`, `tests/unit/tooling/`, unless named.
 ## Open Questions
 
 None (owner, 2026-12-04).
+
+## Delivery decisions
+
+- **D-16 (lead, 2026-12-04): the review set per stage.** The owner's session prompt sets two
+  grouped runs per stage (L1+L2; L3+L4+L5); P-0005 and this PLAN's tasks.md set one L2+L3 pass per
+  stage and one full review at the end. The newer instruction wins: each stage gets the two grouped
+  runs, the checker and a cold reader for each new tutorial or how-to page; since every stage then
+  sees all five lenses, the end-of-epic full review of 4.7 is dropped. The owner may overrule.
+- **D-17 (lead, 2026-12-04): impact at stage 1 start.** The shared GitNexus index was being rebuilt
+  by another session; stage 1 touches only `docs/tools/`, the Makefile, CI and docs, whose symbols
+  are called by their unit tests and the Makefile alone (`git grep`). Impact runs once before the
+  stage commit, when the index is back.

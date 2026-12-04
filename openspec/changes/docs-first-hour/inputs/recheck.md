@@ -27,6 +27,12 @@ Summary: 10 still true, 2 changed (still open, new evidence), 1 already fixed (d
 | F-P0-010 testing page says "a few minutes" | still true | `develop/testing.adoc:101-103` "… the job "example" (`make check-example`), a few minutes in all"; B3 will change the times again, so the fix names the durations table, not a number |
 | F-P3-011 six built behaviours on no page | changed | escaping is now named in passing (`architecture/index.adoc:257` "escaped terms", `architecture/api.adoc:251` "escaped literal"); `id_source` (`rdf_persistence/api/entrypoints/kit.py:183`) and the catalogue's time targets (`300 ms` / `95th`) are still on no page outside `background/`. Scope: the three public ones F-P3-011 names (`id_source`, the time targets, one sentence on the escaping rule in the reference) |
 
+## Stage re-reads (task 0.4)
+
+| Stage | Date, commit | Drift folded in |
+|---|---|---|
+| 1 | 2026-12-04, `9e05eca44` | release 0.28.0 is out (`VERSION` `0.28.0`, tag `v0.28.0`): the example pins `v0.28.0`. The rows for F-DOC-003, F-DOC-004, the token step and the release-please extra-files still hold; no commit since `a6768f990` touched the getting-started tutorial, `check_example.py`, the Makefile or the workflows |
+
 ## Other facts found on develop that shape the PLAN
 
 | Fact | Where | Consequence |
