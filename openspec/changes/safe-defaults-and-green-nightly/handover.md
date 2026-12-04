@@ -5,8 +5,8 @@ Stage 1 (the only stage), PR #789 (merged by the watch-and-merge command after t
 owner's yes: the change is BREAKING for MWBv2).
 
 ## Decided since the PLAN
-D-7 to D-14, F-1 to F-4 (design.md, Delivery decisions and "Stage 1 review"); the owner's: D-8,
-D-12, D-14.
+D-7 to D-15, F-1 to F-4 (design.md, Delivery decisions and "Stage 1 review"); the owner's: D-8,
+D-12, D-14, D-15.
 
 ## Open
 - **Release right after the merge** (D-8, D-14, authorised by the owner): it moves the first-api pin
@@ -29,7 +29,9 @@ D-12, D-14.
   coverage-combine-generator` (Makefile); shards split by count, since `.test_durations` holds no
   generator tests (B3's S3 refreshes it, and its Q-13 decides the shard count, RISK-4); the
   explicit timeout rule and its tooling test `tests/unit/tooling/test_timeouts.py` (D-12); the
-  nightly generator job at 45 minutes; timing evidence in `evidence/timing.md`.
+  nightly generator job at 45 minutes; timing evidence in `evidence/timing.md`. The nine lock-step
+  whole-pipeline tests carry the 600 s ceiling because the hosted runner runs them far slower than
+  3 × their local time (D-15): speeding them up is B3's first lever on this lane.
 - **Under the floor** (design.md "Stage 1 review"): S5 to S8, test-strength suggestions, owed by
   nobody. Four pre-existing `rp-developer-checks` scenarios carry no row in the scenario map
   ("a failing lint in CI", "no containers in CI", "the fast lane", "the stage gate"), as before
