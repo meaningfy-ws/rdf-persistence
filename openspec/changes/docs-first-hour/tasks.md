@@ -100,8 +100,9 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4, 2.5 (lead).
   the `@manual` feature on the built site ([D-8](design.md#d-8)); `docs-owed.md` rows. Done: every
   product page linked; the built site (clone under `temp/`, no warnings) redirects all 19 old paths to pages that exist,
   M3's three rows included; the owner runs M3 at acceptance.
-- [ ] 2.5 Lead: checker and L2+L3 pass ([D-6](design.md#d-6) to [D-8](design.md#d-8)); `make
-  check-all`; PR 2.
+- [x] 2.5 Lead: checker and L2+L3 pass ([D-6](design.md#d-6) to [D-8](design.md#d-8)); `make
+  check-all`; PR 2. Done as PR #790 (review set per D-16: two grouped runs, F-3 to F-6 fixed;
+  checker fail on one item, fixed per D-26; D-25 the OpenTelemetry break).
 
 ## 3. Stage 3: the splits (PR 3)
 
