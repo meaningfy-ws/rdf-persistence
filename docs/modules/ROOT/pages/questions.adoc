@@ -36,7 +36,8 @@ capability covers and the pages that explain it. See
 xref:reference/capabilities.adoc[Capabilities].
 
 *How is the toolkit built, and why?*::
-A library and a generator in one wheel, layered `entrypoints | adapters → services → domain`, with
+A library and a generator in one wheel, layered `entrypoints > services > adapters > domain` (only services import adapters; entrypoints
+import none but generated models and `core.adapters.telemetry`), with
 ports for the store, the file store, the identity provider, the token verifier and the event bus.
 See xref:architecture/index.adoc[Architecture overview], which maps the rest of the architecture
 section.

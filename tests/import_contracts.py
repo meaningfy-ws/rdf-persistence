@@ -1,7 +1,8 @@
 """Run contracts of the repository's own ``.importlinter`` on a scratch package, and read which are broken.
 
-Two test modules plant an import in a scratch copy of the layout and expect a named contract to break:
-``test_theme_contracts`` and ``test_technical_split``. They share this one helper, so the way a
+Test modules plant an import in a scratch copy of the layout and expect a named contract to break:
+``test_theme_contracts``, ``test_technical_split`` and the converter's ``test_uml_package_contracts``
+(and ``test_technical_models`` through ``lint_scratch``). They share this one helper, so the way a
 contract is copied, re-rooted and read back is one place.
 
 The scratch config names each contract by its key (``domain-pure``), not by its long title, and the
@@ -43,7 +44,8 @@ def scratch_config(
     """The named contracts of ``source`` on the scratch root package, each named by its key.
 
     ``overrides`` sets options of a contract (``{"runtime-without-extras": {"source_modules": ...}}``),
-    for a name the scratch package does not have.
+    for a name the scratch package does not have. ``ignore_imports`` of every copied contract is empty
+    unless an override sets it.
     """
     parsed = configparser.ConfigParser(inline_comment_prefixes=None, interpolation=None)
     parsed.read(source, encoding="utf-8")
@@ -55,7 +57,14 @@ def scratch_config(
     for key in contracts:
         section = f"importlinter:contract:{key}"
         assert parsed.has_section(section), f"contract {key} is gone from {source.name}"
-        scratch[section] = {**parsed[section], "name": key, **(overrides or {}).get(key, {})}
+        # the copied ignores name modules of the real tree (the waiting list), which a scratch lacks;
+        # a test that needs one sets it in ``overrides`` (D-8)
+        scratch[section] = {
+            **parsed[section],
+            "name": key,
+            "ignore_imports": "",
+            **(overrides or {}).get(key, {}),
+        }
     return scratch
 
 
@@ -117,7 +126,7 @@ def lint_contracts(
 # (thematic-structure PD-6): `domain-never-imports-technical-models` and `layers` are gone, and these
 # take their place. The first words of each contract's `name` are what a BROKEN line carries.
 CONTRACT_DOMAIN = "domain-of-a-theme-imports-no-upper-layer"
-CONTRACT_SERVICES = "services-of-a-theme-import-no-adapters-or-entrypoints"
+CONTRACT_ADAPTERS = "adapters-of-themes-import-no-services-or-entrypoints"
 CONTRACT_ENTRYPOINTS = "entrypoints-of-themes-import-no-adapters"
 CONTRACT_RUNTIME = "runtime-without-extras"
 
@@ -145,7 +154,7 @@ SCRATCH_LAYOUT = {
     "api/entrypoints/generated/settings/__init__.py": "",
     "api/entrypoints/generated/settings/rp_api_settings.py": "",
 }
-KEPT_CONTRACTS = (CONTRACT_DOMAIN, CONTRACT_SERVICES, CONTRACT_ENTRYPOINTS, CONTRACT_RUNTIME)
+KEPT_CONTRACTS = (CONTRACT_DOMAIN, CONTRACT_ADAPTERS, CONTRACT_ENTRYPOINTS, CONTRACT_RUNTIME)
 # the runtime contract also names the generator and test tools, which are no package of the scratch copy
 SCRATCH_OVERRIDES = {
     CONTRACT_RUNTIME: {

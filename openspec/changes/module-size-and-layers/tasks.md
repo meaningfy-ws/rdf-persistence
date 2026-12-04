@@ -76,7 +76,7 @@ file but `scenario-map.csv`, which only the lead edits). Wave B: 1.5.
 Branch `refactor/module-size-and-layers-stage-2` from `develop` after stage 1 merged. Wave A: 2.1.
 Wave B: 2.2 ∥ 2.3.
 
-- [ ] 2.1 The contracts in the owner's order, with the waiting list (tooling;
+- [x] 2.1 The contracts in the owner's order, with the waiting list (tooling;
   [D-8](design.md#d-8), [D-9](design.md#d-9), DEC-6, DEC-12). Files: `.importlinter`,
   `tests/import_contracts.py` (constants; `scratch_config` empties `ignore_imports`),
   `tests/unit/package/test_theme_contracts.py`, `tests/unit/package/test_technical_split.py`
@@ -86,7 +86,7 @@ Wave B: 2.2 ∥ 2.3.
   form; `make check-architecture` green with the waiting list of
   [inputs/ceilings.md](inputs/ceilings.md#the-waiting-list-of-stage-2-designmdd-8) (all 20 pairs on
   the adapters contract, the 9 same-theme pairs on `themes-layered`); 4/4 is untouched (D-8).
-- [ ] 2.2 The words (docs; DEC-6, [D-10](design.md#d-10)). Files:
+- [x] 2.2 The words (docs; DEC-6, [D-10](design.md#d-10)). Files:
   `docs/modules/ROOT/pages/architecture/index.adoc` (around line 523),
   `docs/modules/ROOT/pages/develop/index.adoc` (line 41), `docs/modules/ROOT/pages/questions.adoc`
   (line 38), `AGENTS.md` principle 1, `openspec/config.yaml` (`context:`, the layer order).
@@ -98,7 +98,7 @@ Wave B: 2.2 ∥ 2.3.
   none (prose); `make check-docs` is the check. Accept: no page says `entrypoints | adapters`;
   each names `entrypoints > services > adapters > domain` and the two exceptions;
   `make check-docs`, `make check-bindings` green.
-- [ ] 2.3 Map (lead; [design.md#test-design](design.md#test-design), DEC-6). File: `tests/audit/scenario-map.csv` (a row per new test; every scenario of
+- [x] 2.3 Map (lead; [design.md#test-design](design.md#test-design), DEC-6). File: `tests/audit/scenario-map.csv` (a row per new test; every scenario of
   the modified requirement named). Accept: `make check-map` green; then the stage loop as 1.5.
 
 ## 3. Stage 3: the library's direction, held
@@ -167,9 +167,9 @@ Branch `refactor/module-size-and-layers-stage-3` from `develop` after stage 2 me
 
 ## Roadmap
 
-- [x] 0.1 · [x] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 · [x] 1.5 · [ ] stage-1 review ∥ checker · [ ] fix ·
-  [ ] `make check-all` · [ ] PR 1 · [ ] 2.1 · [ ] 2.2 ∥ 2.3 · [ ] stage-2 review ∥ checker ·
-  [ ] fix · [ ] `make check-all` · [ ] PR 2 · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
+- [x] 0.1 · [x] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 · [x] 1.5 · [x] stage-1 review ∥ checker · [x] fix ·
+  [x] `make check-all` · [x] PR 1 (#757) · [x] 2.1 · [x] 2.2 ∥ 2.3 · [x] stage-2 review ∥ checker ·
+  [x] fix · [x] `make check-all` · [x] PR 2 (#795) · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
   [ ] stage-3 review (the full LARGE set) ∥ checker · [ ] fix · [ ] `make check-all`,
   `make test-containers` · [ ] PR 3 · [ ] the issue todos below
 

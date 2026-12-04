@@ -16,8 +16,10 @@ context: |
   the ones a later change reversed in its § Superseded decisions. Cite as <change-id> DEC-n.
   Toolkit v1 (built): openspec/changes/archive/2026-11-06-toolkit-v1-foundation/ (design.md PD-1..PD-28);
   its requirements are the rp-* capabilities in openspec/specs/.
-  Architecture: cosmic-python layering (domain, adapters, services, entrypoints);
-  innermost layer is `domain`. Enforced by .importlinter (`make check-architecture`).
+  Architecture: cosmic-python layering, `entrypoints > services > adapters > domain`;
+  innermost layer is `domain`; only services import adapters; entrypoints import no adapter code
+  but an adapters layer's generated models and the telemetry module. Enforced by .importlinter
+  (`make check-architecture`), with a waiting list until module-size-and-layers stage 3.
   Top-level package: rdf_persistence (no /src). Default branch: develop.
   Commits: Conventional Commits (imperative, no trailing punctuation).
   Artifact vocabulary: EPIC ≡ proposal.md (Shape-Up work shape);

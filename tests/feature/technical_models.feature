@@ -85,18 +85,16 @@ Feature: Technical models are kept apart from the domain
     Then generation fails naming the slot "names"
 
   # spec: rp-package-boundaries / a service imports an adapter
-  Scenario: A service may not import an adapter
+  Scenario: A service may import an adapter
     Given a copy of the toolkit where a service module imports an adapter module
     When the architecture is checked
-    Then the check fails
-    And it names the service module and the adapter module
+    Then the check passes
 
   # spec: rp-package-boundaries / a service imports a wire model
-  Scenario: A service may not import a wire model
+  Scenario: A service may import a wire model
     Given a copy of the toolkit where a service module imports a wire model
     When the architecture is checked
-    Then the check fails
-    And it names the service module and the wire model module
+    Then the check passes
 
   # spec: rp-package-boundaries / a domain module imports a technical model
   Scenario: A domain module may not import a generated technical model

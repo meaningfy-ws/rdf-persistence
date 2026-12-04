@@ -4,11 +4,11 @@ import pytest
 
 from tests.import_contracts import broken_in, run_contracts, scratch_config
 
-KEYS = ("domain-pure", "services-of-a-theme-import-no-adapters-or-entrypoints")
+KEYS = ("domain-pure", "adapters-of-themes-import-no-services-or-entrypoints")
 
 
 def test_a_broken_contract_is_found_by_its_key():
-    report = "domain-pure BROKEN\nservices-of-a-theme-import-no-adapters-or-entrypoints KEPT\n"
+    report = "domain-pure BROKEN\nadapters-of-themes-import-no-services-or-entrypoints KEPT\n"
 
     assert broken_in(report, KEYS) == ["domain-pure"]
 
@@ -16,9 +16,9 @@ def test_a_broken_contract_is_found_by_its_key():
 @pytest.mark.parametrize(
     "report",
     [
-        "services-of-a-theme-import-no-adapters-or-\nentrypoints BROKEN\n",
-        "services-of-a-theme-import-no-adapters-\n  or-entrypoints\n  BROKEN\n",
-        "services-of-a-theme-import-no-adapters-or-entrypoints\nBROKEN\n",
+        "adapters-of-themes-import-no-services-or-\nentrypoints BROKEN\n",
+        "adapters-of-themes-import-no-services-\n  or-entrypoints\n  BROKEN\n",
+        "adapters-of-themes-import-no-services-or-entrypoints\nBROKEN\n",
     ],
 )
 def test_a_name_wrapped_over_lines_is_still_found(report):
@@ -83,7 +83,13 @@ def test_pyld_is_imported_only_by_the_jsonld_module(tmp_path, module, source, br
     layout |= {"api/__init__.py": "", "api/services/__init__.py": "", module: source}
 
     # the scratch may lack the jsonld module, so its ignore may match nothing without that being an error
-    quiet = {PYLD_CONTRACT: {"unmatched_ignore_imports_alerting": "none"}}
+    quiet = {
+        PYLD_CONTRACT: {
+            "unmatched_ignore_imports_alerting": "none",
+            # the contract's own allowance, which the scratch config empties (D-8)
+            "ignore_imports": "\nrdf_persistence.persistence.services.jsonld -> pyld",
+        }
+    }
     code, found = run_contracts(tmp_path, layout, (PYLD_CONTRACT,), quiet)
 
     assert found == broken, (
