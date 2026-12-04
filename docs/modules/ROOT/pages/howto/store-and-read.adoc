@@ -1,14 +1,15 @@
 = Store and read aggregates
 :description: Store and read aggregates in a domain service with a session and a unit of work; commit several at once; handle conflicts.
+:page-aliases: user-manual/store-and-read.adoc
 :page-revised: 2026-11-10 by the developer
 
 _How do I store and read an aggregate?_
 
 This page shows how a domain service stores and reads aggregates in Python: one at a time, several
 in one commit, and in batches; and what to do when a commit is refused. You need the generated
-classes (xref:user-manual/generated-classes.adoc[Use the generated classes and guard them]) and a
+classes (xref:howto/generated-classes.adoc[Use the generated classes and guard them]) and a
 `ServiceKit`: the one `install_service` returns when you serve the application
-(xref:user-manual/serve.adoc[Serve the application]), or, without HTTP, one you build yourself
+(xref:howto/serve.adoc[Serve the application]), or, without HTTP, one you build yourself
 (<<kit-without-http>>).
 
 Over HTTP the router stores and reads every aggregate for you. Write code only for
@@ -63,7 +64,7 @@ async def add_chapter(
         await work.commit()                          # Conflict if the book changed meanwhile
 ----
 
-`tenant` is the tenant's IRI and `principal` the caller's IRI (xref:user-manual/serve.adoc[Serve the application]
+`tenant` is the tenant's IRI and `principal` the caller's IRI (xref:howto/serve.adoc[Serve the application]
 shows how a route gets both from `kit.require_aggregate`). `kit.session(tenant, principal)` opens a
 session on that tenant's database; `kit.view` is the schema the service loaded. Pass
 `generated_models` every module whose classes the mapper reads: the roots you `get` and the parts
@@ -92,7 +93,7 @@ What a commit does:
   custom IRI policy may use the class's `{type}` instead of `{rp_path}`. Any other is refused
   (`InvalidIri`) before anything is sent. `kit.iris.mint_aggregate(tenant, type, rp_path)` mints one
   by the service's policy, `type` being the class's `{type}`
-  (xref:user-manual/iri-policy.adoc[Configure the IRI policy]). `DEFAULT_IRIS.mint_aggregate`
+  (xref:howto/iri-policy.adoc[Configure the IRI policy]). `DEFAULT_IRIS.mint_aggregate`
   mints the default layout only, which a custom policy refuses.
 * A part's IRI is, by default, `{root}/parts/{uuid4}`. `new_part(Chapter, root, iris=kit.iris,
   tenant=tenant, ...)` mints it by the policy, and it stays the same across commits. Without `iris`
@@ -109,7 +110,7 @@ cover:
 |`get_graph(iri)` |The aggregate's triples, its graph IRI and its version token
 |`add_graph(iri, triples, loaded_graphs=())` |Store a new aggregate; returns its first version
 |`replace_graph(iri, triples, if_version, loaded_graphs=None)` |Replace it if it still has `if_version`; returns the new version
-|`load_graph(iri, data, *, rdf_format)` |Parse an RDF file into a new graph of the aggregate (xref:user-manual/files.adoc[Keep files])
+|`load_graph(iri, data, *, rdf_format)` |Parse an RDF file into a new graph of the aggregate (xref:howto/files.adoc[Keep files])
 |`loaded_graphs(iri)` |The IRIs of the aggregate's loaded graphs, sorted by IRI
 |`loaded_graph(iri, graph_iri)` |The triples of one loaded graph
 |`remove(iri, if_version)` |Delete the aggregate, its loaded graphs and its registry entries
@@ -126,7 +127,7 @@ and a multi-aggregate commit follow the same path.
 _I have no FastAPI app yet. Where does the kit come from?_ Construct `ServiceKit` yourself, with
 the keyword arguments `install_service` passes it: the root schema, the generated package, the
 store, the file store, the identity provider, a token verifier, the access rules, the settings and
-the migrations folder (each as in xref:user-manual/serve.adoc[Serve the application]). The
+the migrations folder (each as in xref:howto/serve.adoc[Serve the application]). The
 call below, from xref:tutorials/first-api.adoc[Your first API], passes them over the testkit's
 in-memory fakes; pass the same keywords, without `app`, to `ServiceKit`, with
 `rules=AccessRules(load_role_definitions(path))` in place of the roles file's path:
@@ -137,7 +138,7 @@ include::example$first-api/app.py[tag=service]
 ----
 
 The schema must have a tenant root and an access class
-(xref:user-manual/model.adoc#more-metamodel[More of the metamodel]); without either, the
+(xref:howto/model.adoc#more-metamodel[More of the metamodel]); without either, the
 constructor raises `LookupError`. Then, before the first tenant, create the system database, and
 create a tenant to work in:
 
@@ -165,7 +166,7 @@ tenant = ghent.id                               # the tenant's IRI, for kit.sess
 A kit built this way runs none of the start-up work of `install_service`: the IRI policy guard,
 the application database (`kit.tenancy.ensure_application_database()`, when a class is annotated
 `database: application`), the migrations, the sweep and the event relay
-(xref:user-manual/serve.adoc[Serve the application]). Use it on a fresh store, in a script or in a
+(xref:howto/serve.adoc[Serve the application]). Use it on a fresh store, in a script or in a
 test; against a store a service already uses, go through `install_service`.
 
 [#transaction]
@@ -196,7 +197,7 @@ async with kit.session(tenant, principal) as session:
 
 `add` of a root you read replaces it; `add` of a root you did not read creates it.
 
-Over HTTP the same is one request, xref:user-manual/serve.adoc#transactions[Write several aggregates at once].
+Over HTTP the same is one request, xref:howto/serve.adoc#transactions[Write several aggregates at once].
 
 For triples, open a transaction on the session: each call checks what it can at once (the IRI
 policy, that a replaced or removed root exists), and the block sends one
@@ -238,7 +239,7 @@ What to expect:
 * After a `Conflict`, the unit of work is unchanged: read again with a new unit of work and retry.
   The transaction never retries by itself.
 * *One tenant only.* A transaction does not span tenants or the system database, and a file's
-  bytes keep their own write order (xref:user-manual/files.adoc[Keep files]).
+  bytes keep their own write order (xref:howto/files.adoc[Keep files]).
 
 [#handle-a-conflict]
 === Handle a conflict
@@ -280,7 +281,7 @@ clauses are in xref:architecture/commits.adoc#conflict[When a commit raises Conf
 [#key-conflict]
 === Keep a value unique across aggregates
 
-_Two books must not share an ISBN. What happens when they do?_ Declare the key in the model (xref:user-manual/model.adoc[Write the model]).
+_Two books must not share an ISBN. What happens when they do?_ Declare the key in the model (xref:howto/model.adoc[Write the model]).
 A commit that adds or replaces a book whose ISBN another book of the tenant holds raises
 `KeyConflict`, a subclass of `Conflict`, and writes nothing. Over HTTP it is a 409 problem of type
 `key-conflict`.
@@ -319,7 +320,7 @@ How a key behaves:
   not on the fake store of the testkit.
 * By default, an aggregate with a slot of the key absent claims nothing, so any number of books
   may lack an ISBN. A key over several slots claims only when all have a value.
-* A key with `consider_nulls_inequal: false` (xref:user-manual/model.adoc#unique-across-aggregates[declare it])
+* A key with `consider_nulls_inequal: false` (xref:howto/model.adoc#unique-across-aggregates[declare it])
   counts an absent slot as one value, equal only to another absence and never to a present value,
   an empty string included. With the key `[title, subtitle]`, a book "Dune" without a subtitle
   clashes with another "Dune" without one, but not with "Dune" and subtitle `""`, nor with "Dune"
@@ -376,7 +377,7 @@ async with kit.session(tenant, principal) as session:
 
 _Books refer to an author. How do I stop the author from being deleted while a book still does?_
 Annotate the author's class `rp_on_referenced_delete: refuse` in the model
-(xref:user-manual/model.adoc[Write the model]), and regenerate (`make generate`):
+(xref:howto/model.adoc[Write the model]), and regenerate (`make generate`):
 
 [source,yaml]
 ----
@@ -629,7 +630,7 @@ every run builds the same IRIs:
 
 * The book's own IRI. The default policy wants a UUID as the last segment, so derive the UUID from
   the source key instead of drawing one (other id shapes:
-  xref:user-manual/iri-policy.adoc[Configure the IRI policy]).
+  xref:howto/iri-policy.adoc[Configure the IRI policy]).
 * Its parts' IRIs. `new_part` mints a random one, so those books conflict on a re-run (safely:
   nothing is duplicated, but the import does not converge). A part IRI you give yourself is stored
   as written, so derive it from the source row, for example `f"{book_iri}/chapters/{row.chapter}"`;
@@ -662,7 +663,7 @@ await import_books(kit, mapper, tenant, principal, rows)   # skips what is store
 
 _An audit has results, and each result has findings. Each is stored in its own graph. How do I write
 one, and what happens to them when I delete the audit?_ Declare the parts in the model
-(xref:user-manual/model.adoc#dependent-on[A part stored apart from its whole]); the rest of this
+(xref:howto/model.adoc#dependent-on[A part stored apart from its whole]); the rest of this
 section is what the toolkit then does at runtime.
 
 *What a dependent part is.* An `AuditResult` is an aggregate root like any other: its own graph, its

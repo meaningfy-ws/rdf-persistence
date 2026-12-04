@@ -349,7 +349,7 @@ entry in the roles file: it only lets its holder create a library, through `tena
 objects that hold nothing to close, and are built and passed as they are. The real adapters are
 different: `FusekiStore`, `ZitadelIdentity` and `JwksTokenVerifier` hold HTTP clients, and a
 deployment opens them with `async with` for the life of the app
-(xref:user-manual/serve.adoc#adapters[Serve the application]). The toy's verifier is one too, but
+(xref:howto/serve.adoc#adapters[Serve the application]). The toy's verifier is one too, but
 its client only reaches the signer's in-memory transport, so the toy leaves it open until the
 process ends.
 
@@ -423,9 +423,9 @@ The in-process client and the live server serve the same `app`:
 
 * xref:howto/uml-to-linkml.adoc[Generate the model from UML] covers every option of the converter,
   the report and the redrawing of a model.
-* xref:user-manual/serve.adoc[Serve the application] builds the same service over Fuseki, Zitadel
+* xref:howto/serve.adoc[Serve the application] builds the same service over Fuseki, Zitadel
   and S3, with the adapters opened in `async with`.
 * xref:howto/workflow.adoc[Give a resource a workflow] goes further with the workflow: history,
   assignees, the moves to offer a caller.
-* xref:user-manual/test.adoc#whole-service[The whole service over the fakes] uses the same set-up in
+* xref:howto/test.adoc#whole-service[The whole service over the fakes] uses the same set-up in
   tests.

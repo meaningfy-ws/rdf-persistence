@@ -2,7 +2,7 @@
 
 This guide sets up a machine to work on **RDF Persistence** itself. To use the toolkit in an
 application instead, see
-[Install and lay out the application](docs/modules/ROOT/pages/user-manual/install.adoc). Once the
+[Install and lay out the application](docs/modules/ROOT/pages/howto/install.adoc). Once the
 machine is ready, [Working on the library](docs/modules/ROOT/pages/develop/index.adoc) takes over:
 the package layout, the Make targets, the checks and the release.
 

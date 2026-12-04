@@ -1,12 +1,13 @@
 = Install and lay out the application
 :description: Add rdf-persistence and its generator to an application and lay out where the model and the generated code go.
+:page-aliases: user-manual/install.adoc
 :page-revised: 2026-11-10 by the developer
 
 _How do I start an application?_
 
 This page adds rdf-persistence to an application's `pyproject.toml` and sets out the folders the
-rest of the manual uses. Afterwards `uv sync` has installed the library, the `rp-generate` command
-and the testkit, and you are ready to xref:user-manual/model.adoc[write the model].
+rest of Build an application uses. Afterwards `uv sync` has installed the library, the `rp-generate` command
+and the testkit, and you are ready to xref:howto/model.adoc[write the model].
 
 [#dependencies]
 == Add the dependency
@@ -37,8 +38,8 @@ integration fixtures.
 Run `uv sync`. The `rp-generate` command and the freshness plugin are always installed. Generating
 (`rp-generate`) needs the `generate` extra: without it, the command exits with code 2 and says so.
 `rp-generate --check` and the freshness plugin need no extra: without it they only compare the
-manifests (xref:user-manual/generated-classes.adoc#guard[Guard the model in your tests]).
-Upgrading from a version before 0.5.0? See xref:user-manual/change-model.adoc#upgrade-generator-package[Upgrading to the generator package (0.5.0)].
+manifests (xref:howto/generated-classes.adoc#guard[Guard the model in your tests]).
+Upgrading from a version before 0.5.0? See xref:howto/change-model.adoc#upgrade-generator-package[Upgrading to the generator package (0.5.0)].
 
 == Lay out the application
 
@@ -55,12 +56,12 @@ docs/model/                   generated diagrams, one per module
 tests/
 ----
 
-The domain services are the subject of xref:user-manual/store-and-read.adoc[Store and read
-aggregates], the composition root of xref:user-manual/serve.adoc[Serve the application]. Every
-example in this manual uses these paths; `rp-generate` takes them from its configuration
-(xref:user-manual/generate.adoc[Generate the code]).
+The domain services are the subject of xref:howto/store-and-read.adoc[Store and read
+aggregates], the composition root of xref:howto/serve.adoc[Serve the application]. Every
+example in this guide uses these paths; `rp-generate` takes them from its configuration
+(xref:howto/generate.adoc[Generate the code]).
 
 Generated files go only in folders named `generated`, except the diagrams, which the file guard
 does not look at. The guard fails on shapes, contexts, frames, JSON schemas, OpenAPI files or
 `.ts` files (other than `*.test.ts` and `*.spec.ts`) found elsewhere in the folders you give it
-(xref:user-manual/generated-classes.adoc#guard[Guard the model in your tests]).
+(xref:howto/generated-classes.adoc#guard[Guard the model in your tests]).

@@ -4,7 +4,7 @@
 _What is the exact name, option or key?_
 
 This page is for looking things up. How to use each part is in the
-xref:user-manual/index.adoc[user manual]. The two tables below are generated from the code
+xref:howto/index.adoc[how-to guides]. The two tables below are generated from the code
 (`make docs-reference`), so they match the release they are published with.
 
 == Where else to look
@@ -13,13 +13,13 @@ xref:user-manual/index.adoc[user manual]. The two tables below are generated fro
 |===
 |What |Where
 
-|`[tool.rp-generate]` keys, outputs and exit codes |xref:user-manual/generate.adoc[Generate the code]
+|`[tool.rp-generate]` keys, outputs and exit codes |xref:howto/generate.adoc[Generate the code]
 |The settings groups and their defaults |xref:howto/settings.adoc#groups[Configure the deployment values]
 |What a client of the service sends and gets: the token, routes, headers, bodies, paging, problems and events |xref:reference/http-api.adoc[The HTTP API], and the OpenAPI document the service publishes
-|How to serve the routes from Python |xref:user-manual/serve.adoc[Serve the application]
+|How to serve the routes from Python |xref:howto/serve.adoc[Serve the application]
 |The UML conventions an Enterprise Architect model follows for `rp-uml2linkml` |xref:reference/uml-conventions.adoc[UML conventions]
 |The spans and attributes |xref:howto/observability.adoc[See what the toolkit is doing]
-|The metamodel's classes and annotations |xref:architecture/models.adoc[Models], xref:architecture/generation.adoc#annotations[Annotations]
+|The metamodel's classes and annotations |xref:reference/models.adoc[Models], xref:architecture/generation.adoc#annotations[Annotations]
 |The Make targets of the repository |`make help`, and xref:develop/index.adoc#make-targets[Make targets]
 |===
 

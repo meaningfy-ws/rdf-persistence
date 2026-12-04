@@ -1,5 +1,6 @@
 = Serve the application
 :description: Serve the generated API with FastAPI: the routes, the representations and the composition root.
+:page-aliases: user-manual/serve.adoc
 :page-revised: 2026-11-10 by the developer
 
 _How do I serve it over HTTP?_
@@ -97,14 +98,14 @@ answers 503 too, because it writes the tenant's root. A dump and the live sweep 
 other tenants are served. See xref:howto/migrate.adoc#startup[Change a schema that has stored data].
 
 The routes for a scan's bytes are yours, because the toolkit serves no bytes; why, and the route
-that writes the scan's record, are in xref:user-manual/files.adoc[Keep files].
+that writes the scan's record, are in xref:howto/files.adoc[Keep files].
 
 [#adapters]
 == The adapters and the settings
 
 The adapters and the settings come from the deployment. These are the real ones, so a running
 Fuseki, Zitadel and an S3 store are needed. For a toy service with none of them, build the same app
-over the testkit's in-memory fakes, as in xref:user-manual/test.adoc#whole-service[The whole service
+over the testkit's in-memory fakes, as in xref:howto/test.adoc#whole-service[The whole service
 over the fakes]. The adapters of the store, the identity provider and the token verifier are async
 context managers, so open them for the life of the app, and serve `app` inside the block:
 
@@ -187,10 +188,10 @@ verifier = JwksTokenVerifier(
 
 `install_service` mounts the routes (<<routes>>), the problem responses and the OpenAPI document.
 On start-up, before your own lifespan, it creates the system database if it is missing, guards the
-IRI policy (xref:user-manual/iri-policy.adoc#policy-cannot-change[The policy cannot change]), creates the application database if the schema has an application class, migrates the system and application databases, runs the sweep (on every wired store, see xref:howto/tenant-stores.adoc#startup[Put tenants on several stores]), and migrates the tenants, each on its own store. It stops with `OSError` if the generated folder lacks the context, the shapes, a frame or
+IRI policy (xref:howto/iri-policy.adoc#policy-cannot-change[The policy cannot change]), creates the application database if the schema has an application class, migrates the system and application databases, runs the sweep (on every wired store, see xref:howto/tenant-stores.adoc#startup[Put tenants on several stores]), and migrates the tenants, each on its own store. It stops with `OSError` if the generated folder lacks the context, the shapes, a frame or
 `openapi-components.json`, and with `LookupError` if the schema has no tenant root or not exactly
 one access record class. Its `write_transformers` keyword fills slots the client does not send on
-the generic writes; see xref:user-manual/access.adoc#derive-slots[Derive slots on the generic writes].
+the generic writes; see xref:howto/access.adoc#derive-slots[Derive slots on the generic writes].
 
 [#shadowed-routes]
 Add your own routes after `install_service`. When the app starts, a route of yours that repeats
@@ -203,7 +204,7 @@ generic one with `declined_moves`
 
 [#write-transformers]
 Declare the slots a transformer derives in the model, with the class annotation `rp_derived`
-(xref:user-manual/model.adoc#derived-slots[Slots a write transformer fills]), so the generated
+(xref:howto/model.adoc#derived-slots[Slots a write transformer fills]), so the generated
 clients and the create and replace bodies leave them optional. The start refuses a client-written
 class that has derived slots and no write transformer, with `ValueError`:
 `Book: no write transformer derives label` (the class, then its slots one space apart).
@@ -257,7 +258,7 @@ install_service(
 
 For a toy service, pass `FakeStore()`, `FakeFileStore()` and `FakeIdentity()` from
 `rdf_persistence.testkit` as `store`, `files` and `identity` (see
-xref:user-manual/test.adoc#whole-service[The whole service over the fakes]); nothing else needs to
+xref:howto/test.adoc#whole-service[The whole service over the fakes]); nothing else needs to
 run. Everything else has a default. `workflows` defaults to none, which stops the start when a class
 names a workflow.
 
@@ -274,7 +275,7 @@ returns an `Authorised` with the caller's `principal`, its `caller_access`, and 
 |`require_aggregate(authorization, tenant_id, rp_path, aggregate_id, action)` |The same on one
 aggregate, so a prohibition on it applies; returns an `Authorised` whose `checked_target` is the
 aggregate IRI that was checked
-|`session(tenant, principal)` |A session on the tenant's database (xref:user-manual/store-and-read.adoc[Store and read aggregates in a domain service])
+|`session(tenant, principal)` |A session on the tenant's database (xref:howto/store-and-read.adoc[Store and read aggregates in a domain service])
 |`bucket_of(tenant)` |The tenant's bucket name
 |`tenancy`, `store`, `files`, `identity`, `view`, `settings` |The tenancy service, the ports (`store` is the `Store` you passed, wrapped as `ToolkitStore`), the loaded schema and the settings
 |`tenant_iri(tenant_id)` |The tenant IRI of a tenant id taken from a path; `NotFound` if the IRI
@@ -284,9 +285,9 @@ wires and its `rules` all use it
 |`collaboration(authorised)` |An async context manager: comments, transitions, collections and
 reverse references for the caller `require` authorised, each call checked (xref:howto/discussion.adoc[Comment on a resource], xref:howto/workflow.adoc[Give a resource a workflow])
 |`remove_with_files(tenant, principal, iri, if_version)` |Remove an aggregate and the blobs only it
-names (xref:user-manual/files.adoc#keep-a-files-bytes[Keep a file's bytes])
+names (xref:howto/files.adoc#keep-a-files-bytes[Keep a file's bytes])
 |`sweep_tenant(tenant, ...)` |Find, and optionally delete, the loaded graphs and blobs nothing
-owns in a live tenant; a dry run by default (xref:user-manual/files.adoc#sweep-live-tenant[Sweep a live tenant])
+owns in a live tenant; a dry run by default (xref:howto/files.adoc#sweep-live-tenant[Sweep a live tenant])
 |`dump_tenant(tenant, out)`, `restore_tenant(src, creator, store=...)` |Write a tenant to one
 archive; create a new tenant from one (xref:howto/dump-restore.adoc[Back up or copy a tenant])
 |`store_of(tenant)` |The store that holds the tenant's database (xref:howto/tenant-stores.adoc[Put tenants on several stores])
@@ -298,7 +299,7 @@ archive; create a new tenant from one (xref:howto/dump-restore.adoc[Back up or c
 |`event_bus`, `relay`, `hub`, `receive` |The event bus given to `install_service`, the relay that
 carries every commit to it and to the event stream, the hub of the live streams, and what the event
 bus delivers to (xref:howto/event-driven.adoc#relay[Carry commits to other deployments])
-|`mapper`, `models` |The mapper and the generated classes, for a `UnitOfWork` (xref:user-manual/store-and-read.adoc[Store and read aggregates])
+|`mapper`, `models` |The mapper and the generated classes, for a `UnitOfWork` (xref:howto/store-and-read.adoc[Store and read aggregates])
 |`workflows` |The loaded workflow files (xref:howto/workflow.adoc[Give a resource a workflow])
 |`gate`, `rules`, `verifier` |The token and access checks the routes run, the access rules, the
 token verifier (`gate.caller` verifies a token where there is no tenant yet, as
@@ -309,7 +310,7 @@ of the settings (xref:howto/settings.adoc[Configure the deployment values])
 
 A route of your own that calls a domain service needs the caller's principal IRI as well. The
 `Authorised` that `require` and `require_aggregate` return carries it. Here the route calls
-`add_chapter` of xref:user-manual/store-and-read.adoc[Store and read aggregates]:
+`add_chapter` of xref:howto/store-and-read.adoc[Store and read aggregates]:
 
 [source,python]
 ----
@@ -443,7 +444,7 @@ answers 409 or 404 and writes nothing twice, and a retry after a refusal is safe
 written. A batch of creates is not idempotent: if the answer is lost after the commit, a retry
 creates the aggregates again, as a retried `POST` does. Read first, then decide.
 
-The same in code is xref:user-manual/store-and-read.adoc#transaction[Save several aggregates at once];
+The same in code is xref:howto/store-and-read.adoc#transaction[Save several aggregates at once];
 the route and its headers are in xref:reference/http-api.adoc#routes[The HTTP API].
 
 [#etag-proxy]

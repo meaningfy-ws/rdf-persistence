@@ -1,5 +1,6 @@
 = Change the model
 :description: Change a schema and regenerate; upgrade the toolkit, with the upgrade notes of the versions that need more than a regeneration.
+:page-aliases: user-manual/change-model.adoc
 :page-revised: 2026-11-10 by the developer
 
 _How do I change the model later?_
@@ -7,8 +8,8 @@ _How do I change the model later?_
 This page covers the changes that come after the first generation: a change to your schema, and an
 upgrade of the toolkit itself. Both end the same way, with the generated code regenerated and
 committed beside the schema. It assumes the regenerate target of
-xref:user-manual/generate.adoc#run[Generate the code] and the guards of
-xref:user-manual/generated-classes.adoc#guard[Guard the model in your tests].
+xref:howto/generate.adoc#run[Generate the code] and the guards of
+xref:howto/generated-classes.adoc#guard[Guard the model in your tests].
 
 [#change-the-schema]
 == Change the schema
@@ -21,7 +22,7 @@ xref:user-manual/generated-classes.adoc#guard[Guard the model in your tests].
 
 When you remove or rename a schema module, the next run deletes the generated files of the old
 one; you delete nothing by hand, unless that file was edited, in which case the run keeps it
-(xref:user-manual/generate.adoc#outputs[What it writes]).
+(xref:howto/generate.adoc#outputs[What it writes]).
 
 The toolkit reads and writes the graphs as the model now describes them, so a schema that has
 stored data needs a new `version:` and, for some changes, a migration file. `rp-generate` compares
@@ -30,13 +31,13 @@ database. Without one, a stored aggregate that lacks a slot you made `required` 
 `ValidationError`, and triples of a removed or renamed slot are ignored on read and dropped when the
 aggregate is next committed. See xref:howto/migrate.adoc[Change a schema that has stored data]. The
 service loads the model at start-up, so restart it to serve the new one
-(xref:user-manual/serve.adoc[Serve the application]).
+(xref:howto/serve.adoc[Serve the application]).
 
 [#upgrade-the-toolkit]
 == Upgrade the toolkit
 
 rdf-persistence is installed from a git branch
-(xref:user-manual/install.adoc#dependencies[Add the dependency]), so upgrade it with
+(xref:howto/install.adoc#dependencies[Add the dependency]), so upgrade it with
 `uv lock --upgrade-package rdf-persistence` and `uv sync`. Then, until you regenerate, the freshness
 plugin and `rp-generate --check` fail with `stale input: <path> (changed)`, because the
 manifest records the generator files it was made with, and with `stale: generated with linkml ...`

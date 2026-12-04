@@ -1,4 +1,4 @@
-"""Swap and check the test-selection data; see the user manual, ``user-manual/test.adoc``,
+"""Swap and check the test-selection data; see the how-to ``howto/test.adoc``,
 section *Test control for your project*.
 
 Run from the repository root as

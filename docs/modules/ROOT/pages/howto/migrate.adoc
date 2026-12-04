@@ -5,8 +5,8 @@ _My schema changed and I have stored data: what do I do? What does the toolkit d
 must I write myself?_
 
 This guide takes a schema change from the edit to a deployed release when data is already
-stored. It assumes the `migrations` folder of xref:user-manual/generate.adoc[step 4] and the
-regeneration of xref:user-manual/change-model.adoc[step 7]; a schema with no stored data needs
+stored. It assumes the `migrations` folder of xref:howto/generate.adoc[step 4] and the
+regeneration of xref:howto/change-model.adoc[step 7]; a schema with no stored data needs
 neither the version nor a migration. Dumping a tenant before you deploy is in
 xref:howto/dump-restore.adoc[Back up or copy a tenant].
 
@@ -37,7 +37,7 @@ until a later start-up migrates it (<<behind>>).
 
 The other terms (tenant, access record, aggregate, owned part, `rp_path`, `rp_iri_type`, version
 token, loaded graph, sweep, grant, principal) are those of the
-xref:user-manual/index.adoc[user manual], steps 3 and 8 to 11.
+xref:howto/index.adoc#build-an-application[Build an application], steps 3 and 8 to 11.
 
 In short: set a new quoted `version:` and regenerate (<<change>>); finish the drafted migration
 (<<rules>>, <<file>>, the recipes from <<rename>> on); dump every tenant, try the migration on a

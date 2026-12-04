@@ -1,5 +1,6 @@
 = Control access
 :description: Grant and check access per tenant and per aggregate; verify the caller's token; enforce your own rules on writes.
+:page-aliases: user-manual/access.adoc
 :page-revised: 2026-11-10 by the developer
 
 _Who may do what?_
@@ -7,7 +8,7 @@ _Who may do what?_
 Access is checked per tenant and per aggregate, from roles you define, grants and prohibitions
 stored in the tenant's access record, and the caller's verified token. This page shows how to
 define the roles, grant them, what the check answers, and how to add rules of your own on tenant
-writes. The token verifier itself is set up in xref:user-manual/serve.adoc[Serve the application];
+writes. The token verifier itself is set up in xref:howto/serve.adoc[Serve the application];
 why access works this way is in xref:architecture/access-control.adoc[Access control and identity].
 
 == Define the roles
@@ -97,7 +98,7 @@ grants:
 
 *The check* runs on every tenant route, after the token is verified and before the route's own
 code; your own routes run it with `kit.require` and `kit.require_aggregate`
-(xref:user-manual/serve.adoc[Serve the application]). It answers in this order:
+(xref:howto/serve.adoc[Serve the application]). It answers in this order:
 
 . The target is not the tenant or one of its aggregates: 404.
 . The tenant is not `active`: 404.
@@ -121,7 +122,7 @@ xref:howto/reference-collections.adoc#from-a-job[Read the members from a backgro
 
 *Creating a tenant is not part of this check.* There is no tenant yet, so no grant, prohibition or
 role definition applies. The service setting `tenant_creator_roles` decides it, by the caller's
-global roles alone: see xref:user-manual/tenants.adoc#create-a-tenant[Create a tenant].
+global roles alone: see xref:howto/tenants.adoc#create-a-tenant[Create a tenant].
 
 *After an upgrade,* set `tenant_creator_roles`: until you do, every tenant creation answers 403.
 If a route of yours restores a tenant, call `kit.require_tenant_creator(caller)` in it, so a restore
@@ -186,7 +187,7 @@ install_service(
 ----
 
 The other arguments are those of the composition root in
-xref:user-manual/serve.adoc[Serve the application]; pass every argument by keyword.
+xref:howto/serve.adoc[Serve the application]; pass every argument by keyword.
 
 Validators run in the order given, before the write; the first refusal stops it. They need no
 lock: the write is conditional on the version the request sent (`If-Match`), so of two writes at
@@ -589,7 +590,7 @@ ones too, so a test asserts what the rule asked.
 The fake has one documented limit. A `Contains` value (a substring filter of the listings) raises
 `NotImplementedError` naming it: use the real reader, or another test, for a rule that needs a
 `Contains`. A dotted keyword (a slot path) is `BadQuery` in both readers. A hand-written reader of your own is held to the same contract by
-the conformance kit of xref:user-manual/test.adoc#reader-conformance[Check a reader of your own].
+the conformance kit of xref:howto/test.adoc#reader-conformance[Check a reader of your own].
 
 === Which writes run the rules
 
@@ -726,7 +727,7 @@ routes, stops the service with a `ValueError` naming the key.
 
 *Test a transformer.* It is a function of its arguments: call it with a `FakeAggregateReader` from
 `rdf_persistence.testkit` holding the aggregates it reads, as in
-xref:user-manual/access.adoc#test-a-rule[Unit-test a rule with `FakeAggregateReader`].
+xref:howto/access.adoc#test-a-rule[Unit-test a rule with `FakeAggregateReader`].
 
 [#delete-validators]
 == Refuse the delete of an aggregate

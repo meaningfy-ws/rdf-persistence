@@ -13,7 +13,7 @@ repository) and `curl` 7.84 or later.
 
 The code on this page is the example `examples/first-api/` of the toolkit's repository, which runs
 on every change to the toolkit, so the page and the code move together. Its model is a cut of the
-toy library the xref:user-manual/index.adoc[user manual] is written around: the names, IRIs and
+toy library xref:howto/index.adoc#build-an-application[Build an application] is written around: the names, IRIs and
 descriptions are the toy's, and a test checks that they stay identical.
 
 [#layout]
@@ -203,8 +203,8 @@ include::example$first-api/app.py[tag=service]
 agree, and wires the routes into `app`. `FakeStore`, `FakeFileStore` and `FakeIdentity` are the
 toolkit's in-memory fakes of a triple store, a file store and an identity provider: you have
 nothing to install or run, and the data lives as long as the process. A real application passes
-real adapters in their place: xref:user-manual/install.adoc[Install and lay out the application]
-starts one, and xref:user-manual/serve.adoc[Serve the application] passes Fuseki, S3 and Zitadel.
+real adapters in their place: xref:howto/install.adoc[Install and lay out the application]
+starts one, and xref:howto/serve.adoc[Serve the application] passes Fuseki, S3 and Zitadel.
 
 Last, the lines that start a server when you run the file:
 
@@ -297,7 +297,7 @@ database and runs the migrations; uvicorn did that in step 6. The script enters 
 [#next]
 == Where next
 
-* xref:user-manual/index.adoc[The user manual] builds the full toy library step by step: a model
+* xref:howto/index.adoc#build-an-application[Build an application] builds the full toy library step by step: a model
   of several modules, chapters and notes owned by a book, conflicts, files, access, a real store.
 * xref:howto/index.adoc[The how-to guides] each take one feature from start to finish.
 * xref:tutorials/toy-service.adoc[From a UML model to a running service] is the EA-first path: the

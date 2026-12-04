@@ -1,6 +1,6 @@
 = Capabilities
 :description: The capabilities of rdf-persistence, what each covers, and the pages that explain and use it; the requirements themselves are in openspec/specs.
-:page-aliases: requirements/index.adoc
+:page-aliases: requirements/index.adoc, requirements/capabilities.adoc
 :specs: https://github.com/meaningfy-ws/rdf-persistence/blob/develop/openspec/specs
 
 _What does the toolkit commit to, and where is each part documented?_
@@ -21,17 +21,17 @@ The xref:requirements/use-cases.adoc[use cases] say which capabilities serve whi
 |{specs}/rp-aggregate-store/spec.md[rp-aggregate-store]
 |One named graph per aggregate; versioned, all-or-nothing commits through a unit of work; loaded RDF graphs; unique keys across a tenant; database export and import.
 |`persistence`
-|xref:user-manual/store-and-read.adoc[Store and read], xref:architecture/commits.adoc[Commits and conflicts], xref:architecture/data-flows.adoc[Data flows]
+|xref:howto/store-and-read.adoc[Store and read], xref:architecture/commits.adoc[Commits and conflicts], xref:architecture/data-flows.adoc[Data flows]
 
 |{specs}/rp-iri-policy/spec.md[rp-iri-policy]
 |How every IRI is minted, matched and parsed from a configured policy, and why the policy is fixed once there is data.
 |`iris`
-|xref:user-manual/iri-policy.adoc[Configure the IRI policy]
+|xref:howto/iri-policy.adoc[Configure the IRI policy]
 
 |{specs}/rp-file-store/spec.md[rp-file-store]
 |Files of a tenant kept byte for byte over S3, apart from their RDF.
 |`files`
-|xref:user-manual/files.adoc[Keep files]
+|xref:howto/files.adoc[Keep files]
 
 |{specs}/rp-reverse-references/spec.md[rp-reverse-references]
 |Which aggregates reference a given one; what the caller may not read is counted, never named.
@@ -58,17 +58,17 @@ The xref:requirements/use-cases.adoc[use cases] say which capabilities serve whi
 |{specs}/rp-tenancy/spec.md[rp-tenancy]
 |One database per tenant on a wired store, the start-up sweep, orphan removal, dump and restore, application data outside any tenant.
 |`tenancy`, `persistence` (session)
-|xref:user-manual/tenants.adoc[Create tenants], xref:howto/dump-restore.adoc[Back up or copy a tenant], xref:howto/tenant-stores.adoc[Several stores], xref:howto/application-data.adoc[Application data]
+|xref:howto/tenants.adoc[Create tenants], xref:howto/dump-restore.adoc[Back up or copy a tenant], xref:howto/tenant-stores.adoc[Several stores], xref:howto/application-data.adoc[Application data]
 
 |{specs}/rp-access/spec.md[rp-access]
 |Access per tenant and per aggregate; hidden tenants; commenting and tenant deletion as acts of their own; global roles for application data.
 |`access`, `tenancy`
-|xref:user-manual/access.adoc[Control access], xref:architecture/access-control.adoc[Access control and identity]
+|xref:howto/access.adoc[Control access], xref:architecture/access-control.adoc[Access control and identity]
 
 |{specs}/rp-identity/spec.md[rp-identity]
 |A valid token on every request; accounts administered through the identity port.
 |`access`
-|xref:user-manual/access.adoc[Control access], xref:adr/adr-002-jwks-cache.adoc[ADR-002], xref:adr/adr-004-signing-algorithms.adoc[ADR-004]
+|xref:howto/access.adoc[Control access], xref:adr/adr-002-jwks-cache.adoc[ADR-002], xref:adr/adr-004-signing-algorithms.adoc[ADR-004]
 |===
 
 == Collaboration and events
@@ -107,17 +107,17 @@ The xref:requirements/use-cases.adoc[use cases] say which capabilities serve whi
 |{specs}/rp-metamodel/spec.md[rp-metamodel]
 |The toolkit's LinkML metamodel: its modules, roots and owned classes, write tracking, access in an ODRL subset.
 |`model`, `schema`
-|xref:architecture/models.adoc[Models], xref:user-manual/model.adoc[Write the model]
+|xref:reference/models.adoc[Models], xref:howto/model.adoc[Write the model]
 
 |{specs}/rp-generation/spec.md[rp-generation]
 |`rp-generate`: the checks on a schema, where each artefact goes, reproducible and fresh output, technical and domain models apart.
 |`rdf_persistence_generation`
-|xref:user-manual/generate.adoc[Generate the code], xref:architecture/generation.adoc[Model to code], xref:develop/generator.adoc[Developing the generator]
+|xref:howto/generate.adoc[Generate the code], xref:architecture/generation.adoc[Model to code], xref:develop/generator.adoc[Developing the generator]
 
 |{specs}/rp-service-api/spec.md[rp-service-api]
 |One generic router for every aggregate type; JSON, JSON-LD and RDF; versioned writes; listings; the published contract; the consumer's hooks.
 |`api`
-|xref:user-manual/serve.adoc[Serve the application], xref:architecture/api.adoc[A lightweight API], xref:adr/adr-005-representations.adoc[ADR-005]
+|xref:howto/serve.adoc[Serve the application], xref:architecture/api.adoc[A lightweight API], xref:adr/adr-005-representations.adoc[ADR-005]
 
 |{specs}/rp-settings/spec.md[rp-settings]
 |The deployment values as generated, bounded settings groups passed from the composition root.
@@ -132,7 +132,7 @@ The xref:requirements/use-cases.adoc[use cases] say which capabilities serve whi
 |{specs}/rp-testkit/spec.md[rp-testkit]
 |Fakes, containers, waiting with a deadline, model guards and a token signer for a consumer's tests.
 |`testkit`
-|xref:user-manual/test.adoc[Test the service], xref:user-manual/generated-classes.adoc#guard[Guard the model]
+|xref:howto/test.adoc[Test the service], xref:howto/generated-classes.adoc#guard[Guard the model]
 |===
 
 == The toolkit's own development

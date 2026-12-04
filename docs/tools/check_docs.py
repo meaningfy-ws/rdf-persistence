@@ -1,7 +1,7 @@
 """Consistency checks for the rdf-persistence docs (run by `make check-docs`).
 
-1. The architecture pages, the package and the tests use no consumer terms (capability
-   rp-package-boundaries, PD-20); the background study is exempt.
+1. Every page but the background study, the package and the tests use no consumer terms
+   (capability rp-package-boundaries, PD-20).
 2. Every page is reachable from the navigation.
 3. The testing page names only exported testkit helpers (PD-7).
 4. Every playbook serves the pinned mermaid.
@@ -75,8 +75,8 @@ def forbidden_in(files: list[Path]) -> list[str]:
 
 
 def check_forbidden_terms() -> list[str]:
-    architecture = [p for p in pages() if rel(p).startswith("architecture/")]
-    return forbidden_in(architecture) + forbidden_in(code_files())
+    read = [p for p in pages() if not rel(p).startswith("background/")]
+    return forbidden_in(read) + forbidden_in(code_files())
 
 
 def check_nav() -> list[str]:

@@ -1,4 +1,4 @@
-"""The manual's validator example runs as shown (``user-manual/access.adoc`` ``[#validators]``, PD-7,
+"""The access guide's validator example runs as shown (``howto/access.adoc`` ``[#validators]``, PD-7,
 R2-5).
 
 The test reads the guide's own listing, so the guide and the test cannot drift.
@@ -12,15 +12,7 @@ import pytest
 
 from rdf_persistence import Grant, GrantSet, InvalidBody, Principal
 
-GUIDE = (
-    Path(__file__).parents[3]
-    / "docs"
-    / "modules"
-    / "ROOT"
-    / "pages"
-    / "user-manual"
-    / "access.adoc"
-)
+GUIDE = Path(__file__).parents[3] / "docs" / "modules" / "ROOT" / "pages" / "howto" / "access.adoc"
 LISTING = re.compile(r"\[source,python\]\n----\n(.*?)\n----", re.DOTALL)
 TENANT = "https://example.org/libraries/6f1c0c1e"
 WHO = Principal(id="https://example.org/people/ada")

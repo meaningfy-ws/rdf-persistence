@@ -1,5 +1,6 @@
 = Configure the IRI policy
 :description: Choose how the toolkit mints the IRIs of tenants, aggregates, parts and graphs.
+:page-aliases: user-manual/iri-policy.adoc
 :page-revised: 2026-11-10 by the developer
 
 _How do I make my own IRIs?_
@@ -52,7 +53,7 @@ a book `https://example.org/p4x8k2m/book/{13 characters}`, its chapter
 aggregate's named graph stays `{root}/graph`. The API paths keep their shape: the tenant is
 `/libraries/p4x8k2m` and the book `/libraries/p4x8k2m/books/{13 characters}`, because the id in a
 path is the last segment of the IRI. A path id the policy does not mint answers 404. The settings
-and the verifier are those of xref:user-manual/serve.adoc[Serve the application].
+and the verifier are those of xref:howto/serve.adoc[Serve the application].
 
 == The fields
 
@@ -193,7 +194,7 @@ and the default is recorded. Moving stored data to a new policy is not supported
 What else the policy fixes:
 
 * `{type}` is the class's `rp_iri_type`, else its name in kebab case
-  (xref:user-manual/model.adoc[Write the model]), and `content` for a loaded graph.
+  (xref:howto/model.adoc[Write the model]), and `content` for a loaded graph.
 * An id is a UUID (`IdKind.UUID4`) or `length` characters of an `alphabet` (`IdKind.RANDOM`; 4 to
   32 characters, by default `0123456789abcdefghijklmnopqrstuvwxyz`). A drawn id that equals a word
   the templates use (a `{type}`, `content`, the deployment) is drawn again, and so is a tenant id
@@ -206,7 +207,7 @@ One `Iris` serves the whole service. `install_service` builds it from the settin
 and hands it to every service it wires, to the kit (`kit.iris`) and to the access rules, even
 rules you built yourself: `AccessRules.with_iris(iris)` answers a copy with the same role permits
 under that policy. You never pass one to `install_service`. Inside a domain service, take it from
-the kit: `kit.iris` (xref:user-manual/store-and-read.adoc[Store and read aggregates]). Outside a service, build one from the settings and the types of the
+the kit: `kit.iris` (xref:howto/store-and-read.adoc[Store and read aggregates]). Outside a service, build one from the settings and the types of the
 schema (needed only when a template uses `{type}`):
 
 [source,python]
@@ -230,7 +231,7 @@ The toy library's end-to-end test runs under the example policy against Fuseki, 
 === Changed in 0.3.0: the provenance graph
 
 Upgrading from 0.2.x, three points. `provenance` is now a reserved class IRI type
-(xref:user-manual/model.adoc[Write the model]), so a class that used it must be renamed. The
+(xref:howto/model.adoc[Write the model]), so a class that used it must be renamed. The
 generated folder gains five frames (`Activity`, `Add`, `Remove`, `Replace` and the transition's
 own), so run your regenerate target once and commit the result. A recorded policy from 0.2.x reads
 as the default `{tenant}/provenance`, and that is not a change; but a deployment whose recorded

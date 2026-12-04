@@ -223,7 +223,7 @@ A composition stereotyped «own graph» makes its part separately stored but del
 The part is either a class of a not-generated stereotype (<<not-generated>>, by default `loaded
 graph`), or a generated class (<<own-graph-generated>>). A _loaded graph_ is raw RDF that a session loads into a named graph of its
 own, registered to the aggregate and deleted with it; no class models its content
-(xref:user-manual/store-and-read.adoc[Store and read]). Its slot on the whole is a URI
+(xref:howto/store-and-read.adoc[Store and read]). Its slot on the whole is a URI
 that is not owned and carries `rp_loaded_graph`, which marks its values as the IRIs of graphs loaded
 for the whole and deleted with it. No class is generated for the part.
 
@@ -305,7 +305,7 @@ slots:
 * A role on the part's end, a slot the whole would hold to list its parts, is not converted and gets a
   `composition-named` line: the whole lists no parts.
 * The whole must be a root itself (a class no composition makes a part, and not the «tenant root»);
-  `rp-generate` refuses the schema otherwise (xref:user-manual/model.adoc#dependent-on[A part stored
+  `rp-generate` refuses the schema otherwise (xref:howto/model.adoc#dependent-on[A part stored
   apart from its whole]).
 
 [#pointers]
@@ -869,7 +869,7 @@ slots:
 
 An attribute typed `rdf:langString` becomes a slot ranged `lang_string`, the toolkit's range for
 a literal that carries a language tag
-(xref:user-manual/generated-classes.adoc#lang-string[Language strings in the generated classes]).
+(xref:howto/generated-classes.adoc#lang-string[Language strings in the generated classes]).
 Its bounds follow the multiplicity, as for any attribute.
 
 `rdf:PlainLiteral` is refused, never narrowed to `string`: its values may have no tag, and a
@@ -905,7 +905,7 @@ directly in the `--package` package go to `<root-name>_main`.
 
 Two packages whose classes refer to each other give two modules that import each other: a package is
 never merged into another. `rp-generate` writes the Python of such modules so that they load
-(xref:user-manual/generate.adoc#module-cycles[Schema modules that import each other]). A reference
+(xref:howto/generate.adoc#module-cycles[Schema modules that import each other]). A reference
 is a slot's range, a generalisation, or a slot shared between packages
 (<<shared-slots>>).
 
@@ -1388,7 +1388,7 @@ refuses the output, naming the domain module and the access one (<<module-kind>>
 |Classes that inherit both ways between two packages (a class of package A with a parent in B, and a
 class of B with a parent in A): the conversion succeeds and `rp-generate` refuses the output at its
 `python` step, naming the modules and the classes
-(xref:user-manual/generate.adoc#module-cycles[Schema modules that import each other])
+(xref:howto/generate.adoc#module-cycles[Schema modules that import each other])
 |Move the classes that inherit from one another into one package.
 
 |An Aggregation connector that is shared (a hollow diamond), or whose diamond is at both ends or at

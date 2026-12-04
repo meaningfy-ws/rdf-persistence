@@ -1,55 +1,70 @@
 * xref:index.adoc[Introduction]
 * xref:questions.adoc[Common questions]
 
-.Tutorial
+.Start here
 * xref:tutorials/first-api.adoc[Your first API]
-* xref:tutorials/toy-service.adoc[From a UML model to a running service]
+* xref:tutorials/toy-service.adoc[From a UML model to a running service: the EA-first path]
 
-.User manual
-* xref:user-manual/index.adoc[Build an application]
-** xref:user-manual/install.adoc[1–2. Install and lay out]
-** xref:user-manual/model.adoc[3. Write the model]
-** xref:user-manual/generate.adoc[4. Generate the code]
-** xref:user-manual/generated-classes.adoc[5–6. Use and guard the generated classes]
-** xref:user-manual/change-model.adoc[7. Change the model]
-** xref:user-manual/store-and-read.adoc[8. Store and read aggregates]
-** xref:user-manual/tenants.adoc[9. Create tenants]
-** xref:user-manual/files.adoc[10. Keep files]
-** xref:user-manual/access.adoc[11. Control access]
-** xref:user-manual/serve.adoc[12. Serve the application]
-** xref:user-manual/test.adoc[13. Test the service]
-** xref:user-manual/iri-policy.adoc[14. Configure the IRI policy]
+.How-to: build an application
+* xref:howto/index.adoc#build-an-application[Build an application]
 
-.How-to guides
-* xref:howto/index.adoc[Guides by capability]
-** Data
-*** xref:howto/reverse-references.adoc[Find who points at a resource]
-*** xref:howto/reference-collections.adoc[Group resources you do not own]
-*** xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up and stream]
-*** xref:howto/migrate.adoc[Change a schema that has stored data]
-*** xref:howto/application-data.adoc[Keep data that belongs to no tenant]
-*** xref:howto/uml-to-linkml.adoc[Generate the model from UML]
-** Collaboration and events
-*** xref:howto/discussion.adoc[Comment on a resource]
-*** xref:howto/workflow.adoc[Give a resource a workflow]
-*** xref:howto/event-driven.adoc[React to changes]
-*** xref:howto/prefix-registry.adoc[Keep a tenant's prefixes]
-** Operations
-*** xref:howto/settings.adoc[Configure the deployment values]
-*** xref:howto/dump-restore.adoc[Back up or copy a tenant]
-*** xref:howto/tenant-stores.adoc[Put tenants on several stores]
-*** xref:howto/observability.adoc[See what the toolkit is doing]
+.How-to: model and generate
+* xref:howto/model.adoc[Write the model]
+* xref:howto/generate.adoc[Generate the code]
+* xref:howto/generated-classes.adoc[Use and guard the generated classes]
+* xref:howto/change-model.adoc[Change the model]
+* xref:howto/uml-to-linkml.adoc[Generate the model from UML]
 
-.Architecture and specification
+.How-to: set up and serve
+* xref:howto/install.adoc[Install and lay out]
+* xref:howto/serve.adoc[Serve the application]
+* xref:howto/settings.adoc[Configure the deployment values]
+* xref:howto/iri-policy.adoc[Configure the IRI policy]
+* xref:howto/test.adoc[Test the service]
+
+.How-to: data
+* xref:howto/store-and-read.adoc[Store and read aggregates]
+* xref:howto/tenants.adoc[Create tenants]
+* xref:howto/files.adoc[Keep files]
+* xref:howto/reverse-references.adoc[Find who points at a resource]
+* xref:howto/reference-collections.adoc[Group resources you do not own]
+* xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up and stream]
+* xref:howto/application-data.adoc[Keep data that belongs to no tenant]
+* xref:howto/prefix-registry.adoc[Keep a tenant's prefixes]
+* xref:howto/migrate.adoc[Change a schema that has stored data]
+
+.How-to: collaborate
+* xref:howto/access.adoc[Control access]
+* xref:howto/discussion.adoc[Comment on a resource]
+* xref:howto/workflow.adoc[Give a resource a workflow]
+* xref:howto/event-driven.adoc[React to changes]
+
+.How-to: operate
+* xref:howto/dump-restore.adoc[Back up or copy a tenant]
+* xref:howto/tenant-stores.adoc[Put tenants on several stores]
+* xref:howto/observability.adoc[See what the toolkit is doing]
+
+.Reference
+* xref:reference/index.adoc[Python API and rp-generate]
+* xref:reference/http-api.adoc[The HTTP API]
+* xref:reference/capabilities.adoc[Capabilities]
+* xref:reference/models.adoc[Models]
+* xref:reference/uml-conventions.adoc[UML conventions]
+
+.Explanation
 * xref:architecture/index.adoc[Architecture overview]
-** xref:architecture/models.adoc[Models]
-** xref:architecture/data-flows.adoc[Where data lives]
-** xref:architecture/commits.adoc[Commits and conflicts]
-** xref:architecture/generation.adoc[Model to code]
-** xref:architecture/api.adoc[A lightweight API]
-** xref:architecture/access-control.adoc[Access control and identity]
+* xref:architecture/data-flows.adoc[Where data lives]
+* xref:architecture/commits.adoc[Commits and conflicts]
+* xref:architecture/generation.adoc[Model to code]
+* xref:architecture/api.adoc[A lightweight API]
+* xref:architecture/access-control.adoc[Access control and identity]
 * xref:requirements/use-cases.adoc[Use cases]
-* xref:requirements/capabilities.adoc[Capabilities]
+
+.Contribute
+* xref:develop/index.adoc[Working on the library]
+* xref:develop/generator.adoc[Working on the generator]
+* xref:develop/testing.adoc[Testing checklist]
+* xref:develop/agents.adoc[Working with agents]
 * xref:adr/index.adoc[Decision records]
 ** xref:adr/adr-001-sparql-client.adoc[ADR-001: Own async SPARQL client]
 ** xref:adr/adr-002-jwks-cache.adoc[ADR-002: Own JWKS cache over PyJWT]
@@ -57,6 +72,8 @@
 ** xref:adr/adr-004-signing-algorithms.adoc[ADR-004: Signing algorithms and leeway]
 ** xref:adr/adr-005-representations.adoc[ADR-005: Seven representations]
 ** xref:architecture/open-decisions.adoc[Decision log of 2026-11-05]
+
+.Archive
 * Background: state of the art (not commitments)
 ** xref:background/soa/walkthrough.adoc[Walkthrough]
 ** xref:background/soa/index.adoc[Integrated findings]
@@ -94,14 +111,3 @@
 *** xref:background/soa/libraries/ldkit.adoc[LDkit]
 *** xref:background/soa/libraries/neomodel.adoc[neomodel]
 ** xref:background/soa/method.adoc[Method]
-
-.Reference
-* xref:reference/index.adoc[Python API and rp-generate]
-* xref:reference/http-api.adoc[The HTTP API]
-* xref:reference/uml-conventions.adoc[UML conventions]
-
-.Developer manual
-* xref:develop/index.adoc[Working on the library]
-* xref:develop/generator.adoc[Working on the generator]
-* xref:develop/testing.adoc[Testing checklist]
-* xref:develop/agents.adoc[Working with agents]

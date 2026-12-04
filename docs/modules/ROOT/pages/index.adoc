@@ -9,22 +9,34 @@ events. Your application writes only what is specific to it.
 
 == Where to start
 
+Pick the door that fits what you are doing.
+
 [cols="2,3,4",options="header"]
 |===
 |You want to |Read |It holds
 
-|see it work |xref:tutorials/first-api.adoc[Your first API] |from a model to an API answering over HTTP
-|build an application |xref:user-manual/index.adoc[User manual] |the steps in order: install, model, generate, store, tenants, files, access, serve, test
-|use one feature |xref:howto/index.adoc[How-to guides] |comments, workflows, collections, events, migrations, backups, stores, settings, telemetry
-|call the API |xref:reference/http-api.adoc[The HTTP API] |for a front end or another system: the token, the routes, the headers, the bodies, the problems and the event stream
-|look up a name or option |xref:reference/index.adoc[Reference] |the public Python API and the `rp-generate` command
-|understand the design |xref:architecture/index.adoc[Architecture] |the components, the models, where data lives, the API, access, and the decision records
-|know what it commits to |xref:requirements/use-cases.adoc[Use cases] and xref:requirements/capabilities.adoc[Capabilities] |who it serves, and each capability with the pages that explain it
-|change the toolkit |xref:develop/index.adoc[Developer manual] |the library, the generator, testing, working with agents
-|know why these choices |xref:background/soa/index.adoc[State of the art] |the study of existing tools that shaped it, in the architecture section; background, not commitments
+|Build an app from a model
+|xref:tutorials/first-api.adoc[Your first API], then xref:howto/index.adoc#build-an-application[Build an application] and xref:architecture/index.adoc[Architecture]
+|from a model to an API answering over HTTP, the steps in order, and the design behind them
+
+|Work on an application team
+|xref:reference/http-api.adoc[The HTTP API], xref:howto/index.adoc[How-to guides] and xref:reference/index.adoc[Reference]
+|the token, routes, headers, bodies and event stream for a front end, one guide per task, and the public Python API and the `rp-generate` command
+
+|Change the toolkit
+|xref:develop/index.adoc[Developer manual] and xref:adr/index.adoc[Decision records]
+|the library, the generator, testing, working with agents, and why the choices were made
 |===
+
+The pages come in four kinds, each with its own section of the navigation: tutorials (Start here),
+how-to guides (How-to), reference (Reference) and explanation (Explanation, starting at the
+architecture overview). Contribute holds the pages for working on the toolkit itself.
 
 Short answers to the usual questions, with links into all of the above, are on
 xref:questions.adoc[Common questions].
 
 The source is at https://github.com/meaningfy-ws/rdf-persistence[github.com/meaningfy-ws/rdf-persistence].
+
+The study of existing tools that shaped the design is kept in the Archive section of the
+navigation, starting at xref:background/soa/index.adoc[State of the art]. It is background, not
+commitments.

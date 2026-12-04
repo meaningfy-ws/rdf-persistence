@@ -78,27 +78,31 @@ Wave A: 1.1. Wave B: 1.3. Wave C: 1.2 ∥ 1.4 ∥ 1.5. Wave D: 1.6, 1.7 (lead).
 
 Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4, 2.5 (lead).
 
-- [ ] 2.1 Moves with aliases (docs, test constant; [D-8](design.md#d-8),
+- [x] 2.1 Moves with aliases (docs, test constant; [D-8](design.md#d-8),
   [page-map.md#moves](page-map.md#moves) rows 1 to 14, DEC-9). Files: the moved pages, every page
   with an xref to them, `README.md:24,55,57`, docstrings of
   `rdf_persistence/testkit/{selection_data,run_queue,changed_tests}.py`,
   `tests/unit/tooling/test_adopt_validators.py:1`, `tests/unit/testkit/test_adopt_step6.py:1`,
   `tests/unit/tooling/test_old_paths_gone.py:32` (`MIGRATION_NOTE` → `howto/change-model.adoc`,
   [D-10](design.md#d-10)). Test first: `uv run pytest tests/unit/tooling/test_old_paths_gone.py` red
-  after the move, green with the constant. Accept: `git grep 'user-manual/'` finds only aliases,
-  archived changes and spec examples; `make check-docs` green.
-- [ ] 2.2 The how-to index absorbs the manual (docs; [D-8](design.md#d-8), page-map row 15, DEC-2),
+  after the move, green with the constant. `INSTALL.md:5` (stage re-read, D-23). Accept:
+  `git grep 'user-manual/'` finds only aliases, archived changes, spec examples, the PLANs of other
+  changes and `CHANGELOG.md` history (D-23); `make check-docs` green.
+- [x] 2.2 The how-to index absorbs the manual (docs; [D-8](design.md#d-8), page-map row 15, DEC-2),
   after 2.1. Files: `howto/index.adoc` (the "Build an application" ordered list, then by task),
   removal of `user-manual/index.adoc`, its aliases carried. Accept: every former manual step is one
   list item linking its page.
-- [ ] 2.3 Navigation and start page (docs; [D-6](design.md#d-6), [D-7](design.md#d-7), DEC-1), after
+- [x] 2.3 Navigation and start page (docs; [D-6](design.md#d-6), [D-7](design.md#d-7), DEC-1), after
   2.1. Files: `nav.adoc`, `index.adoc`. Accept: the nav matches
   [page-map.md#navigation](page-map.md#navigation); the 34 background pages sit under "Archive";
   the start page has three doors and names the four kinds; `check_nav` green.
-- [ ] 2.4 Lead: `questions.adoc` links checked (F-DOC-014 kept: every product page linked); M3 of
-  the `@manual` feature on the built site ([D-8](design.md#d-8)); `docs-owed.md` rows.
-- [ ] 2.5 Lead: checker and L2+L3 pass ([D-6](design.md#d-6) to [D-8](design.md#d-8)); `make
-  check-all`; PR 2.
+- [x] 2.4 Lead: `questions.adoc` links checked (F-DOC-014 kept: every product page linked); M3 of
+  the `@manual` feature on the built site ([D-8](design.md#d-8)); `docs-owed.md` rows. Done: every
+  product page linked; the built site (clone under `temp/`, no warnings) redirects all 19 old paths to pages that exist,
+  M3's three rows included; the owner runs M3 at acceptance.
+- [x] 2.5 Lead: checker and L2+L3 pass ([D-6](design.md#d-6) to [D-8](design.md#d-8)); `make
+  check-all`; PR 2. Done as PR #790 (review set per D-16: two grouped runs, F-3 to F-6 fixed;
+  checker fail on one item, fixed per D-26; D-25 the OpenTelemetry break).
 
 ## 3. Stage 3: the splits (PR 3)
 

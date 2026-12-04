@@ -3,7 +3,7 @@
 
 This page is for developers changing the generator, `rdf_persistence_generation/`, or the
 toolkit's own schemas. Using the generator in an application is in
-xref:user-manual/generate.adoc[Generate the code]; why the toolchain works this way is in
+xref:howto/generate.adoc[Generate the code]; why the toolchain works this way is in
 xref:architecture/generation.adoc[Model to code]. The package layout, the Make targets and the
 rest of the library are on xref:develop/index.adoc[Working on the library].
 

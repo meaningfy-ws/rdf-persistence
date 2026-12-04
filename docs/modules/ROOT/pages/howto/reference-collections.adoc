@@ -6,10 +6,10 @@ membership follow a rule? Which collections is this book in? How do I delete a s
 its books?_
 
 This guide keeps a collection of aggregates that live on their own. It assumes a model you
-generate (xref:user-manual/model.adoc[step 3], xref:user-manual/generate.adoc[step 4]), aggregates
+generate (xref:howto/model.adoc[step 3], xref:howto/generate.adoc[step 4]), aggregates
 you save with a session and a unit of work (`session`, `mapper`:
-xref:user-manual/store-and-read.adoc[step 8]), and the service kit (`kit`) of a served application
-whose routes check their caller (xref:user-manual/serve.adoc#the-service-kit[step 12]). A
+xref:howto/store-and-read.adoc[step 8]), and the service kit (`kit`) of a served application
+whose routes check their caller (xref:howto/serve.adoc#the-service-kit[step 12]). A
 *collaboration* (`collab`) is opened as in
 xref:howto/reverse-references.adoc[Find who points at a resource]. `UnitOfWork`, `MembershipRule`,
 `SlotEquality`, `MemberList`, `Action` and the errors are imported from `rdf_persistence`.
@@ -22,7 +22,7 @@ collection of books (`Shelf` in `tests/fixtures/library/books.yaml`).
 == Make a class a collection
 
 Import the module `rp_collections` and mix `ReferenceCollection` into an aggregate root, then
-regenerate (xref:user-manual/generate.adoc[step 4]):
+regenerate (xref:howto/generate.adoc[step 4]):
 
 [source,yaml]
 ----
@@ -65,7 +65,7 @@ compaction pick one of the two terms, and on a collection class they would share
 
 Save it like any aggregate, with a `UnitOfWork` or through the generic API. The IRIs in the
 snippets (`b1_iri`, `s1_iri`, ...) are aggregate IRIs of the tenant that you minted before, as in
-xref:user-manual/store-and-read.adoc[step 8], for example
+xref:howto/store-and-read.adoc[step 8], for example
 `kit.iris.mint_aggregate(tenant, "shelf", "shelves")`, where `tenant` is the tenant IRI:
 
 [source,python]
@@ -147,7 +147,7 @@ print(found.hidden_count)    # 0
 ----
 
 `checked.checked_target` is the IRI the route's access check was made on (see
-xref:user-manual/serve.adoc#the-service-kit[The service kit].
+xref:howto/serve.adoc#the-service-kit[The service kit].
 
 `members` returns a `MemberList`, a generated model: `member_iris`, the sorted IRIs of the members
 the caller may read (`None` when there is none, so read it as `found.member_iris or []`), and
@@ -458,7 +458,7 @@ the checks the route makes first are under <<cascade-over-http>>.
 [cols="1,2,2,4,3",options="header"]
 |===
 |Step |Check |Error |When |HTTP
-|1 |The tenant root |`InvalidIri` |The collection is the tenant root, the aggregate root that stands for the tenant (see xref:user-manual/tenants.adoc[Create tenants]). |None: the route builds the IRI under the class's `rp_path`, so it cannot name the tenant root.
+|1 |The tenant root |`InvalidIri` |The collection is the tenant root, the aggregate root that stands for the tenant (see xref:howto/tenants.adoc[Create tenants]). |None: the route builds the IRI under the class's `rp_path`, so it cannot name the tenant root.
 |2 |The schema |`LookupError` |The schema does not import `rp_collections`. |None: without a collection class, `cascade` is 400 `bad-query` first.
 |3 |The IRI |`InvalidIri` |The IRI is not one the IRI policy mints for the tenant. |None: the route builds the IRI itself. The error would be 422 `invalid-body`.
 |4 |The caller's right on the collection |`NotFound`, `Forbidden` |`NotFound`: the tenant is not active, or the caller sees nothing of the collection. `Forbidden`: it may see the collection but not delete it. |404, 403, answered by the route's own check before the cascade starts.
@@ -468,11 +468,11 @@ the checks the route makes first are under <<cascade-over-http>>.
 |8 |The size |`CommitTooLarge` |The collection and its members are more than `max_roots` (see <<root-limit,The root limit>>). The message gives the limit. |413 `payload-too-large`, with that message as `detail`.
 |9 |The caller's right on the members |`Forbidden` |The caller may not delete a member. The message names the refused members the caller may read and counts the others. |403 `forbidden`, with no `detail`: the names reach only a Python caller.
 |10 |The class of each stored member |`StoredDataInvalid` |A stored member is not of the member class; the message names the collection, not the member. |500
-|11 |Members the service writes |`BadQuery` |A member is of a class that only the service writes: a class the schema marks `rp_writes: service` (see xref:user-manual/serve.adoc#routes[Routes]), or a stored file, a root that includes the `StoredFile` mixin and whose bytes are kept in the tenant's bucket (see xref:user-manual/files.adoc[Keep a file's bytes]). The message names the first such class. |400 `bad-query`, with a `detail` that names the class.
+|11 |Members the service writes |`BadQuery` |A member is of a class that only the service writes: a class the schema marks `rp_writes: service` (see xref:howto/serve.adoc#routes[Routes]), or a stored file, a root that includes the `StoredFile` mixin and whose bytes are kept in the tenant's bucket (see xref:howto/files.adoc[Keep a file's bytes]). The message names the first such class. |400 `bad-query`, with a `detail` that names the class.
 |12 |Nested collections |`StoredDataInvalid` |A nested collection of a member is of another member class. |500
 |13 |The rule's plan |`StoredDataInvalid` |The rule cannot be planned. |500
 |14 |Remove the collection |`NotFound` |The collection went since step 5. |404
-|15 |The commit |`Conflict`, `InUse` |`Conflict`: the collection is not at `if_version`; a member changed, or was removed, after the cascade read it (the member is named); a nested collection changed after step 12 (named); a rule member stopped meeting the rule (no member is named). `Conflict.iris` holds the IRIs the conflict names, and is empty when it names none. `InUse`: a member of a class that refuses deletion while referenced (`rp_on_referenced_delete: refuse`, see xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to]) is referred to from outside the cascade, and the refusal is not a stale version. |409 `conflict`, with no `detail`; 409 `in-use`, with `referrers`, `more_count` and `hidden_count`.
+|15 |The commit |`Conflict`, `InUse` |`Conflict`: the collection is not at `if_version`; a member changed, or was removed, after the cascade read it (the member is named); a nested collection changed after step 12 (named); a rule member stopped meeting the rule (no member is named). `Conflict.iris` holds the IRIs the conflict names, and is empty when it names none. `InUse`: a member of a class that refuses deletion while referenced (`rp_on_referenced_delete: refuse`, see xref:howto/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to]) is referred to from outside the cascade, and the refusal is not a stale version. |409 `conflict`, with no `detail`; 409 `in-use`, with `referrers`, `more_count` and `hidden_count`.
 |===
 
 Two moments are skips, not refusals (see *What is deleted*). After step 9 the cascade reads the head

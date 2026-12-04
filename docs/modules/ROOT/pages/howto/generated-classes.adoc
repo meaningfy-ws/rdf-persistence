@@ -1,12 +1,13 @@
 = Use the generated classes and guard them
 :description: Work with the generated Python classes and fail the tests when anyone edits generated code or writes a model by hand.
+:page-aliases: user-manual/generated-classes.adoc
 :page-revised: 2026-11-10 by the developer
 
 _What do the generated classes check?_
 
-This page shows what the classes generated in xref:user-manual/generate.adoc[Generate the code]
+This page shows what the classes generated in xref:howto/generate.adoc[Generate the code]
 accept and refuse, then adds the test guards that keep the model and the code from drifting apart.
-The examples use the `books` module of xref:user-manual/model.adoc[Write the model].
+The examples use the `books` module of xref:howto/model.adoc[Write the model].
 
 [#use-the-classes]
 == Use the generated classes
@@ -48,10 +49,10 @@ The body carries a `type`; the class checks it and drops it, so the `Book` has n
 The class takes any text as an `id`, so the ids above show the checks, not what you can store: the
 session refuses an aggregate IRI the toolkit would not mint, such as
 `https://example.org/library/books/1`. Mint one with `kit.iris.mint_aggregate`: the kit comes from
-`install_service` (xref:user-manual/serve.adoc[Serve the application]) or from the constructor
-(xref:user-manual/store-and-read.adoc#kit-without-http[Get a kit without serving]); outside a kit, build an
-`Iris` as in xref:user-manual/iri-policy.adoc[Configure the IRI policy]. Storing comes in
-xref:user-manual/store-and-read.adoc[Store and read aggregates].
+`install_service` (xref:howto/serve.adoc[Serve the application]) or from the constructor
+(xref:howto/store-and-read.adoc#kit-without-http[Get a kit without serving]); outside a kit, build an
+`Iris` as in xref:howto/iri-policy.adoc[Configure the IRI policy]. Storing comes in
+xref:howto/store-and-read.adoc[Store and read aggregates].
 
 Every generated class derives from the toolkit's strict base, `RpModel`. It refuses unknown
 fields, except a read body's own `type`, validates on assignment, and enforces the rules declared in the schema: `required`,
@@ -63,7 +64,7 @@ must. The service then mints its IRI, by default
 decides. A JSON body's parts are typed by the schema's context, so nothing more is needed; a
 JSON-LD body must give each part's `@type`, and when the part template has `{type}` an untyped part,
 or one whose class is not owned, is a 422. In a domain service, build a part with `new_part`
-(xref:user-manual/store-and-read.adoc[Store and read aggregates in a domain service]). The metamodel's classes (`AggregateRoot`, `Described`, `Grant`, …) are imported
+(xref:howto/store-and-read.adoc[Store and read aggregates in a domain service]). The metamodel's classes (`AggregateRoot`, `Described`, `Grant`, …) are imported
 from `rdf_persistence`, never generated into your package.
 
 Use the generated classes in your domain services. Do not declare models of your own: no
@@ -150,7 +151,7 @@ pytest_plugins = ["rdf_persistence_generation.testkit.freshness"]
 The plugin lives in the generator's package, `rdf_persistence_generation`, which the
 `rdf-persistence` wheel ships beside the library. The old line,
 `rdf_persistence.testkit.freshness`, is gone since 0.6.0; see
-xref:user-manual/change-model.adoc#upgrade-generator-package[Upgrading to the generator package (0.5.0)].
+xref:howto/change-model.adoc#upgrade-generator-package[Upgrading to the generator package (0.5.0)].
 
 At the start of every test run the plugin reads the `[tool.rp-generate]` entries of the
 `pyproject.toml` in pytest's rootdir. For other files, list them one per line, relative to the
@@ -207,7 +208,7 @@ def test_a_book_survives_the_round_trip(data):
 `assert_models_generated` makes two checks. It fails on a hand-written model, found in the
 `domain`, `services` and `entrypoints` folders of the package you pass first (`ROOT / "library"`),
 and names its file, line and class. It also fails on a generated artefact outside a `generated`
-folder (xref:user-manual/install.adoc[Install and lay out the application]), found in the `roots`
+folder (xref:howto/install.adoc[Install and lay out the application]), found in the `roots`
 folders: shapes, contexts, frames, JSON schemas, OpenAPI files
 and `.ts` files other than `*.test.ts` and `*.spec.ts`. `web/` is not in `roots` because a web
 application holds hand-written `.ts` files; you may add any folder that holds no
@@ -315,11 +316,11 @@ Where each check runs:
 
 * *Tests:* the freshness plugin, which compares the manifest.
 * *CI and pre-commit:* `uv run rp-generate --check`
-  (xref:user-manual/generate.adoc#check[Check without writing]). It writes nothing and exits 1 when
+  (xref:howto/generate.adoc#check[Check without writing]). It writes nothing and exits 1 when
   generated code is stale or was edited, and names the files. It makes the same comparison as the
   plugin and also lints the schema and runs its rule checks, which the plugin does not, so keep it
   in CI even when the tests run the plugin. The lint and rule checks need the `generate` extra,
-  which the dev group of xref:user-manual/install.adoc[Install and lay out the application]
+  which the dev group of xref:howto/install.adoc[Install and lay out the application]
   installs; without it the command compares the manifest only. A pre-commit hook for it:
 +
 [source,yaml]

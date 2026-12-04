@@ -17,6 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   nightly workflow runs it as the job `example-release` (D-4). `make check-example` now runs both
   examples against the working tree, and `check_example.py` takes `--against=tree|release` (D-2).
 
+### Changed
+- **The documentation is ordered by kind** (`docs-first-hour`, stage 2, D-6 to D-8, DEC-1, DEC-2).
+  The start page has three doors (build an app, work on an application team, change the toolkit);
+  the navigation runs Start here, How-to, Reference, Explanation, Contribute, and the state-of-the-art
+  study sits under Archive. The user manual's pages moved to `howto/`, `requirements/capabilities` and
+  `architecture/models` to `reference/`, and the manual's step list is now *Build an application* on
+  the how-to index. Every old URL redirects to the new page (DEC-9).
+
 ### Removed
 - **The *Getting started* tutorial** (`tutorials/getting-started.adoc`), replaced by *Your first
   API*; its old URL redirects there (DEC-9).

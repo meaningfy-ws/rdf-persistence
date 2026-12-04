@@ -7,8 +7,8 @@ router, driven by the schema at run time, serves every aggregate root that has a
 plain JSON by default, and
 as JSON-LD or an RDF serialisation by content negotiation. No route is generated.
 
-How to wire the service is step 12 of the user manual,
-xref:user-manual/serve.adoc[Serve the application]. This page explains what the service does:
+How to wire the service is step 12 of Build an application,
+xref:howto/serve.adoc[Serve the application]. This page explains what the service does:
 <<serving>> describes the contract a client meets, <<anatomy>> traces one request through the code,
 and <<why>> gives the reasons.
 
@@ -107,7 +107,7 @@ _What does a client meet?_
 
 An application serves its schema with one call to `install_service` in its composition root; the
 call, its arguments, what it does at start-up and the `ServiceKit` it returns are in
-xref:user-manual/serve.adoc[Serve the application]. The routes are built from the schema when the
+xref:howto/serve.adoc[Serve the application]. The routes are built from the schema when the
 service starts, so a class added to the model is served after a restart. A route of the
 application's own checks its caller through the kit, so the toolkit's access rules apply to it too.
 
@@ -116,16 +116,16 @@ every database, sweeps and starts the events relay, in a fixed order whose steps
 failures (`503` `tenant-behind` for a tenant whose migration failed) are in
 xref:architecture/data-flows.adoc#migrations[Start-up migrations].
 
-*Routes.* The routes are listed in xref:user-manual/serve.adoc#routes[The routes]; `{t}` is the id in
+*Routes.* The routes are listed in xref:howto/serve.adoc#routes[The routes]; `{t}` is the id in
 the tenant's IRI, as the IRI policy mints it (a UUID by default). Deleting a tenant needs
 `administer`.
 
 *Service-written roots.* A root annotated `rp_writes: service`, and every root that includes
 `StoredFile`, gets the listing and the read but not the generic `POST`, `PUT` and `DELETE`: the
 record and the bytes of a file must change together, which only the consumer's own route can do, in
-a session (xref:user-manual/serve.adoc#the-composition-root[the composition root] shows the kit calls). The routes are not mounted, so they are also absent from
+a session (xref:howto/serve.adoc#the-composition-root[the composition root] shows the kit calls). The routes are not mounted, so they are also absent from
 the OpenAPI document, and the framework answers 405 with `Allow: GET`. There is no way to opt back
-in. See xref:user-manual/files.adoc[Keep files]. The annotation's other value, `rp_writes: toolkit`
+in. See xref:howto/files.adoc[Keep files]. The annotation's other value, `rp_writes: toolkit`
 (on the toolkit's `Comment`), marks a root the toolkit writes and reads itself: no route is mounted
 for it at all, so its path answers 404.
 
@@ -187,7 +187,7 @@ without a `readable` callable (`InUse.filtered` is false) is answered with `refe
 nothing over HTTP. A stale `If-Match` on the same request
 stays `conflict`, whatever refers to the aggregate. How a client or a caller of `session.remove`
 handles it is in
-xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to].
+xref:howto/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to].
 A fault is anything the caller cannot fix: SPARQL the toolkit wrote that the
 store refuses (`ToolkitStore` in `persistence/services/store.py` turns the store's `BadQuery` into a
 `SparqlError`), or stored data that does not validate. A bad query string from the caller stays 400
@@ -238,7 +238,7 @@ component already there with another body. A definition with the name of a compo
 and an equal body, or one that two classes bring with equal bodies, is listed once. The models of the application's own routes are not checked: a class
 named like one replaces it in the document, so name refusal classes `...Problem`. A service with no refusal classes publishes the same
 document as before. How to write a class is in
-xref:user-manual/access.adoc#refuse-with-own-problem[Refuse with your own problem].
+xref:howto/access.adoc#refuse-with-own-problem[Refuse with your own problem].
 
 *Listings.* A query takes `limit` (1 to 200, default 50), `offset` (default 0),
 `sort` (a slot name, descending with a leading `-`; by IRI when absent) and `?<slot>=<value>`

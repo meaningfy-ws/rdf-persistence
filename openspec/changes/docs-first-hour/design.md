@@ -242,6 +242,92 @@ None (owner, 2026-12-04).
   the lead as light chores: the whole model shown once, the `app.py` docstring inside the `setup`
   tag, `+__init__.py+` escaped, "Python 3.12 or later".
 
+- **D-23 (lead, 2026-12-04): stage 2 Prepare.** (a) The plans of `enforcement-in-the-core`,
+  `generator-boundary`, `module-size-and-layers` and `safe-defaults-and-green-nightly` name
+  `user-manual/` paths; they are those changes' own text and are left as they are: the aliases
+  keep their links working, and each re-points its paths when it next edits those pages (hand-over
+  note). 2.1's accept line reads "finds only aliases, archived changes, spec examples, the PLANs of
+  other changes and `CHANGELOG.md` history". (b) `INSTALL.md:5` joins 2.1 (the stage re-read).
+  (c) The session's Serena serves the main checkout and cannot be switched; the stage edits only
+  pages, three docstrings and a test constant, so builders read and edit with Read, Grep and Edit
+  on absolute worktree paths, no Serena. (d) No impact run per task: no symbol's behaviour changes
+  (docstrings and one string constant); the before-commit `detect_changes` stays. (e) Tester: no,
+  the stage changes no code. Risk not recorded: RISK-2 (in-flight pages) is handled by the rebase
+  before the PR.
+- **D-24 (lead, 2026-12-04): the stage 2 cold reads.** Neither reader was stuck on any task
+  (`evidence/cold-read.md`). Three hesitations are fixed as light chores in the fix pass: the HTTP
+  API link first in the team door, the four-kinds sentence of `index.adoc` naming the Explanation
+  and Contribute sections, and step 14's timing said once on `howto/index.adoc`. The other
+  hesitations are under the floor, each with its reason in `evidence/cold-read.md`. No second read:
+  the fixes reorder links and trim one clause, on pages where nothing was stuck.
+- **2.1 red in `make check-all` (lead-fixed, 2026-12-04).** `test_adopt_step6.py` and
+  `test_adopt_validators.py` read their guide pages by path, not only in the docstring the brief
+  named; the lead re-pointed both (`9ad814cb4`, amended as `78658bafe`). The full gates then passed
+  in two parts: the first run reached the background time limit while queued behind other
+  sessions' runs after lint, the examples and the unit lane passed; `make test-feature
+  test-generator` finished it on the same commit.
+
+### Stage 2 review (PR #790; L1+L2 8 findings, L3+L4+L5 9 findings)
+
+Accepted, re-labelled Critical (one fixer, one pass):
+
+- **F-3** `nav.adoc:10-21` (L2 W5, L3 W1): the 12 manual pages listed again under "How-to: build an
+  application", where page-map.md puts `howto/index` alone. Reason: 2.3's accept line ("the nav
+  matches page-map.md#navigation") is unmet, and Antora marks two entries current. The lead's 2.3
+  brief asked for the children; the page map wins. Fix: the section keeps its one entry.
+- **F-4** `howto/settings.adoc:11-12`, `howto/install.adoc:9,61`, `test_adopt_validators.py:1` (L2
+  W1): the "user manual" name survives (split over a line, or as "the manual"). Reason: 2.2's accept
+  line and the `docs-owed.md` row state it is gone. Fix: "Build an application, step N", "this
+  guide".
+- **F-5** `docs/tools/check_docs.py:78` (L2 W3): the consumer-term scan reads only `architecture/`
+  pages, so `reference/models.adoc` left the guard of `rp-package-boundaries` ("The toolkit depends
+  on no consumer") when it moved. Reason: a guard the spec requires silently stopped covering a
+  page. Fix: scan every page except `background/` (the exemption the spec names; 54 pages, none
+  uses a term today), one test.
+- **F-6** `howto/index.adoc:63,75` (L2 W4, L4 S4): "Collaboration and events" and "Operations" stay
+  level 2 beside "=== Data", so the page's outline breaks. Reason: the page this stage rewrote
+  renders the wrong structure. Fix: level 3. (The 2.2 report said all three were level 3: T1, noted.)
+- With them, D-24's three cold-read chores.
+
+Under the floor (not fixed in this stage):
+
+- "step N" cited as text on about 50 lines (L5 W3): D-8 keeps the numbers; the list on
+  `howto/index.adoc` is their one home. Stage 4's page check may cite by title instead.
+- Old `user-manual/*.html#fragment` links land at the page top (L4 W4): Antora's static redirect
+  drops the fragment. Stage 3 adds an error-matrix row and decides on stub anchors at its split
+  points (hand-over).
+- Other changes' PLANs name `user-manual/` paths (L4 W2): D-23; the hand-over lists old and new
+  paths per change.
+- The guides' groups on `howto/index.adoc` differ from the nav's (L5 S1, L2 S7): the index tables
+  are the old guides' text; stage 4's page check aligns them.
+- "Developer manual" label and the section list in `questions.adoc:4-6` (L2 S6): stage 4 page check.
+- `check_docs.py:211-213` lets an alias overwrite a page silently (L4 S2): candidate for stage 4's
+  tooling (4.1); Antora fails the build on it today.
+- The pages root built by hand in three tests (L5 S3); `test_old_paths_gone.py:3-4` docstring
+  wording (L4 S5).
+- The gate ran on `78658bafe`, not the rebased head (L2 S8): the second run, after the fix pass,
+  names the head.
+
+The second full gates (T3) on `6c91f2ea7`: quality, map, unit (11249 passed, the two F-5 cases
+included), feature (373) and generator (2746) green; `check-example` red on first-api only.
+
+- **D-25 (owner, 2026-12-04): an external break, fixed outside this change.** `opentelemetry-api`
+  1.46.0 (released 2026-12-04 17:20 UTC) made `opentelemetry._logs.get_logger` keyword-only after
+  `name`; FastAPI 0.162 to 0.165.1 calls it positionally, so every request of an unlocked install
+  raises `TypeError` (the first-api example, CI's Example job on every PR). Already reported
+  upstream (fastapi discussion 16870; issue 16871 closed as its duplicate), so no issue is filed.
+  The owner chose a separate PR capping `opentelemetry-api<1.46` in the toolkit's dependencies;
+  this stage rebases on it. Rejected: waiting for FastAPI (the tutorial stays broken), the cap
+  inside this docs stage (mixes concerns). As it happened: the lead's PR #792 went green, but
+  another session had merged the same cap first (`77a8f6fe8`, #789,
+  `safe-defaults-and-green-nightly` D-14), so #792 was closed as redundant and this stage rebased
+  on develop. The rebase also brought two new xrefs to `user-manual/tenants.adoc`
+  (`howto/access.adoc:125`, `howto/dump-restore.adoc:88`), re-pointed by the lead.
+- **D-26 (owner, 2026-12-04): the checker's one unmet item.** The checker (verdict fail, one item)
+  found D-24 (c) unmet: the step 14 item still gave a timing ("decide it before step 9"), beside
+  the note's. The owner chose to fix it now with one full-gates run: the item now points to the
+  note for the timing (lead-fixed, one line).
+
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 
 Accepted, re-labelled Critical:

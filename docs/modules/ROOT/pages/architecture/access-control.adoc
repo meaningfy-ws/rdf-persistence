@@ -11,7 +11,7 @@ routes run it themselves, and your own routes through `kit.require`, `kit.requir
 The parts are the access model (`rdf_persistence/model/rp_access.yaml`), the check
 (`rdf_persistence/access/services/access.py`) and the token verifier
 (`rdf_persistence/access/adapters/jwks.py`). How an application writes its roles and grants is in
-xref:user-manual/access.adoc[step 11 of the user manual, Control access]; why the toolkit decides
+xref:howto/access.adoc[step 11 of Build an application, Control access]; why the toolkit decides
 access this way is in <<why>>.
 
 == The access model is its own module
@@ -148,7 +148,7 @@ An application adds its own rules on tenant writes through `install_service`'s
 create, before the tenant's database exists) and get copies of the old and new objects, so they can
 only refuse: `InvalidBody` answers 422 and nothing is written. They need no lock, because the write
 is conditional on the version read: two writes at one version cannot both land. How to write one
-is in xref:user-manual/access.adoc#validators[Enforce your own rules on tenant writes].
+is in xref:howto/access.adoc#validators[Enforce your own rules on tenant writes].
 
 [#collaboration]
 == Comments, transitions and what stays hidden

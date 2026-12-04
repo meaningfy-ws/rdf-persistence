@@ -1,4 +1,4 @@
-"""Step 6 of the user manual (``user-manual/generated-classes.adoc``, ``[#guard]``) is true: its code
+"""Step 6 of Build an application (``howto/generated-classes.adoc``, ``[#guard]``) is true: its code
 uses public names only and runs (PD-4, T-12, T-15).
 
 The tests read the guide's own listing blocks, so the guide and the tests cannot drift.
@@ -14,7 +14,7 @@ import pytest
 from rdf_persistence.testkit import assert_public_imports
 
 ROOT = Path(__file__).parents[3]
-GUIDE = ROOT / "docs" / "modules" / "ROOT" / "pages" / "user-manual" / "generated-classes.adoc"
+GUIDE = ROOT / "docs" / "modules" / "ROOT" / "pages" / "howto" / "generated-classes.adoc"
 FIXTURES = ROOT / "tests" / "fixtures"
 CONSUMER_FILE = "# tests/test_model.py"
 LISTING = re.compile(r"\[source,python\]\n----\n(.*?)\n----", re.DOTALL)

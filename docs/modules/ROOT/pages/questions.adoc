@@ -2,7 +2,7 @@
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
-the sections of the site: the tutorial and the user manual, the how-to guides, the architecture,
+the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
 and the developer manual.
 
 == Finding your way
@@ -18,8 +18,8 @@ it, serve it over the testkit's fakes, sign tokens with `TokenSigner`, and call 
 a live uvicorn server. See xref:tutorials/toy-service.adoc[From a UML model to a running service].
 
 *How do I build a whole application, step by step?*::
-Follow the user manual: fourteen steps, in the order the work is done; other pages cite them by
-number ("step 8"). See xref:user-manual/index.adoc[User manual: build an application].
+Follow Build an application: fourteen steps, in the order the work is done; other pages cite them by
+number ("step 8"). See xref:howto/index.adoc#build-an-application[Build an application].
 
 *I know the basics; how do I use feature X?*::
 Find the feature's guide, grouped by capability: data, collaboration and events, operations. Each
@@ -33,7 +33,7 @@ xref:requirements/use-cases.adoc[Use cases].
 *What does the toolkit commit to, and where is each part documented?*::
 Its `rp-*` capabilities. The requirements are in `openspec/specs/`; the docs list what each
 capability covers and the pages that explain it. See
-xref:requirements/capabilities.adoc[Capabilities].
+xref:reference/capabilities.adoc[Capabilities].
 
 *How is the toolkit built, and why?*::
 A library and a generator in one wheel, layered `entrypoints | adapters → services → domain`, with
@@ -44,7 +44,7 @@ section.
 *Which models does the toolkit have?*::
 The metamodel, which an application's schema imports and which is stored as RDF, with a generated
 class diagram per module; and the technical schemas of the toolkit's own records, never stored as
-RDF. See xref:architecture/models.adoc[Models].
+RDF. See xref:reference/models.adoc[Models].
 
 *What is the exact name of a class, a function or an `rp-generate` option?*::
 Look it up in the reference: the public Python API and the `rp-generate` usage, both generated
@@ -55,12 +55,12 @@ xref:reference/index.adoc[Reference].
 
 *How do I start an application?*::
 Add `rdf-persistence` to your dependencies from its `develop` branch, with the extras `generate`
-and `testkit` in the dev group, and run `uv sync`. See xref:user-manual/install.adoc[step 1].
+and `testkit` in the dev group, and run `uv sync`. See xref:howto/install.adoc[step 1].
 
 *How do I model my domain?*::
 Write one LinkML file per module: each domain module holds one aggregate, a root class that includes
 `AggregateRoot` and `Described`, has an `rp_path`, and owns its parts through slots annotated
-`owned: true`. See xref:user-manual/model.adoc[step 3] and
+`owned: true`. See xref:howto/model.adoc[step 3] and
 xref:architecture/generation.adoc#metamodel[the metamodel].
 
 *Which UML conventions does a model for rdf-persistence follow?*::
@@ -100,88 +100,88 @@ xref:howto/uml-to-linkml.adoc[Generate the model from UML].
 *How do I turn the model into code?*::
 Declare the outputs in a `[tool.rp-generate]` table of `pyproject.toml` and run `rp-generate`: it
 checks the schema, then writes the classes, shapes, context and frames, and, when asked, the
-TypeScript types and the diagrams. See xref:user-manual/generate.adoc[step 4].
+TypeScript types and the diagrams. See xref:howto/generate.adoc[step 4].
 
 *How do I change the model later?*::
 Edit the schema, regenerate, run the tests and commit the schema and the generated code together;
 if data is already stored, the schema also needs a new version (see _My schema changed and I have
-stored data_ below). See xref:user-manual/change-model.adoc[step 7].
+stored data_ below). See xref:howto/change-model.adoc[step 7].
 
 *How do I store and read an aggregate?*::
 Over HTTP the generic router does it. In a domain service, open `kit.session(tenant, principal)`,
 wrap it in a `UnitOfWork(session, mapper)`, `get` the root, change it, `add` it and `commit`. See
-xref:user-manual/store-and-read.adoc[step 8].
+xref:howto/store-and-read.adoc[step 8].
 
 *Can I save several aggregates at once?*::
 Yes: change, add and `remove` the roots in one `UnitOfWork` and call `commit()` once, and all are
 stored or none is. One commit holds at most 500 roots by default. See
-xref:user-manual/store-and-read.adoc#transaction[Save several aggregates at once] and
-xref:user-manual/store-and-read.adoc#transaction-batches[Save more than 500 aggregates].
+xref:howto/store-and-read.adoc#transaction[Save several aggregates at once] and
+xref:howto/store-and-read.adoc#transaction-batches[Save more than 500 aggregates].
 
 *Can two aggregates share a key value?*::
 Not if the root declares a `unique_keys` entry with `rp_unique_scope: tenant`: a commit that claims
 a value another aggregate of the tenant holds raises `KeyConflict` (409 `key-conflict`) and writes
-nothing. See xref:user-manual/store-and-read.adoc#key-conflict[Keep a value unique across
-aggregates] and xref:user-manual/store-and-read.adoc#key-on-live-data[Add a key to live data].
+nothing. See xref:howto/store-and-read.adoc#key-conflict[Keep a value unique across
+aggregates] and xref:howto/store-and-read.adoc#key-on-live-data[Add a key to live data].
 
 *Can I stop an aggregate from being deleted while others refer to it?*::
 Yes: annotate its class `rp_on_referenced_delete: refuse`. Removing it then raises `InUse` (a
 `Conflict`, so do not retry it) and `DELETE …/authors/{id}` answers 409 `in-use`, naming the referrers
 the caller may read and counting the rest; nothing is deleted. The check holds when the delete is
 applied, not for a write that names the IRI afterwards. See
-xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others
+xref:howto/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others
 refer to].
 
 *Why did my commit raise `Conflict`?*::
 Another writer changed or removed a root you change since you read it, or a root you add already
 exists; nothing was written, and the toolkit never retries for you. Read the roots again in a new
 unit of work and apply your edit if it still makes sense. See
-xref:user-manual/store-and-read.adoc#handle-a-conflict[Handle a conflict] and
+xref:howto/store-and-read.adoc#handle-a-conflict[Handle a conflict] and
 xref:architecture/commits.adoc#conflict[what a conflict means].
 
 *How do tenants and access work?*::
 Each tenant has its own database and bucket, and an access record in the system database with its
 grants and prohibitions; every tenant route checks the caller's token, then its access. See
-xref:user-manual/tenants.adoc[step 9], xref:user-manual/access.adoc[step 11] and
+xref:howto/tenants.adoc[step 9], xref:howto/access.adoc[step 11] and
 xref:architecture/access-control.adoc[Access control and identity].
 
 *How does my UI know which buttons to show?*::
 Read the `Allowed-Actions` header of a tenant or of an aggregate, or the `allowed_actions` of the
 tenant's item in `GET /{tenant_segment}`; on another origin, expose the header in your CORS
-settings. See xref:user-manual/tenants.adoc[step 9] and
+settings. See xref:howto/tenants.adoc[step 9] and
 xref:architecture/access-control.adoc#check[the check].
 
 *How do I enforce my own rule on tenant writes, such as keeping one owner?*::
 Pass `grant_validators` or `root_validators` to `install_service`; a validator raises `InvalidBody`
 to refuse, the answer is 422 and nothing is written. See
-xref:user-manual/access.adoc#validators[Enforce your own rules on tenant writes].
+xref:howto/access.adoc#validators[Enforce your own rules on tenant writes].
 
 *How do I refuse a write to an aggregate that breaks a rule of my application?*::
 Pass `aggregate_validators` to `install_service`: a mapping from a class name to rules, each
 `(old, new, principal, reader)`, sync or async; a rule raises `InvalidBody` to refuse, the answer
 is 422 and nothing is written. See
-xref:user-manual/access.adoc#aggregate-validators[Enforce your own rules on aggregate writes]. To
+xref:howto/access.adoc#aggregate-validators[Enforce your own rules on aggregate writes]. To
 answer with a problem of your own (extra fields, 409 or 422), see
-xref:user-manual/access.adoc#refuse-with-own-problem[Refuse with your own problem]. To ask which
-aggregate holds a value, see xref:user-manual/access.adoc#find[Find the aggregates that hold a value];
+xref:howto/access.adoc#refuse-with-own-problem[Refuse with your own problem]. To ask which
+aggregate holds a value, see xref:howto/access.adoc#find[Find the aggregates that hold a value];
 to type the rules and test them over `FakeAggregateReader`, see
-xref:user-manual/access.adoc#typed-rules[Type the rules for their class] and
-xref:user-manual/access.adoc#test-a-rule[Unit-test a rule with `FakeAggregateReader`].
+xref:howto/access.adoc#typed-rules[Type the rules for their class] and
+xref:howto/access.adoc#test-a-rule[Unit-test a rule with `FakeAggregateReader`].
 
 *How do I fill a slot the client does not send?*::
 Pass `write_transformers` to `install_service`: a mapping from a class name to functions
 `(old, body, principal, reader)` that return the slots to derive. See
-xref:user-manual/access.adoc#derive-slots[Derive slots on the generic writes].
+xref:howto/access.adoc#derive-slots[Derive slots on the generic writes].
 
 *How do I refuse a delete?*::
 Pass `delete_validators` to `install_service`: a mapping from a class name to rules, each
 `(old, principal, reader)`, sync or async; a rule raises `Refused` to refuse, the answer is 409 `refused`
 with your message as its detail and nothing is removed, a collection's cascade included. See
-xref:user-manual/access.adoc#delete-validators[Refuse the delete of an aggregate].
+xref:howto/access.adoc#delete-validators[Refuse the delete of an aggregate].
 
 *How do I serve it over HTTP?*::
 Call `install_service` once in your composition root; it serves every aggregate root of the schema
-that has an `rp_path`, and returns a `ServiceKit` for your own routes. See xref:user-manual/serve.adoc[step 12] and
+that has an `rp_path`, and returns a `ServiceKit` for your own routes. See xref:howto/serve.adoc[step 12] and
 xref:architecture/api.adoc#serving[Serving it].
 
 *I write the front end: how do I call the service?*::
@@ -192,40 +192,40 @@ HTTP API], the whole client contract on one page.
 *How do I read back a graph I loaded?*::
 Check the read with `kit.require_aggregate(..., Action.READ)`, then call
 `session.loaded_graph(root_iri, graph_iri)` for a plain rdflib `Graph`; the session checks no access
-itself. See xref:user-manual/files.adoc[step 10].
+itself. See xref:howto/files.adoc[step 10].
 
 *How do I check that a name is not taken yet?*::
 To have the commit refuse a duplicate, declare a unique key (above). To ask first, call
 `session.find(Scan, file_name=name)`, which ignores prohibitions, so check each IRI with
-`require_aggregate` before you show it. See xref:user-manual/files.adoc[step 10].
+`require_aggregate` before you show it. See xref:howto/files.adoc[step 10].
 
 *How do I make my own IRIs?*::
 Describe their shape as an `IriPolicy`, a template for each kind of IRI and a rule for each id, and
 set it on `ServiceSettings.iri_policy`; the service then mints, checks and reads back every IRI by
-it. See xref:user-manual/iri-policy.adoc[step 14].
+it. See xref:howto/iri-policy.adoc[step 14].
 
 *Why does my file root answer 405 on PUT?*::
 A root that includes `StoredFile`, or carries the class annotation `rp_writes: service`, is written
 only in your own route through a session, because the record and its bytes must change together;
-the router serves only its `GET` and listing. See xref:user-manual/files.adoc[step 10] and
+the router serves only its `GET` and listing. See xref:howto/files.adoc[step 10] and
 xref:architecture/api.adoc#serving[Serving it].
 
 *How do I clean up orphans in a live tenant?*::
 Run `kit.sweep_tenant(tenant)` as an operator command: it finds the loaded graphs no commit owns and
 the blobs no `file_key` names, and removes them only when you pass `remove=True` or
-`remove_blobs=True`. See xref:user-manual/files.adoc#sweep-live-tenant[Sweep a live tenant].
+`remove_blobs=True`. See xref:howto/files.adoc#sweep-live-tenant[Sweep a live tenant].
 
 *How do I test my application with the testkit?*::
 Use the fakes of `rdf_persistence.testkit` (`FakeStore`, `FakeFileStore`, `FakeIdentity`,
 `fake_session`) and its `TokenSigner`, and add the model guards and the freshness plugin to your
-test suite. See xref:user-manual/generated-classes.adoc#guard[step 6] and
-xref:user-manual/test.adoc[step 13]. To follow a tenant's event stream in a test, use
-`open_event_stream`; see xref:user-manual/test.adoc#event-stream[Follow a tenant's event stream].
+test suite. See xref:howto/generated-classes.adoc#guard[step 6] and
+xref:howto/test.adoc[step 13]. To follow a tenant's event stream in a test, use
+`open_event_stream`; see xref:howto/test.adoc#event-stream[Follow a tenant's event stream].
 
 *How do I queue and select my project's tests with the testkit?*::
 Run your tests through `rdf_persistence.testkit.run_queue`, which queues heavy runs and sizes the
 workers, and record the selection data with `rdf_persistence.testkit.selection_data seed`. See
-xref:user-manual/test.adoc#test-control[Test control for your project].
+xref:howto/test.adoc#test-control[Test control for your project].
 
 == Using a feature
 
@@ -257,7 +257,7 @@ before it serves. See xref:howto/migrate.adoc[Change a schema that has stored da
 *How do I store a part apart from its whole and still delete it with the whole?*::
 Annotate the part's class `rp_dependent_on` with its pointer slot. A write of the part then checks
 that the whole exists, and deleting the whole deletes its parts, transitively, in one commit. See
-xref:user-manual/store-and-read.adoc#dependent-parts[Store a part apart from its whole].
+xref:howto/store-and-read.adoc#dependent-parts[Store a part apart from its whole].
 
 *Where does data that belongs to no tenant go?*::
 Into the application database, one per deployment: mark the class `database: application` in the
@@ -380,7 +380,7 @@ RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384, ES512 and EdDSA by defau
 `HS*`, with 30 seconds of clock leeway; set `allowed_algorithms` and `leeway_seconds` on
 `JwksSettings`. See
 xref:adr/adr-004-signing-algorithms.adoc[ADR-004] and
-xref:user-manual/serve.adoc#verifier-options[the token verifier].
+xref:howto/serve.adoc#verifier-options[the token verifier].
 
 *Which representations can I ask for an aggregate in?*::
 JSON (the default), JSON-LD, Turtle, N-Triples, N-Quads, TriG and RDF/XML for one aggregate; a
@@ -405,12 +405,12 @@ xref:architecture/generation.adoc#guarding[Guarding the generated code].
 *Nothing drifts from the model.*::
 `assert_models_generated` fails on a hand-written model class, and the file guard on shapes,
 contexts, schemas or TypeScript outside a `generated` folder. See
-xref:user-manual/generated-classes.adoc#guard[step 6].
+xref:howto/generated-classes.adoc#guard[step 6].
 
 *Classes and shapes agree.*::
 `conformance_problems` checks every case against both the generated class and the generated shape, and
 fails until every constraint kind your schema uses has a case. See
-xref:user-manual/generated-classes.adoc#guard[step 6].
+xref:howto/generated-classes.adoc#guard[step 6].
 
 *No lost update.*::
 Every write to an aggregate is guarded by its version, `If-Match` over HTTP and the version a

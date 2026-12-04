@@ -31,3 +31,29 @@ only. No stuck point left.
 
 Minor confusions noted, not changed (the page is right as written): where in `pyproject.toml` the
 `[tool.rp-generate]` table goes (any order is valid TOML); the 401 body's shape is not described.
+
+## Stage 2: `index.adoc` and `howto/index.adoc`
+
+Two fresh agents, each given one built page (site built from `84cde3f98` in a clone under `temp/`)
+and allowed to follow its links to the first screen of the target. Each carried out reader tasks
+taken from what the page promises. Navigation pages, so "carry out" means reaching the right page.
+
+### `index.adoc` (2026-12-04)
+
+Four tasks (build an app over HTTP today; call the API from a front end and find a Python name; fix
+the toolkit and find why a choice was made; the kinds of page and the old study): **stuck 0**, 7
+hesitations. Fixed in the fix pass (D-24): the HTTP API link first in the team door; the four-kinds
+sentence names Explanation and Contribute. Not changed: door names by role, not by goal (D-7 sets
+them); the Reference page opens on `rp-generate` (stage 3 splits that page); the decision log is
+not named on the start page (it joins the Archive in stage 4); `user-manual/`, `user-guide/` in the
+built folder are the redirect stubs.
+
+### `howto/index.adoc` (2026-12-04)
+
+Five tasks (plan the build; find "step 8"; the decision before first start; back up a tenant and
+comment on a resource; what is missing): **stuck 0**, 8 hesitations. Fixed (D-24): step 14's
+"before steps 9 and 12" said once, in the note. Not changed: the list in the manual's order, not
+time order (D-8, the step numbers other pages cite); two steps per page for 1–2 and 5–6 (the
+manual's); step 7 and the capability column (the manual's and the guides' text, moved not
+rewritten); the toy-library paths (the stage 4 page check); the "stray links" at the foot are
+Antora's previous and next links.
