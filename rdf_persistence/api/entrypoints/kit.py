@@ -593,6 +593,17 @@ class ServiceKit:
         self.rules.require(caller, checked.caller_access, iri, action)
         return self.gate.authorised(caller, checked.caller_access, iri)
 
+    def require_tenant_creator(self, caller: VerifiedCaller) -> None:
+        """Raise unless the caller's global roles may create a tenant, by ``settings.tenant_creator_roles``.
+
+        The check of ``POST /{tenant_segment}``, for a consumer's own route that creates a tenant, such as one
+        that calls ``restore_tenant``. An unset setting means nobody may create.
+
+        Raises:
+            Forbidden: The setting is empty or names none of the caller's global roles.
+        """
+        self.rules.require_tenant_creation(caller, self.settings.tenant_creator_roles or ())
+
     async def bucket_of(self, tenant: str) -> str:
         """The tenant's file bucket: the database name its access record stores (PD-6a).
 
@@ -671,7 +682,7 @@ class ServiceKit:
         names, its root, its blob keys), not each object against its shapes, and not the workflow rule: the states
         of the aggregates and their transition records are restored as they were dumped. Nothing is created if it is refused,
         and nothing is left if the restore fails. There is no tenant yet, so ``require`` cannot guard it: verify the
-        caller with ``gate.caller``, apply the consumer's own rule on who may create a tenant, and pass
+        caller with ``gate.caller``, check it with ``require_tenant_creator``, and pass
         ``caller.principal`` as ``creator``. Reading ``src`` blocks (a synchronous file or buffer): run the call off
         the request loop. See ``rdf_persistence.tenancy.services.tenant_dump.restore``.
 

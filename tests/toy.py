@@ -245,6 +245,7 @@ SETTINGS = ServiceSettings(
     prefix="lib",
     tenant_segment="libraries",
     creator_role="librarian",
+    tenant_creator_roles=["*"],
     roles_claim="urn:zitadel:iam:org:project:42:roles",
 )
 

@@ -59,7 +59,7 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
   and its regenerated code; own worktree, `make generate`. Test first: a unit test that
   `ServiceSettings(...)` without the slot has `tenant_creator_roles is None`, with `["*"]` keeps
   it, and `settings_from_env` reads `RP_TENANT_CREATOR_ROLES='["founder"]'` as `["founder"]`. Accept: green; `make check-generated` clean after the lead commits.
-- [ ] 1.4 The rule and the route ([D-1](design.md#d-1), DEC-1, DEC-3), after 1.3. Files:
+- [x] 1.4 The rule and the route ([D-1](design.md#d-1), DEC-1, DEC-3), after 1.3. Files:
   `rdf_persistence/access/services/access.py` (`require_tenant_creation`),
   `rdf_persistence/api/entrypoints/{auth.py,router.py,kit.py}` (`Gate.tenant_creation`,
   `ServiceKit.require_tenant_creator`, the `POST` route, `restore_tenant` docstring),

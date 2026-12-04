@@ -10,7 +10,7 @@ of any other action forbids that action only.
 """
 
 import copy
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from functools import cache
 from pathlib import Path
 
@@ -49,6 +49,9 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.mapper import Mapper, generated_models
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
+
+# In ``tenant_creator_roles``, the entry that lets any verified caller create a tenant.
+CREATOR_ANY = "*"
 
 # The access record's own statements, and the rules that name one principal with their parts.
 CONSTRUCT_CALLER_ACCESS = """
@@ -287,6 +290,20 @@ class AccessRules:
         """
         if not self._allows(self._system_actions(caller), action):
             raise Forbidden(f"{action.value} is not permitted on application data")
+
+    def require_tenant_creation(self, caller: VerifiedCaller, creator_roles: Sequence[str]) -> None:
+        """Raise unless the caller may create a tenant, by its global roles and ``creator_roles`` alone.
+
+        ``*`` in ``creator_roles`` lets any verified caller create; otherwise one of the caller's global
+        roles must equal a listed role exactly, with no trimming or case folding. No grant, Prohibition or
+        role definition is read: there is no tenant yet.
+
+        Raises:
+            Forbidden: ``creator_roles`` is empty, or names none of the caller's global roles.
+        """
+        if CREATOR_ANY in creator_roles or set(caller.global_roles or []) & set(creator_roles):
+            return
+        raise Forbidden("creating a tenant is not permitted")
 
     def may(
         self, caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action

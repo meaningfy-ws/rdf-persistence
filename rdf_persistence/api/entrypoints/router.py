@@ -871,11 +871,12 @@ def add_tenant_routes(router: APIRouter, kit: ServiceKit, gate: Gate) -> None:
     segment = kit.settings.tenant_segment
     collection, member = f"/{segment}", f"/{segment}/{{t}}"
     as_caller = Depends(gate.caller)
+    may_create = Depends(gate.tenant_creation())
     may_read = Depends(gate.tenant(Action.READ))
     may_modify = Depends(gate.tenant(Action.MODIFY))
     may_administer = Depends(gate.tenant(Action.ADMINISTER))
 
-    async def create(request: Request, caller: VerifiedCaller = as_caller) -> Response:
+    async def create(request: Request, caller: VerifiedCaller = may_create) -> Response:
         return await api.create(request, caller)
 
     async def listing(request: Request, caller: VerifiedCaller = as_caller) -> Response:
