@@ -7,7 +7,7 @@ its label when I do not know its type?_
 
 This guide uses the toy library: `books`, `pamphlets` and `terms` served under
 `/libraries/{t}`. Every call needs `read` on the tenant, as any listing does
-(xref:user-manual/access.adoc[step 11]). The routes, parameters and answers are in the OpenAPI
+(xref:howto/access.adoc[step 11]). The routes, parameters and answers are in the OpenAPI
 document; what the service does with them is in xref:architecture/api.adoc#catalogue[Reading many
 aggregates].
 

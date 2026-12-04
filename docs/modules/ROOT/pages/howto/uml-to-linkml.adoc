@@ -45,7 +45,7 @@ Three words are used with one meaning each in a model and in this guide.
   refused, see xref:architecture/commits.adoc[Commits and conflicts]), one atomic write, and one
   API resource. Its _root_ is the class a pointer from outside names.
 * A _transaction_ is the change a use case commits; in code, a `session.transaction()` block
-  (xref:user-manual/store-and-read.adoc[Store and read]).
+  (xref:howto/store-and-read.adoc[Store and read]).
 * A _query_ is what a screen or an API endpoint reads, from one aggregate or across several.
 
 The model decides aggregates, use cases decide transactions, screens decide queries. Only the first
@@ -114,7 +114,7 @@ slots:
 `Audit` gets no slot that lists its results. A part with no role on the whole's end, or one with a
 multiplicity other than `1`, stops the run and names the association. The rules are on the
 xref:reference/uml-conventions.adoc#own-graph-generated[conventions page], and what the toolkit does
-with the annotation is in xref:user-manual/model.adoc#dependent-on[A part stored apart from its whole].
+with the annotation is in xref:howto/model.adoc#dependent-on[A part stored apart from its whole].
 
 [#diagram-kinds]
 === Two kinds of diagram
@@ -413,7 +413,7 @@ change the workflows in EA, never in the files. The converter moves each into `w
 touching the other files there.
 
 A target of `rp-generate` that sets `docs` reads the roles file and the workflow files too, to
-document them in the model reference (xref:user-manual/generate.adoc#reference[Include the
+document them in the model reference (xref:howto/generate.adoc#reference[Include the
 reference]). Keep the roles file beside the root schema, with its `.roles.yaml` name, as the
 converter writes it.
 
@@ -457,7 +457,7 @@ whether every part of an aggregate is reachable from its root, whether a class h
 and the other rules of `rp-generate` are the generator's checks. In the `pyproject.toml` of your
 project, point the `[tool.rp-generate]` entry at the root schema (`schema = "models/library.yaml"`,
 a path relative to that file; the keys are in
-xref:user-manual/generate.adoc#configure[Configure it]) and run it from that folder:
+xref:howto/generate.adoc#configure[Configure it]) and run it from that folder:
 
 [source,shell]
 ----
@@ -522,14 +522,14 @@ and settings your composition root builds, and every argument but `app` is passe
   the working directory of the process that starts the service, not to the file that holds the
   call. List each workflow file: a folder or a glob is not read. A file that is wrong, missing or
   left over from an older model stops the start; see
-  xref:user-manual/serve.adoc#workflows[what a wrong file does].
+  xref:howto/serve.adoc#workflows[what a wrong file does].
 * `install_service` starts no server: it wires the routes, the problem responses and the start-up
   work into your `app`, and you serve `app` yourself, for example with uvicorn. The adapters, the
-  start-up and the routes are in xref:user-manual/serve.adoc[Serve the application].
+  start-up and the routes are in xref:howto/serve.adoc[Serve the application].
 * The real adapters need Fuseki, Zitadel and an S3 store. For a toy service, pass the testkit's
   in-memory `FakeStore()`, `FakeFileStore()` and `FakeIdentity()` instead
-  (xref:user-manual/test.adoc#whole-service[The whole service over the fakes]), and serve `app` as
-  in xref:user-manual/serve.adoc#adapters[Serve the application].
+  (xref:howto/test.adoc#whole-service[The whole service over the fakes]), and serve `app` as
+  in xref:howto/serve.adoc#adapters[Serve the application].
 * `settings.creator_role` (`"librarian"` in the toy library) must name a role of the roles file:
   the creator of a tenant gets that role, so a name the file does not define gives the creator no
   rights. The settings are in xref:howto/settings.adoc[Configure the deployment values].

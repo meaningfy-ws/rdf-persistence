@@ -19,7 +19,7 @@ events. Your application writes only what is specific to it.
 |call the API |xref:reference/http-api.adoc[The HTTP API] |for a front end or another system: the token, the routes, the headers, the bodies, the problems and the event stream
 |look up a name or option |xref:reference/index.adoc[Reference] |the public Python API and the `rp-generate` command
 |understand the design |xref:architecture/index.adoc[Architecture] |the components, the models, where data lives, the API, access, and the decision records
-|know what it commits to |xref:requirements/use-cases.adoc[Use cases] and xref:requirements/capabilities.adoc[Capabilities] |who it serves, and each capability with the pages that explain it
+|know what it commits to |xref:requirements/use-cases.adoc[Use cases] and xref:reference/capabilities.adoc[Capabilities] |who it serves, and each capability with the pages that explain it
 |change the toolkit |xref:develop/index.adoc[Developer manual] |the library, the generator, testing, working with agents
 |know why these choices |xref:background/soa/index.adoc[State of the art] |the study of existing tools that shaped it, in the architecture section; background, not commitments
 |===

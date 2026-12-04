@@ -21,7 +21,7 @@ The library (`rdf_persistence`) and the generator (`rdf_persistence_generation`)
 ## Installation
 
 An application adds `rdf-persistence` to its dependencies from the `develop` branch; see
-[Install and lay out the application](docs/modules/ROOT/pages/user-manual/install.adoc).
+[Install and lay out the application](docs/modules/ROOT/pages/howto/install.adoc).
 
 To work on the toolkit itself you need Python 3.12 or later, [uv](https://docs.astral.sh/uv/) and
 `make`:
@@ -54,7 +54,7 @@ Until you build it, read the pages on GitHub:
 | go from a model to an API answering over HTTP | [Your first API](docs/modules/ROOT/pages/tutorials/first-api.adoc) |
 | build an application, step by step | [User manual](docs/modules/ROOT/pages/user-manual/index.adoc) |
 | use one feature | [How-to guides](docs/modules/ROOT/pages/howto/index.adoc) |
-| understand the design | [Architecture overview](docs/modules/ROOT/pages/architecture/index.adoc), [Use cases](docs/modules/ROOT/pages/requirements/use-cases.adoc), [Capabilities](docs/modules/ROOT/pages/requirements/capabilities.adoc), [Decision records](docs/modules/ROOT/pages/adr/index.adoc) |
+| understand the design | [Architecture overview](docs/modules/ROOT/pages/architecture/index.adoc), [Use cases](docs/modules/ROOT/pages/requirements/use-cases.adoc), [Capabilities](docs/modules/ROOT/pages/reference/capabilities.adoc), [Decision records](docs/modules/ROOT/pages/adr/index.adoc) |
 | look up a name or an option | [Reference](docs/modules/ROOT/pages/reference/index.adoc) |
 | change the toolkit | [Working on the library](docs/modules/ROOT/pages/develop/index.adoc), [Working on the generator](docs/modules/ROOT/pages/develop/generator.adoc) |
 

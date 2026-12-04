@@ -9,10 +9,10 @@ This guide builds an event-driven application on the toolkit: a *command* asks f
 *handler* makes it, and an *observer* reacts to what was committed. The second part, <<relay>>,
 carries the commits to other deployments and to browsers.
 
-It assumes the model of xref:user-manual/model.adoc[step 3], the unit of work of
-xref:user-manual/store-and-read.adoc[step 8], the service kit (`kit`) of
-xref:user-manual/serve.adoc#the-service-kit[step 12] and the fakes of
-xref:user-manual/test.adoc[step 13]. A *collaboration* (`collab`) is opened as in
+It assumes the model of xref:howto/model.adoc[step 3], the unit of work of
+xref:howto/store-and-read.adoc[step 8], the service kit (`kit`) of
+xref:howto/serve.adoc#the-service-kit[step 12] and the fakes of
+xref:howto/test.adoc[step 13]. A *collaboration* (`collab`) is opened as in
 xref:howto/reverse-references.adoc[Find who points at a resource]; the workflow is the one of
 xref:howto/workflow.adoc[Give a resource a workflow]. In the snippets, `t` is the tenant id
 taken from the path; `Action`, `MessageBus`, `bootstrap`, `command`, `Work`, `Activity`,
@@ -27,7 +27,7 @@ build one with `command(ShelveBooks, used_resource=book, shelf_note="top shelf")
 a provisional id of the form `urn:uuid:…`.
 
 The id is provisional because the commit that serves the command places it under the
-xref:user-manual/iri-policy.adoc#activity-iris[IRI policy]. Under the default policy the activity
+xref:howto/iri-policy.adoc#activity-iris[IRI policy]. Under the default policy the activity
 keeps the id as it is. Under an `activity_template` such as `{tenant}/activity/{id}` the record, the
 observers and the event stream get `<tenant>/activity/<uuid>`, with the same UUID. A handler that
 stores the id (in an aggregate, or in a slot of a later command) asks the session for the placed
@@ -112,8 +112,8 @@ slots:
   If a command is about several books, declare a slot of your own for them, as `shelf_note` is a
   slot of its own.
 * *Add the module to the root schema*: list `books_activities` under its `imports` (as for any
-  module, see xref:user-manual/model.adoc[step 3]), then regenerate
-  (xref:user-manual/generate.adoc[step 4]). The module declares
+  module, see xref:howto/model.adoc[step 3]), then regenerate
+  (xref:howto/generate.adoc[step 4]). The module declares
   no stored class, so it needs no generation target of its own.
 * *Model no event classes.* The events are the toolkit's fixed set of PROV generations and
   invalidations; an observer reads them from the activity.
@@ -238,7 +238,7 @@ A handler changes aggregates through `work.unit_of_work()` and commits once:
   command's class and slots. A second commit with it is an error (`RuntimeError`). If a use case
   needs two commits, send a second command with `await work.send(...)` (see <<limits>>).
 * *Several aggregates are one commit.* Add and change all the roots in the one unit of work, as in
-  xref:user-manual/store-and-read.adoc#transaction[Save several aggregates at once]; one activity records them
+  xref:howto/store-and-read.adoc#transaction[Save several aggregates at once]; one activity records them
   all.
 * *Use the collaboration for what it owns.* `work.collaboration` is the caller's collaboration
   (`transition`, `comment`, `delete_cascade`); a handler that calls it instead of the unit of
@@ -310,7 +310,7 @@ async def test_shelving_is_observed(kit_with_fakes, collab):
 ----
 
 `kit_with_fakes` and `collab` are pytest fixtures you write: a kit built over `FakeStore` as in
-xref:user-manual/test.adoc[step 13] (the test is async, as there) and a collaboration
+xref:howto/test.adoc[step 13] (the test is async, as there) and a collaboration
 opened on it. `BOOK_IRI` is a book you stored first. Test a handler by
 its stored result (read the book back) and an observer by what it does; use `RecordingObserver`
 when the thing to check is that it was called, and with what.
@@ -405,7 +405,7 @@ or later*: redelivery uses a command older servers lack, and the consumer stops 
 `StreamClaimUnsupportedError` on one. A consumer without the extra imports the toolkit unchanged;
 only `rdf_persistence.events.adapters.redis_events` needs it.
 
-In the examples, the `...` comments stand for what xref:user-manual/serve.adoc[step 12] passes
+In the examples, the `...` comments stand for what xref:howto/serve.adoc[step 12] passes
 to `ServiceSettings` and `install_service`.
 
 [source,python]
@@ -667,7 +667,7 @@ data: {"id":"urn:uuid:3f2c0b6e-5a1d-4c7e-9b8a-1d2e3f4a5b6c",
   does dispatch it). The client reloads what it shows, then keeps reading. A `Last-Event-ID` that
   is not an activity id is treated as unknown: one `reset`, then live events; it is not an error.
   An activity id is the activity IRI the policy's `activity_template` writes (see
-  xref:user-manual/iri-policy.adoc#activity-iris[IRI policy]), `urn:uuid:` and a UUID by default; under another template
+  xref:howto/iri-policy.adoc#activity-iris[IRI policy]), `urn:uuid:` and a UUID by default; under another template
   only that form resumes.
 * *A stream lasts 5 minutes.* The server ends it then (`sse.max_lifetime_seconds` of
   the toolkit settings, the `sse` argument of `add_events_route`), so a token that expired or was revoked is not outlived. The client

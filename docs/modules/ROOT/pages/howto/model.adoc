@@ -1,13 +1,14 @@
 = Write the model
 :description: Write an application's domain as a LinkML schema on the toolkit's metamodel: modules, aggregate roots, owned parts, annotations and unique keys.
+:page-aliases: user-manual/model.adoc
 :page-revised: 2026-11-10 by the developer
 
 _How do I model my domain?_
 
 This page writes the model of the example application, a `books` module whose aggregate root
 `Book` owns its chapters, and lists the rules `rp-generate` holds every schema to. You start from
-the folders of xref:user-manual/install.adoc[Install and lay out the application] and end with a
-schema that xref:user-manual/generate.adoc[`rp-generate`] accepts.
+the folders of xref:howto/install.adoc[Install and lay out the application] and end with a
+schema that xref:howto/generate.adoc[`rp-generate`] accepts.
 
 Split the schema into one file per module and a root schema that imports them. A *domain module*
 holds one aggregate: its aggregate root and the owned parts the root holds.
@@ -89,7 +90,7 @@ slots:
 
 `rp_path` is the collection's segment in the API (`/libraries/{t}/books`), and by default in the
 aggregate's IRI (see `rp_iri_type`); a custom IRI policy
-(xref:user-manual/iri-policy.adoc[Configure the IRI policy]) may leave it out of the IRI. The word that stands for the class in an IRI is `{type}`, which is the class's
+(xref:howto/iri-policy.adoc[Configure the IRI policy]) may leave it out of the IRI. The word that stands for the class in an IRI is `{type}`, which is the class's
 `rp_iri_type` annotation, or the class name in kebab case when there is none. Set it under
 `annotations:`, like `rp_path`, on an aggregate root or an owned class, only when the IRIs must say
 something other than the class name:
@@ -104,14 +105,14 @@ something other than the class name:
 It follows the same pattern as `rp_path`: a url segment of lower case letters, digits and hyphens.
 Two classes may not share one, and `content`, `graph`, `parts`, `access`, `meta`, `registry` and `provenance`
 are reserved by the IRI layout, so `rp-generate` refuses them. The toolkit's routes read `rp_iri_type`;
-`new_part` does not (xref:user-manual/store-and-read.adoc[Store and read aggregates]).
+`new_part` does not (xref:howto/store-and-read.adoc[Store and read aggregates]).
 
 To refuse the deletion of an aggregate while another aggregate refers to it, annotate its class
 `rp_on_referenced_delete: refuse`. `refuse` (in any case) is the only value, and `rp-generate` refuses any other
 (the problem names the class and the value). A class carries it when it or an `is_a` ancestor does;
 a class that only mixes in an annotated class does not inherit it. What a refused delete answers
 and how to handle it are in
-xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to].
+xref:howto/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to].
 
 [source,yaml]
 ----
@@ -122,7 +123,7 @@ xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggre
 
 The root schema imports the modules. It carries a quoted `version:`, because the schema defines
 aggregate roots of its own, so its `rp-generate` entry needs `migrations`
-(xref:user-manual/generate.adoc#configure[Generate the code]); without the version the hard check
+(xref:howto/generate.adoc#configure[Generate the code]); without the version the hard check
 fails with `a target with migrations needs a root version:`. As for `books.yaml`, this is the toy
 library's `library.yaml` with its imports cut down to `books`:
 
@@ -182,7 +183,7 @@ repository:
   a target that generates technical modules beside domain ones is refused (`a target generates one
   kind`), so the root schema that imports it is a second one, not the domain target's. To generate
   technical models into a package of their own, see
-  xref:user-manual/generate.adoc#technical-target[Keep technical models in a target of their own].
+  xref:howto/generate.adoc#technical-target[Keep technical models in a target of their own].
 
 [#unique-across-aggregates]
 == A value unique across aggregates
@@ -207,7 +208,7 @@ on `Book`, as in the toy library's `books.yaml`, no two books of a tenant share 
 on a class those roots inherit from; not the tenant root, of which a tenant has one), and refuses
 one whose slot is multivalued, the identifier, bookkeeping or an owned part. The toolkit enforces
 the key when a session commits
-(xref:user-manual/store-and-read.adoc#key-conflict[Keep a value unique across aggregates]); it
+(xref:howto/store-and-read.adoc#key-conflict[Keep a value unique across aggregates]); it
 generates no validator or shape for it.
 
 By default a book that lacks a slot of the key claims nothing. To make an absent slot count as a
@@ -228,7 +229,7 @@ book of the same title that has none:
 On a key across aggregates, `rp-generate` refuses the option beside any scope other than `tenant`
 (the problem names `rp_unique_scope: tenant`). On an in-aggregate key it changes nothing, since
 two absent values are already equal there. How such a key behaves is in
-xref:user-manual/store-and-read.adoc#key-conflict[Keep a value unique across aggregates].
+xref:howto/store-and-read.adoc#key-conflict[Keep a value unique across aggregates].
 
 [#dependent-on]
 == A part stored apart from its whole
@@ -291,7 +292,7 @@ it. The annotation may sit on an abstract base whose concrete subclasses are all
 
 At runtime the toolkit checks, on every write of a part, that its whole exists, and deletes the
 parts with their whole. How is in
-xref:user-manual/store-and-read.adoc#dependent-parts[Store a part apart from its whole].
+xref:howto/store-and-read.adoc#dependent-parts[Store a part apart from its whole].
 
 The full list of annotations and mixins is in
 xref:architecture/generation.adoc#metamodel[the metamodel].
@@ -302,7 +303,7 @@ xref:architecture/generation.adoc#metamodel[the metamodel].
 _How do I tell the generated clients that the service fills a slot, so they need not send it?_
 
 Annotate the class `rp_derived`, with the names of the slots a write transformer fills on the generic
-writes (xref:user-manual/access.adoc#derive-slots[Derive slots on the generic writes]), one space
+writes (xref:howto/access.adoc#derive-slots[Derive slots on the generic writes]), one space
 apart:
 
 [source,yaml]
@@ -329,7 +330,7 @@ them.
 
 *The start checks it.* A class with derived slots and no write transformer is refused when the
 service starts: `<Class>: no write transformer derives <slots>`
-(xref:user-manual/serve.adoc#write-transformers[What install_service does]).
+(xref:howto/serve.adoc#write-transformers[What install_service does]).
 
 *From UML.* Give the class the tagged value `rp_derived` (xref:reference/uml-conventions.adoc#tagged-values[Tagged values]):
 

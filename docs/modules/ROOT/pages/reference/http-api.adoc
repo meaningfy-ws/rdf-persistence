@@ -58,7 +58,7 @@ an `rp_path` has these routes.
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/transitions` |`POST` |move it along its workflow to the body's state, with `If-Match`; on every class under a workflow, service-written ones included (xref:howto/workflow.adoc#make-a-transition[Make a transition]) |`read` on it; the transition's roles decide
 | |`GET` |one page of its recorded moves, oldest first (xref:howto/workflow.adoc#read-the-history[Read the history]) |`read` on it
 |`{prefix}/{tenant_segment}/{t}/{rp_path}/{id}/members` |`GET` |one page of a collection's members, on the classes that mix in `ReferenceCollection` (xref:howto/reference-collections.adoc#over-http[Read the members over HTTP]) |`read` on it
-|`{prefix}/{tenant_segment}/{t}/rp-transactions` |`POST` |write several aggregates (creates, replaces, deletes) in one transaction, all or nothing; answers the `WriteBatchResult` (xref:user-manual/serve.adoc#transactions[Write several aggregates at once]) |`read` on the tenant, and each operation's own permission
+|`{prefix}/{tenant_segment}/{t}/rp-transactions` |`POST` |write several aggregates (creates, replaces, deletes) in one transaction, all or nothing; answers the `WriteBatchResult` (xref:howto/serve.adoc#transactions[Write several aggregates at once]) |`read` on the tenant, and each operation's own permission
 |`{prefix}/{tenant_segment}/{t}/rp-prefixes` |`GET` |the tenant's prefix declarations, ordered by prefix, when the schema imports `rp_prefixes` (xref:howto/prefix-registry.adoc#routes[Keep a tenant's prefixes]) |`read` on the tenant
 | |`POST` |declare a prefix; 201 with the entry; 422 `invalid-prefix-declaration` or 409 `prefix-taken`, each with the `field` at fault |`modify` on the tenant
 |`{prefix}/{tenant_segment}/{t}/rp-prefixes/{prefix_id}` |`PUT` |replace a declaration, with `If-Match` |`modify` on the tenant
@@ -71,13 +71,13 @@ an `rp_path` has these routes.
 
 A tenant or aggregate the caller may not see answers 404, like one that does not exist; one it may
 see but not act on answers 403. The order of the checks is in
-xref:user-manual/access.adoc#what-the-check-answers[What the check answers].
+xref:howto/access.adoc#what-the-check-answers[What the check answers].
 
 *Files.* The toolkit serves no file bytes. A root that holds a file (the toy library's `scans`), or
 one annotated `rp_writes: service`, has only the `GET` routes; `POST`, `PUT` and `DELETE` answer
 405 with `Allow: GET`. The application adds its own routes for the bytes and the record, with the
 same token and checks (the toy library's are under `{t}/scan-files`); see
-xref:user-manual/files.adoc[Keep files].
+xref:howto/files.adoc[Keep files].
 
 [#headers]
 == The headers
@@ -97,7 +97,7 @@ Send it as `If-Match` to the label, grants and tenant `DELETE` routes; the root'
 guards only the root's `PUT`.
 |`Allowed-Actions` |Answered by the read of a tenant and of an aggregate: what the caller may do
 there, in the order `read, modify, delete, administer`. Show a button only for a listed action;
-see xref:user-manual/tenants.adoc#show-only-what-the-caller-may-do[Show only what the caller may do].
+see xref:howto/tenants.adoc#show-only-what-the-caller-may-do[Show only what the caller may do].
 |`Location` |Answered by a create (201): the path of the new tenant or aggregate.
 |`Link` |On plain JSON and on the event stream: the generated context,
 `<{base}context.jsonld>; rel="http://www.w3.org/ns/json-ld#context"` (with the mount prefix before
@@ -168,7 +168,7 @@ union for such a route; a route whose class has no subclass names its class alon
 
 The create and replace bodies name the class's write form, `<Class>Write` (`anyOf` the write forms of
 the family for a route with subclasses), in which the identifier and the slots a write transformer
-derives (`rp_derived`, xref:user-manual/model.adoc#derived-slots[Slots a write transformer fills])
+derives (`rp_derived`, xref:howto/model.adoc#derived-slots[Slots a write transformer fills])
 are optional; a class outside the schema folder of the service keeps its own component. The answers
 of create, replace and read stay the class.
 
@@ -185,12 +185,12 @@ The full list is in xref:architecture/api.adoc#serving[Bodies are strict].
 
 |`POST /{tenant_segment}` |`{"label": "Ghent", "root": {"description": "Books for all.", "city": "Ghent"}}`:
 the label, and in `root` the slots of the tenant's root object. Answers 201 with the
-`TenantSummary` (`id`, `label`, `state`); see xref:user-manual/tenants.adoc#create-a-tenant[Create a tenant].
+`TenantSummary` (`id`, `label`, `state`); see xref:howto/tenants.adoc#create-a-tenant[Create a tenant].
 |`PUT …/{t}/label` |`{"label": "Gent"}`. Answers the `TenantSummary` and the record's new `ETag`.
 |`PUT …/{t}/grants` |The `GrantSet`: `grants` and `prohibitions`, each with an `assignee` (a principal
 IRI), a `target` (the tenant IRI, or an aggregate's graph IRI `{root}/graph`) and a `role` or an
 `action`. Answers the set and the record's new `ETag`; see
-xref:user-manual/access.adoc#grant-and-prohibit[Grant and prohibit].
+xref:howto/access.adoc#grant-and-prohibit[Grant and prohibit].
 |`POST …/{t}/rp-transactions` |A `WriteBatch`: `{"operations": [{"method": "PUT", "rp_path": "shelves", "id": "a", "if_match": "\"<version>\"", "body": {…}}]}`.
 Each operation has a `method` (`POST`, `PUT` or `DELETE`), an `rp_path`, an `id` (`PUT` and `DELETE`
 only), an `if_match` (`PUT` and `DELETE`), a `body` (`POST` and `PUT`) and a `content_type` of that body
@@ -198,7 +198,7 @@ only), an `if_match` (`PUT` and `DELETE`), a `body` (`POST` and `PUT`) and a `co
 operation: `{"method": "POST", "rp_path": "shelves", "content_type": "application/ld+json", "body": {"@context": {…}, "@type": "Shelf", …}}`.
 From 1 to `max_roots` operations; an aggregate once. Answers 200 with the `WriteBatchResult`: `results`, each with
 `status`, `iri`, `rp_path`, `id` and `version`; see
-xref:user-manual/serve.adoc#transactions[Write several aggregates at once].
+xref:howto/serve.adoc#transactions[Write several aggregates at once].
 |`POST …/{rp_path}/{id}/transitions` |A `TransitionRequest`: `{"target_state": "accepted", "comment": "reads well"}`.
 `target_state` is the name of a state (`^[a-z][a-z0-9_-]*$`), required; `comment` is optional, and
 blank is none. Needs `If-Match`. Answers 200 with the aggregate, as a read represents it, and its

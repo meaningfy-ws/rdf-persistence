@@ -6,8 +6,8 @@ it? Why is the list shorter than I expect, and what is `hidden_count`?_
 
 This guide lists the aggregates of a tenant that refer to one resource. You need the service kit
 (`kit`) of a served application and a route that checks its caller with `kit.require_aggregate`:
-both are in xref:user-manual/serve.adoc#the-service-kit[step 12]; what the check answers is in
-xref:user-manual/access.adoc[step 11]. In the snippets, `t` is the tenant id taken from the path;
+both are in xref:howto/serve.adoc#the-service-kit[step 12]; what the check answers is in
+xref:howto/access.adoc[step 11]. In the snippets, `t` is the tenant id taken from the path;
 `Action` and the errors are imported from `rdf_persistence`.
 
 A *referrer* of a resource is an aggregate that has a stored slot holding the IRI of that resource.
@@ -18,7 +18,7 @@ finds the referrers by reading across the aggregates of the tenant.
 == Ask for the referrers
 
 A *collaboration* is the access-aware service the kit opens for one authorised caller. Check the
-caller first, as for any read (see xref:user-manual/access.adoc[step 11]), then open the
+caller first, as for any read (see xref:howto/access.adoc[step 11]), then open the
 collaboration with the answer and call `referrers` with the IRI of the resource:
 
 [source,python]
@@ -146,7 +146,7 @@ The page is cut after the whole answer. So `total` and `hidden_count` are those 
 and are the same on every page of an unchanged tenant, and a page past the end is `referrers: []`
 with the same counts. A referrer the caller may not read is on no page, and the rule is the one
 that fills the `referrers` of a 409 `in-use` (see
-xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to]).
+xref:howto/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate that others refer to]).
 
 Say books b1, b2 and b3 name author a1 in `written_by`, and Bob may not read b2:
 
@@ -186,7 +186,7 @@ the Python call: it is neither listed nor counted.
   type; only triples written by hand can lack it.
 * *`referrers` informs; it protects nothing.* The toolkit has no general referential integrity: a
   delete is refused because of referrers only for a class annotated `rp_on_referenced_delete:
-  refuse` (xref:user-manual/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate
+  refuse` (xref:howto/store-and-read.adoc#refuse-referenced[Refuse to delete an aggregate
   that others refer to]). For any other class, to keep a shelf that still holds books, call
   `referrers` in your own delete route and refuse there, also when the list is empty and
   `hidden_count` is not 0. The answer of a delete check opens the collaboration as well: an action

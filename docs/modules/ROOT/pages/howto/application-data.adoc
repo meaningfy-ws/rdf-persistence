@@ -3,16 +3,16 @@
 
 _Where does data that belongs to no tenant go?_
 
-Each tenant's data lives in its own database (xref:user-manual/tenants.adoc[step 9]). Some data
+Each tenant's data lives in its own database (xref:howto/tenants.adoc[step 9]). Some data
 belongs to no tenant: a catalogue every tenant reads, settings for the whole deployment, templates
 every tenant shares. The toolkit keeps such data in the *application database*, one per
 deployment, apart from the tenant databases and from the system database that holds the access
 records. You mark a class `database: application` in the schema, and three calls of the service
 kit do the rest.
 
-This guide assumes the model of xref:user-manual/model.adoc[step 3], the session and unit of work
-of xref:user-manual/store-and-read.adoc[step 8], and the service kit of
-xref:user-manual/serve.adoc#the-service-kit[step 12]. Where each database lives is explained in
+This guide assumes the model of xref:howto/model.adoc[step 3], the session and unit of work
+of xref:howto/store-and-read.adoc[step 8], and the service kit of
+xref:howto/serve.adoc#the-service-kit[step 12]. Where each database lives is explained in
 xref:architecture/data-flows.adoc[Where data lives].
 
 [#when]
@@ -40,7 +40,7 @@ classes:
       database: application
 ----
 
-Then regenerate (xref:user-manual/generate.adoc[step 4]). The annotation is inherited along `is_a`: a subclass of an application
+Then regenerate (xref:howto/generate.adoc[step 4]). The annotation is inherited along `is_a`: a subclass of an application
 class is an application class too. It is never inherited through a mixin. Generation refuses:
 
 * an application class that is the tenant root;
@@ -58,7 +58,7 @@ to the store.
 == 3. The three calls of the service kit
 
 `kit` is the service kit that `install_service` returns. `Authorised.principal` is the principal's
-IRI, a `str`. The mapper is built once, as in xref:user-manual/store-and-read.adoc[step 8].
+IRI, a `str`. The mapper is built once, as in xref:howto/store-and-read.adoc[step 8].
 
 [source,python]
 ----
@@ -98,7 +98,7 @@ Serve through `install_service`: its start-up creates the application database o
 store when the schema has an application class, and migrates it with the other databases
 (xref:architecture/data-flows.adoc#migrations[Start-up migrations]).
 
-A kit you build without serving (xref:user-manual/store-and-read.adoc#kit-without-http[Get a kit
+A kit you build without serving (xref:howto/store-and-read.adoc#kit-without-http[Get a kit
 without serving], for a script or a test) can create the database itself, once before it is used:
 
 [source,python]

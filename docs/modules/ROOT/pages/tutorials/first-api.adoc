@@ -203,8 +203,8 @@ include::example$first-api/app.py[tag=service]
 agree, and wires the routes into `app`. `FakeStore`, `FakeFileStore` and `FakeIdentity` are the
 toolkit's in-memory fakes of a triple store, a file store and an identity provider: you have
 nothing to install or run, and the data lives as long as the process. A real application passes
-real adapters in their place: xref:user-manual/install.adoc[Install and lay out the application]
-starts one, and xref:user-manual/serve.adoc[Serve the application] passes Fuseki, S3 and Zitadel.
+real adapters in their place: xref:howto/install.adoc[Install and lay out the application]
+starts one, and xref:howto/serve.adoc[Serve the application] passes Fuseki, S3 and Zitadel.
 
 Last, the lines that start a server when you run the file:
 

@@ -24,14 +24,14 @@ xref:background/soa/index.adoc[background study] is research, not a commitment.
 [cols="2,5",options="header"]
 |===
 |Page |What it explains
-|xref:architecture/models.adoc[Models] |The metamodel an application imports, with a class diagram per module, and the toolkit's technical schemas
+|xref:reference/models.adoc[Models] |The metamodel an application imports, with a class diagram per module, and the toolkit's technical schemas
 |xref:architecture/data-flows.adoc[Where data lives] |Where each block keeps its data, and what every operation does step by step
 |xref:architecture/commits.adoc[Commits and conflicts] |What a commit guarantees, what a version token is and when a commit raises `Conflict`
 |xref:architecture/generation.adoc[Model to code] |How `rp-generate` turns the LinkML schemas into classes, shapes, context, types and diagrams
 |xref:architecture/api.adoc[A lightweight API] |The generic router, its representations and how the service is served
 |xref:architecture/access-control.adoc[Access control and identity] |Tokens, roles, grants and prohibitions, and how every request is checked
 |xref:requirements/use-cases.adoc[Use cases] |Who uses the toolkit and for what, and the capabilities that serve each goal
-|xref:requirements/capabilities.adoc[Capabilities] |The `rp-*` capabilities, what each covers and the pages that explain it
+|xref:reference/capabilities.adoc[Capabilities] |The `rp-*` capabilities, what each covers and the pages that explain it
 |xref:adr/index.adoc[Decision records] |The settled decisions (ADRs), the xref:architecture/open-decisions.adoc[decision log of 2026-11-05] and where each change's `PD-` decisions are kept
 |xref:background/soa/walkthrough.adoc[Background study] |The state-of-the-art research the architecture started from, kept as it was
 |===
@@ -205,7 +205,7 @@ class it names; an abstract class is refused.
 |`Session.load_graph`: parse an RDF file (Turtle, RDF/XML, N-Triples, JSON-LD) in a worker thread;
 refuse it with `InvalidGraph` if it does not parse, writing nothing (a JSON-LD file is also refused
 if it declares a graph of its own, holds a relative or invalid IRI, gives a `@context` that is not
-in the document, or is not an object or array; see xref:user-manual/files.adoc[Keep files] for each
+in the document, or is not an object or array; see xref:howto/files.adoc[Keep files] for each
 message); otherwise `PUT` it into a new
 named graph, by default `{root}/content/{uuid4}` (per the IRI policy). A later commit registers it
 by naming it in `loaded_graphs`; the commit is refused (`InvalidIri`, nothing written) if the policy
@@ -492,7 +492,7 @@ root picks the adapter for each:
 
 To put the platform's own store, file store, identity provider or event bus behind a port, write an
 adapter and run the testkit's conformance suite for that port on it: see the user manual, step 13,
-xref:user-manual/test.adoc#check-an-adapter-of-your-own[Check an adapter of your own].
+xref:howto/test.adoc#check-an-adapter-of-your-own[Check an adapter of your own].
 
 *What is not there yet.* Each is a candidate change in `openspec/changes/`, not planned (the list
 of xref:questions.adoc#what-could-strengthen-it-in-the-future[possible future work]):

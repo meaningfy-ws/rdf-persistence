@@ -1,4 +1,4 @@
-"""Step 6 of the user manual (``user-manual/generated-classes.adoc``, ``[#guard]``) is true: its code
+"""Step 6 of the user manual (``howto/generated-classes.adoc``, ``[#guard]``) is true: its code
 uses public names only and runs (PD-4, T-12, T-15).
 
 The tests read the guide's own listing blocks, so the guide and the tests cannot drift.

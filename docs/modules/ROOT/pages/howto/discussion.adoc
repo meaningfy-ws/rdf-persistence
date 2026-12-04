@@ -5,8 +5,8 @@ _Can a reviewer comment without editing? Who sees a comment? How do I reply? Can
 at another book? What happens to the comments when the book is deleted?_
 
 This guide keeps a discussion on an aggregate. It assumes the model of
-xref:user-manual/model.adoc[step 3], the roles of xref:user-manual/access.adoc[step 11] and the
-service kit (`kit`) of xref:user-manual/serve.adoc#the-service-kit[step 12], whose routes check
+xref:howto/model.adoc[step 3], the roles of xref:howto/access.adoc[step 11] and the
+service kit (`kit`) of xref:howto/serve.adoc#the-service-kit[step 12], whose routes check
 their caller with `kit.require_aggregate`. A *collaboration* (`collab`) is opened as in
 xref:howto/reverse-references.adoc[Find who points at a resource]. In the snippets, `t` is the
 tenant id taken from the path; `Action`, `Comment`, `Motivation` and the errors are imported from
@@ -21,7 +21,7 @@ the collaboration. The running example is the toy library: a reviewer comments o
 == Add comments to your schema
 
 Import the module `rp_discussion` (the toy imports it in `library.yaml`), then regenerate
-(xref:user-manual/generate.adoc[step 4]):
+(xref:howto/generate.adoc[step 4]):
 
 [source,yaml]
 ----
@@ -61,7 +61,7 @@ Posting needs the action `annotate` on the target.
   the action.
 
 The role definition is one more line in the roles file you give the access rules
-(xref:user-manual/access.adoc#define-the-roles[step 11]; the toy's is `library.roles.yaml`, which
+(xref:howto/access.adoc#define-the-roles[step 11]; the toy's is `library.roles.yaml`, which
 already defines `librarian` and `reader`):
 
 [source,yaml]
@@ -196,7 +196,7 @@ The toolkit gives callers no way to read a comment except `thread` and `referrer
 listing, and a comment is never a member of a collection. It has no call to edit or to delete one
 comment.
 
-Your own code that opens a session (`kit.session`, xref:user-manual/store-and-read.adoc[step 8]) is
+Your own code that opens a session (`kit.session`, xref:howto/store-and-read.adoc[step 8]) is
 trusted code. It reads and removes a comment like any aggregate (`get_graph`, `remove`), and can
 write a `Comment` too. This is how an application builds "delete my comment" or moderation; the
 session checks no access and no audience, so both are then your code's responsibility. The

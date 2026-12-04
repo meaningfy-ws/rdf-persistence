@@ -12,8 +12,8 @@ deletes that tenant only on its own store. Every store runs the same product (Fu
 every tenant stay in the one object store you wire, whatever triple store its database is on.
 
 *Before you start:* a composition root that calls `install_service` (step 12 of the user manual,
-xref:user-manual/serve.adoc[Serve the application]), and the way tenants are created
-(xref:user-manual/tenants.adoc[Create tenants]).
+xref:howto/serve.adoc[Serve the application]), and the way tenants are created
+(xref:howto/tenants.adoc[Create tenants]).
 
 This page shows how to wire the stores, how to choose one, what follows the tenant, and the rules a
 deployment with several stores must keep.

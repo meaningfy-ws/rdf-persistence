@@ -10,14 +10,14 @@ own in the tenant's database, serves four routes to manage them, and gives your 
 It never uses the mapping itself: see <<limits>>.
 
 *Before you start:* a schema and a composition root as in the user manual
-(xref:user-manual/model.adoc[step 3], xref:user-manual/serve.adoc[step 12]). In the snippets,
+(xref:howto/model.adoc[step 3], xref:howto/serve.adoc[step 12]). In the snippets,
 `t` is a tenant id, `kit` the service kit, and `Action` is imported from `rdf_persistence`.
 
 [#import]
 == 1. Import the module
 
 Add `rdf_persistence/model/rp_prefixes` to the `imports` of your application schema, then regenerate
-with `rp-generate` (xref:user-manual/generate.adoc#run[Run the generator]):
+with `rp-generate` (xref:howto/generate.adoc#run[Run the generator]):
 
 [source,yaml]
 ----
@@ -75,7 +75,7 @@ it but lacks the action (<<errors>>).
 
 A collaboration opened for a caller has `prefixes`. In a route, `authorised` is the answer of
 `kit.require` for the request's `Authorization` header (see
-xref:user-manual/serve.adoc#the-service-kit[the service kit]):
+xref:howto/serve.adoc#the-service-kit[the service kit]):
 
 [source,python]
 ----

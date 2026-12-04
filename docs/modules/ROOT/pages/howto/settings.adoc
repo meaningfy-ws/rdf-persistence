@@ -9,7 +9,7 @@ slot defaulting to the value the toolkit always used. Your composition root buil
 passes each group to the adapter or service that uses it. If you pass nothing, nothing changes.
 
 *Before you start:* a composition root that calls `install_service`, as in step 12 of the user
-manual, xref:user-manual/serve.adoc[Serve the application].
+manual, xref:howto/serve.adoc[Serve the application].
 
 Every group imports from `rdf_persistence`. The groups are generated from the settings schemas of
 the themes that use them, under `rdf_persistence/model/technical/`
@@ -67,7 +67,7 @@ refused); every count and size is at least 1 (except `max_named_referrers`, whic
 |===
 
 `max_body_bytes` and `max_restore_bytes` are not here: they stay in `ServiceSettings`, the settings
-you give `install_service` (xref:user-manual/serve.adoc[Serve the application]). The protocol
+you give `install_service` (xref:howto/serve.adoc[Serve the application]). The protocol
 constants of the identity provider and the store (slugs, header names, paths) are not settings.
 
 [#composition-root]

@@ -15,10 +15,10 @@ the object store. It is the mechanism under three other views:
   xref:architecture/commits.adoc[How commits and conflicts work]; this page shows the update
   request that keeps that promise (<<commit>>);
 * the classes behind the stored records (tenant root, access record, activity, stored file) are in
-  xref:architecture/models.adoc[Models].
+  xref:reference/models.adoc[Models].
 
 The requirements of record are the `rp-*` capabilities in `openspec/specs/`, listed in
-xref:requirements/capabilities.adoc[Capabilities]; this page explains how the code meets them and
+xref:reference/capabilities.adoc[Capabilities]; this page explains how the code meets them and
 restates none.
 
 The examples use the toolkit's own toy library (`tests/toy.py`, `tests/fixtures/library/`):
@@ -611,7 +611,7 @@ to be returned: it decodes them (and the stored root, for a replace) with the ge
 the root's most specific class and runs the rules of that class and its ancestors, with a reader
 that answers only classes, checked against the caller's read access when a caller is behind the
 write. A refusal is `InvalidBody`; nothing is collected. With no rule for the class, nothing is
-decoded or read. See xref:user-manual/access.adoc#aggregate-validators[Enforce your own rules on aggregate writes]. The kit builds the write guards once and gives them to every
+decoded or read. See xref:howto/access.adoc#aggregate-validators[Enforce your own rules on aggregate writes]. The kit builds the write guards once and gives them to every
 session it opens; a session opened with `open_session` and no `guards` checks nothing. A `remove`
 has no write guard; what guards one is the referrer guard below.
 
@@ -783,7 +783,7 @@ its class named a workflow).
   accept this one state (<<commit>>, _Write guards_ and
   <<private-pieces,the four private pieces>>).
 . *Record the activity `R`*, a `Transition` with a provisional id of the form `urn:uuid:…` (the recorded activity's IRI
-  follows the policy's activity template, see xref:user-manual/iri-policy.adoc#activity-iris[IRI policy]), as the served
+  follows the policy's activity template, see xref:howto/iri-policy.adoc#activity-iris[IRI policy]), as the served
   activity of the same transaction: the aggregate (`used_resource`), the state left and the state
   entered, the comment's IRI if any, and, filled by the session as for every commit, the start,
   the end and the principal. Its parts are one invalidation and one generation of `B` (the old
@@ -926,7 +926,7 @@ logged and left for the sweep.
 |`Session.load_graph(B, data, rdf_format=…)`: parse in a worker thread (nothing written if it does
 not parse, or if a JSON-LD file declares a graph of its own, holds a relative or invalid IRI, gives a
 `@context` that is not in the document, or is not an object or array: `InvalidGraph`, each message in
-xref:user-manual/files.adoc#load-an-rdf-file-into-a-graph[Load an RDF file into a graph]); mint `B/content/<id>`. The graph belongs to `B` only once a commit names it in
+xref:howto/files.adoc#load-an-rdf-file-into-a-graph[Load an RDF file into a graph]); mint `B/content/<id>`. The graph belongs to `B` only once a commit names it in
 `loaded_graphs`.
 |A load marker in `T/registry` first, then a Graph Store `PUT` of `B/content/<id>`.
 |===
@@ -944,7 +944,7 @@ stateDiagram-v2
 ....
 
 A load or an upload that is never committed leaves an orphan. `kit.sweep_tenant(T)` finds and
-removes them; see xref:user-manual/files.adoc#sweep-live-tenant[Sweep a live tenant].
+removes them; see xref:howto/files.adoc#sweep-live-tenant[Sweep a live tenant].
 
 [#tenants]
 == Tenant operations
@@ -1288,7 +1288,7 @@ from the templates; a create body may not name an `id` or a part
 |422
 
 |*IRI policy: the templates themselves*, checked once when the service starts
-|`check_iri_policy`, `Iris` (both in `iris/services/iris.py`); see xref:user-manual/iri-policy.adoc[Configure the IRI policy]
+|`check_iri_policy`, `Iris` (both in `iris/services/iris.py`); see xref:howto/iri-policy.adoc[Configure the IRI policy]
 |`{deployment}` without a slug, colliding graphs, an id with no length
 |start-up error
 

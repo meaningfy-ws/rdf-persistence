@@ -5,7 +5,7 @@ _I know the basics; how do I use feature X?_
 
 Each guide takes one task from start to finish and assumes the core steps of the
 xref:user-manual/index.adoc[user manual]. The capability column names the requirements the guide
-relies on (xref:requirements/capabilities.adoc[Capabilities]).
+relies on (xref:reference/capabilities.adoc[Capabilities]).
 
 == Data
 

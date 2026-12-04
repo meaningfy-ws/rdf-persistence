@@ -1,18 +1,19 @@
 = Create tenants
 :description: Create, list and remove tenants, each with its own database.
+:page-aliases: user-manual/tenants.adoc
 :page-revised: 2026-11-10 by the developer
 
 _How do tenants work?_
 
-IMPORTANT: Set the IRI policy (xref:user-manual/iri-policy.adoc[step 14]) before the first tenant is
+IMPORTANT: Set the IRI policy (xref:howto/iri-policy.adoc[step 14]) before the first tenant is
 created: the policy mints the IRIs of the tenants and of their graphs, and it cannot change once a deployment
-has data (xref:user-manual/iri-policy.adoc#policy-cannot-change[The policy cannot change]).
+has data (xref:howto/iri-policy.adoc#policy-cannot-change[The policy cannot change]).
 
 A *tenant* is an isolated share of the application's data (in the toy library, one library), with
 its own database and its own bucket.
 This page shows how to declare the tenant in the model, then create, read, rename and delete
 tenants over HTTP or from code. Who may do what in a tenant is in
-xref:user-manual/access.adoc[Control access].
+xref:howto/access.adoc[Control access].
 
 == Declare the tenant classes
 

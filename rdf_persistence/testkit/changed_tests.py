@@ -1,6 +1,6 @@
 """Run the tests that cover the files changed against a base branch.
 
-See the user manual, ``user-manual/test.adoc``, section *Test control for your project*.
+See the user manual, ``howto/test.adoc``, section *Test control for your project*.
 
 A project supplies a classifier, a module or object with ``classify(path)`` and
 ``is_testmon_visible(path)`` (the ``Classifier`` protocol), and a ``ChangedTestsLayout``; then

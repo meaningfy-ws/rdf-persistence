@@ -1,5 +1,6 @@
 = Test the service
 :description: Test the service over the testkit's fakes and against containers.
+:page-aliases: user-manual/test.adoc
 :page-revised: 2026-11-10 by the developer
 
 _How do I test my application without servers?_
@@ -8,7 +9,7 @@ The testkit lets you run your whole service, or one domain service, in memory, w
 object store or identity provider running. This page lists its stand-ins, shows the toy library's
 service built over them, and names the conformance suites that check an adapter of your own. The
 guards that keep generated code untouched are in
-xref:user-manual/generated-classes.adoc#guard[Guard the model in your tests].
+xref:howto/generated-classes.adoc#guard[Guard the model in your tests].
 
 == The fakes
 
@@ -68,15 +69,15 @@ It refuses what the real reader refuses, in the same order: `find` with no slot 
 dotted keyword (a slot path, `BadQuery`), a `None` or an empty list, a value not of its slot's type.
 Its one limit: a `Contains` value in `find` raises `NotImplementedError` naming the slot.
 How a rule is written and tested over it is in
-xref:user-manual/access.adoc#test-a-rule[Unit-test a rule with `FakeAggregateReader`].
+xref:howto/access.adoc#test-a-rule[Unit-test a rule with `FakeAggregateReader`].
 
 [#whole-service]
 == The whole service over the fakes
 
 The toy library's router tests build the whole service over them (`tests/toy_service.py`).
 `SCHEMA`, `ROLES`, `REVIEW_WORKFLOW`, `MIGRATIONS`, `generated` and `settings` are those of the composition root in
-xref:user-manual/serve.adoc[Serve the application]; `TENANT_BODY` is a tenant create body as in
-xref:user-manual/tenants.adoc#create-a-tenant[Create a tenant]:
+xref:howto/serve.adoc[Serve the application]; `TENANT_BODY` is a tenant create body as in
+xref:howto/tenants.adoc#create-a-tenant[Create a tenant]:
 
 [source,python]
 ----

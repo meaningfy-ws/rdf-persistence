@@ -61,7 +61,7 @@ PD-8a). Any other slot whose range is a class refers to another aggregate root, 
 |`rp_writes: service` (class annotation) |An aggregate root the consumer writes through a session: the API serves its `GET` and listing but no `POST`, `PUT` or `DELETE`. A root that includes `StoredFile` is service-written without it. There is no value that turns this off.
 |`rp_writes: toolkit` (class annotation) |An aggregate root the toolkit writes and reads itself: a `Comment`. No route serves it (`served_roots` in `schema_structure.py` leaves it out) and the consumer does not write it, because who may see or make one is decided by rules a generic route does not know. The two values are the enum `WritesKind`.
 |`workflow` (class annotation) |On an aggregate root that includes `UnderWorkflow`: the name of the workflow its instances follow. A subclass inherits it along `is_a` (`workflow_name_of` in `schema_structure.py`). The workflow itself is a file given to the service, not part of the schema; see xref:howto/workflow.adoc[Give a resource a workflow]. A target that sets `docs` also reads the workflow files, to document them (step 7b of <<toolchain>>).
-|`rp_derived` (class annotation) |On a client-written served root, a class of its family or an `is_a` ancestor of such a root: the slots a write transformer fills, separated by one space. A subclass inherits them (`derived_slots` in `schema_structure.py`); mixins do not carry them. The write forms leave them optional (xref:user-manual/model.adoc#derived-slots[Slots a write transformer fills]).
+|`rp_derived` (class annotation) |On a client-written served root, a class of its family or an `is_a` ancestor of such a root: the slots a write transformer fills, separated by one space. A subclass inherits them (`derived_slots` in `schema_structure.py`); mixins do not carry them. The write forms leave them optional (xref:howto/model.adoc#derived-slots[Slots a write transformer fills]).
 |`rp_unlabelled` (class annotation) |An owned value class whose instances need no label of their own.
 |`rp_summary` (slot annotation) |`true` on a slot, or in a class's `slot_usage`, that a summary of the class carries; a subclass inherits it (`summary_slots` in `schema_structure.py`). A class that marks none has its identifier (shown as `iri`) and its label slots (`slot_uri` `skos:prefLabel` or `rdfs:label`). The slot must be one the class's listing takes and not named `iri`, `type`, `rp_path`, `id` or `label` (a label slot may be `label`); generation refuses it otherwise. The annotations of a `slot_usage` are merged over the slot's own: a key the usage gives overrides the slot's, and every other key stays (`merge_slot_usage_annotations` in `schema.py`), so a slot marked `owned` stays owned.
 |`rp_lookup` (slot annotation) |`true` on a text or language-string slot that the class's lookup matches besides its label slots (`lookup_slots`); a mark adds and never replaces. The identifier is always matched exactly and is never marked; generation refuses a slot the listing does not take or one of another range.
@@ -495,7 +495,7 @@ openapi = false
 A target generates one kind. When some of its modules are annotated `module_kind: technical` and
 others are not, `rp-generate` fails in the boundary check (rule `TARGET_KIND`), naming the target's
 schema and the technical modules; nothing is written. Move the technical modules to a folder and an
-entry of their own (xref:user-manual/generate.adoc#technical-target[Keep technical models in a target of their own]).
+entry of their own (xref:howto/generate.adoc#technical-target[Keep technical models in a target of their own]).
 
 The derived kind then decides the folder, for every target, a consumer's included. In the target's
 `package`, the segment before `generated` is `domain` for a `domain` target, and `services`,
@@ -633,7 +633,7 @@ _What does an application write by hand?_
 
 One file per module and a root schema that imports them, each element with an IRI, a `title` and
 a `description` (<<hard-check>>). How to write them, with a `books` module and a root schema that
-pass `rp-generate`, is in xref:user-manual/model.adoc[Write the model]; the toy library in
+pass `rp-generate`, is in xref:howto/model.adoc[Write the model]; the toy library in
 `tests/fixtures/library/` is the full version (a tenant root, a stored file, an access module, an
 enum, a workflow).
 
@@ -744,7 +744,7 @@ flowchart TB
 |5b OpenAPI components |`gen-json-schema`, trimmed by `rdf_persistence_generation/components.py` (<<extensions>>), into `openapi-components.json` (skipped when the entry sets `openapi = false`); the service's OpenAPI document (xref:architecture/api.adoc#serving[API]) reads it |generation fails
 |6 TypeScript types |`gen-typescript` with the toolkit's template: interfaces only, one file per module and an `index.ts`, into the client package the application names |generation fails
 |7 Diagrams |`gen-mermaid-class-diagram`, one `.mmd` file per schema module, each showing one module's classes and their links to other modules |generation fails
-|7b Docs |The model reference, when the entry sets `docs`: `ToolkitDocGenerator` (`extensions/asciidoc.py`), a subclass of LinkML's `DocGenerator`, builds one view-model per module of the target and the toolkit's template writes one `<module>.adoc` fragment of AsciiDoc for each module that defines a class or an enum. It reads the aggregate roles from the schema helpers, the workflow files beside the root schema and the one `*.roles.yaml` beside it, so these are inputs of the manifest. Output is byte for byte the same for the same inputs. How to include it: xref:user-manual/generate.adoc#reference[Include the reference] |a workflow file or the roles file is invalid; two files give one workflow name, or there are two roles files
+|7b Docs |The model reference, when the entry sets `docs`: `ToolkitDocGenerator` (`extensions/asciidoc.py`), a subclass of LinkML's `DocGenerator`, builds one view-model per module of the target and the toolkit's template writes one `<module>.adoc` fragment of AsciiDoc for each module that defines a class or an enum. It reads the aggregate roles from the schema helpers, the workflow files beside the root schema and the one `*.roles.yaml` beside it, so these are inputs of the manifest. Output is byte for byte the same for the same inputs. How to include it: xref:howto/generate.adoc#reference[Include the reference] |a workflow file or the roles file is invalid; two files give one workflow name, or there are two roles files
 |8 Lock |Writes `schema.lock.json` into the `migrations` folder, as an output of the manifest. When the `version` differs from the lock's and no file for that step exists, it drafts the migration beside the lock: created once, never overwritten, never an output of the manifest. Last, so a run that failed earlier drafts nothing. How to review a draft and what to do with it: xref:howto/migrate.adoc[Change a schema that has stored data] |the folder cannot be written
 |===
 
@@ -788,7 +788,7 @@ _What does the run time read from the schema?_
 The generated classes carry the fields; the mapping to RDF is not generated. The `Mapper` reads
 the schema at run time, as a `SchemaView` (`kit.view` in a service), beside the generated classes
 it is given. How a domain service stores and reads aggregates with it is in
-xref:user-manual/store-and-read.adoc[Store and read aggregates]; how a commit is guarded, in
+xref:howto/store-and-read.adoc[Store and read aggregates]; how a commit is guarded, in
 xref:architecture/commits.adoc[How commits and conflicts work]. What the mapper takes from the
 schema:
 

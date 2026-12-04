@@ -7,7 +7,7 @@ argument ``@workers`` by the worker count, and execs the command with the folder
 descriptors inherited, so they live exactly as long as the command's process. Knobs:
 ``TEST_QUEUE_SLOTS``, ``TEST_QUEUE_MB``, ``TEST_QUEUE_CORES``, ``PYTEST_WORKER_MB``.
 ``python -m rdf_persistence.testkit.run_queue --workers`` prints the count. See the user manual,
-``user-manual/test.adoc``, section *Test control for your project*.
+``howto/test.adoc``, section *Test control for your project*.
 """
 
 import fcntl

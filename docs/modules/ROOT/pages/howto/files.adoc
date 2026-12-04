@@ -1,5 +1,6 @@
 = Keep files
 :description: Keep files byte for byte per tenant, load RDF files into graphs and sweep unreferenced files.
+:page-aliases: user-manual/files.adoc
 :page-revised: 2026-11-10 by the developer
 
 _How do I keep uploaded files?_
@@ -8,7 +9,7 @@ The toolkit keeps two kinds of file: *bytes*, kept as they are in the tenant's b
 parsed into a named graph that belongs to an aggregate. This page shows how to store, read and
 delete both from your own routes, how to find aggregates by value, and how to sweep the files and
 graphs no commit ever claimed. It builds on the session and unit of work of
-xref:user-manual/store-and-read.adoc[Store and read aggregates].
+xref:howto/store-and-read.adoc[Store and read aggregates].
 
 == Keep a file's bytes
 
@@ -21,7 +22,7 @@ shows it, but a domain service can, since the mapper writes internal slots. Stor
 `file_key` every time: the sweep (<<sweep-live-tenant>>) and `kit.remove_with_files` find a blob
 through it. The toy library keeps the bytes under the scan's id and sets `file_key` to that same id,
 so the key is the id and `file_key` names it. Its routes for the bytes are in the composition root
-of xref:user-manual/serve.adoc[Serve the application].
+of xref:howto/serve.adoc[Serve the application].
 
 *A file root is written through a session.* The record and its bytes must change together, so the
 router serves a `StoredFile` root's `GET` and listing but not its `POST`, `PUT` or `DELETE` (a
@@ -204,7 +205,7 @@ The rules:
 
 `Session.find(cls, **equals)` returns the IRIs of the tenant's
 aggregates of a class whose slots equal the values, in IRI order. To keep a value unique, declare a
-key instead (xref:user-manual/store-and-read.adoc#key-conflict[Keep a value unique across aggregates]): a check before a write can be beaten by a write made meanwhile, and
+key instead (xref:howto/store-and-read.adoc#key-conflict[Keep a value unique across aggregates]): a check before a write can be beaten by a write made meanwhile, and
 a key is checked in the commit itself. Use `find` to look aggregates up. This is what a uniqueness
 check looks like with it, for a value no key covers:
 
@@ -271,7 +272,7 @@ alone, so an upload or a load that is still waiting for its commit survives. *Co
 period.* A load or upload committed later than that, after a sweep with removal has run, is lost: the
 graph comes back empty, the blob is gone. Raise `older_than` if your commits can be slower.
 
-An operator script, built like the composition root of xref:user-manual/serve.adoc[Serve the application]:
+An operator script, built like the composition root of xref:howto/serve.adoc[Serve the application]:
 
 [source,python]
 ----
