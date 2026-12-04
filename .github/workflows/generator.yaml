@@ -1,0 +1,77 @@
+# Generator workflow for RDF Persistence: the generator's tests on a pull request
+# ============================================================================
+# Runs only when a pull request into develop touches what the generator reads or
+# is built from (safe-defaults-and-green-nightly DEC-7, DEC-8, D-5). The `paths:`
+# list covers every `inputs` path of the library's rp-manifest.json files. It is
+# NOT a required check: a path-skipped workflow never reports, so a required
+# check would block every other pull request. Thin workflow (D12): every step
+# calls a `make` target. The slow tests run, as in `make test-generator`.
+
+name: Generator
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - "rdf_persistence_generation/**"
+      - "rdf_persistence/model/**"
+      - "rdf_persistence/schema/services/schema.py"
+      - "rdf_persistence/schema/services/schema_structure.py"
+      - "tests/generator/**"
+      - "uv.lock"
+      - "pyproject.toml"
+      - "Makefile"
+      - "pytest.ini"
+      - ".github/workflows/generator.yaml"
+
+concurrency:
+  group: generator-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The generator's tests in GENERATOR_SPLITS groups (Makefile). Node is for the tests that run
+  # tsc on the generated TypeScript.
+  generator-shard:
+    name: Generator tests, group ${{ matrix.group }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: make test-generator-ci GROUP=${{ matrix.group }}
+
+      - name: Upload the shard's coverage data and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generator-shard-${{ matrix.group }}
+          retention-days: 1
+          include-hidden-files: true
+          path: |
+            .coverage.generator.${{ matrix.group }}
+            test-results-generator-${{ matrix.group }}.xml
+
+  # The floor reads the shards' union, so it runs once, after every shard.
+  generator:
+    name: Generator tests (coverage floor)
+    needs: [generator-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: generator-shard-*
+          merge-multiple: true
+      - run: make coverage-combine-generator

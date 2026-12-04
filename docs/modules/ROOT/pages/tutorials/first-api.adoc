@@ -179,6 +179,9 @@ The settings a first API needs; the others have defaults
 |`prefix` |Starts the names of the service's databases.
 |`tenant_segment` |The tenant collection in the routes: `/libraries`.
 |`creator_role` |The role a caller gets on a library it creates: `librarian`, from the roles file.
+|`tenant_creator_roles` |The global roles whose holders may create a library: `founder` here, a
+role of the token that needs no entry in the roles file. Left unset, nobody may, and creating a
+library answers `403`.
 |`roles_claim` |The token claim that holds the caller's global roles. With no real identity
 provider, any name does, as long as the signer and the verifier use the same one.
 |===
@@ -229,8 +232,9 @@ A caller needs a token. Open a second terminal in `first-api/` and create `sign_
 include::example$first-api/sign_token.py[]
 ----
 
-It reads the same key file as `app.py`, so the running service accepts the tokens it signs. Sign
-one for Ada, valid for an hour, and create a library on her behalf:
+It reads the same key file as `app.py`, so the running service accepts the tokens it signs. Each
+token carries the `founder` role: without it the service refuses to create a library (`403`),
+since `tenant_creator_roles` names that role. Sign one for Ada, valid for an hour, and create a library on her behalf:
 
 [source,shell]
 ----

@@ -80,6 +80,17 @@ class Gate:
             global_roles=caller.global_roles,
         )
 
+    def tenant_creation(self):
+        """A dependency: the verified caller, once the tenant-creation rule allows it (no tenant is read)."""
+
+        as_caller = Depends(self.caller)
+
+        async def permitted(caller: VerifiedCaller = as_caller) -> VerifiedCaller:
+            self._kit.require_tenant_creator(caller)
+            return caller
+
+        return permitted
+
     def tenant(self, action: Action):
         """A dependency: ``action`` on the tenant of the path."""
 

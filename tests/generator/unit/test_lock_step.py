@@ -145,6 +145,8 @@ def test_a_hand_edited_lock_is_reported_stale(bootstrapped: Toy) -> None:
 
 
 @pytest.mark.slow
+# the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
+@pytest.mark.timeout(600)
 def test_a_removed_slot_with_the_version_unchanged_fails_naming_it(bootstrapped: Toy) -> None:
     """TC-06"""
     bootstrapped.edit(DROP_SHELF)
@@ -239,6 +241,8 @@ def test_a_raised_version_with_no_change_drafts_a_migration_with_no_steps(
 
 
 @pytest.mark.slow
+# the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
+@pytest.mark.timeout(600)
 def test_a_removed_slot_with_a_new_version_drafts_a_drop_and_prints_where(
     bootstrapped: Toy,
 ) -> None:
@@ -259,6 +263,8 @@ def test_a_removed_slot_with_a_new_version_drafts_a_drop_and_prints_where(
 
 
 @pytest.mark.slow
+# the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15); 46 s alone: three runs
+@pytest.mark.timeout(600)
 def test_an_edited_draft_is_kept_byte_for_byte(bootstrapped: Toy) -> None:
     """TC-08"""
     bootstrapped.edit((*DROP_SHELF, *VERSION_2))
@@ -274,6 +280,8 @@ def test_an_edited_draft_is_kept_byte_for_byte(bootstrapped: Toy) -> None:
 
 
 @pytest.mark.slow
+# the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
+@pytest.mark.timeout(600)
 def test_a_version_with_a_slash_is_written_with_an_underscore_in_the_file_name(
     toy: Toy,
 ) -> None:
@@ -317,6 +325,8 @@ def test_a_lock_naming_had_member_with_the_version_unchanged_is_refused(bootstra
 
 
 @pytest.mark.slow
+# the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
+@pytest.mark.timeout(600)
 def test_a_lock_naming_had_member_with_a_new_version_drafts_one_drop_and_nothing_unresolved(
     bootstrapped: Toy,
 ) -> None:
@@ -358,6 +368,8 @@ def test_a_draft_that_exists_is_not_overwritten_when_the_lock_names_had_member(
 
 
 @pytest.mark.slow
+# the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
+@pytest.mark.timeout(600)
 def test_an_unresolved_draft_succeeds_once_then_fails_the_next_run_and_the_check(
     bootstrapped: Toy,
 ) -> None:
@@ -407,6 +419,8 @@ def test_a_run_that_fails_earlier_writes_no_draft(bootstrapped: Toy) -> None:
 
 
 @pytest.mark.slow
+# the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
+@pytest.mark.timeout(600)
 def test_a_version_the_chain_already_left_is_refused(bootstrapped: Toy) -> None:
     """TC-14"""
     bootstrapped.edit(VERSION_2)
@@ -475,6 +489,8 @@ def reset_record(toy: Toy) -> list[str] | None:
 
 
 @pytest.mark.slow
+# the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15); 44 s alone: four runs
+@pytest.mark.timeout(600)
 def test_a_reset_is_accepted_recorded_kept_by_a_plain_run_and_dropped_at_a_new_version(
     bootstrapped: Toy,
 ) -> None:
@@ -507,6 +523,8 @@ def test_a_reset_with_nothing_refused_writes_the_plain_runs_lock(bootstrapped: T
 
 
 @pytest.mark.slow
+# the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
+@pytest.mark.timeout(600)
 def test_a_reset_accepts_a_not_migratable_change_at_an_unchanged_version(
     bootstrapped: Toy,
 ) -> None:

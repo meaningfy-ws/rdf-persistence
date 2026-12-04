@@ -250,7 +250,7 @@ include::example$toy-library/app.py[tag=setup]
 `ISSUER` and `KEY_FILE` are constants: `try_it.py` imports `ISSUER`, and
 `KEY_FILE` names the signing key's file (step 7).
 
-Those five settings are all a toy needs; the others have defaults
+Those six settings are all a toy needs; the others have defaults
 (xref:howto/settings.adoc[Configure the deployment values]):
 
 [cols="1,4",options="header"]
@@ -261,6 +261,8 @@ Those five settings are all a toy needs; the others have defaults
 |`tenant_segment` |The tenant collection in the routes: `/libraries`.
 |`creator_role` |The role a caller gets on a tenant it creates. It must be a role of the roles
 file, `librarian` here: a name the file does not define gives the creator no rights.
+|`tenant_creator_roles` |The global roles whose holders may create a tenant: `founder` here. Left
+unset, nobody may, and creating a library answers `403`.
 |`roles_claim` |The token claim that holds the caller's global roles. A real deployment names
 Zitadel's claim, which carries the project id (`zitadel_roles_claim(project_id)`). A toy has no
 Zitadel and no project id: any name does, as long as the signer and the verifier use the same one.
@@ -322,9 +324,11 @@ What each part did:
   `install_service` creates the system database and runs the migrations. The script enters it
   itself with `app.router.lifespan_context(app)`. Without it, the system database does not exist
   and creating the library answers `404 not-found`.
-* *The tokens.* `signer.issue(sub=..., roles=[])` signs a token for a user. The service names the
+* *The tokens.* `bearer(sub, roles)` signs a token for a user, with `signer.issue(sub=sub, roles=roles)`. The service names the
   caller by the issuer and the subject: Ada is `https://idp.test/users/ada`, which is why Rita's
-  grant names `f"{ISSUER}/users/rita"`. `roles` is the token's global roles; both users have none.
+  grant names `f"{ISSUER}/users/rita"`. `roles` is the token's global roles. Ada's token carries `founder`, the role
+  `tenant_creator_roles` lets create a library, which is why she may create one; Rita's token has
+  none.
 * *The roles.* Ada got `librarian` on the library by creating it (`creator_role`). Rita got
   `reviewer` from a grant, which a librarian may write (`administer`). The `Held-Roles` header of
   a read tells a caller the roles it holds.
@@ -336,9 +340,10 @@ What each part did:
   succeeded are there, the librarian's `in_review` and the reviewer's `accepted`, so `total` is 2:
   the refused move left nothing behind.
 
-A token role counts only when the roles file defines that role at the `system` level: a token that
-says `reviewer` gives no right on a library, since the file defines `reviewer` at `tenant` level
-(the library answers `404`, as if it did not exist).
+For a right on a library, a token role counts only when the roles file defines that role at the
+`system` level: a token that says `reviewer` gives no right on a library, since the file defines
+`reviewer` at `tenant` level (the library answers `404`, as if it did not exist). `founder` needs no
+entry in the roles file: it only lets its holder create a library, through `tenant_creator_roles`.
 
 *Do the fakes need `async with`?* No. `FakeStore`, `FakeFileStore` and `FakeIdentity` are plain
 objects that hold nothing to close, and are built and passed as they are. The real adapters are
@@ -376,7 +381,8 @@ include::example$toy-library/sign_token.py[tags=**]
 ----
 
 It reads the same key file as `app.py` (`toy-key.pem`, made the first time `app` was imported, in step 6), so
-the running service accepts the token. Put the token, valid for an hour, in a variable and call the
+the running service accepts the token. The token carries the `founder` role: without it the service
+refuses to create a library (`403`), since `tenant_creator_roles` names that role. Put the token, valid for an hour, in a variable and call the
 service:
 
 [source,shell]

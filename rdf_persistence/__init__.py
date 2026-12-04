@@ -179,6 +179,11 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         Referrer,
         ReferrerList,
     )
+    from rdf_persistence.collaboration.services.schema_sessions import (
+        SessionInvariants,
+        open_schema_session,
+        schema_invariants,
+    )
     from rdf_persistence.collaboration.services.workflows import Workflows, state_iri, state_name
     from rdf_persistence.core.services.generated.rp_core_services import HttpSettings
     from rdf_persistence.events.services.events import EventBus, Receive, context_link
@@ -322,6 +327,10 @@ _LAZY_MODULES = {
     "AggregateValidator": f"{_COLLABORATION}.aggregate_validators",
     "DeleteValidator": f"{_COLLABORATION}.aggregate_validators",
     "WriteTransformer": f"{_COLLABORATION}.aggregate_validators",
+    **dict.fromkeys(
+        ("SessionInvariants", "open_schema_session", "schema_invariants"),
+        f"{_COLLABORATION}.schema_sessions",
+    ),
     "Workflows": f"{_COLLABORATION}.workflows",
     "state_iri": f"{_COLLABORATION}.workflows",
     "state_name": f"{_COLLABORATION}.workflows",
@@ -514,6 +523,9 @@ __all__ = [
     "matched_version",
     "new_part",
     "open_session",
+    "open_schema_session",
+    "schema_invariants",
+    "SessionInvariants",
     "sweep",
     "sweep_tenant",
     "remove_with_files",

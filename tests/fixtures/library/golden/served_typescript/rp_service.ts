@@ -95,6 +95,8 @@ export interface ServiceSettings {
   tenant_segment: string;
   /** The role a caller is given on the tenant it creates. */
   creator_role: string;
+  /** The global role names whose holders may create a tenant. `*` stands for any verified caller. A role matches exactly, with no trimming or case folding. None or an empty list means nobody may create a tenant. In the environment it is a JSON list, for example `RP_TENANT_CREATOR_ROLES='["founder"]'`. */
+  tenant_creator_roles?: string[];
   /** The claim of the token that holds the caller's global roles, an object keyed by role name; for Zitadel, urn:zitadel:iam:org:project:{project_id}:roles of the consumer's project. */
   roles_claim: string;
   /** The most bytes a request body may hold; a larger one is refused with 413 before it is read whole. */

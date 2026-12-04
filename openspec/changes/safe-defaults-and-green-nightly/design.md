@@ -243,6 +243,102 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   `make generate` runs. Mitigation: its builder works in its own worktree and runs `make generate`
   there (AGENTS, guards for builders).
 
+## Delivery decisions
+
+Taken by the lead at stage start (2026-12-04, R-0007) unless marked as the owner's; the re-check of
+task 0.2 read `develop` at `77001d3f2`.
+
+- **D-7** The branch is `fix/safe-defaults-and-green-nightly-1`, as the owner's session prompt names
+  it (task 0.2 said `feat/…`). The `feat!` commit type is unchanged.
+- **D-8** (owner, 2026-12-04) Drift: `examples/first-api/` (docs-first-hour, merged after the
+  re-check) creates a tenant with `roles=[]`, and `make check-example` runs it. Task 1.7 updates it as
+  the toy: `app.py` sets `tenant_creator_roles=["founder"]`, its tokens carry `founder`, and
+  `tutorials/first-api.adoc` follows where a line it shows changes. The nightly job
+  `example-release` runs these files against the pinned `v0.28.0`, whose `ServiceSettings` refuses the
+  unknown slot, so it is red from the merge until a release moves the pin; the owner authorised a
+  release right after the merge to close that window. Rejected: a temporary skip of the job (code to
+  remember to remove).
+- **D-9** Drift: docs-first-hour's delta also MODIFIES `rp-developer-checks` "CI runs the static
+  checks and the tests in parallel jobs, without containers". Whichever archives second rebases its
+  delta so the requirement keeps both changes' scenarios.
+- **D-10** Drift, line numbers only: `QUEUED_LANES` is at `tests/unit/tooling/test_lanes.py:249`
+  (was `:238`); the nightly `test-generator` job's `timeout-minutes` is at `nightly.yaml:136` (was
+  `:117`). The other cited lines hold.
+- **D-11** The timing run (1.1) overlapped the lead's `make reindex`; its load averages show the
+  load, and D-3's rule reads shares, not absolute times.
+
+- **D-12** (owner, 2026-12-04; re-signs the scenario "a timeout mark where none is allowed";
+  narrows nothing, widens DEC-9 and D-4's tooling rule) Task 1.2 found three marks that predate
+  this change outside `tests/generator/`: a perf test (`slow`, 600 s, 217 s measured), a
+  collaboration test (`slow`, 600 s) and the pyld race test (not `slow`, `RACE_TIMEOUT + 60` = 300
+  s, so the race's own 240 s watchdog reports first). The rule now follows the test, not its folder:
+  any test marked `slow` may carry a mark set from its measured time, at most 600 s; the race test
+  is the one exception the tooling test names, with its reason. Rejected: naming all three as
+  exceptions (a list to keep up), removing the marks (the first two would fail at 120 s).
+
+- **D-13** The full gates (`make check-all` on `a0b3c3bf4`) failed four repository guards that a
+  builder's narrow checks do not run; the lead fixed each as a light chore, then re-ran only those
+  four test files (green; nothing else reads the files changed):
+  - `test_module_size.py`: `access.py` 425 → 442, `kit.py` 1002 → 1010 and `router.py` 1172 → 1173
+    lines, raised in this diff as the guard asks; the added lines are the rule, the kit method and
+    the route's dependency (D-1). Splitting the modules is module-size-and-layers' work, not this
+    change's.
+  - `layout_table.py`: the row for `collaboration/services/schema_sessions` (D-2).
+  - `test_model_guard.py`: `SessionInvariants` on the allow-list, with D-2's reason (it holds
+    behaviour objects, not data).
+  - `tests/fixtures/model-shape.yaml` by `make refresh-snapshot`: the one added slot,
+    `ServiceSettings.tenant_creator_roles`, reviewed.
+  - After the fix pass, the full gates (T3, on `57319f508`) and the new PR generator workflow both
+    failed one generator test, `test_the_toy_typescript_equals_the_golden_files`: the served
+    TypeScript golden lacked the new slot. `make refresh-served-golden` added exactly that slot
+    (reviewed); the test re-run alone: green. The new PR lane caught on the PR what the nightly
+    would have found a day late (DEC-7).
+
+- **D-14** (owner, 2026-12-04; external library) CI's example job on PR #789 failed in the
+  `first-api` example, which installs without a lock: `opentelemetry-api` 1.46.0 made
+  `get_logger`'s arguments keyword-only, and `fastapi` 0.162.0 still passes them by position
+  (`fastapi/telemetry/_asgi.py`), so every request raised `TypeError`. Not caused by this change; it
+  hits any unlocked install, consumers included. Worked around in one place: `pyproject.toml` caps
+  `opentelemetry-api>=1.44,<1.46` (the lock already held 1.45.2), with `uv.lock` and
+  `examples/toy-library/uv.lock` relocked. The nightly `example-release` job (v0.28.0, uncapped)
+  stays red until the release after the merge (D-8). Upstream: an issue for FastAPI drafted in
+  [evidence/upstream-fastapi-otel.md](evidence/upstream-fastapi-otel.md), posted only on the
+  owner's yes; the cap is lifted when FastAPI is fixed. Rejected: a separate fix PR first (same
+  release timing, more ceremony).
+
+- **D-15** (owner, 2026-12-04; narrows D-4's "N = 3 × the local time" for the lock-step tests;
+  RISK-2 met on the PR, not only the nightly) On PR #789's head the new generator workflow failed
+  shards 1 and 3: on GitHub's runner two lock-step tests passed their 150 s marks and one unmarked
+  lock-step test passed the 120 s cap (a 915-test shard took 22 min, where the whole 2,747-test lane
+  took 19 min in the green nightly). Every `slow` test of `tests/generator/unit/test_lock_step.py`
+  that runs the CLI twice or more now carries the rule's ceiling, 600 s, set from the hosted runner;
+  a real hang still stops at 10 minutes. Making them faster stays B3's. Rejected: merging with the
+  lane red (it is not required, but merges wait for green CI); one shard (the nightly went red on the
+  same test).
+
+### Stage 1 review (one pass, L2+L3; 9 findings, 0 Critical as reported)
+
+Accepted, re-labelled Critical by the lead: each leaves a reader of a breaking change's docs with
+wrong behaviour, and W2 is an unmet PLAN item (no-go "its docs point to the new check", RISK-3).
+One fixer, one pass:
+
+- **F-1** (W2) `howto/dump-restore.adoc:85-91` still says "apply your own rule" with a placeholder:
+  name `kit.require_tenant_creator(caller)` in the text and the code.
+- **F-2** (W3) `user-manual/test.adoc:108` signs with `roles=[]` against settings that now name
+  `founder`, so its example answers 403: sign with `roles=["founder"]`.
+- **F-3** (W4) `user-manual/store-and-read.adoc:72-77` says `open_schema_session` opens "the same
+  session" as the kit: say write guards (the validators) are not derived and go in `guards=` (DEC-5).
+- **F-4** (S9) `tutorials/toy-service.adoc:327` quotes `signer.issue(..., roles=[])`; quote the
+  example's `bearer(sub, roles)`.
+
+Under the floor (not fixed):
+
+- W1 no full green gate run on the head: answered by the full gates after the fix pass (T3) and CI.
+- S5 `test_schema_sessions.py:77` overlaps `:82` (both an unknown name).
+- S6 `test_limits_none_gives_the_default_limits` asserts only that a refusal exists.
+- S7 `test_schema_sessions.py:65-74` does not check `removals` is untouched when another name is off.
+- S8 `test_tenant_creation.py:112` checks datasets and buckets, not the access records.
+
 ## Open Questions
 
 None open. Q-01, Q-B1-2, Q-B1-3, Q-14, Q-B1-1 and Q-17 are answered

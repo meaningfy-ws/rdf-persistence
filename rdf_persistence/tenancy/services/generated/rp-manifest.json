@@ -19,7 +19,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/iris/rp_iris_services.yaml",
-      "sha256": "9f45a54a4571be3099f0806bf7b43ccb7238f732872b21df549ae6359db72265"
+      "sha256": "b366e0bfce62c489b986b19fab3bb2a252b07ff8f453e83f721cce519d33c75f"
     },
     {
       "path": "rdf_persistence/model/technical/migrations/rp_migrations_services.yaml",
@@ -497,7 +497,7 @@
     },
     {
       "path": "rdf_persistence/tenancy/services/generated/context.jsonld",
-      "sha256": "5bfdb10d34cc64597cc7ffceb1c3898648e0b197a6b1fdf724a9f2ab16b8543b"
+      "sha256": "879c409624ab9c471ff56e5f63461981d09e246517bb644f887f5e2e7c030404"
     },
     {
       "path": "rdf_persistence/tenancy/services/generated/openapi-components.json",
@@ -509,7 +509,7 @@
     },
     {
       "path": "rdf_persistence/tenancy/services/generated/shapes.ttl",
-      "sha256": "19580b4d60095060ada10e13bc61a43091ca9953f728074c9f6e9dfdb0f7854e"
+      "sha256": "76b2de4751c59764004b9870c0044a426cad25b3bf834a806b280a3bdf38f9f6"
     }
   ]
 }

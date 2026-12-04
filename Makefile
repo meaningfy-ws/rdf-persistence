@@ -86,6 +86,9 @@ NOT_QUARANTINE = and not quarantine
 # floor; `make coverage-combine` checks the floor on the union. The nightly matrix lists 1..SPLITS.
 SPLITS      = 8
 SHARD_FLAGS = --splits $(SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0
+# The PR generator workflow splits the generator's tests by count (no durations yet) into
+# GENERATOR_SPLITS groups; its matrix lists 1..GENERATOR_SPLITS.
+GENERATOR_SPLITS = 3
 
 # The tests `make profile-tests` times; narrow it, e.g. to the lane without the slow tests.
 PROFILE_MARK ?= unit or feature
@@ -188,7 +191,7 @@ pre-commit: ## Run pre-commit hooks on all files
 #-----------------------------------------------------------------------------
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
-.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-durations
+.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-generator-ci coverage-combine-generator test-durations
 
 format-check: ## Check formatting with Ruff, without changing files
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking formatting$(END_BUILD_PRINT)"
@@ -289,6 +292,16 @@ test-generator: ## Run the generator's own tests (tests/generator, unit, feature
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the generator tests$(END_BUILD_PRINT)"
 	@ COVERAGE_FILE=.coverage.generator TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/generator $(GENERATOR_E2E) $(PARALLEL) -m "(unit or feature or integration) $(NOT_QUARANTINE)" $(GENERATOR_COV_FLAGS) --junitxml=$(REPO_ROOT)/test-results-generator.xml
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Generator tests passed$(END_BUILD_PRINT)"
+
+test-generator-ci: ## Run shard GROUP of GENERATOR_SPLITS of the generator's tests, slow ones included, without the floor (PR workflow "generator")
+	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running generator tests, group $(GROUP)$(END_BUILD_PRINT)"
+	@ COVERAGE_FILE=.coverage.generator.$(GROUP) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/generator $(GENERATOR_E2E) $(PARALLEL) -m "(unit or feature or integration) $(NOT_QUARANTINE)" $(GENERATOR_COV_FLAGS) --splits $(GENERATOR_SPLITS) --group $(GROUP) --cov-fail-under=0 --junitxml=$(REPO_ROOT)/test-results-generator-$(GROUP).xml
+	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Generator tests, group $(GROUP), passed$(END_BUILD_PRINT)"
+
+coverage-combine-generator: ## Combine the coverage data of the generator shards and check the 80 % floor over rdf_persistence_generation
+	@ uv run coverage combine .coverage.generator.*
+	@ uv run coverage xml --include='$(GENERATOR_NAME)/*' -o $(REPO_ROOT)/coverage-generator.xml
+	@ uv run coverage report --include='$(GENERATOR_NAME)/*' --fail-under=80
 
 test-perf: ## Run the wall-clock budget tests alone (no coverage, no xdist); not part of check-all
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running perf tests$(END_BUILD_PRINT)"

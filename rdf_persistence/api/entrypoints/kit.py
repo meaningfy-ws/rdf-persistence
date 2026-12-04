@@ -55,10 +55,7 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
 )
 from rdf_persistence.collaboration.services.assignments import Assignments
 from rdf_persistence.collaboration.services.collaboration import Collaboration
-from rdf_persistence.collaboration.services.discussion import (
-    dependent_records as discussion_dependent_records,
-)
-from rdf_persistence.collaboration.services.referenced_removals import ReferencedRemovals
+from rdf_persistence.collaboration.services.schema_sessions import schema_invariants
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
@@ -100,7 +97,6 @@ from rdf_persistence.provenance.services.provenance import activity_class_named
 from rdf_persistence.schema.services.schema import service_view
 from rdf_persistence.schema.services.schema_structure import (
     client_written_roots,
-    dependence_links,
     derived_slots,
     family,
     iri_types,
@@ -284,7 +280,8 @@ class ServiceKit:
         mapper = Mapper(view, models, limits=self.toolkit.limits)
         self.mapper, self.models = mapper, models
         self.workflows = _workflows_of(workflows, view, self.rules)
-        self.dependence = tuple(dependence_links(view))
+        invariants = schema_invariants(view, self.toolkit.limits)
+        self.dependence = tuple(invariants.dependence)
         self.wholes = whole_class_iris(self.dependence)
         self.schema_folder = schema.parent
         self.write_set = write_set(view, self.schema_folder)
@@ -307,10 +304,10 @@ class ServiceKit:
                 validators=AggregateValidators(view, aggregate_validators, schema.parent),
                 delete_validators=DeleteValidators(view, delete_validators, schema.parent),
             ),
-            removals=ReferencedRemovals(view, self.toolkit.limits),
+            removals=invariants.removals,
             grant_validators=grant_validators,
             root_validators=root_validators,
-            dependent_records=discussion_dependent_records(view),
+            dependent_records=invariants.dependent_records,
             dependence=self.dependence,
             limits=self.toolkit.limits,
             stamps=[(schema_id, current_version(chain)) for schema_id, chain in self.chains],
@@ -593,6 +590,17 @@ class ServiceKit:
         self.rules.require(caller, checked.caller_access, iri, action)
         return self.gate.authorised(caller, checked.caller_access, iri)
 
+    def require_tenant_creator(self, caller: VerifiedCaller) -> None:
+        """Raise unless the caller's global roles may create a tenant, by ``settings.tenant_creator_roles``.
+
+        The check of ``POST /{tenant_segment}``, for a consumer's own route that creates a tenant, such as one
+        that calls ``restore_tenant``. An unset setting means nobody may create.
+
+        Raises:
+            Forbidden: The setting is empty or names none of the caller's global roles.
+        """
+        self.rules.require_tenant_creation(caller, self.settings.tenant_creator_roles or ())
+
     async def bucket_of(self, tenant: str) -> str:
         """The tenant's file bucket: the database name its access record stores (PD-6a).
 
@@ -671,7 +679,7 @@ class ServiceKit:
         names, its root, its blob keys), not each object against its shapes, and not the workflow rule: the states
         of the aggregates and their transition records are restored as they were dumped. Nothing is created if it is refused,
         and nothing is left if the restore fails. There is no tenant yet, so ``require`` cannot guard it: verify the
-        caller with ``gate.caller``, apply the consumer's own rule on who may create a tenant, and pass
+        caller with ``gate.caller``, check it with ``require_tenant_creator``, and pass
         ``caller.principal`` as ``creator``. Reading ``src`` blocks (a synchronous file or buffer): run the call off
         the request loop. See ``rdf_persistence.tenancy.services.tenant_dump.restore``.
 

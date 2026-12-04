@@ -82,14 +82,16 @@ with open(path, "wb") as out:
     await kit.dump_tenant(checked.caller_access.tenant, out)
 ----
 
-*A restore* has no tenant to check yet, so `require` cannot guard it. Verify the token, apply your
-own rule about who may create tenants, and pass the caller as `creator`; here `path` is the archive
-file you received:
+*A restore* has no tenant to check yet, so `require` cannot guard it. Verify the token, check with
+`kit.require_tenant_creator(caller)` that the caller may create tenants (it raises `Forbidden`, 403,
+unless the caller's global roles are in the setting `tenant_creator_roles`; see
+xref:user-manual/tenants.adoc#create-a-tenant[Create a tenant]), and pass the caller as `creator`;
+here `path` is the archive file you received:
 
 [source,python]
 ----
 caller = await kit.gate.caller(request.headers.get("authorization"))   # InvalidToken if refused
-# your own check here: may this caller create a tenant?
+kit.require_tenant_creator(caller)   # Forbidden (403) unless a role of the caller is in tenant_creator_roles
 with open(path, "rb") as src:
     copy = await kit.restore_tenant(src, creator=caller.principal)
 ----

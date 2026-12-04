@@ -17,6 +17,7 @@ settings = ServiceSettings(
     prefix="lib",
     tenant_segment="libraries",
     creator_role="librarian",
+    tenant_creator_roles=["founder"],
     roles_claim="roles",
 )
 signer = TokenSigner(roles_claim=settings.roles_claim, key=file_key(KEY_FILE))

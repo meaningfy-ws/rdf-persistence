@@ -126,6 +126,7 @@ settings = ServiceSettings(
     prefix="lib",                          # database and bucket names start with it
     tenant_segment="libraries",
     creator_role="librarian",
+    tenant_creator_roles=["founder"],      # the global roles that may create a tenant
     roles_claim=zitadel_roles_claim(project_id),
 )
 async with (
@@ -140,6 +141,9 @@ async with (
     server = uvicorn.Server(uvicorn.Config(app, port=8000))
     await server.serve()                   # runs the app's start-up, then serves until stopped
 ----
+
+`tenant_creator_roles` names the global roles that may create a tenant; unset, every creation answers
+403. In the environment it is a JSON list: `RP_TENANT_CREATOR_ROLES='["founder"]'`.
 
 Run the whole block in one coroutine (`asyncio.run(main())`), so the adapters stay open while the
 server runs and close when it stops.

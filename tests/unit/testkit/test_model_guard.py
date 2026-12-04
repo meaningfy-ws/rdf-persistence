@@ -74,6 +74,9 @@ HAND_WRITTEN = (
     "rdf_persistence_generation/testkit/conformance.py:Conformance",
     # holds a callable, the rely_on of the transaction a write guard is handed (nested-collections PD-5)
     "rdf_persistence/persistence/services/session.py:GuardContext",
+    # holds behaviour objects, a RemovalRefusal and the session's invariants derived from a schema
+    # (safe-defaults-and-green-nightly D-2)
+    "rdf_persistence/collaboration/services/schema_sessions.py:SessionInvariants",
     # holds rdflib Graphs, one page of a catalogue read (catalogue-port D-3)
     "rdf_persistence/persistence/services/catalogue.py:CataloguePage",
     # holds a Session and a GuardContext, what one collection check of the write guard reads

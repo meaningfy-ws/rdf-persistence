@@ -17,13 +17,14 @@ from rdf_persistence import (
     TenantSummary,
     VerifiedCaller,
 )
+from rdf_persistence.api.entrypoints.environment import settings_from_env
 from rdf_persistence.api.entrypoints.generated import rp_api_entrypoints
 from tests.unit.builders import ALICE, TENANT, grant, tenant_access
 
 BASE = "https://example.org/"
 
 
-def settings(**changes: str | int) -> ServiceSettings:
+def settings(**changes: str | int | list[str]) -> ServiceSettings:
     fields = {
         "base": BASE,
         "prefix": "lib",
@@ -87,6 +88,25 @@ def test_the_creator_role_is_not_empty() -> None:
     assert settings(creator_role="owner").creator_role == "owner", "the role was not kept"
     with pytest.raises(ValidationError, match="Invalid creator_role format"):
         settings(creator_role="")
+
+
+def test_the_tenant_creator_roles_default_to_nobody_and_keep_what_is_given() -> None:
+    assert settings().tenant_creator_roles is None, "the default must name no role"
+    kept = settings(tenant_creator_roles=["*"]).tenant_creator_roles
+    assert kept == ["*"], "the wildcard was not kept"
+
+
+def test_the_tenant_creator_roles_are_read_from_the_environment_as_json() -> None:
+    environ = {
+        "RP_BASE": BASE,
+        "RP_PREFIX": "lib",
+        "RP_TENANT_SEGMENT": "tenants",
+        "RP_CREATOR_ROLE": "owner",
+        "RP_ROLES_CLAIM": "roles",
+        "RP_TENANT_CREATOR_ROLES": '["founder"]',
+    }
+    read = settings_from_env(ServiceSettings, environ=environ)
+    assert read.tenant_creator_roles == ["founder"], "the environment list was not read"
 
 
 @pytest.mark.parametrize("prefix", ["lib\n"])

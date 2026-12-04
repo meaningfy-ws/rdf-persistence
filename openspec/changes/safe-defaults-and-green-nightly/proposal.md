@@ -76,7 +76,9 @@ late. All three are cheap to fix, and B3 (faster tests) waits for a green nightl
   corrected. Rejected: `not slow` in the lane (CI would never run the generator end to end).
 - **DEC-9**: only a generator test marked `slow` that runs the CLI end to end may carry its own
   `pytest.mark.timeout`, at most 600 s, set from its measured time; every other test keeps the
-  120 s cap. A tooling test enforces where the mark may stand.
+  120 s cap. A tooling test enforces where the mark may stand. *Widened in delivery by D-12
+  (owner, 2026-12-04): any test marked `slow`, not only a generator test, and one named exception
+  (the pyld race test).*
 
 ## Rabbit-holes
 
@@ -121,6 +123,28 @@ late. All three are cheap to fix, and B3 (faster tests) waits for a green nightl
   shard has 30). The nightly generator job gets 45.
 - Docs: the testing page (slow tests, the PR lane), the user manual (the factory, who may create a
   tenant), the tutorial example (a creator role).
+
+### As delivered (PR #789, P-0004)
+
+Everything above was built as shaped, in one stage and one PR, with these differences (each a
+delivery decision in design.md):
+
+- **1.2b struck:** the timing run found no call at 30 % or more (`evidence/timing.md`); the explicit
+  timeouts alone (marks of 150 s, 150 s and 270 s on three whole-pipeline tests).
+- **DEC-9 widened (D-12, owner):** any test marked `slow` may carry a measured mark of at most
+  600 s, not only a generator test; the pyld race test is the one named exception. The spec delta
+  and its scenario say so.
+- **The first-api example too (D-8, owner):** it was merged after the shaping and creates a tenant,
+  so it got the creator role like the toy. The nightly `example-release` job (pinned `v0.28.0`)
+  stays red until the release the owner authorised right after the merge.
+- **`opentelemetry-api` capped `<1.46` (D-14, owner):** an external break (1.46.0 against `fastapi`
+  0.162.0) failed every unlocked install; the cap ships with this change. Upstream issue drafted in
+  `evidence/upstream-fastapi-otel.md`, not posted.
+- **Repository guards (D-13):** module-size ceilings raised for `access.py`, `kit.py` and
+  `router.py`; the new module in the theme layout; `SessionInvariants` on the model guard's
+  allow-list; the shape snapshot and the served TypeScript golden refreshed for the new slot.
+- **Docs beyond D-6:** `howto/dump-restore.adoc` and `user-manual/test.adoc` (review findings F-1,
+  F-2).
 
 ## Capabilities
 
