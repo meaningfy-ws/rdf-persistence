@@ -493,3 +493,19 @@ Feature: A UML class model becomes LinkML that the toolkit accepts
     And the diagram's states drawn as children of the state machine
     When the model is converted
     Then the workflow is assignable
+
+  # spec: rp-uml-import / one role of a class ranges over one class (one role drawn to two classes)
+  Scenario: One role drawn to two classes
+    Given the class "Derived" draws the role "part" once to "PrintFormat" and once to "DigitalFormat"
+    When the model is checked
+    Then the check fails
+    And the error names "Derived.part draws part to DigitalFormat and PrintFormat: draw one association to an abstract parent of both"
+
+  # spec: rp-uml-import / one role of a class ranges over one class (one association to an abstract parent)
+  Scenario: One association to an abstract parent
+    Given the class "Derived" draws the role "part" once to an abstract "Format", the parent of "PrintFormat" and "DigitalFormat"
+    When the model is checked and then converted
+    Then the check found no problem
+    And the conversion succeeds
+    And the slot "part" ranges over "Format"
+    And no class narrows the slot "part"

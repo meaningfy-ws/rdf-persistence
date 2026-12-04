@@ -1052,6 +1052,31 @@ def _diagram_shows_association(world: World, name: str, role: str) -> None:
     world.drawing = {"diagram": name, "role": role}
 
 
+@given(
+    parsers.parse(
+        'the class "{whole}" draws the role "{role}" once to "{first}" and once to "{second}"'
+    )
+)
+def _role_to_two_classes(world: World, whole: str, role: str, first: str, second: str) -> None:
+    for target in (first, second):
+        _associate(world, whole, target, role, "0..*")
+
+
+@given(
+    parsers.parse(
+        'the class "{whole}" draws the role "{role}" once to an abstract "{parent}", the parent of '
+        '"{first}" and "{second}"'
+    )
+)
+def _role_to_abstract_parent(
+    world: World, whole: str, role: str, parent: str, first: str, second: str
+) -> None:
+    _named(world, parent, abstract=True)
+    for child in (first, second):
+        world.builder.generalisation(_named(world, child), world.ids[parent.lower()])
+    _associate(world, whole, parent, role, "0..*")
+
+
 @given(parsers.parse('a diagram "{name}" that shows the composition from the book to the chapter'))
 def _diagram_shows_composition(world: World, name: str) -> None:
     _compose(world, "Book", "Chapter", "hasChapter")
@@ -1111,6 +1136,14 @@ def _converted_without(world: World, package: str) -> None:
 def _checked(world: World) -> None:
     """With an output folder when a Given made one: the check must leave it as it is."""
     world.check(*(["--out", str(world.out)] if world.earlier else []))
+
+
+@when("the model is checked and then converted")
+def _checked_then_converted(world: World) -> None:
+    """The check's exit code is kept apart: the conversion that follows sets its own."""
+    world.check()
+    world.drawing["check_code"] = str(world.code)
+    world.convert(world.out)
 
 
 @when("the model is checked without an output folder")
@@ -1761,6 +1794,24 @@ def _check_passes_silently(world: World) -> None:
 @then("the check passes")
 def _check_passes(world: World) -> None:
     assert world.code == 0, f"the check must exit 0: {world.stdout} {world.stderr}"
+
+
+@then("the check found no problem")
+def _check_found_none(world: World) -> None:
+    assert world.drawing["check_code"] == "0", "the check, run before the conversion, must exit 0"
+
+
+@then(parsers.parse('the slot "{name}" ranges over "{range_}"'))
+def _named_slot_range(world: World, name: str, range_: str) -> None:
+    assert world.slots()[name]["range"] == range_, f"the slot {name} ranges over {range_}"
+
+
+@then(parsers.parse('no class narrows the slot "{name}"'))
+def _no_class_narrows(world: World, name: str) -> None:
+    narrowing = [
+        each for each, body in world.classes().items() if name in (body.get("slot_usage") or {})
+    ]
+    assert narrowing == [], f"no class narrows the slot {name}: {narrowing}"
 
 
 @then(
