@@ -308,6 +308,18 @@ Under the floor (not fixed in this stage):
 - The gate ran on `78658bafe`, not the rebased head (L2 S8): the second run, after the fix pass,
   names the head.
 
+The second full gates (T3) on `6c91f2ea7`: quality, map, unit (11249 passed, the two F-5 cases
+included), feature (373) and generator (2746) green; `check-example` red on first-api only.
+
+- **D-25 (owner, 2026-12-04): an external break, fixed outside this change.** `opentelemetry-api`
+  1.46.0 (released 2026-12-04 17:20 UTC) made `opentelemetry._logs.get_logger` keyword-only after
+  `name`; FastAPI 0.162 to 0.165.1 calls it positionally, so every request of an unlocked install
+  raises `TypeError` (the first-api example, CI's Example job on every PR). Already reported
+  upstream (fastapi discussion 16870; issue 16871 closed as its duplicate), so no issue is filed.
+  The owner chose a separate PR, `fix/cap-opentelemetry`, capping `opentelemetry-api<1.46` in the
+  toolkit's dependencies; this stage rebases on it once merged. Rejected: waiting for FastAPI (the
+  tutorial stays broken), the cap inside this docs stage (mixes concerns).
+
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 
 Accepted, re-labelled Critical:
