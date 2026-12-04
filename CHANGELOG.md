@@ -7,7 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-04
+
+### ⚠ BREAKING
+- **Tenant creation is closed until the consumer names who may** (`safe-defaults-and-green-nightly`,
+  DEC-1 to DEC-3). `POST /{tenant_segment}` answers 403 unless the caller's token carries a global
+  role listed in the new service setting `tenant_creator_roles` (`["*"]` lets any verified caller
+  create). The default is empty: after upgrading, set it in code or as
+  `RP_TENANT_CREATOR_ROLES='["founder"]'`, or every creation is refused. A route of yours that
+  restores or creates a tenant calls `kit.require_tenant_creator(caller)` first.
+
 ### Added
+- **`open_schema_session`, `schema_invariants` and `SessionInvariants`** (`safe-defaults-and-green-nightly`,
+  DEC-4, DEC-5). A session opened from the schema enforces its unique keys, the refusal of referenced
+  removals, the dependent records and the links of dependence; each is switched off only by name
+  (`without=`), and an unknown name is refused. Write guards stay the caller's (`guards=`). The
+  service kit wires `Tenancy` from the same bundle; `open_session` and `Tenancy` are unchanged.
+- **A generator workflow on pull requests** (`safe-defaults-and-green-nightly`, DEC-7, DEC-8): a PR
+  into `develop` that touches the generator's inputs runs `make test-generator-ci` in 3 shards and
+  `make coverage-combine-generator` (80 % of `rdf_persistence_generation`); it is not a required
+  check.
+- **`most_specific` has a strict mode** that the aggregate validators use, so one function serves
+  every caller of the most-specific-class rule (#694).
 - **A first tutorial that ends at an API over HTTP** (`docs-first-hour`, stage 1, D-1, DEC-3).
   *Your first API* (`tutorials/first-api.adoc`) installs the current release, generates a one-class
   model, serves it over the testkit's fakes and creates and reads a book with `curl`. Its code is the
@@ -18,6 +39,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   examples against the working tree, and `check_example.py` takes `--against=tree|release` (D-2).
 
 ### Changed
+- **A long test may carry its own timeout** (`safe-defaults-and-green-nightly`, DEC-9, D-12, D-15,
+  D-16): a test marked `slow` may set `pytest.mark.timeout` up to 600 s from its measured time,
+  which `tests/unit/tooling/test_timeouts.py` enforces; the long generator tests carry 600 s. The
+  nightly generator job stops after 45 minutes and runs the slow tests.
+- **A subclass served at a path of its own is refused through its parent's route**, and the
+  parent's create body no longer offers it (#693).
+- **The UML converter refuses one role drawn to two classes**, naming it and asking for one
+  association to an abstract parent of both (#670).
 - **The documentation is ordered by kind** (`docs-first-hour`, stage 2, D-6 to D-8, DEC-1, DEC-2).
   The start page has three doors (build an app, work on an application team, change the toolkit);
   the navigation runs Start here, How-to, Reference, Explanation, Contribute, and the state-of-the-art
@@ -28,6 +57,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - **The *Getting started* tutorial** (`tutorials/getting-started.adoc`), replaced by *Your first
   API*; its old URL redirects there (DEC-9).
+
+### Fixed
+- **`opentelemetry-api` is capped below 1.46** (`safe-defaults-and-green-nightly` D-14): 1.46.0 made
+  `get_logger`'s arguments keyword-only and FastAPI 0.162.0 still passes them by position, so every
+  request of an unlocked install failed (fastapi/fastapi discussion #16870).
+- **A referrer stored as a class and its subclass is listed once**, and the listing's total counts
+  it once (#691).
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.29.0).
 
 ## [0.28.0] - 2026-12-04
 
@@ -1613,7 +1651,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.25.0...v0.26.0
