@@ -158,6 +158,29 @@ None. The follow-up EPICs carry the spec deltas.
 
 None.
 
+## Reconciliation (as delivered, P-0004)
+
+The shape against what was produced. Owner decisions taken during delivery are S-1 to S-13 in
+[`design.md` § Delivery decisions](design.md#delivery-decisions).
+
+| Promised | Delivered | Where | PR |
+|---|---|---|---|
+| P0 baseline | done; measured 163 library and 105 generator files (47,349 hand-written lines, not the shape's "about 52,000" over 324 modules, which counted generated and test helpers), 562 test files, 17 findings | `analysis/p0-baseline.md` | #754 |
+| P1 code, blind (DEC-3) | done by two blind members (library; API and generator), 57 findings, 187 catalogue rows | `analysis/p1-code-*.md`, `catalogue-rows-p1*.md` | #754 |
+| P2 history | done over all 123 archived changes, 19 findings, 27 historical and 21 drift rows | `analysis/p2-history.md` | #755 |
+| P3 declared | done; 341 of 341 spec requirements in the catalogue (the "27 living specs" are 25 `rp-*` specs, `soa-review` and the README) | `analysis/p3-declared.md` | #755 |
+| P4 landscape | done, 30 matrix rows and the docs benchmark, 22 findings | `analysis/p4-landscape.md` | #754 |
+| Outcome 1, the catalogue (DEC-12) | done, 277 rows with status | `analysis/requirements-catalogue.md` | #755 |
+| Docs inventory (DEC-15) | done, 89 pages with quadrant and revised date, 16 findings | `analysis/docs-inventory.md` | #755 |
+| Outcome 2, target model and gap list (DEC-5, DEC-13, DEC-17) | done on paper: 52 concepts, stories S1 to S8 walked, 12 findings. The `.qea` was written by the agent and read back by `rp-uml2linkml`; **the owner's EA revision (task 4.4) is not done**, carried as an open todo | `analysis/p5-target.md`, `analysis/model/` | #756 |
+| Outcome 3, generate or configure (DEC-14) | done; the owner decided option B | `analysis/p6-generate-or-configure.md` | #756 |
+| Outcome 4, maintainability and tests (DEC-16) | done, 21 findings and a run strategy | `analysis/p7-maintainability-tests.md` | #756 |
+| Outcome 5, backlog and docs restructure (DEC-1, DEC-15) | done; approved by the owner (task 5.2) | `analysis/p8-synthesis.md` | PR 5 |
+| DEC-9 under ten agents | not held: the owner raised the cap (S-9, S-12); members used read-only helpers, stage D a team of four | `design.md` S-9, S-12 | - |
+| DEC-11 verify before the next pass starts | changed: passes were pipelined and each verified as it arrived (S-8); one session for all stages (S-1) | `analysis/verification/` | - |
+| D-13 GitNexus index at the pin | not met: the re-index was stopped and not restarted (S-10); evidence rests on symbols, tests and the import graph | `design.md` S-10 | - |
+| RISK-4, the `.qea` working copy | the starting copy is MWBv2's model emptied (S-7), rows cloned from EA-written rows; the read-back is clean but for three lines kept on purpose | `analysis/model/target.uml-report.txt` | #756 |
+
 ## Impact
 
 None on code, APIs or dependencies. The backlog will shape the next refactors of the library,

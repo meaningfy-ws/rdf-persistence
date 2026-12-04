@@ -344,3 +344,11 @@ The owner's session decisions (2026-12-03, R-0007); where they differ from the P
   therefore not met; recorded, not hidden.
 - **S-11 User stories confirmed** (owner, 2026-12-03): all eight stories S1 to S8 of
   `p5-target.md`, as drafted (task 4.1).
+- **S-12 P8 drafted by a team** (owner, 2026-12-03: "work in parallel with orchestrated
+  subagents"; replaces the trade-off "the lead does P8 alone"). Four new members draft into
+  `temp/D1` to `temp/D4`: D1 and D2 register and score every finding (one scoring rubric, split by
+  pass), D3 drafts the docs restructure, D4 gathers the open owner questions. The lead merges them,
+  writes the backlog and `p8-synthesis.md`, and the owner approves it (task 5.2) as before.
+- **S-13 P6 decided: option B** (owner, 2026-12-03, task 4.8). Task 4.4, the owner's EA check of
+  `target.qea`, is not done yet; recorded and left open, stage C went on with the current
+  read-back (the error matrix).
