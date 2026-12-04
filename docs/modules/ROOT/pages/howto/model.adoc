@@ -146,25 +146,7 @@ imports:
   - books
 ----
 
-[#rules]
-== The rules a schema follows
-
-`rp-generate` refuses a schema that breaks these rules, and names the element at fault:
-
-[cols="2,3",options="header"]
-|===
-|Rule |In the example
-|Every class, slot, enum and permissible value has a `title` and a `description`, and every element an IRI (a `default_prefix`, or an explicit `class_uri` or `slot_uri`) |`title:` and `description:` everywhere; `class_uri: bibo:Book`, `slot_uri: schema:author`, and `default_prefix: lib` for the rest
-|Every permissible value has a `meaning`, an IRI |(no enum here; see `Genre` in the toy library)
-|An aggregate root includes `AggregateRoot` and `Described` and has an `rp_path` |`Book`
-|Every other class is owned by a root, through a slot annotated `owned: true`, and includes `Described`; one without a label of its own says `rp_unlabelled: true` |`Chapter`, through `chapters`
-|A slot that is not owned and ranges over a class points to an aggregate root; it is stored as that root's IRI |(see `scan_of` in the toy library)
-|A module annotated `module_kind: domain` imports no module annotated `technical` or `access` |`books.yaml`
-|No LinkML `rules`, `all_of` or `none_of`: the generated code would not enforce them |—
-|===
-
-The full checks, with their rule names, are in
-xref:architecture/generation.adoc#hard-check[The hard check].
+The rules `rp-generate` checks a schema against are listed in xref:reference/schema-rules.adoc[The rules a schema follows].
 
 [#more-metamodel]
 == More of the metamodel

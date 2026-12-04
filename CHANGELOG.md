@@ -5,7 +5,20 @@ All notable changes to **RDF Persistence** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+What each version asks of you beyond regenerating is in the upgrade notes,
+`docs/modules/ROOT/pages/reference/upgrade-notes.adoc`.
+
 ## [Unreleased]
+
+### Changed
+- **The upgrade notes have a page of their own** (`docs-first-hour`, stage 3, D-10).
+  `reference/upgrade-notes.adoc` holds the notes of 0.15.0, 0.5.0, 0.3.0 and 0.2.0, moved
+  unchanged from the guides that carried them.
+- **Look-up material has reference pages of its own** (`docs-first-hour`, stage 3, D-9). The
+  schema rules, the `rp-generate` and `rp-uml2linkml` options and exit codes, the migration file,
+  the settings, the access check's answers, the tenant archive, the spans and attributes, and the
+  rules and checks moved unchanged out of the guides and architecture pages into `reference/`.
+  `id_source`, the catalogue's time targets and the escaping of filter values are now documented.
 
 ## [0.29.0] - 2026-12-04
 

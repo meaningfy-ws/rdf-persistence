@@ -1,0 +1,41 @@
+= What the access check answers
+:description: The order in which the access check answers a request, who it covers, and what it leaves out.
+
+_In what order does the access check answer, and what does it refuse?_
+
+This page lists what the access check answers on every tenant route and for trusted code with no
+token. How to define roles and grant access is in xref:howto/access.adoc[Control access].
+
+== What the check answers
+
+*The check* runs on every tenant route, after the token is verified and before the route's own
+code; your own routes run it with `kit.require` and `kit.require_aggregate`
+(xref:howto/serve.adoc[Serve the application]). It answers in this order:
+
+. The target is not the tenant or one of its aggregates: 404.
+. The tenant is not `active`: 404.
+. A prohibition in scope forbids the action: 403.
+. The caller's grants in scope and its global roles permit no action at all: 404. A hidden tenant
+  and a missing one answer alike.
+. They do not permit this action: 403. Every other action implies `read`.
+
+The scope is the tenant, plus the aggregate's graph for an action on one aggregate. A listing
+needs `read` on the tenant and leaves out the aggregates a `read` prohibition hides from the
+caller. Creating an aggregate needs `modify` on the tenant.
+
+*Trusted code with no token*, such as a background job, runs the same check with
+`kit.require_principal(tenant, principal, action)`. It reads the principal's stored grants and
+prohibitions at the time of the call and answers an `Authorised` that `kit.authorise` and
+`kit.collaboration` take, or refuses as above. It verifies no token: it trusts the code that calls
+it, so pass a principal that an authorised request gave you, never one read from a message body or
+other outside input. The caller holds no global role, so a principal who reads only through a role
+of its token is refused. No route calls it. See
+xref:howto/reference-collections.adoc#from-a-job[Read the members from a background job].
+
+*Creating a tenant is not part of this check.* There is no tenant yet, so no grant, prohibition or
+role definition applies. The service setting `tenant_creator_roles` decides it, by the caller's
+global roles alone: see xref:howto/tenants.adoc#create-a-tenant[Create a tenant].
+
+*After an upgrade,* set `tenant_creator_roles`: until you do, every tenant creation answers 403.
+If a route of yours restores a tenant, call `kit.require_tenant_creator(caller)` in it, so a restore
+meets the same rule.

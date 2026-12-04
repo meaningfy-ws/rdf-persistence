@@ -52,6 +52,42 @@ Look it up in the reference: the public Python API and the `rp-generate` usage, 
 from the code, and where the settings, routes and Make targets are listed. See
 xref:reference/index.adoc[Reference].
 
+*What must I do beyond regenerating when I upgrade the toolkit?*::
+Read the note of each version you pass, newest first: what breaks, and what to change. See
+xref:reference/upgrade-notes.adoc[Upgrade notes].
+
+*Which rules does a schema have to follow, or `rp-generate` refuses it?*::
+The rules `rp-generate` checks a schema against, each with the toy library's example that meets it.
+See xref:reference/schema-rules.adoc[The rules a schema follows].
+
+*Which options does `rp-generate` take, and what do its exit codes mean?*::
+They are listed with the format of the reference fragments it writes. See
+xref:reference/rp-generate.adoc[The rp-generate command].
+
+*Which options does `rp-uml2linkml` take, and what do its exit codes mean?*::
+See xref:reference/rp-uml2linkml.adoc[The rp-uml2linkml command].
+
+*What does a schema change need, and what does a migration file hold?*::
+What each kind of change needs from a migration, and the fields and patterns of the file. See
+xref:reference/migration-files.adoc[The rules for a change and the migration file].
+
+*What can I set, and what does each value default to?*::
+The groups of `ToolkitSettings` with their slots and defaults, and the fields of the IRI policy.
+See xref:reference/settings.adoc[The settings].
+
+*In what order does the access check answer, and what does it refuse?*::
+See xref:reference/access-rules.adoc[What the access check answers].
+
+*What is inside the archive that a tenant dump writes?*::
+Its members in order and the fields of its manifest. See
+xref:reference/tenant-archive.adoc[The tenant archive format].
+
+*Which spans does the toolkit start, and which attributes does it write?*::
+See xref:reference/telemetry.adoc[The spans and attributes].
+
+*Which rules does each operation apply, and what does a refusal answer?*::
+See xref:reference/rules-and-checks.adoc[Rules and checks].
+
 == Building an application
 
 *How do I start an application?*::
@@ -342,7 +378,7 @@ xref:howto/tenant-stores.adoc[Put tenants on several stores].
 Install the OpenTelemetry SDK, an exporter and the instrumentations in your composition root: the
 toolkit uses the OpenTelemetry API only, so its spans are no-ops until you do. The log attribute
 names changed in 0.5.0; see xref:howto/observability.adoc[See what the toolkit is doing] and
-xref:howto/observability.adoc#old-to-new[the old-to-new names].
+xref:reference/upgrade-notes.adoc#old-to-new[the old-to-new names].
 
 == Architecture and decisions
 

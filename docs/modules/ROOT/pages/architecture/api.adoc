@@ -116,7 +116,7 @@ every database, sweeps and starts the events relay, in a fixed order whose steps
 failures (`503` `tenant-behind` for a tenant whose migration failed) are in
 xref:architecture/data-flows.adoc#migrations[Start-up migrations].
 
-*Routes.* The routes are listed in xref:howto/serve.adoc#routes[The routes]; `{t}` is the id in
+*Routes.* The routes are listed in xref:reference/http-api.adoc#routes[The routes]; `{t}` is the id in
 the tenant's IRI, as the IRI policy mints it (a UUID by default). Deleting a tenant needs
 `administer`.
 

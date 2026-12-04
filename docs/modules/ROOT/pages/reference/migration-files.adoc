@@ -1,0 +1,191 @@
+= The rules for a change and the migration file
+:description: What each kind of schema change needs from a migration, and the fields and patterns of a migration file.
+
+_What does a schema change need, and what does a migration file hold?_
+
+This page lists the rules `rp-generate` applies to a schema change and the format of a migration file. What to do when the schema changes, with the recipes, is in xref:howto/migrate.adoc[Change a schema that has stored data].
+
+[#rules]
+== The rules: what a change needs
+
+[cols="3,2,4",options="header"]
+|===
+|Change to the schema |Rule |What `rp-generate` does
+
+|Nothing stored changed, version unchanged
+|nothing
+|Nothing.
+
+|Nothing stored changed, version raised
+|safe
+|Rewrites the lock and writes a migration with no steps.
+
+|First run, no lock yet
+|bootstrap
+|Writes the lock. No migration.
+
+|A class added; a slot added that is not required; `required` removed; a slot made multivalued;
+an enum value added
+|safe
+|Rewrites the lock. With a new version, writes a migration with no steps.
+
+|A slot removed from a class (a rename shows this way too)
+|destructive
+|Needs a new version. Drafts a `drop` step that deletes the data of the slot.
+
+|A class IRI gone; a new slot that is `required`; `required` set on an existing slot; a slot made
+single-valued; the range of a slot changed; an enum value gone
+|needs a step
+|Needs a new version. Drafts a step marked `unresolved`, naming the change. You write the step.
+
+|A root class's IRI type (`rp_iri_type`), `rp_path` or database changed; a slot's `inlined`
+changed
+|not migratable
+|Fails. A step cannot change an IRI or move data between graphs or databases. See xref:howto/migrate.adoc#cannot[What cannot be migrated, and how to avoid it].
+
+|Any change that is not safe, version unchanged
+|refused
+|Fails, naming the changes: set a new `version:`.
+
+|Any change that is not safe, `not migratable` included, version unchanged, run with
+`--reset-lock` on a target that declares `reseeds = true` and holds no migration file
+|reset
+|Accepts the changes, rewrites the lock and records them under `reset_changes`. No migration. See
+xref:howto/migrate.adoc#reset[Accept a change at the same version, for a project that re-seeds].
+
+|The lock has another schema id; the new version is one the chain already left; the lock is
+unreadable
+|refused
+|Fails.
+|===
+
+A rename looks like a slot gone plus a slot added. `rp-generate` never guesses a rename. It drafts
+a drop, and you turn the drop into a rename (xref:howto/migrate.adoc#rename[Rename a slot's IRI]).
+
+If the renamed slot is required, `rp-generate` shows two changes: the old slot removed (a drafted
+`drop` step) and the new slot added as required (an `unresolved` step). Replace both steps with the
+one rename step of xref:howto/migrate.adoc#rename[Rename a slot's IRI]. It gives every book the new slot with the old value, so the
+`unresolved` step has nothing left to do. If the old slot was optional and the new one is required,
+books that never had a value still lack one: add the step of xref:howto/migrate.adoc#required[Give a new required slot a value] for them.
+
+Why some changes are safe and the reverse is not:
+
+* *Single to multivalued is safe.* A stored single value is already a valid list of one value.
+* *Multivalued to single needs a step.* A graph may hold several values for the slot, and the
+  toolkit cannot choose one. The step must keep one value per subject and delete the others, by a
+  rule you write.
+* *Range changed needs a step.* The stored values are of the old range. The step must rewrite each
+  value into the new range, or delete it.
+
+[#file]
+== The migration file
+
+One file per version step, in the `migrations` folder, named `+<from>__<to>.yaml+`. The toy library
+going from version `"1"` to `"2"` has `+1__2.yaml+`. In a file name, every character outside
+`A-Z a-z 0-9 . -` is written as `_`. The fields inside the file are the truth, and a file whose
+name does not match its fields is refused.
+
+The files of one schema must form one line that ends at the schema's current version: no fork, no
+gap, no cycle, no two files for one step. With no file, the chain is the current version alone.
+The lock sits in the same folder and is not part of the chain.
+
+A file has these fields:
+
+[cols="2,5",options="header"]
+|===
+|Field |Meaning
+
+|`schema_id`
+|The id of the schema the migration belongs to.
+
+|`from_version`, `to_version`
+|The two versions, quoted.
+
+|`description`
+|A sentence for the reviewer.
+
+|`steps`
+|A list of steps. It may be empty.
+|===
+
+A step has one form:
+
+[cols="2,5",options="header"]
+|===
+|Field |Meaning
+
+|`title`
+|A short name, shown in the log and in errors. Required.
+
+|`where_pattern`
+|Which triples to match. Required, unless the step is `unresolved`.
+
+|`delete_pattern`
+|The triples to delete.
+
+|`insert_pattern`
+|The triples to insert. A step needs at least one of `delete_pattern` and `insert_pattern`.
+
+|`unresolved`
+|Text that `rp-generate` puts on a step it could not write for you. While a step has it, the file
+does not load: `rp-generate` and the service refuse it. To finish the step, delete the `unresolved`
+line and write `where_pattern` and the patterns. If no data needs to change, delete the whole step.
+|===
+
+Each pattern is the text of a SPARQL group graph pattern, the part between the braces. The toolkit
+builds the request around your patterns:
+
+[source,sparql]
+----
+DELETE { GRAPH ?rp_graph { <delete_pattern> } } INSERT { GRAPH ?rp_graph { <insert_pattern> } }
+WHERE { GRAPH <stamps> { <schema id> rp:dataSchemaVersion "<from>" }
+        GRAPH ?rp_graph { <where_pattern> }
+        FILTER (?rp_graph != <stamps>)
+        MINUS { GRAPH ?rp_registry { ?rp_graph rp:kind <loaded-graph kind> } }
+        FILTER NOT EXISTS { GRAPH ?rp_graph { ?rp_entry rp:kind ?rp_kind } } }
+----
+
+So a step:
+
+* works inside one graph at a time and never moves data between graphs;
+* never touches a loaded graph (loaded files follow their own vocabularies), a registry graph or
+  the stamps graph;
+* does nothing once the database has moved past the `from` version.
+
+`?rp_graph` is the IRI of the graph a step is working in. You may use it in a pattern.
+
+A pattern takes full IRIs in angle brackets (`<https://example.org/ns/library#shelf>`). A prefixed
+name such as `lib:shelf` is refused: the request has no `PREFIX` lines. A `FILTER`,
+`FILTER NOT EXISTS`, `OPTIONAL` or `BIND` inside `where_pattern` is allowed.
+
+A pattern may not contain:
+
+* a blank node (`_:`, `[`, or a collection `(`) in `delete_pattern` or `insert_pattern`: insert IRIs
+  and literals instead;
+* `GRAPH` or `SERVICE`;
+* a variable that starts with `?rp_`, other than `?rp_graph`;
+* a codepoint escape (`\u` or `\U`): write the character itself;
+* in `delete_pattern` or `insert_pattern`, one of the toolkit's own predicates: `rp:version`,
+  `rp:kind` and the predicate of the stamp (`rp:dataSchemaVersion`). A step may read them, not
+  write them.
+
+Each pattern must parse on its own as a group. A pattern of more than 64 triple patterns
+(`MAX_TRIPLE_PATTERNS`) is refused as too long to check: split the step into smaller steps. A key given twice in
+the YAML is refused too. A failure is an `InvalidMigration` that names the file and the step.
+
+*If you write `?s ?p ?o`, add `FILTER (?s != ?rp_graph)`.* A pattern that matches every predicate
+can match what the toolkit keeps in the graph: its version token, and registry statements. Without
+the filter the step may delete them, and nothing warns you. The toolkit allows such a step because
+removing every triple of a class is a legitimate thing to do, and it cannot tell the two apart. The
+filter leaves the graph's own statements alone:
+
+[source,yaml]
+----
+steps:
+  - title: DROP every statement of lib:Note
+    where_pattern: "?s a <https://example.org/ns/library#Note> . ?s ?p ?o . FILTER (?s != ?rp_graph)"
+    delete_pattern: "?s ?p ?o"
+----
+
+Never edit a migration that has been deployed. A database that is already stamped does not run it
+again. Add a new version and a new migration instead.

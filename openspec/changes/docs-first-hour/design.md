@@ -162,6 +162,7 @@ to `v0.28.0` together; `check-docs` passes on that PR; after the tag is pushed, 
 | pinned tag not yet pushed | nightly fails at `uv sync` | re-run after the tag | step in `develop/index.adoc#release` |
 | moved page lost its alias | link check; built-site 404 (M3) | add the alias | none needed |
 | anchor moved by a split | link check (anchors) | re-point the xref | none |
+| old link with a `#fragment` to a split section | M3 on the built site; lands at the how-to's top | the split point's sentence links the target (D-27) | none |
 | include names a moved file or tag | include check; build fails on warning | fix the include | none |
 | missing or bad tag or date | tag rule | fix the header | none |
 | archive page out of the nav | `check_nav` | add under Archive | none |
@@ -327,6 +328,98 @@ included), feature (373) and generator (2746) green; `check-example` red on firs
   found D-24 (c) unmet: the step 14 item still gave a timing ("decide it before step 9"), beside
   the note's. The owner chose to fix it now with one full-gates run: the item now points to the
   note for the timing (lead-fixed, one line).
+- **D-27 (lead, 2026-12-04): stage 3 Prepare.** (a) Old links with a `#fragment`: no stub anchor
+  is left at a split point. An anchor moves with its text, and each split point keeps one sentence
+  linking the target. Reason: the static redirect from `user-manual/` drops the fragment anyway,
+  so a stub serves only links to the `howto/` paths stage 2 created days ago. A stub would also
+  hide an xref not re-pointed from the anchor check. The error matrix gains the row. (b) Builders
+  re-point xrefs only in the pages they own and list the rest; one writer applies the lists after
+  each wave, so no two members edit a file at once. (c) A docs-only task's gate is
+  `make check-docs`; `make lint check-quality` runs only for 3.1, which edits a test. (d) The
+  upgrade notes keep their texts' own headings under one `==` per version; D-10's *What breaks*,
+  *What to do*, *How to check* is not imposed, since the split moves text verbatim. (e) The one
+  allowed heading-text edit is renumbering a how-to's numbered sections after a section leaves.
+  (f) No Serena, as D-23 (c); no tester, as D-23 (e); risk not recorded: RISK-2 is handled by the
+  rebase before 3.5.
+- **D-28 (lead, 2026-12-04): what the splits left.** (a) Row 6: `reference/http-api.adoc` already
+  lists every route of `howto/serve.adoc`'s `== The routes` table, with more columns, so the table
+  is deleted, not moved (a second copy would drift). The section's sentences, its example and its
+  two subsections stay on the how-to as task text. (b) The upgrade sections the page map did not
+  list (3.1 accept line, "no Changed in or upgrade section left in a how-to") move to
+  `reference/upgrade-notes.adoc`: `iri-policy.adoc`'s 0.3.0 and 0.15.0 (in 3.3), `files.adoc`'s
+  0.2.0 and `observability.adoc`'s "Migrate your log queries" (0.5.0). Two one-line "Changed in
+  0.3.0" bullets inside lists (`application-data.adoc`, `workflow.adoc`) stay: they are list items,
+  not sections, and moving them would break their lists. (c) Inside moved text, a step number or
+  "the table above" that names content left behind becomes an xref, like a `<<anchor>>`.
+- **D-29 (lead, 2026-12-04): rows 13, 15 and 16.** (a) Row 13's "public API theme map" is
+  `[#exports]` "What a consumer imports" (by theme); `[#themes]` "Where a module lives" is the
+  layout and stays, as `module-size-and-layers` edits it. (b) Row 15 moves nothing: the one
+  candidate, the `[#toolchain]` intro of `generation.adoc`, repeats what `howto/generate.adoc`
+  already teaches (configure, run, check); a second copy would drift. `[#revision]` stays for
+  stage 4. (c) Row 16: every row of the durations table is dated, so "current" means the newest
+  row per target; older rows for the same target move to the archived change they came from
+  (`evidence/durations.md`), and "Before:" notes inside a kept row stay.
+
+- **D-30 (lead, 2026-12-04): the DEC-11 cut decision.** Stages 1 to 3 were sized at 20 days
+  ([Size](#size)) and were delivered on 2026-12-04 (PRs #779, #790 and this stage's), so the six weeks leave far more than stage 4's 8 days. No cut: G11 (ADRs) and G6 (the
+  LinkML-first how-to) stay in stage 4. The risk it guarded, RISK-5 (the page check at about 40
+  minutes a page), is still stage 4's; if that stage runs past its 8 days, the lead raises the cut
+  again then, with the pages checked so far.
+
+### Stage 3 review (L1+L2 7 findings, L3+L4+L5 17 findings; four cold reads)
+
+Accepted, re-labelled Critical (one fixer, one pass): the split left a page saying something false
+or rendering a value wrong.
+
+- **F-7** `architecture/api.adoc:119` (L2 W1): "The routes are listed in" serve's `#routes`, whose
+  table D-28 (a) deleted. Fix: point at `reference/http-api.adoc#routes`.
+- **F-8** `howto/iri-policy.adoc:71` (L2 W2): "as the table says", the table now on
+  `reference/settings.adoc`. Fix: an xref (D-28 (c)).
+- **F-9** (L2 W3, L5 W12): descriptions and questions promising moved text: `howto/index.adoc`
+  step 7, `change-model.adoc` and `observability.adoc` headers, `reference/index.adoc`'s
+  description. Fix: say what each page holds, linking the moved text.
+- **F-10** `howto/generate.adoc` "Where the other files are found" (cold read): its antecedent
+  moved to `reference/rp-generate.adoc#fragment`. Fix: link it.
+- **F-11** `reference/schema-rules.adoc`, `reference/rules-and-checks.adoc` (L3 W2): the title
+  repeated as the only section, and the question twice. Fix: drop the inner heading, keep `#rules`.
+- **F-12** `howto/{settings,migrate,generate}.adoc`, `reference/migration-files.adoc` (cold reads):
+  `__` and `[[...]]` inside code read as italics or an anchor, so `RP_HTTP__READ_TIMEOUT_SECONDS`,
+  `1__2.yaml` and `[[tool.rp-generate]]` render wrong. Older than this stage, but on pages it
+  published or reshaped. Fix: literal passthrough.
+- **F-13** `reference/rp-uml2linkml.adoc` (L5 S16): no anchor for the exit-code table a how-to
+  links. Fix: `[#options]`, `[#exit-codes]`.
+- **F-14** `nav.adoc` (L5 W13): "Settings" beside the page's "The settings". Fix: the label.
+- **F-15** (L2 S6): D-27 (e) also covers dropping a number and shifting a heading's level when
+  a section lands on its new page (telemetry, upgrade notes); recorded here, no edit.
+- **F-16** (L2 W4): the `.Changed in 0.5.0` callout of `observability.adoc` stays: a signpost
+  box linking the upgrade notes, not a section (D-28 (b) extended).
+
+Under the floor (not fixed in this stage):
+
+- `reference/index.adoc` holds "What a consumer imports" beside the Python API, and includes the
+  `rp-generate` usage also included by `reference/rp-generate.adoc` (L3 W1): a generated partial
+  cannot drift; the page's shape is stage 4's page check.
+- `howto/iri-policy.adoc` "The fields" keeps the template-variable prose (L3 W3) and
+  `howto/generate.adoc` keeps the `[tool.rp-generate]` keys table (L3 W4): the page map moved the
+  table and the options only; B16 generates the reference.
+- Nav sub-order of Reference, the look-up table's order, pointer-sentence wording, question length,
+  a 30-word sentence, an anchor-keeping comment (L3 S5-S7, L4 S11, L5 S14-S17): stage 4 page check.
+- The perf guard's 1045 ms stream median beside the spec's 1 s (L2 S5): the page states the
+  spec's target; the guard's tolerance is the spec's own clause.
+- `reference/access-rules.adoc`'s "After an upgrade, set `tenant_creator_roles`" (L2 S7) is an
+  upgrade instruction outside the upgrade notes: moved verbatim; stage 4's page check.
+- **D-31 (owner, 2026-12-04): the checker's one unmet item.** The checker (verdict fail, one
+  item) found row 16's "linked" unmet: `develop/index.adoc` named the archive folder, not the file
+  the row moved to (L2 S7 had listed it under the floor). The owner chose to fix it now: the
+  sentence names the file (lead-fixed, one line), before the post-fix full gates.
+- `CHANGELOG.md` history lines name old paths (L4 W8): history, left.
+- In-flight changes cite moved lines (L4 W9): `module-size-and-layers` (`architecture/index.adoc`
+  "around line 523", `howto/settings.adoc:246`), `class-hierarchy-parts` (`howto/migrate.adoc`
+  wording now in `reference/migration-files.adoc`): hand-over note.
+- Cold-read gaps older than this stage: no option to run one `rp-generate` target; the tenant on a
+  write span is only `db.namespace`; old log messages not mapped; a start-up stop naming a tenant
+  (`StoreNotWired`) not on `migrate.adoc`; "Six recipes" lists seven, the roles recipe's file name
+  and quoting; "step N" links to pages without numbered steps: stage 4's page check.
 
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 

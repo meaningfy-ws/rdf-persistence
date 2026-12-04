@@ -39,7 +39,7 @@ Run `uv sync`. The `rp-generate` command and the freshness plugin are always ins
 (`rp-generate`) needs the `generate` extra: without it, the command exits with code 2 and says so.
 `rp-generate --check` and the freshness plugin need no extra: without it they only compare the
 manifests (xref:howto/generated-classes.adoc#guard[Guard the model in your tests]).
-Upgrading from a version before 0.5.0? See xref:howto/change-model.adoc#upgrade-generator-package[Upgrading to the generator package (0.5.0)].
+Upgrading from a version before 0.5.0? See xref:reference/upgrade-notes.adoc#upgrade-generator-package[Upgrading to the generator package (0.5.0)].
 
 == Lay out the application
 

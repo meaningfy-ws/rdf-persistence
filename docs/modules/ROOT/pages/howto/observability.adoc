@@ -1,8 +1,8 @@
 = See what the toolkit is doing
-:description: How an application turns on traces and structured logs for rdf-persistence: install the OpenTelemetry SDK and an exporter, enable FastAPI, httpx and Redis telemetry and the logging bridge, read the spans and attributes the toolkit writes, migrate queries from the old log attributes, sample, and what never reaches telemetry.
+:description: How an application turns on traces and structured logs for rdf-persistence: install the OpenTelemetry SDK and an exporter, enable FastAPI, httpx and Redis telemetry and the logging bridge, sample, and what never reaches telemetry.
 
 _How do I see requests, store calls and background work in my tracing backend? How do I find a
-tenant's log records? What do I change in my log queries after the upgrade?_
+tenant's log records?_
 
 The toolkit starts spans and writes log records, and configures nothing: it uses the
 OpenTelemetry API only, so without an SDK its spans are no-ops and its log records go to whatever
@@ -22,7 +22,7 @@ emits, and what stays out of it.
 The attribute names and the message texts of the toolkit's log records changed. Queries,
 dashboards and alerts on the old names (`step`, `tenant`, `resource`, ...) or on message text that
 carried an identifier return nothing until they use the names in
-xref:#old-to-new[the old-to-new table]. There are no compatibility aliases.
+xref:reference/upgrade-notes.adoc#old-to-new[the old-to-new table]. There are no compatibility aliases.
 ****
 
 [#install]
@@ -112,7 +112,7 @@ app = FastAPI(telemetry={"exclude": lambda scope: scope["path"] == "/health"})  
 `telemetry` takes a `TelemetryConfig` dictionary (`fastapi.telemetry.TelemetryConfig`); the keys
 are `tracer_provider`, `meter_provider`, `logger_provider`, `tracing`, `metrics`, `logs`,
 `operation_spans`, `auto_configure` and `exclude`, and an omitted key keeps its default. The toolkit
-adds no route spans of its own: its spans (step 6) are children of the request span.
+adds no route spans of its own: its spans (xref:reference/telemetry.adoc#spans[the spans the toolkit starts]) are children of the request span.
 
 NOTE: FastAPI's `logs` option, on by default, records validation failures and unhandled exceptions
 with their exception messages and stack traces. That record is FastAPI's, not the toolkit's, and
@@ -134,7 +134,7 @@ from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 HTTPXClientInstrumentor().instrument()     # already in install_telemetry(), step 1
 ----
 
-An HTTP CLIENT span then appears beneath the toolkit's own CLIENT span for the store call (step 6).
+An HTTP CLIENT span then appears beneath the toolkit's own CLIENT span for the store call (xref:reference/telemetry.adoc#spans[the spans the toolkit starts]).
 
 [#redis]
 == 4. Trace the event broker
@@ -207,339 +207,14 @@ With the bridge on, the record the sweep writes when it drops an orphan database
 body `dropping an orphan database`, the attributes `rp.step`, `db.namespace` and `rp.store.name`,
 and the trace and span ids of the span that was current.
 
-[#spans]
-== 6. The spans the toolkit starts
-
-Span names are fixed: an identifier is an attribute, never part of a name, so a name stays low
-cardinality. An exception that leaves a span records its type only: an `exception` event with
-`exception.type`, the status ERROR with no description, and `error.type`, each the exception's
-qualified class name. The message and the stack trace stay out (see <<never>>).
-
-*Store spans.* `install_service` puts a traced wrapper around every store you give it: one CLIENT span per call of
-the `Store` port, named after the port method. They carry `db.system.name`, `db.operation.name`
-and, when the call names a dataset, `db.namespace`. They also carry `rp.step`, the name of the port
-method.
-
-|===
-|Span name |Port call |Attributes
-
-|`query`
-|`Store.query`
-|`db.system.name`, `db.namespace`, `db.operation.name`
-
-|`update`
-|`Store.update`
-|the same
-
-|`put_graph`
-|`Store.put_graph`
-|the same
-
-|`export_quads`, `import_quads`
-|the dataset export and import
-|the same
-
-|`create_dataset`, `drop_dataset`
-|a database created or dropped
-|the same
-
-|`list_datasets`
-|`Store.list_datasets`
-|`db.system.name`, `db.operation.name` (no namespace)
-|===
-
-`db.system.name` is `fuseki` for `FusekiStore`, `rdflib` for the testkit's fake store, and `sparql`
-for a store of your own. Name your product by setting a class attribute `db_system_name` on your
-store.
-
-*Internal spans.* INTERNAL spans named `rp.<area>.<action>`:
-
-|===
-|Span |Where |Attributes
-
-|`rp.session.commit`
-|a commit that sends a request (not an empty one)
-|`rp.step`, `db.namespace`
-
-|`rp.migration.shared`, `rp.migration.tenants`
-|the shared databases, and the tenants, migrated at start-up
-|`rp.step`
-
-|`rp.migration.database`
-|one database migrated
-|`rp.step`, `db.namespace`
-
-|`rp.migration.apply`
-|one migration applied
-|`rp.step`, `db.namespace`, `rp.schema.id`, `rp.migration.name`
-
-|`rp.sweep`
-|the start-up sweep
-|`rp.step`
-
-|`rp.tenant_sweep`
-|the sweep of one live tenant
-|`rp.step`, `rp.tenant.id`
-
-|`rp.relay.round`
-|one round of the relay; always the root of a new trace
-|`rp.step`
-
-|`rp.relay.database`
-|one tenant database in a round
-|`rp.step`, `rp.tenant.id`
-
-|`rp.assignees.release`
-|the release of one tenant's assignees; ERROR when it aborts or leaves a root
-|`rp.step`, `rp.tenant.id`, `error.type`
-
-|`rp.bus.handle`
-|a command handler
-|`rp.step`, `rp.activity.class`, `rp.activity.id`
-
-|`rp.bus.observe`
-|one observer call
-|`rp.step`, `rp.observer.name`, `rp.activity.class`, `rp.activity.id`
-|===
-
-A request then reads as one trace: the FastAPI SERVER span, `rp.session.commit` beneath it, the
-store `update` span and its HTTP span beneath that, and `rp.bus.observe` per observer. The relay
-runs in a background task, so each `rp.relay.round` is its own trace, with the FastStream PRODUCER
-span of each publish inside it.
-
-A span the toolkit opens around a failure the toolkit swallows (a relay database that is skipped
-for this round, an observer that failed, a `NotFound` the sweep ignores) is ERROR; its parent stays
-as it was.
-
-[#attributes]
-== 7. The attributes
-
-One model, `LogContext`, gives the names to log records and to span attributes, so a trace and
-its logs correlate on the same keys. A name from the OpenTelemetry semantic conventions is used
-wherever the conventions have one; everything else is under `rp.*`. A record carries only the
-attributes that apply to it, and always `rp.step`.
-
-|===
-|Attribute |Type |Meaning |Status in v1.45.0
-
-|`rp.step`
-|string
-|What the code was doing, such as `drop-orphan-database`; on every record and span
-|`rp` (the toolkit's own name, not in the conventions)
-
-|`rp.tenant.id`
-|string
-|The tenant's id
-|`rp`
-
-|`rp.resource`
-|string
-|The resource, file or database object concerned
-|`rp`
-
-|`rp.store.name`
-|string
-|The name of the store a tenant is recorded on
-|`rp`
-
-|`rp.store.found_name`
-|string
-|The store a tenant was found on, when it differs
-|`rp`
-
-|`rp.schema.id`
-|string
-|The schema a migration belongs to
-|`rp`
-
-|`rp.migration.name`
-|string
-|The migration
-|`rp`
-
-|`rp.blob.count`
-|integer
-|Files in a dumped tenant
-|`rp`
-
-|`rp.restore.source_tenant.id`
-|string
-|The tenant a restore was made from
-|`rp`
-
-|`rp.iri_policy.fields`
-|string list
-|The fields of the IRI policy
-|`rp`
-
-|`rp.sweep.system_created`
-|boolean
-|Whether this start-up just created the system database, so the sweep is skipped
-|`rp`
-
-|`rp.sweep.resources`
-|string list
-|The resources the sweep names
-|`rp`
-
-|`rp.grants.undefined_roles`
-|string list
-|The `level:role` pairs a tenant's grants name that no role definition covers
-|`rp`
-
-|`rp.activity.id`
-|string
-|The activity's id
-|`rp`
-
-|`rp.activity.class`
-|string
-|The Python class name of the activity
-|`rp`
-
-|`rp.activity.class_iri`
-|string
-|The class IRI an incoming event carries
-|`rp`
-
-|`rp.event.origin`
-|string
-|The deployment that published an event
-|`rp`
-
-|`rp.observer.name`
-|string
-|The observer's name
-|`rp`
-
-|`rp.message.limit`
-|integer
-|The message-bus limit that was exceeded
-|`rp`
-
-|`rp.error.detail`
-|string
-|Names the fields at fault, never their values
-|`rp`
-
-|`rp.store.response_body`
-|string
-|The store's answer to a refused request; written at DEBUG only
-|`rp`
-
-|`db.system.name`
-|string
-|The store product (`fuseki`)
-|stable
-
-|`db.namespace`
-|string
-|The database (dataset) of a tenant or of the shared data
-|stable
-
-|`db.operation.name`
-|string
-|The port method
-|stable
-
-|`db.response.status_code`
-|string
-|The store's status code
-|stable
-
-|`error.type`
-|string
-|The exception's qualified class name, or the code a service answered with
-|stable
-
-|`http.response.status_code`
-|integer
-|The identity provider's status code
-|stable
-
-|`messaging.system.name`
-|string
-|`redis`
-|development
-
-|`messaging.destination.name`
-|string
-|The stream
-|development
-|===
-
-The `messaging.*` names are still in development in the conventions and may be renamed; a rename
-reaches you in a release of the toolkit marked BREAKING. A log record's message is a constant
-sentence with no identifier in it: group and count on the message, filter on the attributes.
-
-[#old-to-new]
-== 8. Migrate your log queries
-
-Changed in 0.5.0: messages are constant, and the keys changed. Rewrite a query on an old key to the
-new name:
-
-|===
-|Old key |New attribute
-
-|`step`
-|`rp.step`
-
-|`tenant`
-|`rp.tenant.id`
-
-|`resource`
-|`rp.resource` (`db.namespace` for a dropped orphan database)
-
-|`database`
-|`db.namespace`
-
-|`schema`
-|`rp.schema.id`
-
-|`migration`
-|`rp.migration.name`
-
-|`cause`
-|the record's exception (`exception.*` through the bridge)
-
-|`fields`
-|`rp.iri_policy.fields`
-
-|`store`, `recorded_store`
-|`rp.store.name`
-
-|`found_store`
-|`rp.store.found_name`
-
-|`blobs`
-|`rp.blob.count`
-
-|`source`
-|`rp.restore.source_tenant.id`
-
-|`system_created`
-|`rp.sweep.system_created`
-
-|`resources`
-|`rp.sweep.resources`
-
-|`error.type` (on the 500 answer of the service)
-|unchanged: it keeps its name and its value, the exception's qualified class name
-|===
-
-A query that matched a tenant, an activity or a database in the message text now matches the
-attribute (`rp.tenant.id`, `rp.activity.id`, `db.namespace`) and never the text.
-
-A record of a failure carries the exception in `exc_info`, which the bridge sends as `exception.type`,
-`exception.message` and `exception.stacktrace`. Where the exception's text could carry a tenant's
-data, the record carries `error.type` and `rp.error.detail` instead, and no `exc_info` (step 10).
-
-One toolkit class changed in the same release: the field `FusekiDataset.ds_name` was renamed
-`fuseki_dataset_name`; the dotted wire name `ds.name` is unchanged. Code that reads the field by its
-Python name changes it.
+The spans the toolkit starts and the attributes it writes are listed in
+xref:reference/telemetry.adoc[The spans and attributes].
+
+How to rewrite a query on the old log keys is in
+xref:reference/upgrade-notes.adoc#old-to-new[Migrate your log queries].
 
 [#sampling]
-== 9. Keep the span volume down
+== 6. Keep the span volume down
 
 Every store call is a span. Listing many aggregates, or a busy service, makes many spans; with no
 sampling every one is exported, which costs bandwidth and backend storage, not behaviour. Sample in
@@ -563,7 +238,7 @@ it directly, not to a request's trace. A sampler decides only which spans are ex
 toolkit's behaviour does not change.
 
 [#never]
-== 10. What never reaches telemetry
+== 7. What never reaches telemetry
 
 Spans and log records leave the tenant boundary for a backend, so the toolkit keeps tenant data
 out of them:
@@ -594,7 +269,7 @@ without values, or filter `exception.*` in your collector. FastAPI's own `logs` 
 outside the toolkit the same way.
 
 [#verify]
-== 11. Check that it works
+== 8. Check that it works
 
 . Start the application against a local collector (or swap `OTLPSpanExporter()` in step 1 for
   `ConsoleSpanExporter()` from `opentelemetry.sdk.trace.export`, and `OTLPLogExporter()` for

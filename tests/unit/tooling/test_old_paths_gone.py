@@ -29,7 +29,7 @@ TOOLING = [
     ".test_durations",
 ]
 SOURCE_FOLDERS = ["rdf_persistence", "rdf_persistence_generation", ".github", "docs"]
-MIGRATION_NOTE = "docs/modules/ROOT/pages/howto/change-model.adoc"
+MIGRATION_NOTE = "docs/modules/ROOT/pages/reference/upgrade-notes.adoc"
 BUILT_SITE = "docs/build"  # the built docs copy the migration note; git ignores the folder
 
 

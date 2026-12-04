@@ -109,27 +109,27 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4, 2.5 (lead).
 Wave A: 3.1 ∥ 3.2 ∥ 3.4 (disjoint pages). Wave B: 3.3 (after 3.1: both edit `howto/settings.adoc`)
 ∥ 3.5 (pages in-flight changes edit). Wave C: 3.6 (lead). Rows are those of [page-map.md#splits](page-map.md#splits).
 
-- [ ] 3.1 The upgrade page (docs, test constant; [D-10](design.md#d-10), rows 3, 7 (§ 4), 9). Files:
+- [x] 3.1 The upgrade page (docs, test constant; [D-10](design.md#d-10), rows 3, 7 (§ 4), 9). Files:
   `reference/upgrade-notes.adoc` (new), `howto/change-model.adoc`, `howto/store-and-read.adoc`,
   `howto/settings.adoc` § 4, `CHANGELOG.md` intro, `tests/unit/tooling/test_old_paths_gone.py:32`
   (→ `reference/upgrade-notes.adoc`). Test first: that test red after the move, green with the
   constant. Accept: no "Changed in" or upgrade section left in a how-to.
-- [ ] 3.2 Model and generate (docs; [D-9](design.md#d-9), rows 1, 2, 4, 5). Files: `howto/model.adoc`,
+- [x] 3.2 Model and generate (docs; [D-9](design.md#d-9), rows 1, 2, 4, 5). Files: `howto/model.adoc`,
   `howto/generate.adoc`, `howto/uml-to-linkml.adoc`, `howto/migrate.adoc`, new
   `reference/{schema-rules,rp-generate,rp-uml2linkml,migration-files}.adoc`.
-- [ ] 3.3 Serve and settings (docs; [D-9](design.md#d-9) rows 6, 7 (§ 1), 8; [D-15](design.md#d-15)
+- [x] 3.3 Serve and settings (docs; [D-9](design.md#d-9) rows 6, 7 (§ 1), 8; [D-15](design.md#d-15)
   `id_source`, escaping). Files: `howto/serve.adoc`, `howto/settings.adoc`, `howto/iri-policy.adoc`,
   `reference/http-api.adoc`, `reference/settings.adoc` (new).
-- [ ] 3.4 Data, collaborate, operate (docs; [D-9](design.md#d-9) rows 10 to 12;
+- [x] 3.4 Data, collaborate, operate (docs; [D-9](design.md#d-9) rows 10 to 12;
   [D-15](design.md#d-15) time targets). Files: `howto/access.adoc`, `howto/dump-restore.adoc`,
   `howto/observability.adoc`, new `reference/{access-rules,tenant-archive,telemetry}.adoc`,
   `howto/summaries-lookup-and-streams.adoc`.
-- [ ] 3.5 Explanation and contributor pages (docs; [D-9](design.md#d-9) rows 13 to 16;
+- [x] 3.5 Explanation and contributor pages (docs; [D-9](design.md#d-9) rows 13 to 16;
   [D-15](design.md#d-15) testing), after a rebase on `develop` ([RISK-2](design.md#risks--trade-offs)).
   Files: `architecture/index.adoc`, `architecture/data-flows.adoc`, `reference/rules-and-checks.adoc`
   (new), `architecture/generation.adoc` (how-to part out; `[#revision]` stays until 4.4),
   `develop/index.adoc`, `develop/testing.adoc:101-103`, `reference/index.adoc`.
-- [ ] 3.6 Lead: every new page's question in `questions.adoc`; checker reads each split page against
+- [x] 3.6 Lead: every new page's question in `questions.adoc`; checker reads each split page against
   its row ([D-9](design.md#d-9), `docs-owed.md`); L2+L3 pass; `make build-docs`; `make check-all`;
   PR 3. Then the cut decision of DEC-11 against the days spent ([Size](design.md#size)), recorded in
   design.md.

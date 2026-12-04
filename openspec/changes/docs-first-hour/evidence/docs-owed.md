@@ -27,3 +27,15 @@ checker reads each row against the diff.
 | `index.adoc` | D-7 | three doors (the *Work on an application team* door gains `reference/upgrade-notes` in stage 3); the four kinds named; the archive linked once at the foot | cold reader; checker |
 | `questions.adoc` | F-DOC-014 | every product page linked (checked 2026-12-04: all are) | lead (2.4) |
 | `CHANGELOG.md` *Unreleased* | 2.5 | the structure, the moves and the redirects | `make check-docs` |
+
+## Stage 3: the splits
+
+| Page or file | Owed by | What it must hold | Checked by |
+|---|---|---|---|
+| 10 new reference pages (`reference/{upgrade-notes,schema-rules,rp-generate,rp-uml2linkml,migration-files,settings,access-rules,tenant-archive,telemetry,rules-and-checks}`) | D-9, D-10, D-28 | each row's Out text moved verbatim; a header with title, description, question and one sentence linking the how-to | checker (diff of each block against the parent commit); `make check-docs` |
+| the split pages (page-map rows 1-14, 16) | D-9, D-27, D-28, D-29 | the Out text gone; one sentence at each split point linking the target; numbered sections renumbered; row 6's table deleted (D-28); row 15 moves nothing (D-29) | checker; cold reader for each how-to whose remaining text changed shape |
+| `reference/upgrade-notes.adoc` | D-10, D-28 | one `==` per version, newest first: 0.15.0, 0.5.0, 0.3.0, 0.2.0; no upgrade section left in a how-to | checker (`grep "Changed in" howto/`); `test_old_paths_gone.py` |
+| every xref to a moved anchor | D-9 | re-pointed | `make check-docs` (anchors) |
+| `nav.adoc`, `index.adoc`, `questions.adoc`, `reference/index.adoc` | D-9, hand-over | the new pages under Reference; the team door links the upgrade notes; one question per new page; the look-up table points to the new pages | `check_nav`; checker |
+| `howto/iri-policy.adoc`, `howto/summaries-lookup-and-streams.adoc`, `reference/http-api.adoc`, `develop/testing.adoc` | D-15 | `id_source`; the catalogue's time targets; the escaping rule; the PR gate links the durations table | checker against the spec lines cited in the commit |
+| `CHANGELOG.md` | D-10, 3.6 | the intro links the upgrade notes; *Unreleased* names the splits | `make check-docs` |
