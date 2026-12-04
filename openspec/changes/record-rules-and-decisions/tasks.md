@@ -85,13 +85,15 @@ archived, the change is history too (DEC-10).
   (MWB2) | State |`); then add this change's row (`record-rules-and-decisions`, SMALL, state
   "delivered") and the row `scenario-map-from-markers` (MEDIUM, overlaps "after B3", state "not
   shaped", DEC-7). Accept: each todo says what and why; both rows present.
-- [ ] 2.2 Lead: one review pass (SMALL) and the checker over the stage
-  ([D-6](design.md#d-6-one-stage-lead-heavy)); fixes; reconcile the proposal (P-0004). Accept: no
+- [x] 2.2 Lead: one review pass (SMALL), no checker (D-9 overrides
+  [D-6](design.md#d-6-one-stage-lead-heavy)); fixes; reconcile the proposal (P-0004). Accept: no
   open finding.
-- [ ] 2.3 Lead: `openspec archive record-rules-and-decisions --yes` in the branch; delete the empty
-  `openspec/specs/soa-review/`; re-key the map rows of the removed tenant-root requirement; `make
-  check-all` once, in the background ([error matrix](design.md#error-matrix)); PR into `develop`
-  (the owner merges). Accept: green; the PR body lists any unconfirmed superseded row.
+- [ ] 2.3 Lead, in a second PR after the stage PR merges (D-8): `openspec archive
+  record-rules-and-decisions --yes`, then `make fix-spec-links`; delete the empty
+  `openspec/specs/soa-review/`; add the map rows of the two ADDED requirements and re-key those of
+  the removed tenant-root requirement; `make check-all` once, in the background
+  ([error matrix](design.md#error-matrix)); PR into `develop`, merged by the lead on green CI.
+  Accept: green; the stage PR body lists any unconfirmed superseded row.
 
 ## Open issues
 

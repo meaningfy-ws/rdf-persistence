@@ -68,8 +68,8 @@ instructions are missing, route by the skills' descriptions and say so once.
    code, in a W3C form where one fits: SHACL (and SHACL UI hints), JSON-LD contexts and frames, the
    ODRL vocabulary. That data is still generated from LinkML, never written by hand: the first
    sentence of this principle holds for both sides. Today routes and validation already follow it;
-   roles and workflows are configured but not yet derived from the model nor in a W3C form (B5,
-   B10). A new artefact names which side it is on.
+   roles and workflows are the one known exception: configured, but not yet derived from the model
+   nor in a W3C form, until the backlog's B5 and B10 (`openspec/changes/README.md`). A new artefact names which side it is on.
 3. **Generic only.** No consumer terms in the package, the tests or the architecture pages
    (`make check-docs`).
 4. **Tests first**, in their tier (`unit`, `feature`, `integration`, `e2e`), stamped by folder.

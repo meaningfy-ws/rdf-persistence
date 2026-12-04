@@ -237,3 +237,19 @@ Taken by the lead in the epic session of 2026-12-04 (R-0007); the owner may over
 - **D-12. Impact after the index rebuild.** The shared GitNexus index was being rebuilt from
   scratch by another session at stage start, so `make reindex` was stopped and the one impact
   check (the docstring of 1.6) runs after its notice.
+
+### Review findings (one L2+L3 pass, 7 findings, none Critical)
+
+Accepted and fixed by the lead as light chores: W1 (tasks 2.2 and 2.3 now read as D-8 and D-9
+decide), W2 (principle 2 and O-3 name roles and workflows as the one known exception until B5 and
+B10, so the rule and today's state no longer read as a contradiction), S6 (the backlog row reads
+"stage delivered"). Under the floor, not fixed:
+
+- W3: "configure behaviour" could be read as hand configuration; the body says the data is
+  generated, and the heading is the owner's (D-1).
+- W4: "a new artefact names which side it is on" names no place; the EPICs that add one (B5, B10,
+  B11) settle it.
+- W5: O-3 repeats principle 2 near word for word; D-1 asked for both, a later docs pass may
+  shorten one.
+- S7: `agent-test-control` DEC-6 (seeded in D-2) is not a reversal (the builder guards still hold
+  in `AGENTS.md`), so it has no row; named in the PR body.
