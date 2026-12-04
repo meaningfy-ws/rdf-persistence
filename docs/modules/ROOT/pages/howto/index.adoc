@@ -33,7 +33,7 @@ Each step is a page. The step numbers are the ones other pages cite ("step 8").
 * Step 11: xref:howto/access.adoc[Control access]: grants, the token verifier, your own write rules.
 * Step 12: xref:howto/serve.adoc[Serve the application]: the generated API, its routes and representations.
 * Step 13: xref:howto/test.adoc[Test the service]: fakes and containers.
-* Step 14: xref:howto/iri-policy.adoc[Configure the IRI policy]: how IRIs are minted; decide it before step 9, see the note below.
+* Step 14: xref:howto/iri-policy.adoc[Configure the IRI policy]: how IRIs are minted; when to decide it is in the note below.
 
 IMPORTANT: Step 14 comes last in this list but not in time. The service records the IRI policy the
 first time it starts and refuses to start with another one afterwards, so choose it before you

@@ -319,6 +319,10 @@ included), feature (373) and generator (2746) green; `check-example` red on firs
   The owner chose a separate PR, `fix/cap-opentelemetry`, capping `opentelemetry-api<1.46` in the
   toolkit's dependencies; this stage rebases on it once merged. Rejected: waiting for FastAPI (the
   tutorial stays broken), the cap inside this docs stage (mixes concerns).
+- **D-26 (owner, 2026-12-04): the checker's one unmet item.** The checker (verdict fail, one item)
+  found D-24 (c) unmet: the step 14 item still gave a timing ("decide it before step 9"), beside
+  the note's. The owner chose to fix it now with one full-gates run: the item now points to the
+  note for the timing (lead-fixed, one line).
 
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 
