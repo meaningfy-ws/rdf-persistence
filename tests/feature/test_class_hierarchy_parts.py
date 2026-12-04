@@ -148,8 +148,19 @@ def _read_back(world: World) -> dict:
     return answer.json()
 
 
+def _in_any_order(value):
+    """``value`` with every list sorted by its items' JSON (ids included): a read body lists a slot's values in no set order (the framing walks an unordered graph)."""
+    if isinstance(value, dict):
+        return {k: _in_any_order(v) for k, v in value.items()}
+    if isinstance(value, list):
+        items = [_in_any_order(v) for v in value]
+        return sorted(items, key=lambda v: json.dumps(v, sort_keys=True))
+    return value
+
+
 def _without_stamps(body: dict) -> dict:
-    return {k: v for k, v in body.items() if k not in {"modified", "contributor"}}
+    kept = {k: v for k, v in body.items() if k not in {"modified", "contributor"}}
+    return _in_any_order(kept)
 
 
 @then("the book read back is unchanged")
