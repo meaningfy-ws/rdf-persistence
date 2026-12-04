@@ -1,7 +1,10 @@
 # Upstream issue draft: FastAPI and opentelemetry-api 1.46.0
 
-Status: **draft, not posted.** It goes to the FastAPI repository only on the owner's yes
-(design.md D-14). When it is posted, its link goes here and in D-14.
+Status: **not posted; already reported upstream.** The owner approved posting it (2026-12-04), but
+FastAPI accepts problems only as Discussions, and the same break was reported there the same day:
+https://github.com/fastapi/fastapi/discussions/16870 and
+https://github.com/fastapi/fastapi/discussions/16872. A third report would only duplicate them
+(design.md D-14). The draft is kept below as the record of what was checked.
 
 ---
 
