@@ -12,15 +12,7 @@ import pytest
 
 from rdf_persistence import Grant, GrantSet, InvalidBody, Principal
 
-GUIDE = (
-    Path(__file__).parents[3]
-    / "docs"
-    / "modules"
-    / "ROOT"
-    / "pages"
-    / "user-manual"
-    / "access.adoc"
-)
+GUIDE = Path(__file__).parents[3] / "docs" / "modules" / "ROOT" / "pages" / "howto" / "access.adoc"
 LISTING = re.compile(r"\[source,python\]\n----\n(.*?)\n----", re.DOTALL)
 TENANT = "https://example.org/libraries/6f1c0c1e"
 WHO = Principal(id="https://example.org/people/ada")

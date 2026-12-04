@@ -14,7 +14,7 @@ import pytest
 from rdf_persistence.testkit import assert_public_imports
 
 ROOT = Path(__file__).parents[3]
-GUIDE = ROOT / "docs" / "modules" / "ROOT" / "pages" / "user-manual" / "generated-classes.adoc"
+GUIDE = ROOT / "docs" / "modules" / "ROOT" / "pages" / "howto" / "generated-classes.adoc"
 FIXTURES = ROOT / "tests" / "fixtures"
 CONSUMER_FILE = "# tests/test_model.py"
 LISTING = re.compile(r"\[source,python\]\n----\n(.*?)\n----", re.DOTALL)
