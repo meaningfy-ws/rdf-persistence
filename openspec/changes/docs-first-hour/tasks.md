@@ -68,10 +68,11 @@ Wave A: 1.1. Wave B: 1.3. Wave C: 1.2 ∥ 1.4 ∥ 1.5. Wave D: 1.6, 1.7 (lead).
 - [x] 1.6 Lead: M1 of the `@manual` feature (cold read of `first-api.adoc`; [D-1](design.md#d-1))
   → `evidence/cold-read.md`; fix and read again until nothing is stuck; `make build-docs`.
   Done as the stage's cold read (two reads, none stuck); the owner runs M1 itself at acceptance.
-- [ ] 1.7 Lead: scenario-map rows (T1, T3, T4, T5), `CHANGELOG.md` *Unreleased*,
+- [x] 1.7 Lead: scenario-map rows (T1, T3, T4, T5), `CHANGELOG.md` *Unreleased*,
   `evidence/docs-owed.md` stage-1 rows ([D-1](design.md#d-1) to [D-5](design.md#d-5)); checker and
   L2+L3 pass; `make check-all`; PR 1. After the next release: M4 (`make check-example-release`),
-  recorded in `evidence/acceptance.md`.
+  recorded in `evidence/acceptance.md`. Done as PR #779 (review set per D-16); M4 is the owner's at
+  acceptance (`v0.28.0` exists: the lead's run passed on 2026-12-04, PR body).
 
 ## 2. Stage 2: the structure (PR 2)
 
