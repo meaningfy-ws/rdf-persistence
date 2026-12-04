@@ -241,6 +241,8 @@ default summary. JSON or NDJSON only.
 `sort` and `fields`; not with `offset`.
 |===
 
+Every value that reaches a SPARQL query or update, a filter value included, passes through one escaping or binding function, and the store reads a literal back as exactly the string it was given, whatever characters it holds.
+
 Summaries, the cursor and the NDJSON stream, which refuses `limit`, `offset` and `cursor`, are in
 xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up by text and stream a listing].
 

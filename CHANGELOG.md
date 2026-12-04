@@ -5,7 +5,15 @@ All notable changes to **RDF Persistence** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+What each version asks of you beyond regenerating is in the upgrade notes,
+`docs/modules/ROOT/pages/reference/upgrade-notes.adoc`.
+
 ## [Unreleased]
+
+### Changed
+- **The upgrade notes have a page of their own** (`docs-first-hour`, stage 3, D-10).
+  `reference/upgrade-notes.adoc` holds the notes of 0.5.0 and 0.3.0, moved unchanged from
+  *Change the model*, *Settings* and *Store and read*.
 
 ## [0.29.0] - 2026-12-04
 

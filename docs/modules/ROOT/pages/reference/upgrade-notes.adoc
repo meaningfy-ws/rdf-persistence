@@ -1,0 +1,146 @@
+= Upgrade notes
+:description: What each toolkit version asks of you beyond regenerating, newest first.
+
+_What must I do beyond regenerating when I upgrade the toolkit?_
+
+Some versions need more than a regeneration. Each has a note here; skip the notes of versions you
+have already passed. The upgrade itself is described in
+xref:howto/change-model.adoc#upgrade-the-toolkit[Upgrade the toolkit].
+
+[#v0-15-0]
+== 0.15.0
+
+=== Changed in 0.15.0: activity IRIs
+
+The policy gains `activity_template`, default `urn:uuid:{id}`. A recorded policy or a dump from
+before 0.15.0 reads as that default, so nothing changes until you set it, and a deployment that
+already has data cannot set it (xref:howto/iri-policy.adoc#policy-cannot-change[The policy cannot change]). `command()` now gives a provisional id:
+a handler that stored `command.id` should store `Session.activity_iri(command.id)`, which is the
+same text under the default policy.
+
+[#v0-5-0]
+== 0.5.0
+
+[#upgrade-generator-package]
+=== Upgrading to the generator package (0.5.0)
+
+Version 0.5.0 moves the generator from `rdf_persistence.generation` to the package
+`rdf_persistence_generation`, which ships in the same wheel. `[tool.rp-generate]` and the
+`rp-generate` command do not change. Work through this list once:
+
+. *What breaks.* `import rdf_persistence.generation` fails with `ModuleNotFoundError`; there is no
+  shim. Change every such import to `rdf_persistence_generation`.
+. *What 0.6.0 removes.* Version 0.5.0 kept these four modules and four names at their old place,
+  each import raising one `DeprecationWarning`; 0.6.0 removes them, and an import of an old path
+  fails with `ModuleNotFoundError` (or `ImportError` for a name):
++
+[cols="2,2",options="header"]
+|===
+|Old (removed)|New
+
+|`pytest_plugins = ["rdf_persistence.testkit.freshness"]`
+|`pytest_plugins = ["rdf_persistence_generation.testkit.freshness"]`
+
+|`from rdf_persistence.testkit import Conformance, conformance_problems, round_trip, aggregate`
+|`from rdf_persistence_generation.testkit import Conformance, conformance_problems, round_trip, aggregate`
+
+|`rdf_persistence.testkit.conformance`, `.roundtrip`, `.strategies`
+|`rdf_persistence_generation.testkit.conformance`, `.roundtrip`, `.strategies`
+|===
++
+`assert_isomorphic` and the model guards (`assert_models_generated`, `class_shapes`,
+`model_shape_diff` and the others) stay in `rdf_persistence.testkit`.
+. *Upgrading from 0.4 to 0.6 or later.* Switch the imports and the `pytest_plugins` line above
+  before you upgrade, or the run stops before any test.
+. *Regenerate once.* Every `rp-manifest.json` records the generator's files by path, and those paths
+  changed, so the freshness check reports every target stale until you regenerate. The report
+  looks like this:
++
+[source,text]
+----
+generated code is not fresh:
+pyproject.toml: stale input: rdf_persistence/generation/pipeline.py (removed)
+pyproject.toml: stale input: rdf_persistence_generation/pipeline.py (new)
+run `make generate` to regenerate, then commit the result
+----
++
+Run your regenerate command (`make generate` here, or `uv run rp-generate`), then commit.
+. *What does not change.* The generated Python, shapes, context, frames and TypeScript are the
+  same bytes; only the `rp-manifest.json` files differ in the diff. If other files change, the
+  change comes from another toolkit or `linkml` upgrade, not from the move.
+
+[#removed]
+=== Moving from the old keywords
+
+_My code passes a keyword that no longer exists._
+
+Changed in 0.5.0: the groups replaced the per-value keywords and module constants. Every per-value keyword and module constant that a group replaces is gone: there are no two ways to
+say one value. A constructor given an old keyword raises `TypeError`; an old constant raises
+`ImportError`. `bootstrap` takes handler dependencies by keyword, so `bootstrap(limit=...)` raises
+`ValueError` ("no handler or observer names the dependency limit"), unless a handler declares a
+dependency `limit`. The values are the defaults of the groups, so a call that passed the old default
+needs no replacement.
+
+The slots of the groups are numbers of seconds (`float`). Five old keywords took a `timedelta`:
+`retention`, `claim_idle`, `access_ttl`, `resume_window` and `max_lifetime`. Convert them; a
+`timedelta` is refused, and `retention=timedelta(days=7)` becomes:
+
+[source,python]
+----
+from datetime import timedelta
+
+EventSettings(retention_seconds=timedelta(days=7).total_seconds())
+----
+
+The other old duration keywords (`interval`, `publish_timeout`, `keep_alive`) were already seconds.
+
+[cols="3,3",options="header"]
+|===
+|Removed |Replacement
+|`JwksTokenVerifier(algorithms=, leeway_seconds=)` |`jwks=JwksSettings(allowed_algorithms=, leeway_seconds=)`
+|`RedisEventBus(stream=, retention=, claim_idle=)` |`events=EventSettings(stream=, retention_seconds=, claim_idle_seconds=)`
+|`Relay(interval=, publish_timeout=)` |`events=EventSettings(relay_interval_seconds=, publish_timeout_seconds=)`
+|`EventHub(max_queue=)` |`events=EventSettings(hub_queue_size=)`
+|`MessageBus(limit=)`, `bootstrap(limit=)` |`limits=LimitSettings(max_messages=)`
+|`Mapper(max_roots=)`, `UnitOfWork(max_roots=)` |`Mapper(..., limits=LimitSettings(max_roots=))`; a `UnitOfWork` reads its mapper's limit and takes none
+|`add_events_route(access_ttl=, keep_alive=, resume_window=, max_lifetime=)` |`sse=SseSettings(access_ttl_seconds=, keep_alive_seconds=, resume_window_seconds=, max_lifetime_seconds=)`
+|The timeouts of `FusekiStore`, `JwksTokenVerifier`, `ZitadelIdentity` and `S3FileStore` (fixed before) |`http=HttpSettings(connect_timeout_seconds=, read_timeout_seconds=, max_attempts=)`
+|The page size of `ZitadelIdentity` (fixed before) |`directory=DirectorySettings(page_size=)`
+|The node limit of `Documents`, the manifest cap of `tenant_dump.restore` (fixed before) |`limits=LimitSettings(max_document_nodes=, max_manifest_bytes=)`
+|`CONNECT_TIMEOUT_SECONDS`, `READ_TIMEOUT_SECONDS` (`core/adapters/_http.py`, `files/adapters/s3.py`), `MAX_ATTEMPTS` (`files/adapters/s3.py`) |`HttpSettings.connect_timeout_seconds`, `read_timeout_seconds`, `max_attempts`
+|`JWKS_TTL_SECONDS`, `UNKNOWN_KID_COOLDOWN_SECONDS`, `DEFAULT_ALGORITHMS`, `DEFAULT_LEEWAY_SECONDS`, `MAX_LEEWAY_SECONDS` (`access/adapters/jwks.py`) |`JwksSettings.ttl_seconds`, `unknown_kid_cooldown_seconds`, `allowed_algorithms`, `leeway_seconds` (its bounds are the model's, 0 to 300)
+|`POLLING_INTERVAL_MS` (`events/adapters/redis_events.py`) |`EventSettings.polling_interval_ms`
+|`PAGE_SIZE` (`access/adapters/zitadel.py`) |`DirectorySettings.page_size`
+|`ACTIVE_STATE`, `INACTIVE_STATE` (`access/adapters/zitadel.py`) |none for a consumer: the adapter compares the answer with the enum `ZitadelUserState` (`USER_STATE_ACTIVE`, `USER_STATE_INACTIVE`, and four more), in `rdf_persistence.access.adapters.generated.rp_access_adapters`. An answer with a state outside the six is unreadable (`IdentityUnavailable`)
+|`MAX_LIFETIME`, `ACCESS_TTL`, `KEEP_ALIVE_SECONDS`, `RESUME_WINDOW` (`api/entrypoints/sse.py`) |`SseSettings.max_lifetime_seconds`, `access_ttl_seconds`, `keep_alive_seconds`, `resume_window_seconds`
+|`MAX_NODES` (`api/services/documents.py`) |`LimitSettings.max_document_nodes`
+|`DEFAULT_MAX_ROOTS` (`persistence/services/mapper.py`) |`LimitSettings.max_roots`
+|`MAX_MANIFEST_BYTES` (`tenancy/services/tenant_dump.py`) |`LimitSettings.max_manifest_bytes`
+|`PROJECTS`, `MACHINE_USERS`, `OWN_ORGANISATION`, `TOKEN_PATH` (`rdf_persistence.access.adapters.zitadel`) |the same names in `rdf_persistence.testkit.zitadel`; only the testkit used them
+|===
+
+Changed after 0.5.0: the modules moved into themes, so the paths above are the new ones
+(xref:architecture/index.adoc#themes[Where a module lives]; `CHANGELOG.md` lists the old paths).
+Every name still imports from `rdf_persistence`, so only a deep import breaks.
+
+[#v0-3-0]
+== 0.3.0
+
+[#transaction-change]
+=== Changed in 0.3.0: commits are all or nothing
+
+Up to and including 0.2.0, `UnitOfWork.commit()` wrote each root on its own: with two changed
+roots, a conflict on the second left the first written. It now writes all or none, with no flag to
+restore the old behaviour. Code that relied on the partial write (for example, catching `Conflict`
+and keeping the first root) has to commit the roots in separate units of work. Code that treated a
+`Conflict` as "nothing changed" is now correct for every root.
+
+=== Changed in 0.3.0: the provenance graph
+
+Upgrading from 0.2.x, three points. `provenance` is now a reserved class IRI type
+(xref:howto/model.adoc[Write the model]), so a class that used it must be renamed. The
+generated folder gains five frames (`Activity`, `Add`, `Remove`, `Replace` and the transition's
+own), so run your regenerate target once and commit the result. A recorded policy from 0.2.x reads
+as the default `{tenant}/provenance`, and that is not a change; but a deployment whose recorded
+policy already uses `{tenant}/provenance` for another graph cannot start, and the only way out is a
+new policy record.

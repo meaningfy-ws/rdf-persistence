@@ -800,11 +800,5 @@ cascade unless you give it the dependence links (`dependence=`; its `limits` def
 `may_read` has full reach, so its errors name the parts; a caller's session hides the parts the
 caller may not read.
 
-[#transaction-change]
-== Changed in 0.3.0: commits are all or nothing
-
-Up to and including 0.2.0, `UnitOfWork.commit()` wrote each root on its own: with two changed
-roots, a conflict on the second left the first written. It now writes all or none, with no flag to
-restore the old behaviour. Code that relied on the partial write (for example, catching `Conflict`
-and keeping the first root) has to commit the roots in separate units of work. Code that treated a
-`Conflict` as "nothing changed" is now correct for every root.
+The change in how a commit behaves, up to and including 0.2.0 and since, is described in
+xref:reference/upgrade-notes.adoc#transaction-change[Changed in 0.3.0: commits are all or nothing].
