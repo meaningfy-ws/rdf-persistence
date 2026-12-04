@@ -301,13 +301,5 @@ meanwhile wins and the graph stays. Running the sweep twice is harmless.
 It raises `NotFound` if the tenant does not exist and `Conflict` if it is being deleted. On a large
 tenant it reads every graph and every blob, so it is slow; that is fine for an operator command.
 
-=== Changed in 0.2.0: load markers
-
-Graphs loaded before 0.2.0 have no load marker, and count as old. After upgrading from 0.1.x:
-
-* do not sweep with `remove=True` while a deploy is running, as a graph loaded just before it could
-  be removed before its commit; run the first sweep after the deploy has settled, and read the dry
-  run first;
-* a graph loaded for the tenant root before then was never registered, even if a commit named it,
-  so the dry run lists it as an orphan: to keep it, commit the root again with it in
-  `loaded_graphs` before you sweep with `remove=True`.
+What to do before the first sweep after upgrading from 0.1.x is in
+xref:reference/upgrade-notes.adoc#v0-2-0[Upgrade notes].

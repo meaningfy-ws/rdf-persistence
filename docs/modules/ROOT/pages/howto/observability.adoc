@@ -22,7 +22,7 @@ emits, and what stays out of it.
 The attribute names and the message texts of the toolkit's log records changed. Queries,
 dashboards and alerts on the old names (`step`, `tenant`, `resource`, ...) or on message text that
 carried an identifier return nothing until they use the names in
-xref:#old-to-new[the old-to-new table]. There are no compatibility aliases.
+xref:reference/upgrade-notes.adoc#old-to-new[the old-to-new table]. There are no compatibility aliases.
 ****
 
 [#install]
@@ -210,74 +210,11 @@ and the trace and span ids of the span that was current.
 The spans the toolkit starts and the attributes it writes are listed in
 xref:reference/telemetry.adoc[The spans and attributes].
 
-[#old-to-new]
-== 6. Migrate your log queries
-
-Changed in 0.5.0: messages are constant, and the keys changed. Rewrite a query on an old key to the
-new name:
-
-|===
-|Old key |New attribute
-
-|`step`
-|`rp.step`
-
-|`tenant`
-|`rp.tenant.id`
-
-|`resource`
-|`rp.resource` (`db.namespace` for a dropped orphan database)
-
-|`database`
-|`db.namespace`
-
-|`schema`
-|`rp.schema.id`
-
-|`migration`
-|`rp.migration.name`
-
-|`cause`
-|the record's exception (`exception.*` through the bridge)
-
-|`fields`
-|`rp.iri_policy.fields`
-
-|`store`, `recorded_store`
-|`rp.store.name`
-
-|`found_store`
-|`rp.store.found_name`
-
-|`blobs`
-|`rp.blob.count`
-
-|`source`
-|`rp.restore.source_tenant.id`
-
-|`system_created`
-|`rp.sweep.system_created`
-
-|`resources`
-|`rp.sweep.resources`
-
-|`error.type` (on the 500 answer of the service)
-|unchanged: it keeps its name and its value, the exception's qualified class name
-|===
-
-A query that matched a tenant, an activity or a database in the message text now matches the
-attribute (`rp.tenant.id`, `rp.activity.id`, `db.namespace`) and never the text.
-
-A record of a failure carries the exception in `exc_info`, which the bridge sends as `exception.type`,
-`exception.message` and `exception.stacktrace`. Where the exception's text could carry a tenant's
-data, the record carries `error.type` and `rp.error.detail` instead, and no `exc_info` (step 8).
-
-One toolkit class changed in the same release: the field `FusekiDataset.ds_name` was renamed
-`fuseki_dataset_name`; the dotted wire name `ds.name` is unchanged. Code that reads the field by its
-Python name changes it.
+How to rewrite a query on the old log keys is in
+xref:reference/upgrade-notes.adoc#old-to-new[Migrate your log queries].
 
 [#sampling]
-== 7. Keep the span volume down
+== 6. Keep the span volume down
 
 Every store call is a span. Listing many aggregates, or a busy service, makes many spans; with no
 sampling every one is exported, which costs bandwidth and backend storage, not behaviour. Sample in
@@ -301,7 +238,7 @@ it directly, not to a request's trace. A sampler decides only which spans are ex
 toolkit's behaviour does not change.
 
 [#never]
-== 8. What never reaches telemetry
+== 7. What never reaches telemetry
 
 Spans and log records leave the tenant boundary for a backend, so the toolkit keeps tenant data
 out of them:
@@ -332,7 +269,7 @@ without values, or filter `exception.*` in your collector. FastAPI's own `logs` 
 outside the toolkit the same way.
 
 [#verify]
-== 9. Check that it works
+== 8. Check that it works
 
 . Start the application against a local collector (or swap `OTLPSpanExporter()` in step 1 for
   `ConsoleSpanExporter()` from `opentelemetry.sdk.trace.export`, and `OTLPLogExporter()` for

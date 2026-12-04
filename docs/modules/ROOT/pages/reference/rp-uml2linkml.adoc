@@ -12,7 +12,7 @@ This page lists the options and the exit codes of `rp-uml2linkml`. How to prepar
 |`qea` |The `.qea` file. Required.
 |`--package` |The package to convert, with its subpackages: a name, or a path from the model's root
 package (`MODEL/library`) when the name is ambiguous. Required.
-|`--prefixes` |The prefixes file of step 1. Required.
+|`--prefixes` |The prefixes file of xref:howto/uml-to-linkml.adoc#prefixes[step 1]. Required.
 |`--out` |The folder to write into. Required unless `--check` is given.
 |`--check` |Convert and report, write nothing (xref:howto/uml-to-linkml.adoc#check-model[Check the model]).
 |`--root-name` |The root schema's name (default `app`). It is also the prefix of every module file
@@ -32,7 +32,7 @@ The run ends in one of three ways:
 |===
 |Exit |What happened
 
-|0 |The files are written. Read the report (step 3).
+|0 |The files are written. Read the report (xref:howto/uml-to-linkml.adoc#report[step 3]).
 |1 |The model has problems. The converter prints every one, sorted, to standard error as
 `[<rule>] <element>: <reason>`, and writes nothing. `<rule>` is the name of the rule that was
 broken, or `no_rule` for an element no convention maps; an undeclared prefix is

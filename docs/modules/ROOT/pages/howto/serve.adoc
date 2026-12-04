@@ -326,23 +326,7 @@ await add_chapter(
 == The routes
 
 The *router* serves every aggregate root of the schema that has an `rp_path`. A class added to the
-model is served after a restart:
-
-[cols="2,3",options="header"]
-|===
-|Route |Methods
-|`/{tenant_segment}` |`GET` the caller's tenants; `POST` a new tenant
-|`/{tenant_segment}/{t}` |`GET`, `PUT` the tenant's root object; `DELETE` the tenant
-|`/{tenant_segment}/{t}/grants` |`GET`, `PUT` the grant set
-|`/{tenant_segment}/{t}/label` |`PUT` the label
-|`/{tenant_segment}/{t}/{rp_path}` |`GET` a listing; `POST` a new aggregate
-|`/{tenant_segment}/{t}/{rp_path}/{id}` |`GET`, `PUT`, `DELETE` one aggregate; `DELETE` with `?cascade=members` also deletes the members of a reference collection (xref:howto/reference-collections.adoc#cascade-over-http[Delete with its members over HTTP])
-|`/{tenant_segment}/{t}/{rp_path}/{id}/referrers` |`GET` one page of what refers to the aggregate (xref:howto/reverse-references.adoc#over-http[Read the referrers over HTTP])
-|`/{tenant_segment}/{t}/rp-lookup` |`GET` the aggregates of any type a text finds (xref:howto/summaries-lookup-and-streams.adoc#lookup[Look up aggregates of any type by text])
-|`/{tenant_segment}/{t}/rp-events` |`GET` the tenant's changes as server-sent events (xref:howto/event-driven.adoc#sse[Follow a tenant in the browser])
-|`/context.jsonld` |`GET` the generated JSON-LD context
-|`/openapi.json` |`GET` the OpenAPI document (FastAPI's path, not under `prefix`)
-|===
+model is served after a restart.
 
 What a client sends and gets on each route (the token, the headers, the bodies, paging, the
 problems and the event stream) is in xref:reference/http-api.adoc[The HTTP API].

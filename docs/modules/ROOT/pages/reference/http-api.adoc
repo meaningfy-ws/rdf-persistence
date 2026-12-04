@@ -71,7 +71,7 @@ an `rp_path` has these routes.
 
 A tenant or aggregate the caller may not see answers 404, like one that does not exist; one it may
 see but not act on answers 403. The order of the checks is in
-xref:howto/access.adoc#what-the-check-answers[What the check answers].
+xref:reference/access-rules.adoc#what-the-check-answers[What the check answers].
 
 *Files.* The toolkit serves no file bytes. A root that holds a file (the toy library's `scans`), or
 one annotated `rp_writes: service`, has only the `GET` routes; `POST`, `PUT` and `DELETE` answer

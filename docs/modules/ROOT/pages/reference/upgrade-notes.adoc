@@ -123,6 +123,73 @@ Changed after 0.5.0: the modules moved into themes, so the paths above are the n
 (xref:architecture/index.adoc#themes[Where a module lives]; `CHANGELOG.md` lists the old paths).
 Every name still imports from `rdf_persistence`, so only a deep import breaks.
 
+[#old-to-new]
+=== Migrate your log queries
+
+Changed in 0.5.0: messages are constant, and the keys changed. Rewrite a query on an old key to the
+new name:
+
+|===
+|Old key |New attribute
+
+|`step`
+|`rp.step`
+
+|`tenant`
+|`rp.tenant.id`
+
+|`resource`
+|`rp.resource` (`db.namespace` for a dropped orphan database)
+
+|`database`
+|`db.namespace`
+
+|`schema`
+|`rp.schema.id`
+
+|`migration`
+|`rp.migration.name`
+
+|`cause`
+|the record's exception (`exception.*` through the bridge)
+
+|`fields`
+|`rp.iri_policy.fields`
+
+|`store`, `recorded_store`
+|`rp.store.name`
+
+|`found_store`
+|`rp.store.found_name`
+
+|`blobs`
+|`rp.blob.count`
+
+|`source`
+|`rp.restore.source_tenant.id`
+
+|`system_created`
+|`rp.sweep.system_created`
+
+|`resources`
+|`rp.sweep.resources`
+
+|`error.type` (on the 500 answer of the service)
+|unchanged: it keeps its name and its value, the exception's qualified class name
+|===
+
+A query that matched a tenant, an activity or a database in the message text now matches the
+attribute (`rp.tenant.id`, `rp.activity.id`, `db.namespace`) and never the text.
+
+A record of a failure carries the exception in `exc_info`, which the bridge sends as `exception.type`,
+`exception.message` and `exception.stacktrace`. Where the exception's text could carry a tenant's
+data, the record carries `error.type` and `rp.error.detail` instead, and no `exc_info`
+(xref:howto/observability.adoc#never[step 7 of See what the toolkit is doing]).
+
+One toolkit class changed in the same release: the field `FusekiDataset.ds_name` was renamed
+`fuseki_dataset_name`; the dotted wire name `ds.name` is unchanged. Code that reads the field by its
+Python name changes it.
+
 [#v0-3-0]
 == 0.3.0
 
@@ -144,3 +211,17 @@ own), so run your regenerate target once and commit the result. A recorded polic
 as the default `{tenant}/provenance`, and that is not a change; but a deployment whose recorded
 policy already uses `{tenant}/provenance` for another graph cannot start, and the only way out is a
 new policy record.
+
+[#v0-2-0]
+== 0.2.0
+
+=== Changed in 0.2.0: load markers
+
+Graphs loaded before 0.2.0 have no load marker, and count as old. After upgrading from 0.1.x:
+
+* do not sweep with `remove=True` while a deploy is running, as a graph loaded just before it could
+  be removed before its commit; run the first sweep after the deploy has settled, and read the dry
+  run first;
+* a graph loaded for the tenant root before then was never registered, even if a commit named it,
+  so the dry run lists it as an orphan: to keep it, commit the root again with it in
+  `loaded_graphs` before you sweep with `remove=True`.
