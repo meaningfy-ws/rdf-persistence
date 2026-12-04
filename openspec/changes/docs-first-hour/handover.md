@@ -1,95 +1,101 @@
-# Hand-over: docs-first-hour, after stage 2
+# Hand-over: docs-first-hour, after stage 3
 
 ## Done
-Stage 1 (the first hour), PR #779. Stage 2 (the structure), PR #790: 14 pages moved with
-`:page-aliases:`, the user manual merged into `howto/index.adoc` as *Build an application*, the
-navigation ordered by kind with the background study under Archive, the start page with three doors.
-The built site redirects all 19 old paths (tasks.md 2.4). An OpenTelemetry release broke the
-first-api example mid-stage; develop's cap (`77a8f6fe8`, #789) fixed it, and the lead's duplicate
-PR #792 was closed (D-25).
+Stage 1 (the first hour), PR #779. Stage 2 (the structure), PR #790. Stage 3 (the splits), this
+note's PR: ten reference pages split verbatim out of how-to and architecture pages
+(`reference/{upgrade-notes,schema-rules,rp-generate,rp-uml2linkml,migration-files,settings,access-rules,tenant-archive,telemetry,rules-and-checks}`),
+every xref to a moved anchor re-pointed, each new page in the nav, `questions.adoc` and
+`reference/index.adoc`'s look-up table, the start page's team door linking the upgrade notes,
+`id_source`, the catalogue's time targets and the escaping rule documented (D-15). DEC-11: no cut
+(D-30); stage 4 keeps the ADRs and the LinkML-first how-to.
 
 ## Decided since the PLAN
-D-16 to D-26, F-1 to F-6 (design.md, Delivery decisions, "Stage 1 review", "Stage 2 review").
+D-16 to D-31, F-1 to F-16 (design.md, Delivery decisions and the three "Stage N review" sections).
+Stage 3's: no stub anchors at split points, one pointer sentence instead (D-27, error-matrix
+row); serve's routes table deleted, not moved, as `reference/http-api.adoc` holds every row
+(D-28); every upgrade section moved, with the 0.5.0 callout of `observability.adoc` kept as a
+signpost (D-28, F-16); row 15 moved nothing and row 16 moved one superseded row (D-29); the
+checker's unmet item fixed with the owner's yes (D-31).
 
 ## Open
-- **Other changes' PLANs name old paths (D-23).** Each re-points its own text when it next edits
-  these pages; an edit at an old path creates a page that collides with an alias, and only
-  `make build-docs` (CI job "Check and build the docs") fails on it:
-  `user-manual/<page>.adoc` → `howto/<page>.adoc` for access, change-model, files, generate,
-  generated-classes, install, iri-policy, model, serve, store-and-read, tenants, test;
-  `user-manual/index.adoc` → `howto/index.adoc#build-an-application`;
-  `requirements/capabilities.adoc` → `reference/capabilities.adoc`;
-  `architecture/models.adoc` → `reference/models.adoc`. Named today in the PLANs of
-  `enforcement-in-the-core`, `generator-boundary`, `module-size-and-layers`,
-  `safe-defaults-and-green-nightly`.
-- **For stage 3:** the redirects drop a `#fragment` (Antora's static redirect): an old link to
-  `user-manual/serve.html#the-routes` lands at the top of `howto/serve.html`, and after the split
-  the section is on another page. Stage 3 adds an error-matrix row and decides whether each split
-  point keeps a short "moved to" stub anchor (design.md, Stage 2 review, under the floor).
-- **For stage 3:** the start page's *Work on an application team* door gains
-  `reference/upgrade-notes` when 3.1 creates it (docs-owed.md stage 2, `index.adoc` row); the nav's
-  Reference section gains the split pages.
-- **For stage 4's page check:** "step N" is cited as text on about 50 lines (the numbers live only
-  in the list on `howto/index.adoc`); the guide groups on `howto/index.adoc` differ from the nav's;
-  "Developer manual" labels and `questions.adoc:4-6`'s list of sections; for 4.1, `check_docs.py`
-  lets an alias overwrite a page silently.
-- **D-25:** lift the `opentelemetry-api<1.46` cap (`pyproject.toml`) when a FastAPI release calls
-  `get_logger` by keyword (fastapi discussion 16870).
+- **Other changes cite moved text by path or line** (stage 3 review, L4 W9): `module-size-and-layers`
+  (`tasks.md` edits `architecture/index.adoc` "around line 523", now `[#themes]`, 58 lines higher;
+  `inputs/ceilings.md` cites `howto/settings.adoc:246`, now `reference/upgrade-notes.adoc#removed`);
+  `class-hierarchy-parts` (`design.md:453` names `howto/migrate.adoc` for wording now in
+  `reference/migration-files.adoc`). And from stage 2 (D-23): four PLANs name `user-manual/`
+  paths (`enforcement-in-the-core`, `generator-boundary`, `module-size-and-layers`;
+  `safe-defaults-and-green-nightly` is archived now); an edit at an old path collides with an
+  alias and only `make build-docs` catches it.
+- **For stage 4's page check** (design.md "Stage 3 review", under the floor, and
+  `evidence/cold-read.md` stage 3): `reference/index.adoc`'s shape (the import map beside the
+  Python API; the usage partial on two pages); the Reference nav's order and the look-up table's
+  order; pointer-sentence wording; `howto/iri-policy.adoc` "The fields" prose and
+  `howto/generate.adoc`'s keys table (B16 generates the reference); `reference/access-rules.adoc`'s
+  `tenant_creator_roles` upgrade instruction outside the upgrade notes; the cold reads' older gaps
+  (no option to run one `rp-generate` target, the tenant on a write span, the log-message map,
+  `StoreNotWired` on `migrate.adoc`, "Six recipes" lists seven, the roles recipe's file name,
+  "step N" links to pages without numbered steps). Carried from stage 2: "step N" as text on about
+  50 lines; the guide groups of `howto/index.adoc` against the nav; "Developer manual" labels and
+  `questions.adoc:4-6`; for 4.1, `check_docs.py` lets an alias overwrite a page silently.
+- **4.7 says "full review once (the epic's end)"**: D-16 dropped it, since every stage gets all
+  five lenses; stage 4 runs its own two grouped runs.
+- **D-25:** lift the `opentelemetry-api<1.46` cap when a FastAPI release calls `get_logger` by
+  keyword (fastapi discussion 16870). Develop's cap has no CHANGELOG "Fixed" entry yet (not this
+  change's).
 - Carried from stage 1: toolkit issues #781 and #782 (revisit `tutorials/first-api.adoc` steps 2
   and 4 when they land); M1 to M4 are the owner's at acceptance (after stage 4); stage 1's
-  under-the-floor findings are B16 candidates; B1 and B3 notes stand (the `check-example`
-  paragraph of `develop/testing.adoc`, `nightly.yaml` job `example-release`, `test_lanes.py` T4;
-  the MODIFIED CI requirement, rebased by the second to archive).
-- **Session hygiene met this stage:** a fresh worktree needs `make install` before the gates, and
-  a clone under `temp/` needs `make install-antora` before `make build-docs`. `make check-all`
-  can exceed the 30-minute background default while queued behind other sessions: start it with
-  the 2-hour timeout. Builder briefs that move pages must name every code path that reads a page
-  by path (the 2.1 brief named only docstrings; two tests read the pages, found by
-  `make check-all`).
+  under-the-floor findings are B16 candidates; B3 notes stand (the `check-example` paragraph of
+  `develop/testing.adoc`, `nightly.yaml` job `example-release`, `test_lanes.py` T4; the MODIFIED CI
+  requirement, rebased by the second to archive). B1 (`safe-defaults-and-green-nightly`) is
+  archived: rebase the CI requirement on its archived text.
+- **Session hygiene met this stage:** a `make reindex` started with `&` inside a Bash call dies
+  with the call; start it as a background command. Builders working in one worktree at once own
+  disjoint files and list xrefs elsewhere for one writer (D-27 (b)); it held with four builders at once.
+  Asciidoctor reads `__` and `[[...]]` inside code as markup: use `+...+`, except beside another
+  code span on the same line, where `\[[` is the safe escape (F-12).
 
 ## Next
-Stage 3 (the splits): stage start, task 0.4 (re-read the inputs/recheck.md rows for the splits,
-RISK-1, and fold drift in first; rebase on develop for RISK-2, since `module-size-and-layers` and
-`class-hierarchy-parts` edit `architecture/` pages 3.5 splits), `make reindex`, then Wave A:
-3.1 ∥ 3.2 ∥ 3.4. Read first: tasks.md §3, design.md D-9, D-10, D-15 and D-16 (review set),
-page-map.md (Splits), this note's Open.
+Stage 4 (freshness and decision history): stage start, task 0.4 (re-read the inputs/recheck.md
+rows for the page check, the decision log and the tags, RISK-1; rebase for RISK-2), `make reindex`,
+then Wave A: 4.1. Read first: tasks.md §4, design.md D-11 to D-14 and D-16, page-map.md, this
+note's Open. Stage 4 is the last: after it, the acceptance (M1 to M4 with the owner), the B16 and
+B17 hand-offs of tasks.md "Open issues", and the archive.
 
 ## Prompt
-Act as the team lead (meaningfy-building:team-lead) and deliver stage 3 (the splits) of the
-OpenSpec change `docs-first-hour` in rdf-persistence (backlog B15 of toolkit-critical-review),
-following epic-delivery, meaningfy-core:technical-writing and
+Act as the team lead (meaningfy-building:team-lead) and deliver stage 4 (freshness and decision
+history) of the OpenSpec change `docs-first-hour` in rdf-persistence (backlog B15 of
+toolkit-critical-review), following epic-delivery, meaningfy-core:technical-writing and
 docs/modules/ROOT/pages/develop/agents.adoc (read it first). Start from
-openspec/changes/docs-first-hour/handover.md (stage 2 merged as PR #790).
+openspec/changes/docs-first-hour/handover.md (stage 3 merged).
 
-Where: remove the stage-2 worktree (`git worktree remove .worktrees/docs-first-hour`), then create
-/home/lps/work/workspace-charm/rdf-persistence/.worktrees/docs-first-hour on a new branch
-`docs/docs-first-hour-3` from origin/develop, and work only there. Never edit the main checkout or
-another worktree: other sessions run in parallel.
+Where: create /home/lps/work/workspace-charm/rdf-persistence/.worktrees/docs-first-hour on a new
+branch `docs/docs-first-hour-4` from origin/develop, and work only there. Never edit the main
+checkout or another worktree: other sessions run in parallel.
 
-The PLAN: openspec/changes/docs-first-hour/ (tasks.md §3, design.md D-9, D-10, D-15, page-map.md
-Splits). Stage 3: 16 splits moved verbatim (no rewriting), the upgrade page
-`reference/upgrade-notes.adoc` (D-10, with the `test_old_paths_gone.py` constant), every xref to a
-moved anchor re-pointed, each new page's question in `questions.adoc`, then the DEC-11 cut decision
-against the days spent. The hand-over's Open list adds: the fragment-redirect decision and its
-error-matrix row, the upgrade-notes door and the nav's Reference entries.
+The PLAN: openspec/changes/docs-first-hour/ (tasks.md §4, design.md D-11 to D-14, page-map.md).
+Stage 4: the tag rule (4.1, test first, T2), the page check of every product page with its date
+(4.2, 4.3, `evidence/page-check.md`), ADRs from the decision log (4.4), the LinkML-first how-to
+(4.5), the rule in force (4.6), then 4.7: M2, the scenario-map rows, CHANGELOG, `make build-docs`,
+`make check-all`, the PR. The hand-over's Open list adds the page-check items stages 2 and 3 left
+under the floor, and the in-flight changes' cited paths.
 
-Stage start: task 0.4 for stage 3 (re-read the inputs/recheck.md rows for the splits, RISK-1;
-fold drift in first; rebase for RISK-2), then `make reindex` (background; if it cannot take the
+Stage start: task 0.4 for stage 4 (re-read the inputs/recheck.md rows, RISK-1; fold drift in
+first; rebase for RISK-2), then `make reindex` as a background command (if it cannot take the
 index lock, wait). In the fresh worktree run `make install` before any `make lint check-quality`;
 builders run their test files with `uv run --all-extras pytest <file>`. Start every
-`make check-all` with the 2-hour background timeout.
+`make check-all` with the 2-hour background timeout. Builder briefs that move or edit text name
+every code path that reads a page or an anchor by path (tests included). Builders sharing the
+worktree own disjoint files and list edits needed elsewhere (D-27 (b)).
 
-Review set: design.md D-16, kept by me: two grouped runs per stage (L1+L2; L3+L4+L5), the checker
-after the fix pass, and a cold reader per technical-writing for each split how-to page whose
-remaining text changed shape. Docs gate `make check-docs`; `make build-docs` in a clone under
-temp/ (`make install-antora` first; linked worktrees cannot build); full gates `make check-all`
-once before the PR and once after the fix pass.
-
-Overlaps: `module-size-and-layers` and `class-hierarchy-parts` edit `architecture/` pages that 3.5
-splits; rebase on develop before 3.5 and before the PR, and keep their text. B1
-(safe-defaults-and-green-nightly) and B3 (faster-tests-and-ci-lanes): see the hand-over's Open.
+Review set: design.md D-16, kept by me: two grouped runs (L1+L2; L3+L4+L5), the checker after the
+fix pass, and a cold reader per technical-writing for the new how-to page (4.5). An unmet checker
+item comes to me; a fix I approve gets one full-gates run (D-26). Docs gate `make check-docs`;
+`make build-docs` in a clone under temp/ (`make install-antora` first; linked worktrees cannot
+build); full gates `make check-all` once before the PR and once after the fix pass.
 
 Authority: commit, push, open the stage PR into develop and merge it with `gh pr merge <n>
 --merge --admin` only on green CI, for this change only. Filing GitHub issues needs my yes. No
-release. Questions to me in one round (R-0014). Close: the hand-over note as the PR's last commit,
-with the prompt for stage 4. Report: what was done, how it was checked, what was not done.
+release. Questions to me in one round (R-0014). After the merge: the acceptance demo of M1 to M4
+is mine (ask me), then the archive (`openspec archive docs-first-hour --yes`) in its own PR under
+the same authority. Close: the hand-over note as the stage PR's last commit; remove the stage
+worktree and the merged branch. Report: what was done, how it was checked, what was not done.

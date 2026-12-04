@@ -129,7 +129,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.4 (disjoint pages). Wave B: 3.3 (after 3.1: both edit 
   Files: `architecture/index.adoc`, `architecture/data-flows.adoc`, `reference/rules-and-checks.adoc`
   (new), `architecture/generation.adoc` (how-to part out; `[#revision]` stays until 4.4),
   `develop/index.adoc`, `develop/testing.adoc:101-103`, `reference/index.adoc`.
-- [ ] 3.6 Lead: every new page's question in `questions.adoc`; checker reads each split page against
+- [x] 3.6 Lead: every new page's question in `questions.adoc`; checker reads each split page against
   its row ([D-9](design.md#d-9), `docs-owed.md`); L2+L3 pass; `make build-docs`; `make check-all`;
   PR 3. Then the cut decision of DEC-11 against the days spent ([Size](design.md#size)), recorded in
   design.md.
