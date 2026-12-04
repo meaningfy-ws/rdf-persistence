@@ -29,8 +29,8 @@ Cold reader: stage 1 (first-api) and stage 4 (G6), the `@manual` scenarios of
 - [x] 0.1 Planner: the owner's answers to Q-09 and B15-Q1 to B15-Q5 (2026-12-04) folded into
   proposal.md, design.md and this file.
 - [x] 0.2 Planner: the clarity gate on design.md + tasks.md, logged in `evidence/clarity-gate.md`.
-- [ ] 0.3 Lead: the owner signs off the spec scenarios (`specs/rp-developer-checks/spec.md`) and
-  the `@manual` feature.
+- [x] 0.3 Lead: the owner signs off the spec scenarios (`specs/rp-developer-checks/spec.md`) and
+  the `@manual` feature: signed off on 2026-12-04.
 - [ ] 0.4 Lead: branch `docs/docs-first-hour` from `develop`, re-read inputs/recheck.md rows for
   stage 1 ([RISK-1](design.md#risks--trade-offs)), `make reindex`. Accept: the facts still hold, or
   the drift is folded in first.
