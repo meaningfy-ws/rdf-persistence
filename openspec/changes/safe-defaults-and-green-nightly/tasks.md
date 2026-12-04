@@ -105,7 +105,7 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
   and `docs/modules/ROOT/pages/tutorials/toy-service.adoc` where a line it shows changes. Test first: `make check-example` red after
   1.4 (the example's creation answers 403). Accept: `make check-example` green; the docs gate
   (`make check-docs`, run by the checker) green; no consumer term in the pages.
-- [ ] 1.8 Close the stage (lead): scenario-map rows for every new test; `make check-all` and
+- [x] 1.8 Close the stage (lead): scenario-map rows for every new test; `make check-all` and
   `make test-containers` (adapters untouched, so only `check-all` unless 1.2b touched an adapter);
   one review pass; the checker; PR into `develop` with the `feat!` commit carrying
   `BREAKING CHANGE: tenant creation is closed until tenant_creator_roles is set`; GitNexus
@@ -120,7 +120,7 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.3 ∥ [x] 1.5 · [x] 1.2 · ~~1.2b~~ · [x] 1.4 · [x] 1.6 · [x] 1.7 · [ ] 1.8 · [ ] 2.1 · [ ] 2.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.3 ∥ [x] 1.5 · [x] 1.2 · ~~1.2b~~ · [x] 1.4 · [x] 1.6 · [x] 1.7 · [x] 1.8 · [ ] 2.1 · [ ] 2.2
 
 ## Verification
 
