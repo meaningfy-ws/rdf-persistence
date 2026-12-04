@@ -13,7 +13,7 @@ from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.schema.services.schema_structure import annotation_text
-from rdf_persistence.schema.services.specificity import served_root
+from rdf_persistence.schema.services.specificity import most_specific, served_root
 
 
 def classes_by_iri(view: SchemaView) -> dict[str, str]:
@@ -49,21 +49,26 @@ def referrer_item(
 
 
 def named(view: SchemaView, rows: Iterable[ReferrerRow]) -> set[tuple[str, str, str]]:
-    """``(referrer, class name, slot name)`` of each row; an IRI the schema does not know stays as it is.
+    """``(referrer, class name, slot name)`` of each link; an IRI the schema does not know stays as it is.
 
-    A referrer with a type the schema knows is not also listed under the types it does not.
+    A referrer with a type the schema knows is not also listed under the types it does not. The links
+    of one referrer by one predicate from one subject class are one item, under the most specific of
+    the referrer's known types (D-9).
     """
+    rows = list(rows)
     classes = classes_by_iri(view)
-    typed = {row.referrer for row in rows if row.referrer_class in classes}
-    return {
-        (
-            row.referrer,
-            classes.get(row.referrer_class, row.referrer_class),
-            slot_name(view, classes.get(row.subject_class or row.referrer_class), row.predicate),
-        )
-        for row in rows
-        if row.referrer_class in classes or row.referrer not in typed
-    }
+    known: dict[str, list[str]] = {}
+    for row in rows:
+        if row.referrer_class in classes:
+            known.setdefault(row.referrer, []).append(classes[row.referrer_class])
+    items: set[tuple[str, str, str]] = set()
+    for row in rows:
+        names = known.get(row.referrer)
+        own = None if names is None else most_specific(view, names) or min(names)
+        class_name = own or row.referrer_class
+        subject = classes.get(row.subject_class) if row.subject_class else own
+        items.add((row.referrer, class_name, slot_name(view, subject, row.predicate)))
+    return items
 
 
 def slot_name(view: SchemaView, class_name: str | None, predicate: str) -> str:
