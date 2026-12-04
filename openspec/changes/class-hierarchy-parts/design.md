@@ -375,6 +375,22 @@ Taken by the lead on the developer's behalf (R-0007), for validation at the end.
   added or changed (69 passed).
 - **DD-5 answer** (2026-12-03) The developer accepted going ahead on `Mapper._read`,
   `Documents._named_class` and `Documents._unknown` on the same mitigation as DD-1.
+- **DD-14** (stage 2, Prepare) Build order: 2.1 in the stage worktree, 2.3 and 2.4 at once in their
+  own worktrees (`.worktrees/chp-2-3`, `.worktrees/chp-2-4`, both at 9e05eca44; 2.4 is
+  [manifest]); 2.2 after 2.1 (both edit `specificity.py` and `test_specificity.py`); 2.5 last.
+  Their commits are cherry-picked onto the stage branch; `scenario-map.csv` rows from both sides
+  are kept. Serena is activated on the stage worktree only: the 2.3 and 2.4 builders read and edit
+  with Read and Edit on absolute paths (as DD-3).
+- **DD-15** (stage 2, Prepare) No `make reindex` at stage start: the planning session rebuilt the
+  index from scratch on develop 9e05eca44 (the corrupted embeddings table), which is this branch's
+  base with no change yet, so impact ran on that index. `make reindex`, `detect_changes` and
+  `impact` run again before the stage's last commit. Impact: `most_specific` CRITICAL by process
+  count (6 direct callers, 17 processes, shared axes MEDIUM); `Documents._settle` HIGH (1 direct
+  caller, 3 processes, shared axes LOW); `aggregate_validators._select`, `referrer_naming.named`,
+  `shared_slots.share` LOW; `openapi.py`'s `_write` is an attribute (line 607), not indexed.
+- **DD-16** (stage 2, developer's answer 2026-12-04) On the two above: go ahead with 2.1, adding one
+  characterisation test that pins each existing default caller of `most_specific` answering as
+  before for two unrelated types; go ahead with 2.2 (the DEC-4 refusal is the intended change).
 
 Under the floor (stage 1, reviewer L2+L3 and checker; none fixed in this stage):
 - W2 a flattened JSON-LD body (a part as its own `@graph` node, `{"@id"}` in the slot) gets a false
