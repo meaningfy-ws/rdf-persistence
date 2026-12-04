@@ -17,7 +17,8 @@ the removed requirement in 2.3.
 ## 0. Before the stage
 
 - [x] 0.0 Shaping: the owner's answers folded in (2026-12-04); clarity gate run
-  ([evidence/clarity-gate.md](evidence/clarity-gate.md)).
+  ([evidence/clarity-gate.md](evidence/clarity-gate.md)). The owner signed off the scenarios of
+  the spec deltas on 2026-12-04.
 - [ ] 0.1 Lead: rebase `docs/record-rules-and-decisions` on `develop`; repeat
   [inputs/recheck.md](inputs/recheck.md) for the files this PLAN edits; `make reindex`. Accept: a
   drifted fact is folded into this PLAN first.

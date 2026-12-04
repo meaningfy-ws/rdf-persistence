@@ -26,6 +26,7 @@ in `make test-generator` (nightly, and now generator PRs), proving the lock-step
 - [x] 0.1 The owner's answers to inputs/qa.md folded into proposal.md, design.md and this file;
   the clarity gate run and logged in [evidence/clarity-gate.md](evidence/clarity-gate.md)
   (planner, 2026-12-04). Accept: no assumed answer left; gate at or above 8.8 (R-0005).
+  The owner signed off the scenarios of the three spec deltas on 2026-12-04.
 - [ ] 0.2 Branch `feat/safe-defaults-and-green-nightly` from `develop`; re-read
   [inputs/recheck.md](inputs/recheck.md) on it; `make reindex`; GitNexus impact on
   `open_session`, `Tenancy.__init__`, `AccessRules`, `add_tenant_routes` (lead). Accept: facts
