@@ -247,6 +247,15 @@ Stage 2 (lead, 2026-12-04; R-0007):
   imports a wire model") already says both pass, so the two scenarios are rewritten to it: this
   carries out a signed-off scenario and changes no decision (no PLAN change, P-0019). The waiting
   pairs carry one block comment per list citing this change, not a comment per line.
+- **DD-12** 2.2's builder found the old order in `CONTRIBUTING.md:37`, a page the task did not
+  list; the lead rewrote that sentence to the owner's order (light chore, three lines). 2.2 adds the
+  row `toolkit-v1-foundation` PD-1 to the Superseded decisions table of `architecture/index.adoc`
+  and drops the note that deferred it (P-0056). 2.3 maps the five scenarios stage 2 tests (an
+  adapter imports a service or an entrypoint; a service imports an adapter or a wire model; an
+  entrypoint imports an adapter); the four that need stage 3's moves (an entrypoint imports a
+  technical model of an adapters layer, reaches an adapter through a service, logs through
+  telemetry; a technical model used by a service and an adapter) and the `rp-generation` delta are
+  mapped with L4 in 3.1 to 3.4.
 
 ## Open Questions
 

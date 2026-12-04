@@ -86,7 +86,7 @@ Wave B: 2.2 ∥ 2.3.
   form; `make check-architecture` green with the waiting list of
   [inputs/ceilings.md](inputs/ceilings.md#the-waiting-list-of-stage-2-designmdd-8) (all 20 pairs on
   the adapters contract, the 9 same-theme pairs on `themes-layered`); 4/4 is untouched (D-8).
-- [ ] 2.2 The words (docs; DEC-6, [D-10](design.md#d-10)). Files:
+- [x] 2.2 The words (docs; DEC-6, [D-10](design.md#d-10)). Files:
   `docs/modules/ROOT/pages/architecture/index.adoc` (around line 523),
   `docs/modules/ROOT/pages/develop/index.adoc` (line 41), `docs/modules/ROOT/pages/questions.adoc`
   (line 38), `AGENTS.md` principle 1, `openspec/config.yaml` (`context:`, the layer order).
@@ -98,7 +98,7 @@ Wave B: 2.2 ∥ 2.3.
   none (prose); `make check-docs` is the check. Accept: no page says `entrypoints | adapters`;
   each names `entrypoints > services > adapters > domain` and the two exceptions;
   `make check-docs`, `make check-bindings` green.
-- [ ] 2.3 Map (lead; [design.md#test-design](design.md#test-design), DEC-6). File: `tests/audit/scenario-map.csv` (a row per new test; every scenario of
+- [x] 2.3 Map (lead; [design.md#test-design](design.md#test-design), DEC-6). File: `tests/audit/scenario-map.csv` (a row per new test; every scenario of
   the modified requirement named). Accept: `make check-map` green; then the stage loop as 1.5.
 
 ## 3. Stage 3: the library's direction, held
