@@ -279,7 +279,7 @@ The backlog of the toolkit critical review, in its order:
 
 | # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
 |---|---|---|---|---|---|---|
-| B2 | `record-rules-and-decisions` | SMALL (1 stage) | none | `docs-first-hour` (B15) on `AGENTS.md` and `architecture/index.adoc`: the second to merge rebases; before `split-the-session` (B4) | none (records and specs) | stage delivered 2026-12-04; archive in its own PR |
+| B2 | `record-rules-and-decisions` | SMALL (1 stage) | none | `docs-first-hour` (B15) on `AGENTS.md` and `architecture/index.adoc`: the second to merge rebases; before `split-the-session` (B4) | none (records and specs) | delivered 2026-12-04 (#778), archived `2026-12-04-record-rules-and-decisions` (#780); accepted by the owner without a demo, 2026-12-04 (no behaviour changed: the records are the deliverable); no docs owed (the docs pages were the work); B3 todos in its `tasks.md` § Open issues |
 | – | `scenario-map-from-markers` | MEDIUM | none | after B3 | none | not shaped (`record-rules-and-decisions` DEC-7) |
 
 ### The eighth wave (triaged 2026-12-02, state 2026-12-04)
