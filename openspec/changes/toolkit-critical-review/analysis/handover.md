@@ -235,6 +235,20 @@ test (F-P7-001, builds at most 40 %); a shared service fixture (S1) est. 20 to 4
 serial time, then sharding; `.test_durations` stale in 211 files (F-P7-008); CI time is
 worker-bound (F-P7-011).
 
+PR 4: #756, merged 2026-12-03 (owner's yes).
+
+## Stage D summary (task 5.3)
+
+Drafting team (S-12): D1 and D2 scored all 183 findings on one rubric, D3 drafted the docs
+restructure, D4 gathered 26 open questions; the lead merged them into `p8-synthesis.md`
+(`temp/p8_register.py`, `temp/p8_assemble.py`) and added Q-27. V4 verified it: accepted, 0 wrong of
+10 sampled; its 20 fixes to placement, overlaps with in-flight changes and labels applied. One
+stale figure in `p3-declared.md` F-P3-001 corrected (222 → 228, lead light chore).
+
+Owner (2026-12-04, task 5.2): the backlog of 17 EPICs approved as ordered (B1, B2, B15 first, in
+parallel); the docs restructure accepted as a bundle; Q-01 to Q-27 carried as todos in `tasks.md`
+§ Open issues. `proposal.md` reconciled (§ Reconciliation). Next: PR 5, then archive (5.4).
+
 ## Next (state at the compaction, 2026-12-03)
 
 Done: tasks 1.2 to 4.3, 4.5, 4.6 ticked; PRs #754 (stage A) and #755 (stage B) merged; the branch

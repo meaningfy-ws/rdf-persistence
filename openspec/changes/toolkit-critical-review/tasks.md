@@ -95,15 +95,51 @@ worktree from it (D-13).
 
 ## 5. Stage D: synthesis (lead, the owner)
 
-- [ ] 5.1 Write `p8-synthesis.md`: findings ranked by value, cost and risk (D-2, D-3); the backlog
+- [x] 5.1 Write `p8-synthesis.md`: findings ranked by value, cost and risk (D-2, D-3); the backlog
   of follow-up EPICs, each with its size, why, the findings it answers, MWBv2 cost and its place in
   the order (dependencies first, then value); the docs restructure (DEC-15) from
   `docs-inventory.md` and the benchmark.
-- [ ] 5.2 The owner approves, edits or cuts the backlog and the docs restructure. Done: decisions
+- [x] 5.2 The owner approves, edits or cuts the backlog and the docs restructure. Done: decisions
   recorded in `p8-synthesis.md`.
-- [ ] 5.3 Reconcile `proposal.md` with what was produced (P-0004); leave a todo for each open issue
+- [x] 5.3 Reconcile `proposal.md` with what was produced (P-0004); leave a todo for each open issue
   in this `tasks.md` (R-0012, the owner's vault rulebook); `make check-spec-docs`; commit; PR 5 after the owner's yes.
 - [ ] 5.4 After PR 5 merges, archive the change (`spec-stewardship`; `skip_specs`, so no spec sync).
+
+## Open issues (todos, R-0012)
+
+Left open when this change closes; each names who acts and why. The questions Q-01 to Q-27 are
+stated in full, with options and a recommendation, in `analysis/p8-synthesis.md` § Open questions;
+the owner decided (5.2) to settle each when the backlog EPIC named here is shaped.
+
+- [ ] Owner: check `analysis/model/target.qea` in EA (task 4.4, Q-26), then the lead re-reads it
+  with `rp-uml2linkml --check` and regenerates `target*.yaml` and `target.md`. Why: DEC-5's owner
+  revision of the target model has not happened.
+- [ ] Lead: shape the backlog EPICs in the approved order, first B1, B2 and B15 in parallel
+  (`analysis/p8-synthesis.md` § Backlog). Why: the backlog is proposed, not opened (No-gos).
+- [ ] B1 shaping: Q-01 who may create a tenant; Q-14 where the generator test lane runs; Q-17
+  diagnose the nightly timeout first. Why: B1 fixes the tenant-creation hole and the red nightly.
+- [ ] B2 shaping: Q-04 422 or 400 on a bad prefix body; Q-05 drop or plan typed query fields;
+  Q-06 status for requirements met by a document; Q-07 keep, rename or archive `soa-review`; Q-16
+  generate the scenario map from test markers. Why: each is a record or spec decision.
+- [ ] B3 shaping: Q-10 the test reductions R-1, R-2, R-5, R-7, S3, S7; Q-11 feature or unit side
+  for doubly proven scenarios; Q-12 container-test twins; Q-13 runner minutes for shards; Q-15 a
+  cached selection seed. Why: they set the test-speed EPIC's scope.
+- [ ] B5 shaping: Q-20 SHACL validation in the core; Q-21 delete events and stream guarantees;
+  Q-27 `fine-grained-access` on the core enforcement point. Why: they set where enforcement lives.
+- [ ] B6 shaping: Q-25 fill the MWBv2 cost cells marked unverified (read MWBv2 at `3adb83ce`).
+  Why: route replacement cost for MWBv2 is not measured.
+- [ ] B10 shaping: Q-02 which file is master on the EA-first path. Why: it decides the drift check.
+- [ ] B12 shaping: Q-23 how a consumer extends a toolkit class; Q-24 tenant as a first-class
+  concept. Why: they set the extension mechanism.
+- [ ] B13 shaping: Q-22 text search only or vector too. Why: it sizes the search EPIC.
+- [ ] B14 shaping: Q-18 test-control tooling as an optional extra; Q-19 same-id restore or store
+  move. Why: packaging and tenant handling.
+- [ ] B15 shaping: Q-09 where release and upgrade notes go (Q-08 decided with D-Q1). Why: it
+  places the upgrade page.
+- [ ] Lead, no decision needed: mark DEC-21 superseded (F-P2-004); cite decisions as
+  `<change-id> DEC-n` and name reversals (F-P2-006, F-P2-007); spec capabilities as the key with P1
+  names as aliases (F-P1A-029, F-P3-009); measure MWBv2's generic page share inside B11
+  (F-P6-004). Why: D4 found them; they go into B2 and B11 when shaped.
 
 ## Roadmap
 
