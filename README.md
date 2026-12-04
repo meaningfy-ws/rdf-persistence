@@ -51,7 +51,7 @@ Until you build it, read the pages on GitHub:
 | You want to | Start at |
 |-------------|----------|
 | know what it is and where to go | [Introduction](docs/modules/ROOT/pages/index.adoc), [Common questions](docs/modules/ROOT/pages/questions.adoc) |
-| try it in ten minutes | [Getting started](docs/modules/ROOT/pages/tutorials/getting-started.adoc) |
+| go from a model to an API answering over HTTP | [Your first API](docs/modules/ROOT/pages/tutorials/first-api.adoc) |
 | build an application, step by step | [User manual](docs/modules/ROOT/pages/user-manual/index.adoc) |
 | use one feature | [How-to guides](docs/modules/ROOT/pages/howto/index.adoc) |
 | understand the design | [Architecture overview](docs/modules/ROOT/pages/architecture/index.adoc), [Use cases](docs/modules/ROOT/pages/requirements/use-cases.adoc), [Capabilities](docs/modules/ROOT/pages/requirements/capabilities.adoc), [Decision records](docs/modules/ROOT/pages/adr/index.adoc) |

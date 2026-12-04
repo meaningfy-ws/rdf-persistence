@@ -2,7 +2,7 @@
 * xref:questions.adoc[Common questions]
 
 .Tutorial
-* xref:tutorials/getting-started.adoc[Getting started]
+* xref:tutorials/first-api.adoc[Your first API]
 * xref:tutorials/toy-service.adoc[From a UML model to a running service]
 
 .User manual

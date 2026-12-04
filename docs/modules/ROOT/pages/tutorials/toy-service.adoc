@@ -1,7 +1,7 @@
 = From a UML model to a running service
 :description: A tutorial: draw the smallest model a service needs in Enterprise Architect, convert and generate it, serve it over the testkit's fakes, get tokens, and move a book through its review, in process and on a live server.
 
-In this tutorial you draw a toy library in Enterprise Architect (EA), turn it into code, and serve
+This tutorial is the EA-first path: you draw a toy library in Enterprise Architect (EA), turn it into code, and serve
 it as an HTTP API. A librarian adds a book and sends it to review; a reviewer, who may not edit the
 book, accepts it. Everything runs in memory over the testkit's fakes: no triple store, no identity
 provider, no Docker. It takes about forty minutes.
@@ -15,7 +15,7 @@ You learn, once and in order:
 * the in-process client and the live server, and which of them needs what.
 
 You need Python 3.12, https://docs.astral.sh/uv/[uv], `curl`, and EA to draw the model. If you
-have never used the toolkit, do xref:tutorials/getting-started.adoc[Getting started] first: it
+have never used the toolkit, do xref:tutorials/first-api.adoc[Your first API] first: it
 explains the aggregate, the tenant and `rp-generate` in a smaller setting.
 
 [#layout]

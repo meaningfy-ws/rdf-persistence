@@ -8,8 +8,8 @@ shapes, a JSON-LD context and frames, TypeScript types and Mermaid diagrams. You
 the generated classes, and the testkit fails your tests if anyone edits generated code or writes a
 model by hand. The reasons behind this are in xref:architecture/generation.adoc[Model to code].
 
-New to the toolkit? Walk through xref:tutorials/getting-started.adoc[Getting started] first: one
-class, stored and read back. This manual then covers each part in full.
+New to the toolkit? Walk through xref:tutorials/first-api.adoc[Your first API] first: one
+class, generated and served over HTTP. This manual then covers each part in full.
 
 Every example is modelled on the toy library of the toolkit's repository:
 `tests/fixtures/library/` (the model), `tests/library_app.py` (the composition root) and

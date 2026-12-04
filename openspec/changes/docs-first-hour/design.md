@@ -225,3 +225,9 @@ None (owner, 2026-12-04).
   by another session; stage 1 touches only `docs/tools/`, the Makefile, CI and docs, whose symbols
   are called by their unit tests and the Makefile alone (`git grep`). Impact runs once before the
   stage commit, when the index is back.
+- **D-18 (lead, 2026-12-04): the kit snippet of `store-and-read.adoc`.** Its include named the
+  retired getting-started `build_kit` (a `ServiceKit` call). It now includes the `service` tag of
+  `example$first-api/app.py` (`install_service`), and its sentence says to pass the same keywords
+  to `ServiceKit` without `app`, with `rules=AccessRules(load_role_definitions(path))`. Rejected: a
+  copied `ServiceKit` block (untested, it drifts) and a `ServiceKit` file in the example (code no
+  check runs). Stage 3 splits that page.

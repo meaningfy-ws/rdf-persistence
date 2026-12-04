@@ -13,7 +13,7 @@ events. Your application writes only what is specific to it.
 |===
 |You want to |Read |It holds
 
-|see it work |xref:tutorials/getting-started.adoc[Getting started] |one class, generated, stored and read back, in ten minutes
+|see it work |xref:tutorials/first-api.adoc[Your first API] |from a model to an API answering over HTTP
 |build an application |xref:user-manual/index.adoc[User manual] |the steps in order: install, model, generate, store, tenants, files, access, serve, test
 |use one feature |xref:howto/index.adoc[How-to guides] |comments, workflows, collections, events, migrations, backups, stores, settings, telemetry
 |call the API |xref:reference/http-api.adoc[The HTTP API] |for a front end or another system: the token, the routes, the headers, the bodies, the problems and the event stream

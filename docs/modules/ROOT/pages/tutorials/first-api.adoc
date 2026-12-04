@@ -1,0 +1,293 @@
+= Your first API
+:description: A tutorial: install the current release, model a book in LinkML, generate its code, then serve it as an HTTP API over in-memory fakes and create and read a book with curl.
+:page-aliases: tutorials/getting-started.adoc
+
+In this tutorial you go from an empty folder to an HTTP API that stores books. In part 1 you
+install the toolkit, write a model with one class, `Book`, and generate its code. In part 2 you
+serve the model as an API, sign a token, create a library and a book in it with `curl`, read the
+book back and open the API's OpenAPI page. Everything runs in memory: no triple store, no identity
+provider, no Docker. It takes about twenty minutes.
+
+You need Python 3.12, https://docs.astral.sh/uv/[uv], `git` (uv fetches the toolkit from its
+repository) and `curl` 7.84 or later.
+
+The code on this page is the example `examples/first-api/` of the toolkit's repository, which runs
+on every change to the toolkit, so the page and the code move together. Its model is a cut of the
+toy library the xref:user-manual/index.adoc[user manual] is written around: the names, IRIs and
+descriptions are the toy's, and a test checks that they stay identical.
+
+[#layout]
+== The project
+
+Make a folder `first-api/`. At the end of the tutorial it holds:
+
+----
+first-api/                      <- the project folder; run every command here
+├── pyproject.toml              <- dependencies and the [tool.rp-generate] table (part 1)
+├── models/
+│   ├── library.yaml            <- the model (part 1)
+│   └── library.roles.yaml      <- what each role may do (part 2)
+├── library/domain/generated/   <- written by rp-generate; never edit it
+├── migrations/                 <- written by rp-generate: the schema lock
+├── app.py                      <- the service (part 2)
+├── sign_token.py               <- prints a token for a user (part 2)
+├── try_it.py                   <- the same calls without a server (part 2)
+└── first-api-key.pem           <- the signing key, made on first use; never edit it
+----
+
+Every path in these files is relative to `first-api/`, and Python opens a relative path against the
+working directory of the process, so start every command from `first-api/`.
+
+== Part 1: from a model to code
+
+[#install]
+=== 1. Install the toolkit
+
+Write `first-api/pyproject.toml`:
+
+[source,toml]
+----
+include::example$first-api/pyproject.toml[tag=project]
+----
+
+`rdf-persistence` is the library your code runs with, and `uvicorn` serves the API in part 2. The
+`generate` extra adds LinkML, which only generating needs, so it goes in the dev group. The source
+names the toolkit's current release by its git tag: the `# x-release-please-version` comment marks
+the line each release updates, so the tag shown here is always the current release.
+
+Go into the folder and install:
+
+[source,shell]
+----
+cd first-api
+uv sync
+----
+
+[#model]
+=== 2. Write the model
+
+The model is a LinkML schema. Create `models/library.yaml`. It starts with the header the toolkit
+needs: an id, prefixes, a quoted `version`, and the toolkit's metamodel among the imports.
+
+[source,yaml]
+----
+include::example$first-api/models/library.yaml[tag=header]
+----
+
+Then the classes, under a `classes:` key. A `Book` is an *aggregate root*: a unit the toolkit
+stores, versions and reads whole, in a named graph of its own. The mixins give it an IRI, a label
+and a description (`Described`) and the slots the toolkit fills on every write (`Tracked`: who
+created it and when). `rp_path` is the collection's segment in the API (`/books`), and by default
+in the book's IRI. `database: tenant` says the book is kept in the tenant's own database (tenants
+are explained below).
+
+[source,yaml]
+----
+include::example$first-api/models/library.yaml[tag=book]
+----
+
+Under a `slots:` key, every slot has a title, a description and an IRI. The toolkit checks this
+when it generates, so that the data stays meaningful outside the application:
+
+[source,yaml]
+----
+include::example$first-api/models/library.yaml[tag=slot]
+----
+
+Data lives in *tenants*: each tenant has its own database, and an application says what its
+tenants are. Here a tenant is a library. Two small classes declare it: the tenant root, and the
+record that holds who may access it. Put them in the `classes:` key too.
+
+[source,yaml]
+----
+include::example$first-api/models/library.yaml[tag=tenant]
+----
+
+NOTE: The toy library keeps these classes in separate files. This example uses one, and so leaves
+out the `module_kind` annotation: the generator refuses a module marked `domain` that imports the
+access modules, which `LibraryAccess` needs.
+
+[#generate]
+=== 3. Generate the code
+
+Tell `rp-generate` where the schema is, which Python package the code goes into
+(`library.domain.generated` is the folder `library/domain/generated/`) and where the schema lock
+goes. Add this to `pyproject.toml`:
+
+[source,toml]
+----
+include::example$first-api/pyproject.toml[tag=generate]
+----
+
+Then run it:
+
+[source,shell]
+----
+uv run rp-generate
+----
+
+It checks the model, then writes the Python classes, SHACL shapes, a JSON-LD context and frames
+and the OpenAPI components into `library/domain/generated/`, and the schema lock into
+`migrations/`, creating both folders. It prints `rp-generate: generated 1 target(s), no problems`.
+You never edit what it writes: change the model and run it again.
+
+You write no `__init__.py` for `library/` or `library/domain/`: the generator writes one for
+`generated/`, and Python imports the two folders above it as namespace packages, found in
+`first-api/`, the folder of the script you run.
+
+== Part 2: serve it over HTTP
+
+[#roles]
+=== 4. Say what each role may do
+
+Create `models/library.roles.yaml`:
+
+[source,yaml]
+----
+include::example$first-api/models/library.roles.yaml[]
+----
+
+The service checks every call against these role definitions, so it needs the file to start: the
+`librarian`, held on one library, may read, change, delete and grant access in it.
+
+[#service]
+=== 5. Write the service
+
+Create `app.py`. It is shown in three parts, in file order. First, the imports, the settings and
+the token verifier (the file starts with a one-line docstring, not repeated here):
+
+[source,python]
+----
+include::example$first-api/app.py[tag=setup]
+----
+
+The settings a first API needs; the others have defaults
+(xref:howto/settings.adoc[Configure the deployment values]):
+
+[cols="1,4",options="header"]
+|===
+|Setting |Here
+|`base` |The IRI under which the service mints identifiers; it ends with `/`.
+|`prefix` |Starts the names of the service's databases.
+|`tenant_segment` |The tenant collection in the routes: `/libraries`.
+|`creator_role` |The role a caller gets on a library it creates: `librarian`, from the roles file.
+|`roles_claim` |The token claim that holds the caller's global roles. With no real identity
+provider, any name does, as long as the signer and the verifier use the same one.
+|===
+
+`TokenSigner` is the testkit's stand-in for an identity provider: it signs tokens with `issue`.
+`file_key(KEY_FILE)` gives it the key in `first-api-key.pem`, and makes the file the first time.
+`JwksTokenVerifier` is the real verifier: it checks every token the service receives, fetching the
+signer's public keys in memory (`transport=signer.transport`), so it never calls
+`https://idp.test`.
+
+Second, the service itself:
+
+[source,python]
+----
+include::example$first-api/app.py[tag=service]
+----
+
+`install_service` reads the schema, the roles file and the generated package, checks that they
+agree, and wires the routes into `app`. `FakeStore`, `FakeFileStore` and `FakeIdentity` are the
+toolkit's in-memory fakes of a triple store, a file store and an identity provider: you have
+nothing to install or run, and the data lives as long as the process. A real application passes
+real adapters in their place: xref:user-manual/install.adoc[Install and lay out the application]
+starts one, and xref:user-manual/serve.adoc[Serve the application] passes Fuseki, S3 and Zitadel.
+
+Last, the lines that start a server when you run the file:
+
+[source,python]
+----
+include::example$first-api/app.py[tag=main]
+----
+
+[#run]
+=== 6. Call it over HTTP
+
+Start the service:
+
+[source,shell]
+----
+uv run python app.py
+----
+
+It prints uvicorn's log and waits on port 8000. Leave it running.
+
+A caller needs a token. Open a second terminal in `first-api/` and create `sign_token.py`:
+
+[source,python]
+----
+include::example$first-api/sign_token.py[]
+----
+
+It reads the same key file as `app.py`, so the running service accepts the tokens it signs. Sign
+one for Ada, valid for an hour, and create a library on her behalf:
+
+[source,shell]
+----
+ADA=$(uv run python sign_token.py ada)
+LIBRARY=$(curl -s -o /dev/null -w '%header{location}' -X POST http://localhost:8000/libraries \
+  -H "Authorization: Bearer $ADA" -H 'Content-Type: application/json' \
+  -d '{"label": "Ghent", "root": {"description": "Books for all."}}')
+echo $LIBRARY
+----
+
+The service answers `201 Created` and names the new library in its `location` header, which
+`-w '%header{location}'` prints: `/libraries/` and a UUID. Ada now holds `librarian` on it. Add a
+book to the library, then read it back:
+
+[source,shell]
+----
+BOOK=$(curl -s -o /dev/null -w '%header{location}' -X POST "http://localhost:8000$LIBRARY/books" \
+  -H "Authorization: Bearer $ADA" -H 'Content-Type: application/json' \
+  -d '{"label": "Dune", "description": "A planet.", "authors": ["Frank Herbert"]}')
+curl "http://localhost:8000$BOOK" -H "Authorization: Bearer $ADA"
+----
+
+The last call answers the book as JSON, with the `label` and the `authors` you sent. Without a
+token, a call answers `401`.
+
+Open `http://localhost:8000/docs` in a browser: the OpenAPI page lists every route the model gave
+the service, with its bodies and answers. Stop the server with Ctrl+C. The data goes with it,
+because the fakes keep it in memory; the key file stays, so a token signed before a restart still
+works.
+
+[#in-process]
+=== 7. The same calls without a server
+
+You need no server to call the service: `httpx.ASGITransport` hands each request straight to
+`app`, in the same process. That is how a test calls it. `try_it.py` makes the three calls of
+step 6:
+
+[source,python]
+----
+include::example$first-api/try_it.py[]
+----
+
+Run it:
+
+[source,shell]
+----
+uv run python try_it.py
+----
+
+It prints (the UUIDs differ on every run):
+
+----
+include::example$first-api/try_it.expected[]
+----
+
+`ASGITransport` does not run the app's start-up, where `install_service` creates the system
+database and runs the migrations; uvicorn did that in step 6. The script enters it itself with
+`app.router.lifespan_context(app)`. Without it, creating the library answers `404`.
+
+[#next]
+== Where next
+
+* xref:user-manual/index.adoc[The user manual] builds the full toy library step by step: a model
+  of several modules, chapters and notes owned by a book, conflicts, files, access, a real store.
+* xref:howto/index.adoc[The how-to guides] each take one feature from start to finish.
+* xref:tutorials/toy-service.adoc[From a UML model to a running service] is the EA-first path: the
+  same kind of service, drawn in Enterprise Architect, with a review workflow.
+* xref:architecture/index.adoc[The architecture overview] explains how the toolkit is built.
