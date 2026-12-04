@@ -451,8 +451,12 @@ A format stored only as `lib:Format` has none, so the read is refused with `Stor
 Book.formats holds <https://example.org/books/1/parts/f1> typed <https://example.org/ns/library#Format>, which is none of PrintFormat, DigitalFormat
 ----
 
+Over HTTP, a plain JSON read of that book answers 500 `internal-error`, and the service logs the
+same text. A JSON-LD read (`Accept: application/ld+json`) still answers 200 and shows the part
+with the types it is stored with, so you can find the parts to retype before you run the update.
+
 The toolkit does not guess a class: you choose it. This update retypes every such part to
-`lib:PrintFormat`. It leaves a part that already has another type alone. Choose the member
+`lib:PrintFormat`. It leaves alone a part that has any other type besides `lib:Format`. Choose the member
 that fits your data, or select the parts with a further pattern when they differ. The three parts
 of the update are a `where_pattern`, a `delete_pattern` and an `insert_pattern` when you put it in
 a migration step.

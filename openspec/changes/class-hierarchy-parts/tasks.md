@@ -115,9 +115,10 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 
 ## 3. Acceptance
 
-- [ ] 3.1 Lead: the acceptance demo (`epic-delivery`), a `@manual` feature
+- [x] 3.1 Lead: the acceptance demo (`epic-delivery`), a `@manual` feature
   (`tests/manual/class_hierarchy_parts_demo.feature`, DD-2): S1 to S11 against the toy, the converter
-  refusal on its fixture. The developer accepts or lists what is missing.
+  refusal on its fixture. The developer accepts or lists what is missing. Done 2026-12-04: S2 (HTTP)
+  and S10 (CLI) rejected, fixed by 3.3 and 3.4, then accepted (`evidence/acceptance.md`).
 - [x] 3.3 Fix stage ([DD-21](design.md)): the plain-JSON read refuses a part `PartClasses.of`
   refuses. Tests: `tests/unit/api/` (`render` as JSON over a graph whose format is typed only
   `lib:Format`: `StoredDataInvalid` naming `Book.formats`; as JSON-LD: the stored type kept) and
@@ -133,27 +134,30 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 ## 4. Follow-ups (R-0012)
 
 - [ ] 4.1 Propose an issue: a consumer's subclass of a toolkit class is not in the toolkit's
-  generated union (Rabbit-holes): what it breaks, and when it would matter.
+  generated union (Rabbit-holes): what it breaks, and when it would matter. Drafted, awaiting the
+  developer's decision (`evidence/followup-drafts.md`).
 - [ ] 4.2 Tell the first consumer's session, when stage 1 merges, that its slot types change on
   `make generate` (RISK-1), that dumps of union members carry `type` ([D-13](design.md#d-13)), and
-  that DEC-4 refuses a subclass created through its parent's route.
-- [ ] 4.3 Propose an issue (attack, unexpected): a JSON-LD node typed as a class but carrying a
+  that DEC-4 refuses a subclass created through its parent's route. Drafted, not sent, awaiting
+  the developer's decision (`evidence/followup-drafts.md`).
+- [x] 4.3 Filed as #785. Propose an issue (attack, unexpected): a JSON-LD node typed as a class but carrying a
   descendant's slot passes SHACL (the closed shape ignores `is_a` children's properties) and the
   mapper then drops the value; true today for `SpecialIssue.theme` on a `Magazine` node.
 - [ ] 4.4 Propose an issue (RISK-3), triggered when a schema makes a part member by mixin only:
-  its closed SHACL shape refuses the member's own slots.
-
+  its closed SHACL shape refuses the member's own slots. Drafted, awaiting the developer's
+  decision (`evidence/followup-drafts.md`).
 - [ ] 4.5 Propose an issue (DD-12): a JSON read lists a multivalued slot's values in no set order
   (`Documents.frame` frames an unordered graph), so two reads of the same aggregate may differ;
-  decide whether the read sorts them (a behaviour change) or the spec states no order.
-- [ ] 4.6 Propose an issue (DD-7, DD-12): `RpModel`'s wrap serializer warns
+  decide whether the read sorts them (a behaviour change) or the spec states no order. Drafted,
+  awaiting the developer's decision (`evidence/followup-drafts.md`).
+- [x] 4.6 Filed as #786. Propose an issue (DD-7, DD-12): `RpModel`'s wrap serializer warns
   `PydanticSerializationUnexpectedValue` ("Expected 7 fields but got 6: Expected `Note`") when a
   `list[Note | MarginNote]` holds a `Note`; the dump is right today, the warning hides real ones.
   Look at it in stage 2, before the full review.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [ ] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
+- [x] 0.1 · [x] 0.2 · [x] 0.3 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [ ] 4.1 · [ ] 4.2 · [x] 4.3 · [ ] 4.4 · [ ] 4.5 · [x] 4.6
 
 ## Verification
 
