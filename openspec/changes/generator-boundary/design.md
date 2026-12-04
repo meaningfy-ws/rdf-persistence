@@ -1,0 +1,498 @@
+> Derives from: EPIC `generator-boundary` (proposal.md), backlog B10 of the toolkit critical review.
+> Decisions DEC-1 to DEC-11 are the EPIC's; D-1 to D-11 below are the PLAN's. The developer answered
+> the four questions on 2026-12-04, each with the recommended option ([inputs/qa.md](inputs/qa.md)).
+> Clarity gate:
+> [evidence/clarity-gate.md](evidence/clarity-gate.md).
+
+## Context
+
+Re-checked on `develop` at `532a41fe7` ([inputs/recheck.md](inputs/recheck.md)):
+
+- The generator imports 22 library modules. `schema_structure.py` (952 lines) is imported 29
+  times and `schema.py` 17 times; the rest are generated models, constants
+  (`vocabulary.py`, `core/services/artifacts.py`, `iris/domain/layout.py`,
+  `persistence/services/list_parameters.py`), `core.domain.sparql.term` (`lock.py:16`, `:292`),
+  `core.services.yaml_files.SHOWN` (`uml/adapters/qea/database.py:10`, `:79`),
+  `persistence.services.listing.family_listable_slots` (`checks/hard.py:32`), the role and workflow
+  loaders (`extensions/asciidoc.py:22-25`, `uml/adapters/write.py:18-20`,
+  `uml/services/workflows/statechart.py:14`), the migration loader (`lock_step.py:14-16`), and, in
+  the conformance testkit, `api.services.documents.Documents`, `api.services.shacl.validate_locked`,
+  `persistence.services.mapper.generated_models_of` (`testkit/conformance.py:29-32`).
+- The manifest records the library files matched by `schema/services/schema*.py`
+  (`manifest.py:39-40`, `_toolkit_files` `:85-90`), so `schema.py` and `schema_structure.py` are
+  inputs of all 28 manifests, while `vocabulary.py` and the other constant modules, which also shape
+  output, are not recorded.
+- Roles and workflows: the converter derives them (`uml/services/convert.py:224-233`, written by
+  `uml/adapters/write.py`, checked at `:84-96` with `load_role_definitions`, `AccessRules`,
+  `Workflows.from_files`); `rp-generate` only reads hand-written files beside the schema for the
+  docs step (`config.py:70-81` `workflow_files`, `roles_files`; `extensions/asciidoc.py:124`,
+  `:147`) and records them as inputs (`manifest.py:116-120`).
+- Shapes: `extensions/shacl.py` already writes `sh:name`, `sh:description`, `sh:order`; no group or
+  hint.
+- After B5 (planned, not yet on `develop`): `PolicyDocument` (generated in
+  `rdf_persistence/access/domain/generated/rp_access.py`), `load_policy` in
+  `rdf_persistence/access/services/policy_file.py`; the roles file is a mapping
+  `{roles: [...], agents: [...]}`, a list still valid (B5 DEC-6, design D-2). This PLAN produces that
+  mapping and reads it with `load_policy`; it adds nothing to it.
+
+## Goals / Non-Goals
+
+**Goals:** a written, checked line between the library and the generator; the manifest records
+what shapes output; library edits to runtime-only schema helpers no longer stop pytest; roles and
+workflows derived from the model on both paths; a drift check on the EA path; form hints on the
+shapes; a contract for B7 and B11.
+
+**Non-Goals:** the EPIC's no-gos; the typed client; the React layer; write-back to EA; enum and
+module-import diagrams; migration skeletons (already done).
+
+## Decisions
+
+### D-1
+
+**The line** (DEC-1). New module `rdf_persistence_generation/library_interface.py`:
+
+- `READING: tuple[str, ...]`, the reading interface (manifest inputs, D-4):
+  `rdf_persistence.schema.services.schema`, `rdf_persistence.schema.services.schema_structure`,
+  `rdf_persistence.schema.services.vocabulary`, `rdf_persistence.core.services.artifacts`,
+  `rdf_persistence.core.domain.sparql`, `rdf_persistence.iris.domain.layout`,
+  `rdf_persistence.persistence.services.list_parameters`.
+- `CONTRACTS: tuple[str, ...]`: `rdf_persistence.core.domain.base`,
+  `rdf_persistence.core.domain.exceptions`; and every module with a `generated` package in its
+  dotted path (`is_generated(module)`: `".generated." in module or module.endswith(".generated")`).
+- `LOADERS: tuple[str, ...]`: `rdf_persistence.access.services.policy_file` (B5),
+  `rdf_persistence.access.services.access` (`AccessRules`, needed by `Workflows.from_files`),
+  `rdf_persistence.collaboration.services.workflows`,
+  `rdf_persistence.migrations.services.migrations`. They refuse what start-up would refuse; they
+  shape no output, so they are not inputs.
+- `TESTKIT_ONLY: tuple[str, ...]`, allowed only under `rdf_persistence_generation/testkit/`:
+  `rdf_persistence.testkit.graphs`, `rdf_persistence.api.services.documents`,
+  `rdf_persistence.schema.services.shacl` (B5's task 1.5 moves `api/services/shacl.py` there; until
+  that is on `develop` the entry is `rdf_persistence.api.services.shacl`),
+  `rdf_persistence.persistence.services.mapper`. The conformance kit must read a body exactly as the
+  server does (`Documents.expand`); a copy would test the copy.
+- `is_allowed(importer: str, module: str) -> bool`: true for a module outside `rdf_persistence`,
+  for a generated module, or for a module in `READING`, `CONTRACTS` or `LOADERS`, or in
+  `TESTKIT_ONLY` when `importer` starts with `rdf_persistence_generation.testkit`. A bare
+  `import rdf_persistence` (the facade) is allowed only for the importers in `FACADE_READERS`
+  (today `rdf_persistence_generation.technical_checks`, which reads `__all__`, D-3).
+- The module imports only the standard library: `manifest.py` imports it, and `manifest.py` is
+  under the `works-without-the-generate-extra` contract (`.importlinter:130-153`).
+
+The check, `tests/generator/unit/test_library_interface.py` (unit): parses every `.py` under
+`rdf_persistence_generation/` with `ast`, takes every `Import` and `ImportFrom` (at any depth, so
+function-level imports count) whose module is `rdf_persistence` or starts with `rdf_persistence.`,
+and fails with one line per breach, `<file>:<line> imports <module>`. It closes three bypasses the
+fresh gate named:
+
+- **A submodule imported from its package.** `from rdf_persistence.persistence.services import
+  session` is read as the module `rdf_persistence.persistence.services.session` when that name is a
+  module (`importlib.util.find_spec`), else as the package with an attribute.
+- **A re-exported name.** For each `from M import n` with M allowed, the test imports M and, when
+  `getattr(M, n)` has a `__module__` inside `rdf_persistence`, requires that module to be allowed
+  too (a name defined in `persistence.services.session` and re-exported by an allowed module
+  fails). A constant has no `__module__`, so the test also parses M with `ast`: a name `n` that M
+  itself imports from a library module that is not allowed is refused the same way.
+- **A dynamic import.** Every call of `importlib.import_module`, `import_module` or `__import__`
+  whose first argument is a string literal starting with `rdf_persistence` is checked like an
+  import; a call with a computed argument is a breach unless its file is in
+  `DYNAMIC_IMPORTERS` (today `testkit/__init__.py`, whose `_LAZY_NAMES` name generator modules only;
+  `testkit/conformance.py:89` and `checks/importable.py:51`, which import the consumer's generated
+  modules by the names its target gives).
+
+A second case fails when a
+module named in `READING`, `LOADERS` or `TESTKIT_ONLY` does not exist (a rename in the library
+shows here first). Until task 1.5, a tuple `KNOWN_BREACHES` in the test lists today's breaches by
+`(file, module)`; each task that removes one removes its row; 1.5 deletes the tuple.
+
+### D-2
+
+**The split of `schema_structure.py`** (DEC-3). Measured at `532a41fe7` with an `ast` call graph
+of the module (every top-level name, and the top-level names each one's body refers to), and the
+names each package imports from it (`from … schema_structure import`, or `schema_structure.<name>`).
+The fresh gate found that a split by name search broke the rule; this table replaces it.
+
+The rule, on that graph: **L** is the closure of the names library modules import; **G** the
+closure of the names generator modules import. A name in L and in G **stays**; a name in L only
+moves to `rdf_persistence/schema/services/served_structure.py`; a name not in L moves to
+`rdf_persistence_generation/schema_reading.py`. So a staying name calls only staying names (checked:
+none calls outside), a moved library name calls only staying or library names (checked: none calls
+a generator name), and `schema_structure.py` never imports `served_structure.py`. Each builder
+re-runs the scan on the tree it starts from (RISK-3) and moves what it gives, not this table, when
+they differ.
+
+| Goes to | Names | Lines |
+|---|---|---|
+| `rdf_persistence_generation/schema_reading.py` | 12 functions and classes and 5 constants: `ABSENT`, `ANY_OF`, `EXACTLY_ONE_OF`, `PRESENT`, `UNDER_WORKFLOW`, `Alternative`, `UnsupportedRuleError`, `generated_schemas`, `inherits_from_metamodel`, `is_dotted_name`, `is_generated_with`, `is_switched_on`, `keyed_slots`, `owned_class_names`, `pointer_of`, `presence_alternatives`, `python_package_of`; private `_SUPPORTED_CONDITION_FIELDS`, `_alternative`, `_condition_presence`, `_holds_objects`, `_keys_of` | 119 |
+| `rdf_persistence/schema/services/served_structure.py` | 14 functions and 2 constants: `DESCRIPTION`, `TENANT_ACCESS`, `aggregate_keys`, `holds_iri_value`, `internal_predicates`, `iri_types`, `lookup_slots`, `rdf_term`, `refuse_internal`, `refusing_classes`, `root_class_iris`, `root_paths`, `summary_slots`, `tenant_access_class`, `tenant_root_class`, `whole_class_iris`; private `_marked_slots`, `_only` | 151 |
+| stays in `schema_structure.py` | 57 functions and 11 constants (68 public names, among them `annotation`, `flag`, `family`, `generation_view`, `apply_defaults`, `served_roots`, `database_roots`, `slot_field`, `write_set`, `dependence_links`, `holds_text`, `holds_iri`, `iri_type_of`, `kebab_case`, `is_service_written`, `client_written_roots`, `owned_classes`, `is_scoped`, `keyed_roots`, `unique_keys_of`) and private `_DATABASES`, `_UNSET`, `_Unset`, `_concrete_iris`, `_held_classes`, `_set_required`, plus the three listing readers of D-3 | 437 + about 60 = about 690 lines with imports and the module docstring |
+
+68 public names stay (57 functions, 11 constants), confirmed by the fresh gate's re-score; the 45
+of its first run was the remainder of the old, name-search table. The win is smaller than the name search
+promised (270 lines leave, not 384), and real: library-only edits to the 16 moved names stop
+staling, and the 17 generator names leave the library.
+
+- `iri_types` and `aggregate_keys` are named in the user docs as deep imports
+  (`user-manual/iri-policy.adoc:215`, `howto/prefix-registry.adoc:113`): they are added to the
+  facade (`rdf_persistence/__init__.py`, its lazy map and `__all__`), the two pages import them from
+  `rdf_persistence`, and `schema_structure.py` keeps a module `__getattr__` that imports
+  `served_structure` lazily, inside the function (never at the top, so `schema_structure.py` does
+  not depend on it and no import cycle forms), and returns them with a `DeprecationWarning` naming the new import, for one minor release (as
+  the testkit shims of `rp-package-boundaries`). No other moved name gets a shim.
+- `schema.py` does not split (DEC-3).
+- `tests/unit/tooling/test_module_size.py:42` pins `schema_structure.py` at 952: the entry drops to
+  the new line count; `served_structure.py` and `schema_reading.py` get no entry unless they exceed
+  the module-size limit.
+
+### D-3
+
+**The other reaches** (DEC-1).
+
+| Today | After |
+|---|---|
+| `checks/hard.py:32` imports `family_listable_slots` from `persistence/services/listing.py:199` | `listable_slots` (`:175`), `family_kinds` (`:194`) and `family_listable_slots` (`:199-235`) move to `schema_structure.py`; `listing.py` imports them; behaviour unchanged |
+| `lock.py:16` `term` from `core.domain.sparql` | unchanged; `core.domain.sparql` is in `READING` (it renders the lock's text, so it shapes output) |
+| `uml/adapters/qea/database.py:10` `SHOWN` from `core.services.yaml_files` | the converter's own constant `SHOWN = <the same value>` in `uml/adapters/qea/database.py` |
+| `technical_checks.py:33-35` `import rdf_persistence` inside `_exported_names` to read `rdf_persistence.__all__` | allowed by name: `library_interface.FACADE_READERS = ("rdf_persistence_generation.technical_checks",)` may import the facade and read `__all__` only; the scan refuses the facade anywhere else (a third breach the planner's first scan missed, found by the fresh gate) |
+| `checks/hard.py:30-31` `LAYOUT_WORDS`, `CURSOR`, `FIELDS` | unchanged; their modules are in `READING` |
+| `extensions/asciidoc.py:22-25`, `uml/adapters/write.py:18-20`, `statechart.py:14` loaders | allowed (`LOADERS`) |
+| `testkit/conformance.py:29-32` | allowed (`TESTKIT_ONLY`); `validate_locked` imported from `schema.services.shacl` once B5 is in |
+| `config.py:14`, `manifest.py:18`, `extensions/*` `METAMODEL`, `BOOKKEEPING_PREDICATES`, `SHAPES_FILE` | unchanged; in `READING` |
+
+### D-4
+
+**The inputs** (DEC-2). `manifest.py`: `SCHEMA_SERVICES_DIR` and `SCHEMA_READERS` (`:39-40`) are
+removed; `_toolkit_files()` yields, for each module of `library_interface.READING`, its file
+(`PACKAGE_DIR / <dotted path after rdf_persistence>.py`), then the generator files as today. Each
+of the 28 manifests gains in `inputs` the files of `vocabulary.py`, `core/services/artifacts.py`,
+`core/domain/sparql.py`, `iris/domain/layout.py`, `persistence/services/list_parameters.py`, and
+`served_structure.py` is never one. The task regenerates every manifest once (`make generate`); no
+output other than `rp-manifest.json` changes (the test of D-4: `git diff --stat` after
+`make generate` lists only manifests).
+
+`AGENTS.md` "Guards for builders" and `develop/agents.adoc#brief` replace "the generator package,
+`rdf_persistence/schema/services/schema.py` and `schema_structure.py`" by "the generator package and
+the library modules listed in `rdf_persistence_generation/library_interface.py` `READING`".
+
+### D-5
+
+**Roles and workflows in the model** (DEC-4, DEC-5; Q-B10-1 (a), Q-B10-2 (a)).
+
+- `rdf_persistence_generation/model/rp_generation.yaml`, enum `GenerationAnnotation`, gains
+  `rp_policy`, `rp_workflows` (schema annotations), `rp_editor`, `rp_viewer` (slot annotations,
+  D-10). A generator input: the `make generate` guard.
+- New module `rdf_persistence_generation/model_behaviour.py`:
+  - `policy_of(view: SchemaView) -> PolicyDocument | None`: the root schema's `rp_policy` value,
+    turned into plain data (`JsonObj` → `dict`, recursively) and validated by
+    `PolicyDocument.model_validate`; `None` without the annotation.
+  - `workflows_of(view: SchemaView) -> list[Workflow]`: each item of `rp_workflows` validated by
+    `Workflow.model_validate`; `[]` without it.
+  - `behaviour_problems(view, schema_path) -> list[CheckProblem]` (a new hard rule
+    `HardRule.BEHAVIOUR`): a validation error, naming the annotation, the item index and the field;
+    an `rp_policy` or `rp_workflows` on a schema other than the root, naming the module; an
+    annotation value that is not a mapping (`rp_policy`) or not a list (`rp_workflows`); two
+    workflows with one `workflow_name`; a file of the same kind beside the root schema (DEC-6,
+    D-7), unless that file is an output recorded in the target's own manifest (a target whose
+    Python folder is the schema's folder writes its policy file there, and must not trip on it
+    at the next run).
+  - The annotations are read only from the root schema (`view.schema`), never from imports, so a
+    consumer schema importing another target's root does not inherit its policy.
+- Form (in the root schema, explicit `tag` and `value`; the short form fails in LinkML's loader,
+  recheck.md):
+
+```yaml
+annotations:
+  rp_policy:
+    tag: rp_policy
+    value:
+      roles:
+        - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
+        - {role: reviewer, level: tenant, actions: [read]}
+  rp_workflows:
+    tag: rp_workflows
+    value:
+      - id: https://example.org/ns/library#review
+        workflow_name: review
+        workflow_states: [accepted, draft, in_review]
+        initial_state: draft
+        workflow_transitions:
+          - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
+          - {from_state: in_review, to_state: accepted, transition_roles: [reviewer]}
+          - {from_state: in_review, to_state: draft, transition_roles: [reviewer], comment_required: true}
+```
+
+### D-6
+
+**The policy step** (DEC-7). `steps.py` gains `POLICY_STEP = Step("policy", write_behaviour,
+writes=True)`, placed in `STEPS` after `CONTEXT_STEP` (it needs the checks passed and writes into
+the Python folder). `write_behaviour(run)` in `model_behaviour.py`:
+
+1. Without either annotation: writes nothing, returns.
+2. Renders `<root name>.roles.yaml` (when `rp_policy`) as B5's mapping form: `data =
+   policy.model_dump(mode="json", exclude_none=True)`, then `data.pop("agents")` when it is an
+   empty list (a multivalued slot may dump as `[]`, which `exclude_none` keeps), dumped with
+   `yaml.safe_dump(data, sort_keys=False, allow_unicode=True)`, keys `roles` then `agents`; and one
+   `workflows/<workflow_name>.workflow.yaml` per workflow (today's file form,
+   `workflow.model_dump(mode="json", exclude_none=True)`, so enums are their values), into the run's
+   staging folder under the Python folder.
+3. Loads them back with `load_policy` and, when there are workflows,
+   `Workflows.from_files(paths, run.view, AccessRules(policy.roles))` (a workflow without a policy
+   is checked against `AccessRules([])`, so any role it names is refused, as at start-up). A
+   refusal (`InvalidRoleDefinition`, `InvalidWorkflow`) becomes a `CheckProblem` naming the
+   annotation and the message with the staging path replaced by the output path; the run fails
+   and nothing is moved (F-P1B-019).
+4. The files are outputs of the manifest (edited by hand → `--check` names them).
+
+`<root name>` is the root schema's `name`, as the converter uses today (`ROLES_SUFFIX`,
+`config.py:44`). The consumer passes `<python folder>/<root name>.roles.yaml` and the files of
+`<python folder>/workflows/` to `install_service(rules=..., workflows=...)`.
+
+### D-7
+
+**The docs, the diagrams, the old files** (DEC-6, DEC-7; Q-B10-3 (a)).
+
+- `extensions/asciidoc.py`: `_workflows` and the roles section read `workflows_of(view)` and
+  `policy_of(view).roles`; the rendering is unchanged (the same tables, the same anchors).
+- Deprecated path: when the root schema has no `rp_policy` and a `*.roles.yaml` sits beside it, or
+  no `rp_workflows` and `*.workflow.yaml` files sit beside it or under `workflows/`, the docs step
+  reads them as today and the run prints one warning per kind:
+  `rp-generate: deprecated: <file> is hand-written; move it into the root schema as the annotation
+  rp_policy (or rp_workflows); hand-written files are read until <next minor + 1>`. With the
+  annotation and a file of the same kind beside the schema, `behaviour_problems` fails the run
+  naming both. `config.workflow_files` and `roles_files` stay for this path and the manifest keeps
+  them as inputs; the open issue in tasks.md removes them in the next minor release.
+- `extensions/mermaid.py`: a new `workflow_files(view) -> list[GeneratedFile]`, one
+  `workflows/<workflow_name>.mmd` per workflow from a new template
+  `templates/mermaid/workflow.mmd.jinja`: `stateDiagram-v2`, `[*] --> <initial>`, one line
+  `<from> --> <to> : <roles joined by ", ">` per transition, ` (comment)` appended when
+  `comment_required`. Written by the diagrams step beside the module diagrams.
+
+### D-8
+
+**The converter writes annotations** (DEC-7). `uml/services/convert.py:224-233`: the role entries
+and the workflows are put into the root schema's `annotations` (D-5's form; roles as
+`{roles: [...]}`, since EA draws no agent and no relation) by `assemble`, and `files` no longer
+holds `<root>.roles.yaml` or `workflows/*.workflow.yaml`. `uml/adapters/write.py:84-96` keeps its
+check: it dumps the two documents from the staged root schema to a temporary folder inside the
+staging folder, runs today's loaders and `Workflows.from_files` on them, then removes that folder
+before the move; messages stay as today (staging path replaced by `--out`). The report lines
+(`ReportKind.ROLE`, the workflow lines) are unchanged. A model with no role object and no
+Statechart diagram converts byte for byte as before (the `rp-uml-import` requirement holds).
+
+**The upgrade trap** (found by the fresh gate). `_stale_files` (`uml/adapters/write.py:59-68`)
+reports `*.roles.yaml` and `workflows/*.workflow.yaml` under `--out` only when the run itself
+writes such a file; after this change it never does, so files an earlier conversion wrote would
+stay unreported, and the next `rp-generate` would fail under DEC-6 (annotation and a file beside
+the schema). `_stale_files` therefore always reports, as `stale-file`, every `*.roles.yaml` and
+every `workflows/*.workflow.yaml` under `--out`, with the message "written by an earlier
+conversion; the schema's annotations replace it: delete it", except a file recorded as an output
+in an `rp-manifest.json` in `--out` (when `--out` is also a target's Python folder, TC-2.1-10, the
+policy and workflow files `rp-generate` wrote there are never reported). The converter still never deletes
+(PD-4). The how-to (`howto/uml-to-linkml.adoc`) and the changelog give the delete step.
+
+### D-9
+
+**The drift check** (DEC-8; Q-02 (c)). `uml/entrypoints/cli.py` gains
+`--compare FOLDER`, exclusive with `--out` and `--check` (both given: usage error, exit 2). The run
+converts as for a write, then, for each relative path of the LinkML schema files a write would
+produce (the root schema and its modules; not the report, which may name the `.qea`'s path, nor
+the diagrams, which follow from the schemas), compares the text with `FOLDER/<path>`. The text is
+rendered exactly as `write` renders it (`uml/adapters/write.py:190`,
+`yaml_dumper.dump(schema, …)`): `--compare` uses `yaml_dumper.dumps(schema)` through one shared
+function `schema_text(schema) -> str` that `write` also calls, so the two cannot drift. It prints
+`missing <path>` when absent, `changed <path>` when different (comparison of the UTF-8 texts),
+and `extra <path>` for each file matching `<root name>_*.yaml` in `FOLDER` that the conversion does
+not produce (an orphaned module, the same pattern `_stale_in` uses, `write.py:63`); nothing when
+all are equal; sorted by path; exits 1 when it printed a line, else 0. A conversion with problems
+prints them and exits 1, as `--check` does. Other files in `FOLDER` are not reported (a
+hand-written file beside the model is legitimate). The how-to shows it
+as a CI step.
+
+### D-10
+
+**Form hints** (DEC-9). In `extensions/shacl.py`, after the stock generator, for each node shape
+of a class and each property shape of a slot:
+
+| Hint | When | Triples |
+|---|---|---|
+| group | the slot has `slot_group: g` and `g` is `is_grouping_slot: true` | `<prop> sh:group <G>`; once per `g`: `<G> a sh:PropertyGroup ; rdfs:label <g's title or name> ; sh:order <g's rank>` (no `sh:order` without `rank`); `<G>` is `<default prefix namespace>` + `groups/` + `g` |
+| read-only | the slot is in `derived_slots(view, class)` or annotated `toolkit_filled: true` | `<prop> <READ_ONLY> true` |
+| editor | the slot is annotated `rp_editor: <name>` | `<prop> <EDITOR> <term of name>` |
+| viewer | the slot is annotated `rp_viewer: <name>` | `<prop> <VIEWER> <term of name>` |
+
+- `<READ_ONLY>`, `<EDITOR>`, `<VIEWER>` and the editor and viewer names are fixed in one table
+  `FORM_TERMS` in `extensions/shacl.py`, filled in task 3.1 from the SHACL 1.2 UI Working Draft
+  (the term where the draft defines one; else `rp:readOnly`, `rp:editor`, `rp:viewer` and `rp:`
+  names), and the table is copied into the reference page. `sh:group`, `sh:PropertyGroup` and
+  `sh:order` are SHACL 1.0 core and used as they are. The planner did not read the draft's term
+  list; 3.1 records what it found, with the draft's date, in `## Delivery decisions`.
+- An `rp_editor` or `rp_viewer` value not in `FORM_TERMS` is a hard-check problem naming the slot
+  and the value, listing the allowed names.
+- The hints are non-validating: pyshacl ignores them. The validation suites stay green unchanged
+  (the proof); shape snapshots and golden files are regenerated by `make generate`.
+
+### D-11
+
+**Docs** (DEC-10, DEC-11). `develop/generator.adoc:58` (the line, the four kinds, the check);
+`user-manual/generate.adoc` (the `policy` step, its outputs, the annotations);
+`howto/workflow.adoc` (write a workflow in the schema; the deprecated files);
+`user-manual/access.adoc` (the policy file is generated; agents per deployment through
+`AccessPolicy`); `howto/uml-to-linkml.adoc` (the converter's new output, the drift check in CI);
+new `reference/form-hints.adoc` (the `FORM_TERMS` table, the group form; its question added to
+`questions.adoc`); `user-manual/iri-policy.adoc:215`, `howto/prefix-registry.adoc:113` (facade
+imports); `architecture/index.adoc:398` (the `schema` theme row names `served_structure`).
+
+## What B7 and B11 receive
+
+The contract (DEC-10), on `develop` after stage 3. B7 and B11 plan on these, never on the
+generator's internals:
+
+| Artefact | Where | What it holds |
+|---|---|---|
+| Shapes | `<python folder>/shapes.ttl` | per property `sh:path`, `sh:name`, `sh:description`, `sh:order`, `sh:group` and its `sh:PropertyGroup` (label, order), the constraints (`sh:datatype`, `sh:class`, `sh:in`, cardinalities), and the read-only, editor and viewer hints of `FORM_TERMS` |
+| Policy file | `<python folder>/<root>.roles.yaml` | B5's `PolicyDocument`: roles with level, actions, relation; agents |
+| Workflow files | `<python folder>/workflows/<name>.workflow.yaml` | states, initial state, transitions with roles, `comment_required`, `clears_assignees`, `assignable` |
+| JSON-LD context and frames | as today | unchanged |
+| TypeScript types | as today | unchanged |
+
+A new generator part B7 or B11 adds (a client template, a UI schema) lives in
+`rdf_persistence_generation/` and imports the library only across `library_interface.py`; adding a
+module to `READING` is a change the PR names (it becomes a manifest input).
+
+## Algorithm / approach
+
+Stage order: the line first (no output changes but manifests), then behaviour from the model (B5's
+form needed), then the EA check and the form hints.
+
+### Worked example 1: a builder edits a library-only helper after stage 1
+
+A builder changes `summary_slots` in `served_structure.py`. No manifest lists the file, so the
+freshness plugin does not stop pytest; `make generate` is not needed. Before stage 1 the same edit
+in `schema_structure.py` stopped every session (F-P0-006). Had the builder imported
+`served_structure` from `checks/hard.py`, `test_library_interface.py` fails:
+`rdf_persistence_generation/checks/hard.py:33 imports rdf_persistence.schema.services.served_structure`.
+
+### Worked example 2: a LinkML-first consumer moves its workflow into the schema
+
+Before: `models/library.yaml`, `models/library.roles.yaml`, `models/workflows/review.workflow.yaml`
+(hand-written). `rp-generate` warns twice (`deprecated: models/library.roles.yaml is hand-written …`).
+The developer copies both documents into `library.yaml` (D-5's form) and deletes the two files.
+`rp-generate` then: checks pass; the policy step writes `library/generated/library.roles.yaml`
+(mapping form) and `library/generated/workflows/review.workflow.yaml`, loads them with
+`load_policy` and `Workflows.from_files` against the schema (green); the docs step shows the same
+roles section and workflow table as before; the diagrams step writes `workflows/review.mmd`. The
+consumer's composition root changes its two paths to the generated ones. If the developer had
+kept `library.roles.yaml` beside the schema, the run fails:
+`behaviour: library.yaml declares rp_policy and models/library.roles.yaml is beside it: delete the file`.
+
+### Worked example 3: an EA team drifts and is caught
+
+A modeller adds a transition `accepted → draft` in EA; a developer, meanwhile, hand-edits
+`models/library.yaml` to add a slot. CI runs
+`rp-uml2linkml model.qea --package Library --prefixes prefixes.yaml --compare models/`: the fresh
+conversion has the new transition in `rp_workflows` and not the slot, so it prints
+`changed library.yaml` and exits 1. The team redraws the slot in EA, converts with `--out models/`,
+regenerates, and the check is green.
+
+### Anti-patterns
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Import a library module from the generator that `library_interface.py` does not list | Use a listed module, or add the module to `READING` in the same PR and say so | DEC-1; the test fails |
+| Add to `READING` a module that only refuses input | Put it in `LOADERS` | DEC-2: `READING` is the manifest's inputs; a loader would stale for nothing |
+| Hand-write `*.roles.yaml` or `*.workflow.yaml` for a new schema | The `rp_policy` and `rp_workflows` annotations | DEC-4, principle 2 |
+| Write the short annotation form `rp_policy: {roles: …}` | `rp_policy: {tag: rp_policy, value: {roles: …}}` | LinkML's loader refuses the short form (recheck.md) |
+| Edit the generated policy or workflow file | Edit the annotation, regenerate | DEC-7; `--check` names the edit |
+| Move a shared name to one side because one caller is there | The D-2 rule, confirmed with `find_referencing_symbols` | DEC-3 |
+| Infer an editor from a range in the generator | Leave it to the renderer; name one with `rp_editor` only when needed | DEC-9 |
+| Read `rp_policy` from an imported schema | The root schema only | D-5 |
+
+## Error matrix
+
+| Case | Where decided | Answer |
+|---|---|---|
+| The generator imports an unlisted library module | `test_library_interface.py` | test fails: `<file>:<line> imports <module>` |
+| A module listed in the interface does not exist | `test_library_interface.py` | test fails naming the entry |
+| `import rdf_persistence` outside `FACADE_READERS` | `test_library_interface.py` | test fails naming the file and line |
+| `from <allowed module> import n` where `n` is defined in an unlisted library module | `test_library_interface.py` | test fails naming the name and its defining module |
+| `import_module("rdf_persistence.…")` with an unlisted module; a computed argument outside `DYNAMIC_IMPORTERS` | `test_library_interface.py` | test fails naming the file and line |
+| A `*.roles.yaml` or `workflows/*.workflow.yaml` an earlier conversion wrote under `--out` | converter `_stale_files` | `stale-file` report line, "delete it"; not deleted |
+| `--compare` folder holds `<root>_old.yaml` the conversion no longer produces | converter CLI | `extra <root>_old.yaml`, exit 1 |
+| An interface module changes after generation | `rp-generate --check`, the freshness plugin | stale input named, the regenerate hint (as today) |
+| A `served_structure.py` edit | nothing | no staleness (by design) |
+| A deep import of `schema_structure.iri_types` | module `__getattr__` | works, `DeprecationWarning` naming `from rdf_persistence import iri_types` |
+| A deep import of another moved name (`summary_slots`, …) | Python | `ImportError` (RISK-5) |
+| `rp_policy` short form | LinkML loader (`load_schema`) | run fails with the loader's error (`LOAD_ERRORS`, as for any unloadable schema) |
+| `rp_policy` with level `planet` | `behaviour_problems` | `HardRule.BEHAVIOUR` problem naming `rp_policy`, `roles[0]`, `level`; nothing written |
+| `rp_workflows` not a list | `behaviour_problems` | problem naming `rp_workflows` |
+| A workflow names an undefined state or role | the policy step (`Workflows.from_files`) | problem naming the annotation and the loader's message, output paths shown; nothing written |
+| Two workflows with one name | `behaviour_problems` | problem naming both items |
+| `rp_policy` on an imported module | `behaviour_problems` | problem naming the module |
+| Annotation and a hand-written file of the same kind | `behaviour_problems` | problem naming both |
+| Annotation, and the target's own generated policy file beside the schema (Python folder = schema folder) | `behaviour_problems` | no problem: a recorded output is not hand-written |
+| Hand-written file and no annotation | docs step | read; one `deprecated` warning per kind |
+| A generated policy or workflow file edited by hand | `rp-generate --check` | named as edited by hand (manifest outputs) |
+| `rp_editor: slider` not in `FORM_TERMS` | hard check | problem naming the slot and the allowed names |
+| `slot_group` naming a slot without `is_grouping_slot` | stock LinkML (lint or load) as today; the SHACL step adds no group | no hint written; the lint result is LinkML's |
+| `--compare` with `--out` or `--check` | converter CLI | exit 2, usage line |
+| `--compare` folder missing | converter CLI | exit 2, `<folder> is not a folder` |
+| `--compare` and the conversion has problems | converter CLI | problems printed, exit 1, no comparison |
+| EA model draws roles; B5's loader refuses the converted document | converter's write check (D-8) | exit 1 naming the object, as today |
+
+## Risks / Trade-offs
+
+Asked: what outside this work could change, who is hurt and how badly, what we do, what we accept
+(R-0002).
+
+- **RISK-1** A LinkML generator or a later LinkML release mishandles a structured annotation value
+  (the spike ran SHACL, Pydantic, context, TypeScript and the linter on 1.12.1, not the docs,
+  diagram or OpenAPI steps). Likelihood low, impact the consumer's run fails. Mitigation: task 2.2's
+  feature test runs the whole pipeline on the toy library with both annotations; a failing stock
+  step is fixed in its extension (principle 2: extend the generator).
+- **RISK-2** Stage 1 restamps every manifest and edits two generation inputs; every pytest session
+  of a builder in a shared worktree stops until `make generate`. Likelihood certain, impact a
+  stopped builder. Mitigation: each stage-1 task runs in its own worktree and runs `make generate`
+  there; tasks 1.2 to 1.5 run one after the other.
+- **RISK-3** In-flight work edits `schema_structure.py` or `listing.py` while it splits
+  (`class-hierarchy-parts`, B4's session split, B6). Likelihood medium, impact a merge conflict.
+  Mitigation: task 0.2 re-reads both files on `develop`; the split is one task per side, early in
+  stage 1; the lead rebases before the moves.
+- **RISK-4** B5's delivered policy file differs from its plan (a renamed loader, a new key, another
+  suffix). Likelihood medium, impact D-1's `LOADERS`, D-5 and D-6 re-pointed. Mitigation: 0.2 reads
+  B5's delivered `policy_file.py` and `rp_access.yaml` and folds a drift into D-5 before stage 2.
+- **RISK-5** A consumer imports a moved `schema_structure` name by its deep path. Likelihood
+  medium (Q-25 of the review unverified), impact an `ImportError` on upgrade. Mitigation: only the
+  two documented names keep a shim; the changelog lists every moved name with its new module; the
+  public API is the facade (`rp-package-boundaries` "Consumers use the public API only").
+- **RISK-6** MWBv2's composition root reads the roles and workflow files from beside its schema;
+  after its next conversion (EA) or after it moves to the annotations (LinkML), those paths change.
+  Likelihood high, impact a failed start-up until the paths change. Mitigation: the how-to and the
+  changelog; the deprecation window on the LinkML path; MWBv2's change names this id (task 4.1).
+- **RISK-7** SHACL 1.2 UI changes its terms before Recommendation. Accepted by the owner
+  (F-P4-014); `FORM_TERMS` is the one place to change.
+- **RISK-8** A module the reading interface imports and that is not itself listed (today only
+  `core/domain/exceptions.py` and the generated models, imported by `schema_structure.py:30-39`
+  and `vocabulary.py:18-20`) changes output without staling a manifest. Likelihood low, impact a stale artefact
+  undetected until the next regeneration. Accepted, as today; the test of D-1 makes the list
+  visible, and an edit known to change output adds its module to `READING`.
+- **RISK-9** B6 moves `Documents` out of `api/services/documents.py`. Likelihood low: B6's plan
+  keeps it defined there (the lead, 2026-12-04). Impact `TESTKIT_ONLY` names a missing module and
+  the test fails. Mitigation: the second test case names the entry; a later move updates it.
+- **RISK-11** Stage 1 adds five library files to every manifest, so each consumer's first
+  `rp-generate --check` after upgrading reports its targets stale. Likelihood certain, impact one
+  regeneration (as for most library upgrades, which change `schema.py`). Mitigation: the changelog
+  says so; the fix hint `rp-generate` prints names the command.
+- **RISK-10** The read-only hint is wrong for a slot a consumer does set (a derived slot it also
+  writes). Likelihood low, impact a form field greyed out. Mitigation: the rule uses the two
+  existing markers whose meaning is "the toolkit fills it"; a consumer with a different need names
+  an editor (`rp_editor`) and B11 decides precedence.
+
+## Open Questions
+
+None open: Q-02 (DEC-8), Q-B10-1 (DEC-4), Q-B10-2 (DEC-5) and Q-B10-3 (DEC-6) answered by the
+developer on 2026-12-04 ([inputs/qa.md](inputs/qa.md)). Carried as todos in [tasks.md](tasks.md#open-issues): the
+upstream `Linter` issue (F-P1B-018), enum and module-import diagrams (F-P1B-014), removing the
+deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets it.
+
+## Delivery decisions
+
+None yet.
