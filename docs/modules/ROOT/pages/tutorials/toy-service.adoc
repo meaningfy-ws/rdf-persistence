@@ -324,7 +324,7 @@ What each part did:
   `install_service` creates the system database and runs the migrations. The script enters it
   itself with `app.router.lifespan_context(app)`. Without it, the system database does not exist
   and creating the library answers `404 not-found`.
-* *The tokens.* `signer.issue(sub=..., roles=[])` signs a token for a user. The service names the
+* *The tokens.* `bearer(sub, roles)` signs a token for a user, with `signer.issue(sub=sub, roles=roles)`. The service names the
   caller by the issuer and the subject: Ada is `https://idp.test/users/ada`, which is why Rita's
   grant names `f"{ISSUER}/users/rita"`. `roles` is the token's global roles. Ada's token carries `founder`, the role
   `tenant_creator_roles` lets create a library, which is why she may create one; Rita's token has

@@ -289,6 +289,41 @@ task 0.2 read `develop` at `77001d3f2`.
   - `tests/fixtures/model-shape.yaml` by `make refresh-snapshot`: the one added slot,
     `ServiceSettings.tenant_creator_roles`, reviewed.
 
+- **D-14** (owner, 2026-12-04; external library) CI's example job on PR #789 failed in the
+  `first-api` example, which installs without a lock: `opentelemetry-api` 1.46.0 made
+  `get_logger`'s arguments keyword-only, and `fastapi` 0.162.0 still passes them by position
+  (`fastapi/telemetry/_asgi.py`), so every request raised `TypeError`. Not caused by this change; it
+  hits any unlocked install, consumers included. Worked around in one place: `pyproject.toml` caps
+  `opentelemetry-api>=1.44,<1.46` (the lock already held 1.45.2), with `uv.lock` and
+  `examples/toy-library/uv.lock` relocked. The nightly `example-release` job (v0.28.0, uncapped)
+  stays red until the release after the merge (D-8). Upstream: an issue for FastAPI drafted in
+  [evidence/upstream-fastapi-otel.md](evidence/upstream-fastapi-otel.md), posted only on the
+  owner's yes; the cap is lifted when FastAPI is fixed. Rejected: a separate fix PR first (same
+  release timing, more ceremony).
+
+### Stage 1 review (one pass, L2+L3; 9 findings, 0 Critical as reported)
+
+Accepted, re-labelled Critical by the lead: each leaves a reader of a breaking change's docs with
+wrong behaviour, and W2 is an unmet PLAN item (no-go "its docs point to the new check", RISK-3).
+One fixer, one pass:
+
+- **F-1** (W2) `howto/dump-restore.adoc:85-91` still says "apply your own rule" with a placeholder:
+  name `kit.require_tenant_creator(caller)` in the text and the code.
+- **F-2** (W3) `user-manual/test.adoc:108` signs with `roles=[]` against settings that now name
+  `founder`, so its example answers 403: sign with `roles=["founder"]`.
+- **F-3** (W4) `user-manual/store-and-read.adoc:72-77` says `open_schema_session` opens "the same
+  session" as the kit: say write guards (the validators) are not derived and go in `guards=` (DEC-5).
+- **F-4** (S9) `tutorials/toy-service.adoc:327` quotes `signer.issue(..., roles=[])`; quote the
+  example's `bearer(sub, roles)`.
+
+Under the floor (not fixed):
+
+- W1 no full green gate run on the head: answered by the full gates after the fix pass (T3) and CI.
+- S5 `test_schema_sessions.py:77` overlaps `:82` (both an unknown name).
+- S6 `test_limits_none_gives_the_default_limits` asserts only that a refusal exists.
+- S7 `test_schema_sessions.py:65-74` does not check `removals` is untouched when another name is off.
+- S8 `test_tenant_creation.py:112` checks datasets and buckets, not the access records.
+
 ## Open Questions
 
 None open. Q-01, Q-B1-2, Q-B1-3, Q-14, Q-B1-1 and Q-17 are answered

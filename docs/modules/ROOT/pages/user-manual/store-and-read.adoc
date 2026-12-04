@@ -70,8 +70,9 @@ session on that tenant's database; `kit.view` is the schema the service loaded. 
 they own.
 
 Outside a service, `load_schema(path)` loads the schema, and `open_schema_session(store, view, *,
-database, tenant_iri, principal)` opens the same session on a `Store` you hold (`principal` is a
-`Principal` there; the kit's `session` takes its IRI as a string). It enforces every invariant the
+database, tenant_iri, principal)` opens a session on a `Store` you hold (`principal` is a
+`Principal` there; the kit's `session` takes its IRI as a string). Write guards, your validators,
+are not derived from the schema: pass them with `guards=`. It enforces every invariant the
 schema decides: the keys, the refusal to remove a referenced aggregate, the records a remove drops
 and the links of dependence. Pass `without=frozenset({"keys"})` to switch one off by name
 (`schema_invariants(view)` lists what it derives). `open_session` is the low-level call under it,

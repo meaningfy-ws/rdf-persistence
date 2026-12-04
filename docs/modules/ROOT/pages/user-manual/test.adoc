@@ -105,14 +105,16 @@ kit = install_service(
     workflows=[REVIEW_WORKFLOW],
     migrations=MIGRATIONS,
 )
-headers = {"Authorization": f"Bearer {signer.issue(sub='ada', roles=[])}"}
+headers = {"Authorization": f"Bearer {signer.issue(sub='ada', roles=['founder'])}"}
 async with app.router.lifespan_context(app):     # start-up: the system database, the policy guard, the migrations and the sweep
     transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         created = await client.post("/libraries", json=TENANT_BODY, headers=headers)
 ----
 
-`https://idp.test` is the issuer `TokenSigner` signs for. `ASGITransport` does not run the app's
+`https://idp.test` is the issuer `TokenSigner` signs for. The token carries the global role `founder`,
+the one `tenant_creator_roles` lets create a tenant in those settings; with `roles=[]` the post is
+refused (403).`ASGITransport` does not run the app's
 lifespan, so the test enters it itself; without it the system database does not exist.
 
 [#event-stream]
