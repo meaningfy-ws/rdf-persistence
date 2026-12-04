@@ -17,7 +17,9 @@ COPY = Path("web/src/services/generated/loan_checks.ts")
 OWNED = Path("web/src/domain/generated/values/loan_checks.ts")
 
 
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
 @pytest.mark.slow
+@pytest.mark.timeout(600)
 def test_the_old_copy_is_removed_once_the_owner_writes_typescript(tmp_path: Path) -> None:
     project = tmp_path / "library"
     shutil.copytree(

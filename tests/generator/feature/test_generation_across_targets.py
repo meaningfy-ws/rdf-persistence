@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from pytest_bdd import given, parsers, scenarios, then, when
+from pytest_bdd import given, parsers, scenario, scenarios, then, when
 
 from rdf_persistence_generation.cli import main as generate_main
 from rdf_persistence_generation.uml.entrypoints.cli import main as convert_main
@@ -21,6 +21,45 @@ from tests.generator.uml_qea import QeaBuilder
 from . import project_iri_steps, reset_lock_steps
 from .project_iri_steps import *  # noqa: F403  (the steps and fixtures of the second Rule)
 from .reset_lock_steps import *  # noqa: F403  (the steps and fixtures of the third Rule)
+
+
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario("generation_across_targets.feature", "A later generation keeps the record")
+def test_a_later_generation_keeps_the_record() -> None:
+    pass
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario("generation_across_targets.feature", "Only the target that declares re-seeding is reset")
+def test_only_the_target_that_declares_reseeding_is_reset() -> None:
+    pass
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario(
+    "generation_across_targets.feature", "The reset is refused where it could hide stored data"
+)
+def test_the_reset_is_refused_where_it_could_hide_stored_data() -> None:
+    pass
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario("generation_across_targets.feature", "With the reset the rename is accepted and recorded")
+def test_with_the_reset_the_rename_is_accepted_and_recorded() -> None:
+    pass
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario("generation_across_targets.feature", "Without the reset the rename is refused")
+def test_without_the_reset_the_rename_is_refused() -> None:
+    pass
+
 
 scenarios("generation_across_targets.feature")
 

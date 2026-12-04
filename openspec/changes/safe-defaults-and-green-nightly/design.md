@@ -316,6 +316,18 @@ task 0.2 read `develop` at `77001d3f2`.
   lane red (it is not required, but merges wait for green CI); one shard (the nightly went red on the
   same test).
 
+- **D-16** (owner, 2026-12-04, after the merge; task 2.1 unmet) The nightly run by hand on
+  `develop` (`68e7b6940`, run 47408569406) failed its generator job after 2150 s (the last green
+  nightly took 1147 s): two pytest-bdd scenarios of `test_generation_across_targets.py` passed the
+  120 s cap. Scenarios bound by `scenarios()` carry no Python decorator, so the D-4 and D-15 sweeps
+  never saw them; and the runner ran those scenarios more than 4 times slower than the lead's local
+  run. The owner kept the signed rule (marks on tests, not a lane-wide cap): every generator test
+  that took 20 s or more in the lead's last local generator lane (`make check-all` on `57319f508`,
+  under load) is marked `slow` (if it was not) and `timeout(600)`; a BDD scenario among them becomes
+  an explicit `@scenario` function of the same test id, so the tooling test and the scenario map see
+  it. Rejected: a 600 s cap for the whole generator lane (it changes the signed scenario); handing it
+  to B3 (the nightly stays red).
+
 ### Stage 1 review (one pass, L2+L3; 9 findings, 0 Critical as reported)
 
 Accepted, re-labelled Critical by the lead: each leaves a reader of a breaking change's docs with

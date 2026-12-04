@@ -56,7 +56,8 @@ def test_every_activity_class_of_the_toy_gets_a_frame(tmp_path: Path) -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.timeout(270)  # 84 s alone: three generations in processes
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.timeout(600)  # 84 s alone: three generations in processes
 def test_generation_does_not_depend_on_the_hash_seed_of_the_process(tmp_path: Path) -> None:
     trees = {seed: generate_in_a_process(tmp_path / seed, seed) for seed in SEEDS}
     first = trees[SEEDS[0]]

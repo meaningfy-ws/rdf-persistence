@@ -7,9 +7,25 @@ calls ``cli.main`` there, as the command line does. TC-41 to TC-45 of ``generato
 from pathlib import Path
 
 import pytest
-from pytest_bdd import given, parsers, scenarios, then, when
+from pytest_bdd import given, parsers, scenario, scenarios, then, when
 
 from .toy_run import copy_toy, edit, generate, tree
+
+
+# the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario("generation.feature", "A schema changed without regenerating is reported as stale")
+def test_a_schema_changed_without_regenerating_is_reported_as_stale() -> None:
+    pass
+
+
+@pytest.mark.slow
+@pytest.mark.timeout(600)
+@scenario("generation.feature", "Generating twice gives the same files")
+def test_generating_twice_gives_the_same_files() -> None:
+    pass
+
 
 scenarios("generation.feature")
 
