@@ -166,7 +166,7 @@ LAYOUT: tuple[Move, ...] = (
         "shacl",
         "summaries",
         "lookup",
-        created=("part_types",),
+        created=("part_types", "create_guard"),
     ),
     *_rows(
         "api",
@@ -184,6 +184,7 @@ LAYOUT: tuple[Move, ...] = (
         "router",
         "service",
         "sse",
+        created=("create_body",),
     ),
 )
 

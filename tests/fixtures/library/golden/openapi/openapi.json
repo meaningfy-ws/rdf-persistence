@@ -4952,9 +4952,6 @@
                   },
                   {
                     "$ref": "#/components/schemas/SpecialShelfWrite"
-                  },
-                  {
-                    "$ref": "#/components/schemas/StudyShelfWrite"
                   }
                 ]
               }
