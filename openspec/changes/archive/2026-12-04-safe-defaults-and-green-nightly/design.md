@@ -302,8 +302,10 @@ task 0.2 read `develop` at `77001d3f2`.
   `opentelemetry-api>=1.44,<1.46` (the lock already held 1.45.2), with `uv.lock` and
   `examples/toy-library/uv.lock` relocked. The nightly `example-release` job (v0.28.0, uncapped)
   stays red until the release after the merge (D-8). Upstream: an issue for FastAPI drafted in
-  [evidence/upstream-fastapi-otel.md](evidence/upstream-fastapi-otel.md), posted only on the
-  owner's yes; the cap is lifted when FastAPI is fixed. Rejected: a separate fix PR first (same
+  [evidence/upstream-fastapi-otel.md](evidence/upstream-fastapi-otel.md). The owner approved
+  posting it, but FastAPI takes problems as Discussions, and two reports of the same break were
+  opened the same day (fastapi/fastapi discussions #16870 and #16872), so nothing was posted; the
+  cap is lifted when FastAPI is fixed (watch #16870). Rejected: a separate fix PR first (same
   release timing, more ceremony).
 
 - **D-15** (owner, 2026-12-04; narrows D-4's "N = 3 × the local time" for the lock-step tests;

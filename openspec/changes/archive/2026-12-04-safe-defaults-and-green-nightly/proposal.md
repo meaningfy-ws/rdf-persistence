@@ -131,6 +131,11 @@ delivery decision in design.md):
 
 - **1.2b struck:** the timing run found no call at 30 % or more (`evidence/timing.md`); the explicit
   timeouts alone (marks of 150 s, 150 s and 270 s on three whole-pipeline tests).
+- **Timeouts set from the hosted runner (D-15, D-16, owner):** the runner ran the whole-pipeline
+  tests far more than 3 times slower than locally, so the 3 × rule did not hold; every generator
+  test of 20 s or more locally (34, nine of them BDD scenarios made explicit) carries `slow` and the
+  600 s ceiling (PR #789 and the follow-up PR #793). The nightly went green on the second run by
+  hand (`evidence/timing.md`).
 - **DEC-9 widened (D-12, owner):** any test marked `slow` may carry a measured mark of at most
   600 s, not only a generator test; the pyld race test is the one named exception. The spec delta
   and its scenario say so.
