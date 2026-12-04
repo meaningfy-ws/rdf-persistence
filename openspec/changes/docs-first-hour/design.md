@@ -213,3 +213,71 @@ Tier `unit`, `tests/unit/tooling/`, unless named.
 ## Open Questions
 
 None (owner, 2026-12-04).
+
+## Delivery decisions
+
+- **D-16 (lead, 2026-12-04): the review set per stage.** The owner's session prompt sets two
+  grouped runs per stage (L1+L2; L3+L4+L5); P-0005 and this PLAN's tasks.md set one L2+L3 pass per
+  stage and one full review at the end. The newer instruction wins: each stage gets the two grouped
+  runs, the checker and a cold reader for each new tutorial or how-to page; since every stage then
+  sees all five lenses, the end-of-epic full review of 4.7 is dropped. The owner may overrule.
+- **D-17 (lead, 2026-12-04): impact at stage 1 start.** The shared GitNexus index was being rebuilt
+  by another session; stage 1 touches only `docs/tools/`, the Makefile, CI and docs, whose symbols
+  are called by their unit tests and the Makefile alone (`git grep`). Impact runs once before the
+  stage commit, when the index is back.
+- **D-18 (lead, 2026-12-04): the kit snippet of `store-and-read.adoc`.** Its include named the
+  retired getting-started `build_kit` (a `ServiceKit` call). It now includes the `service` tag of
+  `example$first-api/app.py` (`install_service`), and its sentence says to pass the same keywords
+  to `ServiceKit` without `app`, with `rules=AccessRules(load_role_definitions(path))`. Rejected: a
+  copied `ServiceKit` block (untested, it drifts) and a `ServiceKit` file in the example (code no
+  check runs). Stage 3 splits that page.
+- **D-19 (lead, 2026-12-04): the first-api model imports `rp_provenance`.** The cold read (1.6)
+  met an error logged on every write: the event relay cannot decode the write's `Add` activity
+  when the schema lacks the activity classes (`relay.py` `_drain`, `LookupError`), on `v0.28.0`
+  and on `develop`; `rp-generate` reports no problem. The toy library has the classes through
+  `rp_workflow`. The example now imports `rp_provenance` (one line of the `header` tag; D-1's
+  "model unchanged" is amended by this line); the page says why. The toolkit gap (the generator
+  accepts a writing model without the activity classes, and `generation.adoc` calls the module
+  optional) is an open issue for the owner, not worked around here. Cold-reader fixes applied by
+  the lead as light chores: the whole model shown once, the `app.py` docstring inside the `setup`
+  tag, `+__init__.py+` escaped, "Python 3.12 or later".
+
+### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
+
+Accepted, re-labelled Critical:
+
+- **F-1** `docs/tools/check_example.py:146` (L4 Warning, re-labelled): in tree mode, a sources
+  line the regex misses (say, reformatted over several lines) is left as the pinned tag, so the PR
+  gate passes while testing the release, not the checkout. Reason for the re-label: a false green
+  of the check this stage adds. Fix: replace with `subn` and fail the step unless exactly one line
+  was replaced; one test.
+- **F-2** `user-manual/store-and-read.adoc:145` (L2 Warning, re-labelled): `kit = build_kit()`
+  calls the helper this stage removed. Reason: a broken instruction on a product page. Fix
+  (lead-fixed): `ServiceKit(...)` with the keywords the paragraph names, imported.
+
+Checker (verdict fail, two items), decided by the owner on 2026-12-04:
+
+- **D-20** Task 1.5's "every code block is an include" means every block that shows a file; the
+  shell commands the reader types stay literal (carried out by two cold reads; `try_it.py` makes
+  the same calls on every PR). Task 1.5's accept line amended.
+- **D-21** F-2 writes the full `ServiceKit(...)` call on `store-and-read.adoc`, not a placeholder.
+- **D-22** The lead files the two toolkit issues (the activity classes of D-19; the `rules`
+  default of task 1.3) and links them from the open issues: #781 and #782.
+
+Under the floor (Warnings and Suggestions, not fixed in this stage; the reason for each kept is
+that no example or reader meets it today and the floor fixes Critical only):
+
+- `check_example.py:138` an unknown `token_check` key raises a bare `TypeError`; the config is
+  the repository's own.
+- `check_example.py:88-90` a TOML body with a boolean or null renders invalid Python (both runs);
+  no example sends one. Candidate for the stage 4 or B16 tooling pass.
+- `check_example.py:154` the `uv sync` reason names a lock even for a git-source example.
+- `release-please-config.json:31` the tag move has no unit test: RISK-4, checked at the first
+  release by the release PR's `check-docs` (Example 2 of the design); M4 records it.
+- D-19 (L3, "workaround" read): the L1+L2 run reads the import as correct modelling; the gap is
+  the toolkit's, an open issue for the owner (tasks.md), not worked around in code.
+- Suggestions: toy defaults in the generic runner; the key file name in three files; two regexes
+  over the sources line; `REPO_ROOT` not TOML-escaped; the temp copy also copies `generated/` and
+  `migrations/`; `ci.yaml:90` job name still names the toy only; the PR job resolves first-api
+  without a lock (network, upstream drift); T4 does not assert "Python and uv only";
+  `check_example_pin` on a missing file raises instead of a FAIL line.

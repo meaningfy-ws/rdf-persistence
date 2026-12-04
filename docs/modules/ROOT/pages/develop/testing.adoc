@@ -112,7 +112,10 @@ leaves the slow tests out too.
 xref:tutorials/toy-service.adoc[From a UML model to a running service] as a reader would: it syncs
 `examples/toy-library/` from its lock, generates the code, runs `try_it.py` and compares its output
 with `try_it.expected`, then signs a token with `sign_token.py` and has the service accept it. `make
-check-all` runs it, and CI runs it as the job "example" on every pull request.
+check-all` runs it, and CI runs it as the job "example" on every pull request. It then runs the
+`examples/first-api/` example the same way, against this checkout. `make check-example-release` runs
+`examples/first-api/` against the release it pins, fetched from GitHub; it needs the network, so only the
+nightly workflow runs it, as the job "example-release".
 
 * Mark the test itself: `@pytest.mark.slow` on the function or the class. Never a module
   `pytestmark`: it would hide the fast tests of the file, and `tests/conftest.py` stamps the other

@@ -1,0 +1,7 @@
+- role: librarian
+  level: tenant
+  actions:
+  - read
+  - modify
+  - delete
+  - administer

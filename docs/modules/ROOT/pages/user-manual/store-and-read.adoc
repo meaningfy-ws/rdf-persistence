@@ -123,12 +123,13 @@ _I have no FastAPI app yet. Where does the kit come from?_ Construct `ServiceKit
 the keyword arguments `install_service` passes it: the root schema, the generated package, the
 store, the file store, the identity provider, a token verifier, the access rules, the settings and
 the migrations folder (each as in xref:user-manual/serve.adoc[Serve the application]). The
-example below, from the toolkit's
-xref:tutorials/getting-started.adoc[Getting started], wires the testkit's in-memory fakes:
+call below, from xref:tutorials/first-api.adoc[Your first API], passes them over the testkit's
+in-memory fakes; pass the same keywords, without `app`, to `ServiceKit`, with
+`rules=AccessRules(load_role_definitions(path))` in place of the roles file's path:
 
 [source,python]
 ----
-include::example$getting-started/library_app.py[tag=kit]
+include::example$first-api/app.py[tag=service]
 ----
 
 The schema must have a tenant root and an access class
@@ -138,10 +139,20 @@ create a tenant to work in:
 
 [source,python]
 ----
-from rdf_persistence import Principal
+from rdf_persistence import AccessRules, Principal, ServiceKit, load_role_definitions
 
 ADA = "https://example.org/people/ada"          # the principal who acts, named by an IRI
-kit = build_kit()
+kit = ServiceKit(                               # the keywords above, without app
+    schema=Path("models/library.yaml"),
+    generated=generated,
+    store=FakeStore(),
+    files=FakeFileStore(),
+    identity=FakeIdentity(),
+    verifier=verifier,
+    settings=settings,
+    migrations=Path("migrations"),
+    rules=AccessRules(load_role_definitions(Path("models/library.roles.yaml"))),
+)
 await kit.tenancy.ensure_system_database()      # creates it unless it exists
 ghent = await kit.tenancy.create("Ghent", {"description": "Books for all."}, Principal(id=ADA))
 tenant = ghent.id                               # the tenant's IRI, for kit.session(tenant, ...)

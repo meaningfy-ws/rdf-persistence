@@ -235,6 +235,17 @@ def test_the_nightly_unit_jobs_run_the_ci_unit_lane_in_shards_and_combine_their_
     assert "run: make coverage-combine" in ci, "a CI job must combine the shards' coverage"
 
 
+def test_the_nightly_example_release_job_runs_the_pinned_example_on_its_own() -> None:
+    nightly = _workflow("nightly.yaml")
+
+    assert "  example-release:\n" in nightly, "the nightly workflow needs the job example-release"
+    job = nightly.split("  example-release:\n", 1)[1]
+    job = re.split(r"^  [\w-]+:$", job, maxsplit=1, flags=re.MULTILINE)[0]
+    assert "run: make check-example-release" in job, "the job runs make check-example-release"
+    assert "timeout-minutes: 10" in job, "the job has its own timeout"
+    assert "needs:" not in job, "the job waits for no other job"
+
+
 QUEUED_LANES = [*PARALLEL_LANES, "test-containers"]
 QUEUE_PREFIX = "TEST_QUEUE_LABEL=$@ $(PYTEST) "
 PYTEST_FROM_ENVIRONMENT = ("CI", "PYTEST_N", "PYTEST_WORKER_MB")
@@ -554,7 +565,13 @@ def test_the_full_suite_runs_nightly_and_by_hand() -> None:
     nightly = _workflow("nightly.yaml")
 
     assert sorted(_triggers(nightly)) == ["schedule", "workflow_dispatch"]
-    assert sorted(_jobs(nightly)) == ["sonar", "test-generator", "unit", "unit-shard"]
+    assert sorted(_jobs(nightly)) == [
+        "example-release",
+        "sonar",
+        "test-generator",
+        "unit",
+        "unit-shard",
+    ]
 
 
 def test_a_scheduled_nightly_run_checks_out_develop() -> None:
@@ -562,7 +579,7 @@ def test_a_scheduled_nightly_run_checks_out_develop() -> None:
     nightly = _workflow("nightly.yaml")
     ref = "ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}"
 
-    assert nightly.count("uses: actions/checkout@v4") == nightly.count(ref) == 4
+    assert nightly.count("uses: actions/checkout@v4") == nightly.count(ref) == 5
 
 
 def _ci_job(name: str) -> str:

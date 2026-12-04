@@ -8,8 +8,9 @@ and the developer manual.
 == Finding your way
 
 *I am new: where do I start?*::
-With the tutorial. You model one aggregate, generate its code, store it and read it back, in
-memory, with no server to run. See xref:tutorials/getting-started.adoc[Getting started].
+With the first tutorial. You install the current release, model one aggregate, generate its code,
+serve it as an HTTP API over in-memory fakes, and create and read a book with `curl`. See
+xref:tutorials/first-api.adoc[Your first API].
 
 *How do I get from a UML model to a service I can call?*::
 Follow the second tutorial: draw the smallest model a service needs in EA, convert and generate

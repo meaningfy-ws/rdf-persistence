@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A first tutorial that ends at an API over HTTP** (`docs-first-hour`, stage 1, D-1, DEC-3).
+  *Your first API* (`tutorials/first-api.adoc`) installs the current release, generates a one-class
+  model, serves it over the testkit's fakes and creates and reads a book with `curl`. Its code is the
+  tested example `examples/first-api/`, which names the toolkit by git tag; `make check-docs` fails
+  when that tag is not the release in `VERSION` (D-3), and the release PR moves it.
+- **`make check-example-release`** runs the first-api example against the release it pins; the
+  nightly workflow runs it as the job `example-release` (D-4). `make check-example` now runs both
+  examples against the working tree, and `check_example.py` takes `--against=tree|release` (D-2).
+
+### Removed
+- **The *Getting started* tutorial** (`tutorials/getting-started.adoc`), replaced by *Your first
+  API*; its old URL redirects there (DEC-9).
+
 ## [0.28.0] - 2026-12-04
 
 ### ⚠ BREAKING

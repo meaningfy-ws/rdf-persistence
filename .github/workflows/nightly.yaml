@@ -109,6 +109,25 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
+  # The first tutorial's example against the release it pins, fetched from GitHub as a reader would
+  # (docs-first-hour D-4). Its own job: a network or release failure blocks no other lane.
+  example-release:
+    name: Example against its release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-suffix: example-release
+      - run: make check-example-release
+
   # The generator's own pyramid (tests/generator), measured against rdf_persistence_generation
   # alone. Node is for the tests that run tsc on the generated TypeScript.
   test-generator:

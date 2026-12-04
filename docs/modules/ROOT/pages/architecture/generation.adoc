@@ -944,7 +944,7 @@ An application models its domain on the metamodel, generates with `rp-generate` 
 freshness in CI), writes its use-case services on the generated classes, and serves the schema
 with `install_service`. The steps, with examples that run, are the
 xref:user-manual/index.adoc[user manual]; the shortest walk is
-xref:tutorials/getting-started.adoc[Getting started].
+xref:tutorials/first-api.adoc[Your first API].
 
 [#history]
 == History
