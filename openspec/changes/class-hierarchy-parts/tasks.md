@@ -105,7 +105,7 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
   `tests/feature/aggregate_referrers.feature`. Accept ([refs](specs/rp-reverse-references/spec.md)):
   "a referrer stored with two types"; `test_without_narrowing_a_part_that_refers_names_its_aggregate`
   and the other referrer scenarios unchanged.
-- [ ] 2.4 [manifest] The converter rule ([D-10](design.md#d-10)), `tests/generator/unit/` with a
+- [x] 2.4 [manifest] The converter rule ([D-10](design.md#d-10)), `tests/generator/unit/` with a
   two-association model and the abstract-parent model. Accept ([uml](specs/rp-uml-import/spec.md)):
   "One role of a class ranges over one class", both scenarios.
 - [ ] 2.5 Docs: a section "which class a node is" (the rule, its strict mode, its users: routes,

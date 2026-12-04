@@ -1872,6 +1872,37 @@ ROWS_CARDINALITY = [
     ),
 ]
 
+
+def _role_drawn_to(*targets: tuple[int, str]) -> object:
+    """``Derived`` draws ``part`` once to each target; every target is a class, ``Base`` the abstract one."""
+    classes = [klass(_ABSTRACT_PARENT, "lib:Base", abstract=True), klass(_CHILD, "lib:Derived")]
+    classes += [klass(object_id, f"lib:{label}") for object_id, label in targets]
+    links = [
+        link(10 + n, _CHILD, object_id, target_role="lib:part", target_card="0..*")
+        for n, (object_id, _) in enumerate(targets)
+    ]
+    return model(*classes, links=tuple(links))
+
+
+ROWS_ROLE_RANGES = [
+    Row(
+        "S10: one role drawn to two classes is a problem",
+        UmlRule.ROLE_RANGES,
+        _role_drawn_to((_VALUE, "PrintFormat"), (_OTHER, "DigitalFormat")),
+        _problem(
+            UmlRule.ROLE_RANGES,
+            "Derived.part draws part to DigitalFormat and PrintFormat: "
+            "draw one association to an abstract parent of both",
+        ),
+    ),
+    Row(
+        "S10: one role drawn to an abstract parent converts",
+        UmlRule.ROLE_RANGES,
+        _role_drawn_to((_ABSTRACT_PARENT + 100, "Format")),
+        _no_problems,
+    ),
+]
+
 # --- W-3: elements no rule maps are problems, not silence (D-22) ----------------------------------------
 
 _NOVEL = ("lib:novel",)
@@ -3390,6 +3421,7 @@ ROWS: list[Row] = [
     *ROWS_R13,
     *ROWS_NARROWED,
     *ROWS_CARDINALITY,
+    *ROWS_ROLE_RANGES,
     *ROWS_W3,
     *ROWS_D14,
     *ROWS_R25,

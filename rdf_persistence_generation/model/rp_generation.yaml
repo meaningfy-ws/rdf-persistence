@@ -2959,6 +2959,10 @@ enums:
         title: Cardinality unbounded
         description: R-31, an unbounded role under an `is_a` ancestor whose role of the same name is bounded; a subclass cannot redraw a bounded role as unbounded.
         meaning: rp:UmlRuleCardinalityUnbounded
+      role_ranges:
+        title: Role ranges
+        description: A class that draws one role to two or more different classes; draw one association to an abstract parent of them.
+        meaning: rp:UmlRuleRoleRanges
       activity_root:
         title: Activity root
         description: A root class that is an activity, which the toolkit's rules do not allow.

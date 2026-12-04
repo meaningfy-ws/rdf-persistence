@@ -1041,6 +1041,24 @@ written), because LinkML would inherit the ancestor's maximum (R-31): the run fa
 `[cardinality_unbounded] Derived.part: ...`. A class that is not an `is_a` descendant is not
 affected.
 
+A class draws one role to one class. Two associations of the same role name from one class to
+different classes (`Book.format` to `PrintFormat` and to `DigitalFormat`) would give one slot two
+ranges, so the run fails with
+`[role_ranges] Book.format: Book.format draws format to DigitalFormat and PrintFormat: draw one association to an abstract parent of both`.
+Draw one association to an abstract parent of both classes instead; the slot then ranges over the
+parent:
+
+[source,yaml]
+----
+# UML: Book --format--> Format (abstract); PrintFormat and DigitalFormat specialise Format
+classes:
+  Book:
+    slots: [format]
+slots:
+  format:
+    range: Format
+----
+
 When no using module is reached by all the others, the run fails with
 `[shared_slot_across_packages] location: used in library_catalogue, library_shelves and no one of them is imported by the others`.
 
@@ -1477,6 +1495,10 @@ others`)
 |A role redrawn as unbounded (`0..*`) on a class whose `is_a` ancestor draws the same role bounded
 (`[cardinality_unbounded] Derived.part: Base.part is bounded at 5, ...`)
 |Bound the role on the subclass (`0..5` or less), or unbind the ancestor's role (`0..*`).
+
+|A class that draws one role to two classes
+(`[role_ranges] Book.format: Book.format draws format to DigitalFormat and PrintFormat, ...`)
+|Draw one association to an abstract parent of both classes.
 
 |A tagged value with a bad value (`[class_annotation]`), a tag named like a metamodel annotation
 that is not a class annotation, or a `unique_key` with a bad grammar, an unknown attribute or a

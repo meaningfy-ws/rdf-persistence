@@ -52,6 +52,7 @@ PD_2_RULES = frozenset(
         "toolkit_mixins",
         "left_out_link",
         "cardinality_unbounded",
+        "role_ranges",  # class-hierarchy-parts D-10 has no R-n
         "role_run_state",  # the role rules of uml-roles-and-workflows PD-3 have no R-n
         "role_definition",
         "role_duplicate",
@@ -67,6 +68,7 @@ WITHOUT_A_RULE_NUMBER = frozenset(
     {
         "no_rule",
         "activity_root",
+        "role_ranges",
         "role_run_state",
         "role_definition",
         "role_duplicate",

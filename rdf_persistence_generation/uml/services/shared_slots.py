@@ -34,6 +34,22 @@ def _check_one_iri(ctx: Context, name: str, usages: list[Usage]) -> None:
         ctx.findings.problem(UmlRule.CLASS_IRI, name, f"{iris[0]} and {iris[1]} both map to {name}")
 
 
+def _check_role_ranges(ctx: Context, name: str, usages: list[Usage]) -> None:
+    """A class draws one role to one class (D-10, DEC-7): two ranges on one holder are a problem."""
+    ranges: dict[str, set[str]] = {}
+    for usage in usages:
+        ranges.setdefault(usage.holder.label, set()).add(usage.shape.range)
+    for holder, drawn in sorted(ranges.items()):
+        if len(drawn) > 1:
+            first, second, *_ = sorted(drawn)
+            ctx.findings.problem(
+                UmlRule.ROLE_RANGES,
+                f"{holder}.{name}",
+                f"{holder}.{name} draws {name} to {first} and {second}: "
+                "draw one association to an abstract parent of both",
+            )
+
+
 def choose_homes(
     used_in: Mapping[str, set[ModulePath]], reach: Mapping[ModulePath, set[ModulePath]]
 ) -> dict[str, ModulePath | None]:
@@ -144,6 +160,7 @@ def share(
     for name in sorted(by_name):
         ordered = sorted(by_name[name], key=lambda each: _place_key(module_of, each))
         _check_one_iri(ctx, name, ordered)
+        _check_role_ranges(ctx, name, ordered)
         modules = sorted({module_of[u.holder.uml_class.object_id] for u in ordered})
         if len(modules) > 1 and homes.get(name) is None:
             _no_home(ctx, name, modules)
