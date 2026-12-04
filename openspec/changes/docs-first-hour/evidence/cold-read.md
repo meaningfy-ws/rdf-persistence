@@ -57,3 +57,46 @@ time order (D-8, the step numbers other pages cite); two steps per page for 1–
 manual's); step 7 and the capability column (the manual's and the guides' text, moved not
 rewritten); the toy-library paths (the stage 4 page check); the "stray links" at the foot are
 Antora's previous and next links.
+
+## Stage 3: the split how-to pages
+
+Four fresh agents, each given one built page (site built from `1c9b483c3` in a clone under
+`temp/`), the split how-tos whose remaining text changed shape most, with leave to follow links to
+the reference pages. Three reader tasks each, taken from what the page promises.
+
+### `howto/settings.adoc` (2026-12-04)
+
+Raise a timeout and lower the root limit; read the values from the environment; replace an old
+`retention=`: **stuck 0**, 2 hesitations. Fixed (F-12): `RP_HTTP__READ_TIMEOUT_SECONDS` rendered
+with its `__` as italics, so the validation example contradicted the group rule. Not changed:
+`ServiceKit(settings=...)` beside the table's `toolkit=` is right (`ServiceSettings` and
+`ToolkitSettings` are two parameters); the "step 12" link text and "A kit without identity" are
+stage 4's page check.
+
+### `howto/generate.adoc` (2026-12-04)
+
+Configure, run and check freshness in CI; include the model reference; limit a run to one target:
+**stuck 1** (no such option exists, and no page says so: stage 4), 1 hesitation (the check section
+sends the reader to the reference page for exit 1). Fixed: F-10 ("Where the other files are found"
+lost its antecedent to the split) and F-12 (`[[tool.rp-generate]]` rendered as an empty anchor,
+`__init__.py` as italics).
+
+### `howto/observability.adoc` (2026-12-04)
+
+Send traces and find the tenant of a write; migrate log queries after 0.5.0; keep the span volume
+down: **stuck 0**, 3 hesitations, none caused by the split; every link landed on what it promised.
+Not changed (stage 4's page check): the tenant shows on a write's spans only as `db.namespace`; no
+old-to-new list of message texts; the composition-root order sits under step 4.
+
+### `howto/migrate.adoc` (2026-12-04)
+
+Rename a slot's IRI with data stored; the service stops naming a tenant; roll back: **stuck 0**, 3
+hesitations (the second task nearly stuck: a start-up stop naming a tenant, `StoreNotWired`, is
+only on `architecture/data-flows.adoc`). Fixed: F-12 (`<from>__<to>.yaml` rendered as
+`<from><to>.yaml` here and on `reference/migration-files.adoc`). Not changed (older than this
+stage, stage 4's page check): "Six recipes" lists seven; the roles recipe's file name, quoting and
+`schema_id`; the unnumbered "Accept a change at the same version"; "step 4" and "step 7" link
+pages without numbered steps.
+
+No second read: the fixes add a link, an anchor and passthrough marks, on pages where only the
+generate task was stuck, on a gap older than the split.
