@@ -104,7 +104,7 @@ Run it: it prints `rp-generate: generated 1 target(s), no problems`.
 `rp-generate` first checks the schema (lint, then the boundary, hard and rules checks, then the
 schema lock), and writes nothing if any target fails a check: the output of every target is moved
 into place only when all of them pass. The rules they enforce are listed in
-xref:howto/model.adoc#rules[The rules a schema follows], in full in
+xref:reference/schema-rules.adoc#rules[The rules a schema follows], in full in
 xref:architecture/generation.adoc#hard-check[The hard check].
 
 [#outputs]
@@ -206,52 +206,7 @@ package = "library.domain.generated"
 docs = "docs/modules/ROOT/partials/model"
 ----
 
-*The fragment.* A fragment has no document title. Each class and each enum is a level-1 section
-(`==`) with the anchor `<default_prefix>_<Name>`, the prefix of the module that defines it: `lib_Book`
-for the class `Book` of a module whose prefix is `lib`. A class section states:
-
-* its description and its IRI as a CURIE;
-* its parent and its mixins;
-* its aggregate role: mixin, abstract root, abstract, not stored, tenant root, dependent root, root,
-  part or none, with what goes with it (the path of a root, the whole a part belongs to);
-* its keys: the name, the slots, and whether the key holds in the aggregate or across the tenant;
-* its workflow: the name and, when the workflow file is found, its IRI, states and transitions;
-* a table of the slots it declares or narrows, leaving out the `internal` ones: name, IRI, range,
-  cardinality and description. A range that is a class or an enum of the same target is a link to its
-  anchor, and says `owned` or `loaded graph` where the slot is; any other range is code text.
-
-An enum section holds its description and each value with its meaning and description. Pages are
-byte for byte the same for the same inputs.
-
-This is the shape of a section, an example from the toy library, not a file to copy:
-
-[source,asciidoc]
-----
-[#lib_Book]
-== Book
-
-A book held by a library; an aggregate root that owns its chapters.
-
-[horizontal]
-IRI:: `bibo:Book`
-Mixins:: `AggregateRoot`, `Described`, `Tracked`, `UnderWorkflow`
-Aggregate role:: root; path `books`
-Keys:: `isbn_key` (`isbn`), across the tenant
-Workflow:: `review` (`https://example.org/ns/library/workflows/review`)
-
-[cols="2,2,2,1,4",options="header"]
-|===
-|Slot |IRI |Range |Cardinality |Description
-|`isbn` |`bibo:isbn` |`string` |0..1 |The International Standard Book Number of the book.
-|`chapters` |`lib:chapter` |<<lib_Chapter,Chapter>>, owned |* |The chapters of the book; they live in the book's graph.
-|===
-----
-
-*The roles table.* When the root schema has a roles file, one fragment ends with a `Roles` section
-(anchor `<default_prefix>_roles`, for example `lib_roles`): a table of each role, its level, its
-actions and the workflow transitions that name it, in the order of the file. It goes in the fragment
-of the first module, by name, annotated `module_kind: access`; with none, in the fragment of the root
-schema's module, which then gets a fragment even if it defines no class.
+What a fragment holds, and the shape of a section, is described in xref:reference/rp-generate.adoc#fragment[The fragment format].
 
 *Include it.* Put the fragment under your own heading and shift its sections down with
 `leveloffset`. The fragment's sections are level 1 (`==`), so `+2` places them one level under a
@@ -302,25 +257,7 @@ xref:howto/generated-classes.adoc#guard[Guard the model in your tests] says how 
 your tests, in CI and as a pre-commit hook; the manifest itself is described in
 xref:architecture/generation.adoc#guarding[Guarding the generated code].
 
-[#exit-codes]
-== Exit codes
-
-[cols="1,5",options="header"]
-|===
-|Code |Meaning
-
-|0
-|Done: it prints `rp-generate: generated N target(s), no problems` (or `checked`, with `--check`).
-|1
-|Problems found, one line each on standard error, as `<schema>: <step>: [<rule>] <element>: <message>`:
-a schema that breaks a rule of xref:howto/model.adoc#rules[The rules a schema follows], a
-missing or unreadable `schema` file, a stale or edited file (`--check`), or a stale file kept
-because it was edited.
-|2
-|It cannot start: a missing or unknown key, a refused path, no `[tool.rp-generate]` entry (and no
-`--schema` and `--package` flags), a flag given with several entries, or, when generating, no
-`generate` extra.
-|===
+The exit codes are listed in xref:reference/rp-generate.adoc#exit-codes[The rp-generate command].
 
 [#technical-target]
 == Keep technical models in a target of their own
@@ -417,24 +354,4 @@ project check: [project_iri] http://example.org/PlanItem: names the class PlanIt
 Give each element its own IRI, or, when they are the same element, import the module that defines
 it from the other schema instead of defining it twice.
 
-[#options]
-== Command-line options
-
-include::partial$reference/rp-generate-usage.adoc[]
-
-Run with no option, `rp-generate` generates every entry of `./pyproject.toml`.
-
-* `--project` names another `pyproject.toml`; paths stay relative to that file's folder.
-* `--schema`, `--package`, `--python-out`, `--typescript-out`, `--diagrams-out` and `--docs-out`
-  override the keys `schema`, `package`, `python`, `typescript`, `diagrams` and `docs` of the only
-  entry. With no entry,
-  `--schema` and `--package` together make one. With several entries, any of them exits with
-  code 2.
-* `--check` writes nothing (<<check>>).
-* `--reset-lock` accepts, at an unchanged version, the changes the lock refuses, and records them
-  in the lock, on the entries that declare `reseeds = true` only
-  (xref:howto/migrate.adoc#reset[Accept a change at the same version]). It cannot run with
-  `--check`, and it needs at least one entry with both `migrations` and `reseeds = true`; otherwise
-  it exits with code 2.
-* `--list-python-folders` prints the Python folder of each entry, relative to the folder you run
-  it from, and exits; a make target can read it.
+The command-line options are listed in xref:reference/rp-generate.adoc#options[The rp-generate command].

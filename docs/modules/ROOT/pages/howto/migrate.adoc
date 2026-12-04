@@ -40,7 +40,7 @@ token, loaded graph, sweep, grant, principal) are those of the
 xref:howto/index.adoc#build-an-application[Build an application], steps 3 and 8 to 11.
 
 In short: set a new quoted `version:` and regenerate (<<change>>); finish the drafted migration
-(<<rules>>, <<file>>, the recipes from <<rename>> on); dump every tenant, try the migration on a
+(xref:reference/migration-files.adoc#rules[the rules], xref:reference/migration-files.adoc#file[the migration file], the recipes from <<rename>> on); dump every tenant, try the migration on a
 copy and stop the old instances before starting the new ones (<<deploy>>). A tenant whose
 migration fails answers `503` until you fix the cause and restart (<<behind>>). Without
 `install_service`, you still migrate: see xref:howto/application-data.adoc[Keep data that
@@ -61,7 +61,7 @@ version: "2"
 +
 An unquoted `version: 2` is refused. YAML reads `1.10` as the number `1.1` and drops the zero, so
 the quotes keep the version as you wrote it. The versions are names, not numbers: their order is
-the order of the migration files (<<file>>).
+the order of the migration files (xref:reference/migration-files.adoc#file[the migration file]).
 . Run `make generate` (it runs `rp-generate`). Read what it prints.
 . Review the migration file it drafted in your `migrations` folder, finish it, and commit the
 schema, the generated code, `schema.lock.json` and the migration together.
@@ -138,192 +138,9 @@ writes nothing. It fails on a step still marked `unresolved`, on a change that n
 on a change that cannot be migrated, and on a lock or generated file that is out of date. Without
 it, a half-written migration can reach `develop`, and the service refuses to start with it.
 
-[#rules]
-== 2. The rules: what a change needs
+The rules for a change and the format of a migration file are in xref:reference/migration-files.adoc[The rules for a change and the migration file].
 
-[cols="3,2,4",options="header"]
-|===
-|Change to the schema |Rule |What `rp-generate` does
-
-|Nothing stored changed, version unchanged
-|nothing
-|Nothing.
-
-|Nothing stored changed, version raised
-|safe
-|Rewrites the lock and writes a migration with no steps.
-
-|First run, no lock yet
-|bootstrap
-|Writes the lock. No migration.
-
-|A class added; a slot added that is not required; `required` removed; a slot made multivalued;
-an enum value added
-|safe
-|Rewrites the lock. With a new version, writes a migration with no steps.
-
-|A slot removed from a class (a rename shows this way too)
-|destructive
-|Needs a new version. Drafts a `drop` step that deletes the data of the slot.
-
-|A class IRI gone; a new slot that is `required`; `required` set on an existing slot; a slot made
-single-valued; the range of a slot changed; an enum value gone
-|needs a step
-|Needs a new version. Drafts a step marked `unresolved`, naming the change. You write the step.
-
-|A root class's IRI type (`rp_iri_type`), `rp_path` or database changed; a slot's `inlined`
-changed
-|not migratable
-|Fails. A step cannot change an IRI or move data between graphs or databases. See <<cannot>>.
-
-|Any change that is not safe, version unchanged
-|refused
-|Fails, naming the changes: set a new `version:`.
-
-|Any change that is not safe, `not migratable` included, version unchanged, run with
-`--reset-lock` on a target that declares `reseeds = true` and holds no migration file
-|reset
-|Accepts the changes, rewrites the lock and records them under `reset_changes`. No migration. See
-<<reset>>.
-
-|The lock has another schema id; the new version is one the chain already left; the lock is
-unreadable
-|refused
-|Fails.
-|===
-
-A rename looks like a slot gone plus a slot added. `rp-generate` never guesses a rename. It drafts
-a drop, and you turn the drop into a rename (<<rename>>).
-
-If the renamed slot is required, `rp-generate` shows two changes: the old slot removed (a drafted
-`drop` step) and the new slot added as required (an `unresolved` step). Replace both steps with the
-one rename step of <<rename>>. It gives every book the new slot with the old value, so the
-`unresolved` step has nothing left to do. If the old slot was optional and the new one is required,
-books that never had a value still lack one: add the step of <<required>> for them.
-
-Why some changes are safe and the reverse is not:
-
-* *Single to multivalued is safe.* A stored single value is already a valid list of one value.
-* *Multivalued to single needs a step.* A graph may hold several values for the slot, and the
-  toolkit cannot choose one. The step must keep one value per subject and delete the others, by a
-  rule you write.
-* *Range changed needs a step.* The stored values are of the old range. The step must rewrite each
-  value into the new range, or delete it.
-
-[#file]
-== 3. The migration file
-
-One file per version step, in the `migrations` folder, named `<from>__<to>.yaml`. The toy library
-going from version `"1"` to `"2"` has `1__2.yaml`. In a file name, every character outside
-`A-Z a-z 0-9 . -` is written as `_`. The fields inside the file are the truth, and a file whose
-name does not match its fields is refused.
-
-The files of one schema must form one line that ends at the schema's current version: no fork, no
-gap, no cycle, no two files for one step. With no file, the chain is the current version alone.
-The lock sits in the same folder and is not part of the chain.
-
-A file has these fields:
-
-[cols="2,5",options="header"]
-|===
-|Field |Meaning
-
-|`schema_id`
-|The id of the schema the migration belongs to.
-
-|`from_version`, `to_version`
-|The two versions, quoted.
-
-|`description`
-|A sentence for the reviewer.
-
-|`steps`
-|A list of steps. It may be empty.
-|===
-
-A step has one form:
-
-[cols="2,5",options="header"]
-|===
-|Field |Meaning
-
-|`title`
-|A short name, shown in the log and in errors. Required.
-
-|`where_pattern`
-|Which triples to match. Required, unless the step is `unresolved`.
-
-|`delete_pattern`
-|The triples to delete.
-
-|`insert_pattern`
-|The triples to insert. A step needs at least one of `delete_pattern` and `insert_pattern`.
-
-|`unresolved`
-|Text that `rp-generate` puts on a step it could not write for you. While a step has it, the file
-does not load: `rp-generate` and the service refuse it. To finish the step, delete the `unresolved`
-line and write `where_pattern` and the patterns. If no data needs to change, delete the whole step.
-|===
-
-Each pattern is the text of a SPARQL group graph pattern, the part between the braces. The toolkit
-builds the request around your patterns:
-
-[source,sparql]
-----
-DELETE { GRAPH ?rp_graph { <delete_pattern> } } INSERT { GRAPH ?rp_graph { <insert_pattern> } }
-WHERE { GRAPH <stamps> { <schema id> rp:dataSchemaVersion "<from>" }
-        GRAPH ?rp_graph { <where_pattern> }
-        FILTER (?rp_graph != <stamps>)
-        MINUS { GRAPH ?rp_registry { ?rp_graph rp:kind <loaded-graph kind> } }
-        FILTER NOT EXISTS { GRAPH ?rp_graph { ?rp_entry rp:kind ?rp_kind } } }
-----
-
-So a step:
-
-* works inside one graph at a time and never moves data between graphs;
-* never touches a loaded graph (loaded files follow their own vocabularies), a registry graph or
-  the stamps graph;
-* does nothing once the database has moved past the `from` version.
-
-`?rp_graph` is the IRI of the graph a step is working in. You may use it in a pattern.
-
-A pattern takes full IRIs in angle brackets (`<https://example.org/ns/library#shelf>`). A prefixed
-name such as `lib:shelf` is refused: the request has no `PREFIX` lines. A `FILTER`,
-`FILTER NOT EXISTS`, `OPTIONAL` or `BIND` inside `where_pattern` is allowed.
-
-A pattern may not contain:
-
-* a blank node (`_:`, `[`, or a collection `(`) in `delete_pattern` or `insert_pattern`: insert IRIs
-  and literals instead;
-* `GRAPH` or `SERVICE`;
-* a variable that starts with `?rp_`, other than `?rp_graph`;
-* a codepoint escape (`\u` or `\U`): write the character itself;
-* in `delete_pattern` or `insert_pattern`, one of the toolkit's own predicates: `rp:version`,
-  `rp:kind` and the predicate of the stamp (`rp:dataSchemaVersion`). A step may read them, not
-  write them.
-
-Each pattern must parse on its own as a group. A pattern of more than 64 triple patterns
-(`MAX_TRIPLE_PATTERNS`) is refused as too long to check: split the step into smaller steps. A key given twice in
-the YAML is refused too. A failure is an `InvalidMigration` that names the file and the step.
-
-*If you write `?s ?p ?o`, add `FILTER (?s != ?rp_graph)`.* A pattern that matches every predicate
-can match what the toolkit keeps in the graph: its version token, and registry statements. Without
-the filter the step may delete them, and nothing warns you. The toolkit allows such a step because
-removing every triple of a class is a legitimate thing to do, and it cannot tell the two apart. The
-filter leaves the graph's own statements alone:
-
-[source,yaml]
-----
-steps:
-  - title: DROP every statement of lib:Note
-    where_pattern: "?s a <https://example.org/ns/library#Note> . ?s ?p ?o . FILTER (?s != ?rp_graph)"
-    delete_pattern: "?s ?p ?o"
-----
-
-Never edit a migration that has been deployed. A database that is already stamped does not run it
-again. Add a new version and a new migration instead.
-
-== 4. Six recipes
+== 2. Six recipes
 
 Each recipe is a complete step. Put it in the `steps` list of the file. The patterns match every
 triple in a graph, so an owned part (a chapter, a note) is migrated with its book, in the book's
@@ -521,7 +338,7 @@ role again; the start-up report logs `no grant administers the tenant` for it. R
 successor instead, and drop only roles that nobody needs to administer with.
 
 [#cannot]
-== 5. What cannot be migrated, and how to avoid it
+== 3. What cannot be migrated, and how to avoid it
 
 A step cannot change an IRI and cannot move data between graphs or databases. `rp-generate` fails
 on these changes, naming them:
@@ -557,7 +374,7 @@ type of an owned part. It matters only under a part template that writes the typ
 `rp-generate` does not know, so check it yourself when you rename a class that is an owned part.
 
 [#rework]
-== 6. Reworking a version that is not merged yet
+== 4. Reworking a version that is not merged yet
 
 You raised the version, `rp-generate` drafted a file, and you want to start again. Put the lock back
 from `develop`, delete the draft, and regenerate:
@@ -576,7 +393,7 @@ Do not rework a version that has been merged and deployed: add the next version 
 
 Some deployments never keep their data: each one is loaded afresh from a seed. Such a target has
 nothing to migrate, yet the schema lock (`schema.lock.json`, <<change>>) still refuses, at an
-unchanged version, every change that is not safe (<<rules>>). Deleting the lock to get past the
+unchanged version, every change that is not safe (xref:reference/migration-files.adoc#rules[the rules]). Deleting the lock to get past the
 refusal also deletes the record of what is stored. Reset the lock instead.
 
 WARNING: A reset tells the toolkit that no stored data needs the refused change, whatever its rule,
@@ -618,7 +435,7 @@ A project that keeps its data raises `version:` instead, and reviews the migrati
 drafts (<<change>>).
 
 [#startup]
-== 7. What happens at start-up
+== 5. What happens at start-up
 
 A bad chain stops the service with `InvalidMigration` before it serves; then every database is
 migrated, the toolkit's chain first and yours second, one atomic request per pending migration, so
@@ -648,7 +465,7 @@ store may still finish the request; the next start-up reads the stamp, finds it 
 the tenant. The toolkit has no separate timeout setting for migrations yet.
 
 [#deploy]
-== 8. Deploying a migration
+== 6. Deploying a migration
 
 `kit` is the service kit that `install_service` returns. The two calls below are Python only; the
 toolkit has no HTTP route for them. How to route and guard them is on
@@ -690,7 +507,7 @@ does not show up here.
   data in the old shape. Do not roll a deployment instance by instance.
 
 [#behind]
-== 9. A tenant set aside
+== 7. A tenant set aside
 
 If a tenant's migration fails, the service logs it, sets that tenant aside and migrates the next
 one. A failure in the system or application database stops start-up instead.
@@ -778,7 +595,7 @@ What does not exist yet:
 * the log is the only history of which migrations ran, and the stamp holds only the latest version.
 
 [#dump]
-== 10. Dump and restore across versions
+== 8. Dump and restore across versions
 
 A dump records the schema version the tenant's data follows (`schema_version` in the manifest).
 A restore accepts a dump of your schema at any version of the chain, migrates the restored data to
@@ -795,7 +612,7 @@ stamp, a dump with no stamps graph, a stamps graph with anything but one stamp p
 dump whose migration fails.
 
 [#no-down]
-== 11. No down-migrations
+== 9. No down-migrations
 
 A migration has no reverse. If it failed, the tenant stays at its old data and stamp (see <<behind>>
 for what a rollback needs). If it succeeded and was wrong, restore a dump taken before it, which is

@@ -1,0 +1,53 @@
+= The rp-uml2linkml command
+:description: The options and exit codes of `rp-uml2linkml`, the converter from an Enterprise Architect model to LinkML schemas.
+
+_Which options does `rp-uml2linkml` take, and what do its exit codes mean?_
+
+This page lists the options and the exit codes of `rp-uml2linkml`. How to prepare the model, run the converter and read its report is in xref:howto/uml-to-linkml.adoc[Generate the model from UML].
+
+[cols="2,5",options="header"]
+|===
+|Option |Meaning
+
+|`qea` |The `.qea` file. Required.
+|`--package` |The package to convert, with its subpackages: a name, or a path from the model's root
+package (`MODEL/library`) when the name is ambiguous. Required.
+|`--prefixes` |The prefixes file of step 1. Required.
+|`--out` |The folder to write into. Required unless `--check` is given.
+|`--check` |Convert and report, write nothing (xref:howto/uml-to-linkml.adoc#check-model[Check the model]).
+|`--root-name` |The root schema's name (default `app`). It is also the prefix of every module file
+and of the report.
+|`--exclude-package` |A package path to leave out with its subtree; repeatable. A connector that
+reaches an excluded package makes no slot (`excluded-link` in the report).
+|`--default-mixins` |The toolkit mixins of a root and of its parts, comma separated (default
+`Described,Tracked`). A name that is not a toolkit class is a model problem (exit 1).
+|`--not-generated` |A stereotype whose classes and enumerations are not generated; repeatable. The
+default is `loaded graph`; naming one or more replaces it, so name `loaded graph` again to keep it.
+Quote a stereotype with a space: `--not-generated "loaded graph"`.
+|===
+
+The run ends in one of three ways:
+
+[cols="1,5",options="header"]
+|===
+|Exit |What happened
+
+|0 |The files are written. Read the report (step 3).
+|1 |The model has problems. The converter prints every one, sorted, to standard error as
+`[<rule>] <element>: <reason>`, and writes nothing. `<rule>` is the name of the rule that was
+broken, or `no_rule` for an element no convention maps; an undeclared prefix is
+`[class_iri] lib2:Chapter: prefix lib2 is not in the prefixes file`, or
+`[cardinality_unbounded] Derived.part: ...` for an unbounded role under a bounded ancestor's (bound
+the role, or unbind the ancestor's). Fix them in EA (the table in
+xref:reference/uml-conventions.adoc#fails[What fails] names the fix for each) and run again. When
+the model draws workflows, the converter also runs the check the service runs at start (xref:howto/uml-to-linkml.adoc#whole-model[The whole-model check]);
+a workflow it refuses is exit 1 as well, on one line,
+`rp-uml2linkml: the written files would stop the service: <reason>`.
+|2 |The setup cannot be used: an argument, the prefixes file (unreadable, not a mapping, a missing
+key), a `.qea` path that does not exist (`<path>: no such file`), that cannot be read
+(`<path> cannot be read: <reason>`) or that is not an EA `.qea`, a `--package` or
+`--exclude-package` that is unknown or (for `--package`) matches more than one package, or an
+`--out` that cannot be written (`cannot write <path>: <reason>`, naming the file or folder that
+failed: a full disk, a file where the folder should be). A prefix the model uses but the file does
+not declare is not this case: it is exit 1. One line on standard error, `rp-uml2linkml: <message>`.
+|===
