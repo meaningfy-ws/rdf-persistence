@@ -1,7 +1,7 @@
 """Steps of ``class_hierarchy_parts.feature``, stage 1: a part is written as the class it names (D-5).
 
-Over HTTP on the toy library. The world and its harness are those of ``holder_steps``. The stage-2
-scenarios of the feature (the shelves) are bound with task 2.2 and 2.4.
+Over HTTP on the toy library. The world and its harness are those of ``holder_steps``. Stage 2: the create
+refusal of the shelves (task 2.2, S7); the referrers' scenario (S8, task 2.3) lives in aggregate_referrers.feature.
 """
 
 import json
@@ -14,7 +14,7 @@ from pytest_bdd import given, parsers, scenario, then, when
 from rdf_persistence.core.domain.media import JSON, JSON_LD
 from tests.feature import holder_steps
 from tests.feature.holder_steps import ADA, World
-from tests.toy_service import EXAMPLE_POLICY, assert_problem, body_of, dune_book
+from tests.toy_service import EXAMPLE_POLICY, assert_problem, body_of, dune_book, nesting_shelf
 
 # The world fixture and the steps the other holder features share, registered as fixtures of this module too.
 globals().update(
@@ -30,6 +30,7 @@ class Draft:
 
     def __init__(self) -> None:
         self.books_before: set[str] = set()
+        self.shelves_before: set[str] = set()
         self.body: dict = {}
         self.read: dict = {}
         self.etag = ""
@@ -71,10 +72,23 @@ def test_the_refusal_is_the_same_when_a_part_iri_names_its_kind():
     """Under a policy whose part IRIs carry the kind, an untyped part is refused all the same."""
 
 
-def _books(world: World) -> set[str]:
-    listed = world.run(world.get("books"))
+@scenario(FEATURE, "A study shelf is created only at its own path")
+def test_a_study_shelf_is_created_only_at_its_own_path():
+    """A study shelf through the shelves' path is refused, alone, in a batch or in linked data; a special shelf is accepted."""
+
+
+def _items(world: World, route: str) -> list[dict]:
+    listed = world.run(world.get(route))
     assert listed.status_code == 200, listed.text
-    return {str(item["id"]) for item in listed.json()["items"]}
+    return listed.json()["items"]
+
+
+def _books(world: World) -> set[str]:
+    return {str(item["id"]) for item in _items(world, "books")}
+
+
+def _shelves(world: World) -> set[str]:
+    return {str(item["id"]) for item in _items(world, "shelves")}
 
 
 @given(
@@ -87,6 +101,7 @@ def _policy(world: World) -> None:
 @given("Ada has a library")
 def _library(world: World, draft: Draft) -> None:
     draft.books_before = _books(world)
+    draft.shelves_before = _shelves(world)
 
 
 @given(
@@ -229,6 +244,7 @@ def _answer(world: World) -> httpx.Response:
 
 
 @then(parsers.parse("the create is refused as an invalid body naming {names}"))
+@then(parsers.parse("that operation is refused as an invalid body naming {names}"))
 def _refused(world: World, names: str) -> None:
     problem = assert_problem(_answer(world), 422, "invalid-body")
     for name in names.replace(" and ", ", ").split(", "):
@@ -244,6 +260,69 @@ def _accepted(world: World) -> None:
 @then("no book is stored")
 def _none_stored(world: World, draft: Draft) -> None:
     assert _books(world) == draft.books_before, "the library holds the books it held"
+
+
+def _shelf_body(kind: str) -> dict:
+    return body_of(nesting_shelf("Study", nests=False)) | {"type": kind}
+
+
+def _post_shelf(world: World, body: dict, content_type: str = JSON) -> None:
+    world.answer = world.run(
+        world.http.post(
+            f"{world.scene.tenant}/shelves",
+            content=json.dumps(body),
+            headers=world.scene.headers(ADA, **{"Content-Type": content_type}),
+        )
+    )
+
+
+@when("Ada creates a shelf whose kind is study shelf at the shelves' path")
+def _create_study_shelf(world: World) -> None:
+    _post_shelf(world, _shelf_body("StudyShelf"))
+
+
+@when("Ada creates a shelf whose kind is special shelf at the shelves' path")
+def _create_special_shelf(world: World) -> None:
+    _post_shelf(world, _shelf_body("SpecialShelf"))
+
+
+@when("Ada creates a study shelf as one operation of a batch at the shelves' path")
+def _create_study_shelf_in_a_batch(world: World) -> None:
+    batch = {
+        "operations": [{"method": "POST", "rp_path": "shelves", "body": _shelf_body("StudyShelf")}]
+    }
+    world.answer = world.run(
+        world.http.post(
+            f"{world.scene.tenant}/rp-transactions",
+            content=json.dumps(batch),
+            headers=world.scene.headers(ADA, **{"Content-Type": JSON}),
+        )
+    )
+
+
+@when(
+    "Ada creates a linked-data shelf typed both special shelf and study shelf at the shelves' path"
+)
+def _create_two_typed_shelf(world: World) -> None:
+    body = {
+        "@context": world.service.kit.documents.context,
+        "type": ["SpecialShelf", "StudyShelf"],
+        "label": "Study",
+        "description": "A shelf.",
+        "member_class": "Book",
+    }
+    _post_shelf(world, body, JSON_LD)
+
+
+@then("no shelf is stored")
+def _no_shelf_stored(world: World, draft: Draft) -> None:
+    assert _shelves(world) == draft.shelves_before, "the library holds the shelves it held"
+
+
+@then("a special shelf is stored")
+def _special_shelf_stored(world: World, draft: Draft) -> None:
+    (added,) = [i for i in _items(world, "shelves") if str(i["id"]) not in draft.shelves_before]
+    assert added["type"] == "SpecialShelf", "the shelves' route reads it as a special shelf"
 
 
 @then("the book read back holds a print format of 300 pages")

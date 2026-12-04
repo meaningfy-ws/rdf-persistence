@@ -166,3 +166,27 @@ body); `rdf_persistence_generation/uml/services/shared_slots.py` and its rule en
 `tests/fixtures/library/books.yaml` and its generated code; `architecture/index.adoc`,
 `architecture/generation.adoc`, a how-to. Generated code of every consumer with such a slot
 changes on its next `make generate`.
+
+## Delivered (reconciled 2026-12-04, P-0004)
+
+| What Changes row | Delivered | PR |
+|---|---|---|
+| Generator: unions in Python, TypeScript, OpenAPI components; frames hold members' slots | As shaped (D-1, D-2, D-3, D-12); members computed once in `schema_structure.concrete_members` and `pydantic_members.py` | #764 |
+| Testkit strategies | As shaped (D-14), plus `testkit/roundtrip.py` | #764 |
+| Mapper: an owned part read as its stored class | As shaped (D-4), in a new `persistence/services/part_class.py` | #764 |
+| Documents: a plain-JSON part typed by its `type` | As shaped (D-5), in a new `api/services/part_types.py`; the JSON-LD walk also stores only the chosen class (DD-8) | #764 |
+| Router: no subclass created through its parent's route | Not in the router: in the one create path every route goes through, `Documents._settle` calling `api/services/create_guard.py` (D-6); the OpenAPI create body in a new `api/entrypoints/create_body.py` (D-7) | #783 |
+| Referrers: one row per referrer and slot | As shaped (D-9), `referrer_naming.named` | #783 |
+| Specificity: one rule with a strict mode | As shaped (D-8); the validators' `_most_specific` and `_lines` maps are gone | #783 |
+| Converter: one role to two classes refused | As shaped (D-10), `UmlRule.ROLE_RANGES`, stated on the UML conventions page | #783 |
+| Toy schema and docs | As shaped (D-11, 1.7); stage 2 adds the architecture section "Which class a node is" | #764, #783 |
+
+Not in the shape, delivered: a dump of a union member carries `type` (D-13, A-3, confirmed
+2026-12-02), and `RpModel`'s wrap serializer keeps every other model's serialization schema
+(DD-7). Five module ceilings raised in #764 (DD-13) and two in #783 (DD-17).
+
+Promised and not delivered: none of the What Changes. The SHACL extension was not changed: RISK-3
+did not fire (no mixin-only member in the toolkit or the toy), follow-up 4.4. Left as follow-ups,
+drafted for the developer (tasks.md §4): a consumer subclass of a toolkit range (4.1), a JSON-LD
+node carrying a descendant's slot (4.3), the read order of a multivalued slot (4.5), the
+serializer warning over a base-class member (4.6).

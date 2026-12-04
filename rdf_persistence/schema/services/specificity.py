@@ -1,16 +1,35 @@
 """The most specific class: one rule for the reads, the collections route and the referrer address.
 
 It lives here, below ``api`` and ``collaboration``, so both reach it without importing each other.
+
+Its users, and what each decides with it:
+
+- the routes (``served_root``): which route serves a class;
+- reference collections (``router.collection_items``, ``reference_collections.collection_class``):
+  which collection class a collection's head is;
+- the mapper's part class (``persistence/services/part_class.py``): which class an owned part is read as;
+- documents (``Documents.served_class`` and ``stored_class``; ``named_part_class`` for a write body's
+  parts): which class a read or a write builds;
+- referrers (``collaboration/services/referrer_naming.named``): one item per slot, under the most
+  specific known type;
+- the aggregate validators (``aggregate_validators._model_class``): the model class of a root, by
+  ``is_a`` only and in the strict mode (``unrelated="none"``);
+- the create refusal (``served_elsewhere``, through ``create_guard.refuse_served_elsewhere``): whether
+  a body belongs to another route; every root type counts.
 """
 
 from collections.abc import Callable, Iterable
 from functools import partial
+from typing import Final, Literal
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
-from rdf_persistence.schema.services.schema_structure import family, served_roots
+from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence.schema.services.schema_structure import annotation_text, family, served_roots
+
+_STRICT: Final = "none"
 
 
 def _iri_of(view: SchemaView, cls: ClassDefinition) -> URIRef:
@@ -26,8 +45,12 @@ def most_specific(
     names: Iterable[str],
     *,
     family_iris: Callable[[str], set[URIRef]] | None = None,
+    unrelated: Literal["first", "none"] = "first",
 ) -> str | None:
     """Of ``names``, one whose family holds none of the others; of several, the first by name; or None.
+
+    ``unrelated`` says what several leaves give: ``"first"`` (the default) the first by name,
+    ``"none"`` None (the strict mode: the caller refuses what it cannot order).
 
     "Descends from" is ``family`` (``is_a`` and mixins), decided by class IRI as the routes read a
     stored aggregate: two classes that share a ``class_uri`` descend from each other, so neither is
@@ -43,6 +66,8 @@ def most_specific(
         for name in iris
         if not any(iris[other] in families[name] for other in iris if other != name)
     ]
+    if unrelated == _STRICT and len(leaves) > 1:
+        return None
     return min(leaves, default=None)
 
 
@@ -54,3 +79,20 @@ def served_root(view: SchemaView, name: str) -> ClassDefinition | None:
     ]
     chosen = most_specific(view, [root.name for root in candidates])
     return None if chosen is None else view.get_class(chosen)
+
+
+def served_elsewhere(
+    view: SchemaView, route_cls: ClassDefinition, type_names: Iterable[str]
+) -> str | None:
+    """The ``rp_path`` of the first, by name, of ``type_names`` that a route other than ``route_cls``'s
+    serves, or None.
+
+    Every root type counts, not the one class a read would pick: a body typed as two classes is
+    judged on each. A type with no path of its own has the route's class as its served root, and
+    passes.
+    """
+    for name in sorted(set(type_names)):
+        root = served_root(view, name)
+        if root is not None and root.name != route_cls.name:
+            return annotation_text(root, RpAnnotation.RP_PATH)
+    return None

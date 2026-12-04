@@ -1,12 +1,17 @@
 """T17: one rule for the most specific class, over the toy view and two inline schemas."""
 
 from pathlib import Path
+from typing import Literal
 
 import pytest
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.specificity import most_specific, served_root
+from rdf_persistence.schema.services.specificity import (
+    most_specific,
+    served_elsewhere,
+    served_root,
+)
 from tests.toy import TOY_SCHEMA
 
 # A class that takes a served class as a mixin is in its family; two classes may share a class_uri.
@@ -78,6 +83,19 @@ def test_most_specific_inline(inline: SchemaView, names: list[str], expected: st
 
 
 @pytest.mark.parametrize(
+    ("unrelated", "expected"),
+    [("first", "BookCollection"), ("none", None)],
+    ids=["first-by-name-by-default", "none-in-the-strict-mode"],
+)
+def test_two_unrelated_types_answer_by_the_unrelated_mode(
+    toy: SchemaView, unrelated: Literal["first", "none"], expected: str | None
+) -> None:
+    assert most_specific(toy, ["Shelf", "BookCollection"], unrelated=unrelated) == expected, (
+        f"unrelated={unrelated}"
+    )
+
+
+@pytest.mark.parametrize(
     ("schema", "name", "expected"),
     [
         ("toy", "SpecialShelf", "Shelf"),
@@ -99,3 +117,28 @@ def test_served_root_of_the_toy(
 ) -> None:
     root = served_root(request.getfixturevalue(schema), name)
     assert (root.name if root else None) == expected, f"served root of {name}"
+
+
+@pytest.mark.parametrize(
+    ("route", "types", "expected"),
+    [
+        ("Shelf", ["StudyShelf"], "study-shelves"),
+        ("Shelf", ["Shelf"], None),
+        ("Shelf", ["SpecialShelf"], None),
+        ("Shelf", ["SpecialShelf", "StudyShelf"], "study-shelves"),
+        ("StudyShelf", ["StudyShelf"], None),
+    ],
+    ids=[
+        "served-descendant",
+        "the-routes-own-class",
+        "descendant-with-no-path",
+        "two-root-types-one-served-elsewhere",
+        "own-route-of-the-descendant",
+    ],
+)
+def test_served_elsewhere_names_the_path_of_a_root_type_the_route_does_not_serve(
+    toy: SchemaView, route: str, types: list[str], expected: str | None
+) -> None:
+    assert served_elsewhere(toy, toy.get_class(route), types) == expected, (
+        f"{types} through the route of {route}"
+    )

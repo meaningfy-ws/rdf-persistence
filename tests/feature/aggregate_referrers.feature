@@ -17,6 +17,14 @@ Feature: What refers to an aggregate is read over the generic API
     And each names where the book is read
     And the total is 3 and the hidden count is 0
 
+  # spec scenario: a referrer stored with two types
+  # (stored past the API, which writes one type: the step adds the second type to the stored shelf)
+  Scenario: A holder stored with two types is listed once, as its most specific class
+    Given the book "b1" is held by a shelf stored as a Shelf and a StudyShelf
+    When Ada reads what refers to the book "b1"
+    Then the shelf is listed once as a "StudyShelf" read at "study-shelves"
+    And the total is 1 and the hidden count is 0
+
   # spec scenario: a hidden referrer
   Scenario: A holder the reader may not read is counted, never shown
     Given Bob may read the library but not the book "b2"

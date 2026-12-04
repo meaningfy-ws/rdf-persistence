@@ -293,7 +293,7 @@ follow-ups. The owner decided each home on 2026-12-02.
 | 40 | #708 | bug fix (TINY): `If-Match` compared before the validators | delivered 2026-12-02 (#721) |
 | 41 | #709, #710, #695 (keyword item) | `generator-consumer-schemas` (SMALL): keyword slots get an alias; `canonical_prefixes` takes an `exclude` | delivered 2026-12-02 (#714), archived `2026-12-03-generator-consumer-schemas` (#738); BREAKING: a keyword slot dumps as `class`, not `class_`; follow-up #713 closed |
 | 42 | #711 | investigation, report in the issue | done: one follow-up, the workflow how-to, #724 |
-| 43 | #669, #673, #670, #693, #694, #691 | `class-hierarchy-parts` (MEDIUM to LARGE): one most-specific class rule | shaped (#716), stage 1 delivered (#764) |
+| 43 | #669, #673, #670, #693, #694, #691 | `class-hierarchy-parts` (MEDIUM to LARGE): one most-specific class rule | shaped (#716), delivered (#764, #783); acceptance and archive next |
 | — | #698, #695 (the rest) | folded into `module-size-and-layers` | stage 1 delivered (#757); both issues still open |
 | 44 | #729, #725, #692 | bug-fix session "contract and test hygiene" | closed (PR #740) |
 | 45 | #713, #715, #656 | bug-fix session "slot naming and usage" | closed |

@@ -306,6 +306,40 @@ and buckets, and the sweep inside a live tenant is the next building block (belo
 |
 |===
 
+[#which-class]
+== Which class a node is
+
+_Which class does the toolkit read a node as?_
+
+A stored node can carry several class names: a `StudyShelf` that descends from `Shelf` may be
+stored with both types, and a `PrintFormat` with `Format` too. Every part of the toolkit that must
+pick one class uses the same function, `most_specific` in
+`rdf_persistence/schema/services/specificity.py`, so that the routes, the mapper, the documents and
+the validators never disagree about what a node is.
+
+The rule: of the node's class names, keep the leaves, those with no other name's class IRI in their
+family (`is_a` and mixins, compared by class IRI as the routes read a stored aggregate); of several
+leaves, take the first by name. Given `Shelf` and `StudyShelf`, the answer is `StudyShelf`. A caller
+that already holds the "descends from" relation passes it as `family_iris`, and the rule uses it
+instead of computing the family.
+
+The strict mode, `unrelated="none"`, answers None when several leaves remain, because the caller
+would rather refuse than guess between classes it cannot order.
+
+Each user decides something different with the same answer:
+
+[cols="2,5",options="header"]
+|===
+|User |What it decides
+|The routes (`served_root` in `specificity.py`) |Which route serves a class: the most specific served root whose family holds it.
+|Reference collections (`collection_items` in `api/entrypoints/router.py`, `collection_class` in `collaboration/services/reference_collections.py`) |Which collection class a collection's head is, among its types.
+|The mapper's part class (`persistence/services/part_class.py`) |Which class an owned part is read as, among the members of its slot's family.
+|Documents (`Documents.served_class` and `stored_class` in `api/services/documents.py`; `named_part_class` in `api/services/part_types.py` for the parts of a write body) |Which class a read or a write builds.
+|Referrers (`named` in `collaboration/services/referrer_naming.py`) |Under which type a referrer is listed: one item per slot, under the most specific known type.
+|The aggregate validators (`_model_class` in `collaboration/services/aggregate_validators.py`) |Which model class a stored aggregate is checked as. It passes its own `is_a`-only relation and uses the strict mode, so a root whose types lie on two lines gives no class, and the write is refused when a validator applies to one of those types.
+|The create refusal (`served_elsewhere` in `specificity.py`, through `refuse_served_elsewhere` in `api/services/create_guard.py`) |Whether a body belongs to another route. Every root type of the body counts, not only the one class a read would pick: a body typed as two classes is judged on each, and refused when one of them is served by another route.
+|===
+
 == Decisions taken
 
 _Which choices shape everything else?_

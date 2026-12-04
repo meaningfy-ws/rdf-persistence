@@ -14,21 +14,23 @@ from uuid import UUID
 import httpx
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from rdflib import URIRef
+from rdflib import RDF, URIRef
 
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ReferrerPage
 from rdf_persistence.iris.services.generated.rp_iris_services import IdKind, IdSpec
 from rdf_persistence.iris.services.iris import draw_id
 from rdf_persistence.schema.services import vocabulary as v
+from tests.fixtures.library.domain.generated.books import StudyShelf
 from tests.scene import Scene, everyone_has_a_role
-from tests.toy import graph_of
+from tests.toy import graph_of, toy_mapper
 from tests.toy_service import DUNE_BODY, ToyService, assert_problem, principal_of
 from tests.unit.collaboration.collaboration_data import annotation
 
 scenarios("aggregate_referrers.feature")
 
 ADA, BOB = "ada", "rita"  # Bob is the scene's reader
+SHELF_TYPE = "https://example.org/ns/library#Shelf"  # the parent type of a StudyShelf
 
 
 class World:
@@ -131,6 +133,46 @@ def _comment(world: World, name: str) -> None:
             await session.add_graph(comment, body)
 
     world.run(add())
+
+
+@given(parsers.parse('the book "{name}" is held by a shelf stored as a Shelf and a StudyShelf'))
+def _shelf_of_two_types(world: World, name: str) -> None:
+    iri = f"{world.scene.tenant_iri}/shelves/{UUID(int=900)}"
+    shelf = StudyShelf(
+        id=iri,
+        label="Study",
+        description="A shelf.",
+        member_class="Book",
+        has_part=[world.iris[name]],
+    )
+    parent = (URIRef(iri), RDF.type, URIRef(SHELF_TYPE))
+    kit = world.service.kit
+
+    async def add() -> None:
+        async with kit.session(world.scene.tenant_iri, ADA) as session:
+            await session.add_graph(iri, [parent, *toy_mapper().to_triples(shelf)])
+
+    world.run(add())
+    world.iris["the shelf"] = iri
+
+
+@when(parsers.parse('{who} reads what refers to the book "{name}"'))
+def _reads_book(world: World, who: str, name: str) -> None:
+    ident = world.iris[name].rsplit("/", 1)[1]
+    world.answer = world.run(
+        world.http.get(
+            f"{world.scene.tenant}/books/{ident}/referrers",
+            headers=world.scene.headers(world.who(who)),
+        )
+    )
+
+
+@then(parsers.parse('the shelf is listed once as a "{class_name}" read at "{path}"'))
+def _shelf_listed(world: World, class_name: str, path: str) -> None:
+    (item,) = world.page().referrers
+    assert item.referrer == world.iris["the shelf"], "the shelf is the referrer"
+    assert item.referrer_class == class_name, "its most specific class"
+    assert item.referrer_rp_path == path, "the path of that class"
 
 
 @when(parsers.parse('{who} reads what refers to the author "{name}"'))

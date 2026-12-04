@@ -451,6 +451,20 @@ def test_a_root_typed_on_two_lines_with_no_rule_on_either_is_not_refused(
     assert validators.select("urn:s", [SHAPES_NS + "Shelf", SHAPES_NS + "Book"]) is None
 
 
+def test_a_root_typed_with_a_class_and_one_that_takes_it_as_a_mixin_is_still_refused(
+    tmp_path: Path,
+):  # D-8, S9: the validators' relation is is_a only
+    book_by_is_a = "  Book:\n    is_a: Item\n    mixins: [AggregateRoot]"
+    (tmp_path / "mixin.yaml").write_text(
+        SHAPES.replace(book_by_is_a, "  Book:\n    mixins: [Shelf]")
+    )
+    validators = AggregateValidators(
+        SchemaView(str(tmp_path / "mixin.yaml")), {"Shelf": [accepts]}, tmp_path
+    )
+    with pytest.raises(InvalidBody, match=r"urn:s.*two lines.*Book.*Shelf"):
+        validators.select("urn:s", [SHAPES_NS + "Shelf", SHAPES_NS + "Book"])
+
+
 def test_the_model_class_is_the_most_specific_root_type_whatever_the_rules(
     shapes: tuple[SchemaView, Path],
 ):  # PD-6, the stored root

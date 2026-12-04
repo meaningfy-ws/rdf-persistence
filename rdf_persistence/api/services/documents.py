@@ -25,6 +25,7 @@ from rdflib import RDF, SH, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.api.services import summaries as summary_items
+from rdf_persistence.api.services.create_guard import refuse_served_elsewhere
 from rdf_persistence.api.services.part_types import named_part_class
 from rdf_persistence.api.services.shacl import load_warm_shapes, validate_warm
 from rdf_persistence.core.domain.exceptions import (
@@ -622,6 +623,8 @@ class Documents:
         accepted = self._family[cls.name] if creating else {self._iri_of(cls)}
         if not any((root, RDF.type, accepted_type) in graph for accepted_type in accepted):
             raise InvalidBody(f"the body must be a {cls.name}")
+        if creating:
+            refuse_served_elsewhere(self._view, cls, graph, root, self._class_of)
         if not creating and any(
             (root, RDF.type, other) in graph for other in self._family[cls.name] - accepted
         ):

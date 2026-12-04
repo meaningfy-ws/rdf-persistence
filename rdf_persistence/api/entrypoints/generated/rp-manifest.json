@@ -475,7 +475,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/services/shared_slots.py",
-      "sha256": "456b5ab23c9981e4f88664cf431d944655efda31fb907e8adb07176396e02032"
+      "sha256": "182be453d982c9d71dca93e3b774c258df3ec862fb38cea1530c8b741bf11f2a"
     },
     {
       "path": "rdf_persistence_generation/uml/services/slots.py",
