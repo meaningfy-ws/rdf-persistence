@@ -259,6 +259,7 @@ def test_a_removed_slot_with_a_new_version_drafts_a_drop_and_prints_where(
 
 
 @pytest.mark.slow
+@pytest.mark.timeout(150)  # 46 s alone: three runs
 def test_an_edited_draft_is_kept_byte_for_byte(bootstrapped: Toy) -> None:
     """TC-08"""
     bootstrapped.edit((*DROP_SHELF, *VERSION_2))
@@ -475,6 +476,7 @@ def reset_record(toy: Toy) -> list[str] | None:
 
 
 @pytest.mark.slow
+@pytest.mark.timeout(150)  # 44 s alone: four runs
 def test_a_reset_is_accepted_recorded_kept_by_a_plain_run_and_dropped_at_a_new_version(
     bootstrapped: Toy,
 ) -> None:

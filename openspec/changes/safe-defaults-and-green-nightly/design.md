@@ -267,6 +267,15 @@ task 0.2 read `develop` at `77001d3f2`.
 - **D-11** The timing run (1.1) overlapped the lead's `make reindex`; its load averages show the
   load, and D-3's rule reads shares, not absolute times.
 
+- **D-12** (owner, 2026-12-04; re-signs the scenario "a timeout mark where none is allowed";
+  narrows nothing, widens DEC-9 and D-4's tooling rule) Task 1.2 found three marks that predate
+  this change outside `tests/generator/`: a perf test (`slow`, 600 s, 217 s measured), a
+  collaboration test (`slow`, 600 s) and the pyld race test (not `slow`, `RACE_TIMEOUT + 60` = 300
+  s, so the race's own 240 s watchdog reports first). The rule now follows the test, not its folder:
+  any test marked `slow` may carry a mark set from its measured time, at most 600 s; the race test
+  is the one exception the tooling test names, with its reason. Rejected: naming all three as
+  exceptions (a list to keep up), removing the marks (the first two would fail at 120 s).
+
 ## Open Questions
 
 None open. Q-01, Q-B1-2, Q-B1-3, Q-14, Q-B1-1 and Q-17 are answered

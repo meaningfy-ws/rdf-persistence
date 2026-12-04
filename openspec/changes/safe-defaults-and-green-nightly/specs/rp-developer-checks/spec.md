@@ -72,9 +72,10 @@ unchanged; the nightly unit shards SHALL leave them out.
 ### Requirement: A test cannot hang the checks
 
 Every pytest run, parallel (xdist) or serial, SHALL stop a test that runs longer than 120 s, fail
-it naming it, and run the next test (the worker survives). A test under `tests/generator/` marked
-`slow` that runs the generator CLI end to end MAY carry its own `pytest.mark.timeout`, set from its
-measured time and at most 600 s; no other test SHALL carry one. Every CI job SHALL stop after 30 minutes, except the nightly
+it naming it, and run the next test (the worker survives). A test marked `slow` MAY carry its own
+`pytest.mark.timeout`, set from its measured time and at most 600 s; no other test SHALL carry one,
+except a test the tooling test names with its reason (a race whose own watchdog must report before
+pytest stops it). Every CI job SHALL stop after 30 minutes, except the nightly
 generator job, which SHALL stop after 45 minutes.
 
 #### Scenario: a test that never returns, in a parallel lane
@@ -93,6 +94,6 @@ generator job, which SHALL stop after 45 minutes.
 - **THEN** it passes, and a test without its own mark still stops at 120 s
 
 #### Scenario: a timeout mark where none is allowed
-- **GIVEN** a test outside `tests/generator/`, or one not marked `slow`, that carries `pytest.mark.timeout(300)`; or any test with a mark above 600 s
+- **GIVEN** a test not marked `slow` and not named as an exception, that carries `pytest.mark.timeout(300)`; or any test with a mark above 600 s; or a mark on a class or a module
 - **WHEN** the tooling tests run
 - **THEN** they fail naming the test

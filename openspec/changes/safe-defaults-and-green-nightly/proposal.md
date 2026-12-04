@@ -76,7 +76,9 @@ late. All three are cheap to fix, and B3 (faster tests) waits for a green nightl
   corrected. Rejected: `not slow` in the lane (CI would never run the generator end to end).
 - **DEC-9**: only a generator test marked `slow` that runs the CLI end to end may carry its own
   `pytest.mark.timeout`, at most 600 s, set from its measured time; every other test keeps the
-  120 s cap. A tooling test enforces where the mark may stand.
+  120 s cap. A tooling test enforces where the mark may stand. *Widened in delivery by D-12
+  (owner, 2026-12-04): any test marked `slow`, not only a generator test, and one named exception
+  (the pyld race test).*
 
 ## Rabbit-holes
 
