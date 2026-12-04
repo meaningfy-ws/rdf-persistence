@@ -27,7 +27,7 @@ in `make test-generator` (nightly, and now generator PRs), proving the lock-step
   the clarity gate run and logged in [evidence/clarity-gate.md](evidence/clarity-gate.md)
   (planner, 2026-12-04). Accept: no assumed answer left; gate at or above 8.8 (R-0005).
   The owner signed off the scenarios of the three spec deltas on 2026-12-04.
-- [ ] 0.2 Branch `feat/safe-defaults-and-green-nightly` from `develop`; re-read
+- [x] 0.2 Branch `feat/safe-defaults-and-green-nightly` from `develop`; re-read
   [inputs/recheck.md](inputs/recheck.md) on it; `make reindex`; GitNexus impact on
   `open_session`, `Tenancy.__init__`, `AccessRules`, `add_tenant_routes` (lead). Accept: facts
   still hold, a drifted one folded in first; a HIGH or CRITICAL impact goes to the owner.
@@ -37,25 +37,26 @@ in `make test-generator` (nightly, and now generator PRs), proving the lock-step
 Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3). Wave C: 1.6 (after
 1.4: both edit `kit.py`). Wave D: 1.7. Wave E: 1.8 (lead).
 
-- [ ] 1.1 The timing run ([D-3](design.md#d-3), DEC-6). Files: `evidence/timing.md` (new). Run
+- [x] 1.1 The timing run ([D-3](design.md#d-3), DEC-6). Files: `evidence/timing.md` (new). Run
   the two commands of D-3 once, with no other test run on the machine. Accept: the file holds the load
   averages before and after, wall time, top 10 cumulative
   calls, the largest single call's share, and the verdict of D-3's rule (1.2b needed or not).
-- [ ] 1.2 Explicit timeouts ([D-4](design.md#d-4), DEC-9), after 1.1. Files: `tests/unit/tooling/test_timeouts.py`
+- [x] 1.2 Explicit timeouts ([D-4](design.md#d-4), DEC-9), after 1.1. Files: `tests/unit/tooling/test_timeouts.py`
   (new, unit), the whole-pipeline tests of `tests/generator/` (marks only),
   `.github/workflows/nightly.yaml` (`timeout-minutes: 45` on `test-generator`). Test first:
   `test_timeouts.py` with a positive and a negative case per rule (outside `tests/generator/`, not
   `slow`, above 600, a class mark, a module `pytestmark` as a name and as a list), red on a planted fixture file, then green over the repository. Accept:
   every candidate is listed in the report with its local time and N (or "no mark", under 40 s);
   the failing test of F-P7-010 carries a mark unless its local time is under 40 s.
-- [ ] 1.2b The hot-spot fix, only if 1.1's verdict says so ([D-3](design.md#d-3)). Files: the module 1.1 names
+- [x] ~~1.2b~~ Struck: [evidence/timing.md](evidence/timing.md) found no single call at 30 % or
+  more (the largest, the `bootstrapped_template` fixture, 25.1 %). 1.2b The hot-spot fix, only if 1.1's verdict says so ([D-3](design.md#d-3)). Files: the module 1.1 names
   (`rdf_persistence_generation/extensions/typescript.py` or
   `rdf_persistence/schema/services/schema_structure.py`), its unit test. Own worktree and
   `make generate` (inputs). Test first: a test pinning the generated TypeScript of the toy schema
   (existing golden, unchanged) and a test of the cached call. Accept: generated output identical;
   the test's local time down by the share 1.1 measured, ± 20 %. Otherwise struck through citing
   `evidence/timing.md`.
-- [ ] 1.3 The setting ([D-1](design.md#d-1), DEC-2). Files: `rdf_persistence/model/technical/iris/rp_iris_services.yaml`
+- [x] 1.3 The setting ([D-1](design.md#d-1), DEC-2). Files: `rdf_persistence/model/technical/iris/rp_iris_services.yaml`
   and its regenerated code; own worktree, `make generate`. Test first: a unit test that
   `ServiceSettings(...)` without the slot has `tenant_creator_roles is None`, with `["*"]` keeps
   it, and `settings_from_env` reads `RP_TENANT_CREATOR_ROLES='["founder"]'` as `["founder"]`. Accept: green; `make check-generated` clean after the lead commits.
@@ -71,7 +72,7 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
   `tests/feature/` for the five scenarios of `specs/rp-access`. Test first: the table and the
   "nobody by default" feature test red. Accept: all green; the existing root-validator scenario
   of `rp-service-api` still green in its file.
-- [ ] 1.5 The PR generator workflow ([D-5](design.md#d-5), DEC-7, DEC-8). Files:
+- [x] 1.5 The PR generator workflow ([D-5](design.md#d-5), DEC-7, DEC-8). Files:
   `.github/workflows/generator.yaml` (new), `Makefile` (`GENERATOR_SPLITS`,
   `test-generator-ci`, `coverage-combine-generator`, `.PHONY`), `tests/unit/tooling/test_lanes.py`
   (`test-generator-ci` added to `LANES`, `PARALLEL_LANES` and `LANES_WITHOUT_CONTAINERS`, not to
@@ -82,7 +83,7 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
   `test_lanes.py` green with the new lane in its lists; `make test-generator-ci GROUP=1` collects between 25 % and
   42 % of the generator tests locally (counts in the report); branch protection on `develop` read with `gh api` and the new check confirmed not
   required (report it).
-- [ ] 1.6 The schema-driven session ([D-2](design.md#d-2), DEC-4, DEC-5). Files:
+- [x] 1.6 The schema-driven session ([D-2](design.md#d-2), DEC-4, DEC-5). Files:
   `rdf_persistence/collaboration/services/schema_sessions.py` (new),
   `rdf_persistence/api/entrypoints/kit.py` (`Tenancy` from `schema_invariants`),
   `rdf_persistence/__init__.py` and `tests/unit/package/test_public_api.py` (the three names of
@@ -96,7 +97,7 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
   duplicate-key and unknown-name tests red (no module). Accept: green; `make check-architecture`
   green (in `make check-quality`); `make check-docs` (in `make check-quality`) finds the reference
   fresh.
-- [ ] 1.7 Docs and example ([D-6](design.md#d-6)), after 1.2, 1.4, 1.5, 1.6. Files:
+- [x] 1.7 Docs and example ([D-6](design.md#d-6)), after 1.2, 1.4, 1.5, 1.6. Files:
   `docs/modules/ROOT/pages/develop/testing.adoc`, `docs/modules/ROOT/pages/user-manual/store-and-read.adoc`,
   `docs/modules/ROOT/pages/user-manual/tenants.adoc`, `docs/modules/ROOT/pages/user-manual/access.adoc`,
   `docs/modules/ROOT/pages/user-manual/serve.adoc` (the settings example at `:124-130` and the
@@ -119,7 +120,7 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 1.1 ∥ [ ] 1.3 ∥ [ ] 1.5 · [ ] 1.2 · [ ] 1.2b · [ ] 1.4 · [ ] 1.6 · [ ] 1.7 · [ ] 1.8 · [ ] 2.1 · [ ] 2.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.3 ∥ [x] 1.5 · [x] 1.2 · ~~1.2b~~ · [x] 1.4 · [x] 1.6 · [x] 1.7 · [ ] 1.8 · [ ] 2.1 · [ ] 2.2
 
 ## Verification
 

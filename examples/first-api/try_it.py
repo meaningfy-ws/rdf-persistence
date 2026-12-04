@@ -7,7 +7,7 @@ from app import app, signer
 
 
 async def main() -> None:
-    headers = {"Authorization": f"Bearer {signer.issue(sub='ada', roles=[])}"}
+    headers = {"Authorization": f"Bearer {signer.issue(sub='ada', roles=['founder'])}"}
     async with app.router.lifespan_context(app):  # the service's start-up
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://first-api") as client:

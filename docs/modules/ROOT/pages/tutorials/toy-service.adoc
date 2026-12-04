@@ -261,6 +261,8 @@ Those five settings are all a toy needs; the others have defaults
 |`tenant_segment` |The tenant collection in the routes: `/libraries`.
 |`creator_role` |The role a caller gets on a tenant it creates. It must be a role of the roles
 file, `librarian` here: a name the file does not define gives the creator no rights.
+|`tenant_creator_roles` |The global roles whose holders may create a tenant: `founder` here. Left
+unset, nobody may, and creating a library answers `403`.
 |`roles_claim` |The token claim that holds the caller's global roles. A real deployment names
 Zitadel's claim, which carries the project id (`zitadel_roles_claim(project_id)`). A toy has no
 Zitadel and no project id: any name does, as long as the signer and the verifier use the same one.
@@ -324,7 +326,9 @@ What each part did:
   and creating the library answers `404 not-found`.
 * *The tokens.* `signer.issue(sub=..., roles=[])` signs a token for a user. The service names the
   caller by the issuer and the subject: Ada is `https://idp.test/users/ada`, which is why Rita's
-  grant names `f"{ISSUER}/users/rita"`. `roles` is the token's global roles; both users have none.
+  grant names `f"{ISSUER}/users/rita"`. `roles` is the token's global roles. Ada's token carries `founder`, the role
+  `tenant_creator_roles` lets create a library, which is why she may create one; Rita's token has
+  none.
 * *The roles.* Ada got `librarian` on the library by creating it (`creator_role`). Rita got
   `reviewer` from a grant, which a librarian may write (`administer`). The `Held-Roles` header of
   a read tells a caller the roles it holds.
@@ -376,7 +380,8 @@ include::example$toy-library/sign_token.py[tags=**]
 ----
 
 It reads the same key file as `app.py` (`toy-key.pem`, made the first time `app` was imported, in step 6), so
-the running service accepts the token. Put the token, valid for an hour, in a variable and call the
+the running service accepts the token. The token carries the `founder` role: without it the service
+refuses to create a library (`403`), since `tenant_creator_roles` names that role. Put the token, valid for an hour, in a variable and call the
 service:
 
 [source,shell]

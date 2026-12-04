@@ -6,13 +6,14 @@ import httpx
 from app import ISSUER, app, signer
 
 
-def bearer(sub: str) -> dict[str, str]:
-    """The Authorization header of the user `sub`, with no global roles."""
-    return {"Authorization": f"Bearer {signer.issue(sub=sub, roles=[])}"}
+def bearer(sub: str, roles: list[str]) -> dict[str, str]:
+    """The Authorization header of the user `sub`, with the global roles `roles`."""
+    return {"Authorization": f"Bearer {signer.issue(sub=sub, roles=roles)}"}
 
 
 async def main() -> None:
-    ada, rita = bearer("ada"), bearer("rita")
+    # Only a founder may create a library (tenant_creator_roles); Rita has no global role
+    ada, rita = bearer("ada", ["founder"]), bearer("rita", [])
     async with app.router.lifespan_context(app):  # the service's start-up
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://toy") as client:

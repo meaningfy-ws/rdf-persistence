@@ -69,10 +69,13 @@ session on that tenant's database; `kit.view` is the schema the service loaded. 
 `generated_models` every module whose classes the mapper reads: the roots you `get` and the parts
 they own.
 
-Outside a service, `load_schema(path)` loads the schema, and `open_session(store, *, database,
-tenant_iri, principal, clock)` opens the same session on a `Store` you hold (`principal` is a
-`Principal` there; the kit's `session` takes its IRI as a string and calls `open_session` with the
-tenant's database name).
+Outside a service, `load_schema(path)` loads the schema, and `open_schema_session(store, view, *,
+database, tenant_iri, principal)` opens the same session on a `Store` you hold (`principal` is a
+`Principal` there; the kit's `session` takes its IRI as a string). It enforces every invariant the
+schema decides: the keys, the refusal to remove a referenced aggregate, the records a remove drops
+and the links of dependence. Pass `without=frozenset({"keys"})` to switch one off by name
+(`schema_invariants(view)` lists what it derives). `open_session` is the low-level call under it,
+with every invariant off unless you pass it: use it only when you build the invariants yourself.
 
 What a commit does:
 
@@ -328,10 +331,10 @@ How a key behaves:
   (`InvalidBody`), and nothing is sent.
 * The scope is the tenant and the type: the root's own class. A subclass that inherits the key is
   its own scope, so a `Magazine` and a `Book` may share an ISBN. Another tenant never clashes.
-* `kit.session` and the generic router enforce the keys of the schema. `open_session` enforces
-  none unless you pass `keys=aggregate_keys(mapper.view)` (from
-  `rdf_persistence.schema.services.schema_structure`); a session you open without `keys` accepts
-  duplicates.
+* `kit.session` and the generic router enforce the keys of the schema. `open_schema_session`
+  enforces them too. `open_session` enforces none unless you pass
+  `keys=aggregate_keys(mapper.view)` (from `rdf_persistence.schema.services.schema_structure`); a
+  session you open without `keys` accepts duplicates.
 * A 409 tells a writer that the value exists in the tenant, even when the aggregate holding it is
   hidden from them. So do not make a slot of confidential values a key.
 
@@ -544,8 +547,8 @@ What to expect:
   The unit of work keeps the rest, so fix the cause and call `commit(batches=True)` again. To
   avoid it, put the referrers' commit before the author's, or keep the commit within `max_roots`
   so that it is one transaction.
-* *A session you open yourself does not refuse.* `kit.session` and the generic router wire the
-  refusal. `open_session` (and `Tenancy`) refuse nothing unless you pass `removals=`, a
+* *A session you open yourself may not refuse.* `kit.session`, the generic router and
+  `open_schema_session` wire the refusal. `open_session` (and `Tenancy`) refuse nothing unless you pass `removals=`, a
   `ReferencedRemovals(view, limits)` (from `rdf_persistence.collaboration.services.referenced_removals`,
   the object the kit builds from the schema and gives its own sessions). A session opened without
   it deletes a referenced aggregate. In a unit test, `fake_session(..., removals=...)` of
