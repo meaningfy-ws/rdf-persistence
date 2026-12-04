@@ -333,7 +333,7 @@ Each user decides something different with the same answer:
 |User |What it decides
 |The routes (`served_root` in `specificity.py`) |Which route serves a class: the most specific served root whose family holds it.
 |Reference collections (`collection_items` in `api/entrypoints/router.py`, `collection_class` in `collaboration/services/reference_collections.py`) |Which collection class a collection's head is, among its types.
-|The mapper's part class (`persistence/services/part_class.py`) |Which class an owned part is read as, among the members of its slot's family.
+|The mapper's part class (`persistence/services/part_class.py`) |Which class an owned part is read as, among the members of its slot's family. A plain JSON read asks the same rule before it frames an aggregate (`api/services/stored_parts.py`), so a part the mapper refuses is never served as plain JSON.
 |Documents (`Documents.served_class` and `stored_class` in `api/services/documents.py`; `named_part_class` in `api/services/part_types.py` for the parts of a write body) |Which class a read or a write builds.
 |Referrers (`named` in `collaboration/services/referrer_naming.py`) |Under which type a referrer is listed: one item per slot, under the most specific known type.
 |The aggregate validators (`_model_class` in `collaboration/services/aggregate_validators.py`) |Which model class a stored aggregate is checked as. It passes its own `is_a`-only relation and uses the strict mode, so a root whose types lie on two lines gives no class, and the write is refused when a validator applies to one of those types.
