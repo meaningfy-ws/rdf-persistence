@@ -44,7 +44,7 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
   (new, unit), the whole-pipeline tests of `tests/generator/` (marks only),
   `.github/workflows/nightly.yaml` (`timeout-minutes: 45` on `test-generator`). Test first:
   `test_timeouts.py` with a positive and a negative case per rule (outside `tests/generator/`, not
-  `slow`, above 600), red on a planted fixture file, then green over the repository. Accept:
+  `slow`, above 600, a class mark, a module `pytestmark` as a name and as a list), red on a planted fixture file, then green over the repository. Accept:
   every candidate is listed in the report with its local time and N (or "no mark", under 40 s);
   the failing test of F-P7-010 carries a mark unless its local time is under 40 s.
 - [ ] 1.2b The hot-spot fix, only if 1.1's verdict says so ([D-3](design.md#d-3)). Files: the module 1.1 names
@@ -56,8 +56,8 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
   `evidence/timing.md`.
 - [ ] 1.3 The setting ([D-1](design.md#d-1), DEC-2). Files: `rdf_persistence/model/technical/iris/rp_iris_services.yaml`
   and its regenerated code; own worktree, `make generate`. Test first: a unit test that
-  `ServiceSettings(...)` without the slot has `tenant_creator_roles == []`, and with `["*"]`
-  keeps it. Accept: green; `make check-generated` clean after the lead commits.
+  `ServiceSettings(...)` without the slot has `tenant_creator_roles is None`, with `["*"]` keeps
+  it, and `settings_from_env` reads `RP_TENANT_CREATOR_ROLES='["founder"]'` as `["founder"]`. Accept: green; `make check-generated` clean after the lead commits.
 - [ ] 1.4 The rule and the route ([D-1](design.md#d-1), DEC-1, DEC-3), after 1.3. Files:
   `rdf_persistence/access/services/access.py` (`require_tenant_creation`),
   `rdf_persistence/api/entrypoints/{auth.py,router.py,kit.py}` (`Gate.tenant_creation`,
@@ -65,32 +65,41 @@ Wave A: 1.1 ∥ 1.3 ∥ 1.5. Wave B: 1.2 and 1.2b (after 1.1) ∥ 1.4 (after 1.3
   `tests/toy.py` (`SETTINGS` gets `tenant_creator_roles=["*"]`), unit tests in
   `tests/unit/access/` (one parametrised table: the five rows of
   [the worked example](design.md#algorithm--approach) other than 401 and 422, plus
-  `["*", "founder"]`, a caller with `global_roles=None`, and `Founder` against `founder`), feature tests in
+  `["*", "founder"]`, a caller with `global_roles=None`, a setting of `None` through
+  `require_tenant_creator`, and `Founder` against `founder`), feature tests in
   `tests/feature/` for the five scenarios of `specs/rp-access`. Test first: the table and the
   "nobody by default" feature test red. Accept: all green; the existing root-validator scenario
   of `rp-service-api` still green in its file.
 - [ ] 1.5 The PR generator workflow ([D-5](design.md#d-5), DEC-7, DEC-8). Files:
   `.github/workflows/generator.yaml` (new), `Makefile` (`GENERATOR_SPLITS`,
-  `test-generator-ci`, `coverage-combine-generator`, `.PHONY`), `tests/unit/tooling/` (a test that
+  `test-generator-ci`, `coverage-combine-generator`, `.PHONY`), `tests/unit/tooling/test_lanes.py`
+  (`test-generator-ci` added to `LANES`, `PARALLEL_LANES` and `LANES_WITHOUT_CONTAINERS`, not to
+  the unit-only checks at `:131` and `:226`, design.md#d-5), `tests/unit/tooling/` (a test that
   `generator.yaml`, loaded with `yaml.safe_load`, has `paths:` covering every `inputs` path of
   every `rp-manifest.json`, a matrix of `GENERATOR_SPLITS` groups, and `run:` steps that call only
   make targets). Test first: that tooling test red (no workflow). Accept: green;
-  `test_lanes.py` green unchanged; `make test-generator-ci GROUP=1` collects between 25 % and
+  `test_lanes.py` green with the new lane in its lists; `make test-generator-ci GROUP=1` collects between 25 % and
   42 % of the generator tests locally (counts in the report); branch protection on `develop` read with `gh api` and the new check confirmed not
   required (report it).
 - [ ] 1.6 The schema-driven session ([D-2](design.md#d-2), DEC-4, DEC-5). Files:
   `rdf_persistence/collaboration/services/schema_sessions.py` (new),
   `rdf_persistence/api/entrypoints/kit.py` (`Tenancy` from `schema_invariants`),
-  `rdf_persistence/__init__.py` and `tests/unit/package/test_public_api.py` (the two names),
+  `rdf_persistence/__init__.py` and `tests/unit/package/test_public_api.py` (the three names of
+  D-2), `tests/fixtures/public-surface.json` (three rows by hand) and
+  `tests/unit/package/test_public_surface.py` (`NAMES` raised by 3; no `make refresh-surface`),
   `docs/modules/ROOT/partials/reference/public-api.adoc` (by `make docs-reference`), unit tests in
-  `tests/unit/collaboration/` for the five scenarios of `specs/rp-aggregate-store` (the toy schema,
-  the testkit's fake store), plus a schema without the discussion module. Test first: the
+  `tests/unit/collaboration/` for the first four scenarios of `specs/rp-aggregate-store` (the toy
+  schema, the testkit's fake store), plus a schema without the discussion module and
+  `limits=None`; the fifth, "the kit and the factory agree", in `tests/feature/` through the kit
+  and the factory, by behaviour only (LD-1 in design.md#d-2). Test first: the
   duplicate-key and unknown-name tests red (no module). Accept: green; `make check-architecture`
   green (in `make check-quality`); `make check-docs` (in `make check-quality`) finds the reference
   fresh.
 - [ ] 1.7 Docs and example ([D-6](design.md#d-6)), after 1.2, 1.4, 1.5, 1.6. Files:
   `docs/modules/ROOT/pages/develop/testing.adoc`, `docs/modules/ROOT/pages/user-manual/store-and-read.adoc`,
-  `docs/modules/ROOT/pages/user-manual/tenants.adoc`, `examples/toy-library/{app.py,try_it.py,sign_token.py,try_it.expected}`
+  `docs/modules/ROOT/pages/user-manual/tenants.adoc`, `docs/modules/ROOT/pages/user-manual/access.adoc`,
+  `docs/modules/ROOT/pages/user-manual/serve.adoc` (the settings example at `:124-130` and the
+  environment form `RP_TENANT_CREATOR_ROLES`), `examples/toy-library/{app.py,try_it.py,sign_token.py,try_it.expected}`
   and `docs/modules/ROOT/pages/tutorials/toy-service.adoc` where a line it shows changes. Test first: `make check-example` red after
   1.4 (the example's creation answers 403). Accept: `make check-example` green; the docs gate
   (`make check-docs`, run by the checker) green; no consumer term in the pages.

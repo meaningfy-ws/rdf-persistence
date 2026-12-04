@@ -116,6 +116,9 @@ late. All three are cheap to fix, and B3 (faster tests) waits for a green nightl
   paths, a combined coverage floor; new make targets for the shard and the combine.
 - Whole-pipeline generator tests carry an explicit timeout; possibly one code fix in the
   TypeScript step (DEC-6).
+- `rp-developer-checks` "A test cannot hang the checks" drops its stale exception "the unit-test
+  job stops after 60 minutes": no job has run 60 minutes since the unit lane was sharded (each
+  shard has 30). The nightly generator job gets 45.
 - Docs: the testing page (slow tests, the PR lane), the user manual (the factory, who may create a
   tenant), the tutorial example (a creator role).
 
