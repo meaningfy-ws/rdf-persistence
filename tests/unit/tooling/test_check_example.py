@@ -54,9 +54,12 @@ class FakeRun:
     def __init__(self, answers):
         self.answers = answers
         self.calls = []
+        self.sources = []  # the example's pyproject.toml as each call saw it
 
     def __call__(self, cmd, **kwargs):
         self.calls.append((tuple(cmd), kwargs))
+        pyproject = Path(kwargs["cwd"]) / "pyproject.toml"
+        self.sources.append(pyproject.read_text() if pyproject.exists() else "")
         for tail, (code, out, err) in self.answers.items():
             if tuple(cmd[-len(tail) :]) == tail and len(cmd) >= len(tail):
                 return subprocess.CompletedProcess(cmd, code, out, err)
@@ -77,12 +80,27 @@ def _green():
     }
 
 
-def _run(tmp_path, monkeypatch, capsys, answers):
+def _run(tmp_path, monkeypatch, capsys, answers, *flags, pyproject=None):
     (tmp_path / "try_it.expected").write_text(_EXPECTED)
+    if pyproject is not None:
+        (tmp_path / "pyproject.toml").write_text(pyproject)
     fake = FakeRun(answers)
     monkeypatch.setattr(check_example.subprocess, "run", fake)
-    code = check_example.main(["check_example.py", str(tmp_path)])
+    code = check_example.main(["check_example.py", str(tmp_path), *flags])
     return code, capsys.readouterr().out, fake
+
+
+_GIT_SOURCE = (
+    'rdf-persistence = { git = "https://example.org/rp", tag = "v1.2.3" }'
+    "  # x-release-please-version"
+)
+_GIT_PYPROJECT = f"[tool.uv.sources]\n{_GIT_SOURCE}\n"
+_CONFIGURED = (
+    '[tool.uv.sources]\nrdf-persistence = { path = "../..", editable = true }\n'
+    + '[tool.check-example]\nkey_file = "first-key.pem"\n'
+    + '[tool.check-example.token_check]\npath = "/shelves"\nbody = { label = "A" }\nstatus = 200\n'
+)
+_REPO_ROOT = Path(check_example.__file__).resolve().parents[2]
 
 
 def test_all_steps_green_prints_passed(tmp_path, monkeypatch, capsys):
@@ -94,8 +112,68 @@ def test_all_steps_green_prints_passed(tmp_path, monkeypatch, capsys):
     assert out.strip() == "check-example: passed", "success is one line"
     assert not (tmp_path / "toy-key.pem").exists(), "the stale key is deleted"
     assert all(kw["cwd"] == tmp_path for _, kw in fake.calls), "every step runs in the example"
+    assert fake.calls[0][0] == ("uv", "sync", "--locked"), "a path example syncs locked"
     accept = fake.calls[-1]
-    assert accept[1]["input"] == check_example.ACCEPTS_TOKEN, "step 6 feeds the program on stdin"
+    assert "/libraries" in accept[1]["input"], "step 6 feeds the default request on stdin"
+    assert "201" not in accept[1]["input"], "the status is compared by the runner, not the program"
+
+
+@pytest.mark.parametrize(
+    ("flags", "rewritten"),
+    [((), True), (("--against=tree",), True), (("--against=release",), False)],
+)
+def test_a_git_source_runs_in_a_copy_unlocked_and_only_tree_mode_rewrites_it(
+    tmp_path, monkeypatch, capsys, flags, rewritten
+):
+    code, out, fake = _run(
+        tmp_path, monkeypatch, capsys, _green(), *flags, pyproject=_GIT_PYPROJECT
+    )
+
+    assert code == 0, out
+    assert all(kw["cwd"] != tmp_path for _, kw in fake.calls), "the original is left alone"
+    assert (tmp_path / "pyproject.toml").read_text() == _GIT_PYPROJECT, "the original is unchanged"
+    assert all("--locked" not in cmd for cmd, _ in fake.calls), "a git example has no lock"
+    local = f'rdf-persistence = {{ path = "{_REPO_ROOT}", editable = true }}'
+    assert (local in fake.sources[0]) is rewritten, "tree mode points the source at this checkout"
+    assert (_GIT_SOURCE in fake.sources[0]) is not rewritten, "release mode keeps the tag"
+
+
+def test_release_mode_refuses_a_path_example(tmp_path, monkeypatch, capsys):
+    code, out, fake = _run(tmp_path, monkeypatch, capsys, _green(), "--against=release")
+
+    assert code == 1, "a refusal exits 1"
+    assert "release mode needs a git-tag source" in out.splitlines()[0], "the reason is stated"
+    assert out.startswith("check-example: "), "the line names the runner"
+    assert not fake.calls, "nothing ran"
+
+
+def test_the_example_configures_its_key_file_and_token_request(tmp_path, monkeypatch, capsys):
+    answers = _green()
+    answers[_ACCEPT] = (0, "200\n", "")
+    (tmp_path / "first-key.pem").write_text("stale")
+    (tmp_path / "toy-key.pem").write_text("not ours")
+
+    code, out, fake = _run(tmp_path, monkeypatch, capsys, answers, pyproject=_CONFIGURED)
+
+    assert code == 0, out
+    assert not (tmp_path / "first-key.pem").exists(), "the configured key file is deleted"
+    assert (tmp_path / "toy-key.pem").exists(), "the default key file is left alone"
+    program = fake.calls[-1][1]["input"]
+    assert "/shelves" in program, "the configured path is requested"
+    assert '"label": "A"' in program, "the configured body is sent"
+    assert "/libraries" not in program, "the default request is replaced"
+
+
+def test_a_failing_step_in_release_mode_names_the_step(tmp_path, monkeypatch, capsys):
+    answers = _green()
+    answers[_SIGN] = (1, "", "boom")
+
+    code, out, _ = _run(
+        tmp_path, monkeypatch, capsys, answers, "--against=release", pyproject=_GIT_PYPROJECT
+    )
+
+    assert code == 1, "the failing step exits 1"
+    assert out.splitlines()[0] == "check-example: sign_token.py: exit 1", "the step is named"
 
 
 def test_a_failing_try_it_reports_the_difference_first_then_the_stderr_tail(
