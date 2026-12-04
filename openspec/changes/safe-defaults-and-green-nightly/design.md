@@ -306,6 +306,16 @@ task 0.2 read `develop` at `77001d3f2`.
   owner's yes; the cap is lifted when FastAPI is fixed. Rejected: a separate fix PR first (same
   release timing, more ceremony).
 
+- **D-15** (owner, 2026-12-04; narrows D-4's "N = 3 × the local time" for the lock-step tests;
+  RISK-2 met on the PR, not only the nightly) On PR #789's head the new generator workflow failed
+  shards 1 and 3: on GitHub's runner two lock-step tests passed their 150 s marks and one unmarked
+  lock-step test passed the 120 s cap (a 915-test shard took 22 min, where the whole 2,747-test lane
+  took 19 min in the green nightly). Every `slow` test of `tests/generator/unit/test_lock_step.py`
+  that runs the CLI twice or more now carries the rule's ceiling, 600 s, set from the hosted runner;
+  a real hang still stops at 10 minutes. Making them faster stays B3's. Rejected: merging with the
+  lane red (it is not required, but merges wait for green CI); one shard (the nightly went red on the
+  same test).
+
 ### Stage 1 review (one pass, L2+L3; 9 findings, 0 Critical as reported)
 
 Accepted, re-labelled Critical by the lead: each leaves a reader of a breaking change's docs with
