@@ -1,0 +1,380 @@
+> Derives from: EPIC `typed-ts-client` (proposal.md), backlog B7 of the toolkit critical review.
+> Decisions DEC-1 to DEC-10 are the EPIC's ([proposal.md#key-decisions](proposal.md#key-decisions));
+> D-1 to D-9 below are the PLAN's. Q-B7-1 to Q-B7-5 are answered by the developer, option (a)
+> each, 2026-12-04 ([inputs/qa.md](inputs/qa.md)). Clarity gate:
+> [evidence/clarity-gate.md](evidence/clarity-gate.md).
+
+## Context
+
+Re-checked on `develop` at `e9d227672` ([inputs/recheck.md](inputs/recheck.md)): the TypeScript
+step writes types only; the toy's OpenAPI document is pinned as a golden
+(`tests/fixtures/library/golden/openapi/openapi.json`, 123 operations). CI's `make
+typecheck-openapi-ts` runs openapi-typescript 7.13.0 and `tsc --strict` on the document it dumps
+live from the toy service (`Makefile:230`), not on the golden; `make typecheck-client` (D-7) is the
+first check that reads the golden. The planner's
+spike (same file, last section) settled four facts the design rests on: openapi-fetch 0.17 filters
+media types by its second type parameter; a required `If-Match` is a required typed header; 85 of
+the 86 schema names the document and the LinkML TypeScript share are the same type (`Page` is not);
+`format: binary` renders as `string`.
+
+B6 and B10 are on `develop` as plans only. This PLAN names what it needs from each (proposal §
+Dependencies); each stage's task 0 re-reads it.
+
+## Goals / Non-Goals
+
+**Goals:** a consumer gets a typed call for every JSON operation its service serves, with three
+commands it already has or gets here; the version, the problem, paging and uploads handled by one
+generated module; the toy's client compiled with negative cases and run against the served toy.
+
+**Non-Goals:** the EPIC's no-gos; readable per-resource function names; React hooks; a published
+package.
+
+## Decisions
+
+### D-1
+
+**The consumer's pipeline** (DEC-1, DEC-2, DEC-4). Three commands, in this order, each rerun when its
+input changes:
+
+| Step | Command | Writes | Rerun when |
+|---|---|---|---|
+| 1 | `rp-generate` (with `typescript-client = true` on the entry) | the TypeScript types and `rp_client.ts` | the schema or the toolkit changes |
+| 2 | `uv run rp-openapi app:app --out web/openapi.json` | the served OpenAPI document | the schema, the toolkit or `install_service`'s arguments change |
+| 3 | `npx openapi-typescript web/openapi.json -o web/src/api/paths.ts` | the `paths` type | step 2's output changes |
+
+The consumer's own front end then holds:
+
+```ts
+import { createRpClient } from "./domain/generated/rp_client";
+import type { paths } from "./api/paths";
+export const api = createRpClient<paths>({ baseUrl: "/api", token: () => session.accessToken });
+```
+
+The how-to (D-8) gives steps 2 and 3 as one `make` target and a CI line that fails when the
+committed `paths.ts` differs from a fresh run.
+
+### D-2
+
+**The key `typescript-client`** (DEC-2). In `rdf_persistence_generation/model/rp_generation.yaml`,
+a slot `typescript_client` beside `toolkit_typescript` (`:1159`): boolean, absent is false, title
+"TypeScript client runtime", TOML key `typescript-client`, no `cli_flag` annotation (as
+`toolkit_typescript`, `:1159-1168`: `cli.py:31-33` adds every flagged slot as a value option, and
+the key relates entries to each other), listed in the target class's slots after
+`toolkit_typescript` (`:31`). `make generate` writes it into
+`GenerationTarget`. `config.py` refuses, before any step runs, in a new `_refuse_client_owner(targets,
+project)` called by `_toml_entries` right after `_refuse_toolkit_owner` (`:198`), with `ConfigError`
+(`exceptions.py:11`), in the wording of the existing refusals:
+
+| Case | Message |
+|---|---|
+| key set, `typescript` absent | `<schema>: typescript-client needs typescript on the same [[tool.rp-generate]] entry in <project>` |
+| two or more TypeScript entries, key on one without `toolkit-typescript` | `<schema>: typescript-client goes on the entry with toolkit-typescript = true in <project>, whose folder holds rp_service.ts` |
+| key on two entries | `typescript-client is set on <a>, <b> in <project>: set it on one` |
+
+The TypeScript step (`steps.py:263` `_write_typescript`) adds one `GeneratedFile`,
+`rp_client.ts`, rendered from `templates/typescript/rp_client.ts.jinja`, when the run's target sets
+the key; it is a manifest output like every other file, so `rp-generate --check` reports an edited
+or missing copy. `index.ts` does not export it (an application imports it by path, and a project
+that sets the key is the only one whose index would need openapi-fetch). `rp_client` becomes a
+reserved module name, as `rp_service` is: a constant `CLIENT_MODULE = "rp_client"` beside
+`SERVICE_MODULE` (`extensions/typescript.py:63`) joins `reserved_modules` (`:337`), so a schema
+module of that name fails with the existing "reserved by the served types" message (`:372`).
+
+### D-3
+
+**The runtime module** (DEC-5). The template is static text but for one header line; it imports
+`createClient` and its types from `openapi-fetch` and `Problem` from `./rp_service`. Its whole
+public surface:
+
+| Export | Signature (abridged) | Does |
+|---|---|---|
+| `JsonMedia` | `"application/json" \| "application/problem+json"` | the media filter: answers and refusals typed as JSON only (spike) |
+| `RpClientOptions` | `{ baseUrl: string; token?: () => string \| undefined \| Promise<string \| undefined>; fetch?: typeof fetch }` | |
+| `createRpClient` | `<Paths extends {}>(options) => Client<Paths, JsonMedia>` | `createClient<Paths, JsonMedia>({ baseUrl, fetch })`, plus one middleware: `onRequest` sets `Authorization: Bearer <token>` when `token()` gives one and the request has none |
+| `ApiError` | `class extends Error { status: number; problem?: Problem }` | thrown by `orThrow`; `problem` set when the body has `type`, `title` and `status` |
+| `orThrow` | `<T>(result: { data?: T; error?: unknown; response: Response }) => T` | returns `data`; on `error`, throws `ApiError(response.status, error)`; a 204 returns `undefined as T` |
+| `versionOf` | `(response: Response) => string` | the `ETag` header as sent (quoted); throws `ApiError(status, undefined)` with message `no ETag on <url>` when absent |
+| `memberIdOf` | `(response: Response) => string` | the last path segment of `Location`, URI-decoded; throws when absent |
+| `pages` | `<T>(call: (cursor: string \| undefined) => Promise<{ data?: { items: T[]; next_cursor?: string }; error?: unknown; response: Response }>) => AsyncGenerator<T[]>` | calls with `undefined`, yields `items`, follows `next_cursor` until absent; an error throws as `orThrow` does. **Only for the cursor-paged listings whose page is `items` plus `next_cursor`** (aggregate and tenant listings, `Page`); a thread (`ThreadPage`, items in `comments`) or an assignment history (`AssignmentPage`, items in `assignments`) is offset-paged (split-the-api-kit D-8) and read call by call with `limit` and `offset`: the type of `call` refuses them at compile time, since their pages have no `items` (error matrix) |
+| `upload` | `(file: Blob, fileName: string, document?: object) => { body: never; bodySerializer: (body: unknown) => FormData }` | the init fragment for a multipart call: `body` is the object `{ file, fileName, document }` cast to `never` (never `undefined`: openapi-fetch runs the serializer only for a defined body, `index.mjs:50`), the serializer returns a `FormData` with parts `file` (with its name) and, when `document` is given, `document` (`JSON.stringify(document)` as a `Blob` of type `application/json`); openapi-fetch then leaves `Content-Type` to `fetch`, which sets the boundary (`index.mjs:61-62`); the one cast of `format: binary`. The create (`POST` on a file class) sends both parts; the content replace (`PUT {member}/content`, split-the-api-kit D-7) sends the parts its operation names, which task 2.0 reads: `document` is optional for that reason |
+| `bytesBody` | `(bytes: Blob) => { body: never; bodySerializer: (body: unknown) => Blob; headers: { "Content-Type": string } }` | the init fragment for a raw byte body (a restore): `body` the blob, the serializer returns it, `Content-Type` the blob's type or `application/octet-stream`; a header the caller sets wins over openapi-fetch's JSON default (`index.mjs:59-68`; spike 2 in inputs/recheck.md) |
+
+The header line is `// Generated by rp-generate (typescript-client); tested with openapi-fetch
+<pin>. Do not edit.` with `<pin>` the version in `tests/client/package-lock.json`, held by one
+constant `OPENAPI_FETCH_PIN` in `extensions/typescript.py` and a unit test comparing it with the
+lock (D-7). The toolkit's own version is not written into the file: it would change the toy's output,
+and stale every manifest, at each release bump; the wheel that wrote it is the version. No other
+generated text varies, so two runs write the same bytes (PD-19).
+
+A call site, for the record of what a consumer writes:
+
+```ts
+const created = await api.POST("/libraries/{t}/books", { params: { path: { t } }, body: draft });
+orThrow(created);
+const id = memberIdOf(created.response);
+const read = await api.GET("/libraries/{t}/books/{aggregate_id}", { params: { path: { t, aggregate_id: id } } });
+const book = orThrow(read);                       // typed as the document's Book
+const version = versionOf(read.response);
+orThrow(await api.PUT("/libraries/{t}/books/{aggregate_id}", {
+  params: { path: { t, aggregate_id: id }, header: { "If-Match": version } },
+  body: { ...book, label: "Dune Messiah" },
+}));
+```
+
+### D-4
+
+**`rp-openapi`** (DEC-4). New `rdf_persistence/api/entrypoints/openapi_dump.py`, `main(argv:
+Sequence[str] | None = None) -> int`, script `rp-openapi = "rdf_persistence.api.entrypoints.
+openapi_dump:main"` in `pyproject.toml` `[project.scripts]` (no extra needed). Arguments:
+`<module>:<attribute>` and optional `--out <file>`. It puts the working folder first on
+`sys.path` (as uvicorn does), imports the module, takes the attribute, calls its `openapi()` and
+writes `json.dumps(document, indent=2)` plus a newline, the form `tests/dump_openapi.py` writes.
+Exit 0 on success; 2 for a usage error (argparse); 1, with one line on stderr naming the cause, when
+the module does not import (`rp-openapi: cannot import <module>: <error>`), the attribute is missing,
+or it has no callable `openapi`. It imports no library module (an entrypoint of the `api` theme, no
+new import-linter contract).
+
+### D-5
+
+**Types: one model, two renderings** (DEC-3). `tests/integration/client/test_typescript_client.py`
+holds `test_each_component_is_the_linkml_type_of_its_name`: it reads the component names of the
+golden document and the names `export interface|type <Name>` of only those files of the toy's
+`web/src/domain/generated/` that its `index.ts` re-exports (the `export * from "./<module>"` lines;
+the `values/` folder is another target's and is not re-exported there), writes
+`tests/client/types/conformance.gen.ts` (git-ignored, so the `tsconfig.json` of D-7 resolves its
+imports) holding `import type { components } from "../paths.js";`, `import type * as G from
+"../../fixtures/library/web/src/domain/generated/index.js";` and one line
+`const _<Name>: Same<components["schemas"]["<Name>"], G.<Name>> = true;` per shared name, the lines
+sorted by name so two runs write the same file (`Same` is mutual assignability, the spike's `Eq`),
+and runs `tsc --strict` on it. `KNOWN_DIFFERENCES =
+{"Page": "items Any[] and an optional type in the component; unknown[] and no type in rp_service.ts"}`
+is skipped and reported; the test fails if a known difference has become equal (the entry is stale)
+or if any other name differs, naming it. The spike counted 86 shared names over the domain and
+`values/` folders together; task 1.4 records the count over the re-exported files (TC-1.4-3).
+
+### D-6
+
+**What the run tests prove** (DEC-7, DEC-9). Node's built-in runner (`node --test`), files in
+`tests/client/run/`, compiled by `tsc -p tests/client/tsconfig.json` (emitting) to
+`tests/client/out/` (D-7).
+The base URL and the bearer tokens come from the environment the pytest test sets
+(`RP_BASE_URL`, `RP_TOKENS` as JSON `{caller: token}` for `owner`, `other`, `restorer`, D-7).
+Each test creates its own tenant, so the files share the server without sharing data. One file per family:
+
+| File | Calls (toy routes) | Proves |
+|---|---|---|
+| `aggregates.test.ts` | create tenant, `POST`, `GET`, `PUT` with `If-Match`, `DELETE` a book | `memberIdOf`, `versionOf`, `orThrow`, the token middleware |
+| `problems.test.ts` | stale `If-Match`; `PUT` without it (sent untyped, `as never`); a missing id; `other`'s `PUT` as `reader`; a body missing `label` | `ApiError` with `status` 409, 428, 404, 403, 422 and `problem.type` the document's |
+| `listing.test.ts` | five books, `GET …/books?limit=2` through `pages`; a filter `genre` | three pages of 2, 2, 1; the filter's count |
+| `discussion.test.ts` | `POST …/{id}/comments`, `GET …/{id}/comments` | the thread holds the comment (B6 D-7) |
+| `assignees.test.ts` | `PUT …/{id}/assignees` with `If-Match`, `GET …/{id}/assignments` | a new `ETag`; the assignment listed |
+| `files.test.ts` | `POST …/scans` through `upload`, `GET …/{id}/content` with `parseAs: "blob"`, `PUT …/{id}/content` through `upload` with `If-Match`, `DELETE` | the bytes read back equal the bytes sent; the file name kept; the replace gives a new `ETag` and the new bytes |
+| `tenant-dump.test.ts` | `GET /libraries/{t}/dump` as blob, `POST /libraries/restore` through `bytesBody` | the restored tenant lists the same books |
+
+### D-7
+
+**The lane** (DEC-7). `tests/client/` is a Node project: `package.json` (private, `"type":
+"module"`, devDependencies `openapi-fetch` 0.17.0, `openapi-typescript` 7.13.0, `typescript` 5.9.3,
+`@types/node` at a 20.x version), `package-lock.json`, and one `tsconfig.json`: `strict`, `target`
+and `module` `ES2022`, `moduleResolution` `Bundler` (no CommonJS detection for the generated files
+under `tests/fixtures/`, which have no `package.json`), `rootDir` `..` (the `tests/` folder),
+`outDir` `out` (`tests/client/out/`, git-ignored), `paths` mapping `openapi-fetch` to
+`./node_modules/openapi-fetch`, `lib` `ES2022` and `DOM`, `types` `["node"]`, `include` the toy's
+`web/src/domain/generated/**/*.ts`, `paths.ts`, `types/**/*.ts` and `run/**/*.ts`. The layout holds
+because `rp_client.ts` has one value import, the bare `openapi-fetch` (its `Problem` import is
+`import type`, erased), and the test files import generated modules with a `.js` suffix; at run time
+Node finds `openapi-fetch` by walking up from `tests/client/out/fixtures/…` to
+`tests/client/node_modules`, and `tests/client/package.json` makes the output ESM. The planner ran
+this layout in a scratch copy (inputs/recheck.md, spike 2): compiled, loaded, sent. Fallback, if the
+toy's full folder will not compile so: the test step copies `web/src/domain/generated/` into
+`tests/client/gen/` (git-ignored) before `tsc`, and the includes name that copy.
+
+`paths.ts` is written by `openapi-typescript` from the golden document into `tests/client/paths.ts`
+(git-ignored). `Makefile`:
+
+| Target | Does | In |
+|---|---|---|
+| `client-deps` | the file target `tests/client/node_modules/.package-lock.json`, rebuilt by `npm ci --prefix tests/client` only when `tests/client/package-lock.json` is newer | prerequisite of the two below |
+| `typecheck-client` | `npx --prefix tests/client openapi-typescript` on the golden document to `tests/client/paths.ts`; `tsc -p tests/client/tsconfig.json --noEmit` | `check-types` |
+| `test-client` | `TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/integration/client -m "client $(NOT_QUARANTINE)"`: through the queue prefix (`$(PYTEST)`, `Makefile:65`, PD-2) and leaving out quarantined tests (rule 14, `tests/unit/tooling/test_lanes.py:1`); added to `LANES` and `QUEUED_LANES` there, so both rules' tests cover it | `check-all` |
+
+`tests/conftest.py` `_MARKERS_BY_DIR` (`:90-108`) gains `DirectoryMarkers("integration/client/",
+("integration", "client"))` before the `integration/network/` row, and `client` joins the declared
+markers; `make test-containers` selects `(integration or e2e) and not client` (`Makefile:250`), so
+no container lane needs Node. `develop/testing.adoc:16-18` names the new folder and its lane.
+`typecheck-ts` filters `rp_client.ts` out of `TOY_TS` (bare `npx tsc` cannot resolve openapi-fetch).
+CI: a job `client` on Node 20 runs `make test-client`; `types` (already on Node 20) gains
+`typecheck-client` through `check-types`. A test in `tests/unit/tooling/test_lanes.py` (the existing
+file) states that both jobs set up Node before they run, as it does for the generator job.
+
+**The server.** A module-scoped fixture in `tests/integration/client/conftest.py` binds a socket to
+`127.0.0.1` port 0 and starts a thread that builds `ToyService()` (fakes) inside the thread, so the
+fakes and the server share the thread's event loop, then runs `uvicorn.Server(uvicorn.Config(app,
+log_level="warning")).serve(sockets=[sock])`; the fixture waits for `server.started` (10 s ceiling,
+then fails naming the port), yields the base URL and the service, and stops the server after the
+module. Tokens come from
+the toy's own signing, `ToyService.bearer(sub, *global_roles)` (`tests/toy_service.py:294`, which
+returns the `Authorization` header: the fixture strips its `Bearer ` prefix), for
+three callers passed in `RP_TOKENS`: `owner` (creates the tenants; the toy makes a tenant's creator
+`librarian`, `tests/toy.py:247-248`), `other` (no tenant role until a test grants it one through the
+grants route: `reader` for the 403 case) and `restorer` (the global role the toy's
+`tenant_restorer_roles` names after B6, its DEC-15; task 2.0 reads it). A comment needs the
+`annotate` action: task 2.0 reads which toy role carries it after B5 and B6, and the test grants that
+role to `other`. The Node run is one `subprocess.run(["node", "--test", ...], timeout=120)`; its output is printed on
+failure. Without `node` or `npx` on `PATH` the tests fail with "install Node 20 or later", as
+`test_generated_artefacts.py:155` does. `uvicorn` joins the development group of `pyproject.toml`
+(P-0008; the example already uses it).
+
+### D-8
+
+**Docs** (stage 2). New `howto/typescript-client.adoc` answering "How do I call the service from
+TypeScript with typed calls?" (D-1's pipeline, a create-read-replace, a refusal, a page loop, an
+upload, the CI freshness line), and `reference/typescript.adoc` answering "What does the generated
+TypeScript hold?" (the types, `rp_service.ts`, `rp_client.ts` export by export as D-3, the key);
+both questions added to `questions.adoc`. `howto/generate.adoc` gains the key's row; `develop/testing.adoc` the client lane (D-7);
+`architecture/generation.adoc:448-462` (the list of configuration refusals, today four) gains the
+three refusals of D-2;
+`architecture/api.adoc`'s path table row "Client code" names the client. CHANGELOG: the key,
+`rp-openapi`, the module.
+
+### D-9
+
+**Order inside the stages.** Stage 1 builds everything that needs no new route: the key, the module,
+`rp-openapi`, the type lane, `make test-client` with the conformance test (so stage 1's PR runs it
+in the `client` job), on the golden document as B6 stage 3 leaves it. Stage 2 adds the server, the
+run tests (the B6 families need B6 stage 5) and the docs.
+
+## Algorithm / approach
+
+Each task starts from its failing test (TC tables in tasks.md). Generator tasks follow the
+`toolkit-typescript` precedent (`config.py:140-170`, `steps.py:236-296`) and run `make generate` in
+the builder's own worktree.
+
+**Worked example, a stale write** (stage 2, `problems.test.ts`). Client A and client B read book
+`b1`, both get `ETag: "v1"`. A replaces it with `If-Match: "v1"` → 200, `ETag: "v2"`. B replaces
+with `If-Match: "v1"` → the service answers 409 `application/problem+json`, `type` the conflict IRI;
+`orThrow` throws `ApiError` with `status` 409 and `problem.type` that IRI; a fresh read gives A's
+label.
+
+**Worked example, an upload** (stage 2, `files.test.ts`). `api.POST("/libraries/{t}/scans", {
+params: { path: { t } }, ...upload(new Blob([bytes], { type: "application/pdf" }), "scan.pdf", {
+scan_of: bookIri }) })` → openapi-fetch calls the serializer, `fetch` sets the multipart boundary →
+201 with `Location`; `GET …/scans/{id}/content` with `parseAs: "blob"` gives the same bytes and
+`Content-Type: application/pdf` (B6 D-9).
+
+**Worked example, a misuse caught at compile time** (stage 1, `tests/client/types/`). `api.GET(
+"/libraries/{t}/bookz", …)`, a `PUT` without `If-Match`, and a create body with `label: 3` each
+carry `// @ts-expect-error`; `tsc` fails if any of them compiles.
+
+### Anti-patterns
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Write a call per route in the template | Let openapi-fetch type calls from `paths` | DEC-1: the router is the source of routes |
+| Edit `rp_client.ts` in a consumer | Change the template here; `rp-generate` | DEC-2; `--check` reports the edit |
+| Copy a LinkML interface into the client by hand | Use the component type, or import the interface | DEC-3, AGENTS.md principle 2 |
+| Add `"Page"`-like exceptions to make the check pass | Fix the generator, or ask; a new entry is a named decision | D-5 |
+| Cast a file part at a call site | `upload(...)` | D-3: one cast |
+| Drop `If-Match` with `as never` outside a negative test | `versionOf(read.response)` | the service refuses with 428 |
+| Run the Node tests against containers | The fakes on loopback | DEC-7 |
+| Import a generated module by value, or without the `.js` suffix, in `rp_client.ts` or a run test | `import type` from generated modules; `.js` suffix in tests | D-7: Node's ESM resolution at run time |
+| Pin openapi-fetch in two places | `package-lock.json` and `OPENAPI_FETCH_PIN`, held equal by a test | D-3 |
+| Export `rp_client` from `index.ts` | Import it by path | D-2 |
+
+## Error matrix
+
+| Failure mode | Detected by | Handling |
+|---|---|---|
+| A route the service does not serve, or a declined family | `tsc` on the consumer's code | compile error: the path is not in `paths` |
+| A body or query of the wrong type; a missing required header | `tsc` | compile error |
+| Refusal with a problem body | `orThrow` | `ApiError` with `status` and `problem` |
+| Refusal without a problem body (a proxy's HTML 502) | `orThrow` | `ApiError` with `status`, `problem` undefined |
+| Network failure | `fetch` | its `TypeError` propagates; not an `ApiError` |
+| `token()` throws or rejects | the middleware | the error propagates; no request sent |
+| A read without `ETag`; a create without `Location` | `versionOf`, `memberIdOf` | `ApiError` naming the URL |
+| `pages` meets an error on page n | `pages` | throws as `orThrow`; pages before n were yielded |
+| `pages` given a thread or assignment listing (`comments`/`assignments`, offset-paged) | `tsc`: the page type has no `items` | compile error; read those listings with `limit` and `offset` (D-3) |
+| A content replace with a stale or missing `If-Match` | the service (split-the-api-kit D-7) | `ApiError` 409 / 428 through `orThrow` |
+| The consumer's `paths.ts` older than its served document | runtime 404, 422 or a missing field | the how-to's CI line diffs a fresh run (RISK-6) |
+| openapi-fetch at another major than the header's | the consumer's `tsc` | header and how-to name the tested version (RISK-1) |
+| `typescript-client` without `typescript`, off the owner, or on two entries | `config.py` before any step | `ConfigError` (D-2 table) |
+| `rp_client.ts` edited by hand | `rp-generate --check` | reported as edited, as any output |
+| A consumer module named `rp_client` | the reserved-name check | fails naming it (D-2) |
+| `rp-openapi` with a bad argument | argparse | exit 2, usage |
+| `rp-openapi` on a module that does not import (a store unreachable at import) | `openapi_dump.main` | exit 1, `rp-openapi: cannot import <module>: <error>` (RISK-3) |
+| `rp-openapi` on an attribute that is not an application | `openapi_dump.main` | exit 1, naming the attribute |
+| A component and its LinkML interface drift | D-5's test | fails naming the type |
+| A known difference becomes equal | D-5's test | fails: remove the entry |
+| Node or npx missing | the integration tests, `make typecheck-client` | fails, "install Node 20 or later" |
+| The toy server does not start in 10 s | the fixture | fails naming the port |
+| A Node test hangs | `subprocess.run(timeout=120)` | fails with the output so far |
+| `OPENAPI_FETCH_PIN` differs from the lock | unit test (D-3) | fails naming both |
+| B6's upload body differs from D-3's two parts | stage 2 task 0 | `upload`'s part names follow the document; D-3 amended before briefing (RISK-4) |
+
+## Risks / Trade-offs
+
+Asked (R-0002): what outside this work could change, who is hurt and how badly, what we do, what we
+accept.
+
+- **RISK-1** openapi-fetch is 0.x (0.17.0) and may break its types in a minor. Likelihood medium;
+  impact a consumer's front end stops compiling after it upgrades openapi-fetch, never at run time.
+  Mitigation: the module's header and the how-to name the tested version; the lock pins it here;
+  moving the pin is a toolkit change with its CI. Accepted.
+- **RISK-2** The components and the LinkML interfaces drift (the defect class that moved the first
+  consumer off openapi-typescript in 2026-11). Likelihood low (85 of 86 equal today); impact a body
+  typed one way by the client and another by the application. Mitigation: D-5 fails on any drift.
+- **RISK-3** A consumer's application connects to its stores at import, so `rp-openapi` fails in a
+  build without them. Likelihood medium; impact the dump step fails, loudly. Mitigation: the message
+  names the import error; the how-to shows a dump module that installs the service over the
+  testkit fakes. Accepted.
+- **RISK-4** B6 lands its upload or dump with another body shape than its design states. Likelihood
+  low; impact `upload` or `bytesBody` sends what the route refuses. Mitigation: stage 2's task 0
+  reads the merged document and amends D-3 and D-6 before briefing.
+- **RISK-5** npm's registry is unreachable in CI. Likelihood low; impact the `client` job fails
+  without a code fault. Mitigation: `npm ci` from the lock with setup-node's cache. Accepted.
+- **RISK-6** A consumer's `paths.ts` lags its served document after an upgrade. Likelihood medium;
+  impact calls typed against routes or bodies the service changed. Mitigation: the how-to's CI line
+  (regenerate steps 2 and 3 of D-1 and fail on a diff), and the how-to's upgrade note: after a
+  toolkit upgrade, rerun all three steps of D-1. The module's header carries no toolkit version
+  (D-3), so the CI line is the check.
+- **RISK-7** The loopback server in pytest makes the lane flaky (ports, start-up, the fakes bound to
+  another event loop than uvicorn's). Likelihood low; impact a red `client` job. Mitigation: a
+  socket bound before start, the service built inside the server's thread (D-7), the start
+  ceiling, one server per module, the run's timeout.
+- **RISK-8** B3 renames or reshapes the CI lanes before stage 2. Likelihood medium; impact the job
+  and target names here. Mitigation: stage 2's task 0 re-reads `ci.yaml`, the `Makefile` and
+  `develop/testing.adoc` and folds the names into D-7.
+- **RISK-9** The review's figure (about 5,700 lines of the consumer's services replaced) overstates
+  what a client replaces: the archived closure note counted the consumer's own calling layer at about
+  430 lines plus tests, server side. Likelihood high; impact expectations only. Mitigation: the EPIC
+  promises typed calls, not a line count; the consumer measures its own adoption. Accepted.
+
+## Delivery decisions
+
+(none)
+
+## Open Questions
+
+None open. The developer answered the five questions below on 2026-12-04, option (a) each
+([inputs/qa.md](inputs/qa.md)); Q-B7-3 explicitly: the OpenAPI types plus the drift test against
+the LinkML types, `Page` the one known difference, which keeps the rule of 2026-11-27 ("models from
+the model, no second source"). Kept here as asked, for the record:
+
+- **Q-B7-1 How are the calls generated?** (DEC-1) (a) openapi-typescript and openapi-fetch over
+  the served document, path-based calls, a small toolkit module; **recommended**: mature, tiny, the
+  pair CI already runs, no operation-id names needed. (b) hey-api `openapi-ts` (named functions,
+  0.x, names from FastAPI's operation ids). (c) orval (named functions and its own runtime). (d) a
+  toolkit template from the model (`books.create(...)`; we maintain it; routes restated).
+- **Q-B7-2 Where does the client ship?** (DEC-2) (a) `rp-generate` writes `rp_client.ts` for an
+  entry with `typescript-client = true`; versioned with the wheel; **recommended**: no registry, no
+  second version line. (b) an npm package published from this repository at the toolkit's version.
+- **Q-B7-3 Which types does the client use?** (DEC-3) (a) the document's components, with a type
+  test holding each equal to the LinkML interface of the same name (`Page` the one known
+  difference); **recommended**: both come from LinkML and the check fails on drift. (b) rewrite the
+  `paths` type to point at the LinkML interfaces (a Node script of ours). (c) components, no check.
+- **Q-B7-4 React hooks now?** (DEC-6) (a) no, B11 decides (openapi-react-query is the candidate);
+  **recommended**: no story needs them before B11. (b) yes, through openapi-react-query.
+- **Q-B7-5 How is the client proved?** (DEC-7) (a) a type lane plus Node tests against the toy over
+  the fakes on loopback, uvicorn a new dev dependency, CI job `client`; **recommended**: proves
+  headers, multipart and problems without containers. (b) the same against Fuseki in the container
+  lane. (c) the type lane only.
