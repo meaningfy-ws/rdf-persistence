@@ -391,6 +391,11 @@ Taken by the lead on the developer's behalf (R-0007), for validation at the end.
 - **DD-16** (stage 2, developer's answer 2026-12-04) On the two above: go ahead with 2.1, adding one
   characterisation test that pins each existing default caller of `most_specific` answering as
   before for two unrelated types; go ahead with 2.2 (the DEC-4 refusal is the intended change).
+- **DD-17** (stage 2, task 2.2) The create refusal and the create body live in new modules
+  (`api/services/create_guard.py`, `api/entrypoints/create_body.py`); `documents.py` gains the
+  import and the call (979 → 982) and `openapi.py` the import and `self._create` (980 → 982). Both
+  ceilings are raised by those lines in the same diff, as `develop/index.adoc` allows; the lead had
+  bounded it at six lines before the brief.
 
 Under the floor (stage 1, reviewer L2+L3 and checker; none fixed in this stage):
 - W2 a flattened JSON-LD body (a part as its own `@graph` node, `{"@id"}` in the slot) gets a false

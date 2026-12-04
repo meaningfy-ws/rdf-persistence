@@ -11,7 +11,8 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import URIRef
 
-from rdf_persistence.schema.services.schema_structure import family, served_roots
+from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence.schema.services.schema_structure import annotation_text, family, served_roots
 
 _STRICT: Final = "none"
 
@@ -63,3 +64,20 @@ def served_root(view: SchemaView, name: str) -> ClassDefinition | None:
     ]
     chosen = most_specific(view, [root.name for root in candidates])
     return None if chosen is None else view.get_class(chosen)
+
+
+def served_elsewhere(
+    view: SchemaView, route_cls: ClassDefinition, type_names: Iterable[str]
+) -> str | None:
+    """The ``rp_path`` of the first, by name, of ``type_names`` that a route other than ``route_cls``'s
+    serves, or None.
+
+    Every root type counts, not the one class a read would pick: a body typed as two classes is
+    judged on each. A type with no path of its own has the route's class as its served root, and
+    passes.
+    """
+    for name in sorted(set(type_names)):
+        root = served_root(view, name)
+        if root is not None and root.name != route_cls.name:
+            return annotation_text(root, RpAnnotation.RP_PATH)
+    return None

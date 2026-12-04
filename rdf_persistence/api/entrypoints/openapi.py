@@ -54,6 +54,7 @@ from rdf_persistence.api.entrypoints.catalogue_openapi import (
     summary_page_name,
     summary_schemas,
 )
+from rdf_persistence.api.entrypoints.create_body import create_body
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     CollectionPage,
     InUseProblem,
@@ -605,6 +606,7 @@ class AggregateOpenApi:
         written = set(write_set)
         forms = [_ref(write_form(k.name) if k.name in written else k.name) for k in self._kinds]
         self._write = forms[0] if len(forms) == 1 else Schema(anyOf=forms)
+        self._create = create_body(view, cls, self._kinds, written)
 
     def _filters(self, name: str, slot: SlotDefinition) -> list[Parameter]:
         """The equality parameter of a slot, then its ``<name>~`` contains one when it holds text.
@@ -665,7 +667,7 @@ class AggregateOpenApi:
                 problems.NOT_ACCEPTABLE,
                 *_BODY,
             ),
-            request=_body(self._write, documents=True),
+            request=_body(self._create, documents=True),
         )
 
     def read(self) -> RouteDocs:

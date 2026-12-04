@@ -769,6 +769,25 @@ def test_the_magazines_bodies_answers_and_items_are_any_of_the_family(document) 
     )
 
 
+def test_the_shelves_create_body_leaves_out_the_subclass_served_elsewhere(document) -> None:
+    shelves, member = f"{TENANT}/shelves", f"{TENANT}/shelves/{{aggregate_id}}"
+
+    def forms(path: str, method: str) -> list[str]:
+        body = operation(document, path, method)["requestBody"]["content"]
+        return [form["$ref"].removeprefix(COMPONENT) for form in schema_of(body[JSON])["anyOf"]]
+
+    assert forms(shelves, "post") == ["ShelfWrite", "SpecialShelfWrite"], (
+        "the create body holds the members the shelves route serves, not StudyShelf"
+    )
+    assert forms(member, "put") == ["ShelfWrite", "SpecialShelfWrite", "StudyShelfWrite"], (
+        "the replace body is left as it was"
+    )
+    answer = operation(document, shelves, "post")["responses"]["201"]["content"][JSON]
+    assert {"$ref": f"{COMPONENT}StudyShelf"} in schema_of(answer)["anyOf"], (
+        "the answers still include StudyShelf"
+    )
+
+
 def test_the_magazines_listing_filters_and_sorts_on_the_subclass_slot(document) -> None:
     op = operation(document, f"{TENANT}/magazines", "get")
     params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
