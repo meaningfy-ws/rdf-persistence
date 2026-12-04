@@ -28,6 +28,7 @@ from rdf_persistence.api.services import summaries as summary_items
 from rdf_persistence.api.services.create_guard import refuse_served_elsewhere
 from rdf_persistence.api.services.part_types import named_part_class
 from rdf_persistence.api.services.shacl import load_warm_shapes, validate_warm
+from rdf_persistence.api.services.stored_parts import StoredParts
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     NotAcceptable,
@@ -37,12 +38,7 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.core.domain.lang_string import LANGUAGE_TAG
-from rdf_persistence.core.domain.media import (
-    DATASET_REPRESENTATIONS,
-    JSON,
-    JSON_LD,
-    RDF_XML,
-)
+from rdf_persistence.core.domain.media import DATASET_REPRESENTATIONS, JSON, JSON_LD, RDF_XML
 from rdf_persistence.core.domain.sparql import FORBIDDEN_IRI_CHARS, Triple
 from rdf_persistence.core.services.artifacts import (
     CONTEXT_FILE,
@@ -141,6 +137,7 @@ class Documents:
         self._internal = internal_predicates(view)
         self._parts = self._part_predicates()
         self._terms = jsonld.term_map(self.context)
+        self._stored = StoredParts(view)
 
     @cached_property
     def tenant_root(self) -> ClassDefinition:
@@ -774,6 +771,8 @@ class Documents:
                 shown.add((s, p, o))
         if not framing:
             return await anyio.to_thread.run_sync(_serialised, whole, media_type)
+        if media_type == JSON:
+            self._stored.refuse_invalid(shown, cls.name)  # DD-21
         framed = await anyio.to_thread.run_sync(self.frame, shown, cls)
         if media_type == JSON:
             framed.pop(CONTEXT_KEY, None)

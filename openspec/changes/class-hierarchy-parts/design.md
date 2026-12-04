@@ -421,6 +421,45 @@ Taken by the lead on the developer's behalf (R-0007), for validation at the end.
   so. The fix pass is test text and one doc sentence: per P-0049, the T3 run is the checks those
   edits could break (the edited feature step module, `make lint check-docs check-map`), not a
   second `make check-all`; CI runs on the head.
+- **DD-21** (acceptance, developer's rejection 2026-12-04, Q1 b) The demo showed that a book whose
+  format is stored typed only `lib:Format` reads 200 over plain JSON with `"type": "Format"` (the
+  framing shows the stored type), which a `PUT` of that body then refuses; only the `Mapper`
+  refused it (S2). Decided: the plain-JSON read of an aggregate (`Documents.render`, media type
+  JSON) refuses, as the `Mapper` does, a part that `PartClasses.of` refuses (typed outside the
+  members, only as an abstract class, or untyped over a range with descendants): `StoredDataInvalid`
+  with the `Mapper`'s text, answered 500 `internal-error` as every stored-data refusal is. The
+  JSON-LD and RDF forms keep showing the stored data as it is, so it can be inspected and repaired
+  (the how-to's update). Fix stage task 3.3; scenario "a plain JSON read of a part stored as the
+  abstract class" in rp-service-api.
+- **DD-22** (acceptance, developer's answer 2026-12-04, Q2 b) S10 was shown through the converter's
+  API only: no `.qea` draws one role to two classes. Decided: a feature scenario in
+  `tests/generator/feature/uml_import.feature` builds that model as a `.qea` (`QeaBuilder`) and runs
+  `rp-uml2linkml --check` on it (it fails naming the role and both classes), and the abstract-parent
+  model passes the check. Fix stage task 3.4.
+- **DD-23** (acceptance, 2026-12-04, Q3) The developer validated DD-1 to DD-20 as taken.
+- **DD-24** (fix stage, Prepare) `make reindex`, then impact: `Documents.render` CRITICAL by process
+  count (1 direct caller, 9 processes: every JSON read and every create or replace answer), shared
+  axes LOW. Gone ahead on DD-1's mitigation, which the developer accepted for DD-5: the check walks
+  only slots whose range has a concrete descendant (members other than the range alone), so a
+  schema without such a slot reads as before, and a write's answer renders parts the write just
+  checked. Taken to the developer with the PR.
+- **DD-25** (fix stage, gates and check) `make check-all` passed on 6ba7eb15d (unit 11253, feature
+  374, generator 2748, every non-test check and the examples); one checker on the same head, at
+  once (as DD-4): met 6, partial 1, no Critical. `detect_changes`: MEDIUM, `render` and
+  `Documents.__init__` in three response flows. No fix pass: every finding is under the floor.
+
+Under the floor (fix stage, checker and lead; none fixed):
+- checker 6 the commit recording DD-21 to DD-24 cites task 3.1 in its trace, not 3.3 and 3.4.
+- checker 3 the feature's refusal step accepts a problem with no detail (`or detail is None`); the
+  unit JSON-LD test asserts `Format` is among the kinds, not the exact list.
+- checker 2 no test pins DD-24's skip (a slot whose range has no concrete descendant is not
+  checked); the existing read tests cover it indirectly.
+- lead `StoredParts` finds the root as the node typed with the served class that nothing points
+  at: a root some statement of its own graph refers to is not checked (fails open, reads as before
+  this stage); the walk recomputes each class's induced slots per node and runs on the event loop,
+  not in a thread as framing does.
+- unexpected `documents.py`'s media import was collapsed to one line to make room (981 lines,
+  ceiling 982).
 
 Under the floor (stage 2, reviewer L2+L3 and checker; none fixed in this stage):
 - W3 S10's second scenario asserts no problem only, not that the converted slot ranges over the
