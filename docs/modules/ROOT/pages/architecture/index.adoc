@@ -447,7 +447,7 @@ statement. The archived changes keep their text; this table is the record.
 |It answers 422 `invalid-body`, as everywhere in the toolkit; the living spec already says so.
 
 |`toolkit-v1-foundation` PD-1
-|The contract is `entrypoints | adapters > services > domain`.
+|The contract is `entrypoints \| adapters > services > domain`.
 |`module-size-and-layers` DEC-6 (and DEC-14 for the composition-root clause)
 |The owner's order, `entrypoints > services > adapters > domain`: only services import adapters. The toolkit's entrypoints import no adapter code but an adapters layer's generated models and `core.adapters.telemetry`; a consumer's composition root wires the adapters. A waiting list in `.importlinter` holds the old edges until stage 3.
 |===
