@@ -47,10 +47,12 @@ instructions are missing, route by the skills' descriptions and say so once.
 ## Principles
 
 1. **Layers.** `domain` is innermost. Direction: `entrypoints → services → adapters → domain`: only
-   services (and an entrypoint acting as the composition root) import adapters; an adapter never
-   imports a service or an entrypoint. The UML converter's `uml-layers` contract holds it; the
-   library's `themes-layered` contract and `rp-package-boundaries` still read
-   `entrypoints | adapters → services → domain`, to be aligned by #630. `domain` imports no I/O,
+   services import adapters; an adapter never imports a service or an entrypoint. The toolkit's own
+   entrypoints import no adapter code, but an adapters layer's generated models and
+   `core.adapters.telemetry` (it moves from `core.services.telemetry` in stage 3 of
+   `module-size-and-layers`); a consumer's composition root wires the adapters. The UML converter's
+   `uml-layers` contract and the library's `themes-layered` contract hold it, with a waiting list in
+   `.importlinter` that stage 3 empties. `domain` imports no I/O,
    web, token or validation library. `testkit` sits outside the layers. The generator is a sibling
    top-level package, `rdf_persistence_generation/`, shipped in the same wheel; the library never
    imports it (`library-never-imports-the-generator`, no exception).

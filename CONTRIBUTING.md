@@ -34,9 +34,9 @@ generated models, not bare dicts. See
 
 ## Architecture constraints
 
-Layers import downward only, `entrypoints | adapters → services → domain`; the ports live in
-`services`, their implementations in `adapters`, and `adapters` and `entrypoints` never import each
-other. The generator, `rdf_persistence_generation/`, is a sibling top-level package that the
+Layers import downward only, `entrypoints → services → adapters → domain`: only services import
+adapters, and an adapter never imports a service or an entrypoint (the exceptions and the waiting
+list are in `AGENTS.md`, principle 1). The generator, `rdf_persistence_generation/`, is a sibling top-level package that the
 library never imports. Consumers import only from
 `rdf_persistence` (and `rdf_persistence.testkit` in tests). `make check-architecture` enforces this
 with import-linter; the full layer map, with what each layer holds and exports, is in the
