@@ -139,10 +139,20 @@ create a tenant to work in:
 
 [source,python]
 ----
-from rdf_persistence import Principal, ServiceKit
+from rdf_persistence import AccessRules, Principal, ServiceKit, load_role_definitions
 
 ADA = "https://example.org/people/ada"          # the principal who acts, named by an IRI
-kit = ServiceKit(...)                           # the keywords above, without app
+kit = ServiceKit(                               # the keywords above, without app
+    schema=Path("models/library.yaml"),
+    generated=generated,
+    store=FakeStore(),
+    files=FakeFileStore(),
+    identity=FakeIdentity(),
+    verifier=verifier,
+    settings=settings,
+    migrations=Path("migrations"),
+    rules=AccessRules(load_role_definitions(Path("models/library.roles.yaml"))),
+)
 await kit.tenancy.ensure_system_database()      # creates it unless it exists
 ghent = await kit.tenancy.create("Ghent", {"description": "Books for all."}, Principal(id=ADA))
 tenant = ghent.id                               # the tenant's IRI, for kit.session(tenant, ...)

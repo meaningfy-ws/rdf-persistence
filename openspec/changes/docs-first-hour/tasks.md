@@ -63,7 +63,8 @@ Wave A: 1.1. Wave B: 1.3. Wave C: 1.2 ∥ 1.4 ∥ 1.5. Wave D: 1.6, 1.7 (lead).
   model, generate; part 2 serve, token, create and read over HTTP, OpenAPI page; "where next"); removal
   of `tutorials/getting-started.adoc` and `docs/modules/ROOT/examples/getting-started/`; `nav.adoc`
   and `index.adoc` rows re-pointed; `tutorials/toy-service.adoc` labelled "the EA-first path";
-  `questions.adoc`; `README.md:54`. Accept: every code block is an include; `make check-docs` green.
+  `questions.adoc`; `README.md:54`. Accept: every block that shows a file is an include (shell
+  commands stay literal, D-20); `make check-docs` green.
 - [x] 1.6 Lead: M1 of the `@manual` feature (cold read of `first-api.adoc`; [D-1](design.md#d-1))
   → `evidence/cold-read.md`; fix and read again until nothing is stuck; `make build-docs`.
   Done as the stage's cold read (two reads, none stuck); the owner runs M1 itself at acceptance.
@@ -161,15 +162,12 @@ Wave A: 4.1. Wave B: 4.2 ∥ 4.3 ∥ 4.4 ∥ 4.5. Wave C: 4.6. Wave D: 4.7 (lead
   text with generated output (DEC-6), the `rp_prefixes` include, the reference rewrites (DEC-5).
   Why: this EPIC moves the text only.
 - [ ] Hand to B17: `tutorials/first-react-app` continues from first-api's "where next". Why: D-Q3.
-- [ ] Propose to the owner at archive (toolkit, not this EPIC): `install_service` takes `rules`
-  with no default, so the first-api example carries a one-role `models/library.roles.yaml`; a
-  default (the creator role with every tenant action) would cut a file from the first hour. Why:
-  found by task 1.3; a behaviour change is a No-go here.
-- [ ] Ask the owner to file (toolkit, not this EPIC): a model without `rp_provenance` generates with
-  "no problems", then the relay logs `a pending activity cannot be decoded` on every write
-  (`rdf_persistence/events/services/relay.py` `_drain`); either `rp-generate` refuses such a model
-  or the relay decodes the toolkit's own activity classes, and `architecture/generation.adoc:170-173`
-  stops calling the module optional. Why: D-19; the first-api example now imports it.
+- [x] Toolkit, not this EPIC: `install_service` takes `rules` with no default, so the first-api
+  example carries a one-role roles file. Filed as #782 (D-22). When it lands, the tutorial's step 4
+  and the roles file may go.
+- [x] Toolkit, not this EPIC: a model without `rp_provenance` generates with "no problems", then the
+  relay logs `a pending activity cannot be decoded` on every write. Filed as #781 (D-19, D-22).
+  When it lands, revisit the sentence on `rp_provenance` in `tutorials/first-api.adoc` step 2.
 
 ## Roadmap
 

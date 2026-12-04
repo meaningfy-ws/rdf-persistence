@@ -255,7 +255,17 @@ Accepted, re-labelled Critical:
   calls the helper this stage removed. Reason: a broken instruction on a product page. Fix
   (lead-fixed): `ServiceKit(...)` with the keywords the paragraph names, imported.
 
-Under the floor (Warnings and Suggestions, not fixed in this stage):
+Checker (verdict fail, two items), decided by the owner on 2026-12-04:
+
+- **D-20** Task 1.5's "every code block is an include" means every block that shows a file; the
+  shell commands the reader types stay literal (carried out by two cold reads; `try_it.py` makes
+  the same calls on every PR). Task 1.5's accept line amended.
+- **D-21** F-2 writes the full `ServiceKit(...)` call on `store-and-read.adoc`, not a placeholder.
+- **D-22** The lead files the two toolkit issues (the activity classes of D-19; the `rules`
+  default of task 1.3) and links them from the open issues: #781 and #782.
+
+Under the floor (Warnings and Suggestions, not fixed in this stage; the reason for each kept is
+that no example or reader meets it today and the floor fixes Critical only):
 
 - `check_example.py:138` an unknown `token_check` key raises a bare `TypeError`; the config is
   the repository's own.
