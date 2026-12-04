@@ -316,9 +316,13 @@ included), feature (373) and generator (2746) green; `check-example` red on firs
   `name`; FastAPI 0.162 to 0.165.1 calls it positionally, so every request of an unlocked install
   raises `TypeError` (the first-api example, CI's Example job on every PR). Already reported
   upstream (fastapi discussion 16870; issue 16871 closed as its duplicate), so no issue is filed.
-  The owner chose a separate PR, `fix/cap-opentelemetry`, capping `opentelemetry-api<1.46` in the
-  toolkit's dependencies; this stage rebases on it once merged. Rejected: waiting for FastAPI (the
-  tutorial stays broken), the cap inside this docs stage (mixes concerns).
+  The owner chose a separate PR capping `opentelemetry-api<1.46` in the toolkit's dependencies;
+  this stage rebases on it. Rejected: waiting for FastAPI (the tutorial stays broken), the cap
+  inside this docs stage (mixes concerns). As it happened: the lead's PR #792 went green, but
+  another session had merged the same cap first (`77a8f6fe8`, #789,
+  `safe-defaults-and-green-nightly` D-14), so #792 was closed as redundant and this stage rebased
+  on develop. The rebase also brought two new xrefs to `user-manual/tenants.adoc`
+  (`howto/access.adoc:125`, `howto/dump-restore.adoc:88`), re-pointed by the lead.
 - **D-26 (owner, 2026-12-04): the checker's one unmet item.** The checker (verdict fail, one item)
   found D-24 (c) unmet: the step 14 item still gave a timing ("decide it before step 9"), beside
   the note's. The owner chose to fix it now with one full-gates run: the item now points to the

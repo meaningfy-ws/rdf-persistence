@@ -122,7 +122,7 @@ xref:howto/reference-collections.adoc#from-a-job[Read the members from a backgro
 
 *Creating a tenant is not part of this check.* There is no tenant yet, so no grant, prohibition or
 role definition applies. The service setting `tenant_creator_roles` decides it, by the caller's
-global roles alone: see xref:user-manual/tenants.adoc#create-a-tenant[Create a tenant].
+global roles alone: see xref:howto/tenants.adoc#create-a-tenant[Create a tenant].
 
 *After an upgrade,* set `tenant_creator_roles`: until you do, every tenant creation answers 403.
 If a route of yours restores a tenant, call `kit.require_tenant_creator(caller)` in it, so a restore
