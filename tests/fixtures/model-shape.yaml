@@ -2279,6 +2279,10 @@
     required: true
     multivalued: false
     range: string
+  - name: tenant_creator_roles
+    required: false
+    multivalued: true
+    range: string
   - name: tenant_segment
     required: true
     multivalued: false

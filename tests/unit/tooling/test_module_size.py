@@ -16,11 +16,11 @@ PACKAGES: Final = ("rdf_persistence", "rdf_persistence_generation")
 LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
-    "rdf_persistence/access/services/access.py": 425,
-    "rdf_persistence/api/entrypoints/kit.py": 1002,
+    "rdf_persistence/access/services/access.py": 442,
+    "rdf_persistence/api/entrypoints/kit.py": 1010,
     "rdf_persistence/api/entrypoints/openapi.py": 982,
     "rdf_persistence/api/entrypoints/problems.py": 385,
-    "rdf_persistence/api/entrypoints/router.py": 1172,
+    "rdf_persistence/api/entrypoints/router.py": 1173,
     "rdf_persistence/api/entrypoints/service.py": 315,
     "rdf_persistence/api/services/aggregates.py": 470,
     "rdf_persistence/api/services/documents.py": 982,

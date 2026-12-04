@@ -144,6 +144,7 @@ LAYOUT: tuple[Move, ...] = (
         "reference_collections",
         "referrer_naming",
         "referenced_removals",
+        "schema_sessions",
         "workflows",
         "transitions",
         "assignments",

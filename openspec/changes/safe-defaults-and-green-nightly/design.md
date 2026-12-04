@@ -276,6 +276,19 @@ task 0.2 read `develop` at `77001d3f2`.
   is the one exception the tooling test names, with its reason. Rejected: naming all three as
   exceptions (a list to keep up), removing the marks (the first two would fail at 120 s).
 
+- **D-13** The full gates (`make check-all` on `a0b3c3bf4`) failed four repository guards that a
+  builder's narrow checks do not run; the lead fixed each as a light chore, then re-ran only those
+  four test files (green; nothing else reads the files changed):
+  - `test_module_size.py`: `access.py` 425 → 442, `kit.py` 1002 → 1010 and `router.py` 1172 → 1173
+    lines, raised in this diff as the guard asks; the added lines are the rule, the kit method and
+    the route's dependency (D-1). Splitting the modules is module-size-and-layers' work, not this
+    change's.
+  - `layout_table.py`: the row for `collaboration/services/schema_sessions` (D-2).
+  - `test_model_guard.py`: `SessionInvariants` on the allow-list, with D-2's reason (it holds
+    behaviour objects, not data).
+  - `tests/fixtures/model-shape.yaml` by `make refresh-snapshot`: the one added slot,
+    `ServiceSettings.tenant_creator_roles`, reviewed.
+
 ## Open Questions
 
 None open. Q-01, Q-B1-2, Q-B1-3, Q-14, Q-B1-1 and Q-17 are answered
