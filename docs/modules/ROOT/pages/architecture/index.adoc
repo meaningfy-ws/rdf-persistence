@@ -315,7 +315,106 @@ _Which choices shape everything else?_
 |Id |Decision
 |O-1 |Generated domain classes, runtime mapper: only the standard LinkML generators run, through the toolkit's templates (extended where needed); no generated mappers, repositories or routes. The classes and the mapper serve domain services only; the API path needs neither (D-2). See xref:architecture/generation.adoc[generation workflow].
 |O-2 |Plain JSON with an `id` field holding the IRI, described by OpenAPI, and JSON-LD through a context generated from the schema: the body stays `application/json`, and a `Link` header (`rel="http://www.w3.org/ns/json-ld#context"`) points to the context. Plain clients are unaffected; JSON-LD processors read the body as RDF. By content negotiation (D-1), a route that answers one aggregate serves seven representations: JSON, JSON-LD, Turtle, N-Triples, N-Quads, TriG and RDF/XML; a listing stays JSON and JSON-LD (xref:adr/adr-005-representations.adoc[ADR-005]).
+|O-3 |*Generate contracts, configure behaviour* (option B, owner 2026-12-03; `record-rules-and-decisions` DEC-1). Generated code is only what a compiler or type checker reads: the Python classes, the TypeScript types and, once built, a typed client. What the server or the UI does with a model (routes, validation, payload shape, forms, access, workflows) is model-derived data, read at start-up by generic code, in a W3C form where one fits: SHACL (and SHACL UI hints), JSON-LD contexts and frames, the ODRL vocabulary. That data is still generated from LinkML, never written by hand. Today routes and validation follow it; roles and workflows are configured but not yet derived from the model nor in a W3C form. Accepted risk: SHACL 1.2 UI is a Working Draft (F-P4-014), so the toolkit pins to the terms of the draft. O-1 is the Python half of O-3. Paper: `openspec/changes/archive/2026-12-04-toolkit-critical-review/analysis/p6-generate-or-configure.md`.
 |===
+
+[#superseded-decisions]
+== Superseded decisions
+
+_Which earlier decisions no longer hold, and what holds now?_
+
+A later change reversed or narrowed each decision below, in most cases without naming it (rule
+P-0056 now asks a change to name what it reverses). Decisions are cited as `<change-id> DEC-n`
+(`record-rules-and-decisions` DEC-2); a decision that had no id is cited by its change and the
+statement. The archived changes keep their text; this table is the record.
+
+[cols="2,3,2,3",options="header"]
+|===
+|Decision |What it said |Superseded by |What holds now
+
+|`soa-python-rdf-orm` DEC-21
+|Commit policy `strict` by default: one aggregate per commit; `warn` and `allow` as configuration.
+|`atomic-commit` (it never cites DEC-21)
+|Several aggregates of one tenant commit atomically in one transaction; there is no policy setting.
+
+|`soa-python-rdf-orm` DEC-37, typed half
+|A typed companion (`Person_`) per class, built on one runtime `Field` object.
+|`record-rules-and-decisions` DEC-4 (dropped, never built)
+|No typed query fields. The other half stands: no hand-written domain classes.
+
+|`generator-package` DEC-9
+|The `test-generator` job runs on every PR, with no path filter.
+|`ci-minimal-gate` DEC-2
+|The PR gate runs the feature tests; the generator tests run in the nightly run and in the local `make check-all`.
+
+|`test-lanes` DEC-3 and its no-go on `pytest-testmon`
+|Changed tests are selected by a small mapping script; `pytest-testmon` is rejected.
+|`agent-test-control` DEC-4
+|`make test-changed` selects the tests of Python changes with `pytest-testmon`.
+
+|`test-lanes` DEC-5
+|Per task, a builder runs `make test-changed`, `make check-quality` and `make clean-code`.
+|Rule P-0049
+|The task gate is `make lint check-quality`, plus the builder's own edited test files; no `make test-changed`.
+
+|`agent-test-control` DEC-5
+|The lead seeds the selection data once per worktree at stage start.
+|Narrowed by rules P-0022 and P-0049
+|The seed runs only for a session that runs `make test-changed`; an epic stage runs none.
+
+|`aggregate-validators` DEC-2, `aggregate-guards` no-go "no query API on the reader"
+|The reader gives the classes of an aggregate, then one aggregate by IRI; no `find`.
+|`consumer-write-rules` DEC-5; `write-rule-hidden-matches` DEC-1
+|The reader also has `find(cls, **equals)` and `any_hidden_referrer(cls, slot)`.
+
+|`toy-service-without-workarounds` DEC-5 and its no-go on a switch
+|Every served workflow root gets both move routes; no opt-out.
+|`workflow-route-control` DEC-1
+|`install_service(..., declined_moves=...)` leaves out the move route (`POST .../transitions`) of the named classes.
+
+|`release-pipeline` (a stated change: `VERSION` deleted)
+|`pyproject.toml` is the one version source.
+|`align-project-setup` DEC-3
+|`VERSION` is the source and `pyproject.toml` mirrors it, because `uv_build` reads no dynamic version.
+
+|`tenant-dump-restore` DEC-7
+|A restore refuses a dump whose schema version differs from the running one.
+|Narrowed by `schema-migrations` (its `rp-tenancy` delta)
+|A restore accepts a dump of any version of the migration chain and migrates it.
+
+|`technical-models` DEC-4
+|A target may declare `kind = "technical"` or `"domain"`, checked by `rp-generate`.
+|`target-kind-from-the-model` DEC-1, DEC-2
+|The kind is derived from the modules the target generates; the `kind` key is refused.
+
+|`thematic-structure` DEC-2
+|The metamodel stays one generation target.
+|`domain-model-per-theme` DEC-1
+|One domain target per theme.
+
+|`uml-to-linkml` D-5
+|The packages of an import cycle are merged into one module, until the generator learns cycles.
+|`generator-module-cycles` DEC-1
+|One module per package; annotation-only imports are deferred and the models completed in `__init__.py`.
+
+|`uml-to-linkml` D-12
+|`rdf:langString` and `rdf:PlainLiteral` are never narrowed; until a toolkit range exists they are `no_rule`.
+|Narrowed by `langstring-support` DEC-1, DEC-9
+|`rdf:langString` maps to an rdflib `Literal` with a language; `rdf:PlainLiteral` stays refused.
+
+|`soa-python-rdf-orm` DEC-35, `LangString` as a language map
+|A `LangString` is a language map.
+|`langstring-support` DEC-1 (for this range, as it says)
+|A language string is an rdflib `Literal` with a language tag; a multivalued slot is a list of them.
+
+|`tenant-prefix-registry` (a stated outcome: a malformed body stays `400 invalid-body`)
+|A malformed prefix-declaration body answers 400.
+|`record-rules-and-decisions` DEC-3 (owner, 2026-12-04)
+|It answers 422 `invalid-body`, as everywhere in the toolkit; the living spec already says so.
+|===
+
+The layer reversal of `toolkit-v1-foundation` PD-1 is not repeated here: the
+`module-size-and-layers` change records its own.
 
 [#platform-fit]
 == Fit and limits for a platform

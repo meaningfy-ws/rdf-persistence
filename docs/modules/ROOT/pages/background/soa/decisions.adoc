@@ -47,7 +47,7 @@ second and third rounds, `developer-answers-2026-11-03-round2.md` and `-round3.m
 |DEC-20, DEC-29, ADR-09
 
 |Commit policy
-|`strict` by default; `warn` and `allow` as configuration.
+|`strict` by default; `warn` and `allow` as configuration. _Superseded by the change `atomic-commit`: several aggregates now commit atomically and there is no policy setting (see xref:architecture/index.adoc#superseded-decisions[Superseded decisions])._
 |DEC-21, ADR-12
 
 |Version
@@ -396,6 +396,11 @@ level combine.
 
 === Commit policy `strict` (DEC-21)
 
+NOTE: *Superseded by the change `atomic-commit`.* Several aggregates of one tenant now commit
+atomically in one transaction, and there is no `strict`, `warn` or `allow` setting. What follows is
+the decision as the study recorded it. See
+xref:architecture/index.adoc#superseded-decisions[Superseded decisions].
+
 What `strict` implies in practice:
 
 * A commit that changes two aggregates fails with a clear error naming both. Cross-aggregate
@@ -505,8 +510,11 @@ two owners, owned cycles and children without IRIs.
 
 |Typed metamodel (`Person_.name`) or runtime attributes
 |*Decided (DEC-37):* the generator emits a typed companion (`Person_`) per class, built on one
-runtime `Field` object. There are no hand-written domain classes: the domain package is
-generator output only, and CI regenerates it and fails on any difference or extra file.
+runtime `Field` object. _The typed companion is dropped (never built): `record-rules-and-decisions`
+DEC-4; see xref:architecture/index.adoc#superseded-decisions[Superseded decisions]._ There are no
+hand-written domain classes: the domain package is
+generator output only, and CI regenerates it and fails on any difference or extra file. _This half
+stays in force._
 
 |Multi-valued slots (ADR-15)
 |*Decided (DEC-35):* *`list[T]` with set semantics* (option 1),
