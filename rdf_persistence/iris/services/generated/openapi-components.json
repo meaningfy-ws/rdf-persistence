@@ -164,6 +164,13 @@
           "pattern": "^.+$",
           "type": "string"
         },
+        "tenant_creator_roles": {
+          "description": "The global role names whose holders may create a tenant. `*` stands for any verified caller. A role matches exactly, with no trimming or case folding. None or an empty list means nobody may create a tenant. In the environment it is a JSON list, for example `RP_TENANT_CREATOR_ROLES='[\"founder\"]'`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "tenant_segment": {
           "description": "The path segment that names the tenant collection in the service's routes.",
           "pattern": "^[a-z][a-z0-9-]*$",

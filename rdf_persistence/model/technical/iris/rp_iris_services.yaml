@@ -31,6 +31,7 @@ classes:
       - prefix
       - tenant_segment
       - creator_role
+      - tenant_creator_roles
       - roles_claim
       - max_body_bytes
       - max_restore_bytes
@@ -145,6 +146,16 @@ slots:
     slot_uri: rp:creatorRole
     range: string
     pattern: "^.+$"
+  tenant_creator_roles:
+    title: Tenant creator roles
+    description: >-
+      The global role names whose holders may create a tenant. `*` stands for any verified caller.
+      A role matches exactly, with no trimming or case folding. None or an empty list means nobody
+      may create a tenant. In the environment it is a JSON list, for example
+      `RP_TENANT_CREATOR_ROLES='["founder"]'`.
+    slot_uri: rp:tenantCreatorRoles
+    range: string
+    multivalued: true
   roles_claim:
     title: Roles claim
     description: >-

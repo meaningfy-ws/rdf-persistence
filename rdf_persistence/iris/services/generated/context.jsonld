@@ -85,6 +85,10 @@
       "roles_claim": {
          "@id": "rolesClaim"
       },
+      "tenant_creator_roles": {
+         "@container": "@set",
+         "@id": "tenantCreatorRoles"
+      },
       "tenant_id": {
          "@type": "@id",
          "@id": "tenantId"
