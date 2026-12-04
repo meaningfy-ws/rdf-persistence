@@ -7,20 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-04
+
 ### ⚠ BREAKING
-- **A slot over a class family becomes a union** (`class-hierarchy-parts`, RISK-1, D-1). A slot
-  that holds a class inline, and whose range has concrete descendants, is typed as the union of the
-  concrete family on the next `make generate`. Code that read such a part as the range class must
-  narrow it with `isinstance`:
+- **A slot over a class family becomes a union** (`class-hierarchy-parts`, #764, RISK-1, D-1). A
+  slot that holds a class inline, and whose range has concrete descendants, is typed as the union
+  of the concrete family on the consumer's next `make generate`, in Python, TypeScript and the
+  OpenAPI components. A slot over a range with no concrete descendant is unchanged, and references
+  stay IRI strings. A union member's dump carries `type` (D-13).
+  *Migration:* after upgrading and regenerating, a consumer's type checker flags every place that
+  reads such a part as the range class. Narrow it with `isinstance`:
   ```python
   for fmt in book.formats:          # PrintFormat | DigitalFormat
       if isinstance(fmt, PrintFormat):
           pages = fmt.pages
   ```
-  A union member's dump carries `type` (D-13). A part stored only as an abstract class (a format
-  typed only `lib:Format`) is refused on read with `StoredDataInvalid`; the how-to "Change a schema
-  that has stored data" has the SPARQL update that retypes it (DEC-3). A write body's part over an
-  abstract range must name its class, or it is refused (D-5).
+  A client that reads a dump should read `type` to tell the members apart.
+- **A stored part typed only as an abstract class, or outside its slot's family, is refused on
+  read** (`class-hierarchy-parts`, #764, D-4, DEC-3). The mapper reads a part as the most specific
+  of its stored types among the slot's members; a part with none of them, or with two members
+  sharing one class IRI, raises `StoredDataInvalid`.
+  *Migration:* before reading the data with the new version, retype each such part to a concrete
+  class. The how-to "Change a schema that has stored data" has the SPARQL update for a part stored
+  as an abstract class. Data written through the toolkit's own write path never has this shape.
+- **A part over an abstract range must name a concrete class** (`class-hierarchy-parts`, #764,
+  D-5, DD-8). A write body's part, in plain JSON or JSON-LD, is typed by the class it names. When
+  the range is abstract and the part names no concrete class, the write answers 422 `invalid-body`
+  and lists the range's members. Nothing is stored.
+  *Migration:* a consumer's client or import code sends the class of each such part, as `type` in
+  plain JSON or `@type` in JSON-LD.
 
 ### Added
 - **`examples/toy-library/`, the toy-service tutorial as a project** (`toy-library-example`, #597,
@@ -48,6 +63,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   generic `…/transitions` routes, and tokens come from `sign_token.py` and a shared key file.
 - **`make build-docs` fails on an Asciidoctor warning** (DEC-12), so a missing include tag no longer
   leaves a blank block on the site; the docs workflow also runs when `examples/` changes.
+- **A part is typed, read, written and framed as the class it is** (`class-hierarchy-parts`,
+  #764, D-15). An owned part is read as the class it is stored as, a write body's part is typed
+  by the class it names, and a frame takes the slots of all the members of a part's family.
+  Generation computes the union on the whole run's view, so a member declared in an importing
+  module counts. The toy model gains an abstract `Format` with `PrintFormat` and `DigitalFormat`.
+- **Lookup of aggregates across types by text**, served at `rp-lookup`, with guards on the
+  catalogue's budgets.
+
+### Fixed
+- **A JSON answer no longer gives a part its skolem IRI as `id`** (#740, closes #729, #726). A
+  part with no identifier of its own is stored under a skolem IRI; the JSON and JSON-LD framing
+  now reads those IRIs as blank nodes, so a part whose schema forbids extra properties, such as
+  `Invalidation`, validates. The RDF serialisations keep the IRI. The schema is unchanged.
+- **The service kit no longer pins fresh schema views**, and the view store frees those it drops
+  (#719, #735).
+- **A slot's field is resolved by the generator's naming rule** (#713), and `slot_usage`
+  annotations merge over the slot's own (#715).
+- **An IRI read from a slot that holds no IRI is refused** (#656); slot fields, usage annotations
+  and stray IRIs are read correctly.
+- **Every model's serialization schema is kept under the member dump**, and a linked-data part is
+  stored with the one class it was read as.
+- **Tests and docs**: the "no rp-comments route" check lists routes as `_refuse_shadowed` does
+  (#725), and the hidden-referrer tests and docs are tightened (#692).
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.28.0).
 
 ## [0.27.0] - 2026-12-02
 
@@ -1551,7 +1591,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.24.0...v0.25.0
