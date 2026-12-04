@@ -23,7 +23,7 @@ Words this guide introduces:
 
 *The lock*:: `schema.lock.json`, a file `rp-generate` writes in your `migrations` folder. It records
 what your schema stores. `rp-generate` compares the schema with it to see what changed.
-*A migration file*:: A YAML file `<from>__<to>.yaml` that moves stored data from one schema version
+*A migration file*:: A YAML file `+<from>__<to>.yaml+` that moves stored data from one schema version
 to the next.
 *A step*:: One entry in a migration file. It is a rewrite of stored triples: a rename, a delete, a
 new value.
@@ -401,7 +401,7 @@ WARNING: A reset tells the toolkit that no stored data needs the refused change,
 matches the schema and nothing migrates it. Keep `reseeds = true` only on targets whose every
 deployment is re-seeded, and read the printed lines before you commit the lock.
 
-. In `pyproject.toml`, on the target's `[[tool.rp-generate]]` entry (the one with `migrations`),
+. In `pyproject.toml`, on the target's `+[[tool.rp-generate]]+` entry (the one with `migrations`),
   declare that its deployments are re-seeded:
 +
 [source,toml]
@@ -498,7 +498,7 @@ never writes over an existing one, so the dump of the live tenant stays untouche
 What success looks like: the call returns a `TenantSummary`, and the new tenant serves its data
 under the new schema (read a few aggregates, save one). What failure looks like: the call raises
 `InvalidBody` and creates nothing; for a failing step the message begins `the dump cannot be
-migrated: <from>__<to> of <schema id>:` and gives the cause.
+migrated: +<from>__<to>+ of <schema id>:` and gives the cause.
 +
 The restore applies the steps to the dump in memory, with the same request text the store would get.
 It does not run them on your store. A problem that only the store has (a timeout on a large tenant)
@@ -546,7 +546,7 @@ extra fields `step`, `schema` and `migration`:
 |`database`, `schema`, `migration`
 |===
 
-`migration` reads `<from>__<to> of <schema id>`, for example `1__2 of https://example.org/ns/library`.
+`migration` reads `+<from>__<to> of <schema id>+`, for example `+1__2 of https://example.org/ns/library+`.
 It is empty when the stamp itself failed, for instance when no stamp could be written or the stamp
 is not one of the chain's versions. The `error` message reads `cannot migrate <database>: <migration>:
 <cause>`. Filter the log on the logger name and the `step` field to find these records.
@@ -604,7 +604,7 @@ root are checked and imported, and then the new tenant serves it. The manifest a
 checked first. The migration runs in a worker thread, and its cost is bounded only by the steps: a
 step that joins a pattern with itself can grow the data, and a large dump is slow on rdflib.
 For the toy library, a dump taken at `"1"`
-restores into a service at `"2"`, with `1__2` applied. The restore creates a new tenant every time.
+restores into a service at `"2"`, with `+1__2+` applied. The restore creates a new tenant every time.
 
 `kit.restore_tenant` refuses, with `InvalidBody` and nothing created: a dump with no version, a
 version or stamp that the chain does not know, a manifest whose version differs from the dump's own

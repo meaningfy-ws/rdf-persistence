@@ -6,9 +6,7 @@ _Which rules does each operation apply, and what does a refusal answer?_
 This page lists the rules a write meets and what each refusal answers. How a request travels through the service, and the other flows, are in xref:architecture/data-flows.adoc[Data flows].
 
 [#rules]
-== Rules and checks
-
-_Which rules does each operation apply, and what does a refusal answer?_ Over HTTP, a refusal is an
+Over HTTP, a refusal is an
 RFC 9457 problem; from Python, the exception named. Each rule runs before anything is written,
 except the version match of the optimistic lock and one aggregate per IRI: those are guards inside
 the update itself, so a refused update changes nothing. (Whether `If-Match` is present at all is

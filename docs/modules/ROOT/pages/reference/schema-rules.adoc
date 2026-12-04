@@ -6,8 +6,6 @@ _Which rules does a schema have to follow, or `rp-generate` refuses it?_
 This page lists the rules a schema follows. How to write a schema that meets them is in xref:howto/model.adoc[Write the model].
 
 [#rules]
-== The rules a schema follows
-
 `rp-generate` refuses a schema that breaks these rules, and names the element at fault:
 
 [cols="2,3",options="header"]

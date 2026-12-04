@@ -5,6 +5,7 @@ _Which options does `rp-uml2linkml` take, and what do its exit codes mean?_
 
 This page lists the options and the exit codes of `rp-uml2linkml`. How to prepare the model, run the converter and read its report is in xref:howto/uml-to-linkml.adoc[Generate the model from UML].
 
+[#options]
 [cols="2,5",options="header"]
 |===
 |Option |Meaning
@@ -28,6 +29,7 @@ Quote a stereotype with a space: `--not-generated "loaded graph"`.
 
 The run ends in one of three ways:
 
+[#exit-codes]
 [cols="1,5",options="header"]
 |===
 |Exit |What happened

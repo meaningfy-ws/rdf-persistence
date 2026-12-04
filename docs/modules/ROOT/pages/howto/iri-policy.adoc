@@ -68,8 +68,8 @@ in xref:reference/settings.adoc#the-fields[The settings].
 `{tenant}` is the tenant's IRI, `{root}` the IRI of the aggregate root a part or a loaded graph
 belongs to, `{tenant_id}` and `{id}` the ids, and `{base}`, `{deployment}` and `{tenant_segment}`
 the settings of the same name. `deployment` (lower case letters and digits) is needed only when a
-template uses `{deployment}`. A template that uses another variable, does not end as the table
-says, or names no tenant is refused when the settings are built. So are templates under which a
+template uses `{deployment}`. A template that uses another variable, does not end as
+xref:reference/settings.adoc#the-fields[the table] says, or names no tenant is refused when the settings are built. So are templates under which a
 tenant's access, meta, registry or provenance IRI equals another of them, the tenant's, or reads as
 an aggregate or a loaded graph. The access record is not an aggregate: no session reads or commits
 its graph, but a grant may still target it.

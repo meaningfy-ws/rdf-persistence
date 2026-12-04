@@ -1,5 +1,5 @@
 = Change the model
-:description: Change a schema and regenerate; upgrade the toolkit, with the upgrade notes of the versions that need more than a regeneration.
+:description: Change a schema and regenerate; upgrade the toolkit, with a link to the upgrade notes of the versions that need more than a regeneration.
 :page-aliases: user-manual/change-model.adoc
 :page-revised: 2026-11-10 by the developer
 

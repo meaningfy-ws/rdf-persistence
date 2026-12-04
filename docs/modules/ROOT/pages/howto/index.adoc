@@ -26,7 +26,7 @@ Each step is a page. The step numbers are the ones other pages cite ("step 8").
 * Step 3: xref:howto/model.adoc[Write the model]: modules, aggregate roots, parts, annotations, unique keys.
 * Step 4: xref:howto/generate.adoc[Generate the code]: `rp-generate`, its configuration, outputs, checks and exit codes.
 * Steps 5–6: xref:howto/generated-classes.adoc[Use the generated classes and guard them]: the classes, validators, and the test guards.
-* Step 7: xref:howto/change-model.adoc[Change the model]: regenerating; upgrading to the generator package.
+* Step 7: xref:howto/change-model.adoc[Change the model]: regenerating, and upgrading the toolkit (see xref:reference/upgrade-notes.adoc[the upgrade notes]).
 * Step 8: xref:howto/store-and-read.adoc[Store and read aggregates]: session, unit of work, several aggregates at once, conflicts, unique keys.
 * Step 9: xref:howto/tenants.adoc[Create tenants]: one database per tenant.
 * Step 10: xref:howto/files.adoc[Keep files]: files, loaded RDF graphs, sweeping.

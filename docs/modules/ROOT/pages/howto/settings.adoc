@@ -153,11 +153,11 @@ export RP_JWKS__ALLOWED_ALGORITHMS='["RS256", "ES256"]'    # a list is JSON
 
 A variable you do not set leaves the default. `prefix="MYAPP_"` changes the prefix. The function
 takes any generated settings model, so `settings_from_env(HttpSettings)` reads `RP_READ_TIMEOUT_SECONDS`.
-The values are validated by the model: `RP_HTTP__READ_TIMEOUT_SECONDS=0` or an `HS256` in the list
+The values are validated by the model: `+RP_HTTP__READ_TIMEOUT_SECONDS=0+` or an `HS256` in the list
 raises a `ValidationError` naming the field, and nothing is built; the error does not repeat the value you set, so a secret in a variable stays out of logs. A list that is not valid JSON
 raises `pydantic_settings.SettingsError` naming the group instead. A typo in the slot, as in
-`RP_HTTP__READ_TIMEOUT_SECOND`, raises a `ValidationError` ("Extra inputs are not permitted"). A typo
-in the group, as in `RP_HTP__READ_TIMEOUT_SECONDS`, or any other variable with the prefix, as in
+`+RP_HTTP__READ_TIMEOUT_SECOND+`, raises a `ValidationError` ("Extra inputs are not permitted"). A typo
+in the group, as in `+RP_HTP__READ_TIMEOUT_SECONDS+`, or any other variable with the prefix, as in
 `RP_FOO`, is ignored without a message and the default stays: check a value you set with
 `print(settings.http)`. Without the extra the call raises
 `ImportError`, naming `rdf-persistence[settings]`. No dotenv file and no secrets directory is read;

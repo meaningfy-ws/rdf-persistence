@@ -80,8 +80,8 @@ Why some changes are safe and the reverse is not:
 [#file]
 == The migration file
 
-One file per version step, in the `migrations` folder, named `<from>__<to>.yaml`. The toy library
-going from version `"1"` to `"2"` has `1__2.yaml`. In a file name, every character outside
+One file per version step, in the `migrations` folder, named `+<from>__<to>.yaml+`. The toy library
+going from version `"1"` to `"2"` has `+1__2.yaml+`. In a file name, every character outside
 `A-Z a-z 0-9 . -` is written as `_`. The fields inside the file are the truth, and a file whose
 name does not match its fields is refused.
 

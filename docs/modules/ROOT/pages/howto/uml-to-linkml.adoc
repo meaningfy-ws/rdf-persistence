@@ -224,7 +224,7 @@ rp-uml2linkml library.qea --package MODEL/library --prefixes prefixes.yaml --che
 `--check` reads and converts exactly as a run does and writes nothing, so it needs no `--out`. It
 exits 1 when the model has a problem (printed to standard error as above) or breaks a convention
 (its lines printed to standard output, in the report's format), and 0 otherwise; 2 is an unusable
-setup, as in the xref:reference/rp-uml2linkml.adoc[exit codes table]. Put it in CI and the build fails when a model drifts. The conventions
+setup, as in the xref:reference/rp-uml2linkml.adoc#exit-codes[exit codes table]. Put it in CI and the build fails when a model drifts. The conventions
 it fails on are listed on
 xref:reference/uml-conventions.adoc#conventions[the conventions page]; a model that still draws
 «root» passes while its `root` and `deprecated-root` lines are only informational.

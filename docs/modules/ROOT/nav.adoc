@@ -52,7 +52,7 @@
 * xref:reference/rp-generate.adoc[The rp-generate command]
 * xref:reference/rp-uml2linkml.adoc[The rp-uml2linkml command]
 * xref:reference/migration-files.adoc[The rules for a change and the migration file]
-* xref:reference/settings.adoc[Settings]
+* xref:reference/settings.adoc[The settings]
 * xref:reference/access-rules.adoc[What the access check answers]
 * xref:reference/tenant-archive.adoc[The tenant archive format]
 * xref:reference/telemetry.adoc[The spans and attributes]

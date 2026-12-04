@@ -36,7 +36,7 @@ package = "library.services.generated"
 typescript = "web/src/services/generated"  # imports the toolkit's modules from the entry above
 ----
 
-Each schema a project generates from is one `[[tool.rp-generate]]` entry; a project with one entry
+Each schema a project generates from is one `+[[tool.rp-generate]]+` entry; a project with one entry
 may write it as a single `[tool.rp-generate]` table. The example has two entries to show
 `toolkit-typescript`.
 
@@ -79,9 +79,9 @@ search upward: from another folder it exits with code 2, unless you pass
 `--project path/to/pyproject.toml`. Every path in `[tool.rp-generate]` is relative to that file,
 not to the folder you run the command from, and it must stay inside its folder: an absolute path
 or one with `..` is refused. The Python folder is the `package` path with the dots turned into slashes (`library/domain/generated`). It does not have
-to exist: `rp-generate` creates it, and its parent folders, and writes an `__init__.py` into it
+to exist: `rp-generate` creates it, and its parent folders, and writes an `+__init__.py+` into it
 only. `library/` and `library/domain/` get none; Python imports them as namespace packages, so add
-your own `__init__.py` only if a tool needs it.
+your own `+__init__.py+` only if a tool needs it.
 
 [#run]
 == Run it
@@ -115,8 +115,8 @@ xref:architecture/generation.adoc#hard-check[The hard check].
 |Folder |Files |What they are
 
 |`python` (by default the `package` path, here `library/domain/generated/`)
-|one module per schema module (`books.py`, `library.py`), `__init__.py`
-|the generated classes. `__init__.py` is empty, unless schema modules import each other: then it completes their classes (<<module-cycles>>)
+|one module per schema module (`books.py`, `library.py`), `+__init__.py+`
+|the generated classes. `+__init__.py+` is empty, unless schema modules import each other: then it completes their classes (<<module-cycles>>)
 |`python`
 |`shapes.ttl`, `context.jsonld`, one `<Class>.frame.jsonld` per aggregate root and per activity class
 |the SHACL shapes, the JSON-LD context and the frames
@@ -168,11 +168,11 @@ the schema and generate again.
 *Schema modules that import each other.* Two modules may refer to each other's classes, for
 example `Book` in `app_books` with a slot whose range is `Shelf`, and `Shelf` in `app_shelves` with
 a slot whose range is `Book`. `rp-generate` writes Python that loads whichever module is imported
-first. The package's `__init__.py` is then not empty: it imports the modules, binds the classes they
+first. The package's `+__init__.py+` is then not empty: it imports the modules, binds the classes they
 only name in annotations, and completes the classes. Three rules follow:
 
 * Import the package, never a module by its file path (`importlib` on the `.py` file, or running it):
-  `__init__.py` must run first.
+  `+__init__.py+` must run first.
 * Import a class from the module that declares it, or from the root module. `from .app_books import Shelf`
   runs when `Shelf` is declared in `app_shelves`, but `mypy --strict` refuses it, because
   `app_books` only names `Shelf` and does not export it.
@@ -222,7 +222,8 @@ Include all the fragments of one target on one page. A link to a class of anothe
 in-page link (`+<<lib_Book,Book>>+`), and it resolves only when both fragments are on the page that
 holds the link; on separate pages the link does not resolve.
 
-*Where the other files are found.*
+*Where the other files are found.* A fragment shows workflows and a roles table
+(xref:reference/rp-generate.adoc#fragment[the fragment format]); they come from files beside the root schema:
 
 * The workflow files are `*.workflow.yaml` beside the root schema and in its `workflows/` folder,
   where `rp-uml2linkml` writes them (xref:howto/uml-to-linkml.adoc#workflows-file[The workflow
@@ -268,7 +269,7 @@ folder and a package of their own, so a reader tells them apart by the path; the
 for its own models (xref:architecture/generation.adoc#kinds[Two kinds of model]).
 
 Write them in a schema annotated `module_kind: technical`, in a folder beside the domain schemas,
-and give it its own entry. With two entries, `[tool.rp-generate]` becomes `\[[tool.rp-generate]]` on
+and give it its own entry. With two entries, `[tool.rp-generate]` becomes `+[[tool.rp-generate]]+` on
 each of them (an array of tables). An entry has no `kind` key: `rp-generate` derives the kind of a
 target from its modules. A target is technical when every module it generates is annotated
 `module_kind: technical`, and domain otherwise. If your `models/` folder holds a `technical` module

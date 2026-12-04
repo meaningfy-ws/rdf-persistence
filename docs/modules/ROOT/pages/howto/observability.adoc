@@ -1,8 +1,8 @@
 = See what the toolkit is doing
-:description: How an application turns on traces and structured logs for rdf-persistence: install the OpenTelemetry SDK and an exporter, enable FastAPI, httpx and Redis telemetry and the logging bridge, read the spans and attributes the toolkit writes, migrate queries from the old log attributes, sample, and what never reaches telemetry.
+:description: How an application turns on traces and structured logs for rdf-persistence: install the OpenTelemetry SDK and an exporter, enable FastAPI, httpx and Redis telemetry and the logging bridge, sample, and what never reaches telemetry.
 
 _How do I see requests, store calls and background work in my tracing backend? How do I find a
-tenant's log records? What do I change in my log queries after the upgrade?_
+tenant's log records?_
 
 The toolkit starts spans and writes log records, and configures nothing: it uses the
 OpenTelemetry API only, so without an SDK its spans are no-ops and its log records go to whatever
