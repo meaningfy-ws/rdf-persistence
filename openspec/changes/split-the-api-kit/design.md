@@ -1,0 +1,497 @@
+> Derives from: EPIC `split-the-api-kit` (proposal.md), backlog B6 of the toolkit critical review.
+> Decisions DEC-1 to DEC-15 are the EPIC's ([proposal.md#key-decisions](proposal.md#key-decisions));
+> D-1 to D-12 below are the PLAN's. Q-B6-1 to Q-B6-8 and Q-25 ([inputs/qa.md](inputs/qa.md)) are
+> answered by the developer, option (a) each (2026-12-04). Clarity gate:
+> [evidence/clarity-gate.md](evidence/clarity-gate.md).
+
+## Context
+
+Re-checked on `develop` at `532a41fe7` ([inputs/recheck.md](inputs/recheck.md)); `documents.py`
+re-read at `b98ad1fd3`: #740 added three lines inside `render` (`:763-772`), so its ranges from
+`:766` on are three higher than D-1 states (979 lines, ceiling 979). Every other line number below
+is from `532a41fe7`; B5 stages 1 to 3, `class-hierarchy-parts` stage 2 and
+`module-size-and-layers` stage 3 land first and move some of them, so each stage's task 0 re-reads
+them by symbol (RISK-2).
+
+- `api/services/documents.py` 976 lines, `Documents` `:102-885` (57 methods); `api/entrypoints/kit.py`
+  1,002, `ServiceKit` `:159-1002` (30 methods, 32 public attributes set in `__init__` `:170-338`);
+  `router.py` 1,172; `openapi.py` 980. All four on the size guard's list
+  (`tests/unit/tooling/test_module_size.py:20-26`).
+- Routes are built at start-up by `build_router` (`router.py:1134-1172`) from the model; bodies,
+  frames and OpenAPI components are generated; `install_openapi` (`openapi.py:940-978`) merges them.
+- The library capabilities without a route: `Collaboration.comment`, `thread` (`collaboration.py:197`,
+  `:222`), `assign`, `assignments` (`:255`, `:272`), `ServiceKit.dump_tenant`, `restore_tenant`,
+  `remove_with_files` (`kit.py:643`, `:660`, `:702`), the `FileStore` port
+  (`files/services/files.py:12`). The workflow move (`router.py:572-597`, `:942-976`) is the pattern
+  a verb route follows.
+- After B5 stage 2: `ServiceKit` gains `guard`, `checked_session`, `caller_session`, `caller_of`
+  (`enforcement-in-the-core` D-3, D-6); `kit.collaboration(authorised)` opens a checked session;
+  `Aggregates.create`, `replace`, `remove`, `write_all`, `remove_with_files` take `guard`.
+
+## Goals / Non-Goals
+
+**Goals:** each of the four modules a face of its public members, its concerns in modules of at
+most 300 lines; the toy service's REST contract unchanged through stages 1 to 3; four route
+families served on B5's decision point at stages 4 and 5, each declinable; every existing test
+green with only D-6's edits.
+
+**Non-Goals:** the EPIC's no-gos; a port for every entrypoint (DEC-11); `install_service`'s
+keywords and the root name lists (DEC-10); streaming file content (todo).
+
+## Decisions
+
+### D-1
+
+**The `Documents` map** (stage 1; DEC-2, DEC-3). Modules in `rdf_persistence/api/services/`.
+Lines are the planner's estimates from the source ranges; the guard measures.
+
+| Module | Holds (from `documents.py`) | Est. lines |
+|---|---|---|
+| `document_scope.py` | the constants `:89-99`; `DocumentScope`, a frozen dataclass of what `__init__` `:105-142` sets (`view`, `iris`, `class_of`, `family`, `folder`, `frames`, `internal`, `lang_slots`, `max_nodes`, `parts`, `slots`, `summary_frames`, `terms`, `context`, `shapes`), built by the classmethod `DocumentScope.of(...)` with `__init__`'s parameters and body | 110 |
+| `document_classes.py` | `DocumentClasses(scope)`: `tenant_root`, `family`, `serves`, `aggregates`, `served_class`, `stored_class`, `rendered_class`, `_most_specific`, `_frame_of`, `require_frames`, `_part_predicates`, `_iri_of` `:144-259`; `expand_iri` `:876-885` and `_named_class` (both called by the plain bodies and the renderer, `:546`, `:777`); the module functions `_tagged`, `_bound` (called by both, `:369`, `:449`, `:494`) | 175 |
+| `plain_bodies.py` | `PlainBodies(scope, classes)`: `body_class` … `_triples` `:352-602` but `_named_class`; `_typed_doubles` | 270 |
+| `part_settling.py` | `PartSettler(scope, classes)`: `_part_iri` … `_owned_parts` `:604-691`, `internal_values` `:693-702`, `_root`, `_has_identifier` `:704-728`; `_refuse_bad_iris`, `_inside`, `_local` | 170 |
+| `body_parsing.py` | `BodyParser(scope, classes, plain, settler, renderer)`: `parse`, `_parsed`, `framed_body`, `_without_ids` `:263-350` | 120 |
+| `document_render.py` | `Renderer(scope, classes)`: `render` (with #740's unskolemising of framed parts and its `unskolemised` import, `b98ad1fd3`), `_without_languages`, `require_form`, `frame` `:749-817`; `summary_predicates`, `summaries`, `_summary_nodes` `:819-874`; `_serialised` | 180 |
+| `documents.py` (face) | `Documents`: `__init__` (same signature; builds the scope and the parts), `context` and `shapes` as properties of the scope, every public member as a delegate under its docstring, `validate` as B5 left it (B5 D-7 moves `_check` and `_messages` to `schema/services/shacl.py` as `require_conforms`, so `Documents.validate` calls it); `dataset_of` is not kept: `tests/unit/api/test_documents.py:14` imports it from `persistence.services.jsonld` (D-6) | 350 |
+
+Named fallbacks, decided now: `plain_bodies.py` over 300 → the doubles (`_is_double`,
+`_nearest_uri`, `_double_values`, `_double_value`, `_double_parts`, `_typed_doubles`) move to
+`double_values.py`; `documents.py` over 400 → the delegates' docstrings become one line pointing to
+the part. Any other module over 300 stops its task; the lead records the cut in
+`## Delivery decisions`.
+
+`Documents` stays defined in `rdf_persistence.api.services.documents`, so the generator's testkit,
+which B10 allows to import that module (`generator-boundary` stage 1 lists the library modules the
+generator may import), keeps its import line; if that list is checked against the modules
+`documents.py` loads in turn, the stage-1 PR adds the six new modules to it (RISK-10).
+
+### D-2
+
+**The `ServiceKit` map** (stage 2; DEC-2, Q-B6-5 (a)). Modules in
+`rdf_persistence/api/entrypoints/`. Each part is a class built in `ServiceKit.__init__` with the
+kit itself (`KitEvents(self)`); it reads the kit's **public** attributes at call time, and calls the
+kit's public methods through the kit, so a test that sets `kit.view`, `kit.release_assignees` or
+`kit.application_session` on an instance (`test_assignee_release.py:231`, `:383`, `:443`, `:501`,
+`:594`; `test_receive.py:376`) still reaches every part. A part imports `ServiceKit` only under
+`if TYPE_CHECKING:`.
+
+| Module | Holds (from `kit.py`) | Est. lines |
+|---|---|---|
+| `kit_wiring.py` | `KitParts` (a frozen dataclass of the 32 objects `__init__` builds), `wire(...) -> KitParts` (the body of `__init__` `:235-334`), `_write_transformers` `:340-363` as a function, `toolkit_store` `:128`, `_checked_refusal_problems` `:133`, `_identity_or_none_wired` `:144`, `_workflows_of` `:149` | 260 |
+| `kit_events.py` | `KitEvents`: `publish` (was `_publish` `:365`), `receive` `:371`, `incoming` `:401`, `hand_over` `:422-492`; `KIT_LOGGER = "rdf_persistence.api.entrypoints.kit"` | 150 |
+| `kit_access.py` | `KitAccess`: `tenant_iri`, `require`, `require_principal`, `require_aggregate`, `authorise` `:494-594`, `readable_by` `:959`, B5's `guard`, `checked_session`, `caller_session`, `caller_of`, B1's `require_tenant_creator` (`safe-defaults-and-green-nightly` D-1), and in stage 5 `require_tenant_restorer` (DEC-15) | 245 |
+| `kit_tenants.py` | `KitTenants`: `bucket_of`, `store_of`, `sweep_tenant`, `dump_tenant`, `restore_tenant` `:596-700`; the module import `from rdf_persistence.tenancy.services import tenant_dump` | 130 |
+| `kit_files.py` | `KitFiles`: `remove_with_files` `:702-741`; stage 5 adds `upload` and `content` (D-9) | 60 (150 after stage 5) |
+| `kit_lookup.py` | `KitLookup`: `lookups`, `lookup`, `aggregates_with` `:743-805` | 85 |
+| `kit_collaboration.py` | `KitCollaboration`: `collaboration`, `release_assignees`, `set_grants`, `release_assignees_everywhere`, `_collaboration` `:807-957`; logs on `KIT_LOGGER` | 175 |
+| `kit.py` (face) | `ServiceKit`: `__init__` (same 21 keywords and docstring; first `self._events = KitEvents(self)`, which reads nothing at construction; then `parts = wire(..., on_commit=self._events.publish)` in place of today's `on_commit=self._publish` `:317`; then the 32 attributes assigned from `parts`; then the other parts built; `ServiceKit._publish` goes, no code outside `kit.py` calls it), every public method as a delegate under its docstring, `session`, `require_application`, `application_session`, `application_iri` `:963-1002` as they are | 560 |
+
+Every logging part uses `logging.getLogger(KIT_LOGGER)` (`test_receive.py:38`,
+`tests/feature/test_observability.py:38`, `:454` pin the name). `ServiceKit` stays defined in
+`kit.py` (the public surface pins `__module__`). B5's names stay public on `ServiceKit` with B5's
+signatures; only their bodies move. Fallback: `kit.py` over 600 → the delegates' docstrings of
+`kit_tenants` and `kit_collaboration` become one line pointing to the part (the part keeps the
+full text).
+
+### D-3
+
+**The router and OpenAPI map** (stage 3; DEC-2, F-P1B-009, F-P1B-011). Modules in
+`rdf_persistence/api/entrypoints/`.
+
+| Module | Holds | Est. lines |
+|---|---|---|
+| `router.py` (face) | `limited_body` `:179` (public, stays), `read_model` `:257`, `_media_type_of`, `_last_segment`, `_version_reader` `:269` (used by `DocumentApi` and `TransactionApi`, `router.py:703`), `_operation_marker` `:280` (same, `:747`); `ROUTER_LOGGER` (today's `__name__`); `ServiceKit` imported under `TYPE_CHECKING` only | 120 |
+| `route_assembly.py` | `build_router` `:1134-1172`, `add_context_route`, `JsonLdResponse` `:1110-1131`, `CONTEXT_ROUTE` | 90 |
+| `reach_queries.py` | `collection_items`, `member_query`, `referrer_query`, `cascade_of` `:138-254`; `CASCADE`, `CASCADE_MEMBERS`, `WITH`, `WITH_LABEL` | 140 |
+| `document_api.py` | `DocumentApi` `:292-644`: CRUD, `listing`, the helpers `_response`, `_require_stored`, `_item`, `_body`, `_version_of`, and `members`, `referrers`, `collections`, `transitions`, `transition` as one-line delegates (tests build `DocumentApi(kit, cls, cascades=...)` and call them) | 250 |
+| `reach_api.py` | `ReachApi(document_api)`: `members`, `referrers`, `collections` `:359-476`; `REFERRERS_REFUSAL`, `COLLECTIONS_REFUSAL` | 150 |
+| `workflow_routes.py` | `WorkflowApi(document_api)`: `transitions`, `transition` `:478-499`, `:572-597`; `add_workflow_routes` `:942-976`; `TRANSITIONS_REFUSAL` | 110 |
+| `aggregate_routes.py` | `add_aggregate_routes` `:1008-1107`, `add_collections_route` `:979-1005` | 150 |
+| `tenant_routes.py` | `TenantApi` without the transaction group `:647-676`, `:800-865`; `add_tenant_routes` `:868-923` | 160 |
+| `transaction_routes.py` | `TransactionApi(kit)`: `transactions`, `_plan`, `_written_class`, `_result` `:678-798`; `add_transactions_route` `:926-939`; `TRANSACTIONS_ROUTE` | 150 |
+| `route_docs.py` | `openapi.py:129-395`: `RouteDocs`, the fragment builders and constants, made public by dropping the underscore (`ref`, `media`, `problem`, `success`, `body`, `page_of`, `member_page_of`, `parameter`, `header`, `query`, `with_caller_headers`, `server_sent_event`, `document_media`, `AUTHENTICATED`, `IN_A_TENANT`, `READS`, `WRITES`, `BODY`, `PAGING`, `CASCADE_NOTE`, `OPERATION_PARTS`), `route_options`, `EXPECTED_VERSION`, `DEEP`, `TOOLKIT_BODIES`, `PREFIX_BODIES`, `PATH_FILTER_DESCRIPTION` | 290 |
+| `tenant_openapi.py` | `TenantOpenApi` `openapi.py:398-549` | 170 |
+| `aggregate_openapi.py` | `_filter`, `_contains`, `AggregateOpenApi` `openapi.py:552-791` | 260 |
+| `openapi_components.py` | `component_roots` … `_accepting_refusals` `openapi.py:794-937` | 160 |
+| `openapi.py` (face) | `install_openapi` `:940-978`, which keeps reading `served_folders` through its own module (`test_technical_split.py:207` patches `openapi.served_folders`) | 70 |
+
+`TenantApi.transactions` stays as a one-line delegate to `TransactionApi` (the tenant route set
+registers it). `prefix_routes.py` imports `read_model` from `router` and the public names from
+`route_docs` at the top; its function-local import (`:131-132`) goes. No module imports
+`route_assembly` but `service.py`, so `router.py` imports no route module and the old cycle cannot
+return. The splits rename only two groups, neither changing output: these private OpenAPI helpers made
+public (F-P1B-009), and D-2's `_publish`, `_incoming`, `_hand_over`, which become the public
+methods `publish`, `incoming`, `hand_over` of `KitEvents` (no code outside `kit.py` calls them).
+Fallback: `route_docs.py` over 300 → its constants move to `route_doc_constants.py`.
+
+**F-P1B-011** (DEC-9): the description of the move and of the transaction operation gains one
+sentence each, "The route admits a caller who may read; each change is then checked as its own
+route would check it." This changes the OpenAPI text, so it is made in task 3.5, after the
+snapshot of D-5 has proven the split, and the snapshot is retaken in the same task.
+
+### D-4
+
+**The contracts** (`.importlinter`; DEC-2, DEC-11). Stage 1 adds a `layers` contract
+`document-parts` over the modules of D-1 (order below). Stage 2 adds
+`kit-parts`: `kit` | `kit_access`, `kit_collaboration`, `kit_events`, `kit_files`, `kit_lookup`,
+`kit_tenants` (independent siblings) | `kit_wiring`, with `ignore_imports` naming exactly the parts'
+`TYPE_CHECKING` imports of `kit` (six edges, each checked to sit under `TYPE_CHECKING` by
+`test_api_parts.py`, D-5). `document-parts` is a strict chain, so no two parts are siblings that
+need each other: `documents` | `body_parsing` | `part_settling` | `document_render` |
+`plain_bodies` | `document_classes` | `document_scope` (D-1 put the shared helpers in
+`document_classes`). Stage 3 adds two `layers` contracts. `route-parts`, top to bottom: `route_assembly` |
+`aggregate_routes` | `tenant_routes` | `document_api`, `transaction_routes` | `reach_api`,
+`workflow_routes` | `reach_queries` | `router`, with `ignore_imports` naming exactly
+`reach_api -> document_api` and `workflow_routes -> document_api` (the type of the `DocumentApi`
+they receive, under `TYPE_CHECKING`); `openapi-parts`: `openapi` | `openapi_components` |
+`aggregate_openapi`, `tenant_openapi` | `route_docs`. `test_api_parts.py` (D-5) checks that each
+ignored edge sits under `TYPE_CHECKING`. Stage 4 adds `toolkit-route-modules` (DEC-11, Q-B6-7 (a)): a
+`forbidden` contract whose sources are `thread_routes`, `assignee_routes`, `file_routes`,
+`tenant_dump_routes` and whose forbidden modules are `rdf_persistence.persistence.services`,
+`rdf_persistence.collaboration.services`, `rdf_persistence.tenancy.services`,
+`rdf_persistence.files`; they reach the library through `ServiceKit` and `api/services` only. A
+real edge a contract forbids is fixed by moving the symbol, never by reordering or a new ignore.
+
+### D-5
+
+**The proofs** (DEC-3).
+
+- **The face test** (task 1.1, before any move): `tests/unit/api/test_api_faces.py` holds, as
+  literals taken on `develop` at stage 1's start, for every public member of `Documents`,
+  `ServiceKit` (B5's members included), `DocumentApi`, and for `build_router`, `install_openapi`,
+  `install_service`: name, kind, and parameters as `(name, kind, default)`, compared as
+  `split-the-session` D-8 does. Green before and after every stage; changed only by `install_service`'s
+  `declined_routes` (task 4.1), `ServiceKit.require_tenant_restorer` (task 5.1) and
+  `ServiceKit.upload`, `content` (task 5.2), nothing else.
+- **The contract snapshot** (task 1.1): `tests/unit/api/test_openapi_snapshot.py` serialises the
+  toy service's OpenAPI document (`tests/toy_service.py`, sorted keys) and compares it with
+  `tests/unit/api/data/openapi-toy.json`, taken on `develop` at stage 1's start. Equal at stages 1
+  to 3 until task 3.5, which retakes it (D-3's two sentences). From stage 4, each task that adds an
+  operation or a body retakes it (`make refresh-openapi-snapshot`, a target task 1.1 adds) and
+  reports the diff; the lead reads the stage's whole diff at its close (4.6, 5.6): only added
+  operations and components, and `TenantCreate.store`, may appear.
+- **The parts test** (task 2.1): `tests/unit/api/test_api_parts.py` parses the modules of
+  `kit-parts` with `ast` and fails, naming module and line, on an attribute of the kit read with a
+  leading underscore (`kit._x`, `self._kit._x`), and on an import of `kit` outside `if
+  TYPE_CHECKING:`; and, for every `ignore_imports` edge of `kit-parts` and `route-parts`, on that
+  import outside `if TYPE_CHECKING:`. A planted fixture shows each case red. Its module lists are
+  read from `.importlinter`.
+
+### D-6
+
+**Tests touched by the splits** (DEC-3). Allowed: import lines; the rows below; a module path or
+list a structure test pins. Nothing else.
+
+| Test | Today | After |
+|---|---|---|
+| `tests/unit/api/test_toolkit_wiring_adversarial.py:46` | `kit.documents._max_nodes` | `kit.documents._scope.max_nodes` (stage 1) |
+| `tests/unit/api/test_iri_policy_wiring.py:85` | `kit.documents._iris` | `kit.documents._scope.iris` (stage 1) |
+| `tests/unit/persistence/test_jsonld_threads.py:72` | `documents._unknown(...)` | `documents._plain._unknown(...)` (stage 1) |
+| `tests/unit/api/test_router_hardening.py:140-144` | patches `Documents._plain_document`, `Documents._triples` | patches `PlainBodies._plain_document`, `PlainBodies._triples` (stage 1) |
+| `tests/unit/api/test_documents.py:14` | imports `dataset_of` from `api.services.documents` | from `rdf_persistence.persistence.services.jsonld`, where it is defined (stage 1) |
+| `tests/unit/package/sparql_threads.py:74`, `tests/unit/schema/test_shacl.py` | `Documents._check(...)` today | as B5 task 1.5 leaves them (`require_conforms`); B6 changes neither |
+| `tests/unit/api/test_toolkit_wiring_adversarial.py:86-87` | patches `"rdf_persistence.api.entrypoints.kit.tenant_dump.restore"` | `"rdf_persistence.api.entrypoints.kit_tenants.tenant_dump.restore"` (stage 2) |
+| `tests/unit/api/test_receive.py:38`, `tests/feature/test_observability.py:38` | logger name | unchanged (`KIT_LOGGER`, D-2) |
+| `tests/unit/api/test_service_kit.py:27` | `from …router import build_router` | `from …route_assembly import build_router` (stage 3) |
+| `tests/unit/api/test_collections_route.py:27`, `test_collection_holder_class.py:9` | `collection_items` from `router` | from `reach_queries` (stage 3) |
+| `tests/unit/api/test_member_query.py:5` | `member_query` from `router` | from `reach_queries` (stage 3) |
+| `tests/unit/api/test_cascade_delete_route.py:18`, `collection_members_library.py:19` | `DocumentApi` from `router` | from `document_api` (stage 3) |
+| `tests/unit/api/test_openapi.py:15` | `PATH_FILTER_DESCRIPTION`, `AggregateOpenApi` from `openapi` | from `route_docs`, `aggregate_openapi` (stage 3) |
+| `tests/unit/tooling/test_module_size.py:20-26` | ceilings 1002, 980, 1172, 979 (`documents.py` after #740) | lowered to the measured face in the stage that splits it (`documents.py` stage 1, `kit.py` stage 2, `router.py`, `openapi.py` stage 3); a face at or under 300 leaves the list |
+| `tests/unit/testkit/test_model_guard.py` `HAND_WRITTEN` | names `api/services/aggregates.py:_Planned` | gains `api/services/document_scope.py:DocumentScope` (stage 1) and `api/entrypoints/kit_wiring.py:KitParts` (stage 2): frozen holders of a schema view, ports and callables, not data, as `split-the-session` D-2 argues for `SessionScope` (P-0007 covers data) |
+
+### D-7
+
+**The routes** (stages 4, 5; DEC-6, DEC-7, DEC-9). `{member}` is `/{tenant_segment}/{t}/{rp_path}/{id}`,
+`{collection}` `/{tenant_segment}/{t}/{rp_path}`. Every write takes `If-Match` where it changes an
+existing aggregate; every answer and refusal goes through `problems.py` as today.
+
+| Family | Route | Mounted where | Gate | Through | Answer |
+|---|---|---|---|---|---|
+| `comments` | `GET {member}/comments` | every served root class, when the schema imports `rp_discussion` (the view has the class `Comment`, the test `Discussion._require_module` makes, `discussion.py:258`) | `aggregate(READ)` | `kit.collaboration(authorised)` → `thread(iri)` | 200 `ThreadPage`, oldest first, paged (`limit`, `offset`) |
+| `comments` | `POST {member}/comments` | same | `aggregate(ANNOTATE)` | in one `kit.collaboration(authorised)` block: `comment(iri, text, audience=, references=, reply_to=)` returns the new comment's IRI (`collaboration.py:206`); `thread(iri)` then gives the `Comment` with that `id` | 201 that `Comment`, `Location` `{member}/comments` |
+| `assignees` | `PUT {member}/assignees` | a class whose workflow is assignable (the schema imports `rp_workflow`) | `aggregate(READ)`; the library decides (D-3's sentence) | `collaboration.assign(iri, principals, if_version=)` returns the new version (`collaboration.py:262`); the route then answers as the move does, `DocumentApi._response` after `_require_stored` (`router.py:572-597`) | 200 the aggregate as a read gives it, new `ETag` |
+| `assignees` | `GET {member}/assignments` | a class under any workflow | `aggregate(READ)` | `collaboration.assignments(iri)` | 200 `AssignmentPage`, oldest first, paged |
+| `files` | `POST {collection}` | a served class with the `StoredFile` mixin | `tenant(MODIFY)` (as the generic create) | `kit.upload(...)` (D-9) | 201, `Location`, `ETag` |
+| `files` | `GET {member}/content` | same | `aggregate(READ)` | in `kit.collaboration(checked)`: `DocumentApi._require_stored(session, iri)` (`router.py:501`: 404 when nothing of the route's class is stored there), then `kit.content(...)` | 200 the bytes, `Content-Type` the stored media type, `X-Content-Type-Options: nosniff`, `Content-Disposition: attachment; filename="<ASCII fallback>"; filename*=UTF-8''<percent-encoded name>` (RFC 6266, RFC 8187), `ETag` the aggregate's version |
+| `files` | `PUT {member}/content` | same | `aggregate(MODIFY)` | `_require_stored` as above, then `kit.upload(..., replacing=iri, if_version=)` | 200, new `ETag` |
+| `files` | `DELETE {member}` | same | `aggregate(DELETE)` | as the generic `remove` (`router.py:599-632`): `matched_version`, then in `kit.collaboration(checked)` `_require_stored(collaboration.session, iri)` and `kit.remove_with_files(tenant, principal, iri, expected, readable=collaboration.readable_referrers, guard=)`; `remove_with_files` checks no class itself (`kit.py:715-718`) | 204 |
+| `tenant-dump` | `GET /{tenant_segment}/{t}/dump` | always | `tenant(ADMINISTER)` | `kit.dump_tenant` into a buffer (D-10) | 200 `application/gzip`, `Content-Disposition: attachment; filename="<t>.tar.gz"` |
+| `tenant-dump` | `POST /{tenant_segment}/restore` | always | `Gate.tenant_restore()` (new, beside B1's `Gate.tenant_creation()` in `auth.py`): `ServiceKit.require_tenant_restorer(caller)`, which calls B1's `AccessRules.require_tenant_creation(caller, settings.tenant_restorer_roles or ())` (`safe-defaults-and-green-nightly` D-1), before a byte of the body is read (DEC-15) | `kit.restore_tenant(src, caller.principal, store=)` (D-10) | 201 `TenantSummary`, `Location` |
+
+The gate's `ANNOTATE` and `ADMINISTER` refuse before the body is read (B5 DEC-3); the library's own
+check stays and decides the rest. `GET {member}/comments` lists only what `thread` returns (the
+audience filter is the library's). Each route's OpenAPI operation names its body component, its
+refusals and, for `assignees`, the inner check. A file class's generic `GET {member}` (the
+metadata document) is unchanged.
+
+### D-8
+
+**The bodies** (DEC-7, DEC-14; generated). In
+`rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`:
+
+- `CommentRequest`: `body_value` (required), `comment_audience` (role names, multivalued),
+  `comment_references` (IRIs, multivalued), `replies_to` (IRI, optional): the slots `PostComment`
+  and `PostReply` carry (`model/rp_discussion.yaml:23`, `:48`).
+- `ThreadPage`: `comments` (range `Comment`, multivalued) and the page slots `TransitionPage` uses.
+- `AssigneesRequest`: `assigned_to` (principal IRIs, multivalued, may be empty).
+- `AssignmentPage`: `assignments` (range `Assignment`) and the page slots.
+- `TenantCreate`: gains `store` (optional string).
+
+In `rdf_persistence/model/technical/iris/rp_iris_services.yaml`, `ServiceSettings` gains
+`max_file_bytes` (integer, `ifabsent: int(104857600)`, 100 MiB, Q-B6-4 (a)) and
+`tenant_restorer_roles` (string, multivalued, not required, no `ifabsent`, so `None`: nobody
+restores; `*` for anyone verified; shaped as B1's `tenant_creator_roles`, DEC-15, Q-B6-9). `component_roots`
+(`openapi.py:808-815`, `openapi_components.py` after stage 3) lists the four new classes. Each edit
+runs `make generate` in the builder's own worktree (AGENTS.md, the `rp-manifest.json` guard).
+
+### D-9
+
+**The upload** (stage 5; DEC-8, Q-B6-3 (a)). New `rdf_persistence/api/services/file_upload.py`,
+called by `KitFiles.upload`:
+
+1. The route requires `Content-Type: multipart/form-data` (else 415), reads the body with
+   `limited_body(request, max_file_bytes + max_body_bytes)` (413 before a byte is read on a larger
+   `Content-Length`, or as soon as a chunked body outgrows it), then parses the parts from those
+   bytes with the standard library: `email.parser.BytesParser(policy=email.policy.HTTP)` over the
+   request's `Content-Type` header line and the body, run in a thread. Verified by the planner on
+   a 256-byte binary part and a UTF-8 file name (byte-exact, name decoded). Chosen over
+   Starlette's `request.form(...)`, which needs `python-multipart` (not installed) and spools file
+   parts to disk unbounded: no new dependency, and the bound is `limited_body`'s. A message or a
+   part carrying any parser defect (its `defects` list not empty, for example
+   `CloseBoundaryNotFoundDefect` for a body without its closing boundary, verified by the planner)
+   is 422. A missing `file` or `document` part, a second one, or a part of another name is 422; a
+   `document` part over `max_body_bytes` or a `file` part over `max_file_bytes` is 413. **The file
+   name rule** (its one source): the part's filename stripped of any path; a name with a control
+   character (U+0000 to U+001F, U+007F) or over 255 bytes in UTF-8 is 422. The name is stored
+   only as `file_name`; it never becomes the blob key.
+2. The `document` part is parsed by `Documents.parse(data, JSON, cls, iri, creating=True,
+   tenant=)` with the IRI minted as `Aggregates._new_iri` does (`kit.iris.mint_aggregate(tenant,
+   iri_type_of(cls), rp_path)`, `aggregates.py:419-421`). `parse` already refuses an `internal`
+   slot such as `file_key` (`documents.py:306`, `rp_files.yaml:94`); `file_upload` refuses, before
+   parsing, a JSON key naming any other `StoredFile` slot (422 naming it: the service writes them).
+3. The service computes `byte_size`, `sha256`, `uploaded` (the kit's clock), `uploaded_by` (the
+   caller), `media_type` (the part's, else `application/octet-stream`), `file_name` (the part's
+   filename, under step 1's file name rule) and a new `file_key` (minted by the service and
+   checked by `checked_blob_key`, `files/domain/blob_keys.py:7`).
+4. Step 3's values are added to the parsed graph as triples on the root;
+   `Documents.validate` (the shapes, so a required `StoredFile` slot is checked) and
+   `require_form(triples, JSON)` run as in `Aggregates.create` (`aggregates.py:219-226`); then
+   `kit.files.put(bucket, key, bytes)`; then, in `kit.tenancy.tenant_session(tenant, principal,
+   guard=guard)` (B5), `session.add_graph(iri, triples)` for a create, or for a replacement the
+   steps of `Aggregates.replace` (`aggregates.py:230-280`) with these values in place of
+   `internal_values`. The session's write guards, so the aggregate validators, and B5's check
+   apply as on any write. Write transformers do not: a file class is service-written and has
+   none (`kit.py:345`). `Aggregates` is not changed (its ceiling is 470).
+5. If step 4's write fails, the blob is deleted (best effort, logged on `KIT_LOGGER`); a blob left
+   is the sweep's (`rp-tenancy` "Orphans inside a live tenant are removed"). On replace, the old
+   blob is deleted after the commit, the same way.
+
+`KitFiles.content` reads the aggregate in a checked session, takes its `file_key` and returns
+`kit.files.get(bucket, key)` with the media type and name. The route has checked the class first
+(D-7, `_require_stored`), so an IRI of another class is 404 before any blob is read.
+
+### D-10
+
+**Dump and restore through a buffer** (stage 5). `dump_tenant` and `restore_tenant` are `async`
+and write to or read from a synchronous stream (`kit.py:643`, `:660`); their docstrings offer "give
+it a buffer and send that". The dump route awaits `dump_tenant(tenant, buffer)` with `buffer` a
+`tempfile.SpooledTemporaryFile(max_size=16 MiB)`, rewinds it and streams it in 64 KiB chunks read
+in a thread (`anyio.to_thread.run_sync`), closing it after the response. The restore route does
+not use `limited_body` (it would hold up to 1 GiB in memory): it copies `request.stream()` chunk by
+chunk into the same kind of buffer, counting, and refuses with `PayloadTooLarge` (413) once the
+compressed bytes pass `max_restore_bytes` (a bound the decompressed archive must also meet, so it
+refuses nothing `restore_tenant` would take); memory stays at 16 MiB; then it awaits
+`restore_tenant(buffer, ...)`, which keeps its own decompressed bound. Writes into either buffer
+past 16 MiB go to local disk on the loop (RISK-11).
+
+**The store pre-check** (DEC-14). `StoreNotWired` maps to `INTERNAL_ERROR` (`problems.py:145`) and
+the kit's message lists the wired stores (`kit.py:687-689`). So the create and restore routes
+check first, before reading the archive or creating anything: `if store not in
+kit.tenancy.stores(): raise InvalidBody("not a wired store")`, answered 422 by the existing
+mapping (`problems.py`, `InvalidBody`), naming no store. A function `require_wired_store(kit,
+store)` in `tenant_routes.py` serves both routes. `StoreNotWired`'s mapping is unchanged. A `store`
+query parameter names the wired store (DEC-14); an unknown one is 422 "not a wired store" (no list
+of the wired names).
+
+### D-11
+
+**Declining a family** (DEC-7, Q-B6-2 (a)). `install_service(..., declined_routes:
+Collection[str] = ())` takes `comments`, `assignees`, `files`, `tenant-dump`; any other name stops
+`install_service` with `ValueError` naming it. A declined family has no route and no OpenAPI
+operation. `files` declined leaves a file class as today (service-written, no write route). The
+existing collision rule (`workflow-route-control` DEC-3) stays: a consumer route repeating a new
+toolkit route's method and path stops start-up, naming both.
+
+`service.py` is at its ceiling (315 lines, `test_module_size.py:24`), so it only takes and passes
+the keyword: the family names, their check and the shadowed-route check it holds today (the one
+raising "… decline it with declined_moves", `service.py:≈250-280`) move to `route_assembly.py` in
+task 4.1, and `install_service`'s docstring gains three lines for `declined_routes`. Net, the
+module does not grow; if it would, the `declined_moves` and `declined_routes` docstring entries
+become one line each pointing to the how-to (D-12).
+
+### D-12
+
+**Docs** (tasks 4.5, 5.5). `docs/modules/ROOT/pages/architecture/api.adoc` names the faces and
+parts; a new how-to `howto/serve-collaboration-routes.adoc` answering "Which routes does the
+service serve for comments, assignees, files and dumps, and how do I decline one?", added to
+`questions.adoc`; the CHANGELOG lists the moved deep paths (D-1 to D-3) and the new routes.
+
+## Algorithm / approach
+
+Each split task moves one group of D-1 to D-3 by symbol (Serena `find_symbol`, the body as it is),
+fixes importers, runs its edited test files and `make lint`, then the task gate. Each route task
+starts from a failing spec scenario through the toy service.
+
+**Worked example, a kit delegate** (stage 2). Before, `kit.py:643-658` holds `dump_tenant`'s body.
+After, `kit_tenants.py`:
+
+```python
+class KitTenants:
+    """The tenant administration of one kit: buckets, stores, sweep, dump, restore."""
+    def __init__(self, kit: ServiceKit) -> None:
+        self._kit = kit
+    async def dump_tenant(self, tenant: str, out: BinaryIO) -> TenantDump:
+        """See ``ServiceKit.dump_tenant``."""
+        kit = self._kit
+        return await tenant_dump.dump(kit.tenancy, await self.store_of(tenant), kit.files, ...)  # body unchanged
+```
+
+and `ServiceKit.dump_tenant` keeps its signature and full docstring, body
+`return await self._tenants.dump_tenant(tenant, out)`.
+
+**Worked example, a comment** (stage 4). A caller granted `reviewer` (which permits `annotate`)
+posts `{"body_value": "Check the dates", "comment_audience": ["librarian"]}` to
+`/tenants/t1/books/b1/comments` → the gate's `aggregate(ANNOTATE)` admits → `read_model(...,
+CommentRequest, max_body_bytes)` → `async with kit.collaboration(authorised) as c:
+c.comment(iri, "Check the dates", audience=("librarian",))` → 201 with the stored `Comment`. A
+caller granted only `reader` gets 403 from the gate, nothing read. A `librarian` then reads
+`GET …/b1/comments` and sees it; a `reader` does not (the audience filter).
+
+**Worked example, an upload** (stage 5). The toy schema's file class is `Scan`
+(`tests/fixtures/library/scans.yaml:23-29`, `StoredFile` mixin, own slot `scan_of`, path `scans`).
+`POST /tenants/t1/scans` with parts `file` (`scan.pdf`, 120 kB, `application/pdf`) and `document`
+(`{"scan_of": "<book b1>"}`) → the gate's `tenant(MODIFY)` → `KitFiles.upload` → parse, add
+`file_name="scan.pdf"`, `media_type="application/pdf"`, `byte_size=122880`, `sha256=…`,
+`uploaded_by=<caller>`, `file_key=key`, validate → `put(bucket, key, bytes)` → `add_graph` in the
+checked session → 201. `GET …/scans/{id}/content` answers the 120 kB with
+`Content-Type: application/pdf` and `X-Content-Type-Options: nosniff`.
+
+### Anti-patterns
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Rewrite a body while moving it | Move it as it is; a todo | DEC-3 |
+| Let a kit part read `kit._x` or cache a kit attribute in `__init__` | Read `self._kit.<public>` at call time | D-2: instance patches and B5's names keep working |
+| Re-export a moved name from the face | Change the importer | DEC-4 |
+| Open `kit.session` or `tenant_session` without `guard` in a new route | `kit.collaboration(authorised)` or `kit.checked_session` | DEC-9, B5 DEC-12 |
+| Repeat the library's check in a route | Gate on the operation's action; let the library decide the rest | DEC-9 |
+| Import `persistence.services` in a new route module | Call the kit or `api/services` | DEC-11, D-4 |
+| Hand-write a request body class | Add it to `rp_api_entrypoints.yaml`, `make generate` | AGENTS.md principle 2 |
+| Retake the OpenAPI snapshot to make a split pass | Find what the move changed | D-5 |
+| Raise a ceiling | Lower it to the measured size | `module-size-and-layers` DEC-3 |
+
+## Error matrix
+
+| Failure mode | Detected by | Handling |
+|---|---|---|
+| A moved body changes behaviour | the unchanged suite at the stage's `make check-all`; edited test files per task | restore the body; the stage does not merge red |
+| A public member or signature drifts | `test_api_faces.py` (D-5) | fails naming it; restore |
+| The REST contract drifts in a split stage | `test_openapi_snapshot.py` (D-5) | fails with the diff; restore |
+| A kit part reads a private attribute or imports `kit` at run time | `test_api_parts.py`; `make check-architecture` (`kit-parts`) | fails naming module and line |
+| An instance patch of a kit attribute stops reaching a part | `test_assignee_release.py`, `test_receive.py` | D-2: parts read the kit at call time |
+| The kit's logger name changes | `test_receive.py:38`, `test_observability.py:454` | `KIT_LOGGER` |
+| `limited_body` or `ServiceKit` leaves its module | `test_public_surface.py` | they stay (D-2, D-3) |
+| The import cycle `prefix_routes` ↔ `router` returns | `make check-architecture`; collection error | `router.py` imports no route module (D-3) |
+| A new module over 300 lines | `test_module_size.py` | D-1 to D-3 fallbacks, else the lead cuts |
+| Comment by a caller without `annotate` | the gate | 403, nothing read |
+| Comment on an aggregate the caller cannot see | the gate | 404 |
+| Comment body not JSON / not `CommentRequest` | `read_model` | 415 / 422 |
+| `replies_to` not a comment in this aggregate's thread | `Discussion.comment` (`discussion.py:206-207`, `NotFound`) | 404 |
+| Empty comment text | `Discussion._require_valid` (`InvalidBody`) | 422 |
+| An audience naming no defined role | `Discussion._require_valid` (`UnknownRole`, `problems.py:117`) | 422 |
+| A reference that is no aggregate of the tenant; a comment on a comment or another toolkit-written aggregate | `Discussion` (`InvalidIri`, `problems.py:118`) | 422 |
+| A schema without `rp_discussion` or `rp_workflow` | `route_assembly` mounts no such route (D-7) | the path is 404; no `LookupError` at request time |
+| Thread read with no right to read | the gate | 404 or 403 by `rp-access`'s refusal order |
+| Assignees: stale `If-Match` / none | `matched_version` | 409 / 428 |
+| Assignees: not allowed to change the set | `Assignments.assign` | 403 |
+| Assignees: workflow not assignable, non-IRI principal, added principal may not read | `Assignments.assign` | 422 |
+| Upload: part missing; `StoredFile` slot sent | the route; `file_upload` | 422 naming it |
+| Upload: over `max_file_bytes` | `limited_body`, then the part sizes (D-9 step 1) | 413, nothing stored |
+| Upload: not `multipart/form-data` | the route | 415 |
+| Upload: blob stored, aggregate write refused (validator, guard, conflict) | `file_upload` step 5 | the refusal's status; the blob deleted, else left for the sweep |
+| Upload: the object store fails | `FileStore.put` | 503 as `StoreUnavailable` maps today; nothing created |
+| Content of an aggregate whose blob is gone | `FileStore.get` | 404 "the file's content is missing", logged |
+| Delete of a file: stale version | `remove_with_files` | 409 |
+| Dump of a tenant being deleted | `dump_tenant` | 409, nothing sent |
+| Dump by a caller without `administer` | the gate | 403 or 404 by the refusal order |
+| Restore of an archive too large (compressed), untrusted or of another schema | the route's counted copy (D-10), `restore_tenant` | 413 / 422, no tenant left |
+| Restore by a caller whose global roles meet no `tenant_restorer_roles` (or the setting absent) | `Gate.tenant_restore()` (DEC-15) | 403, body not read, no tenant |
+| Restore or create naming an unwired store | `require_wired_store` (D-10), before anything | 422 "not a wired store", no store named; `StoreNotWired` never reached |
+| A file route on an IRI of another class | `_require_stored` (D-7) | 404, no blob read or deleted |
+| An upload's file name with a control character or over 255 bytes | `file_upload` (D-9) | 422 |
+| A malformed multipart body | the `email` parser finds not exactly the two parts | 422 |
+| A declined family's name misspelt | `install_service` | `ValueError` naming it |
+| A consumer route at a new toolkit path | the collision rule | `ValueError` at start-up naming both (DEC-12) |
+| A new route module imports a library service | `make check-architecture` (`toolkit-route-modules`) | move the call into the kit or `api/services` |
+
+## Risks / Trade-offs
+
+Asked (R-0002): what outside this work could change, who is hurt and how badly, what we do, what we
+accept.
+
+- **RISK-1** The first consumer imports a moved name by deep path (`DocumentApi`, `read_model`,
+  `build_router`, the OpenAPI helpers). Likelihood medium (its imports are unverified); impact low:
+  one import line at upgrade. Mitigation: the CHANGELOG list (D-12), task 6.1. Accepted (DEC-4).
+- **RISK-2** B5, `class-hierarchy-parts` or `module-size-and-layers` merges between stages and
+  edits the same files. Likelihood high; impact a rebase and stale line numbers. Mitigation: the
+  dependencies of the proposal; each stage's task 0 re-reads by symbol and folds drift into D-1 to
+  D-3 before briefing.
+- **RISK-3** A move changes behaviour the suite does not cover. Likelihood low (about 100 API test
+  files, the OpenAPI snapshot, the face test); impact high (a silent REST change). Mitigation:
+  DEC-3, D-5, review of each split stage as a move.
+- **RISK-4** The first consumer serves its own routes at a path a family now takes (Q-25).
+  Likelihood medium (it has file and review routes, paths unverified); impact: its service stops at
+  start-up after upgrade, loudly. Mitigation: task 3.6 lists them before stage 4; `declined_routes`;
+  the consumer trace (task 6.1).
+- **RISK-5** A file route holds a whole file in memory (the `FileStore` port has no stream).
+  Likelihood certain; impact memory per concurrent upload of about three times `max_file_bytes`
+  (the bounded body, the parsed message's copy, the decoded payload; about 300 MiB at the
+  default). Accepted, bounded
+  by the setting; a streaming port is a todo.
+- **RISK-6** The standard library's `email` parser is lenient with a malformed multipart body
+  (D-9). Likelihood low; impact a 422 where a strict parser would also refuse, or a part read
+  differently than a client meant. Mitigation: no new dependency; the body is bounded by
+  `limited_body` before parsing; exactly two named parts are accepted; a malformed body is 422
+  (TC-5.2k); accepted.
+- **RISK-7** A blob put before a refused write stays until the sweep. Likelihood low (the delete is
+  tried first); impact storage only, no data visible. Accepted: the sweep exists for it.
+- **RISK-8** B5's stage 3 or its open issue on `require_principal` changes `kit.py` after B6's
+  stage 2 is briefed. Mitigation: stage 2 starts after B5 stage 3 merges (proposal).
+- **RISK-9** The work outgrows LARGE (five stages over four 1,000-line modules). Mitigation:
+  DEC-5's cut (stage 5 as its own EPIC), decided by the lead after stage 3 with the developer.
+- **RISK-10** B10 (`generator-boundary`) stage 1 adds a test listing the library modules the
+  generator may import, `api/services/documents.py` among them. Likelihood high that both are in
+  flight together; impact a red test in whichever merges second. Mitigation: `Documents` stays in
+  `documents.py` (D-1); B6's stage-1 PR adds the six new modules to B10's list if it is checked
+  transitively, and B10's PR does the same if it merges after; the lead of each names the other in
+  the PR body.
+- **RISK-11** A dump, or a restore body, larger than 16 MiB writes its overflow to local disk on
+  the event loop (D-10); the restore's memory is bounded at 16 MiB by streaming into the buffer, not
+  by `limited_body`, which would hold up to `max_restore_bytes` (1 GiB) in memory. Likelihood
+  medium for a large tenant; impact other requests wait for the disk while it is written; disk use
+  up to `max_restore_bytes` per concurrent restore. Accepted for now: the trade the kit's docstring
+  offers; a todo moves both to a thread once `tenant_dump` takes an async stream.
+- **RISK-12** A restore writes state its shapes and workflow rules never checked (`kit.py:671-675`).
+  Likelihood certain for a crafted archive; impact a tenant holding invalid aggregates. Mitigation:
+  DEC-15, a separate closed-by-default role, so only those a deployment names may restore.
+
+## Delivery decisions
+
+(none)
+
+## Open Questions
+
+None open. The developer answered Q-B6-1 to Q-B6-8 and Q-25 ([inputs/qa.md](inputs/qa.md)) on
+2026-12-04: option (a) for each, the 100 MiB default of Q-B6-4 confirmed explicitly.
