@@ -214,3 +214,26 @@ named in D-5.
 ## Open Questions
 
 None. Q-04 to Q-07, Q-16, Q-B2-1 to Q-B2-3 are answered ([inputs/qa.md](inputs/qa.md)).
+
+## Delivery decisions
+
+Taken by the lead in the epic session of 2026-12-04 (R-0007); the owner may overrule any.
+
+- **D-8. The archive is its own PR.** The owner's session brief: the stage PR ends with the
+  hand-over note, then `openspec archive` runs in a second PR. This overrides 2.3's "in the
+  branch" and "the owner merges": the lead merges each PR on green CI (`gh pr merge --merge
+  --admin`, the owner's grant for this change only). Consequence: until the archive the two ADDED
+  requirements and the folded tenant-root requirement are not in `openspec/specs/`, so the strict
+  `make check-map` would refuse rows naming them; their map rows and the re-key go into the
+  archive PR, with the `soa-review` folder's deletion.
+- **D-9. Review set: one pass, no checker.** The owner's session brief names one review pass for
+  SMALL, which is `epic-delivery`'s SMALL set; D-6's "plus the checker" is dropped. The stage's
+  `make check-all` and CI are the check.
+- **D-10. Tasks 1.1 and 1.2 go to one builder, in that order**: both edit
+  `architecture/index.adoc`; 1.3 and 1.4 run beside it on disjoint files.
+- **D-11. P-0055 is scoped to planning, delivery and writing, not coding**: `rules.py` warns that
+  `activity:coding` already holds more than 30 active rules; code written in an epic is under
+  `activity:delivery`.
+- **D-12. Impact after the index rebuild.** The shared GitNexus index was being rebuilt from
+  scratch by another session at stage start, so `make reindex` was stopped and the one impact
+  check (the docstring of 1.6) runs after its notice.

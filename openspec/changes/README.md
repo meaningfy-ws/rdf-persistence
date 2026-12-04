@@ -272,6 +272,16 @@ by the owner on 2026-12-01 ("all as recommended"; each change's `evidence/signof
 | 38 | `write-rule-hidden-matches` | SMALL (1 stage) | #652 | the rule reader and the testkit fake: before `catalogue-port` and row 35 (DEC-7) | `v2-06-coverage-and-checks` (a server-side lock of a shared fragment); not blocking | delivered 2026-12-02 (#679), archived `2026-12-02-write-rule-hidden-matches` (#688); follow-up #692 |
 | – | `catalogue-port` | LARGE (5 stages) | #647, #493 | after rows 37 and 38; stages released together (DEC-11), but 0.26.0 and 0.27.0 went out with stages 1 to 3 | #220 (slow browsing), #224 (search) | delivered 2026-12-03 (#675, #707, #718, #720, #731), archived `2026-12-03-catalogue-port`; #647 and #493 closed; demo measurement owed (7.12); EPIC B `search-index` drafted (the stream misses DEC-9 at p95) |
 
+### The review's backlog (shaped 2026-12-04)
+
+The backlog of the toolkit critical review, in its order:
+`archive/2026-12-04-toolkit-critical-review/analysis/p8-synthesis.md` § Backlog.
+
+| # | Id | Appetite | Issues | Overlaps (merge order) | Needed by (MWB2) | State |
+|---|---|---|---|---|---|---|
+| B2 | `record-rules-and-decisions` | SMALL (1 stage) | none | `docs-first-hour` (B15) on `AGENTS.md` and `architecture/index.adoc`: the second to merge rebases; before `split-the-session` (B4) | none (records and specs) | delivered 2026-12-04; archive in its own PR |
+| – | `scenario-map-from-markers` | MEDIUM | none | after B3 | none | not shaped (`record-rules-and-decisions` DEC-7) |
+
 ### The eighth wave (triaged 2026-12-02, state 2026-12-04)
 
 The issues opened while the seventh wave was delivered, and the sixth and seventh waves'
