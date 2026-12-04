@@ -91,14 +91,18 @@ The CI workflow SHALL run on pull requests into `develop`, one job per make grou
 `check-style`, `check-types`, `check-architecture`, `check-spec-docs` with `check-generation`,
 `test-feature` and `check-example`; each group SHALL be a make target that runs alone. The
 `check-example` job SHALL install Python and uv only, not the toolkit's own environment, and SHALL
-run when a pull request changes `examples/`. It SHALL NOT run the unit lane or
-`test-generator`. A nightly workflow SHALL run on a schedule and by hand, on `develop`: the unit
-lane in shards whose combined coverage SHALL fail under 80 % of `rdf_persistence`,
-`test-generator`, which SHALL fail under 80 % coverage of `rdf_persistence_generation`, and the
-first tutorial's example against its pinned release, installing Python and uv only.
-`test-feature` SHALL fail under 50 %; `test-unit` and `test-feature` SHALL NOT collect
-`tests/generator/`. `test-generator` SHALL run the generator's unit, feature and integration tests.
-Neither workflow SHALL run container, e2e or Fuseki work; `make test-containers` runs locally.
+run when a pull request changes `examples/`. It SHALL NOT run the unit lane. A generator workflow
+SHALL run `test-generator` on pull requests into `develop` that change the generator package, the
+LinkML models, a file listed under `inputs` of an `rp-manifest.json`, `tests/generator/`, the lock
+file, the `Makefile`, `pytest.ini` or the workflow itself, in 3 shards whose combined coverage
+SHALL fail under 80 % of `rdf_persistence_generation`; it SHALL NOT be a required check. A nightly
+workflow SHALL run on a schedule and by hand, on `develop`: the unit lane in shards whose combined
+coverage SHALL fail under 80 % of `rdf_persistence`, `test-generator`, which SHALL fail under 80 %
+coverage of `rdf_persistence_generation`, and the first tutorial's example against its pinned
+release, installing Python and uv only. `test-feature` SHALL fail under 50 %; `test-unit` and
+`test-feature` SHALL NOT collect `tests/generator/`. `test-generator` SHALL run the generator's
+unit, feature and integration tests, slow ones included. Neither workflow SHALL run container, e2e
+or Fuseki work; `make test-containers` runs locally.
 
 #### Scenario: a failing lint in CI
 - **GIVEN** a PR with a lint error and a failing feature test
@@ -106,14 +110,19 @@ Neither workflow SHALL run container, e2e or Fuseki work; `make test-containers`
 - **THEN** the style and feature jobs both fail and report, without one waiting for the other
 
 #### Scenario: no containers in CI
-- **WHEN** CI runs on a PR, or the nightly workflow runs
+- **WHEN** CI runs on a PR, or the generator or nightly workflow runs
 - **THEN** no job starts a Docker container or builds the Fuseki image
 
 #### Scenario: a PR runs no unit or generator tests
-- **GIVEN** a PR into `develop`
+- **GIVEN** a PR into `develop` that changes only `rdf_persistence/api/`, a path no generator test depends on
 - **WHEN** CI runs
 - **THEN** no job runs `make test-unit-ci` or `make test-generator`, and the PR's gate takes minutes,
   not a quarter of an hour
+
+#### Scenario: a PR that changes the generator
+- **GIVEN** a PR into `develop` that changes a file under `rdf_persistence_generation/` and breaks a generator test
+- **WHEN** CI runs
+- **THEN** the generator workflow runs its 3 shards, the shard holding the test fails, and the PR shows it before merge
 
 #### Scenario: a generator change
 - **GIVEN** a commit on `develop` that breaks a generator test only
