@@ -94,7 +94,9 @@ a descendant of it, and SHALL check the part's keys against that class; a part w
 the range. A part whose class, after this, is abstract (in a plain JSON or a JSON-LD body) SHALL
 answer 422 `invalid-body` naming the range and its concrete classes; an abstract class SHALL never
 be stored as a part's type. A `type` naming a class outside the range's family SHALL answer 422
-`invalid-body`, as it does.
+`invalid-body`, as it does. A plain JSON read of an aggregate holding a part stored typed none of
+its slot's concrete classes SHALL be refused as the `Mapper` refuses it (`StoredDataInvalid`,
+500 `internal-error`); the JSON-LD and RDF forms SHALL show the stored data as it is.
 
 #### Scenario: a part without a type over an abstract range
 - **WHEN** a client creates a book with `"formats": [{"pages": 300}]`
@@ -115,6 +117,12 @@ be stored as a part's type. A `type` naming a class outside the range's family S
 - **THEN** the answer is 200 and the book read back is unchanged: both formats (the digital
   format's checksum nested, the print format's `printed_by` an IRI), the note still a `Note`, the
   margin note still a `MarginNote` with its `margin_side`
+
+#### Scenario: a plain JSON read of a part stored as the abstract class
+- **GIVEN** a book whose print format is stored typed only `lib:Format`
+- **WHEN** a client reads the book as plain JSON
+- **THEN** the answer is 500 `internal-error`, and the read as JSON-LD still shows the format typed
+  `Format`
 
 #### Scenario: the refusal does not depend on the IRI policy
 - **GIVEN** an IRI policy whose part template uses the part's type

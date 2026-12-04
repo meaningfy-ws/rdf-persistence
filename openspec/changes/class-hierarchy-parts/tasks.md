@@ -118,6 +118,15 @@ Specs: [gen](specs/rp-generation/spec.md), [store](specs/rp-aggregate-store/spec
 - [ ] 3.1 Lead: the acceptance demo (`epic-delivery`), a `@manual` feature
   (`tests/manual/class_hierarchy_parts_demo.feature`, DD-2): S1 to S11 against the toy, the converter
   refusal on its fixture. The developer accepts or lists what is missing.
+- [ ] 3.3 Fix stage ([DD-21](design.md)): the plain-JSON read refuses a part `PartClasses.of`
+  refuses. Tests: `tests/unit/api/` (`render` as JSON over a graph whose format is typed only
+  `lib:Format`: `StoredDataInvalid` naming `Book.formats`; as JSON-LD: the stored type kept) and
+  the scenario in `tests/feature/class_hierarchy_parts.feature`. Accept
+  ([api](specs/rp-service-api/spec.md)): "a plain JSON read of a part stored as the abstract
+  class".
+- [ ] 3.4 Fix stage ([DD-22](design.md)): S10 through the CLI, a `.qea` built with `QeaBuilder`,
+  in `tests/generator/feature/uml_import.feature`. Accept ([uml](specs/rp-uml-import/spec.md)):
+  "One role of a class ranges over one class", both scenarios, through `--check`.
 - [x] 3.2 Lead: the stage PRs close #669, #673, #670, #693, #694, #691 (`Closes #n`); row 43 of
   `openspec/changes/README.md` marked delivered.
 
