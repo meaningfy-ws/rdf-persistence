@@ -1,46 +1,31 @@
-# Hand-over: class-hierarchy-parts, after stage 2
+# Hand-over: class-hierarchy-parts, after the acceptance fix stage
 
 ## Done
-Stage 2, "the rule's other users" (tasks 2.1 to 2.5, D-15), PR #783 (merged by the
-watch-and-merge command after this note). Both build stages are done: stage 1 PR #764 (in 0.28.0),
-stage 2 PR #783. One L2+L3 pass and one checker (pass); two findings re-labelled Critical and
-lead-fixed (DD-20), every other one under the floor. `make check-all` passed on f34b9d73a; the
-fix pass re-ran the checks it could break (P-0049, DD-20). proposal.md reconciled (Delivered,
-P-0004).
+The acceptance demo (3.1) ran on 2026-12-04: S1, S3 to S9 and S11 passed through the toy service's
+HTTP API and the generated files. The developer rejected two things. S2 as seen over HTTP: a part
+stored only as `lib:Format` read 200 as plain JSON. S10 shown through the converter's API, not the
+CLI. The developer validated DD-1 to DD-20 (DD-23). The fix stage (tasks 3.3 and 3.4, DD-21,
+DD-22, DD-24, DD-25) is in this PR:
+- the plain-JSON read refuses what the Mapper refuses (`api/services/stored_parts.py`)
+- S10 runs through `rp-uml2linkml --check` on a `.qea`
+
+`make check-all` passed on 6ba7eb15d. One checker passed (met 6, partial 1). Every finding is
+under the floor.
 
 ## Decided since the PLAN
-DD-1 to DD-20 (design.md, Delivery decisions), with the findings under the floor of both stages.
+DD-1 to DD-25 (design.md, Delivery decisions), with the floor of each stage.
 
 ## Open
-- The developer validates DD-1 to DD-20 at the acceptance (R-0007).
-- #736 is still open on GitHub although #740 fixed it; its case passed here (DD-18): the
-  developer may close it.
-- Follow-ups 4.1 to 4.6 are drafted, not filed; the message to the first consumer (4.2) is
-  drafted, not sent. Both in the stage-2 session's scratchpad
-  (`/tmp/claude-1000/-home-lps-work-workspace-charm-rdf-persistence/edd6a896-4de5-414d-9409-953eb1cf0eab/scratchpad/followups-4.1-4.3-4.4.md`
-  and `followups-4.5-4.6-and-4.2.md`; may be gone after a reboot). Each needs the developer's yes.
-- `make check-all` took 66 minutes on the shared machine (unit 9 min, the rest queue and other
-  sessions' load); the events-route flake (TC-36) timed out once under load (DD-19).
-- The full review (L1, L2, L3 apart, L4+L5) named in the stage-1 note was not run: the developer's
-  stage-2 brief set one L2+L3 pass and one checker. Whether to run it before the archive is the
-  developer's.
-- `epic-delivery` and the `code-reviewer` contract still list no L2+L3 group (DD-6): a skillery
-  feedback item, not filed.
+- The lead re-runs S2 over HTTP (expect 500 `internal-error`; JSON-LD shows `Format`) and S10
+  through the CLI on develop after the merge. The developer said to proceed after the fix
+  (2026-12-04), so the re-run is recorded in `evidence/acceptance.md` and 3.1 is ticked; any
+  difference from the scenario goes back to the developer.
+- DD-24: `Documents.render` is CRITICAL by process count (shared axes LOW); gone ahead on DD-1's
+  mitigation, to the developer with this PR.
+- Follow-ups 4.1, 4.2, 4.4 and 4.5 are drafts awaiting the developer; 4.3 is #785, 4.6 is #786.
 
 ## Next
-Acceptance (tasks.md §3): 3.1 the demo, a `@manual` feature
-`tests/manual/class_hierarchy_parts_demo.feature` (DD-2) walking S1 to S11 on the toy and the
-converter refusal on its fixture; the developer accepts or lists what is missing, and validates
-DD-1 to DD-20. 3.2 is done by the two PRs (#669, #673, #670, #693, #694, #691 closed; mark row 43
-of `openspec/changes/README.md` delivered). Then the archive in its own PR
-(`openspec archive class-hierarchy-parts --yes`, then `make fix-spec-links`). No release (the
-developer's). Read first: design.md Scenarios and Delivery decisions; proposal.md Delivered;
-`epic-delivery` `references/verification-validation.md`.
-
-## Prompt
-Act as the team lead (`epic-delivery`) for the OpenSpec change `class-hierarchy-parts`, after its
-last build stage, from openspec/changes/class-hierarchy-parts/handover.md. Work in a new worktree
-`.worktrees/class-hierarchy-parts-accept` on a branch from origin/develop; never touch the main
-checkout (P-0017). Run the acceptance demo (3.1) with me, record the verdict in
-`evidence/acceptance.md`, show me DD-1 to DD-20 for validation, then archive the change in its own
-PR. Follow-ups 4.1 to 4.6 and the consumer message are shown to me, never filed or sent.
+Acceptance PR (branch `docs/class-hierarchy-parts-accept`): `evidence/acceptance.md`,
+`evidence/followup-drafts.md`, `evidence/docs-owed.md` (no docs owed), tick 3.1, 4.3 and 4.6.
+Then the archive in its own PR (`openspec archive class-hierarchy-parts --yes`,
+`make fix-spec-links`, `openspec validate --all --strict`, `make check-docs`). No release.
