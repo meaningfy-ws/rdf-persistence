@@ -8,7 +8,7 @@ both to one archive. `kit.restore_tenant` reads such an archive and creates a *n
 with a new id and new IRIs. A restored backup is therefore a copy, not the original back: a link to
 an IRI of the old tenant does not reach the copy.
 
-*Before you start:* a running service and its `ServiceKit` (step 12 of the user manual,
+*Before you start:* a running service and its `ServiceKit` (step 12 of Build an application,
 xref:howto/serve.adoc[Serve the application]), and a tenant to dump
 (xref:howto/tenants.adoc[Create tenants]).
 
@@ -23,7 +23,7 @@ xref:architecture/data-flows.adoc#dump-restore[Where data lives and what each op
 ----
 from rdf_persistence import Action   # used in the next section
 
-# kit: the ServiceKit that install_service returned (see the user manual, step 12)
+# kit: the ServiceKit that install_service returned (see Build an application, step 12)
 # tenant: the tenant IRI, such as kit.tenant_iri(tenant_id)
 # principal: the principal IRI of the person who will own the copy
 

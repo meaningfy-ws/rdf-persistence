@@ -13,7 +13,7 @@ repository) and `curl` 7.84 or later.
 
 The code on this page is the example `examples/first-api/` of the toolkit's repository, which runs
 on every change to the toolkit, so the page and the code move together. Its model is a cut of the
-toy library the xref:user-manual/index.adoc[user manual] is written around: the names, IRIs and
+toy library xref:howto/index.adoc#build-an-application[Build an application] is written around: the names, IRIs and
 descriptions are the toy's, and a test checks that they stay identical.
 
 [#layout]
@@ -297,7 +297,7 @@ database and runs the migrations; uvicorn did that in step 6. The script enters 
 [#next]
 == Where next
 
-* xref:user-manual/index.adoc[The user manual] builds the full toy library step by step: a model
+* xref:howto/index.adoc#build-an-application[Build an application] builds the full toy library step by step: a model
   of several modules, chapters and notes owned by a book, conflicts, files, access, a real store.
 * xref:howto/index.adoc[The how-to guides] each take one feature from start to finish.
 * xref:tutorials/toy-service.adoc[From a UML model to a running service] is the EA-first path: the

@@ -66,7 +66,7 @@ from rdf_persistence import Action, UnitOfWork
 
 from library.domain.generated.templates import Template
 
-# mapper: the Mapper built once from the schema (see the user manual, step 8)
+# mapper: the Mapper built once from the schema (see Build an application, step 8)
 
 authorised = await kit.require_application(authorization, Action.MODIFY)  # Forbidden, InvalidToken
 iri = kit.application_iri(Template)                                       # a new IRI by the policy

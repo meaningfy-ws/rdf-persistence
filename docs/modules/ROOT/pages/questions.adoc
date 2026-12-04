@@ -2,7 +2,7 @@
 :description: Short answers to the questions people ask about rdf-persistence, each with a link to the page that goes deeper.
 
 Each answer is one or two sentences and links to the page with the details. The questions follow
-the sections of the site: the tutorial and the user manual, the how-to guides, the architecture,
+the sections of the site: the tutorial, the how-to guides (including Build an application), the architecture,
 and the developer manual.
 
 == Finding your way
@@ -18,8 +18,8 @@ it, serve it over the testkit's fakes, sign tokens with `TokenSigner`, and call 
 a live uvicorn server. See xref:tutorials/toy-service.adoc[From a UML model to a running service].
 
 *How do I build a whole application, step by step?*::
-Follow the user manual: fourteen steps, in the order the work is done; other pages cite them by
-number ("step 8"). See xref:user-manual/index.adoc[User manual: build an application].
+Follow Build an application: fourteen steps, in the order the work is done; other pages cite them by
+number ("step 8"). See xref:howto/index.adoc#build-an-application[Build an application].
 
 *I know the basics; how do I use feature X?*::
 Find the feature's guide, grouped by capability: data, collaboration and events, operations. Each

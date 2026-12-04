@@ -9,7 +9,7 @@ A tenant can declare *prefixes*: each one binds a prefix (`epo`) to a namespace
 own in the tenant's database, serves four routes to manage them, and gives your code the mapping.
 It never uses the mapping itself: see <<limits>>.
 
-*Before you start:* a schema and a composition root as in the user manual
+*Before you start:* a schema and a composition root as in Build an application
 (xref:howto/model.adoc[step 3], xref:howto/serve.adoc[step 12]). In the snippets,
 `t` is a tenant id, `kit` the service kit, and `Action` is imported from `rdf_persistence`.
 

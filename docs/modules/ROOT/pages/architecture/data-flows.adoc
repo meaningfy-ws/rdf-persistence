@@ -10,7 +10,7 @@ what each operation writes, from the HTTP route or the Python call down to the t
 the object store. It is the mechanism under three other views:
 
 * the steps to take as an application developer are in the
-  xref:user-manual/index.adoc[user manual] and the xref:howto/index.adoc[how-to guides];
+  xref:howto/index.adoc#build-an-application[Build an application] and the xref:howto/index.adoc[how-to guides];
 * what a commit guarantees to its caller, and what to do after a `Conflict`, is in
   xref:architecture/commits.adoc[How commits and conflicts work]; this page shows the update
   request that keeps that promise (<<commit>>);

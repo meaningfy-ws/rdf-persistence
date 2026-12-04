@@ -9,7 +9,7 @@ each call does in the store is in xref:architecture/data-flows.adoc[Where data l
 also describes itself in its OpenAPI document (<<routes>>), which lists every route of the
 application's schema with its bodies.
 
-The examples use the toy library of the user manual: tenants under `libraries`, books at
+The examples use the toy library of Build an application: tenants under `libraries`, books at
 `books`, scans at `scans`, and the default IRI policy, so an id in a path is a UUID.
 
 [#token]

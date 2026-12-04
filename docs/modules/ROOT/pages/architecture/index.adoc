@@ -9,7 +9,7 @@ packages: `rdf_persistence` (the run-time library) and `rdf_persistence_generati
 on it, never the reverse. This page is the overview of the architecture section: the needs the
 toolkit serves, its components, the blocks that are built and those that wait for a need, the
 decisions that shape everything else, and the public API with its layers. How a consumer uses the
-blocks is in the xref:user-manual/index.adoc[user manual].
+blocks is in the xref:howto/index.adoc#build-an-application[Build an application].
 
 The architecture was proposed on 2026-11-05, revised the same day by the
 xref:architecture/open-decisions.adoc[decision log of 2026-11-05], and first built by the change
@@ -491,7 +491,7 @@ root picks the adapter for each:
 |===
 
 To put the platform's own store, file store, identity provider or event bus behind a port, write an
-adapter and run the testkit's conformance suite for that port on it: see the user manual, step 13,
+adapter and run the testkit's conformance suite for that port on it: see Build an application, step 13,
 xref:howto/test.adoc#check-an-adapter-of-your-own[Check an adapter of your own].
 
 *What is not there yet.* Each is a candidate change in `openspec/changes/`, not planned (the list

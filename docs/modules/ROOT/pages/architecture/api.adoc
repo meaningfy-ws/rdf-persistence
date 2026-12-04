@@ -7,7 +7,7 @@ router, driven by the schema at run time, serves every aggregate root that has a
 plain JSON by default, and
 as JSON-LD or an RDF serialisation by content negotiation. No route is generated.
 
-How to wire the service is step 12 of the user manual,
+How to wire the service is step 12 of Build an application,
 xref:howto/serve.adoc[Serve the application]. This page explains what the service does:
 <<serving>> describes the contract a client meets, <<anatomy>> traces one request through the code,
 and <<why>> gives the reasons.

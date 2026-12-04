@@ -1,13 +1,52 @@
 = How-to guides
-:description: Task guides for the features beyond the core steps of the user manual, grouped by capability.
+:description: How to build an application on rdf-persistence in the order the work is done (install, model, generate, store, tenants, files, access, serve, test), then task guides for the features beyond those steps, grouped by capability.
+:page-aliases: user-manual/index.adoc, howto/adopt.adoc, user-guide/index.adoc
 
-_I know the basics; how do I use feature X?_
+_How do I build an application on the toolkit, and how do I use feature X?_
 
-Each guide takes one task from start to finish and assumes the core steps of the
-xref:user-manual/index.adoc[user manual]. The capability column names the requirements the guide
+You write your domain once, as a LinkML schema. `rp-generate` turns it into Python classes, SHACL
+shapes, a JSON-LD context and frames, TypeScript types and Mermaid diagrams. Your code works with
+the generated classes, and the testkit fails your tests if anyone edits generated code or writes a
+model by hand. The reasons behind this are in xref:architecture/generation.adoc[Model to code].
+
+New to the toolkit? Walk through xref:tutorials/first-api.adoc[Your first API] first: one
+class, generated and served over HTTP. The steps below then cover each part in full.
+
+Every example is modelled on the toy library of the toolkit's repository:
+`tests/fixtures/library/` (the model), `tests/library_app.py` (the composition root) and
+`tests/toy_service.py` (the same service over the fakes). Short answers to the usual questions,
+with links back here, are on xref:questions.adoc[Common questions].
+
+[#build-an-application]
+== Build an application
+
+Each step is a page. The step numbers are the ones other pages cite ("step 8").
+
+* Steps 1–2: xref:howto/install.adoc[Install and lay out the application]: the dependency, the extras, the folders.
+* Step 3: xref:howto/model.adoc[Write the model]: modules, aggregate roots, parts, annotations, unique keys.
+* Step 4: xref:howto/generate.adoc[Generate the code]: `rp-generate`, its configuration, outputs, checks and exit codes.
+* Steps 5–6: xref:howto/generated-classes.adoc[Use the generated classes and guard them]: the classes, validators, and the test guards.
+* Step 7: xref:howto/change-model.adoc[Change the model]: regenerating; upgrading to the generator package.
+* Step 8: xref:howto/store-and-read.adoc[Store and read aggregates]: session, unit of work, several aggregates at once, conflicts, unique keys.
+* Step 9: xref:howto/tenants.adoc[Create tenants]: one database per tenant.
+* Step 10: xref:howto/files.adoc[Keep files]: files, loaded RDF graphs, sweeping.
+* Step 11: xref:howto/access.adoc[Control access]: grants, the token verifier, your own write rules.
+* Step 12: xref:howto/serve.adoc[Serve the application]: the generated API, its routes and representations.
+* Step 13: xref:howto/test.adoc[Test the service]: fakes and containers.
+* Step 14: xref:howto/iri-policy.adoc[Configure the IRI policy]: how IRIs are minted. *Decide it before the first start of a deployment* (before steps 9 and 12): the first start records it, and it cannot change once that deployment has data.
+
+IMPORTANT: Step 14 comes last in this list but not in time. The service records the IRI policy the
+first time it starts and refuses to start with another one afterwards, so choose it before you
+create a tenant or serve a deployment whose data you keep
+(xref:howto/iri-policy.adoc#policy-cannot-change[The policy cannot change]).
+
+== Guides by task
+
+Each guide below takes one task from start to finish and assumes the core steps of
+<<build-an-application>>. The capability column names the requirements the guide
 relies on (xref:reference/capabilities.adoc[Capabilities]).
 
-== Data
+=== Data
 
 [cols="3,2",options="header"]
 |===

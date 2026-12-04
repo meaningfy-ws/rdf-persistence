@@ -11,7 +11,7 @@ name in the tenant's access record and from then on reads, writes, sweeps, migra
 deletes that tenant only on its own store. Every store runs the same product (Fuseki). The files of
 every tenant stay in the one object store you wire, whatever triple store its database is on.
 
-*Before you start:* a composition root that calls `install_service` (step 12 of the user manual,
+*Before you start:* a composition root that calls `install_service` (step 12 of Build an application,
 xref:howto/serve.adoc[Serve the application]), and the way tenants are created
 (xref:howto/tenants.adoc[Create tenants]).
 
@@ -31,7 +31,7 @@ from rdf_persistence import FusekiStore, install_service
 async with (
     FusekiStore(fuseki_url, fuseki_user, fuseki_password) as store,
     FusekiStore(client_a_url, client_a_user, client_a_password) as client_a,
-    # identity and verifier as in the user manual, step 12
+    # identity and verifier as in Build an application, step 12
 ):
     kit = install_service(
         app,

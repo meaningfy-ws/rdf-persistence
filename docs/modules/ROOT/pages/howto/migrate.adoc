@@ -37,7 +37,7 @@ until a later start-up migrates it (<<behind>>).
 
 The other terms (tenant, access record, aggregate, owned part, `rp_path`, `rp_iri_type`, version
 token, loaded graph, sweep, grant, principal) are those of the
-xref:user-manual/index.adoc[user manual], steps 3 and 8 to 11.
+xref:howto/index.adoc#build-an-application[Build an application], steps 3 and 8 to 11.
 
 In short: set a new quoted `version:` and regenerate (<<change>>); finish the drafted migration
 (<<rules>>, <<file>>, the recipes from <<rename>> on); dump every tenant, try the migration on a

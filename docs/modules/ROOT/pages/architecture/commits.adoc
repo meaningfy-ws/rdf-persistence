@@ -9,7 +9,7 @@ run again?_
 This page explains how a commit behaves, from the side of the code that calls it: what it
 guarantees and why. It is one of three views of the same commit:
 
-* the how-to side, the steps to take in a domain service, is in the user manual:
+* the how-to side, the steps to take in a domain service, is in Build an application:
   xref:howto/store-and-read.adoc[Store and read aggregates], in particular
   xref:howto/store-and-read.adoc#transaction[Save several aggregates at once] and
   xref:howto/store-and-read.adoc#handle-a-conflict[Handle a conflict];

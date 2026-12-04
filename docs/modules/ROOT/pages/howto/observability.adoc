@@ -9,7 +9,7 @@ OpenTelemetry API only, so without an SDK its spans are no-ops and its log recor
 handler your application set. The toolkit targets OpenTelemetry semantic conventions v1.45.0 and
 the `opentelemetry-api` 1.45.x release; it declares `opentelemetry-api>=1.44,<2`.
 
-*Before you start:* a composition root that calls `install_service` (step 12 of the user manual,
+*Before you start:* a composition root that calls `install_service` (step 12 of Build an application,
 xref:howto/serve.adoc[Serve the application]), and a tracing and log backend that accepts
 OTLP, or the console exporters of <<verify>>.
 
@@ -162,7 +162,7 @@ another deployment's CONSUMER span continues the trace; the envelope reads back 
 xref:howto/event-driven.adoc#relay[Carry commits to other deployments and to browsers] for the rest
 of the bus.
 
-The pieces go into the composition root of the user manual, step 12
+The pieces go into the composition root of Build an application, step 12
 (xref:howto/serve.adoc#the-composition-root[The composition root]), in this order. The telemetry set-up comes first, because a provider installed after a store is built does
 not trace that store's clients:
 
@@ -175,10 +175,10 @@ bus = RedisEventBus(                                  # step 4: only if the serv
     deployment="library",
     middlewares=[RedisTelemetryMiddleware()],
 )
-kit = install_service(                                # as the user manual, step 12, shows it
+kit = install_service(                                # as Build an application, step 12, shows it
     app,
     event_bus=bus,
-    # ... schema, stores, identity, verifier, settings, as in the user manual, step 12
+    # ... schema, stores, identity, verifier, settings, as in Build an application, step 12
 )
 ----
 
