@@ -409,11 +409,12 @@ intended: the two move together.
 `pip install ./rdf_persistence-X.Y.Z-py3-none-any.whl ./rdf_persistence_test_control-X.Y.Z-py3-none-any.whl`.
 
 *Coming from the old paths.* Until now the same tools were modules of `rdf_persistence.testkit`
-(`run_queue`, `selection_data`, `changed_tests` and `wide_run`). In the release that ships the
-second distribution those paths still work, but each warns with a `FutureWarning` that names the new
-path, and the next minor release removes them. Without the new distribution installed, the old path
-raises `ModuleNotFoundError` with the install line above. Change your Makefile, `conftest.py` and
-imports to the names below.
+(`run_queue`, `selection_data`, `changed_tests` and `wide_run`). When you upgrade `rdf-persistence`
+to the release that ships the second distribution, install `rdf-persistence-test-control` in the
+same step: without it, the old paths raise `ModuleNotFoundError` with the uv install line. With it,
+the old paths still work in that release, but each warns with a `FutureWarning` that names the new
+path, and the next minor release removes them. Change your Makefile, `conftest.py` and imports to
+the names below.
 
 * `rdf_persistence_test_control.run_queue` shares the machine's core slots (the cores minus 3 above 6
   cores) among the heavy runs of one user, so runs of several repositories do not slow each other

@@ -267,5 +267,10 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   `ignore_imports` in `.importlinter`, the `rdf_persistence` entry of `TOOL_MODULES` and
   `test_test_control_shims.py`; note it in the upgrade notes. Why: DEC-9 gives one release of
   warnings.
+- [ ] The stage-3 review findings under the floor, R-12, R-13 and R-16, R-17 (design.md, Stage 3
+  review findings): the docstring space, a text test for the release check steps, and a docs pass
+  on `howto/test.adoc` § test-control (why the types stay in the testkit, a link to the releases,
+  the variables, exit codes and jargon the cold reader flagged). Why: the page is true but hard to
+  follow without guessing; the full review at the end of the EPIC re-reads them.
 - [ ] Tell the consumer (MWBv2) to add `rdf-persistence-test-control` when it upgrades to the
   release with stage 3, if it runs the test-control tools. Why: RISK-8.
