@@ -27,6 +27,7 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
 )
 from rdf_persistence.access.services.access import AccessRules, load_caller_access
 from rdf_persistence.access.services.identity import Identity, NoIdentity
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -174,7 +175,7 @@ class ServiceKit:
         files: FileStore,
         identity: Identity | None = None,
         verifier: TokenVerifier,
-        rules: AccessRules,
+        rules: AccessRules | AccessPolicy,
         settings: ServiceSettings,
         migrations: Path,
         prefix: str = "",
@@ -252,7 +253,8 @@ class ServiceKit:
         self.verifier = verifier
         self.iris = Iris(settings, *iri_types(view), id_source=id_source)
         self.iris.require_roots_apart(root_paths(view))
-        self.rules = rules.with_iris(self.iris)
+        policy = rules if isinstance(rules, AccessPolicy) else AccessPolicy.from_rules(rules)
+        self.policy = policy.with_iris(self.iris)
         self.settings = settings
         mounted = prefix.strip("/")
         # from the service's own base, never from a request: a Host header is the caller's to forge
@@ -335,6 +337,15 @@ class ServiceKit:
             context=context_link(settings.public_url, prefix),
             events=self.toolkit.events,
         )
+
+    @property
+    def rules(self) -> AccessRules:
+        """The role table of ``policy``; assigning one keeps the policy's agent ceilings (a test may swap it)."""
+        return self.policy.rules
+
+    @rules.setter
+    def rules(self, rules: AccessRules) -> None:
+        self.policy = self.policy.with_rules(rules)
 
     def _write_transformers(
         self, mapping: Mapping[str, Sequence[WriteTransformer]], folder: Path
@@ -588,9 +599,16 @@ class ServiceKit:
                 "authorise needs an authorisation on a tenant; "
                 "an application authorisation comes from require_application"
             )
-        caller = VerifiedCaller(principal=checked.principal, global_roles=checked.global_roles)
-        self.rules.require(caller, checked.caller_access, iri, action)
+        caller = self.caller_of(checked)
+        self.policy.decide(caller, checked.caller_access, iri, action)
         return self.gate.authorised(caller, checked.caller_access, iri)
+
+    @staticmethod
+    def caller_of(checked: Authorised) -> VerifiedCaller:
+        """The verified caller ``checked`` was answered for: its principal, global roles and agent (D-3)."""
+        return VerifiedCaller(
+            principal=checked.principal, global_roles=checked.global_roles, agent=checked.agent
+        )
 
     def require_tenant_creator(self, caller: VerifiedCaller) -> None:
         """Raise unless the caller's global roles may create a tenant, by ``settings.tenant_creator_roles``.
@@ -753,7 +771,7 @@ class ServiceKit:
     @property
     def lookups(self) -> Lookups:
         """The lookup service over the kit's current rules (a test may swap them)."""
-        return Lookups(self.view, self.documents, self.aggregates, self.rules)
+        return Lookups(self.view, self.documents, self.aggregates, self.policy)
 
     async def lookup(
         self,
@@ -803,10 +821,10 @@ class ServiceKit:
                 value of its slot (see ``Session.find``).
             ValueError: ``cls`` is not an aggregate root with a path.
         """
-        caller = VerifiedCaller(principal=checked.principal, global_roles=checked.global_roles)
+        caller = self.caller_of(checked)
         access = checked.caller_access
-        self.rules.require(caller, access, access.tenant, Action.READ)
-        hidden = self.rules.hidden_graphs(caller, access)
+        self.policy.decide(caller, access, access.tenant, Action.READ)
+        hidden = self.policy.visible_graphs(caller, access).hidden or []
         asked = self.view.get_class(cls.__name__)
         async with self.session(access.tenant, checked.principal) as session:
             async for root, graph in session.find_graphs(cls, hidden, **equals):
@@ -822,9 +840,7 @@ class ServiceKit:
         or ``authorise``, never one built by hand: the collaboration trusts its principal and global roles, and checks access itself on
         every call.
         """
-        caller = VerifiedCaller(
-            principal=authorised.principal, global_roles=authorised.global_roles
-        )
+        caller = self.caller_of(authorised)
         access = authorised.caller_access
         async with self._collaboration(caller, access, self.readable_by(caller, access)) as opened:
             yield opened
@@ -859,7 +875,7 @@ class ServiceKit:
             assignments = Assignments(
                 session,
                 view=self.view,
-                rules=self.rules,
+                policy=self.policy,
                 mapper=self.mapper,
                 caller=caller,
                 access=access,
@@ -949,7 +965,7 @@ class ServiceKit:
             yield Collaboration(
                 session,
                 view=self.view,
-                rules=self.rules,
+                policy=self.policy,
                 iris=self.iris,
                 mapper=self.mapper,
                 models=self.models,
@@ -968,7 +984,7 @@ class ServiceKit:
 
     def readable_by(self, caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]:
         """Whether ``caller``, holding ``access``, may read an aggregate IRI: what a session carries as ``may_read``."""
-        return lambda iri: self.rules.may(caller, access, iri, Action.READ)
+        return lambda iri: self.policy.may(caller, access, iri, Action.READ)
 
     def session(self, tenant: str, principal: str) -> AbstractAsyncContextManager[Session]:
         """A session on the tenant's database for ``principal``."""
@@ -987,7 +1003,7 @@ class ServiceKit:
             Forbidden: The caller's global roles do not permit ``action``.
         """
         caller = await self.gate.caller(authorization)
-        self.rules.require_application(caller, action)
+        self.policy.decide_application(caller, action)
         application = str(self.iris.application)
         access = CallerAccess(tenant=application, state=TenantState.ACTIVE)
         return self.gate.authorised(caller, access, application)

@@ -10,6 +10,7 @@ import pytest
 
 from rdf_persistence import Action, Refused, StoredDataInvalid, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateReader,
     DeleteValidators,
@@ -652,7 +653,7 @@ async def test_a_cascade_on_a_schema_without_the_module_is_a_lookup_error(toy_se
     build = Collaboration(
         toy_session,
         view=view,
-        rules=AccessRules(load_role_definitions(ROLES)),
+        policy=AccessPolicy.from_rules(AccessRules(load_role_definitions(ROLES))),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=generated_models(*MODULES),

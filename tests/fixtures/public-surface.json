@@ -1,4 +1,5 @@
 {
+  "AccessPolicy": "rdf_persistence.access.services.policy",
   "AccessRules": "rdf_persistence.services.access",
   "AccountSummary": "rdf_persistence.services.generated.service.rp_service",
   "Action": "rdf_persistence.core.domain.generated.rp_access",
@@ -149,6 +150,7 @@
   "UnknownRole": "rdf_persistence.domain.exceptions",
   "UnsupportedMediaType": "rdf_persistence.domain.exceptions",
   "VerifiedCaller": "rdf_persistence.services.generated.service.rp_service",
+  "Visibility": "rdf_persistence.access.adapters.generated.callers.rp_access_callers",
   "Work": "rdf_persistence.services.messagebus",
   "Workflow": "rdf_persistence.core.domain.generated.rp_workflow",
   "WorkflowTransition": "rdf_persistence.core.domain.generated.rp_workflow",

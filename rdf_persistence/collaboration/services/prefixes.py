@@ -15,7 +15,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.collaboration.services.discussion import decode_typed, mint_iri
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
@@ -203,17 +203,17 @@ class PrefixRegistry:
         self,
         core: PrefixDeclarations,
         *,
-        rules: AccessRules,
+        policy: AccessPolicy,
         caller: VerifiedCaller,
         access: CallerAccess,
     ) -> None:
         self._core = core
-        self._rules = rules
+        self._policy = policy
         self._caller = caller
         self._access = access
 
     def _require(self, action: Action) -> None:
-        self._rules.require(self._caller, self._access, self._access.tenant, action)
+        self._policy.decide(self._caller, self._access, self._access.tenant, action)
 
     async def entries(self) -> PrefixList:
         """The declarations of the tenant, ordered by prefix (``PrefixDeclarations.entries``)."""

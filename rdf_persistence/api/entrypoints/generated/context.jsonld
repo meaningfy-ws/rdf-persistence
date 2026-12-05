@@ -300,6 +300,11 @@
       "head_version": {
          "@id": "headVersion"
       },
+      "hidden": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "hiddenAggregateGraph"
+      },
       "hidden_count": {
          "@id": "hiddenCount"
       },
@@ -697,6 +702,9 @@
          "@type": "@id",
          "@id": "tenant"
       },
+      "tenant_readable": {
+         "@id": "tenantReadable"
+      },
       "to_state": {
          "@id": "toStateName"
       },
@@ -991,6 +999,9 @@
       },
       "VerifiedCaller": {
          "@id": "VerifiedCaller"
+      },
+      "Visibility": {
+         "@id": "Visibility"
       },
       "Workflow": {
          "@id": "Workflow"

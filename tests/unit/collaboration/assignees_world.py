@@ -12,6 +12,7 @@ from pathlib import Path
 import yaml
 
 from rdf_persistence import AccessRules, generated_models, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
@@ -120,7 +121,7 @@ def assigner(world, session, who: str, *, bans=None, access_of=reads, workflow=T
     return Collaboration(
         session,
         view=VIEW,
-        rules=world.rules,
+        policy=AccessPolicy.from_rules(world.rules),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=generated_models(*MODULES),

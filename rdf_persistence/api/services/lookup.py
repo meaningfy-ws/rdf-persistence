@@ -16,7 +16,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     CallerAccess,
     VerifiedCaller,
 )
-from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.api.services.aggregates import Aggregates
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.exceptions import BadQuery, NotFound
@@ -42,12 +42,12 @@ class Lookups:
     """The lookup of one service: its schema, its documents, its aggregates' IRIs and its access rules."""
 
     def __init__(
-        self, view: SchemaView, documents: Documents, aggregates: Aggregates, rules: AccessRules
+        self, view: SchemaView, documents: Documents, aggregates: Aggregates, policy: AccessPolicy
     ) -> None:
         self._view = view
         self._documents = documents
         self._aggregates = aggregates
-        self._rules = rules
+        self._policy = policy
 
     def scope(self, types: Sequence[str] | None) -> dict[str, ClassDefinition]:
         """The served classes the lookup covers by the path they are served at: those of ``types`` (paths), all when none.
@@ -88,7 +88,7 @@ class Lookups:
         """The slots to read in each class: its label slots, then its marked ones, as far as the caller may read them (D-18)."""
         rows: list[LookupRow] = []
         for cls in classes:
-            readable = self._rules.readable_slots(caller, access, cls)
+            readable = self._policy.readable_slots(caller, access, cls)
             labels = {slot.name for slot in label_slots(self._view, cls)}
             for slot in lookup_slots(self._view, cls):
                 if readable is not None and json_name(slot) not in readable:
@@ -120,7 +120,7 @@ class Lookups:
             types=[self._iri(cls) for cls in classes],
             candidates=self.candidates(access.tenant, text, scope),
             rows=self._rows(caller, access, classes),
-            hidden_graphs=self._rules.hidden_graphs(caller, access),
+            hidden_graphs=self._policy.visible_graphs(caller, access).hidden or [],
             limit=limit,
         )
 
@@ -167,7 +167,7 @@ class Lookups:
         One summary read of the label slots; a hit gone since the first read is left out, one
         relabelled shows its current label.
         """
-        seam = _Seam(self._rules, caller, access)
+        seam = _Seam(self._policy, caller, access)
         page = await catalogue.page(self._label_plan(plan, scope, roots, seam))
         graphs = dict(page.items)
         found: dict[str, dict[str, Any]] = {}
@@ -215,13 +215,13 @@ class Lookups:
 
 
 class _Seam:
-    """The slots the caller may read in a class, asked of ``AccessRules.readable_slots`` once for each class (D-18)."""
+    """The slots the caller may read in a class, asked of ``AccessPolicy.readable_slots`` once for each class (D-18)."""
 
-    def __init__(self, rules: AccessRules, caller: VerifiedCaller, access: CallerAccess) -> None:
-        self._rules, self._caller, self._access = rules, caller, access
+    def __init__(self, policy: AccessPolicy, caller: VerifiedCaller, access: CallerAccess) -> None:
+        self._policy, self._caller, self._access = policy, caller, access
         self._answers: dict[str, frozenset[str] | None] = {}
 
     def __call__(self, cls: ClassDefinition) -> frozenset[str] | None:
         if cls.name not in self._answers:
-            self._answers[cls.name] = self._rules.readable_slots(self._caller, self._access, cls)
+            self._answers[cls.name] = self._policy.readable_slots(self._caller, self._access, cls)
         return self._answers[cls.name]

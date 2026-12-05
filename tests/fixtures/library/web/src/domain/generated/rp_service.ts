@@ -395,6 +395,14 @@ export interface CallerAccess {
   prohibitions?: Prohibition[];
 }
 
+/** What a listing may show one caller in one tenant, decided before it pages: whether the caller may read the tenant, and the graphs of the aggregates a Prohibition of read hides. */
+export interface Visibility {
+  /** Whether the caller may read the tenant, and so list its aggregates. */
+  tenant_readable: boolean;
+  /** The graph IRIs of the aggregates a Prohibition of read keeps from the caller. */
+  hidden?: string[];
+}
+
 /** What the identity port reports about one account of the identity provider: its id, its login name, its email (a service account has none), whether it may sign in, and its global roles. */
 export interface AccountSummary {
   /** The identity provider's id of the account. */

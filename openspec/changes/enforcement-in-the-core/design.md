@@ -505,3 +505,76 @@ Stage 1 (lead, 2026-12-05):
 - **DD-9 Gate fixes after `make check-all`** (fix pass, T3): `jwks.py` was over 300 lines, so the
   `act` and roles claim helpers moved to `access/adapters/jwt_claims.py`; `layout_table.py` and
   `.test_durations` follow the moved and new modules.
+
+Stage 1, part two (lead, 2026-12-05, branch `feat/enforcement-in-the-core-1b`):
+
+- **DD-10 TC-1.3-6's reviewer also reads.** Under DD-6 a principal holding only a relation role
+  sees nothing of the aggregate, so `decide(b1, ANNOTATE)` would be `NotFound`, not the
+  `Forbidden` the table expects. The row's reviewer holds `reader` and `reviewer` on T; a new row
+  TC-1.3-6b pins the reviewer-only case (`NotFound`, even with `relations={"assignee"}`).
+- **DD-11 `readable_slots` leaves `AccessRules` in 1.4, not 1.3.** Its three callers
+  (`catalogue_routes.py:88`, `lookup.py:91`, `:226`) reach the policy only in 1.4; 1.3 adds
+  `AccessPolicy.readable_slots` and 1.4 removes the old one with them.
+- **DD-12 1.4's files, drift (RISK-5).** `api/entrypoints/router.py` (six calls: `:330`, `:332`,
+  `:342`, `:385`, `:734`, `:746`) and `tenancy/services/tenancy.py:898` (the tenant listing's
+  `allowed_actions`) also decide on `AccessRules`; they join 1.4, as its acceptance `rg` requires.
+  `grant_report.py` and `workflows.py` only validate role names (`defines`, `undefined_roles`) and
+  keep `AccessRules` (through `policy.rules`).
+- **DD-13 `kit.py`'s size ceiling** (owner's go, 2026-12-05). `kit.py` is at its ceiling (1012);
+  `caller_of` replaces three hand-built callers, and the ceiling rises by the net lines it adds
+  rather than splitting the kit in this task.
+- **DD-14 1.4 approved** (owner, 2026-12-05, this session), with the visible change that a token
+  whose agent the policy does not name is refused (403, DEC-7).
+- **DD-15 `access.py`'s ceiling rises to 475** (lead). The relation keyword on four signatures,
+  the relation permits and a helper that keeps `roles` at Xenon rank B take 33 lines over the
+  ceiling (442). Moving the access-record loading
+  out (`load_caller_access` and its query, about 80 lines) would touch 15 importers, the public
+  surface and the generated reference, outside 1.3; it is a todo in tasks.md. 1.4 lowers the
+  ceiling by what removing `readable_slots` frees (1.4: 462).
+- **DD-16 One test removed with its method** (1.4, DD-11). `test_access_rules.py::
+  test_a_caller_may_read_every_slot_until_fine_grained_access_narrows_them` called the removed
+  `AccessRules.readable_slots`; TC-1.3-8 (`test_policy.py::
+  test_readable_slots_is_none_until_fine_grained_access`) proves the same on the policy. The one
+  exception to tasks.md's "no test is removed"; no assertion was edited.
+- **DD-17 What 1.4 added to the policy and the kit.** `AccessPolicy` gained `from_rules`,
+  `with_rules`, `with_iris` and `prohibits`; `ServiceKit` holds `policy`, its `rules` is a property
+  whose setter keeps the agent ceilings (tests swap the table). `ServiceKit(rules=...)` takes an
+  `AccessRules` or an `AccessPolicy`, so consumers that build the kit keep working. `roles_held`
+  delegates to `Transitions.roles_held`, which reads the root's assignees only when
+  `holds_relation_role` is true (`collaboration.py` stays under its ceiling). `kit.py`'s ceiling is
+  1028 (DD-13). The D-9 tests were written after the code; the builder proved them by breaking
+  `Transitions._relations` and seeing both assignee rows fail.
+- **Under the floor (1.4):** the hidden-graphs list is rebuilt as
+  `sorted(policy.visible_graphs(...).hidden)` at each caller (a helper would remove the
+  repetition); whether `Assignments` (taking the work) and `Discussion` (comment audiences) count
+  the relation role is open (D-9 names only the transition edge and `roles_held`): a todo in
+  tasks.md.
+- **DD-18 Review L2-W1 promoted to Critical, fixed in this stage** (lead). A workflow move
+  (`Transitions.transition`) and taking or dropping work (`Assignments`) decide on `read` and the
+  user's roles only, so an agent with ceiling `[read]` could move or take work: against "a
+  service agent acts with at most its user's rights". Stage 2 does not close it, since these verbs
+  write in a trusted block after their own decision (D-6). Fix: `AccessPolicy` makes its ceiling
+  check public (`within_ceiling(caller, action)`); a move and a change of assignees need `modify`
+  in the agent's ceiling, a move with a comment also `annotate`. Users without an agent are
+  unchanged.
+- **Under the floor (review of stage 1 part two, `result: lenses=L2,L3 critical=0 warning=4
+  suggestion=5`, accepted=1):** L2-W2 (DD-6 pinned only at `decide(READ)`, not at
+  `allowed_actions`, implied read, `visible_graphs`, `roles`); L2-W3 (the application ceiling test
+  has no positive row; the "any ceiling action implies read" branch is untested; asserts without
+  messages); L3-S1 (`from_rules` bypasses `__init__`; the `kit.rules` setter is a test seam);
+  L3-S2 (the sorted hidden list, DD-17); L3-S3 (`relations` on `allowed_actions` has no caller);
+  L3-S4 (1.4's acceptance `rg` is not an automated check). L2-S1 lead-fixed in tasks.md. All
+  go to the epic-end full review (DD-2).
+- **DD-19 `Visibility` is a LinkML model** (lead; gate fix after `make check-all`, T3). D-1 called
+  it behaviour, not data, and 1.3 wrote it as a dataclass; the model guard
+  (`test_model_guard.py`) refused it: a bool and a list of graph IRIs is data, and P-0007 (hard)
+  wins over D-1's line. It is now class `Visibility` (`tenant_readable`, `hidden`) in
+  `model/technical/access/rp_access_callers.yaml`, generated beside `CallerAccess`; `hidden` is a
+  sorted list, so the callers no longer sort it (L3-S2 closed). TC-1.3-7's test builds the
+  expected value with the model's keywords; its assertion is the same.
+- **Checker (stage 1 part two):** `result: checker items=6 met=5 unmet=1`. Unmet: the scenario
+  "never more than the user" (an agent whose ceiling allows `modify`, acting for a `reader`, is
+  refused a replace) has no test of its own; the marked test proves the user-first order on other
+  rows. The owner chose to add the row (2026-12-05): `test_policy.py`, "agent allowed modify,
+  for a reader: the user's forbidden". Also after the last `make check-all`, the served TypeScript
+  golden gained the generated `Visibility` interface (`make refresh-served-golden`, DD-19).

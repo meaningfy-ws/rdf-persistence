@@ -516,6 +516,33 @@
       ],
       "title": "VerifiedCaller",
       "type": "object"
+    },
+    "Visibility": {
+      "additionalProperties": false,
+      "description": "What a listing may show one caller in one tenant, decided before it pages: whether the caller may read the tenant, and the graphs of the aggregates a Prohibition of read hides.",
+      "properties": {
+        "hidden": {
+          "description": "The graph IRIs of the aggregates a Prohibition of read keeps from the caller.",
+          "items": {
+            "format": "uri",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tenant_readable": {
+          "description": "Whether the caller may read the tenant, and so list its aggregates.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_readable"
+      ],
+      "title": "Visibility",
+      "type": "object"
     }
   }
 }

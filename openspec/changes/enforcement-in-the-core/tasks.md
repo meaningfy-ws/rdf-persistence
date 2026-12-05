@@ -88,7 +88,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   | TC-1.2-5 | `act: {sub: a1, act: {sub: a2}}` | `InvalidToken` (chain) |
   | TC-1.2-6 | `Gate.authorised(caller with agent a1, access, b1)` | `Authorised.agent == {iss}/users/a1` |
 
-- [ ] 1.3 `AccessPolicy` and the relation roles ([D-1](design.md#d-1), [D-9](design.md#d-9),
+- [x] 1.3 `AccessPolicy` and the relation roles ([D-1](design.md#d-1), [D-9](design.md#d-9),
   DEC-1, DEC-7, DEC-8), after 1.2. Layer: access services. Files: new
   `rdf_persistence/access/services/policy.py`; `access.py` (`_relation_permits`, the `relations`
   keyword on `require`, `may`, `roles`, `allowed_actions`; `readable_slots` removed). Tests:
@@ -104,12 +104,13 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   | TC-1.3-4 | agent Z (absent) for editor, `decide(b1, READ)` | `Forbidden` |
   | TC-1.3-5 | agent A for outsider, `decide(b1, READ)` | `NotFound` (user first) |
   | TC-1.3-6 | reviewer granted on T, `decide(b1, ANNOTATE)` without / with `relations={"assignee"}` | `Forbidden` / passes |
+  | TC-1.3-6b | holding only `reviewer` on T, `decide(b1, READ, relations={"assignee"})` | `NotFound` (DD-6, DD-10) |
   | TC-1.3-7 | `visible_graphs` for editor with a Prohibition of `read` on b1 | `Visibility(True, {graph(b1)})` |
   | TC-1.3-8 | `readable_slots(...)` | `None` |
   | TC-1.3-9 | `decide_application(agent A for app-editor, MODIFY)` | `Forbidden` |
   | TC-1.3-10 | `holds_relation_role(reviewer, …, b1)` / `(editor, …, b1)` | `True` / `False` |
 
-- [ ] 1.4 Every caller on the policy ([D-1](design.md#d-1), [D-2](design.md#d-2),
+- [x] 1.4 Every caller on the policy ([D-1](design.md#d-1), [D-2](design.md#d-2),
   [D-8](design.md#d-8), DEC-1, DEC-3), after 1.3. Layer: entrypoints, services. Files:
   `rdf_persistence/api/entrypoints/{auth.py,kit.py,service.py,sse.py,catalogue_routes.py}`,
   `rdf_persistence/api/services/lookup.py`, `rdf_persistence/collaboration/services/{collaboration.py,
@@ -120,7 +121,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   `AccessRules`, `AccessPolicy`. Tests: `tests/unit/api/test_service_kit.py` (new cases:
   `install_service` with each of the three; an agent token through `kit.require` refused when
   absent from the policy; `kit.authorise` on an agent's `Authorised` keeps the ceiling). Test
-  first: the agent case red. Accept: new cases green; `rg "_?rules\.(require|may|roles|allowed_actions|hidden_graphs|prohibits|require_application)\("
+  first: the agent case red. Accept: new cases green; `rg "_?rules\.(require|may|roles|allowed_actions|hidden_graphs|prohibits|require_application|readable_slots)\("
   rdf_persistence/` finds calls only inside `rdf_persistence/access/services/policy.py`; every
   existing access test green unchanged (stage rule).
 - [x] 1.5 SHACL in the library ([D-7](design.md#d-7), DEC-9). Layer: schema services. Files:
@@ -131,7 +132,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   `test_require_conforms.py` red (no function). Accept: a book without its required title raises
   `InvalidBody` naming `title`; a valid one passes; `make check-architecture` green; the REST body
   validation tests green unchanged.
-- [ ] 1.6 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into
+- [x] 1.6 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into
   `develop` (`feat: decide access at one policy point`), GitNexus `detect_changes` before the last
   commit. Accept: the stage rule holds.
 
@@ -302,6 +303,14 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 - [ ] A commit-time SHACL guard: a body and a stored aggregate validate differently; decide when
   a surface writes without a body (B8 tools may).
 - [ ] Relations beyond `assignee` (author, member of): only when a story needs one (R-0021).
+- [ ] Split `access/services/access.py` by responsibility (P-0059): move the access-record loading
+  (`load_caller_access`, `_caller_access`, `_access_mapper`, `CONSTRUCT_CALLER_ACCESS`) to its
+  own module and lower the size ceiling (DD-15 raised it to 475). It touches 15 importers, the
+  public surface fixture and the generated reference, so it is its own small change.
+- [ ] Decide whether `Assignments` (who may take the work) and `Discussion` (who sees a comment)
+  count a relation role for the root's assignees; D-9 names only the transition edge and
+  `roles_held`, so 1.4 left them on plain roles (DD-17). Ask the owner before stage 2's guard
+  relies on either.
 - [ ] `fine-grained-access` reshaped onto the point (Q-27 (b)): its owner's change, not this one.
 - [ ] `graphql-read-api` moves onto `kit.caller_session` (B9).
 - [ ] Whether MWBv2 opens sessions directly for users (review Q-25): decides RISK-1's weight.
@@ -310,7 +319,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 (stage-1 part done; B4 check open) · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [ ] 0.2 (stage-1 part done; B4 check open) · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 

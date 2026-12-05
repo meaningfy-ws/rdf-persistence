@@ -7,6 +7,7 @@ import pytest
 
 from rdf_persistence import CallerAccess, VerifiedCaller, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
@@ -34,7 +35,7 @@ def collaboration(toy_session: Session) -> Callable[..., Collaboration]:
         return Collaboration(
             session or toy_session,
             view=view,
-            rules=rules,
+            policy=AccessPolicy.from_rules(rules),
             iris=DEFAULT_IRIS,
             mapper=mapper or toy_mapper(),
             models=generated_models(*MODULES),

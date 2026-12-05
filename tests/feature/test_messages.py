@@ -22,6 +22,7 @@ from rdflib import RDF, Graph, Literal, URIRef
 from rdf_persistence import bootstrap, generated_models
 from rdf_persistence.access.domain.generated.rp_access import Action, RoleDefinition, RoleLevel
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow, state_iri
@@ -232,7 +233,7 @@ class Run:
         self.collaboration = Collaboration(
             self.session,
             view=VIEW,
-            rules=rules,
+            policy=AccessPolicy.from_rules(rules),
             iris=DEFAULT_IRIS,
             mapper=toy_mapper(),
             models=generated_models(*MODULES),

@@ -134,6 +134,12 @@ class CallerAccess(ConfiguredBaseModel):
         return self
 
 
+class Visibility(ConfiguredBaseModel):
+    "What a listing may show one caller in one tenant, decided before it pages: whether the caller may read the tenant, and the graphs of the aggregates a Prohibition of read hides."
+    tenant_readable: bool = _Field(default=..., title="Tenant readable", description="Whether the caller may read the tenant, and so list its aggregates.")
+    hidden: _Optional[list[str]] = _Field(default=None, title="Hidden", description="The graph IRIs of the aggregates a Prohibition of read keeps from the caller.")
+
+
 class AccountSummary(ConfiguredBaseModel):
     "What the identity port reports about one account of the identity provider: its id, its login name, its email (a service account has none), whether it may sign in, and its global roles."
     account_id: str = _Field(default=..., title="Account id", description="The identity provider\u0027s id of the account.")
@@ -161,4 +167,5 @@ class AccountSummary(ConfiguredBaseModel):
 VerifiedCaller.model_rebuild()
 GrantSet.model_rebuild()
 CallerAccess.model_rebuild()
+Visibility.model_rebuild()
 AccountSummary.model_rebuild()

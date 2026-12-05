@@ -5,6 +5,7 @@ from rdflib import RDF, URIRef
 
 from rdf_persistence import Action, StoredDataInvalid, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_collections import (
     MembershipRule,
 )
@@ -220,7 +221,7 @@ async def test_a_schema_without_the_collection_module_has_no_members_or_collecti
     build = Collaboration(
         toy_session,
         view=view,
-        rules=rules,
+        policy=AccessPolicy.from_rules(rules),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=generated_models(*MODULES),
@@ -607,7 +608,7 @@ def limited_collaboration(session, max_roots: int) -> Collaboration:
     return Collaboration(
         session,
         view=view,
-        rules=AccessRules(load_role_definitions(ROLES)),
+        policy=AccessPolicy.from_rules(AccessRules(load_role_definitions(ROLES))),
         iris=DEFAULT_IRIS,
         mapper=Mapper(view, generated_models(*MODULES), limits=LimitSettings(max_roots=max_roots)),
         models=generated_models(*MODULES),

@@ -2902,6 +2902,16 @@
     required: true
     multivalued: false
     range: Principal
+- class_name: Visibility
+  slots:
+  - name: hidden
+    required: false
+    multivalued: true
+    range: uri
+  - name: tenant_readable
+    required: true
+    multivalued: false
+    range: boolean
 - class_name: Workflow
   slots:
   - name: assignable

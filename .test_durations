@@ -3336,7 +3336,6 @@
   "tests/unit/access/test_access_roles.py::test_undefined_roles_lists_the_pairs_no_definition_covers_in_the_grants_order[repeated-pair-once-in-first-seen-order]": 0.7627729281084612,
   "tests/unit/access/test_access_roles.py::test_undefined_roles_lists_the_pairs_no_definition_covers_in_the_grants_order[system-only-role]": 0.0024636980379000306,
   "tests/unit/access/test_access_roles.py::test_undefined_roles_lists_the_pairs_no_definition_covers_in_the_grants_order[two-levels-in-order]": 0.002717797993682325,
-  "tests/unit/access/test_access_rules.py::test_a_caller_may_read_every_slot_until_fine_grained_access_narrows_them": 0.7489546969300136,
   "tests/unit/access/test_access_rules.py::test_a_role_defined_at_aggregate_level_applies_to_that_aggregate_only": 0.0020523580024018884,
   "tests/unit/access/test_access_rules.py::test_an_aggregate_role_granted_on_the_tenant_shows_nothing_of_it": 0.001971759949810803,
   "tests/unit/access/test_access_rules.py::test_each_rule_case[foreign-target-fires: a graph IRI is not an aggregate's root]": 0.7974082560976967,

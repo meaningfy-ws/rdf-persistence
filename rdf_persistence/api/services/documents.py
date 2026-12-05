@@ -836,7 +836,7 @@ class Documents:
 
         The page is framed once, with the generated context, so a value is the body's. ``fields``
         names the slots to show (``None``: the class's default); ``readable`` is the seam's answer
-        for the caller (``AccessRules.readable_slots``, ``None`` for all).
+        for the caller (``AccessPolicy.readable_slots``, ``None`` for all).
         """
         page = Graph()
         for _, graph in items:

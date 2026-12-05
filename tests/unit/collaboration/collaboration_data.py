@@ -9,6 +9,7 @@ from pathlib import Path
 from rdflib import RDF, Namespace, URIRef
 
 from rdf_persistence import AccessRules, Action, generated_models, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_collections import (
     MembershipRule,
     SlotEquality,
@@ -205,7 +206,7 @@ def collab(rules: AccessRules, session: Session, who: str, *grants, bans=None, v
     return Collaboration(
         session,
         view=view,
-        rules=rules,
+        policy=AccessPolicy.from_rules(rules),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=generated_models(*MODULES),

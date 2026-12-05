@@ -14,7 +14,6 @@ from collections.abc import Iterable, Sequence
 from functools import cache
 from pathlib import Path
 
-from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import ValidationError
 from rdflib import Graph, URIRef
 
@@ -28,6 +27,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
     Action,
     Grant,
     Prohibition,
+    RelationCondition,
     RoleDefinition,
     RoleLevel,
 )
@@ -51,6 +51,9 @@ from rdf_persistence.schema.services import vocabulary as v
 
 # In ``tenant_creator_roles``, the entry that lets any verified caller create a tenant.
 CREATOR_ANY = "*"
+ASSIGNEE = (
+    RelationCondition.ASSIGNEE.value
+)  # the relation of a caller to an aggregate it is assigned
 
 # The access record's own statements, and the rules that name one principal with their parts.
 CONSTRUCT_CALLER_ACCESS = """
@@ -156,9 +159,12 @@ class AccessRules:
         """``iris`` is the IRI policy that says what an aggregate and its graph are (default: the default policy)."""
         self._iris = iris
         self._permits: dict[tuple[RoleLevel, str], set[Action]] = {}
+        # Roles that hold only for the aggregate's assignees (D-9); never part of a read decision.
+        self._relation_permits: dict[tuple[RoleLevel, str], set[Action]] = {}
         for definition in role_definitions:
             key = (RoleLevel(definition.level), definition.role)
-            self._permits.setdefault(key, set()).update(definition.actions)
+            table = self._relation_permits if definition.relation else self._permits
+            table.setdefault(key, set()).update(definition.actions)
 
     def with_iris(self, iris: Iris) -> "AccessRules":
         """The same role permits under the IRI policy ``iris``; this object is unchanged."""
@@ -197,7 +203,9 @@ class AccessRules:
             dict.fromkeys(
                 (level, role)
                 for level, role in pairs
-                if role is not None and (level, role) not in self._permits
+                if role is not None
+                and (level, role) not in self._permits
+                and (level, role) not in self._relation_permits
             )
         )
 
@@ -223,12 +231,21 @@ class AccessRules:
             raise InvalidGrant(f"assignee {rule.assignee!r} is not an IRI: {error}") from error
 
     def require(
-        self, caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action
+        self,
+        caller: VerifiedCaller,
+        access: CallerAccess,
+        target_iri: str,
+        action: Action,
+        *,
+        relations: frozenset[str] = frozenset(),
     ) -> None:
         """Raise unless ``caller`` may take ``action`` on ``target_iri``.
 
         ``target_iri`` is the tenant IRI for a tenant-scope action (listing, creating, administering,
         deleting the tenant), or an aggregate's root IRI (the tenant's access record included).
+        ``relations`` names the relations the caller has to the target (``assignee``): the roles that
+        require one count then, for an action other than ``read``. A relation role never makes
+        anything visible nor implies ``read`` (D-9).
 
         Raises:
             NotFound: The target is not the tenant or one of its aggregates, the tenant is not
@@ -243,8 +260,15 @@ class AccessRules:
         permitted = self._permitted_actions(caller, access, scope)
         if not permitted:  # a grant that resolves to no action shows nothing
             raise NotFound(f"nothing of {target_iri} is visible to the caller")
-        if not self._allows(permitted, action):
-            raise Forbidden(f"{action.value} is not permitted")
+        if self._allows(permitted, action):
+            return
+        if (
+            action != Action.READ
+            and ASSIGNEE in relations
+            and action in self._relation_actions(caller, access, scope)
+        ):
+            return
+        raise Forbidden(f"{action.value} is not permitted")
 
     def require_application(self, caller: VerifiedCaller, action: Action) -> None:
         """Raise unless the caller's global roles permit ``action`` on the application's data (PD-9).
@@ -275,19 +299,34 @@ class AccessRules:
         raise Forbidden("creating a tenant is not permitted")
 
     def may(
-        self, caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action
+        self,
+        caller: VerifiedCaller,
+        access: CallerAccess,
+        target_iri: str,
+        action: Action,
+        *,
+        relations: frozenset[str] = frozenset(),
     ) -> bool:
         """True when ``require`` would let ``caller`` take ``action`` on ``target_iri``."""
         try:
-            self.require(caller, access, target_iri, action)
+            self.require(caller, access, target_iri, action, relations=relations)
         except (NotFound, Forbidden):
             return False
         return True
 
-    def roles(self, caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> set[str]:
+    def roles(
+        self,
+        caller: VerifiedCaller,
+        access: CallerAccess,
+        target_iri: str,
+        *,
+        relations: frozenset[str] = frozenset(),
+    ) -> set[str]:
         """The names of the roles ``caller`` holds on ``target_iri``: its role grants in scope and those of
         its token's roles that the roles file defines at system level (a token role of another name,
         which the identity provider's administrator chose, counts for nothing; PD-30).
+
+        A role that requires a relation counts only when ``relations`` names it (D-9).
 
         Raises:
             NotFound: ``target_iri`` is not the tenant or one of its aggregates.
@@ -297,6 +336,7 @@ class AccessRules:
             g.role
             for g in access.grants or []
             if g.role and g.assignee == caller.principal and g.target in scope
+            if self._counts(g.role, _level(g.target, access.tenant), relations)
         }
         system = {
             role for role in caller.global_roles or [] if (RoleLevel.SYSTEM, role) in self._permits
@@ -305,7 +345,7 @@ class AccessRules:
 
     def defines(self, role: str) -> bool:
         """True when a role of this name is defined at any level."""
-        return any(name == role for _, name in self._permits)
+        return any(name == role for _, name in (*self._permits, *self._relation_permits))
 
     def prohibits(
         self, caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action
@@ -318,9 +358,16 @@ class AccessRules:
         return self._prohibited(caller, access, self._scope(access.tenant, target_iri), action)
 
     def allowed_actions(
-        self, caller: VerifiedCaller, access: CallerAccess, target_iri: str
+        self,
+        caller: VerifiedCaller,
+        access: CallerAccess,
+        target_iri: str,
+        *,
+        relations: frozenset[str] = frozenset(),
     ) -> list[Action]:
         """The actions of ``ACTIONS``, in that order, that the routes on ``target_iri`` allow ``caller``.
+
+        ``relations`` is as for ``require``.
 
         On the tenant, ``delete`` stands for deleting the tenant, which needs ``administer`` (PD-2);
         on an aggregate no route needs ``administer``, so it is not listed (PD-10).
@@ -329,7 +376,7 @@ class AccessRules:
         return [
             action
             for action in ACTIONS
-            if self.may(caller, access, target_iri, _gate(action, is_tenant))
+            if self.may(caller, access, target_iri, _gate(action, is_tenant), relations=relations)
             and (is_tenant or action != Action.ADMINISTER)
         ]
 
@@ -347,18 +394,6 @@ class AccessRules:
                 if p.assignee == caller.principal and p.action == Action.READ
             }
         )
-
-    @staticmethod
-    def readable_slots(
-        caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition
-    ) -> frozenset[str] | None:
-        """The slots of ``cls`` the caller may read, or ``None`` for every listable one (D-18).
-
-        The one place every new read takes its slot set from, once per request. Nothing protects a
-        property yet, so the answer is always ``None``; ``fine-grained-access`` fills this method
-        (RISK-10).
-        """
-        return None
 
     def _scope(self, tenant: str, target_iri: str) -> set[str]:
         """The targets whose rules apply to ``target_iri``: the tenant, and the aggregate's graph."""
@@ -378,6 +413,22 @@ class AccessRules:
             if g.assignee == caller.principal and g.target in scope
         )
         return set().union(*grants, self._system_actions(caller))
+
+    def _counts(self, role: str, level: RoleLevel, relations: frozenset[str]) -> bool:
+        """True when ``role`` counts: it requires no relation, or ``relations`` holds the assignee."""
+        return ASSIGNEE in relations or (level, role) not in self._relation_permits
+
+    def _relation_actions(
+        self, caller: VerifiedCaller, access: CallerAccess, scope: set[str]
+    ) -> set[Action]:
+        """What the caller's grants of roles that require a relation in ``scope`` permit."""
+        return set().union(
+            *(
+                self._relation_permits.get((_level(g.target, access.tenant), g.role or ""), set())
+                for g in access.grants or []
+                if g.assignee == caller.principal and g.target in scope
+            )
+        )
 
     def _system_actions(self, caller: VerifiedCaller) -> set[Action]:
         """What the roles defined at level ``system`` that the caller's token carries permit."""

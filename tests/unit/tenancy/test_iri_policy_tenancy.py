@@ -16,6 +16,7 @@ from rdf_persistence.access.services.access import (
     load_caller_access,
     load_role_definitions,
 )
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import system_database_name
@@ -83,7 +84,7 @@ async def tenancy_of(store: FakeStore, iris: Iris) -> Tenancy:
 async def test_the_consumers_tenant_is_created_read_listed_and_deleted_by_the_policy():
     store, iris = FakeStore(), Iris(SETTINGS)
     tenancy = await tenancy_of(store, iris)
-    rules = AccessRules(load_role_definitions(ROLES), iris)
+    rules = AccessPolicy.from_rules(AccessRules(load_role_definitions(ROLES), iris))
 
     summary = await tenancy.create("Ghent", library_slots(), CREATOR)
 

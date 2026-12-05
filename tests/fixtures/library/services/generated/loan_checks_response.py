@@ -92,6 +92,7 @@ from rdf_persistence import (
     UnderWorkflow,
     UniqueScope,
     VerifiedCaller,
+    Visibility,
     Workflow,
     WorkflowTransition,
     WriteBatch,

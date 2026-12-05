@@ -1903,7 +1903,6 @@ tests/unit/access/test_access_roles.py::test_the_unknown_role_error_names_the_ro
 tests/unit/access/test_access_roles.py::test_the_unknown_role_message_names_the_level_and_the_first_undefined_role,capability,rp-access,,,medium,marker
 tests/unit/access/test_access_roles.py::test_two_grants_with_the_same_key_are_refused_by_the_grant_set_itself,capability,rp-access,,,medium,marker
 tests/unit/access/test_access_roles.py::test_undefined_roles_lists_the_pairs_no_definition_covers_in_the_grants_order,requirement,rp-access,Start-up reports grants that name undefined roles,,medium,marker
-tests/unit/access/test_access_rules.py::test_a_caller_may_read_every_slot_until_fine_grained_access_narrows_them,none,,,,none,design decision D-18; marker
 tests/unit/access/test_access_rules.py::test_a_role_defined_at_aggregate_level_applies_to_that_aggregate_only,scenario,rp-access,Access is decided per tenant and per aggregate,a permission on one aggregate only,medium,marker
 tests/unit/access/test_access_rules.py::test_an_aggregate_role_granted_on_the_tenant_shows_nothing_of_it,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
 tests/unit/access/test_access_rules.py::test_each_rule_case,requirement,rp-access,Access is decided per tenant and per aggregate,,high,marker
@@ -1963,6 +1962,11 @@ tests/unit/access/test_jwks_agent.py::test_an_act_subject_is_the_agent_and_the_u
 tests/unit/access/test_jwks_agent.py::test_the_gate_carries_the_agent_into_authorised,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_no_identity.py::test_every_method_raises_identity_not_wired_naming_itself,scenario,rp-identity,A kit may be built without an identity,an identity operation on a kit without one,high,marker
 tests/unit/access/test_no_identity.py::test_the_port_has_no_method_that_no_identity_lacks,requirement,rp-identity,A kit may be built without an identity,,high,marker
+tests/unit/access/test_policy.py::test_an_agent_for_a_system_role_is_held_to_its_ceiling_on_the_application,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
+tests/unit/access/test_policy.py::test_decide_answers_the_user_first_then_the_agent_ceiling,scenario,rp-access,A service agent acts with at most its user's rights,never more than the user,high,marker
+tests/unit/access/test_policy.py::test_holds_relation_role_when_a_grant_names_a_relation_role,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
+tests/unit/access/test_policy.py::test_readable_slots_is_none_until_fine_grained_access,none,,,,none,design decision D-18; marker
+tests/unit/access/test_policy.py::test_visible_graphs_lists_what_a_prohibition_of_read_hides,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_policy_file.py::test_list_file_holds_roles_only,scenario,rp-access,One policy file holds the roles and the agents,today's file,high,marker
 tests/unit/access/test_policy_file.py::test_mapping_file_holds_roles_and_agents,requirement,rp-access,One policy file holds the roles and the agents,,high,marker
 tests/unit/access/test_policy_file.py::test_refused_files,scenario,rp-access,One policy file holds the roles and the agents,a relation role that reads,high,marker
@@ -2956,6 +2960,7 @@ tests/unit/api/test_service_kit.py::test_a_route_the_consumer_writes_gets_the_sa
 tests/unit/api/test_service_kit.py::test_a_stale_if_match_is_a_409_problem,scenario,rp-service-api,Writes are versioned,a stale replace,medium,marker
 tests/unit/api/test_service_kit.py::test_a_tenant_id_that_clashes_is_redrawn_and_the_first_tenant_is_unchanged,scenario,rp-service-api,A test can choose the ids the service draws,a drawn tenant id clashes,high,marker
 tests/unit/api/test_service_kit.py::test_a_token_for_another_audience_is_a_401,requirement,rp-identity,Every request carries a valid token,,high,marker
+tests/unit/api/test_service_kit.py::test_a_token_whose_agent_the_policy_does_not_name_is_forbidden,scenario,rp-access,A service agent acts with at most its user's rights,an agent the policy does not name,high,marker
 tests/unit/api/test_service_kit.py::test_a_transition_through_the_kit_records_the_caller_as_its_agent,requirement,rp-workflow,Every transition is recorded as provenance,,high,marker
 tests/unit/api/test_service_kit.py::test_a_valid_token_under_another_scheme_is_a_401,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/api/test_service_kit.py::test_an_empty_bearer_token_is_a_401_even_when_the_verifier_takes_any_string,requirement,rp-identity,Every request carries a valid token,,high,marker
@@ -2963,10 +2968,12 @@ tests/unit/api/test_service_kit.py::test_an_expired_token_is_a_401_problem_and_n
 tests/unit/api/test_service_kit.py::test_an_invalid_role_definitions_file_refuses_to_start_naming_the_entry,capability,rp-access,,,medium,marker
 tests/unit/api/test_service_kit.py::test_an_unreachable_provider_is_a_503_problem_that_names_no_address,capability,rp-identity,,,medium,marker
 tests/unit/api/test_service_kit.py::test_an_update_without_if_match_is_a_428_problem_and_changes_nothing,requirement,rp-service-api,Writes are versioned,,high,marker
+tests/unit/api/test_service_kit.py::test_authorise_keeps_the_ceiling_of_the_agent_of_the_token,scenario,rp-access,A service agent acts with at most its user's rights,an agent limited to reading,high,marker
 tests/unit/api/test_service_kit.py::test_bucket_of_a_tenant_is_its_stored_database_name,requirement,rp-tenancy,Each tenant has its own database,,medium,marker
 tests/unit/api/test_service_kit.py::test_bucket_of_an_unknown_tenant_is_not_found,requirement,rp-tenancy,Each tenant has its own database,,medium,marker
 tests/unit/api/test_service_kit.py::test_each_caller_who_comments_through_the_kit_is_the_author_of_its_comment,requirement,rp-discussion,A comment can be posted on any aggregate,,medium,marker
 tests/unit/api/test_service_kit.py::test_every_route_but_the_context_refuses_a_request_without_a_token,requirement,rp-identity,Every request carries a valid token,,high,marker
+tests/unit/api/test_service_kit.py::test_install_service_takes_a_policy_file_a_rule_table_or_a_policy,requirement,rp-access,One policy file holds the roles and the agents,,high,marker
 tests/unit/api/test_service_kit.py::test_start_up_creates_the_system_database_and_then_sweeps,requirement,rp-tenancy,The start-up sweep finishes interrupted work,,high,marker
 tests/unit/api/test_service_kit.py::test_start_up_sweeps_the_orphans_of_a_crashed_creation,scenario,rp-tenancy,The start-up sweep finishes interrupted work,a crash during creation,high,marker
 tests/unit/api/test_service_kit.py::test_the_apps_own_lifespan_runs_inside_the_start_up,capability,rp-service-api,,,medium,marker
@@ -3326,10 +3333,12 @@ tests/unit/collaboration/test_assignee_release_service.py::test_an_error_outside
 tests/unit/collaboration/test_assignee_release_service.py::test_the_warning_has_no_traceback_and_no_tenant_data,requirement,rp-observability,Log records carry a constant message and conventional attributes,,high,marker
 tests/unit/collaboration/test_assignee_release_service.py::test_two_refused_roots_are_both_left_and_the_span_names_the_first,requirement,rp-observability,The toolkit's own work is traced,,medium,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_book_under_no_workflow_refuses_every_assignment,requirement,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,,high,marker
+tests/unit/collaboration/test_collaboration_assignees.py::test_a_change_of_assignees_by_an_agent_needs_modify_in_its_ceiling,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_clearing_edge_overwrites_the_released_principals_of_a_given_command,requirement,rp-workflow,An edge may clear the assignees,,medium,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_clearing_edge_releases_the_assignees_and_any_other_keeps_them,scenario,rp-workflow,An edge may clear the assignees,acceptance releases the reviewer,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_given_command_is_stored_with_the_computed_slots,requirement,rp-workflow,Every assignment change is recorded as provenance,,medium,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_kept_principal_who_lost_read_is_not_checked_again,scenario,rp-workflow,An assignee may read the aggregate,a kept principal is not checked again,high,marker
+tests/unit/collaboration/test_collaboration_assignees.py::test_a_move_by_an_agent_needs_modify_and_a_comment_annotate_in_its_ceiling,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_prohibition_of_modify_blocks_every_assignment_even_the_own,requirement,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_refused_assignment_changes_nothing_and_records_nothing,scenario,rp-workflow,Whoever may modify an aggregate sets its assignees; a mover takes it for itself,a reviewer cannot assign someone else,high,marker
 tests/unit/collaboration/test_collaboration_assignees.py::test_a_replace_changes_the_assignees_only_as_the_transaction_allows,scenario,rp-workflow,An assignable workflow gives its aggregates assignees,a plain write cannot reassign,high,marker
@@ -3965,6 +3974,8 @@ tests/unit/collaboration/test_referrer_location.py::test_a_root_of_two_classes_l
 tests/unit/collaboration/test_referrer_location.py::test_a_row_of_an_unlocated_class_keeps_its_three_names,scenario,rp-service-api,A referrer says where to read it,a referrer that cannot be located,high,marker
 tests/unit/collaboration/test_referrer_location.py::test_located_is_the_path_and_id_of_a_served_aggregate_or_none,scenario,rp-service-api,A referrer says where to read it,a referrer that cannot be located,high,marker
 tests/unit/collaboration/test_referrer_naming.py::test_a_referrer_stored_with_several_types_is_named_once_as_its_most_specific,scenario,rp-reverse-references,A session lists the referrers of a resource,a referrer stored with two types,high,marker
+tests/unit/collaboration/test_relation_roles.py::test_only_the_assignee_makes_a_move_that_names_a_relation_role,scenario,rp-access,A role may hold only for the aggregate's assignees,only the assignee approves,high,marker
+tests/unit/collaboration/test_relation_roles.py::test_the_roles_held_name_the_relation_role_only_for_an_assignee,scenario,rp-access,A role may hold only for the aggregate's assignees,roles held name the condition,high,marker
 tests/unit/collaboration/test_schema_sessions.py::test_a_duplicate_key_is_refused,scenario,rp-aggregate-store,A session opened from the schema enforces the schema's invariants,a duplicate key is refused,high,marker
 tests/unit/collaboration/test_schema_sessions.py::test_a_name_in_without_gives_that_fields_empty_default,scenario,rp-aggregate-store,A session opened from the schema enforces the schema's invariants,an invariant switched off by name,high,marker
 tests/unit/collaboration/test_schema_sessions.py::test_a_referenced_removal_is_refused,scenario,rp-aggregate-store,A session opened from the schema enforces the schema's invariants,a referenced removal is refused,high,marker

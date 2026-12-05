@@ -10,6 +10,7 @@ import pytest
 
 from rdf_persistence import Action, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
@@ -76,7 +77,7 @@ def collab(rules: AccessRules, session: Session, who: str, grants, bans=None) ->
     return Collaboration(
         session,
         view=VIEW,
-        rules=rules,
+        policy=AccessPolicy.from_rules(rules),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=generated_models(*MODULES),

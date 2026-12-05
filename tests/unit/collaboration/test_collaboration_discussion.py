@@ -20,6 +20,7 @@ from rdflib import RDF, Literal, URIRef
 
 from rdf_persistence import Action, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     Comment,
     Motivation,
@@ -133,7 +134,7 @@ def collab(rules: AccessRules, session: Session, who: str, **access) -> Collabor
     return Collaboration(
         session,
         view=VIEW,
-        rules=rules,
+        policy=AccessPolicy.from_rules(rules),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=generated_models(*MODULES),
@@ -660,7 +661,7 @@ async def test_comments_on_a_schema_without_the_module_are_a_lookup_error(
     build = Collaboration(
         session,
         view=view,
-        rules=rules,
+        policy=AccessPolicy.from_rules(rules),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=generated_models(*MODULES),

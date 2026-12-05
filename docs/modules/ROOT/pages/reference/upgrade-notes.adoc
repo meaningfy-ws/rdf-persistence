@@ -54,6 +54,16 @@ and change the names to `rdf_persistence_test_control.<module>`, including the p
 the two wheels of the GitHub Release, is in
 xref:howto/test.adoc#install-test-control[Test control for your project].
 
+*Access goes through one policy.* A token whose `act` claim names a service agent is refused (403)
+unless the policy file lists that agent; a listed agent may do at most what its user may and what
+its entry lists. The collaboration services (`Collaboration`, `Transitions`, `Assignments`,
+`Discussion`, `PrefixRegistry`, `ReferenceCollections`), `Lookups` and `Tenancy.visible_tenants` take
+`policy=` where they took `rules=`; `AccessRules.readable_slots` is removed.
+
+*What to do about access.* If your identity provider issues `act` claims, list each agent under
+`agents` in the policy file. If you build a collaboration service yourself, pass `kit.policy`, or
+`AccessPolicy.from_rules(rules)`; call `AccessPolicy.readable_slots` for the readable slots.
+
 [#v0-29-0]
 == 0.29.0
 

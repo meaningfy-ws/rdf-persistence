@@ -16,6 +16,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.aggregate_validators import DeleteValidators
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (
@@ -695,8 +696,8 @@ async def test_an_empty_grant_set_leaves_no_grants(tenancy):
 # --- the tenants a caller may read, in one query -------------------------------------------------
 
 
-def rules() -> AccessRules:
-    return AccessRules(load_role_definitions(ROLES))
+def rules() -> AccessPolicy:
+    return AccessPolicy.from_rules(AccessRules(load_role_definitions(ROLES)))
 
 
 @pytest.mark.spec("rp-access", "Tenants without a grant stay hidden")

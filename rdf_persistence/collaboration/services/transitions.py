@@ -6,6 +6,8 @@ one transaction, whose activity is the ``Transition``. ``Transitions`` holds one
 ``Collaboration`` hands ``transition`` and ``transitions`` over to it.
 """
 
+from collections.abc import Collection
+
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import Graph, URIRef
 
@@ -14,7 +16,8 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.access import ASSIGNEE
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, Motivation
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Transition,
@@ -55,7 +58,7 @@ class Transitions:
         session: Session,
         *,
         view: SchemaView,
-        rules: AccessRules,
+        policy: AccessPolicy,
         iris: Iris,
         mapper: Mapper,
         caller: VerifiedCaller,
@@ -64,7 +67,7 @@ class Transitions:
     ) -> None:
         self._session = session
         self._view = view
-        self._rules = rules
+        self._policy = policy
         self._iris = iris
         self._mapper = mapper
         self._caller = caller
@@ -107,18 +110,23 @@ class Transitions:
             DatabaseGone: The tenant database does not exist.
         """
         self._require_module()
-        self._rules.require(self._caller, self._access, iri, Action.READ)
-        if self._rules.prohibits(self._caller, self._access, iri, Action.MODIFY):
-            raise Forbidden("modify is prohibited")
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
         comment = comment if comment and comment.strip() else None  # a blank one is none
-        if comment and self._rules.prohibits(self._caller, self._access, iri, Action.ANNOTATE):
+        self._policy.within_ceiling(
+            self._caller, Action.MODIFY
+        )  # an agent acts within its ceiling (DD-18)
+        if comment:
+            self._policy.within_ceiling(self._caller, Action.ANNOTATE)
+        if self._policy.prohibits(self._caller, self._access, iri, Action.MODIFY):
+            raise Forbidden("modify is prohibited")
+        if comment and self._policy.prohibits(self._caller, self._access, iri, Action.ANNOTATE):
             raise Forbidden("annotate is prohibited")
         graph, _, held = await self._session.get_graph(iri)
         if held != if_version:  # the caller read an older state: say so before anything about it
             raise Conflict(changed_text(iri, held), iris=(iri,))
         workflow = workflow_of(self._workflows, iri, graph)
         current = current_state(workflow, iri, graph)
-        edge = self._edge(workflow, iri, current, to)
+        edge = self._edge(workflow, iri, current, to, assignees_of(graph, iri))
         if edge.comment_required and comment is None:
             raise InvalidBody(f"the move to {to} needs a comment")
         return await self._store(iri, graph, workflow, current, edge, comment, if_version, command)
@@ -136,17 +144,40 @@ class Transitions:
             DatabaseGone: The tenant database does not exist.
         """
         self._require_module()
-        self._rules.require(self._caller, self._access, iri, Action.READ)
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
         if not await self._session.heads([iri]):  # an aggregate that is not stored has no moves
             raise NotFound(f"no graph for {iri}")
         return await activities_about(self._session, self._mapper, Transition, v.TRANSITION, iri)
+
+    async def roles_held(self, iri: str) -> frozenset[str]:
+        """The roles the caller holds on ``iri``; a role that needs a relation counts for an assignee only (D-9).
+
+        The root's assignees are read only when a grant of the caller names such a role.
+
+        Raises:
+            NotFound: The caller can see nothing of ``iri``.
+            Forbidden: The caller may see ``iri`` but not read it.
+        """
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
+        assigned: set[str] = set()
+        if self._policy.holds_relation_role(self._caller, self._access, iri):
+            read = await self._session.root_values(iri, [v.WORKFLOW_ASSIGNEES])
+            assigned = {str(o) for o in read[v.WORKFLOW_ASSIGNEES]}
+        relations = self._relations(assigned)
+        return frozenset(self._policy.roles(self._caller, self._access, iri, relations=relations))
+
+    def _relations(self, assigned: Collection[str]) -> frozenset[str]:
+        """``{assignee}`` when the caller is among ``assigned``, else nothing."""
+        return frozenset({ASSIGNEE}) if self._caller.principal in assigned else frozenset()
 
     def _require_module(self) -> None:
         if self._view.get_class(TRANSITION_CLASS) is None:
             raise LookupError("the schema does not import the module rp_workflow")
 
-    def _edge(self, workflow: Workflow, iri: str, current: str, to: str) -> WorkflowTransition:
-        """The edge from ``current`` to the state ``to`` that the caller may take."""
+    def _edge(
+        self, workflow: Workflow, iri: str, current: str, to: str, assigned: Collection[str]
+    ) -> WorkflowTransition:
+        """The edge from ``current`` to the state ``to`` that the caller may take; ``assigned`` are the root's assignees."""
         if to not in workflow.workflow_states:
             raise Conflict(
                 f"{to[:SHOWN]!r} is an unknown state of the workflow {workflow.workflow_name}"
@@ -161,7 +192,10 @@ class Transitions:
         )
         if edge is None:
             raise Conflict(f"the workflow has no transition from {current} to {to}")
-        if not set(edge.transition_roles) & self._rules.roles(self._caller, self._access, iri):
+        held = self._policy.roles(
+            self._caller, self._access, iri, relations=self._relations(assigned)
+        )
+        if not set(edge.transition_roles) & held:
             raise Forbidden(f"the move to {to} needs one of the roles {edge.transition_roles}")
         return edge
 
