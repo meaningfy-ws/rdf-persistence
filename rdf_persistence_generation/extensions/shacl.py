@@ -42,11 +42,13 @@ from rdf_persistence.schema.services.schema_structure import (
 )
 from rdf_persistence.schema.services.vocabulary import BOOKKEEPING_PREDICATES
 from rdf_persistence_generation.config import toolkit_roots
-from rdf_persistence_generation.extensions.form_hints import FORM_TERMS, add_form_hints
-from rdf_persistence_generation.extensions.shacl_constraints import constraints_graph, shape_uri
+from rdf_persistence_generation.extensions.form_hints import add_form_hints
+from rdf_persistence_generation.extensions.shacl_constraints import (
+    constraints_graph,
+    property_shapes,
+    shape_uri,
+)
 from rdf_persistence_generation.generated.rp_generation import GeneratedFile
-
-__all__ = ["FORM_TERMS", "RpShaclGenerator", "render", "whole_value"]
 
 NO_MORE_INPUT = r"(?![\s\S])"
 
@@ -113,10 +115,8 @@ class RpShaclGenerator(ShaclGenerator):
                 continue
             shape = shape_uri(sv, cls)
             g.add((shape, SH.nodeKind, SH.IRI))
-            induced = sv.class_induced_slots(cls.name)
-            order = next(i for i, slot in enumerate(induced) if slot.identifier)
-            for prop in list(g.objects(shape, SH.property)):
-                if (prop, SH.order, Literal(order)) in g:
+            for slot, prop in property_shapes(g, sv, cls):
+                if slot.identifier:
                     g.remove((shape, SH.property, prop))
                     g.remove((prop, None, None))
 

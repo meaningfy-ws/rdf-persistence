@@ -2,10 +2,8 @@
 
 The hints are non-validating: pyshacl ignores them. A UI reads them to lay out a form. ``sh:group``,
 ``sh:PropertyGroup`` and ``sh:order`` are SHACL core; the other terms are those of SHACL 1.2 UI
-(Working Draft of 1 December 2026, DD-18), fixed in the one table ``FORM_TERMS``.
+(Working Draft of 1 December 2026, DD-18), fixed in the one table ``FORM_TERMS`` of ``form_terms``.
 """
-
-from typing import NamedTuple
 
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
@@ -14,72 +12,11 @@ from rdflib.namespace import RDF, RDFS, SH, XSD
 
 from rdf_persistence.schema.services.schema_structure import annotation_text, derived_slots
 from rdf_persistence_generation.checks.toolkit_filled import toolkit_filled_slots
-from rdf_persistence_generation.extensions.shacl_constraints import shape_uri
+from rdf_persistence_generation.extensions.shacl_constraints import property_shapes
+from rdf_persistence_generation.form_terms import FORM_TERMS
 from rdf_persistence_generation.generated.rp_generation import GenerationAnnotation
 
-SHUI = "http://www.w3.org/ns/shacl-ui/"
 GROUPS_SEGMENT = "groups/"
-
-
-class FormTerms(NamedTuple):
-    """The three predicates and the editor and viewer names an annotation may use, each with its term."""
-
-    read_only: URIRef
-    editor: URIRef
-    viewer: URIRef
-    editors: dict[str, URIRef]
-    viewers: dict[str, URIRef]
-
-
-def _terms(names: dict[str, str], suffix: str) -> dict[str, URIRef]:
-    """Each name with the term of the draft: ``name`` in upper camel case, else the irregular spelling given."""
-    return {
-        name: URIRef(f"{SHUI}{spelling or name[0].upper() + name[1:] + suffix}")
-        for name, spelling in names.items()
-    }
-
-
-FORM_TERMS = FormTerms(
-    read_only=URIRef(f"{SHUI}readOnly"),
-    editor=URIRef(f"{SHUI}editor"),
-    viewer=URIRef(f"{SHUI}viewer"),
-    editors=_terms(
-        {
-            "autoComplete": "",
-            "blankNode": "",
-            "boolean": "",
-            "datePicker": "",
-            "dateTimePicker": "",
-            "details": "",
-            "enumSelect": "",
-            "instancesSelect": "",
-            "iri": "IRIEditor",
-            "numberField": "",
-            "richText": "",
-            "subClass": "",
-            "textArea": "",
-            "textAreaWithLang": "",
-            "textField": "",
-            "textFieldWithLang": "",
-        },
-        "Editor",
-    ),
-    viewers=_terms(
-        {
-            "blankNode": "",
-            "details": "",
-            "html": "HTMLViewer",
-            "hyperlink": "",
-            "image": "",
-            "iri": "IRIViewer",
-            "label": "",
-            "langString": "",
-            "literal": "",
-            "valueTable": "",
-        },
-        "Viewer",
-    ),
-)
 
 
 def _group_node(sv: SchemaView, cls: ClassDefinition, name: str) -> URIRef:
@@ -106,18 +43,14 @@ def _add_group(
 
 
 def add_form_hints(g: Graph, sv: SchemaView) -> None:
-    """Add the hints to each property shape of ``g``, found by the ``sh:order`` the stock generator gave it."""
+    """Add the hints to the property shape of each induced slot of each class (``property_shapes``).
+
+    It runs after ``_require_iri_nodes`` dropped the identifier slot's shape, which has none to hint.
+    """
     filled = set(toolkit_filled_slots(sv))
     for cls in sv.all_classes().values():
-        shape = shape_uri(sv, cls)
-        props = {
-            int(str(o)): p for p in g.objects(shape, SH.property) for o in g.objects(p, SH.order)
-        }
         read_only = {*derived_slots(sv, cls.name), *filled}
-        for index, slot in enumerate(sv.class_induced_slots(cls.name)):
-            prop = props.get(index)
-            if prop is None:
-                continue
+        for slot, prop in property_shapes(g, sv, cls, identifier_dropped=True):
             group = _add_group(g, sv, cls, slot)
             if group is not None:
                 g.add((prop, SH.group, group))

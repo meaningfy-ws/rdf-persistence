@@ -43,7 +43,7 @@ namespace `https://example.org/ns/library#`, the group `identity` is
 == The terms
 
 All terms are fixed in one table, `FORM_TERMS` in
-`rdf_persistence_generation/extensions/form_hints.py`; this page copies it.
+`rdf_persistence_generation/form_terms.py`; this page copies it.
 
 [cols="1,2",options="header"]
 |===

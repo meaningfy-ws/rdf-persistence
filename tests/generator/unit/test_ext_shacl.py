@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from linkml.generators.shaclgen import ShaclGenerator
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS, RDF, RDFS, SH
@@ -187,6 +188,27 @@ def identified_shapes(tmp_path_factory: pytest.TempPathFactory) -> Graph:
     path = tmp_path_factory.mktemp("identified") / "identified.yaml"
     path.write_text(IDENTIFIED, encoding="utf-8")
     return Graph().parse(data=render(path)[0].text, format="turtle")
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a slot group")
+def test_the_stock_generator_numbers_a_property_shape_by_its_slot_index(tmp_path: Path) -> None:
+    """The extension finds a slot's shape by this numbering (`property_shapes`); a change must fail here."""
+    path = tmp_path / "identified.yaml"
+    path.write_text(IDENTIFIED, encoding="utf-8")
+    stock = ShaclGenerator(str(path))
+    graph = stock.as_graph()
+    for cls in stock.schemaview.all_classes().values():
+        shape = URIRef(stock.schemaview.get_uri(cls, expand=True, native=True))
+        by_order = {
+            int(str(o)): p
+            for p in graph.objects(shape, SH.property)
+            for o in graph.objects(p, SH.order)
+        }
+        for index, slot in enumerate(stock.schemaview.class_induced_slots(cls.name)):
+            path_iri = URIRef(stock.schemaview.get_uri(slot, expand=True))
+            assert (by_order[index], SH.path, path_iri) in graph, (
+                f"{cls.name}: the shape numbered {index} is not the path of slot {slot.name}"
+            )
 
 
 def test_the_shape_of_an_identified_class_requires_an_iri_node(identified_shapes: Graph) -> None:

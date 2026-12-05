@@ -237,6 +237,15 @@ def _value_problems(enum: str, value: PermissibleValue) -> Iterator[CheckProblem
             yield rule_problem(rule, name, f"permissible value of {enum} has no {metaslot}")
 
 
+def _annotated_elements(schema: SchemaDefinition) -> Iterator[Element]:
+    yield schema
+    for cls in schema.classes.values():
+        yield cls
+        yield from cls.attributes.values()
+    yield from schema.slots.values()
+    yield from schema.enums.values()
+
+
 @cache
 def segment_pattern() -> str:
     """The pattern an ``rp_path`` or ``rp_iri_type`` value must match: the one of the metamodel's ``url_segment`` slot."""
@@ -254,15 +263,6 @@ def _lowered(element: object, tag: Enum) -> str | None:
     """The lower-cased value of the element's annotation ``tag``, of either annotation enum."""
     text = annotation_text(element, tag)
     return None if text is None else text.lower()
-
-
-def _annotated_elements(schema: SchemaDefinition) -> Iterator[Element]:
-    yield schema
-    for cls in schema.classes.values():
-        yield cls
-        yield from cls.attributes.values()
-    yield from schema.slots.values()
-    yield from schema.enums.values()
 
 
 def _annotation_problems(schema: SchemaDefinition) -> Iterator[CheckProblem]:
@@ -283,7 +283,7 @@ def _annotation_problems(schema: SchemaDefinition) -> Iterator[CheckProblem]:
                     name,
                     f"{tag.value}: {text!r} does not match {pattern}",
                 )
-        yield from form_hint_problems(element)
+        yield from form_hint_problems(element, segment_pattern())
 
 
 def _inherited_path(view: SchemaView, cls: ClassDefinition) -> bool:

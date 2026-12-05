@@ -1346,6 +1346,29 @@ def test_an_editor_or_viewer_outside_form_terms_is_refused_naming_slot_value_and
         assert part in found[0], f"{part!r} missing from {found[0]!r}"
 
 
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a group name")
+@pytest.mark.parametrize(
+    ("group", "refused"),
+    [("identity-data", False), ("Identity Data", True)],
+    ids=["url-segment-accepted", "not-a-url-segment-refused"],
+)
+def test_a_slot_group_that_is_not_a_url_segment_is_refused_naming_slot_and_group(
+    break_toy: Breaker, group: str, refused: bool
+) -> None:
+    root = break_toy(
+        "books.yaml",
+        "    slot_uri: bibo:isbn\n",
+        f"    slot_uri: bibo:isbn\n    slot_group: {group!r}\n",
+    )
+    found = [p for p in problems_of(root) if f"[{HardRule.FORM_HINTS.value}]" in p]
+    if not refused:
+        assert found == [], f"{group} is a URL segment: {found}"
+        return
+    assert len(found) == 1, f"one problem for the group {group}: {found}"
+    for part in ("isbn", f"slot_group: {group!r}"):
+        assert part in found[0], f"{part!r} missing from {found[0]!r}"
+
+
 @pytest.mark.spec("rp-generation", "Generation fails on missing IRIs, labels or definitions")
 def test_every_annotation_the_toolkit_reads_has_an_allowed_value_rule_or_a_pattern() -> None:
     checked = set(ALLOWED_ANNOTATIONS) | set(PATTERNED_ANNOTATIONS) | set(METAMODEL_ANNOTATIONS)
