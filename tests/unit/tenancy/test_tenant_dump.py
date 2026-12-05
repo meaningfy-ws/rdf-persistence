@@ -8,11 +8,14 @@ import copy
 import gzip
 import io
 import logging
+import random
 import tarfile
+import threading
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import UUID
 
+import anyio.to_thread
 import pytest
 from rdflib import Dataset, URIRef
 from rdflib.namespace import SKOS
@@ -40,6 +43,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.persistence.services.mapper import UnitOfWork
+from rdf_persistence.persistence.services.session import utc_now
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import iri_types
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantDump
@@ -528,6 +532,125 @@ async def test_a_dump_holds_the_manifest_the_graphs_the_blobs_and_the_end_marker
     data = await dumped(world)
     assert [n for n, _ in unpack(data)] == [MANIFEST, GRAPHS, "blobs/k1", END], "the member order"
     assert dict(unpack(data))[END] == b"", "the end marker is empty"
+
+
+class _Sink:
+    """A dump's ``out``: records the thread of each write and how many writes overlap, and can fail or wait."""
+
+    def __init__(self, *, fail_on: int | None = None, hold_first: bool = False) -> None:
+        self.data = bytearray()
+        self.threads: list[int] = []
+        self.calls = 0
+        self.running = 0
+        self.most_running = 0
+        self.fail_on = fail_on
+        self.entered = threading.Event()
+        self.release = threading.Event()
+        self.hold_first = hold_first
+        self.after_release = 0
+
+    def write(self, chunk: bytes) -> int:
+        self.calls += 1
+        self.threads.append(threading.get_ident())
+        self.running += 1
+        self.most_running = max(self.most_running, self.running)
+        try:
+            if (
+                self.fail_on == self.calls
+            ):  # the tar keeps the refused bytes and writes them again at close
+                raise OSError("the sink is full")
+            self.data += chunk
+            if self.hold_first and self.calls == 1:
+                self.entered.set()
+                assert self.release.wait(10), "the test releases the first write"
+            elif self.hold_first and self.release.is_set():
+                self.after_release += 1
+            return len(chunk)
+        finally:
+            self.running -= 1
+
+
+async def _dumped_to(world: SimpleNamespace, sink: _Sink) -> None:
+    await dump(
+        world.tenancy, world.store, world.files, world.iris, VIEW, world.tenant, sink, clock=utc_now
+    )  # type: ignore[arg-type]
+
+
+async def _with_big_blob(world: SimpleNamespace) -> None:
+    """A blob that does not compress, so the tar's buffer fills and the sink is written before the end."""
+    await world.files.put(world.database, "k2", random.Random(7).randbytes(60_000))
+
+
+async def test_tc14a_no_write_happens_on_the_event_loops_thread_and_the_archive_restores(world):
+    await _with_big_blob(world)
+    sink = _Sink()
+    await _dumped_to(world, sink)
+    assert len(sink.threads) > 1, "the blob made the sink be written more than once"
+    assert threading.get_ident() not in sink.threads, "no write on the event loop's thread"
+    assert [n for n, _ in unpack(bytes(sink.data))] == [
+        MANIFEST,
+        GRAPHS,
+        "blobs/k1",
+        "blobs/k2",
+        END,
+    ]
+    assert (await restored(world, bytes(sink.data))).id, "the archive restores as today"
+
+
+async def test_tc14b_a_dump_of_two_blobs_keeps_the_members_in_todays_order(world):
+    await world.files.put(world.database, "k2", b"second")
+    assert [n for n, _ in unpack(await dumped(world))] == [
+        MANIFEST,
+        GRAPHS,
+        "blobs/k1",
+        "blobs/k2",
+        END,
+    ], "manifest, graphs, the blobs, end"
+
+
+async def test_tc14c_a_sink_that_fails_leaves_an_archive_without_its_end_and_no_log(world, caplog):
+    await _with_big_blob(world)
+    sink = _Sink(fail_on=3)
+    with (
+        caplog.at_level(logging.INFO, logger="rdf_persistence.tenancy.services.tenant_dump"),
+        pytest.raises(OSError, match="the sink is full"),
+    ):
+        await _dumped_to(world, sink)
+    assert records_of(caplog, "dump") == [], "no 'dumped' line"
+    assert sink.calls > 3, "the archive was closed after the failure"
+    with pytest.raises(InvalidBody, match=END):
+        await restored(world, bytes(sink.data))
+
+
+async def test_tc14d_a_cancelled_dump_waits_for_the_running_write_then_closes_the_archive(world):
+    await _with_big_blob(world)
+    sink = _Sink(hold_first=True)
+    scopes: list[anyio.CancelScope] = []
+    finished = threading.Event()
+
+    async def run() -> None:
+        with (
+            anyio.CancelScope() as scope
+        ):  # the request's scope, as a server's cancellation reaches it
+            scopes.append(scope)
+            try:
+                await _dumped_to(world, sink)
+            finally:
+                finished.set()
+
+    async with anyio.create_task_group() as group:
+        group.start_soon(run)
+        assert await anyio.to_thread.run_sync(sink.entered.wait, 10), "a write is in progress"
+        scopes[0].cancel()
+        for _ in range(3):
+            await (
+                anyio.lowlevel.checkpoint()
+            )  # let the cancellation reach the dump; not a timed wait
+        assert not finished.is_set(), "the dump waits for the running thread step"
+        sink.release.set()
+    assert scopes[0].cancelled_caught, "the dump was cancelled once the step returned"
+    assert sink.most_running == 1, "the tar was never used by two threads at once"
+    assert sink.after_release >= 1, "the archive was closed (shielded) after the step returned"
 
 
 async def test_a_dump_manifest_names_the_source_the_policy_and_the_schema(world):

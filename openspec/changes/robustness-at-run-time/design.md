@@ -340,3 +340,14 @@ DEC-6 and DEC-2 as written.
   the file under today's name; when stage 3 merges, this branch rebases, the `max_attempts`
   description moves to `rp_core_adapters.yaml`, and the lead runs `make generate` and
   `make check-architecture`. `tasks.md` stays as gated.
+- **DD-2** (lead, task 1.2). D-1's "`ALL_PROXY` or `all_proxy` set in the environment" is read
+  through `urllib.request.getproxies()` (its `"all"` key), not `os.environ`: the lint bans
+  `os.environ` (TID251), and `getproxies` is the source httpx itself reads the proxies from, so the
+  two cannot disagree. TC-1.2f covers both spellings.
+- **DD-3** (lead, task 1.4). D-3's "a cancelled caller waits for the running thread step, then
+  closes shielded" holds for anyio scope cancellation, which is how the ASGI stack cancels a
+  request. A bare `asyncio` `Task.cancel()` is not stopped by anyio's shield, so the close step
+  can start while a write step still runs. TC-1.4d and TC-1.5d therefore cancel through an
+  `anyio.CancelScope`. Accepted: no toolkit code cancels a dump or restore task natively, and an
+  archive cut that way is refused at restore (no `end` member). The dump's holder is `_Writer`,
+  listed in the model guard's `HAND_WRITTEN` beside `_Head`.

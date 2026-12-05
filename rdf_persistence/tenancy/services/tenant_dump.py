@@ -7,22 +7,26 @@ manifest, the N-Quads, the blobs, a decompression budget) and checks the manifes
 refused dump leaves nothing behind (PD-5); ``Tenancy.restore`` moves the quads to the new tenant, checks them and
 writes the new tenant, and cleans up if anything fails (PD-6, PD-13).
 
-shortcut: ``src`` and ``out`` are read and written synchronously on the caller's thread, a blob is held whole in
-memory while it is read or written, and the N-Quads are one ``bytes``; stream them in chunks and move the archive
-off the event loop once a tenant outgrows memory or the loop's latency.
+shortcut: a blob is held whole in memory while it is read or written, and the N-Quads are one ``bytes``; stream
+them in chunks once a tenant outgrows memory.
 """
 
 import asyncio
 import gzip
 import io
 import logging
+import sys
 import tarfile
 import zlib
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
+from types import TracebackType
 from typing import BinaryIO
 
+import anyio
+import anyio.to_thread
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import Dataset, URIRef
 from rdflib.exceptions import ParserError
@@ -82,7 +86,9 @@ async def dump(
     The tenant's graphs are read once and every blob once, one at a time. A blob listed and gone before its
     read is left out and logged (step ``dump-blob-gone``). Nothing is written to ``out`` before the tenant is
     known to be active and its graphs are read. The archive ends with the empty member ``end``. One line is
-    logged (step ``dump``, the tenant and the blob count), no content. Writing to ``out`` blocks.
+    logged (step ``dump``, the tenant and the blob count), no content. The archive is written to ``out`` in worker
+    threads, one step at a time, so ``out.write`` never runs on the event loop's thread; a cancelled dump waits for
+    the running step, then closes the archive without its end blocks.
 
     Raises:
         NotFound: The tenant has no access record.
@@ -107,9 +113,14 @@ async def dump(
         iri_policy=iris.effective_policy,
     )
     written = 0
-    with tarfile.open(fileobj=out, mode="w|gz") as tar:
+    holder = _Writer()
+    # what ``with tarfile.open(...)`` does, with each tar step in a worker thread, one at a time
+    try:
+        await anyio.to_thread.run_sync(_open_writer, holder, out)
+        tar = holder.tar
+        assert tar is not None, "the opening step sets the tar"
         for name, payload in ((MANIFEST, manifest.model_dump_json().encode()), (GRAPHS, quads)):
-            _add(tar, name, payload, stamp.timestamp())
+            await anyio.to_thread.run_sync(_add, tar, name, payload, stamp.timestamp())
         for blob in blobs:
             try:
                 payload = await files.get(database, blob.file_key)
@@ -121,9 +132,15 @@ async def dump(
                     ),
                 )
                 continue
-            _add(tar, BLOBS + blob.file_key, payload, stamp.timestamp())
+            await anyio.to_thread.run_sync(
+                _add, tar, BLOBS + blob.file_key, payload, stamp.timestamp()
+            )
             written += 1
-        _add(tar, END, b"", stamp.timestamp())
+        await anyio.to_thread.run_sync(_add, tar, END, b"", stamp.timestamp())
+    except BaseException:
+        await _close_writer(holder, sys.exc_info())
+        raise
+    await _close_writer(holder, (None, None, None))
     log.info(
         "dumped a tenant",
         extra=log_extra(LogContext(step="dump", tenant_id=tenant, blob_count=written)),
@@ -145,6 +162,35 @@ def _toolkit_version() -> str:
         return version("rdf-persistence")
     except PackageNotFoundError:  # run from a source tree that is not installed
         return "unknown"
+
+
+@dataclass
+class _Writer:
+    """The tar a dump writes, once its opening step has set it: a holder of an open object, not data.
+
+    The step that opens the tar stores it here, so a caller cancelled during that step still names the tar to close.
+    """
+
+    tar: tarfile.TarFile | None = None
+
+
+def _open_writer(holder: _Writer, out: BinaryIO) -> None:
+    """Open the gzipped tar stream on ``out`` (writes the gzip header) into ``holder``; runs in a worker thread."""
+    holder.tar = tarfile.open(fileobj=out, mode="w|gz")  # noqa: SIM115  # closed by ``_close_writer``
+
+
+async def _close_writer(
+    holder: _Writer,
+    exc_info: tuple[type[BaseException], BaseException, TracebackType | None]
+    | tuple[None, None, None],
+) -> None:
+    """Close the tar as ``with`` does: whole on success, without the end blocks on an exception (shielded, in a thread)."""
+    if holder.tar is None:
+        return
+    with anyio.CancelScope(
+        shield=True
+    ):  # a thread call in a cancelled scope would raise and skip the close
+        await anyio.to_thread.run_sync(holder.tar.__exit__, *exc_info)
 
 
 def _add(tar: tarfile.TarFile, name: str, payload: bytes, mtime: float) -> None:
