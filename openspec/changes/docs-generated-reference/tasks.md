@@ -153,7 +153,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Then 1.4 → 1.5 → 1.6 one after another: ea
   | TC-1.6d | annotation `a.b.Store \| None` | `Store \| None` |
   | TC-1.6e | a docstring holding `....` | a longer delimiter; block closed once |
 
-- [ ] 1.7 Lead: the old-against-new comparison of the five replaced tables in
+- [x] 1.7 Lead: the old-against-new comparison of the five replaced tables in
   `evidence/docs-owed.md` (M2); scenario-map rows; `CHANGELOG.md`; the stage's review set
   ([D-10](design.md#d-10)); `make build-docs`; `make check-all`; PR 1.
 
