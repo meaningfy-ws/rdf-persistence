@@ -33,9 +33,6 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 if TYPE_CHECKING:
     from rdf_persistence.persistence.services.session import Session
 
-# The one logger name of the session and its parts: no logger name changes (DEC-4).
-SESSION_LOGGER = "rdf_persistence.persistence.services.session"
-
 Clock = Callable[[], datetime]
 # What a session hands every commit's completed activity to, after the commit (PD-10).
 OnCommit = Callable[[Activity, "Session"], Awaitable[None]]

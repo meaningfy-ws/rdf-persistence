@@ -45,8 +45,10 @@ REMOVED = {
     "max_manifest_bytes",
 }
 # a name that is still a parameter for a reason that is not a settings value, found by the scan:
-# the service function the events route calls with the group's values, and a byte-counting helper
+# the service function the events route calls with the group's values, and a byte-counting helper;
+# the commit rules a session builds from its LimitSettings (split-the-session DD-9)
 ALLOWED = {
+    ("rdf_persistence.persistence.services.session_scope", "CommitRules"),
     ("rdf_persistence.events.services.event_stream", "event_stream"),
     ("rdf_persistence.events.services.event_stream", "_live"),
     ("rdf_persistence.tenancy.services.tenant_dump", "_Counted"),

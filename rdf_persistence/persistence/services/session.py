@@ -91,7 +91,6 @@ from rdf_persistence.persistence.services.referrers import (
     row_of,
 )
 from rdf_persistence.persistence.services.session_scope import (
-    SESSION_LOGGER,
     Clock,
     CommitRules,
     OnCommit,
@@ -151,7 +150,7 @@ from rdf_persistence.provenance.services.provenance import (
 )
 from rdf_persistence.schema.services import vocabulary as v
 
-log = logging.getLogger(SESSION_LOGGER)
+log = logging.getLogger(__name__)
 
 # What a read of an aggregate answers: its triples with the bookkeeping, the graph that holds them
 # (where the tracking statements are made, PD-7) and its version token.

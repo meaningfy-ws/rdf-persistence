@@ -374,6 +374,16 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   ceiling rises 469 → 470 (DD-4). Bodies that changed beyond field reads, as D-2 names them: the
   five `isinstance(r, ResultRow)` filters became `scope.rows`; `Session._graph`, `_ask`, `_asked`
   moved into the scope and their callers bind `session._scope.graph` / `.asked`.
+- **DD-9 (stage 2, lead; changes D-2's last bullet):** `tests/unit/package/test_log_calls.py`
+  admits only `log = logging.getLogger(__name__)` at module level, so D-2's `SESSION_LOGGER`
+  (`getLogger(<constant>)` in each part) fails it. `session.py` keeps `getLogger(__name__)` (the
+  same name, DEC-4 holds) and `SESSION_LOGGER` is dropped (no part logs yet). From stage 3, a part
+  that logs takes the face's `log` injected as `log: logging.Logger` and calls `self._log.<level>`,
+  and `test_log_calls.py` is extended to hold those calls to the style: the form `split-the-themes`
+  and B6 use, so the three changes share one (coordinator `rdf-persistence-6c`, 2026-12-05). Also
+  `CommitRules` joins `ALLOWED` in `test_removed_keywords_adversarial.py` (the entry names the
+  class): its field `max_roots` holds the value the session reads from `LimitSettings`, not a
+  settings keyword.
 
 **Stage 1 review, under the floor** (no Critical; `L1+L2: critical=0 warning=1 suggestion=3`,
 `L3+L4+L5: critical=0 warning=0 suggestion=3`; none fixed in this stage):
