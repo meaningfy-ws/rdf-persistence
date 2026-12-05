@@ -23,11 +23,11 @@ from rdf_persistence.schema.services.schema_structure import (
     is_tenant_root,
     is_toolkit_written,
     own_pointer,
-    pointer_of,
     served_roots,
 )
 from rdf_persistence_generation.generated.rp_generation import BoundaryRule, CheckProblem
 from rdf_persistence_generation.problems import rule_problem
+from rdf_persistence_generation.schema_reading import pointer_of
 
 
 def _induced(view: SchemaView, name: str, slot: str) -> SlotDefinition | None:

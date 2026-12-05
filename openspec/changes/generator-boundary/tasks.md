@@ -49,7 +49,8 @@ No test is removed.
   [evidence/clarity-gate.md](evidence/clarity-gate.md); the developer's answers to Q-02 and
   Q-B10-1 to -3 (each the recommended option) folded in (planner, 2026-12-04). Accept: gate at or
   above 8.8 (R-0005).
-- [ ] 0.2 Confirm B2 is
+- [ ] 0.2 (stage-1 half done 2026-12-05: B2 holds, D-2 re-checked, reindex, impact, design.md
+  `## Delivery decisions`; the B5 half waits for stage 2) Confirm B2 is
   delivered (`AGENTS.md` principle 2 holds option B) and, before stage 2, B5's stage 1
   (`access/services/policy_file.py` `load_policy`, `PolicyDocument`) and fold a drift into D-1,
   D-5, D-6 (RISK-4); re-read `schema_structure.py` and `listing.py` on `develop` and refresh D-2's
@@ -61,7 +62,7 @@ No test is removed.
 
 Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wave G: 1.7.
 
-- [ ] 1.1 The interface and its check ([D-1](design.md#d-1), DEC-1). Layer: generator (tooling).
+- [x] 1.1 The interface and its check ([D-1](design.md#d-1), DEC-1). Layer: generator (tooling).
   Files: new `rdf_persistence_generation/library_interface.py`; new
   `tests/generator/unit/test_library_interface.py` (unit) with `KNOWN_BREACHES` listing today's
   breaches by `(file, module)`: `checks/hard.py` → `persistence.services.listing`,
@@ -88,7 +89,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
   | TC-1.1-11 | a scanned tree with `importlib.import_module("rdf_persistence.api.services.documents")` in `checks/` | breach naming the module |
   | TC-1.1-12 | a scanned tree with `import_module(name)` (computed) in `checks/hard.py`; the same in `checks/importable.py` | breach; no breach (`DYNAMIC_IMPORTERS`) |
 
-- [ ] 1.2 The inputs ([D-4](design.md#d-4), DEC-2), after 1.1. Layer: generator. Files:
+- [x] 1.2 The inputs ([D-4](design.md#d-4), DEC-2), after 1.1. Layer: generator. Files:
   `rdf_persistence_generation/manifest.py` (`_toolkit_files`, remove `SCHEMA_SERVICES_DIR`,
   `SCHEMA_READERS`); every `rp-manifest.json` regenerated. Own worktree, `make generate`. Tests:
   new `tests/generator/unit/test_manifest_inputs.py` (unit, `current_inputs` on the toy target).
@@ -101,7 +102,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
   | TC-1.2-2 | the same | still includes `schema.py`, `schema_structure.py` and the generator files; no `api/` or `access/` file |
   | TC-1.2-3 | a copy of the toy generated, then `vocabulary.py`'s recorded hash changed in its manifest | `stale_targets` names `rdf_persistence/schema/services/vocabulary.py` |
 
-- [ ] 1.3 Generator-only names out ([D-2](design.md#d-2), DEC-3), after 1.2. Layer: generator,
+- [x] 1.3 Generator-only names out ([D-2](design.md#d-2), DEC-3), after 1.2. Layer: generator,
   schema services. Files: new `rdf_persistence_generation/schema_reading.py` (the 17 public and 5
   private names of D-2's first row, as the call-graph scan gives them on the builder's tree);
   `schema_structure.py`; every generator module and test importing a
@@ -117,7 +118,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
   | TC-1.3-2 | `from rdf_persistence_generation.schema_reading import presence_alternatives, keyed_slots` | imports |
   | TC-1.3-3 | the call graph of the new `schema_structure.py` | no name refers to a name now in `schema_reading.py` (no import of the generator) |
 
-- [ ] 1.4 Library-only names out ([D-2](design.md#d-2), DEC-3), after 1.3. Layer: schema
+- [x] 1.4 Library-only names out ([D-2](design.md#d-2), DEC-3), after 1.3. Layer: schema
   services, facade. Files: new `rdf_persistence/schema/services/served_structure.py` (the 16 public
   and 2 private names of D-2's second row, as the scan gives them; `schema_structure.py` must not
   import it, TC-1.4-5); `schema_structure.py` (module `__getattr__` for `iri_types`,
@@ -135,19 +136,21 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
   | TC-1.4-4 | `current_inputs(toy target)` | no `served_structure.py` |
   | TC-1.4-5 | `ast` scan of `schema_structure.py` | no top-level import of `served_structure` (only the lazy one inside `__getattr__`) |
 
-- [ ] 1.5 The other reaches ([D-3](design.md#d-3), DEC-1), after 1.4. Layer: persistence and
+- [x] 1.5 The other reaches ([D-3](design.md#d-3), DEC-1), after 1.4. Layer: persistence and
   schema services, generator. Files: `listable_slots`, `family_kinds`, `family_listable_slots`
   from `persistence/services/listing.py:175-235` into `schema_structure.py` (listing imports them);
   `checks/hard.py:32`; `uml/adapters/qea/database.py` (own `SHOWN`); `test_library_interface.py`
   (`KNOWN_BREACHES` deleted). Own worktree, `make generate`. Test first: deleting
   `KNOWN_BREACHES` makes the scan red. Accept: the scan green with no exception; the listing tests
   (`tests/unit/persistence/` listing files) green unchanged; no output byte changes.
-- [ ] 1.6 Docs and the guard ([D-4](design.md#d-4), [D-11](design.md#d-11)). Files: `AGENTS.md`
+- [x] 1.6 Docs and the guard ([D-4](design.md#d-4), [D-11](design.md#d-11)). Files: `AGENTS.md`
   "Guards for builders", `docs/modules/ROOT/pages/develop/agents.adoc#brief`,
   `develop/generator.adoc` (the line), `develop/index.adoc:32`, `architecture/index.adoc:398`,
-  `howto/iri-policy.adoc:191`, `howto/prefix-registry.adoc:115`. Accept: `make check-docs`
+  `howto/iri-policy.adoc:191`, `howto/prefix-registry.adoc:115`; `CHANGELOG.md` `[Unreleased]`
+  (DD-6: the moved names with their new modules, the two facade names and the deprecated deep
+  path, the five new manifest inputs and the one regeneration). Accept: `make check-docs`
   green (checker); the guard sentence names `library_interface.py` `READING`.
-- [ ] 1.7 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into `develop`
+- [x] 1.7 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into `develop`
   (`refactor: draw the generator's line to the library`); GitNexus `detect_changes` before the
   last commit. Accept: the stage rule holds.
 
@@ -309,14 +312,24 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 - [ ] Remove the deprecated hand-written files path (D-7: `config.workflow_files`, `roles_files`,
   their manifest inputs, the warning) in the next minor release after this one.
 - [ ] Remove the `schema_structure` shim for `iri_types` and `aggregate_keys` in the same release.
+- [ ] Stage-1 review, under the floor (design.md, "Stage 1 review"); fold into stage 2's tasks or
+  the end-of-epic review: harden `test_library_interface.py` (existence of `CONTRACTS` and
+  `FACADE_READERS`; `import M as m; m.n`, `import *` and aliased `import_module` bypasses; the
+  facade readers' `__all__`-only use, or reword the delta and `generator.adoc`) (W-L2-1 to -3);
+  pin the converter's `SHOWN` to `yaml_files.SHOWN` (W-L2-4); rename the listing's `ABSENT`
+  (S-L3-1, DD-8); name `listing.py`'s reach through `list_parameters.py` in RISK-8 (S-L3-3);
+  `TESTKIT_ONLY`'s package match (S-L3-4). Why: each is cheap and closes a gap the boundary test
+  claims to close.
+- [ ] Why `make refresh-surface` and the committed `public-surface.json` disagree on
+  `SessionInvariants`, `open_schema_session`, `schema_invariants` (DD-4).
 - [ ] Agents per deployment (Q-B10-2 (b), generated settings) if a consumer meets differing agent
   IRIs and the `AccessPolicy` escape hatch is not enough.
-- [ ] Whether MWBv2 imports moved `schema_structure` names directly (review Q-25): decides RISK-5's
-  weight.
+- [x] Whether MWBv2 imports moved `schema_structure` names directly (review Q-25): decides RISK-5's
+  weight. Answered 2026-12-05: it imports none (design.md DD-2).
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.1 ∥ [ ] 3.3 · [ ] 3.2 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [ ] 0.2 (stage-1 half done) · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.1 ∥ [ ] 3.3 · [ ] 3.2 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 

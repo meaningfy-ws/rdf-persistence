@@ -456,6 +456,7 @@ WITHOUT_GENERATE_EXTRA_SOURCES = {
         "manifest",
         "pipeline",
         "exceptions",
+        "schema_reading",
         "module_cycles",
         "problems",
         "generated",

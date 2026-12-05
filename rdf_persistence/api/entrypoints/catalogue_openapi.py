@@ -23,12 +23,14 @@ from rdf_persistence.api.services.summaries import ID, IRI, LABEL, RP_PATH, TYPE
 from rdf_persistence.core.domain.media import JSON, NDJSON
 from rdf_persistence.core.services.artifacts import REF
 from rdf_persistence.persistence.services import list_parameters
-from rdf_persistence.persistence.services.listing import (
+from rdf_persistence.schema.services.schema_structure import (
     family_kinds,
     family_listable_slots,
+    json_name,
+    label_slots,
     listable_slots,
 )
-from rdf_persistence.schema.services.schema_structure import DESCRIPTION, json_name, label_slots
+from rdf_persistence.schema.services.served_structure import DESCRIPTION
 
 PARAMETER_REFERENCES = "#/components/parameters/"
 SCHEMA_REFERENCES = "#/components/schemas/"

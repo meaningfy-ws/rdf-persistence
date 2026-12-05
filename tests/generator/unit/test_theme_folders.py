@@ -3,8 +3,8 @@
 from pathlib import Path
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import generated_schemas
 from rdf_persistence_generation.config import read_targets
+from rdf_persistence_generation.schema_reading import generated_schemas
 
 REPO = Path(__file__).parents[3]
 THEME_FOLDER_SUFFIX = ".domain.generated"

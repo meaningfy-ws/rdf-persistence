@@ -17,14 +17,16 @@ from pydantic import BaseModel
 from rdflib import Literal
 
 from rdf_persistence.schema.services.schema_structure import (
-    ABSENT,
-    ANY_OF,
-    EXACTLY_ONE_OF,
-    Alternative,
     concrete_members,
     holds_lang_string,
     holds_owned_part,
     is_owned,
+)
+from rdf_persistence_generation.schema_reading import (
+    ABSENT,
+    ANY_OF,
+    EXACTLY_ONE_OF,
+    Alternative,
     presence_alternatives,
 )
 from rdf_persistence_generation.testkit.conformance import Conformance

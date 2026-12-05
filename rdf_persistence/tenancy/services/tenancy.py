@@ -72,12 +72,14 @@ from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (
     LABEL,
-    aggregate_keys,
     annotation_text,
     holds_owned_part,
-    internal_predicates,
     iri_type_of,
     json_name,
+)
+from rdf_persistence.schema.services.served_structure import (
+    aggregate_keys,
+    internal_predicates,
     refuse_internal,
     root_class_iris,
     tenant_root_class,

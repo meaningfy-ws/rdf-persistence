@@ -99,11 +99,13 @@ from rdf_persistence.schema.services.schema_structure import (
     client_written_roots,
     derived_slots,
     family,
+    write_set,
+)
+from rdf_persistence.schema.services.served_structure import (
     iri_types,
     root_paths,
     tenant_access_class,
     whole_class_iris,
-    write_set,
 )
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services import tenant_dump, tenant_sweep

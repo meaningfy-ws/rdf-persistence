@@ -46,7 +46,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.persistence.services.session import utc_now
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import iri_types
+from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.tenancy.services import tenancy as tenancy_module
 from rdf_persistence.tenancy.services import tenant_archive as tenant_archive_module
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantDump

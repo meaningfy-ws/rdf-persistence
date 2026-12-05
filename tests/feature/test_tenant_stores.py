@@ -22,7 +22,7 @@ from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.migrations.services.migrations import chain_of
 from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import iri_types
+from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services.sweep import sweep
 from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE, Tenancy

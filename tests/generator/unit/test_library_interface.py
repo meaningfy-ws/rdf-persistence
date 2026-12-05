@@ -1,0 +1,324 @@
+"""The generator imports the library only across its interface (generator-boundary, D-1, DEC-1)."""
+
+import ast
+import importlib
+import importlib.util
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import NamedTuple
+
+import pytest
+
+import rdf_persistence
+import rdf_persistence_generation
+from rdf_persistence_generation import library_interface as interface
+from rdf_persistence_generation.library_interface import LIBRARY, is_allowed
+
+GENERATOR_ROOT = Path(rdf_persistence_generation.__file__).parent
+SESSION = "rdf_persistence.persistence.services.session"
+
+# Files, relative to the generator package, that import modules by names they compute.
+DYNAMIC_IMPORTERS = ("testkit/__init__.py", "testkit/conformance.py", "checks/importable.py")
+
+Allowed = Callable[[str, str], bool]
+
+
+class Breach(NamedTuple):
+    """One import the interface refuses."""
+
+    file: str
+    line: int
+    module: str
+    text: str
+
+
+def _spec_exists(name: str) -> bool:
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def _importer_name(root: Path, path: Path) -> str:
+    parts = list(path.relative_to(root).with_suffix("").parts)
+    if parts[-1] == "__init__":
+        parts.pop()
+    return ".".join([root.name, *parts])
+
+
+def _imported_from_refused(
+    module: str, name: str, importer: str, library: str, allowed: Allowed
+) -> str | None:
+    """The refused library module that allowed ``module`` re-exports as ``name``, if any."""
+    mod = importlib.import_module(module)
+    defined_in = getattr(getattr(mod, name, None), "__module__", None)
+    if (
+        isinstance(defined_in, str)
+        and defined_in.startswith(library)
+        and not allowed(importer, defined_in)
+    ):
+        return defined_in
+    spec = importlib.util.find_spec(module)
+    if spec is None or not spec.origin or not spec.origin.endswith(".py"):
+        return None
+    for node in ast.walk(ast.parse(Path(spec.origin).read_text(encoding="utf-8"))):
+        if not isinstance(node, ast.ImportFrom) or node.module is None or node.level:
+            continue
+        refused = node.module.startswith(library) and not allowed(importer, node.module)
+        if refused and any((a.asname or a.name) == name for a in node.names):
+            return node.module
+    return None
+
+
+def _check_import(
+    node: ast.stmt, importer: str, library: str, allowed: Allowed
+) -> list[tuple[str, str]]:
+    """The ``(module, text)`` pairs one import statement breaches."""
+    found: list[tuple[str, str]] = []
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            if _in_library(alias.name, library) and not allowed(importer, alias.name):
+                found.append((alias.name, alias.name))
+        return found
+    assert isinstance(node, ast.ImportFrom)
+    package = node.module or ""
+    if node.level or not _in_library(package, library):
+        return found
+    for alias in node.names:
+        submodule = f"{package}.{alias.name}"
+        if _spec_exists(submodule):
+            if not allowed(importer, submodule):
+                found.append((submodule, submodule))
+        elif not allowed(importer, package):
+            found.append((package, package))
+        else:
+            defined_in = _imported_from_refused(package, alias.name, importer, library, allowed)
+            if defined_in:
+                found.append((defined_in, f"{package}.{alias.name} defined in {defined_in}"))
+    return found
+
+
+def _in_library(module: str, library: str) -> bool:
+    return module == library or module.startswith(library + ".")
+
+
+def _dynamic_target(node: ast.Call) -> ast.expr | None:
+    func = node.func
+    name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+    if name in ("import_module", "__import__") and node.args:
+        return node.args[0]
+    return None
+
+
+def scan(root: Path, allowed: Allowed = is_allowed, library: str = LIBRARY) -> list[Breach]:
+    """Every import of the library under ``root`` that the interface refuses."""
+    breaches: list[Breach] = []
+    for path in sorted(root.rglob("*.py")):
+        rel = path.relative_to(root).as_posix()
+        importer = _importer_name(root, path)
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            pairs: list[tuple[str, str]] = []
+            if isinstance(node, ast.Import | ast.ImportFrom):
+                pairs = _check_import(node, importer, library, allowed)
+            elif isinstance(node, ast.Call) and (target := _dynamic_target(node)) is not None:
+                if isinstance(target, ast.Constant) and isinstance(target.value, str):
+                    if _in_library(target.value, library) and not allowed(importer, target.value):
+                        pairs = [(target.value, target.value)]
+                elif rel not in DYNAMIC_IMPORTERS:
+                    pairs = [("<computed>", "<computed>")]
+            breaches += [
+                Breach(rel, node.lineno, m, f"{rel}:{node.lineno} imports {t}") for m, t in pairs
+            ]
+    return breaches
+
+
+def missing_modules(*groups: tuple[str, ...]) -> list[str]:
+    """The names in the groups that are not modules."""
+    return [name for group in groups for name in group if not _spec_exists(name)]
+
+
+def _tree(root: Path, files: dict[str, str]) -> Path:
+    package = root / "rdf_persistence_generation"
+    for name, source in files.items():
+        (package / name).parent.mkdir(parents=True, exist_ok=True)
+        (package / name).write_text(source, encoding="utf-8")
+    return package
+
+
+@pytest.mark.parametrize(
+    ("case", "importer", "module", "expected"),
+    [
+        (
+            "TC-1.1-1",
+            "rdf_persistence_generation.steps",
+            "rdf_persistence.schema.services.schema_structure",
+            True,
+        ),
+        (
+            "TC-1.1-2",
+            "rdf_persistence_generation.steps",
+            "rdf_persistence.access.domain.generated.rp_access",
+            True,
+        ),
+        (
+            "TC-1.1-3",
+            "rdf_persistence_generation.checks.hard",
+            "rdf_persistence.api.services.documents",
+            False,
+        ),
+        (
+            "TC-1.1-4",
+            "rdf_persistence_generation.testkit.conformance",
+            "rdf_persistence.api.services.documents",
+            True,
+        ),
+        ("TC-1.1-5", "rdf_persistence_generation.cli", "rdf_persistence", False),
+        ("TC-1.1-8", "rdf_persistence_generation.technical_checks", "rdf_persistence", True),
+    ],
+)
+def test_is_allowed(case: str, importer: str, module: str, expected: bool) -> None:
+    assert is_allowed(importer, module) is expected, f"{case}: {importer} -> {module}"
+
+
+@pytest.mark.parametrize(
+    ("case", "source", "expected"),
+    [
+        (
+            "TC-1.1-6",
+            "def f():\n    from rdf_persistence.persistence.services.session import Session\n",
+            [f"checks/x.py:2 imports {SESSION}"],
+        ),
+        (
+            "TC-1.1-9",
+            "from rdf_persistence.persistence.services import session\n",
+            [f"checks/x.py:1 imports {SESSION}"],
+        ),
+        (
+            "TC-1.1-11",
+            'import importlib\nimportlib.import_module("rdf_persistence.api.services.documents")\n',
+            ["checks/x.py:2 imports rdf_persistence.api.services.documents"],
+        ),
+    ],
+)
+def test_scan_refuses_a_bypass(tmp_path: Path, case: str, source: str, expected: list[str]) -> None:
+    root = _tree(tmp_path, {"checks/x.py": source})
+    assert [b.text for b in scan(root)] == expected, case
+
+
+@pytest.mark.parametrize(
+    ("file", "expected"),
+    [("checks/hard.py", ["checks/hard.py:2 imports <computed>"]), ("checks/importable.py", [])],
+)
+def test_scan_computed_import_needs_a_dynamic_importer(
+    tmp_path: Path, file: str, expected: list[str]
+) -> None:
+    root = _tree(tmp_path, {file: "from importlib import import_module\nimport_module(name)\n"})
+    assert [b.text for b in scan(root)] == expected, f"TC-1.1-12: {file}"
+
+
+@pytest.fixture
+def fixture_library(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Allowed:
+    """A tiny library ``fxlib`` whose reader re-exports a class and a constant from a refused module."""
+    lib = tmp_path / "lib" / "fxlib"
+    lib.mkdir(parents=True)
+    (lib / "__init__.py").write_text("", encoding="utf-8")
+    (lib / "session.py").write_text("class X:\n    pass\n\nC = 1\n", encoding="utf-8")
+    (lib / "reader.py").write_text("from fxlib.session import C, X\n", encoding="utf-8")
+    monkeypatch.syspath_prepend(str(tmp_path / "lib"))
+    importlib.invalidate_caches()
+    yield lambda importer, module: module != "fxlib.session"
+    for name in [n for n in sys.modules if n == "fxlib" or n.startswith("fxlib.")]:
+        del sys.modules[name]
+
+
+@pytest.mark.parametrize(
+    ("case", "name"),
+    [("TC-1.1-10", "X"), ("TC-1.1-10b", "C")],
+)
+def test_scan_refuses_a_reexported_name(
+    tmp_path: Path, fixture_library: Allowed, case: str, name: str
+) -> None:
+    root = _tree(tmp_path, {"checks/x.py": f"from fxlib.reader import {name}\n"})
+    texts = [b.text for b in scan(root, allowed=fixture_library, library="fxlib")]
+    assert texts == [f"checks/x.py:1 imports fxlib.reader.{name} defined in fxlib.session"], case
+
+
+def test_a_module_the_interface_names_must_exist() -> None:
+    gone = "rdf_persistence.schema.services.gone"
+    assert missing_modules((*interface.READING, gone)) == [gone], (
+        "TC-1.1-7: the planted name is found"
+    )
+    real = missing_modules(interface.READING, interface.LOADERS, interface.TESTKIT_ONLY)
+    assert real == [], f"modules the interface names that do not exist: {real}"
+
+
+STRUCTURE_MODULE = "rdf_persistence.schema.services.schema_structure"
+# The presence ``ABSENT`` is no longer listed: since task 1.5 ``schema_structure`` holds the
+# listing's own, unrelated ``ABSENT`` query parameter (DD-7), so the name proves nothing.
+GENERATOR_ONLY = [
+    *("ANY_OF", "Alternative", "EXACTLY_ONE_OF", "PRESENT", "UNDER_WORKFLOW"),
+    *("UnsupportedRuleError", "_SUPPORTED_CONDITION_FIELDS", "_alternative"),
+    *("_condition_presence", "_holds_objects", "_keys_of", "generated_schemas"),
+    *("inherits_from_metamodel", "is_dotted_name", "is_generated_with", "is_switched_on"),
+    *("keyed_slots", "owned_class_names", "pointer_of", "presence_alternatives"),
+    "python_package_of",
+]
+moved = frozenset(GENERATOR_ONLY)
+LIBRARY_ROOT = Path(rdf_persistence.__file__).parent
+STRUCTURE = LIBRARY_ROOT / "schema" / "services" / "schema_structure.py"
+
+
+def _parse(path: Path) -> ast.Module:
+    return ast.parse(path.read_text(encoding="utf-8"))
+
+
+def _defined(tree: ast.Module) -> set[str]:
+    """Every name a module defines at top level."""
+    names: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef | ast.ClassDef):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign | ast.AnnAssign):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names |= {t.id for t in targets if isinstance(t, ast.Name)}
+    return names
+
+
+def _imported_from_structure(tree: ast.Module) -> set[str]:
+    return {
+        a.name
+        for n in ast.walk(tree)
+        if isinstance(n, ast.ImportFrom) and n.module == STRUCTURE_MODULE
+        for a in n.names
+    }
+
+
+def test_generator_only_names_are_not_in_the_library() -> None:
+    found = {f"schema_structure.py defines {n}" for n in _defined(_parse(STRUCTURE)) & moved}
+    for path in LIBRARY_ROOT.rglob("*.py"):
+        rel = path.relative_to(LIBRARY_ROOT).as_posix()
+        found |= {f"{rel} imports {n}" for n in _imported_from_structure(_parse(path)) & moved}
+    assert found == set(), f"TC-1.3-1: generator-only names still in the library: {sorted(found)}"
+
+
+def test_the_moved_names_import_from_schema_reading() -> None:
+    from rdf_persistence_generation.schema_reading import keyed_slots, presence_alternatives
+
+    assert callable(presence_alternatives), "TC-1.3-2: presence_alternatives"
+    assert callable(keyed_slots), "TC-1.3-2: keyed_slots"
+
+
+def test_schema_structure_refers_to_no_moved_name() -> None:
+    tree = _parse(STRUCTURE)
+    used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+    imported = {
+        m for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for m in [n.module or ""]
+    }
+    assert used & set(GENERATOR_ONLY) == set(), "TC-1.3-3: a staying name refers to a moved one"
+    assert not any(m.startswith("rdf_persistence_generation") for m in imported), "TC-1.3-3"
+
+
+def test_the_generator_breaches_nothing() -> None:
+    found = scan(GENERATOR_ROOT)
+    assert found == [], "\n".join(b.text for b in found)

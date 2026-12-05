@@ -7,8 +7,9 @@ needs is checked before the first select.
 import sqlite3
 from pathlib import Path
 
-from rdf_persistence.core.services.yaml_files import SHOWN
 from rdf_persistence_generation.exceptions import QeaUsageError
+
+SHOWN = 200  # how much of a rejected input an error text echoes
 
 # The tables and the columns read from them (PD-3, with `t_connector.Direction` from D-14).
 TABLE_COLUMNS: dict[str, tuple[str, ...]] = {

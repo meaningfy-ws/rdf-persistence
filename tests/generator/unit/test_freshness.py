@@ -16,6 +16,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     GenerationManifest,
     GenerationTarget,
 )
+from rdf_persistence_generation.library_interface import READING
 from rdf_persistence_generation.manifest import recorded_path, resolve_recorded
 
 from .golden import DEFAULT_HINT, MANIFEST, NAMED, PYPROJECT, SCHEMA, check, project, read_manifest
@@ -72,14 +73,11 @@ def test_package_inputs_are_recorded_under_the_package_name(generated: Path) -> 
 
 def test_every_module_that_decides_how_a_schema_is_read_is_an_input(generated: Path) -> None:
     paths = {entry.path for entry in read_manifest(generated).inputs}
-    readers = {
-        f"rdf_persistence/schema/services/{module.name}"
-        for module in manifest_module.SCHEMA_SERVICES_DIR.glob("schema*.py")
-    }
+    readers = {module.replace(".", "/") + ".py" for module in READING if ".schema" in module}
     assert {
         "rdf_persistence/schema/services/schema.py",
         "rdf_persistence/schema/services/schema_structure.py",
-    } <= readers, "the scan found no schema reader"
+    } <= readers, "the interface lists no schema reader"
     assert readers <= paths, f"not inputs: {sorted(readers - paths)}"
 
 

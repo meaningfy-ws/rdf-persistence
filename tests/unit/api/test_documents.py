@@ -41,7 +41,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 )
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import iri_types
+from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.testkit import assert_isomorphic
 from tests.measures import MEASURE, generate_measures
 from tests.toy import (

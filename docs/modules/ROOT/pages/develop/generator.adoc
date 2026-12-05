@@ -17,6 +17,45 @@ every import. Its own tests are in
 `tests/generator/` and run with `make test-generator`, with an 80 % coverage floor over the
 package.
 
+[#the-line]
+== The line between the generator and the library
+
+_Which library modules may the generator import?_
+
+The generator imports the library only across `rdf_persistence_generation/library_interface.py`. An
+import of a module outside a kind below fails a unit test. The kinds:
+
+[cols="1,3",options="header"]
+|===
+|Kind |What it holds
+|`READING`, the reading interface |The library modules whose content shapes what the generator writes: `schema.py`, `schema_structure.py` and `vocabulary.py` of `schema/services/`, `core/services/artifacts.py`, `core/domain/sparql.py`, `iris/domain/layout.py` and `persistence/services/list_parameters.py`. They are exactly the library files in every `rp-manifest.json` `inputs`: an edit to one makes every target stale.
+|`CONTRACTS` and the generated models |`core/domain/base.py`, `core/domain/exceptions.py` and every module in a `generated` package.
+|`LOADERS` |The modules that load the files the generator writes or reads beside a schema (`access.services.access`, `collaboration.services.workflows`, `migrations.services.migrations`). They refuse what start-up would refuse and shape no output, so they are no inputs.
+|`TESTKIT_ONLY` |Modules allowed only under `rdf_persistence_generation/testkit/`, where the conformance kit must read a body exactly as the server does.
+|`FACADE_READERS` |The importers that may import `rdf_persistence` itself: `technical_checks.py`, which reads `__all__`.
+|===
+
+`served_structure.py`, the rules only the running library uses, is deliberately not in `READING`:
+the generator never imports it, and an edit to it makes nothing stale.
+
+`tests/generator/unit/test_library_interface.py` parses every module under `rdf_persistence_generation/`
+and fails with one line per breach, `<file>:<line> imports <module>`. It also catches a submodule
+imported from its package, a name that an allowed module re-exports from a refused one, and a
+dynamic import with a computed name. A second case fails when a module the interface names no
+longer exists, so a rename in the library shows there first.
+
+For example, a check imports `served_structure`:
+
+[source,text]
+----
+rdf_persistence_generation/checks/hard.py:33 imports rdf_persistence.schema.services.served_structure
+----
+
+Move the rule into `schema_structure.py` if the generator needs it too, or into
+`rdf_persistence_generation/schema_reading.py` if only the generator does. Add a module to `READING`
+only on purpose: it becomes a manifest input, so name it in the pull request. An edit to a rule in
+`served_structure.py` needs no `make generate`.
+
 == Change a toolkit schema
 
 _How do I change a toolkit schema?_
@@ -57,7 +96,8 @@ It never patches the generated output.
 
 . Create a module in `rdf_persistence_generation/extensions/`. Its `render(schema_path: Path)`
   returns a `list[GeneratedFile]`. Open schemas only with `load_schema` (or the metamodel import
-  map), and read aggregate structure only through `rdf_persistence/schema/services/schema_structure.py`.
+  map), and read aggregate structure only through `rdf_persistence/schema/services/schema_structure.py`
+  or, for a rule only the generator uses, `rdf_persistence_generation/schema_reading.py`.
 . Add its step to `STEPS` in `rdf_persistence_generation/steps.py`, with `render_step(name, render,
   folder)`; the folder function picks the target folder.
 . Add a row to the extensions table in

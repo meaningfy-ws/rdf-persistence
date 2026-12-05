@@ -110,9 +110,15 @@ schema view, the IRI policy and a mapper for the registry's class:
 
 [source,python]
 ----
-from rdf_persistence import DEFAULT_IRIS, Mapper, generated_models, load_schema, service_view
+from rdf_persistence import (
+    DEFAULT_IRIS,
+    Mapper,
+    aggregate_keys,
+    generated_models,
+    load_schema,
+    service_view,
+)
 from rdf_persistence.collaboration.domain.generated import rp_prefixes
-from rdf_persistence.schema.services.schema_structure import aggregate_keys
 from rdf_persistence.testkit import declare_prefixes, fake_session
 
 view = service_view(load_schema("models/app.yaml"))   # your schema, which imports rp_prefixes

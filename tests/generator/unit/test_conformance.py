@@ -10,12 +10,12 @@ from pydantic import BaseModel, ValidationError
 from rdflib import Graph
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import keyed_slots
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
     ConstraintCase,
     ConstraintKind,
 )
+from rdf_persistence_generation.schema_reading import keyed_slots
 from rdf_persistence_generation.testkit.conformance import (
     Conformance,
     coverage_problems,

@@ -6,7 +6,7 @@ import pytest
 
 from rdf_persistence.core.domain.generated.rp_core import AggregateKey
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import aggregate_keys
+from rdf_persistence.schema.services.served_structure import aggregate_keys
 from tests.toy import BIBO, TOY_SCHEMA
 
 R = "https://example.org/ns/r#"

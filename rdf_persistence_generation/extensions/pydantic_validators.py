@@ -27,17 +27,9 @@ from linkml_runtime.utils.formatutils import camelcase, underscore
 from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema_structure import (
-    ABSENT,
-    ANY_OF,
-    EXACTLY_ONE_OF,
     TRUE_TEXT,
     annotation_text,
     declared_slots,
-    keyed_slots,
-    presence_alternatives,
-)
-from rdf_persistence.schema.services.schema_structure import (
-    Alternative as Presences,
 )
 from rdf_persistence_generation.exceptions import (
     SchemaGenerationError,
@@ -47,6 +39,16 @@ from rdf_persistence_generation.generated.rp_generation import (
     GenerationAnnotation,
     PresenceRule,
     RuleAlternative,
+)
+from rdf_persistence_generation.schema_reading import (
+    ABSENT,
+    ANY_OF,
+    EXACTLY_ONE_OF,
+    keyed_slots,
+    presence_alternatives,
+)
+from rdf_persistence_generation.schema_reading import (
+    Alternative as Presences,
 )
 
 VALIDATOR_IMPORT = Import(module="pydantic", objects=[ObjectImport(name="model_validator")])

@@ -109,8 +109,8 @@ On top of the brief the `epic-delivery` skill sets, every brief carries this che
   timeout.
 . A narrow check is the edited test file (red first, then green), never a folder or a lane; the
   task gate is `make lint check-quality` once, after the edited test files are green.
-. When the task edits a file listed under `inputs` of an `rp-manifest.json` (the generator package,
-  `rdf_persistence/schema/services/schema.py`, `schema_structure.py`), the brief says so and the
+. When the task edits a file listed under `inputs` of an `rp-manifest.json` (the generator package and
+  the library modules listed in `rdf_persistence_generation/library_interface.py` `READING`), the brief says so and the
   builder works in its own worktree, running `make generate` there after each edit; the
   regenerated code goes into the task's commit. Every pytest session stops on that stale input
   until it does.

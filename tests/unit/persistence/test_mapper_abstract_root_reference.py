@@ -12,7 +12,6 @@ from rdflib import RDF, URIRef
 
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.schema.services.schema import load_schema, metamodel_importmap
-from rdf_persistence.schema.services.schema_structure import _holds_objects
 from tests.fixtures.library.domain.generated.books import Loan
 from tests.toy import TENANT, TOY_SCHEMA, toy_mapper
 
@@ -105,27 +104,6 @@ def scratch(tmp_path: Path, text: str = SCRATCH) -> Path:
     path = tmp_path / "scratch.yaml"
     path.write_text(text, encoding="utf-8")
     return path
-
-
-@pytest.mark.parametrize(
-    ("slot", "holds_objects"),
-    [
-        pytest.param("one_item", False, id="abstract-root-single"),
-        pytest.param("many_items", False, id="abstract-root-multivalued"),
-        pytest.param("many_parts", True, id="owned-part-multivalued"),
-    ],
-)
-def test_the_runtime_view_reads_a_slot_over_an_abstract_root_as_a_reference(
-    tmp_path: Path, slot: str, holds_objects: bool
-) -> None:
-    view = load_schema(scratch(tmp_path))
-    induced = view.induced_slot(slot, "Holder")
-    assert _holds_objects(view, induced) is holds_objects, (
-        f"{slot}: holds objects, not {holds_objects}"
-    )
-    assert bool(view.is_inlined(induced)) is holds_objects, (
-        f"{slot}: is_inlined, not {holds_objects}"
-    )
 
 
 @pytest.mark.parametrize(

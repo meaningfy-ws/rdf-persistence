@@ -29,6 +29,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     GenerationTarget,
     ManifestEntry,
 )
+from rdf_persistence_generation.library_interface import LIBRARY, READING
 
 MANIFEST_NAME = "rp-manifest.json"
 DEFAULT_REGENERATE = "rp-generate"
@@ -36,8 +37,6 @@ GENERATION_DIR = GENERATOR_DIR
 GENERATED_DIR = GENERATION_DIR / "generated"
 TESTKIT_DIR = GENERATION_DIR / "testkit"  # never shapes the output, so never an input (PD-4)
 TEMPLATES_DIR = GENERATION_DIR / "templates"
-SCHEMA_SERVICES_DIR = PACKAGE_DIR / "schema" / "services"
-SCHEMA_READERS = "schema*.py"  # the modules that decide how a schema is read (PD-26)
 LINKML_TYPES_PREFIX = "linkml:"
 BYTECODE_DIR = "__pycache__"
 # Each package whose files are recorded under its name, with its folder: one table for both directions.
@@ -83,7 +82,8 @@ def resolve_recorded(recorded: str, base: Path) -> Path:
 
 
 def _toolkit_files() -> Iterator[Path]:
-    yield from SCHEMA_SERVICES_DIR.glob(SCHEMA_READERS)
+    for dotted in READING:  # the library modules whose content shapes the output (D-4)
+        yield PACKAGE_DIR / f"{dotted.removeprefix(LIBRARY + '.').replace('.', '/')}.py"
     for module in GENERATION_DIR.rglob("*.py"):
         if not module.is_relative_to(GENERATED_DIR) and not module.is_relative_to(TESTKIT_DIR):
             yield module

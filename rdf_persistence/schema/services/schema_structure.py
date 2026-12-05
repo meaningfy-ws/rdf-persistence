@@ -5,31 +5,32 @@ modules, aggregate roots, owned and internal slots, the defaults of PD-11, and t
 generated classes and the generated shapes both enforce: the presence alternatives of a class
 (``exactly_one_of``, ``any_of``) and the keyed slots (``unique_keys``). Needs only ``linkml-runtime``,
 so the mapper and the freshness check can use it without the ``generate`` extra.
+
+The names only the served library reads moved to ``served_structure`` (generator-boundary D-2). This
+module never imports it at its top; the module ``__getattr__`` at the end returns ``iri_types`` and
+``aggregate_keys`` from it, with a ``DeprecationWarning``, because the user docs named them as deep
+imports. That shim goes in the next minor release.
 """
 
 import keyword
 import re
-from collections.abc import Iterable, Iterator
+import warnings
+from collections.abc import Callable, Iterator
 from enum import Enum
 from pathlib import Path
 from typing import Any
 
 from linkml_runtime.linkml_model.meta import (
-    AnonymousClassExpression,
     ClassDefinition,
-    PresenceEnum,
     SchemaDefinition,
     SlotDefinition,
     UniqueKey,
 )
 from linkml_runtime.utils.formatutils import underscore
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, RDFS, SKOS, XSD, Graph, Literal, URIRef
-from rdflib.term import Node
+from rdflib import RDF, RDFS, SKOS, XSD, URIRef
 
-from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.core.domain.generated.rp_core import (
-    AggregateKey,
     DatabaseKind,
     DependenceLink,
     GraphKind,
@@ -42,7 +43,6 @@ from rdf_persistence.schema.services.schema import (
 )
 from rdf_persistence.schema.services.schema import (
     PACKAGE_DIR,
-    PYTHON_PACKAGE,
     give_identifier_to_abstract_roots,
     load_schema,
     merge_slot_usage_annotations,
@@ -50,31 +50,16 @@ from rdf_persistence.schema.services.schema import (
 )
 
 ACTIVITY = "Activity"  # the class of the things that happened (rp_provenance)
-UNDER_WORKFLOW = "UnderWorkflow"
-TENANT_ACCESS = "TenantAccess"
 STORED_FILE_CLASS_URI = "rp:StoredFile"  # the class of a kept file's content (rp_files)
-DESCRIPTION = "description"
 LABEL = "label"
-EXACTLY_ONE_OF = "exactly_one_of"
-ANY_OF = "any_of"
-PRESENT = PresenceEnum(PresenceEnum.PRESENT)
-ABSENT = PresenceEnum(PresenceEnum.ABSENT)
 FIELD_NAME_SLOT = "slot"  # the one value of the ``field_name`` annotation
 # The generator's ``GenerationAnnotation.FIELD_NAME``, which the library cannot import; a test pins it.
 FIELD_NAME = "field_name"
 TRUE_TEXT = "true"  # an annotation switched on, as written
 URI_TYPES = frozenset({"uri", "uriorcurie"})
 LABEL_PREDICATES = frozenset({SKOS.prefLabel, RDFS.label})  # the properties of a label slot
-_SUPPORTED_CONDITION_FIELDS = {"name", "required", "value_presence"}
 
 KEBAB_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
-
-# One alternative of a presence rule: each named slot present or absent, all of them together.
-Alternative = list[tuple[str, PresenceEnum]]
-
-
-class UnsupportedRuleError(ValueError):
-    """A rule the schema declares in a form that the generated classes and shapes cannot enforce."""
 
 
 def annotation_text(element: object, tag: Enum | str) -> str | None:
@@ -113,21 +98,6 @@ def refuses_deletion(view: SchemaView, class_name: str) -> bool:
         == OnReferencedDelete.REFUSE.value
         for ancestor in view.class_ancestors(class_name, mixins=False)
     )
-
-
-def refusing_classes(view: SchemaView) -> frozenset[URIRef]:
-    """The IRIs of the classes that refuse deletion while another aggregate points at them (PD-2)."""
-    return frozenset(
-        URIRef(view.get_uri(name, expand=True))
-        for name in view.all_classes()
-        if refuses_deletion(view, name)
-    )
-
-
-def is_switched_on(element: object, tag: Enum) -> bool:
-    """True when the element's annotation ``tag`` is the boolean ``true``, as YAML's ``true``, ``'true'`` or ``'True'``."""
-    text = annotation_text(element, tag)
-    return text is not None and text.lower() == TRUE_TEXT
 
 
 def flag(element: object, tag: RpAnnotation) -> bool:
@@ -171,11 +141,6 @@ def slot_field(slot: SlotDefinition) -> str:
     return field_name(slot.name)
 
 
-def is_dotted_name(text: str) -> bool:
-    """True when every dot-separated part of ``text`` is a Python identifier that is not a keyword."""
-    return all(part.isidentifier() and not keyword.iskeyword(part) for part in text.split("."))
-
-
 def holds_owned_part(view: SchemaView, slot: SlotDefinition) -> bool:
     """True when the values of the slot are objects the aggregate owns, written as nodes of its graph."""
     return slot.range in view.all_classes() and is_owned(slot)
@@ -186,15 +151,6 @@ def holds_iri(view: SchemaView, slot: SlotDefinition) -> bool:
     if slot.range in view.all_classes():
         return not is_owned(slot)
     return bool(URI_TYPES & set(view.type_ancestors(slot.range)))
-
-
-def holds_iri_value(view: SchemaView, slot: SlotDefinition) -> bool:
-    """True when an equality filter on the slot names an IRI: it holds one and its range is no enum.
-
-    The listing expands such a value and the OpenAPI document says so: one rule, so they agree (DEC-2).
-    """
-    range_ = slot.range or str(view.schema.default_range)
-    return range_ not in view.all_enums() and holds_iri(view, slot)
 
 
 def datatype_of(view: SchemaView, range_: str) -> URIRef:
@@ -234,57 +190,8 @@ def holds_text(view: SchemaView, slot: SlotDefinition) -> bool:
     return datatype_of(view, range_) == XSD.string
 
 
-def rdf_term(view: SchemaView, slot: SlotDefinition, value: Any) -> URIRef | Literal:
-    """``value``, of a slot that holds no owned part, as the RDF term the store keeps it as.
-
-    An enum value is its permissible value's meaning IRI, or a literal of its text when it has none;
-    a reference to another aggregate and a ``uri`` are IRIs; any other value is a literal of the
-    datatype of the slot's type, a plain literal for a string. A ``lang_string`` is its tagged
-    literal, unchanged. The mapper writes values and the listings match them through this one rule.
-
-    Raises:
-        ValueError: ``value`` is not a permissible value of the slot's enum, or it is not a
-            language-tagged literal for a ``lang_string`` slot.
-    """
-    range_ = slot.range or str(view.schema.default_range)
-    if range_ in view.all_enums():
-        text = str(value)
-        permissible = view.get_enum(range_).permissible_values.get(text)
-        if permissible is None:
-            raise ValueError(f"{text!r} is not a value of {range_}")
-        meaning = permissible.meaning
-        return URIRef(view.expand_curie(str(meaning))) if meaning else Literal(text)
-    if holds_iri(view, slot):
-        return URIRef(str(value))
-    if holds_lang_string(view, slot):
-        if not (isinstance(value, Literal) and value.language):
-            raise ValueError(f"{slot.name} takes a language-tagged literal, such as 'Dune'@en")
-        return value
-    datatype = datatype_of(view, range_)
-    return Literal(str(value)) if datatype == XSD.string else Literal(value, datatype=datatype)
-
-
 def is_internal(slot: object) -> bool:
     return flag(slot, RpAnnotation.INTERNAL)
-
-
-def internal_predicates(
-    view: SchemaView,
-) -> dict[Node, str]:  # Node: rdflib types a graph's predicates so
-    """The predicate of every ``internal`` slot of the schema, with the JSON name of the slot."""
-    return {
-        URIRef(view.get_uri(slot, expand=True)): json_name(slot)
-        for name in view.all_classes()
-        for slot in view.class_induced_slots(name)
-        if is_internal(slot)
-    }
-
-
-def refuse_internal(graph: Graph, internal: dict[Node, str]) -> None:
-    """Raise ``InvalidBody`` when ``graph`` gives an ``internal`` slot a value: only the service sets those."""
-    for predicate in set(graph.predicates()):
-        if predicate in internal:
-            raise InvalidBody(f"{internal[predicate]} is set by the service")
 
 
 def is_bookkeeping(slot: object) -> bool:
@@ -368,30 +275,6 @@ def own_schemas(view: SchemaView, folder: Path) -> list[SchemaDefinition]:
     ]
 
 
-def generated_schemas(view: SchemaView, folder: Path) -> list[SchemaDefinition]:
-    """The modules of ``own_schemas`` this target writes Python for (PD-1).
-
-    A module that names another ``python_package`` than the root's is generated by another target;
-    when the root names none, every module beside it is this target's. Python and the package check
-    read this set; the shapes, the context, the frames, the lock and the diagrams read ``own_schemas``.
-    """
-    root_package = python_package_of(view.schema)
-    return [
-        schema for schema in own_schemas(view, folder) if is_generated_with(schema, root_package)
-    ]
-
-
-def python_package_of(schema: SchemaDefinition) -> str | None:
-    """The ``python_package`` annotation of ``schema`` as written; None when it names none."""
-    found = schema.annotations.get(PYTHON_PACKAGE)
-    return None if found is None else str(found.value)
-
-
-def is_generated_with(schema: SchemaDefinition, root_package: str | None) -> bool:
-    """True when a module beside the root is written into the root's package: it names that package, or the root names none (PD-1)."""
-    return root_package is None or python_package_of(schema) in (None, root_package)
-
-
 def own_classes(schemas: list[SchemaDefinition]) -> list[ClassDefinition]:
     return [cls for schema in schemas for cls in schema.classes.values()]
 
@@ -460,42 +343,6 @@ def served_roots(
     ]
 
 
-def root_class_iris(view: SchemaView, database: DatabaseKind) -> frozenset[URIRef]:
-    """The class IRIs of the concrete aggregate roots that live in ``database``, path or not."""
-    return frozenset(
-        URIRef(view.get_uri(root, expand=True)) for root in database_roots(view, database)
-    )
-
-
-def _only(found: list[ClassDefinition], what: str) -> ClassDefinition:
-    if len(found) != 1:
-        raise LookupError(f"the schema must define exactly one {what}, found {len(found)}")
-    return found[0]
-
-
-def tenant_root_class(view: SchemaView) -> ClassDefinition:
-    """The class of the tenant's root object, the one annotated ``graph: meta``.
-
-    Raises:
-        LookupError: The schema has none or several.
-    """
-    return _only([c for c in view.all_classes().values() if is_tenant_root(c)], "tenant root class")
-
-
-def tenant_access_class(view: SchemaView) -> ClassDefinition:
-    """The application's access record class: the one concrete descendant of ``TenantAccess``.
-
-    Raises:
-        LookupError: The schema has none or several.
-    """
-    found = [
-        c
-        for c in view.all_classes().values()
-        if not c.abstract and not c.mixin and TENANT_ACCESS in view.class_ancestors(c.name)
-    ]
-    return _only([c for c in found if c.name != TENANT_ACCESS] or found, "tenant access class")
-
-
 def owned_slots(view: SchemaView, classes: list[ClassDefinition]) -> Iterator[tuple[str, str]]:
     """``(slot, range)`` of each declared slot marked ``owned: true`` whose range is a class."""
     for cls in classes:
@@ -515,11 +362,6 @@ def owned_classes(view: SchemaView, classes: list[ClassDefinition]) -> set[str]:
     }
 
 
-def owned_class_names(view: SchemaView, folder: Path) -> set[str]:
-    """The classes the modules kept in ``folder`` reach through ``owned`` slots."""
-    return owned_classes(view, own_classes(own_schemas(view, folder)))
-
-
 def kebab_case(name: str) -> str:
     """``name`` in kebab case: the default ``{type}`` of a class."""
     return KEBAB_BOUNDARY.sub("-", name).lower()
@@ -528,38 +370,6 @@ def kebab_case(name: str) -> str:
 def iri_type_of(cls: ClassDefinition) -> str:
     """The ``{type}`` of the IRIs of ``cls``: its ``rp_iri_type``, else its name in kebab case."""
     return annotation_text(cls, RpAnnotation.RP_IRI_TYPE) or kebab_case(cls.name)
-
-
-def iri_types(view: SchemaView) -> tuple[frozenset[str], frozenset[str]]:
-    """The ``{type}`` values of the concrete aggregate roots and of the concrete owned classes (PD-3b)."""
-    classes = list(view.all_classes().values())
-    roots = aggregate_roots(view, classes)
-    owned = owned_classes(view, classes)
-    parts = [c for c in classes if c.name in owned and not c.mixin and not c.abstract]
-    return frozenset(map(iri_type_of, roots)), frozenset(map(iri_type_of, parts))
-
-
-def root_paths(view: SchemaView) -> list[tuple[str, str]]:
-    """``(type, rp_path)`` of each concrete aggregate root with a path in the tenant and application databases, sorted.
-
-    These are the roots whose IRIs the policy mints (``Iris.require_roots_apart`` checks them); a root of
-    the system database is minted by the access template, and one with no path has no segment to place.
-    """
-    roots = [
-        root
-        for kind in (DatabaseKind.TENANT, DatabaseKind.APPLICATION)
-        for root in database_roots(view, kind)
-    ]
-    return sorted(
-        (iri_type_of(root), path)
-        for root in roots
-        if (path := annotation_text(root, RpAnnotation.RP_PATH))
-    )
-
-
-def inherits_from_metamodel(view: SchemaView, cls: ClassDefinition, own: set[str]) -> bool:
-    """True when an ``is_a`` ancestor of ``cls`` is not the application's own (PD-23 exempts it)."""
-    return any(name not in own for name in view.class_ancestors(cls.name, mixins=False)[1:])
 
 
 def _set_required(cls: ClassDefinition, slot: str, required: bool) -> None:
@@ -596,65 +406,6 @@ def generation_view(path: str | Path, *, roots: tuple[Path, ...] = (PACKAGE_DIR,
     return view
 
 
-def _condition_presence(where: str, condition: SlotDefinition) -> PresenceEnum:
-    """Whether a slot condition says the slot is present or absent; anything else is refused."""
-    others = {
-        k for k, v in vars(condition).items() if v not in (None, [], {})
-    } - _SUPPORTED_CONDITION_FIELDS
-    if others:
-        raise UnsupportedRuleError(
-            f"{where} uses {sorted(others)}; only required and value_presence are supported"
-        )
-    if condition.required is False:
-        raise UnsupportedRuleError(f"{where} has required: false; use value_presence: ABSENT")
-    states = {PRESENT} if condition.required else set()
-    if condition.value_presence is not None:
-        states.add(PRESENT if str(condition.value_presence) == str(PRESENT) else ABSENT)
-    if len(states) != 1:
-        raise UnsupportedRuleError(
-            f"{where} must state exactly one of required: true and value_presence"
-        )
-    return states.pop()
-
-
-def _alternative(
-    rule: str, cls: ClassDefinition, expression: AnonymousClassExpression, slots: set[str]
-) -> Alternative:
-    extra = {k for k, v in vars(expression).items() if v not in (None, [], {})} - {
-        "slot_conditions"
-    }
-    if extra or not expression.slot_conditions:
-        raise UnsupportedRuleError(
-            f"{cls.name}: {rule}: an alternative must hold slot_conditions only, found {sorted(extra) or 'none'}"
-        )
-    alternative: Alternative = []
-    for slot, condition in expression.slot_conditions.items():
-        if slot not in slots:
-            raise UnsupportedRuleError(
-                f"{cls.name}: {rule}: slot {slot} is not a slot of the class"
-            )
-        where = f"{cls.name}: {rule}: slot condition on {slot}"
-        alternative.append((slot, _condition_presence(where, condition)))
-    return alternative
-
-
-def presence_alternatives(view: SchemaView, cls: ClassDefinition, rule: str) -> list[Alternative]:
-    """The alternatives of the ``rule`` (``EXACTLY_ONE_OF`` or ``ANY_OF``) that ``cls`` declares itself.
-
-    Each alternative lists its slots, each ``PRESENT`` or ``ABSENT``. A condition that says anything
-    else raises ``UnsupportedRuleError``, so the classes and the shapes refuse the same schemas.
-    """
-    slots = {slot.name for slot in view.class_induced_slots(cls.name)}
-    return [_alternative(rule, cls, expression, slots) for expression in getattr(cls, rule) or []]
-
-
-def _holds_objects(view: SchemaView, slot: SlotDefinition) -> bool:
-    """True when the values of a slot ranging over a class are objects, not references by identifier."""
-    return bool(
-        slot.inlined or slot.inlined_as_list or view.get_identifier_slot(slot.range) is None
-    )
-
-
 def is_scoped(key: UniqueKey) -> bool:
     """True for a key across aggregates (annotated ``rp_unique_scope``); any other key is in-aggregate."""
     return annotation_text(key, RpAnnotation.RP_UNIQUE_SCOPE) is not None
@@ -669,11 +420,6 @@ def unique_keys_of(view: SchemaView, range_: str) -> dict[str, UniqueKey]:
     return keys
 
 
-def _keys_of(view: SchemaView, range_: str) -> dict[str, UniqueKey]:
-    """The in-aggregate keys of a class and its ancestors; a key across aggregates is no validator or shape."""
-    return {name: key for name, key in unique_keys_of(view, range_).items() if not is_scoped(key)}
-
-
 def in_system_database(view: SchemaView, cls: ClassDefinition) -> bool:
     """True when ``cls`` lives in the system database (``database_of``: its ``is_a`` chain, not its mixins)."""
     return database_of(view, cls) == DatabaseKind.SYSTEM
@@ -685,29 +431,6 @@ def keyed_roots(view: SchemaView, classes: list[ClassDefinition]) -> list[ClassD
     The tenant databases and the application database both qualify; the system database is shared by all tenants.
     """
     return [root for root in aggregate_roots(view, classes) if not in_system_database(view, root)]
-
-
-def aggregate_keys(view: SchemaView) -> list[AggregateKey]:
-    """The keys across aggregates of the schema: one per keyed root (outside the system database) and scoped key it has.
-
-    A root has the scoped keys it declares and inherits; the nearest declaration of a key name wins.
-    The entries are in the order of the root's class IRI, then the key name.
-    """
-    keys = [
-        AggregateKey(
-            key_name=str(key.unique_key_name),
-            root_class=view.get_uri(root, expand=True),
-            key_predicates=[
-                view.get_uri(view.induced_slot(str(slot), root.name), expand=True)
-                for slot in key.unique_key_slots
-            ],
-            key_counts_absent=key.consider_nulls_inequal is False,
-        )
-        for root in keyed_roots(view, list(view.all_classes().values()))
-        for key in unique_keys_of(view, root.name).values()
-        if is_scoped(key)
-    ]
-    return sorted(keys, key=lambda key: (key.root_class, key.key_name))
 
 
 def family(view: SchemaView, name: str, *, concrete: bool = False) -> list[ClassDefinition]:
@@ -755,18 +478,6 @@ def concrete_class_names(view: SchemaView, name: str) -> list[str]:
 def own_pointer(view: SchemaView, name: str) -> str | None:
     """The slot the class itself names in ``rp_dependent_on``; None when it names none."""
     return annotation_text(view.get_class(name), RpAnnotation.RP_DEPENDENT_ON) or None
-
-
-def pointer_of(view: SchemaView, name: str) -> str | None:
-    """The pointer slot of a class: the one of the first class of its ``is_a`` chain that names one; mixins do not count."""
-    return next(
-        (
-            pointer
-            for ancestor in view.class_ancestors(name, mixins=False)
-            if (pointer := own_pointer(view, ancestor))
-        ),
-        None,
-    )
 
 
 def inherited_pointer(view: SchemaView, name: str) -> str | None:
@@ -894,11 +605,6 @@ def dependence_links(view: SchemaView) -> list[DependenceLink]:
     return sorted(links, key=lambda link: link.part_classes)
 
 
-def whole_class_iris(links: Iterable[DependenceLink]) -> frozenset[str]:
-    """The IRIs of the classes another class depends on: the union of the links' ``whole_classes``; their delete cascades to the parts (PD-5)."""
-    return frozenset(iri for link in links for iri in link.whole_classes)
-
-
 def label_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]:
     """The slots of ``cls`` whose ``slot_uri`` expands to ``skos:prefLabel`` or ``rdfs:label`` (D-5).
 
@@ -912,41 +618,85 @@ def label_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]:
     return sorted(found, key=lambda slot: (not holds_lang_string(view, slot), str(slot.name)))
 
 
-def _marked_slots(
-    view: SchemaView, cls: ClassDefinition, tag: RpAnnotation
-) -> list[SlotDefinition]:
-    """The slots of ``cls`` annotated ``tag: true``, on the slot or in a ``slot_usage``, an ancestor's included."""
-    return [slot for slot in view.class_induced_slots(cls.name) if flag(slot, tag)]
+# The query parameters a listing reserves: a slot named like one is not listable.
+LIMIT, OFFSET, SORT, ABSENT = "limit", "offset", "sort", "absent"
+RESERVED = frozenset({LIMIT, OFFSET, SORT, ABSENT})
 
 
-def summary_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]:
-    """The slots a summary of ``cls`` carries: its identifier, then the slots it marks ``rp_summary``, else its label slots (D-5)."""
-    identifiers = [slot for slot in view.class_induced_slots(cls.name) if slot.identifier]
-    marked = _marked_slots(view, cls, RpAnnotation.RP_SUMMARY)
-    return [*identifiers, *(marked or label_slots(view, cls))]
+def listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefinition]:
+    """The slots of ``cls`` a listing may filter or sort on, by name.
 
-
-def lookup_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]:
-    """The slots a lookup of ``cls`` matches besides its IRI: the label slots, then the slots it marks ``rp_lookup`` (D-5).
-
-    A mark adds to the label slots and never replaces them; the identifier is matched exactly, apart.
+    Not the identifier (the IRI orders by itself), not the bookkeeping and ``internal`` slots, not
+    the parts the aggregate owns, and not a slot named like a paging parameter.
     """
-    found = [*label_slots(view, cls), *_marked_slots(view, cls, RpAnnotation.RP_LOOKUP)]
-    return list({str(slot.name): slot for slot in found}.values())
+    return {
+        underscore(slot.name): slot
+        for slot in view.class_induced_slots(cls.name)
+        if not (
+            slot.identifier
+            or is_internal(slot)
+            or is_bookkeeping(slot)
+            or holds_owned_part(view, slot)
+            or underscore(slot.name) in RESERVED
+        )
+    }
 
 
-def keyed_slots(view: SchemaView, cls: ClassDefinition) -> list[tuple[SlotDefinition, UniqueKey]]:
-    """``(slot, key)`` of each multivalued slot of ``cls`` holding objects whose class declares a key.
+def family_kinds(view: SchemaView, cls: ClassDefinition) -> list[ClassDefinition]:
+    """The concrete, non-mixin classes of ``cls``'s family a route of ``cls`` may carry: ``cls`` first, then by name (D-8)."""
+    return [cls, *family(view, cls.name, concrete=True)[1:]]
 
-    The slots are those the class has, inherited ones too, by name; a reference to another aggregate
-    (values given by identifier) holds no objects and is left out. The range's key of a name is
-    the one nearest to it in its ancestry.
+
+def family_listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefinition]:
+    """The slots a listing of ``cls`` may filter or sort on: those of ``cls`` and of its kinds (D-7).
+
+    A name some kind induces but ``listable_slots`` excludes for it (internal, bookkeeping, an
+    owned part) is left out, ``cls``'s own included: the filter would probe a value the rendering
+    hides. Every other listable slot of ``cls`` itself is kept, as ``cls`` induces it, whatever
+    its descendants declare about range or multiplicity (F-W1). A name only descendants have is
+    kept only when every kind inducing it induces it with the same ``slot_uri``, ``range`` and
+    ``multivalued`` (DEC-7: the same filter would otherwise change meaning); the slot is then the
+    one the first kind by name induces. The kinds
+    are ``family_kinds``: an abstract or mixin descendant is never stored, so it adds no slot. A
+    class without descendants gets ``listable_slots`` as it is.
     """
-    classes = view.all_classes()
-    slots = sorted(view.class_induced_slots(cls.name), key=lambda slot: str(slot.name))
-    return [
-        (slot, key)
-        for slot in slots
-        if slot.multivalued and slot.range in classes and _holds_objects(view, slot)
-        for key in _keys_of(view, slot.range).values()
-    ]
+    kinds = sorted(family_kinds(view, cls), key=lambda kind: kind.name)
+    by_name: dict[str, list[SlotDefinition]] = {}
+    hidden: set[str] = set()
+    for kind in kinds:
+        listable = listable_slots(view, kind)
+        hidden |= {
+            underscore(slot.name)
+            for slot in view.class_induced_slots(kind.name)
+            if underscore(slot.name) not in listable
+        }
+        for key, slot in listable.items():
+            by_name.setdefault(key, []).append(slot)
+
+    def shape(slot: SlotDefinition) -> tuple[str, str | None, bool]:
+        return (view.get_uri(slot, expand=True), slot.range, bool(slot.multivalued))
+
+    own = listable_slots(view, cls)
+    return {
+        key: own.get(key, slots[0])
+        for key, slots in sorted(by_name.items())
+        if key not in hidden and (key in own or len({shape(slot) for slot in slots}) == 1)
+    }
+
+
+_MOVED_WITH_SHIM = ("iri_types", "aggregate_keys")
+
+
+def __getattr__(name: str) -> Callable[..., Any]:
+    """The two moved names the user docs named, from ``served_structure``, for one more minor release."""
+    if name not in _MOVED_WITH_SHIM:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from rdf_persistence.schema.services import served_structure  # lazy: no import cycle
+
+    warnings.warn(
+        f"{__name__}.{name} moved: use `from rdf_persistence import {name}`; this shim goes in the next minor release",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    function: Callable[..., Any] = getattr(served_structure, name)
+    return function

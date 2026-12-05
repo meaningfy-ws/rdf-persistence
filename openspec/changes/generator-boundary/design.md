@@ -495,4 +495,119 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
 
 ## Delivery decisions
 
-None yet.
+- **0.2 re-check, 2026-12-05, `develop` at `d4be23577`** (after module-size-and-layers stage 3,
+  PR #815). D-2's scan re-run with the D-2 rule: the same split, 17 + 5 names to
+  `schema_reading.py`, 16 + 2 to `served_structure.py`, 68 + 6 stay; no staying name calls a moved
+  one, no served name calls a generator one; `schema_structure.py` still 952 lines;
+  `listing.py`'s three readers still at `:175`, `:194`, `:199`. The generator's library imports
+  are D-1's and D-3's, unchanged by stage 3 (the moved technical models sit under `generated`
+  packages): two breaches (`checks/hard.py` → `persistence.services.listing`,
+  `uml/adapters/qea/database.py` → `core.services.yaml_files`), the facade in
+  `technical_checks.py`, the three dynamic importers. 28 manifests.
+- **DD-1 (RISK-4, lead).** B5 is not on `develop`: `access/services/policy_file.py` does not
+  exist. Stage 1's `LOADERS` therefore lists only existing modules
+  (`access.services.access`, `collaboration.services.workflows`,
+  `migrations.services.migrations`) and `TESTKIT_ONLY` names `api.services.shacl`, so D-1's
+  existence case holds; stage 2 adds `access.services.policy_file` (and re-points `shacl`) when
+  B5's stage 1 is on `develop` (0.2's B5 half, before stage 2).
+- **0.2 impact, 2026-12-05** (GitNexus, index of this worktree at `d4be23577`, upstream, depth 3).
+  CRITICAL: `family_listable_slots` (24), `listable_slots` (23), `family_kinds` (21),
+  `python_package_of` (16), `UnsupportedRuleError` (138; a file-level attribution: its 58
+  "direct" importers import other names of `schema_structure.py`; the `ast` scan finds no library
+  importer of it). HIGH: `presence_alternatives`, `keyed_slots`, `is_dotted_name`,
+  `is_generated_with`, `holds_iri_value`, `rdf_term`, `refuse_internal`, `refusing_classes`,
+  `tenant_root_class` (6 to 10 each). MEDIUM: `pointer_of`. LOW: the other 14 named functions.
+  Constants are not measured by GitNexus; the `ast` scan covers them. Every task moves a
+  definition, not its behaviour: callers change their import path only. Brought to the
+  developer (AGENTS.md: a HIGH or CRITICAL impact goes to the developer) before 1.3.
+- **DD-2 (the developer, 2026-12-05: "check MWBv2 first").** The local MWBv2 checkout, read only,
+  at its checked-out branch (`b6cff11a`) and at `origin/develop`: no import of any of the 36
+  moved names (D-2's two moved rows, D-3's three listing readers), by deep path or through the
+  facade; it imports the facade (172), the testkit and one adapter. Review Q-25 answered: RISK-5
+  is low for MWBv2; no shim beyond D-2's two. Stage 1 goes on as planned.
+- **DD-3 (1.3, lead).** `test_module_size.py`: `schema_structure.py` 952 → 798;
+  `pydantic_split.py` 795 → 797, the only ceiling raised: its five moved names need their own
+  `from … schema_reading import (…)` block, which `ruff format` keeps on seven lines; splitting
+  the module is outside this EPIC. `.importlinter` and `test_technical_split.py` list
+  `schema_reading` under `works-without-the-generate-extra` (`exceptions.py` imports it).
+  `tests/unit/schema/test_schema_structure.py` and
+  `tests/unit/persistence/test_mapper_abstract_root_reference.py` now import moved names from the
+  generator (import path only, as 1.3 says); moving those cases to `tests/generator/unit/` is a
+  follow-up the review may weigh, not done here (no test moved, tasks.md).
+- **DD-4 (1.4; the developer accepted the output change, 2026-12-05).** The facade gains
+  `iri_types` and `aggregate_keys` (D-2): `tests/fixtures/public-surface.json` gains exactly those
+  two entries (`NAMES` 183 → 185 in `test_public_surface.py`) and the generated partial
+  `public-api.adoc` is regenerated (`make docs-reference`). The developer had asked to stop on any
+  output change beyond the manifests; these two follow from D-2 and were accepted. No model-derived
+  output changes. `make refresh-surface` also rewrote three unrelated entries
+  (`SessionInvariants`, `open_schema_session`, `schema_invariants` lost their `collaboration.`
+  theme); the builder kept the committed values, so the snapshot's net change is the two names. A
+  follow-up for the review: why the refresher and the committed snapshot disagree on those three.
+- **DD-5 (1.4, lead).** Like DD-3: `schema_structure.py` 798 → 636; four ceilings rise by one or two
+  lines each, for the split import blocks (`api/entrypoints/kit.py` 1010 → 1012,
+  `api/entrypoints/openapi.py` 982 → 984, `api/services/documents.py` 982 → 983,
+  `tenancy/services/tenancy.py` 1047 → 1049).
+- **DD-6 (lead).** Stage 1 moves public deep-import names and adds two facade names, and a release
+  can fall between stages: the stage-1 changelog entry (the moved names with their new modules,
+  the two facade names and the deprecated deep path, the five new manifest inputs and the one
+  regeneration they cause) goes in 1.6, under `[Unreleased]`, not only in 2.6.
+- **DD-7 (1.5, lead).** D-3 missed that `listable_slots` reads `RESERVED`
+  (`listing.py:62,67`: `LIMIT, OFFSET, SORT, ABSENT` and the frozenset of them, the listing's
+  reserved query parameters). `schema_structure.py` cannot import `listing.py` (a cycle, and a
+  persistence service in an input's imports), so the five constants move with the three readers
+  into `schema_structure.py`, values unchanged; `listing.py` and their other importers import them
+  from there. It also makes the manifest honest: those names decide which slots are listable,
+  which shapes the generated OpenAPI, yet an edit to them staled nothing.
+- **DD-8 (1.5, lead).** Two different constants are named `ABSENT`: the presence value in
+  `schema_reading.py` (moved in 1.3) and the listing's reserved parameter now in
+  `schema_structure.py` (DD-7). TC-1.3-1/-3 check by name, so `ABSENT` leaves their list
+  (commented); the presence constant's return into the library is no longer guarded by name. Its
+  only users are generator modules, which the boundary scan already holds. `schema_structure.py`
+  636 → 702, `listing.py` 639 → 579; no other ceiling changes. `KNOWN_BREACHES` is gone: the scan
+  of the generator finds no breach.
+- **DD-9 (the developer, 2026-12-05).** Stage 1's review is one pass of L2 and L3 together plus
+  the checker (P-0005); the full review (L1, L2, L3 apart, L4 with L5) runs once, at the end of
+  stage 3, over the whole epic. The session brief had said "LARGE review set"; the developer
+  chose P-0005 when asked.
+- **Stage 1 review (L2+L3, one pass): 0 Critical, 4 Warning, 10 Suggestion; accepted=0 for a fix
+  pass (the developer: fix Critical only).** Under the floor, each carried as a `tasks.md` open
+  issue where it is worth doing:
+  - W-L2-1 the existence case skips `CONTRACTS` and `FACADE_READERS` (todo).
+  - W-L2-2 "facade readers read `__all__` only" is not enforced (todo: test it or reword the
+    delta).
+  - W-L2-3 the re-export rule covers `from M import n` only (`import M as m; m.n`, `import *`,
+    an aliased `import_module`, two-hop constants pass); `generator.adoc` claims more (todo).
+  - W-L2-4 `SHOWN = 200` in the converter is an unpinned copy (todo: one assertion).
+  - S-L2-1 TC-1.2-2 asserts less than "library inputs equal `READING`"; S-L2-2
+    `test_the_moved_names_import_from_schema_reading` is redundant; S-L2-3 TC-1.3-3 half
+    duplicates `library-never-imports-the-generator`; S-L2-4 TC-1.4-5 is textual only; S-L2-5
+    two scenario-map rows are loose (no change).
+  - S-L3-1 the two `ABSENT` constants (DD-8) can be confused silently (todo: rename the listing
+    one, e.g. `ABSENT_PARAM`); S-L3-2 two `tests/unit/` files test generator names (todo, DD-3);
+    S-L3-3 `list_parameters.py` (an input) imports `listing.py` (not one): RISK-8 widened (todo:
+    name it in RISK-8); S-L3-4 `TESTKIT_ONLY`'s `startswith` would match a sibling
+    `testkit_extra` (todo); S-L3-5 ceilings consistent (no change).
+- **Stage 1 gates, first run (2026-12-05, head `a45d14505`).** `make check-generated` and
+  `make check-architecture` (27 contracts kept) green; `make check-all` red, 3 failed of 11,405
+  (1,829 s), each caused by this stage, treated as Critical: (1) four `tests/unit/` files import
+  the generator (`test_library_tests_stay_apart.py`; S-L3-2 was a defect, not a follow-up);
+  (2) the generator CI workflow's `paths` lack the five new inputs (`test_generator_workflow.py`);
+  (3) `served_structure` has no `LAYOUT` row (`test_theme_layout.py`). One fixer: the
+  generator-name cases move to `tests/generator/unit/`, the paths and the row are added.
+- **Stage 1 gates, second run (head `46f09a804`, base `681b50314`).** `make check-all` green:
+  unit 11,438, feature 382, generator 2,798 passed; quality, spec, docs, examples green (5,288 s,
+  of which 4,107 s in the shared test queue). A first attempt was stopped by the 90-minute limit
+  in the generator lane, after unit and feature passed.
+- **DD-10 (lead, the developer's "skip CI, merge admin, local green is enough", 2026-12-05).**
+  Develop moved four times during the close (#825, #831, #835 to #838). The rebases took
+  develop's `rp-manifest.json` at each step and regenerated them once at the end (P-0003); the
+  `public-api.adoc` and new `python-api.adoc` partials were regenerated, not merged; the source
+  conflicts (`CHANGELOG.md`, `AGENTS.md`'s new `pkill` guard, `test_public_surface.py` 188 names,
+  `layout_table.py`, `test_tenant_dump.py`, `test_module_size.py` with `tenancy.py` 1072, the
+  scenario map) keep both sides. B5's stage 1 (#838) moved `shacl` to `schema.services`: the
+  boundary test caught it, and `TESTKIT_ONLY` now names `rdf_persistence.schema.services.shacl`
+  (DD-1's foreseen re-point; `policy_file` joins `LOADERS` in stage 2, when the generator first
+  imports it). After the last rebase, by P-0049, only the checks the new base could break ran: the
+  stage rule, a dangling-import scan, the generation, architecture, quality (spec, docs) and map
+  gates, and the 13 test files that conflicted or guard this stage; the full `make check-all`
+  green of `46f09a804` covers the rest. The PR merges with `--admin` on those local gates.

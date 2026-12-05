@@ -37,7 +37,7 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import aggregate_keys
+from rdf_persistence.schema.services.served_structure import aggregate_keys
 from rdf_persistence.testkit import declare_prefixes, fake_session
 from tests.scene import Scene
 from tests.toy import TOY_SCHEMA, caller, direct, toy_mapper, toy_rules

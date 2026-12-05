@@ -19,7 +19,6 @@ from rdf_persistence.schema.services.schema_structure import (
     is_internal,
     is_owned,
     own_schemas,
-    owned_class_names,
     root_classes,
 )
 from rdf_persistence_generation.generated.rp_generation import (
@@ -28,6 +27,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     MmdClass,
     MmdModule,
 )
+from rdf_persistence_generation.schema_reading import owned_class_names
 from rdf_persistence_generation.templating import environment
 
 TEMPLATES = "mermaid"
