@@ -51,7 +51,8 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.sparql import Triple, is_absolute_iri
 from rdf_persistence.core.services.yaml_files import SHOWN
 from rdf_persistence.persistence.services.mapper import Mapper
-from rdf_persistence.persistence.services.session import Session, changed_text
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.write_request import changed_text
 from rdf_persistence.schema.services import vocabulary as v
 
 log = logging.getLogger(__name__)

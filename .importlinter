@@ -293,9 +293,20 @@ name = the session and the activity shape never import the mapper, which imports
 type = forbidden
 source_modules =
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.write_request
+    rdf_persistence.persistence.services.stored_triples
     rdf_persistence.provenance.services.provenance
 forbidden_modules =
     rdf_persistence.persistence.services.mapper
+
+[importlinter:contract:session-parts]
+name = the session imports its parts, the request text imports the stored triples, never the other way (split-the-session D-7)
+type = layers
+layers =
+    rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.write_request
+    rdf_persistence.persistence.services.stored_triples
+exhaustive = false
 
 [importlinter:contract:tenancy-without-the-runner]
 name = the tenancy never imports the runner, which imports the tenancy (PD-24.2, PD-25.6)

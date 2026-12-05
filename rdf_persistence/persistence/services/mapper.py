@@ -62,7 +62,8 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.persistence.services.part_class import PartClasses
-from rdf_persistence.persistence.services.session import Session, without_bookkeeping
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.stored_triples import without_bookkeeping
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import Served
 from rdf_persistence.schema.services import vocabulary as v

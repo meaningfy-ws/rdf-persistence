@@ -43,7 +43,6 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.generated.rp_core import (
     AggregateKey,
-    CommitMarker,
     DependenceLink,
     KeyDuplicate,
     PendingLoad,
@@ -56,7 +55,6 @@ from rdf_persistence.core.domain.sparql import (
     Triple,
     count,
     fill,
-    fill_terms,
     fragment,
     join,
     match_patterns,
@@ -65,7 +63,7 @@ from rdf_persistence.core.domain.sparql import (
     triples_block,
 )
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
-from rdf_persistence.iris.domain.layout import graph_iri, skolem_iri
+from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
@@ -89,7 +87,6 @@ from rdf_persistence.persistence.services.referrers import (
     Readable,
     RemovalRefusal,
     dependent_targets,
-    pair_values,
     referrer_guards,
     referrer_links,
     referrers_pattern,
@@ -98,6 +95,13 @@ from rdf_persistence.persistence.services.referrers import (
 )
 from rdf_persistence.persistence.services.sparql_catalogue import SparqlCatalogue
 from rdf_persistence.persistence.services.store import Store
+from rdf_persistence.persistence.services.stored_triples import (
+    _skolemised,
+    _tracking_of,
+    marker_triples,
+    new_marker,
+    payload_triples,
+)
 from rdf_persistence.persistence.services.unique_keys import (
     KeyClaim,
     claims_of,
@@ -108,6 +112,28 @@ from rdf_persistence.persistence.services.unique_keys import (
     held,
     key_conflict,
     same_value,
+)
+from rdf_persistence.persistence.services.write_request import (
+    _HOLDS_TOKEN,
+    _ID_FREE,
+    _MARKED,
+    _MATCH_GUARD,
+    _NEVER_STORED,
+    _NO_HOLDER,
+    _PRESENT,
+    _RECORD,
+    _RECORDED,
+    CONFIRM,
+    ID_TAKEN,
+    READ_VERSIONS,
+    _absent,
+    _at_version,
+    add_parts,
+    changed_text,
+    registry_entries,
+    remove_parts,
+    replace_parts,
+    request_text,
 )
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import (
@@ -120,7 +146,6 @@ from rdf_persistence.provenance.services.provenance import (
     is_activity_id,
 )
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.generated.templates.rp_schema_templates import OwnerTerms
 
 log = logging.getLogger(__name__)
 
@@ -155,81 +180,6 @@ OWNED_ELSEWHERE = """
 ASK { GRAPH $registry { ?g $p_owned_by ?owner ; $p_kind $loaded . FILTER (?g IN ($graphs) && ?owner != $root) } }
 """
 READ_LOADED = "SELECT ?lg WHERE { GRAPH $registry { ?lg $p_owned_by $root ; $p_kind $loaded } }"
-# A transaction is one update request of several operations, so a store applies them as one
-# transaction (PD-2). Its first operation inserts a marker if every guard holds; every later
-# operation matches only while the marker is there; the last one drops it. An operation that
-# repeated its own guard could not work across roots: an add's own insert turns its guard false.
-# The guards of a replace and a remove are the version it was read at; of an add, that no triple is
-# there. Variables of an add's guard carry its number so the guards never join.
-START = "INSERT { GRAPH $registry { $marker_triples } } WHERE { $guards }"
-RELEASE = "DELETE { GRAPH $registry { $marker ?p ?o } } WHERE { GRAPH $registry { $marker ?p ?o } }"
-_AT_VERSION = "GRAPH $graph { $graph $p_version $old }"
-_ABSENT = "FILTER NOT EXISTS { GRAPH $graph { ?s$n ?p$n ?o$n } }"
-_MARKED = "GRAPH $registry { $marker a $commit_marker }"
-# The commit's activity (message-bus PD-6, PD-8, D-5 a): one more marked operation of the request,
-# the guard that no statement is made of its IRI yet, what confirms it is stored, and the question
-# about an IRI that is taken.
-_RECORD = (
-    "INSERT { GRAPH $provenance { $triples $id $pending_since ?now } } "
-    "WHERE { $marked BIND (NOW() AS ?now) }"
-)
-_ID_FREE = "FILTER NOT EXISTS { GRAPH $provenance { $id ?taken_p ?taken_o } }"
-_RECORDED = "GRAPH $provenance { $id a $activity_class }"
-# no stored aggregate graph outside ``$written`` holds a root of ``$cls`` stating ``$statements``;
-# the variables end in ``$n``, the guard's index, so two guards of one request do not join (PD-12)
-_NO_HOLDER = """
-FILTER NOT EXISTS {
-  GRAPH ?g$n { ?holder$n a $cls . $statements }
-  GRAPH $registry { ?g$n $p_kind $aggregate ; $p_owned_by ?holder$n }
-  FILTER (?g$n NOT IN ($written))
-}
-"""
-ID_TAKEN = "ASK { GRAPH $provenance { $id ?p ?o } }"
-_LOADED_ENTRY = "GRAPH $registry { ?lg $p_owned_by $root ; $p_kind $loaded }"
-_DROP_LOADED = """
-DELETE {{ GRAPH ?lg {{ ?ls ?lp ?lo }} }}
-WHERE {{ {marked} {entry} {unless} GRAPH ?lg {{ ?ls ?lp ?lo }} }}
-"""
-_DROP_ENTRIES = (
-    f"DELETE {{ GRAPH $registry {{ ?e ?ep ?eo }} }} "
-    f"WHERE {{ {_MARKED} GRAPH $registry {{ ?e $p_owned_by $root ; ?ep ?eo }} }}"
-)
-_DROP_GRAPH = (
-    f"DELETE {{ GRAPH $graph {{ ?s ?p ?o }} }} WHERE {{ {_MARKED} GRAPH $graph {{ ?s ?p ?o }} }}"
-)
-# The old version triple stays until the last operation, as it did when each operation was guarded.
-_DROP_GRAPH_BUT_VERSION = (
-    "DELETE { GRAPH $graph { ?s ?p ?o } } "
-    f"WHERE {{ {_MARKED} GRAPH $graph {{ ?s ?p ?o }} FILTER (!(?s = $graph && ?p = $p_version)) }}"
-)
-_WRITE_NEW = (
-    f"INSERT {{ GRAPH $graph {{ $triples }} GRAPH $registry {{ $entries }} }} WHERE {{ {_MARKED} }}"
-)
-_DROP_OLD_VERSION = f"DELETE {{ GRAPH $graph {{ $graph $p_version $old }} }} WHERE {{ {_MARKED} }}"
-_DROP_UNLISTED = _DROP_LOADED.format(
-    marked=_MARKED, entry=_LOADED_ENTRY, unless="FILTER (?lg NOT IN ($kept))"
-)
-_DROP_ALL_LOADED = _DROP_LOADED.format(marked=_MARKED, entry=_LOADED_ENTRY, unless="")
-REPLACE = ";\n".join(
-    (_DROP_UNLISTED, _DROP_ENTRIES, _DROP_GRAPH_BUT_VERSION, _WRITE_NEW, _DROP_OLD_VERSION)
-)
-# Also empties the loaded graphs the root owns: they are part of the aggregate.
-REMOVE = ";\n".join((_DROP_ALL_LOADED, _DROP_ENTRIES, _DROP_GRAPH))
-# The records that depend on the removed root (a comment's target, PD-15): the graph and the registry
-# entry of each registered aggregate whose root has one of the types $pairs with that link to $root.
-# One operation whatever their number, and no version guard of theirs: they are never edited. It
-# starts from the link to $root, so a tenant with no comment costs next to nothing (PD-30 item 6).
-_DROP_DEPENDENT_RECORDS = f"""
-DELETE {{ GRAPH ?d {{ ?s ?p ?o }} GRAPH $registry {{ ?d ?ep ?eo }} }}
-WHERE {{ {_MARKED}
-  VALUES (?type ?link) {{ $pairs }}
-  GRAPH ?d {{ ?c ?link $root ; a ?type }}
-  GRAPH $registry {{ ?d $p_kind $aggregate ; $p_owned_by ?c }}
-  {{ GRAPH ?d {{ ?s ?p ?o }} }} UNION {{ GRAPH $registry {{ ?d ?ep ?eo }} }} }}
-"""
-# What the transaction wrote, in one ASK (PD-3), and which graph holds what, for the diagnosis (PD-4).
-CONFIRM = "ASK { $patterns }"
-_HOLDS_TOKEN = "GRAPH $graph { $graph $p_version $new }"
 # The registered aggregates among $members: each one's types and version (PD-6).
 READ_HEADS = """
 SELECT ?m ?type ?version WHERE {
@@ -299,14 +249,6 @@ MARK_ACTIVITY = (
 _OF_ENTITY = "?activity $generation ?of_part . ?of_part $p_entity $entity ."
 # Is $iri an aggregate of class $type whose graph holds every statement of $patterns (PD-7)?
 MATCHES = "ASK { GRAPH $graph { ?root a $type . $patterns FILTER (?root = $iri) } }"
-# The same as a guard of a transaction: its variables carry $n, the guard's index in the transaction,
-# so the guards never join.
-_PRESENT = "GRAPH $graph { $graph $p_version ?held$n }"
-_MATCH_GUARD = "GRAPH $graph { ?root$n a $type . $patterns FILTER (?root$n = $iri) }"
-READ_VERSIONS = (
-    "SELECT ?g ?version WHERE { VALUES ?g { $graphs } "
-    "OPTIONAL { GRAPH ?g { ?g $p_version ?version } } }"
-)
 
 
 def _mark_key(mark: object, iri: str) -> tuple[int, datetime, str]:
@@ -319,221 +261,6 @@ def _mark_key(mark: object, iri: str) -> tuple[int, datetime, str]:
 
 def utc_now() -> datetime:
     return datetime.now(UTC)
-
-
-def registry_triples(entry: RegistryEntry) -> list[Triple]:
-    """The statements of a registry entry, about the graph it names."""
-    graph = URIRef(entry.graph)
-    return [
-        (graph, v.REGISTRY_GRAPH, graph),
-        (graph, v.REGISTRY_KIND, v.REGISTRY_KIND_IRIS[RegistryKind(entry.kind)]),
-        (graph, v.REGISTRY_OWNED_BY, URIRef(entry.owned_by)),
-    ]
-
-
-def marker_triples(marker: PendingLoad) -> list[Triple]:
-    """The one statement of a load marker, about the graph it names."""
-    return [(URIRef(marker.id), v.LOADED_AT, Literal(marker.loaded_at))]
-
-
-def _tracking_triples(graph: URIRef, version: str, tracking: Tracked) -> list[Triple]:
-    stamps = [(v.CREATED, tracking.created), (v.MODIFIED, tracking.modified)]
-    people = [(v.CREATOR, [tracking.creator]), (v.CONTRIBUTOR, tracking.contributor)]
-    return [
-        (graph, v.VERSION, Literal(version)),
-        *((graph, p, Literal(at)) for p, at in stamps if at is not None),
-        *((graph, p, URIRef(who)) for p, whom in people for who in whom or [] if who is not None),
-    ]
-
-
-def _skolemised(graph: URIRef, triples: Iterable[Triple]) -> list[Triple]:
-    """The triples with each blank node replaced by a fresh skolem IRI under ``graph`` (PD-8a)."""
-    minted: dict[BNode, URIRef] = {}
-
-    def named(node):
-        if isinstance(node, BNode):
-            minted.setdefault(node, skolem_iri(graph))
-            return minted[node]
-        return node
-
-    return [(named(s), p, named(o)) for s, p, o in triples]
-
-
-def without_bookkeeping(graph: URIRef, triples: Iterable[Triple]) -> list[Triple]:
-    """``triples`` without the statements about ``graph`` that only the session writes."""
-    return [t for t in triples if not (t[0] == graph and t[1] in v.BOOKKEEPING_PREDICATES)]
-
-
-def payload_triples(
-    graph: URIRef, version: str, tracking: Tracked, triples: Iterable[Triple]
-) -> list[Triple]:
-    """The caller's triples plus the version and tracking statements about ``graph`` (PD-7).
-
-    Bookkeeping statements the caller sent about the graph IRI are dropped: only the session
-    writes them, so a graph read from the store can be written back as it is. Blank nodes become
-    skolem IRIs, since the replace update inserts its template once per matched row and would
-    copy each blank node (PD-8a).
-    """
-    kept = without_bookkeeping(graph, triples)
-    return [*_skolemised(graph, kept), *_tracking_triples(graph, version, tracking)]
-
-
-def _tracking_of(rows: Sequence[ResultRow]) -> Tracked:
-    """The tracking the rows of ``READ_STORED`` state: the first creation time and creator, every contributor."""
-    created = next((Literal(r.created).toPython() for r in rows if r.created is not None), None)
-    creator = next((str(r.creator) for r in rows if r.creator is not None), None)
-    contributors = sorted({str(r.contributor) for r in rows if r.contributor is not None})
-    return Tracked(created=created, creator=creator, contributor=contributors)
-
-
-def _entries_block(entries: Iterable[RegistryEntry]):
-    return triples_block(t for entry in entries for t in registry_triples(entry))
-
-
-def new_marker(at: datetime) -> CommitMarker:
-    """The marker of one transaction: a fresh IRI, so no two transactions share one (PD-1)."""
-    return CommitMarker(id=f"urn:uuid:{uuid.uuid4()}", started_at=at)
-
-
-def commit_marker_triples(marker: CommitMarker) -> list[Triple]:
-    """The statements of a commit marker: its type and when its transaction started."""
-    subject = URIRef(marker.id)
-    return [
-        (subject, RDF.type, v.COMMIT_MARKER),
-        (subject, v.STARTED_AT, Literal(marker.started_at)),
-    ]
-
-
-def request_text(
-    registry: URIRef,
-    marker: CommitMarker,
-    guards: Iterable[SparqlTerm],
-    operations: Iterable[str],
-) -> str:
-    """One update request: the guard operation, the marked ``operations``, the release (PD-2)."""
-    start = fill(
-        START,
-        registry=term(registry),
-        marker_triples=triples_block(commit_marker_triples(marker)),
-        guards=join(guards),
-    )
-    release = fill(RELEASE, registry=term(registry), marker=term(URIRef(marker.id)))
-    return ";\n".join([start, *operations, release])
-
-
-def _fill_marked(
-    template: str,
-    graph: URIRef,
-    registry: URIRef,
-    marker: URIRef,
-    owner: OwnerTerms | None = None,
-    **more: SparqlTerm,
-) -> str:
-    """``template`` with the terms every marked operation shares, the ``owner`` terms when it drops
-    what a root owns, and ``more``: the terms of this operation alone."""
-    if owner is None:
-        return fill(
-            template,
-            graph=term(graph),
-            registry=term(registry),
-            marker=term(marker),
-            commit_marker=term(v.COMMIT_MARKER),
-            **more,
-        )
-    return fill_terms(
-        template,
-        owner,
-        graph=term(graph),
-        registry=term(registry),
-        marker=term(marker),
-        commit_marker=term(v.COMMIT_MARKER),
-        **more,
-    )
-
-
-def add_parts(
-    graph: URIRef,
-    registry: URIRef,
-    marker: URIRef,
-    number: int,
-    triples: Iterable[Triple],
-    entries: Iterable[RegistryEntry],
-) -> tuple[SparqlTerm, str]:
-    """The guard (nothing is in ``graph``) and the marked operation that stores a new graph."""
-    guard = _absent(graph, number)
-    operations = _fill_marked(
-        _WRITE_NEW,
-        graph,
-        registry,
-        marker,
-        triples=triples_block(triples),
-        entries=_entries_block(entries),
-    )
-    return guard, operations
-
-
-def _absent(graph: URIRef, number: int) -> SparqlTerm:
-    """The pattern that holds while ``graph`` has no triple; ``number`` suffixes its variables, so
-    the patterns of several changes never join."""
-    return fragment(_ABSENT, graph=term(graph), n=count(number))
-
-
-def _at_version(graph: URIRef, version: str) -> SparqlTerm:
-    return fragment(
-        _AT_VERSION, graph=term(graph), p_version=term(v.VERSION), old=term(Literal(version))
-    )
-
-
-def replace_parts(
-    graph: URIRef,
-    registry: URIRef,
-    root: URIRef,
-    marker: URIRef,
-    old_version: str,
-    triples: Iterable[Triple],
-    entries: Iterable[RegistryEntry],
-) -> tuple[SparqlTerm, str]:
-    """The guard (``graph`` is at ``old_version``) and the marked operations that replace a graph,
-    its root's registry entries and the loaded graphs not kept."""
-    entries = list(entries)
-    kept = [URIRef(e.graph) for e in entries if e.kind == RegistryKind.LOADED_GRAPH]
-    operations = _fill_marked(
-        REPLACE,
-        graph,
-        registry,
-        marker,
-        v.owner_terms(root),
-        p_version=term(v.VERSION),
-        old=term(Literal(old_version)),
-        kept=term_list(kept),
-        triples=triples_block(triples),
-        entries=_entries_block(entries),
-    )
-    return _at_version(graph, old_version), operations
-
-
-def remove_parts(
-    graph: URIRef,
-    registry: URIRef,
-    root: URIRef,
-    marker: URIRef,
-    old_version: str,
-    dependent_records: DependentRecords = (),
-) -> tuple[SparqlTerm, str]:
-    """The guard (``graph`` is at ``old_version``) and the marked operations that delete a graph and
-    every registry entry the root owns, and the ``dependent_records`` that point at the root (none, none)."""
-    operations = _fill_marked(REMOVE, graph, registry, marker, v.owner_terms(root))
-    if dependent_records:
-        operations += ";\n" + fill_terms(
-            _DROP_DEPENDENT_RECORDS,
-            v.registry_terms(registry),
-            marker=term(marker),
-            commit_marker=term(v.COMMIT_MARKER),
-            root=term(root),
-            aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-            pairs=pair_values(dependent_records),
-        )
-    return _at_version(graph, old_version), operations
 
 
 Node = (
@@ -723,13 +450,7 @@ class Session:
     def _entries(
         self, iri: str, graph: URIRef, loaded_graphs: Sequence[URIRef]
     ) -> list[RegistryEntry]:
-        loaded = [
-            RegistryEntry(graph=str(g), kind=RegistryKind.LOADED_GRAPH, owned_by=iri)
-            for g in loaded_graphs
-        ]
-        if str(iri) == self._tenant:  # as in _graph: the root's graph is meta, never listed (DEC-2)
-            return loaded
-        return [RegistryEntry(graph=str(graph), kind=RegistryKind.AGGREGATE, owned_by=iri), *loaded]
+        return registry_entries(self._tenant, iri, graph, loaded_graphs)
 
     async def _check_commit(self, iri: str, loaded_graphs: Sequence[URIRef]) -> None:
         """Refuse what could alias another graph: an IRI the policy does not mint for an aggregate, a
@@ -2128,15 +1849,6 @@ class Transaction:
             or "the commit lost a race with another writer; read again and retry",
             iris=tuple(reasons),
         )
-
-
-_NEVER_STORED = "stale"  # a version token is a UUID: no graph ever holds this one
-
-
-def changed_text(root: str, found: str | None) -> str:
-    """Why a write read at an older version is refused for ``root``, which now has version ``found`` (none: removed)."""
-    who = "changed" if found is not None else "removed"
-    return f"{root} was {who} by someone else since it was read"
 
 
 def _items(name: str, value: object) -> list[object]:
