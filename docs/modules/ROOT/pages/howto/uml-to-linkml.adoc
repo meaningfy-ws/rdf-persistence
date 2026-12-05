@@ -417,6 +417,43 @@ files; a clean check covers them. What either reports about the model is for you
 convert and generate again. Commit the converted schemas with the UML change that produced them, so that the diff of
 the schemas shows what the model change did.
 
+[#drift]
+== Check for drift in CI
+
+Keep both the `.qea` and the converted LinkML in the repository, and the two can fall apart: someone
+redraws the model and forgets to convert, or edits a schema file by hand. `--compare` catches both.
+It converts as a run does and writes nothing; then it compares each schema file the conversion
+would write with the file of the same name in the folder you give.
+
+. Run it in CI, against the folder you committed the schemas to:
++
+[source,shell]
+----
+rp-uml2linkml library.qea --package MODEL/library --prefixes prefixes.yaml --compare models/
+----
+. Read the lines. Each is a kind and a path, sorted by path, on standard output:
++
+[cols="1,3",options="header"]
+|===
+|Line |Meaning
+|`missing <file>` |The conversion writes the file and the folder has none.
+|`changed <file>` |The folder has the file, with other text than the conversion.
+|`extra <file>` |The folder has a `<root-name>_*.yaml` that the conversion does not write: an orphaned module (the package it came from is gone).
+|===
+. Read the exit code: 0 when there is no line, 1 when there is a line or the model has a problem (the
+problems are printed as for a run), 2 when the setup is unusable. `--compare` given with `--out`
+or `--check`, or a folder that does not exist, is exit 2.
+
+Only the schema files are compared. The report and the diagrams are not (the report may name the
+path of the `.qea`, and the diagrams follow from the schemas), and neither is any other file in the
+folder: a hand-written file beside the model is not reported, unless it is named
+`<root-name>_*.yaml`.
+
+When a line appears, the model in EA is the source: redraw the change there if the schema file was
+edited by hand, convert with `--out models/`, run `rp-generate`, and commit the schemas with the
+model. Run `--compare` again; it is silent when the files match. For `extra`, delete the orphaned
+file yourself (the converter never does).
+
 [#serve]
 == 5. Start the service
 

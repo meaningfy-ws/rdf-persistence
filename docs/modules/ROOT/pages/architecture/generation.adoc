@@ -247,6 +247,9 @@ are the generated enum `HardRule`. It fails generation when:
   A toolkit pair is reported by the toolkit's own targets only, not again by a consumer's. The
   problem names every slot on the IRI with its module and the IRI; reuse one slot, or give the
   other its own `slot_uri`;
+. an `rp_editor` or `rp_viewer` annotation names an editor or viewer the table `FORM_TERMS` does
+  not define (rule `FORM_HINTS`); the problem names the element, the value and the allowed names
+  (xref:reference/form-hints.adoc[Form hints]);
 . a slot annotated `default_instance` (a `GenerationAnnotation`) cannot default to a new instance of
   its range (rule `DEFAULT_INSTANCE`): it is multivalued, its range is not a class, a required slot
   of the range class has no `ifabsent`, or the range class is declared after the class that holds the
