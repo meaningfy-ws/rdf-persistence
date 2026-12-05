@@ -23,7 +23,6 @@ from rdf_persistence.core.domain.generated.rp_core import (
     DependenceLink,
     KeyDuplicate,
     Principal,
-    RegistryEntry,
 )
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
@@ -59,7 +58,6 @@ from rdf_persistence.persistence.services.session_scope import (
 )
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.transaction import Transaction
-from rdf_persistence.persistence.services.write_request import registry_entries
 from rdf_persistence.provenance.services.provenance import Served
 
 log = logging.getLogger(__name__)
@@ -163,10 +161,9 @@ class Session:
         """The time by this session's clock, the one its writes are stamped with."""
         return self._scope.clock()
 
-    def _entries(
-        self, iri: str, graph: URIRef, loaded_graphs: Sequence[URIRef]
-    ) -> list[RegistryEntry]:
-        return registry_entries(self._scope.tenant, iri, graph, loaded_graphs)
+    async def assignees(self, root: str) -> frozenset[str]:
+        """The principals assigned to ``root``, in one query; the read is checked by the guard."""
+        return await self._reads.assignees(root)
 
     async def get_graph(self, iri: str) -> Stored:
         """``(graph, graph_iri, version)`` of the aggregate: its stored triples with the bookkeeping,

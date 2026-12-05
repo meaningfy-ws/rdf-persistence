@@ -144,9 +144,20 @@ class AggregateReads:
         self, iri: str, predicates: Sequence[URIRef]
     ) -> dict[URIRef, set[URIRef | Literal | BNode]]:
         """What the aggregate ``iri`` states of its root with each of ``predicates``."""
+        return await self._root_values(self._scope.graph(iri), iri, predicates)
+
+    async def assignees(self, iri: str) -> frozenset[str]:
+        """The principals the root ``iri`` is assigned to; the read is checked like any other (D-5)."""
+        graph = self._scope.graph(iri)
+        values = await self._root_values(graph, iri, [v.WORKFLOW_ASSIGNEES])
+        return frozenset(str(o) for o in values[v.WORKFLOW_ASSIGNEES])
+
+    async def _root_values(
+        self, graph: URIRef, iri: str, predicates: Sequence[URIRef]
+    ) -> dict[URIRef, set[URIRef | Literal | BNode]]:
         text = fill(
             READ_ROOT_VALUES,
-            graph=term(self._scope.graph(iri)),
+            graph=term(graph),
             iri=term(URIRef(iri)),
             predicates=term_list(list(predicates)),
         )

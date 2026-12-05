@@ -5393,6 +5393,7 @@ tests/unit/persistence/test_schema_structure_databases.py::test_the_system_datab
 tests/unit/persistence/test_scope_guard.py::test_a_commit_tells_the_guard_each_root_and_its_kind_before_any_update,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_commit_the_guard_refuses_writes_nothing,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_listing_leaves_out_the_graphs_the_guard_hides,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_a_part_the_guard_hides_is_refused_naming_only_the_whole_removed,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_read_the_guard_refuses_reaches_no_store_query,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_a_removal_tells_the_guard_every_part_it_cascades_to,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_scope_guard.py::test_inside_a_trusted_block_no_check_is_called,requirement,rp-access,Access is checked below every surface,,high,marker
@@ -5949,7 +5950,10 @@ tests/unit/tenancy/test_guarded_sessions.py::test_tc231_a_guarded_session_refuse
 tests/unit/tenancy/test_guarded_sessions.py::test_tc232_a_session_without_a_guard_reads_and_names_its_reach_system,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tenancy/test_guarded_sessions.py::test_tc233_a_guarded_session_names_its_reach_caller_and_exposes_its_guard,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tenancy/test_guarded_sessions.py::test_tc234_a_guard_and_may_read_together_are_refused,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/tenancy/test_guarded_sessions.py::test_tc235_an_application_guard_lets_the_application_editor_write_only,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/tenancy/test_guarded_sessions.py::test_tc236_a_schema_session_under_a_guard_checks_the_caller_then_the_schema,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tenancy/test_guarded_sessions.py::test_tc237_a_rename_through_a_refusing_guard_leaves_the_label,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/tenancy/test_guarded_sessions.py::test_tc238_the_assignees_reader_is_checked_by_the_sessions_guard,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tenancy/test_guarded_sessions.py::test_tc238_the_assignees_reader_reads_the_root_in_one_query,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tenancy/test_iri_policy_guard.py::test_a_changed_activity_template_refuses_start_up_naming_it,scenario,rp-iri-policy,Activities follow the activity template,a changed activity template,high,marker
 tests/unit/tenancy/test_iri_policy_guard.py::test_a_changed_template_names_the_differing_field_and_mints_nothing,scenario,rp-iri-policy,The policy is fixed once a deployment has data,a changed template,high,marker

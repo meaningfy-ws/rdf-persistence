@@ -10,17 +10,38 @@ from contextlib import contextmanager
 import pytest
 from rdflib import RDF, URIRef
 
+from rdf_persistence import Action
+from rdf_persistence.access.domain.generated.rp_access import (
+    PolicyDocument,
+    RoleDefinition,
+    RoleLevel,
+)
+from rdf_persistence.access.services.guard import CallerGuard
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.schema_sessions import open_schema_session
-from rdf_persistence.core.domain.exceptions import Forbidden
+from rdf_persistence.core.domain.exceptions import Forbidden, KeyConflict
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rp_persistence_services import CommitChange
+from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.persistence.services.session import open_session
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.tenancy.services.assignee_reader import assignees_of
 from rdf_persistence.testkit import FakeStore
 from tests.tenancy_world import CREATOR, NOW, book, make_world
-from tests.toy import BOOK_CLASS, SETTINGS, TOY_SCHEMA
+from tests.toy import (
+    BOOK_CLASS,
+    SETTINGS,
+    TENANT,
+    TOY_SCHEMA,
+    book_iri,
+    caller,
+    held,
+    role,
+    template,
+    toy_mapper,
+)
+from tests.unit.activity_helpers import isbn_book
 
 pytestmark = pytest.mark.spec("rp-access", "Access is checked below every surface")
 
@@ -144,12 +165,74 @@ async def test_tc237_a_rename_through_a_refusing_guard_leaves_the_label(world):
     assert (await world.tenancy.get(world.tenant))[0].label == record.label, "label unchanged"
 
 
-@pytest.mark.parametrize("guard", [None, "refusing"])
-async def test_tc238_the_assignees_reader_reads_the_root_in_one_query(world, guard):
-    async with world.tenancy.tenant_session(
-        world.tenant, CREATOR, guard=world.guard if guard else None
-    ) as session:
+async def test_tc238_the_assignees_reader_reads_the_root_in_one_query(world):
+    async with world.tenancy.tenant_session(world.tenant, CREATOR) as session:
         read = assignees_of(session)
         before = len(world.store.sent("query"))
         assert await read(world.b1) == frozenset({P1}), "the assigned principal"
         assert len(world.store.sent("query")) - before == 1, "one store query"
+
+
+async def test_tc238_the_assignees_reader_is_checked_by_the_sessions_guard(world):
+    async with world.tenancy.tenant_session(world.tenant, CREATOR, guard=world.guard) as session:
+        before = len(world.store.sent("query"))
+        with pytest.raises(Forbidden):
+            await assignees_of(session)(world.b1)
+        assert len(world.store.sent("query")) == before, "a root the guard hides is not queried"
+
+
+POLICY = AccessPolicy.from_document(
+    PolicyDocument(
+        roles=[
+            RoleDefinition(
+                role="editor", level=RoleLevel.TENANT, actions=[Action.READ, Action.MODIFY]
+            ),
+            RoleDefinition(role="reader", level=RoleLevel.TENANT, actions=[Action.READ]),
+            RoleDefinition(role="app-editor", level=RoleLevel.SYSTEM, actions=[Action.MODIFY]),
+        ]
+    )
+)
+
+
+@pytest.mark.parametrize(("roles", "refused"), [(("app-editor",), False), ((), True)])
+async def test_tc235_an_application_guard_lets_the_application_editor_write_only(
+    world, roles, refused
+):
+    guard = CallerGuard.application(POLICY, caller(*roles))
+    await world.tenancy.ensure_application_database()
+    iri = str(world.iris.mint_aggregate(str(world.iris.application), "Template", "templates"))
+
+    async def add() -> None:
+        async with world.tenancy.application_session(CREATOR, guard=guard) as session:
+            work = UnitOfWork(session, toy_mapper())
+            work.add(template(iri))
+            await work.commit()
+
+    if refused:
+        with pytest.raises(Forbidden):
+            await add()
+    else:
+        await add()
+
+
+@pytest.mark.parametrize("name", ["editor", "reader"])
+async def test_tc236_a_schema_session_under_a_guard_checks_the_caller_then_the_schema(name):
+    store = FakeStore()
+    await store.create_dataset("db")
+    guard = CallerGuard(POLICY, caller(), held(role(name)))
+    first, second = book_iri(1), book_iri(2)
+    async with open_schema_session(
+        store,
+        load_schema(TOY_SCHEMA),
+        database="db",
+        tenant_iri=TENANT,
+        principal=CREATOR,
+        guard=guard,
+    ) as session:
+        if name == "reader":
+            with pytest.raises(Forbidden):
+                await session.add_graph(first, isbn_book(first, "1"))
+            return
+        await session.add_graph(first, isbn_book(first, "1"))
+        with pytest.raises(KeyConflict):
+            await session.add_graph(second, isbn_book(second, "1"))

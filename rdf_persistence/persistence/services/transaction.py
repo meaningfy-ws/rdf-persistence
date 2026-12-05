@@ -27,6 +27,7 @@ from rdf_persistence.persistence.services.write_request import (
     NEVER_STORED,
     absent,
     add_parts,
+    registry_entries,
     remove_parts,
     replace_parts,
 )
@@ -126,7 +127,7 @@ class Transaction:
             ledger.marker_iri,
             len(ledger.roots),
             payload_triples(graph, version, tracking, triples),
-            session._entries(iri, graph, loaded_graphs),
+            registry_entries(session._scope.tenant, iri, graph, loaded_graphs),
         )
         change: Change = ((str(iri), class_in(iri, triples), version), None)
         ledger.collect(iri, graph, None, version, parts, ledger.holds(graph, version), change)
@@ -184,7 +185,7 @@ class Transaction:
             ledger.marker_iri,
             if_version,
             payload_triples(graph, version, tracking, triples),
-            session._entries(iri, graph, loaded_graphs),
+            registry_entries(session._scope.tenant, iri, graph, loaded_graphs),
         )
         change: Change = (
             (str(iri), class_in(iri, triples), version),

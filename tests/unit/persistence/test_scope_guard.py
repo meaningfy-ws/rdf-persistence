@@ -151,6 +151,20 @@ async def test_a_removal_tells_the_guard_every_part_it_cascades_to(store):  # TC
         assert ("require_read", R1) in guard.calls, "the part was claimed through the scope (DD-22)"
 
 
+async def test_a_part_the_guard_hides_is_refused_naming_only_the_whole_removed(store):  # DD-29
+    async with opened(store) as session:
+        a1 = await session.add_graph(A1, audit(A1))
+        await session.add_graph(R1, result(R1, A1))
+    guard = RecordingGuard(unreadable=[R1])
+    async with opened(store, guard=guard) as session:
+        updates = len(store.sent("update"))
+        with pytest.raises(Forbidden) as refused:
+            await session.remove(A1, a1)
+        assert A1 in str(refused.value), "the refusal names the whole removed"
+        assert R1 not in str(refused.value), "and never the hidden part"
+        assert len(store.sent("update")) == updates, "nothing was removed (DD-22)"
+
+
 async def test_a_commit_the_guard_refuses_writes_nothing(store):  # TC-2.1-5
     guard = RecordingGuard(refuses_commit=True)
     async with open_books(store, guard=guard) as session:

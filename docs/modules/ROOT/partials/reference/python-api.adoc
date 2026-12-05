@@ -3305,6 +3305,8 @@ guard  (property)
 may_read  (property)
 # The time by this session's clock, the one its writes are stamped with.
 now() -> datetime
+# The principals assigned to ``root``, in one query; the read is checked by the guard.
+assignees(root: str) -> frozenset[str]
 # ``(graph, graph_iri, version)`` of the aggregate: its stored triples with the bookkeeping, the IRI of the named graph that holds them, and its version token.
 get_graph(iri: str) -> tuple[Graph, URIRef, str]
 # The triples of the aggregates of one page of a listing, and the size of the whole listing.
