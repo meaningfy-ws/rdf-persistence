@@ -1,0 +1,68 @@
+"""No code outside ``access/services`` calls the access rules directly: the policy is the one decision point.
+
+``AccessPolicy`` calls ``AccessRules`` and then the agent's ceiling; a call straight to the rules skips
+the ceiling (found: tenant creation, fixed in #855).
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+
+pytestmark = pytest.mark.spec("rp-access", "Access is checked below every surface")
+
+REPO = Path(__file__).resolve().parents[3]
+PACKAGE = REPO / "rdf_persistence"
+ALLOWED = PACKAGE / "access" / "services"
+RULE_CALL = re.compile(
+    r"_?rules\.(require|may|roles|allowed_actions|hidden_graphs|prohibits"
+    r"|require_application|require_tenant_creation|readable_slots)\("
+)
+
+
+def direct_rule_calls(files: list[Path], root: Path) -> list[str]:
+    """``path:line`` of each direct call to the rules in ``files``."""
+    return [
+        f"{path.relative_to(root).as_posix()}:{number}"
+        for path in files
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+        if RULE_CALL.search(line)
+    ]
+
+
+def outside_the_services(root: Path) -> list[Path]:
+    return sorted(
+        p for p in root.rglob("*.py") if not p.is_relative_to(root / "access" / "services")
+    )
+
+
+def test_the_package_calls_the_access_rules_only_from_access_services() -> None:
+    hits = direct_rule_calls(outside_the_services(PACKAGE), REPO)
+
+    assert hits == [], f"direct calls to the access rules skip the ceiling: {hits[:5]}"
+
+
+@pytest.mark.parametrize(
+    ("folder", "text", "expected"),
+    [
+        (
+            "api/entrypoints",
+            "def f(self):\n    self._rules.require(a, b)\n",
+            ["api/entrypoints/x.py:2"],
+        ),
+        ("tenancy/services", "rules.require_tenant_creation(agent)\n", ["tenancy/services/x.py:1"]),
+        ("api/services", "policy.require(a, b)\nself.rules_text = 1\n", []),
+        ("access/services", "self._rules.require(a, b)\n", []),
+    ],
+    ids=["planted-private-rules", "planted-rules", "policy-call-is-fine", "inside-the-services"],
+)
+def test_the_check_names_a_planted_call_and_spares_the_rest(
+    tmp_path: Path, folder: str, text: str, expected: list[str]
+) -> None:
+    planted = tmp_path / folder / "x.py"
+    planted.parent.mkdir(parents=True)
+    planted.write_text(text, encoding="utf-8")
+
+    hits = direct_rule_calls(outside_the_services(tmp_path), tmp_path)
+
+    assert hits == expected, f"found {hits} for {folder}, expected {expected}"

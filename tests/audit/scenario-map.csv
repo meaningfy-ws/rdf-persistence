@@ -5871,6 +5871,7 @@ tests/unit/schema/test_shacl.py::test_a_validation_after_the_warm_up_does_not_ta
 tests/unit/schema/test_shacl.py::test_documents_warm_up_when_built_and_validate_without_the_lock,capability,rp-aggregate-store,,,low,marker
 tests/unit/schema/test_shacl.py::test_each_documents_has_its_own_shapes_even_for_same_size_rewrites_of_the_file,capability,rp-aggregate-store,,,low,marker
 tests/unit/schema/test_shacl.py::test_load_warm_shapes_warms_once_per_content,capability,rp-aggregate-store,,,low,marker
+tests/unit/schema/test_shacl.py::test_require_conforms_copies_the_shapes_off_the_event_loop_and_leaves_them_unchanged,capability,rp-aggregate-store,,,low,marker
 tests/unit/schema/test_shacl.py::test_validate_locked_holds_the_lock_for_the_whole_validation,capability,rp-aggregate-store,,,low,marker
 tests/unit/schema/test_shacl.py::test_warm_up_runs_one_validation_under_the_lock,capability,rp-aggregate-store,,,low,marker
 tests/unit/schema/test_slot_name_resolution.py::test_a_toolkit_slot_a_toolkit_class_carries_stays_in_the_view,requirement,rp-generation,A slot name resolves to the application's slot over an internal toolkit slot,,high,marker
@@ -7296,6 +7297,8 @@ tests/unit/tooling/test_old_paths_gone.py::test_the_durations_file_names_only_te
 tests/unit/tooling/test_old_paths_gone.py::test_the_old_folders_are_gone,requirement,rp-generation,The generator is a sibling package installed with the library,,medium,marker
 tests/unit/tooling/test_patch_markers.py::test_every_patch_of_toolkit_code_names_its_kind,capability,rp-developer-checks,,,low,marker
 tests/unit/tooling/test_patch_markers.py::test_the_marker_check_sees_an_aliased_import,capability,rp-developer-checks,,,low,marker
+tests/unit/tooling/test_policy_decisions.py::test_the_check_names_a_planted_call_and_spares_the_rest,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/tooling/test_policy_decisions.py::test_the_package_calls_the_access_rules_only_from_access_services,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tooling/test_pre_commit_config.py::test_the_hook_fires_on_a_manifest_input,requirement,rp-generation,Stale or edited generated output is detected,,medium,marker
 tests/unit/tooling/test_pre_commit_config.py::test_the_hook_fires_on_generated_output_on_purpose,requirement,rp-generation,Stale or edited generated output is detected,,high,marker
 tests/unit/tooling/test_pre_commit_config.py::test_the_hook_stays_quiet_on_what_is_no_manifest_input,requirement,rp-generation,Stale or edited generated output is detected,,medium,marker

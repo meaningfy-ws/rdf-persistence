@@ -332,6 +332,26 @@ class JwtClaims(ConfiguredBaseModel):
         return v
 
 
+class ActorClaim(ConfiguredBaseModel):
+    "The act claim of a token (RFC 8693): the party acting for the subject, named by its subject."
+    model_config = _ConfigDict(extra="allow")
+
+    sub: str = _Field(default=..., title="JWT subject", description="The account the token is for.", strict=True)
+
+    @field_validator("sub")
+    def pattern_sub(cls, v):
+        pattern=re.compile("^\\S([\\s\\S]*\\S)?$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.fullmatch(element):
+                    err_msg = "Invalid sub format: " + str(element)
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.fullmatch(v):
+            err_msg = "Invalid sub format: " + str(v)
+            raise ValueError(err_msg)
+        return v
+
+
 class DiscoveryDocument(ConfiguredBaseModel):
     "The part of an OpenID Connect discovery document the toolkit reads."
     model_config = _ConfigDict(extra="allow")
@@ -371,4 +391,5 @@ ZitadelKeyAnswer.model_rebuild()
 ZitadelKeyFile.model_rebuild()
 ZitadelTokenAnswer.model_rebuild()
 JwtClaims.model_rebuild()
+ActorClaim.model_rebuild()
 DiscoveryDocument.model_rebuild()
