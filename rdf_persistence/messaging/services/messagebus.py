@@ -6,8 +6,6 @@ a ``Work``: the session, the collaboration, a unit of work, and ``send`` to queu
 is in process and at most once. This module sits above the collaboration layers, which never import it.
 """
 
-import functools
-import inspect
 import logging
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from contextvars import ContextVar
@@ -16,9 +14,12 @@ from typing import Any
 from rdf_persistence.collaboration.domain.generated.rp_discussion import PostComment, PostReply
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.collaboration.services.collaboration import Collaboration
+from rdf_persistence.collaboration.services.toolkit_writes import trusted
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra, traced
 from rdf_persistence.core.domain.exceptions import InvalidBody, MessageLimitExceeded
+from rdf_persistence.messaging.services.binding import bind
+from rdf_persistence.messaging.services.binding import name_of as _name
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
@@ -54,7 +55,8 @@ _depth: ContextVar[int] = ContextVar("message_bus_publish_depth", default=0)
 
 
 class Work:
-    """What a handler or an observer works with. A handler's ``served`` is its command's ``Served``."""
+    """What a handler or an observer works with: ``session`` and ``unit_of_work()`` are the caller's
+    checked session when the kit opened it with a guard. A handler's ``served`` is its command's ``Served``."""
 
     def __init__(
         self,
@@ -101,10 +103,6 @@ def _refuse_filled(command: Activity) -> None:
     for slot in sorted(v.TOOLKIT_FILLED):
         if getattr(command, slot, None) not in (None, []):
             raise InvalidBody(f"{slot} is filled by the toolkit: a command does not set it")
-
-
-def _name(observer: Callable[..., object]) -> str:
-    return getattr(observer, "__qualname__", repr(observer))
 
 
 class MessageBus:
@@ -193,6 +191,7 @@ class MessageBus:
         """Call the observers of the activity's classes, nearest first (the session's ``on_commit``).
 
         An observer's error is logged and the rest run; ``MessageLimitExceeded`` is not swallowed.
+        Each runs in ``trusted("observe")`` of the session's guard, so it keeps today's reach.
         """
         run = _run.get()
         if run is not None and run.closed:
@@ -217,7 +216,7 @@ class MessageBus:
                             activity_class=type(activity).__name__,
                             activity_id=activity.id,
                         )
-                        with traced("rp.bus.observe", context):
+                        with traced("rp.bus.observe", context), trusted(session, "observe"):
                             await observer(activity.model_copy(deep=True), work)
                     except MessageLimitExceeded:
                         raise
@@ -270,32 +269,6 @@ async def _comment(cmd: Activity, work: Work) -> str:
     )
 
 
-def _bind(
-    function: Callable[..., Any], dependencies: Mapping[str, Any], used: set[str]
-) -> Callable[..., Any]:
-    """``function`` with the dependencies its parameters name, after the first two, bound by name.
-
-    Only a positional-or-keyword or keyword-only parameter takes one (``*args`` cannot be called by name).
-
-    Raises:
-        ValueError: A parameter after the first two has no default and no dependency.
-    """
-    named = list(inspect.signature(function).parameters.values())[2:]
-    takers = [p for p in named if p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)]
-    for p in takers:
-        if p.name not in dependencies and p.default is p.empty:
-            raise ValueError(
-                f"{_name(function)} needs {p.name}, which no dependency provides and has no default"
-            )
-    names = [p.name for p in takers if p.name in dependencies]
-    if not names:
-        return function
-    used.update(names)
-    bound = functools.partial(function, **{n: dependencies[n] for n in names})
-    bound.__qualname__ = _name(function)  # type: ignore[attr-defined]  # a partial takes attributes
-    return bound
-
-
 def bootstrap(
     *,
     commands: Mapping[type[Activity], Callable[..., Awaitable[object]]] | None = None,
@@ -318,9 +291,9 @@ def bootstrap(
         PostReply: _comment,
         **(commands or {}),
     }
-    bound_commands = {cls: _bind(h, dependencies, used) for cls, h in handlers.items()}
+    bound_commands = {cls: bind(h, dependencies, used) for cls, h in handlers.items()}
     bound_observers = {
-        cls: [_bind(o, dependencies, used) for o in each] for cls, each in (observers or {}).items()
+        cls: [bind(o, dependencies, used) for o in each] for cls, each in (observers or {}).items()
     }
     if unused := sorted(set(dependencies) - used):
         raise ValueError(f"no handler or observer names the dependency {', '.join(unused)}")

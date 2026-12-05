@@ -2998,7 +2998,8 @@ send(command: Activity) -> None
 ----
 
 ....
-What a handler or an observer works with. A handler's ``served`` is its command's ``Served``.
+What a handler or an observer works with: ``session`` and ``unit_of_work()`` are the caller's
+checked session when the kit opened it with a guard. A handler's ``served`` is its command's ``Served``.
 ....
 
 === persistence

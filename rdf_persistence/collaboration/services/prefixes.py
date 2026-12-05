@@ -17,11 +17,12 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
-from rdf_persistence.collaboration.services.discussion import decode_typed, mint_iri
+from rdf_persistence.collaboration.services.discussion import decode_typed
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     PrefixEntry,
     PrefixList,
 )
+from rdf_persistence.collaboration.services.toolkit_writes import mint_iri
 from rdf_persistence.core.domain.exceptions import (
     InvalidPrefixDeclaration,
     KeyConflict,

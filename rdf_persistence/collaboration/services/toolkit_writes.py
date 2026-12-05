@@ -1,0 +1,45 @@
+"""What the toolkit's own writes share: the IRI of what it mints and the trusted block of a verb (enforcement-in-the-core D-6).
+
+A verb (comment, transition, assign) decides on its own rule, then writes in a block its caller's guard
+trusts; a session with no guard is system reach and has no block.
+"""
+
+from collections.abc import AsyncIterator
+from contextlib import AbstractContextManager, asynccontextmanager, nullcontext
+
+from linkml_runtime.linkml_model.meta import ClassDefinition
+
+from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
+from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.transaction import Transaction
+from rdf_persistence.provenance.services.provenance import Served
+from rdf_persistence.schema.services.schema_structure import annotation_text, iri_type_of
+
+
+def mint_iri(cls: ClassDefinition, iris: Iris, tenant: str) -> str:
+    """A fresh aggregate IRI in ``tenant`` for the toolkit-written class ``cls``, from its ``rp_path`` and type.
+
+    Raises:
+        LookupError: ``cls`` has no ``rp_path``.
+    """
+    path = annotation_text(cls, RpAnnotation.RP_PATH)
+    if path is None:
+        raise LookupError(f"the class {cls.name} has no rp_path")
+    return str(iris.mint_aggregate(tenant, iri_type_of(cls), path))
+
+
+def trusted(session: Session, verb: str) -> AbstractContextManager[None]:
+    """The block named ``verb`` of the session's guard, or none for a session with no guard."""
+    guard = getattr(session, "guard", None)  # the bus's tests publish with a stand-in for a session
+    return nullcontext() if guard is None else guard.trusted(verb)
+
+
+@asynccontextmanager
+async def trusted_transaction(
+    session: Session, verb: str, *, served: Served
+) -> AsyncIterator[Transaction]:
+    """A transaction of ``session`` that commits, for the toolkit's verb ``verb``, in its trusted block."""
+    with trusted(session, verb):
+        async with session.transaction(served=served) as transaction:
+            yield transaction

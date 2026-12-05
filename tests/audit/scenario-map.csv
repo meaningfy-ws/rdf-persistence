@@ -4623,6 +4623,10 @@ tests/unit/iris/test_layout.py::test_the_layout_module_imports_only_the_core_dom
 tests/unit/iris/test_layout.py::test_the_layout_module_is_the_one_of_the_iris_theme,capability,rp-iri-policy,,,medium,marker
 tests/unit/iris/test_layout.py::test_the_toolkit_principal_is_toolkit_under_the_base,capability,rp-iri-policy,,,medium,marker
 tests/unit/iris/test_wrappers_removed.py::test_a_removed_wrapper_is_no_longer_in_the_iris_module,capability,rp-iri-policy,,,medium,marker
+tests/unit/messaging/test_checked_bus.py::test_a_verb_writes_in_its_trusted_block_and_the_session_does_not,scenario,rp-access,Access is checked below every surface,a reviewer still comments,high,marker
+tests/unit/messaging/test_checked_bus.py::test_tc241_a_handler_run_for_a_reader_cannot_add_a_book,scenario,rp-access,Access is checked below every surface,a handler acting for a reader cannot create,high,marker
+tests/unit/messaging/test_checked_bus.py::test_tc244_an_observer_writes_after_a_comment_the_caller_may_make,scenario,rp-access,Access is checked below every surface,a reviewer still comments,high,marker
+tests/unit/messaging/test_checked_bus.py::test_the_release_of_unreadable_assignees_opens_no_trusted_block,scenario,rp-access,Access is checked below every surface,system reach,high,marker
 tests/unit/messaging/test_messagebus.py::test_a_command_an_observer_sends_runs_after_the_handler_returned,requirement,rp-messages,Messages raised while handling stay bounded,,high,marker
 tests/unit/messaging/test_messagebus.py::test_a_command_gets_a_fresh_urn_uuid_id,requirement,rp-messages,Every commit records one activity with its PROV events,,medium,marker
 tests/unit/messaging/test_messagebus.py::test_a_command_that_sends_itself_again_stops_at_the_limit,scenario,rp-messages,Messages raised while handling stay bounded,a loop,high,marker
@@ -7366,3 +7370,5 @@ tests/unit/tooling/test_spec_markers.py::test_strict_markers_accepts_spec,requir
 tests/unit/tooling/test_timeouts.py::test_each_timeout_rule_has_its_case,scenario,rp-developer-checks,A test cannot hang the checks,a timeout mark where none is allowed,high,marker
 tests/unit/tooling/test_timeouts.py::test_the_repository_tests_pass_the_timeout_rules,scenario,rp-developer-checks,A test cannot hang the checks,a whole-pipeline test on a loaded runner,medium,marker
 tests/unit/tooling/test_toy_vocabulary.py::test_book_json_is_new_on_each_call,capability,rp-developer-checks,,,low,marker
+tests/unit/tooling/test_trusted_blocks.py::test_the_check_names_a_planted_call_and_spares_the_rest,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/tooling/test_trusted_blocks.py::test_the_package_opens_a_trusted_block_only_in_the_verbs_and_the_bus,requirement,rp-access,Access is checked below every surface,,high,marker

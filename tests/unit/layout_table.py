@@ -192,8 +192,9 @@ LAYOUT: tuple[Move, ...] = (
         "find_checks",
         "hidden_referrers",
         "collaboration",
+        created=("toolkit_writes",),  # enforcement-in-the-core 2.4
     ),
-    *_rows("messaging", "services", "messagebus"),
+    *_rows("messaging", "services", "messagebus", created=("binding",)),
     *_rows(
         "api",
         "services",

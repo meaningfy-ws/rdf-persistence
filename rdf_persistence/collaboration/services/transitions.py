@@ -27,7 +27,7 @@ from rdf_persistence.collaboration.services.aggregate_activities import (
     activities_about,
     activity_record,
 )
-from rdf_persistence.collaboration.services.discussion import mint_iri
+from rdf_persistence.collaboration.services.toolkit_writes import mint_iri, trusted_transaction
 from rdf_persistence.collaboration.services.workflows import (
     Workflows,
     assignees_of,
@@ -237,7 +237,8 @@ class Transitions:
                     to_state_iri=entered,
                 )
             )
-        async with self._session.transaction(served=self._mapper.served(record)) as transaction:
+        served = self._mapper.served(record)
+        async with trusted_transaction(self._session, "transition", served=served) as transaction:
             transaction._allow_state(iri, entered)
             if released:
                 transaction._allow_assignees(iri, frozenset())

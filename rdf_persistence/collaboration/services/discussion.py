@@ -12,7 +12,6 @@ from collections.abc import Iterable, Sequence
 from collections.abc import Set as AbstractSet
 from datetime import UTC, datetime
 
-from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
 from rdflib import RDF, Graph, URIRef
@@ -29,6 +28,7 @@ from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     PostComment,
     PostReply,
 )
+from rdf_persistence.collaboration.services.toolkit_writes import mint_iri, trusted_transaction
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     InvalidIri,
@@ -36,7 +36,6 @@ from rdf_persistence.core.domain.exceptions import (
     StoredDataInvalid,
     UnknownRole,
 )
-from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
@@ -45,11 +44,7 @@ from rdf_persistence.persistence.services.referrers import DependentRecords
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.provenance.services.provenance import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
-from rdf_persistence.schema.services.schema_structure import (
-    annotation_text,
-    iri_type_of,
-    is_toolkit_written,
-)
+from rdf_persistence.schema.services.schema_structure import is_toolkit_written
 
 COMMENT = "Comment"
 
@@ -60,18 +55,6 @@ def dependent_records(view: SchemaView) -> DependentRecords:
     None for a schema that does not import the discussion module.
     """
     return ((v.ANNOTATION, v.HAS_TARGET),) if view.get_class(COMMENT) else ()
-
-
-def mint_iri(cls: ClassDefinition, iris: Iris, tenant: str) -> str:
-    """A fresh aggregate IRI in ``tenant`` for the toolkit-written class ``cls``, from its ``rp_path`` and type.
-
-    Raises:
-        LookupError: ``cls`` has no ``rp_path``.
-    """
-    path = annotation_text(cls, RpAnnotation.RP_PATH)
-    if path is None:
-        raise LookupError(f"the class {cls.name} has no rp_path")
-    return str(iris.mint_aggregate(tenant, iri_type_of(cls), path))
 
 
 def decode_typed[M: BaseModel](
@@ -309,7 +292,8 @@ class Discussion:
             comment_references=list(references) or None,
             replies_to=reply_to,
         )
-        async with self._session.transaction(served=self._mapper.served(post)) as transaction:
+        served = self._mapper.served(post)
+        async with trusted_transaction(self._session, "comment", served=served) as transaction:
             transaction._require_present(iri)
             await transaction.add_graph(minted, self._mapper.to_triples(model))
         return minted
