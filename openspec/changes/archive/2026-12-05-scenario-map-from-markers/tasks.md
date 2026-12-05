@@ -57,14 +57,14 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
   the `refresh-map` target, `mark_from_map.py` and its test; `scenario-map`'s recipe drops `--base`;
   TC-9b replaces TC-9a; `develop/index.adoc` and `develop/agents.adoc` drop `refresh-map` and the
   stage 1 note. Accept: TC-9b green; no `refresh-map` outside `openspec/changes/archive/` (Grep).
-- [ ] 2.3 Lead: `make check-all` once, the review, fixes, `make check-all` again, PR into `develop`;
+- [x] 2.3 Lead: `make check-all` once, the review, fixes, `make check-all` again, PR into `develop`;
   after it merges, the close PR: `openspec archive scenario-map-from-markers --yes`,
   `make fix-spec-links`, and the offer to the owner of a skillery issue for `test-suite-care`
   (RISK-3). Accept: green; the living spec holds the two modified requirements.
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 2.1 · [x] 2.2 · [ ] 2.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 2.1 · [x] 2.2 · [x] 2.3
 
 (1.2 and 1.3 in parallel after 1.1, in separate worktrees; 1.4 after 1.2; 1.5 after 1.3.)
 
