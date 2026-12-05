@@ -32,7 +32,7 @@ they prove today, now against `rdf_persistence_test_control`. No test is removed
   above 8.8 (R-0005).
 - [x] 0.2 The developer's answers to Q-18, Q-19, Q-B14-1 to Q-B14-3 recorded in `inputs/qa.md`
   and folded in: Q-18 (b) as DEC-9, D-7 and stage 3 (planner, 2026-12-05).
-- [ ] 0.3 Branch `feat/robustness-at-run-time-1` from `develop`; `make reindex`; GitNexus impact on
+- [x] 0.3 Branch `feat/robustness-at-run-time-1` from `develop`; `make reindex`; GitNexus impact on
   `HttpAdapter`, `ndjson_lines`, `tenant_dump.dump`, `tenant_dump.restore`, `Tenancy.restore`
   (lead). Accept: a HIGH or CRITICAL impact goes to the developer.
 
@@ -40,7 +40,7 @@ they prove today, now against `rdf_persistence_test_control`. No test is removed
 
 Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C: 1.6.
 
-- [ ] 1.1 The measurement ([D-6](design.md#d-6), DEC-4). Layer: tests only. Files:
+- [x] 1.1 The measurement ([D-6](design.md#d-6), DEC-4). Layer: tests only. Files:
   `tests/perf/test_write_costs.py` (new); `evidence/measurements.md` (new, by the lead). The spy
   patches `validate_warm` where `Documents` imports it (`api/services/documents.py:30` today; after
   B5, the module B5 moved `shacl.py` to). Test first: the file with its two tests and no budget
@@ -56,7 +56,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-1.1b | 8 concurrent `POST /books` of 100 chapters, timing locks in place of `SPARQL_PARSER_LOCK` and `_PYLD` | two rows `lock, wait_s, wall_s, share, max_loop_wait_s`; per lock `share = wait ÷ (wall × 8) ≤ 0.1` and `max_loop_wait_s ≤ 0.05`; a nested acquire of the `RLock` by its holder adds no wait |
   | TC-1.1c | the timing locks after the test | the module attributes restored (a fixture's teardown) |
 
-- [ ] 1.2 Connections tried again ([D-1](design.md#d-1), DEC-2). Layer: adapters (core) and the
+- [x] 1.2 Connections tried again ([D-1](design.md#d-1), DEC-2). Layer: adapters (core) and the
   generated core services model. Files: `rdf_persistence/core/adapters/_http.py` (`__init__`, the
   module docstring); `rdf_persistence/model/technical/core/rp_core_services.yaml` (`max_attempts`
   description; own worktree, `make generate`). Tests: `tests/unit/core/test_http.py` (unit). Test
@@ -86,7 +86,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-1.3b | a summary with `"é"` and `"\n"` in a label | `é` written as UTF-8, not escaped; `\n` escaped as JSON does today; one line |
   | TC-1.3c | the feature: a book labelled with a line separator, streamed as NDJSON | the stream has one line per book; the label reads back equal |
 
-- [ ] 1.4 The dump off the event loop ([D-3](design.md#d-3)). Layer: services (tenancy). Files:
+- [x] 1.4 The dump off the event loop ([D-3](design.md#d-3)). Layer: services (tenancy). Files:
   `rdf_persistence/tenancy/services/tenant_dump.py` (`dump`, `_open_writer`; the module
   docstring's shortcut sentence keeps only the memory part). Tests:
   `tests/unit/tenancy/test_tenant_dump.py` (unit). Test first: TC-1.4a red (writes happen on the
@@ -99,7 +99,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-1.4c | a sink that raises `OSError` on its third write | `OSError` propagates; the bytes written end without the tar end blocks; `restore` of them is `InvalidBody` (no `end` member); no `dump` log line |
   | TC-1.4d | the dumping task cancelled while a thread step runs (a sink whose `write` waits on a `threading.Event` the test sets after cancelling) | `CancelledError` after the step returns; the sink's `close` is not called while a `write` is in progress; the tar is closed (shielded) after it |
 
-- [ ] 1.5 The restore off the event loop ([D-3](design.md#d-3)), after 1.4. Layer: services
+- [x] 1.5 The restore off the event loop ([D-3](design.md#d-3)), after 1.4. Layer: services
   (tenancy). Files: `tenant_dump.py` (`restore`, `_head`, `_Head`, `_blobs_async`); `tenancy.py`
   (`Tenancy.restore`: `AsyncIterable` blobs, `_moved`, `_nquads`); `tests/unit/testkit/test_model_guard.py`
   (`HAND_WRITTEN` gains `tenancy/services/tenant_dump.py:_Head`). Tests: `test_tenant_dump.py`
