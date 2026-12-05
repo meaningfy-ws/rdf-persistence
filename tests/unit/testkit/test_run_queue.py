@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from rdf_persistence_test_control import queue_rule
 from rdf_persistence_test_control import run_queue as queue
 
 pytestmark = pytest.mark.spec(
@@ -62,7 +63,7 @@ def test_workers_follow_cores_capped_by_memory(cpus, available_mb, expected):
     ],
 )
 def test_mem_available_is_read_from_meminfo_text(text, expected):
-    assert queue.mem_available_mb(text) == expected, "MemAvailable was misread"
+    assert queue_rule.mem_available_mb(text) == expected, "MemAvailable was misread"
 
 
 class Exec:
@@ -157,11 +158,11 @@ def test_alone_the_token_equals_the_workers_rule(tmp_path, cpus, meminfo, per_wo
     _, calls, _ = run_in_process(
         QUEUED, tmp_path, meminfo=meminfo, cpus=cpus, PYTEST_WORKER_MB=str(per_worker_mb)
     )
-    available = queue.mem_available_mb(meminfo)
+    available = queue_rule.mem_available_mb(meminfo)
     expected = max(
         1,
         min(
-            queue.slot_count(cpus) - queue.RESERVED_SLOTS,
+            queue.slot_count(cpus) - queue_rule.RESERVED_SLOTS,
             queue.workers(cpus, available, per_worker_mb),
         ),
     )
@@ -231,10 +232,10 @@ def test_an_unwritable_lock_folder_exits_2_naming_the_path(tmp_path, capsys):
     assert str(lock) in capsys.readouterr().err, "the message must name the path"
 
 
-WIDE = queue.Demand(elastic=True)
-TWO_SLOTS = queue.Demand(slots=2, reserve_mb=3072)
-ONE_SLOT = queue.Demand()
-RANGE = queue.Demand(slots=6, minimum=2, reserve_mb=3072)
+WIDE = queue_rule.Demand(elastic=True)
+TWO_SLOTS = queue_rule.Demand(slots=2, reserve_mb=3072)
+ONE_SLOT = queue_rule.Demand()
+RANGE = queue_rule.Demand(slots=6, minimum=2, reserve_mb=3072)
 BIG = 40960
 
 
@@ -285,7 +286,7 @@ def test_admit_decides_from_free_slots_others_and_budget(
     slots, free, others, budget, demand, expected
 ):
     """TC-1: the pure admission rule; None means refused, else the slots (workers) kept."""
-    assert queue.admit(free, others, budget, demand, 1536, slots) == expected, (
+    assert queue_rule.admit(free, others, budget, demand, 1536, slots) == expected, (
         f"admit({free=}, {others=}, {budget=}, {demand=}, S={slots})"
     )
 

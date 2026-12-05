@@ -14,10 +14,26 @@ TESTKIT = Path(__file__).resolve().parents[3] / "test-control" / "rdf_persistenc
 GENERATED = "rdf_persistence.testkit.generated.rp_testkit"
 
 # Per module: the non-stdlib modules it may import, and whether each is allowed only inside a function.
+PACKAGE = "rdf_persistence_test_control"
 ALLOWED: dict[str, dict[str, bool]] = {
-    "run_queue": {},
-    "selection_data": {"testmon": True, GENERATED: False},
-    "changed_tests": {GENERATED: False, "rdf_persistence_test_control.selection_data": False},
+    "queue_rule": {},
+    "queue_slots": {f"{PACKAGE}.queue_rule": False},
+    "run_queue": {f"{PACKAGE}.queue_rule": False, f"{PACKAGE}.queue_slots": False},
+    "selection_files": {"testmon": True, GENERATED: False},
+    "seed_cache": {f"{PACKAGE}.selection_files": False},
+    "selection_data": {
+        GENERATED: False,
+        f"{PACKAGE}.seed_cache": False,
+        f"{PACKAGE}.selection_files": False,
+    },
+    "changed_git": {f"{PACKAGE}.selection_files": False},
+    "changed_selection": {GENERATED: False},
+    "changed_tests": {
+        GENERATED: False,
+        f"{PACKAGE}.changed_git": False,
+        f"{PACKAGE}.changed_selection": False,
+        f"{PACKAGE}.selection_files": False,
+    },
 }
 
 
@@ -77,9 +93,9 @@ def test_the_module_imports_only_stdlib_and_the_allowed(module: str) -> None:
             "selection_data.py:{n}: rdf_persistence.core",
         ),
         (
-            "selection_data",
+            "selection_files",
             "import testmon\n",
-            "selection_data.py:{n}: testmon may be imported only inside",
+            "selection_files.py:{n}: testmon may be imported only inside",
         ),
         (
             "run_queue",

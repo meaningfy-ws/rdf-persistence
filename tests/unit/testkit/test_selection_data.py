@@ -20,12 +20,11 @@ from rdf_persistence_test_control import selection_data as testmon_data
 from rdf_persistence_test_control.run_queue import lock_path
 from rdf_persistence_test_control.selection_data import (
     CHECK_EXIT,
-    DAMAGED_MESSAGE,
     MESSAGES,
-    PACKAGES_MESSAGE,
     check,
     swap,
 )
+from rdf_persistence_test_control.selection_files import DAMAGED_MESSAGE, PACKAGES_MESSAGE
 
 pytestmark = pytest.mark.spec("rp-testkit", "A worktree reuses a green seed of its commit")
 

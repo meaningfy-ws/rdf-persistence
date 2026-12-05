@@ -376,6 +376,20 @@ layers =
     rdf_persistence.testkit.fake_instruments
 exhaustive = false
 
+; One contract for the three chains of the test control (split-the-themes D-2): the face of each tool
+; (run_queue, selection_data, changed_tests) imports its parts, the parts import the pure rule or the
+; shared files, never the other way. The `|` rows are independent siblings, so one list carries all
+; three chains: queue_slots > queue_rule, seed_cache > selection_files, and changed_selection and
+; changed_git > selection_files.
+[importlinter:contract:test-control-parts]
+name = a tool of the test control imports its parts, the parts import the pure rule or the shared files, never the other way (split-the-themes D-2)
+type = layers
+layers =
+    rdf_persistence_test_control.run_queue | rdf_persistence_test_control.selection_data | rdf_persistence_test_control.changed_tests
+    rdf_persistence_test_control.queue_slots | rdf_persistence_test_control.seed_cache | rdf_persistence_test_control.changed_selection | rdf_persistence_test_control.changed_git
+    rdf_persistence_test_control.queue_rule | rdf_persistence_test_control.selection_files
+exhaustive = false
+
 [importlinter:contract:tenancy-without-the-runner]
 name = the tenancy never imports the runner, which imports the tenancy (PD-24.2, PD-25.6)
 type = forbidden

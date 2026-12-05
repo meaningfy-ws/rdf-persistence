@@ -105,9 +105,9 @@ HAND_WRITTEN = (
     "rdf_persistence/persistence/services/mapper.py:_Walk",
     # stdlib only, so a consumer runs them without the toolkit's dependencies
     # (test_test_control_imports.py; test-queue-core-slots D-6): no generated model can be imported
-    "rdf_persistence_test_control/run_queue.py:Demand",
-    "rdf_persistence_test_control/run_queue.py:_Admission",
-    "rdf_persistence_test_control/run_queue.py:_Plan",
+    "rdf_persistence_test_control/queue_rule.py:Demand",
+    "rdf_persistence_test_control/queue_slots.py:_Admission",
+    "rdf_persistence_test_control/queue_slots.py:_Plan",
     "rdf_persistence_test_control/run_queue.py:_Settings",
     "rdf_persistence/testkit/reaper.py:Stack",
     # holds a ClassDefinition and rdflib triples, one planned write of write_all

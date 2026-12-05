@@ -18,9 +18,9 @@ from rdf_persistence.testkit.generated.rp_testkit import (
     SelectionDataOutcome as Outcome,
 )
 from rdf_persistence_test_control import changed_tests
+from rdf_persistence_test_control.changed_selection import NO_DATA_HINT
 from rdf_persistence_test_control.changed_tests import (
     FALLBACK_EXIT,
-    NO_DATA_HINT,
     NO_TESTS_EXIT,
     GitError,
     changed_files,
@@ -30,7 +30,7 @@ from rdf_persistence_test_control.changed_tests import (
     seed_commit,
     select,
 )
-from rdf_persistence_test_control.selection_data import (
+from rdf_persistence_test_control.selection_files import (
     DAMAGED_MESSAGE,
     PACKAGES_MESSAGE,
     worktree_lock,
