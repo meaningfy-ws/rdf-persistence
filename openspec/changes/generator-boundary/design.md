@@ -319,7 +319,8 @@ of a class and each property shape of a slot:
 | editor | the slot is annotated `rp_editor: <name>` | `<prop> <EDITOR> <term of name>` |
 | viewer | the slot is annotated `rp_viewer: <name>` | `<prop> <VIEWER> <term of name>` |
 
-- `<READ_ONLY>`, `<EDITOR>`, `<VIEWER>` and the editor and viewer names are fixed in one table
+- (As delivered: the table is `rdf_persistence_generation/form_terms.py`, every term `shui:`;
+  DD-18, final review fix pass A.) `<READ_ONLY>`, `<EDITOR>`, `<VIEWER>` and the editor and viewer names are fixed in one table
   `FORM_TERMS` in `extensions/shacl.py`, filled in task 3.1 from the SHACL 1.2 UI Working Draft
   (the term where the draft defines one; else `rp:readOnly`, `rp:editor`, `rp:viewer` and `rp:`
   names), and the table is copied into the reference page. `sh:group`, `sh:PropertyGroup` and
@@ -726,7 +727,9 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   TC-3.2-7 is held by the library's SHACL validation files, green unchanged (D-10's proof), and by
   the lead's check: in each of the seven regenerated `shapes.ttl`, the graph without its `shui:`
   triples is isomorphic to the old one, and `shui:readOnly` is the only new predicate (the
-  toolkit's schemas use no slot group, `rp_editor` or `rp_viewer`).
+  toolkit's schemas use no slot group, `rp_editor` or `rp_viewer`). `test_module_size.py`:
+  `checks/hard.py` 666 → 667, the one ceiling raised (the import of the form-hints check and its
+  call; the check itself lives in `checks/form_hints.py`).
 - **Final review, L1, L3 and L4+L5 (DD-9: the full review over the whole change; L2 runs after
   the fix pass, on the final code, with the gate report): 0 Critical; L1 2 Suggestion, L3 1
   Warning 2 Suggestion, L4 1 Warning 2 Suggestion, L5 2 Warning 3 Suggestion.** The epic closes
@@ -752,3 +755,24 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
     public constant a consumer may import, for a clarity gain only).
   - Lead: RISK-8 names `listing.py`'s reach through `list_parameters.py` (S-L3-3); the reference
     page names the schema whose prefix a group IRI takes (L5).
+- **Final review, L2 (after the fix pass, on `438c84554`): 0 Critical reported, 5 Warning, 4
+  Suggestion; the lead raised L2-4 to Critical.** L2-4: task 3.3's builder deleted the last
+  assertion of `test_a_reader_problem_short_circuits_check_and_is_the_only_output`
+  (`assert not stdout`, A-21) as a "stray line"; the lead checked `b73c20ce8`: it was the test's
+  own line, so an existing assertion was removed against the stage rule. Fix pass D (one builder,
+  tests, markers and docs only) takes L2-4 (restore), L2-1 (a test for "validation unchanged":
+  the same conformance with and without the hint triples, beyond DD-20's one-off check), L2-2 (the
+  drift-check rows name their scenarios), L2-3 (a row derived through an `is_a` ancestor), L2-5
+  (the group-name rule and the hints on the two pages), stage 2's L2-3 (the four markers, now
+  named, and a fifth from stage 3) and L2-6 (five stage-2 scenarios the map did not link). Under
+  the floor: L2-7 (two requirement-level guards marked with a scenario), L2-8 (an early `return`
+  in two table tests), L2-9 (TC-3.3-6's trailing slash: `Path` drops it).
+- **`make check-all`, first run on `438c84554`: stopped at `make lint`** (C901 and PT018 in fix
+  pass C's `test_library_interface.py`, which its builder reported green: the rebase onto
+  `d6bd35e2f` came between). The lead split the scan's name check (`lead-fixed: fix-c-lint`).
+- **Checker (one pass, on `e46e16cd0`): `met=7 not_met=2 not_checked=0`.** Both unmet items are
+  in fix pass D, raised before the checker reported: (7) the six drift-check scenarios unnamed by a
+  marker (L2-2); (8) the deleted A-21 assertion (L2-4). Its other notes were folded in by the lead:
+  the hard.py ceiling recorded (DD-20), D-10 points at the delivered table, reconciliation row 11
+  names `behaviour_documents.py`, the form-hints page's group-name rule (fix pass D).
+

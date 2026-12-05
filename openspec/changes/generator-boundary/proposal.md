@@ -208,7 +208,7 @@ the policy file; this is the moment to derive it.
 | `schema_reading.py`, `served_structure.py` | delivered | stage 1, #839 | `schema_structure.py` 702 lines, not ~690: the listing's reserved names joined it (DD-7) |
 | `iri_types`, `aggregate_keys` on the facade | delivered | stage 1, #839 | none |
 | the three listing readers into `schema_structure.py` | delivered | stage 1, #839 | with the five reserved-name constants (DD-7, DD-8) |
-| annotations, `policy` step, `model_behaviour.py` | delivered | stage 2, #847 | three modules, not one: reading `model_behaviour.py`, writing `behaviour_files.py` (DD-14), the docs' choice of source `documented_behaviour.py` (review fix); hard rule `behaviour`; `rp_editor`/`rp_viewer` are names only until stage 3 |
+| annotations, `policy` step, `model_behaviour.py` | delivered | stage 2, #847 | three modules, not one: reading `model_behaviour.py`, writing `behaviour_files.py` (DD-14), the docs' choice of source `documented_behaviour.py` (review fix); stage 3's fix pass moved the rendering and the load-back, shared with the converter, into `behaviour_documents.py`; hard rule `behaviour`; `rp_editor`/`rp_viewer` are names only until stage 3 |
 | BREAKING: the converter writes annotations | delivered | stage 2, #847 | old files reported `stale-file` unless a manifest in `--out` records them (D-8, base found by `manifest.recorded_outputs_of`, review L2-1); the write-time check is `uml/adapters/staged_behaviour.py`; eight UML tests of removed behaviour removed (DD-15) |
 | Deprecated: hand-written files | delivered | stage 2, #847 | read until 0.34.0, not "one minor" from 0.31: 0.32.0 shipped mid-stage (DD-17); `examples/first-api` stays on its file until its pin passes 0.33 (DD-16) |
 | `rp-uml2linkml --compare` | delivered | stage 3, #PR3 | as DEC-8; `write` and `--compare` share `schema_text` (D-9); a schema name that is not a plain file name is refused (final review L1-2) |
@@ -235,9 +235,10 @@ None.
 ## Impact
 
 - Code: `rdf_persistence_generation/{library_interface.py, schema_reading.py,
-  model_behaviour.py, behaviour_files.py, documented_behaviour.py, manifest.py, steps.py,
-  config.py, lock.py, extensions/asciidoc.py, extensions/mermaid.py, extensions/shacl.py,
-  uml/adapters/write.py, uml/adapters/staged_behaviour.py, uml/adapters/qea/database.py,
+  model_behaviour.py, behaviour_files.py, behaviour_documents.py, documented_behaviour.py,
+  manifest.py, steps.py, pipeline.py, config.py, lock.py, form_terms.py, checks/hard.py,
+  checks/form_hints.py, extensions/asciidoc.py, extensions/mermaid.py, extensions/shacl.py,
+  extensions/shacl_constraints.py, extensions/form_hints.py, uml/adapters/write.py, uml/adapters/staged_behaviour.py, uml/adapters/qea/database.py,
   uml/services/convert.py, uml/services/roles.py, uml/services/workflows/entries.py,
   uml/entrypoints/cli.py, model/rp_generation.yaml}` and every generator
   module importing a moved name; `rdf_persistence/schema/services/{schema_structure.py,
