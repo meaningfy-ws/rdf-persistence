@@ -134,6 +134,13 @@ def _messages(report: Graph) -> str:
     return "; ".join(list(lines)[:MAX_MESSAGES])
 
 
+def _validate_on_a_copy(data: Graph, shapes: Graph) -> Validation:
+    """Copy ``shapes`` and validate against the copy: the worker thread copies, not the event loop."""
+    scratch = Graph()
+    scratch += shapes  # pyshacl adds to the graph it is given
+    return validate_warm(data, scratch)
+
+
 async def require_conforms(graph: Graph, shapes: Graph) -> None:
     """Check ``graph`` against ``shapes`` that ``warm_up`` has seen, in a worker thread.
 
@@ -142,8 +149,6 @@ async def require_conforms(graph: Graph, shapes: Graph) -> None:
     Raises:
         InvalidBody: A shape is violated; the message names the slots.
     """
-    scratch = Graph()
-    scratch += shapes  # pyshacl adds to the graph it is given
-    conforms, report, _ = await anyio.to_thread.run_sync(validate_warm, graph, scratch)
+    conforms, report, _ = await anyio.to_thread.run_sync(_validate_on_a_copy, graph, shapes)
     if not conforms:
         raise InvalidBody(_messages(report))
