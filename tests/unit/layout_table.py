@@ -165,7 +165,11 @@ LAYOUT: tuple[Move, ...] = (
         "grant_report",
         "iri_policy_guard",
         "tenant_move",
-        created=("tenant_archive",),  # robustness-at-run-time DD-7
+        created=(
+            "tenant_archive",  # robustness-at-run-time DD-7
+            "store_wiring",  # enforcement-in-the-core 2.3
+            "assignee_reader",  # enforcement-in-the-core 2.3, D-5
+        ),
     ),
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
     *_rows("events", "adapters", "redis_events", created=("ports",)),

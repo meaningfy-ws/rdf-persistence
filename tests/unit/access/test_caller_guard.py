@@ -43,12 +43,15 @@ POLICY = AccessPolicy.from_document(
 class Assignees:
     """The fake of the assignees reader: the assignees it answers with, and how often it was asked."""
 
-    def __init__(self, *principals: str) -> None:
+    def __init__(self, *principals: str, refusal: Exception | None = None) -> None:
         self._principals = frozenset(principals)
+        self._refusal = refusal
         self.calls = 0
 
     async def __call__(self, root: str) -> frozenset[str]:
         self.calls += 1
+        if self._refusal is not None:
+            raise self._refusal
         return self._principals
 
 
@@ -83,11 +86,15 @@ async def test_a_prohibited_part_blocks_the_whole_removal(access):
 
 @pytest.mark.spec("rp-access", "A role may hold only for the aggregate's assignees")
 @pytest.mark.parametrize(
-    ("assigned", "outcome"),
-    [((ADA,), None), ((BOB,), Forbidden)],  # TC-2.2-3, TC-2.2-4
+    ("assigned", "refusal", "outcome"),
+    [
+        ((ADA,), None, None),  # TC-2.2-3
+        ((BOB,), None, Forbidden),  # TC-2.2-4
+        ((), Forbidden("hidden-root-detail"), Forbidden),  # a refused read counts as not assigned
+    ],
 )
-async def test_a_relation_role_counts_for_the_assignee_only(assigned, outcome):
-    assignees = Assignees(*assigned)
+async def test_a_relation_role_counts_for_the_assignee_only(assigned, refusal, outcome):
+    assignees = Assignees(*assigned, refusal=refusal)
     guard = CallerGuard(
         POLICY, caller(), held(role("reader"), role("reviewer")), assignees=assignees
     )
@@ -95,8 +102,9 @@ async def test_a_relation_role_counts_for_the_assignee_only(assigned, outcome):
     if outcome is None:
         await guard.require_commit(changes)
     else:
-        with pytest.raises(outcome):
+        with pytest.raises(outcome) as refused:
             await guard.require_commit(changes)
+        assert str(refused.value) == "modify is not permitted", "the refusal names nothing else"
     assert assignees.calls == 1, "the assignees are read once, and only for a relation role"
 
 

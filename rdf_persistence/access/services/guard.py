@@ -140,4 +140,7 @@ class CallerGuard:
                 return False
         except NotFound:
             return False
-        return self._caller.principal in await self._assignees(root)
+        try:
+            return self._caller.principal in await self._assignees(root)
+        except (NotFound, Forbidden):  # a root the reader may not see: not assigned
+            return False

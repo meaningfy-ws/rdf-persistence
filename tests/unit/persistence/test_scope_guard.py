@@ -1,6 +1,5 @@
 """The guard port on the scope: what a session asks it, and when it does not (enforcement-in-the-core D-4, DD-22, DD-23)."""
 
-import dataclasses
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -12,15 +11,11 @@ from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
-from rdf_persistence.persistence.services.aggregate_reads import AggregateReads
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     ChangeKind,
     CommitChange,
 )
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.loaded_graphs import LoadedGraphs
-from rdf_persistence.persistence.services.outbox import Outbox
-from rdf_persistence.persistence.services.scope_guard import GuardedCatalogue
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.session_scope import SessionScope
 from rdf_persistence.schema.services.schema import load_schema
@@ -87,39 +82,24 @@ class RecordingGuard:
         return [c for c in self.calls if c[0] == "require_commit"]
 
 
-def guarded(session: Session, guard: RecordingGuard) -> Session:
-    """``session`` with ``guard`` on its scope, as ``SessionScope.of`` would build it.
-
-    The session takes no ``guard`` keyword until task 2.3, so the parts built on the scope are rebuilt
-    over the guarded one; this is the one place to drop then.
-    """
-    listings = session._reads._listings
-    scope = dataclasses.replace(
-        session._scope,
-        guard=guard,
-        may_read=guard.may_read,
-        catalogue=GuardedCatalogue(session._scope.catalogue, guard),
-    )
-    session._scope = scope
-    session._reads = AggregateReads(scope, session._rules, listings)
-    session._outbox = Outbox(scope)
-    session._loaded = LoadedGraphs(scope, session._reads)
-    return session
-
-
-def open_books(store: FakeStore):
-    return opened(store, listings=Listings(load_schema(TOY_SCHEMA)))
+def open_books(store: FakeStore, **options):
+    return opened(store, listings=Listings(load_schema(TOY_SCHEMA)), **options)
 
 
 async def put(session: Session, iri: str) -> str:
     return await session.add_graph(iri, toy_mapper().to_triples(dune(iri, chapters=1)))
 
 
+async def stored(store: FakeStore, *iris: str) -> dict[str, str]:
+    """The versions of ``iris``, stored by a session with no guard (system reach)."""
+    async with open_books(store) as session:
+        return {iri: await put(session, iri) for iri in iris}
+
+
 async def test_a_read_the_guard_refuses_reaches_no_store_query(store):  # TC-2.1-1
     guard = RecordingGuard(unreadable=[B1])
-    async with open_books(store) as session:
-        await put(session, B1)
-        guarded(session, guard)
+    await stored(store, B1)
+    async with open_books(store, guard=guard) as session:
         queries = len(store.sent("query"))
         with pytest.raises(NotFound):
             await session.get_graph(B1)
@@ -128,10 +108,8 @@ async def test_a_read_the_guard_refuses_reaches_no_store_query(store):  # TC-2.1
 
 
 async def test_a_listing_leaves_out_the_graphs_the_guard_hides(store):  # TC-2.1-2
-    async with open_books(store) as session:
-        for iri in (B1, B2, B3):
-            await put(session, iri)
-        guarded(session, RecordingGuard(hides=[str(graph_iri(B1))]))
+    await stored(store, B1, B2, B3)
+    async with open_books(store, guard=RecordingGuard(hides=[str(graph_iri(B1))])) as session:
         found = await session.find(Book)
         assert sorted(found) == [B2, B3], "b1 is left out of the listing"
         assert str(graph_iri(B1)) in store.sent("query")[-1], (
@@ -141,11 +119,9 @@ async def test_a_listing_leaves_out_the_graphs_the_guard_hides(store):  # TC-2.1
 
 async def test_a_commit_tells_the_guard_each_root_and_its_kind_before_any_update(store):  # TC-2.1-3
     guard = RecordingGuard(updates_seen=lambda: len(store.sent("update")))
-    async with open_books(store) as session:
-        await put(session, B2)
-        v3 = await put(session, B3)
-        v2 = (await session.get_graph(B2))[2]
-        guarded(session, guard)
+    versions = await stored(store, B2, B3)
+    v2, v3 = versions[B2], versions[B3]
+    async with open_books(store, guard=guard) as session:
         updates = len(store.sent("update"))
         async with session.transaction() as transaction:
             await transaction.add_graph(B4, toy_mapper().to_triples(dune(B4, chapters=1)))
@@ -165,7 +141,7 @@ async def test_a_removal_tells_the_guard_every_part_it_cascades_to(store):  # TC
     async with opened(store) as session:
         a1 = await session.add_graph(A1, audit(A1))
         await session.add_graph(R1, result(R1, A1))
-        guarded(session, guard)
+    async with opened(store, guard=guard) as session:
         await session.remove(A1, a1)
         [(_, changes, _)] = guard.commits()
         assert {(c.root, c.kind) for c in changes} == {
@@ -175,10 +151,23 @@ async def test_a_removal_tells_the_guard_every_part_it_cascades_to(store):  # TC
         assert ("require_read", R1) in guard.calls, "the part was claimed through the scope (DD-22)"
 
 
+async def test_a_part_the_guard_hides_is_refused_naming_only_the_whole_removed(store):  # DD-29
+    async with opened(store) as session:
+        a1 = await session.add_graph(A1, audit(A1))
+        await session.add_graph(R1, result(R1, A1))
+    guard = RecordingGuard(unreadable=[R1])
+    async with opened(store, guard=guard) as session:
+        updates = len(store.sent("update"))
+        with pytest.raises(Forbidden) as refused:
+            await session.remove(A1, a1)
+        assert A1 in str(refused.value), "the refusal names the whole removed"
+        assert R1 not in str(refused.value), "and never the hidden part"
+        assert len(store.sent("update")) == updates, "nothing was removed (DD-22)"
+
+
 async def test_a_commit_the_guard_refuses_writes_nothing(store):  # TC-2.1-5
     guard = RecordingGuard(refuses_commit=True)
-    async with open_books(store) as session:
-        guarded(session, guard)
+    async with open_books(store, guard=guard) as session:
         updates = len(store.sent("update"))
         with pytest.raises(Forbidden):
             await put(session, B1)
@@ -189,10 +178,8 @@ async def test_a_commit_the_guard_refuses_writes_nothing(store):  # TC-2.1-5
 async def test_the_reads_by_statement_and_by_iri_leave_out_what_the_guard_refuses(
     store,
 ):  # TC-2.1-6
-    async with open_books(store) as session:
-        for iri in (B1, B2):
-            await put(session, iri)
-        guarded(session, RecordingGuard(unreadable=[B1]))
+    await stored(store, B1, B2)
+    async with open_books(store, guard=RecordingGuard(unreadable=[B1])) as session:
         found = await session.graphs_with(RDF.type, BOOK_CLASS)
         assert sorted(found) == [B2], "b1 is left out of graphs_with"
         heads = await session.heads([B1, B2])
@@ -201,8 +188,7 @@ async def test_the_reads_by_statement_and_by_iri_leave_out_what_the_guard_refuse
 
 async def test_inside_a_trusted_block_no_check_is_called(store):  # TC-2.1-7
     guard = RecordingGuard(unreadable=[B1], hides=[str(graph_iri(B1))], refuses_commit=True)
-    async with open_books(store) as session:
-        guarded(session, guard)
+    async with open_books(store, guard=guard) as session:
         with guard.trusted("x"):
             await put(session, B1)
             await session.get_graph(B1)
