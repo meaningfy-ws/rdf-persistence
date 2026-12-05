@@ -63,6 +63,15 @@ The lead read both:
 
 S2 (a level-none row with the `part` token) does not occur: no such row in the hand map.
 
+## Re-run after B14 stage 3 (#841, develop `4fb644bf8`)
+
+B14 stage 3 merged before this stage did and added hand rows for ten tests (two new files,
+`test_test_control_distribution.py` and `test_test_control_shims.py`, and two tests of
+`test_technical_split.py`). The rebase took develop's code; the lead marked those ten tests by hand
+from develop's rows (D-8) and regenerated from a header-only map (DD-5). M-1 against develop's map
+(7,323 rows): equal as sets; the same single collapsed pair; `rows from markers: 7310, rows kept
+from the map: 0`; `make check-map`: `scenario map in step: 7310 rows, 7195 collected tests`.
+
 ## After the marking
 
 `make format`, `make lint` and `make check-map` (`scenario map in step: 7300 rows, 7185 collected
