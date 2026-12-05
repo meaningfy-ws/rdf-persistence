@@ -98,7 +98,7 @@ GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:`
   | TC-1.3c | `test_selection_data.py:289` (patch of `_delete_seed_files` on the face) | green |
 
   Accept: the general accept line; `CEILINGS` holds none of the four testkit modules.
-- [ ] 1.4 Close stage 1 (lead): as "Each stage ends".
+- [x] 1.4 Close stage 1 (lead): as "Each stage ends".
   - [ ] Todo: move B4's `tests/unit/persistence/test_session_face.py` onto `tests/face_helpers.py`.
     Why: two copies of `face_of` exist until then.
   - [ ] Todo: `selection_files.seed_commit` and `changed_git.seed_commit` share a name with different

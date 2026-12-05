@@ -233,3 +233,14 @@ in the library, the generator package and `tests/`; `.importlinter`; the manifes
 `docs/modules/ROOT/pages/architecture/` and every page that constructs `Tenancy`; `CHANGELOG.md`;
 `tests/audit/scenario-map.csv`. The first consumer: one `Tenancy` construction, and a line per
 deep import of a moved name.
+
+## Reconciliation
+
+What was built against this shape (P-0004, P-0060), stage by stage; rolling, one row per merged PR:
+
+| Stage | PR | Delivered | Differs from the shape |
+|---|---|---|---|
+| 1 the testkit | this PR | the face test and `tests/face_helpers.py`; `fakes.py` a 73-line face over `fake_instruments`, `fake_store`, `fake_ports`, `fake_reader`, `fake_event_bus`; the three tools as faces over `queue_rule`, `queue_slots`, `selection_files`, `seed_cache`, `changed_git`, `changed_selection`; four `CEILINGS` entries gone | B14 (#841) had already moved the tools and extended `PACKAGES` (DD-1, task 1.3 re-scoped with the owner's yes); two helpers stay on the `selection_data` face for the quality gate (DD-2); `face_of` walks the MRO after the review (DD-3) |
+
+Promised for stage 1 and not delivered: nothing. Stages 2 to 4b wait as their rows in the
+solution outline say.
