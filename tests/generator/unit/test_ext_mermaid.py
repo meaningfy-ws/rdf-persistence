@@ -4,6 +4,9 @@ from pathlib import Path
 
 import pytest
 
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence_generation.generated.rp_generation import GenerationTarget
+from rdf_persistence_generation.pipeline import Run
 from rdf_persistence_generation.steps import DIAGRAMS_STEP
 
 from .golden import TOY_TARGET, assert_matches_toy, run_toy
@@ -97,3 +100,59 @@ def test_the_output_is_reproducible(staged: Path, tmp_path: Path) -> None:
     again = run_toy(DIAGRAMS_STEP, tmp_path) / str(TOY_TARGET.diagrams)
     first = {p.name: p.read_bytes() for p in staged.iterdir()}
     assert first == {p.name: p.read_bytes() for p in again.iterdir()}, "two runs differ"
+
+
+# --- one state diagram per workflow of the root schema's annotations (generator-boundary 2.3, D-7) ---
+
+LIBRARY = """\
+id: https://example.org/ns/library
+name: library
+prefixes:
+  linkml: https://w3id.org/linkml/
+  lib: https://example.org/ns/library#
+default_prefix: lib
+imports:
+  - linkml:types
+"""
+REVIEW = """\
+annotations:
+  rp_workflows:
+    tag: rp_workflows
+    value:
+      - id: https://example.org/ns/library#review
+        workflow_name: review
+        workflow_states: [accepted, draft, in_review]
+        initial_state: draft
+        workflow_transitions:
+          - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
+          - {from_state: in_review, to_state: accepted, transition_roles: [reviewer]}
+          - {from_state: in_review, to_state: draft, transition_roles: [reviewer], comment_required: true}
+"""
+DIAGRAMS = GenerationTarget(schema_file="library.yaml", package="app.gen", diagrams="diagrams")
+
+
+def run_library(tmp_path: Path, body: str) -> Path:
+    """The diagrams step over a root schema of ``body``; returns its staged ``diagrams`` folder."""
+    folder, staging = tmp_path / "project", tmp_path / "staging"
+    folder.mkdir()
+    staging.mkdir()
+    (folder / "library.yaml").write_text(LIBRARY + body, encoding="utf-8")
+    run = Run(DIAGRAMS, folder, staging, load_schema(folder / "library.yaml"), targets=(DIAGRAMS,))
+    DIAGRAMS_STEP.run(run)
+    return staging / "diagrams"
+
+
+def test_a_workflow_of_the_annotations_is_drawn_as_a_state_diagram(tmp_path: Path) -> None:
+    """TC-2.3-3."""
+    diagram = run_library(tmp_path, REVIEW) / "workflows" / "review.mmd"
+    assert diagram.read_text(encoding="utf-8") == (
+        "stateDiagram-v2\n"
+        "    [*] --> draft\n"
+        "    draft --> in_review : librarian\n"
+        "    in_review --> accepted : reviewer\n"
+        "    in_review --> draft : reviewer (comment)\n"
+    ), "the initial state, then one line per transition"
+
+
+def test_a_schema_with_no_workflow_writes_no_workflow_diagram(tmp_path: Path) -> None:
+    assert not (run_library(tmp_path, "") / "workflows").exists(), "no workflows, no folder"

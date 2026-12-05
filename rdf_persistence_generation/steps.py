@@ -33,6 +33,7 @@ from rdf_persistence_generation.checks.rules import rules_problems
 from rdf_persistence_generation.config import (
     METAMODEL_ROOT,
     PYPROJECT,
+    WORKFLOWS_FOLDER,
     migrations_folder,
     read_targets,
     toolkit_roots,
@@ -298,7 +299,18 @@ CONTEXT_STEP = render_step("context", jsonld_context.render, _python_folder)
 POLICY_STEP = Step("policy", write_behaviour, writes=True)
 COMPONENTS_STEP = render_step("openapi components", components.render, _components_folder)
 TYPESCRIPT_STEP = Step("typescript", _write_typescript, writes=True)
-DIAGRAMS_STEP = render_step("diagrams", mermaid.render, _diagrams_folder)
+_MODULE_DIAGRAMS = render_step("diagrams", mermaid.render, _diagrams_folder)
+
+
+def _write_diagrams(run: Run) -> None:
+    """The module diagrams, then the workflow state diagrams under ``workflows/`` beside them (D-7)."""
+    _MODULE_DIAGRAMS.run(run)
+    folder = _diagrams_folder(run)
+    if folder is not None:
+        stage(run, folder / WORKFLOWS_FOLDER, mermaid.workflow_files(run.view))
+
+
+DIAGRAMS_STEP = Step("diagrams", _write_diagrams, writes=True)
 DOCS_STEP = render_step("docs", asciidoc.render, _docs_folder)
 # Last, so a draft is never written by a run whose earlier steps of the target failed.
 LOCK_STEP = Step("lock", write_lock, writes=True)

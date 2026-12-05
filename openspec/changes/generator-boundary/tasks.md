@@ -196,7 +196,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   | TC-2.2-5 | the generated `review.workflow.yaml` edited by hand, then `--check` | named as edited by hand |
   | TC-2.2-6 | a target with no annotation | no `.roles.yaml`, no `workflows/` written |
 
-- [ ] 2.3 Docs and diagrams from the model; the deprecated path ([D-7](design.md#d-7), DEC-6,
+- [x] 2.3 Docs and diagrams from the model; the deprecated path ([D-7](design.md#d-7), DEC-6,
   DEC-7), after 2.2. Layer: generator extensions. Files: `extensions/asciidoc.py`,
   `extensions/mermaid.py`, new `templates/mermaid/workflow.mmd.jinja`, `config.py` (warning text),
   `tests/generator/unit/test_ext_asciidoc.py` (rewritten as in the table above),

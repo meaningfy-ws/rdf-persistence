@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from rdf_persistence import __version__
 from rdf_persistence.schema.services.schema import PACKAGE_DIR, load_schema
 from rdf_persistence.schema.services.schema_structure import annotation_text
 from rdf_persistence.schema.services.vocabulary import METAMODEL
@@ -79,6 +80,22 @@ def workflow_files(schema_path: Path) -> list[Path]:
 def roles_files(schema_path: Path) -> list[Path]:
     """The roles files beside a schema, sorted; files only, no recursion (DEC-6)."""
     return _files_ending(schema_path.parent, ROLES_SUFFIX)
+
+
+def removal_version() -> str:
+    """The release that stops reading hand-written behaviour files: the minor after the next one (D-7)."""
+    major, minor, *_ = __version__.split(".")
+    return f"{major}.{int(minor) + 2}.0"
+
+
+def deprecated_files_warning(files: list[str], annotation: str) -> str:
+    """The warning for hand-written behaviour ``files`` that stand in for the root schema's ``annotation`` (D-7)."""
+    names = ", ".join(files)
+    verb = "is" if len(files) == 1 else "are"
+    return (
+        f"rp-generate: deprecated: {names} {verb} hand-written; move it into the root schema as "
+        f"the annotation {annotation}; hand-written files are read until {removal_version()}"
+    )
 
 
 def python_folder(target: GenerationTarget) -> Path:

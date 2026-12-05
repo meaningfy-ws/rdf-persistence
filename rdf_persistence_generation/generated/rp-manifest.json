@@ -91,7 +91,7 @@
     },
     {
       "path": "rdf_persistence_generation/config.py",
-      "sha256": "61772b0a12d11e7c324e4a0d8d13514ea80b5d6744cb76298d53a4e4b48c2643"
+      "sha256": "ea494047a1c103bcf35ffbee7fe8efed0891a1137929c5a602b121a7938d7b09"
     },
     {
       "path": "rdf_persistence_generation/exceptions.py",
@@ -103,7 +103,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/asciidoc.py",
-      "sha256": "184c1ebe097bad543ad2583530aad10967622ea177d2d31b13f5a774d4cd7ce7"
+      "sha256": "c998814ee7211a8c5d1de9a13c529d9c7f4be75e422963849733795a9179cd72"
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",
@@ -111,7 +111,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/mermaid.py",
-      "sha256": "1561c2094b8000f09d4cd9ad9f51ad1bb739d10c6fa589f4c30bffc13f3c1c5a"
+      "sha256": "8770291bd927def977d46f23ed4d9921f3c808738692e0578c9b329a0b660a91"
     },
     {
       "path": "rdf_persistence_generation/extensions/pydantic_split.py",
@@ -183,7 +183,7 @@
     },
     {
       "path": "rdf_persistence_generation/steps.py",
-      "sha256": "1181ecb205378a96adeb06d96a33d18fa047ec634be777c58a1c2651dd745c89"
+      "sha256": "8b03d60e51d113b1e76cee0029a09e9a3a6474c8f5d38a5380aff7d1f7f81ff6"
     },
     {
       "path": "rdf_persistence_generation/technical_checks.py",
@@ -196,6 +196,10 @@
     {
       "path": "rdf_persistence_generation/templates/mermaid/module.mmd.jinja",
       "sha256": "91f4a1b9de98fdaadf75aa9de6a9990307227de1d60993cc771505b169539294"
+    },
+    {
+      "path": "rdf_persistence_generation/templates/mermaid/workflow.mmd.jinja",
+      "sha256": "6085e0b19bc757791cd5e93d5e4a0d0d51a643a7df7256efa592358c6264af50"
     },
     {
       "path": "rdf_persistence_generation/templates/pydantic/attribute.py.jinja",
