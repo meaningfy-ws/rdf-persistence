@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime
 
+import pytest
+
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.outbox import Outbox
@@ -9,6 +11,10 @@ from rdf_persistence.persistence.services.session_scope import SessionScope
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TENANT
+
+pytestmark = pytest.mark.spec(
+    "rp-package-boundaries", "A session's concerns live in their own modules behind one face"
+)
 
 NOW = datetime(2026, 11, 28, tzinfo=UTC)
 
