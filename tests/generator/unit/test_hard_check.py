@@ -245,6 +245,13 @@ FAULTS = (
         "graph: meta\n      workflow: review",
         "Library",
     ),
+    Fault(  # a role of the root schema's policy with a level that is none
+        HardRule.BEHAVIOUR,
+        "library.yaml",
+        "{role: reader, level: tenant,",
+        "{role: reader, level: planet,",
+        "rp_policy",
+    ),
     # an owned class and a root with one type, and a reserved type
     Fault(
         HardRule.IRI_TYPE,

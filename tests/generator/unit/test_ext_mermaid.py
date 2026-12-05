@@ -34,12 +34,12 @@ def block(staged: Path, module: str, name: str) -> str:
 
 
 def test_the_output_equals_the_committed_tree(rendered: Path) -> None:
-    assert_matches_toy(rendered, "domain/generated/diagrams/*.mmd")
+    assert_matches_toy(rendered, "domain/generated/diagrams/**/*.mmd")
 
 
 @pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", confidence="medium")
 def test_one_diagram_per_module_of_the_application(staged: Path) -> None:
-    names = sorted(p.name for p in staged.iterdir())
+    names = sorted(p.name for p in staged.glob("*.mmd"))
     assert names == [
         "audits.mmd",
         "books.mmd",
@@ -84,9 +84,9 @@ def test_a_class_of_another_module_is_shown_by_name_only(staged: Path) -> None:
 
 
 def test_an_internal_slot_is_not_drawn(staged: Path) -> None:
-    assert "file_key" not in "".join(p.read_text(encoding="utf-8") for p in staged.iterdir()), (
-        "an internal slot is not drawn"
-    )
+    assert "file_key" not in "".join(
+        p.read_text(encoding="utf-8") for p in staged.rglob("*.mmd")
+    ), "an internal slot is not drawn"
 
 
 @pytest.mark.spec("rp-generation", "Each artefact goes to its declared place")
@@ -98,8 +98,10 @@ def test_an_unconfigured_target_writes_nothing(tmp_path: Path) -> None:
 @pytest.mark.spec("rp-generation", "Generated output is reproducible")
 def test_the_output_is_reproducible(staged: Path, tmp_path: Path) -> None:
     again = run_toy(DIAGRAMS_STEP, tmp_path) / str(TOY_TARGET.diagrams)
-    first = {p.name: p.read_bytes() for p in staged.iterdir()}
-    assert first == {p.name: p.read_bytes() for p in again.iterdir()}, "two runs differ"
+    first = {p.relative_to(staged): p.read_bytes() for p in staged.rglob("*.mmd")}
+    assert first == {p.relative_to(again): p.read_bytes() for p in again.rglob("*.mmd")}, (
+        "two runs differ"
+    )
 
 
 # --- one state diagram per workflow of the root schema's annotations (generator-boundary 2.3, D-7) ---

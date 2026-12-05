@@ -93,12 +93,12 @@ def test_a_roles_file_the_loader_refuses_exits_one_with_its_message_and_writes_n
     tmp_path, capsys, monkeypatch
 ):
     from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
-    from rdf_persistence_generation.uml.adapters import write as write_module
+    from rdf_persistence_generation.uml.adapters import staged_behaviour
 
     def refuse(path):
         raise InvalidRoleDefinition("entry 1: refused")
 
-    monkeypatch.setattr(write_module, "load_role_definitions", refuse)  # X3
+    monkeypatch.setattr(staged_behaviour, "load_policy", refuse)  # X3
     builder, ids = build_library(tmp_path)
     role_definition = builder.cls(ids["library"], "rp:RoleDefinition")
     builder.object_(
