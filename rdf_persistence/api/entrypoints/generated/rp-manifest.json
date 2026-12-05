@@ -463,7 +463,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/services/roles.py",
-      "sha256": "dc3d6dece281289ebcf0cee4f2b5cfababd6dbe127b52ef1b6bf24281fdb7c6b"
+      "sha256": "a8cbae7e63ce21d2d690f3ece7098814137184422da33168eb7e117a08074869"
     },
     {
       "path": "rdf_persistence_generation/uml/services/schemas.py",

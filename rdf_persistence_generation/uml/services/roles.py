@@ -137,7 +137,11 @@ def _variables(ctx: Context, drawn: UmlObject) -> dict[str, str] | None:
         else:
             wrong.append(found)
             values.setdefault(str(each.variable), "")  # named, so not also reported missing
-    wrong.extend(f"variable {name} is missing" for name in VARIABLES if name not in values)
+    wrong.extend(
+        f"variable {name} is missing"
+        for name in VARIABLES
+        if name not in values and RoleDefinition.model_fields[name].is_required()
+    )  # an optional field, such as relation, may be left out
     for text in wrong:
         ctx.findings.problem(UmlRule.ROLE_RUN_STATE, drawn.uml_name, text)
     return None if wrong else values
