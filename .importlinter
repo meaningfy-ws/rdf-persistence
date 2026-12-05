@@ -182,6 +182,12 @@ source_modules =
     rdf_persistence_generation
 forbidden_modules =
     rdf_persistence_test_control
+; These four edges are the shims at the old paths; they go with the shims in the next minor release (DD-9).
+ignore_imports =
+    rdf_persistence.testkit.run_queue -> rdf_persistence_test_control.run_queue
+    rdf_persistence.testkit.selection_data -> rdf_persistence_test_control.selection_data
+    rdf_persistence.testkit.changed_tests -> rdf_persistence_test_control.changed_tests
+    rdf_persistence.testkit.wide_run -> rdf_persistence_test_control.wide_run
 
 ; The converter's four layers (uml-layers-direction, the owner's rule): only services import adapters;
 ; an adapter never imports a service or an entrypoint. Entrypoints may import services, adapters and

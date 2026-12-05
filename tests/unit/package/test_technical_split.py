@@ -501,9 +501,12 @@ def test_the_library_never_imports_the_test_control(tmp_path, package, source, b
     ), f"{package} with `{source.strip()}`: the contract is {'broken' if broken else 'kept'}"
 
 
-def test_the_test_control_contract_ignores_no_edge():
+def test_the_test_control_contract_ignores_only_the_shims():
     contract = _contract(CONTRACT_NEVER_IMPORTS_TEST_CONTROL)
-    assert _lines(contract, "ignore_imports") == [], "DD-9: the shims' ignores come with the shims"
+    shims = ("run_queue", "selection_data", "changed_tests", "wide_run")
+    assert sorted(_lines(contract, "ignore_imports")) == sorted(
+        f"rdf_persistence.testkit.{m} -> rdf_persistence_test_control.{m}" for m in shims
+    ), "DD-9: the contract ignores the four shims' edges and no other"
 
 
 WITHOUT_GENERATE_EXTRA_SOURCES = {
