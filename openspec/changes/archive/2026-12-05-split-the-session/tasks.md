@@ -287,54 +287,72 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 - [x] 4.5 Close stage 4 (lead): as "Each stage ends", plus `make test-containers` once (RISK-3:
   the request reaches a real Fuseki unchanged), and `session.py` stays listed with its final
   ceiling (RISK-4).
-- [ ] 4.6 After merge (lead): hand design.md's [The seam for B5](design.md#the-seam-for-b5) to the
+- [x] 4.6 After merge (lead): hand design.md's [The seam for B5](design.md#the-seam-for-b5) to the
   B5 planner; tell the first consumer's owner the moved deep paths and this change id (D-12),
   through the owner, nothing sent without consent; open the follow-up issues of the open issues
   below, through the owner.
+  Done in the close (2026-12-05): nothing sent. The seam message (a), the consumer note (b) and
+  one draft per open issue (c1 to c12) are drafted in the close (`temp/b4-close-drafts.md`),
+  filed by the coordinator on the owner's yes.
 
 ## Open issues
 
-Todos for what this change leaves (R-0012); each names what is to be done and why.
+Todos for what this change leaves (R-0012); each names what is to be done and why. Each is
+handed over: drafted in the close, filed by the coordinator on the owner's yes (P-0057). F4, F5
+and F6 already have issues (#819, #820, #821) and a planned change, `split-the-themes`, so their
+drafts are comments on those issues.
 
-- [ ] **F5 `split-tenancy`**: split `tenancy.py` (routing, lifecycle, restore; F-P7-019,
+- [x] **F5 `split-tenancy`**: split `tenancy.py` (routing, lifecycle, restore; F-P7-019,
   F-P0-005) and replace `Tenancy`'s three invariant parameters by B1's `SessionInvariants`
   (F-P1A-020); breaking, so its own `feat!`. Why: out of B4 by DEC-1; `Tenancy` has 20 parameters.
-- [ ] **F4 `split-collaboration`**: one keyed rule registry for `AggregateValidators`,
+  Handed over: comment c1 on #820 (`split-the-themes` stage 2).
+- [x] **F4 `split-collaboration`**: one keyed rule registry for `AggregateValidators`,
   `DeleteValidators`, `WriteTransformers` (F-P1A-009, F-P7-020); one home for provenance and
   activity ids, one `urn:uuid:` constant (F-P1A-011, F-P1A-029). Why: out of B4 by DEC-1.
-- [ ] **F6 `split-iris-schema-core-access`**: `iris.py` 785 lines (F-P0-005). Why: DEC-7 order.
-- [ ] **The public face**: separate the library's root names from the service kit's `api` names
+  Handed over: comment c2 on #819 (`split-the-themes` stage 4b).
+- [x] **F6 `split-iris-schema-core-access`**: `iris.py` 785 lines (F-P0-005). Why: DEC-7 order.
+  Handed over: comment c3 on #821 (`split-the-themes`).
+- [x] **The public face**: separate the library's root names from the service kit's `api` names
   and stop `testkit/access.py:10`, `testkit/streams.py:20` importing `api` (F-P0-004, F-P1A-007).
   Why: no change owns it; the root `__init__.py` is exempt from the size guard.
-- [ ] **`served_root`**: after `class-hierarchy-parts` task 2.2 merges, rename the module function
+  Handed over: draft issue c4.
+- [x] **`served_root`**: after `class-hierarchy-parts` task 2.2 merges, rename the module function
   `specificity.served_root` (not public) to say it searches a family (F-P1A-010). Why: two
   functions, one name, two meanings; `Listings.served_root` is public and stays.
-- [ ] **The rest of F1**: split `mapper.py` (677, `UnitOfWork`) and `listing.py` (639). Why: DEC-7
-  lists them with `session.py`; B4 takes the session only (DEC-1).
-- [ ] **The catalogue elsewhere**: let `Tenancy` and `open_schema_session` pass a `catalogue`
+  Handed over: draft issue c5.
+- [x] **The rest of F1**: split `mapper.py` (677, `UnitOfWork`) and `listing.py` (639). Why: DEC-7
+  lists them with `session.py`; B4 takes the session only (DEC-1). Handed over: draft issue c6.
+- [x] **The catalogue elsewhere**: let `Tenancy` and `open_schema_session` pass a `catalogue`
   (D-3). Why: no-go here (their signatures), but a consumer with an index-backed catalogue
-  needs it through the kit.
-- [ ] **The three write paths**: B5 decides whether `Session.add_graph`, `replace_graph`, `remove`
+  needs it through the kit. Handed over: draft issue c7.
+- [x] **The three write paths**: B5 decides whether `Session.add_graph`, `replace_graph`, `remove`
   stay or are deprecated in favour of `transaction()` (DEC-7, F-P1A-023). Why: an API change, not
-  a split.
-- [ ] **Archived `catalogue-port` task 7.7**: note on its issue that this change delivers it.
-- [ ] **The transaction's hold on the session**: `Transaction` reads about 40 private attributes
+  a split. Handed over: draft issue c8, and the seam message (a) names it.
+- [x] **Archived `catalogue-port` task 7.7**: note on its issue that this change delivers it.
+  Done in the close: no issue exists for 7.7, so 7.7 is ticked in the archived `catalogue-port`
+  tasks.md with that note; the comment, should the owner want one on an issue, is draft c11.
+- [x] **The transaction's hold on the session**: `Transaction` reads about 40 private attributes
   of `Session` (`_scope`, `_rules`, `_reads`, `_loaded`, `_entries`, `_log`; epic review L3-W1).
   Have `Session.transaction()` hand it the scope, rules, parts and log, the session only as the
   object the guards and hook receive, and pin "no `session._x` in a part" in the scope test
   (L3-S4). Why: D-8's face test pins `Transaction(session, served, readable)`, so the change
   needs a constructor change outside this pure split; B5's seam (`CommitRequest.send`) needs
-  none of those attributes.
-- [ ] **Tidy the session's parts**: the epic review's L4+L5 warnings W2 to W4 and suggestions
+  none of those attributes. Handed over: draft issue c9.
+- [x] **Tidy the session's parts**: the epic review's L4+L5 warnings W2 to W4 and suggestions
   (design.md "Epic review after stage 4, under the floor"): one ledger method for a write's
   bookkeeping, one home for the removed roots, one version-guard template, `scope.rows` and
   `v.registry_terms` everywhere, private helpers in `find_filters`. Why: DEC-4 froze the
-  bodies during the split; each is a body change with its own tests.
+  bodies during the split; each is a body change with its own tests. Handed over: draft issue c10.
+- [x] **`check-map` and an in-flight change's ADDED scenarios** (handover "Open"): `make
+  check-map` did not flag the two unmapped ADDED scenarios of this change (epic review L2-W1
+  found them). Why: a scenario of a change in flight can go unproven unseen. It was meant for
+  `scenario-map-from-markers` stage 2, which merged (#850) and is archived before this close, so
+  it is handed over as draft issue c12.
 
 ## Roadmap
 
 - [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [x] 3.1
-  · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [ ] 4.6
+  · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [x] 4.6
 
 (2.2 and 2.3 in parallel: 2.3 edits only its new test files.)
 
