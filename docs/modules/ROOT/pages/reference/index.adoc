@@ -6,7 +6,7 @@
 _What is the exact name, option or key?_
 
 This page is for looking things up. How to use each part is in the
-xref:howto/index.adoc[how-to guides]. The `rp-generate` usage and the public Python API below are generated from the code
+xref:howto/index.adoc[how-to guides]. The public Python API below is generated from the code
 (`make docs-reference`), so they match the release they are published with.
 
 == Where else to look
