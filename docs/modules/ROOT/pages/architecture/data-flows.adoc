@@ -334,7 +334,8 @@ flowchart TB
 
 The HTTP routes are `/libraries/{t}/books` and `/libraries/{t}/books/{id}` (`api/entrypoints/router.py`,
 `DocumentApi`); the use cases are in `api/services/aggregates.py`, `Aggregates`; the SPARQL is in
-`persistence/services/session.py`, `Session`. From Python, the same operations are `UnitOfWork.get`, `add`, `remove` and
+`persistence/services/aggregate_reads.py` (reads) and `write_request.py` (writes), behind `Session`
+(`session.py`). From Python, the same operations are `UnitOfWork.get`, `add`, `remove` and
 `commit` over `kit.session(...)`, which skip the HTTP steps and the gate. Every write below is a
 one-change transaction; <<commit>> shows how several changes share one request.
 
@@ -645,7 +646,7 @@ the member must still be of the member class and still meet the rule when the re
 version moved, so the `Conflict` names no root (`iris` is empty).
 
 *Delete removes dependent records.* A remove carries one more marked operation (`_DROP_DEPENDENT_RECORDS`,
-`persistence/services/session.py`). It drops, with the removed aggregate, the comments that target it: the
+`persistence/services/write_request.py`). It drops, with the removed aggregate, the comments that target it: the
 graph and the registry entry of every registered aggregate whose root is an `oa:Annotation` with
 `oa:hasTarget` the removed root. It is one operation whatever their number, so the root limit of
 a commit does not count them, and it has no version guard of its own, because a comment is never
