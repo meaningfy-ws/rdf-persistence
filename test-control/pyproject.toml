@@ -1,0 +1,31 @@
+# The test-control tools of rdf-persistence as their own distribution (robustness-at-run-time
+# DEC-9, D-7): the run queue, the selection data, the changed-tests selection and the wide-run
+# guard. A uv workspace member of the root project, released in lockstep with it: one version
+# for both, written by release-please (never edit the version or the pin by hand).
+
+[project]
+name = "rdf-persistence-test-control"
+version = "0.31.0"
+description = "Test-control tools for rdf-persistence projects: run queue, test selection, wide-run guard"
+authors = [
+    { name = "Meaningfy", email = "hi@meaningfy.ws" }
+]
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+dependencies = [
+    "rdf-persistence==0.31.0",
+    "pytest==9.0.3",
+    "pytest-testmon==2.4.0",
+    "pytest-xdist==3.8.0",
+]
+
+[tool.uv.sources]
+rdf-persistence = { workspace = true }
+
+[tool.uv.build-backend]
+module-name = "rdf_persistence_test_control"
+module-root = ""
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"
