@@ -1,0 +1,260 @@
+> Derives from: EPIC `scenario-map-from-markers` (proposal.md), parent `record-rules-and-decisions`
+> DEC-7. Decisions DEC-1 to DEC-6 ([proposal.md#key-decisions](proposal.md#key-decisions)); answers
+> [inputs/qa.md](inputs/qa.md); facts [inputs/seed.md](inputs/seed.md); attack and gate
+> [evidence/clarity-gate.md](evidence/clarity-gate.md).
+
+## Context
+
+`tests/audit/scenario-map.csv` (7,230 rows, 580 files, not in test-id order) is kept by hand and
+checked by `tests/audit/refresh_map.py`: `make refresh-map` drops the rows of vanished tests,
+re-keys renamed files and lists unmapped ids; `make check-map` (`--check`) fails on stale,
+unmapped, unknown-name and inconsistent rows. Today the tool reads `pytest --collect-only` output
+from `--collect FILE`, stdin (`-`) or its own pytest run. Tier markers are stamped by path in
+`tests/conftest.py`; `pytest.ini` runs `--strict-markers` and asks for no per-file `pytestmark`; two
+files under `tests/generator/e2e/` hold `pytestmark = pytest.mark.slow`, and
+`tests/unit/tooling/test_timeouts.py` reads module `pytestmark` with `ast`. pytest-bdd 8.1 generates
+tests in 50 modules (48 call `scenarios()`, 6 hold 23 `@scenario` uses) and sets
+`item.obj.__scenario__.name`; all 343 collected functions with no `def` in their module are such
+tests. pytest 9.0.3: a function's `own_markers` are its decorators plus its `pytest.param` marks,
+a class's include its bases', and `add_marker` appends to the item's `own_markers`.
+`test-suite-care` and its `overlap.py` read the seven columns.
+
+## Goals / Non-Goals
+
+**Goals:** the mapping lives on the test (DEC-1); the committed CSV is an output of
+`make scenario-map` (DEC-4); the migration copies the 7,230 rows to markers with no loss, proven by
+comparison (M-1); an open branch's hand rows keep their meaning through stage 1 (DEC-5).
+
+**Non-Goals:** re-mapping or re-grading rows; requirement ids; a git merge driver; anything in the
+wheel (DEC-6); changing `test-suite-care` (an issue is offered, RISK-3).
+
+## Decisions
+
+### D-1. Markers are read by a collection plugin
+
+`tests/audit/spec_markers.py` is a pytest plugin, loaded only by the map tool with
+`-p tests.audit.spec_markers`. Its option `--spec-markers-out PATH` makes `pytest_collection_finish`
+write a JSON document: one record per collected item, `{"nodeid", "function", "markers": [{"args",
+"kwargs"}], "source", "title"}`, where `function` is the node id with its `[case]` suffix dropped,
+`markers` are the applying `spec` markers (D-2), `source` is `own` (function or class) or `module`
+(or `none` when there are none), and `title` is `item.obj.__scenario__.name` or null; plus a list
+of problems found at collection (D-2 cases that disagree, D-5 unknown or duplicate titles). The tool
+runs `uv run pytest tests --collect-only -q -p no:randomly -p tests.audit.spec_markers
+--spec-markers-out temp/spec-markers.json` and keeps today's collection-status rule (exit 2 on a
+pytest status other than 0 or 5, or no record). The tool's `--collect FILE` option becomes
+`--records FILE` (that JSON, for tests and for re-use); stdin input is dropped. Rejected: parsing
+markers from source with `ast` (misses classes, parametrisation and pytest-bdd's tests).
+
+### D-2. The closest node with a `spec` marker wins
+
+For an item, walk `reversed(item.listchain())` (function, class, module) and take the `spec`
+markers of the first node whose `own_markers` hold any; ignore those further out (DEC-3). A
+parametrised function's case marks are part of its `own_markers`: if two cases of one function give
+different `spec` sets, the plugin reports "cases disagree". Identical markers on one test give one
+row. TC-2 to TC-4 pin the rule against real pytest with `pytester` (RISK-4).
+
+### D-3. A marker becomes a row
+
+| Marker | level | capability | requirement | scenario | confidence | evidence |
+|---|---|---|---|---|---|---|
+| `spec("c")` | capability | c | | | high | marker |
+| `spec("c", "R")` | requirement | c | R | | high | marker |
+| `spec("c", "R", "s")` | scenario | c | R | s | high | marker |
+| `spec("c", "R", confidence="medium", part=True)` | requirement | c | R | | medium | marker; part |
+| `spec(none="tooling")` | none | | | | none | tooling; marker |
+
+Every generated row's evidence holds the token `marker`, matched as `(^|; )marker(;|$)` (five hand
+rows hold the word inside a sentence, which does not match); a row without it is a hand row (D-6). The
+none form keeps the reason first, so `NONE_REASON` (`refresh_map.py:67`) accepts it unchanged.
+Malformed: no capability and no `none`; `none` with any other argument; more than three positional
+arguments; an unknown keyword; a `confidence` outside `high`, `medium`, `low` (`low` kept for the 28
+old rows, as `refresh_map` D-11 accepts it today). A malformed marker gives no row and a line under
+*Malformed markers*. The existing `_inconsistency` and `_unknown_names` checks run on the generated
+rows unchanged.
+
+### D-4. The file's form is fixed
+
+Header as today; rows sorted by (`test`, `level`, `capability`, `requirement`, `scenario`,
+`confidence`, `evidence`), exact duplicates dropped; written by `csv.writer` with LF endings, through
+`_write_whole`. Two runs on the same tree give the same bytes (idempotent).
+
+### D-5. A feature module's scenario table
+
+A module whose tests pytest-bdd generates may define
+`SPEC_SCENARIOS: dict[str, MarkDecorator | list[MarkDecorator]]`, keyed by Gherkin scenario title.
+`tests/conftest.py`'s `pytest_collection_modifyitems` adds the table's markers to each item whose
+`item.obj.__scenario__.name` is a key, with `item.add_marker`, so they sit on the function node and
+D-2 applies as for any test; it reports nothing (it runs in every session). The plugin (D-1) compares
+each module's keys with the titles it collected there and reports a key matching no title
+("unknown scenario title") and a title held by two tests of the module ("duplicate title"; none
+today). The module's `pytestmark` stays the default for titles not in the table.
+
+### D-6. Stage 1's hybrid map
+
+Until stage 2, each collected test function's rows come from the first that applies:
+
+1. its own markers (`source` = `own`): the marker rows;
+2. committed hand rows (rows of that test, re-keyed for renamed files as `refresh()` does today,
+   whose evidence lacks the token `marker`): kept as they are;
+3. its module's markers (`source` = `module`): the marker rows;
+4. none: the test is unmapped.
+
+Rule 2 before rule 3 keeps an open branch's hand row, for a new test or a changed one, from being
+replaced by the module default the marking added (attack C1). A hand row for a test with its own
+marker is dropped, and the run lists it under *Hand rows replaced*. The run prints
+`rows from markers: N, rows kept from the map: M`. The delta spec states the stage 2 state; rule 2 is
+stage 1's only departure from it. Stage 2 deletes rule 2, the re-keying, `--moved`, `--base`,
+`renames`, `git_renames` and the `refresh-map` target.
+
+### D-7. The marking script
+
+`tests/audit/mark_from_map.py` (stage 1, deleted in stage 2) reads the committed map and the
+plugin's JSON, and edits files with the standard library (`ast` for positions, text insertion):
+
+1. Per file: drop exact duplicate rows (7 columns; 22 today), then group rows by function. The
+   default is the most common whole row (level, capability, requirement, scenario, confidence,
+   part) among functions with one row, ties broken by sorted order. A file with no one-row function
+   (6 today) gets no default. `part` is true when the evidence holds `part` as a token:
+   `(^|; )part(:|;|$| \()`; the script lists every row it flags and every row holding the word
+   `part` it did not flag, for the lead to read in 1.6.
+2. Write `pytestmark = pytest.mark.spec(...)` after the module's last top-level import; where a
+   `pytestmark` exists (the two `slow` files) make it a list holding both. Add `import pytest`, when
+   absent (66 files), after the docstring and any `from __future__` import.
+3. Each function whose rows differ from `[default]` gets one `@pytest.mark.spec(...)` line per row,
+   in row order, above its first decorator (or its `def`) at its indentation. The function is found
+   by its qualified path (`Class::test`; 22 rows are in classes), never by bare name.
+4. A function with no `def` in its module but a `title` in the JSON goes to the module's
+   `SPEC_SCENARIOS` table (D-5). Anything else is listed as unplaced and keeps its hand row (D-6).
+5. Strings are written with `repr()` (one evidence cell holds a `"`; reasons and names are escaped
+   alike); keywords only for `confidence`, `part` and `none`. A function that already carries a
+   `spec` marker is skipped, so a second run changes nothing.
+
+Rejected: `libcst` (installed only transitively; a one-shot script does not earn a dependency).
+
+### D-8. Merges after stage 1
+
+The committed map is never merged by hand (DEC-4). Stage 1's marking rewrites every evidence cell
+and re-sorts the file, so an open branch that touched the map conflicts once (RISK-1). On a
+conflict in it: take develop's file, add `spec` markers to the branch's new or changed tests, run
+`make scenario-map`. A branch whose map does not conflict merges as it is (D-6 keeps its hand
+rows). `develop/agents.adoc` and the stage 1 PR body state it.
+
+### D-9. The removal guard
+
+As today, `scenario-map` refuses to write (exit 3) when the test ids that would lose every row
+exceed 20 % of the ids the committed map holds; changed rows do not count. A planned large removal
+is done in steps under the limit.
+
+## Algorithm / approach
+
+**Example 1, a unit test file.** `tests/unit/x/test_store.py` with rows:
+
+```
+...::test_a,requirement,rp-store,Aggregates are stored,,high,name
+...::test_b,requirement,rp-store,Aggregates are stored,,high,code
+...::test_c,scenario,rp-store,Aggregates are stored,a removed aggregate,medium,name; part
+...::test_d,none,,,,none,tooling
+```
+
+The script writes `pytestmark = pytest.mark.spec("rp-store", "Aggregates are stored")`, leaves
+`test_a` and `test_b` bare, and decorates `test_c` with
+`@pytest.mark.spec("rp-store", "Aggregates are stored", "a removed aggregate", confidence="medium",
+part=True)` and `test_d` with `@pytest.mark.spec(none="tooling")`. Generation gives the same four
+rows with evidence `marker`, `marker`, `marker; part`, `tooling; marker`.
+
+**Example 2, a feature module and a branch's hand row.** `tests/feature/test_lookup.py` calls
+`scenarios("lookup.feature")`, whose titles are "A known id is found" and "An unknown id is
+refused"; the hand map maps them to requirement R and to scenario "an unknown id" of R. The script
+writes `pytestmark = pytest.mark.spec("rp-x", "R")` and
+`SPEC_SCENARIOS = {"An unknown id is refused": pytest.mark.spec("rp-x", "R", "an unknown id")}`.
+Later an open branch, not rebased, adds `test_an_expired_id` with a hand row at scenario
+"an expired id". After it merges develop without a map conflict, `make scenario-map` prints
+`rows from markers: N, rows kept from the map: 1` (N, the marked rows): rule 2 kept the branch's row. In stage 2, 2.1
+turns it into a marker and the count is 0.
+
+**M-1, the equivalence check** (1.6, after marking): from the hand map before marking (kept as
+`evidence/scenario-map-before.csv`), drop exact duplicates and project each row to (test, level,
+capability, requirement, scenario, confidence, part), part being the token rule of D-7; project the
+generated map to the same, part being "evidence holds `; part`". The two multisets are equal, and
+*rows kept from the map* equals the script's unplaced count. The result goes to
+`evidence/equivalence.md`, with the duplicates dropped and the `part` lists of D-7 step 1. Any
+difference stops the stage.
+
+### Anti-patterns
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Edit `scenario-map.csv` by hand or merge its conflict hunks | `make scenario-map` | DEC-4; `check-map` fails a hand edit |
+| Re-map a row while marking | copy it as it is | No-go; M-1 would fail |
+| Find a test by bare name | its qualified path | two classes may hold the same name |
+| Add the `spec` marker in `tests/conftest.py` by path | on the module or test | the path stamp is for tiers only |
+| Read pytest's merged `iter_markers` | `own_markers`, closest node (D-2) | the merge would add the module default to an override |
+| Let a module default win over a hand row in stage 1 | D-6 order | it silently re-maps an open branch's test |
+
+## Error matrix
+
+| Failure mode | How it is detected | Expected handling |
+|---|---|---|
+| Collection fails | pytest status ∉ {0, 5} or no record | exit 2, map kept (as today) |
+| Committed map malformed | `read_map` | exit 4 before collecting (as today) |
+| Malformed marker, cases disagree, unknown or duplicate table title | D-2, D-3, D-5 | `check-map`: listed under *Malformed markers*, exit 5. `scenario-map`: listed, map not written, exit 5 |
+| Committed map differs from generated | `check-map` text comparison | listed under *Not generated* (rows only in the file, rows only generated), exit 5, names `make scenario-map` |
+| Unmarked test, no hand row | generation | `scenario-map`: written, listed, exit 1 (as today); `check-map`: exit 5 |
+| Hand row for a test with its own marker (stage 1) | D-6 | row dropped, listed under *Hand rows replaced*; no failure |
+| Too many test ids would lose their rows | D-9 | exit 3, map kept (as today) |
+| Script misplaces, drops or mis-flags `part` | M-1 | stage stops; fix the script, re-run on a clean tree |
+| Script run twice | a function already carrying `spec` is skipped | nothing changes (TC-10) |
+| Interrupted write | `_write_whole` | map replaced whole or not at all |
+| Branch merges a hand row after stage 2 | that test has only the module default or none | stage 2 has no rule 2: the row is not generated, `check-map` fails under *Not generated*; the builder adds a marker |
+
+## Risks / Trade-offs
+
+- **RISK-1** The marking edits about 580 files while open branches edit tests, and every branch that
+  touched the map conflicts in it once (likely, medium). The script inserts lines only above `def`s
+  and after imports; it runs in a slot the coordinator clears, on a freshly merged develop, and the
+  stage PR merges as soon as it is green; D-8 gives the conflict rule (mark the branch's own new
+  tests); D-6 keeps a non-conflicting branch's hand rows.
+- **RISK-2** A requirement rename now edits markers across files, not rows in one (medium, low).
+  `check-map` names every one; a rename is one `ast-grep` or search-and-replace. Accepted.
+- **RISK-3** `test-suite-care` describes a hand-built map (certain, low). The seven columns are kept,
+  so its scripts work; the lead offers the owner a skillery issue at close.
+- **RISK-4** The closest-node rule disagrees with pytest on class or param marks (low, high). TC-2 to
+  TC-4 pin it with `pytester` before the script is written.
+- **RISK-5** The committed map still conflicts on parallel merges (certain, low): the owner's choice
+  (DEC-4); resolution is one command (D-8) and `check-map` catches a hand merge.
+- **RISK-6** `ast` positions go wrong around decorators, docstrings or multi-line imports (low,
+  medium): TC-10 covers each shape; `make format` and `make lint` run after the script, then M-1.
+- **RISK-7** The `part` token rule misreads an evidence text (low, low): the script lists flagged and
+  unflagged `part` rows for the lead to read before M-1.
+
+## Test plan
+
+Unit tier, `tests/unit/tooling/`; CI runs them in the unit lane (the PR unit job and the nightly
+unit shards).
+
+| TC | Proves (spec scenario or decision) | Where |
+|---|---|---|
+| TC-1 | D-3 table, every row and every malformed case | `test_spec_markers.py`, pure function |
+| TC-2 | a test's own marker replaces its module's default | `test_spec_markers.py`, `pytester` |
+| TC-3 | a class marker replaces the module's; a method's replaces the class's | `pytester` |
+| TC-4 | two markers give two rows; identical markers give one; cases that disagree are reported | `pytester` |
+| TC-5 | a generated feature test takes its table's marker; an unknown title is reported | `pytester` with a two-scenario `.feature` |
+| TC-6 | a renamed test keeps its mapping | `test_refresh_map.py`, records |
+| TC-7 | a committed map that was not regenerated fails, listing both rows | `test_refresh_map.py` |
+| TC-8 | regenerating a map in step changes no byte, exit 0 | `test_refresh_map.py` |
+| TC-9a | stage 1, D-6: own marker beats a hand row (listed); a hand row beats the module default, also when its evidence holds "marker" inside a sentence; an unmarked test with no row is unmapped | `test_refresh_map.py` |
+| TC-9b | stage 2 (replaces 9a): a hand row is not generated; `check-map` fails under *Not generated* | `test_refresh_map.py` |
+| TC-10 | the script on Example 1, Example 2's feature module, a class method, a file with no import of pytest and a docstring, a `slow` `pytestmark` file, a file with no one-row function; a second run changes nothing | `test_mark_from_map.py`, `tmp_path` copies; deleted with the script |
+| TC-11 | two branches add tests: either side plus regeneration holds both | `test_refresh_map.py`, two record sets |
+| TC-12 | D-9 counts vanished test ids, not changed rows | `test_refresh_map.py` |
+
+`test_refresh_map.py`: the tests that feed collect output (`function_ids`, `refresh`, `--collect`)
+are re-fed with records through `--records`; the tests of unknown names, inconsistency, exit codes
+and usage errors keep what they prove; the rename tests (`renames`, `--moved`, `--base`) are deleted
+in stage 2 with the code they test. `test_timeouts.py` stays green with the list-form `pytestmark`.
+Acceptance demo (`tests/manual/scenario_map_from_markers.feature`, `@manual`): rename a marked test,
+run `make scenario-map`, see one row moved; change a marker, see `make check-map` fail.
+
+## Open Questions
+
+None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1).
