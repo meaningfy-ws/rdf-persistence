@@ -36,6 +36,7 @@ from rdf_persistence.migrations.services.migrations import migration_request
 from rdf_persistence.persistence.services import (
     aggregate_reads,
     listing,
+    loaded_graphs,
     outbox,
     session,
     stored_triples,
@@ -262,6 +263,7 @@ def _placeholder_dicts(module: ModuleType) -> list[int]:
         stored_triples,
         aggregate_reads,
         outbox,
+        loaded_graphs,
         listing,
         migrations,
     ],

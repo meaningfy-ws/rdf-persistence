@@ -32,14 +32,12 @@ from rdf_persistence.core.domain.exceptions import (
     Conflict,
     InUse,
     InvalidIri,
-    NotFound,
 )
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.generated.rp_core import (
     AggregateKey,
     DependenceLink,
     KeyDuplicate,
-    PendingLoad,
     Principal,
     RegistryEntry,
     RegistryKind,
@@ -58,7 +56,7 @@ from rdf_persistence.core.domain.sparql import (
 )
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
-from rdf_persistence.persistence.services.aggregate_reads import READ_GRAPH, AggregateReads, Stored
+from rdf_persistence.persistence.services.aggregate_reads import AggregateReads, Stored
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.catalogue import Catalogue
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
@@ -72,7 +70,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 )
 from rdf_persistence.persistence.services.guard_port import GuardContext, Node, WriteGuard
 from rdf_persistence.persistence.services.listing import Listings, condition_patterns
-from rdf_persistence.persistence.services.loading import parse_graph
+from rdf_persistence.persistence.services.loaded_graphs import LoadedGraphs
 from rdf_persistence.persistence.services.outbox import Outbox
 from rdf_persistence.persistence.services.referrers import (
     DependentRecords,
@@ -93,7 +91,6 @@ from rdf_persistence.persistence.services.session_scope import (
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.stored_triples import (
     _skolemised,
-    marker_triples,
     new_marker,
     payload_triples,
 )
@@ -139,14 +136,6 @@ from rdf_persistence.provenance.services.provenance import (
 from rdf_persistence.schema.services import vocabulary as v
 
 log = logging.getLogger(__name__)
-
-# The marker of a load (PD-2): when the graph was put, so a sweep can tell it from work in flight.
-MARK_LOAD = "INSERT DATA { GRAPH $registry { $marker } }"
-# Does any aggregate other than $root own one of the loaded graphs $graphs (PD-7)?
-OWNED_ELSEWHERE = """
-ASK { GRAPH $registry { ?g $p_owned_by ?owner ; $p_kind $loaded . FILTER (?g IN ($graphs) && ?owner != $root) } }
-"""
-READ_LOADED = "SELECT ?lg WHERE { GRAPH $registry { ?lg $p_owned_by $root ; $p_kind $loaded } }"
 
 
 class Session:
@@ -204,6 +193,7 @@ class Session:
         )
         self._reads = AggregateReads(self._scope, self._rules, listings)
         self._outbox = Outbox(self._scope)
+        self._loaded = LoadedGraphs(self._scope, self._reads)
 
     @property
     def catalogue(self) -> Catalogue:
@@ -258,42 +248,6 @@ class Session:
         self, iri: str, graph: URIRef, loaded_graphs: Sequence[URIRef]
     ) -> list[RegistryEntry]:
         return registry_entries(self._scope.tenant, iri, graph, loaded_graphs)
-
-    async def _check_commit(self, iri: str, loaded_graphs: Sequence[URIRef]) -> None:
-        """Refuse what could alias another graph: an IRI the policy does not mint for an aggregate, a
-        loaded graph it does not mint for this aggregate, or one another aggregate owns (PD-7)."""
-        outside = [
-            str(g)
-            for g in loaded_graphs
-            if not self._scope.iris.is_loaded_graph(self._scope.tenant, str(g), root=iri)
-        ]
-        if outside:
-            raise InvalidIri(f"not loaded graphs the policy mints for {iri!r}: {outside}")
-        if loaded_graphs and await self._scope.ask(
-            OWNED_ELSEWHERE,
-            registry=term(self._scope.registry),
-            p_owned_by=term(v.REGISTRY_OWNED_BY),
-            p_kind=term(v.REGISTRY_KIND),
-            loaded=term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
-            root=term(URIRef(iri)),
-            graphs=term_list(loaded_graphs),
-        ):
-            raise InvalidIri(
-                f"a loaded graph in {list(map(str, loaded_graphs))} is owned by another aggregate"
-            )
-
-    async def _registered_loaded(self, iri: str) -> list[URIRef]:
-        """The loaded graphs the aggregate ``iri`` has registered."""
-        text = fill(
-            READ_LOADED,
-            registry=term(self._scope.registry),
-            p_owned_by=term(v.REGISTRY_OWNED_BY),
-            p_kind=term(v.REGISTRY_KIND),
-            loaded=term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
-            root=term(URIRef(iri)),
-        )
-        rows = await self._scope.rows(text)
-        return sorted(URIRef(r.lg) for r in rows)
 
     async def get_graph(self, iri: str) -> Stored:
         """``(graph, graph_iri, version)`` of the aggregate: its stored triples with the bookkeeping,
@@ -580,20 +534,7 @@ class Session:
                 how-to lists each); nothing is written.
             DatabaseGone: The tenant database does not exist.
         """
-        self._scope.graph(iri)
-        parsed = await parse_graph(data, rdf_format)
-        loaded = self._scope.iris.mint_loaded_graph(self._scope.tenant, iri)
-        marker = PendingLoad(id=str(loaded), loaded_at=self._scope.clock())
-        # first: a crash between the two leaves a marker with no graph, never a graph without one
-        await self._scope.update(
-            fill(
-                MARK_LOAD,
-                registry=term(self._scope.registry),
-                marker=triples_block(marker_triples(marker)),
-            ),
-        )
-        await self._scope.put_graph(loaded, parsed)
-        return loaded
+        return await self._loaded.load_graph(iri, data, rdf_format=rdf_format)
 
     async def loaded_graph(self, iri: str, graph_iri: str) -> Graph:
         """The triples of ``graph_iri``, a graph loaded for the aggregate ``iri``.
@@ -605,12 +546,7 @@ class Session:
             NotFound: ``graph_iri`` is not a graph loaded for the aggregate.
             DatabaseGone: The tenant database does not exist.
         """
-        self._scope.graph(iri)
-        loaded = URIRef(graph_iri)
-        if loaded not in await self._registered_loaded(iri):
-            raise NotFound(f"{graph_iri} is not a graph loaded for {iri}")
-        result = await self._scope.query(fill(READ_GRAPH, graph=term(loaded)))
-        return result.graph or Graph()
+        return await self._loaded.loaded_graph(iri, graph_iri)
 
     async def loaded_graphs(self, iri: str) -> list[URIRef]:
         """The IRIs of the graphs loaded for the aggregate ``iri``, sorted by IRI (not load order).
@@ -622,8 +558,7 @@ class Session:
             NotFound: The aggregate has no graph.
             DatabaseGone: The tenant database does not exist.
         """
-        await self._reads.stored(self._scope.graph(iri), iri)
-        return await self._registered_loaded(iri)
+        return await self._loaded.loaded_graphs(iri)
 
     async def named_file_keys(self, keys: Iterable[str]) -> set[str]:
         """The members of ``keys`` that some graph of the tenant database still names in ``rp:fileKey``."""
@@ -904,7 +839,7 @@ class Transaction:
         session = self._session
         triples = session._refuse_foreign(iri, triples)
         graph = self._claim(iri)
-        await session._check_commit(iri, loaded_graphs)
+        await session._loaded.check(iri, loaded_graphs)
         if session._rules.guards is not None:
             triples = await session._rules.guards.prepare(
                 session,
@@ -947,7 +882,7 @@ class Transaction:
         session = self._session
         triples = session._refuse_foreign(iri, triples)
         graph = self._claim(iri)
-        await session._check_commit(iri, loaded_graphs or [])
+        await session._loaded.check(iri, loaded_graphs or [])
         found, stored, was = await session._reads.stored(graph, iri)
         if found != if_version:
             # the precondition comes first (#708, RFC 9110 §13.2.2): no guard reads a stale copy,
@@ -968,7 +903,7 @@ class Transaction:
             await self._keep_pointer(iri, link)
         key_claims = claims_of(session._rules.keys, iri, triples)
         if loaded_graphs is None:
-            loaded_graphs = await session._registered_loaded(iri)
+            loaded_graphs = await session._loaded.registered(iri)
         tracking = Tracked(
             created=stored.created,
             creator=stored.creator,
