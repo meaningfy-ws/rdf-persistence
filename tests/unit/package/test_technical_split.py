@@ -549,12 +549,18 @@ def _lint_the_test_control(tmp_path: Path, package: str, source: str) -> list[st
         "control-imports-library",
     ],
 )
+@pytest.mark.spec(
+    "rp-testkit", "The test-control tools are their own distribution", confidence="medium"
+)
 def test_the_library_never_imports_the_test_control(tmp_path, package, source, broken):
     assert _lint_the_test_control(tmp_path, package, source) == (
         [CONTRACT_NEVER_IMPORTS_TEST_CONTROL] if broken else []
     ), f"{package} with `{source.strip()}`: the contract is {'broken' if broken else 'kept'}"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test-control tools are their own distribution", confidence="medium"
+)
 def test_the_test_control_contract_ignores_only_the_shims():
     contract = _contract(CONTRACT_NEVER_IMPORTS_TEST_CONTROL)
     shims = ("run_queue", "selection_data", "changed_tests", "wide_run")
