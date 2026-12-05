@@ -384,11 +384,38 @@ and writes nothing. `members(shelf2_iri)` for the same principal raises `Forbidd
 [#test-control]
 == Test control for your project
 
-The testkit carries the three tools the toolkit runs its own tests with, so your project does not
-copy them. They are plain modules, run by name or called from your own file; they need the
-`pytest-testmon` and `pytest-xdist` packages in your environment, and nothing else of the toolkit.
+The toolkit's own test tools are a second distribution, `rdf-persistence-test-control`, whose
+import package is `rdf_persistence_test_control`, so your project does not copy them. They are plain
+modules, run by name or called from your own file. The distribution depends on `pytest`,
+`pytest-testmon`, `pytest-xdist` and `rdf-persistence` at its own version.
 
-* `rdf_persistence.testkit.run_queue` shares the machine's core slots (the cores minus 3 above 6
+[#install-test-control]
+*Install it.* Neither distribution is on PyPI, so `rdf-persistence-test-control` and
+`rdf-persistence` must come from the same release tag. There are two ways.
+
+. With uv, add the distribution beside your existing `rdf-persistence @ git+...@vX.Y.Z`, with the
+same tag:
++
+[source,bash]
+----
+uv add --dev "rdf-persistence-test-control @ git+https://github.com/meaningfy-ws/rdf-persistence@vX.Y.Z#subdirectory=test-control"
+----
++
+A different tag fails to resolve, because the distribution pins `rdf-persistence==X.Y.Z`. That is
+intended: the two move together.
+. With any installer, download both wheels from the GitHub Release `vX.Y.Z`,
+`rdf_persistence-X.Y.Z-py3-none-any.whl` and
+`rdf_persistence_test_control-X.Y.Z-py3-none-any.whl`, and install them in one command, for example
+`pip install ./rdf_persistence-X.Y.Z-py3-none-any.whl ./rdf_persistence_test_control-X.Y.Z-py3-none-any.whl`.
+
+*Coming from the old paths.* Until now the same tools were modules of `rdf_persistence.testkit`
+(`run_queue`, `selection_data`, `changed_tests` and `wide_run`). In the release that ships the
+second distribution those paths still work, but each warns with a `FutureWarning` that names the new
+path, and the next minor release removes them. Without the new distribution installed, the old path
+raises `ModuleNotFoundError` with the install line above. Change your Makefile, `conftest.py` and
+imports to the names below.
+
+* `rdf_persistence_test_control.run_queue` shares the machine's core slots (the cores minus 3 above 6
   cores) among the heavy runs of one user, so runs of several repositories do not slow each other
   down, and replaces the argument `@workers` by a worker count taken from the slots the run holds
   and the free memory. A run without `@workers` holds `TEST_QUEUE_SLOTS` slots (default 1), the
@@ -396,12 +423,12 @@ copy them. They are plain modules, run by name or called from your own file; the
   With `@workers`, `TEST_QUEUE_SLOTS=<min>-<max>` (for example `2-6`) asks for a range: the run
   takes up to `<max>` slots, as the free slots and memory allow, starts once it holds `<min>`
   (or when no other run holds a slot), and `@workers` becomes the number it holds.
-  Two heavy runs in one folder never overlap. `python -m rdf_persistence.testkit.run_queue
+  Two heavy runs in one folder never overlap. `python -m rdf_persistence_test_control.run_queue
   --workers` prints that count.
-* `rdf_persistence.testkit.selection_data` records which tests each source file reaches (the
+* `rdf_persistence_test_control.selection_data` records which tests each source file reaches (the
   selection data of `pytest-testmon`) and swaps it in only when the recording run finished;
   `check` exits 0 for sound data and 3, 4 or 5 for damaged data, changed packages or no data.
-* `rdf_persistence.testkit.changed_tests` runs the tests that the files changed against a base
+* `rdf_persistence_test_control.changed_tests` runs the tests that the files changed against a base
   branch reach: testmon selects for the Python files it can see, and your own folder rules cover
   the rest. It knows nothing of your layout; you give it a classifier and a layout in a file of
   your own.
@@ -410,16 +437,16 @@ In your Makefile:
 
 [source,make]
 ----
-QUEUE = uv run python -m rdf_persistence.testkit.run_queue --
+QUEUE = uv run python -m rdf_persistence_test_control.run_queue --
 
 test:
 	$(QUEUE) pytest tests -n @workers
 
 test-seed: export TESTMON_DATAFILE = .testmondata.seed
 test-seed:
-	@ uv run python -m rdf_persistence.testkit.selection_data restore; code=$$?; \
+	@ uv run python -m rdf_persistence_test_control.selection_data restore; code=$$?; \
 	  if [ $$code -eq 75 ]; then \
-	    $(QUEUE) python -m rdf_persistence.testkit.selection_data seed -- \
+	    $(QUEUE) python -m rdf_persistence_test_control.selection_data seed -- \
 	      pytest tests --testmon --testmon-forceselect -n @workers -p no:randomly; \
 	  else exit $$code; fi
 
@@ -441,7 +468,7 @@ ifdef CI
 QUEUE = uv run
 WORKERS = auto
 else
-QUEUE = uv run python -m rdf_persistence.testkit.run_queue --
+QUEUE = uv run python -m rdf_persistence_test_control.run_queue --
 WORKERS = @workers
 endif
 ----
@@ -471,8 +498,10 @@ and would bypass the queue. Enable it in your root `conftest.py`:
 
 [source,python]
 ----
-pytest_plugins = ["rdf_persistence.testkit.wide_run"]
+pytest_plugins = ["rdf_persistence_test_control.wide_run"]
 ----
+
+or on the command line with `-p rdf_persistence_test_control.wide_run`.
 
 and, if you want another limit than 300 tests, in your ini file:
 
@@ -508,7 +537,7 @@ Your `tests/changed.py` supplies the two functions of the `Classifier` protocol 
 
 import sys
 
-from rdf_persistence.testkit import changed_tests
+from rdf_persistence_test_control import changed_tests
 from rdf_persistence.testkit.generated.rp_testkit import ChangedSelection, ChangedTestsLayout
 
 LAYOUT = ChangedTestsLayout(

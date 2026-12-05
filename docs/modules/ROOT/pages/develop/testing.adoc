@@ -195,7 +195,8 @@ The mechanisms, from `agent-test-control` and the changes after it:
 * *Runs share the machine's core slots.* Every parallel lane (`make test-unit`, `test-unit-ci`,
   `test-feature`, `test-generator`, `test-fast`, `test-durations`, `profile-tests`), plus
   `make test-containers` and `make test-seed`, runs pytest through
-  `rdf_persistence/testkit/run_queue.py`. That module shares the machine's slots among every
+  `test-control/rdf_persistence_test_control/run_queue.py` (the distribution
+  `rdf-persistence-test-control`). That module shares the machine's slots among every
   repository one user runs on it. There are as many slots as cores minus 3 (17 on 20 cores; the
   cores themselves on 6 or fewer), kept as files under `~/.cache/meaningfy/cores/`. `TEST_QUEUE_SLOTS`
   sets how many a run holds, `TEST_QUEUE_MB` how much memory it reserves for the others to see, and
@@ -212,7 +213,7 @@ The mechanisms, from `agent-test-control` and the changes after it:
      `CONTAINERS_N=<n>` fixes the count.
   ** A folder lock admits one heavy run per worktree folder: the seed and a lane in the same worktree wait
      for each other. The seed's clean, run and swap are one queued run
-     (`python -m rdf_persistence.testkit.selection_data seed -- pytest ...`), so another session
+     (`python -m rdf_persistence_test_control.selection_data seed -- pytest ...`), so another session
      never sees a half-seeded worktree.
   ** A run that cannot start holds nothing while it waits and retries every second. It prints
      `waiting for the test queue: <folder> <target> <pid> <time>` once, naming a holder and when it
@@ -284,7 +285,7 @@ The mechanisms, from `agent-test-control` and the changes after it:
 
 Two more guards cut the time of a run:
 
-* *No wide run outside make.* `tests/conftest.py` enables `rdf_persistence.testkit.wide_run`. After
+* *No wide run outside make.* `tests/conftest.py` enables `rdf_persistence_test_control.wide_run`. After
   collection, a session stops with exit code 4, before any test runs, when more than
   `rp_wide_run_limit` tests (ini option, default 300) would run on one process. It prints
   `<N> tests on one process outside make. Narrow to one test file, or run make test-changed;
@@ -310,7 +311,7 @@ git).
 is the first 16 characters of the sha256 of the installed package string, so the key is the commit
 and the packages. A seed is stored only when no tracked file differed from `HEAD` when it started.
 The newest 8 files stay. `make test-seed` first runs
-`python -m rdf_persistence.testkit.selection_data restore`, outside the queue. On a hit the copy is
+`python -m rdf_persistence_test_control.selection_data restore`, outside the queue. On a hit the copy is
 checked (intact, same packages) and becomes the worktree's data in seconds. On a miss it prints
 `no cached seed used: <why>`, exits 75, and the recipe seeds through the queue as before. A seed
 with failing tests (pytest exit 1) is kept in its worktree and not shared; it prints

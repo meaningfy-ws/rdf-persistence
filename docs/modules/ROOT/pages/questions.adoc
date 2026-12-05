@@ -271,8 +271,9 @@ xref:howto/test.adoc[step 13]. To follow a tenant's event stream in a test, use
 `open_event_stream`; see xref:howto/test.adoc#event-stream[Follow a tenant's event stream].
 
 *How do I queue and select my project's tests with the testkit?*::
-Run your tests through `rdf_persistence.testkit.run_queue`, which queues heavy runs and sizes the
-workers, and record the selection data with `rdf_persistence.testkit.selection_data seed`. See
+Install the distribution `rdf-persistence-test-control`, run your tests through
+`rdf_persistence_test_control.run_queue`, which queues heavy runs and sizes the workers, and record
+the selection data with `rdf_persistence_test_control.selection_data seed`. See
 xref:howto/test.adoc#test-control[Test control for your project].
 
 == Using a feature

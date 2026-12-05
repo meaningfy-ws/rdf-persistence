@@ -3839,7 +3839,8 @@ Raise one ``AssertionError`` listing each import of a module of the toolkit.
 Only ``rdf_persistence``, ``rdf_persistence_generation`` and their ``testkit`` packages are
 public, and the plugin paths ``rdf_persistence.testkit.containers`` and
 ``rdf_persistence_generation.testkit.freshness``, and the test-control tools
-``rdf_persistence.testkit.run_queue``, ``.selection_data`` and ``.changed_tests``. ``from rdf_persistence import X`` is public
+``rdf_persistence_test_control.run_queue``, ``.selection_data`` and ``.changed_tests``.
+``from rdf_persistence import X`` is public
 when ``X`` is a name of the package, and refused when ``X`` is one of its subpackages
 (``services``, ``adapters``, ...); the same holds for each package's ``testkit``.
 ....
