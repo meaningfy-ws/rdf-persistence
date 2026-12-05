@@ -351,6 +351,28 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   `_MARKED`, `_absent`, ...) from the two new modules, because the code left in it uses them. They
   stay private: they are the session's parts, not a public surface. The three labels of
   `test_term_models.py`'s template reads name `write_request` (lead-fixed).
+- **DD-6 (stage 1, lead):** `tests/unit/layout_table.py` (`LAYOUT`, read by
+  `test_theme_layout.py`) lists every module of `persistence/services` by its bare name, so
+  RISK-8's grep for `session.py` and `services.session` missed it; `make check-all` found it. Each
+  stage adds its new modules to the `created` names of the `persistence`/`services` row (lead-fixed
+  in stage 1; a D-5 row for stages 2 to 4).
+
+**Stage 1 review, under the floor** (no Critical; `L1+L2: critical=0 warning=1 suggestion=3`,
+`L3+L4+L5: critical=0 warning=0 suggestion=3`; none fixed in this stage):
+
+- L2 W: `architecture/api.adoc:436-437` names `replace_parts`, `request_text`, `payload_triples`
+  under `session.py`; task 4.4 fixes it.
+- L1 S: `face_of` reads `vars(cls)`; a member moved to a base class would read as missing (false
+  red). No stage plans a base class.
+- L2 S: `test_session_records_34_public_members` partly repeats the face test (P-0048); kept as
+  the accept line's check.
+- L2 S: the `session-parts` pin does not pin `exhaustive = false`.
+- L3 S: the private names `session.py` imports from the parts (DD-5) must not stay private
+  cross-module imports in the final map; stage 4's brief names them.
+- L3 S: `write_request.registry_entries` has no docstring.
+- L4 S: the CHANGELOG lists D-4's names; `commit_marker_triples`, `START`, `RELEASE`, `REPLACE`,
+  `REMOVE` also left `session` (never public: no `__all__`, no importer outside the tests edited);
+  stage 4's close lists them with the rest of the moved constants.
 
 ## Open Questions
 

@@ -48,6 +48,11 @@ before the last commit; PR into `develop` (`refactor:` subject, not breaking).
   not an import line; each hit not in [D-5](design.md#d-5) is added there before the brief.
   Accept: each named with its merge commit in the stage-1 brief; RISK-6, RISK-7, RISK-8 closed
   or the stage waits.
+  Done (lead, 2026-12-05, on `develop` `d4be23577`): `module-size-and-layers` stage 2 #795
+  (`241aa9250`) and stage 3 #815 (`d4be23577`); B1 `open_schema_session` #789 (`68e7b6940`); B2
+  #778; B3 #803. RISK-6 closed (`session.py` imports `LogContext`, `log_extra` from
+  `core.adapters`); RISK-7 closed (every D-5 path present); RISK-8 closed (no new hit; the bare-name
+  `layout_table.py` was missed and found by `make check-all`, DD-6).
 
 ## 1. Stage 1: the request text
 
