@@ -13,6 +13,28 @@ Every version from 0.16.0 on that the changelog marks BREAKING, or whose entry a
 an import or a route of yours, has a note below; the changelog (`CHANGELOG.md`) has the full entry and the other
 changes. From 0.15.0 on, a version with no note needs nothing beyond regenerating.
 
+[#unreleased]
+== Unreleased
+
+*What breaks.* `Tenancy.restore` takes its blobs as an async iterable. A list raises `TypeError`.
+The documented call, `kit.restore_tenant`, is unchanged.
+
+*What changes, with no code of yours to change.*
+
+* `max_attempts` now covers every HTTP client, not only S3.
+* A refused connect is retried within 0.5 s.
+* A store that drops packets answers 503 after `max_attempts` x `connect_timeout_seconds` plus the
+  back-off: 15.5 s at the defaults, where it was 5 s. A deployment that wants the old figure lowers
+  `max_attempts` or `connect_timeout_seconds`.
+* Requests through an environment proxy, and to a `NO_PROXY` host while proxies are set, are not
+  retried. With `ALL_PROXY` set, the Fuseki, JWKS and Zitadel clients do not retry a connection.
+* Dump and restore read and write the archive in worker threads, so the service keeps answering.
+
+*What to do.* If you call `Tenancy.restore` yourself, pass an async iterable of blobs. Check the
+503 time of a dropped-packet store against your own timeouts, and lower `max_attempts` or
+`connect_timeout_seconds` if 15.5 s is too long. The settings are in
+xref:reference/settings.adoc[The settings].
+
 [#v0-29-0]
 == 0.29.0
 

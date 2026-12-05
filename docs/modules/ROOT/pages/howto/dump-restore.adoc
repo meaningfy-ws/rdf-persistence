@@ -44,9 +44,9 @@ The arguments:
   xref:howto/access.adoc[Control access].
 * `out` and `src` are binary file objects: a temporary file, a `BytesIO`, or any object with `write` or
   `read`. A stream that cannot seek is fine: the archive is written and read once, front to back.
-* Both calls read and write `out` and `src` with ordinary blocking calls, so they hold the event
-  loop while they do. Run them off it (a worker thread, or a job queue) when the service handles other
-  requests.
+* Both calls read and write `out` and `src` in a worker thread, so the service keeps answering other
+  requests while an archive is written or read. `out` and `src` are therefore used from that thread,
+  not from the event loop.
 
 What each call does:
 
@@ -145,7 +145,8 @@ checks each member's size before reading it. It also refuses once the whole deco
 headers included, passes that setting plus a few tar records. A dump of a larger tenant needs a larger setting. This
 bounds a hostile archive; it is not a guarantee that an honest tenant fits.
 
-*The graphs are held in memory.* The N-Quads of the whole tenant are read into memory at once, in the
+*The graphs are held in memory.* The archive is read and written in a worker thread, so the service
+keeps answering, but the N-Quads of the whole tenant are still read into memory at once, in the
 dump and again, parsed, in the restore. Blobs are streamed one at a time. Size the process's memory
 to your largest tenant.
 
