@@ -3,9 +3,9 @@
 from pathlib import Path
 
 import pytest
-from rdflib import Graph, URIRef
+from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.collection import Collection
-from rdflib.namespace import DCTERMS, RDF, SH
+from rdflib.namespace import DCTERMS, RDF, RDFS, SH
 
 from rdf_persistence_generation.extensions.shacl import render
 from rdf_persistence_generation.steps import SHAPES_STEP
@@ -199,6 +199,118 @@ def test_the_shape_of_a_class_without_an_identifier_has_no_node_kind(
 ) -> None:
     shape = URIRef("https://example.org/ns/s#Anonymous")
     assert (shape, SH.nodeKind, None) not in identified_shapes, "a blank node is allowed"
+
+
+HINTED = """
+id: https://example.org/ns/hinted
+name: hinted
+title: Hinted
+description: One class with slots in groups, filled by the toolkit and with widgets.
+prefixes: {s: "https://example.org/ns/s#", linkml: "https://w3id.org/linkml/"}
+default_prefix: s
+default_range: string
+imports: [linkml:types]
+classes:
+  Book:
+    title: Book
+    description: A book.
+    slots: [title, isbn, filled, plain, audit]
+    annotations: {rp_derived: audit}
+slots:
+  identity:
+    title: Identity
+    description: The group of the identifying slots.
+    is_grouping_slot: true
+    rank: 1
+  loose:
+    title: Loose
+    description: A group without a rank.
+    is_grouping_slot: true
+  title:
+    title: Title
+    description: The title.
+    slot_group: identity
+    annotations: {rp_editor: textArea, rp_viewer: html}
+  isbn:
+    title: ISBN
+    description: The number.
+    slot_group: identity
+  filled:
+    title: Filled
+    description: Written by the toolkit.
+    slot_group: loose
+    annotations: {toolkit_filled: true}
+  plain:
+    title: Plain
+    description: A slot with no hint.
+  audit:
+    title: Audit
+    description: Derived by a write transformer.
+"""
+S = "https://example.org/ns/s#"
+SHUI = "http://www.w3.org/ns/shacl-ui/"
+
+
+@pytest.fixture(scope="module")
+def hinted(tmp_path_factory: pytest.TempPathFactory) -> Graph:
+    path = tmp_path_factory.mktemp("hinted") / "hinted.yaml"
+    path.write_text(HINTED, encoding="utf-8")
+    return Graph().parse(data=render(path)[0].text, format="turtle")
+
+
+def prop_of(graph: Graph, slot: str) -> BNode:
+    path = URIRef(f"{S}{slot}")
+    (prop,) = [
+        p for p in graph.objects(URIRef(f"{S}Book"), SH.property) if (p, SH.path, path) in graph
+    ]
+    return prop  # type: ignore[return-value]
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a slot group")
+def test_the_slots_of_a_group_point_at_one_labelled_and_ordered_property_group(
+    hinted: Graph,
+) -> None:
+    group = URIRef(f"{S}groups/identity")
+    for slot in ("title", "isbn"):
+        assert (prop_of(hinted, slot), SH.group, group) in hinted, f"{slot} must be in the group"
+    assert set(hinted.subjects(RDF.type, SH.PropertyGroup)) >= {group}, "the group is declared"
+    assert list(hinted.subjects(RDF.type, SH.PropertyGroup)).count(group) == 1, "once"
+    assert list(hinted.objects(group, RDFS.label)) == [Literal("Identity")], "its title"
+    assert list(hinted.objects(group, SH.order)) == [Literal(1)], "its rank"
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a group without a rank")
+def test_a_group_without_a_rank_has_no_order(hinted: Graph) -> None:
+    group = URIRef(f"{S}groups/loose")
+    assert (group, RDF.type, SH.PropertyGroup) in hinted, "the group is declared"
+    assert (group, SH.order, None) not in hinted, "no rank, no sh:order"
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a read-only slot")
+@pytest.mark.parametrize(
+    ("slot", "read_only"),
+    [("audit", True), ("filled", True), ("plain", False)],
+    ids=["derived", "toolkit-filled", "neither"],
+)
+def test_a_derived_or_toolkit_filled_slot_is_read_only(
+    hinted: Graph, slot: str, read_only: bool
+) -> None:
+    held = (prop_of(hinted, slot), URIRef(f"{SHUI}readOnly"), Literal(True)) in hinted
+    assert held is read_only, f"{slot}: read-only must be {read_only}"
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "an editor and a viewer")
+def test_an_editor_and_a_viewer_annotation_give_the_terms_of_the_table(hinted: Graph) -> None:
+    prop = prop_of(hinted, "title")
+    assert (prop, URIRef(f"{SHUI}editor"), URIRef(f"{SHUI}TextAreaEditor")) in hinted, "editor"
+    assert (prop, URIRef(f"{SHUI}viewer"), URIRef(f"{SHUI}HTMLViewer")) in hinted, "viewer"
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a slot with no hint")
+def test_a_slot_with_no_group_or_annotation_gets_no_hint_triple(hinted: Graph) -> None:
+    prop = prop_of(hinted, "plain")
+    hints = {SH.group, URIRef(f"{SHUI}readOnly"), URIRef(f"{SHUI}editor"), URIRef(f"{SHUI}viewer")}
+    assert not hints & set(hinted.predicates(prop)), "a plain slot must carry no hint"
 
 
 def test_an_internal_slot_is_optional_in_the_shape_though_the_class_requires_it(

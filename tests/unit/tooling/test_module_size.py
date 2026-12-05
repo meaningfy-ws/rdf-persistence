@@ -55,7 +55,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "test-control/rdf_persistence_test_control/run_queue.py": 425,
     "test-control/rdf_persistence_test_control/selection_data.py": 409,
     "rdf_persistence_generation/checks/boundary.py": 387,
-    "rdf_persistence_generation/checks/hard.py": 666,
+    "rdf_persistence_generation/checks/hard.py": 667,
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
     "rdf_persistence_generation/extensions/pydantic_split.py": 797,
     "rdf_persistence_generation/extensions/typescript.py": 594,

@@ -2461,6 +2461,11 @@ enums:
           carries under another `slot_uri`: LinkML keeps one slot per name, so one of the two would be
           lost. A toolkit slot that no toolkit class carries gives way to the application's.
         meaning: rp:HardRuleToolkitSlotName
+      form_hints:
+        title: Form hints
+        description: >-
+          An `rp_editor` or `rp_viewer` annotation names an editor or viewer `FORM_TERMS` defines.
+        meaning: rp:HardRuleFormHints
       slot_iri:
         title: Slot IRI
         description: >-
