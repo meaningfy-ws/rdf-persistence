@@ -295,15 +295,15 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 - [x] 3.4 Docs ([D-11](design.md#d-11)). Files: new `reference/form-hints.adoc` (+ its question in
   `questions.adoc`), `howto/uml-to-linkml.adoc` (the drift check as a CI step). Accept:
   `make check-docs` green (checker).
-- [ ] 3.5 Close stage 3 (lead): scenario-map rows; `make check-all`; review set; PR into
+- [x] 3.5 (#854) Close stage 3 (lead): scenario-map rows; `make check-all`; review set; PR into
   `develop` (`feat: check model drift and generate form hints`); GitNexus `detect_changes`.
 
 ## 4. After merge
 
-- [ ] 4.1 Tell MWBv2's owner (through the owner; nothing sent without consent): the moved
+- [x] 4.1 (the note drafted by the lead and accepted by the owner, 2026-12-05; the owner sends it) Tell MWBv2's owner (through the owner; nothing sent without consent): the moved
   `schema_structure` names, the annotations, the generated file paths for `install_service`, the
   EA converter's new output, the drift check; this change id to name (lead).
-- [ ] 4.2 Tell the planners of B6 (RISK-9: `TESTKIT_ONLY` names `api/services/documents.py`; keep `Documents` there), B7
+- [x] 4.2 (`inputs/from-generator-boundary.md` in `split-the-api-kit`, `typed-ts-client`, `react-layer`, #854) Tell the planners of B6 (RISK-9: `TESTKIT_ONLY` names `api/services/documents.py`; keep `Documents` there), B7
   and B11 (design § "What B7 and B11 receive") (lead).
 
 ## Open issues
@@ -348,7 +348,7 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.1 ∥ [x] 3.3 · [x] 3.2 · [x] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.1 ∥ [x] 3.3 · [x] 3.2 · [x] 3.4 · [x] 3.5 · [x] 4.1 · [x] 4.2
 
 ## Verification
 
