@@ -134,6 +134,16 @@ async def summary_listing(  # noqa: PLR0913 - the kit, the class, the caller and
     return page_response(kit.context_url, page, JSON)
 
 
+def _ndjson_line(item: Any) -> bytes:
+    """One line of the stream: ``item`` as JSON, UTF-8, with U+2028 and U+2029 escaped (D-2).
+
+    Some readers split a text on those two characters as on a newline. They can occur only inside
+    a JSON string, where the escape means the same character to any JSON parser.
+    """
+    text = json.dumps(item, ensure_ascii=False)
+    return (text.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + "\n").encode()
+
+
 async def ndjson_lines(
     first: Batch,
     more: Callable[[KeysetPosition], Awaitable[Batch]],
@@ -150,7 +160,7 @@ async def ndjson_lines(
     try:
         while True:
             for item in items:
-                yield (json.dumps(item, ensure_ascii=False) + "\n").encode()
+                yield _ndjson_line(item)
             if after is None:
                 return
             if await disconnected():

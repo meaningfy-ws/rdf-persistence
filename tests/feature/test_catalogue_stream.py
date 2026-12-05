@@ -37,6 +37,7 @@ LOGINS = {"Ada": ADA, "Rita": RITA, "Omar": OMAR}
 ROUTES = {"the tenant listing": "/libraries", "the shelf's members": "{shelf}/members"}
 BOOKS_AT_START = 5
 BATCH = 50  # the books a commit holds
+SEPARATED = "Line Separator"
 
 
 class World:
@@ -157,6 +158,19 @@ def _second_library(world: World, label: str) -> None:
     world.foreign = world.run(make())
 
 
+@given("Ada's library holds a book labelled with the line separator U+2028")
+def _separator_book(world: World) -> None:
+    created = world.run(
+        world.http.post(
+            f"{world.shelf.tenant}/books",
+            json=body_of(dune_book(SEPARATED)),
+            headers=world.shelf.headers(ADA),
+        )
+    )
+    assert created.status_code == 201, created.text
+    world.books += 1
+
+
 @given("Ada has a shelf")
 def _shelf(world: World) -> None:
     created = world.run(
@@ -239,6 +253,20 @@ def _walk_holds_by_iri(world: World, labels: str) -> None:
     assert _walk_labels(world.walk) == world.shelf.by_iri(*_labels(labels)), (
         "the labels of the pages of the walk, in the order of their IRIs"
     )
+
+
+@then("the stream holds one line per book, the separator written as an escape")
+def _one_line_per_book(world: World) -> None:
+    assert world.answer is not None, "a stream was read"
+    raw = world.answer.content
+    assert b"\xe2\x80\xa8" not in raw, "U+2028 is not written raw"
+    assert b"\\u2028" in raw, "U+2028 is written as its escape"
+    assert len(raw.split(b"\n")) - 1 == world.books, "one line per book"
+
+
+@then("the book's line parses to its label with the separator")
+def _separator_reads_back(world: World) -> None:
+    assert SEPARATED in [line["label"] for line in world.lines()], "the label reads back equal"
 
 
 @then("the stream holds nothing")
