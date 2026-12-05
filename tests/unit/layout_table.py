@@ -71,9 +71,8 @@ def _rows(theme: str, layer: str, *modules: str, created: tuple[str, ...] = ()) 
 
 
 # PD-1, row by row. `sparql_parsing` and `shacl` are not in PD-1 yet. `sparql_parsing` sits in `core`
-# beside `domain/sparql`, which imports it. `shacl` goes to `api/services`: PD-2's rule is the lowest
-# theme that uses a module, and its only library user is `api/documents` (the generator's testkit is
-# outside the themes; lead's decision D-8).
+# beside `domain/sparql`, which imports it. `shacl` goes to `schema/services`, beside the shapes it
+# validates against (moved there by enforcement-in-the-core 1.5; it was `api/services`, PD-2's lowest-user rule).
 LAYOUT: tuple[Move, ...] = (
     *_rows(
         "core",
@@ -90,7 +89,9 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("core", "adapters", "_http", "telemetry"),
     *_rows("iris", "domain", "layout"),
     *_rows("iris", "services", "iris"),
-    *_rows("schema", "services", "schema", "schema_structure", "specificity", "vocabulary"),
+    *_rows(
+        "schema", "services", "schema", "schema_structure", "shacl", "specificity", "vocabulary"
+    ),
     *_rows("files", "domain", "blob_keys"),
     *_rows("files", "services", "files"),
     *_rows("files", "adapters", "s3"),
@@ -128,8 +129,8 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol",)),
     *_rows("migrations", "services", "migrations"),
     *_rows("access", "domain", created=("generated",)),
-    *_rows("access", "services", "access", "identity", "tokens"),
-    *_rows("access", "adapters", "jwks", "zitadel", created=("ports",)),
+    *_rows("access", "services", "access", "identity", "tokens", created=("policy_file",)),
+    *_rows("access", "adapters", "jwks", "zitadel", created=("ports", "jwt_claims")),
     *_rows(
         "tenancy",
         "services",
@@ -173,7 +174,6 @@ LAYOUT: tuple[Move, ...] = (
         "documents",
         "file_removal",
         "components",
-        "shacl",
         "summaries",
         "lookup",
         created=("part_types", "create_guard", "stored_parts"),

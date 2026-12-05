@@ -22,6 +22,7 @@ from rdf_persistence.access.adapters.generated.rp_access_adapters import (
     JwtClaims,
 )
 from rdf_persistence.access.adapters.generated.settings.rp_access_settings import JwksSettings
+from rdf_persistence.access.adapters.jwt_claims import UNUSABLE_SUBJECTS, actor_subject, roles_of
 from rdf_persistence.access.adapters.ports import EpochClock, PrincipalIris
 from rdf_persistence.core.adapters._http import HttpAdapter
 from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
@@ -37,9 +38,6 @@ DISCOVERY_PATH = "/.well-known/openid-configuration"
 SIGNATURE_USE = "sig"
 VERIFY_OPERATION = "verify"
 REQUIRED_CLAIMS = ("exp", "sub")
-# A principal IRI ending in one of these is empty or a dot segment, which IRI normalisation resolves away (PD-14h).
-UNUSABLE_SUBJECTS = ("", ".", "..")
-ACTOR_CLAIM = "act"  # RFC 8693: the party acting for the subject
 
 
 def _checked_algorithms(algorithms: Collection[str]) -> Collection[str]:
@@ -133,7 +131,7 @@ class JwksTokenVerifier(HttpAdapter):
         return VerifiedCaller(
             principal=self._principal(claims.sub),
             agent=self._agent(claims),
-            global_roles=self._roles(claims),
+            global_roles=roles_of(claims, self._roles_claim),
         )
 
     def _header(self, token: str) -> tuple[str, str]:
@@ -199,26 +197,9 @@ class JwksTokenVerifier(HttpAdapter):
         return str(self._iris.principal(self._issuer, subject))
 
     def _agent(self, claims: JwtClaims) -> str | None:
-        """The principal of the ``act`` claim's subject (RFC 8693), or ``None`` if the token has no ``act``.
-
-        An ``act`` that is no object, names no usable subject or nests another ``act`` (a chain) is refused.
-        """
-        extra = claims.model_extra or {}
-        if ACTOR_CLAIM not in extra:
-            return None
-        act = extra[ACTOR_CLAIM]
-        if not isinstance(act, Mapping) or ACTOR_CLAIM in act:
-            raise InvalidToken("the token's act claim is malformed")
-        subject = act.get("sub")
-        if not isinstance(subject, str) or subject in UNUSABLE_SUBJECTS:
-            raise InvalidToken("the token's act claim names no usable agent")
-        return self._principal(subject)
-
-    def _roles(self, claims: JwtClaims) -> list[str]:
-        claim = (claims.model_extra or {}).get(self._roles_claim)
-        if isinstance(claim, Mapping | list):
-            return [str(role) for role in claim]
-        return []
+        """The principal of the ``act`` claim's subject, or ``None`` if the token has no ``act``."""
+        subject = actor_subject(claims)
+        return None if subject is None else self._principal(subject)
 
     async def _key_for(self, kid: str) -> Mapping[str, object]:
         if self._is_stale() or kid not in self._keys:
