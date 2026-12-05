@@ -18,12 +18,12 @@
       "sha256": "6083378017ab85339c16be67534888eff77b8f7534115ceae5ef9ac9a2e9126f"
     },
     {
-      "path": "rdf_persistence/model/technical/events/rp_events_services.yaml",
-      "sha256": "35aefbe62724c826beec68ae89c90be93573901bd49f45a8a191089aa9dc4dab"
+      "path": "rdf_persistence/model/technical/events/rp_events_adapters.yaml",
+      "sha256": "58f0792655eb98472efe027522e23a55780d460d6c7b18877a642714be5d8d39"
     },
     {
       "path": "rdf_persistence/schema/services/schema.py",
-      "sha256": "b908a2ec5aee7fef98a830693c12d4a6bb16b05cf996f8d5acae9d42e673068a"
+      "sha256": "8981d9863dab355db76e2d9d8ac0d2a112200ae961e83c788e6958019a7757f4"
     },
     {
       "path": "rdf_persistence/schema/services/schema_structure.py",
@@ -484,23 +484,23 @@
   ],
   "outputs": [
     {
-      "path": "rdf_persistence/events/services/generated/__init__.py",
+      "path": "rdf_persistence/events/adapters/generated/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "rdf_persistence/events/services/generated/context.jsonld",
+      "path": "rdf_persistence/events/adapters/generated/context.jsonld",
       "sha256": "6b207075623edf43fa623510fef133fca38a32bcb656c3fa99c512d657d32cc2"
     },
     {
-      "path": "rdf_persistence/events/services/generated/openapi-components.json",
+      "path": "rdf_persistence/events/adapters/generated/openapi-components.json",
       "sha256": "af13429b27f9716ea3539e270fb0fc167c9d611bf7b99f6897c01d869d29d678"
     },
     {
-      "path": "rdf_persistence/events/services/generated/rp_events_services.py",
+      "path": "rdf_persistence/events/adapters/generated/rp_events_adapters.py",
       "sha256": "f4eb880c8fa8f3b9aedba6b8baea861399a12b0d887964bad02f26b93da5888f"
     },
     {
-      "path": "rdf_persistence/events/services/generated/shapes.ttl",
+      "path": "rdf_persistence/events/adapters/generated/shapes.ttl",
       "sha256": "10ad044eca894131d432a7d544d6b28ed41d17239da6c44f10d28a912ed0a657"
     }
   ]

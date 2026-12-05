@@ -2,7 +2,7 @@
 
 import logging
 
-from rdf_persistence.access.services.generated.rp_access_services import GrantSet
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.testkit import FakeStore
 from tests.toy_service import TENANT_BODY, ToyService

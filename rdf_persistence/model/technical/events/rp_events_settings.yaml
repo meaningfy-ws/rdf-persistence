@@ -4,7 +4,7 @@ title: RDF persistence events settings module
 description: >-
   The settings of the `events` theme: the event bus, the relay that publishes from the outbox, and the
   hub that fans events out. Every slot defaults to the value the toolkit used before it had settings.
-  They are a package of their own, beside the served `events` services, so the HTTP service does not
+  They are a package of their own, beside the served `events` envelope, so the HTTP service does not
   serve them (technical-models PD-6, DEC-5; thematic-structure PD-2).
 prefixes:
   rp: https://meaningfy.ws/ns/rdf-persistence#
@@ -15,7 +15,7 @@ imports:
   - linkml:types
 annotations:
   module_kind: technical
-  python_package: rdf_persistence.events.services.generated.settings
+  python_package: rdf_persistence.events.adapters.generated.settings
 
 classes:
   EventSettings:

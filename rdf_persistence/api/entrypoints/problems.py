@@ -27,11 +27,11 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
 )
 from rdf_persistence.api.entrypoints.negotiation import OPERATION_INDEX
 from rdf_persistence.collaboration.services.referrer_naming import referrer_item
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain import exceptions as errors
 from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.media import PROBLEM_JSON
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
-from rdf_persistence.core.services.telemetry import error_type, log_extra
 from rdf_persistence.persistence.services.decoding import error_text
 
 WWW_AUTHENTICATE = "WWW-Authenticate"

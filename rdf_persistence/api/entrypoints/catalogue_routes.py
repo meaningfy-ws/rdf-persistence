@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import StreamingResponse
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
-from rdf_persistence.access.services.generated.rp_access_services import (
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     VerifiedCaller,
 )
@@ -24,10 +24,10 @@ from rdf_persistence.api.entrypoints.negotiation import VARY, accepted_among
 from rdf_persistence.api.entrypoints.responses import page_response
 from rdf_persistence.api.services.lookup import DEFAULT_LIMIT
 from rdf_persistence.api.services.summaries import checked_fields, checked_sort
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.core.domain.media import ACCEPT, JSON, JSON_LD, NDJSON
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
-from rdf_persistence.core.services.telemetry import error_type, log_extra
 from rdf_persistence.persistence.services.catalogue import CataloguePage
 from rdf_persistence.persistence.services.cursor import next_cursor, position_after
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (

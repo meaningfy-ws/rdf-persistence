@@ -29,7 +29,7 @@ types are allowed only where a field holds a run-time object LinkML cannot expre
 |`rdf_persistence/model/` |The metamodel schemas (`rp_core.yaml`, `rp_annotations.yaml`, `rp_provenance.yaml`, `rp_access.yaml`, `rp_tenancy.yaml`, `rp_files.yaml`, `rp_collections.yaml`, `rp_discussion.yaml`, `rp_workflow.yaml`, imported together by `rp.yaml`, and `rp_collaboration.yaml`, the root of the collaboration target, which `rp.yaml` does not import; xref:reference/models.adoc[Models]), flat, and `technical/<theme>/rp_<theme>_<layer>.yaml` (or `rp_<theme>_settings.yaml` / `rp_<theme>_templates.yaml` for a non-served group), the schemas of the technical models (`core`, `iris`, `schema`, `persistence`, `migrations`, `access`, `tenancy`, `events`, `collaboration`, `api`), with `technical/testkit/rp_testkit.yaml`
 |`rdf_persistence/<theme>/<layer>/` |The hand-written modules: thirteen themes, each with the layers it needs (`domain`, `services`, `adapters`, `entrypoints`); which module sits where is in xref:architecture/index.adoc#themes[Where a module lives].
 |`rdf_persistence/core/domain/generated/` |`rp_core` and `rp_annotations`, and the combined shapes, context and frames of every domain module; the other domain classes are in their theme's `domain/generated/`
-|`rdf_persistence/<theme>/<layer>/generated/`, `testkit/generated/` |The generated technical models, each in the lowest layer every user may import, in the lowest theme that uses it: for example `HttpSettings` and `LogContext` in `core/services/generated/`, the IRI settings and policy in `iris/services/generated/`, the wire shapes in `access/adapters/generated/` and `persistence/adapters/generated/`, the API's bodies and `ToolkitSettings` in `api/entrypoints/generated/`, the testkit's records in `testkit/generated/`. The full list: xref:architecture/generation.adoc#kinds[Two kinds of model]
+|`rdf_persistence/<theme>/<layer>/generated/`, `testkit/generated/` |The generated technical models, each in the highest layer every user may import, in the lowest theme that uses it: for example `HttpSettings` and `LogContext` in `core/adapters/generated/`, the IRI settings and policy in `iris/services/generated/`, the wire shapes in `access/adapters/generated/` and `persistence/adapters/generated/`, the API's bodies and `ToolkitSettings` in `api/entrypoints/generated/`, the testkit's records in `testkit/generated/`. The full list: xref:architecture/generation.adoc#kinds[Two kinds of model]
 |`rdf_persistence/core/domain/base.py` |`RpModel`, the strict base class of every generated class
 |`rdf_persistence/schema/services/schema.py`, `schema_structure.py` |`load_schema` (with the metamodel import map) and the rules that read a schema's aggregate structure, used by every other part
 |`rdf_persistence_generation/` |`rp-generate`: `cli.py`, `config.py` (the `[tool.rp-generate]` table), `steps.py` (the steps, in order), `pipeline.py` (staging and running them), `manifest.py` (freshness), `lint.yaml`
@@ -42,8 +42,8 @@ types are allowed only where a field holds a run-time object LinkML cannot expre
 
 The layers import downward only: `entrypoints > services > adapters > domain`. Only services import
 adapters; the toolkit's entrypoints import no adapter code but an adapters layer's generated models
-and `core.adapters.telemetry` (it moves there in stage 3 of `module-size-and-layers`).
-`make check-architecture` enforces this, with a waiting list in `.importlinter` until stage 3.
+(plain data classes such as the settings) and `core.adapters.telemetry` (the logging helpers).
+`make check-architecture` enforces this.
 
 A hand-written module holds at most 300 lines; the larger ones are listed, each with its ceiling,
 in `CEILINGS` of `tests/unit/tooling/test_module_size.py`, and a change that grows one past its

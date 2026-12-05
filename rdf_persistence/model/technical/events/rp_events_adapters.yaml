@@ -1,6 +1,6 @@
 id: https://meaningfy.ws/ns/rdf-persistence/events-services
-name: rp_events_services
-title: RDF persistence events services module
+name: rp_events_adapters
+title: RDF persistence events adapters module
 description: >-
   The served technical models of the `events` theme: the envelope that travels beside an activity on the
   event bus. The HTTP service serves it, so the toolkit's OpenAPI document and TypeScript types describe
@@ -17,7 +17,7 @@ imports:
   - rdf_persistence/model/rp_tenancy
 annotations:
   module_kind: technical
-  python_package: rdf_persistence.events.services.generated
+  python_package: rdf_persistence.events.adapters.generated
 
 classes:
   EventEnvelope:

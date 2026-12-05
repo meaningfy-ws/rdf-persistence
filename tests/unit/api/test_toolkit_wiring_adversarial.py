@@ -13,7 +13,7 @@ from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     SseSettings,
     ToolkitSettings,
 )
-from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
+from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )

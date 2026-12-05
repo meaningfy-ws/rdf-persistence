@@ -12,10 +12,10 @@ import logging
 from pydantic import ValidationError
 from rdflib import Literal, URIRef
 
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import IriPolicyChanged
 from rdf_persistence.core.domain.sparql import fill, term
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
-from rdf_persistence.core.services.telemetry import log_extra
 from rdf_persistence.iris.domain.layout import policy_record_iri
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy, ServiceSettings
 from rdf_persistence.iris.services.iris import effective_policy, policy_differences

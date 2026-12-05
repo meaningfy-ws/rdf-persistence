@@ -14,7 +14,7 @@ from rdf_persistence.access.domain.generated.rp_access import Prohibition
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.core.domain.media import NDJSON, PROBLEM_JSON
-from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
+from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.persistence.services.listing import PAGE
 from rdf_persistence.persistence.services.mapper import UnitOfWork
 from tests.toy import dune, graph_of, toy_mapper

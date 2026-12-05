@@ -2,8 +2,8 @@
 
 import pytest
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.services.access import AccessRules
-from rdf_persistence.access.services.generated.rp_access_services import VerifiedCaller
 from rdf_persistence.core.domain.exceptions import Forbidden
 from tests.toy import ADA, caller
 

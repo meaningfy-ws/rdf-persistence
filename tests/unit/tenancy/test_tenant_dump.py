@@ -17,8 +17,8 @@ import pytest
 from rdflib import Dataset, URIRef
 from rdflib.namespace import SKOS
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
-from rdf_persistence.access.services.generated.rp_access_services import GrantSet
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
     InvalidBody,

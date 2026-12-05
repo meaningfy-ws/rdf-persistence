@@ -16,9 +16,9 @@ from typing import Any
 from rdf_persistence.collaboration.domain.generated.rp_discussion import PostComment, PostReply
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Transition
 from rdf_persistence.collaboration.services.collaboration import Collaboration
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import log_extra, traced
 from rdf_persistence.core.domain.exceptions import InvalidBody, MessageLimitExceeded
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
-from rdf_persistence.core.services.telemetry import log_extra, traced
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )

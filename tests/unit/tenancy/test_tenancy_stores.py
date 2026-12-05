@@ -10,9 +10,9 @@ import pytest
 from rdflib import URIRef
 
 from rdf_persistence import TenantAccess
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.domain.generated import rp_tenancy
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
-from rdf_persistence.access.services.generated.rp_access_services import GrantSet
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
     NotFound,

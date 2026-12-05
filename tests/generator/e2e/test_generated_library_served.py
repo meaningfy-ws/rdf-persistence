@@ -18,6 +18,7 @@ import pytest
 from fastapi import FastAPI
 
 from rdf_persistence import (
+    DEFAULT_IRIS,
     AccessRules,
     FusekiStore,
     Grant,
@@ -66,7 +67,11 @@ async def served(
             zitadel_project.project_id,
         ) as identity,
         JwksTokenVerifier(
-            server.url, zitadel_project.project_id, roles_claim, allow_insecure_issuer=True
+            server.url,
+            zitadel_project.project_id,
+            roles_claim,
+            iris=DEFAULT_IRIS,
+            allow_insecure_issuer=True,
         ) as verifier,
     ):
         files = S3FileStore(garage.endpoint, garage.key_id, garage.secret, garage.region)

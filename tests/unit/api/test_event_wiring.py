@@ -7,7 +7,7 @@ from fastapi import FastAPI
 
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.service import LIFESPAN_STARTED
-from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
+from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.iris.services.generated.rp_iris_services import ServiceSettings
 from rdf_persistence.provenance.domain.generated.rp_provenance import Add
 from rdf_persistence.testkit import InMemoryBroker, InMemoryEventBus, wait_until_async

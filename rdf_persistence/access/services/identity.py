@@ -7,7 +7,7 @@ result.
 
 from typing import Protocol
 
-from rdf_persistence.access.services.generated.rp_access_services import AccountSummary
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
 from rdf_persistence.core.domain.exceptions import IdentityNotWired
 
 

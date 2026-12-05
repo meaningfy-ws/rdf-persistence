@@ -16,9 +16,9 @@ from opentelemetry.semconv.attributes import (
 from opentelemetry.trace import SpanKind, StatusCode
 from pydantic import ValidationError
 
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra, traced
 from rdf_persistence.core.domain.exceptions import NotFound
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
-from rdf_persistence.core.services.telemetry import error_type, log_extra, traced
 from tests.logs import attributes, records_of
 from tests.spans import assert_no_text_in_spans
 
@@ -139,8 +139,8 @@ NO_PROVIDER = textwrap.dedent(
     """
     from opentelemetry import trace
 
-    from rdf_persistence.core.services.generated.rp_core_services import LogContext
-    from rdf_persistence.core.services.telemetry import traced
+    from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+    from rdf_persistence.core.adapters.telemetry import traced
 
     with traced("rp.x", LogContext(step="x")):
         assert not trace.get_current_span().is_recording()

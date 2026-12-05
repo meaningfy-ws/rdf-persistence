@@ -452,7 +452,7 @@ statement. The archived changes keep their text; this table is the record.
 |`toolkit-v1-foundation` PD-1
 |The contract is `entrypoints \| adapters > services > domain`.
 |`module-size-and-layers` DEC-6 (and DEC-14 for the composition-root clause)
-|The owner's order, `entrypoints > services > adapters > domain`: only services import adapters. The toolkit's entrypoints import no adapter code but an adapters layer's generated models and `core.adapters.telemetry`; a consumer's composition root wires the adapters. A waiting list in `.importlinter` holds the old edges until stage 3.
+|The owner's order, `entrypoints > services > adapters > domain`: only services import adapters. The toolkit's entrypoints import no adapter code but an adapters layer's generated models and `core.adapters.telemetry`; a consumer's composition root wires the adapters.
 |===
 
 [#platform-fit]
@@ -584,11 +584,12 @@ The kind of a model shows in its path (xref:architecture/generation.adoc#kinds[T
   tenant states from the schema itself, through the SchemaView.
 * A *technical model* (a setting, a wire record, a request or response body, a SPARQL term bundle)
   sits in `<theme>/<layer>/generated/`, where the layer is `services`, `adapters` or `entrypoints`:
-  the lowest layer every user of the model may import, in the lowest theme that uses it. A wire
-  record only an adapter uses goes to `adapters`; a body only the entrypoints use goes to
-  `entrypoints`; a model that an adapter and an entrypoint both use goes to `services`, since
-  neither imports the other. So every settings group is in a `services` layer, and `ToolkitSettings`,
-  which composes them, is in `api/entrypoints/generated/settings/`.
+  the highest layer every user of the model may import, in the lowest theme that uses it. A body
+  only the entrypoints use goes to `entrypoints`; a model only services use goes to `services`; a
+  model an adapter uses goes to `adapters`, which the services may import, and so may the
+  entrypoints, for an adapters layer's generated models only (module-size-and-layers DEC-8, DEC-12).
+  So the settings an adapter reads are in an `adapters` layer, and `ToolkitSettings`, which
+  composes them, is in `api/entrypoints/generated/settings/`.
 
 Hand-written code in a `domain` layer that needs a technical model is not domain code: it moves up
 a layer. That is why the IRI layout that no policy changes is in `iris/domain/layout.py`, and `Iris`,
@@ -610,10 +611,9 @@ _What keeps the themes and the layers in order?_
 Inside each theme, layers import downward only: `entrypoints > services > adapters > domain`.
 Only services import adapters, and an adapter never imports a service or an entrypoint. The
 toolkit's own entrypoints import no adapter code, with two exceptions: an adapters layer's
-generated models, which are data, and `core.adapters.telemetry` (the module moves there from
-`core.services.telemetry` in stage 3 of `module-size-and-layers`). The consumer's composition root
-wires the adapters, importing them from the top level. Until stage 3, a waiting list in
-`.importlinter` names the imports that still break the order. Between themes, a theme imports only the themes below it (<<themes>>). `testkit` and
+generated models (plain data classes such as the settings) and `core.adapters.telemetry` (the
+logging helpers). The consumer's composition root wires the adapters, importing them from the top
+level. Between themes, a theme imports only the themes below it (<<themes>>). `testkit` and
 the generator package may import any layer.
 
 `.importlinter` holds these contracts; `make check-architecture` runs them:
@@ -626,8 +626,8 @@ exhaustive: a theme holds no module outside its four layers.
 |`themes-ordered` |A theme importing a theme above it, or a theme of its own row (the order of <<themes>>).
 |`layers-across-themes` (four forbidden contracts) |The `domain` of any theme importing the `services`,
 `adapters` or `entrypoints` of any theme; the `adapters` of any theme importing `services` or
-`entrypoints` (but the waiting list, until stage 3); the `services` importing `entrypoints`; and the
-`entrypoints` importing `adapters`.
+`entrypoints`; the `services` importing `entrypoints`; and the `entrypoints` importing `adapters`
+directly, but for the two exceptions above.
 Since every technical model sits in a `services`, `adapters` or `entrypoints` folder, no domain
 imports one (<<models-in-themes>>).
 |`domain-pure` |A `domain` importing an I/O, web, token or validation

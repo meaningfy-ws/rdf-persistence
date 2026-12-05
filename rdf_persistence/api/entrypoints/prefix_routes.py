@@ -12,11 +12,11 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.openapi.models import Response as ResponseDocs
 from fastapi.openapi.models import Schema
 
-from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.generated.rp_access_services import (
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     VerifiedCaller,
 )
+from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (

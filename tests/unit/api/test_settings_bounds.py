@@ -7,11 +7,11 @@ Without a bound, ``inf`` or ``1e309`` passed every ``*_seconds`` slot, ``timedel
 import pytest
 from pydantic import ValidationError
 
-from rdf_persistence.access.services.generated.settings.rp_access_settings import JwksSettings
+from rdf_persistence.access.adapters.generated.settings.rp_access_settings import JwksSettings
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import SseSettings
-from rdf_persistence.core.services.generated.rp_core_services import HttpSettings
+from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
+from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.adapters.redis_events import RedisEventBus
-from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
 
 ONE_YEAR = 31_536_000.0
 

@@ -17,6 +17,8 @@ from rdflib import Graph, URIRef
 from rdflib.query import Result
 
 from rdf_persistence.core.adapters._http import HttpAdapter
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     Conflict,
@@ -25,8 +27,6 @@ from rdf_persistence.core.domain.exceptions import (
     StoreUnavailable,
 )
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, TURTLE
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
-from rdf_persistence.core.services.telemetry import log_extra
 
 SPARQL_QUERY = "application/sparql-query"
 SPARQL_UPDATE = "application/sparql-update"

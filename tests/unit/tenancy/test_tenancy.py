@@ -12,10 +12,10 @@ import pytest
 from pydantic import ValidationError
 
 from rdf_persistence import generated_models
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
-from rdf_persistence.access.services.generated.rp_access_services import GrantSet
 from rdf_persistence.collaboration.services.aggregate_validators import DeleteValidators
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.exceptions import (

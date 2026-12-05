@@ -10,9 +10,9 @@ import pytest
 from rdflib import Literal, URIRef
 
 from rdf_persistence import generated_models
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import CallerAccess, Grant
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
-from rdf_persistence.access.services.generated.rp_access_services import CallerAccess, Grant
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.schema.services.schema import load_schema

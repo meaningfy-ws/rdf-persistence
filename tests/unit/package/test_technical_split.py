@@ -110,6 +110,8 @@ SERVICE_MODELS = "rdf_persistence.persistence.services.session"
 TESTKIT_MODELS = "rdf_persistence.testkit.generated"
 PLANT_TESTKIT = {"testkit/__init__.py": "", "testkit/generated/__init__.py": ""}
 HELPER = "from rdf_persistence.{theme}.{layer} import helper\n"
+ADAPTER = "rdf_persistence.access.adapters.jwks"
+PLANT_ADAPTER = {"access/adapters/jwks.py": ""}
 
 
 @pytest.mark.parametrize(
@@ -164,19 +166,60 @@ def test_a_domain_module_reaching_a_technical_model_indirectly_breaks_a_contract
             id="adapter-through-a-helper",
         ),
         pytest.param(
-            {"api/entrypoints/router.py": f"import {WIRE}\n"},
+            {"api/entrypoints/router.py": f"import {ADAPTER}\n", **PLANT_ADAPTER},
             CONTRACT_ENTRYPOINTS,
-            id="entrypoint-direct",
+            id="entrypoint-to-an-adapter",
+        ),
+        pytest.param(
+            {
+                "api/entrypoints/router.py": "import rdf_persistence.core.adapters._http\n",
+                "core/adapters/__init__.py": "",
+                "core/adapters/_http.py": "",
+            },
+            CONTRACT_ENTRYPOINTS,
+            id="entrypoint-to-a-core-adapter-not-telemetry",
         ),
     ],
 )
 def test_an_adapter_or_entrypoint_reaching_across_a_layer_breaks_a_layer_contract(
     tmp_path, planted, contract
 ):
-    """Row 4: probe of PD-2; the entrypoint, and an adapter that reaches a service through a helper."""
+    """Row 4: probe of PD-2; an entrypoint importing adapter code, and an adapter that reaches a
+    service through a helper (L4)."""
     code, broken = _lint(tmp_path, planted)
     assert code != 0, broken
     assert contract in broken, broken
+
+
+@pytest.mark.parametrize(
+    "planted",
+    [
+        pytest.param({"api/entrypoints/router.py": f"import {WIRE}\n"}, id="entrypoint-direct"),
+        pytest.param(
+            {
+                "api/entrypoints/router.py": "import rdf_persistence.access.services.tokens\n",
+                "access/services/__init__.py": "",
+                "access/services/tokens.py": f"import {ADAPTER}\n",
+                **PLANT_ADAPTER,
+            },
+            id="entrypoint-through-a-service",
+        ),
+        pytest.param(
+            {
+                "api/entrypoints/router.py": "import rdf_persistence.core.adapters.telemetry\n",
+                "core/adapters/__init__.py": "",
+                "core/adapters/telemetry.py": "",
+            },
+            id="entrypoint-to-telemetry",
+        ),
+    ],
+)
+def test_an_entrypoint_importing_a_generated_adapter_model_or_a_service_keeps_every_contract(
+    tmp_path, planted
+):
+    """L4 (DEC-12, D-8): an entrypoint may import an adapters layer's generated models, and may
+    reach an adapter through a service, which 4/4 checks directly only."""
+    assert _lint(tmp_path, planted) == (0, [])
 
 
 @pytest.mark.parametrize(

@@ -18,11 +18,11 @@ import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from rdf_persistence import InvalidPrefixDeclaration, PrefixTaken
-from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.generated.rp_access_services import (
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     TenantState,
 )
+from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     PrefixEntry,
     PrefixList,

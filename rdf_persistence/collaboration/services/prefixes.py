@@ -10,12 +10,12 @@ from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import ValidationError
 from rdflib import RDF, URIRef
 
-from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.access import AccessRules
-from rdf_persistence.access.services.generated.rp_access_services import (
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     VerifiedCaller,
 )
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 from rdf_persistence.collaboration.services.discussion import decode_typed, mint_iri
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (

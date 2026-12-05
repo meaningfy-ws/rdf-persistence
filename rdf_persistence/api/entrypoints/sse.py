@@ -12,11 +12,11 @@ from http import HTTPMethod
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 
-from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.generated.rp_access_services import (
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     VerifiedCaller,
 )
+from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import SseSettings
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.api.entrypoints.negotiation import LAST_EVENT_ID, LINK

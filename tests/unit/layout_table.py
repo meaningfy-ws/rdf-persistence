@@ -86,8 +86,8 @@ LAYOUT: tuple[Move, ...] = (
         "sparql_parsing",
         "generated",
     ),
-    *_rows("core", "services", "artifacts", "yaml_files", "telemetry"),
-    *_rows("core", "adapters", "_http"),
+    *_rows("core", "services", "artifacts", "yaml_files"),
+    *_rows("core", "adapters", "_http", "telemetry"),
     *_rows("iris", "domain", "layout"),
     *_rows("iris", "services", "iris"),
     *_rows("schema", "services", "schema", "schema_structure", "specificity", "vocabulary"),
@@ -121,7 +121,7 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("migrations", "services", "migrations"),
     *_rows("access", "domain", created=("generated",)),
     *_rows("access", "services", "access", "identity", "tokens"),
-    *_rows("access", "adapters", "jwks", "zitadel"),
+    *_rows("access", "adapters", "jwks", "zitadel", created=("ports",)),
     *_rows(
         "tenancy",
         "services",
@@ -135,7 +135,7 @@ LAYOUT: tuple[Move, ...] = (
         "tenant_move",
     ),
     *_rows("events", "services", "events", "event_hub", "event_stream", "relay"),
-    *_rows("events", "adapters", "redis_events"),
+    *_rows("events", "adapters", "redis_events", created=("ports",)),
     *_rows("collaboration", "domain", created=("generated",)),
     *_rows(
         "collaboration",
@@ -309,8 +309,8 @@ _ZITADEL = (
     "ZitadelWindow",
 )
 PLACED: tuple[Placed, ...] = (
-    Placed("core", "services", "settings", ("HttpSettings",)),
-    Placed("core", "services", "telemetry", ("LogContext",)),
+    Placed("core", "adapters", "settings", ("HttpSettings",)),
+    Placed("core", "adapters", "telemetry", ("LogContext",)),
     Placed("iris", "services", "service", ("IdKind", "IdSpec", "IriPolicy", "ServiceSettings")),
     Placed(
         "iris",
@@ -364,14 +364,15 @@ PLACED: tuple[Placed, ...] = (
     Placed("migrations", "services", "service", ("Migration", "MigrationStep")),
     Placed(
         "access",
-        "services",
+        "adapters",
         "service",
         ("VerifiedCaller", "CallerAccess", "GrantSet", "AccountSummary"),
+        tail="callers.rp_access_callers",
     ),
-    # Not served, like `LimitSettings`: a package of its own beside the served `access` services.
+    # Not served, like `LimitSettings`: a package of its own beside the `access` adapters.
     Placed(
         "access",
-        "services",
+        "adapters",
         "settings",
         ("JwksSettings", "DirectorySettings"),
         tail="settings.rp_access_settings",
@@ -383,11 +384,11 @@ PLACED: tuple[Placed, ...] = (
         ("JwtClaims", "DiscoveryDocument", "BadRequestMeans", *_ZITADEL),
     ),
     Placed("tenancy", "services", "service", ("TenantDump", "TenantSummary")),
-    Placed("events", "services", "service", ("EventEnvelope",)),
-    # Not served, like `LimitSettings`: a package of its own beside the served `events` services.
+    Placed("events", "adapters", "service", ("EventEnvelope",)),
+    # Not served, like `LimitSettings`: a package of its own beside the `events` adapters.
     Placed(
         "events",
-        "services",
+        "adapters",
         "settings",
         ("EventSettings",),
         tail="settings.rp_events_settings",

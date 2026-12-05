@@ -6,10 +6,10 @@
 ; Direction (module-size-and-layers D-8, the owner's order), inside each of the thirteen themes
 ; (thematic-structure PD-6):
 ;   entrypoints  >  services  >  adapters  >  domain
-; Only services (and an entrypoint as the composition root) import adapters; an adapter never
-; imports a service or an entrypoint. The adapter-to-service imports that still exist are the
-; waiting list below; stage 3 removes them and the list. Between the themes the order
-; is `themes-ordered`. `testkit` sits outside the contracts, and
+; Only services import adapters; an adapter never imports a service or an entrypoint. The
+; toolkit's entrypoints import no adapter code but an adapters layer's generated models and
+; `core.adapters.telemetry` (4/4); a consumer's composition root wires the adapters. Between the
+; themes the order is `themes-ordered`. `testkit` sits outside the contracts, and
 ; `rdf_persistence_generation` is a separate root package the library never
 ; imports (library-never-imports-the-generator). Parenthesised layers are
 ; optional: a theme need not have every layer.
@@ -46,19 +46,6 @@ layers =
     (adapters)
     (domain)
 exhaustive = true
-; The waiting list of module-size-and-layers D-8 (inputs/ceilings.md): the 9 adapter-to-service
-; imports inside one theme, exact pairs only. Each stage-3 task deletes a pair in the edit that
-; removes its import; this list only shrinks.
-ignore_imports =
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.access.services.generated.rp_access_services
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.access.services.generated.settings.rp_access_settings
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.access.services.tokens
-    rdf_persistence.access.adapters.zitadel -> rdf_persistence.access.services.generated.rp_access_services
-    rdf_persistence.access.adapters.zitadel -> rdf_persistence.access.services.generated.settings.rp_access_settings
-    rdf_persistence.core.adapters._http -> rdf_persistence.core.services.generated.rp_core_services
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.events.services.events
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.events.services.generated.rp_events_services
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.events.services.generated.settings.rp_events_settings
 
 [importlinter:contract:themes-ordered]
 name = Themes: a theme imports only the themes below it (core is the lowest)
@@ -93,30 +80,6 @@ source_modules =
 forbidden_modules =
     rdf_persistence.*.services
     rdf_persistence.*.entrypoints
-; The waiting list of module-size-and-layers D-8 (inputs/ceilings.md): the 20 adapter-to-service
-; imports, across themes too (themes-layered sees only the 9 inside one theme). Exact pairs only,
-; no wildcard; each stage-3 task deletes a pair in the edit that removes its import.
-ignore_imports =
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.access.services.generated.rp_access_services
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.access.services.generated.settings.rp_access_settings
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.access.services.tokens
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.core.services.generated.rp_core_services
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.iris.services.iris
-    rdf_persistence.access.adapters.zitadel -> rdf_persistence.access.services.generated.rp_access_services
-    rdf_persistence.access.adapters.zitadel -> rdf_persistence.access.services.generated.settings.rp_access_settings
-    rdf_persistence.access.adapters.zitadel -> rdf_persistence.core.services.generated.rp_core_services
-    rdf_persistence.access.adapters.zitadel -> rdf_persistence.core.services.telemetry
-    rdf_persistence.core.adapters._http -> rdf_persistence.core.services.generated.rp_core_services
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.events.services.events
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.events.services.generated.rp_events_services
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.events.services.generated.settings.rp_events_settings
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.core.services.generated.rp_core_services
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.core.services.telemetry
-    rdf_persistence.files.adapters.s3 -> rdf_persistence.core.services.generated.rp_core_services
-    rdf_persistence.files.adapters.s3 -> rdf_persistence.core.services.telemetry
-    rdf_persistence.persistence.adapters.fuseki -> rdf_persistence.core.services.generated.rp_core_services
-    rdf_persistence.persistence.adapters.sparql_protocol -> rdf_persistence.core.services.generated.rp_core_services
-    rdf_persistence.persistence.adapters.sparql_protocol -> rdf_persistence.core.services.telemetry
 
 [importlinter:contract:services-of-themes-import-no-entrypoints]
 name = layers-across-themes (3/4) the services of the themes import no entrypoints
@@ -133,6 +96,12 @@ source_modules =
     rdf_persistence.*.entrypoints
 forbidden_modules =
     rdf_persistence.*.adapters
+; Direct imports only: an entrypoint reaches an adapter through a service, which imports it
+; (module-size-and-layers D-8). The exception: an adapters layer's generated models (DEC-12).
+allow_indirect_imports = true
+ignore_imports =
+    rdf_persistence.*.entrypoints.** -> rdf_persistence.*.adapters.generated.**
+    rdf_persistence.*.entrypoints.** -> rdf_persistence.core.adapters.telemetry
 
 ; Technical models (service settings, wire shapes) sit in a `services`, `adapters` or `entrypoints`
 ; layer, which no domain imports (the first of the four `layers-across-themes` contracts), nor does a domain import

@@ -79,9 +79,9 @@ def test_the_served_folders_follow_the_served_schemas() -> None:
         PACKAGE_DIR / "iris" / "services" / "generated",
         PACKAGE_DIR / "persistence" / "services" / "generated",
         PACKAGE_DIR / "migrations" / "services" / "generated",
-        PACKAGE_DIR / "access" / "services" / "generated",
+        PACKAGE_DIR / "access" / "adapters" / "generated" / "callers",
         PACKAGE_DIR / "tenancy" / "services" / "generated",
-        PACKAGE_DIR / "events" / "services" / "generated",
+        PACKAGE_DIR / "events" / "adapters" / "generated",
         PACKAGE_DIR / "collaboration" / "services" / "generated",
         PACKAGE_DIR / "api" / "entrypoints" / "generated",
     ), "each folder is the package its schema declares"

@@ -1384,9 +1384,9 @@ def test_the_toolkits_seven_targets_pass_the_hard_check_with_their_own_settings(
     `rp_iris_services` and `rp_iris_templates`, are the ninth and the tenth (thematic-structure 3.1); the
     `persistence` theme's three (`rp_persistence_services`, `_settings`, `_adapters`) and the `migrations`
     theme's one are the eleventh to the fourteenth (4.2). `rp_wire` is the `access` theme's
-    `rp_access_adapters`, beside `rp_access_services`, `rp_access_settings` and the
+    `rp_access_adapters`, beside `rp_access_callers`, `rp_access_settings` and the
     `tenancy` theme's `rp_tenancy_services`: seventeen in all (5.1). The `events` theme's two
-    (`rp_events_services`, `rp_events_settings`) and the `collaboration` theme's one
+    (`rp_events_adapters`, `rp_events_settings`) and the `collaboration` theme's one
     (`rp_collaboration_services`) make twenty (6.1). The four theme targets of the domain model
     (`rp_tenancy`, `rp_provenance`, `rp_files`, `rp_collaboration`; domain-model-per-theme 2.1) make
     twenty-four. The `persistence` theme's `rp_persistence_rows` (#227) makes twenty-five.
@@ -1519,24 +1519,24 @@ TOOLKIT_PACKAGES = [
         "rdf_persistence.access.adapters.generated",
     ),
     (
-        "rdf_persistence/model/technical/access/rp_access_services.yaml",
-        "rdf_persistence.access.services.generated",
+        "rdf_persistence/model/technical/access/rp_access_callers.yaml",
+        "rdf_persistence.access.adapters.generated.callers",
     ),
     (
         "rdf_persistence/model/technical/access/rp_access_settings.yaml",
-        "rdf_persistence.access.services.generated.settings",
+        "rdf_persistence.access.adapters.generated.settings",
     ),
     (
         "rdf_persistence/model/technical/tenancy/rp_tenancy_services.yaml",
         "rdf_persistence.tenancy.services.generated",
     ),
     (
-        "rdf_persistence/model/technical/events/rp_events_services.yaml",
-        "rdf_persistence.events.services.generated",
+        "rdf_persistence/model/technical/events/rp_events_adapters.yaml",
+        "rdf_persistence.events.adapters.generated",
     ),
     (
         "rdf_persistence/model/technical/events/rp_events_settings.yaml",
-        "rdf_persistence.events.services.generated.settings",
+        "rdf_persistence.events.adapters.generated.settings",
     ),
     (
         "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",

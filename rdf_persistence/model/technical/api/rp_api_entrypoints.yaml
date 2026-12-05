@@ -22,7 +22,7 @@ imports:
   - rdf_persistence/model/rp_workflow
   - rdf_persistence/model/rp_prefixes
   - ../persistence/rp_persistence_services
-  - ../access/rp_access_services
+  - ../access/rp_access_callers
   - ../collaboration/rp_collaboration_services
 annotations:
   module_kind: technical

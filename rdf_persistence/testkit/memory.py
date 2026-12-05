@@ -15,8 +15,8 @@ from typing import Any
 
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
-from rdf_persistence.core.services.telemetry import error_type, log_extra
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.schema.services.schema import clear_service_views
 
 log = logging.getLogger(__name__)

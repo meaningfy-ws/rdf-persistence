@@ -9,6 +9,7 @@ import httpx
 import pytest
 from rdflib import Graph, Literal, URIRef
 
+from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
 from rdf_persistence.core.domain.exceptions import (
     BadQuery,
     Conflict,
@@ -16,7 +17,6 @@ from rdf_persistence.core.domain.exceptions import (
     NotFound,
     StoreUnavailable,
 )
-from rdf_persistence.core.services.generated.rp_core_services import HttpSettings
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.testkit import assert_isomorphic
 from tests.logs import attributes, records_of

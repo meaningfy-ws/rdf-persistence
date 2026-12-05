@@ -4,22 +4,18 @@ Only JWT access tokens are supported; opaque tokens need introspection and are n
 identity).
 """
 
-from collections.abc import Callable
 from typing import Protocol
 
-from rdf_persistence.access.services.generated.rp_access_services import VerifiedCaller
-from rdf_persistence.iris.services.iris import Iris
-
-EpochClock = Callable[[], float]
-"""A clock that answers seconds since the epoch, as the ``exp`` and ``nbf`` claims count them."""
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
+from rdf_persistence.access.adapters.ports import PrincipalIris
 
 
 class TokenVerifier(Protocol):
     """Turns an access token into the caller it identifies."""
 
     @property
-    def iris(self) -> Iris:
-        """The ``Iris`` the verifier mints principals with; ``install_service`` checks its policy against the kit's."""
+    def iris(self) -> PrincipalIris:
+        """The IRI policy the verifier mints principals with; ``install_service`` checks its policy against the kit's."""
         ...
 
     async def verify(self, token: str) -> VerifiedCaller:

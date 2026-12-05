@@ -27,15 +27,15 @@ from pydantic import (
     field_validator,
     model_serializer
 )
-from rdf_persistence.access.services.generated.settings.rp_access_settings import (
+from rdf_persistence.access.adapters.generated.settings.rp_access_settings import (
     DirectorySettings,
     JwksSettings
 )
-from rdf_persistence.core.services.generated.rp_core_services import (
+from rdf_persistence.core.adapters.generated.rp_core_adapters import (
     HttpSettings,
     LogContext
 )
-from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
+from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import LimitSettings
 
 

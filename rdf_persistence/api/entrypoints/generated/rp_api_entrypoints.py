@@ -27,6 +27,12 @@ from pydantic import (
     field_validator,
     model_serializer
 )
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    AccountSummary,
+    CallerAccess,
+    GrantSet,
+    VerifiedCaller
+)
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
     Grant,
@@ -41,12 +47,6 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantLabelled,
     TenantState,
     TenantSweepReport
-)
-from rdf_persistence.access.services.generated.rp_access_services import (
-    AccountSummary,
-    CallerAccess,
-    GrantSet,
-    VerifiedCaller
 )
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     Comment,

@@ -192,7 +192,7 @@ provider, any name does, as long as the signer and the verifier use the same one
 `file_key(KEY_FILE)` gives it the key in `first-api-key.pem`, and makes the file the first time.
 `JwksTokenVerifier` is the real verifier: it checks every token the service receives, fetching the
 signer's public keys in memory (`transport=signer.transport`), so it never calls
-`https://idp.test`.
+`https://idp.test`. `iris=DEFAULT_IRIS` is the IRI policy it mints each caller's principal by.
 
 Second, the service itself:
 

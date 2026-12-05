@@ -310,6 +310,104 @@ two to Critical and fixes three, each a light chore (`lead-fixed`):
 - Under the floor, the cold read (checker): the exceptions read as jargon for a newcomer, and
   stage-3 history sits inside a standing principle; one plain sentence each, once stage 3 lands.
 
+Stage 3 (lead, 2026-12-05; R-0007):
+
+- **DD-15** A grep of the stage head found exactly the 20 waiting import lines of
+  `inputs/ceilings.md`, so the list stands. Serena was activated on the worktree. 3.1 started while
+  `make reindex` ran (as DD-1, DD-9): every importer of the five generated modules sits in
+  `rdf_persistence/` or `tests/` (grep), inside the owner's pre-approval; impact ran once the index
+  was ready.
+- **DD-16** `make generate` could not run on the edited tree: the generator imports library services
+  (`extensions/asciidoc.py` → `access.services.access`), which already imported the new paths. The
+  lead copied the five old generated modules to their new paths, ran `make generate`, which wrote
+  them afresh (`make check-generated`: fresh), and removed the old `services/generated` packages.
+  Every moved generated file is byte-identical (Python, contexts, shapes, OpenAPI components);
+  `rp_service.ts` is unchanged; only `rp_api_entrypoints.py` and `rp_api_settings.py` change their
+  imports. RISK-7 did not occur.
+- **DD-17** Three corrections to plan-detail.md's list. `layout_table.py`'s `VerifiedCaller` row keeps
+  group `"service"`, since a group names the module the class came from before the themes
+  (`GROUP_MODULES`); the tail `callers.rp_access_callers` places it (the PLAN's `"callers"` group is a
+  `KeyError`). `tests/unit/api/test_served_components.py`, not listed, pins the served folders and
+  takes the new two. `user-manual/generate.adoc` is now `howto/generate.adoc`. `make refresh-surface`
+  also rewrote three `schema_sessions` entries that no change of this stage touches; the lead
+  reverted them, and the committed baseline passes `test_public_surface.py` (the snapshot keeps the
+  old paths, so the move changes no line of it). `make refresh-snapshot` changed nothing.
+- **DD-18** The scratch copy keeps 4/4's own `ignore_imports` (`SCRATCH_OVERRIDES` in
+  `tests/import_contracts.py`, with `unmatched_ignore_imports_alerting = none`, since a scratch tree
+  may lack the module an ignore names): they are the rule (DEC-12, DEC-13), not waiting pairs, and L4
+  plants against them. L4's breaking case is now "an entrypoint imports `access.adapters.jwks`";
+  `entrypoint-direct` and "through a service" are the cases that keep every contract.
+- **DD-19** Four pages beyond 3.1's list still placed a technical model in the "lowest" layer (D-10
+  says highest) and the settings in `services`: `develop/index.adoc:30`, `reference/models.adoc:108`,
+  `architecture/index.adoc:582-588` and `generation.adoc:337`. The move makes them wrong, so 3.1
+  rewrites them. The three renamed schemas' `title` follows the new name, and the two settings
+  schemas' descriptions say "beside the served callers" or "envelope".
+- **DD-20** (owner, 2026-12-05) GitNexus rates `JwksTokenVerifier` and `log_extra` CRITICAL. Every
+  importer of the moved names is in the pre-approved folders except `examples/first-api/app.py` and
+  `examples/toy-library/app.py` (added by `docs-first-hour` after the PLAN), which build the verifier
+  without `iris`. The owner chose: 3.3 adds `iris=DEFAULT_IRIS` to both. 0.29.0 accepts it, so
+  `check-example-release` holds. 3.2 found 24 telemetry importers, not 23
+  (`api/entrypoints/catalogue_routes.py` is new since the PLAN).
+- **DD-21** 3.3 changed 25 Python and 4 AsciiDoc constructions, not 29 and 5, plus the two examples
+  of DD-20. `docs/modules/ROOT/examples/getting-started/library_app.py` no longer exists (its page
+  includes `examples/first-api/app.py`), `tests/library_app.py` receives a verifier rather than
+  building one, and two helper calls take `iris` in the helper. `TokenVerifier.iris` returns
+  `PrincipalIris` (the error matrix's "adjust the Protocol"). `Receive` is a public name with no layout
+  row, so the lead ran `make refresh-surface` and kept only its line in `public-surface.json`; the
+  three `schema_sessions` lines it also rewrote stay as committed (DD-17).
+- **DD-22** 3.4 removes L5 (`test_a_waiting_pair_is_…`, `test_every_waiting_pair_…`) with the list it
+  checked; L6 (`test_no_layer_contract_keeps_a_waiting_list`) takes its place, and L1 pins only the
+  order. The pages that spoke of the waiting list or of telemetry moving "in stage 3" (`AGENTS.md`
+  principle 1, `architecture/index.adoc`, `develop/index.adoc`, `openspec/config.yaml`,
+  `.importlinter`'s header) state the present, and gloss the two exceptions in plain words, which
+  settles the stage-2 cold read and R-6. The map gains the five L4 scenarios DD-12 deferred and the
+  `rp-generation` delta's three, which had no row.
+- **DD-23** The full LARGE review set (L1, L2, L3, L4+L5) and the checker ran on `e366f68cd..2f2190a95`
+  while the lead's gates ran (as DD-6). `make check-all` on `2f2190a95`: exit 2 in 1325 s, one unit
+  failure (below, S-1); `make test-containers`: exit 0 in 567 s, 427 passed.
+
+Stage 3 findings (L1: 0; L2: 4; L3: 2; L4+L5: 2; checker: fail, 4; the gate: 1). The lead re-labels
+three to Critical and fixes four in one pass, each a light chore (`lead-fixed`):
+
+- **S-1, Critical, fixed** (the gate). `test_theme_layout.py::test_the_tree_matches_the_layout_rows`:
+  the two new `ports.py` modules had no row in `LAYOUT`; 3.3's brief did not name the layout test.
+  They are `created` rows (no pre-theme path).
+- **L2-1 = K-1 → Critical, fixed** (Warning). `architecture/index.adoc:452`, the Superseded row of this
+  stage's own decision, still said a waiting list holds the old edges "until stage 3". Re-label reason:
+  the page states the reverse of the stage's result. The sentence goes.
+- **L2-2 → Critical, fixed** (Warning). A map row's note said the entrypoint case "waits for stage 3".
+  Re-label reason: a false traceability record (as stage 2's R-3). It now points at the L4 rows.
+- **L2-3 = L3-2 → Critical, fixed** (Warning, Suggestion). The scenario "an entrypoint logs through
+  telemetry" says any other `core/adapters` module fails; no test planted one, so widening the ignore
+  to `core.adapters.**` would pass. Re-label reason: half a signed-off scenario untested while the map
+  claims it. L4 gains `entrypoint-to-a-core-adapter-not-telemetry` (`core.adapters._http`, 4/4 breaks)
+  and its map row.
+- Under the floor, L2-4 (Suggestion): "a technical model used by a service and an adapter" is mapped
+  to the generic planted test (medium); no literal case builds a model in `core/services/generated`.
+- Under the floor, L3-1 (Suggestion): "port" here means what an adapter needs, declared beside it
+  (D-12), not the cosmic-python consumer-owned port; worth one sentence when the ADR is next touched.
+- Under the floor, L4-1 (Suggestion): the three renamed schemas keep their `id` (`…-services`): D-11
+  keeps `id` and prefix so no URI changes.
+- Under the floor, L5-1 (Suggestion): `tests/import_contracts.py` parses `.importlinter` in two places
+  (`_option`, `scratch_config`).
+- Under the floor, K-2 to K-4 (Suggestions): the Superseded row's escaped pipe is right; `.test_durations`
+  keeps old ids until its refresh; a direct import test of the renamed schema paths is optional.
+- **DD-24** The rebase onto `9ab466576` (`docs-first-hour` stage 4, #811) conflicted only in
+  `CHANGELOG.md` (both kept, BREAKING first). It touched no `rp-manifest.json` input, so no
+  `make generate`. Develop's `questions.adoc` still said telemetry moves "in stage 3"; the lead
+  restated it (`225c1f498`). Every page this stage edits carries develop's new `:page-checked:
+  2026-12-05`. The breaking entries get their `reference/upgrade-notes.adoc` section with the
+  release, which writes that page per version. `make check-architecture` (27 kept, 0 broken) and
+  `make check-docs` passed on the rebased tree. This rebase and `225c1f498` were made in this
+  worktree by another session, not by this stage's lead; the lead read both, kept them, and re-ran
+  `check-architecture`, `check-docs`, `check-map` and develop's new `test_check_docs.py` (92 passed),
+  all green. `develop` brought only docs and the docs checker, so no second `check-all` (P-0049).
+- **DD-25** After the PR opened, `develop` released 0.30.0 (#816 and the docs-only #812 to #814).
+  The lead rebased onto `fbb81a6ac`: `CHANGELOG.md` conflicted, and this stage's entries now sit
+  under a new *[Unreleased]* above *[0.30.0]*. `make check-architecture`, `check-map` and
+  `check-quality` (version 0.30.0 in sync, generated code fresh) passed; `develop` touched no
+  source this stage changes, so no third `check-all` (P-0049).
+
 ## Open Questions
 
 None. DEC-1 to DEC-15 were decided by the owner on 2026-12-01, as recommended

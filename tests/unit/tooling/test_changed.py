@@ -217,7 +217,7 @@ def test_two_changed_themes_select_both_folders():
     "changed",
     [
         "rdf_persistence/core/domain/sparql.py",
-        "rdf_persistence/core/services/telemetry.py",
+        "rdf_persistence/core/adapters/telemetry.py",
         "rdf_persistence/core/__init__.py",
     ],
 )

@@ -13,6 +13,11 @@ from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
 from rdflib import RDF, Graph, URIRef
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    CallerAccess,
+    GrantSet,
+    VerifiedCaller,
+)
 from rdf_persistence.access.domain.generated import rp_access, rp_tenancy
 from rdf_persistence.access.domain.generated.rp_access import Action
 from rdf_persistence.access.domain.generated.rp_tenancy import (
@@ -21,11 +26,6 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantSweepReport,
 )
 from rdf_persistence.access.services.access import AccessRules, load_caller_access
-from rdf_persistence.access.services.generated.rp_access_services import (
-    CallerAccess,
-    GrantSet,
-    VerifiedCaller,
-)
 from rdf_persistence.access.services.identity import Identity, NoIdentity
 from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.auth import Gate
@@ -58,6 +58,8 @@ from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.schema_sessions import schema_invariants
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import (
     DatabaseGone,
     MessageLimitExceeded,
@@ -67,11 +69,9 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated import rp_core
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
-from rdf_persistence.core.services.telemetry import error_type, log_extra
+from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
 from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.events.services.events import EventBus, context_link
-from rdf_persistence.events.services.generated.rp_events_services import EventEnvelope
 from rdf_persistence.events.services.relay import Relay
 from rdf_persistence.files.domain.generated import rp_files
 from rdf_persistence.files.services.files import FileStore

@@ -18,8 +18,8 @@ from fastapi.routing import APIRoute
 from rdflib import RDF, Literal, URIRef
 
 from rdf_persistence import GrantSet, Problem, bootstrap
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant
-from rdf_persistence.access.services.generated.rp_access_services import VerifiedCaller
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     SseSettings,
     ToolkitSettings,
@@ -35,8 +35,8 @@ from rdf_persistence.core.domain.exceptions import (
     NotFound,
 )
 from rdf_persistence.core.domain.media import PROBLEM_JSON
+from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import CLOSED
-from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.migrations.services.generated.rp_migrations_services import Migration
 from rdf_persistence.migrations.services.migrations import stamps

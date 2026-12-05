@@ -8,6 +8,7 @@ from typing import Any
 import httpx
 
 from rdf_persistence import (
+    DEFAULT_IRIS,
     FusekiStore,
     JwksTokenVerifier,
     S3FileStore,
@@ -82,6 +83,7 @@ async def running_world(fuseki, garage, zitadel_project, **settings: Any) -> Asy
             server.url,
             zitadel_project.project_id,
             zitadel_roles_claim(zitadel_project.project_id),
+            iris=DEFAULT_IRIS,
             allow_insecure_issuer=True,
         ) as verifier,
     ):

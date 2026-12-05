@@ -115,6 +115,6 @@ records that are not served), plus `technical/testkit/rp_testkit.yaml` for the t
 settings (xref:howto/settings.adoc[Configure the deployment values]), the request and response
 bodies of the service, the shapes of the foreign APIs the adapters speak, the attributes of the
 toolkit's spans and log records (xref:howto/observability.adoc[Observability]) and the SPARQL term
-bundles of the query templates. Each is generated into the lowest layer every user of it may
+bundles of the query templates. Each is generated into the highest layer every user of it may
 import, in the lowest theme that uses it; the full list, theme by theme, is in
 xref:architecture/generation.adoc#kinds[Two kinds of model].

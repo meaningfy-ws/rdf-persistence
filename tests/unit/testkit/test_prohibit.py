@@ -4,8 +4,8 @@ from collections.abc import AsyncIterator
 
 import pytest
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
-from rdf_persistence.access.services.generated.rp_access_services import GrantSet
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.testkit import prohibit
 from tests.scene import Scene

@@ -10,6 +10,33 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### ⚠ BREAKING
+- **`JwksTokenVerifier` requires `iris`** (`module-size-and-layers`, DEC-11). The keyword no longer
+  defaults; a call without it raises `TypeError` naming `iris`. Pass the service's IRI policy, or
+  `iris=DEFAULT_IRIS` (`from rdf_persistence import DEFAULT_IRIS`) for the default one.
+- **Three technical schemas are renamed** (`module-size-and-layers`, DEC-8, DEC-15). A consumer
+  schema that imports one by its path changes the import; class URIs and the served OpenAPI
+  document are unchanged:
+  - `rdf_persistence/model/technical/core/rp_core_services` → `…/core/rp_core_adapters`
+  - `rdf_persistence/model/technical/access/rp_access_services` → `…/access/rp_access_callers`
+  - `rdf_persistence/model/technical/events/rp_events_services` → `…/events/rp_events_adapters`
+
+### Changed
+- **Adapters import no services any more** (`module-size-and-layers`, stage 3, DEC-1, DEC-6). The
+  layers follow the owner's order, `entrypoints > services > adapters > domain`, with no waiting
+  list in `.importlinter`. Top-level names (`from rdf_persistence import …`) are the same objects;
+  a deep import changes its path:
+  - `rdf_persistence.core.services.generated.rp_core_services` → `rdf_persistence.core.adapters.generated.rp_core_adapters` (`HttpSettings`, `LogContext`)
+  - `rdf_persistence.access.services.generated.rp_access_services` → `rdf_persistence.access.adapters.generated.callers.rp_access_callers` (`VerifiedCaller`, `GrantSet`, `CallerAccess`, `AccountSummary`)
+  - `rdf_persistence.access.services.generated.settings.rp_access_settings` → `rdf_persistence.access.adapters.generated.settings.rp_access_settings`
+  - `rdf_persistence.events.services.generated.rp_events_services` → `rdf_persistence.events.adapters.generated.rp_events_adapters` (`EventEnvelope`)
+  - `rdf_persistence.events.services.generated.settings.rp_events_settings` → `rdf_persistence.events.adapters.generated.settings.rp_events_settings`
+  - `rdf_persistence.core.services.telemetry` → `rdf_persistence.core.adapters.telemetry`
+  - `Receive`: `rdf_persistence.events.services.events` → `rdf_persistence.events.adapters.ports`
+  - `EpochClock`: `rdf_persistence.access.services.tokens` → `rdf_persistence.access.adapters.ports`,
+    beside the new `PrincipalIris` and `PrincipalPolicy`, the ports `JwksTokenVerifier` takes;
+    `TokenVerifier.iris` returns a `PrincipalIris`
+
 ## [0.30.0] - 2026-12-05
 
 ### Added

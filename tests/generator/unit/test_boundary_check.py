@@ -800,7 +800,8 @@ def test_the_boundary_step_passes_a_technical_target_in_the_api_entrypoints_gene
 
 
 PYPROJECT = REPO / "pyproject.toml"
-ACCESS_SERVICES_SCHEMA = "rdf_persistence/model/technical/access/rp_access_services.yaml"
+ACCESS_SERVICES_SCHEMA = "rdf_persistence/model/technical/access/rp_access_callers.yaml"
+ACCESS_SERVICES_PACKAGE = "rdf_persistence.access.adapters.generated.callers"
 WRONG_FOLDER = "rdf_persistence.access.domain.generated"
 
 
@@ -826,12 +827,10 @@ def test_the_boundary_step_names_the_target_whose_package_is_edited_to_a_domain_
 ) -> None:
     """TC-73, second half: one technical target's package edited, on a copy of ``pyproject.toml``."""
     text = PYPROJECT.read_text(encoding="utf-8")
-    block = f'schema = "{ACCESS_SERVICES_SCHEMA}"\npackage = "rdf_persistence.access.services.generated"'
-    assert block in text, "the access services target is in pyproject.toml"
+    block = f'schema = "{ACCESS_SERVICES_SCHEMA}"\npackage = "{ACCESS_SERVICES_PACKAGE}"'
+    assert block in text, "the access callers target is in pyproject.toml"
     (tmp_path / "pyproject.toml").write_text(
-        text.replace(
-            block, block.replace("rdf_persistence.access.services.generated", WRONG_FOLDER)
-        ),
+        text.replace(block, block.replace(ACCESS_SERVICES_PACKAGE, WRONG_FOLDER)),
         encoding="utf-8",
     )
 

@@ -14,8 +14,8 @@ import pytest
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Grant
-from rdf_persistence.access.services.generated.rp_access_services import GrantSet
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.exceptions import (
     Conflict,

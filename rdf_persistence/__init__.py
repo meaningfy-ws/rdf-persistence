@@ -121,22 +121,22 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
 )
 
 if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
+    from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+        AccountSummary,
+        CallerAccess,
+        GrantSet,
+        VerifiedCaller,
+    )
+    from rdf_persistence.access.adapters.generated.settings.rp_access_settings import (
+        DirectorySettings,
+        JwksSettings,
+    )
     from rdf_persistence.access.adapters.jwks import JwksTokenVerifier
     from rdf_persistence.access.adapters.zitadel import ZitadelIdentity, zitadel_roles_claim
     from rdf_persistence.access.services.access import (
         AccessRules,
         load_caller_access,
         load_role_definitions,
-    )
-    from rdf_persistence.access.services.generated.rp_access_services import (
-        AccountSummary,
-        CallerAccess,
-        GrantSet,
-        VerifiedCaller,
-    )
-    from rdf_persistence.access.services.generated.settings.rp_access_settings import (
-        DirectorySettings,
-        JwksSettings,
     )
     from rdf_persistence.access.services.identity import Identity, NoIdentity
     from rdf_persistence.access.services.tokens import TokenVerifier
@@ -185,12 +185,13 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         schema_invariants,
     )
     from rdf_persistence.collaboration.services.workflows import Workflows, state_iri, state_name
-    from rdf_persistence.core.services.generated.rp_core_services import HttpSettings
-    from rdf_persistence.events.services.events import EventBus, Receive, context_link
-    from rdf_persistence.events.services.generated.rp_events_services import EventEnvelope
-    from rdf_persistence.events.services.generated.settings.rp_events_settings import (
+    from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
+    from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
+    from rdf_persistence.events.adapters.generated.settings.rp_events_settings import (
         EventSettings,
     )
+    from rdf_persistence.events.adapters.ports import Receive
+    from rdf_persistence.events.services.events import EventBus, context_link
     from rdf_persistence.files.adapters.s3 import S3FileStore
     from rdf_persistence.files.services.files import FileStore
     from rdf_persistence.iris.services.generated.rp_iris_services import (
@@ -231,16 +232,16 @@ __version__ = version("rdf-persistence")
 
 _API_SERVICES = "rdf_persistence.api.services"
 _EVENTS = "rdf_persistence.events.services"
-_EVENTS_MODELS = f"{_EVENTS}.generated.rp_events_services"
-_EVENTS_SETTINGS_MODELS = f"{_EVENTS}.generated.settings.rp_events_settings"
+_EVENTS_MODELS = "rdf_persistence.events.adapters.generated.rp_events_adapters"
+_EVENTS_SETTINGS_MODELS = "rdf_persistence.events.adapters.generated.settings.rp_events_settings"
 _COLLABORATION = "rdf_persistence.collaboration.services"
 _COLLABORATION_MODELS = f"{_COLLABORATION}.generated.rp_collaboration_services"
 _MESSAGING = "rdf_persistence.messaging.services"
 _API_ENTRYPOINTS = "rdf_persistence.api.entrypoints"
 _ACCESS = "rdf_persistence.access.services"
 _ACCESS_ADAPTERS = "rdf_persistence.access.adapters"
-_ACCESS_MODELS = f"{_ACCESS}.generated.rp_access_services"
-_ACCESS_SETTINGS_MODELS = f"{_ACCESS}.generated.settings.rp_access_settings"
+_ACCESS_MODELS = f"{_ACCESS_ADAPTERS}.generated.callers.rp_access_callers"
+_ACCESS_SETTINGS_MODELS = f"{_ACCESS_ADAPTERS}.generated.settings.rp_access_settings"
 _TENANCY = "rdf_persistence.tenancy.services"
 _TENANCY_MODELS = f"{_TENANCY}.generated.rp_tenancy_services"
 _IRIS_MODELS = "rdf_persistence.iris.services.generated.rp_iris_services"
@@ -254,7 +255,7 @@ _PERSISTENCE = "rdf_persistence.persistence.services"
 _PERSISTENCE_MODELS = f"{_PERSISTENCE}.generated.rp_persistence_services"
 _LIMIT_MODELS = f"{_PERSISTENCE}.generated.settings.rp_persistence_settings"
 _LAZY_MODULES = {
-    "HttpSettings": "rdf_persistence.core.services.generated.rp_core_services",
+    "HttpSettings": "rdf_persistence.core.adapters.generated.rp_core_adapters",
     "LimitSettings": _LIMIT_MODELS,
     **dict.fromkeys(("DirectorySettings", "JwksSettings"), _ACCESS_SETTINGS_MODELS),
     "EventSettings": _EVENTS_SETTINGS_MODELS,
@@ -299,7 +300,7 @@ _LAZY_MODULES = {
     **dict.fromkeys(("Identity", "NoIdentity"), f"{_ACCESS}.identity"),
     **dict.fromkeys(("DEFAULT_IRIS", "IdSource", "Iris"), _IRIS),
     "EventBus": f"{_EVENTS}.events",
-    "Receive": f"{_EVENTS}.events",
+    "Receive": "rdf_persistence.events.adapters.ports",
     "context_link": f"{_EVENTS}.events",
     "AccessRules": f"{_ACCESS}.access",
     "load_caller_access": f"{_ACCESS}.access",

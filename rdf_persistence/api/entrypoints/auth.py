@@ -8,12 +8,12 @@ from typing import TYPE_CHECKING, Annotated, Final
 
 from fastapi import Depends, Header
 
-from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.access import load_caller_access
-from rdf_persistence.access.services.generated.rp_access_services import (
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     VerifiedCaller,
 )
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.services.access import load_caller_access
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import Authorised
 from rdf_persistence.core.domain.exceptions import InvalidToken
 

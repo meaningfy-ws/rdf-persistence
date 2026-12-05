@@ -10,7 +10,7 @@ import jwt
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from rdf_persistence import JwksSettings
+from rdf_persistence import DEFAULT_IRIS, JwksSettings
 from rdf_persistence.access.adapters.jwks import RS256, JwksTokenVerifier
 from rdf_persistence.testkit import TokenSigner, shared_key
 from rdf_persistence.testkit.tokens import AUDIENCE, ISSUER
@@ -71,7 +71,12 @@ class Run:
 
 def verifier_of(signer: TokenSigner, **kwargs: object) -> JwksTokenVerifier:
     return JwksTokenVerifier(
-        ISSUER, signer.audience, signer.roles_claim, transport=signer.transport, **kwargs
+        ISSUER,
+        signer.audience,
+        signer.roles_claim,
+        iris=DEFAULT_IRIS,
+        transport=signer.transport,
+        **kwargs,
     )
 
 
@@ -89,6 +94,7 @@ def publish(run: Run, jwk: dict[str, object]) -> None:
             ISSUER,
             AUDIENCE,
             run.signer.roles_claim,
+            iris=DEFAULT_IRIS,
             jwks_uri=KEYS_URI,
             transport=transport,
         )

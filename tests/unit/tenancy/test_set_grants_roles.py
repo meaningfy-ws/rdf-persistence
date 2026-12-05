@@ -2,6 +2,7 @@
 
 import pytest
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
     Grant,
@@ -9,7 +10,6 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RoleLevel,
 )
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
-from rdf_persistence.access.services.generated.rp_access_services import GrantSet
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
     InvalidGrant,
