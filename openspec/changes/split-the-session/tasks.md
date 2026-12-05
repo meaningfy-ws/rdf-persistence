@@ -170,7 +170,7 @@ before the last commit; PR into `develop` (`refactor:` subject, not breaking).
   Accept: green; the test reads its module list and the `Store` methods from `.importlinter` and
   `store.py`, so later stages add nothing to it.
 
-- [ ] 2.4 Close stage 2 (lead): as "Each stage ends". The PR body names design.md's "The seam for
+- [x] 2.4 Close stage 2 (lead): as "Each stage ends". The PR body names design.md's "The seam for
   B5" as this stage's result.
 
 ## 3. Stage 3: the session's parts
@@ -321,7 +321,7 @@ Todos for what this change leaves (R-0012); each names what is to be done and wh
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [ ] 3.1
   · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
 
 (2.2 and 2.3 in parallel: 2.3 edits only its new test files.)

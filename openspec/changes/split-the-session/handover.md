@@ -1,44 +1,66 @@
-# Hand-over: split-the-session, after stage 1
+# Hand-over: split-the-session, after stage 2
 
 ## Done
-Stage 1 "the request text" (tasks 0.2, 1.1 to 1.3), branch `refactor/split-the-session-stage-1`,
-PR into `develop` (number added at merge). `session.py` 2,235 → 1,947 lines (ceiling lowered);
-`stored_triples.py` (99) and `write_request.py` (268) hold rows 1 and 2 of D-1; the face test
-(`tests/unit/persistence/test_session_face.py`, D-8) pins `Session`, `Transaction`, `open_session`.
-`make check-all` green (unit 11,407, feature 381, generator 2,748); review `L1+L2: critical=0
-warning=1 suggestion=3`, `L3+L4+L5: critical=0 warning=0 suggestion=3`; checker's two items (DD-6
-and the floor uncommitted; 0.2's merge commits unnamed) fixed in `e3491b957`.
+Stage 2 "the scope (B5's seam)" (tasks 2.1 to 2.4), branch `refactor/split-the-session-stage-2`,
+PR into `develop` (number added at merge; merged by the lead with `--admin` on the owner's
+instruction "skip cis, merge admin", 2026-12-05). `session_scope.py` (`SessionScope`,
+`CommitRules`, `Clock`, `utc_now`, `OnCommit`) and `guard_port.py` (`GuardContext`, `WriteGuard`)
+hold rows 3 and 4 of D-1; every store call of the session goes through the scope; `Session` and
+`open_session` take `catalogue` (D-3); `tests/unit/package/test_session_scope.py` (D-9) holds the
+seam. `session.py` 1,947 → 1,856 lines (ceiling lowered). `make -k check-all` green but for
+`check-spec`, which failed only on `develop`'s seed-only `themes-follow-features` (fixed by #835):
+unit 11,481, feature 382, generator 2,748; after the rebase on `ae27770dd`, `check-spec` (44/44),
+`check-docs`, `check-map` and `test_check_docs.py` green. Review `L2+L3: critical=0 warning=1
+suggestion=4`; checker 34 items, 0 unmet. GitNexus `detect_changes`: CRITICAL (122 symbols, 66 in
+`session.py`; 129 flows), the expected reach of routing every store call, accepted under Q-5 (a).
 
 ## Decided since the PLAN
-DD-1 to DD-6 (design.md, Delivery decisions). For the next stages: each worktree gets `make install`
-at its start (DD-3); a split import may raise a neighbour's ceiling by one (DD-4); every new module
-goes into `tests/unit/layout_table.py`'s `created` names of the `persistence`/`services` row (DD-6,
-a D-5 row the PLAN lacked).
+DD-7 (impact from another worktree's index while the reindex slot was taken), DD-8 (D-5 grows by
+`guarded._store` / `refusing._store` in `test_collaboration_cascade.py` and
+`test_collaboration_collections_adversarial.py`; `PLR0913` ignores for `guard_port.py` and
+`session_scope.py`; `write_guards.py` ceiling 470) and DD-9 (no `SESSION_LOGGER`: from stage 3 a
+part that logs takes the face's `log` injected as `log: logging.Logger` and calls
+`self._log.<level>`, and the first such task extends `tests/unit/package/test_log_calls.py` to hold
+those calls, the form `split-the-themes` and B6 use; `CommitRules` in `ALLOWED` of
+`test_removed_keywords_adversarial.py`), design.md, Delivery decisions. The owner accepted the
+lead's recommendations, DD-9 included (2026-12-05).
 
 ## Open
-- Under the floor from stage 1 (design.md): `api.adoc:436-437` (task 4.4); `registry_entries` has no
-  docstring; the private names `session.py` imports from the parts (DD-5) must not stay private
-  cross-module imports after stage 4 (name it in the 4.1 to 4.3 briefs); the CHANGELOG lists D-4's
-  names only, `commit_marker_triples`, `START`, `RELEASE`, `REPLACE`, `REMOVE` go into stage 4's
-  close entry.
-- P-0005 versus this session's brief: the owner asked for the full LARGE review set per stage (L1+L2,
-  L3+L4+L5, checker); P-0005 says one L2+L3 pass per stage and the full set once at the end. Stage 1
-  followed the owner's brief. The owner then approved the lead's recommendation (2026-12-05): stages
-  2 to 4 take P-0005's one L2+L3 pass plus the checker; the full set (L1, L2, L3, L4+L5) runs once
-  after stage 4.
-- Builders stop a process by its PID only, never `pkill -f` (another session's builder killed
-  machine-wide pytest runs on 2026-12-05): every brief says so.
+- Package-wide style tests the PLAN did not name (`test_log_calls.py`,
+  `test_removed_keywords_adversarial.py`) run only in `make check-all`: name them in every stage-3
+  and stage-4 brief as narrow checks.
+- Under the floor from stage 2 (design.md): `api.adoc:507` and `:266` (the catalogue; task 4.4,
+  with stage 1's `:436-437`); the scope test flags any `.update`/`.query`/`.put_graph` whose receiver
+  is not `scope`/`_scope`: a stage-3 or stage-4 move that brings a `set.update` or `dict.update`
+  fails it falsely. The builder then narrows the receiver check to store-like names, never loosens
+  it; name this in every stage-3 and stage-4 brief.
+- Still open from stage 1: `registry_entries` has no docstring; the private names `session.py`
+  imports from the parts (DD-5) must not stay private cross-module imports after stage 4 (4.1 to
+  4.3 briefs); stage 4's CHANGELOG close entry adds `commit_marker_triples`, `START`, `RELEASE`,
+  `REPLACE`, `REMOVE`.
+- Review set (owner, 2026-12-05): stage 3 and 4 take one L2+L3 pass plus the checker; the full set
+  (L1, L2, L3, L4+L5) runs once after stage 4.
+- B5 (`enforcement-in-the-core`) builds on this seam: the lead tells it through the coordinator
+  (`rdf-persistence-6c`) when this PR merges; design.md "The seam for B5" is what it reads.
+- Builders: stop a process by its PID only; check every path edited starts with the worktree (the
+  2.1 builder once wrote to the main checkout's `ruff.toml` by a wrong path, reverted at once).
+- `develop` moves often while a stage runs (#825, #831, #835, #836 during stage 2): rebase before
+  `make check-all`, not after, and after a later rebase re-run only the checks the new commits
+  could break (P-0049), `make check-spec` always (CI's path filter can skip it).
 
-## Next: stage 2 "the scope (B5's seam)" (tasks 2.1, 2.2 ∥ 2.3, 2.4)
-1. After this PR merges: worktree `.worktrees/split-the-session-2`, branch
-   `refactor/split-the-session-stage-2` from `develop`; activate it in Serena; `make install`; ask the
-   coordinating session (`rdf-persistence-b4`) for the reindex slot, then `make reindex`.
-2. Re-read D-1's line numbers for `guard_port` and `session_scope` and D-5's files on that `develop`
-   (they shifted by the stage-1 move: read by symbol). Grep `tests/` for `layout_table` and bare
-   module lists (RISK-8, DD-6).
-3. GitNexus impact on `GuardContext`, `WriteGuard`, `utc_now`, `Clock`, `OnCommit` and the fields of
-   D-2; HIGH or CRITICAL is accepted under Q-5 (a).
-4. Briefs: 2.1 alone (it edits `session.py`), then 2.2 and 2.3 in parallel (2.3 edits only its own
-   test files). Each brief pastes AGENTS.md's builder guards, the brief checklist and
-   `rules.py load --activity coding --brief`, and adds `layout_table.py` to the files.
-5. Close 2.4 as "Each stage ends"; the PR body names design.md's "The seam for B5".
+## Next: stage 3 "the session's parts" (tasks 3.1, 3.2, 3.3 in order, 3.4)
+1. After this PR merges: worktree `.worktrees/split-the-session-3`, branch
+   `refactor/split-the-session-stage-3` from `develop`; activate it in Serena; `make install` (DD-3);
+   ask the coordinator (`rdf-persistence-6c`) for the reindex slot, then `make reindex`.
+2. Re-read D-1's rows `find_filters`, `aggregate_reads`, `outbox`, `loaded_graphs` on that `develop`
+   by symbol (`session.py` is 1,856 lines). Grep `tests/` for private reads of `_listings`,
+   `_stored`, `_registered_loaded`, `_check_commit` and for module lists (RISK-8, DD-6, DD-8:
+   search by attribute, not only by a variable named `session`).
+3. GitNexus impact on `Stored`, `READ_GRAPH`, `READ_HEADS`, `_filters` and the public read, outbox
+   and loaded-graph members of `Session`; HIGH or CRITICAL is accepted under Q-5 (a).
+4. Briefs one after another (each edits `session.py`): 3.1, then 3.2, then 3.3. Each pastes the
+   owner's builder guards, the brief checklist, `rules.py load --activity coding --brief`, the
+   general accept line of stage 3, `layout_table.py` (`created` names, DD-6), DD-9's injected-`log`
+   form for a part that logs, and, for a module with templates, the scan list of
+   `test_term_models.py`.
+5. Close 3.4 as "Each stage ends".
