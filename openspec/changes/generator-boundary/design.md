@@ -594,3 +594,20 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   (2) the generator CI workflow's `paths` lack the five new inputs (`test_generator_workflow.py`);
   (3) `served_structure` has no `LAYOUT` row (`test_theme_layout.py`). One fixer: the
   generator-name cases move to `tests/generator/unit/`, the paths and the row are added.
+- **Stage 1 gates, second run (head `46f09a804`, base `681b50314`).** `make check-all` green:
+  unit 11,438, feature 382, generator 2,798 passed; quality, spec, docs, examples green (5,288 s,
+  of which 4,107 s in the shared test queue). A first attempt was stopped by the 90-minute limit
+  in the generator lane, after unit and feature passed.
+- **DD-10 (lead, the developer's "skip CI, merge admin, local green is enough", 2026-12-05).**
+  Develop moved four times during the close (#825, #831, #835 to #838). The rebases took
+  develop's `rp-manifest.json` at each step and regenerated them once at the end (P-0003); the
+  `public-api.adoc` and new `python-api.adoc` partials were regenerated, not merged; the source
+  conflicts (`CHANGELOG.md`, `AGENTS.md`'s new `pkill` guard, `test_public_surface.py` 188 names,
+  `layout_table.py`, `test_tenant_dump.py`, `test_module_size.py` with `tenancy.py` 1072, the
+  scenario map) keep both sides. B5's stage 1 (#838) moved `shacl` to `schema.services`: the
+  boundary test caught it, and `TESTKIT_ONLY` now names `rdf_persistence.schema.services.shacl`
+  (DD-1's foreseen re-point; `policy_file` joins `LOADERS` in stage 2, when the generator first
+  imports it). After the last rebase, by P-0049, only the checks the new base could break ran: the
+  stage rule, a dangling-import scan, the generation, architecture, quality (spec, docs) and map
+  gates, and the 13 test files that conflicted or guard this stage; the full `make check-all`
+  green of `46f09a804` covers the rest. The PR merges with `--admin` on those local gates.

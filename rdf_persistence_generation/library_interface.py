@@ -42,7 +42,7 @@ LOADERS: tuple[str, ...] = (
 TESTKIT_ONLY: tuple[str, ...] = (
     "rdf_persistence.testkit.graphs",
     "rdf_persistence.api.services.documents",
-    "rdf_persistence.api.services.shacl",
+    "rdf_persistence.schema.services.shacl",
     "rdf_persistence.persistence.services.mapper",
 )
 
