@@ -157,6 +157,11 @@ Create `models/library.roles.yaml`:
 include::example$first-api/models/library.roles.yaml[]
 ----
 
+A model on this release puts the roles in the root schema's `rp_policy` annotation instead, and
+`rp-generate` writes the file (xref:howto/access.adoc#define-the-roles[Define the roles],
+xref:howto/workflow.adoc#write-the-workflow[Write the workflow in the schema]); this tutorial keeps
+the hand-written file because it runs against a pinned release.
+
 The service checks every call against these role definitions, so it needs the file to start: the
 `librarian`, held on one library, may read, change, delete and grant access in it.
 

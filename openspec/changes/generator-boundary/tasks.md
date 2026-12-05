@@ -237,7 +237,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   generated files of the fixture's Python folder. Own worktree, `make generate`. Accept: those
   tests green with their assertions unchanged; the toy library starts; `make generate` prints no
   `deprecated` warning.
-- [ ] 2.6 Docs ([D-11](design.md#d-11)). Files: `howto/generate.adoc`,
+- [x] 2.6 Docs ([D-11](design.md#d-11)). Files: `howto/generate.adoc`,
   `howto/workflow.adoc`, `howto/access.adoc`, `howto/uml-to-linkml.adoc` (the converter's
   new output); the changelog entry (moved names with their new modules, the five new manifest
   inputs and the one regeneration they cause (RISK-11), the EA output and the step to delete the

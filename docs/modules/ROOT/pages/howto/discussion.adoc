@@ -62,9 +62,10 @@ Posting needs the action `annotate` on the target.
 * No existing role gains it. Give it by a role definition that names it, or by a direct grant of
   the action.
 
-The role definition is one more line in the roles file you give the access rules
-(xref:howto/access.adoc#define-the-roles[step 11]; the toy's is `library.roles.yaml`, which
-already defines `librarian` and `reader`):
+The role definition is one more entry in the `rp_policy` annotation of the root schema, which
+`rp-generate` writes as the roles file you give the access rules
+(xref:howto/access.adoc#define-the-roles[step 11]; the toy's already defines `librarian` and
+`reader`):
 
 [source,yaml]
 ----

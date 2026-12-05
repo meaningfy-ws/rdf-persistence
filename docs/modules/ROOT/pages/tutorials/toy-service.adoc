@@ -32,13 +32,12 @@ toy-library/                    <- the project folder; run every command here
 │   ├── library.qea             <- the EA model (you draw it, step 2)
 │   └── prefixes.yaml           <- what each prefix stands for (you write it, step 3)
 ├── models/                     <- written by rp-uml2linkml (step 3); never edit it
-│   ├── library.yaml            <- the root schema
+│   ├── library.yaml            <- the root schema, with the roles and the workflow as annotations
 │   ├── library_catalogue.yaml, library_access.yaml
-│   ├── library.roles.yaml      <- the role definitions
-│   ├── library.uml-report.txt  <- the converter's report
-│   └── workflows/review.workflow.yaml
+│   └── library.uml-report.txt  <- the converter's report
 ├── migrations/                 <- written by rp-generate (step 4): the schema lock
-├── library/domain/generated/   <- written by rp-generate (step 4): the Python package
+├── library/domain/generated/   <- written by rp-generate (step 4): the Python package,
+│                                  library.roles.yaml and workflows/review.workflow.yaml
 ├── app.py                      <- the service (you write it, step 5)
 ├── try_it.py                   <- an in-process client (you write it, step 6)
 ├── sign_token.py               <- prints a token for a user (you write it, step 7)
@@ -50,7 +49,7 @@ Every path in the files you write is relative to `toy-library/`: `pyproject.toml
 relative path against the working directory of the process, not against the file that names it, so
 start every command from `toy-library/`. Started from anywhere else, the service stops before it
 serves, for example with `InvalidRoleDefinition: cannot read the role definitions
-models/library.roles.yaml`.
+library/domain/generated/library.roles.yaml`.
 
 Write `pyproject.toml`:
 
@@ -202,7 +201,8 @@ Both print nothing and exit 0. `--package MODEL/library` converts `library` with
 packages in one run; it must, because a workflow may name only roles drawn in the same run. The run
 writes `models/` as in step 1: one module per package that holds a generated class
 (`library_catalogue.yaml`, `library_access.yaml`; `review` holds none, so it gives no module), the
-root schema that imports them, the roles file and the workflow file.
+root schema that imports them, with the roles and the workflow as its annotations `rp_policy` and
+`rp_workflows` (step 4 turns them into files).
 Open `models/library.uml-report.txt`:
 
 ----
@@ -215,8 +215,8 @@ Every line is explained in xref:howto/uml-to-linkml.adoc#report[Read the report]
 
 `models/library_catalogue.yaml` now holds `Book` with the mixins `AggregateRoot`, `Described`,
 `Tracked` and `UnderWorkflow`, `rp_path: books` and `workflow: review`, and `Library` with
-`graph: meta`, the tenant root. `models/workflows/review.workflow.yaml` holds the three
-transitions. These files are written whole on every run: change the model in EA, never the files.
+`graph: meta`, the tenant root. The root schema's `rp_workflows` holds the three transitions. These
+files are written whole on every run: change the model in EA, never the files.
 
 [#generate]
 == 4. Generate the code
@@ -286,8 +286,9 @@ Second, the service itself:
 include::example$toy-library/app.py[tag=service]
 ----
 
-`install_service` reads the schema, the roles file, the workflow file and the generated package,
-checks that they agree, and wires the routes into `app`. It starts no server. `FakeStore`,
+`install_service` reads the schema, the roles file and the workflow file (both written by step 4
+into `library/domain/generated/`) and the generated package, checks that they agree, and wires the
+routes into `app`. It starts no server. `FakeStore`,
 `FakeFileStore` and `FakeIdentity` stand in for Fuseki, S3 and Zitadel; their data lives as long as
 the process. Each workflow file is listed, one path each: a folder is not read.
 

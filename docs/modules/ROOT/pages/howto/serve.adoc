@@ -37,8 +37,8 @@ from rdf_persistence import (
 from library.domain import generated
 
 SCHEMA = Path("models/library.yaml")
-ROLES = Path("models/library.roles.yaml")  # the roles file; rp-uml2linkml writes it, or write your own
-REVIEW_WORKFLOW = Path("models/workflows/review.workflow.yaml")  # the books' review workflow
+ROLES = Path("library/domain/generated/library.roles.yaml")  # the roles file; rp-generate writes it from rp_policy
+REVIEW_WORKFLOW = Path("library/domain/generated/workflows/review.workflow.yaml")  # the books' review workflow, from rp_workflows
 MIGRATIONS = Path("migrations")  # the folder `rp-generate` keeps the lock and the migration files in
 
 
@@ -215,8 +215,10 @@ class that has derived slots and no write transformer, with `ValueError`:
 
 [#workflows]
 If a class of your schema follows a workflow, pass the workflow files too, as a sequence of paths:
-`install_service(app, ..., workflows=[Path("models/workflows/review.workflow.yaml")])`. They are checked
-here, before the service serves. See xref:howto/workflow.adoc[Give a resource a workflow].
+`install_service(app, ..., workflows=[Path("library/domain/generated/workflows/review.workflow.yaml")])`,
+the files `rp-generate` writes from the schema's `rp_workflows`
+(xref:howto/generate.adoc#behaviour[Write the roles and the workflows in the schema]). They are
+checked here, before the service serves. See xref:howto/workflow.adoc[Give a resource a workflow].
 
 * *Paths.* A relative path is opened as given (`install_service` does not resolve it against the
   schema or the file that holds the call), so it is relative to the working directory of the
@@ -254,7 +256,7 @@ install_service(
     files=files,
     identity=identity,
     verifier=verifier,
-    rules=Path("models/library.roles.yaml"),
+    rules=Path("library/domain/generated/library.roles.yaml"),
     settings=settings,
     migrations=Path("migrations"),
 )

@@ -289,18 +289,19 @@ asks a bound of it (`[1..1]`). The slot is not written and the bound is not carr
 in range; the toolkit's definition is kept and the difference is not carried over. A reference
 collection's `dct:hasPart` role to another converted class is not reported for its range, which
 becomes the collection's member class (xref:reference/uml-conventions.adoc#member-class[conventions page]).
-|`role` |A role definition drawn as an Object was written to the roles file:
+|`role` |A role definition drawn as an Object was written to the schema's `rp_policy` annotation:
 `<role> at <level>: <actions>` (<<roles-file>>). The level is where the role applies: `system`, `tenant`
 or `aggregate`.
-|`workflow` |A Statechart diagram was written as a workflow file:
+|`workflow` |A Statechart diagram was written to the schema's `rp_workflows` annotation:
 `<n> states, <m> transitions` (<<workflows-file>>). A diagram that no class's `workflow` tag names is
 reported too, as `named by no class`: not a failure, as the class may be in an excluded package.
 |`derived-iri` |A Statechart diagram is named without a prefix, so the workflow's IRI was made from
 `schema_base` and the name: `the IRI <iri> is derived from the diagram name`. Name the diagram with
 a prefix (`lib:loan`) to choose the IRI, before the first data is stored.
-|`stale-file` |A file of an earlier run is still in `--out` (step 2), or, when the run draws at
-least one role, a `*.roles.yaml` other than `<root-name>.roles.yaml`, or, when it draws at least one
-workflow, a `workflows/*.workflow.yaml` this run did not write. Also a `.uml-write-*` folder a
+|`stale-file` |A file of an earlier run is still in `--out` (step 2), or any `*.roles.yaml` or
+`workflows/*.workflow.yaml` under `--out`: "written by an earlier conversion; the schema's
+annotations replace it: delete it" (<<delete-old-files>>), unless an `rp-manifest.json` in `--out`
+records it. Also a `.uml-write-*` folder a
 killed run left: `left by an interrupted run; delete it`.
 |`root` |A derived root and its parts: `Shelf	parts Book, Chapter, Page`, or `no parts`. Read these
 after each redraw: a class that no composition makes a part is a root, and the line is how you see
@@ -329,54 +330,39 @@ Under `--check` (<<check-model>>), these kinds fail the check: `no-note`,
 `drawn-toolkit-parent` and `tenant-required-pointer`. The others never do.
 
 [#roles-file]
-=== The roles file
+=== The roles
 
 When the model draws role definitions (xref:reference/uml-conventions.adoc#roles[conventions page]),
-the converter also writes `<root-name>.roles.yaml` beside the schemas; a model that draws none gets
-no such file. Hand the file to the service as the access rules, by its path:
-
-[source,python]
-----
-from pathlib import Path
-
-install_service(..., rules=Path("models/library.roles.yaml"))
-----
-
-The full call is in <<serve,step 5>>. `install_service` reads it with `load_role_definitions`. The file is rewritten whole on every run,
-so change the roles in EA, never in the file. A file the service cannot read, or that holds an
-invalid entry or a key given twice in an entry, stops the start with `InvalidRoleDefinition`, naming
-the file and the entry.
+the converter writes them into the root schema as the annotation `rp_policy` (roles only: EA draws
+no agent and no relation); a model that draws none gets no annotation. It writes no roles file.
+`rp-generate` turns the annotation into `<root-name>.roles.yaml` in the Python folder
+(xref:howto/generate.adoc#behaviour[Write the roles and the workflows in the schema]); hand that
+file to the service as the access rules, by its path (step 5). Change the roles in EA, never in the
+schema or the generated file: the annotation is rewritten whole on every run.
 
 [#workflows-file]
-=== The workflow files
+=== The workflows
 
 When the model draws Statechart diagrams (xref:reference/uml-conventions.adoc#workflows[conventions
-page]), the converter also writes one `workflows/<name>.workflow.yaml` under `--out` for each; a
-model that draws none gets no such file. Hand the files to the service, by their paths:
-
-[source,python]
-----
-from pathlib import Path
-
-install_service(
-    ...,
-    rules=Path("models/library.roles.yaml"),
-    workflows=[Path("models/workflows/loan.workflow.yaml")],
-)
-----
-
-The full call is in <<serve,step 5>>. `install_service` reads each with `load_workflow`. The files are rewritten whole on every run, so
-change the workflows in EA, never in the files. The converter moves each into `workflows/` without
-touching the other files there.
-
-A target of `rp-generate` that sets `docs` reads the roles file and the workflow files too, to
-document them in the model reference (xref:howto/generate.adoc#reference[Include the
-reference]). Keep the roles file beside the root schema, with its `.roles.yaml` name, as the
-converter writes it.
+page]), the converter writes them into the root schema as the annotation `rp_workflows`, one item
+for each; a model that draws none gets no annotation. It writes no workflow file. `rp-generate`
+writes one `workflows/<name>.workflow.yaml` into the Python folder for each, and one state diagram.
+The annotation is rewritten whole on every run, so change the workflows in EA, never in the schema
+or the generated files. A target of `rp-generate` that sets `docs` documents the roles and the
+workflows in the model reference (xref:howto/generate.adoc#reference[Include the reference]).
 
 `<name>` is the workflow's name: the local part of the diagram's name, so the diagram `lib:loan`
-is written to `workflows/loan.workflow.yaml`. A class's `workflow` tag names that local name
+becomes `workflows/loan.workflow.yaml`. A class's `workflow` tag names that local name
 (`loan`), not the prefixed one.
+
+[#delete-old-files]
+*Upgrading from an earlier conversion.* Earlier versions wrote `<root-name>.roles.yaml` and
+`workflows/*.workflow.yaml` under `--out`. The converter now reports every such file there as
+`stale-file` ("written by an earlier conversion; the schema's annotations replace it: delete it"),
+unless an `rp-manifest.json` in `--out` records it as an output of `rp-generate` (a Python folder
+that is also `--out`). It never deletes. Delete the files, then run `rp-generate`: with them left
+beside a schema that has the annotation, `rp-generate` fails naming both. Then point `rules` and
+`workflows` at the generated files.
 
 A transition names the roles that may take it, and the converter accepts only roles that a role
 definition drawn in the same run defines. Convert the roles and the workflows in one run: give
@@ -392,10 +378,10 @@ written as it is, unchecked.
 [#whole-model]
 === The whole-model check
 
-When the run draws at least one workflow, the converter, before it moves a file, loads the staged
-files the way the service loads them at start (the roles file, every workflow file and the root
-schema) and runs the service's own check on them. A set the service would refuse stops the run with
-exit 1, writes nothing, and names the reason with the files as they would be under `--out`:
+When the run draws at least one workflow, the converter, before it moves a file, dumps the staged
+root schema's policy and workflows to a temporary folder, loads them the way the service loads them
+at start and runs the service's own check on them. A set the service would refuse stops the run
+with exit 1, writes nothing, and names the reason with the paths as they would be under `--out`:
 
 ----
 rp-uml2linkml: the written files would stop the service: <reason>
@@ -425,9 +411,9 @@ It lints and checks the schemas and writes nothing. It also checks that the gene
 the schemas, so right after a conversion it exits 1: `no readable manifest` before the first
 generation, `stale input: <schema> (changed)` after a model change. Run `rp-generate` first, to
 write the code and the other targets (it runs the same checks and refuses schemas that fail them),
-then `rp-generate --check`, which CI runs too. It reads the schemas only: neither the roles
-file nor the workflow files (a target with `docs` hashes them, and reads them when it generates), so a clean check says nothing about them; the service reads them when
-it starts (step 5). What either reports about the model is for you to fix in EA, then
+then `rp-generate --check`, which CI runs too. The roles and workflows are annotations of the root
+schema, so `rp-generate` checks them with the schema (the hard rule `behaviour`) and writes their
+files; a clean check covers them. What either reports about the model is for you to fix in EA, then
 convert and generate again. Commit the converted schemas with the UML change that produced them, so that the diff of
 the schemas shows what the model change did.
 
@@ -436,10 +422,12 @@ the schemas shows what the model change did.
 
 The toy library draws its role definitions in a package `MODEL/library/Access` and the diagram
 `lib:loan` in `MODEL/library/Loans`. Step 2 converted them in one run with their common parent,
-`MODEL/library`, as `--package`, and wrote into `models/` the root schema `library.yaml`,
-`library.roles.yaml` and `workflows/loan.workflow.yaml` (the pages on serving and testing use the
-toy library's `review` workflow instead; a workflow file takes the name of its diagram). Once step 4
-has generated the package, hand the files to the service by their paths:
+`MODEL/library`, as `--package`, and wrote into `models/` the root schema `library.yaml`, whose
+annotations `rp_policy` and `rp_workflows` hold the roles and the `loan` workflow (the pages on
+serving and testing use the toy library's `review` workflow instead; a workflow takes the name of
+its diagram). Step 4's `rp-generate` wrote `library.roles.yaml` and `workflows/loan.workflow.yaml`
+into the Python folder, `library/domain/generated/`. Once step 4 has generated the package, hand
+those files to the service by their paths:
 
 [source,python]
 ----
@@ -459,8 +447,8 @@ kit = install_service(
     verifier=verifier,
     settings=settings,
     migrations=Path("migrations"),
-    rules=Path("models/library.roles.yaml"),
-    workflows=[Path("models/workflows/loan.workflow.yaml")],
+    rules=Path("library/domain/generated/library.roles.yaml"),
+    workflows=[Path("library/domain/generated/workflows/loan.workflow.yaml")],
 )
 ----
 
@@ -475,7 +463,7 @@ and settings your composition root builds, and every argument but `app` is passe
   path, `library.domain.generated` here): import it, as above. `install_service` reads the
   context, the frames and the shapes from that package's folder, and stops with `OSError` when
   they are missing, so generate (step 4) before the service starts.
-* A relative path (`Path("models/library.roles.yaml")`) is opened as given, so it is relative to
+* A relative path (`Path("library/domain/generated/library.roles.yaml")`) is opened as given, so it is relative to
   the working directory of the process that starts the service, not to the file that holds the
   call. List each workflow file: a folder or a glob is not read. A file that is wrong, missing or
   left over from an older model stops the start; see

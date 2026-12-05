@@ -70,6 +70,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
     `rdf_persistence.schema.services.schema_structure`; the values are unchanged. Migration:
     `from rdf_persistence.persistence.services.listing import family_listable_slots` becomes
     `from rdf_persistence.schema.services.schema_structure import family_listable_slots`.
+- **`rp-uml2linkml` no longer writes a roles file or workflow files** (`generator-boundary`,
+  stage 2, D-8). A project that passes `<root>.roles.yaml` or `workflows/*.workflow.yaml` from the
+  converter's `--out` to `install_service` must pass the files `rp-generate` writes into the Python
+  folder instead (`library/domain/generated/library.roles.yaml`, `.../workflows/<name>.workflow.yaml`),
+  and delete the old ones: the converter reports each as `stale-file` and never deletes it.
 
 ### Added
 - **One policy file for roles and service-agent ceilings** (`enforcement-in-the-core`, stage 1,
@@ -114,6 +119,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `core/domain/sparql.py`, `iris/domain/layout.py` and `persistence/services/list_parameters.py`.
   `served_structure.py` is not an input, so an edit to a library-only rule no longer makes targets
   stale.
+- **Roles and workflows are written in the root schema** (`generator-boundary`, stage 2, DEC-4 to
+  DEC-7). The annotations `rp_policy` (the policy document: `roles`, optional `agents`) and
+  `rp_workflows` are checked by the hard rule `behaviour`. A new `policy` step, after `context`,
+  writes `<root name>.roles.yaml` and `workflows/<workflow_name>.workflow.yaml` into the Python
+  folder, loads them back with the service's loaders, and records them as manifest outputs
+  (`--check` names one edited by hand). Pass those paths to `install_service(rules=...,
+  workflows=...)`. See `howto/generate.adoc#behaviour`.
 
 ### Changed
 - **`persistence/services/session.py` is split by concern** (`split-the-session`); `Session` and
@@ -124,7 +136,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.session_scope.<name>` for `utc_now`, `Clock`, `OnCommit`
 - **Your first `rp-generate --check` after upgrading reports every target stale** (`generator-boundary`,
   RISK-11). The five new inputs change each manifest. Run `rp-generate` once; no generated file
-  other than `rp-manifest.json` changes.
+  other than `rp-manifest.json` changes. Stage 2 changes the manifests again only for a target that
+  has an annotation (below).
 - **The scenario map is generated from `spec` markers** (`scenario-map-from-markers`, stage 1,
   DEC-1, DEC-4). Each test carries `@pytest.mark.spec(...)`, or takes its module's `pytestmark`
   default or a feature module's `SPEC_SCENARIOS` entry; `make scenario-map` writes
@@ -132,12 +145,26 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `make check-map` fails a map that was not regenerated. Never edit or merge the map by hand: on a
   conflict, take develop's file, mark the branch's new tests and run `make scenario-map` (D-8).
   Contributors only; nothing in the wheel changes.
+- **`rp-uml2linkml` writes the roles and workflows into the root schema** (`generator-boundary`,
+  stage 2, D-8). The annotations `rp_policy` and `rp_workflows` replace `<root>.roles.yaml` and
+  `workflows/*.workflow.yaml`, which the converter no longer writes. It reports every such file
+  under `--out` as `stale-file` ("written by an earlier conversion; the schema's annotations
+  replace it: delete it"), unless an `rp-manifest.json` in `--out` records it; it never deletes.
+  Delete them, run `rp-generate`, and pass the generated files to `install_service`.
+- **The workflow tables, the roles section and the diagrams come from the annotations**
+  (`generator-boundary`, stage 2). The docs step reads `rp_policy` and `rp_workflows`; the
+  diagrams step writes a state diagram `workflows/<workflow_name>.mmd` per workflow.
 
 ### Deprecated
 - **`rdf_persistence.schema.services.schema_structure.iri_types` and `.aggregate_keys`**
   (`generator-boundary`, DD-6). Importing them from `schema_structure` still works and warns with
   a `DeprecationWarning`; the path is removed in the next minor release. Use
   `from rdf_persistence import iri_types, aggregate_keys`.
+- **Hand-written roles and workflow files** (`generator-boundary`, stage 2, DEC-6). A root schema
+  without `rp_policy` or `rp_workflows`, with a `*.roles.yaml` or `*.workflow.yaml` beside it, is
+  still read, and `rp-generate` prints one `rp-generate: deprecated: ...` warning per kind. They
+  are read until 0.33.0. Move the content into the annotations; with both, the run fails naming
+  both.
 
 ### Fixed
 - **Every HTTP client tries a connection again** (`robustness-at-run-time`, DEC-2, D-1).

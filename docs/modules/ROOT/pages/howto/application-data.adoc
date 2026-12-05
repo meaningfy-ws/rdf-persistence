@@ -120,7 +120,7 @@ Access to application data is decided by the caller's *global roles* in the toke
 `system`, and by nothing else. No grant and no prohibition applies. A role that permits an action
 permits it on application data; `read` is implied by any other action.
 
-The toy library's `library.roles.yaml` has one:
+The toy library's `rp_policy` annotation (and so its generated `library.roles.yaml`) has one:
 
 [source,yaml]
 ----
