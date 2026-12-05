@@ -2,8 +2,16 @@
 
 from pathlib import Path
 
+import pytest
+
 import rdf_persistence
 from rdf_persistence.schema.services.schema import MODEL_PREFIX, PACKAGE_DIR, metamodel_importmap
+
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A consumer schema imports the toolkit's technical modules",
+    confidence="medium",
+)
 
 # The metamodel's modules, as they stood before the schema theme moved (thematic-structure TC-34).
 METAMODEL_MODULES = (
@@ -50,6 +58,12 @@ def test_the_import_map_holds_the_metamodel_and_the_technical_modules_only():  #
     ], "model/migrations stays unmapped"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer schema imports the toolkit's technical modules",
+    "the problem module",
+    confidence="medium",
+)
 def test_a_consumer_imports_rp_core_and_a_technical_schema():  # TC-1
     importmap = metamodel_importmap()
     technical = f"{MODEL_PREFIX}/technical/api/rp_api_entrypoints"

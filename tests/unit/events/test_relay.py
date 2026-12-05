@@ -44,6 +44,10 @@ from tests.relay_helpers import (
 )
 from tests.toy import FAST_POLL, template, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-events", "Events reach the bus at least once, in order per aggregate"
+)
+
 
 class FlakyBus(InMemoryEventBus):
     """A bus whose ``fails_at``-th publish of ``tenant`` raises, once."""
@@ -92,6 +96,11 @@ async def test_tc10_each_commit_is_published_in_order_with_its_envelope_then_mar
     )
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "Events reach the bus at least once, in order per aggregate",
+    "events of one aggregate arrive in order",
+)
 async def test_tc11_equal_marks_are_settled_by_the_version_chain(world):
     await add_replace_remove(world, world.tenant)
     await pin_equal_marks(world, world.tenant)
@@ -101,6 +110,11 @@ async def test_tc11_equal_marks_are_settled_by_the_version_chain(world):
     )
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "Events reach the bus at least once, in order per aggregate",
+    "events of one aggregate arrive in order",
+)
 def test_tc11_a_replace_goes_after_the_activity_that_generated_the_version_it_invalidated():
     def replace(iri: str, invalidates: str, generates: str) -> Replace:
         part = {"activity": iri, "at_time": NOW, "entity": "urn:e:book"}
@@ -157,6 +171,11 @@ async def test_tc11a_store_order_wins_over_the_clients_clock(world):
     )
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "Events reach the bus at least once, in order per aggregate",
+    "a crash between commit and publish",
+)
 async def test_tc12_a_fresh_relay_publishes_what_an_earlier_one_never_got_to(world):
     await add_one(world, world.tenant)
     world.relay()  # the one that "crashed" before its first round
@@ -478,6 +497,7 @@ async def test_rounds_never_overlap(world, monkeypatch):
 # -- TC-34, TC-35: the spans of a round (otel-observability PD-5) ---------------------------------
 
 
+@pytest.mark.spec("rp-observability", "The toolkit's own work is traced", "a relay round")
 async def test_tc34_a_round_is_a_root_span_with_a_database_span_per_database(world, spans):
     with trace.get_tracer("test").start_as_current_span("outer") as outer:
         await world.relay().run_once()
@@ -501,6 +521,7 @@ async def test_tc34_a_round_is_a_root_span_with_a_database_span_per_database(wor
     assert all(s.attributes["rp.step"] == "relay-database" for s in databases), "the step"
 
 
+@pytest.mark.spec("rp-observability", "The toolkit's own work is traced")
 async def test_tc35_a_failed_database_is_error_the_round_is_not_and_the_next_tenant_goes(
     world, spans, monkeypatch
 ):
@@ -542,6 +563,9 @@ async def _yield_to_the_loop() -> None:
         await asyncio.sleep(0)
 
 
+@pytest.mark.spec(
+    "rp-events", "The relay can be held still", "commits stay pending while the relay is held"
+)
 async def test_a_round_started_without_pausing_finishes_within_the_yields(world):
     """Control for the paused tests: the same yields, no ``paused()``, and the round is done."""
     relay = world.relay(events=EventSettings(relay_interval_seconds=3600))
@@ -553,6 +577,9 @@ async def test_a_round_started_without_pausing_finishes_within_the_yields(world)
     assert len(sent(world, world.tenant)) == 1
 
 
+@pytest.mark.spec(
+    "rp-events", "The relay can be held still", "commits stay pending while the relay is held"
+)
 async def test_a_commit_made_while_the_relay_is_paused_stays_pending(world):
     relay = world.relay(events=EventSettings(relay_interval_seconds=3600))
     async with relay.paused():
@@ -566,6 +593,7 @@ async def test_a_commit_made_while_the_relay_is_paused_stays_pending(world):
     assert len(sent(world, world.tenant)) == 1, "the held round publishes once released"
 
 
+@pytest.mark.spec("rp-events", "The relay can be held still", "the relay resumes after the block")
 async def test_the_relay_runs_the_round_that_fell_due_while_it_was_paused(world):
     relay = world.relay(events=EventSettings(relay_interval_seconds=3600))
     task = asyncio.create_task(relay.run())
@@ -586,6 +614,9 @@ async def test_the_relay_runs_the_round_that_fell_due_while_it_was_paused(world)
         await _stop(task)
 
 
+@pytest.mark.spec(
+    "rp-events", "The relay can be held still", "a block that raises releases the relay"
+)
 async def test_a_paused_block_that_raises_releases_the_relay(world):
     relay = world.relay(events=EventSettings(relay_interval_seconds=3600))
     with pytest.raises(RuntimeError, match="the block fails"):

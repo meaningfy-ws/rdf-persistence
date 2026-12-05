@@ -43,6 +43,47 @@ from tests.scene import Scene
 from tests.toy import TOY_SCHEMA, caller, direct, toy_mapper, toy_rules
 from tests.toy_service import ADA, RITA, TENANT_BODY, ToyService, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-prefix-registry",
+    "A collaboration reads the tenant's prefix mapping",
+    "a job reads the mapping",
+)
+SPEC_SCENARIOS = {
+    "A declaration is read back in its tenant only": pytest.mark.spec(
+        "rp-prefix-registry",
+        "A tenant holds prefix declarations",
+        "a declaration stays in its tenant",
+    ),
+    "A declaration of the wrong form is refused, naming its field": pytest.mark.spec(
+        "rp-prefix-registry", "A declaration is checked on write", "a prefix of the wrong form"
+    ),
+    "Aliases are kept and a held prefix is refused": pytest.mark.spec(
+        "rp-prefix-registry",
+        "A declaration is checked on write",
+        "a prefix the tenant already holds",
+    ),
+    "A change needs the declaration's current version": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves a tenant's prefix declarations",
+        "replace and delete need the current version",
+    ),
+    "A reader reads and cannot write": pytest.mark.spec(
+        "rp-prefix-registry",
+        "Readers read the declarations and modifiers write them",
+        "a reader without modify",
+    ),
+    "A test sets prefixes without a store": pytest.mark.spec(
+        "rp-prefix-registry",
+        "Tests set a tenant's prefixes without a store",
+        "prefixes set on the in-memory store",
+    ),
+    "Without the registry in the schema there is nothing to reach": pytest.mark.spec(
+        "rp-prefix-registry",
+        "A collaboration reads the tenant's prefix mapping",
+        "the module is not imported",
+    ),
+}
+
 scenarios("prefix_registry.feature")
 
 REMOVALS = {"refused as needing a version": 428, "refused as out of date": 409, "done": 204}

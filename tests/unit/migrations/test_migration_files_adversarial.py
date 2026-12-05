@@ -34,6 +34,10 @@ from tests.unit.migrations.migration_steps import (
     write,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
+
 BS = chr(92)
 
 DEFAULT_RECURSION_LIMIT = 1000
@@ -57,6 +61,7 @@ def default_recursion_limit() -> Iterator[None]:
         yield
 
 
+@pytest.mark.spec(none="test helper")
 def test_the_module_runs_at_the_default_recursion_limit():
     raised = 20000
     original = sys.getrecursionlimit()
@@ -82,6 +87,7 @@ def raised_limit() -> Iterator[None]:
         sys.setrecursionlimit(original)
 
 
+@pytest.mark.spec(none="test helper")
 @pytest.mark.usefixtures("raised_limit")
 def test_the_autouse_pin_lowers_a_limit_raised_before_it():
     assert sys.getrecursionlimit() == DEFAULT_RECURSION_LIMIT, (
@@ -428,6 +434,11 @@ async def test_two_requests_in_a_row_move_the_data_once(store):
 # -- (b) a step cannot change the stamps graph, a loaded graph, or another database ----------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "what a migration leaves alone",
+)
 async def test_a_step_that_matches_everything_leaves_stamps_and_loaded_graphs_alone(store):
     before = await quads(store)
     everything = step(where_pattern="?s ?p ?o .", delete_pattern="?s ?p ?o .")
@@ -926,6 +937,11 @@ def test_a_collection_that_is_empty_is_refused_in_a_template(tmp_path):
     assert "blank node" in message, "the message says the collection is a blank node"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "what a migration leaves alone",
+)
 async def test_a_delete_of_everything_leaves_the_registry_graph_alone(store):
     """PD-21 item 6: a graph holding registry statements is not a step's to change."""
     before = await quads(store)

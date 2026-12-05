@@ -28,6 +28,8 @@ from tests.integration.store.sessions import (
     title,
 )
 
+pytestmark = pytest.mark.spec("rp-aggregate-store")
+
 SELECT_GRAPHS = "SELECT DISTINCT ?g WHERE { GRAPH ?g { ?s ?p ?o } }"
 
 
@@ -82,6 +84,9 @@ async def registry(store, database) -> Graph:
     return (await store.query(database, query)).graph
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "One named graph per aggregate, at a derived IRI", "graph name"
+)
 async def test_an_aggregate_is_stored_in_its_derived_graph_and_never_in_a_graph_named_after_the_root(
     store, database
 ):
@@ -113,6 +118,7 @@ async def test_a_graph_read_can_be_written_back_as_it_is(store, database):
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "SPARQL is never built by concatenating input")
 @pytest.mark.parametrize(
     "hostile", ['"} ; DROP ALL ; #\n\\', "\x1f0000"], ids=["injection", "control-then-hex"]
 )
@@ -139,6 +145,7 @@ async def test_adding_an_existing_aggregate_is_a_conflict_and_keeps_the_first(st
     assert (URIRef(book(1)), TITLE, Literal("second")) not in graph, "the second is not stored"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
 async def test_replacing_with_the_current_version_stores_the_new_triples_under_a_new_version(
     store, database
 ):
@@ -151,6 +158,7 @@ async def test_replacing_with_the_current_version_stores_the_new_triples_under_a
     assert_isomorphic(without_bookkeeping(graph), expected)
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
 async def test_replacing_with_a_stale_version_is_a_conflict_and_changes_nothing(store, database):
     session = session_for(store, database)
     first = await session.add_graph(book(1), title(book(1), "old"))
@@ -168,6 +176,7 @@ async def test_replacing_a_missing_graph_is_not_found(store, database):
         await session_for(store, database).replace_graph(book(1), title(book(1), "x"), "v")
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused", "two editors")
 async def test_two_editors_who_read_the_same_version_get_one_commit_and_one_conflict(
     store, database
 ):
@@ -210,6 +219,11 @@ async def test_two_adds_of_one_iri_give_one_success_and_one_conflict(store, data
     assert len(await registry(store, database)) == 3, "one registry entry"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Only IRIs the policy would mint are accepted",
+    "a loaded graph of another aggregate",
+)
 @pytest.mark.parametrize(
     "bad", [graph_iri(book(2)), DEFAULT_IRIS.registry(TENANT)], ids=["aggregate", "registry"]
 )
@@ -226,6 +240,9 @@ async def test_a_loaded_graph_outside_the_aggregate_is_refused_and_nothing_chang
     assert (URIRef(book(2)), TITLE, Literal("victim")) in graph, "the other aggregate is intact"
 
 
+@pytest.mark.spec(
+    "rp-metamodel", "Write tracking is stated about the graph", "a commit records who and when"
+)
 async def test_a_commit_records_who_and_when_about_the_graph_iri_and_not_the_root(store, database):
     clock = Ticker()
     graph = graph_iri(book(1))
@@ -251,6 +268,7 @@ async def test_a_commit_records_who_and_when_about_the_graph_iri_and_not_the_roo
     assert set(stored.objects(graph, v.CONTRIBUTOR)) == {URIRef(BEN.id)}, "the committer is added"
 
 
+@pytest.mark.spec("rp-metamodel", "Write tracking is stated about the graph")
 async def test_contributors_accumulate_and_modified_is_replaced(store, database):
     clock = Ticker()
     graph = graph_iri(book(1))
@@ -283,6 +301,7 @@ async def test_the_registry_entry_is_written_replaced_and_removed_with_the_aggre
     assert len(await registry(store, database)) == 0, "the entry goes with the aggregate"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
 async def test_removing_with_a_stale_version_is_a_conflict_and_keeps_everything(store, database):
     session = session_for(store, database)
     first = await session.add_graph(book(1), title(book(1), "a"))
@@ -317,6 +336,7 @@ async def test_other_aggregates_are_not_touched_by_a_commit(store, database):
     assert len(await registry(store, database)) == 3, "the neighbour keeps its entry"
 
 
+@pytest.mark.spec("rp-aggregate-store", "One named graph per aggregate, at a derived IRI")
 async def test_the_tenant_root_lives_in_the_meta_graph_versioned_and_tracked_without_a_registry_entry(
     store, database
 ):
@@ -335,6 +355,7 @@ async def test_the_tenant_root_lives_in_the_meta_graph_versioned_and_tracked_wit
     assert len(await registry(store, database)) == 0, "no registry entry"
 
 
+@pytest.mark.spec("rp-metamodel", "Write tracking is stated about the graph")
 async def test_client_sent_bookkeeping_is_not_stored(store, database):
     session = session_for(store, database)
     graph = graph_iri(book(1))
@@ -374,6 +395,7 @@ async def test_open_session_yields_a_working_session(store, database):
     assert (URIRef(book(1)), TITLE, Literal("via the context manager")) in graph, "stored"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A session finds aggregates by slot values", "one match")
 async def test_find_returns_the_aggregate_with_the_value_on_a_real_store(store, database):
     from rdf_persistence.persistence.services.listing import Listings
     from rdf_persistence.schema.services.schema import load_schema
@@ -400,6 +422,9 @@ async def test_find_returns_the_aggregate_with_the_value_on_a_real_store(store, 
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "A session finds aggregates without a value for a slot", "absence"
+)
 async def test_find_by_none_returns_the_aggregates_with_no_value_on_a_real_store(store, database):
     from rdf_persistence.persistence.services.listing import Listings
     from rdf_persistence.schema.services.schema import load_schema
@@ -427,6 +452,7 @@ async def test_find_by_none_returns_the_aggregates_with_no_value_on_a_real_store
         await session.find(Scan, media_type=[None, "text/plain"])
 
 
+@pytest.mark.spec("rp-aggregate-store", "find filters through references", "a dotted keyword")
 async def test_find_with_a_dotted_keyword_goes_through_the_reference_on_a_real_store(
     store, database
 ):  # S8

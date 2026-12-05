@@ -7,7 +7,11 @@ under ``generated/`` are written by the generator and are not read.
 import ast
 from pathlib import Path
 
+import pytest
+
 from tests.changed import THEMES
+
+pytestmark = pytest.mark.spec("rp-package-boundaries", confidence="medium")
 
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = ROOT / "rdf_persistence"

@@ -18,6 +18,10 @@ from .golden import (
     run_toy,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 
 @pytest.fixture(scope="module")
 def rendered(tmp_path_factory: pytest.TempPathFactory) -> Path:
@@ -89,17 +93,22 @@ def test_an_internal_slot_is_skipped(staged: Path) -> None:
     assert "file_name?: string;" in files["scans.ts"], "the other file slots stay"
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place")
 def test_an_unconfigured_target_writes_nothing(tmp_path: Path) -> None:
     run_toy(TYPESCRIPT_STEP, tmp_path, TOY_TARGET.model_copy(update={"typescript": None}))
     assert not list(tmp_path.iterdir()), "no TypeScript folder, no output"
 
 
+@pytest.mark.spec("rp-generation", "Generated output is reproducible")
 def test_the_output_is_reproducible(staged: Path, tmp_path: Path) -> None:
     again = run_toy(TYPESCRIPT_STEP, tmp_path) / str(TOY_TARGET.typescript)
     first = {p.name: p.read_bytes() for p in staged.iterdir()}
     assert first == {p.name: p.read_bytes() for p in again.iterdir()}, "two runs differ"
 
 
+@pytest.mark.spec(
+    "rp-generation", "TypeScript targets get the service's types", confidence="medium"
+)
 def test_the_service_types_are_written_with_any_as_unknown(staged: Path) -> None:
     service = text(staged, "rp_service")
     for name in (
@@ -117,6 +126,7 @@ def test_the_service_types_are_written_with_any_as_unknown(staged: Path) -> None
     assert "interface Any" not in service, "Any has no interface of its own"
 
 
+@pytest.mark.spec("rp-generation", "TypeScript targets get the service's types")
 def test_the_merged_file_keeps_the_name_of_the_service_schema_whatever_comes_first(
     staged: Path,
 ) -> None:  # TC-07
@@ -129,6 +139,9 @@ def test_the_merged_file_keeps_the_name_of_the_service_schema_whatever_comes_fir
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "TypeScript targets get the service's types", confidence="medium"
+)
 def test_the_index_exports_the_service_types_once(staged: Path) -> None:
     index = text(staged, "index")
     assert index.count('export * from "./rp_service";') == 1, "the index exports rp_service once"
@@ -214,6 +227,9 @@ USES_EXTRA = (
 )
 
 
+@pytest.mark.spec(
+    "rp-generation", "TypeScript targets get the service's types", confidence="medium"
+)
 def test_a_module_that_names_a_served_type_imports_the_merged_file(
     toy_copy: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:  # D-10
@@ -241,6 +257,12 @@ def test_a_module_that_names_a_served_type_imports_the_merged_file(
     assert "./extra_served" not in shelf, "no import of a file that is not written"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The TypeScript names the family of a served class",
+    "a served class with a subclass",
+    part=True,
+)
 def test_a_served_class_with_a_subclass_has_a_family_type(staged: Path) -> None:  # T12, D-9
     books = text(staged, "books")
     assert "export type MagazineFamily = Magazine | SpecialIssue;" in books, (
@@ -256,6 +278,9 @@ def interface_body(ts: str, name: str) -> str:
     return found.group(0)
 
 
+@pytest.mark.spec(
+    "rp-generation", "A class names the slots its writes derive", "a part's identifier"
+)
 def test_a_write_form_asks_only_what_the_client_sends(staged: Path) -> None:  # T8, D-7
     book = interface_body(text(staged, "books"), "BookWrite")
     assert "  id?: string;" in book, "the service mints the identifier"
@@ -264,6 +289,7 @@ def test_a_write_form_asks_only_what_the_client_sends(staged: Path) -> None:  # 
     assert "derives" not in book, "nothing is derived in the toy"
 
 
+@pytest.mark.spec("rp-generation", "A class names the slots its writes derive")
 def test_a_served_family_has_a_write_family_of_the_write_forms_of_its_kinds(staged: Path) -> None:
     books = text(staged, "books")  # T8, D-7
     assert "export type MagazineWriteFamily = MagazineWrite | SpecialIssueWrite;" in books, (
@@ -272,6 +298,7 @@ def test_a_served_family_has_a_write_family_of_the_write_forms_of_its_kinds(stag
     assert "BookWriteFamily" not in books, "a class without descendants has no write family"
 
 
+@pytest.mark.spec("rp-generation", "A class names the slots its writes derive")
 def test_a_family_of_a_service_written_root_has_no_write_family(break_toy: Breaker) -> None:
     root = break_toy(
         "books.yaml",
@@ -283,6 +310,7 @@ def test_a_family_of_a_service_written_root_has_no_write_family(break_toy: Break
     assert "MagazineWrite" not in books, "its kinds are not written by a client"
 
 
+@pytest.mark.spec("rp-generation", "A class names the slots its writes derive", "a derived label")
 def test_a_derived_slot_is_optional_in_the_write_form_and_named_in_its_doc(
     derived_toy: Path,
 ) -> None:  # T8, D-7, "a derived label"
@@ -351,6 +379,7 @@ slots:
 """
 
 
+@pytest.mark.spec("rp-generation", "A class names the slots its writes derive", confidence="medium")
 def test_a_write_form_nested_across_modules_is_imported(tmp_path: Path) -> None:  # T8, D-7
     (tmp_path / "parts.yaml").write_text(PART_MODULE, encoding="utf-8")
     (tmp_path / "whole.yaml").write_text(WHOLE_MODULE, encoding="utf-8")
@@ -394,6 +423,11 @@ classes:
 """
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The TypeScript names the family of a served class",
+    "a class that takes the served class as a mixin",
+)
 def test_a_class_that_takes_a_served_class_as_a_mixin_joins_its_family_type(
     tmp_path: Path,
 ) -> None:  # D-9, the mixin rule
@@ -405,6 +439,11 @@ def test_a_class_that_takes_a_served_class_as_a_mixin_joins_its_family_type(
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "the union in Python, TypeScript and OpenAPI",
+)
 @pytest.mark.parametrize(
     ("module", "interface", "line"),
     [
@@ -446,6 +485,11 @@ def test_a_held_slot_over_a_class_family_is_the_union_of_its_members(
     assert line in interface_body(files[f"{module}.ts"], interface), f"{interface} in {module}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "the union in Python, TypeScript and OpenAPI",
+)
 def test_a_union_member_of_another_module_is_imported(hierarchy_root: Path) -> None:  # D-3
     files = {f.name: f.text for f in typescript.render(hierarchy_root, folder=Path("ts"))}
     imported = re.search(r'import type \{([^}]*)\} from "\./hier_extra";', files["hier_core.ts"])
@@ -453,11 +497,19 @@ def test_a_union_member_of_another_module_is_imported(hierarchy_root: Path) -> N
     assert "DigitalFormat" in imported.group(1), "the member its slot names is imported"
 
 
+@pytest.mark.spec(
+    "rp-generation", "The TypeScript names the family of a served class", confidence="medium"
+)
 def test_the_families_are_computed_once_per_generator_run() -> None:  # F-S23
     generator = typescript._generator(MEASURES)
     assert generator.families is generator.families, "a second read recomputed the families"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The TypeScript names the family of a served class",
+    "a declared name equal to a family type",
+)
 def test_a_declared_name_equal_to_a_family_type_is_refused(toy_copy: Path) -> None:  # T12, D-9
     books = toy_copy / "books.yaml"
     books.write_text(
@@ -489,6 +541,7 @@ def test_an_inlined_class_range_names_its_interface(staged: Path, line: str) -> 
     assert line in text(staged, "rp_service"), f"{line!r} is missing: an inlined class is a string"
 
 
+@pytest.mark.spec("rp-generation", confidence="medium")
 def test_the_served_schemas_are_built_once_per_process() -> None:
     served = tuple(typescript.SERVED_SCHEMAS)
     first = typescript._served_modules(served)
@@ -504,6 +557,9 @@ def test_the_served_schemas_are_built_once_per_process() -> None:
 MEASURES = Path(__file__).parents[2] / "fixtures" / "measures" / "measures.yaml"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A decimal number has one form in JSON and TypeScript", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("type_name", "expected"),
     [
@@ -524,6 +580,12 @@ def test_a_scalar_type_follows_the_xsd_type_of_its_uri(
     assert generator._scalar(type_name) == expected, f"the TypeScript type of {type_name}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A decimal number has one form in JSON and TypeScript",
+    "reading the three ranges",
+    part=True,
+)
 def test_the_three_ranges_read_as_string_string_number() -> None:
     files = {f.name: f.text for f in typescript.render(MEASURES, folder=Path("ts"))}
     lines = files["measures.ts"].splitlines()
@@ -574,6 +636,12 @@ slots:
 """
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A decimal number has one form in JSON and TypeScript",
+    "a type derived from decimal, and the property's text",
+    part=True,
+)
 def test_a_type_derived_from_decimal_or_float_is_a_string(tmp_path: Path) -> None:
     schema = tmp_path / "derived.yaml"
     schema.write_text(DERIVED_SCHEMA, encoding="utf-8")
@@ -626,6 +694,12 @@ slots:
 LANG_OBJECT = '{ "@value": string; "@language": string }'
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can hold language-tagged strings",
+    "the generated targets of a language-string slot",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("slot", "expected"),
     [

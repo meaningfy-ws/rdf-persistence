@@ -17,6 +17,8 @@ from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.testkit import assert_isomorphic
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 EX = "http://example.org/"
 A, B, P, G = (URIRef(f"{EX}{n}") for n in "abpg")
 ASK_TRIPLE = "ASK { GRAPH $graph { $s $p $o } }"

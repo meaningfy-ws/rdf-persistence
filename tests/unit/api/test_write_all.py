@@ -28,6 +28,8 @@ from tests.toy import TOY_SCHEMA
 from tests.unit.api.graph_helpers import same
 from tests.unit.api.iri_policy_helpers import TenancyDouble
 
+pytestmark = pytest.mark.spec("rp-service-api", "Several aggregates are written in one transaction")
+
 TENANT = "https://example.org/tenants/t1"
 ADA = Principal(id="https://example.org/people/ada")
 # Two root classes of the toy library that take a label alone; ``documents`` is the unit conftest's.
@@ -155,6 +157,13 @@ async def test_a_replace_of_another_class_is_not_found_and_stores_nothing(
     assert world.marks[-1] == 1, "the refusal names the second write"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Several aggregates are written in one transaction",
+    "an invalid body in one operation",
+    confidence="medium",
+    part=True,
+)
 async def test_an_invalid_body_in_the_second_write_names_its_index(documents: Documents) -> None:
     world = World(documents)
     await world.open()
@@ -172,6 +181,9 @@ async def test_an_invalid_body_in_the_second_write_names_its_index(documents: Do
     assert world.marks[-1] == 1, "the refusal names the second write"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Several aggregates are written in one transaction", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("names_second", "last"),
     [(True, 1), (False, None)],
@@ -232,6 +244,7 @@ def author(description: str) -> PlannedWrite:
     )
 
 
+@pytest.mark.spec("rp-service-api", "A consumer derives slots on the generic writes", "in a batch")
 async def test_two_creates_in_a_batch_are_each_derived(documents: Documents) -> None:
     world = transformed_world(documents, label_from_description)
     await world.open()
@@ -247,6 +260,9 @@ async def test_two_creates_in_a_batch_are_each_derived(documents: Documents) -> 
     assert "derived two" in stored[1], "the second create is derived"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer derives slots on the generic writes", confidence="medium"
+)
 async def test_a_transformer_refusal_in_the_second_write_names_it_and_stores_nothing(
     documents: Documents,
 ) -> None:
@@ -274,6 +290,9 @@ def without(write: PlannedWrite, field: str) -> PlannedWrite:
     return left
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Several aggregates are written in one transaction", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("method", "field", "refusal"),
     [

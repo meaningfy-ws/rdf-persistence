@@ -15,6 +15,10 @@ from rdf_persistence.schema.services import served_structure
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA, book_iri
 
+pytestmark = pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
+
 VIEW = load_schema(TOY_SCHEMA)
 BOOK = VIEW.get_uri("Book", expand=True)
 WRITTEN_BY = VIEW.get_uri("written_by", expand=True)
@@ -44,11 +48,17 @@ def only(readable: Iterable[str]):
     return read
 
 
+@pytest.mark.spec("rp-reverse-references", "A class may refuse deletion while referenced")
 def test_it_refuses_the_classes_the_schema_marks_as_refusing():
     assert removals().refusing == served_structure.refusing_classes(VIEW)
     assert URIRef(VIEW.get_uri("Author", expand=True)) in removals().refusing
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "a referenced aggregate",
+)
 async def test_a_readable_referrer_is_named_with_its_class_and_slot():  # E1
     refused = await removals().in_use([A1], A1, written_by(book_iri(1)), only([book_iri(1)]))
     assert isinstance(refused, InUse)
@@ -57,6 +67,11 @@ async def test_a_readable_referrer_is_named_with_its_class_and_slot():  # E1
     assert (refused.more_count, refused.hidden_count) == (0, 0), "nothing left out"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "only an unreadable referrer",
+)
 async def test_only_unreadable_referrers_are_counted_and_not_named():  # E2
     refused = await removals().in_use([A1], A1, written_by(book_iri(2)), only([]))
     assert refused.referrers == (), "nothing is named"
@@ -64,6 +79,7 @@ async def test_only_unreadable_referrers_are_counted_and_not_named():  # E2
     assert refused.more_count == 0
 
 
+@pytest.mark.spec("rp-reverse-references", "A class may refuse deletion while referenced")
 async def test_the_named_are_capped_and_the_rest_counted_in_more_count():  # E5
     books = [book_iri(n) for n in range(1, 26)]
     refused = await removals(cap=20).in_use([A1], A1, written_by(*books), only(books))
@@ -72,6 +88,9 @@ async def test_the_named_are_capped_and_the_rest_counted_in_more_count():  # E5
     assert refused.hidden_count == 0
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_comment_seen_in_its_thread_is_named_and_one_not_seen_is_hidden():  # matrix 9
     comment = VIEW.get_uri("Comment", expand=True)
     on = VIEW.get_uri("comment_references", expand=True)
@@ -109,6 +128,7 @@ async def test_no_readable_callable_means_every_referrer_is_readable():
     assert (refused.more_count, refused.hidden_count) == (1, 0)
 
 
+@pytest.mark.spec("rp-reverse-references", "A class may refuse deletion while referenced")
 @pytest.mark.parametrize(
     ("roots", "text"),
     [
@@ -126,6 +146,11 @@ async def test_the_refused_roots_are_all_reported_sorted():
     assert refused.iris == (A1, A2)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    confidence="medium",
+)
 async def test_the_readable_callable_judges_the_root_it_is_named():
     """#227: the root the rows refer to is passed, not taken as the first of the sorted roots."""
     judged: list[str] = []
@@ -138,11 +163,17 @@ async def test_the_readable_callable_judges_the_root_it_is_named():
     assert judged == [A2], "the named root, not the first sorted one"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_refusal_judged_by_a_readable_callable_is_filtered():  # D-10
     refused = await removals().in_use([A1], A1, written_by(book_iri(1)), only([book_iri(1)]))
     assert refused.filtered is True, "a readable callable judged the referrers"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_refusal_without_a_readable_callable_is_not_filtered():  # D-10, E5
     refused = await removals().in_use([A1], A1, written_by(book_iri(1)), None)
     assert refused.filtered is False, "nobody judged the referrers, so they must not reach a caller"

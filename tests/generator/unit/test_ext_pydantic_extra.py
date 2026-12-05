@@ -10,6 +10,10 @@ from pydantic import ValidationError
 
 from rdf_persistence_generation.extensions.pydantic_split import render as render_modules
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 SCHEMA = """
 id: https://example.org/ns/answers
 name: answers

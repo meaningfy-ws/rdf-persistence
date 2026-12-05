@@ -9,6 +9,10 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel, Field
 
+pytestmark = pytest.mark.spec(
+    "rp-developer-checks", "The generated reference is fresh", confidence="medium"
+)
+
 _SPEC = importlib.util.spec_from_file_location(
     "reference", Path(__file__).resolve().parents[3] / "docs/tools/reference.py"
 )
@@ -18,6 +22,7 @@ reference = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(reference)
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
 def test_the_api_table_has_a_row_per_name_with_its_first_sentence():
     module = types.ModuleType("pkg")
 
@@ -60,6 +65,12 @@ def _widget_module() -> types.ModuleType:
     return module
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The generated reference is fresh",
+    "a name added to the public API",
+    confidence="medium",
+)
 def test_a_function_a_class_and_a_constant_each_get_a_section_without_private_methods():
     module = _widget_module()
 
@@ -115,6 +126,12 @@ def test_aliases_wrapped_functions_and_fixtures_have_their_kinds_and_import_site
     assert "typing." not in text, "no typing prefix"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The generated reference is fresh",
+    "two runs give one text",
+    confidence="medium",
+)
 def test_a_default_is_its_name_or_its_type_and_never_an_address():
     class Iris:
         pass
@@ -219,6 +236,12 @@ def test_bounds_are_written_as_text(field, text):
     assert reference.bounds_text(field) == text, "the bounds as the table shows them"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The generated reference is fresh",
+    "a setting's default changed",
+    confidence="medium",
+)
 def test_the_settings_table_gives_each_field_its_group_default_bounds_and_description():
     table = reference.settings_table()
 
@@ -271,6 +294,7 @@ def test_the_problem_table_has_every_kind_with_its_status_and_description():
     assert table.count("\n|`") == 19, "one row per kind of problem"
 
 
+@pytest.mark.spec("rp-developer-checks", confidence="medium")
 def test_check_fails_on_a_stale_partial_and_passes_once_written(tmp_path, monkeypatch):
     monkeypatch.setattr(reference, "ROOT", tmp_path)
     stale = tmp_path / "docs/modules/ROOT/partials/reference/public-api.adoc"

@@ -10,11 +10,16 @@ from rdf_persistence_generation.config import read_targets
 
 from .golden import TOY
 
+pytestmark = pytest.mark.spec("rp-generation", "Each artefact goes to its declared place")
+
 
 def _files(folder: Path) -> set[str]:
     return {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
 
 
+@pytest.mark.spec(
+    "rp-generation", "Each artefact goes to its declared place", "placement from the table"
+)
 @pytest.mark.slow
 def test_typescript_goes_to_the_declared_folder_and_nowhere_else(tmp_path: Path) -> None:
     project = tmp_path / "library"

@@ -9,6 +9,8 @@ from rdf_persistence.core.domain.exceptions import StoreUnavailable, TenantGone
 from rdf_persistence.files.adapters.s3 import S3FileStore
 from rdf_persistence.testkit.file_store_conformance import CASES, run_case
 
+pytestmark = pytest.mark.spec("rp-file-store", confidence="medium")
+
 
 @pytest.fixture
 def files(garage, toolkit) -> S3FileStore:
@@ -17,6 +19,7 @@ def files(garage, toolkit) -> S3FileStore:
     )
 
 
+@pytest.mark.spec("rp-file-store", "Files are kept byte for byte, per tenant, over S3")
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_garage_conforms(case, files):
     await run_case(case, files)
@@ -25,6 +28,9 @@ async def test_garage_conforms(case, files):
 MEGABYTES = 8
 
 
+@pytest.mark.spec(
+    "rp-file-store", "Files are kept byte for byte, per tenant, over S3", "round trip"
+)
 async def test_a_multi_megabyte_blob_comes_back_with_the_same_digest(files):
     payload = os.urandom(MEGABYTES * 1024 * 1024)
 
@@ -39,6 +45,9 @@ async def test_a_multi_megabyte_blob_comes_back_with_the_same_digest(files):
     await run_case(round_trip, files)
 
 
+@pytest.mark.spec(
+    "rp-file-store", "Files are kept byte for byte, per tenant, over S3", confidence="medium"
+)
 async def test_a_key_that_climbs_is_refused_before_it_reaches_the_object_store(files):
     async def climb(files, bucket):
         with pytest.raises(ValueError, match="key"):
@@ -47,6 +56,11 @@ async def test_a_key_that_climbs_is_refused_before_it_reaches_the_object_store(f
     await run_case(climb, files)
 
 
+@pytest.mark.spec(
+    "rp-file-store",
+    "Files are kept byte for byte, per tenant, over S3",
+    "a put after the tenant is gone",
+)
 async def test_a_put_after_the_bucket_is_deleted_is_tenant_gone_and_creates_no_bucket(files):
     async def put_after_delete(files, bucket):
         await files.delete_bucket(bucket)

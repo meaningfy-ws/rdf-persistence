@@ -29,9 +29,21 @@ from tests.unit.collaboration.collaboration_data import (
     version_of,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a cycle",
+    confidence="medium",
+)
+
 # --- walk_from: the pure walk ----------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    confidence="medium",
+)
 def test_walk_from_follows_a_chain_a_hundred_thousand_deep_without_recursing():
     skeleton = {f"n{i}": [f"n{i + 1}"] for i in range(100_000)}
     skeleton["n100000"] = ["root"]
@@ -39,6 +51,11 @@ def test_walk_from_follows_a_chain_a_hundred_thousand_deep_without_recursing():
     assert cycle == ("n0", 100_000), "a cycle through every collection of the chain"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    confidence="medium",
+)
 def test_walk_from_reaches_every_node_of_a_long_chain_that_does_not_come_back():
     skeleton = {f"n{i}": [f"n{i + 1}"] for i in range(50_000)}
     reached, cycle = _walk_from("root", ["n0"], skeleton)
@@ -98,6 +115,11 @@ def test_walk_from_a_root_naming_itself_is_a_cycle_with_nothing_between():
     assert _walk_from("root", ["root"], {})[1] == ("root", 0)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    confidence="medium",
+)
 def test_walk_from_nothing_new_walks_nothing():
     reached, cycle = _walk_from("root", [], {"a": ["root"]})
     assert cycle is None
@@ -121,6 +143,9 @@ def test_walk_from_counts_the_shortest_way_back_when_there_are_two():
 X, Y, Z, W = (shelf_iri(n) for n in (1, 2, 3, 4))
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collection may nest collections of its own kind", "a cycle"
+)
 async def test_a_replace_that_drops_one_nested_shelf_and_adds_one_that_leads_back_is_refused():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, nesting(Y))
@@ -132,6 +157,12 @@ async def test_a_replace_that_drops_one_nested_shelf_and_adds_one_that_leads_bac
         assert await version_of(session, X) == before
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a nested collection",
+    confidence="medium",
+)
 async def test_a_replace_that_drops_the_old_edge_and_adds_an_unrelated_shelf_is_accepted():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, nesting(Y))
@@ -141,6 +172,12 @@ async def test_a_replace_that_drops_the_old_edge_and_adds_an_unrelated_shelf_is_
         assert await version_of(session, X)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a nested collection",
+    confidence="medium",
+)
 async def test_an_add_of_a_shelf_over_a_deep_stored_tree_is_accepted():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await chain(session, 5)
@@ -156,6 +193,9 @@ async def test_an_add_of_a_shelf_naming_itself_is_refused_as_not_stored():
             await save(session, nesting(X, X))
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collection may nest collections of its own kind", "a cycle"
+)
 async def test_an_add_and_a_replace_naming_each_other_in_one_transaction_are_refused():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, nesting(Y))
@@ -166,6 +206,9 @@ async def test_an_add_and_a_replace_naming_each_other_in_one_transaction_are_ref
         assert not await cascade_stored(session, X), "nothing is stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collection may nest collections of its own kind", "a cycle"
+)
 @pytest.mark.parametrize("order", list(itertools.permutations(range(3))))
 async def test_three_replaces_of_one_transaction_close_a_cycle_whatever_their_order(order):
     edges = [nesting(X, Y), nesting(Y, Z), nesting(Z, X)]
@@ -200,6 +243,9 @@ async def test_the_refusal_of_a_four_cycle_names_neither_shelf_between():
         assert "(2 more)" in text
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "A collection may nest collections of its own kind", "a leaf race"
+)
 async def test_a_leaf_named_by_a_shelf_cannot_later_be_turned_nesting_and_name_it_back():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, a_shelf(X))  # a leaf
@@ -219,6 +265,12 @@ async def raw_and_guarded():
         yield raw, checked
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a leaf race",
+    confidence="medium",
+)
 async def test_a_leaf_that_stores_a_shelf_and_is_turned_nesting_cannot_close_a_cycle_unchecked():
     async with raw_and_guarded() as (raw, checked):
         await collections_put(raw, nesting(Y, X))  # Y nests X
@@ -235,6 +287,12 @@ async def test_a_leaf_that_stores_a_shelf_and_is_turned_nesting_cannot_close_a_c
 # --- races ------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "racing saves",
+    confidence="medium",
+)
 async def test_a_graph_changed_between_two_saves_of_one_transaction_is_a_conflict_not_a_value_error():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, nesting(Y), nesting(X), nesting(Z))
@@ -245,6 +303,12 @@ async def test_a_graph_changed_between_two_saves_of_one_transaction_is_a_conflic
                 await replace_in(session, t, nesting(Z, Y))  # reads Y changed
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "racing saves",
+    confidence="medium",
+)
 async def test_a_shelf_deleted_on_the_walked_path_before_commit_conflicts_the_save():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, nesting(Z))
@@ -258,6 +322,12 @@ async def test_a_shelf_deleted_on_the_walked_path_before_commit_conflicts_the_sa
         assert refused.value.iris == (Z,)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "racing saves",
+    confidence="medium",
+)
 async def test_a_shelf_collected_earlier_and_changed_by_another_writer_conflicts_on_its_own_guard():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, nesting(X), nesting(Y), nesting(Z))
@@ -269,6 +339,12 @@ async def test_a_shelf_collected_earlier_and_changed_by_another_writer_conflicts
         assert refused.value.iris == (Y,)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "racing saves",
+    confidence="medium",
+)
 async def test_a_shelf_reached_through_a_collected_one_is_still_guarded_against_a_racing_edge():
     """T1 collects Y naming W, then X naming Y; T2 commits W naming X first: X -> Y -> W -> X."""
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
@@ -287,6 +363,11 @@ async def member_class_of(session, iri: str) -> set[str]:
     return {str(c) for c in (await session.root_values(iri, [v.MEMBER_CLASS]))[v.MEMBER_CLASS]}
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a member-class change races a new holder",
+)
 async def test_a_member_class_change_races_a_new_holder_and_loses_without_naming_it():
     """T1 changes X's member class (no holder yet); T2 makes Y hold X and commits first (PD-12)."""
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
@@ -300,6 +381,11 @@ async def test_a_member_class_change_races_a_new_holder_and_loses_without_naming
         assert await member_class_of(session, X) == {"Book"}, "X keeps its member class"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a member-class change with no holder",
+)
 async def test_a_member_class_change_with_no_holder_is_stored():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, a_shelf(X))
@@ -307,6 +393,11 @@ async def test_a_member_class_change_with_no_holder_is_stored():
         assert await member_class_of(session, X) == {"Author"}, "the change was stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a member-class change in the transaction that frees it",
+)
 async def test_a_member_class_change_in_the_transaction_that_frees_the_shelf_is_stored():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, a_shelf(X))
@@ -315,6 +406,11 @@ async def test_a_member_class_change_in_the_transaction_that_frees_the_shelf_is_
         assert await member_class_of(session, X) == {"Author"}, "both were stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a new holder races a member-class change",
+)
 async def test_a_new_holder_loses_to_a_member_class_change_committed_before_its_own_commit():
     """The race of #517: Y collects its hold on X, then another writer changes X's member class."""
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
@@ -328,6 +424,11 @@ async def test_a_new_holder_loses_to_a_member_class_change_committed_before_its_
         assert not (await session.root_values(Y, [v.HAS_PART]))[v.HAS_PART], "Y does not hold X"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "the member class changes between the save's reads",
+)
 async def test_a_new_holder_relies_on_the_version_of_the_member_graph_it_decoded():
     """The change lands right after ``_unlike_nested`` read X, before the walk reads X's head."""
     store = FakeStore()
@@ -372,6 +473,11 @@ async def test_a_deep_read_of_a_shelf_naming_itself_ends(toy_session, collaborat
     assert found.member_iris == [B1]
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a hidden level",
+)
 async def test_an_unreadable_sub_shelf_named_at_two_levels_is_counted_once(
     toy_session, collaboration
 ):
@@ -384,6 +490,12 @@ async def test_an_unreadable_sub_shelf_named_at_two_levels_is_counted_once(
     assert found.member_iris is None, "what L2 holds is neither listed nor counted"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a hidden level",
+    confidence="medium",
+)
 async def test_an_item_unreadable_and_named_at_every_level_is_counted_once(
     toy_session, collaboration
 ):
@@ -397,6 +509,11 @@ async def test_an_item_unreadable_and_named_at_every_level_is_counted_once(
     assert found.hidden_count == 1
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_cascade_refuses_a_stored_shelf_naming_a_shelf_without_nests(
     toy_session, collaboration
 ):
@@ -410,6 +527,11 @@ async def test_a_cascade_refuses_a_stored_shelf_naming_a_shelf_without_nests(
     assert await cascade_stored(toy_session, L2)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    confidence="medium",
+)
 async def test_a_cascade_refuses_a_stored_nested_shelf_of_another_member_class(
     toy_session, collaboration
 ):
@@ -444,6 +566,11 @@ async def test_a_corrupt_stored_shelf_does_not_block_a_save_nor_name_itself_in_t
 # --- the collection check reads its own root, in a fixed order (after the refactor to one value) ---
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    confidence="medium",
+)
 async def test_an_add_is_not_held_to_the_member_class_a_stored_holder_names_for_its_iri():
     """The held-member-class check is for a replace: an add has no stored class to drift from."""
     async with raw_and_guarded() as (raw, checked):
@@ -452,6 +579,11 @@ async def test_an_add_is_not_held_to_the_member_class_a_stored_holder_names_for_
         assert await version_of(checked, X), "the add was accepted, not refused as a changed class"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    confidence="medium",
+)
 async def test_the_member_class_of_a_shelf_nobody_holds_changes_while_another_shelf_is_held():
     """The holders are those of the saved shelf's own IRI, not of any shelf in the store."""
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
@@ -461,6 +593,11 @@ async def test_the_member_class_of_a_shelf_nobody_holds_changes_while_another_sh
         assert await version_of(session, X), "X was replaced: only Y is held"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    confidence="medium",
+)
 async def test_a_held_member_class_is_refused_before_the_members_are_read():
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
         await save(session, a_shelf(Y))
@@ -471,6 +608,11 @@ async def test_a_held_member_class_is_refused_before_the_members_are_read():
             )  # B1 not stored
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    confidence="medium",
+)
 async def test_a_replace_keeping_one_nested_shelf_and_adding_one_that_leads_back_is_refused():
     """Only the saved shelf's own stored members are skipped: Z, stored under another, is new."""
     async with fake_session(tenant_iri=TENANT, guards=guards()) as session:
@@ -483,6 +625,11 @@ async def test_a_replace_keeping_one_nested_shelf_and_adding_one_that_leads_back
         assert await version_of(session, X) == before, "the shelf is as stored"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    confidence="medium",
+)
 async def test_a_new_nested_shelf_of_another_member_class_is_refused_for_its_member_class():
     async with raw_and_guarded() as (raw, checked):
         await save(checked, nesting(X))

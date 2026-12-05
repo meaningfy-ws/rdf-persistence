@@ -22,6 +22,10 @@ from rdf_persistence.schema.services.served_structure import aggregate_keys
 from rdf_persistence.testkit import FakeStore, fake_session
 from tests.toy import TOY_SCHEMA, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-prefix-registry", "A tenant holds prefix declarations", confidence="medium"
+)
+
 EPO = "http://data.europa.eu/a4g/ontology#"
 M8G = "http://data.europa.eu/m8g/"
 OTHER_TENANT = "https://example.org/libraries/other"
@@ -50,6 +54,9 @@ async def registry() -> AsyncIterator[PrefixDeclarations]:
         yield declarations
 
 
+@pytest.mark.spec(
+    "rp-prefix-registry", "A tenant holds prefix declarations", "aliases are both kept"
+)
 async def test_aliases_of_one_namespace_and_a_tenant_apart() -> None:
     """W1: two prefixes of one namespace, sorted; another tenant's mapping is empty."""
     store = FakeStore()
@@ -65,6 +72,7 @@ async def test_aliases_of_one_namespace_and_a_tenant_apart() -> None:
         assert other == {}, "another tenant declares nothing"
 
 
+@pytest.mark.spec("rp-prefix-registry", "A tenant holds prefix declarations")
 async def test_rename_and_remove_follow_the_versions(registry: PrefixDeclarations) -> None:
     """W2: a rename onto a held prefix is taken, onto a free one a new version; a stale remove conflicts."""
     await registry.declare("epo", EPO)
@@ -84,6 +92,7 @@ async def test_rename_and_remove_follow_the_versions(registry: PrefixDeclaration
     assert await registry.mapping() == {"epo": EPO}, "the removed one is gone"
 
 
+@pytest.mark.spec("rp-prefix-registry", "A declaration is checked on write")
 async def test_prefixes_are_compared_as_sent_case_included(registry: PrefixDeclarations) -> None:
     """Prefixes are compared as sent: ``epo`` and ``EPO`` are two declarations."""
     await registry.declare("epo", EPO)
@@ -93,6 +102,9 @@ async def test_prefixes_are_compared_as_sent_case_included(registry: PrefixDecla
     assert await registry.mapping() == {"epo": EPO, "EPO": M8G}, "each keeps its own namespace"
 
 
+@pytest.mark.spec(
+    "rp-prefix-registry", "A declaration is checked on write", "a prefix of the wrong form"
+)
 @pytest.mark.parametrize(
     ("prefix", "namespace", "field"),
     [
@@ -114,6 +126,9 @@ async def test_a_declaration_that_breaks_its_form_is_refused(
     assert (await registry.entries()).entries == [], "nothing was stored"
 
 
+@pytest.mark.spec(
+    "rp-prefix-registry", "A declaration is checked on write", "a prefix the tenant already holds"
+)
 async def test_a_prefix_held_is_taken_on_create(registry: PrefixDeclarations) -> None:
     """E3: a second declaration of a prefix is refused."""
     await registry.declare("epo", EPO)

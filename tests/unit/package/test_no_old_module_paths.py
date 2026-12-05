@@ -16,6 +16,8 @@ import pytest
 
 from tests.unit.layout_table import MOVED_MODULES, PLACED, Placed, turned_on_pairs
 
+pytestmark = pytest.mark.spec("rp-package-boundaries", confidence="medium")
+
 ROOT = Path(__file__).resolve().parents[3]
 SCANNED = ("rdf_persistence", "rdf_persistence_generation", "tests", "docs", ".github")
 SCANNED_FILES = (

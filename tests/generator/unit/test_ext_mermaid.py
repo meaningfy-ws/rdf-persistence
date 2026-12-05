@@ -8,6 +8,10 @@ from rdf_persistence_generation.steps import DIAGRAMS_STEP
 
 from .golden import TOY_TARGET, assert_matches_toy, run_toy
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 
 @pytest.fixture(scope="module")
 def rendered(tmp_path_factory: pytest.TempPathFactory) -> Path:
@@ -30,6 +34,7 @@ def test_the_output_equals_the_committed_tree(rendered: Path) -> None:
     assert_matches_toy(rendered, "domain/generated/diagrams/*.mmd")
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", confidence="medium")
 def test_one_diagram_per_module_of_the_application(staged: Path) -> None:
     names = sorted(p.name for p in staged.iterdir())
     assert names == [
@@ -81,11 +86,13 @@ def test_an_internal_slot_is_not_drawn(staged: Path) -> None:
     )
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place")
 def test_an_unconfigured_target_writes_nothing(tmp_path: Path) -> None:
     run_toy(DIAGRAMS_STEP, tmp_path, TOY_TARGET.model_copy(update={"diagrams": None}))
     assert not list(tmp_path.iterdir()), "no diagrams folder, no output"
 
 
+@pytest.mark.spec("rp-generation", "Generated output is reproducible")
 def test_the_output_is_reproducible(staged: Path, tmp_path: Path) -> None:
     again = run_toy(DIAGRAMS_STEP, tmp_path) / str(TOY_TARGET.diagrams)
     first = {p.name: p.read_bytes() for p in staged.iterdir()}

@@ -16,6 +16,10 @@ from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import MODULES, ROLES, VALUE_SCHEMA, caller, held, role, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-prefix-registry", "Readers read the declarations and modifiers write them"
+)
+
 EPO = "http://data.europa.eu/a4g/ontology#"
 ANY_VERSION = "v1"
 WRITES: dict[str, Callable[[PrefixRegistry], Awaitable[Any]]] = {
@@ -36,6 +40,11 @@ async def test_a_reader_lists_the_declarations(collaboration) -> None:
     assert await registry.mapping() == {}, "and reads the mapping"
 
 
+@pytest.mark.spec(
+    "rp-prefix-registry",
+    "Readers read the declarations and modifiers write them",
+    "a reader without modify",
+)
 @pytest.mark.parametrize("write", WRITES)
 async def test_a_write_needs_modify(collaboration, write: str) -> None:
     """E7: a reader is refused each write; a librarian reaches the core, which finds no ``p1``."""
@@ -52,6 +61,11 @@ async def test_a_write_needs_modify(collaboration, write: str) -> None:
         await WRITES[write](_registry(collaboration, "librarian"))
 
 
+@pytest.mark.spec(
+    "rp-prefix-registry",
+    "A collaboration reads the tenant's prefix mapping",
+    "the module is not imported",
+)
 def test_a_schema_without_the_module_has_no_prefixes(toy_session: Session) -> None:
     """E8: the lookup names the module."""
     view = load_schema(VALUE_SCHEMA)

@@ -18,6 +18,8 @@ from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from rdf_persistence_generation.cli import main as generate
 from tests.unit.api.iri_policy_helpers import TenancyDouble
 
+pytestmark = pytest.mark.spec("rp-service-api", confidence="medium")
+
 TENANT = "https://example.org/tenants/t1"
 ADA = Principal(id="https://example.org/people/ada")
 SERIAL = URIRef("https://example.org/ns/m#serial")

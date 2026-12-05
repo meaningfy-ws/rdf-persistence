@@ -21,6 +21,8 @@ from tests.integration.store.sessions import (
 )
 from tests.toy import dune, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 REPLACE_REMOVE_SECONDS = 2.0  # the cartesian form took tens of seconds
 COMMIT_SECONDS = 30  # PD-10
 KEYED_ADD_SECONDS = 0.5
@@ -57,6 +59,7 @@ async def test_replace_and_remove_cost_the_size_of_the_graphs_not_their_product(
     assert seconds < REPLACE_REMOVE_SECONDS, f"{call} took {seconds:.1f} s"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_a_commit_of_the_default_limit_of_new_books_stays_within_30_s(store, database):
     """PD-10, RISK-2: 500 books, each with two chapters and their notes, in one commit."""
     session = session_for(store, database)
@@ -79,6 +82,7 @@ async def mean_seconds(adds) -> float:
     return sum(spent) / len(spent)
 
 
+@pytest.mark.spec("rp-aggregate-store", "Unique keys hold across the aggregates of a tenant")
 async def test_a_keyed_add_stays_under_half_a_second_in_a_tenant_of_a_thousand_books(
     store, database
 ):

@@ -27,6 +27,8 @@ from rdf_persistence_test_control.selection_data import (
     swap,
 )
 
+pytestmark = pytest.mark.spec("rp-testkit", "A worktree reuses a green seed of its commit")
+
 REPO = Path(__file__).resolve().parents[3]
 PYTHON = sys.executable
 PACKAGES = "alpha 1.0, beta 2.0"
@@ -90,6 +92,7 @@ def names(root: Path) -> set[str]:
     return {p.name for p in root.iterdir()}
 
 
+@pytest.mark.spec("rp-testkit", "The seed swaps its data in only when its run completed")
 @pytest.mark.parametrize("pytest_exit", [0, 1])
 @pytest.mark.parametrize("stale_wal", [False, True])
 def test_swap_after_a_finished_run_leaves_one_readable_delete_mode_file(
@@ -109,6 +112,12 @@ def test_swap_after_a_finished_run_leaves_one_readable_delete_mode_file(
     assert names(tmp_path) == {".testmondata", ".testmondata.lock"}, "no seed, -wal or -shm remains"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The seed swaps its data in only when its run completed",
+    "the seed is interrupted",
+    part=True,
+)
 @pytest.mark.parametrize("pytest_exit", [2, 3, 4, 130])
 def test_swap_after_an_interrupted_run_deletes_the_seed_and_keeps_the_old_data(
     tmp_path: Path, pytest_exit: int
@@ -123,6 +132,9 @@ def test_swap_after_an_interrupted_run_deletes_the_seed_and_keeps_the_old_data(
     assert not [n for n in names(tmp_path) if n.startswith(".testmondata.seed")], "no seed file"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The seed swaps its data in only when its run completed", confidence="medium"
+)
 def test_swap_without_a_seed_fails_and_keeps_the_old_data(tmp_path: Path) -> None:
     make_data(tmp_path / ".testmondata", marker="old")
 
@@ -132,6 +144,9 @@ def test_swap_without_a_seed_fails_and_keeps_the_old_data(tmp_path: Path) -> Non
     assert read_marker(tmp_path / ".testmondata") == "old", "the old data is kept"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A project queues and selects its tests with the testkit", confidence="medium"
+)
 def test_swap_waits_for_a_shared_holder_and_swaps_once_it_is_gone(tmp_path: Path) -> None:
     make_data(tmp_path / ".testmondata", marker="old")
     make_data(tmp_path / ".testmondata.seed", marker="new")
@@ -169,12 +184,22 @@ def test_swap_waits_for_a_shared_holder_and_swaps_once_it_is_gone(tmp_path: Path
     assert read_marker(tmp_path / ".testmondata") == "new", "the seed's data is in place"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_check_passes_a_sound_file(tmp_path: Path) -> None:
     make_data(tmp_path / ".testmondata")
 
     assert check(tmp_path, PACKAGES) is SelectionDataOutcome.SOUND, "same packages, intact file"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_check_names_a_damaged_file(tmp_path: Path) -> None:
     (tmp_path / ".testmondata").write_bytes(os.urandom(4096))
 
@@ -183,6 +208,9 @@ def test_check_names_a_damaged_file(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The planner runs what a project's classifier selects, the same way every time"
+)
 def test_check_names_changed_packages(tmp_path: Path) -> None:
     make_data(tmp_path / ".testmondata", packages="alpha 0.9, beta 2.0")
 
@@ -191,11 +219,21 @@ def test_check_names_changed_packages(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 def test_check_of_a_missing_file_is_no_data(tmp_path: Path) -> None:
     assert check(tmp_path, PACKAGES) is SelectionDataOutcome.NO_DATA, "nothing to check"
     assert names(tmp_path) == set(), "checking creates no file"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The planner runs what a project's classifier selects, the same way every time",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("outcome", "message"),
     [
@@ -214,6 +252,9 @@ def test_the_messages_are_the_decided_ones(outcome: SelectionDataOutcome, messag
     assert message in {DAMAGED_MESSAGE, PACKAGES_MESSAGE}, "exported under a name"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A project queues and selects its tests with the testkit", confidence="medium"
+)
 def test_outcomes_have_distinct_exit_codes() -> None:
     codes = [CHECK_EXIT[o] for o in SelectionDataOutcome]
 
@@ -221,6 +262,9 @@ def test_outcomes_have_distinct_exit_codes() -> None:
     assert CHECK_EXIT[SelectionDataOutcome.SOUND] == 0, "sound exits 0"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A project queues and selects its tests with the testkit", confidence="medium"
+)
 def test_check_command_prints_the_message_and_exits_with_the_outcome(tmp_path: Path) -> None:
     (tmp_path / ".testmondata").write_bytes(os.urandom(4096))
 
@@ -258,6 +302,7 @@ def seed_argv(root: Path, exit_code: int) -> list[str]:
     return ["seed", "--", PYTHON, "-c", FAKE_SEED_RUN, str(root), str(exit_code)]
 
 
+@pytest.mark.spec("rp-testkit", "The whole seed cycle runs inside one queued run")
 def test_seed_cleans_runs_then_swaps(tmp_path: Path) -> None:
     make_data(tmp_path / ".testmondata", marker="old")
     make_data(tmp_path / ".testmondata.seed", marker="stale")
@@ -270,6 +315,11 @@ def test_seed_cleans_runs_then_swaps(tmp_path: Path) -> None:
     assert names(tmp_path) == {".testmondata", ".testmondata.lock"}, "no seed file remains"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The seed swaps its data in only when its run completed",
+    "the seed is interrupted",
+)
 def test_seed_swaps_nothing_when_pytest_is_interrupted(tmp_path: Path) -> None:
     make_data(tmp_path / ".testmondata", marker="old")
 
@@ -280,6 +330,7 @@ def test_seed_swaps_nothing_when_pytest_is_interrupted(tmp_path: Path) -> None:
     assert not [n for n in names(tmp_path) if n.startswith(".testmondata.seed")], "no seed file"
 
 
+@pytest.mark.spec("rp-testkit", "The whole seed cycle runs inside one queued run")
 def test_seed_stops_before_running_when_the_clean_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -314,6 +365,7 @@ os.kill(os.getpid(), signal.SIGTERM)
 """
 
 
+@pytest.mark.spec("rp-testkit", "The whole seed cycle runs inside one queued run")
 def test_seed_passes_inheritable_fds_to_the_child_so_it_keeps_the_queue_lock(
     tmp_path: Path,
 ) -> None:
@@ -330,6 +382,12 @@ def test_seed_passes_inheritable_fds_to_the_child_so_it_keeps_the_queue_lock(
     assert report.read_text() == "inherited", "the child holds the queue's lock descriptor"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The seed swaps its data in only when its run completed",
+    "the seed is interrupted",
+    part=True,
+)
 def test_seed_treats_a_child_killed_by_a_signal_as_128_plus_n(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -343,6 +401,11 @@ def test_seed_treats_a_child_killed_by_a_signal_as_128_plus_n(
     assert not [n for n in names(tmp_path) if n.startswith(".testmondata.seed")], "no seed file"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The seed swaps its data in only when its run completed",
+    "the seed is interrupted",
+)
 def test_seed_treats_a_keyboard_interrupt_as_130(tmp_path: Path) -> None:
     make_data(tmp_path / ".testmondata", marker="old")
 
@@ -357,6 +420,9 @@ def test_seed_treats_a_keyboard_interrupt_as_130(tmp_path: Path) -> None:
     assert not [n for n in names(tmp_path) if n.startswith(".testmondata.seed")], "no seed file"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The seed swaps its data in only when its run completed", confidence="medium"
+)
 def test_seed_with_a_command_that_cannot_start_exits_127_without_swapping(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -370,6 +436,9 @@ def test_seed_with_a_command_that_cannot_start_exits_127_without_swapping(
     assert read_marker(tmp_path / ".testmondata") == "old", "nothing was swapped"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A project queues and selects its tests with the testkit", confidence="medium"
+)
 @pytest.mark.parametrize("argv", [["seed"], ["seed", "--"], ["seed", "pytest"]])
 def test_seed_without_a_command_is_a_usage_error(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], argv: list[str]
@@ -380,6 +449,9 @@ def test_seed_without_a_command_is_a_usage_error(
     assert "seed -- <command" in capsys.readouterr().err, "the usage line names seed"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A project queues and selects its tests with the testkit", confidence="medium"
+)
 @pytest.mark.parametrize("code", ["²", "٣", "x", "-1", ""])
 def test_a_swap_code_that_is_not_ascii_digits_is_a_usage_error(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], code: str
@@ -446,6 +518,7 @@ SEED_COMMIT_CASES = [
 ]
 
 
+@pytest.mark.spec("rp-testkit", "A fallback path counts only if it changed since the seed")
 @pytest.mark.parametrize(
     ("is_repo", "exit_code", "stale", "commit_during", "dirty", "data_after", "commit_after"),
     SEED_COMMIT_CASES,
@@ -484,6 +557,7 @@ def test_seed_records_the_commit_it_ran_on(
     assert not [n for n in names(tmp_path) if n.endswith(".tmp")], "no temporary file is left"
 
 
+@pytest.mark.spec("rp-testkit", "A fallback path counts only if it changed since the seed")
 def test_swap_without_a_commit_deletes_the_commit_file(tmp_path: Path) -> None:
     make_data(tmp_path / ".testmondata.seed", marker="new")
     (tmp_path / testmon_data.SEED_COMMIT).write_text("old\n")
@@ -493,6 +567,7 @@ def test_swap_without_a_commit_deletes_the_commit_file(tmp_path: Path) -> None:
     assert not (tmp_path / testmon_data.SEED_COMMIT).exists(), "the CLI form records nothing"
 
 
+@pytest.mark.spec("rp-testkit", "A fallback path counts only if it changed since the seed")
 def test_swap_with_a_commit_writes_it_after_the_rename(tmp_path: Path) -> None:
     make_data(tmp_path / ".testmondata.seed", marker="new")
 
@@ -530,6 +605,12 @@ def test_a_green_seed_with_a_commit_is_stored_as_a_copy_of_the_folded_seed(tmp_p
     assert names(cache) == {entry.name}, "no temporary file is left"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A worktree reuses a green seed of its commit",
+    "a seed with failing tests",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("pytest_exit", "commit", "stores", "warns"),
     [
@@ -623,6 +704,7 @@ def plant_undeletable(cache: Path) -> None:
     os.utime(stuck, (1000, 1000))  # the oldest, so the first evicted
 
 
+@pytest.mark.spec("rp-testkit", "A worktree reuses a green seed of its commit", confidence="medium")
 @pytest.mark.parametrize(
     "plant",
     [
@@ -645,6 +727,7 @@ def test_a_trouble_in_eviction_never_reports_the_stored_entry_as_failed(
     assert "cannot store the seed" not in capsys.readouterr().err, "a stored entry reported failed"
 
 
+@pytest.mark.spec("rp-testkit", "A worktree reuses a green seed of its commit", confidence="medium")
 @pytest.mark.parametrize(
     ("age", "kept"),
     [
@@ -694,6 +777,11 @@ def hit_setup(tmp_path: Path) -> tuple[Path, Path, str]:
     return root, cache, head
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A worktree reuses a green seed of its commit",
+    "a second worktree on the same commit",
+)
 @pytest.mark.parametrize("stale_seed_files", [False, True])
 def test_restore_hit_swaps_in_the_cached_data_and_writes_the_commit(
     tmp_path: Path, stale_seed_files: bool
@@ -713,6 +801,7 @@ def test_restore_hit_swaps_in_the_cached_data_and_writes_the_commit(
     assert names(cache) == {entry_of(cache, head).name}, "a restore stores nothing back"
 
 
+@pytest.mark.spec("rp-testkit", "A worktree reuses a green seed of its commit", confidence="medium")
 def test_restore_miss_without_an_entry(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     root, cache, head = hit_setup(tmp_path)
     entry_of(cache, head).unlink()
@@ -724,6 +813,12 @@ def test_restore_miss_without_an_entry(tmp_path: Path, capsys: pytest.CaptureFix
     assert not (root / ".testmondata").exists(), "nothing is swapped in"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A worktree reuses a green seed of its commit",
+    "another commit or other packages",
+    part=True,
+)
 def test_restore_miss_for_an_entry_recorded_under_other_packages(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -738,6 +833,9 @@ def test_restore_miss_for_an_entry_recorded_under_other_packages(
     assert not [n for n in names(root) if n.startswith(".testmondata")], "the copy is deleted"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A worktree reuses a green seed of its commit", "a damaged cache entry", part=True
+)
 def test_restore_miss_for_a_damaged_entry_deletes_the_copy_and_the_entry(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -765,6 +863,7 @@ def test_restore_miss_for_a_dirty_tree(tmp_path: Path, capsys: pytest.CaptureFix
     assert "tracked files differ from HEAD" in capsys.readouterr().err, "the line says why"
 
 
+@pytest.mark.spec("rp-testkit", "A worktree reuses a green seed of its commit", confidence="medium")
 def test_restore_miss_when_the_entry_cannot_be_copied_leaves_no_seed_files(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -782,6 +881,7 @@ def test_restore_miss_when_the_entry_cannot_be_copied_leaves_no_seed_files(
     assert capsys.readouterr().err.strip(), "a line says why"
 
 
+@pytest.mark.spec("rp-testkit", "A worktree reuses a green seed of its commit", confidence="medium")
 def test_the_restore_command_exits_with_the_restore_code(tmp_path: Path) -> None:
     root, _, _ = hit_setup(tmp_path)
 

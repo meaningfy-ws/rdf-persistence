@@ -28,6 +28,32 @@ from tests.toy_service import (
     principal_of,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store",
+    "Stale writes are refused",
+    "a stale replace meets a rule that would refuse",
+)
+SPEC_SCENARIOS = {
+    "a rule refuses with the consumer's problem and names the holder": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer rule finds the aggregates that hold a value",
+        "another aggregate holds the value",
+    ),
+    "a holder in another tenant is not found": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer rule finds the aggregates that hold a value",
+        "another tenant holds the value",
+    ),
+    "a holder the writer may not read is not named": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer rule finds the aggregates that hold a value",
+        "the writer may not read the holder",
+    ),
+    "a rule under unit test with the testkit's reader": pytest.mark.spec(
+        "rp-testkit", "A rule is unit-tested with the testkit's reader", "a rule under unit test"
+    ),
+}
+
 scenarios("consumer_write_rules.feature")
 
 FROZEN = "frozen"

@@ -1,5 +1,6 @@
 """PD-6: the library's models written as YAML by one helper (C1)."""
 
+import pytest
 import yaml
 
 from rdf_persistence.access.domain.generated.rp_access import RoleDefinition
@@ -9,7 +10,12 @@ from rdf_persistence.collaboration.domain.generated.rp_workflow import (
 )
 from rdf_persistence_generation.uml.models.dump import yaml_text
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "Role definitions drawn in UML convert to the roles file"
+)
 
+
+@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_workflow_is_written_in_field_order_with_comment_required_only_when_true():
     workflow = Workflow(
         id="https://example.org/workflows/loan",

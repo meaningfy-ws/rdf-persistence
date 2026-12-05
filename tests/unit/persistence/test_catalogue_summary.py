@@ -19,6 +19,10 @@ from tests.toy import (
     book_iri,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-catalogue", "Reads that find aggregates go through the Catalogue", confidence="medium"
+)
+
 GENRE = URIRef("http://schema.org/genre")
 NONFICTION = URIRef("http://schema.org/NonFiction")
 FICTION = URIRef("http://schema.org/Fiction")
@@ -141,6 +145,7 @@ async def walked(session: Session, *params: tuple[str, str], slots=(SKOS.prefLab
         plan = plan.replaced(after=page.next_after)
 
 
+@pytest.mark.spec("rp-catalogue", "A cursor walks a listing without repeating or skipping")
 @pytest.mark.parametrize(
     ("params", "slots", "numbers"),
     [
@@ -183,6 +188,9 @@ async def test_walking_the_cursors_gives_the_order_of_one_page_with_no_repeat_or
     )
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "A cursor walks a listing without repeating or skipping", "the last page"
+)
 async def test_a_page_that_ends_exactly_at_the_last_match_has_no_next_position(books):
     pages = await walked(books, limit=5)
     assert len(pages) == 1, "five books on a page of five"

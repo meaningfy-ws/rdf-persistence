@@ -1,5 +1,7 @@
 """``Iris.effective_policy`` and ``policy_differences``: what the start-up guard compares (PD-14b)."""
 
+import pytest
+
 from rdf_persistence.iris.domain.layout import policy_record_iri, stamps_graph_iri
 from rdf_persistence.iris.services.generated.rp_iris_services import (
     IdKind,
@@ -8,6 +10,8 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
     ServiceSettings,
 )
 from rdf_persistence.iris.services.iris import DEFAULT_ALPHABET, Iris, policy_differences
+
+pytestmark = pytest.mark.spec("rp-iri-policy", "The policy is fixed once a deployment has data")
 
 SETTINGS = ServiceSettings(
     base="https://example.org/library/",
@@ -75,6 +79,12 @@ def test_a_part_set_in_one_policy_and_unset_in_the_other_is_one_difference():
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Activities follow the activity template",
+    "a policy recorded before the activity template",
+    part=True,
+)
 def test_a_policy_recorded_before_the_activity_template_is_the_default():
     recorded = IriPolicy.model_validate_json('{"meta_template": "{tenant}/meta"}')
     made_effective = effective(recorded)
@@ -88,12 +98,16 @@ def test_a_policy_recorded_before_the_activity_template_is_the_default():
 BASE = "https://a.example/"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The policy is fixed once a deployment has data", confidence="medium"
+)
 def test_the_record_iri_is_under_the_toolkit_segment():
     assert str(policy_record_iri(BASE)) == f"{BASE}toolkit/iri-policy", (
         "the policy record sits under the toolkit segment"
     )
 
 
+@pytest.mark.spec("rp-schema-migrations", confidence="medium")
 def test_the_stamps_graph_is_under_the_toolkit_segment():
     assert str(stamps_graph_iri(BASE)) == f"{BASE}toolkit/schema-stamps", (
         "the schema stamps graph sits under the toolkit segment"

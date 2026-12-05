@@ -9,7 +9,16 @@ import pytest
 
 import rdf_persistence
 
+pytestmark = pytest.mark.spec(
+    "rp-package-boundaries", "The public names survive the move, the old deep paths do not"
+)
 
+
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The public names survive the move, the old deep paths do not",
+    "a consumer's generated code before it regenerates",
+)
 @pytest.mark.parametrize(
     "path",
     [
@@ -30,6 +39,11 @@ def test_mint_aggregate_iri_is_no_longer_a_public_name() -> None:  # TC-81
     assert "mint_aggregate_iri" not in rdf_persistence.__all__, "it is not exported either"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The public names survive the move, the old deep paths do not",
+    confidence="medium",
+)
 def test_mint_aggregate_iri_is_no_longer_in_the_iris_module() -> None:  # TC-81
     from rdf_persistence.iris.services import iris
 

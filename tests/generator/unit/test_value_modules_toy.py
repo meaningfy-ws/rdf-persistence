@@ -4,9 +4,17 @@ The toy generates ``loan_checks`` (a value module) into its own domain package, 
 ``loan_checks_response`` (a technical module) into a services package that imports it.
 """
 
+import pytest
+
 from tests.fixtures.library.domain.generated.values import loan_checks
 from tests.fixtures.library.services.generated import loan_checks_response
 from tests.fixtures.library.services.generated.loan_checks_response import LoanChecksResponse
+
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A value module generates never-stored domain values",
+    "a technical module reuses the value classes",
+)
 
 
 def test_the_technical_module_imports_the_value_class_it_does_not_regenerate() -> None:

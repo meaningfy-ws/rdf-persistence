@@ -18,6 +18,10 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.testkit import TokenSigner, shared_key
 from rdf_persistence.testkit.tokens import ISSUER, new_key
 
+pytestmark = pytest.mark.spec(
+    "rp-identity", "Every request carries a valid token", confidence="medium"
+)
+
 TTL_SECONDS = JwksSettings().ttl_seconds
 PAST_COOLDOWN = 11.0
 WITHIN_COOLDOWN = 1.0
@@ -57,6 +61,7 @@ def verifier_for(
     )
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_keys_are_fetched_once_and_cached(signer: TokenSigner, clock: ManualClock) -> None:
     verifier = verifier_for(signer, clock)
     for _ in range(3):
@@ -64,6 +69,7 @@ async def test_keys_are_fetched_once_and_cached(signer: TokenSigner, clock: Manu
     assert signer.jwks_requests == 1, "three valid tokens, one fetch"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_an_explicit_jwks_uri_skips_discovery(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -86,6 +92,7 @@ async def test_an_explicit_jwks_uri_skips_discovery(
     assert DISCOVERY_PATH not in seen, "no discovery request when the JWKS address is given"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_the_cache_expires_after_the_ttl(signer: TokenSigner, clock: ManualClock) -> None:
     verifier = verifier_for(signer, clock)
     await verifier.verify(signer.issue())
@@ -97,6 +104,11 @@ async def test_the_cache_expires_after_the_ttl(signer: TokenSigner, clock: Manua
     assert signer.jwks_requests == 2, "fetched again once the TTL has passed"
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 async def test_the_cache_lifetime_is_the_jwks_settings_ttl(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -113,6 +125,11 @@ async def test_the_cache_lifetime_is_the_jwks_settings_ttl(
     assert signer.jwks_requests == 2, "the keys were fetched again after the group's TTL"
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 async def test_the_refresh_cooldown_is_the_jwks_settings_cooldown(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -126,6 +143,7 @@ async def test_the_refresh_cooldown_is_the_jwks_settings_cooldown(
     assert signer.jwks_requests == 1, "11 seconds is inside a cooldown of 100: no refresh"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_an_unknown_kid_triggers_one_refresh_then_is_accepted(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -138,6 +156,7 @@ async def test_an_unknown_kid_triggers_one_refresh_then_is_accepted(
     assert signer.jwks_requests == 2, "exactly one refresh"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_a_burst_of_unknown_kids_refreshes_once(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -152,6 +171,7 @@ async def test_a_burst_of_unknown_kids_refreshes_once(
     )
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_discovery_is_not_repeated_on_refresh(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -170,6 +190,7 @@ async def test_unreachable_provider_with_no_cached_keys_is_unavailable(
         await verifier_for(signer, clock).verify(signer.issue())
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_unreachable_provider_serves_cached_keys_until_the_ttl(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -405,6 +426,7 @@ def test_an_empty_issuer_audience_or_roles_claim_is_refused(field: str) -> None:
 PRINCIPAL_BASE = "https://example.org/"
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 async def test_the_default_principal_is_the_issuer_and_the_subject(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -412,6 +434,7 @@ async def test_the_default_principal_is_the_issuer_and_the_subject(
     assert caller.principal == f"{ISSUER}/users/user-1", "the default principal IRI changed"
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 @pytest.mark.parametrize(
     ("sub", "segment"), [("a/b", "a%2Fb"), ("100%", "100%25"), ("a b", "a%20b")]
 )
@@ -436,6 +459,7 @@ async def test_a_policy_principal_keeps_the_subject_in_one_segment(
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 @pytest.mark.parametrize("sub", ["", ".", ".."])
 async def test_a_dot_or_empty_subject_is_refused(
     signer: TokenSigner, clock: ManualClock, sub: str
@@ -461,6 +485,7 @@ DEFAULT_ALGORITHM_NAMES = (
 )
 
 
+@pytest.mark.spec("rp-identity", "The token verifier follows the provider's signing algorithm")
 @pytest.mark.parametrize("algorithm", DEFAULT_ALGORITHM_NAMES)
 async def test_the_default_verifier_accepts_every_default_algorithm(
     clock: ManualClock, algorithm: str
@@ -470,6 +495,11 @@ async def test_the_default_verifier_accepts_every_default_algorithm(
     assert caller.principal.endswith("/user-1"), f"a {algorithm} token was not accepted"
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    "an asymmetric algorithm the installed library lacks",
+)
 @pytest.mark.parametrize("named", ["ML-DSA-44", "ML-DSA-65"])
 def test_an_algorithm_the_installed_pyjwt_does_not_implement_is_refused_at_construction(
     named: str,
@@ -501,6 +531,7 @@ def test_a_group_that_got_past_the_schema_with_an_unusable_list_is_still_refused
         JwksTokenVerifier("https://idp.test", "aud", "roles", iris=DEFAULT_IRIS, jwks=jwks)
 
 
+@pytest.mark.spec("rp-identity", "The token verifier follows the provider's signing algorithm")
 async def test_a_token_outside_the_instance_algorithms_is_refused_before_any_key_fetch(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -511,6 +542,7 @@ async def test_a_token_outside_the_instance_algorithms_is_refused_before_any_key
     assert signer.jwks_requests == 0, "the key set was fetched for a refused algorithm"
 
 
+@pytest.mark.spec("rp-identity", "The token verifier follows the provider's signing algorithm")
 async def test_a_narrower_list_still_accepts_its_own_algorithm(clock: ManualClock) -> None:
     signer = TokenSigner(clock=clock, algorithm="ES256")
     """TC-31: A-3's test, through ``jwks=``."""
@@ -522,6 +554,11 @@ async def test_a_narrower_list_still_accepts_its_own_algorithm(clock: ManualCloc
 CLOCK_NOW = 1000.0
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    "a small clock skew",
+)
 @pytest.mark.parametrize(
     ("exp", "accepted"),
     [(990, True), (971, True), (970, False), (940, False)],
@@ -539,6 +576,11 @@ async def test_the_default_leeway_lets_an_expired_token_through_for_30_seconds(
             await verifier.verify(token)
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    "a small clock skew",
+)
 @pytest.mark.parametrize(("nbf", "accepted"), [(1020, True), (1031, False)])
 async def test_the_default_leeway_lets_an_early_token_through_for_30_seconds(
     signer: TokenSigner, clock: ManualClock, nbf: float, accepted: bool
@@ -553,6 +595,11 @@ async def test_the_default_leeway_lets_an_early_token_through_for_30_seconds(
             await verifier.verify(token)
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "leeway", [-1, 301, math.inf, math.nan], ids=["negative", "above-300", "inf", "nan"]
 )
@@ -564,6 +611,7 @@ def test_a_leeway_outside_zero_to_300_or_not_finite_never_reaches_the_verifier(
         JwksSettings(leeway_seconds=leeway)
 
 
+@pytest.mark.spec("rp-identity", "The token verifier follows the provider's signing algorithm")
 async def test_a_zero_leeway_refuses_a_token_expiring_now(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -574,6 +622,7 @@ async def test_a_zero_leeway_refuses_a_token_expiring_now(
         await verifier.verify(signer.issue(expires_in=0))
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 def test_the_verifier_exposes_the_iris_it_mints_with(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -618,6 +667,11 @@ def _token(key: object, algorithm: str, kid: str, clock: ManualClock) -> str:
     return jwt.encode(claims, key, algorithm=algorithm, headers={"kid": kid})  # type: ignore[arg-type]
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    "a key published without its algorithm",
+)
 @pytest.mark.parametrize("algorithm", ["PS256", "RS384"])
 async def test_an_rsa_key_without_alg_verifies_any_rsa_algorithm_the_token_names(
     clock: ManualClock, algorithm: str
@@ -628,6 +682,11 @@ async def test_an_rsa_key_without_alg_verifies_any_rsa_algorithm_the_token_names
     assert caller.principal.endswith("/u1"), f"a {algorithm} token on a key without alg was refused"
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    "a token whose algorithm is not its key's",
+)
 async def test_a_key_naming_another_algorithm_than_the_token_is_refused(
     clock: ManualClock,
 ) -> None:
@@ -637,6 +696,11 @@ async def test_a_key_naming_another_algorithm_than_the_token_is_refused(
         await verifier.verify(_token(key, "PS256", "k1", clock))
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    confidence="medium",
+)
 async def test_a_key_of_a_type_that_does_not_fit_the_token_algorithm_is_refused(
     clock: ManualClock,
 ) -> None:
@@ -646,12 +710,22 @@ async def test_a_key_of_a_type_that_does_not_fit_the_token_algorithm_is_refused(
         await verifier.verify(_token(shared_key(), "RS256", "k1", clock))
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    confidence="medium",
+)
 async def test_a_jwks_whose_only_key_has_no_kty_is_unavailable(clock: ManualClock) -> None:
     verifier = _jwks_verifier([{"kid": "bad", "n": "AQAB", "e": "AQAB"}], clock)
     with pytest.raises(IdentityUnavailable):
         await verifier.verify(_token(shared_key(), "RS256", "bad", clock))
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    confidence="medium",
+)
 async def test_an_unusable_key_is_skipped_beside_a_good_one(clock: ManualClock) -> None:
     key = shared_key()
     verifier = _jwks_verifier([{"kid": "bad"}, _public_jwk(key, "RS256", "k1")], clock)
@@ -662,6 +736,12 @@ async def test_an_unusable_key_is_skipped_beside_a_good_one(clock: ManualClock) 
         await verifier.verify(_token(key, "RS256", "bad", clock))
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    "a token whose key is published for encryption",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "restriction",
     [{"use": "enc"}, {"key_ops": ["encrypt"]}, {"use": "enc", "key_ops": ["verify"]}],
@@ -681,6 +761,11 @@ async def test_a_key_not_meant_for_signatures_is_not_used_beside_the_signing_key
     )
 
 
+@pytest.mark.spec(
+    "rp-identity",
+    "The token verifier follows the provider's signing algorithm",
+    "a key set whose only key is for encryption",
+)
 async def test_a_jwks_whose_only_key_is_for_encryption_is_unavailable(clock: ManualClock) -> None:
     key = shared_key()
     verifier = _jwks_verifier([_public_jwk(key, "RS256", "k1", use="enc")], clock)
@@ -703,6 +788,7 @@ async def test_a_key_for_signatures_or_without_use_is_used(
     )
 
 
+@pytest.mark.spec("rp-identity", "The token verifier follows the provider's signing algorithm")
 @pytest.mark.parametrize("alg", [["RS256"], {"a": 1}], ids=["list", "dict"])
 async def test_a_token_whose_alg_is_not_a_string_is_refused(
     signer: TokenSigner, clock: ManualClock, alg: object
@@ -715,6 +801,11 @@ async def test_a_token_whose_alg_is_not_a_string_is_refused(
         await verifier_for(signer, clock).verify(token)
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 async def test_a_cooldown_longer_than_the_ttl_is_refused_naming_both(
     signer: TokenSigner, clock: ManualClock
 ) -> None:
@@ -724,6 +815,11 @@ async def test_a_cooldown_longer_than_the_ttl_is_refused_naming_both(
         verifier_for(signer, clock, jwks=jwks)
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 async def test_a_read_timeout_set_by_the_consumer_reaches_the_token_verifier() -> None:
     """A consumer's HttpSettings(read_timeout_seconds=60) reaches the verifier it is given to.
 

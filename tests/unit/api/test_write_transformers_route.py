@@ -30,6 +30,8 @@ from tests.unit.api.write_transformer_scene import (
     scene_with,
 )
 
+pytestmark = pytest.mark.spec("rp-service-api", "A consumer derives slots on the generic writes")
+
 NOT_A_SLOT = "nope"
 DERIVED = "derived label"
 
@@ -38,6 +40,11 @@ def derive(old: Any, new: Any, who: Any, reader: Any) -> None:
     return None
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a class no generic route writes",
+)
 @pytest.mark.parametrize(
     ("key", "refused"),
     [
@@ -85,6 +92,11 @@ async def listed(scene: Scene) -> list[str]:
     return [item["id"] for item in page.json()["items"]]
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a required slot the client does not send",
+)
 async def test_a_required_slot_the_client_does_not_send_is_derived() -> None:
     async with scene_with([label_from_author]) as (scene, author):
         response = await create(scene, book_of(author))
@@ -94,6 +106,11 @@ async def test_a_required_slot_the_client_does_not_send_is_derived() -> None:
         )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "the transformer overwrites the client's value",
+)
 async def test_the_transformer_overwrites_the_label_the_client_sent() -> None:
     async with scene_with([label_from_author]) as (scene, author):
         response = await create(scene, book_of(author, label="mine"))
@@ -101,6 +118,11 @@ async def test_the_transformer_overwrites_the_label_the_client_sent() -> None:
         assert response.json()["label"] == f"{ISBN} by Frank Herbert", "the derived label wins"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a replace gets the stored aggregate",
+)
 async def test_a_replace_gets_the_stored_book_and_derives_from_the_new_author() -> None:
     seen = Recorded()
     async with scene_with([seen]) as (scene, author):
@@ -122,6 +144,11 @@ async def test_a_replace_gets_the_stored_book_and_derives_from_the_new_author() 
         assert response.json()["label"] == f"{ISBN} by Brian Herbert", "derived from the new author"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "an author the writer may not read",
+)
 async def test_an_author_the_writer_may_not_read_derives_nothing() -> None:
     async with scene_with([label_from_author]) as (scene, author):
         await ban_reading(scene, author)
@@ -178,6 +205,12 @@ def refused_as_held() -> RuleRefusal:
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a transformer refuses",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("rule", "status", "text", "service"),
     [
@@ -209,6 +242,9 @@ async def test_a_replace_of_a_missing_book_is_not_found_and_calls_no_transformer
         assert seen.calls == [], "no stored book to hand it"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer derives slots on the generic writes", confidence="medium"
+)
 async def test_a_stored_root_that_does_not_decode_is_a_500_and_writes_nothing() -> None:
     seen = Recorded()
     async with scene_with([seen]) as (scene, author):
@@ -259,6 +295,11 @@ def without_minted(value: Any) -> Any:
     return value
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a JSON-LD body is derived as its JSON",
+)
 async def test_a_json_ld_body_is_derived_as_its_json_and_stored_as_the_json_is() -> None:
     seen = Recorded()
     async with scene_with([seen]) as (scene, author):
@@ -288,6 +329,11 @@ async def test_a_json_ld_body_is_derived_as_its_json_and_stored_as_the_json_is()
         }, "the same book as the JSON one (its isbn aside, the key is unique), part IRIs aside"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a JSON-LD replace keeps its named parts",
+)
 async def test_a_json_ld_replace_keeps_the_part_it_names() -> None:
     seen = Recorded()
     async with scene_with([seen]) as (scene, author):
@@ -312,6 +358,11 @@ async def test_a_json_ld_replace_keeps_the_part_it_names() -> None:
         assert response.json()["chapters"][0]["id"] == part, "the chapter keeps its IRI"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a JSON-LD body the parse refuses",
+)
 async def test_a_json_ld_body_the_parse_refuses_calls_no_transformer() -> None:
     seen = Recorded()
     async with scene_with([seen]) as (scene, author):
@@ -351,6 +402,11 @@ async def test_a_json_ld_body_to_a_class_without_a_transformer_is_stored_as_befo
 # -- a subclass created through its parent's route (replace-keeps-its-class T9) --
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a subclass created through its parent's path",
+)
 @pytest.mark.parametrize("media_type", ["json", "json-ld"])
 async def test_a_transformer_on_the_parent_sees_the_subclass_slots_of_a_create(
     media_type: str,
@@ -371,6 +427,7 @@ async def test_a_transformer_on_the_parent_sees_the_subclass_slots_of_a_create(
         assert response.json()["type"] == "SpecialIssue", "stored and answered as the subclass"
 
 
+@pytest.mark.spec("rp-service-api", "A replace keeps the class of the aggregate it replaces")
 async def test_a_transformer_on_the_parent_sees_the_stored_subclass_of_a_replace() -> None:
     seen = Recorded(derive)
     async with scene_keyed({"Magazine": [seen]}) as (scene, _):
@@ -384,6 +441,7 @@ async def test_a_transformer_on_the_parent_sees_the_stored_subclass_of_a_replace
         assert response.json()["type"] == "SpecialIssue", "the aggregate stays the subclass"
 
 
+@pytest.mark.spec("rp-service-api", "A replace keeps the class of the aggregate it replaces")
 @pytest.mark.parametrize("keyed", [False, True], ids=["no-transformer", "a-transformer"])
 async def test_a_family_replace_with_a_transformer_reads_the_stored_graph_as_without_one(
     keyed: bool,

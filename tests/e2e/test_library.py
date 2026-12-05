@@ -19,6 +19,8 @@ from tests.e2e.world import LIBRARIAN, World, dune, running_world
 from tests.fixtures.library.domain.generated.library import Library
 from tests.toy_service import assert_problem, body_of
 
+pytestmark = pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
+
 JSON, JSON_LD, TURTLE = "application/json", "application/ld+json", "text/turtle"
 READER, OUTSIDER, ADMIN = "reader", "outsider", "admin"
 SCAN_BYTES = b"%PDF-1.7 a scanned copy of Dune"
@@ -96,22 +98,39 @@ async def triples(world: World, shelf: Shelf, who: str, media_type: str) -> Grap
     return Graph().parse(data=json.dumps(document), format="json-ld")
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "Consumers use the public API only", "a name used by the toy library"
+)
 def test_this_file_and_the_composition_root_use_only_public_names() -> None:
     assert_public_imports(__file__)
     assert_public_imports(Path(__file__).parent.parent / "library_app.py")
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "the same book three ways",
+)
 async def test_the_book_is_the_same_three_ways(world, shelf) -> None:
     as_json = await triples(world, shelf, LIBRARIAN, JSON)
     assert_isomorphic(as_json, await triples(world, shelf, LIBRARIAN, JSON_LD))
     assert_isomorphic(as_json, await triples(world, shelf, LIBRARIAN, TURTLE))
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "Adapters are tested against real containers",
+    "the end-to-end proof",
+    confidence="medium",
+)
 async def test_a_reader_reads_the_book_the_librarian_made(world, shelf) -> None:
     reader = await triples(world, shelf, READER, TURTLE)
     assert_isomorphic(reader, await triples(world, shelf, LIBRARIAN, TURTLE))
 
 
+@pytest.mark.spec(
+    "rp-access", "Access is decided per tenant and per aggregate", "a reader may not modify"
+)
 async def test_a_reader_may_not_modify_and_the_book_is_unchanged(world, shelf) -> None:
     before = await triples(world, shelf, LIBRARIAN, TURTLE)
     refused = await world.http.put(
@@ -133,6 +152,7 @@ async def test_a_reader_may_not_delete_the_book(world, shelf) -> None:
     assert_problem(refused, 403, "forbidden")
 
 
+@pytest.mark.spec("rp-access", "Tenants without a grant stay hidden", "an outsider")
 async def test_an_outsider_finds_neither_the_library_nor_its_book(world, shelf) -> None:
     for url in (shelf.path, shelf.book):
         answer = await world.http.get(url, headers=world.callers.as_(OUTSIDER))
@@ -150,6 +170,7 @@ async def test_a_global_admin_reads_but_cannot_modify(world, shelf) -> None:
     assert_problem(refused, 403, "forbidden")
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", "a stale replace")
 async def test_a_stale_replace_is_409_and_the_current_etag_replaces(world, shelf) -> None:
     http, librarian = world.http, world.callers.as_(LIBRARIAN, **{"If-Match": shelf.etag})
     first = await http.put(shelf.book, json=body_of(dune("First")), headers=librarian)
@@ -163,6 +184,9 @@ async def test_a_stale_replace_is_409_and_the_current_etag_replaces(world, shelf
     assert third.headers["etag"] not in (shelf.etag, first.headers["etag"]), "and another version"
 
 
+@pytest.mark.spec(
+    "rp-file-store", "Files are kept byte for byte, per tenant, over S3", "round trip"
+)
 async def test_a_scan_file_is_kept_in_the_tenants_bucket_and_referenced(world, shelf) -> None:
     http, callers = world.http, world.callers
     created = await http.post(
@@ -187,6 +211,7 @@ async def test_a_scan_file_is_kept_in_the_tenants_bucket_and_referenced(world, s
     assert await world.files.get(bucket, name) == SCAN_BYTES, "and the bucket holds them"
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged", "a page of books")
 async def test_a_page_of_books(world, shelf) -> None:
     http, headers = world.http, world.callers.as_(LIBRARIAN)
     ids = [shelf.book_iri]
@@ -201,6 +226,7 @@ async def test_a_page_of_books(world, shelf) -> None:
     assert (page.total, page.limit, page.offset) == (4, 2, 2), "the position in the whole listing"
 
 
+@pytest.mark.spec("rp-tenancy", "Each tenant has its own database", "create then delete")
 async def test_deleting_the_book_and_the_library_removes_the_database_and_the_bucket(
     world, shelf
 ) -> None:

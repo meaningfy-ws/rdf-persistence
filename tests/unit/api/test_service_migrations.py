@@ -17,6 +17,10 @@ from tests.fixtures.library.domain import generated
 from tests.toy import REVIEW_WORKFLOW, TOY_SCHEMA
 from tests.toy_service import TENANT_BODY, ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder"
+)
+
 LIB = "https://example.org/ns/library"
 RP = "https://meaningfy.ws/ns/rdf-persistence"
 
@@ -97,6 +101,11 @@ def test_the_kit_holds_the_toolkits_chain_first_and_the_consumers_second() -> No
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Each database records the schema version its data follows",
+    "a new tenant",
+)
 async def test_a_tenant_created_through_the_service_holds_both_stamps_current() -> None:
     toy = ToyService()
     tenant = await a_tenant(toy)
@@ -108,6 +117,9 @@ async def test_a_tenant_created_through_the_service_holds_both_stamps_current() 
 # --- a bad chain stops the service (TC-38) -------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", "a chain that forks"
+)
 def test_a_consumer_chain_that_forks_stops_the_service(tmp_path) -> None:
     write_step(tmp_path, LIB, "1", "2")
     write_step(tmp_path, LIB, "1", "3")
@@ -140,6 +152,11 @@ def test_install_service_without_migrations_is_a_type_error() -> None:
 # --- start-up (PD-9, PD-11) ----------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 async def test_a_tenant_set_aside_is_freed_by_a_later_start_that_succeeds() -> None:
     store = FakeStore()
     tenant = await a_tenant(ToyService(store))
@@ -154,6 +171,9 @@ async def test_a_tenant_set_aside_is_freed_by_a_later_start_that_succeeds() -> N
         assert toy.kit.tenancy.behind == set(), "TC-39a: the second start empties the set"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_start_up_migrates_the_system_database_then_sweeps_then_migrates_the_tenants() -> (
     None
 ):
@@ -175,6 +195,7 @@ async def test_start_up_migrates_the_system_database_then_sweeps_then_migrates_t
     assert sweep < first_tenant, "the tenants are migrated after the sweep"
 
 
+@pytest.mark.spec("rp-iri-policy", "The policy is fixed once a deployment has data")
 async def test_the_iri_policy_is_recorded_before_the_first_stamp_of_the_system_database_is_read() -> (
     None
 ):

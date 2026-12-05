@@ -22,6 +22,13 @@ from tests.unit.persistence.dependent_helpers import (
     opened,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store",
+    "A write guard's context checks what it is given",
+    "a transaction's context takes an absence guard",
+    part=True,
+)
+
 FLAG = URIRef(LIB + "flag")
 MARK = URIRef(LIB + "mark")
 FLAGGED = [(FLAG, Literal(True))]
@@ -37,6 +44,11 @@ async def store():
     return await new_store()
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A write guard's context checks what it is given",
+    "a transaction's context takes an absence guard",
+)
 async def test_the_guard_fails_a_commit_when_a_stored_graph_matches(store):
     async with opened(store) as session:
         await session.add_graph(A1, flagged(A1))
@@ -66,6 +78,9 @@ async def test_the_guard_passes_when_no_stored_graph_matches(store, stored, stat
         assert await is_stored(session, O1), "the commit went through"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "A write guard's context checks what it is given", confidence="medium"
+)
 async def test_the_guard_passes_when_the_matching_graph_is_one_the_transaction_writes(store):
     async with opened(store) as session:
         version = await session.add_graph(A1, flagged(A1))
@@ -75,6 +90,13 @@ async def test_the_guard_passes_when_the_matching_graph_is_one_the_transaction_w
         assert await is_stored(session, A1), "the replace went through"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A write guard's context checks what it is given",
+    "a transaction's context takes an absence guard",
+    confidence="medium",
+    part=True,
+)
 async def test_two_absence_guards_of_one_commit_do_not_join(store):
     """The first matches only A1, which the commit writes; the second matches A2, which it does not."""
     async with opened(store) as session:
@@ -94,6 +116,11 @@ async def test_a_transaction_passes_its_own_absence_guard_not_the_default(store)
         assert t._context().rely_on_absent != _unwired_absence_guard, "the default would fail"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A write guard's context checks what it is given",
+    "a context built by hand refuses an absence guard",
+)
 def test_a_context_built_outside_a_transaction_fails_closed_on_an_absence_guard():  # T7
     context = GuardContext(collected={}, rely_on=lambda iri, version: None)
     with pytest.raises(

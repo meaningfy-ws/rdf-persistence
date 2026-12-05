@@ -17,6 +17,28 @@ from rdf_persistence.core.domain.media import JSON
 from tests.toy import REVIEW_WORKFLOW, graph_of
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
+pytestmark = pytest.mark.spec("rp-workflow", "A person's queue is one listing", "my work")
+SPEC_SCENARIOS = {
+    "Losing read access releases an assignment": [
+        pytest.mark.spec(
+            "rp-workflow", "Losing read access releases an assignment", "a member leaves"
+        ),
+        pytest.mark.spec(
+            "rp-workflow", "Losing read access releases an assignment", "access kept another way"
+        ),
+    ],
+    "The application's own code removes a member": pytest.mark.spec(
+        "rp-workflow",
+        "Losing read access releases an assignment",
+        "a member removed by the application's own code",
+    ),
+    "A queue lists only the books the caller may read": pytest.mark.spec(
+        "rp-workflow",
+        "A person's queue is one listing",
+        "someone's work the caller may partly read",
+    ),
+}
+
 scenarios("assignees.feature")
 
 ADA = "ada"

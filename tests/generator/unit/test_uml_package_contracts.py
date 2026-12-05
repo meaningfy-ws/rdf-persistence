@@ -14,6 +14,8 @@ import pytest
 import rdf_persistence_generation.uml as uml_package
 from tests.import_contracts import ROOT, lint_contracts
 
+pytestmark = pytest.mark.spec(none="design decision D-4")
+
 UML_DIR = Path(uml_package.__file__).parent
 IMPORT_LINTER = ROOT / ".importlinter"
 ROOT_PACKAGE = "rdf_persistence_generation"

@@ -10,6 +10,12 @@ import pytest
 
 import rdf_persistence
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit",
+    "The test-control tools are their own distribution",
+    "the old name during the deprecation release",
+)
+
 MODULES = ("run_queue", "selection_data", "changed_tests", "wide_run")
 OLD = "rdf_persistence.testkit"
 NEW = "rdf_persistence_test_control"
@@ -103,6 +109,11 @@ def test_the_old_wide_run_plugin_still_stops_a_wide_run(
 
 @pytest.mark.filterwarnings("ignore::FutureWarning")
 @pytest.mark.parametrize("name", MODULES)
+@pytest.mark.spec(
+    "rp-testkit",
+    "The test-control tools are their own distribution",
+    "the old name without the new distribution",
+)
 def test_the_old_name_without_the_new_distribution_names_the_install_line(
     monkeypatch: pytest.MonkeyPatch, name: str
 ) -> None:

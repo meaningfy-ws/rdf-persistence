@@ -39,6 +39,10 @@ from tests.relay_helpers import (
 )
 from tests.toy import FAST_POLL, ApproveBook, library_slots, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-events", "Events reach the bus at least once, in order per aggregate"
+)
+
 APPROVE = "urn:uuid:5c0f5f4a-8d0a-4c1e-9d55-0e5bb1b6c1a1"
 
 
@@ -144,6 +148,11 @@ async def _wake_thrice(relay) -> None:
 # -- cancel and restart --------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "Events reach the bus at least once, in order per aggregate",
+    "a crash between commit and publish",
+)
 async def test_a_round_cancelled_mid_publish_loses_nothing_and_a_restart_publishes_it(world):
     inside, never = asyncio.Event(), asyncio.Event()
 
@@ -210,6 +219,11 @@ async def test_a_tenant_whose_stream_is_down_forever_never_holds_back_the_others
     )
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "Events reach the bus at least once, in order per aggregate",
+    "events of one aggregate arrive in order",
+)
 async def test_the_messages_of_an_aggregate_keep_their_order_across_rounds_after_a_failure(world):
     iri = book(world, world.tenant)
     async with commit(world, world.tenant) as session:

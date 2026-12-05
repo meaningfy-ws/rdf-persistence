@@ -9,6 +9,8 @@ from rdf_persistence.core.domain.media import JSON, TURTLE
 from tests.toy_service import principal_of
 from tests.unit.api.tenant_requests import rename
 
+pytestmark = pytest.mark.spec("rp-tenancy", "Any reader can learn the record's version")
+
 
 async def test_the_record_etag_moves_when_the_grants_are_replaced(scene) -> None:
     before = await scene.http.get(scene.tenant, headers=scene.headers("ada"))

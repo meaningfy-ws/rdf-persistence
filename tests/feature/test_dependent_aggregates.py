@@ -58,6 +58,53 @@ from tests.unit.persistence.dependent_helpers import (
 )
 from tests.unit.persistence.referrer_helpers import StubRefusal
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "Deleting a whole deletes its dependent parts")
+SPEC_SCENARIOS = {
+    "A finding another audit cites keeps its audit from being deleted": pytest.mark.spec(
+        "rp-aggregate-store",
+        "Deleting a whole deletes its dependent parts",
+        "a refusing part referred to from outside",
+    ),
+    "A later batch whose deletion grows too large stops there": pytest.mark.spec(
+        "rp-aggregate-store",
+        "Deleting a whole deletes its dependent parts",
+        "a later batch whose cascade is too large",
+    ),
+    "A result cannot be moved to another audit": pytest.mark.spec(
+        "rp-aggregate-store",
+        "A dependent part is written only while its whole exists",
+        "the pointer is fixed",
+    ),
+    "A result checked before its audit was deleted is still refused": pytest.mark.spec(
+        "rp-aggregate-store",
+        "A dependent part is written only while its whole exists",
+        "the whole is deleted while the part is being written",
+    ),
+    "A result written after its audit was deleted is refused": pytest.mark.spec(
+        "rp-aggregate-store",
+        "A dependent part is written only while its whole exists",
+        "the whole is gone",
+    ),
+    "A result written after the deletion looked for results makes the deletion retry": pytest.mark.spec(
+        "rp-aggregate-store",
+        "Deleting a whole deletes its dependent parts",
+        "a part written during the delete",
+    ),
+    "A result written in a batch after its audit's batch is refused": pytest.mark.spec(
+        "rp-aggregate-store",
+        "Deleting a whole deletes its dependent parts",
+        "a part written in a batch after its whole's batch",
+    ),
+    "An audit with more results than one change may hold is not deleted": pytest.mark.spec(
+        "rp-aggregate-store", "Deleting a whole deletes its dependent parts", "above the limit"
+    ),
+    "Two workers write their results at the same time": pytest.mark.spec(
+        "rp-aggregate-store",
+        "A dependent part is written only while its whole exists",
+        "parallel parts",
+    ),
+}
+
 FINDING, OF_RESULT, CITES = (
     URIRef(LIB + name) for name in ("Finding", "of_result", "cites_finding")
 )
@@ -209,6 +256,11 @@ def lib(backend: str):
     made.close()
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A whole's delete removes its dependent parts",
+    "the caller holds delete on the whole only",
+)
 @pytest.mark.parametrize("backend", ["http"])
 @scenario(
     "dependent_aggregates.feature", "Deleting an audit needs only the right to delete the audit"

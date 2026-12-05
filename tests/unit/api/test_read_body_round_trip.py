@@ -13,12 +13,19 @@ from rdf_persistence.testkit import assert_isomorphic
 from tests.read_bodies import CLASSES, Reads
 from tests.scene import Scene
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A read body goes back unchanged", "a type of another class"
+)
+
 
 @pytest.fixture
 async def reads(scene: Scene) -> Reads:
     return Reads(scene)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A read body goes back unchanged", "every class written by clients"
+)
 @pytest.mark.parametrize(("rp_path", "cls"), CLASSES)
 async def test_a_read_body_put_back_is_accepted_and_stores_the_same_triples(
     reads: Reads, rp_path: str, cls: str
@@ -32,6 +39,7 @@ async def test_a_read_body_put_back_is_accepted_and_stores_the_same_triples(
     assert_isomorphic(await reads.turtle(url), before)
 
 
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged", "in a batch")
 @pytest.mark.parametrize(("rp_path", "cls"), CLASSES)
 async def test_a_read_body_is_accepted_as_the_only_operation_of_a_batch(
     reads: Reads, rp_path: str, cls: str
@@ -54,6 +62,7 @@ async def test_a_read_body_is_accepted_as_the_only_operation_of_a_batch(
     assert answer.status_code == 200, f"{cls}: {answer.text}"
 
 
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged", "the tenant root")
 async def test_the_tenant_root_read_body_put_back_is_accepted_and_stores_the_same_triples(
     reads: Reads,
 ) -> None:

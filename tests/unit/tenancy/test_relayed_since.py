@@ -12,6 +12,8 @@ from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.unit.activity_helpers import PROVENANCE, X, activities, opened
 from tests.unit.tenancy.tenancy_helpers import PLUMBING, three_commits
 
+pytestmark = pytest.mark.spec("rp-events", "Server-sent events respect access")
+
 NOW = datetime(2026, 11, 16, 12, 0, tzinfo=UTC)
 WEEK = timedelta(days=7)
 XSD_DATE_TIME = "http://www.w3.org/2001/XMLSchema#dateTime"

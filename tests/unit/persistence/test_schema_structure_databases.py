@@ -22,6 +22,10 @@ from rdf_persistence.schema.services.served_structure import iri_types, root_cla
 from rdf_persistence.testkit import FakeStore
 from tests.toy import ADA, SETTINGS
 
+pytestmark = pytest.mark.spec(
+    "rp-tenancy", "The application keeps its own aggregates outside any tenant"
+)
+
 APPLICATION = DatabaseKind.APPLICATION
 TENANT = DatabaseKind.TENANT
 SYSTEM = DatabaseKind.SYSTEM
@@ -131,6 +135,11 @@ def test_database_of_follows_is_a_and_never_a_mixin(
     assert database_of(view, view.get_class(name)) == expected, name
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "a subclass of an application class",
+)
 def test_a_subclass_of_an_application_class_is_listed_for_the_application(view: SchemaView) -> None:
     assert Listings(view, APPLICATION).served_root("ReportTpl").name == "ReportTpl", (
         "the subclass is listed under the application"
@@ -157,6 +166,11 @@ def test_listings_serve_a_tenant_class_by_default(view: SchemaView) -> None:
 # -- a subclass of an application class, committed through a session (D-6 j) ---------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "a subclass of an application class",
+)
 async def test_a_subclass_of_an_application_class_is_committed_by_the_application_session_only(
     view: SchemaView,
 ) -> None:

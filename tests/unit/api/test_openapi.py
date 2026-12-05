@@ -30,6 +30,8 @@ from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
 from tests.unit.api.write_transformer_scene import label_from_author
 
+pytestmark = pytest.mark.spec("rp-service-api", "The contract is published")
+
 COMPONENT = "#/components/schemas/"
 BOOKKEEPING = {
     "created",
@@ -166,6 +168,7 @@ def schema_of(media: dict) -> dict:
     return media["schema"]
 
 
+@pytest.mark.spec("rp-service-api", "The contract is published", confidence="medium")
 def test_the_events_route_answers_text_event_stream(document) -> None:  # TC-45
     ok = operation(document, f"{TENANT}/rp-events", "get")["responses"]["200"]
     assert list(ok["content"]) == ["text/event-stream"], (
@@ -173,6 +176,7 @@ def test_the_events_route_answers_text_event_stream(document) -> None:  # TC-45
     )
 
 
+@pytest.mark.spec("rp-service-api", "The contract is published", confidence="medium")
 def test_the_events_route_documents_each_event_as_event_data_id_and_retry(document) -> None:
     ok = operation(document, f"{TENANT}/rp-events", "get")["responses"]["200"]
     event = schema_of(ok["content"]["text/event-stream"])
@@ -186,6 +190,7 @@ def test_the_document_is_openapi_3_1_and_valid(document) -> None:
     validate(document)
 
 
+@pytest.mark.spec("rp-service-api", "The contract is published", "the document lists the routes")
 @pytest.mark.parametrize(("path", "method", "expected"), ROUTES, ids=IDS)
 def test_every_route_is_listed_with_its_success_and_problem_responses(
     document, path, method, expected
@@ -195,6 +200,7 @@ def test_every_route_is_listed_with_its_success_and_problem_responses(
     )
 
 
+@pytest.mark.spec("rp-service-api", "The contract is published", "the document lists the routes")
 def test_no_route_of_the_service_is_left_out_of_the_table(document) -> None:
     served = {
         (path, method)
@@ -207,6 +213,7 @@ def test_no_route_of_the_service_is_left_out_of_the_table(document) -> None:
     )
 
 
+@pytest.mark.spec("rp-discussion", confidence="medium")
 def test_the_service_has_no_route_for_comments(document) -> None:
     """TC-48: the toolkit writes and reads them; a generic GET would leak their audience (PD-11)."""
     assert not [path for path in document["paths"] if "rp-comments" in path], (
@@ -214,6 +221,7 @@ def test_the_service_has_no_route_for_comments(document) -> None:
     )
 
 
+@pytest.mark.spec("rp-service-api", "The contract is published", "the document lists the routes")
 @pytest.mark.parametrize(("path", "method", "expected"), ROUTES, ids=IDS)
 def test_a_problem_response_is_an_rfc_9457_problem_with_the_fixed_title(
     document, path, method, expected
@@ -245,6 +253,7 @@ def test_a_problem_response_is_an_rfc_9457_problem_with_the_fixed_title(
         )
 
 
+@pytest.mark.spec("rp-service-api", "A key clash is a problem of its own type")
 @pytest.mark.parametrize(
     ("path", "method"), [(f"{TENANT}/books", "post"), (f"{TENANT}/books/{{aggregate_id}}", "put")]
 )
@@ -257,6 +266,7 @@ def test_a_write_that_a_unique_key_can_refuse_lists_the_key_conflict(
         assert VERSION_CONFLICT.title in description, "beside the version conflict"
 
 
+@pytest.mark.spec("rp-service-api", "A whole's delete removes its dependent parts")
 @pytest.mark.parametrize(
     ("rp_path", "method", "status", "listed"),
     [
@@ -280,6 +290,7 @@ def test_a_dependent_class_lists_404_on_its_writes_and_a_whole_413_on_its_delete
     )
 
 
+@pytest.mark.spec("rp-service-api", "The contract is published", confidence="medium")
 def test_fastapis_own_validation_error_is_not_published(document) -> None:
     assert "HTTPValidationError" not in document["components"]["schemas"], (
         "FastAPI's own validation error is not published"
@@ -304,6 +315,12 @@ def test_a_listing_takes_a_parameter_per_slot_of_the_type_and_the_paging_ones(
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The contract shows summaries, cursors, the stream and the lookup",
+    "the books listing in the document",
+    confidence="medium",
+)
 def test_a_listing_takes_a_repeatable_id_parameter_of_iris(document) -> None:  # D-9
     id_ = document["components"]["parameters"]["id"]
     assert id_["name"] == "id", "the component is the id parameter"
@@ -314,6 +331,11 @@ def test_a_listing_takes_a_repeatable_id_parameter_of_iris(document) -> None:  #
     assert id_["explode"] is True, "each value is its own id="
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The contract shows summaries, cursors, the stream and the lookup",
+    confidence="medium",
+)
 def test_a_listing_takes_a_comma_separated_fields_parameter(document) -> None:  # D-8
     fields = document["components"]["parameters"]["fields"]
     assert (fields["name"], fields["in"], fields["required"]) == ("fields", "query", False), (
@@ -323,6 +345,11 @@ def test_a_listing_takes_a_comma_separated_fields_parameter(document) -> None:  
     assert (fields["style"], fields["explode"]) == ("form", False), "sent as fields=a,b"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The contract shows summaries, cursors, the stream and the lookup",
+    confidence="medium",
+)
 def test_a_listing_takes_an_opaque_cursor_parameter_of_text(document) -> None:  # D-11, D-30
     cursor = document["components"]["parameters"]["cursor"]
     assert (cursor["name"], cursor["in"], cursor["required"]) == ("cursor", "query", False), (
@@ -333,6 +360,11 @@ def test_a_listing_takes_an_opaque_cursor_parameter_of_text(document) -> None:  
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The contract shows summaries, cursors, the stream and the lookup",
+    "the lookup in the document",
+)
 def test_the_lookup_takes_text_type_and_limit_and_answers_items_as_json_only(
     document,
 ) -> None:  # the lookup in the document; D-14
@@ -361,6 +393,11 @@ def test_the_lookup_takes_text_type_and_limit_and_answers_items_as_json_only(
     }, "an item holds its identity, its type, its path and its label"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The contract shows summaries, cursors, the stream and the lookup",
+    confidence="medium",
+)
 @pytest.mark.parametrize("rp_path", ["books", "shelves", "magazines"])
 def test_every_aggregate_listing_refers_to_the_shared_id_fields_and_cursor_parameters(
     document, rp_path
@@ -375,6 +412,11 @@ def test_every_aggregate_listing_refers_to_the_shared_id_fields_and_cursor_param
     ], "the listing points at the one definition of id, fields and cursor, and holds no copy"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The contract shows summaries, cursors, the stream and the lookup",
+    confidence="medium",
+)
 def test_a_listing_answers_a_summary_page_by_a_schema_of_the_class(document) -> None:  # D-8, RISK-6
     summary = document["components"]["schemas"]["BookSummary"]
     assert summary["required"] == ["iri", "type", "rp_path", "id"], "the keys every item holds"
@@ -389,6 +431,7 @@ def test_a_listing_answers_a_summary_page_by_a_schema_of_the_class(document) -> 
     )
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters through references")
 @pytest.mark.parametrize(
     ("path", "method", "expected"),
     [
@@ -408,6 +451,7 @@ def test_an_aggregate_listing_describes_its_path_filters_and_no_other_operation_
     )
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 def test_a_listing_takes_a_repeatable_absent_parameter_naming_a_listable_slot(
     toy, document
 ) -> None:  # D-3
@@ -422,6 +466,11 @@ def test_a_listing_takes_a_repeatable_absent_parameter_naming_a_listable_slot(
     assert absent["required"] is False, "absent is optional"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Listings filter by a case-insensitive substring",
+    "the contract shows a contains parameter per string slot",
+)
 def test_a_listing_takes_a_contains_parameter_per_text_slot_right_after_its_equality_one(
     document,
 ) -> None:  # TC-10
@@ -442,6 +491,9 @@ def test_a_listing_takes_a_contains_parameter_per_text_slot_right_after_its_equa
     assert not {"published~", "genre~", "shelf~"} & set(names), "a non-text slot has no contains"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Listing filters type their values inline", "a multivalued slot's filter"
+)
 def test_the_filters_of_a_book_are_typed_by_the_schema(document) -> None:
     op = operation(document, f"{TENANT}/books", "get")
     params = {
@@ -468,6 +520,11 @@ def test_the_filters_of_a_book_are_typed_by_the_schema(document) -> None:
 CURIE_NOTE = "A compact IRI with one of the schema's prefixes is read as the full IRI."
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A listing filter reads a compact IRI as a body does",
+    "the filter's documentation",
+)
 @pytest.mark.parametrize(
     ("name", "says"),
     [
@@ -487,6 +544,9 @@ def test_an_equality_filter_on_an_iri_says_a_compact_iri_is_read_in_full(
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Listing filters type their values inline", "a multivalued slot's filter"
+)
 def test_no_parameter_points_into_a_property(document) -> None:
     pointing = [
         (path, p["name"])
@@ -520,6 +580,11 @@ def test_a_listing_answers_a_page_of_the_type(document) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The contract shows summaries, cursors, the stream and the lookup",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "path", [TENANTS, f"{TENANT}/shelves/{{aggregate_id}}/members"], ids=["tenants", "members"]
 )
@@ -539,6 +604,11 @@ MEMBERS_PATHS = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves a collection's members",
+    "the contract shows the route for each collection class",
+)
 @pytest.mark.parametrize(("path", "served"), MEMBERS_PATHS)
 def test_the_contract_shows_the_members_route_for_each_collection_class_only(
     document, path, served
@@ -548,6 +618,11 @@ def test_the_contract_shows_the_members_route_for_each_collection_class_only(
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves a collection's members",
+    "the contract shows the route for each collection class",
+)
 @pytest.mark.parametrize("path", [p.values[0] for p in MEMBERS_PATHS if p.values[1]])
 def test_the_members_operation_takes_deep_and_the_paging_and_answers_a_member_page(
     document, path
@@ -570,6 +645,7 @@ def test_the_members_operation_takes_deep_and_the_paging_and_answers_a_member_pa
     assert op["tags"] == [path.split("/")[3]], "tagged with the path of the class"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's referrers")
 @pytest.mark.parametrize("rp_path", ["books", "scans", "shelves", "book-collections"])
 def test_the_contract_shows_the_referrers_route_of_every_aggregate_class(
     document, rp_path
@@ -583,6 +659,7 @@ def test_the_contract_shows_the_referrers_route_of_every_aggregate_class(
     assert page == {"$ref": f"{COMPONENT}ReferrerPage"}, "the answer is a referrer page"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's referrers")
 def test_no_other_operation_takes_with(document) -> None:  # T4
     holders = {
         path
@@ -593,6 +670,11 @@ def test_no_other_operation_takes_with(document) -> None:  # T4
     assert {p.rsplit("/", 2)[-1] for p in holders} == {"referrers"}, "only the referrers routes"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves the collections that hold an aggregate",
+    "the contract shows the route for each served class",
+)
 @pytest.mark.parametrize("rp_path", ["books", "scans", "shelves", "book-collections"])
 def test_the_contract_shows_the_collections_route_of_every_aggregate_class(
     document, rp_path
@@ -605,6 +687,7 @@ def test_the_contract_shows_the_collections_route_of_every_aggregate_class(
     assert op["summary"].startswith("List the collections that hold a "), "the summary"
 
 
+@pytest.mark.spec("rp-service-api", "The router moves an aggregate along its workflow")
 def test_the_move_operation_takes_a_transition_request_and_answers_the_book(document) -> None:  # T3
     op = operation(document, f"{TENANT}/books/{{aggregate_id}}/transitions", "post")
     assert op["summary"] == "Move a Book along its workflow", "the summary names the class"
@@ -621,6 +704,7 @@ def test_the_move_operation_takes_a_transition_request_and_answers_the_book(docu
     assert "TransitionRequest" in document["components"]["schemas"], "the body is a component"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves")
 def test_the_history_operation_pages_the_transition_records_of_a_book_only(document) -> None:  # T3
     op = operation(document, f"{TENANT}/books/{{aggregate_id}}/transitions", "get")
     assert op["summary"] == "The moves of a Book", "the summary names the class"
@@ -638,6 +722,7 @@ def test_the_history_operation_pages_the_transition_records_of_a_book_only(docum
     assert others == [], "no other class has a history or a move (no class under no workflow)"
 
 
+@pytest.mark.spec("rp-service-api", "A collection is deleted with its members on request")
 @pytest.mark.parametrize(
     ("rp_path", "cascades"),
     [("shelves", True), ("book-collections", True), ("books", False)],
@@ -656,6 +741,13 @@ def test_the_delete_of_a_collection_class_only_takes_the_cascade_parameter(
     assert ("400" in op["responses"]) is cascades, "a bad cascade is a 400 on a collection only"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves a collection's members",
+    "the contract shows the route for each collection class",
+    confidence="medium",
+    part=True,
+)
 def test_member_page_is_a_component_of_a_schema_with_collection_classes(document) -> None:
     assert "MemberPage" in document["components"]["schemas"], "the toy library has collections"
 
@@ -675,6 +767,7 @@ def plain_schema(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return project / "library.yaml"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves a collection's members", confidence="medium")
 def test_member_page_is_no_component_of_a_schema_without_collection_classes(plain_schema) -> None:
     doc = ToyService(schema=plain_schema).app.openapi()
     assert "MemberPage" not in doc["components"]["schemas"], "no collection class, no member page"
@@ -698,6 +791,11 @@ def test_a_book_is_created_and_replaced_with_the_json_or_json_ld_body(document) 
         assert JSON_LD in body["content"], "a book body is declared in JSON-LD"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A create or replace body asks only what the client sends",
+    "a class without derived slots",
+)
 def test_the_bodies_name_the_write_forms_and_the_answers_the_class(document, toy) -> None:  # T10
     books, member = f"{TENANT}/books", f"{TENANT}/books/{{aggregate_id}}"
     answer = operation(document, books, "post")["responses"]["201"]["content"][JSON]
@@ -714,6 +812,7 @@ def test_the_bodies_name_the_write_forms_and_the_answers_the_class(document, toy
     assert "Book" in components, "and the class stays"
 
 
+@pytest.mark.spec("rp-service-api", "A create or replace body asks only what the client sends")
 @pytest.mark.parametrize(
     ("write_set", "named"),
     [
@@ -748,6 +847,11 @@ WRITE_FAMILY = {
 }
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "the OpenAPI lists the family",
+)
 def test_the_magazines_bodies_answers_and_items_are_any_of_the_family(document) -> None:
     magazines, member = f"{TENANT}/magazines", f"{TENANT}/magazines/{{aggregate_id}}"
     for method, path in (("post", magazines), ("put", member)):
@@ -768,6 +872,11 @@ def test_the_magazines_bodies_answers_and_items_are_any_of_the_family(document) 
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "the OpenAPI create body leaves out a subclass served elsewhere",
+)
 def test_the_shelves_create_body_leaves_out_the_subclass_served_elsewhere(document) -> None:
     shelves, member = f"{TENANT}/shelves", f"{TENANT}/shelves/{{aggregate_id}}"
 
@@ -787,6 +896,11 @@ def test_the_shelves_create_body_leaves_out_the_subclass_served_elsewhere(docume
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "the OpenAPI lists the family",
+)
 def test_the_magazines_listing_filters_and_sorts_on_the_subclass_slot(document) -> None:
     op = operation(document, f"{TENANT}/magazines", "get")
     params = {p["name"]: p for p in op["parameters"] if p["in"] == "query"}
@@ -798,6 +912,11 @@ def test_the_magazines_listing_filters_and_sorts_on_the_subclass_slot(document) 
     assert "theme" in params["absent"]["schema"]["items"]["enum"], "and an absent key"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "the OpenAPI lists the family",
+)
 def test_a_route_without_subclasses_names_its_class_alone(document) -> None:
     body = operation(document, f"{TENANT}/books", "post")["requestBody"]["content"]
     assert schema_of(body[JSON]) == {"$ref": f"{COMPONENT}BookWrite"}, (
@@ -813,6 +932,7 @@ def transformed_document() -> dict[str, Any]:
     return ToyService(write_transformers={"Book": [label_from_author]}).app.openapi()
 
 
+@pytest.mark.spec("rp-service-api", "A consumer derives slots on the generic writes")
 def test_a_class_with_a_write_transformer_keeps_its_json_and_json_ld_bodies(  # PD-8
     transformed_document,
 ) -> None:
@@ -821,6 +941,7 @@ def test_a_class_with_a_write_transformer_keeps_its_json_and_json_ld_bodies(  # 
         assert set(content) == {JSON, JSON_LD}, f"the {method} of a transformed book lists both"
 
 
+@pytest.mark.spec("rp-service-api", "A batch operation carries a JSON-LD body")
 def test_a_batch_operation_shows_its_content_type_and_the_two_values(  # DEC-11
     transformed_document,
 ) -> None:
@@ -845,6 +966,7 @@ def test_a_read_answers_every_representation_and_the_version(document) -> None:
     assert "ETag" in ok["headers"], "a read returns its version"
 
 
+@pytest.mark.spec("rp-service-api", "Reads tell the caller what it may do", confidence="medium")
 @pytest.mark.parametrize("path", [TENANT, f"{TENANT}/books/{{aggregate_id}}"])
 def test_a_read_documents_the_allowed_actions_header(document, path) -> None:
     ok = operation(document, path, "get")["responses"]["200"]
@@ -895,6 +1017,7 @@ def test_the_bodies_of_the_tenant_routes_are_declared(document, path, method, bo
 BATCH_PATH = f"{TENANT}/rp-transactions"
 
 
+@pytest.mark.spec("rp-service-api", "Several aggregates are written in one transaction")
 def test_the_batch_route_takes_a_write_batch_and_answers_a_write_batch_result(document) -> None:
     op = operation(document, BATCH_PATH, "post")
     assert schema_of(op["requestBody"]["content"][JSON]) == {"$ref": f"{COMPONENT}WriteBatch"}, (
@@ -905,6 +1028,9 @@ def test_the_batch_route_takes_a_write_batch_and_answers_a_write_batch_result(do
     }, "the batch answers a WriteBatchResult"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Several aggregates are written in one transaction", confidence="medium"
+)
 def test_the_batch_route_lists_the_key_conflict_and_the_refusal_of_a_use(document) -> None:
     description = operation(document, BATCH_PATH, "post")["responses"]["409"]["description"]
     assert KEY_CONFLICT.title in description, "the key conflict is listed"
@@ -912,6 +1038,7 @@ def test_the_batch_route_lists_the_key_conflict_and_the_refusal_of_a_use(documen
     assert IN_USE.title in description, "a schema with a refusing class lists the in-use refusal"
 
 
+@pytest.mark.spec("rp-service-api", "Several aggregates are written in one transaction")
 def test_only_the_problems_of_the_batch_name_the_failing_operation(document) -> None:
     carrying = {
         (path, method, status)
@@ -1016,6 +1143,7 @@ def test_every_status_the_document_names_has_a_problem_kind_or_is_a_success() ->
     )
 
 
+@pytest.mark.spec("rp-tenancy", "The application keeps its own aggregates outside any tenant")
 def test_an_application_class_has_no_path_and_no_component(document) -> None:
     """TC-12: ``Template`` lives in the application database, so the tenant routes leave it out."""
     assert not [path for path in document["paths"] if "templates" in path], (
@@ -1043,6 +1171,12 @@ def refusing_document() -> dict[str, Any]:
     return ToyService(refusal_problems=[HeldKeyProblem]).app.openapi()
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "the document lists the problem",
+    part=True,
+)
 def test_a_registered_refusal_problem_is_a_component(refusing_document) -> None:
     """TC-1: the class is listed with its own fields."""
     held = refusing_document["components"]["schemas"]["HeldKeyProblem"]
@@ -1063,6 +1197,12 @@ def tagged_write(document: dict, tag: str, method: str) -> tuple[str, str]:
     return found[0], method
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "the document lists the problem",
+    part=True,
+)
 @pytest.mark.parametrize(
     "aggregate", sorted(set(ToyService().kit.documents.aggregates) - UNWRITTEN)
 )
@@ -1077,6 +1217,12 @@ def test_a_generic_write_answers_the_refusal_problem_too(
     assert answered == widened(former), f"{method} {path} {status} is a union with the former"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "the document lists the problem",
+    part=True,
+)
 def test_only_the_widened_answers_differ(refusing_document, document) -> None:
     """TC-1: every other response of every operation, ``default`` aside, is as without refusals."""
     changed = {
@@ -1095,6 +1241,12 @@ def test_only_the_widened_answers_differ(refusing_document, document) -> None:
         assert tag != "tenants", f"{method} {path} {status}: a tenant route widened"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "the document lists the problem",
+    part=True,
+)
 def test_every_default_answer_lists_the_problem(refusing_document, document) -> None:
     """TC-2: each operation with a ``default`` has the union; the context route has none."""
     seen = 0
@@ -1114,6 +1266,11 @@ def test_every_default_answer_lists_the_problem(refusing_document, document) -> 
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "a registered name that is already a component",
+)
 def test_a_name_already_a_component_stops_the_service() -> None:
     """TC-3."""
 
@@ -1124,6 +1281,9 @@ def test_a_name_already_a_component_stops_the_service() -> None:
         ToyService(refusal_problems=[Book])
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule refuses a write with its own problem", confidence="medium"
+)
 def test_a_class_registered_twice_is_listed_once() -> None:
     """TC-3b."""
     doc = ToyService(refusal_problems=[HeldKeyProblem, HeldKeyProblem]).app.openapi()
@@ -1131,6 +1291,9 @@ def test_a_class_registered_twice_is_listed_once() -> None:
     assert got["anyOf"].count(HELD_REF) == 1, "listed once"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule refuses a write with its own problem", confidence="medium"
+)
 def test_the_base_problem_alone_leaves_the_document_as_it_is(document) -> None:
     """TC-3b."""
     assert ToyService(refusal_problems=[Problem]).app.openapi() == document, "no change"
@@ -1142,6 +1305,11 @@ def problem_bringing(name: str, definition: str, values: tuple[str, ...]) -> typ
     return create_model(name, __base__=Problem, kind=(enum, ...))
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "two registered classes share an equal definition",
+)
 def test_two_problems_with_an_equal_definition_list_it_once() -> None:
     """TC-3c: an equal shared ``$defs`` entry is one component both classes refer to."""
     first = problem_bringing("FirstProblem", "Status", ("x",))
@@ -1154,6 +1322,7 @@ def test_two_problems_with_an_equal_definition_list_it_once() -> None:
         assert schemas[name]["properties"]["kind"] == status_ref, f"{name} refers to Status"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule refuses a write with its own problem")
 @pytest.mark.parametrize(
     ("registered", "match"),
     [

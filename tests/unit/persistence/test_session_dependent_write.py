@@ -26,6 +26,10 @@ from tests.unit.persistence.dependent_helpers import (
     result,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "A dependent part is written only while its whole exists"
+)
+
 
 @pytest.fixture
 async def store():
@@ -59,6 +63,11 @@ async def test_a_part_is_added_only_while_its_whole_exists(store, seeded, whole,
             assert await is_stored(session, R1), "the part was written"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    "the whole is there",
+)
 async def test_writing_a_part_leaves_the_version_of_its_whole_unchanged(store):
     async with opened(store) as session:
         before = await session.add_graph(A1, audit(A1))
@@ -67,12 +76,22 @@ async def test_writing_a_part_leaves_the_version_of_its_whole_unchanged(store):
         assert after == before, "the whole's token is not touched by a part's write"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    confidence="medium",
+)
 async def test_an_aggregate_with_no_link_is_written_without_a_pointer(store):
     async with opened(store) as session:
         await session.add_graph(O1, audit(O1, OTHER))
         assert await is_stored(session, O1), "a class that is no part needs no whole"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    "the whole is deleted while the part is being written",
+)
 async def test_a_whole_removed_between_the_check_and_the_send_is_not_found(store):
     async with opened(store) as session, opened(store, "ben") as other:
         await session.add_graph(A1, audit(A1))
@@ -150,6 +169,11 @@ async def test_a_part_with_no_or_two_pointers_or_its_own_iri_is_an_invalid_body(
 
 
 # --- the pointer never changes (PD-4) ----------------------------------------------------------
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    "the pointer is fixed",
+)
 @pytest.mark.parametrize(
     ("whole", "refused"),
     [pytest.param(A1, False, id="same pointer"), pytest.param(A2, True, id="another audit")],

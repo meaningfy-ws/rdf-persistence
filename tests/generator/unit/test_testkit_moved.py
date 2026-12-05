@@ -14,6 +14,8 @@ import pytest
 
 from tests.generator.unit.golden import DEFAULT_HINT, INI, TEST, make_project
 
+pytestmark = pytest.mark.spec("rp-testkit", "The generator's test helpers live with the generator")
+
 NEW = "rdf_persistence_generation.testkit"
 # the lazy public names of the generator's testkit -> (module, attribute)
 LAZY = {
@@ -68,6 +70,9 @@ def test_the_generator_testkit_exports_the_four_names_lazily() -> None:
     assert exported == sorted(LAZY), exported
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The generator's test helpers live with the generator", confidence="medium"
+)
 def test_the_generator_testkit_imports_without_linkml() -> None:
     """TC-21: with ``linkml`` unimportable the package imports and ``Conformance`` loads."""
     seen = run_python(

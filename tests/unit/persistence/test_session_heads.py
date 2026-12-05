@@ -1,7 +1,11 @@
 """Session.heads: the IRI, types and version of stored aggregates, in one query (PD-6, TC-32)."""
 
+import pytest
+
 from rdf_persistence.testkit import FakeStore, fake_session
 from tests.toy import TENANT, book_iri, dune, toy_mapper
+
+pytestmark = pytest.mark.spec("rp-aggregate-store")
 
 BOOK_TYPE = "http://purl.org/ontology/bibo/Book"
 

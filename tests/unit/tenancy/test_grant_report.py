@@ -22,6 +22,8 @@ from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.logs import attributes, records_of
 from tests.toy import ADA, BOB, ROLES, SETTINGS, library_slots, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec("rp-access", "Start-up reports grants that name undefined roles")
+
 CREATOR = Principal(id=ADA)
 UNDEFINED = "grants name undefined roles"
 UNADMINISTERED = "no grant administers the tenant"
@@ -59,6 +61,7 @@ def _reported(caplog: pytest.LogCaptureFixture, message: str) -> list[logging.Lo
     return [r for r in records_of(caplog, STEP) if r.getMessage() == message]
 
 
+@pytest.mark.spec("rp-access", "Start-up reports grants that name undefined roles", "a stale grant")
 async def test_a_role_the_definitions_lack_is_reported_with_its_tenant_and_pair(caplog):
     tenancy, tenant = await _tenancy_with_one_tenant()
     _, version = await tenancy.get(tenant)
@@ -80,6 +83,9 @@ async def test_a_role_the_definitions_lack_is_reported_with_its_tenant_and_pair(
     assert _reported(caplog, UNADMINISTERED) == [], "the librarian still administers"
 
 
+@pytest.mark.spec(
+    "rp-access", "Start-up reports grants that name undefined roles", "a tenant nobody administers"
+)
 @pytest.mark.parametrize(
     ("grants", "warned"),
     [
@@ -114,6 +120,9 @@ async def test_a_tenant_no_grant_administers_is_reported_and_one_that_is_adminis
     assert _reported(caplog, UNDEFINED) == [], "every role is defined"
 
 
+@pytest.mark.spec(
+    "rp-access", "Start-up reports grants that name undefined roles", confidence="medium"
+)
 async def test_a_clean_store_logs_nothing(caplog):
     tenancy, _ = await _tenancy_with_one_tenant()
 

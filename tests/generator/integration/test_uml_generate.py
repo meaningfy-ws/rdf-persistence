@@ -50,6 +50,12 @@ from tests.generator.uml_model import (
     tag,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "LinkML may be generated from a UML class model",
+    "a converted schema is generated like a hand-written one",
+)
+
 RP = Namespace("https://meaningfy.ws/ns/rdf-persistence#")
 GOLDEN = Path(__file__).parents[1] / "fixtures" / "uml" / "golden" / "stage1"
 GOLDEN_STAGE_2 = Path(__file__).parents[1] / "fixtures" / "uml" / "golden" / "stage2"
@@ -74,6 +80,12 @@ def _project_of(golden: Path, tmp_path: Path) -> Path:
     return project
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A UML class model converts to toolkit-conformant LinkML",
+    "a package with a root and a part",
+    confidence="medium",
+)
 def test_the_golden_passes_the_lint_and_boundary_steps(tmp_path: Path) -> None:
     project = _project_of(GOLDEN, tmp_path)
 
@@ -128,6 +140,9 @@ def test_the_stage_two_golden_is_generated_like_a_hand_written_schema(
     assert book.title == "A title", "the generated package builds a Book from the converted schema"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", confidence="medium"
+)
 def test_a_shared_slot_whose_usages_disagree_on_description_passes_the_lint(
     tmp_path: Path,
 ) -> None:
@@ -172,6 +187,9 @@ def _member_class_refused(shapes: Graph, member: str) -> bool:
     return RP.memberClass in set(report.objects(None, SH.resultPath))
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "The toolkit is reused, not redefined", "a reference collection's member class"
+)
 def test_a_collection_s_drawn_member_class_refuses_another_class(
     tmp_path: Path, importable_project: Path
 ) -> None:
@@ -200,6 +218,9 @@ def test_a_collection_s_drawn_member_class_refuses_another_class(
 _COLLECTION, _RESOURCE = 17, 18  # lib:Collection and lib:Resource, both abstract (#274)
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "The toolkit is reused, not redefined", "a reference collection's member class"
+)
 def test_an_abstract_collection_narrowed_by_its_subclass_type_checks(tmp_path: Path) -> None:
     """#274: an abstract Collection's role to an abstract Resource and Shelf's own role to Book."""
     has_part = {"target_role": "dct:hasPart", "target_card": "0..*"}
@@ -226,6 +247,9 @@ def test_an_abstract_collection_narrowed_by_its_subclass_type_checks(tmp_path: P
 _ACCESS_PKG, _ACCESS_ELEMENT, _LIBRARY_ACCESS, _TENANT_ACCESS = 9, 40, 41, 42
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", "an access package"
+)
 def test_an_access_package_passes_the_boundary_rule_for_the_root_that_imports_it(
     tmp_path: Path,
 ) -> None:
@@ -261,6 +285,9 @@ def test_an_access_package_passes_the_boundary_rule_for_the_root_that_imports_it
     assert problems == [], "the boundary rule passes for a root that imports an access module"
 
 
+@pytest.mark.spec(
+    "rp-generation", "LinkML may be generated from a UML class model", confidence="medium"
+)
 def test_the_redrawn_library_converts_and_passes_the_generator_checks(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -339,6 +366,9 @@ def _loaded_graph_problems(project: Path) -> list[str]:
     return problems
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A part stored in its own graph", "loaded reports of a shelf count"
+)
 @pytest.mark.slow
 def test_the_shelf_count_generates_with_its_loaded_graph_slots_as_uri(
     tmp_path: Path, importable_project: Path

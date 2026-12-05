@@ -20,6 +20,8 @@ from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.logs import attributes, records_of
 from tests.toy import ADA, SETTINGS, library_slots, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "The policy is fixed once a deployment has data")
+
 RECORD_GRAPH = URIRef(f"{SETTINGS.base}{POLICY_SEGMENT}")
 THIRTEEN = IriPolicy(object_id=IdSpec(kind=IdKind.RANDOM, length=13))
 TWELVE = IriPolicy(object_id=IdSpec(kind=IdKind.RANDOM, length=12))
@@ -66,6 +68,9 @@ async def test_a_restart_with_the_same_policy_starts(store, tenancy):
     await guard_iri_policy(store, tenancy, settings_of(THIRTEEN))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The policy is fixed once a deployment has data", "a changed template"
+)
 async def test_a_changed_template_names_the_differing_field_and_mints_nothing(store, tenancy):
     await guard_iri_policy(store, tenancy, settings_of(THIRTEEN))
     with pytest.raises(IriPolicyChanged, match=r"object_id\.length"):
@@ -108,6 +113,11 @@ async def test_a_policy_recorded_before_the_provenance_template_reads_as_the_def
     await guard_iri_policy(store, tenancy, settings_of(None))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The policy is fixed once a deployment has data",
+    "an upgrade of a deployment with data",
+)
 async def test_a_non_default_policy_over_data_without_a_record_is_refused(store, tenancy):
     await tenancy.create("Ghent", library_slots(), Principal(id=ADA))
     with pytest.raises(IriPolicyChanged, match="default policy") as caught:
@@ -126,6 +136,9 @@ async def test_the_default_policy_over_data_without_a_record_is_recorded(store, 
         await guard_iri_policy(store, tenancy, settings_of(THIRTEEN))
 
 
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
 async def test_tc09_a_refusal_is_one_constant_error_record_naming_the_fields(
     store, tenancy, caplog
 ):
@@ -143,6 +156,9 @@ async def test_tc09_a_refusal_is_one_constant_error_record_naming_the_fields(
     assert all(name in str(caught.value) for name in fields), "the raised message names them too"
 
 
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
 async def test_an_unreadable_record_is_logged_with_a_constant_message_and_the_reason(
     store, tenancy, caplog
 ):
@@ -209,6 +225,9 @@ async def record_without_application_template(store: FakeStore, tenancy: Tenancy
 ACTIVITY_UNDER_TENANT = IriPolicy(activity_template="{tenant}/activity/{id}")
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Activities follow the activity template", "a changed activity template"
+)
 async def test_a_changed_activity_template_refuses_start_up_naming_it(store, tenancy):
     await guard_iri_policy(store, tenancy, settings_of(None))
     with pytest.raises(IriPolicyChanged, match="activity_template"):
@@ -216,12 +235,16 @@ async def test_a_changed_activity_template_refuses_start_up_naming_it(store, ten
     assert len(store.sent("update")) == 1, "the recorded default is not overwritten"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The application space has its own IRI", "an existing deployment upgrades"
+)
 async def test_tc48_a_record_without_the_application_template_is_the_default_policy(store, tenancy):
     await record_without_application_template(store, tenancy)
     await guard_iri_policy(store, tenancy, settings_of(None))
     assert store.sent("update") == [], "the old record is read as it is, not rewritten"
 
 
+@pytest.mark.spec("rp-iri-policy", "The application space has its own IRI")
 async def test_tc48_a_record_without_the_application_template_refuses_another_one_naming_it(
     store, tenancy
 ):

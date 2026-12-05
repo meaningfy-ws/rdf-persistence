@@ -11,6 +11,10 @@ from rdf_persistence.testkit import FakeAggregateReader
 from tests.fixtures.library.domain.generated.books import Book, Chapter, Magazine, SpecialIssue
 from tests.toy import TENANT, book_iri, dune, shelf_iri
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "A rule is unit-tested with the testkit's reader", confidence="medium"
+)
+
 ISBN = "978-0"
 
 
@@ -27,6 +31,9 @@ async def no_held_isbn(old: Any, new: Any, who: Any, reader: Any) -> None:
         raise InvalidBody(f"isbn {new.isbn} is held by {holders[0]}")
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A rule is unit-tested with the testkit's reader", "a rule under unit test"
+)
 async def test_a_rule_over_a_fake_with_two_books_one_unreadable_sees_one():  # TC-12
     reader = two_books()
     with pytest.raises(InvalidBody, match=book_iri(1)):
@@ -36,6 +43,12 @@ async def test_a_rule_over_a_fake_with_two_books_one_unreadable_sees_one():  # T
     assert await reader.aggregate(book_iri(2)) is None, "nor itself"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A rule is unit-tested with the testkit's reader",
+    "a rule under unit test",
+    confidence="medium",
+)
 async def test_calls_lists_the_calls_in_order_refused_ones_included():  # TC-12
     reader = two_books()
     await reader.classes_of(book_iri(1))
@@ -95,6 +108,11 @@ async def test_find_refuses(
         await two_books().find(cls, **equals)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit's reader answers whether a hidden aggregate refers to the root",
+    "a rule under unit test refuses for a hidden referrer",
+)
 async def test_any_hidden_referrer_is_true_for_an_unreadable_holder_and_is_recorded():  # T5
     holder = dune(book_iri(2), chapters=0, shelf=shelf_iri(1))
     reader = FakeAggregateReader(
@@ -104,11 +122,21 @@ async def test_any_hidden_referrer_is_true_for_an_unreadable_holder_and_is_recor
     assert reader.calls == [("any_hidden_referrer", (Book, "shelf"), {})], "the call is recorded"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit's reader answers whether a hidden aggregate refers to the root",
+    "the fake is not bound to a root",
+)
 async def test_any_hidden_referrer_on_a_reader_with_no_root_raises():  # T5
     with pytest.raises(RuntimeError, match="this reader guards no root"):
         await two_books().any_hidden_referrer(Book, "shelf")
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit's reader answers whether a hidden aggregate refers to the root",
+    "the fake finds a derived class",
+)
 async def test_find_and_any_hidden_referrer_match_a_derived_class():  # T5
     readable = SpecialIssue(id=f"{TENANT}/magazines/{UUID(int=1)}", label="Wired")
     hidden = SpecialIssue(id=f"{TENANT}/magazines/{UUID(int=2)}", label="x", description="r")

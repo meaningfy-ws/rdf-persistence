@@ -18,6 +18,8 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import fake_session
 from tests.toy import ADA, TOY_SCHEMA, shelf_iri
 
+pytestmark = pytest.mark.spec("rp-service-api", "A consumer derives slots on the generic writes")
+
 FOLDER = TOY_SCHEMA.parent
 TOY_NS = "https://example.org/ns/library#"
 WRITTEN = ("Book", "Shelf", "Magazine")
@@ -73,11 +75,17 @@ def test_a_key_that_would_never_run_is_refused_naming_it(key: str, reason: str):
         registry({key: [derives]})
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer derives slots on the generic writes", confidence="medium"
+)
 def test_a_non_callable_rule_is_a_type_error_naming_its_key():
     with pytest.raises(TypeError, match="Shelf"):
         registry({"Shelf": ["not callable"]})  # type: ignore[list-item]
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer derives slots on the generic writes", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("key", "name", "applies"),
     [
@@ -100,6 +108,9 @@ def test_select_gives_a_parents_rule_before_the_classes():
     assert registry({"Shelf": [own]}).select("Book") == (), "no rule, none selected"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer derives slots on the generic writes", confidence="medium"
+)
 async def test_the_reader_answers_for_the_writer_over_its_own_context():
     async with fake_session() as session:
         reader = registry({"Shelf": [derives]}).reader(session)
@@ -108,6 +119,9 @@ async def test_the_reader_answers_for_the_writer_over_its_own_context():
         )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer derives slots on the generic writes", confidence="medium"
+)
 def test_decode_stored_gives_the_model_and_refuses_a_root_that_does_not_decode():
     transformers = registry({"Shelf": [derives]})
     iri = shelf_iri(1)

@@ -4,12 +4,19 @@ special shelf holds special shelves only (T15a).
 The world and the shared steps are those of ``holder_steps``, shared with ``collection_holder_class.feature``.
 """
 
+import pytest
 from pytest_bdd import given, parsers, scenario, then, when
 
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ReferrerPage
 from tests.feature import holder_steps
 from tests.feature.holder_steps import World
 from tests.toy_service import assert_problem, body_of, nesting_shelf
+
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a nesting subclass collection holds its own kind only",
+)
 
 # The world fixture and the steps both outlines share, registered as fixtures of this module too.
 globals().update(
@@ -18,6 +25,11 @@ globals().update(
 )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A referrer says where to read it",
+    "a referrer of a subclass with no path of its own",
+)
 @scenario("subclass_holders.feature", "A referring shelf says where to read it")
 def test_a_referring_shelf_says_where_to_read_it():
     """Each example lists the holder with its own kind and its address."""

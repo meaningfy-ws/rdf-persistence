@@ -28,6 +28,11 @@ from .lock_helpers import (
     locks_after,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
+
 SHELF_SLOT = "https://example.org/ns/library#shelf"
 
 SUBTITLE_SLOT = "slots:\n  subtitle:\n    slot_uri: lib:subtitle\n    range: string\n  isbn:"
@@ -55,11 +60,21 @@ def toy_lock() -> SchemaLock:
     return lock_of(Path(__file__).parents[2] / "fixtures" / "library" / ROOT_SCHEMA)
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    confidence="medium",
+)
 def test_the_lock_names_the_schema(toy_lock: SchemaLock) -> None:
     assert toy_lock.schema_id == "https://example.org/ns/library", "the lock names the schema"
     assert toy_lock.schema_version == "1", "the lock names the version"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    confidence="medium",
+)
 def test_a_root_is_locked_with_its_iri_type_path_and_slots(toy_lock: SchemaLock) -> None:
     book = classes_of(toy_lock)[BOOK]
     assert book.iri_type == "book", "a root records its type"
@@ -71,6 +86,11 @@ def test_a_root_is_locked_with_its_iri_type_path_and_slots(toy_lock: SchemaLock)
     assert not isbn.inlined, "isbn is a value"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    confidence="medium",
+)
 def test_a_slot_to_a_class_records_the_class_iri_and_an_owned_slot_is_inlined(
     toy_lock: SchemaLock,
 ) -> None:
@@ -83,6 +103,11 @@ def test_a_slot_to_a_class_records_the_class_iri_and_an_owned_slot_is_inlined(
     assert slots[SHELF_SLOT].inlined is False, "a reference is not owned"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    confidence="medium",
+)
 def test_an_enum_range_is_the_enum_name_and_its_values_are_meaning_iris(
     toy_lock: SchemaLock,
 ) -> None:
@@ -96,6 +121,11 @@ def test_an_enum_range_is_the_enum_name_and_its_values_are_meaning_iris(
     ], "values are meaning IRIs, sorted"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    confidence="medium",
+)
 def test_the_tenant_root_and_the_owned_parts_are_locked(toy_lock: SchemaLock) -> None:
     classes = classes_of(toy_lock)
     assert "http://schema.org/Library" in classes, "the tenant root is stored"
@@ -106,6 +136,11 @@ def test_the_tenant_root_and_the_owned_parts_are_locked(toy_lock: SchemaLock) ->
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    confidence="medium",
+)
 def test_the_lock_holds_no_mixin_or_toolkit_class_that_no_root_reaches(
     toy_lock: SchemaLock,
 ) -> None:
@@ -307,6 +342,11 @@ NOT_OWNED: Edits = (
 )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "a change that would change stored IRIs",
+)
 @pytest.mark.parametrize(
     ("edits", "mention"),
     [
@@ -350,6 +390,15 @@ def _lock(*slots: LockedSlot) -> SchemaLock:
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Slots that share an IRI are locked apart",
+    "a business identifier beside the identifier",
+)
 def test_a_second_slot_on_an_iri_already_locked_is_an_added_slot() -> None:
     """The identifier and a business identifier share dcterms:identifier: one slot added, no range change."""
     iri = LockedSlot(slot_uri=IDENTIFIER, range=ANY_URI, required=True)

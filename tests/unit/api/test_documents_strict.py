@@ -14,6 +14,10 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import BOOK, GENERATED, TENANT, TOY_SCHEMA, book_iri, book_json, encoded
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
+
 MAX_NODES = LimitSettings().max_document_nodes  # the default limit of a ``Documents``
 
 RP = "https://meaningfy.ws/ns/rdf-persistence#"
@@ -245,6 +249,9 @@ async def test_a_detached_cycle_of_nodes_is_refused(documents, book_class) -> No
 # --- an internal value that is stored is never shown ------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD, TURTLE])
 async def test_a_stored_internal_value_is_not_in_any_representation(
     documents, scan_class, media_type
@@ -274,6 +281,7 @@ async def test_a_body_of_too_many_nodes_is_refused_before_it_is_expanded(
             await parsed(documents, book_class, book_json() | {"chapters": chapters}, iri=BOOK)
 
 
+@pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
 async def test_a_documents_takes_its_node_limit_from_its_limits_group(book_class) -> None:  # TC-37
     small = Documents(
         load_schema(TOY_SCHEMA), GENERATED, limits=LimitSettings(max_document_nodes=3)

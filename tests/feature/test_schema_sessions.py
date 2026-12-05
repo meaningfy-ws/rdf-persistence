@@ -27,6 +27,12 @@ from tests.scene import Scene
 from tests.toy import TOY_SCHEMA, dune, toy_mapper
 from tests.toy_service import ToyService, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session opened from the schema enforces the schema's invariants",
+    "the kit and the factory agree",
+)
+
 scenarios("schema_sessions.feature")
 
 ISBN = "978-0-441-17271-9"

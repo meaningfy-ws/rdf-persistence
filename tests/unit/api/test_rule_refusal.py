@@ -24,6 +24,10 @@ from tests.toy_service import (
     held_isbn,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer rule refuses a write with its own problem", confidence="medium"
+)
+
 PROBLEM_LOG = "rdf_persistence.api.entrypoints.problems"
 MESSAGE = "rule refusal answered as internal error"
 
@@ -99,6 +103,14 @@ def internal_error_records(caplog: pytest.LogCaptureFixture) -> list[logging.Log
     return [r for r in caplog.records if r.name == PROBLEM_LOG and r.levelno >= logging.ERROR]
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "a refusal with a consumer problem type",
+)
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule refuses a write with its own problem", "a 422 refusal"
+)
 @pytest.mark.parametrize(
     ("isbn", "status", "detail"),
     [("held", 409, "isbn held is held"), ("malformed", 422, "isbn malformed is malformed")],
@@ -127,6 +139,11 @@ async def test_a_book_the_rule_accepts_is_created():  # TC-5, negative
         assert (await create(scene, isbn="free")).status_code == 201
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule finds the aggregates that hold a value",
+    "another aggregate holds the value",
+)
 @pytest.mark.parametrize(
     ("second", "status"),
     [
@@ -152,6 +169,12 @@ async def test_a_rule_names_the_holder_of_a_key_through_find(  # TC-9, worked ex
             assert len(await listed(scene)) == len(before) + 1, "the book was written"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "a refusal with a consumer problem type",
+    confidence="medium",
+)
 async def test_a_replace_refused_is_answered_as_the_rule_built_it():  # TC-5
     async with scene_with(fixed_refusal) as scene:
         made = await create(scene, isbn="free")
@@ -169,6 +192,18 @@ async def test_a_replace_refused_is_answered_as_the_rule_built_it():  # TC-5
         assert body["holder"] == FIXED_HOLDER, "the extra field is kept"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "an unregistered problem class",
+    confidence="medium",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "a status outside 409 and 422",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("problem", "registered", "why"),
     [
@@ -258,6 +293,12 @@ async def test_a_class_registered_by_exact_match_is_answered_as_built(
         assert response.status_code == answered, response.text
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "a refusal with a consumer problem type",
+    confidence="medium",
+)
 async def test_a_refusal_answer_leaves_out_none_fields_and_keeps_the_extra_one():
     # probe of PD-6 "problem_response"
     async with scene_with(refusing(held(detail=None, instance=None))) as scene:
@@ -268,6 +309,7 @@ async def test_a_refusal_answer_leaves_out_none_fields_and_keeps_the_extra_one()
         assert response.json()["holder"] == "urn:holder", "extra field kept"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer rule refuses a write with its own problem")
 async def test_a_refused_replace_keeps_the_stored_aggregate():
     # probe of the error matrix "nothing written", on a replace
     async with scene_with(fixed_refusal) as scene:
@@ -329,12 +371,22 @@ class NotAProblem(BaseModel):
     title: str
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "a class that is not a problem",
+)
 @pytest.mark.parametrize("bad", [NotAProblem, dict])
 def test_a_registered_class_that_is_not_a_problem_stops_the_start_up(bad: type):  # TC-6
     with pytest.raises(TypeError, match=bad.__name__):
         ToyService(refusal_problems=[bad])
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "registered through a generator (S1)",
+)
 def test_a_generator_of_registered_classes_registers_all():  # S1, positive
     toy = ToyService(refusal_problems=(cls for cls in (Sibling, HeldKeyProblem)))
     assert toy.kit.refusal_problems == (Sibling, HeldKeyProblem), (
@@ -342,11 +394,23 @@ def test_a_generator_of_registered_classes_registers_all():  # S1, positive
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "a class that is not a problem",
+    confidence="medium",
+    part=True,
+)
 def test_a_generator_yielding_a_non_problem_stops_the_start_up():  # S1, negative
     with pytest.raises(TypeError, match="NotAProblem"):
         ToyService(refusal_problems=(cls for cls in (HeldKeyProblem, NotAProblem)))
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule refuses a write with its own problem",
+    "a status equal to 409 but not an integer (S2)",
+)
 @pytest.mark.parametrize(
     ("status", "answered"),
     [(409.0, 500), (True, 500), (HTTPStatus.CONFLICT, 409)],
@@ -367,6 +431,12 @@ async def test_a_status_must_be_an_int_that_is_not_a_bool(  # S2, DEC-4
             assert records == [], "answered as built, nothing logged"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule finds the aggregates that hold a value",
+    "the writer may not read the holder",
+    confidence="medium",
+)
 async def test_a_holder_the_writer_may_not_read_is_never_copied_into_the_refusal():  # RISK-5
     """probe of RISK-5: an unreadable holder is no holder for the rule, so no problem names it."""
     async with scene_with(held_isbn) as scene:
@@ -378,6 +448,9 @@ async def test_a_holder_the_writer_may_not_read_is_never_copied_into_the_refusal
         assert holder not in answer.text, "the unreadable holder's IRI is nowhere in the answer"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer rule finds the aggregates that hold a value", confidence="medium"
+)
 @pytest.mark.parametrize(
     "slot_and_value",
     [{"nope": "x"}, {"isbn": 5}, {"isbn": None}],

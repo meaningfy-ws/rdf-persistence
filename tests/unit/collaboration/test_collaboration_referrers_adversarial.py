@@ -39,6 +39,10 @@ from tests.toy import (
 )
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource"
+)
+
 B1, B2, B3, B4 = (book_iri(n) for n in (1, 2, 3, 4))
 S1, S2 = shelf_iri(1), shelf_iri(2)
 LIB = "https://example.org/ns/library#"
@@ -93,6 +97,11 @@ async def test_the_tenant_root_is_never_listed_as_a_referrer(toy_session, collab
     assert (refs(found), found.hidden_count) == ([], 0), "the root is no aggregate of the registry"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    "narrowing does not change the hidden count",
+)
 async def test_narrowing_by_slot_does_not_narrow_the_hidden_count(toy_session, collaboration):
     await put_book(toy_session, B1, shelf=S1)
     await put_raw(toy_session, B2, str(BOOK_CLASS), (SEQUEL_P, S1))
@@ -103,6 +112,11 @@ async def test_narrowing_by_slot_does_not_narrow_the_hidden_count(toy_session, c
     assert whole.hidden_count == found.hidden_count, "the same count whatever is asked"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    "narrowing does not change the hidden count",
+)
 async def test_narrowing_by_class_does_not_narrow_the_hidden_count(toy_session, collaboration):
     await put_book(toy_session, B1, shelf=S1)
     await put_raw(toy_session, S2, f"{LIB}Shelf", (SEQUEL_P, S1))
@@ -117,6 +131,9 @@ async def test_a_book_that_refers_to_itself_is_listed(toy_session, collaboration
     assert refs(found) == [(B1, "Book", "sequel_of")], "a self-reference is a reference"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_self_referring_book_the_caller_may_not_read_is_hidden_not_named(
     toy_session, collaboration
 ):
@@ -137,6 +154,9 @@ def assert_no_trace(found: ReferrerList, hidden: str) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_hidden_referrer_leaves_no_trace_in_a_result_that_lists_nothing(
     toy_session, collaboration
 ):
@@ -146,6 +166,9 @@ async def test_a_hidden_referrer_leaves_no_trace_in_a_result_that_lists_nothing(
     assert_no_trace(found, B2)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_hidden_referrer_leaves_no_trace_beside_a_listed_one(toy_session, collaboration):
     await put_book(toy_session, B1, shelf=S1)
     await put_raw(toy_session, B2, f"{LIB}Secret", (URIRef(f"{LIB}hiddenSlot"), S1))
@@ -157,6 +180,9 @@ async def test_a_hidden_referrer_leaves_no_trace_beside_a_listed_one(toy_session
     assert "hiddenSlot" not in text, "neither IRI, class nor slot of the hidden one"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_caller_with_no_access_to_the_tenant_learns_nothing_from_the_error(
     toy_session, collaboration
 ):
@@ -168,6 +194,9 @@ async def test_a_caller_with_no_access_to_the_tenant_learns_nothing_from_the_err
     assert "Book" not in str(raised.value), "no referrer in the text"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_caller_with_no_access_gets_the_same_refusal_whether_or_not_anything_refers(
     toy_session, collaboration
 ):
@@ -192,6 +221,9 @@ async def test_a_tenant_level_prohibition_refuses_before_anything_is_read(
     assert B2 not in str(raised.value), "the refusal names no referrer"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_referrer_the_caller_reads_only_through_a_direct_grant_is_listed(
     toy_session, collaboration
 ):
@@ -204,6 +236,9 @@ async def test_a_referrer_the_caller_reads_only_through_a_direct_grant_is_listed
     assert B2 not in found.model_dump_json(), "b2 is not named"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_direct_grant_on_a_referrer_does_not_make_the_resource_readable(
     toy_session, collaboration
 ):
@@ -239,6 +274,9 @@ async def test_an_iri_the_policy_does_not_mint_is_refused_as_invalid(
     )
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 async def test_a_uriref_is_accepted_as_the_iri(toy_session, collaboration):
     await put_book(toy_session, B1, shelf=S1)
     found = await as_ada(collaboration).referrers(URIRef(S1))  # type: ignore[arg-type]
@@ -270,6 +308,9 @@ BAD_NAMES = {
 }
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 @pytest.mark.parametrize("name", BAD_NAMES.values(), ids=BAD_NAMES.keys())
 async def test_a_class_name_the_schema_does_not_have_is_a_bad_query(
     toy_session, collaboration, name
@@ -288,6 +329,9 @@ BAD_SLOTS = {
 }
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 @pytest.mark.parametrize("name", BAD_SLOTS.values(), ids=BAD_SLOTS.keys())
 async def test_a_slot_name_the_schema_does_not_have_is_a_bad_query(
     toy_session, collaboration, name
@@ -335,6 +379,9 @@ async def test_a_referrer_of_a_class_the_schema_does_not_know_keeps_its_iris(
     assert found.hidden_count == 0, "readable like any aggregate"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_referrer_of_an_unknown_class_is_hidden_like_any_other(toy_session, collaboration):
     await put_raw(toy_session, B3, f"{LIB}Gazette", (SHELF_P, S1))
     found = await as_bob(collaboration, bob_reading_all_but(B3)).referrers(S1)
@@ -358,6 +405,9 @@ async def test_an_aggregate_with_two_types_names_a_known_slot_by_its_name(
     assert refs(found) == [(B3, "Book", "shelf")], "one item: the known type names the slot"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 async def test_an_aggregate_with_no_type_is_not_found(toy_session, collaboration):  # RISK-6
     await put_raw(toy_session, B3, None, (SHELF_P, S1))
     found = await as_ada(collaboration).referrers(S1)
@@ -423,6 +473,9 @@ async def test_many_referrers_come_back_complete_and_sorted(toy_session, collabo
     assert found.hidden_count == 0, "none hidden"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_many_hidden_referrers_are_all_counted(toy_session, collaboration):
     for n in range(10, 60):
         await put_raw(toy_session, book_iri(n), str(BOOK_CLASS), (SHELF_P, S1))
@@ -434,6 +487,9 @@ async def test_many_hidden_referrers_are_all_counted(toy_session, collaboration)
 
 
 # Class: a class that is no aggregate root; a part, a mixin, the tenant's root.
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 @pytest.mark.parametrize("name", ["Chapter", "Described", "Library"], ids=lambda n: n)
 async def test_a_class_that_is_not_an_aggregate_root_gives_an_empty_result(
     toy_session, collaboration, name
@@ -518,6 +574,9 @@ def authorised_as(principal: str, tenant: str, *grants, global_roles=None) -> Au
     )
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 async def test_a_collaboration_acts_for_the_tenant_of_the_access_only(service):
     _, mine, my_shelf = await made_tenant(service)
     _, theirs, their_shelf = await made_tenant(service, "bob")
@@ -530,6 +589,9 @@ async def test_a_collaboration_acts_for_the_tenant_of_the_access_only(service):
             await collaboration.referrers(their_shelf)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 async def test_a_collaboration_acts_as_the_authorised_principal_only(service):
     tenant_id, tenant, shelf = await made_tenant(service)
     stranger = authorised_as(principal_of("mallory"), tenant)
@@ -543,6 +605,9 @@ async def test_a_collaboration_acts_as_the_authorised_principal_only(service):
         assert (await collaboration.referrers(shelf)).hidden_count == 0, "rita reads the book"
 
 
+@pytest.mark.spec(
+    "rp-access", "Access is decided per tenant and per aggregate", confidence="medium"
+)
 async def test_an_authorised_with_no_global_roles_gets_no_system_access(service):
     _, tenant, shelf = await made_tenant(service)
     nobody = authorised_as(principal_of("mallory"), tenant, global_roles=None)
@@ -554,6 +619,9 @@ async def test_an_authorised_with_no_global_roles_gets_no_system_access(service)
         assert len((await collaboration.referrers(shelf)).referrers or []) == 1, "the role reads"
 
 
+@pytest.mark.spec(
+    "rp-access", "Access is decided per tenant and per aggregate", confidence="medium"
+)
 async def test_an_authorised_with_an_empty_list_of_global_roles_gets_no_system_access(service):
     _, tenant, shelf = await made_tenant(service)
     nobody = authorised_as(principal_of("mallory"), tenant, global_roles=[])
@@ -562,6 +630,9 @@ async def test_an_authorised_with_an_empty_list_of_global_roles_gets_no_system_a
             await collaboration.referrers(shelf)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 async def test_a_collaboration_of_a_tenant_that_does_not_exist_is_refused(service):
     ghost = "https://example.org/libraries/6f1c0c1e-0000-4000-8000-0000000000ff"
     authorised = authorised_as(

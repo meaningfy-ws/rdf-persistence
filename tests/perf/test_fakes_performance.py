@@ -7,6 +7,8 @@ import pytest
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.testkit import FakeStore
 
+pytestmark = pytest.mark.spec("rp-testkit", "Consumers test without servers")
+
 NAME = "atomic"
 BUDGET_SECONDS = 1
 

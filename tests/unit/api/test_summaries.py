@@ -18,6 +18,12 @@ from rdf_persistence.persistence.services import jsonld
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA, author_iri, book_iri
 
+pytestmark = pytest.mark.spec(
+    "rp-catalogue",
+    "A summary carries an aggregate's identity and its summary slots",
+    confidence="medium",
+)
+
 VIEW = load_schema(TOY_SCHEMA)
 DRAFT = "https://example.org/ns/library/workflows/review/draft"
 TENANT_PATH = "https://example.org/libraries/6f1c0c1e"
@@ -63,6 +69,11 @@ def same(left: Any, right: Any) -> bool:
     )
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "A summary carries an aggregate's identity and its summary slots",
+    "the default summary of a book",
+)
 async def test_the_default_summary_of_a_book_is_its_identity_and_its_label(documents):
     root = book_iri(7)
     graph = stored(root, "Book", label="Dune", genre=URIRef("http://schema.org/Fiction"))
@@ -77,6 +88,16 @@ async def test_the_default_summary_of_a_book_is_its_identity_and_its_label(docum
     assert list(item) == ["iri", "type", "rp_path", "id", "label"], "in the order of D-7"
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "A summary carries an aggregate's identity and its summary slots",
+    "marked summary slots",
+)
+@pytest.mark.spec(
+    "rp-catalogue",
+    "A summary carries an aggregate's identity and its summary slots",
+    "a summary slot without a value",
+)
 @pytest.mark.parametrize(
     ("values", "readable", "expected"),
     [
@@ -111,6 +132,11 @@ async def test_fields_replace_the_default_slots(documents):
     assert item["label"] == "Dune", "the label stays with the identity"
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "A summary carries an aggregate's identity and its summary slots",
+    "a subclass listed by its parent",
+)
 async def test_a_subclass_listed_by_its_parent_is_summarised_as_the_subclass_at_the_parents_path(
     documents,
 ):
@@ -140,6 +166,9 @@ async def test_a_language_string_label_comes_first_and_keeps_its_language_tags(d
     assert "term_labels" not in item, "a label slot is shown as the label, not twice"
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "A summary value equals the full body's value", confidence="medium"
+)
 async def test_a_page_is_framed_once_and_keeps_the_order_it_is_given(documents, monkeypatch):
     calls: list[int] = []
     framed = jsonld.frame
@@ -157,6 +186,13 @@ async def test_a_page_is_framed_once_and_keeps_the_order_it_is_given(documents, 
     assert len(calls) == 1, "one frame for the whole page"
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "A summary value equals the full body's value", "a language-tagged slot"
+)
+@pytest.mark.spec("rp-catalogue", "A summary value equals the full body's value", "a compact IRI")
+@pytest.mark.spec(
+    "rp-catalogue", "A summary value equals the full body's value", "a multivalued slot"
+)
 @pytest.mark.parametrize(
     "slot",
     ["titles", "workflow_status", "authors"],
@@ -195,6 +231,7 @@ async def test_the_summary_predicates_are_those_of_the_label_and_the_summary_slo
     ), "the label, then the marked slots"
 
 
+@pytest.mark.spec("rp-service-api", "A listing answers summaries on request")
 @pytest.mark.parametrize(
     ("fields", "readable", "refused"),
     [
@@ -234,6 +271,7 @@ def test_fields_name_slots_the_listing_takes_and_the_caller_reads(fields, readab
         checked_fields(view, view.get_class("Book"), fields, readable)
 
 
+@pytest.mark.spec("rp-service-api", "A listing answers summaries on request")
 @pytest.mark.parametrize(
     ("sort", "readable", "refused"),
     [

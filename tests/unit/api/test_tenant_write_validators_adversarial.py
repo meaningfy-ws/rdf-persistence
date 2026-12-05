@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import httpx
+import pytest
 
 from rdf_persistence import InvalidBody, Page
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
@@ -11,6 +12,10 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
 from tests.scene import PROBLEMS, Scene, problem_of
 from tests.toy_service import ToyService, principal_of
+
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on tenant writes"
+)
 
 
 @asynccontextmanager

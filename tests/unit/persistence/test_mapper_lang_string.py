@@ -20,6 +20,8 @@ from tests.fixtures.library.domain.generated.books import Book, Genre
 from tests.fixtures.library.domain.generated.scans import Scan
 from tests.toy import MODULES, TENANT, TOY_SCHEMA, book_iri, dune, shelf, shelf_iri, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-service-api", "A language tag is never dropped")
+
 DCTERMS_TITLE = URIRef("http://purl.org/dc/terms/title")
 ISBN = URIRef("http://purl.org/ontology/bibo/isbn")
 AUTHOR = URIRef("http://schema.org/author")
@@ -67,6 +69,12 @@ def languages(book: Book) -> list[str]:
 # -- keeping the tags ---------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A language tag is never dropped",
+    "a read-modify-write keeps the tags",
+    part=True,
+)
 def test_a_read_modify_write_keeps_the_tags_as_given():  # DEC-1, P-2, RISK-2, RISK-7
     original = book_with_titles(Literal("Dune", lang="en"), Literal("Dune", lang="FR"))
     graph = toy_mapper().to_graph(original)
@@ -104,6 +112,7 @@ TAGGED = Literal("Arrakis", lang="en")
 PLAIN = Literal("Arrakis")
 
 
+@pytest.mark.spec("rp-service-api", "A language tag is never dropped", confidence="medium")
 @pytest.mark.parametrize(
     ("predicate", "term"),
     [(ISBN, PLAIN), (DCTERMS_TITLE, TAGGED)],
@@ -132,22 +141,34 @@ def test_a_tagged_literal_is_refused_outside_a_lang_slot_and_a_plain_one_inside_
     assert named in str(raised.value), "the error names class, slot and, for a tag, the tag"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A language tag is never dropped", confidence="medium", part=True
+)
 def test_the_refusal_of_a_tag_points_at_the_fix():
     with pytest.raises(StoredDataInvalid, match="range the slot lang_string"):
         read(with_statement(book_with_titles(), ISBN, TAGGED))
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A language tag is never dropped", confidence="medium", part=True
+)
 def test_the_refusal_of_a_plain_literal_points_at_the_migration():
     with pytest.raises(StoredDataInvalid, match="SPARQL"):
         read(with_statement(book_with_titles(), DCTERMS_TITLE, PLAIN))
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A language tag is never dropped", confidence="medium", part=True
+)
 def test_an_iri_in_a_lang_slot_is_refused_too():
     graph = with_statement(book_with_titles(), DCTERMS_TITLE, URIRef("urn:x"))
     with pytest.raises(StoredDataInvalid, match="Book.titles"):
         read(graph)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A language tag is never dropped", "a tagged literal in a string slot"
+)
 async def test_a_session_read_of_a_tagged_literal_in_a_string_slot_is_refused():
     async with fake_session(tenant_iri=TENANT) as session:
         await session.add_graph(BOOK_IRI, with_tagged_isbn())
@@ -155,6 +176,9 @@ async def test_a_session_read_of_a_tagged_literal_in_a_string_slot_is_refused():
             await UnitOfWork(session, toy_mapper()).get(Book, BOOK_IRI)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A language tag is never dropped", "a tagged literal in a string slot"
+)
 async def test_a_write_guards_read_of_the_stored_aggregate_refuses_it_and_stores_nothing():
     store = FakeStore()
     async with fake_session(store, tenant_iri=TENANT) as plain:
@@ -179,6 +203,11 @@ async def test_a_write_guards_read_of_the_stored_aggregate_refuses_it_and_stores
 # -- order --------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An aggregate's slots map to and from its graph",
+    "a list comes back in one order",
+)
 def test_the_titles_come_back_in_one_order_whatever_the_order_they_were_added_in():
     one, two = Literal("Dune", lang="en"), Literal("Dune", lang="fr")
     forward, backward = Graph(), Graph()
@@ -192,6 +221,9 @@ def test_the_titles_come_back_in_one_order_whatever_the_order_they_were_added_in
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's slots map to and from its graph", confidence="medium"
+)
 def test_the_objects_of_a_string_slot_come_back_in_the_order_of_their_text():
     graph = toy_mapper().to_graph(dune(BOOK_IRI))
     for obj in (Literal("b"), Literal("urn:x"), Literal("a")):
@@ -199,6 +231,11 @@ def test_the_objects_of_a_string_slot_come_back_in_the_order_of_their_text():
     assert read(graph).authors == ["Herbert", "a", "b", "urn:x"], "sorted by text"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An aggregate's slots map to and from its graph",
+    "an IRI in a string slot is refused",
+)
 def test_an_iri_in_a_string_slot_is_refused_as_stored_data_naming_the_class_and_the_slot():
     """#656: the stored term fits the slot's range no more than a tagged literal does."""
     with pytest.raises(StoredDataInvalid, match=r"Book\.authors holds the IRI <urn:x>"):
@@ -219,6 +256,7 @@ def test_rdf_term_returns_a_tagged_literal_unchanged_for_a_lang_range():
     assert getattr(result, "language", None) == "FR", "the tag as given"
 
 
+@pytest.mark.spec("rp-service-api", "A language tag is never dropped", confidence="medium")
 @pytest.mark.parametrize(
     "value",
     [Literal("Dune"), "Dune", Literal("5", datatype=XSD.integer), 5],
@@ -232,6 +270,11 @@ def test_rdf_term_refuses_a_value_that_is_not_a_tagged_literal_for_a_lang_range(
 # -- the other slot kinds are left as they were ---------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An aggregate's slots map to and from its graph",
+    "each slot kind round-trips",
+)
 def test_a_book_of_every_other_slot_kind_round_trips_as_before():
     on, prequel = shelf(shelf_iri(1)).id, book_iri(2)
     book = dune(BOOK_IRI, isbn="978-0", shelf=on, sequel_of=prequel).model_copy(
@@ -248,6 +291,11 @@ def test_a_book_of_every_other_slot_kind_round_trips_as_before():
     assert (URIRef(BOOK_IRI), ISSUED, Literal(date(1965, 8, 1))) in graph, "a date keeps xsd:date"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An aggregate's slots map to and from its graph",
+    "each slot kind round-trips",
+)
 def test_a_boolean_slot_round_trips_as_before():
     flat = shelf(shelf_iri(2), nests=True)
     mapper = toy_mapper()
@@ -255,6 +303,11 @@ def test_a_boolean_slot_round_trips_as_before():
     assert back.nests is True, "a boolean is its Python bool"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An aggregate's slots map to and from its graph",
+    "a reference comes back as the IRI it holds",
+)
 def test_a_scan_reference_is_left_as_it_was():
     scan = Scan(
         id=f"{TENANT}/scans/{book_iri(3)[-36:]}", label="s", description="d", scan_of=BOOK_IRI

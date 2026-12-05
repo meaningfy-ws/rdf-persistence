@@ -6,9 +6,12 @@ import sys
 
 import pytest
 
+pytestmark = pytest.mark.spec("rp-testkit", confidence="medium")
+
 CONTAINERS = "rdf_persistence.testkit.containers"
 
 
+@pytest.mark.spec("rp-testkit", "Adapters are tested against real containers")
 def test_testkit_root_does_not_import_testcontainers() -> None:
     code = "import sys, rdf_persistence.testkit; sys.exit('testcontainers' in sys.modules)"
     assert subprocess.run([sys.executable, "-I", "-c", code], check=False).returncode == 0, (
@@ -34,6 +37,7 @@ def test_testkit_root_does_not_load_the_module(module: str) -> None:
     )
 
 
+@pytest.mark.spec("rp-testkit", "Adapters are tested against real containers")
 def test_missing_extra_names_the_extra(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(sys.modules, "testcontainers", None)  # X5
     for name in [m for m in sys.modules if m.startswith(CONTAINERS)]:
@@ -69,6 +73,9 @@ def test_the_token_and_provisioning_names_load_on_first_use(name: str) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The generator's test helpers live with the generator", "the testkit alone"
+)
 def test_assert_isomorphic_loads_without_a_warning_or_the_generator() -> None:
     """D-10: the graph comparison lives in the library, so a consumer of it never meets the generator."""
     code = (
@@ -88,6 +95,9 @@ def test_assert_isomorphic_is_a_public_testkit_name() -> None:
     assert callable(testkit.assert_isomorphic), "the name loads on first use"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test prohibits one aggregate for one principal", confidence="medium"
+)
 def test_prohibit_is_a_public_lazily_loaded_testkit_name() -> None:
     code = (
         "import sys, rdf_persistence.testkit as t; "
@@ -100,6 +110,7 @@ def test_prohibit_is_a_public_lazily_loaded_testkit_name() -> None:
     )
 
 
+@pytest.mark.spec("rp-testkit", "A test signer's key can be kept in a file", confidence="medium")
 def test_file_key_is_a_public_lazily_loaded_testkit_name() -> None:
     code = (
         "import sys, rdf_persistence.testkit as t; "
@@ -128,6 +139,11 @@ def test_every_name_of_all_resolves() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The model guards are public names of the testkit",
+    "importing the testkit stays light",
+)
 @pytest.mark.parametrize("heavy", ["hypothesis", "pyshacl"])
 def test_testkit_root_does_not_import_the_heavy_libraries(heavy: str) -> None:
     code = f"import sys, rdf_persistence.testkit; sys.exit({heavy!r} in sys.modules)"
@@ -136,6 +152,7 @@ def test_testkit_root_does_not_import_the_heavy_libraries(heavy: str) -> None:
     )
 
 
+@pytest.mark.spec("rp-testkit", "The model guards are public names of the testkit")
 @pytest.mark.parametrize(
     "name",
     [
@@ -155,6 +172,7 @@ def test_the_guard_api_is_in_all(name: str) -> None:
     assert name in testkit.__all__, "the name is exported"
 
 
+@pytest.mark.spec("rp-events", confidence="medium")
 def test_the_package_and_the_testkit_do_not_import_the_event_bus_libraries() -> None:
     """TC-31: faststream and redis load only with `rdf_persistence.events.adapters.redis_events`."""
     code = (

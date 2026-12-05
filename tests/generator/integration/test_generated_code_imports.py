@@ -26,7 +26,12 @@ from .generated_project import (
     write_target,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
 
+
+@pytest.mark.spec("rp-uml-import", "A UML class model converts to toolkit-conformant LinkML")
 def test_a_converted_qea_model_generates_a_package_whose_every_module_imports_and_type_checks(
     project: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -58,6 +63,9 @@ def test_a_converted_qea_model_generates_a_package_whose_every_module_imports_an
         assert generated(name), f"{name} does not import"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
 def test_the_check_type_checks_the_generated_package_and_names_the_module_and_the_error(
     project: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -199,6 +207,11 @@ PIECE_CLASSES = """\
 """
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A subclass that narrows an inherited slot generates code that type-checks",
+    "an inherited list narrowed to one value",
+)
 def test_a_subclass_narrowing_a_list_slot_to_one_value_generates_a_package_mypy_accepts(
     project: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -268,6 +281,11 @@ KEYED_CLASSES = (
 )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A subclass that narrows an inherited slot generates code that type-checks",
+    "an inherited unique key over a list narrowed to one value",
+)
 def test_a_narrowed_keyed_slot_validates_one_value_and_a_list_still_refuses_a_repeated_key(
     project: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -313,6 +331,11 @@ slots:
 DICT_KEYED_CLASSES = PART_CLASS + root_class("DictKeyedHolder") + "    slots: [parts_by_id]\n"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A subclass that narrows an inherited slot generates code that type-checks",
+    "a unique key over a slot rendered as a mapping",
+)
 def test_a_keyed_slot_rendered_as_a_dict_checks_its_values(
     project: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

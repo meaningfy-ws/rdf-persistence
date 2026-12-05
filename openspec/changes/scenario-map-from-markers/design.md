@@ -258,3 +258,61 @@ run `make scenario-map`, see one row moved; change a marker, see `make check-map
 ## Open Questions
 
 None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1).
+
+## Delivery decisions
+
+- **DD-1 (owner, 2026-12-05): marking does not wait for every stage branch to close.** The
+  coordinator gives the marking go once B5 stage 1 and B10 stage 1 (the branches that touch the
+  most tests) have merged; B4 stage 3 and B14 stage 3, open for hours, rebase onto stage 1's merge
+  and resolve their one map conflict by D-8. Rejected: waiting until no stage branch is open
+  (hours of delay for a conflict D-8 already resolves).
+- **DD-2 (lead): `refresh_map.py` is split by responsibility** (P-0059): `map_generation.py`
+  (records in, rows out in D-6's order, re-keying, the D-9 guard), `map_form.py` (the D-4 form) and
+  `refresh_map.py` (command line, collection, checks, write), which composes them. `refresh`,
+  `Refresh` and `function_ids` are gone; the rename tests run through `generate` and `main`.
+- **DD-3 (lead, from task 1.3): what `--check` prints.** It does not print the
+  `rows from markers: N, rows kept from the map: M` line, so a sound map still prints one line as
+  the delta spec says; generation prints it. A test whose own marker is malformed is listed under
+  *Malformed markers* and also under *Unmapped ids* (it gives no row). The *Stale rows* heading can
+  no longer fill in `--check` (a vanished test's row shows under *Not generated*); stage 2 drops it
+  (task 2.2).
+- **DD-4 (lead): two builder deviations accepted.** Task 1.2's tests were written after the code,
+  so no red run was seen; accepted because their assertions are exact (the marker, its source and
+  the problem list) and cannot pass without the code. Task 1.3 ran its task gate three times
+  (formatting, then three ruff findings); no full lane was run.
+- **DD-5 (lead, 1.6): the marking's generation starts from a header-only map.** On the first run
+  every test left bare (its rows equal the module default) still has its hand row, and D-6 puts
+  rule 2 before rule 3: `make scenario-map` kept 3,077 hand rows, against M-1's "kept equals
+  unplaced". The lead emptied the committed map to its header for that one run, so every row came
+  from markers (`rows kept from the map: 0`); M-1 then compared the result with
+  `evidence/scenario-map-before.csv`. D-6 itself is unchanged: an open branch's hand rows still
+  survive a merge. Rejected: changing D-6 for the marking run (a code change for one run).
+- **DD-6 (lead, 1.6): M-1 judged as sets of projections.** One test had two hand rows with the same
+  projection (different evidence notes); D-2 makes identical markers one row, so the multisets
+  differ by that one row and nothing else (`evidence/equivalence.md`). No mapping is lost; the stage
+  goes on. The repeated decorator was removed by hand.
+
+### Under the floor (stage 1, for the review)
+
+- **S1** Two tests of `test_refresh_map.py` that stub `subprocess.run` make `_collect` unlink and
+  re-create `temp/spec-markers.json` under the working directory, not under `tmp_path`.
+- **S2** A level-none row whose evidence holds the `part` token cannot be written as a marker
+  (`spec(none=...)` takes no `part`); M-1 would show it as a difference.
+- **S3** `mark_from_map.py` re-run on a tree already marked adds no entry to an existing
+  `SPEC_SCENARIOS`, and leaves undecorated a new test whose rows equal the file default it
+  recomputes, even where the module's `pytestmark` differs. It does not matter for 1.6 (one run on
+  an unmarked tree); D-8 (markers by hand, then `make scenario-map`) stays the rule for open
+  branches.
+- **S4** `mark_from_map.py` adds `import pytest` only with a module default: a file with no default
+  and no import (`tests/unit/api/test_components_folder.py`, the one case) got decorators and no
+  import. `make lint` caught it (F821); the lead added the import by hand.
+- **Stage 1 review** (one L2+L3 pass, P-0005; `critical=0 warning=5 suggestion=9`): no Critical
+  finding, so no fix pass. Warnings: L2-1 (the `check-map` row tests are fed only by hand rows),
+  L2-2 (S3 matters for 2.1: 2.1 now marks late tests by hand), L2-3 (TC-10 lacks a multi-line import
+  and a docstring-only file), L3-1 (the map model lives in the pytest plugin), L3-2 (the records
+  JSON has three readers). Suggestions: L2-4 to L2-7, L3-3 to L3-6 (the conftest wiring untested,
+  TC-6's last step, three tests that repeat a class, a stale Makefile comment, `refresh_map.py`'s
+  size, `_collect`'s hard-wired output path, duplicate constants, dead `check`). S1 and S2 judged
+  acceptable. The open ones are in tasks.md *Open issues*.
+- **S5** Eight hand rows wrote the `part` flag as `(part: …)` inside a phrase; the token rule of D-7
+  does not match it, so their markers carry no `part` (listed in `evidence/equivalence.md`).

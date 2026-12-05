@@ -16,6 +16,10 @@ from rdf_persistence_generation.exceptions import ConfigError
 from rdf_persistence_generation.pipeline import Run
 from rdf_persistence_generation.steps import lint_problems
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "A consumer may keep a deliberate prefix binding", confidence="medium"
+)
+
 RML = (
     "rml: http://semweb.mmlab.be/ns/rml#"  # the canonical namespace of rml is http://w3id.org/rml/
 )
@@ -65,6 +69,11 @@ def flagged(tmp_path: Path, bindings: list[str], key: str) -> set[str]:
     }
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer may keep a deliberate prefix binding",
+    "A legacy namespace bound on purpose",
+)
 @pytest.mark.parametrize(
     ("bindings", "key", "expected"),
     [

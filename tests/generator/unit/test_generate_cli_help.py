@@ -2,9 +2,15 @@
 
 import re
 
+import pytest
+
 from rdf_persistence_generation.cli import build_parser
 from rdf_persistence_generation.config import cli_flags
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
+
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Each artefact goes to its declared place", confidence="medium"
+)
 
 
 def _accepted_keys() -> set[str]:

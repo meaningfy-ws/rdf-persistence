@@ -7,6 +7,12 @@ import json
 import tomllib
 from pathlib import Path
 
+import pytest
+
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "The test-control tools are their own distribution", confidence="medium"
+)
+
 ROOT = Path(__file__).resolve().parents[3]
 MEMBER = "rdf-persistence-test-control"
 MEMBER_PYPROJECT = "test-control/pyproject.toml"
@@ -22,6 +28,9 @@ def _extra_files() -> list[dict]:
     return config["packages"]["."]["extra-files"]
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test-control tools are their own distribution", "one version for both"
+)
 def test_the_member_and_its_pin_carry_the_release_version() -> None:
     """TC-3.3a: the member's version, its pin and its lock entry equal VERSION."""
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
@@ -33,6 +42,9 @@ def test_the_member_and_its_pin_carry_the_release_version() -> None:
     assert locked[MEMBER] == version, "the lock records the release version"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test-control tools are their own distribution", "one version for both"
+)
 def test_release_please_bumps_the_member_with_the_library() -> None:
     """TC-3.3a: the three extra-files entries that keep the two distributions in lockstep."""
     entries = _extra_files()

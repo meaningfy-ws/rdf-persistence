@@ -11,6 +11,10 @@ from tests.tenancy_world import CREATOR
 from tests.toy import library_slots
 from tests.unit.tenancy.tenancy_helpers import PREFIX, tenancy_drawing
 
+pytestmark = pytest.mark.spec(
+    "rp-iri-policy", "Ids are random, short when configured, and never reserved"
+)
+
 
 @pytest.fixture
 def store() -> FakeStore:
@@ -55,6 +59,11 @@ async def test_reserved_words_do_not_use_up_the_draws_of_the_clash_budget(store,
     assert created.id.endswith(FREE), "reserved words do not use up the draws"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Ids are random, short when configured, and never reserved",
+    "a tenant id clash",
+)
 async def test_a_clash_with_a_live_tenants_access_record_alone_is_drawn_again(store, files):
     tenancy = await made(store, files, FREE, FREE, str(UUID(int=3)))
     first = await tenancy.create("Ghent", library_slots(), CREATOR)

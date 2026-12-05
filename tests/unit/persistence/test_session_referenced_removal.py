@@ -26,6 +26,10 @@ from tests.toy import BOOK_CLASS, TENANT, WRITTEN_BY, author_iri, book_iri, dune
 from tests.unit.activity_helpers import KEYS, isbn_book
 from tests.unit.persistence.referrer_helpers import NOW, StubRefusal, author, opened, stored
 
+pytestmark = pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced"
+)
+
 LIB = "https://example.org/ns/library#"
 SHELF_CLASS = URIRef(LIB + "Shelf")
 SEQUEL_OF = URIRef(LIB + "sequelOf")
@@ -80,6 +84,11 @@ async def seeded(session: Session, max_roots: int) -> UnitOfWork:
 # --- TC-3: the guard ----------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "a referenced aggregate",
+)
 async def test_e1_a_referenced_author_is_refused_and_stays(session, refusal):
     version = await session.add_graph(A1, author(A1))
     await session.add_graph(B1, book(B1, by=A1))
@@ -93,6 +102,9 @@ async def test_e1_a_referenced_author_is_refused_and_stays(session, refusal):
     assert refusal.asked[0][3] == A1, "the root the rows refer to is named (#227)"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", "no referrer"
+)
 async def test_e3_an_author_nobody_refers_to_is_removed(session):
     version = await session.add_graph(A1, author(A1))
     await session.add_graph(B1, book(B1, by=A2))  # refers to another author
@@ -100,6 +112,9 @@ async def test_e3_an_author_nobody_refers_to_is_removed(session):
     assert not await stored(session, A1)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", "opt-in only"
+)
 async def test_e4_a_referenced_book_is_removed_as_before(session):
     version = await session.add_graph(B2, book(B2))
     await session.add_graph(B1, book(B1, sequel=B2))
@@ -123,6 +138,9 @@ async def test_matrix_14_a_part_referring_to_its_own_root_is_no_referrer(session
     assert refusal.asked == [], "no diagnosis: the request applied"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_a_referrer_removed_by_the_same_transaction_does_not_count(session):
     version_a = await session.add_graph(A1, author(A1))
     version_b = await session.add_graph(B1, book(B1, by=A1))
@@ -133,6 +151,9 @@ async def test_a_referrer_removed_by_the_same_transaction_does_not_count(session
     assert not await stored(session, B1)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_two_refused_roots_are_named_together_and_the_first_one_gives_the_rows(
     session, refusal
 ):
@@ -149,6 +170,11 @@ async def test_two_refused_roots_are_named_together_and_the_first_one_gives_the_
     assert refusal.asked[0][3] == A1, "and A1 is named as the root they refer to (#227)"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    confidence="medium",
+)
 async def test_the_readable_callable_reaches_the_schema_side(session, refusal):
     async def readable(iri: str, rows: Sequence[ReferrerRow]) -> set[str]:
         return {row.referrer for row in rows}
@@ -198,6 +224,9 @@ async def test_e10_an_add_naming_a_removed_author_is_refused_before_anything_is_
         assert await stored(session, B3), "the untyped root is added"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_an_add_naming_another_author_is_no_refusal(session):
     version = await session.add_graph(A1, author(A1))
     async with session.transaction() as t:
@@ -207,6 +236,9 @@ async def test_an_add_naming_another_author_is_no_refusal(session):
     assert await stored(session, B3)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_an_add_naming_a_removed_root_of_a_class_that_is_not_refusing_is_stored(session):
     version = await session.add_graph(B2, book(B2))
     async with session.transaction() as t:
@@ -215,6 +247,9 @@ async def test_an_add_naming_a_removed_root_of_a_class_that_is_not_refusing_is_s
     assert await stored(session, B3)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_matrix_2_a_stale_version_wins_over_a_referrer(session):
     await session.add_graph(A1, author(A1))
     await session.add_graph(B1, book(B1, by=A1))
@@ -224,6 +259,9 @@ async def test_matrix_2_a_stale_version_wins_over_a_referrer(session):
     assert "changed by someone else" in str(refused.value)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_matrix_3_a_referrer_gone_between_the_refusal_and_the_diagnosis_is_a_lost_race(
     store, session, other
 ):
@@ -277,6 +315,9 @@ async def test_matrix_13_a_batch_that_removes_the_author_before_its_referrer_is_
 # --- what is a referrer, what is guarded (probes of PD-3) ---------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_a_refused_removal_changes_nothing_in_the_store(session, store):
     """probe of G-2: a refused removal leaves every quad as it was, no marker and no activity."""
     version = await session.add_graph(A1, author(A1))
@@ -287,6 +328,9 @@ async def test_a_refused_removal_changes_nothing_in_the_store(session, store):
     assert await quads(store) == before, "the store is as it was"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_removing_a_root_that_does_not_exist_is_not_found_not_in_use(session):
     """probe of matrix row 2: a missing aggregate is NotFound before any guard."""
     with pytest.raises(NotFound):
@@ -303,6 +347,9 @@ async def test_a_part_of_another_aggregate_referring_to_the_author_blocks(sessio
     assert refused.value.referrers[0][0] == B1, "the part's aggregate is the referrer"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_a_graph_outside_the_registry_is_no_referrer(session, store):
     """probe of PD-3: a graph that is not a registered aggregate does not block."""
     version = await session.add_graph(A1, author(A1))
@@ -314,6 +361,9 @@ async def test_a_graph_outside_the_registry_is_no_referrer(session, store):
     assert not await stored(session, A1), "the author is removed"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_an_rdf_type_statement_naming_the_author_is_no_reference(session):
     """probe of PD-3: a node typed with the IRI of the root is no referrer."""
     version = await session.add_graph(A1, author(A1))
@@ -322,6 +372,9 @@ async def test_an_rdf_type_statement_naming_the_author_is_no_reference(session):
     assert not await stored(session, A1), "the author is removed"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_twelve_removed_roots_each_get_their_own_guard(session):
     """probe of PD-3 (guard indexes): twelve guards in one request, only the tenth root referenced."""
     iris = [f"{TENANT}/authors/{UUID(int=n)}" for n in range(1, 13)]
@@ -381,6 +434,9 @@ async def test_a_part_added_in_the_commit_that_names_the_removed_author_is_refus
     assert len(store.sent("update")) == sent, "nothing was sent"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_a_literal_in_an_added_graph_equal_to_the_removed_iri_is_no_refusal(session):
     """probe of PD-5: only an IRI object is a link."""
     version = await session.add_graph(A1, author(A1))
@@ -394,6 +450,11 @@ async def test_a_literal_in_an_added_graph_equal_to_the_removed_iri_is_no_refusa
 # --- the readable callable fails, a late referrer (probes of PD-9, matrix row 4) ----------------
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    confidence="medium",
+)
 async def test_readable_raising_propagates_and_nothing_is_deleted(store):
     """probe of PD-9: an error of the readable callable is not turned into InUse or a Conflict."""
     async with opened(store, StubRefusal(call_readable=True)) as session:
@@ -406,6 +467,11 @@ async def test_readable_raising_propagates_and_nothing_is_deleted(store):
             await session.remove(A1, version)  # the session is still usable
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "Referrers the caller may not read are counted, not listed",
+    confidence="medium",
+)
 async def test_readable_raising_before_sending_for_an_add_sends_nothing(store):
     """probe of PD-5 and PD-9: the same on the path that refuses unsent."""
     async with opened(store, StubRefusal(call_readable=True)) as session:
@@ -419,6 +485,9 @@ async def test_readable_raising_before_sending_for_an_add_sends_nothing(store):
         assert await stored(session, A1), "the author stays"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced", confidence="medium"
+)
 async def test_matrix_4_a_referrer_committed_after_the_delete_applied_is_not_detected(store):
     """probe of matrix row 4 (RISK-1): a referrer added right after the request is a dangling link."""
     async with opened(store, StubRefusal()) as session, opened(store, StubRefusal()) as writer:
@@ -520,6 +589,12 @@ async def fresh_request(removals: StubRefusal | None) -> str:
     return await remove_author(fresh, removals)
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "opt-in only",
+    confidence="medium",
+)
 @pytest.mark.parametrize("removals", [None, StubRefusal(frozenset())], ids=["none", "empty"])
 async def test_tc5_a_session_that_refuses_nothing_sends_the_request_as_before(removals):
     request = same_but_ids(await fresh_request(removals))
@@ -534,6 +609,12 @@ async def test_tc5_a_session_with_a_refusing_class_adds_one_guard_per_removed_ro
     assert request.count("FILTER NOT EXISTS") == plain.count("FILTER NOT EXISTS") + 1
 
 
+@pytest.mark.spec(
+    "rp-reverse-references",
+    "A class may refuse deletion while referenced",
+    "opt-in only",
+    confidence="medium",
+)
 async def test_tc5_a_session_without_removals_deletes_a_referenced_author(store):
     async with opened(store, None) as session:
         version = await session.add_graph(A1, author(A1))

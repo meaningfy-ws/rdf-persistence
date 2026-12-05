@@ -9,7 +9,12 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
 )
 
+pytestmark = pytest.mark.spec("rp-service-api", confidence="medium")
 
+
+@pytest.mark.spec(
+    "rp-service-api", "The router serves an aggregate's referrers", confidence="medium"
+)
 def test_a_referrer_page_without_hidden_count_fails() -> None:
     with pytest.raises(ValidationError, match="hidden_count"):
         ReferrerPage(referrers=[], total=0, limit=50, offset=0)
@@ -20,6 +25,7 @@ def test_an_aggregate_head_without_head_version_fails() -> None:
         AggregateHead(head_iri="https://example.org/a", head_types=["https://example.org/T"])
 
 
+@pytest.mark.spec("rp-service-api", "Listings are filtered and paged", "the default page")
 def test_a_list_request_pages_with_typed_defaults() -> None:
     request = ListRequest()
     assert (request.limit, request.offset) == (50, 0), "the default page"

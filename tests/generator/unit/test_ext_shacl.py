@@ -12,6 +12,10 @@ from rdf_persistence_generation.steps import SHAPES_STEP
 
 from .golden import assert_matches_toy, run_toy
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 RP = "https://meaningfy.ws/ns/rdf-persistence#"
 BOOKKEEPING = {
     URIRef(f"{RP}version"),
@@ -34,6 +38,7 @@ def ignored(shapes: Graph, shape: str) -> set[URIRef]:
 
 
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 def test_the_toy_shapes_equal_the_committed_tree(tmp_path: Path) -> None:
@@ -54,6 +59,10 @@ def test_the_ignored_list_keeps_the_type_predicate(shapes: Graph) -> None:
     assert RDF.type in ignored(shapes, f"{LIB}Chapter"), "rdf:type must stay ignored"
 
 
+@pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+@pytest.mark.spec("rp-generation", "The identifier slot is never a property")
 def test_the_identifier_slot_gives_no_property_shape(shapes: Graph) -> None:
     """#277: the identifier is the node's IRI, never a triple, so no property asks for one."""
     iri_paths = [
@@ -106,6 +115,7 @@ classes:
 """
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_two_classes_sharing_a_class_uri_get_two_shapes(tmp_path: Path) -> None:
     path = tmp_path / "shared.yaml"
     path.write_text(SHARED, encoding="utf-8")

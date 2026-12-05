@@ -43,6 +43,33 @@ from tests.toy import (
     toy_rules,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", "a copy on another store"
+)
+SPEC_SCENARIOS = {
+    "A deleted library is removed from its own server": pytest.mark.spec(
+        "rp-tenancy",
+        "A tenant's database may live on another wired store",
+        "deletion on the tenant's store",
+    ),
+    "A leftover on another server is removed at start-up": pytest.mark.spec(
+        "rp-tenancy", "The start-up sweep covers every wired store", "an orphan on another store"
+    ),
+    "A library recorded before servers had names opens on the main server": pytest.mark.spec(
+        "rp-tenancy", "A tenant's database may live on another wired store", "an existing record"
+    ),
+    "A server that is no longer wired stops the start-up": pytest.mark.spec(
+        "rp-tenancy",
+        "The start-up sweep covers every wired store",
+        "a store that is no longer wired",
+    ),
+    "Two libraries on two servers keep their books apart": pytest.mark.spec(
+        "rp-tenancy",
+        "A tenant's database may live on another wired store",
+        "two tenants on two stores",
+    ),
+}
+
 scenarios("tenant_stores.feature")
 
 LIBRARY_SCHEMA = "https://example.org/ns/library"

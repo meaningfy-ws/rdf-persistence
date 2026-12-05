@@ -5,6 +5,10 @@ import pytest
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.listing import MAX_OFFSET, PAGE, page_request
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Listings are filtered and paged", confidence="medium"
+)
+
 REFUSAL = "only limit and offset are taken here"
 RANGE = f"limit is between 1 and {PAGE} and offset between 0 and {MAX_OFFSET}"
 

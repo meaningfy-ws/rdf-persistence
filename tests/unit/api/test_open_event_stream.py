@@ -14,6 +14,8 @@ from rdf_persistence.testkit import assert_public_imports, open_event_stream
 from tests.events_follow import TIMEOUT
 from tests.scene import Scene
 
+pytestmark = pytest.mark.spec("rp-testkit", "The testkit opens a tenant's event stream in-process")
+
 # The deadline runs from the call, so it also covers the commits made after starting the task.
 FOLLOW_TIMEOUT = 30.0
 SHORT = 0.5
@@ -44,6 +46,11 @@ async def listening(scene: Scene) -> None:
     await asyncio.wait_for(subscribed(), TIMEOUT)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The testkit opens a tenant's event stream in-process",
+    "a reader follows the stream",
+)
 async def test_a_reader_follows_the_stream(settled: Scene) -> None:
     opened = await open_event_stream(
         settled.service.app, events_of(settled), headers=settled.headers("rita"), timeout=TIMEOUT
@@ -52,6 +59,7 @@ async def test_a_reader_follows_the_stream(settled: Scene) -> None:
     assert opened.headers["content-type"].startswith("text/event-stream")
 
 
+@pytest.mark.spec("rp-testkit", "The testkit opens a tenant's event stream in-process", "one event")
 async def test_one_event_is_returned_with_the_activity_iri_as_its_id(settled: Scene) -> None:
     stream = asyncio.ensure_future(
         open_event_stream(
@@ -84,6 +92,7 @@ async def test_one_event_is_returned_with_the_activity_iri_as_its_id(settled: Sc
     )
 
 
+@pytest.mark.spec("rp-testkit", "The testkit opens a tenant's event stream in-process", "a refusal")
 async def test_a_caller_with_no_right_on_the_tenant_gets_404_without_waiting(
     settled: Scene,
 ) -> None:
@@ -98,6 +107,9 @@ async def test_a_caller_with_no_right_on_the_tenant_gets_404_without_waiting(
     assert opened.events == []
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The testkit opens a tenant's event stream in-process", "nothing arrives"
+)
 async def test_a_silent_stream_raises_a_timeout_naming_the_url(settled: Scene) -> None:
     url = events_of(settled)
     with pytest.raises(TimeoutError, match=re.escape(url)):

@@ -16,6 +16,8 @@ import pytest
 
 import rdf_persistence_generation.uml as uml_package
 
+pytestmark = pytest.mark.spec(none="design decision PD-6")
+
 UML_DIR = Path(uml_package.__file__).parent
 IMPORT_LINTER = Path(__file__).parents[3] / ".importlinter"
 CONTRACT = "importlinter:contract:uml-passes-are-pure"
@@ -65,6 +67,7 @@ def _contract(name: str = CONTRACT) -> configparser.SectionProxy:
     return parser[name]
 
 
+@pytest.mark.spec(none="design decision PD-2")
 def test_only_services_import_adapters_never_the_reverse() -> None:
     layers = _lines(_contract("importlinter:contract:uml-layers")["layers"])
     assert layers == ["entrypoints", "services", "adapters", "models"], (
@@ -114,6 +117,7 @@ def test_a_relative_path_maps_to_its_dotted_module(relative_path: str, dotted: s
     assert _dotted(relative_path) == dotted, f"{relative_path!r} should map to {dotted!r}"
 
 
+@pytest.mark.spec(none="design decision S6")
 def test_the_collector_sees_a_module_below_a_sub_package(tmp_path: Path) -> None:
     (tmp_path / "pkg" / "sub").mkdir(parents=True)
     (tmp_path / "pkg" / "sub" / "x.py").write_text("", encoding="utf-8")
@@ -152,6 +156,7 @@ def test_the_contract_lists_exactly_the_pure_code() -> None:
     )
 
 
+@pytest.mark.spec(none="design decision S3|S4|S5")
 def test_the_contract_forbids_the_modules_that_touch_the_world() -> None:
     contract = _contract()
     assert contract["type"] == "forbidden", f"type is {contract['type']!r}, not 'forbidden'"
@@ -163,6 +168,7 @@ def test_the_contract_forbids_the_modules_that_touch_the_world() -> None:
     }, f"forbidden_modules are {sorted(forbidden)}"
 
 
+@pytest.mark.spec(none="design decision S3|S4|S5")
 def test_no_pass_module_imports_a_file_or_database_module_or_calls_open() -> None:
     offenders = {
         name: found

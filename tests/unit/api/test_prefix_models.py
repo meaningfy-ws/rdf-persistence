@@ -9,6 +9,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     PrefixProblem,
 )
 
+pytestmark = pytest.mark.spec("rp-service-api", "The router serves a tenant's prefix declarations")
+
 PROBLEM = {"type": "https://ex.org/problems/prefix-taken", "title": "Prefix taken", "status": 409}
 
 
@@ -19,6 +21,9 @@ def test_the_body_takes_any_text_so_a_rule_of_form_is_the_services_422() -> None
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a tenant's prefix declarations", "a refused field"
+)
 def test_a_prefix_problem_carries_its_field_under_the_key_field() -> None:
     problem = PrefixProblem.model_validate({**PROBLEM, "field": "prefix_name"})
     assert problem.model_dump(by_alias=True, exclude_none=True)["field"] == "prefix_name", (
@@ -26,6 +31,9 @@ def test_a_prefix_problem_carries_its_field_under_the_key_field() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a tenant's prefix declarations", confidence="medium"
+)
 def test_a_prefix_problem_without_its_field_is_refused() -> None:
     with pytest.raises(ValidationError):
         PrefixProblem.model_validate(PROBLEM)

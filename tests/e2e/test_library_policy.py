@@ -15,6 +15,8 @@ from tests.e2e.world import LIBRARIAN, World, dune, running_world
 from tests.fixtures.library.domain.generated.library import Library
 from tests.toy_service import EXAMPLE_POLICY, body_of
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
+
 BASE = "https://example.org/"
 DEPLOYMENT = "k3f9a2x"
 ID = r"[a-z0-9]"
@@ -34,6 +36,9 @@ async def world(fuseki, garage, zitadel_project) -> AsyncIterator[World]:
         yield running
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries", "Consumers use the public API only", "a name used by the toy library"
+)
 def test_this_file_uses_only_public_names() -> None:
     assert_public_imports(__file__)
 

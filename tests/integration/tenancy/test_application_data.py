@@ -17,6 +17,12 @@ from tests.fixtures.library.domain.generated.templates import Template
 from tests.toy import ADA, dune, library_slots, template, toy_mapper
 from tests.toy_service import ToyService, drop_databases, unique_prefix
 
+pytestmark = pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "a class in the wrong space",
+)
+
 CREATOR = Principal(id=ADA)
 
 
@@ -50,6 +56,11 @@ async def add_tpl(toy: ToyService) -> str:
     return iri
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "an application aggregate is not in any tenant",
+)
 async def test_it01_an_application_aggregate_is_read_back_through_a_new_session(toy, store):
     iri = await add_tpl(toy)
     async with toy.kit.application_session(ADA) as session:
@@ -61,6 +72,11 @@ async def test_it01_an_application_aggregate_is_read_back_through_a_new_session(
     assert await holds(store, app_database(toy), iri), "the graph is in it"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "application writes are versioned",
+)
 async def test_it02_two_replaces_at_the_same_version_conflict(toy):
     iri = await add_tpl(toy)
     async with (
@@ -80,6 +96,11 @@ async def test_it02_two_replaces_at_the_same_version_conflict(toy):
     assert stored.label == "First", "the stored label is the first commit's"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "the sweep leaves the application database alone",
+)
 async def test_it03_the_tenants_listing_and_the_sweep_leave_application_data_alone(toy, store):
     tenant = (await toy.kit.tenancy.create("Ghent", library_slots(), CREATOR)).id
     book = str(toy.kit.iris.mint_aggregate(tenant, "Book", "books"))

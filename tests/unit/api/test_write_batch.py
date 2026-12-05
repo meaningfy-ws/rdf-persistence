@@ -5,6 +5,8 @@ from pydantic import ValidationError
 
 from rdf_persistence import WriteBatch, WriteOperation
 
+pytestmark = pytest.mark.spec("rp-service-api", "Several aggregates are written in one transaction")
+
 
 def test_an_empty_batch_is_refused() -> None:
     with pytest.raises(ValidationError):
@@ -25,6 +27,7 @@ def test_an_operation_reads_its_json_names(name: str) -> None:
     assert str(getattr(operation, name)).endswith(str(data[name])), f"{name} is read as {name}"
 
 
+@pytest.mark.spec("rp-service-api", "A batch operation carries a JSON-LD body")
 def test_an_operation_without_content_type_reads_it_as_none() -> None:
     operation = WriteOperation.model_validate(
         {"method": "POST", "rp_path": "books", "body": {"a": 1}}
@@ -33,6 +36,7 @@ def test_an_operation_without_content_type_reads_it_as_none() -> None:
     assert operation.content_type is None, "an absent content_type stays None (DEC-11)"
 
 
+@pytest.mark.spec("rp-service-api", "A batch operation carries a JSON-LD body")
 @pytest.mark.parametrize(
     ("media_type", "taken"),
     [

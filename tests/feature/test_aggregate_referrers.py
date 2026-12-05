@@ -27,6 +27,32 @@ from tests.toy import graph_of, toy_mapper
 from tests.toy_service import DUNE_BODY, ToyService, assert_problem, principal_of
 from tests.unit.collaboration.collaboration_data import annotation
 
+pytestmark = pytest.mark.spec("rp-service-api", "The router serves an aggregate's referrers")
+SPEC_SCENARIOS = {
+    "A holder stored with two types is listed once, as its most specific class": pytest.mark.spec(
+        "rp-reverse-references",
+        "A session lists the referrers of a resource",
+        "a referrer stored with two types",
+    ),
+    "A holder the reader may not read is counted, never shown": pytest.mark.spec(
+        "rp-service-api", "The router serves an aggregate's referrers", "a hidden referrer"
+    ),
+    "Each holder is named with what holds it and where to read it": pytest.mark.spec(
+        "rp-service-api", "The router serves an aggregate's referrers", "a readable referrer"
+    ),
+    "Every page tells the same counts": pytest.mark.spec(
+        "rp-service-api", "The router serves an aggregate's referrers", "pages keep their counts"
+    ),
+    "Something that is no author has no author's holders": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves an aggregate's referrers",
+        "no aggregate of the route's class",
+    ),
+    "The holders cannot be narrowed": pytest.mark.spec(
+        "rp-service-api", "The router serves an aggregate's referrers", "a filter is refused"
+    ),
+}
+
 scenarios("aggregate_referrers.feature")
 
 ADA, BOB = "ada", "rita"  # Bob is the scene's reader

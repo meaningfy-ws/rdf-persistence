@@ -6,6 +6,10 @@ from pydantic import ValidationError
 from rdf_persistence import MemberPage
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "The router serves a collection's members", confidence="medium"
+)
+
 PAGING = {"items": [], "total": 0, "limit": 50, "offset": 0}
 
 

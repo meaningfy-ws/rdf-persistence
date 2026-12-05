@@ -99,6 +99,8 @@ from tests.migration_helpers import chain_of, migration
 from tests.tenancy_world import BOOK_TYPE, FLAT
 from tests.toy import ADA, BOB, SETTINGS, ShelveBooks, dune, role, template, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust")
+
 FLAT_SETTINGS = ServiceSettings(
     base="https://example.org/",
     prefix="lib",
@@ -131,6 +133,9 @@ async def world() -> SimpleNamespace:
 # -- schema-migrations TC-34, TC-35: the stamps travel with a dump -------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 async def test_tc34_a_stamped_tenant_dumps_and_restores_at_the_same_version(chains):
     world = await populated(await make_world(iris_of(SETTINGS), SETTINGS, stamps=STAMPS))
     assert await stamps_held(world, world.tenant) == dict(STAMPS), "create stamped the tenant"
@@ -140,6 +145,9 @@ async def test_tc34_a_stamped_tenant_dumps_and_restores_at_the_same_version(chai
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Each database records the schema version its data follows"
+)
 async def test_tc35_a_tenant_set_aside_can_still_be_dumped(world):
     world.tenancy.set_aside([world.tenant])
     assert await dumped(world), "the dump is made"
@@ -148,6 +156,9 @@ async def test_tc35_a_tenant_set_aside_can_still_be_dumped(world):
 # -- schema-migrations PD-24.1: a restore takes exactly the stamps the service runs --------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 async def test_a_dump_with_the_stamps_the_service_runs_is_restored_with_exactly_them(
     stamped, chains
 ):
@@ -160,6 +171,12 @@ async def test_a_dump_with_the_stamps_the_service_runs_is_restored_with_exactly_
     assert await stamps_held(stamped, summary.id) == dict(STAMPS), "the restored tenant holds them"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    "a dump whose manifest disagrees with its stamp",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("statements", "named"),
     [
@@ -223,6 +240,7 @@ async def test_tenancy_restore_refuses_a_stamp_that_is_not_a_plain_literal(world
     assert await state_of(world) == before, "checked before any create"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust", confidence="medium")
 async def test_a_tenancy_that_configures_no_stamp_refuses_a_dump_that_has_one(world):
     plain = Tenancy(
         world.store, world.files, SETTINGS, mapper=toy_mapper(), root_class=Library,
@@ -233,6 +251,9 @@ async def test_a_tenancy_that_configures_no_stamp_refuses_a_dump_that_has_one(wo
         await plain.restore(parsed, world.iris.tenant_id_of(world.tenant), _no_blobs(), RESTORER)
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 async def test_a_tenant_with_no_stamp_dumps_with_no_version_and_that_dump_is_refused_on_restore():
     """PD-25.7: an unstamped database follows the first version (PD-10), but a dump does not guess it (PD-15)."""
     unstamped = await populated(await make_world(iris_of(SETTINGS), SETTINGS, stamps=()))
@@ -243,6 +264,11 @@ async def test_a_tenant_with_no_stamp_dumps_with_no_version_and_that_dump_is_ref
     assert "'1'" in reason, "and the versions the chain has"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    "a dump whose manifest disagrees with its stamp",
+)
 async def test_a_manifest_version_that_is_not_the_dumps_own_stamp_is_refused_naming_both(
     stamped, chains
 ):
@@ -259,11 +285,19 @@ async def test_a_manifest_version_that_is_not_the_dumps_own_stamp_is_refused_nam
 # -- schema-migrations TC-50 to TC-53: a dump carries its version, a restore migrates an older one ------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 async def test_tc50_a_dump_carries_the_version_its_data_follows(aged):
     manifest = manifest_of(await dumped(aged, view=RUNNING))
     assert manifest.schema_version == "1", "the tenant's stamp, not the version the service runs"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    "restoring an older dump",
+)
 async def test_tc51_an_older_dump_is_migrated_and_restored_at_the_running_version(aged, chains):
     data = await dumped(aged, view=RUNNING)
     summary = await restored(aged, data, tenancy=aged.running, view=RUNNING, chains=chains)
@@ -276,6 +310,9 @@ async def test_tc51_an_older_dump_is_migrated_and_restored_at_the_running_versio
     assert summary.label == "Ghent", "the tenant's label is the root's"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 async def test_tc51_the_restored_graphs_get_new_version_tokens(aged, chains):
     data = await dumped(aged, view=RUNNING)
     summary = await restored(aged, data, tenancy=aged.running, view=RUNNING, chains=chains)
@@ -286,6 +323,11 @@ async def test_tc51_the_restored_graphs_get_new_version_tokens(aged, chains):
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    confidence="medium",
+)
 async def test_a_dump_at_the_running_version_restores_exactly_as_before(stamped, chains):
     data = await dumped(stamped, view=RUNNING)
     assert manifest_of(data).schema_version == "2", "the tenant is at the running version"
@@ -297,6 +339,11 @@ async def test_a_dump_at_the_running_version_restores_exactly_as_before(stamped,
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A dump carries the version of its data and a restore migrates it",
+    "a dump from an unknown version",
+)
 @pytest.mark.parametrize(
     ("version", "named"),
     [(None, "None"), ("9", "'9'")],
@@ -341,6 +388,9 @@ async def test_tc52_a_dump_whose_stamps_are_not_versions_of_the_chains_is_refuse
         assert text in reason, f"the reason names {text}"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A dump carries the version of its data and a restore migrates it"
+)
 async def test_tc53_a_migration_that_fails_on_the_dump_is_refused_and_creates_nothing(
     aged, tmp_path
 ):
@@ -399,17 +449,28 @@ async def assert_answers_like_the_original(world: SimpleNamespace, summary) -> N
     assert await world.files.get(record.database_name, "k1") == BLOB_BYTES, "the blob byte for byte"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant can be dumped and restored into a new tenant",
+    "a restored tenant answers like the original",
+)
 async def test_tc10_a_restored_tenant_answers_like_the_original(world):
     summary = await restored(world, await dumped(world))
     await assert_answers_like_the_original(world, summary)
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant can be dumped and restored into a new tenant", "a flat IRI policy"
+)
 async def test_tc13_a_restored_tenant_answers_like_the_original_under_the_flat_policy():
     flat = await populated(await make_world(iris_of(FLAT_SETTINGS), FLAT_SETTINGS))
     summary = await restored(flat, await dumped(flat))
     await assert_answers_like_the_original(flat, summary)
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant can be dumped and restored into a new tenant", "a flat IRI policy"
+)
 async def test_tc13_the_flat_policy_accepts_the_restored_aggregate_and_loaded_graphs():
     flat = await populated(await make_world(iris_of(FLAT_SETTINGS), FLAT_SETTINGS))
     new = (await restored(flat, await dumped(flat))).id
@@ -420,6 +481,11 @@ async def test_tc13_the_flat_policy_accepts_the_restored_aggregate_and_loaded_gr
         )
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant can be dumped and restored into a new tenant",
+    "the restored tenant accepts writes",
+)
 async def test_tc11_the_restored_tenant_accepts_a_replace_and_the_original_is_unchanged(world):
     new = (await restored(world, await dumped(world))).id
     iri = moved(world, world.book, new)
@@ -437,6 +503,11 @@ async def test_tc11_the_restored_tenant_accepts_a_replace_and_the_original_is_un
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant can be dumped and restored into a new tenant",
+    "only the restorer is granted",
+)
 async def test_tc12_only_the_restorer_is_granted_the_creator_role(world):
     _, version = await world.tenancy.get(world.tenant)
     grants = GrantSet(
@@ -452,6 +523,11 @@ async def test_tc12_only_the_restorer_is_granted_the_creator_role(world):
     assert not record.prohibitions, "no prohibition"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A tenant can be dumped and restored into a new tenant",
+    "literals are kept as they are",
+)
 async def test_tc14_a_literal_holding_the_source_tenants_iri_is_kept():
     world = await make_world(iris_of(SETTINGS), SETTINGS)
     await populated(world, title=world.tenant)
@@ -470,6 +546,11 @@ ACTIVITIES_OF = (
 )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Activities follow the activity template",
+    "a restored tenant keeps its activities",
+)
 async def test_a_restored_tenant_under_an_activity_template_owns_its_activities():
     world = await populated(await make_world(iris_of(ACTIVITY_SETTINGS), ACTIVITY_SETTINGS))
     served = toy_mapper().served(ShelveBooks(id=f"urn:uuid:{SERVED_UUID}", shelf_note="top"))
@@ -505,6 +586,7 @@ async def test_a_restored_tenant_under_an_activity_template_owns_its_activities(
 # -- TC-15, TC-16: what a dump needs ----------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "Dumping a tenant needs it active", "a tenant being deleted")
 async def test_tc15_a_tenant_being_deleted_is_a_conflict_and_writes_nothing(world):
     world.files.on("delete_bucket", StoreUnavailable("the object store is down"))
     _, version = await world.tenancy.get(world.tenant)
@@ -516,6 +598,7 @@ async def test_tc15_a_tenant_being_deleted_is_a_conflict_and_writes_nothing(worl
     assert out.getvalue() == b"", "nothing written"
 
 
+@pytest.mark.spec("rp-tenancy", "Dumping a tenant needs it active")
 async def test_tc15_an_unknown_tenant_is_not_found_and_writes_nothing(world):
     out = io.BytesIO()
     unknown = str(world.iris.mint_tenant())
@@ -524,6 +607,9 @@ async def test_tc15_an_unknown_tenant_is_not_found_and_writes_nothing(world):
     assert out.getvalue() == b"", "nothing written"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant can be dumped and restored into a new tenant", confidence="medium"
+)
 async def test_tc16_a_blob_gone_before_its_read_is_skipped_and_logged(world, caplog):
     await world.files.put(world.database, "k2", b"second")
     world.files.on("get", NotFound("deleted meanwhile"))  # the first read, of k1
@@ -537,6 +623,7 @@ async def test_tc16_a_blob_gone_before_its_read_is_skipped_and_logged(world, cap
     assert attributes(gone)["rp.resource"] == "k1", "the missing blob is logged and skipped"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant can be dumped and restored into a new tenant")
 async def test_a_dump_holds_the_manifest_the_graphs_the_blobs_and_the_end_marker_in_that_order(
     world,
 ):
@@ -592,6 +679,11 @@ async def _with_big_blob(world: SimpleNamespace) -> None:
     await world.files.put(world.database, "k2", random.Random(7).randbytes(60_000))
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Dump and restore keep the service answering",
+    "the archive is written off the event loop",
+)
 async def test_tc14a_no_write_happens_on_the_event_loops_thread_and_the_archive_restores(world):
     await _with_big_blob(world)
     sink = _Sink()
@@ -608,6 +700,7 @@ async def test_tc14a_no_write_happens_on_the_event_loops_thread_and_the_archive_
     assert (await restored(world, bytes(sink.data))).id, "the archive restores as today"
 
 
+@pytest.mark.spec("rp-tenancy", "Dump and restore keep the service answering")
 async def test_tc14b_a_dump_of_two_blobs_keeps_the_members_in_todays_order(world):
     await world.files.put(world.database, "k2", b"second")
     assert [n for n, _ in unpack(await dumped(world))] == [
@@ -619,6 +712,9 @@ async def test_tc14b_a_dump_of_two_blobs_keeps_the_members_in_todays_order(world
     ], "manifest, graphs, the blobs, end"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "Dump and restore keep the service answering", "a dump cut by a failing sink"
+)
 async def test_tc14c_a_sink_that_fails_leaves_an_archive_without_its_end_and_no_log(world, caplog):
     await _with_big_blob(world)
     sink = _Sink(fail_on=3)
@@ -633,6 +729,7 @@ async def test_tc14c_a_sink_that_fails_leaves_an_archive_without_its_end_and_no_
         await restored(world, bytes(sink.data))
 
 
+@pytest.mark.spec("rp-tenancy", "Dump and restore keep the service answering")
 async def test_tc14d_a_cancelled_dump_waits_for_the_running_write_then_closes_the_archive(world):
     await _with_big_blob(world)
     sink = _Sink(hold_first=True)
@@ -705,6 +802,11 @@ def _spy_tar_close(monkeypatch, log: list[bool], src: _Source | None = None) -> 
     monkeypatch.setattr(tarfile.TarFile, "close", closing)  # X2
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Dump and restore keep the service answering",
+    "the archive is read off the event loop",
+)
 async def test_tc15a_no_read_of_the_archive_happens_on_the_event_loops_thread(world):
     src = _Source(await dumped(world))
     summary = await _restored_from(world, src)
@@ -714,6 +816,11 @@ async def test_tc15a_no_read_of_the_archive_happens_on_the_event_loops_thread(wo
     assert book.label == "Dune", "the new tenant reads back as today"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Dump and restore keep the service answering",
+    "the archive is read off the event loop",
+)
 async def test_tc15b_the_move_and_the_serialisation_run_once_each_off_the_loop(world, monkeypatch):
     seen: dict[str, list[int]] = {"rewrite": [], "_nquads": []}
     for name in seen:
@@ -731,6 +838,7 @@ async def test_tc15b_the_move_and_the_serialisation_run_once_each_off_the_loop(w
     assert threading.get_ident() not in seen["rewrite"] + seen["_nquads"], "both off the loop"
 
 
+@pytest.mark.spec("rp-tenancy", "Dump and restore keep the service answering")
 async def test_tc15c_the_blobs_are_put_on_the_loop_in_archive_order_one_held_at_a_time(
     world, monkeypatch
 ):
@@ -761,6 +869,11 @@ async def test_tc15c_the_blobs_are_put_on_the_loop_in_archive_order_one_held_at_
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Dump and restore keep the service answering",
+    "a restore cancelled while it reads",
+)
 async def test_tc15d_a_cancelled_restore_waits_for_the_head_then_closes_the_tar(world, monkeypatch):
     data = await dumped(world)
     before = await state_of(world)
@@ -791,6 +904,11 @@ async def test_tc15d_a_cancelled_restore_waits_for_the_head_then_closes_the_tar(
     assert await state_of(world) == before, "no database or bucket is left"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Dump and restore keep the service answering",
+    "a restore cancelled while it reads",
+)
 async def test_tc15g_a_restore_cancelled_in_a_blob_step_drops_its_database_and_bucket(
     world, monkeypatch
 ):
@@ -836,6 +954,7 @@ async def test_tc15g_a_restore_cancelled_in_a_blob_step_drops_its_database_and_b
     assert await state_of(world) == before, "no database or bucket is left"
 
 
+@pytest.mark.spec("rp-tenancy", "Dump and restore keep the service answering")
 async def test_tc15e_tenancy_restore_refuses_blobs_that_are_not_an_async_iterable(world):
     parsed = Dataset()
     parsed.parse(data=await world.store.export_quads(world.database), format="nquads")
@@ -847,6 +966,7 @@ async def test_tc15e_tenancy_restore_refuses_blobs_that_are_not_an_async_iterabl
     assert await state_of(world) == before, "nothing is left"
 
 
+@pytest.mark.spec("rp-tenancy", "Dump and restore keep the service answering")
 async def test_tc15f_a_failing_put_closes_the_blob_generator_and_the_tar_and_leaves_nothing(
     world, monkeypatch
 ):
@@ -873,6 +993,7 @@ async def test_tc15f_a_failing_put_closes_the_blob_generator_and_the_tar_and_lea
     assert await state_of(world) == before, "no database or bucket is left"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant can be dumped and restored into a new tenant")
 async def test_a_dump_manifest_names_the_source_the_policy_and_the_schema(world):
     taken = datetime(2026, 11, 16, 9, 30, tzinfo=UTC)
     manifest = manifest_of(await dumped(world, clock=lambda: taken))
@@ -885,6 +1006,7 @@ async def test_a_dump_manifest_names_the_source_the_policy_and_the_schema(world)
     assert manifest.created_at == taken, "the manifest carries the clock's reading"
 
 
+@pytest.mark.spec("rp-tenancy", "Dumping a tenant needs it active")
 async def test_a_dump_changes_nothing_in_the_tenant(world):
     before = (await world.store.export_quads(world.database), await state_of(world))
     blobs = await world.files.list_blobs(world.database)
@@ -894,6 +1016,7 @@ async def test_a_dump_changes_nothing_in_the_tenant(world):
     assert await world.files.list_blobs(world.database) == blobs, "the blobs"
 
 
+@pytest.mark.spec("rp-tenancy", confidence="medium")
 async def test_a_dump_and_a_restore_each_log_one_line_without_content(world, caplog):
     with caplog.at_level(logging.INFO, logger="rdf_persistence.tenancy.services.tenant_dump"):
         data = await dumped(world)
@@ -916,6 +1039,9 @@ async def test_a_dump_and_a_restore_each_log_one_line_without_content(world, cap
 # -- TC-17 to TC-21: a restore refuses a dump it cannot trust ----------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A restore refuses a dump it cannot trust", "another schema version"
+)
 async def test_tc17_another_schema_version_is_refused_naming_both(world):
     def other_version(payload: bytes) -> bytes:
         found = TenantDump.model_validate_json(payload)
@@ -948,6 +1074,7 @@ async def test_a_format_version_other_than_one_is_refused_naming_it(world):
     )
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust", confidence="medium")
 @pytest.mark.parametrize(
     "text", [b'{"format_version": 1}', b"not json"], ids=["fields-missing", "not-json"]
 )
@@ -956,6 +1083,7 @@ async def test_a_manifest_that_is_not_a_tenant_dump_is_refused(world, text):
     assert MANIFEST in reason, "the reason names the manifest"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust", "another IRI policy")
 async def test_tc18_another_iri_policy_is_refused_naming_the_field():
     settings = FLAT_SETTINGS.model_copy(
         update={
@@ -976,6 +1104,9 @@ async def test_tc18_another_iri_policy_is_refused_naming_the_field():
     ), "the reason names the differing field"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The application space has its own IRI", "an older dump is restored"
+)
 async def test_tc50_a_dump_whose_manifest_lacks_the_application_template_restores_on_the_default_policy(
     world,
 ):
@@ -989,6 +1120,7 @@ async def test_tc50_a_dump_whose_manifest_lacks_the_application_template_restore
     assert summary.id != world.tenant, "restored as a new tenant"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust", confidence="medium")
 async def test_a_dump_whose_manifest_lacks_the_provenance_template_restores_on_the_default_policy(
     world,
 ):
@@ -1012,6 +1144,9 @@ async def test_tc50_a_manifest_that_names_another_application_template_is_still_
     assert "application_template" in reason, "the reason names the differing field"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The application keeps its own aggregates outside any tenant", confidence="medium"
+)
 async def test_tc49_a_triple_in_a_tenant_graph_that_names_an_application_aggregate_survives_a_restore(
     world,
 ):
@@ -1043,6 +1178,9 @@ async def test_a_policy_that_glues_the_tenant_id_to_a_letter_is_refused_naming_t
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A restore refuses a dump it cannot trust", "a graph the policy does not mint"
+)
 async def test_tc19_a_quad_in_a_foreign_graph_is_refused_naming_it(world):
     foreign = b"<http://elsewhere.example/s> <http://elsewhere.example/p> <http://elsewhere.example/o> <http://elsewhere.example/g> .\n"
     reason = await refused(world, edited(await dumped(world), GRAPHS, lambda nq: nq + foreign))
@@ -1056,6 +1194,7 @@ async def test_tc19_a_quad_in_the_default_graph_is_refused(world):
     ), "the reason names the default graph"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust", confidence="medium")
 async def test_a_dump_without_a_root_is_refused(world):
     def without_root(nq: bytes) -> bytes:
         return b"".join(
@@ -1135,6 +1274,9 @@ async def test_tc21_an_archive_that_is_not_a_dump_is_refused(world, damage):
 # -- TC-22, TC-23, TC-26, TC-27: a restore that fails leaves no tenant -----------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A restore that fails leaves no tenant", "the store fails during the import"
+)
 async def test_tc22_a_failed_import_raises_and_leaves_no_database_bucket_or_record(world):
     data = await dumped(world)
     before = await state_of(world)
@@ -1144,6 +1286,7 @@ async def test_tc22_a_failed_import_raises_and_leaves_no_database_bucket_or_reco
     assert await state_of(world) == before, "no database, bucket or record is left"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore that fails leaves no tenant")
 async def test_tc23_a_cleanup_that_fails_too_is_logged_and_the_sweep_finishes_it(world, caplog):
     data = await dumped(world)
     world.store.on("import_quads", StoreUnavailable("the import failed"))
@@ -1168,6 +1311,11 @@ async def test_tc23_a_cleanup_that_fails_too_is_logged_and_the_sweep_finishes_it
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A restore that fails leaves no tenant",
+    "the new database vanishes before the access record",
+)
 async def test_tc26_a_database_dropped_before_the_record_fails_the_restore_cleanly(world):
     data = await dumped(world)
     before = await state_of(world)
@@ -1211,6 +1359,7 @@ async def test_tc27_a_blob_member_that_is_a_directory_fails_and_leaves_nothing(w
 # -- TC-24, TC-25 -----------------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant can be dumped and restored into a new tenant")
 async def test_tc24_a_tenant_with_its_root_only_dumps_and_restores():
     world = await make_world(iris_of(SETTINGS), SETTINGS)
     data = await dumped(world)
@@ -1221,6 +1370,7 @@ async def test_tc24_a_tenant_with_its_root_only_dumps_and_restores():
     assert await world.files.list_blobs(record.database_name) == [], "an empty bucket"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant can be dumped and restored into a new tenant")
 async def test_tc25_the_restored_tenant_takes_the_roots_label_not_the_manifests():
     world = await make_world(iris_of(SETTINGS), SETTINGS)
     async with world.tenancy.tenant_session(world.tenant, Principal(id=ADA)) as opened:
@@ -1253,6 +1403,9 @@ def charged(data: bytes) -> int:
     return sum(charge_of(payload) for _, payload in unpack(data))
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A restore refuses a dump it cannot trust", "an archive past the restore budget"
+)
 async def test_a_budget_that_holds_every_member_and_its_block_restores_and_one_byte_less_refuses(
     world,
 ):
@@ -1261,6 +1414,7 @@ async def test_a_budget_that_holds_every_member_and_its_block_restores_and_one_b
     assert "bytes" in await refused(world, data, max_bytes=charged(data) - 1), "one byte short"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust", confidence="medium")
 async def test_many_small_blobs_are_charged_with_their_padding(world):
     members = unpack(await dumped(world))[:2]
     data = pack(*members, *((f"blobs/b{i}", b"x") for i in range(50)))
@@ -1268,12 +1422,18 @@ async def test_many_small_blobs_are_charged_with_their_padding(world):
     assert "bytes" in await refused(world, data, max_bytes=charged(data) - 1), "one byte short"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A restore refuses a dump it cannot trust", "an archive past the restore budget"
+)
 async def test_a_budget_the_graphs_overflow_is_refused_before_anything_is_created(world):
     data = await dumped(world)
     head = charge_of(unpack(data)[0][1])  # the manifest alone
     await refused(world, data, max_bytes=head)  # refused() asserts that nothing was created
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A restore refuses a dump it cannot trust", "an archive past the restore budget"
+)
 async def test_a_blob_that_overflows_the_budget_is_refused_and_leaves_nothing(world):
     members = unpack(await dumped(world))[:2]
     archive = pack(*members, ("blobs/big", b"\0" * 200_000))  # about 200 bytes once gzipped
@@ -1285,6 +1445,7 @@ async def test_a_blob_that_overflows_the_budget_is_refused_and_leaves_nothing(wo
     assert await state_of(world) == before, "database and bucket dropped, no record"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust", confidence="medium")
 async def test_a_manifest_larger_than_its_cap_is_refused_whatever_the_budget(world):
     def padded(payload: bytes) -> bytes:
         manifest = TenantDump.model_validate_json(payload)
@@ -1295,6 +1456,7 @@ async def test_a_manifest_larger_than_its_cap_is_refused_whatever_the_budget(wor
     assert "64" in reason, "the reason names the manifest and its cap"
 
 
+@pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
 async def test_a_restore_takes_its_manifest_cap_from_its_limits_group(world):  # PD-7
     def padded(payload: bytes) -> bytes:
         manifest = TenantDump.model_validate_json(payload)
@@ -1336,6 +1498,7 @@ async def test_a_pax_header_larger_than_the_budget_is_refused_and_creates_nothin
     assert "bytes" in reason, "the reason says it is the size"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore refuses a dump it cannot trust", confidence="medium")
 async def test_a_header_inside_the_budget_does_not_stop_a_restore(world):
     data = await dumped(world)
     small = with_header_on_the_manifest(data, {"comment": "x" * 1_000}, tarfile.PAX_FORMAT)
@@ -1344,6 +1507,7 @@ async def test_a_header_inside_the_budget_does_not_stop_a_restore(world):
     )
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant can be dumped and restored into a new tenant")
 async def test_a_dump_of_a_tenant_with_no_blob_still_ends_with_an_empty_regular_end_member():
     world = await make_world(iris_of(SETTINGS), SETTINGS)
     out = io.BytesIO()
@@ -1365,6 +1529,11 @@ async def test_a_gnu_long_name_header_over_the_budget_is_refused_and_creates_not
     assert "bytes" in reason, "the reason says it is the size"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "A restore refuses a dump it cannot trust",
+    "an archive cut short or with a member after the end",
+)
 @pytest.mark.parametrize(
     "damage",
     [
@@ -1394,6 +1563,7 @@ async def test_an_archive_whose_blobs_are_not_followed_by_exactly_one_empty_end_
     assert await state_of(world) == before, "database and bucket dropped, no record"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore that fails leaves no tenant")
 async def test_a_failed_record_write_leaves_orphans_for_the_sweep_and_no_record(world):
     data = await dumped(world)
     before = await state_of(world)
@@ -1421,6 +1591,11 @@ async def test_tenancy_restore_vets_the_graphs_itself_and_creates_nothing_for_a_
     assert await state_of(world) == before, "checked before any create"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "The application keeps its own aggregates outside any tenant",
+    "a dump that carries an application class",
+)
 async def test_a_dump_that_holds_an_application_class_is_refused_and_creates_nothing(world):
     """D-6 b: a ``Template`` put into the tenant's database directly must not be restored there."""
     template_iri = str(world.iris.mint_aggregate(world.tenant, "template", "templates"))
@@ -1433,6 +1608,7 @@ async def test_a_dump_that_holds_an_application_class_is_refused_and_creates_not
     assert await state_of(world) == before, "no database, bucket or access record was created"
 
 
+@pytest.mark.spec("rp-iri-policy", "The application space has its own IRI", confidence="medium")
 async def test_a_manifest_that_names_the_application_as_its_source_tenant_is_refused(world):
     """The application is no tenant, so a dump cannot claim to come from it."""
     application = str(world.iris.application)
@@ -1475,6 +1651,9 @@ def beside(world: SimpleNamespace, other: FakeStore, iris: Iris | None = None) -
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", "a copy on another store"
+)
 async def test_tc19_a_dump_restored_on_another_store_makes_its_tenant_there(world):
     other = FakeStore()
     tenancy = beside(world, other)
@@ -1489,6 +1668,7 @@ async def test_tc19_a_dump_restored_on_another_store_makes_its_tenant_there(worl
     assert sorted(await world.store.list_datasets()) == on_default, "default gained none"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant's database may live on another wired store")
 async def test_tc20_a_restore_that_fails_on_another_store_drops_the_database_there(world):
     other = FakeStore()
     other.on("import_quads", StoreUnavailable("down"))
@@ -1503,6 +1683,7 @@ async def test_tc20_a_restore_that_fails_on_another_store_drops_the_database_the
     assert await state_of(world) == before, "nothing on default, no bucket, no record"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant's database may live on another wired store")
 async def test_tc39_the_vanished_check_reads_the_store_of_the_restore(world):
     other = VanishingStore()
     tenancy = beside(world, other)
@@ -1518,6 +1699,9 @@ async def test_tc39_the_vanished_check_reads_the_store_of_the_restore(world):
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", "a copy on another store"
+)
 async def test_tc19_the_restored_book_reads_back_through_a_session_on_the_new_tenant(world):
     tenancy = beside(world, FakeStore())
     summary = await restored(world, await dumped(world), tenancy=tenancy, store=CLIENT_A)
@@ -1530,6 +1714,7 @@ async def test_tc19_the_restored_book_reads_back_through_a_session_on_the_new_te
     assert book.label == "Dune", "the book is on the new tenant's store"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant's database may live on another wired store")
 async def test_a_restore_on_a_store_that_is_not_wired_is_refused_naming_it_and_makes_nothing(world):
     data = await dumped(world)
     before = await state_of(world)
@@ -1540,6 +1725,7 @@ async def test_a_restore_on_a_store_that_is_not_wired_is_refused_naming_it_and_m
     assert await state_of(world) == before, "no database, bucket or record, on any store"
 
 
+@pytest.mark.spec("rp-tenancy", "A restore that fails leaves no tenant", confidence="medium")
 async def test_pd14_a_restore_that_conflicts_on_the_bucket_keeps_the_other_tenants_bucket_and_files(
     world,
 ):

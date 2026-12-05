@@ -13,6 +13,10 @@ from rdf_persistence.persistence.services.jsonld import (
 )
 from rdf_persistence.testkit import no_network  # noqa: F401  (fixture)
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
+
 EX = "https://ex.org/"
 P = "http://ex.org/p"
 NO_FIXTURE_HEALTH = settings(suppress_health_check=[HealthCheck.function_scoped_fixture])

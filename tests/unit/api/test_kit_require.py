@@ -11,6 +11,8 @@ from tests.fixtures.library.domain.generated.scans import Scan
 from tests.scene import Scene
 from tests.toy_service import principal_of, store_scan
 
+pytestmark = pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
+
 
 def authorization(scene: Scene, who: str) -> str:
     return scene.headers(who)["Authorization"]
@@ -30,6 +32,7 @@ async def test_a_caller_with_the_action_gets_its_access_to_the_tenant(scene) -> 
     assert access.principal == principal_of("ada"), "the caller, for a domain service"
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 async def test_the_global_roles_of_the_token_are_carried_on_the_authorised_model(scene) -> None:
     token = scene.headers("ada", "admin")["Authorization"]
     access = await scene.service.kit.require(token, tenant_id(scene), Action.MODIFY)
@@ -40,6 +43,7 @@ async def test_the_global_roles_of_the_token_are_carried_on_the_authorised_model
     assert not plain.global_roles, "a token without roles carries none"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_a_request_without_a_bearer_token_is_refused(scene) -> None:
     with pytest.raises(InvalidToken):
         await scene.service.kit.require(None, tenant_id(scene), Action.READ)
@@ -47,6 +51,7 @@ async def test_a_request_without_a_bearer_token_is_refused(scene) -> None:
         await scene.service.kit.require("Basic YWRhOnB3", tenant_id(scene), Action.READ)
 
 
+@pytest.mark.spec("rp-access", "Tenants without a grant stay hidden")
 async def test_a_caller_who_cannot_see_the_tenant_gets_a_not_found(scene) -> None:
     with pytest.raises(NotFound):
         await scene.service.kit.require(authorization(scene, "omar"), tenant_id(scene), Action.READ)
@@ -58,6 +63,9 @@ async def test_a_caller_who_may_read_but_not_modify_is_forbidden(scene) -> None:
         await kit.require(authorization(scene, "rita"), tenant_id(scene), Action.MODIFY)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 async def test_an_id_that_is_no_tenant_id_is_a_not_found(scene) -> None:
     with pytest.raises(NotFound):
         await scene.service.kit.require(authorization(scene, "ada"), "nope", Action.READ)
@@ -78,6 +86,7 @@ async def test_an_aggregate_is_checked_and_its_iri_is_the_one_to_act_on(scene) -
     assert checked.principal == principal_of("rita"), "and the caller's principal"
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 async def test_an_aggregate_check_carries_the_global_roles_too(scene) -> None:
     _, scan_id = await scanned(scene)
     token = scene.headers("rita", "admin")["Authorization"]
@@ -106,6 +115,7 @@ async def test_a_prohibition_on_the_aggregate_applies(scene) -> None:
         )
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 async def test_an_aggregate_id_that_is_no_uuid_is_a_not_found_before_the_store_is_asked(
     scene,
 ) -> None:
@@ -118,6 +128,7 @@ async def test_an_aggregate_id_that_is_no_uuid_is_a_not_found_before_the_store_i
     assert len(store.sent("query")) == asked, "no query"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A session finds aggregates by slot values")
 async def test_a_tenant_session_of_the_kit_can_find_aggregates(scene) -> None:
     kit = scene.service.kit
     async with kit.tenancy.tenant_session(scene.tenant_iri, principal_of("ada")) as session:

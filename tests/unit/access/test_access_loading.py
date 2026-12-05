@@ -27,6 +27,10 @@ from tests.toy import (
     toy_mapper,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-access", "Tenants without a grant stay hidden", confidence="medium"
+)
+
 SYSTEM = system_database_name(SETTINGS.prefix)
 BOOK_GRAPH = graph_of(book_iri(1))
 RECORD_GRAPH = graph_iri(str(DEFAULT_IRIS.access(TENANT)))
@@ -57,6 +61,9 @@ BAN = ban(Action.MODIFY, BOOK_GRAPH)
 BOBS_BAN = ban(Action.READ, who=BOB)
 
 
+@pytest.mark.spec(
+    "rp-access", "Access is decided per tenant and per aggregate", confidence="medium"
+)
 async def test_the_callers_grants_and_prohibitions_come_back_and_nobody_elses(store):
     await keep(
         store,
@@ -82,11 +89,13 @@ async def test_a_caller_with_no_rules_still_gets_the_tenants_state(store):
     assert (loaded.grants, loaded.prohibitions) == (None, None), "no rules"
 
 
+@pytest.mark.spec("rp-access", "Tenants without a grant stay hidden")
 async def test_a_tenant_without_an_access_record_is_not_found(store):
     with pytest.raises(NotFound, match="no access record"):
         await load_caller_access(store, SYSTEM, TENANT, ADA)
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 async def test_the_load_is_one_query_against_the_access_graph_of_the_tenant(store):
     await keep(store, access(grants=[RULES["role"]], prohibitions=[BAN]))
     before = len(store.sent("query"))
@@ -96,6 +105,7 @@ async def test_the_load_is_one_query_against_the_access_graph_of_the_tenant(stor
     assert str(DEFAULT_IRIS.access(TENANT)) in sent[0], "it names the tenant's access record"
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 async def test_an_iri_that_would_break_the_query_is_refused_before_it_is_sent(store):
     with pytest.raises(ValueError, match="IRI"):
         await load_caller_access(store, SYSTEM, TENANT, "https://example.org/a> } DROP ALL {")

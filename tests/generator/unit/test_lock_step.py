@@ -20,6 +20,11 @@ from .lock_helpers import (
     Edits,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
+
 LOCK_NAME = "schema.lock.json"
 MESSAGE_ROOM = 1500  # the whole output of a run, with the error text cut
 VERSION_2 = (("library.yaml", 'version: "1"', 'version: "2"'),)
@@ -111,6 +116,9 @@ def drafts(toy: Toy) -> list[str]:
 # ---- bootstrap, the manifest and the freshness check (TC-12, TC-14) ------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A project that re-seeds may reset the lock at an unchanged version"
+)
 def test_a_lock_written_before_the_reset_record_still_loads_without_one() -> None:
     lock = SchemaLock.model_validate_json(
         '{"schema_id": "https://example.org/ns/app", "schema_version": "1"}'
@@ -118,12 +126,18 @@ def test_a_lock_written_before_the_reset_record_still_loads_without_one() -> Non
     assert lock.reset_changes is None, "an existing lock has no reset record"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    confidence="medium",
+)
 def test_the_first_run_writes_the_lock_and_no_migration(bootstrapped: Toy) -> None:
     assert bootstrapped.locked_version() == "1", "the lock records the schema's version"
     assert drafts(bootstrapped) == [], "no lock yet is a bootstrap: no migration"
 
 
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.spec("rp-generation", "Generated output is reproducible", confidence="medium")
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 def test_the_lock_is_a_manifest_output_and_a_second_run_changes_nothing(bootstrapped: Toy) -> None:
@@ -134,6 +148,7 @@ def test_the_lock_is_a_manifest_output_and_a_second_run_changes_nothing(bootstra
     assert bootstrapped.files() == before, "a second run writes the same bytes and removes nothing"
 
 
+@pytest.mark.spec("rp-generation", "Stale or edited generated output is detected")
 def test_a_hand_edited_lock_is_reported_stale(bootstrapped: Toy) -> None:
     """TC-12"""
     text = bootstrapped.lock.read_text("utf-8")
@@ -146,6 +161,11 @@ def test_a_hand_edited_lock_is_reported_stale(bootstrapped: Toy) -> None:
 # ---- the rules without a new version (TC-06, TC-05a, TC-09) --------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "a removed slot without a new version",
+)
 @pytest.mark.slow
 # the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
 @pytest.mark.timeout(600)
@@ -162,6 +182,11 @@ def test_a_removed_slot_with_the_version_unchanged_fails_naming_it(bootstrapped:
     assert bootstrapped.files() == before, "a refused run changes nothing"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "a change that would change stored IRIs",
+)
 @pytest.mark.parametrize(
     ("edits", "word"),
     [
@@ -205,6 +230,11 @@ def test_a_slot_that_was_inlined_when_the_lock_was_written_is_not_migratable(
 
 
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "an added optional slot",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 def test_safe_changes_with_the_version_unchanged_rewrite_the_lock_only(bootstrapped: Toy) -> None:
@@ -248,6 +278,11 @@ def test_a_raised_version_with_no_change_drafts_a_migration_with_no_steps(
 # ---- the draft (TC-07, TC-08, TC-13) -------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "a removed slot with a new version",
+)
 @pytest.mark.slow
 # the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
 @pytest.mark.timeout(600)
@@ -270,6 +305,11 @@ def test_a_removed_slot_with_a_new_version_drafts_a_drop_and_prints_where(
     bootstrapped.passes("--check")
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "a removed slot with a new version",
+)
 @pytest.mark.slow
 # the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15); 46 s alone: three runs
 @pytest.mark.timeout(600)
@@ -320,6 +360,11 @@ def lock_as_before_the_rename(toy: Toy) -> None:
 
 
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "a removed slot without a new version",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 def test_a_lock_naming_had_member_with_the_version_unchanged_is_refused(bootstrapped: Toy) -> None:
@@ -334,6 +379,11 @@ def test_a_lock_naming_had_member_with_the_version_unchanged_is_refused(bootstra
     assert bootstrapped.files() == before, "a refused run changes nothing"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "a removed slot with a new version",
+)
 @pytest.mark.slow
 # the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
 @pytest.mark.timeout(600)
@@ -356,6 +406,11 @@ def test_a_lock_naming_had_member_with_a_new_version_drafts_one_drop_and_nothing
 
 
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "a removed slot with a new version",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 def test_a_draft_that_exists_is_not_overwritten_when_the_lock_names_had_member(
@@ -379,6 +434,11 @@ def test_a_draft_that_exists_is_not_overwritten_when_the_lock_names_had_member(
 # ---- an unresolved draft (TC-09a) and a file that does not load ----------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+    "an unresolved draft",
+)
 @pytest.mark.slow
 # the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
 @pytest.mark.timeout(600)
@@ -506,6 +566,11 @@ def reset_record(toy: Toy) -> list[str] | None:
 # ---- --reset-lock on a target that reseeds (DEC-5 to DEC-7; E-10 to E-15, E-19, E-21) -----------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "a rename at the same version with the flag",
+)
 @pytest.mark.slow
 # the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15); 44 s alone: four runs
 @pytest.mark.timeout(600)
@@ -530,6 +595,9 @@ def test_a_reset_is_accepted_recorded_kept_by_a_plain_run_and_dropped_at_a_new_v
     assert reset_record(bootstrapped) is None, "a new version drops the record"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A project that re-seeds may reset the lock at an unchanged version"
+)
 @pytest.mark.slow
 def test_a_reset_with_nothing_refused_writes_the_plain_runs_lock(bootstrapped: Toy) -> None:
     """E-15"""
@@ -540,6 +608,11 @@ def test_a_reset_with_nothing_refused_writes_the_plain_runs_lock(bootstrapped: T
     assert "accepted at version" not in printed, "nothing is accepted, so nothing is printed"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "a rename at the same version with the flag",
+)
 @pytest.mark.slow
 # the hosted runner takes far more than 3 x the local time (safe-defaults-and-green-nightly D-15)
 @pytest.mark.timeout(600)
@@ -556,6 +629,16 @@ def test_a_reset_accepts_a_not_migratable_change_at_an_unchanged_version(
     assert reset_record(bootstrapped), "the not-migratable change is in reset_changes"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "a target that keeps data",
+)
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "a raised version",
+)
 @pytest.mark.parametrize(
     ("folder_holds_migration", "raised", "expected"),
     [
@@ -581,6 +664,9 @@ def test_a_reset_is_refused_when_the_target_keeps_its_data(
     assert ("version changed" in printed) is raised, "the version line only if due"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "A project that re-seeds may reset the lock at an unchanged version"
+)
 @pytest.mark.parametrize(
     ("spoil", "named"),
     [
@@ -605,6 +691,11 @@ def test_a_reset_does_not_accept_an_unreadable_or_foreign_lock(
     assert named in printed, "the lock is refused as without the flag"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "two targets with migrations",
+)
 def test_only_the_target_that_reseeds_resets(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

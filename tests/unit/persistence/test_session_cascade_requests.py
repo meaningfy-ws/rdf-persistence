@@ -39,6 +39,10 @@ from tests.unit.persistence.dependent_helpers import (
 )
 from tests.unit.persistence.referrer_helpers import StubRefusal
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
+
 FIXTURES = Path(__file__).parent / "fixtures" / "cascade_requests"
 REFRESH_VARIABLE = "RP_REFRESH_GOLDEN"
 UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")

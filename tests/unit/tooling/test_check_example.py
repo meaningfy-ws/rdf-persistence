@@ -7,6 +7,11 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec(
+    "rp-developer-checks",
+    "The first tutorial's example runs as the page shows it, at the PR and at its pinned release",
+)
+
 _SPEC = importlib.util.spec_from_file_location(
     "check_example", Path(__file__).resolve().parents[3] / "docs/tools/check_example.py"
 )
@@ -20,6 +25,11 @@ _UUID_B = "11111111-2222-4333-8444-555555555555"
 _EXPECTED = "library 201 /libraries/<uuid>\nada: in_review 200\nbook done\n"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The toy-library example runs as its tutorial shows it",
+    "a run that differs only in its identifiers",
+)
 @pytest.mark.parametrize(
     ("expected", "actual", "message"),
     [
@@ -103,6 +113,11 @@ _CONFIGURED = (
 _REPO_ROOT = Path(check_example.__file__).resolve().parents[2]
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The toy-library example runs as its tutorial shows it",
+    "a token from another process",
+)
 def test_all_steps_green_prints_passed(tmp_path, monkeypatch, capsys):
     (tmp_path / "toy-key.pem").write_text("stale")
 
@@ -118,6 +133,11 @@ def test_all_steps_green_prints_passed(tmp_path, monkeypatch, capsys):
     assert "201" not in accept[1]["input"], "the status is compared by the runner, not the program"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The first tutorial's example runs as the page shows it, at the PR and at its pinned release",
+    "the example in step with both",
+)
 @pytest.mark.parametrize(
     ("flags", "rewritten"),
     [((), True), (("--against=tree",), True), (("--against=release",), False)],
@@ -179,6 +199,11 @@ def test_the_example_configures_its_key_file_and_token_request(tmp_path, monkeyp
     assert "/libraries" not in program, "the default request is replaced"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The first tutorial's example runs as the page shows it, at the PR and at its pinned release",
+    "the page teaches what the release lacks",
+)
 def test_a_failing_step_in_release_mode_names_the_step(tmp_path, monkeypatch, capsys):
     answers = _green()
     answers[_SIGN] = (1, "", "boom")
@@ -191,6 +216,16 @@ def test_a_failing_step_in_release_mode_names_the_step(tmp_path, monkeypatch, ca
     assert out.splitlines()[0] == "check-example: sign_token.py: exit 1", "the step is named"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The toy-library example runs as its tutorial shows it",
+    "a toolkit change breaks the tutorial",
+)
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The first tutorial's example runs as the page shows it, at the PR and at its pinned release",
+    "a toolkit change breaks the first hour",
+)
 def test_a_failing_try_it_reports_the_difference_first_then_the_stderr_tail(
     tmp_path, monkeypatch, capsys
 ):
@@ -210,6 +245,11 @@ def test_a_failing_try_it_reports_the_difference_first_then_the_stderr_tail(
     assert "trace 9\n" not in out, "only the last 20 lines are shown"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The toy-library example runs as its tutorial shows it",
+    "a stale example lock",
+)
 @pytest.mark.parametrize(
     ("step", "answer", "expected_text"),
     [

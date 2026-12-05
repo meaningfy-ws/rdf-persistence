@@ -18,6 +18,10 @@ from rdf_persistence.testkit.shape_snapshot import (
 )
 from tests.metamodel import METAMODEL_PACKAGE, generated_models
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
+
 ROOT = Path(__file__).parents[3]
 FIXTURES = ROOT / "tests" / "fixtures"
 SNAPSHOT = FIXTURES / "model-shape.yaml"
@@ -82,6 +86,11 @@ def toy_copy(tmp_path: Path) -> Path:
     return folder
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Stale or edited generated output is detected",
+    "a model change is acknowledged",
+)
 def test_the_current_shapes_equal_the_reviewed_snapshot() -> None:
     # every served schema, so a class of a theme the service schema does not import is in the snapshot too
     current = class_shapes(
@@ -109,6 +118,11 @@ def test_the_current_shapes_equal_the_reviewed_snapshot() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Stale or edited generated output is detected",
+    "a model change is acknowledged",
+)
 def test_a_slot_added_to_the_toy_schema_is_named_by_the_diff(toy_copy: Path) -> None:
     books = toy_copy / "books.yaml"
     text = books.read_text(encoding="utf-8")
@@ -305,11 +319,17 @@ class Doc(BaseModel):
     description: str = Field(...)
 
 
+@pytest.mark.spec("rp-testkit", "The guards catch a required-flag mismatch")
 def test_the_toy_python_and_json_schema_agree_on_what_is_required() -> None:
     models = generated_models(TOY_PACKAGE) + generated_models(METAMODEL_PACKAGE)
     assert model_schema_diff(toy_components(), models) == [], "Python and JSON Schema disagree"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The guards catch a required-flag mismatch",
+    "Python requires what the JSON Schema does not",
+)
 def test_a_required_field_the_json_schema_leaves_optional_is_detected() -> None:
     components = {"Doc": {"properties": {"id": {}, "description": {}}, "required": ["id"]}}
     assert model_schema_diff(components, [Doc]) == [
@@ -317,6 +337,7 @@ def test_a_required_field_the_json_schema_leaves_optional_is_detected() -> None:
     ], "one line naming the class and slot"
 
 
+@pytest.mark.spec("rp-testkit", "The guards catch a required-flag mismatch")
 def test_an_optional_field_the_json_schema_requires_is_detected() -> None:
     class OptionalDoc(BaseModel):
         id: str
@@ -345,6 +366,7 @@ class _FactoryDefault(BaseModel):
     limit: list[int] = Field(default_factory=list)
 
 
+@pytest.mark.spec("rp-testkit", "The guards catch a required-flag mismatch")
 @pytest.mark.parametrize(
     ("model", "in_schema", "expected"),
     [
@@ -385,15 +407,22 @@ def test_a_field_that_does_not_admit_none_counts_as_required_whatever_its_defaul
     assert model_schema_diff(components, [model]) == expected, "required follows the annotation"
 
 
+@pytest.mark.spec("rp-testkit", "The guards catch a required-flag mismatch")
 def test_a_field_absent_from_the_component_is_skipped() -> None:
     components = {"Doc": {"properties": {"id": {}}, "required": ["id"]}}
     assert model_schema_diff(components, [Doc]) == [], "internal slots are not compared"
 
 
+@pytest.mark.spec(
+    "rp-metamodel",
+    "Instances of aggregate roots and owned classes are described",
+    confidence="medium",
+)
 def test_an_unlabelled_class_does_not_require_its_label_in_the_json_schema() -> None:
     assert "label" not in toy_components()["Chapter"].get("required", []), "PD-8"
 
 
+@pytest.mark.spec("rp-testkit", confidence="medium")
 def test_the_flags_a_field_is_compared_by_are_a_generated_record() -> None:
     """PD-11: `FieldFlags` (required, multivalued) is generated, not a dict of two booleans."""
     assert list(FieldFlags.model_fields) == ["required", "multivalued"], "the two flags, in order"

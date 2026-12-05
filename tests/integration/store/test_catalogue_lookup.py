@@ -16,6 +16,12 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.session import Session
 from tests.integration.store.sessions import BOOK, book, session_for
 
+pytestmark = pytest.mark.spec(
+    "rp-catalogue",
+    "Lookup finds aggregates across types by text",
+    "an exact IRI outside the types asked",
+)
+
 TERM = URIRef("https://example.org/ns/library#Term")
 ROWS = [
     LookupRow(class_iri=str(BOOK), row_predicate=str(SKOS.prefLabel), row_kind=LookupKind.LABEL),
@@ -58,6 +64,11 @@ def label(text: str, lang: str | None = None) -> tuple[URIRef, Literal]:
     return (RDFS.label if lang else SKOS.prefLabel), Literal(text, lang=lang)
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Lookup finds aggregates across types by text",
+    "exact, then prefix, then the rest",
+)
 async def test_the_groups_come_in_rank_order_and_a_label_in_any_language_counts(session):
     await stored(session, 1, BOOK, label("Emma"))  # asked by IRI, whatever its label
     await stored(session, 2, BOOK, label("DUNE"))

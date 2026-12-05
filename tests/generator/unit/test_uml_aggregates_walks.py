@@ -7,8 +7,13 @@ the same names to them.
 
 from collections.abc import Callable
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "Aggregates are drawn as compositions", confidence="medium"
+)
 
 Successors = dict[int, list[int]]
 
@@ -52,6 +57,7 @@ A, B, C, D = 0, 1, 2, 3
 NAMES = {A: "A", B: "B", C: "C", D: "D"}
 
 
+@pytest.mark.spec(none="test helper")
 def test_the_oracles_follow_pd_6_example_2() -> None:
     edges = {A: [B, C], B: [D], C: [D], D: [B]}
     assert oracle_cycle_through(A, {B, C, D}, edges, NAMES.__getitem__) is None, (

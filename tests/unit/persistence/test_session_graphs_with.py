@@ -1,10 +1,13 @@
 """Session.graphs_with: the graph of each registered aggregate whose root has a statement (PD-28 item 5)."""
 
+import pytest
 from rdflib import RDF, Literal, URIRef
 
 from rdf_persistence.schema.services import vocabulary as v
 from tests.fixtures.library.domain.generated.books import Genre
 from tests.toy import BOOK_CLASS, book_iri, dune, poetry, shelf, shelf_iri, toy_mapper
+
+pytestmark = pytest.mark.spec("rp-aggregate-store")
 
 LIB = "https://example.org/ns/library#"
 SHELF_CLASS = URIRef(f"{LIB}Shelf")
@@ -36,6 +39,7 @@ async def test_an_object_narrows_the_aggregates(toy_session):
     assert sorted(books) == [B1], "only the aggregate typed as a book"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 async def test_a_literal_object_narrows_the_aggregates(toy_session):
     flag = URIRef("https://example.org/ns/library#flag")
     await toy_session.add_graph(S1, [(URIRef(S1), flag, Literal(True))])

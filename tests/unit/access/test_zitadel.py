@@ -16,6 +16,8 @@ from rdf_persistence.core.domain.exceptions import IdentityUnavailable, NotFound
 from rdf_persistence.testkit import zitadel as zitadel_testkit
 from tests.logs import attributes, records_of
 
+pytestmark = pytest.mark.spec("rp-identity", "Accounts are administered through the identity port")
+
 ISSUER = "http://zitadel.test"
 ORG, PROJECT = "org-1", "prj-1"
 JSON = "application/json"
@@ -148,6 +150,9 @@ async def test_find_by_email_with_no_match_is_not_found():
         await client.find_by_email("nobody@example.org")
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("state", "active"),
     # Class: `state is ACTIVE`; INACTIVE and LOCKED stand for every non-active state.
@@ -165,6 +170,9 @@ async def test_only_an_active_user_is_an_active_account(state, active):
     )
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 async def test_a_state_outside_the_six_is_an_unreadable_answer():
     """TC-32: ``USER_STATE_NEW_ONE`` is not a Zitadel v2 state; the answer is unreadable."""
     client, _ = identity_answering(
@@ -202,6 +210,11 @@ async def test_list_accounts_reads_every_page():
     assert [recorder.body(i)["query"]["offset"] for i in (0, 1)] == [0, page], "the second page"
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
 async def test_the_page_size_is_the_directory_settings_page_size():
     """TC-33: a page size of 2 over 5 users: 3 user requests (2, 2, 1), 5 accounts."""
     everyone = [human(f"u{n}", f"u{n}@example.org") for n in range(5)]
@@ -369,6 +382,9 @@ ACCOUNT_CHANGES = {
 }
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 @pytest.mark.parametrize("method", ACCOUNT_CHANGES)
 @pytest.mark.parametrize("account_id", ["", " ", "a b", "../x", "u1/grants", "u1?x=1"])
 async def test_an_account_id_that_is_not_an_id_is_refused_before_any_request(method, account_id):
@@ -379,6 +395,9 @@ async def test_an_account_id_that_is_not_an_id_is_refused_before_any_request(met
     assert recorder.sent == [], "nothing was sent"
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 @pytest.mark.parametrize("method", ACCOUNT_CHANGES)
 async def test_an_account_of_another_organisation_is_not_found_and_left_alone(method):
     client, recorder = identity_answering({USER_1: user_answer(owner="other-org")})
@@ -387,6 +406,9 @@ async def test_an_account_of_another_organisation_is_not_found_and_left_alone(me
     assert recorder.calls() == ["GET /v2/users/u1"], "it was read, and that was all"
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 async def test_an_account_whose_owner_is_not_reported_is_not_found():
     client, _ = identity_answering(
         {USER_1: answer('{"user":{"userId":"u1","state":"USER_STATE_ACTIVE","username":"a"}}')}
@@ -395,6 +417,9 @@ async def test_an_account_whose_owner_is_not_reported_is_not_found():
         await client.disable("u1")
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 async def test_only_the_grants_of_the_account_count():
     victim = grant("g9", "victim", "reader")
     client, recorder = identity_answering(
@@ -411,6 +436,9 @@ async def test_only_the_grants_of_the_account_count():
     )
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 async def test_the_listing_of_an_account_ignores_the_grants_of_others():
     client, _ = identity_answering(
         {USERS: users(human()), GRANTS: grants(grant("g9", "victim", "admin"))}
@@ -423,6 +451,7 @@ async def test_the_listing_of_an_account_ignores_the_grants_of_others():
 # --- the slugs of the test fixtures are not the adapter's ---------------------
 
 
+@pytest.mark.spec(none="design decision DEC-8")
 @pytest.mark.parametrize("name", ["PROJECTS", "MACHINE_USERS", "OWN_ORGANISATION", "TOKEN_PATH"])
 def test_the_fixture_slugs_live_in_the_testkit_and_not_in_the_adapters(name):
     """TC-34 (DEC-8): the management paths only the test fixtures use are not in ``adapters/``."""
@@ -435,6 +464,9 @@ def test_the_fixture_slugs_live_in_the_testkit_and_not_in_the_adapters(name):
 # --- what stays out of messages and logs ------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 async def test_the_email_is_not_in_the_error():
     client, _ = identity_answering({USERS: users()})
     with pytest.raises(NotFound) as caught:
@@ -442,6 +474,9 @@ async def test_the_email_is_not_in_the_error():
     assert "nobody@example.org" not in str(caught.value), "an address is personal data"
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 async def test_a_failure_logs_the_status_and_no_body(caplog):
     client, _ = identity_answering(
         {USERS: answer("body-with-secrets nobody@example.org", status=500)}
@@ -471,6 +506,9 @@ CALLS = {
 }
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 @pytest.mark.parametrize("method", CALLS)
 # Class: the `not response.is_success` branch of _send; 500 and 401 are the two the name gives.
 @pytest.mark.parametrize("status", [500, 401])
@@ -481,6 +519,9 @@ async def test_a_server_error_or_a_refused_service_token_is_identity_unavailable
         await getattr(client, method)(*CALLS[method])
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 @pytest.mark.parametrize("method", CALLS)
 async def test_an_unreachable_provider_is_identity_unavailable(method):
     def refuse(request: httpx.Request) -> httpx.Response:
@@ -491,6 +532,9 @@ async def test_an_unreachable_provider_is_identity_unavailable(method):
         await getattr(client, method)(*CALLS[method])
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 @pytest.mark.parametrize("text", ["not json", '{"result":"no"}', '{"result":[{"userId":1}]}'])
 async def test_an_unreadable_answer_is_identity_unavailable(text):
     client, _ = identity_answering({USERS: answer(text)})
@@ -498,6 +542,9 @@ async def test_an_unreadable_answer_is_identity_unavailable(text):
         await client.find_by_email("ann@example.org")
 
 
+@pytest.mark.spec(
+    "rp-identity", "Accounts are administered through the identity port", confidence="medium"
+)
 async def test_the_service_token_is_not_in_the_error():
     client, _ = identity_answering({USERS: answer(status=401)})
     with pytest.raises(IdentityUnavailable) as caught:

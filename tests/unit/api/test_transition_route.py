@@ -36,6 +36,8 @@ from tests.unit.api.transition_scene import (
     written,
 )
 
+pytestmark = pytest.mark.spec("rp-service-api", "The router moves an aggregate along its workflow")
+
 BOOK = "https://example.org/books/b1"
 REVIEW = "https://example.org/workflows/review"
 
@@ -61,6 +63,7 @@ def test_a_transition_request_takes_a_state_name_and_an_optional_comment(body): 
     )
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves")
 def test_a_transition_page_dumps_the_stored_records():  # D-1, DEC-10
     move = Transition(
         id="urn:uuid:5c0f5f4a-8d0a-4c1e-9d55-0e5bb1b6c04e",
@@ -77,6 +80,11 @@ def test_a_transition_page_dumps_the_stored_records():  # D-1, DEC-10
 # -- the route (D-2, D-3) --
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router moves an aggregate along its workflow",
+    "a librarian sends a book to review",
+)
 async def test_a_move_answers_the_moved_document_with_its_new_version(
     reviewed: Scene,
 ) -> None:  # T1
@@ -88,6 +96,11 @@ async def test_a_move_answers_the_moved_document_with_its_new_version(
     assert read.headers["etag"] == response.headers["etag"], "it is the version a read shows"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router moves an aggregate along its workflow",
+    "a reviewer who may not edit accepts the book",
+)
 async def test_a_reader_moves_where_the_edge_gives_it_a_role_but_cannot_put(  # T1
     reviewed: Scene,
 ) -> None:
@@ -124,6 +137,13 @@ REFUSAL_IDS = [
 ]
 
 
+@pytest.mark.spec("rp-service-api", "The router moves an aggregate along its workflow")
+@pytest.mark.spec(
+    "rp-service-api", "The router moves an aggregate along its workflow", "a role not on the edge"
+)
+@pytest.mark.spec(
+    "rp-service-api", "The router moves an aggregate along its workflow", "no If-Match"
+)
 @pytest.mark.parametrize(("who", "body", "version", "status", "problem"), REFUSALS, ids=REFUSAL_IDS)
 async def test_a_move_the_workflow_or_the_request_refuses_changes_nothing(  # T1
     reviewed: Scene, who: str, body: dict | str, version: str | None, status: int, problem: str
@@ -176,6 +196,11 @@ async def test_the_comment_of_a_move_lands_in_the_thread(reviewed: Scene) -> Non
 # -- registration (DEC-5, T2) --
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router moves an aggregate along its workflow",
+    "a class under no workflow",
+)
 async def test_a_class_under_no_workflow_has_no_transitions_route(reviewed: Scene) -> None:  # T2
     made = await reviewed.http.post(
         f"{reviewed.tenant}/shelves",
@@ -206,6 +231,11 @@ def test_a_service_written_root_under_a_workflow_has_the_move_but_no_write(
 # -- a stored subclass on its parent's route (T8) --
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router moves an aggregate along its workflow",
+    "a subclass moved on its parent's route",
+)
 async def test_a_special_issue_moves_by_its_parents_workflow(tmp_path: Path) -> None:  # T8
     schema = library_with(tmp_path, (MAGAZINE_TAG, f"{MAGAZINE_TAG}      workflow: review\n"))
     async with served(schema) as scene:
@@ -214,6 +244,7 @@ async def test_a_special_issue_moves_by_its_parents_workflow(tmp_path: Path) -> 
     assert body["workflow_status"] == "review:accepted", "the parent's edge is taken"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves an aggregate's moves")
 async def test_the_history_of_a_special_issue_is_listed_on_its_parents_path(
     tmp_path: Path,
 ) -> None:  # T8
@@ -231,6 +262,11 @@ async def test_the_history_of_a_special_issue_is_listed_on_its_parents_path(
 OWN_WORKFLOW = [("printed", 200), ("accepted", 409)]
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router moves an aggregate along its workflow",
+    "a subclass moved on its parent's route",
+)
 @pytest.mark.parametrize(("state", "status"), OWN_WORKFLOW, ids=["its-state", "parents-edge"])
 async def test_a_special_issue_moves_by_the_workflow_it_names(
     tmp_path: Path, state: str, status: int
@@ -249,6 +285,11 @@ async def test_a_special_issue_moves_by_the_workflow_it_names(
 # -- a declined move (workflow-route-control, DEC-1, DEC-2, D-1) --
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router moves an aggregate along its workflow",
+    "a declined move is not served",
+)
 async def test_a_declined_move_answers_405_and_keeps_the_history() -> None:  # E1
     async with served(declined_moves=["Book"]) as scene:
         response = await move(scene, "ada", {"target_state": "in_review"}, scene.book_etag)
@@ -265,6 +306,11 @@ async def test_a_declined_move_answers_405_and_keeps_the_history() -> None:  # E
     assert "get" in operations, "the document keeps the history"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router moves an aggregate along its workflow",
+    "the consumer's own move on a declined path",
+)
 async def test_the_consumers_own_move_answers_on_a_declined_path() -> None:  # E2
     async with served(declined_moves=["Book"]) as scene:
         app = scene.service.app
@@ -280,6 +326,11 @@ async def test_the_consumers_own_move_answers_on_a_declined_path() -> None:  # E
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router moves an aggregate along its workflow",
+    "a declined move is not served",
+)
 async def test_a_declined_class_leaves_another_class_under_the_workflow_moving(
     tmp_path: Path,
 ) -> None:  # E3
@@ -291,6 +342,11 @@ async def test_a_declined_class_leaves_another_class_under_the_workflow_moving(
     assert declined.status_code == 405, "the declined class still has no move"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router moves an aggregate along its workflow",
+    "a declined name that cannot be declined",
+)
 @pytest.mark.parametrize("name", ["Nope", "Shelf"], ids=["not-served", "under-no-workflow"])
 def test_a_name_that_cannot_be_declined_stops_install_service(name: str) -> None:  # E4
     with pytest.raises(ValueError, match=name):

@@ -24,6 +24,8 @@ from tests.toy import REVIEW_WORKFLOW, ROLES, TOY_SCHEMA
 from tests.toy_service import ToyService
 from tests.unit.collaboration.collaboration_data import copy_schema, edit
 
+pytestmark = pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
+
 LIBRARY = "https://example.org/ns/library#"
 VIEW = load_schema(TOY_SCHEMA)
 RULES = AccessRules(load_role_definitions(ROLES))
@@ -39,6 +41,9 @@ def move(from_state: str, to_state: str, *roles: str) -> WorkflowTransition:
     )
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", "a review workflow"
+)
 def test_the_review_file_is_loaded_and_book_maps_to_it():  # TC-69
     workflow = review()
     workflows = Workflows([workflow], VIEW, RULES)
@@ -49,12 +54,20 @@ def test_the_review_file_is_loaded_and_book_maps_to_it():  # TC-69
     assert workflows.for_iri(f"{LIBRARY}Shelf") is None, "its class IRI too"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 def test_a_state_is_the_workflow_id_a_slash_and_its_name():
     assert (
         state_iri(review(), "draft") == "https://example.org/ns/library/workflows/review/draft"
     ), "the id, a slash and the name"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer reads a workflow state's name through the public API",
+    "the inverse of state_iri",
+)
 def test_state_name_is_the_inverse_of_state_iri():  # TC-11
     workflow = review()
     for state in workflow.workflow_states:
@@ -77,6 +90,11 @@ NOT_A_STATE = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer reads a workflow state's name through the public API",
+    "an IRI that is not a state",
+)
 @pytest.mark.parametrize(("iri", "named"), [pytest.param(i, n, id=k) for k, i, n in NOT_A_STATE])
 def test_state_name_refuses_an_iri_that_is_not_a_state_of_the_workflow(iri, named):  # TC-11
     with pytest.raises(ValueError) as caught:
@@ -124,6 +142,9 @@ REFUSED = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", "an undefined state"
+)
 @pytest.mark.parametrize(
     ("definitions", "named"), [(d, n) for _, d, n in REFUSED], ids=[i for i, _, _ in REFUSED]
 )
@@ -135,6 +156,9 @@ def test_a_workflow_that_is_inconsistent_is_refused_naming_the_element(definitio
         assert name in str(refused.value), f"{name!r} is named in {refused.value}"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 def test_a_workflow_that_leaves_a_state_without_transitions_is_valid():
     only_draft = review().model_copy(update={"workflow_transitions": None})
     assert Workflows([only_draft], VIEW, RULES).for_class("Book") is only_draft, "it is accepted"
@@ -199,6 +223,11 @@ CLEARING = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "An assignable workflow gives its aggregates assignees",
+    "a clearing edge on a workflow that is not assignable",
+)
 @pytest.mark.parametrize(
     ("assignable", "clears", "loads"),
     [c[1:] for c in CLEARING],
@@ -217,6 +246,7 @@ def test_a_clearing_edge_is_refused_on_a_workflow_that_is_not_assignable(
         assert name in str(refused.value), f"{name!r} is named in {refused.value}"
 
 
+@pytest.mark.spec("rp-workflow", "An assignable workflow gives its aggregates assignees")
 def test_the_review_file_is_not_assignable_and_clears_nothing():
     workflow = review()
     assert not workflow.assignable, "assignable is absent, so false"
@@ -240,6 +270,9 @@ def test_a_kit_given_a_bad_workflow_file_refuses_to_start_naming_the_file(tmp_pa
         ToyService(workflows=(bad,))
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 def test_the_kit_keeps_its_workflows():
     assert ToyService().kit.workflows.for_class("Book") is not None, "the kit holds the workflows"
 
@@ -296,6 +329,9 @@ def test_a_class_naming_a_workflow_no_file_defines_names_the_class_and_the_files
     assert str(file) in str(refused.value), "the files given"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 def test_from_files_gives_the_same_workflows_as_the_constructor(tmp_path):
     files = written(tmp_path, review())
     assert Workflows.from_files(files, VIEW, RULES).for_class("Book") == review(), "the review file"
@@ -321,6 +357,9 @@ def test_a_workflow_id_that_makes_bad_state_iris_is_refused_naming_the_file(tmp_
     assert "id" in str(refused.value), "and the element"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 def test_a_long_rejected_value_is_cut_short_in_the_message(tmp_path):
     long = "https://ex.org/" + "x" * 5000 + "|"
     [path] = written(tmp_path, review().model_copy(update={"id": long}))
@@ -359,6 +398,9 @@ def test_two_classes_with_one_class_iri_naming_one_workflow_are_accepted(tmp_pat
     assert workflows.for_class("Twin") is not None, "the twin follows the workflow"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 def test_a_long_value_the_model_rejects_is_cut_short_in_the_message(tmp_path):
     long = review().model_copy(update={"workflow_states": ["A" * 5000], "initial_state": "a"})
     [path] = written(tmp_path, long)
@@ -368,6 +410,9 @@ def test_a_long_value_the_model_rejects_is_cut_short_in_the_message(tmp_path):
     assert "A" * 5000 not in str(refused.value), "but cut"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 def test_a_long_state_a_transition_names_is_cut_short_in_the_message():
     long = with_transitions(move("draft", "a" * 5000))
     with pytest.raises(InvalidWorkflow) as refused:
@@ -389,6 +434,11 @@ def stored(*triples) -> Graph:
     return graph
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("graph", "expected"),
     [
@@ -408,6 +458,11 @@ def test_assignees_of_gives_the_principals_assigned_to_the_root_only(graph, expe
     assert assignees_of(graph, ROOT) == expected, "the objects of assigned_to on the root, as text"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("dropped", "added", "expected"),
     [
@@ -423,6 +478,11 @@ def test_with_root_values_drops_the_roots_predicates_then_adds(dropped, added, e
     assert triples[len(triples) - len(added) :] == added, "the added come last"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "Whoever may modify an aggregate sets its assignees; a mover takes it for itself",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("types", "with_workflows", "refused"),
     [

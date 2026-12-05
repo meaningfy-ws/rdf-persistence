@@ -16,6 +16,24 @@ from rdf_persistence.core.domain.media import JSON, JSON_LD
 from tests.pyld_race import tiny_pyld_caches
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "Concurrent requests never fail on the JSON-LD processor",
+    "parallel JSON-LD writes all succeed",
+)
+SPEC_SCENARIOS = {
+    "Parallel pages of a listing all answer": pytest.mark.spec(
+        "rp-service-api",
+        "Concurrent requests never fail on the JSON-LD processor",
+        "parallel pages of a listing all answer",
+    ),
+    "Parallel reads of one book all answer the same book": pytest.mark.spec(
+        "rp-service-api",
+        "Concurrent requests never fail on the JSON-LD processor",
+        "parallel reads of one book all answer",
+    ),
+}
+
 scenarios("concurrent_reads.feature")
 
 MEDIA_TYPES = {"plain JSON": JSON, "JSON-LD": JSON_LD}

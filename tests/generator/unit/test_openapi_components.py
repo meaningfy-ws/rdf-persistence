@@ -17,6 +17,10 @@ from rdf_persistence_generation.steps import COMPONENTS_STEP
 
 from .golden import ROOT_SCHEMA, TOY, TOY_TARGET, assert_matches_toy, run_toy
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 BOOKKEEPING = {"created", "modified", "creator", "contributor", "version"}
 COMPONENT_REF = "#/components/schemas/"
 
@@ -36,6 +40,7 @@ def test_the_output_equals_the_committed_tree(rendered: Path) -> None:
     assert_matches_toy(rendered, f"domain/generated/{COMPONENTS_FILE}")
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_every_class_of_the_schema_has_a_component_schema(schemas: dict) -> None:
     view = load_schema(TOY / ROOT_SCHEMA)
     assert {"Book", "Chapter", "Note", "Scan", "Library", "Genre"} <= set(schemas), (
@@ -69,6 +74,7 @@ def test_an_application_slot_named_like_the_internal_version_is_shown(schemas: d
     assert "version" in schemas["Template"]["properties"], "the module's version is served"
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_the_bookkeeping_and_internal_slots_of_every_class_are_left_out(schemas: dict) -> None:
     view = load_schema(TOY / ROOT_SCHEMA)
     for cls in view.all_classes():
@@ -92,6 +98,9 @@ def test_the_identifier_is_read_only_because_the_service_assigns_it(schemas: dic
     assert "readOnly" not in schemas["Book"]["properties"]["label"], "the label is not read-only"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A class names the slots its writes derive", "a part's identifier"
+)
 def test_a_write_form_asks_for_no_identifier_and_points_at_the_write_forms_of_its_parts(
     schemas: dict,
 ) -> None:
@@ -106,6 +115,7 @@ def test_a_write_form_asks_for_no_identifier_and_points_at_the_write_forms_of_it
     assert schemas["Book"]["required"] == ["id", "label"], "a read still carries both"
 
 
+@pytest.mark.spec("rp-generation", "A class names the slots its writes derive", confidence="medium")
 def test_a_class_component_never_points_at_a_write_form(schemas: dict) -> None:
     """D-6: the class components keep their references to classes; only the write forms point at write forms."""
     classes = {name: body for name, body in schemas.items() if not name.endswith("Write")}
@@ -130,6 +140,7 @@ def derived_copy(derived_toy: Path) -> dict:
     return json.loads(text)["schemas"]
 
 
+@pytest.mark.spec("rp-generation", "A class names the slots its writes derive", "a derived label")
 def test_a_derived_slot_is_not_required_by_the_write_form(derived_copy: dict) -> None:
     """D-6, "a derived label": the form asks for nothing, the class still asks for both."""
     assert "required" not in derived_copy["BookWrite"], "no required slot is left"
@@ -141,6 +152,11 @@ def test_a_derived_slot_is_not_required_by_the_write_form(derived_copy: dict) ->
         jsonschema.validate(body, {**document, "$ref": f"{COMPONENT_REF}Book"})
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A class names the slots its writes derive",
+    "a subclass carries its parent's derived slots",
+)
 def test_a_subclass_write_form_does_not_ask_for_what_its_parent_derives(derived_copy: dict) -> None:
     """D-6, "a subclass carries its parent's derived slots": ``SpecialIssue`` under ``Magazine``."""
     assert "label" not in derived_copy["MagazineWrite"].get("required", []), "the parent derives it"
@@ -149,6 +165,7 @@ def test_a_subclass_write_form_does_not_ask_for_what_its_parent_derives(derived_
     )
 
 
+@pytest.mark.spec("rp-generation", "Generated output is reproducible")
 def test_the_output_is_reproducible(rendered: Path, tmp_path: Path) -> None:
     again = run_toy(COMPONENTS_STEP, tmp_path)
     name = Path(str(TOY_TARGET.python)) / COMPONENTS_FILE
@@ -157,6 +174,7 @@ def test_the_output_is_reproducible(rendered: Path, tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_a_target_that_serves_nothing_gets_no_components_file(tmp_path: Path) -> None:
     quiet = TOY_TARGET.model_copy(update={"openapi": False})
     staged = run_toy(COMPONENTS_STEP, tmp_path, quiet)
@@ -175,6 +193,12 @@ def _names(schema_path: Path) -> list[str]:
     return list(json.loads(file.text)["schemas"])
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    "one theme's technical schema uses another's",
+    confidence="medium",
+)
 def test_a_served_schema_leaves_the_classes_of_another_served_schema_to_its_file() -> None:  # TC-21
     """A schema that imports a served one would publish its classes twice: the merge refuses that."""
     iris, persistence, migrations, access, tenancy, events, collaboration, service = (
@@ -211,6 +235,12 @@ def test_a_served_schema_leaves_the_classes_of_another_served_schema_to_its_file
     assert not twice, f"names in two of the served files: {sorted(twice)}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    "one theme's technical schema uses another's",
+    confidence="medium",
+)
 def test_a_metamodel_class_that_two_served_schemas_import_is_in_the_first_one_only() -> None:
     """The migrations and the service schemas both reach the metamodel; the earlier one publishes it."""
     migrations, service = (_names(path) for path in (SERVED_SCHEMAS[2], SERVED_SCHEMAS[-1]))
@@ -282,6 +312,13 @@ slots:
 """
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A decimal number has one form in JSON and TypeScript",
+    "reading the three ranges",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("prop", "expected"),
     [
@@ -297,6 +334,7 @@ def test_the_three_ranges_have_their_json_type(prop: str, expected: str) -> None
     assert "anyOf" not in schema, f"{prop} is one plain type"
 
 
+@pytest.mark.spec("rp-generation", "A decimal number has one form in JSON and TypeScript")
 def test_a_multivalued_decimal_has_string_items(tmp_path: Path) -> None:
     (tmp_path / "many.yaml").write_text(MULTIVALUED_MEASURES, encoding="utf-8")
     [file] = render(tmp_path / "many.yaml")
@@ -347,6 +385,12 @@ slots:
 """
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A decimal number has one form in JSON and TypeScript",
+    "a type derived from decimal, and the property's text",
+    part=True,
+)
 def test_a_type_derived_from_decimal_or_float_is_a_string_that_keeps_its_text(
     tmp_path: Path,
 ) -> None:
@@ -379,6 +423,7 @@ LANG_OBJECT = {
 }
 
 
+@pytest.mark.spec("rp-generation", "A slot can hold language-tagged strings", confidence="medium")
 def test_a_language_string_slot_is_a_value_object_and_a_string_slot_is_not(tmp_path: Path) -> None:
     (tmp_path / "many.yaml").write_text(LANG_SCHEMA, encoding="utf-8")
     [file] = render(tmp_path / "many.yaml")
@@ -395,6 +440,11 @@ def _refs(schema: dict) -> list[str]:
     return [option["$ref"].rpartition("/")[2] for option in schema["anyOf"]]
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "the union in Python, TypeScript and OpenAPI",
+)
 @pytest.mark.parametrize(
     ("component", "prop", "members", "write_members"),
     [
@@ -432,6 +482,11 @@ def test_a_held_slot_over_a_class_family_is_any_of_its_members_in_both_forms(
         assert _refs(written) == write_members, "and, as written, any of the write forms"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot over a class family is typed as its concrete classes",
+    "a reference stays an IRI",
+)
 def test_a_reference_and_a_lone_range_are_not_unions_in_the_components(
     hierarchy_root: Path,
 ) -> None:

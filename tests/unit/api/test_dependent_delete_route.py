@@ -26,6 +26,8 @@ from tests.events_follow import (
 from tests.scene import Scene
 from tests.toy_service import ToyService, principal_of
 
+pytestmark = pytest.mark.spec("rp-service-api", "A whole's delete removes its dependent parts")
+
 BODY = {"label": "Item", "description": "An item."}
 
 
@@ -93,6 +95,11 @@ async def tree(scene: Scene) -> Tree:
 
 
 # --- the whole's delete right is enough (DEC-2) ----------------------------------------------------
+@pytest.mark.spec(
+    "rp-service-api",
+    "A whole's delete removes its dependent parts",
+    "the caller holds delete on the whole only",
+)
 async def test_a_caller_with_delete_on_the_whole_only_deletes_it_and_its_parts(tree: Tree) -> None:
     target = str(graph_iri(tree.a1))
     await tree.grant(Grant(assignee=principal_of("dan"), target=target, action=Action.DELETE))
@@ -160,6 +167,7 @@ async def streams() -> AsyncIterator[set[asyncio.Task]]:
     await asyncio.gather(*opened, return_exceptions=True)
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access", confidence="medium")
 @pytest.mark.parametrize(
     "hidden", ["audit-results", None], ids=["unreadable part", "readable part"]
 )

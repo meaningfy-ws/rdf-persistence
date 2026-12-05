@@ -34,6 +34,10 @@ from tests.unit.api.cascade_shelves import (
 )
 from tests.unit.collaboration.collaboration_data import HEADS
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A collection is deleted with its members on request", confidence="medium"
+)
+
 
 @pytest.fixture
 async def shelves(scene: Scene) -> Shelves:
@@ -41,6 +45,11 @@ async def shelves(scene: Scene) -> Shelves:
 
 
 # --- the scenarios of the requirement -----------------------------------------------------------
+@pytest.mark.spec(
+    "rp-service-api",
+    "A collection is deleted with its members on request",
+    "a shelf goes with its books",
+)
 async def test_a_shelf_goes_with_its_books(shelves: Shelves) -> None:
     b1, b2 = await shelves.book(), await shelves.book()
     s = await shelves.shelf(b1, b2)
@@ -57,6 +66,11 @@ def in_use_naming(answer: httpx.Response, referrer: str) -> None:
     assert [r.referrer for r in body.referrers or []] == [referrer], "the outside book is named"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A collection is deleted with its members on request",
+    "a member in use refuses the whole cascade",
+)
 async def test_a_member_in_use_refuses_the_whole_cascade(shelves: Shelves) -> None:
     a1 = await shelves.made("authors", AUTHOR_BODY)
     s2 = await shelves.shelf(a1, member_class="Author")
@@ -69,6 +83,7 @@ async def test_a_member_in_use_refuses_the_whole_cascade(shelves: Shelves) -> No
     same(before, await shelves.stored(s2, a1, b9), "the refused cascade")
 
 
+@pytest.mark.spec("rp-service-api", "A collection is deleted with its members on request")
 async def test_a_member_only_another_member_refers_to_goes_with_the_shelf(
     refusing: Shelves,
 ) -> None:
@@ -84,6 +99,11 @@ async def test_a_member_only_another_member_refers_to_goes_with_the_shelf(
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A collection is deleted with its members on request",
+    "a member the caller may not delete",
+)
 async def test_a_member_the_caller_may_not_delete_refuses_the_cascade(shelves: Shelves) -> None:
     b1, b2 = await shelves.book(), await shelves.book()
     s = await shelves.shelf(b1, b2)
@@ -97,6 +117,11 @@ async def test_a_member_the_caller_may_not_delete_refuses_the_cascade(shelves: S
     same(before, await shelves.stored(s, b1, b2), "the refused cascade")
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A collection is deleted with its members on request",
+    "a plain delete keeps the members",
+)
 async def test_a_plain_delete_keeps_the_members(shelves: Shelves) -> None:
     b1 = await shelves.book()
     s = await shelves.shelf(b1)
@@ -108,6 +133,9 @@ async def test_a_plain_delete_keeps_the_members(shelves: Shelves) -> None:
 
 
 # --- the 400 family, the preconditions ----------------------------------------------------------
+@pytest.mark.spec(
+    "rp-service-api", "A collection is deleted with its members on request", "an unknown cascade"
+)
 @pytest.mark.parametrize(
     ("query", "collection", "if_match"),
     [
@@ -131,6 +159,7 @@ async def test_a_cascade_the_route_does_not_take_is_a_bad_query(
     same(before, await shelves.stored(s, b1), "the refused request")
 
 
+@pytest.mark.spec("rp-service-api", "A collection is deleted with its members on request")
 @pytest.mark.parametrize(
     ("if_match", "status", "slug"),
     [
@@ -264,6 +293,11 @@ async def refusing(books_that_refuse: Path) -> AsyncIterator[Shelves]:
         yield shelves
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A collection is deleted with its members on request",
+    "a member the service writes",
+)
 async def test_a_member_the_service_writes_refuses_the_cascade(written: Shelves) -> None:
     a1 = await stored_author(written)
     s = await written.shelf(a1, member_class="Author")
@@ -291,6 +325,11 @@ async def python_cascade(shelves: Shelves, shelf: str, who: str) -> None:
         await collaboration.delete_cascade(shelf, version)
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Deleting a collection keeps its members unless a cascade is asked for",
+    "a cascade over a member the service writes, called from code",
+)
 @pytest.mark.parametrize(
     ("who", "refusal"),
     [
@@ -315,6 +354,11 @@ async def test_a_python_cascade_over_a_service_written_member_is_refused_by_the_
     same(before, await written.stored(s, a1), "the refused cascade")
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A collection is deleted with its members on request",
+    "more members than a commit holds, all of them service-written",
+)
 async def test_an_oversized_cascade_of_service_written_members_is_413_and_reads_no_head(
     authors_by_service: Path,
 ) -> None:

@@ -22,6 +22,12 @@ from rdf_persistence_generation.generated.rp_generation import TsInterface, TsMo
 
 from .golden import TOY, Breaker
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A consumer class extends a toolkit technical class the package exports",
+    confidence="medium",
+)
+
 TECHNICAL_SCHEMA = "services/loan_checks_response.yaml"
 PROBLEMS_MODULE = "services/library_problems.yaml"
 PROBLEM_MODULE = "rp_api_entrypoints"
@@ -59,6 +65,11 @@ def interfaces(path: Path) -> dict[str, TsInterface]:
 # --- TC-1b: one schema under two import names ----------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer schema imports the toolkit's technical modules",
+    confidence="medium",
+)
 def test_the_closure_of_the_toy_adds_no_duplicate_module() -> None:
     own = duplicate_modules(TOY / TECHNICAL_SCHEMA)
     toolkit = duplicate_modules(
@@ -76,6 +87,11 @@ def test_the_closure_of_the_toy_adds_no_duplicate_module() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer schema imports the toolkit's technical modules",
+    confidence="medium",
+)
 def test_each_typescript_module_and_interface_is_written_once() -> None:
     files = typescript.render(TOY / TECHNICAL_SCHEMA)
 
@@ -86,6 +102,11 @@ def test_each_typescript_module_and_interface_is_written_once() -> None:
     assert declared["HeldKeyProblem"] == 1, "the consumer's interface is not written"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer schema imports the toolkit's technical modules",
+    confidence="medium",
+)
 def test_each_python_module_and_class_is_written_once() -> None:
     files = pydantic_split.render(TOY / TECHNICAL_SCHEMA)
 
@@ -99,6 +120,11 @@ def test_each_python_module_and_class_is_written_once() -> None:
 # --- TC-2: the Python class ----------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer class extends a toolkit technical class the package exports",
+    "a consumer problem",
+)
 def test_the_generated_module_imports_problem_from_the_package(tmp_path: Path) -> None:
     files = {file.name: file.text for file in pydantic_split.render(TOY / TECHNICAL_SCHEMA)}
     module = tmp_path / "library_problems.py"
@@ -127,6 +153,11 @@ def test_the_root_imports_only_names_the_package_exports() -> None:
         )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer class extends a toolkit technical class the package exports",
+    "a consumer problem",
+)
 def test_the_generated_class_inherits_the_toolkit_problem() -> None:
     from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 
@@ -145,6 +176,11 @@ def test_the_generated_class_inherits_the_toolkit_problem() -> None:
 # --- TC-3, TC-3b: what generation refuses --------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer class extends a toolkit technical class the package exports",
+    "a class the package does not export",
+)
 def test_a_class_the_package_does_not_export_is_refused(toy_copy: Path, break_toy: Breaker) -> None:
     break_toy(PROBLEMS_MODULE, "is_a: Problem", "is_a: InUseProblem")
 
@@ -157,6 +193,11 @@ def test_a_class_the_package_does_not_export_is_refused(toy_copy: Path, break_to
     assert PROBLEM_MODULE in text, "the toolkit module is not named"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer class extends a toolkit technical class the package exports",
+    "an enum the package does not export (S6)",
+)
 def test_an_enum_the_package_does_not_export_is_refused(toy_copy: Path, break_toy: Breaker) -> None:
     """S6: a consumer slot ranged to a toolkit technical enum that ``rdf_persistence`` does not export."""
     break_toy(PROBLEMS_MODULE, "    range: uri", "    range: ProblemSlug")
@@ -197,6 +238,12 @@ def test_narrowing_the_inherited_slot_is_allowed(toy_copy: Path, break_toy: Brea
 # --- TC-4: the TypeScript interface is assignable to Problem -------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer class extends a toolkit technical class the package exports",
+    "a consumer problem",
+    confidence="medium",
+)
 def test_the_interface_holds_every_field_of_problem_as_problem_has_it() -> None:
     found = interfaces(TOY / PROBLEMS_MODULE)
     problem = {each.name: each for each in found["Problem"].fields}

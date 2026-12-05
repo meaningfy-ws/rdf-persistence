@@ -30,6 +30,10 @@ from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import BIBO, TENANT, TITLE, TOY_SCHEMA, book_iri
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Unique keys hold across the aggregates of a tenant"
+)
+
 A, B, C, D, E = (book_iri(n) for n in (1, 2, 3, 4, 5))
 OTHER_TENANT = "https://example.org/libraries/other"
 BOOK, MAGAZINE = URIRef(BIBO + "Book"), URIRef(BIBO + "Magazine")
@@ -303,6 +307,11 @@ async def test_an_untouched_holder_still_blocks_a_replace_next_to_other_changes(
     assert await stored(session, C), "the remove of C is undone with the rest"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "a version conflict is not a key conflict",
+)
 async def test_a_stale_remove_of_the_holder_is_a_plain_conflict_and_writes_nothing(
     store, session, other
 ):

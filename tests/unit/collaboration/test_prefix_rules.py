@@ -5,6 +5,10 @@ from pydantic import ValidationError
 
 from rdf_persistence.collaboration.domain.generated.rp_prefixes import PrefixDeclaration
 
+pytestmark = pytest.mark.spec(
+    "rp-prefix-registry", "A declaration is checked on write", "a namespace without its separator"
+)
+
 EPO = "http://data.europa.eu/a4g/ontology#"
 DECLARATION = "https://ex.org/t1/rp-prefixes/p1"
 
@@ -13,6 +17,9 @@ def _declare(prefix_name: str, namespace_iri: str) -> PrefixDeclaration:
     return PrefixDeclaration(id=DECLARATION, prefix_name=prefix_name, namespace_iri=namespace_iri)
 
 
+@pytest.mark.spec(
+    "rp-prefix-registry", "A declaration is checked on write", "a prefix of the wrong form"
+)
 @pytest.mark.parametrize(
     ("prefix_name", "accepted"),
     [

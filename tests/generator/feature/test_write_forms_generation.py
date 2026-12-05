@@ -24,6 +24,17 @@ from rdf_persistence_generation.steps import COMPONENTS_STEP
 
 from .toy_run import copy_toy, edit, generate
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "A class names the slots its writes derive", "a derived label"
+)
+SPEC_SCENARIOS = {
+    "A derived-slot annotation that cannot hold fails generation": pytest.mark.spec(
+        "rp-generation",
+        "A class names the slots its writes derive",
+        "a derived slot that is no slot of the class",
+    )
+}
+
 scenarios("write_forms_generation.feature")
 
 BIBO = Namespace("http://purl.org/ontology/bibo/")

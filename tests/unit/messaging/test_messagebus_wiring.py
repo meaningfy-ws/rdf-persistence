@@ -49,9 +49,12 @@ from tests.unit.messaging.messagebus_helpers import (
     world,
 )
 
+pytestmark = pytest.mark.spec("rp-messages", confidence="medium")
+
 APPROVE_BOOK = URIRef("https://example.org/ns/library#ApproveBook")
 
 
+@pytest.mark.spec("rp-messages", "A command goes to the nearest handler")
 async def test_the_toolkit_handler_moves_a_book_and_records_a_transition():  # TC-73
     async with world() as w:
         first = await version_of(w)
@@ -69,6 +72,9 @@ async def test_the_toolkit_handler_moves_a_book_and_records_a_transition():  # T
         )
 
 
+@pytest.mark.spec(
+    "rp-messages", "A command goes to the nearest handler", "an extension without its own handler"
+)
 async def test_an_extension_without_its_own_handler_is_stored_as_itself():  # TC-104
     async with world() as w:
         move = command(
@@ -87,6 +93,9 @@ async def test_an_extension_without_its_own_handler_is_stored_as_itself():  # TC
         }, "the toy's class, rp:Transition and prov:Activity"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_the_observers_get_the_command_as_it_was_stored():  # TC-75
     on_transition, on_activity = RecordingObserver(), RecordingObserver()
     async with world(observers={Transition: [on_transition], Activity: [on_activity]}) as w:
@@ -191,6 +200,7 @@ async def test_a_parameter_with_a_default_needs_no_dependency():  # D-11 d
     assert result == 3, "the default stands"
 
 
+@pytest.mark.spec("rp-messages", "A command goes to the nearest handler")
 async def test_a_command_handler_of_the_consumer_replaces_the_toolkits():  # TC-78
     async def mine(cmd: Activity, work: Work) -> str:
         return "mine"
@@ -204,6 +214,7 @@ async def test_a_command_handler_of_the_consumer_replaces_the_toolkits():  # TC-
     assert result == "mine", "the consumer's handler ran, not the toolkit's"
 
 
+@pytest.mark.spec("rp-messages", "Every commit records one activity with its PROV events")
 async def test_a_handlers_unit_of_work_commits_one_activity_of_the_command():  # TC-106
     seen = RecordingObserver()
     async with world(commands={ShelveBooks: shelving()}, observers={ShelveBooks: [seen]}) as w:
@@ -227,6 +238,7 @@ async def test_a_handlers_unit_of_work_commits_one_activity_of_the_command():  #
         assert got.shelf_note == "top shelf", "the observer got the activity once, with its note"
 
 
+@pytest.mark.spec("rp-messages", "A command goes to the nearest handler")
 async def test_a_second_commit_with_the_same_command_is_refused_and_the_first_stands():  # TC-79
     async with world(commands={ShelveBooks: shelving(twice=True)}) as w:
         shelve = command(ShelveBooks)
@@ -273,6 +285,7 @@ async def test_a_unit_of_work_with_a_command_refuses_batches_and_writes_nothing(
             await w.session.get_graph(B3)
 
 
+@pytest.mark.spec("rp-messages", "A command goes to the nearest handler")
 async def test_the_toolkit_handler_posts_a_comment_and_returns_its_iri():  # TC-92
     async with world() as w:
         post = command(
@@ -296,6 +309,11 @@ async def test_the_toolkit_handler_posts_a_comment_and_returns_its_iri():  # TC-
         ], "the activity's IRI is the command's id"
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "One message per commit reaches observers along the class hierarchy",
+    confidence="medium",
+)
 async def test_an_observer_of_posts_gets_the_reply_that_was_posted():  # TC-93
     seen = RecordingObserver()
     async with world(observers={PostComment: [seen]}) as w:
@@ -316,6 +334,9 @@ async def test_an_observer_of_posts_gets_the_reply_that_was_posted():  # TC-93
         assert stored.replies_to == first, "a reply to the comment"
 
 
+@pytest.mark.spec(
+    "rp-messages", "A command goes to the nearest handler", "a standard command without a handler"
+)
 async def test_a_file_deletion_has_no_toolkit_handler():  # TC-95
     async with world() as w:
         with pytest.raises(LookupError, match="DeleteFile"):

@@ -23,6 +23,8 @@ from rdf_persistence.persistence.services.part_class import PartClasses
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import GENERATED, TOY_SCHEMA
 
+pytestmark = pytest.mark.spec(none="design decision DD-16")
+
 VIEW = load_schema(TOY_SCHEMA)
 DOCUMENTS = Documents(VIEW, GENERATED)
 TENANT = "https://example.org/data/library/t1"

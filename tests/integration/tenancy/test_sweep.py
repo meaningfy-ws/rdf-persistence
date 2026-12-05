@@ -13,6 +13,8 @@ from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.toy import ADA, library_slots, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec("rp-tenancy", "The start-up sweep finishes interrupted work")
+
 CREATOR = Principal(id=ADA)
 FOREIGN = "other-t-" + "c" * 32
 
@@ -51,6 +53,9 @@ class CannotDrop:
         raise StoreUnavailable("the process died")
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The start-up sweep finishes interrupted work", "a crash during creation"
+)
 async def test_a_crash_during_creation_leaves_orphans_that_the_next_start_up_drops(
     tenancy, store, files, settings
 ):

@@ -22,6 +22,10 @@ from rdf_persistence.core.domain.exceptions import NotFound
 from tests.logs import attributes, records_of
 from tests.spans import assert_no_text_in_spans
 
+pytestmark = pytest.mark.spec(
+    "rp-observability", "The toolkit's own work is traced", confidence="medium"
+)
+
 SECRET = "secret-tenant-text"
 
 STABLE_ALIASES = {
@@ -72,24 +76,38 @@ FULL = {
 }
 
 
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
 def test_log_extra_keeps_the_set_slots_under_their_attribute_names():
     context = LogContext(step="x", tenant_id="t")
 
     assert log_extra(context) == {"rp.step": "x", "rp.tenant.id": "t"}
 
 
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
 @pytest.mark.parametrize("kwargs", [{}, {"step": "x", "tenant": "t"}])
 def test_log_context_refuses_a_missing_step_and_an_unknown_field(kwargs):
     with pytest.raises(ValidationError):
         LogContext(**kwargs)
 
 
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
 @pytest.mark.parametrize("kwargs", [{"blob_count": "many"}, {"policy_fields": "a"}])
 def test_log_context_refuses_a_value_of_the_wrong_type(kwargs):
     with pytest.raises(ValidationError):
         LogContext(step="x", **kwargs)
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Log records carry a constant message and conventional attributes",
+    confidence="medium",
+)
 def test_every_alias_is_dotted_and_free_of_a_log_record_attribute(caplog):
     reserved = set(vars(logging.makeLogRecord({})))
     aliases = {field.alias for field in LogContext.model_fields.values()}
@@ -104,6 +122,7 @@ def test_every_alias_is_dotted_and_free_of_a_log_record_attribute(caplog):
     assert set(attributes(record)) == aliases
 
 
+@pytest.mark.spec("rp-observability", confidence="low")
 def test_records_of_selects_the_records_of_one_step(caplog):
     log = logging.getLogger("t")
     with caplog.at_level(logging.INFO):
@@ -114,16 +133,25 @@ def test_records_of_selects_the_records_of_one_step(caplog):
     assert [r.getMessage() for r in records_of(caplog, "one")] == ["a"]
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Log records carry a constant message and conventional attributes",
+    confidence="medium",
+)
 @pytest.mark.parametrize("slot", STABLE_ALIASES)
 def test_a_stable_alias_is_the_constant_of_the_semantic_conventions(slot):
     assert LogContext.model_fields[slot].alias == STABLE_ALIASES[slot]
 
 
+@pytest.mark.spec(
+    "rp-observability", "Store calls are traced with database conventions", confidence="medium"
+)
 @pytest.mark.parametrize("slot", DEVELOPMENT_ALIASES)
 def test_a_development_alias_is_the_name_pinned_at_v1_45_0(slot):
     assert LogContext.model_fields[slot].alias == DEVELOPMENT_ALIASES[slot]
 
 
+@pytest.mark.spec("rp-observability", "Store calls are traced with database conventions")
 @pytest.mark.parametrize(
     ("error", "spelling"),
     [
@@ -148,6 +176,11 @@ NO_PROVIDER = textwrap.dedent(
 )
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "The library traces through the OpenTelemetry API only",
+    "no provider installed",
+)
 def test_traced_runs_without_a_provider_and_records_nothing() -> None:  # TC-14
     done = subprocess.run(
         [sys.executable, "-I", "-c", NO_PROVIDER],
@@ -159,6 +192,7 @@ def test_traced_runs_without_a_provider_and_records_nothing() -> None:  # TC-14
     assert done.returncode == 0, done.stderr
 
 
+@pytest.mark.spec("rp-observability", "The toolkit's own work is traced")
 def test_traced_finishes_one_internal_span_with_the_context_as_attributes(spans) -> None:  # TC-15
     with traced("rp.x", LogContext(step="x", tenant_id="t")):
         pass
@@ -205,6 +239,12 @@ def test_traced_puts_no_exception_text_in_any_attribute_event_or_status(spans) -
     assert_no_text_in_spans(spans(), SECRET)
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "The toolkit's own work is traced",
+    "one request, one trace",
+    confidence="medium",
+)
 def test_traced_with_root_starts_a_new_trace_and_without_it_joins_the_current(spans) -> None:
     with traced("rp.outer", LogContext(step="o")):
         with traced("rp.child", LogContext(step="c")):

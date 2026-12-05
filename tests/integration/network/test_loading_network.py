@@ -17,6 +17,8 @@ from rdf_persistence import InvalidGraph
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.persistence.services.loading import parse_graph
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own")
+
 
 class _Recorder(BaseHTTPRequestHandler):
     def do_GET(self):

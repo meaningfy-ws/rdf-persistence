@@ -14,6 +14,10 @@ import pytest
 
 from rdf_persistence_generation.cli import main
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Modules of one target that import each other generate Python that loads"
+)
+
 PACKAGE = "cycle_app"
 HEADER = """\
 id: https://example.org/ns/library/{name}
@@ -194,6 +198,11 @@ def importable(tmp_path: Path) -> Iterator[Path]:
     importlib.invalidate_caches()
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Modules of one target that import each other generate Python that loads",
+    "two domain modules that refer to each other",
+)
 @pytest.mark.parametrize("first", ["app_books", "app_shelves"])
 def test_two_domain_modules_that_import_each_other_generate_and_import(
     importable: Path, capsys: pytest.CaptureFixture[str], first: str
@@ -265,6 +274,11 @@ def test_a_parent_in_one_module_and_a_reference_back_load_in_any_order(
     assert issubclass(modules["app_a"].Child, modules["app_b"].Base), "the parent is not applied"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Modules of one target that import each other generate Python that loads",
+    "a cycle that Python cannot load",
+)
 def test_two_modules_whose_classes_inherit_from_each_other_are_refused(
     importable: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

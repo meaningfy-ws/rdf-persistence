@@ -42,6 +42,8 @@ from tests.toy_service import (
 from tests.unit.api.cascade_shelves import SHELF_BODY, Shelves
 from tests.unit.api.write_transformer_scene import ISBN, NO_LABEL, label_from_author
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "Stale writes are refused", "two editors")
+
 LIBRARY = TOY_SCHEMA.parent
 PACKAGE = "newsletterlib"
 NEWSLETTERS = """
@@ -124,6 +126,9 @@ def extended_model(tmp_path: Path):
         del sys.modules[name]
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", "a new class in the model"
+)
 async def test_a_new_class_in_the_model_is_served_after_a_restart_with_no_code_added(
     store, extended_model, toolkit
 ) -> None:
@@ -159,6 +164,13 @@ async def test_a_new_class_in_the_model_is_served_after_a_restart_with_no_code_a
     assert (read.status_code, read.json()["issues"]) == (200, 120), "and the newsletter is served"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", "a stale replace")
+@pytest.mark.spec(
+    "rp-catalogue",
+    "One aggregate read by IRI is answered by the store",
+    "a read right after a replace",
+    confidence="medium",
+)
 async def test_a_stale_replace_is_a_409_problem_and_the_book_is_unchanged(toy, client) -> None:
     created = await make_book(toy, client)
     book, first = created.headers["location"], created.headers["etag"]
@@ -174,6 +186,11 @@ async def test_a_stale_replace_is_a_409_problem_and_the_book_is_unchanged(toy, c
     assert reread.headers["etag"] == won.headers["etag"], "and so is its version"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Unique keys hold across the aggregates of a tenant",
+    "the same key in two tenants",
+)
 async def test_one_isbn_is_free_in_each_tenant_and_taken_within_one(toy, client) -> None:  # IT-03
     body = {**DUNE_BODY, "isbn": "1"}
     first = await make_tenant(toy, client)
@@ -191,6 +208,11 @@ REVIEW = "https://example.org/ns/library/workflows/review/"
 ANSWERED_DRAFT = "review:draft"  # the toy declares the `review` prefix: a read answers compact
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a plain write cannot skip review",
+)
 async def test_a_put_cannot_change_the_state_of_a_book_and_keeps_it_when_omitted(
     toy, client
 ) -> None:  # IT-09, TC-78
@@ -231,6 +253,9 @@ async def test_two_replaces_in_flight_leave_exactly_one_winner(toy, client) -> N
     assert_problem(lost, 409, "conflict")
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a collection's members", "paging after the walk"
+)
 async def test_a_deep_read_pages_after_the_walk_and_hides_what_the_reader_may_not_read(
     toy, client
 ) -> None:  # PD-3, PD-6
@@ -267,6 +292,9 @@ async def test_a_deep_read_pages_after_the_walk_and_hides_what_the_reader_may_no
     assert iris["b3"] not in response.text, "the hidden book's IRI is nowhere in the answer"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves an aggregate's referrers", "a hidden referrer"
+)
 async def test_referrers_hide_what_the_reader_may_not_read_and_count_it(
     toy, client
 ) -> None:  # PD-6
@@ -303,6 +331,11 @@ async def test_referrers_hide_what_the_reader_may_not_read_and_count_it(
     assert iris["b2"] not in response.text, "the hidden book's IRI is nowhere in the answer"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A collection is deleted with its members on request",
+    "a member in use refuses the whole cascade",
+)
 async def test_a_cascade_refused_in_use_leaves_the_shelf_the_author_and_the_book_as_they_were(
     toy, client
 ) -> None:  # PD-7, D-6
@@ -366,6 +399,11 @@ async def moves(scene: Scene, shelves: Shelves, a: str, b: str, b1: str, a_versi
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Several aggregates are written in one transaction",
+    "a book moves between two shelves",
+)
 async def test_a_book_moves_between_two_shelves_in_one_transaction(toy, client) -> None:  # PD-11
     scene = await Scene.set_up(toy, client)
     shelves = Shelves(scene)
@@ -385,6 +423,11 @@ async def test_a_book_moves_between_two_shelves_in_one_transaction(toy, client) 
     assert not held[a].get("has_part"), "a names none"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Several aggregates are written in one transaction",
+    "one stale version refuses all",
+)
 async def test_a_stale_second_operation_leaves_both_shelves_as_they_were(
     toy, client
 ) -> None:  # PD-11, PD-13
@@ -425,6 +468,11 @@ def shape_of(graph: Graph, iri: str) -> Graph:
     return shaped
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a JSON-LD body is derived as its JSON",
+)
 async def test_a_book_without_a_label_is_derived_and_stored_alike_as_json_and_as_json_ld(
     store, toolkit
 ) -> None:  # PD-7, DEC-7, RISK-9

@@ -18,6 +18,10 @@ from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.toy import ADA, BOB, SETTINGS, library_slots, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on tenant writes"
+)
+
 IRIS = Iris(SETTINGS)
 CREATOR = Principal(id=ADA)
 BEN = Principal(id=BOB)
@@ -107,6 +111,7 @@ def _refuse(old, new, who) -> None:
 # -- mutation: does a validator's change of its arguments leak into the write? --
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label")
 async def test_a_passing_root_validator_that_relabels_the_new_root_on_create_cannot_split_the_tenants_label(
     store, files
 ):
@@ -217,6 +222,7 @@ async def test_a_validator_that_mutates_new_on_rename_and_refuses_leaves_root_an
     ), "the record keeps its label, description and version"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label")
 async def test_a_passing_root_validator_that_changes_the_label_on_rename_cannot_split_the_label(
     store, files
 ):
@@ -261,6 +267,12 @@ async def test_a_validator_bug_on_rename_leaves_root_and_record(store, files):
     assert (await made.get(tenant))[1] == version, "the record keeps its version"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer enforces its own rules on tenant writes",
+    "a root rule on create",
+    confidence="medium",
+)
 async def test_a_validator_bug_on_create_leaves_no_database_bucket_or_record(store, files):
     def broken(old, new, who):
         raise RuntimeError("bug")
@@ -274,6 +286,9 @@ async def test_a_validator_bug_on_create_leaves_no_database_bucket_or_record(sto
     assert await plain.tenants() == [], "no record"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on tenant writes", "a root rule on create"
+)
 async def test_a_second_root_validator_refusing_on_create_still_leaves_nothing(store, files):
     plain = _tenancy(store, files, root_validators=[lambda *_: None, _refuse])
     await plain.ensure_system_database()
@@ -364,6 +379,9 @@ async def test_vet_root_gives_the_validator_the_root_of_the_tenant_written_not_a
     assert (seen, first.id != second.id) == (["Bruges"], True), "the stored root of the second"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on tenant writes", confidence="medium"
+)
 async def test_vet_root_of_an_unknown_tenant_is_not_found_with_validators(store, files):
     made, tenant = await _made(store, files, root_validators=[lambda *_: None])
     root = await _root(store, tenant)
@@ -371,6 +389,9 @@ async def test_vet_root_of_an_unknown_tenant_is_not_found_with_validators(store,
         await made.vet_root(tenant + "x", toy_mapper().to_triples(root), CREATOR)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on tenant writes", confidence="medium"
+)
 async def test_vet_root_with_the_tenant_database_gone_does_not_read_when_no_validators_given(
     store, files
 ):

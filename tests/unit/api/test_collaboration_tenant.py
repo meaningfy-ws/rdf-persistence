@@ -6,6 +6,8 @@ from rdf_persistence.access.domain.generated.rp_access import Action
 from tests.scene import Scene
 from tests.toy_service import principal_of, store_scan
 
+pytestmark = pytest.mark.spec("rp-service-api", "A collaboration and a session name their tenant")
+
 
 def tenant_id(scene: Scene) -> str:
     return scene.tenant_iri.rsplit("/", 1)[-1]
@@ -34,6 +36,11 @@ async def checked_by_require_principal(scene: Scene):
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A collaboration and a session name their tenant",
+    "the tenant of a collaboration",
+)
 @pytest.mark.parametrize(
     "check", [checked_by_require, checked_by_require_aggregate, checked_by_require_principal]
 )

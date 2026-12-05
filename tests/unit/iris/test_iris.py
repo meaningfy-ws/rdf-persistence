@@ -31,6 +31,8 @@ from rdf_persistence.iris.services.iris import (
     iri_template_variables,
 )
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
+
 BASE = "https://example.org/library/"
 UUID_RE = "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
 TENANT = URIRef(f"{BASE}libraries/12345678-1234-4234-8234-123456789abc")
@@ -47,17 +49,20 @@ def iris_under(base: str, segment: str, prefix: str = "rp") -> Iris:
 LIBRARIES = iris_under(BASE, "libraries", "lib")
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_mint_tenant_iri_has_the_base_segment_and_a_uuid():
     iri = LIBRARIES.mint_tenant()
     assert re.fullmatch(f"{re.escape(BASE)}libraries/{UUID_RE}", iri), iri
     assert LIBRARIES.mint_tenant() != iri, "each mint is fresh"
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_mint_aggregate_iri_sits_under_the_tenant():
     iri = DEFAULT_IRIS.mint_aggregate(TENANT, cls_type="", rp_path="books")
     assert re.fullmatch(f"{re.escape(TENANT)}/books/{UUID_RE}", iri), iri
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_loaded_graph_iri_sits_under_the_aggregate():
     aggregate = DEFAULT_IRIS.mint_aggregate(TENANT, cls_type="", rp_path="books")
     assert re.fullmatch(
@@ -66,6 +71,7 @@ def test_loaded_graph_iri_sits_under_the_aggregate():
     ), "a loaded graph sits under its aggregate with a uuid"
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_meta_registry_and_access_iris():
     assert DEFAULT_IRIS.meta(TENANT) == URIRef(f"{TENANT}/meta"), (
         "the meta graph hangs under the tenant"
@@ -81,6 +87,7 @@ def test_meta_registry_and_access_iris():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize("segment", ["", "a/b", "a b", "a>b", "../x", "a?b", "a#b"])
 def test_a_segment_that_is_not_a_path_segment_is_refused(segment):
     with pytest.raises(InvalidIri, match="segment"):
@@ -90,6 +97,7 @@ def test_a_segment_that_is_not_a_path_segment_is_refused(segment):
         iris_under(BASE, segment)
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_names_follow_pd_6a():
     assert system_database_name("lib") == "lib-system", (
         "the system database is named after the deployment"
@@ -102,6 +110,7 @@ def test_names_follow_pd_6a():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 def test_tenant_name_starts_with_the_sweep_prefix_and_fits_a_bucket_name():
     longest = iris_under(BASE, "libraries", "a" * 20)
     name = longest.resource_name(longest.mint_tenant())
@@ -111,16 +120,19 @@ def test_tenant_name_starts_with_the_sweep_prefix_and_fits_a_bucket_name():
     assert re.fullmatch("[a-z0-9-]{3,63}", name), name
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 def test_tenant_name_needs_a_uuid_last_segment():
     with pytest.raises(InvalidIri, match="tenant IRI"):
         LIBRARIES.resource_name(URIRef(f"{BASE}libraries/not-a-uuid"))
 
 
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 def test_minted_ids_are_uuid4():
     last = LIBRARIES.mint_tenant().rsplit("/", 1)[1]
     assert uuid.UUID(last).version == 4, "a minted id is a version 4 uuid"
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_mint_part_iri_sits_under_the_root_and_is_fresh():
     root = f"{BASE}libraries/t/books/b"
     iri = DEFAULT_IRIS.mint_part(tenant="", root=root, cls_type="")
@@ -128,6 +140,7 @@ def test_mint_part_iri_sits_under_the_root_and_is_fresh():
     assert DEFAULT_IRIS.mint_part(tenant="", root=root, cls_type="") != iri, "each mint is fresh"
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 def test_the_tenant_of_an_access_record_is_the_iri_it_hangs_under():
     # the shim answers for the default policy, whose base is DEFAULT_IRIS's (PD-12n)
     tenant = URIRef(f"{DEFAULT_IRIS.settings.base}tenants/12345678-1234-4234-8234-123456789abc")
@@ -136,11 +149,13 @@ def test_the_tenant_of_an_access_record_is_the_iri_it_hangs_under():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 def test_an_iri_that_is_not_an_access_record_has_no_tenant():
     with pytest.raises(InvalidIri, match="access record"):
         DEFAULT_IRIS.tenant_of_access(f"{TENANT}/books/1")
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 @pytest.mark.parametrize(
     "last",
     [
@@ -156,6 +171,11 @@ def test_tenant_name_needs_a_canonical_uuid(last):
         LIBRARIES.resource_name(f"{BASE}libraries/{last}")
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Only IRIs the policy would mint are accepted",
+    "a caller that catches ValueError",
+)
 def test_an_iri_rule_breach_is_an_invalid_iri_and_still_a_value_error():
     assert issubclass(InvalidIri, ValueError), "callers that catch ValueError keep working"
 
@@ -186,6 +206,9 @@ def test_an_aggregate_iri_is_the_minted_form_or_the_tenant_root(iri, accepted):
     assert DEFAULT_IRIS.is_aggregate(str(TENANT), iri) is accepted, iri
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("iri", "accepted"),
     [
@@ -239,6 +262,7 @@ def test_a_loaded_graph_is_the_minted_form_under_its_aggregate(graph, loaded):
     assert DEFAULT_IRIS.is_loaded_graph(None, graph, AGGREGATE) is loaded, graph
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 @pytest.mark.parametrize(
     ("issuer", "subject", "expected"),
     [
@@ -256,6 +280,7 @@ def test_principal_iri_keeps_the_subject_in_one_segment(issuer, subject, expecte
 UUID_A = "12345678-1234-4234-8234-123456789abc"
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 def test_a_tenant_iri_is_the_base_the_segment_and_the_id():
     assert LIBRARIES.tenant(UUID_A) == URIRef(f"{BASE}libraries/{UUID_A}"), (
         "a tenant IRI is the base, the segment and the id"
@@ -268,11 +293,15 @@ def test_a_tenant_id_that_is_not_a_canonical_uuid_is_not_found(tenant_id):
         LIBRARIES.tenant(tenant_id)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Policies are checked when settings are made", confidence="medium"
+)
 def test_a_tenant_segment_that_breaks_the_rule_is_refused_by_the_settings():
     with pytest.raises(ValidationError, match="tenant_segment"):
         iris_under(BASE, "Libraries/..")
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 def test_an_aggregate_iri_is_the_tenant_the_path_and_the_id():
     tenant = f"{BASE}libraries/{UUID_A}"
     assert DEFAULT_IRIS.aggregate(tenant, cls_type="", rp_path="books", object_id=UUID_A) == URIRef(
@@ -302,6 +331,7 @@ def _settings(deployment: str | None = None) -> ServiceSettings:
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 def test_tc22_one_helper_gives_the_template_variables_to_both_sites():
     """TC-22: a missing deployment is the empty string, and the policy and ``Iris`` read the same variables."""
     settings = _settings()
@@ -315,6 +345,7 @@ def test_tc22_one_helper_gives_the_template_variables_to_both_sites():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 def test_tc22_a_deployment_is_kept_as_it_is():
     """TC-22: a set deployment is a variable of its own."""
     assert iri_template_variables(_settings("blue")).deployment == "blue"

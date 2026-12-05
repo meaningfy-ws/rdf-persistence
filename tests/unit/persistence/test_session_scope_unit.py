@@ -17,6 +17,8 @@ from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TENANT
 from tests.unit.persistence.dependent_helpers import A1
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "A session reaches its store through one scope")
+
 NOW = datetime(2026, 11, 28, tzinfo=UTC)
 SELECT_ALL = "SELECT ?s WHERE { ?s ?p ?o }"
 

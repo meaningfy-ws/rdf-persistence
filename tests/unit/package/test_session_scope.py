@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "A session reaches its store through one scope")
+
 ROOT = Path(__file__).resolve().parents[3]
 SERVICES = ROOT / "rdf_persistence" / "persistence" / "services"
 CONTRACT = "importlinter:contract:session-parts"
@@ -103,6 +105,11 @@ def test_the_store_methods_are_read_from_the_port():
     assert {"query", "update", "export_quads", "drop_dataset"} <= METHODS, "the port's methods"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session reaches its store through one scope",
+    "a part calls the store directly",
+)
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
@@ -155,6 +162,11 @@ def test_an_emptied_contract_lists_no_session_module():
     assert session_modules(text) == [], "no module: the scope test fails on this"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session reaches its store through one scope",
+    "a part calls the store through the scope",
+)
 def test_the_session_parts_never_go_round_the_scope():
     """TC-2.3e: the modules of the real contract, read from ``.importlinter``."""
     modules = [

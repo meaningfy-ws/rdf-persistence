@@ -15,6 +15,13 @@ from rdf_persistence.core.services.artifacts import COMPONENTS_FILE, SCHEMAS
 from rdf_persistence_generation import components
 from rdf_persistence_generation.exceptions import SchemaGenerationError
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    "one theme's technical schema uses another's",
+    confidence="medium",
+)
+
 HEADER = """id: https://example.org/{name}
 name: {name}
 prefixes:

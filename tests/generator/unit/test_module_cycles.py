@@ -11,6 +11,10 @@ from rdf_persistence_generation.module_cycles import (
     modules_in_cycles,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Modules of one target that import each other generate Python that loads"
+)
+
 
 def _cycles(result: CycleAnalysis) -> list[list[str]]:
     return [cycle.modules for cycle in result.cycles or []]
@@ -96,6 +100,11 @@ def test_a_name_used_in_a_function_body_is_deferred() -> None:
     assert _deferred(result, "app_a") == {"app_b": ("B",)}
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Modules of one target that import each other generate Python that loads",
+    "a cycle that Python cannot load",
+)
 def test_a_load_cycle_is_refused_naming_the_modules_and_the_classes() -> None:
     texts = {
         "app_a": "from .app_b import Base\n\nclass Child(Base):\n    pass\n\nclass Root:\n    pass\n",
@@ -147,6 +156,7 @@ def test_an_absolute_import_is_not_an_edge() -> None:
     assert _cycles(result) == []
 
 
+@pytest.mark.spec(none="design decision PD-4")
 def test_the_component_search_works_over_any_sortable_nodes() -> None:
     edges = {1: {2}, 2: {3}, 3: {1}, 4: {1}}
 

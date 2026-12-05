@@ -10,10 +10,13 @@ from rdf_persistence.testkit import no_network  # noqa: F401  (fixture)
 from rdf_persistence.testkit.fakes import FakeIdentity
 from rdf_persistence.testkit.identity_conformance import CASES, ROLE, run_case
 
+pytestmark = pytest.mark.spec("rp-testkit", "Consumers test without servers", confidence="medium")
+
 ANN = AccountSummary(account_id="1", user_name="ann", email="ann@example.org", active=True)
 BOT = AccountSummary(account_id="2", user_name="bot", active=True, global_roles=["admin"])
 
 
+@pytest.mark.spec("rp-testkit", "Consumers test without servers")
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.__name__)
 async def test_the_fake_identity_conforms(case, no_network):  # noqa: F811
     account = AccountSummary(account_id="acct-1", user_name="bot", active=True)

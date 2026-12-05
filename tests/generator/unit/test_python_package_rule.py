@@ -18,6 +18,10 @@ from rdf_persistence_generation.problems import format_problem
 from .conftest import TOOLKIT_DOMAIN, theme_package
 from .golden import ROOT_SCHEMA
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "The metamodel declares where its generated classes are imported from"
+)
+
 FILES_PACKAGE = theme_package("files")
 ACCESS_PACKAGE = theme_package("access")
 
@@ -63,6 +67,11 @@ def test_rp_generate_refuses_a_module_without_python_package_and_writes_nothing(
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The metamodel declares where its generated classes are imported from",
+    "an annotation that disagrees",
+)
 def test_rp_generate_refuses_a_disagreeing_package_naming_both_values_and_writes_nothing(
     toolkit_project: Path, edit: Edit, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -86,6 +95,11 @@ def _toolkit_problems(project: Path) -> list[str]:
     return [format_problem(p) for p in generate(targets, project, (steps.HARD_STEP,), check=True)]
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    "a package no target generates",
+)
 def test_a_toolkit_module_beside_the_root_naming_a_package_no_target_generates_is_refused(
     toolkit_project: Path, edit: Edit
 ) -> None:
@@ -101,6 +115,11 @@ def test_a_toolkit_module_beside_the_root_naming_a_package_no_target_generates_i
     ), f"{expected!r} is reported: {found}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    "a package whose target does not generate the module",
+)
 def test_a_toolkit_module_naming_a_toolkit_package_whose_target_does_not_generate_it_is_refused(
     toolkit_project: Path, edit: Edit
 ) -> None:
@@ -121,6 +140,11 @@ def _view_and_folder(project: Path) -> tuple[SchemaView, Path]:
     return load_schema(path), path.parent
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    confidence="medium",
+)
 def test_generated_by_is_asked_only_for_toolkit_packages_and_never_on_an_applications_run(
     toolkit_project: Path, edit: Edit
 ) -> None:
@@ -143,6 +167,12 @@ def test_generated_by_is_asked_only_for_toolkit_packages_and_never_on_an_applica
     assert asked == [], "an application's run (no toolkit packages) never asks"
 
 
+@pytest.mark.spec("rp-generation", "A module of another target is imported, not generated again")
+@pytest.mark.spec(
+    "rp-generation",
+    "The metamodel declares where its generated classes are imported from",
+    "a module beside the root that names another package",
+)
 def test_a_toolkit_module_beside_the_root_naming_another_toolkit_targets_package_passes(
     toolkit_project: Path, edit: Edit
 ) -> None:

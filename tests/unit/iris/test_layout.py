@@ -21,6 +21,8 @@ from rdf_persistence.iris.domain.layout import (
     toolkit_principal_iri,
 )
 
+pytestmark = pytest.mark.spec("rp-iri-policy", confidence="medium")
+
 BASE = "https://example.org/library/"
 TENANT = URIRef(f"{BASE}libraries/12345678-1234-4234-8234-123456789abc")
 UUID_A = "12345678-1234-4234-8234-123456789abc"
@@ -57,23 +59,27 @@ def test_the_layout_module_is_the_one_of_the_iris_theme():  # TC-30
     assert layout.__name__ == "rdf_persistence.iris.domain.layout", "the module stands in the theme"
 
 
+@pytest.mark.spec("rp-package-boundaries", "Layers import downward only", confidence="medium")
 def test_the_layout_module_imports_only_the_core_domain_of_the_toolkit():  # TC-30
     toolkit = [name for name in _IMPORTED_MODULES if name.split(".")[0] == "rdf_persistence"]
     outside = [name for name in toolkit if not name.startswith("rdf_persistence.core.domain")]
     assert outside == [], f"iris.domain.layout imports outside core.domain: {outside}"
 
 
+@pytest.mark.spec("rp-generation", "Technical models are generated apart from domain models")
 def test_the_layout_module_imports_no_generated_package():
     generated = [name for name in _IMPORTED_MODULES if "generated" in name.split(".")]
     assert generated == [], f"iris.domain.layout imports a generated package: {generated}"
 
 
+@pytest.mark.spec("rp-aggregate-store", "One named graph per aggregate, at a derived IRI")
 def test_graph_iri_appends_graph():
     root = f"{BASE}libraries/t/books/b"
     assert graph_iri(root) == URIRef(f"{root}/graph"), "a graph IRI is its root plus slash graph"
     assert graph_iri(root) != URIRef(root), "never the root IRI itself"
 
 
+@pytest.mark.spec("rp-aggregate-store", "One named graph per aggregate, at a derived IRI")
 def test_root_of_graph_is_the_inverse_of_graph_iri():
     root = f"{BASE}libraries/t/books/b"
     assert root_of_graph(graph_iri(root)) == URIRef(root), (
@@ -81,6 +87,9 @@ def test_root_of_graph_is_the_inverse_of_graph_iri():
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "One named graph per aggregate, at a derived IRI", confidence="medium"
+)
 @pytest.mark.parametrize(
     "iri", [f"{BASE}libraries/t/books/b", f"{BASE}libraries/t/books/b/graphs", "/graph"]
 )
@@ -89,6 +98,7 @@ def test_root_of_graph_refuses_what_is_not_a_graph_iri(iri):
         root_of_graph(URIRef(iri))
 
 
+@pytest.mark.spec("rp-iri-policy")
 @pytest.mark.parametrize("prefix", ["", "Lib", "a" * 21, "li b", "lib_x", "-lib"])
 def test_a_prefix_outside_pd_6a_is_refused(prefix):
     with pytest.raises(InvalidIri, match="prefix"):
@@ -105,6 +115,7 @@ def test_a_prefix_inside_pd_6a_gives_the_known_database_names(prefix):
     assert tenant_name_prefix(prefix) == f"{prefix}-t-"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 def test_a_skolem_iri_lives_under_its_graph_and_is_fresh_each_time():
     graph = graph_iri(f"{TENANT}/books/1")
     first = skolem_iri(graph)
@@ -112,6 +123,7 @@ def test_a_skolem_iri_lives_under_its_graph_and_is_fresh_each_time():
     assert skolem_iri(graph) != first, "each mint is fresh"
 
 
+@pytest.mark.spec("rp-aggregate-store", confidence="medium")
 def test_is_skolem_of_tells_the_skolem_iris_of_a_graph_from_everything_else():
     graph = graph_iri(f"{TENANT}/books/1")
     other = graph_iri(f"{TENANT}/books/2")
@@ -142,6 +154,9 @@ def test_an_iri_is_inside_a_tenant_only_below_its_path(iri, inside):
     assert is_inside_tenant(str(TENANT), iri) is inside, iri
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("text", "canonical"),
     [

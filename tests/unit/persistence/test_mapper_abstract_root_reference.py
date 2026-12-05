@@ -15,10 +15,17 @@ from rdf_persistence.schema.services.schema import load_schema, metamodel_import
 from tests.fixtures.library.domain.generated.books import Loan
 from tests.toy import TENANT, TOY_SCHEMA, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "A slot over an abstract aggregate root is a reference"
+)
+
 LIB = "https://example.org/ns/library#"
 LOAN = f"{TENANT}/loans/00000000-0000-0000-0000-000000000001"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A slot over an abstract aggregate root is a reference", "a loan lends an item"
+)
 @pytest.mark.parametrize("kind", ["magazines", "pamphlets"])
 def test_a_loan_of_an_item_maps_to_the_iri_and_reads_back_as_it(kind: str) -> None:
     mapper = toy_mapper()

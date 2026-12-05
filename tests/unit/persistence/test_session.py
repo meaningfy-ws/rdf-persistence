@@ -7,6 +7,8 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.session import open_session
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
+
 TENANT = "http://example.org/libraries/6f1c"
 ME = Principal(id="http://example.org/people/me")
 

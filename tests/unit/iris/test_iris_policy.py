@@ -21,6 +21,8 @@ from rdf_persistence.testkit.fakes import FAKE_TENANT
 from tests.toy import TENANT as TOY_TENANT
 from tests.toy import book_iri, dune, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
+
 BASE = "https://example.org/"
 TENANT = f"{BASE}library/p4x8k2m"
 ROOT_TYPES = frozenset({"ontology-file"})
@@ -73,6 +75,9 @@ def consumer() -> Iris:
 DEFAULT_TENANT = f"{BASE}projects/12345678-1234-4234-8234-123456789abc"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Without a policy, IRIs are today's", "an application that sets nothing"
+)
 def test_a_default_policy_mints_todays_shapes(default):
     tenant = default.mint_tenant()
     assert re.fullmatch(f"{re.escape(BASE)}projects/{UUID_RE}", tenant), tenant
@@ -86,6 +91,7 @@ def test_a_default_policy_mints_todays_shapes(default):
     ), "the default loaded graph IRI is the root plus content plus a uuid"
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_a_default_policy_names_the_tenant_graphs_and_resource_as_today(default):
     assert default.access(DEFAULT_TENANT) == URIRef(f"{DEFAULT_TENANT}/access"), (
         "the default access record hangs under the tenant"
@@ -101,6 +107,7 @@ def test_a_default_policy_names_the_tenant_graphs_and_resource_as_today(default)
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 def test_the_provenance_graph_is_minted_and_is_not_an_aggregate_or_a_loaded_graph(default):
     """message-bus PD-5, TC-05."""
     graph = default.provenance(DEFAULT_TENANT)
@@ -110,12 +117,18 @@ def test_the_provenance_graph_is_minted_and_is_not_an_aggregate_or_a_loaded_grap
     assert not default.is_loaded_graph(DEFAULT_TENANT, str(graph)), "not a loaded graph"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Policies are checked when settings are made",
+    "a provenance graph that collides",
+)
 def test_a_provenance_template_equal_to_the_registry_template_is_refused():
     """TC-06."""
     with pytest.raises(InvalidIri, match="provenance"):
         Iris(_settings(IriPolicy(provenance_template="{tenant}/registry")))
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 def test_a_provenance_template_of_its_own_is_accepted():
     iris = Iris(_settings(IriPolicy(provenance_template="{tenant}/prov")))
     assert iris.provenance(DEFAULT_TENANT) == URIRef(f"{DEFAULT_TENANT}/prov"), (
@@ -131,6 +144,7 @@ def test_a_default_policy_accepts_the_tenant_its_access_record_and_minted_roots(
     assert not default.is_aggregate(DEFAULT_TENANT, f"{DEFAULT_TENANT}/files/1"), "not a uuid"
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 def test_a_principal_is_the_issuer_and_the_subject_in_one_segment(default):
     assert default.principal("https://id.example.org/", "a/b c") == URIRef(
         "https://id.example.org/users/a%2Fb%20c"
@@ -140,6 +154,9 @@ def test_a_principal_is_the_issuer_and_the_subject_in_one_segment(default):
 # --- the example policy (proposal table) -----------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", "the consumer's tenant"
+)
 def test_the_consumers_tenant_is_the_project_path_and_a_short_id(consumer):
     assert re.fullmatch(f"{re.escape(BASE)}library/[a-z0-9]{{7}}", consumer.mint_tenant()), (
         "the consumer's minted tenant is the project path and a short id"
@@ -152,6 +169,9 @@ def test_the_consumers_tenant_is_the_project_path_and_a_short_id(consumer):
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", "a flat object"
+)
 def test_a_flat_object_is_not_nested_under_another(consumer):
     ids = _scripted("a8f3k29dm4x1q", "b8f3k29dm4x1q", "c8f3k29dm4x1q")
     iris = Iris(consumer.settings, ROOT_TYPES, OWNED_TYPES, ids)
@@ -169,6 +189,9 @@ def test_a_flat_object_is_not_nested_under_another(consumer):
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 def test_parts_are_nested_under_their_root_only_when_the_part_template_starts_with_it(
     default, consumer
 ):
@@ -176,6 +199,11 @@ def test_parts_are_nested_under_their_root_only_when_the_part_template_starts_wi
     assert not consumer.nested_parts, "the consumer's parts are beside their root"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Each kind of IRI follows its configured template",
+    "the API path changes, the IRIs do not",
+)
 def test_the_api_path_does_not_enter_the_iri(consumer):
     first = consumer.mint_aggregate(TENANT, "ontology-file", "files")
     second = consumer.mint_aggregate(TENANT, "ontology-file", "ontology-files")
@@ -184,11 +212,15 @@ def test_the_api_path_does_not_enter_the_iri(consumer):
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 def test_ids_have_the_configured_length_and_alphabet(consumer):
     last = consumer.mint_aggregate(TENANT, "ontology-file", "files").rsplit("/", 1)[1]
     assert re.fullmatch("[a-z0-9]{13}", last), last
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Ids are random, short when configured, and never reserved", "a reserved id"
+)
 def test_a_reserved_id_is_drawn_again():
     iris = Iris(
         _settings(_example_policy(), deployment="k3f9a2x"),
@@ -197,6 +229,7 @@ def test_a_reserved_id_is_drawn_again():
     assert iris.mint_tenant() == URIRef(TENANT), "the literal word 'library' is never an id"
 
 
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 @pytest.mark.parametrize("reserved", ["content", "ontology-file", "term", "k3f9a2x", "parts"])
 def test_a_type_the_deployment_or_a_layout_word_is_never_an_id(reserved):
     iris = Iris(
@@ -210,6 +243,7 @@ def test_a_type_the_deployment_or_a_layout_word_is_never_an_id(reserved):
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked")
 def test_the_default_activity_template_reserves_no_word():
     iris = Iris(_settings(IriPolicy(tenant_id=IdSpec(kind=IdKind.RANDOM, length=4))))
     assert iris.tenant("uuid").endswith("/uuid"), "'uuid' is a tenant id under the default"
@@ -251,6 +285,9 @@ def test_a_loaded_graph_is_only_what_the_policy_mints(consumer, iri, accepted):
     assert consumer.is_loaded_graph(TENANT, iri) is accepted, iri
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 def test_a_nested_loaded_graph_belongs_to_the_named_root(default):
     root = default.mint_aggregate(DEFAULT_TENANT, "", "files")
     graph = default.mint_loaded_graph(DEFAULT_TENANT, root)
@@ -265,6 +302,9 @@ def test_a_nested_loaded_graph_belongs_to_the_named_root(default):
     ), "another aggregate's graph"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("suffix", "accepted"),
     [
@@ -279,6 +319,9 @@ def test_an_aggregate_graph_is_the_graph_of_a_tenants_aggregate(consumer, suffix
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 def test_the_tenant_root_has_no_aggregate_graph_of_its_own(consumer):
     assert not consumer.is_aggregate_graph(TENANT, f"{TENANT}/graph"), (
         "the tenant root has no aggregate graph of its own"
@@ -299,18 +342,27 @@ def test_an_aggregate_path_id_of_the_wrong_form_is_not_found(consumer):
         consumer.aggregate(TENANT, "ontology-file", "files", "a8f3k29dm4x1q0")
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 def test_an_aggregate_path_id_of_the_right_form_gives_its_iri(consumer):
     assert consumer.aggregate(TENANT, "ontology-file", "files", "a8f3k29dm4x1q") == URIRef(
         f"{BASE}p4x8k2m/ontology-file/a8f3k29dm4x1q"
     ), "a path id of the right form gives the aggregate IRI"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 @pytest.mark.parametrize("iri", [f"{BASE}library/P4X8K2M", f"{BASE}libraries/p4x8k2m", "nope", ""])
 def test_a_tenant_iri_the_policy_cannot_mint_is_invalid(consumer, iri):
     with pytest.raises(InvalidIri, match="tenant IRI"):
         consumer.tenant_id_of(iri)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 def test_a_type_the_schema_does_not_know_cannot_be_minted(consumer):
     with pytest.raises(InvalidIri, match="type"):
         consumer.mint_aggregate(TENANT, "term", "files")  # a part's type
@@ -318,6 +370,7 @@ def test_a_type_the_schema_does_not_know_cannot_be_minted(consumer):
         consumer.mint_part(TENANT, f"{BASE}p4x8k2m/ontology-file/a8f3k29dm4x1q", "ontology-file")
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 def test_an_rp_path_that_is_not_a_segment_is_invalid(consumer):
     with pytest.raises(InvalidIri, match="segment"):
         consumer.mint_aggregate(TENANT, "ontology-file", "a/b")
@@ -326,6 +379,7 @@ def test_an_rp_path_that_is_not_a_segment_is_invalid(consumer):
 # --- access record, resource names, settings checks ---------------------------------------------
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 def test_the_tenant_of_an_access_record_comes_back_through_the_templates():
     policy = _example_policy(access_template="{base}{deployment}/library/{tenant_id}")
     iris = Iris(_settings(policy, deployment="k3f9a2x"))
@@ -338,12 +392,14 @@ def test_the_tenant_of_an_access_record_comes_back_through_the_templates():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 def test_the_tenant_of_a_default_access_record_is_the_iri_above_it(default):
     assert default.tenant_of_access(f"{DEFAULT_TENANT}/access") == URIRef(DEFAULT_TENANT), (
         "the tenant comes back from a default access record"
     )
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize(
     "iri", [f"{DEFAULT_TENANT}/books/1", "/access", "nope", f"{DEFAULT_TENANT}/content/access"]
 )
@@ -352,18 +408,21 @@ def test_an_iri_that_is_not_an_access_record_has_no_tenant(default, iri):
         default.tenant_of_access(iri)
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 def test_a_short_tenant_id_names_the_database_and_bucket(consumer):
     assert consumer.resource_name(TENANT) == "lib-t-p4x8k2m", (
         "a short tenant id names the database and bucket"
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_a_uuid_tenant_id_names_them_by_its_hex(default):
     assert default.resource_name(DEFAULT_TENANT) == "lib-t-12345678123442348234123456789abc", (
         "a uuid tenant id names them by its hex"
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 @pytest.mark.parametrize(
     ("policy", "settings_more", "named"),
     [
@@ -382,6 +441,7 @@ def test_settings_the_schema_cannot_refuse_alone_are_refused_when_iris_is_built(
         Iris(_settings(policy, **settings_more))
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 def test_a_uriref_and_a_str_of_one_iri_are_checked_alike(consumer):
     iri = f"{BASE}p4x8k2m/ontology-file/a8f3k29dm4x1q"
     assert consumer.is_aggregate(URIRef(TENANT), URIRef(iri)), "URIRef arguments"
@@ -389,11 +449,15 @@ def test_a_uriref_and_a_str_of_one_iri_are_checked_alike(consumer):
     assert consumer.is_aggregate(URIRef(TENANT), URIRef(TENANT)), "the tenant root as URIRefs"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", "an Iris once built"
+)
 def test_an_iris_is_frozen(consumer):
     with pytest.raises(AttributeError, match="frozen"):
         consumer.root_types = frozenset()
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 def test_changing_the_settings_after_building_changes_nothing_that_is_minted():
     """Fails if ``Iris`` keeps a shallow copy of the settings: the caller's nested policy would leak in."""
     mine = _settings(_example_policy(), deployment="k3f9a2x")
@@ -407,10 +471,12 @@ def test_changing_the_settings_after_building_changes_nothing_that_is_minted():
 # --- what the part template writes, and what a principal is ---------------------------------------
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 def test_a_default_part_template_needs_no_type():
     assert not Iris(_settings()).part_needs_type(), "the default part IRI has no type in it"
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 def test_a_part_template_that_writes_the_type_needs_one():
     policy = IriPolicy(part_template="{root}/parts/{type}/{id}")
     assert Iris(_settings(policy), ROOT_TYPES, OWNED_TYPES).part_needs_type(), (
@@ -418,6 +484,7 @@ def test_a_part_template_that_writes_the_type_needs_one():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 def test_a_principal_is_written_by_the_template_with_the_base():
     iris = Iris(_settings(IriPolicy(principal_template="{base}people/{sub}")))
     assert iris.principal("https://id.example.org", "a b") == URIRef(f"{BASE}people/a%20b"), (
@@ -425,6 +492,7 @@ def test_a_principal_is_written_by_the_template_with_the_base():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 def test_the_slashes_at_the_end_of_an_issuer_are_dropped_and_no_other_character():
     principal = Iris(_settings()).principal("https://id.example.org/tenantX//", "s")
     assert principal == URIRef("https://id.example.org/tenantX/users/s"), (
@@ -474,6 +542,7 @@ def test_an_aggregate_id_of_the_wrong_form_names_itself_in_the_refusal(consumer)
     assert "not an id" in str(refused.value), "the refusal names the id it refuses"
 
 
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 def test_no_id_that_is_not_reserved_is_refused_after_many_draws():
     iris = Iris(_settings(_example_policy()), id_source=lambda spec: "library")
     with pytest.raises(InvalidIri) as refused:
@@ -494,6 +563,9 @@ def test_an_access_record_of_a_reserved_tenant_id_names_itself_in_the_refusal():
 # --- a loaded graph of the tenant root (tenant-root-loads) --------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "The tenant root's loaded graphs are registered", confidence="medium"
+)
 def test_a_template_without_a_root_variable_still_mints_a_loaded_graph_for_the_root(consumer):
     loaded = consumer.mint_loaded_graph(TENANT, TENANT)
     assert consumer.is_loaded_graph(TENANT, loaded), "still a loaded graph"
@@ -512,6 +584,7 @@ def _placing(template: str = PLACED, **policy: object) -> Iris:
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 def test_an_activity_iri_follows_the_activity_template():
     iris, placed = _placing(), f"{DEFAULT_TENANT}/activity/{UUID}"
     assert iris.activity(DEFAULT_TENANT, UUID) == URIRef(placed), "the template's IRI"
@@ -531,6 +604,7 @@ def test_an_activity_iri_follows_the_activity_template():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template", confidence="medium")
 @pytest.mark.parametrize(
     "text",
     [
@@ -548,11 +622,13 @@ def test_under_the_default_policy_an_activity_is_what_is_activity_id_accepts(def
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 def test_under_the_default_policy_an_activity_is_the_urn_uuid(default):
     assert default.activity(DEFAULT_TENANT, UUID) == URIRef(f"urn:uuid:{UUID}"), "as today"
     assert default.activity_uuid(f"urn:uuid:{UUID}") == UUID, "its UUID"
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template", confidence="medium")
 @pytest.mark.parametrize(
     "text", [f"urn:uuid:{UUID.upper()}", f"{DEFAULT_TENANT}/activity/{UUID}", "x"]
 )
@@ -561,11 +637,13 @@ def test_an_id_that_is_no_activity_iri_has_no_uuid(text, default):
         default.activity_uuid(text)
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 def test_an_activity_is_minted_from_a_canonical_uuid_only(default):
     with pytest.raises(ValueError, match="UUID"):
         default.activity(DEFAULT_TENANT, UUID.upper())
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template", confidence="medium")
 def test_the_application_has_activities_under_a_tenant_id_template():
     iris = _placing("{base}{tenant_id}/activity/{id}")
     app = str(iris.application)
@@ -573,6 +651,7 @@ def test_the_application_has_activities_under_a_tenant_id_template():
     assert iris.is_activity(app, f"{BASE}app/activity/{UUID}"), "read back as the application's"
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template", confidence="medium")
 def test_a_tenant_the_policy_cannot_parse_mints_an_activity_without_tenant_id():
     default, placed = _placing("urn:uuid:{id}"), _placing()
     assert default.activity(FAKE_TENANT, UUID) == URIRef(f"urn:uuid:{UUID}"), "as today"
@@ -583,6 +662,7 @@ def test_a_tenant_the_policy_cannot_parse_mints_an_activity_without_tenant_id():
         _placing("{base}{tenant_id}/activity/{id}").activity(FAKE_TENANT, UUID)
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 async def test_a_commit_through_the_fake_session_under_the_default_policy_records_urn_uuid():
     seen: list[str] = []
 
@@ -597,6 +677,7 @@ async def test_a_commit_through_the_fake_session_under_the_default_policy_record
     assert is_activity_id(seen[0]), f"a urn:uuid: activity, as today: {seen}"
 
 
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked")
 def test_an_activity_iri_is_no_aggregate_or_loaded_graph():
     iris, default = _placing(), Iris(_settings(), frozenset({"book"}), OWNED_TYPES)
     activity, aggregate = f"{DEFAULT_TENANT}/activity/{UUID}", f"{DEFAULT_TENANT}/books/{UUID}"
@@ -611,6 +692,7 @@ def test_an_activity_iri_is_no_aggregate_or_loaded_graph():
     assert default.aggregate_id_of(activity) == UUID, "as today"
 
 
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked")
 def test_an_activity_iri_is_no_loaded_graph():
     loaded = f"{DEFAULT_TENANT}/content/{UUID}"
     policy = {"loaded_graph_template": "{tenant}/{type}/{id}"}
@@ -620,6 +702,7 @@ def test_an_activity_iri_is_no_loaded_graph():
     assert not placed.is_loaded_graph(DEFAULT_TENANT, loaded), "an activity there is none"
 
 
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked")
 @pytest.mark.parametrize(
     ("roots", "policy", "refused"),
     [
@@ -643,5 +726,6 @@ def test_a_root_minted_inside_the_activity_template_is_refused(roots, policy, re
         iris.require_roots_apart(roots)
 
 
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked", confidence="medium")
 def test_the_default_activity_template_checks_no_root():
     Iris(_settings()).require_roots_apart([("book", "activity")])

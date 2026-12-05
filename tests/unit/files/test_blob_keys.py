@@ -4,6 +4,8 @@ import pytest
 
 from rdf_persistence.files.domain.blob_keys import checked_blob_key
 
+pytestmark = pytest.mark.spec("rp-tenancy")
+
 BAD_KEYS = [
     "a/../b",
     "..",

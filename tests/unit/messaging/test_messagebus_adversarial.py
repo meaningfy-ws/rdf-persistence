@@ -71,6 +71,8 @@ from tests.unit.messaging.messagebus_helpers import (
     world,
 )
 
+pytestmark = pytest.mark.spec("rp-messages", "Messages raised while handling stay bounded")
+
 NOW = datetime(2026, 11, 14, 10, 0, tzinfo=UTC)
 ALL_QUADS = "SELECT ?g ?s ?p ?o WHERE { GRAPH ?g { ?s ?p ?o } }"
 RUNAWAY = 40  # an observer that must be stopped by the bus stops itself here, to end the test
@@ -106,6 +108,7 @@ def move(w_version: str, **slots) -> ApproveBook:
 # -- dispatch ------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-messages", "A command goes to the nearest handler")
 async def test_a_command_under_two_command_classes_goes_to_the_first_in_its_mro():  # PD-13
     rec, (_, collaboration) = Recorder(), fakes()
     bus = MessageBus({Add: rec.handler("add"), Replace: rec.handler("replace")}, {})
@@ -115,6 +118,9 @@ async def test_a_command_under_two_command_classes_goes_to_the_first_in_its_mro(
     assert rec.names() == ["replace"], "Both(Replace, Add) goes to the handler of Replace, once"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_diamond_activity_reaches_each_observer_class_once_nearest_first():  # PD-13
     rec, (session, _) = Recorder(), fakes()
     bus = MessageBus(
@@ -131,6 +137,7 @@ async def test_a_diamond_activity_reaches_each_observer_class_once_nearest_first
     assert rec.names() == ["replace", "add", "activity"], "each class once, in mro order"
 
 
+@pytest.mark.spec("rp-messages", "A command goes to the nearest handler")
 async def test_a_catch_all_handler_takes_only_what_no_nearer_class_handles():  # PD-13
     rec, (_, collaboration) = Recorder(), fakes()
     bus = MessageBus({Activity: rec.handler("all"), Replace: rec.handler("replace")}, {})
@@ -141,6 +148,9 @@ async def test_a_catch_all_handler_takes_only_what_no_nearer_class_handles():  #
     assert rec.names() == ["replace", "replace", "all", "all"], "the nearest class wins"
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_a_subclass_and_its_parent_both_observe_once_each_nearest_first():  # PD-13
     rec, (session, _) = Recorder(), fakes()
     bus = MessageBus(
@@ -153,6 +163,7 @@ async def test_a_subclass_and_its_parent_both_observe_once_each_nearest_first():
     assert rec.names() == ["child", "parent", "parent"], "the parent is not called twice"
 
 
+@pytest.mark.spec("rp-messages", "A command goes to the nearest handler")
 async def test_a_consumer_handler_of_transition_also_takes_an_extension_of_it():  # PD-14, PD-15
     async def mine(cmd: Activity, work: Work) -> str:
         return "mine"
@@ -202,6 +213,7 @@ def callables(seen: list):
     }
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 @pytest.mark.parametrize("kind", list(callables([])))
 async def test_every_kind_of_callable_gets_its_dependency_as_handler_and_observer(kind):  # PD-14
     fake, seen = object(), []
@@ -214,6 +226,7 @@ async def test_every_kind_of_callable_gets_its_dependency_as_handler_and_observe
     assert seen == [fake, fake], f"{kind}: the handler and the observer both got the dependency"
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 async def test_a_dependency_bound_to_a_var_positional_parameter_fails_at_bootstrap_or_works():
     async def handler(cmd: Activity, work: Work, *notifier: object) -> str:
         return "done"
@@ -230,6 +243,7 @@ async def test_a_dependency_bound_to_a_var_positional_parameter_fails_at_bootstr
 # -- the refusal of toolkit-filled slots ------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-messages", "The toolkit fills the provenance of a command")
 @pytest.mark.parametrize("slot", ["from_state_iri", "to_state_iri", "transition_comment"])
 async def test_an_empty_string_in_a_toolkit_filled_slot_is_a_set_slot(slot):  # PD-13, D-5
     rec, (_, collaboration) = Recorder(), fakes()
@@ -241,6 +255,9 @@ async def test_an_empty_string_in_a_toolkit_filled_slot_is_a_set_slot(slot):  # 
     assert rec.calls == [], "the handler did not run"
 
 
+@pytest.mark.spec(
+    "rp-messages", "The toolkit fills the provenance of a command", "a forged principal"
+)
 async def test_a_forged_principal_is_refused_and_nothing_is_stored_or_published():  # D-5, PD-13
     seen = RecordingObserver()
     async with world(observers={Activity: [seen]}) as w:
@@ -255,6 +272,7 @@ async def test_a_forged_principal_is_refused_and_nothing_is_stored_or_published(
         assert len(seen.activities) == published, "nothing is published"
 
 
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 @pytest.mark.parametrize("id_", [B1, "https://example.org/not-a-uuid", "urn:uuid:not-a-uuid"])
 async def test_a_command_whose_id_is_not_a_urn_uuid_is_refused_and_the_book_stays_a_book(id_):
     # PD-8 and the Error matrix: a Served whose id is not a urn:uuid: is a ValueError
@@ -270,6 +288,7 @@ async def test_a_command_whose_id_is_not_a_urn_uuid_is_refused_and_the_book_stay
         assert types_of(await provenance(w), B1) == set(), "an aggregate is never an activity"
 
 
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 async def test_a_transition_command_with_an_aggregate_iri_as_its_id_is_refused():  # PD-8
     async with world() as w:
         before = await quads(w.store)
@@ -283,6 +302,7 @@ async def test_a_transition_command_with_an_aggregate_iri_as_its_id_is_refused()
         assert await quads(w.store) == before, "the book did not move and nothing was recorded"
 
 
+@pytest.mark.spec("rp-messages", "A command goes to the nearest handler")
 async def test_a_command_instance_handled_twice_records_once_and_the_second_fails():  # PD-8
     async with world(commands={ShelveBooks: shelving()}) as w:
         shelve = command(ShelveBooks)
@@ -296,6 +316,7 @@ async def test_a_command_instance_handled_twice_records_once_and_the_second_fail
         assert (await stored_ids(w)).count(shelve.id) == 1, "one record of the command"
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 async def test_a_command_naming_an_aggregate_of_another_tenant_records_and_publishes_nothing():
     # D-5: the command is carried out by the caller's collaboration, whose tenant is the session's
     seen = RecordingObserver()
@@ -322,6 +343,7 @@ async def test_a_command_naming_an_aggregate_of_another_tenant_records_and_publi
 # -- one command, one commit -------------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-messages", "Every commit records one activity with its PROV events")
 async def test_a_handler_that_commits_nothing_records_and_publishes_nothing():  # PD-8, D-5
     seen = RecordingObserver()
 
@@ -338,6 +360,7 @@ async def test_a_handler_that_commits_nothing_records_and_publishes_nothing():  
         assert len(seen.activities) == published, "nothing is published"
 
 
+@pytest.mark.spec("rp-messages", "Every commit records one activity with its PROV events")
 async def test_an_empty_commit_of_a_unit_of_work_records_and_publishes_nothing():  # D-5
     seen = RecordingObserver()
 
@@ -353,6 +376,11 @@ async def test_an_empty_commit_of_a_unit_of_work_records_and_publishes_nothing()
         assert len(seen.activities) == published, "nothing is published"
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "A command's record carries only its own statements",
+    "an empty commit spends nothing",
+)
 async def test_an_empty_commit_does_not_spend_the_command_for_the_real_one_after_it():
     async def shelve(cmd: Activity, work: Work) -> None:
         unit = work.unit_of_work()
@@ -371,6 +399,7 @@ async def test_an_empty_commit_does_not_spend_the_command_for_the_real_one_after
         )
 
 
+@pytest.mark.spec("rp-messages", "Every commit records one activity with its PROV events")
 async def test_a_handler_that_commits_twice_unserved_makes_two_standard_activities():  # PD-8
     seen = RecordingObserver()
 
@@ -392,6 +421,7 @@ async def test_a_handler_that_commits_twice_unserved_makes_two_standard_activiti
         assert not seen.of(ShelveBooks), "no activity of the command: it committed nothing served"
 
 
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 async def test_a_served_transaction_opened_directly_twice_is_refused_the_second_time():  # PD-8
     seen = RecordingObserver()
 
@@ -411,6 +441,11 @@ async def test_a_served_transaction_opened_directly_twice_is_refused_the_second_
         )
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "One message per commit reaches observers along the class hierarchy",
+    confidence="medium",
+)
 async def test_a_handler_that_raises_after_committing_keeps_and_publishes_the_commit():
     # Error matrix: the handler raises: commits it already made stand and were published
     seen = RecordingObserver()
@@ -431,6 +466,7 @@ async def test_a_handler_that_raises_after_committing_keeps_and_publishes_the_co
         assert [a.id for a in seen.of(ShelveBooks)] == [shelved.id], "and was published"
 
 
+@pytest.mark.spec("rp-messages", "Every commit records one activity with its PROV events")
 async def test_a_failed_served_commit_publishes_nothing_and_leaves_the_store_as_it_was():  # PD-8
     seen = RecordingObserver()
     async with world(commands={ShelveBooks: shelving()}, observers={Activity: [seen]}) as w:
@@ -444,6 +480,7 @@ async def test_a_failed_served_commit_publishes_nothing_and_leaves_the_store_as_
         assert len(seen.activities) == published, "nothing is published"
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 async def test_what_a_handler_raised_leaves_no_state_in_the_next_commit_outside_handle():
     # PD-13: the running call is in a ContextVar; a failed handle resets it
     seen: list[Work] = []
@@ -605,6 +642,7 @@ async def test_a_queued_command_that_fails_does_not_lose_the_one_behind_it_nor_t
     assert len(records_of(caplog, "bus-queued-failed")) == 1, "the failure is logged once"
 
 
+@pytest.mark.spec("rp-messages", "Messages raised while handling stay bounded", "a loop")
 async def test_an_observer_that_sends_a_command_each_time_stops_at_the_limit_with_a_real_session():
     # Error matrix: an observer sends the command it observes: MessageLimitExceeded from handle,
     # earlier commits stand
@@ -690,6 +728,9 @@ async def test_a_nested_handle_loop_in_an_observer_is_bounded_with_a_real_sessio
 # -- the hook --------------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-messages", "One message per commit reaches observers along the class hierarchy"
+)
 async def test_an_observer_that_raises_cancelled_error_leaves_the_commit_in_place():  # PD-10
     async def cancelled(activity: Activity, work: Work) -> None:
         if [g.entity for g in activity.generations or []] == [B3]:
@@ -702,6 +743,11 @@ async def test_an_observer_that_raises_cancelled_error_leaves_the_commit_in_plac
         assert (await w.session.get_graph(B3))[0], "the commit stands"
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "One message per commit reaches observers along the class hierarchy",
+    confidence="medium",
+)
 async def test_a_cancelled_observer_leaves_no_nesting_count_behind():  # PD-13
     state = {"cancel": False}
 
@@ -721,6 +767,7 @@ async def test_a_cancelled_observer_leaves_no_nesting_count_behind():  # PD-13
         )
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 async def test_a_slow_observer_does_not_hold_up_the_commit_of_another_session():  # PD-10, D-9
     entered, release = asyncio.Event(), asyncio.Event()
     published: list[tuple[str, object]] = []
@@ -753,6 +800,11 @@ async def test_a_slow_observer_does_not_hold_up_the_commit_of_another_session():
         )
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "One message per commit reaches observers along the class hierarchy",
+    confidence="medium",
+)
 async def test_an_observer_that_mutates_its_activity_does_not_change_what_the_next_one_gets():
     # PD-13: each exception is logged and the rest still run: observers are independent
     async def vandal(activity: Activity, work: Work) -> None:
@@ -768,6 +820,7 @@ async def test_an_observer_that_mutates_its_activity_does_not_change_what_the_ne
         assert last.was_associated_with == [ADA], "its principal"
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 async def test_the_work_of_an_observer_is_that_of_the_session_that_committed():  # PD-13, D-9
     seen: list[Work] = []
 
@@ -782,6 +835,7 @@ async def test_the_work_of_an_observer_is_that_of_the_session_that_committed(): 
         assert seen[-1].collaboration is None, "outside handle there is no collaboration"
 
 
+@pytest.mark.spec("rp-messages", confidence="medium")
 async def test_a_bus_without_a_mapper_gives_an_observer_no_unit_of_work_but_runs_the_rest(caplog):
     async def uses_unit(activity: Activity, work: Work) -> None:
         work.unit_of_work()
@@ -798,6 +852,11 @@ async def test_a_bus_without_a_mapper_gives_an_observer_no_unit_of_work_but_runs
 # -- types and records ---------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "One message per commit reaches observers along the class hierarchy",
+    "a specialised transition",
+)
 async def test_the_observer_of_an_extension_gets_it_whole_and_the_transition_observer_too():
     # PD-11, PD-15, TC-75
     seen = RecordingObserver()
@@ -817,6 +876,9 @@ async def test_the_observer_of_an_extension_gets_it_whole_and_the_transition_obs
         )
 
 
+@pytest.mark.spec(
+    "rp-discussion", "A transition with a comment posts it into the thread", confidence="medium"
+)
 async def test_a_transition_with_a_comment_publishes_the_record_naming_the_comment():  # PD-15
     seen = RecordingObserver()
     async with world(observers={Transition: [seen]}) as w:
@@ -827,6 +889,7 @@ async def test_a_transition_with_a_comment_publishes_the_record_naming_the_comme
         assert got.body_value is None, "the text is payload: it is not stored on the record"
 
 
+@pytest.mark.spec("rp-messages", "Every commit records one activity with its PROV events")
 async def test_a_mixed_commit_in_a_handler_is_one_activity_of_the_command_class():  # PD-8, TC-106
     on_command, on_add, on_replace, on_remove = (RecordingObserver() for _ in range(4))
 
@@ -860,6 +923,11 @@ async def test_a_mixed_commit_in_a_handler_is_one_activity_of_the_command_class(
         assert [a for a in on_remove.activities if isinstance(a, ShelveBooks)] == [], "not a Remove"
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "One message per commit reaches observers along the class hierarchy",
+    confidence="medium",
+)
 async def test_the_recording_observer_sees_extensions_of_a_class_it_is_asked_for():  # PD-22
     seen = RecordingObserver()
     async with world(observers={Activity: [seen]}) as w:
@@ -870,6 +938,7 @@ async def test_the_recording_observer_sees_extensions_of_a_class_it_is_asked_for
         assert all(isinstance(a, Add) for a in seen.of(Add)), "of(Add) holds Adds only"
 
 
+@pytest.mark.spec("rp-messages", "Every commit records one activity with its PROV events")
 async def test_a_refused_command_leaves_no_record_of_any_kind():  # spec: a refused commit records nothing
     seen = RecordingObserver()
     async with world(observers={Activity: [seen]}) as w:
@@ -910,6 +979,7 @@ async def tenancy_publishing(published: list[Activity]) -> tuple[Tenancy, FakeSt
     return tenancy, store, tenant
 
 
+@pytest.mark.spec("rp-messages", "Every commit records one activity with its PROV events")
 async def test_the_system_database_records_and_publishes_nothing_the_tenant_database_does():
     # PD-9, PD-17
     published: list[Activity] = []
@@ -924,6 +994,11 @@ async def test_the_system_database_records_and_publishes_nothing_the_tenant_data
     )
 
 
+@pytest.mark.spec(
+    "rp-messages",
+    "One message per commit reaches observers along the class hierarchy",
+    confidence="medium",
+)
 async def test_an_application_session_publishes_its_commit_with_the_application_iri():  # PD-9
     published: list[Activity] = []
     tenancy, _, _ = await tenancy_publishing(published)

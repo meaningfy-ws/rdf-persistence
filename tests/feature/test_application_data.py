@@ -28,6 +28,42 @@ from tests.fixtures.library.domain.generated.templates import Template
 from tests.toy import ADA, ROLES, SETTINGS, dune, library_slots, template, toy_mapper, toy_rules
 from tests.toy_service import ToyService, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-access", "Application data is decided by global roles", "a global role permits"
+)
+SPEC_SCENARIOS = {
+    "A class in the wrong space": pytest.mark.spec(
+        "rp-tenancy",
+        "The application keeps its own aggregates outside any tenant",
+        "a class in the wrong space",
+    ),
+    "A schema without application classes": pytest.mark.spec(
+        "rp-tenancy",
+        "The application keeps its own aggregates outside any tenant",
+        "a schema without application classes",
+    ),
+    "A tenant owner is not an application editor": pytest.mark.spec(
+        "rp-access",
+        "Application data is decided by global roles",
+        "a tenant owner is not an application editor",
+    ),
+    "An application aggregate is not in any tenant": pytest.mark.spec(
+        "rp-tenancy",
+        "The application keeps its own aggregates outside any tenant",
+        "an application aggregate is not in any tenant",
+    ),
+    "Application writes are versioned": pytest.mark.spec(
+        "rp-tenancy",
+        "The application keeps its own aggregates outside any tenant",
+        "application writes are versioned",
+    ),
+    "The sweep leaves the application database alone": pytest.mark.spec(
+        "rp-tenancy",
+        "The application keeps its own aggregates outside any tenant",
+        "the sweep leaves the application database alone",
+    ),
+}
+
 scenarios("application_data.feature")
 
 APP_DATABASE = application_database_name(SETTINGS.prefix)

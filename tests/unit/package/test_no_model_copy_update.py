@@ -3,6 +3,10 @@
 import ast
 from pathlib import Path
 
+import pytest
+
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 ROOT = Path(__file__).resolve().parents[3] / "rdf_persistence"
 LAYERS = ("domain", "services")
 SCHEMA_KEYED = {

@@ -14,6 +14,8 @@ from rdf_persistence.testkit import FakeStore, fake_session, no_network  # noqa:
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.unit.persistence.loading_helpers import AGGREGATE, TENANT
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own")
+
 EX = "https://ex.org/"
 P = "http://ex.org/p"
 
@@ -56,6 +58,11 @@ REFUSED = {
 }
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "RDF files load into a graph of their own",
+    "a JSON-LD file with a remote context",
+)
 @pytest.mark.usefixtures("no_network")
 @pytest.mark.parametrize("name", REFUSED, ids=list(REFUSED))
 async def test_a_refused_jsonld_file_reaches_neither_the_network_nor_the_store(
@@ -71,6 +78,11 @@ async def test_a_refused_jsonld_file_reaches_neither_the_network_nor_the_store(
     assert_store_untouched(store)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "RDF files load into a graph of their own",
+    "a JSON-LD file with a relative IRI",
+)
 async def test_a_null_base_file_does_not_load_as_an_empty_graph(store, session) -> None:
     """found T-1: a file with ``"@base": null`` and a relative ``@id`` creates an empty graph.
 

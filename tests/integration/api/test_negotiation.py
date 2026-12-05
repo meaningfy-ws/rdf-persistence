@@ -1,6 +1,7 @@
 """Scenario 'the same book three ways' (rp-service-api), against Fuseki."""
 
 import httpx
+import pytest
 from pyld import jsonld
 from rdflib import Dataset, Graph
 
@@ -18,6 +19,10 @@ from rdf_persistence.testkit import assert_isomorphic
 from tests.integration.api.conftest import make_book
 from tests.toy_service import ToyService, assert_problem, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request"
+)
+
 
 def triples_of(toy: ToyService, response: httpx.Response, media_type: str) -> Graph:
     """The RDF a response describes: Turtle is parsed, JSON gets the generated context, JSON-LD is read as served, with its own."""
@@ -34,6 +39,11 @@ def triples_of(toy: ToyService, response: httpx.Response, media_type: str) -> Gr
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "the same book three ways",
+)
 async def test_the_same_book_is_described_by_the_same_triples_in_json_json_ld_and_turtle(
     toy, client
 ) -> None:
@@ -50,6 +60,11 @@ async def test_the_same_book_is_described_by_the_same_triples_in_json_json_ld_an
         assert_isomorphic(graphs[JSON], graphs[media_type])
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "the same book in every RDF serialisation",
+)
 async def test_the_same_book_is_described_by_the_same_triples_in_all_seven_representations(
     toy, client
 ) -> None:  # TC-55
@@ -64,6 +79,11 @@ async def test_the_same_book_is_described_by_the_same_triples_in_all_seven_repre
         assert_isomorphic(graphs[JSON], graphs[media_type])
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "N-Quads name the aggregate's graph",
+)
 async def test_the_quads_of_a_book_are_in_its_graph_and_say_nothing_of_it(toy, client) -> None:
     created = await make_book(toy, client)  # TC-56
     for media_type in DATASET_REPRESENTATIONS:
@@ -75,6 +95,9 @@ async def test_the_quads_of_a_book_are_in_its_graph_and_say_nothing_of_it(toy, c
         assert all(str(q[0]) != str(graph_iri(created.json()["id"])) for q in quads), media_type
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", "a listing in N-Quads"
+)
 async def test_a_listing_as_n_quads_is_a_406_problem(toy, client) -> None:  # TC-59
     tenant = (await make_book(toy, client)).headers["location"].rsplit("/", 2)[0]
     response = await client.get(f"{tenant}/books", headers={**toy.bearer("ada"), "Accept": N_QUADS})

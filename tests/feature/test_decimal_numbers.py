@@ -19,6 +19,24 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.schema.services.schema import load_schema
 from tests.measures import MEASURE, generate_measures
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A decimal number has one form in JSON and TypeScript",
+    "a boolean written to a double slot",
+)
+SPEC_SCENARIOS = {
+    "A double written as a number or as text stays a double": pytest.mark.spec(
+        "rp-generation",
+        "A decimal number has one form in JSON and TypeScript",
+        "a number or a string written to a double slot",
+    ),
+    "Each kind of decimal number is shown in its agreed form": pytest.mark.spec(
+        "rp-generation",
+        "A decimal number has one form in JSON and TypeScript",
+        "reading the three ranges",
+    ),
+}
+
 scenarios("decimal_numbers.feature")
 
 TENANT = "https://example.org/libraries/t1"

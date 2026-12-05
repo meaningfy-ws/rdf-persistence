@@ -9,6 +9,10 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 ROOT = Path(__file__).parents[3]
 EXTENSIONS = ROOT / "rdf_persistence_generation" / "extensions"
 PAGE = ROOT / "docs" / "modules" / "ROOT" / "pages" / "architecture" / "generation.adoc"
@@ -47,6 +51,7 @@ def test_every_extension_module_has_a_row(module: str) -> None:
     )
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 @pytest.mark.parametrize("module", extension_modules())
 def test_every_extension_module_has_a_golden_test(module: str) -> None:
     assert (TESTS / f"test_ext_{module}.py").is_file(), (

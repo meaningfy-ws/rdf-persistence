@@ -45,6 +45,10 @@ from tests.generator.theme_map import THEME_OF_ROOT, theme_package
 
 from .golden import assert_matches_toy, run_toy
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 TOOLKIT_DOMAIN = theme_package(THEME_OF_ROOT["rp"])
 TOY_MODULES = [
     "__init__.py",
@@ -77,6 +81,7 @@ def enum_members(tree: ast.Module, enum: str) -> list[str]:
     return [t.id for n in cls.body if isinstance(n, ast.Assign) for t in n.targets]  # type: ignore[union-attr]
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_the_toy_python_output_equals_the_committed_tree(tmp_path: Path) -> None:
     assert_matches_toy(run_toy(PYTHON_STEP, tmp_path), "domain/generated/*.py")
 
@@ -128,6 +133,9 @@ def metamodel_copy(tmp_path: Path) -> Callable[[str, str], Path]:
     return copy
 
 
+@pytest.mark.spec(
+    "rp-generation", "The metamodel declares where its generated classes are imported from"
+)
 def test_a_toolkit_run_imports_a_metamodel_class_from_the_package_its_module_says() -> None:
     """TC-32"""
     schema = load_schema(METAMODEL_DIR / "rp_core.yaml").schema
@@ -136,12 +144,22 @@ def test_a_toolkit_run_imports_a_metamodel_class_from_the_package_its_module_say
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The metamodel declares where its generated classes are imported from",
+    "a consumer's generated class",
+)
 def test_an_application_run_imports_a_metamodel_class_from_the_public_package() -> None:
     """TC-33: the public package is read from rp.yaml's public_package."""
     schema = load_schema(METAMODEL_DIR / "rp_core.yaml").schema
     assert metamodel_module(schema, toolkit=False) == "rdf_persistence", "rp.yaml's public_package"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The metamodel declares where its generated classes are imported from",
+    "a module moved to another package",
+)
 def test_a_moved_metamodel_module_is_imported_from_where_it_says_it_lives(
     metamodel_copy: Callable[[str, str], Path],
 ) -> None:
@@ -153,6 +171,9 @@ def test_a_moved_metamodel_module_is_imported_from_where_it_says_it_lives(
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "The metamodel declares where its generated classes are imported from"
+)
 def test_an_application_run_ignores_the_python_package_of_a_moved_module(
     metamodel_copy: Callable[[str, str], Path],
 ) -> None:
@@ -162,6 +183,11 @@ def test_an_application_run_ignores_the_python_package_of_a_moved_module(
     assert metamodel_module(schema, toolkit=False) == "rdf_persistence", "the public package"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The metamodel declares where its generated classes are imported from",
+    confidence="medium",
+)
 def test_a_metamodel_without_public_package_is_a_clear_error(
     metamodel_copy: Callable[[str, str], Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -183,6 +209,9 @@ def test_a_metamodel_without_public_package_is_a_clear_error(
         public_package.cache_clear()
 
 
+@pytest.mark.spec(
+    "rp-generation", "The metamodel declares where its generated classes are imported from"
+)
 def test_the_generator_does_not_name_the_metamodels_packages() -> None:
     """TC-39: the two constants are gone; the metamodel says where its classes live (DEC-7).
 
@@ -238,6 +267,7 @@ def test_an_internal_slot_is_marked_for_the_api_layer() -> None:
     assert extra == {"rp_internal": True}, "an internal slot must carry the marker"
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_an_internal_slot_is_still_dumped_for_the_mapper() -> None:
     dumped = StoredFile(file_key="k").model_dump()
     assert dumped["file_key"] == "k", "the mapper must still persist internal slots"
@@ -269,6 +299,11 @@ def test_the_generated_modules_import_and_build_models(toy_package: str) -> None
         library.Note(id="https://example.org/n1", text="x")
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot named by a Python keyword keeps its schema name on the wire",
+    "A part's `class` slot is written and read",
+)
 def test_a_slot_named_after_a_keyword_has_a_field_with_the_keyword_as_alias(
     toy_package: str,
 ) -> None:
@@ -287,6 +322,9 @@ def test_a_slot_named_after_a_keyword_has_a_field_with_the_keyword_as_alias(
         library.Note.model_validate({**note, "class": kinds, "class_": kinds})
 
 
+@pytest.mark.spec(
+    "rp-generation", "A slot named by a Python keyword keeps its schema name on the wire"
+)
 def test_a_field_name_is_what_the_generator_names_the_field() -> None:
     """D-1: the slot's name in snake case, with ``_`` after a keyword, as linkml names the field."""
     names = [*(word.lower() for word in keyword.kwlist), "title", "Book Title"]
@@ -295,6 +333,11 @@ def test_a_field_name_is_what_the_generator_names_the_field() -> None:
     ], "the same name as the stock generator gives"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot named by a Python keyword keeps its schema name on the wire",
+    confidence="medium",
+)
 def test_the_library_reads_the_field_name_annotation_the_generator_defines() -> None:
     """#713: the library cannot import ``GenerationAnnotation``; its copy of the tag is pinned here."""
     assert GenerationAnnotation.FIELD_NAME.value == FIELD_NAME, "one tag"
@@ -333,6 +376,7 @@ classes:
 """
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_an_enum_declared_in_another_module_is_imported_not_repeated(tmp_path: Path) -> None:
     (tmp_path / "colours.yaml").write_text(ENUM_MODULE, encoding="utf-8")
     (tmp_path / "paint.yaml").write_text(USER_MODULE, encoding="utf-8")
@@ -346,6 +390,11 @@ def test_an_enum_declared_in_another_module_is_imported_not_repeated(tmp_path: P
     )
 
 
+@pytest.mark.spec(
+    "rp-metamodel",
+    "Instances of aggregate roots and owned classes are described",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("slot", "ignored"),
     [("label", True), ("description", False), ("id", False)],
@@ -429,6 +478,11 @@ def child_field_s(tmp_path: Path, parent_slot: str, usage: str, *, mixin_slot: s
 MARK = "# type: ignore[assignment]"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A subclass that narrows an inherited slot generates code that type-checks",
+    "a compatible override carries no mark",
+)
 @pytest.mark.parametrize(
     ("parent_slot", "usage", "marked"),
     [
@@ -479,6 +533,11 @@ def test_a_field_overriding_a_slot_incompatibly_carries_a_type_ignore_and_only_t
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A language-string slot keeps one range and stays out of unique keys",
+    "a range narrowed to a language string",
+)
 @pytest.mark.parametrize(
     ("parent_slot", "usage", "refused"),
     [
@@ -513,6 +572,9 @@ def test_a_range_changed_to_or_from_a_language_string_is_refused_naming_class_an
         assert not refused, f"{parent_slot} narrowed by {usage} must be refused"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A subclass that narrows an inherited slot generates code that type-checks"
+)
 @pytest.mark.parametrize("flag", ["identifier", "key"])
 def test_an_identifier_or_key_slot_is_never_marked(tmp_path: Path, flag: str) -> None:
     """Rule 5 would mark ``uri`` over ``string``; an identifier or key slot is left unmarked."""
@@ -522,6 +584,9 @@ def test_an_identifier_or_key_slot_is_never_marked(tmp_path: Path, flag: str) ->
     assert not line.endswith(MARK), f"Child.s as {flag} is marked: {line}"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A subclass that narrows an inherited slot generates code that type-checks"
+)
 def test_a_mixin_declaring_the_slot_as_a_list_marks_the_class_that_narrows_it(
     tmp_path: Path,
 ) -> None:
@@ -534,6 +599,9 @@ def test_a_mixin_declaring_the_slot_as_a_list_marks_the_class_that_narrows_it(
     assert line.endswith(MARK), f"a mixin's list narrowed to one is not marked: {line}"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A subclass that narrows an inherited slot generates code that type-checks"
+)
 def test_a_narrowed_field_with_equals_number_is_one_line_and_marked(tmp_path: Path) -> None:
     line = child_field_s(
         tmp_path,
@@ -568,6 +636,7 @@ classes:
 """
 
 
+@pytest.mark.spec("rp-generation", "A generated field can hold a toolkit type")
 def test_a_type_with_a_repr_and_a_python_import_is_imported_and_used_as_the_field_type(
     tmp_path: Path,
 ) -> None:
@@ -624,6 +693,11 @@ slots:
 """
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can default to an instance of its class",
+    "a group defaults to its own defaults",
+)
 def test_a_slot_with_default_instance_builds_a_fresh_default_of_its_range(tmp_path: Path) -> None:
     """TC-56's generator half: `Field(default_factory=Group)` for the annotated slot, `None` for the other."""
     (tmp_path / "groups.yaml").write_text(GROUP_MODULE, encoding="utf-8")
@@ -665,6 +739,9 @@ slots:
 """
 
 
+@pytest.mark.spec(
+    "rp-generation", "A slot can default to an instance of its class", "a list default"
+)
 def test_a_multivalued_slot_with_ifabsent_defaults_to_the_list_of_its_names(tmp_path: Path) -> None:
     """PD-6: the stock generator writes the scalar `"RS256, ES256"`; the list is `string(a, b)`'s meaning."""
     (tmp_path / "names.yaml").write_text(LIST_MODULE, encoding="utf-8")
@@ -678,6 +755,11 @@ def test_a_multivalued_slot_with_ifabsent_defaults_to_the_list_of_its_names(tmp_
     assert second.names == ["RS256", "ES256"], "each instance gets a list of its own"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can default to an instance of its class",
+    "a list default in another form",
+)
 @pytest.mark.parametrize("ifabsent", ["int(3)", "RS256"])
 def test_a_multivalued_slot_whose_ifabsent_is_not_a_list_of_names_is_refused_naming_it(
     tmp_path: Path, ifabsent: str
@@ -693,6 +775,7 @@ _REPR_LINE = "    repr: SparqlTerm\n"
 _IMPORT_LINES = "    annotations:\n      python_import: rdf_persistence.core.domain.sparql\n"
 
 
+@pytest.mark.spec("rp-generation", "A generated field can hold a toolkit type")
 @pytest.mark.parametrize(
     "half",
     [
@@ -762,6 +845,11 @@ def _aliases_module(tmp_path: Path) -> ModuleType:
     return module
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot named by a Python keyword keeps its schema name on the wire",
+    confidence="medium",
+)
 def test_the_field_of_every_slot_is_the_one_the_generator_names(tmp_path: Path) -> None:
     """#713: ``slot_field`` is the generator's naming rule, for every kind of alias (D-1, D-52)."""
     module = _aliases_module(tmp_path)
@@ -770,6 +858,9 @@ def test_the_field_of_every_slot_is_the_one_the_generator_names(tmp_path: Path) 
     assert named == set(module.Aliased.model_fields), "one field per slot, as generated"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's slots map to and from its graph", confidence="medium"
+)
 def test_the_mapper_writes_and_reads_a_slot_whose_field_is_named_after_its_alias(
     tmp_path: Path,
 ) -> None:
@@ -811,6 +902,9 @@ def test_a_slot_with_an_identifier_alias_keeps_the_alias_as_its_name(tmp_path: P
     assert "wire_name" not in fields
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 def test_a_slot_annotated_field_name_slot_is_named_after_the_slot_and_keeps_the_alias(
     tmp_path: Path,
 ) -> None:
@@ -839,6 +933,11 @@ def _a_without_python_package() -> str:
     return text.replace(f"python_package: {A_PACKAGE}", "note: none")
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    "one theme's technical schema uses another's",
+)
 def test_a_class_of_another_targets_module_is_imported_from_that_targets_package() -> None:
     """TC-10: B imports module ``a`` of target A, whose ``python_package`` says where it lives."""
     files = {f.name: f.text for f in render_modules(_cross_target_b())}
@@ -848,6 +947,7 @@ def test_a_class_of_another_targets_module_is_imported_from_that_targets_package
     assert "a.py" not in files, "B writes no module for A's schema"
 
 
+@pytest.mark.spec("rp-generation", "A module of another target is imported, not generated again")
 def test_the_manifest_of_the_importing_target_lists_the_imported_module_as_an_input() -> None:
     """TC-10: a change to ``a.yaml`` makes B stale."""
     target = read_targets(CROSS_TARGET / "pyproject.toml")[1]
@@ -855,6 +955,11 @@ def test_the_manifest_of_the_importing_target_lists_the_imported_module_as_an_in
     assert {"a/a.yaml", "b/b.yaml"} <= inputs, "both schemas are inputs of B"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    confidence="medium",
+)
 def test_a_module_without_python_package_beside_the_importer_is_generated_into_it(
     tmp_path: Path,
 ) -> None:
@@ -868,6 +973,11 @@ def test_a_module_without_python_package_beside_the_importer_is_generated_into_i
     assert "Thing" in imports_from(ast.parse(files["b.py"]), ".a"), "B imports it from its sibling"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    confidence="medium",
+)
 def test_a_module_of_another_folder_without_python_package_is_still_refused(
     tmp_path: Path,
 ) -> None:
@@ -880,6 +990,11 @@ def test_a_module_of_another_folder_without_python_package_is_still_refused(
         render_modules(tmp_path / "b" / "b.yaml")
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "package", ["", "   ", "not a package", "xt.a.domain.generated.", ".xt.a", "xt..a"]
 )
@@ -899,6 +1014,9 @@ def test_a_malformed_python_package_of_another_target_is_refused_naming_its_modu
         render_modules(tmp_path / "b" / "b.yaml")
 
 
+@pytest.mark.spec(
+    "rp-generation", "A Python package name holds no keyword", "`app.class` is refused"
+)
 @pytest.mark.parametrize(
     ("package", "refused"),
     [
@@ -922,6 +1040,11 @@ def test_a_python_package_with_a_keyword_part_is_refused_by_target_module(
         assert pydantic_split.target_module(schema) == f"{package}.s", "the module is the package"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Generated consumer code imports the toolkit from its public package",
+    confidence="medium",
+)
 def test_a_malformed_python_package_of_the_metamodel_is_refused_on_the_base_model_line(
     metamodel_copy: Callable[[str, str], Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -962,6 +1085,11 @@ def _rendered(root: Path) -> dict[str, str]:
     return {f.name: f.text for f in render_modules(root)}
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    "a module beside the root of another target",
+)
 def test_a_toolkit_module_beside_the_root_naming_another_package_is_imported_from_it(
     beside_as_toolkit: Path,
 ) -> None:
@@ -973,6 +1101,11 @@ def test_a_toolkit_module_beside_the_root_naming_another_package_is_imported_fro
     assert "theme.py" not in files, "the target of the root writes no module for another's"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    confidence="medium",
+)
 def test_a_toolkit_root_with_classes_imports_only_what_it_uses(beside_as_toolkit: Path) -> None:
     """PD-5: the root of a toolkit target is written in AUTO mode, so it re-exports no class of another theme."""
     tree = ast.parse(_rendered(beside_as_toolkit / "root.yaml")["root.py"])
@@ -980,6 +1113,7 @@ def test_a_toolkit_root_with_classes_imports_only_what_it_uses(beside_as_toolkit
     assert imported == {"Thing"}, f"only the class the root uses is imported, got {imported}"
 
 
+@pytest.mark.spec("rp-generation", "Each domain module is generated in its theme")
 def test_a_toolkit_root_without_classes_of_its_own_writes_no_module(
     beside_as_toolkit: Path,
 ) -> None:
@@ -1030,6 +1164,11 @@ enums:
 """
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    confidence="medium",
+)
 def test_a_module_of_the_roots_package_imports_the_enum_mixin_and_class_of_another_package(
     beside_as_toolkit: Path,
 ) -> None:
@@ -1054,6 +1193,11 @@ def test_a_module_of_the_roots_package_imports_the_enum_mixin_and_class_of_anoth
     assert "theme.py" not in files, "the theme module is not written here"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    confidence="medium",
+)
 def test_a_consumer_root_without_classes_beside_a_module_of_another_package_still_writes_its_module(
     beside: Path,
 ) -> None:
@@ -1067,6 +1211,7 @@ def test_a_consumer_root_without_classes_beside_a_module_of_another_package_stil
     assert {"Thing", "Spare"} <= imports_from(ast.parse(files["root.py"]), f"{THEME_PACKAGE}.theme")
 
 
+@pytest.mark.spec("rp-generation", "A module of another target is imported, not generated again")
 def test_a_consumer_schema_importing_the_metamodels_access_module_imports_from_the_top_package(
     generated_toy: Path,
 ) -> None:
@@ -1075,6 +1220,11 @@ def test_a_consumer_schema_importing_the_metamodels_access_module_imports_from_t
     assert {"Grant", "Prohibition", "TenantAccess", "TenantState"} <= names, names
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module of another target is imported, not generated again",
+    "a consumer's module beside its root",
+)
 def test_a_consumer_module_with_a_package_beside_a_root_without_one_is_generated_into_the_target(
     beside: Path,
 ) -> None:
@@ -1091,6 +1241,7 @@ def test_a_consumer_module_with_a_package_beside_a_root_without_one_is_generated
     )
 
 
+@pytest.mark.spec("rp-generation", "A module of another target is imported, not generated again")
 def test_a_consumer_root_with_a_package_imports_a_module_naming_another_from_it(
     beside: Path,
 ) -> None:
@@ -1101,6 +1252,7 @@ def test_a_consumer_root_with_a_package_imports_a_module_naming_another_from_it(
     assert "theme.py" not in files, "no module for another package's schema"
 
 
+@pytest.mark.spec("rp-generation", "A module of another target is imported, not generated again")
 def test_a_consumer_run_does_not_check_a_module_naming_another_package(beside: Path) -> None:
     """E-5: the package check is the toolkit's; a consumer's run has nothing to compare with."""
     view = load_schema(beside / "root.yaml")
@@ -1111,6 +1263,7 @@ def test_a_consumer_run_does_not_check_a_module_naming_another_package(beside: P
     assert python_package_problems(view, beside, ROOT_PACKAGE, (), never_asked) == [], "allowed"
 
 
+@pytest.mark.spec("rp-generation", "A module of another target is imported, not generated again")
 def test_the_generated_schemas_are_the_modules_naming_the_roots_package_or_none(
     beside: Path,
 ) -> None:
@@ -1120,6 +1273,7 @@ def test_the_generated_schemas_are_the_modules_naming_the_roots_package_or_none(
     assert [s.name for s in generated_schemas(view, beside)] == ["root"], "only the root's package"
 
 
+@pytest.mark.spec("rp-generation", "A module of another target is imported, not generated again")
 def test_with_no_root_package_every_own_schema_is_generated(beside: Path) -> None:
     """PD-1: E-4's rule: a root that names no package leaves nothing to differ from."""
     root = beside / "root.yaml"
@@ -1197,6 +1351,9 @@ def _top_imports(tree: ast.Module, module: str) -> set[str]:
     }
 
 
+@pytest.mark.spec(
+    "rp-generation", "Modules of one target that import each other generate Python that loads"
+)
 def test_a_module_in_a_cycle_imports_the_other_modules_class_for_the_type_checker_only(
     tmp_path: Path,
 ) -> None:
@@ -1212,6 +1369,9 @@ def test_a_module_in_a_cycle_imports_the_other_modules_class_for_the_type_checke
     assert [a.name for n in _guarded(shelves) for a in n.names] == ["Book", "Plaque"], "sorted"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Modules of one target that import each other generate Python that loads"
+)
 def test_the_package_init_of_a_target_with_a_cycle_binds_and_rebuilds(tmp_path: Path) -> None:
     files = {f.name: f.text for f in render_modules(_cycle_target(tmp_path / "t"))}
     assert files["__init__.py"] == (
@@ -1230,6 +1390,11 @@ def test_the_package_init_of_a_target_with_a_cycle_binds_and_rebuilds(tmp_path: 
     ), "the text of PD-6"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Modules of one target that import each other generate Python that loads",
+    "a target with no cycle is written as before",
+)
 def test_a_target_with_no_cycle_writes_an_empty_init_and_the_stock_footer(tmp_path: Path) -> None:
     (tmp_path / "colours.yaml").write_text(ENUM_MODULE, encoding="utf-8")
     (tmp_path / "paint.yaml").write_text(USER_MODULE, encoding="utf-8")
@@ -1239,12 +1404,20 @@ def test_a_target_with_no_cycle_writes_an_empty_init_and_the_stock_footer(tmp_pa
     assert files["paint.py"].rstrip().endswith("Paint.model_rebuild()"), "the stock footer stays"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Modules of one target that import each other generate Python that loads"
+)
 def test_two_renders_of_a_cycle_are_identical(tmp_path: Path) -> None:
     root = _cycle_target(tmp_path / "t")
     first = [(f.name, f.text) for f in render_modules(root)]
     assert first == [(f.name, f.text) for f in render_modules(root)], "reproducible"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Modules of one target that import each other generate Python that loads",
+    "two domain modules that refer to each other",
+)
 def test_a_target_with_a_cycle_imports_and_builds_models(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

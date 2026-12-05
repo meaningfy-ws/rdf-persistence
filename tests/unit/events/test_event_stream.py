@@ -14,6 +14,8 @@ from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.events.services.event_stream import KEEP_ALIVE, RESET, event_stream
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Generation
 
+pytestmark = pytest.mark.spec("rp-events", "Server-sent events respect access")
+
 TENANT = "https://lib.example/tenant/t"
 DUNE = "https://lib.example/book/dune"
 EMMA = "https://lib.example/book/emma"
@@ -129,6 +131,7 @@ async def test_a_live_activity_is_sent_with_the_parts_the_caller_may_read():  # 
     await stream.aclose()
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access", "a hidden aggregate")
 async def test_an_activity_with_no_visible_part_is_not_sent():  # TC-33
     hub = EventHub()
     stream = streaming(hub, may_read=all_but(DUNE))
@@ -211,6 +214,7 @@ async def test_a_re_read_that_fails_otherwise_is_not_swallowed():
         await waiting
 
 
+@pytest.mark.spec("rp-events")
 async def test_an_idle_stream_sends_a_keep_alive():
     hub = EventHub()
     stream = streaming(hub, keep_alive=0.01)
@@ -218,6 +222,7 @@ async def test_an_idle_stream_sends_a_keep_alive():
     await stream.aclose()
 
 
+@pytest.mark.spec("rp-events")
 async def test_a_full_queue_ends_the_stream():  # TC-36 (the hub's own test shows another subscriber keeps all)
     hub = EventHub(events=EventSettings(hub_queue_size=2))
     stream = streaming(hub)
@@ -231,6 +236,7 @@ async def test_a_full_queue_ends_the_stream():  # TC-36 (the hub's own test show
     assert got == [], "none of what it missed is sent, so its last id precedes all of it (D-14)"
 
 
+@pytest.mark.spec("rp-events")
 async def test_a_stream_ends_after_its_lifetime_at_the_next_wake():  # D-20
     hub = EventHub()
     clock = Clock()
@@ -244,6 +250,7 @@ async def test_a_stream_ends_after_its_lifetime_at_the_next_wake():  # D-20
     )
 
 
+@pytest.mark.spec("rp-events")
 async def test_an_activity_after_the_lifetime_is_not_sent():  # D-20
     hub = EventHub()
     clock = Clock()
@@ -255,6 +262,7 @@ async def test_an_activity_after_the_lifetime_is_not_sent():  # D-20
         await waiting
 
 
+@pytest.mark.spec("rp-events")
 async def test_an_id_that_is_not_an_activity_id_sends_a_reset_and_opens_no_session():  # D-21
     hub = EventHub()
     session = FakeSession([])
@@ -264,6 +272,7 @@ async def test_an_id_that_is_not_an_activity_id_sends_a_reset_and_opens_no_sessi
     await stream.aclose()
 
 
+@pytest.mark.spec("rp-events")
 async def test_the_stream_without_a_last_event_id_opens_no_session():
     hub = EventHub()
     session = FakeSession([])
@@ -273,6 +282,7 @@ async def test_the_stream_without_a_last_event_id_opens_no_session():
     await stream.aclose()
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access", "resuming a stream")
 async def test_a_resume_sends_what_was_relayed_since_then_the_live_events_none_twice():  # TC-37
     hub, clock = EventHub(), Clock()
     a2, a3, a4 = activity(2), activity(3), activity(4)
@@ -337,6 +347,7 @@ async def test_an_unknown_or_expired_id_sends_a_reset_then_the_live_events():  #
 PLACED = f"{TENANT}/activity/00000000-0000-4000-8000-000000000001"
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 @pytest.mark.parametrize(
     ("last_event_id", "asks_store"),
     [
@@ -361,6 +372,7 @@ async def test_the_resume_id_is_checked_with_the_given_is_activity(
     await stream.aclose()
 
 
+@pytest.mark.spec("rp-events")
 async def test_the_subscription_ends_with_the_stream():
     hub = EventHub()
     stream = streaming(hub, keep_alive=0.01)

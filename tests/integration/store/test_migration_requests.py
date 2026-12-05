@@ -62,6 +62,10 @@ from tests.migration_helpers import (
 from tests.toy import ADA, BOB
 from tests.toy import TENANT as ACCESS_TENANT
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
+
 TENANT = "https://example.org/tenant/t1"
 BOOKS = tuple(URIRef(f"{TENANT}/books/{n}") for n in (1, 2))
 LOADED = URIRef(f"{TENANT}/loaded/1")
@@ -183,6 +187,11 @@ async def test_a_request_whose_last_operation_fails_when_run_changes_nothing(sto
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 async def test_the_first_two_operations_alone_do_change_the_data(store, database):
     await store.update(database, ";\n".join([FIRST, SECOND]))
     assert len(await quads(store, database)) == 2, "the control: the data and the stamp are written"
@@ -201,11 +210,21 @@ async def migrated(store, database, tmp_path) -> SimpleNamespace:
     return made
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a renamed slot",
+)
 async def test_the_value_moves_to_the_new_predicate(store, database, migrated):
     assert await values(store, database, BOOKS[0], ISBN) == ["A3"], "the new predicate holds it"
     assert await values(store, database, BOOKS[0], OLD_ISBN) == [], "the old one holds nothing"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a renamed slot",
+)
 async def test_the_stamp_moves_to_the_new_version(store, database, migrated):
     assert await stamps(store, database, STAMPS) == {LIB: "2"}, "the stamp is 2"
 
@@ -225,17 +244,32 @@ async def test_the_modified_date_stays(store, database, migrated):
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "what a migration leaves alone",
+)
 async def test_the_loaded_graph_and_the_registry_graph_are_untouched(store, database, migrated):
     for graph in (LOADED, REGISTRY):
         before = frozenset(row for row in migrated.before if row[0] == str(graph))
         assert await in_graph(store, database, graph) == before, f"{graph} is as it was"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "what a migration leaves alone",
+)
 async def test_an_owned_part_is_migrated_with_its_aggregate(store, database, migrated):
     assert await values(store, database, migrated.part, ISBN) == ["P"], "the part has the new one"
     assert await values(store, database, migrated.part, OLD_ISBN) == [], "and not the old one"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a second start",
+)
 async def test_a_second_run_changes_nothing(store, database, migrated, tmp_path):
     once = await quads(store, database)
     await migrate_database(store, database, [(LIB, one_step_chain(tmp_path))], STAMPS)
@@ -244,6 +278,11 @@ async def test_a_second_run_changes_nothing(store, database, migrated, tmp_path)
     )
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a second start",
+)
 async def test_the_same_request_sent_again_changes_nothing(store, database, migrated, tmp_path):
     request = migration_request(one_step_chain(tmp_path)[1][0], STAMPS)
     once = await quads(store, database)
@@ -254,6 +293,11 @@ async def test_the_same_request_sent_again_changes_nothing(store, database, migr
 # -- TC-42: two instances at once --------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a second start",
+)
 @pytest.mark.parametrize("round_", range(REPETITIONS))
 async def test_two_runners_at_once_migrate_a_database_exactly_once(
     store, database, tmp_path, round_
@@ -313,6 +357,11 @@ async def shelved(store, database) -> SimpleNamespace:
     return SimpleNamespace(token_before=await tokens(store, database))
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Collections state their members with dct:hasPart",
+    "stored collections are migrated",
+)
 async def test_the_toolkits_two_to_three_restates_the_members_with_has_part(
     store, database, shelved, toolkit_chain
 ):
@@ -327,6 +376,11 @@ async def test_the_toolkits_two_to_three_restates_the_members_with_has_part(
     assert after != shelved.token_before, "the version token was renewed"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "Collections state their members with dct:hasPart",
+    "stored collections are migrated",
+)
 async def test_a_second_run_of_the_toolkits_chain_changes_nothing(
     store, database, shelved, toolkit_chain
 ):
@@ -381,6 +435,11 @@ def grant_roles_chain(folder: Path, roles: GrantRoles) -> Chain:
     return chain_of(folder / "grants", LIB, step, current="2")
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    "two roles merged into one",
+)
 async def test_a_merge_leaves_one_grant_and_the_access_record_decodes(store, database, tmp_path):
     await put_records(
         store,
@@ -402,6 +461,11 @@ async def test_a_merge_leaves_one_grant_and_the_access_record_decodes(store, dat
     assert await stamps(store, database, STAMPS) == {LIB: "2"}, "the stamp moved"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A migration renames or drops a role in the stored grants",
+    "a role dropped",
+)
 async def test_a_drop_deletes_the_grants_naming_the_role_with_their_parts(
     store, database, tmp_path
 ):
@@ -425,6 +489,9 @@ async def test_a_drop_deletes_the_grants_naming_the_role_with_their_parts(
     ), "the record is the one that never held the guest grants: their parts left no triple"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Each database records the schema version its data follows"
+)
 async def test_two_conditional_first_stamps_at_once_leave_one_stamp(store, database):
     await asyncio.gather(
         stamp_if_none(store, database, STAMPS, LIB, "1"),

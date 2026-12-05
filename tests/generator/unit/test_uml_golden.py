@@ -19,6 +19,10 @@ from rdf_persistence_generation.uml.entrypoints.cli import main
 from tests.generator import uml_library, uml_library_stage2
 from tests.generator.uml_qea import QeaBuilder
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "Roots are derived from the compositions", confidence="medium"
+)
+
 GOLDENS = Path(__file__).parents[1] / "fixtures" / "uml" / "golden"
 REFRESH_VARIABLE = "RP_REFRESH_GOLDEN"
 MODELS: dict[str, ModuleType] = {"stage1": uml_library, "stage2": uml_library_stage2}
@@ -56,6 +60,12 @@ def _refresh(golden: Path, produced: dict[str, str]) -> None:
         (golden / name).write_text(text, encoding="utf-8")
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A UML class model converts to toolkit-conformant LinkML",
+    "a package with a root and a part",
+    confidence="medium",
+)
 @pytest.mark.parametrize("stage", sorted(MODELS))
 def test_the_output_equals_the_golden(stage: str, tmp_path: Path) -> None:
     out = tmp_path / "out"
@@ -72,6 +82,9 @@ def test_the_output_equals_the_golden(stage: str, tmp_path: Path) -> None:
         assert text == golden[name], f"{stage}/{name} differs from the golden text"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", "stable output"
+)
 @pytest.mark.parametrize("stage", sorted(MODELS))
 def test_a_second_run_writes_the_same_bytes(stage: str, tmp_path: Path) -> None:
     out = tmp_path / "out"
@@ -95,6 +108,9 @@ def convert_model(qea: Path, out: Path, package: str, prefixes: Path) -> int:
     return main([str(qea), "--package", package, "--prefixes", str(prefixes), "--out", str(out)])
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "Roots are derived from the compositions", "«root» and compositions that agree"
+)
 def test_a_model_drawn_both_ways_converts_the_same(tmp_path: Path) -> None:
     """PD-6a: «root» and a boundary restate what the compositions say, so the schema files are the same bytes.
 

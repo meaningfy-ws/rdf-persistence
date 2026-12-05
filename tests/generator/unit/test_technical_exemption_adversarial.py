@@ -6,6 +6,8 @@ Attacks: a stored or domain class slipped past the class rules by way of a modul
 
 from pathlib import Path
 
+import pytest
+
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import root_classes
 from rdf_persistence_generation.checks.boundary import (
@@ -16,6 +18,8 @@ from rdf_persistence_generation.checks.boundary import (
 from rdf_persistence_generation.checks.hard import hard_problems
 from rdf_persistence_generation.generated.rp_generation import BoundaryRule, TargetKind
 from rdf_persistence_generation.problems import format_problem
+
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
 
 HEADER = """id: https://example.org/ns/{name}
 name: {name}
@@ -137,6 +141,9 @@ def test_the_kind_is_read_case_insensitively_so_an_upper_case_kind_exempts(tmp_p
     assert exempt != refused or not exempt, "a kind refused as a value still exempts its classes"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", "a target of both kinds"
+)
 def test_a_technical_module_beside_a_domain_one_in_a_target_is_refused(tmp_path: Path) -> None:
     """Tries a technical module and a domain one in one target: the mix is refused, whichever it was meant to be."""
     view, folder = project(tmp_path, "technical", "domain", owned=False)
@@ -146,6 +153,7 @@ def test_a_technical_module_beside_a_domain_one_in_a_target_is_refused(tmp_path:
     assert derived_kind(view, folder) == TargetKind.DOMAIN, "a mixed target is not technical"
 
 
+@pytest.mark.spec("rp-generation", "A target's kind is derived from its modules")
 def test_a_technical_module_outside_the_import_closure_does_not_make_the_target_mixed(
     tmp_path: Path,
 ) -> None:

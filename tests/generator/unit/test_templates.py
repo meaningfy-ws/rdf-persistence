@@ -12,6 +12,12 @@ from rdf_persistence_generation.extensions.pydantic_split import render as rende
 
 from .golden import TOY
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "Generated consumer code imports the toolkit from its public package",
+    confidence="medium",
+)
+
 TOY_GENERATED = TOY / "domain" / "generated"
 TOP_PACKAGE = "rdf_persistence"
 BASE_MODEL = "RpModel"
@@ -32,6 +38,11 @@ def toy_modules() -> list[Path]:
     return sorted(p for p in TOY_GENERATED.glob("*.py") if p.name != "__init__.py")
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Generated consumer code imports the toolkit from its public package",
+    "the toy library",
+)
 @pytest.mark.parametrize("module", toy_modules(), ids=lambda p: p.name)
 def test_a_consumer_module_imports_the_base_model_from_the_top_package(module: Path) -> None:
     """TC-18"""

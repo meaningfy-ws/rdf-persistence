@@ -22,6 +22,10 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-settings", "Deployment values are generated settings with today's defaults"
+)
+
 ALGORITHMS = [
     "RS256",
     "RS384",
@@ -72,6 +76,9 @@ GROUPS = {
 }
 
 
+@pytest.mark.spec(
+    "rp-settings", "Deployment values are generated settings with today's defaults", "the defaults"
+)
 @pytest.mark.parametrize(("group", "slot", "expected"), DEFAULTS, ids=lambda v: str(v)[:40])
 def test_every_default_is_the_value_the_toolkit_used_before(
     group: str, slot: str, expected: object
@@ -87,6 +94,11 @@ def test_the_table_names_every_slot_of_every_group() -> None:
     assert named == declared, f"unlisted: {declared - named}, stale: {named - declared}"
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    "a shared-secret algorithm in the settings",
+)
 @pytest.mark.parametrize(
     "build",
     [
@@ -130,6 +142,11 @@ def test_asymmetric_algorithms_are_accepted() -> None:
     ]
 
 
+@pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    "an asymmetric algorithm the installed library lacks",
+)
 def test_an_algorithm_name_the_schema_does_not_know_is_accepted() -> None:
     """TC-59: the schema refuses only `none` and `HS*`; the verifier checks the rest at start-up (RISK-8)."""
     assert JwksSettings(allowed_algorithms=["ML-DSA-44", "RS256"]).allowed_algorithms == [

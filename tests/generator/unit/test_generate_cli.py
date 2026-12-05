@@ -18,6 +18,8 @@ from rdf_persistence_generation.generated.rp_generation import CheckProblem
 from rdf_persistence_generation.pipeline import Run, Step, generate
 from tests.generator.unit.golden import PYPROJECT, SCHEMA, project
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 OUTPUT = Path("app/domain/generated/m.py")
 PROJECT_FILES = ["app", "m.yaml", "migrations", "pyproject.toml"]  # what a run leaves in the folder
 
@@ -26,6 +28,7 @@ def tree(root: Path) -> dict[Path, bytes]:
     return {p.relative_to(root): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place")
 def test_a_run_writes_the_classes_to_the_package_folder(tmp_path: Path) -> None:
     assert main(["--project", str(project(tmp_path))]) == 0, "the run failed"
     assert "class Thing(Described, AggregateRoot)" in (tmp_path / OUTPUT).read_text(), (
@@ -33,6 +36,7 @@ def test_a_run_writes_the_classes_to_the_package_folder(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", confidence="medium")
 def test_a_run_leaves_no_staging_folder_behind(tmp_path: Path) -> None:
     main(["--project", str(project(tmp_path))])
     assert sorted(p.name for p in tmp_path.iterdir()) == PROJECT_FILES, (
@@ -81,6 +85,11 @@ def test_a_bad_configuration_exits_2(tmp_path: Path, capsys: pytest.CaptureFixtu
     assert "no [tool.rp-generate]" in capsys.readouterr().err, "the problem was not named"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A project that re-seeds may reset the lock at an unchanged version",
+    "a target that does not declare it re-seeds",
+)
 @pytest.mark.parametrize(
     ("flags", "pyproject", "message"),
     [
@@ -117,6 +126,9 @@ def test_a_reset_lock_that_cannot_run_is_a_usage_error(
     assert not (tmp_path / "app").exists(), "something was written"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Generation fails on missing IRIs, labels or definitions", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("rule", "break_schema", "element"),
     [
@@ -141,12 +153,18 @@ def test_a_raised_lint_rule_fails_the_run_and_names_the_element(
     assert element in error, f"{element} is not named"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Generation fails on missing IRIs, labels or definitions", confidence="medium"
+)
 def test_every_raised_rule_has_a_row_in_the_table() -> None:
     assert set(steps.raised_rules()) == {"recommended", "standard_naming", "canonical_prefixes"}, (
         "the raised rules changed: give the new rule a row in the lint test table"
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "Generation fails on missing IRIs, labels or definitions", confidence="medium"
+)
 def test_a_lint_problem_in_an_imported_module_fails_the_run(tmp_path: Path, capsys) -> None:
     pyproject = project(tmp_path, SCHEMA.replace("  - linkml:types", "  - linkml:types\n  - part"))
     (tmp_path / "part.yaml").write_text(
@@ -159,6 +177,7 @@ def test_a_lint_problem_in_an_imported_module_fails_the_run(tmp_path: Path, caps
     assert "Class 'Part'" in capsys.readouterr().err, "the module's class is not named"
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place")
 def test_a_failed_lint_leaves_the_previous_output_byte_identical(tmp_path: Path) -> None:
     pyproject = project(tmp_path)
     assert main(["--project", str(pyproject)]) == 0, "the first run succeeds"
@@ -177,6 +196,7 @@ def write_then(outcome: Step) -> tuple[Step, ...]:
     return (Step("write", write, writes=True), outcome)
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place")
 def test_a_failure_after_a_write_moves_nothing_into_place(tmp_path: Path) -> None:
 
     pyproject = project(tmp_path)
@@ -197,6 +217,7 @@ def test_a_failure_after_a_write_moves_nothing_into_place(tmp_path: Path) -> Non
     )
 
 
+@pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", confidence="medium")
 def test_a_successful_pipeline_moves_every_staged_file(tmp_path: Path) -> None:
 
     pyproject = project(tmp_path)
@@ -230,6 +251,7 @@ def two_targets(tmp_path: Path, second_schema: str | None = None) -> list:
     return read_targets(pyproject, build_parser().parse_args([]))
 
 
+@pytest.mark.spec("rp-generation", "One IRI names one element across a project's targets")
 @pytest.mark.parametrize(
     ("check", "found", "outcome"),
     [
@@ -261,6 +283,7 @@ def test_a_project_check_sees_every_target_and_stops_the_publish(
     assert (tmp_path / NEW_FILE).exists() == (outcome == "published"), f"output must be {outcome}"
 
 
+@pytest.mark.spec("rp-generation", "One IRI names one element across a project's targets")
 def test_a_target_that_fails_to_load_gives_its_problem_and_no_project_check(
     tmp_path: Path,
 ) -> None:
@@ -283,6 +306,7 @@ def test_a_target_that_fails_to_load_gives_its_problem_and_no_project_check(
     assert not (tmp_path / NEW_FILE).exists(), "nothing may be published"
 
 
+@pytest.mark.spec("rp-generation", "Stale or edited generated output is detected")
 def test_check_writes_nothing(tmp_path: Path) -> None:
     pyproject = project(tmp_path)
     assert main(["--project", str(pyproject)]) == 0, "the project must generate"
@@ -294,6 +318,9 @@ def test_check_writes_nothing(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
 def test_check_fails_on_a_lint_problem(tmp_path: Path) -> None:
     pyproject = project(tmp_path, SCHEMA.replace("Thing:", "thing_one:"))
     assert main(["--project", str(pyproject), "--check"]) == 1, "--check ignored the lint"

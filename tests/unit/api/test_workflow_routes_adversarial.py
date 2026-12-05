@@ -16,6 +16,10 @@ from tests.toy import caller
 from tests.toy_service import DUNE_BODY, ToyService, assert_problem, principal_of
 from tests.unit.collaboration.collaboration_data import ACCEPTED, DRAFT
 
+pytestmark = pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
+
 # The toy declares the `review` prefix: a read answers a state compact.
 ANSWERED_DRAFT, ANSWERED_IN_REVIEW = "review:draft", "review:in_review"
 
@@ -35,6 +39,11 @@ API_STATES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a plain write cannot skip review",
+)
 @pytest.mark.parametrize(("state", "status", "problem"), API_STATES)
 async def test_the_generic_put_cannot_set_a_state(toy, state, status, problem):
     scene = toy
@@ -52,6 +61,11 @@ async def test_the_generic_put_cannot_set_a_state(toy, state, status, problem):
 
 
 # Class: a type the generic put cannot change; one per refusal ("cannot be typed", "has no field").
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a write that hides the class",
+)
 @pytest.mark.parametrize("extra", [{"type": "Shelf"}, {"rdf:type": "x"}])
 async def test_the_generic_put_cannot_change_the_type_of_a_book(toy, extra):
     scene = toy
@@ -101,6 +115,7 @@ async def test_the_generic_post_cannot_create_a_book_with_two_states(toy):
     assert after == total, "nothing was stored"
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance", confidence="medium")
 @pytest.mark.parametrize("policy", ["default", "flat"])
 async def test_no_generic_route_reads_replaces_or_deletes_a_transition(policy):
     flat = IriPolicy(aggregate_template="{tenant}/{id}") if policy == "flat" else None
@@ -151,6 +166,9 @@ async def a_record(service: ToyService, scene: Scene) -> tuple[str, Graph]:
         return record.id.removeprefix("urn:uuid:"), stored
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Every transition is recorded as provenance", "the history outlives the book"
+)
 async def test_the_generic_delete_of_a_book_keeps_its_transitions_and_removes_its_comments(toy):
     scene = toy
     await a_record(scene.service, scene)

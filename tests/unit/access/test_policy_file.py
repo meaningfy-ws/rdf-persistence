@@ -8,6 +8,8 @@ from rdf_persistence import RelationCondition
 from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition
 
+pytestmark = pytest.mark.spec("rp-access", "One policy file holds the roles and the agents")
+
 ROLES = """\
 - {role: editor, level: tenant, actions: [read, modify]}
 - {role: reader, level: tenant, actions: [read]}
@@ -21,6 +23,7 @@ def write(tmp_path: Path, text: str) -> Path:
     return path
 
 
+@pytest.mark.spec("rp-access", "One policy file holds the roles and the agents", "today's file")
 def test_list_file_holds_roles_only(tmp_path: Path) -> None:
     """TC-1.1-1: today's list file decodes to roles and no agents."""
     policy = load_policy(write(tmp_path, ROLES))
@@ -42,6 +45,9 @@ def test_mapping_file_holds_roles_and_agents(tmp_path: Path) -> None:
     assert [str(a.agent) for a in policy.agents] == [AGENT], "the agent is decoded"
 
 
+@pytest.mark.spec(
+    "rp-access", "One policy file holds the roles and the agents", "a relation role that reads"
+)
 @pytest.mark.parametrize(
     ("text", "named"),
     [

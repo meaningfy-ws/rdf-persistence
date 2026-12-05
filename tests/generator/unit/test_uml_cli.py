@@ -24,6 +24,10 @@ from .uml_cli_run import (
     run_check,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML"
+)
+
 
 def snapshot(folder: Path) -> dict[str, bytes]:
     return {file.name: file.read_bytes() for file in sorted(folder.iterdir())}
@@ -32,6 +36,11 @@ def snapshot(folder: Path) -> dict[str, bytes]:
 # --- the model problems of the reader (TC-10) ---------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A UML class model converts to toolkit-conformant LinkML",
+    "an element no rule maps",
+)
 def test_three_faults_give_three_sorted_lines_exit_one_and_leave_out_unchanged(tmp_path, capsys):
     builder, ids = build_library(tmp_path)
     # a class to class Realisation: the reader has no geometry fault left, so this is the third one
@@ -79,6 +88,7 @@ def test_a_package_with_no_class_or_enumeration_exits_one_and_writes_nothing(tmp
     assert not (tmp_path / "out").exists(), "nothing is written"
 
 
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
 def test_a_roles_file_the_loader_refuses_exits_one_with_its_message_and_writes_nothing(
     tmp_path, capsys, monkeypatch
 ):
@@ -189,6 +199,11 @@ def test_a_prefixes_value_that_is_unusable_is_a_usage_error(tmp_path, capsys, ol
     assert not (tmp_path / "out").exists(), "nothing is written"
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "A converted schema names the package it is generated into",
+    "a package that is not a dotted name",
+)
 @pytest.mark.parametrize(
     ("value", "refused"),
     [
@@ -240,6 +255,12 @@ def test_a_file_that_is_not_sqlite_is_a_usage_error(tmp_path, capsys):
     ), (code, lines)
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The model is read without change and the output is written whole or visibly not",
+    "an output folder that cannot be written",
+    confidence="medium",
+)
 def test_an_unwritable_out_is_a_usage_error(tmp_path, capsys):
     builder, _ = build_library(tmp_path)
     out = tmp_path / "out"
@@ -320,6 +341,7 @@ def test_the_prefixes_file_and_the_options_become_settings(tmp_path):
     assert settings.not_generated_stereotypes == ["legend"], "--not-generated replaces the default"
 
 
+@pytest.mark.spec("rp-uml-import", "A converted schema names the package it is generated into")
 def test_settings_without_a_python_package_leave_it_unset():
     settings = UmlSettings(
         schema_base="https://example.org/ns/library/",
@@ -340,6 +362,9 @@ def test_the_metamodel_prefixes_name_the_toolkit_namespaces():
     assert prefixes["rp"] == "https://meaningfy.ws/ns/rdf-persistence#", "rp is the toolkit's"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", confidence="medium"
+)
 def test_the_metamodel_prefixes_are_the_views_namespaces():
     toolkit = load_toolkit()
     expected = {p: str(ns) for p, ns in toolkit._view.namespaces().items()}
@@ -363,6 +388,7 @@ def test_the_defaults_are_the_documented_ones(tmp_path):
 # --- --check (PD-14, PD-13) ---------------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", "a check writes nothing")
 def test_check_on_a_model_with_a_problem_exits_one_and_leaves_a_filled_out_identical(
     tmp_path, capsys
 ):
@@ -381,6 +407,7 @@ def test_check_on_a_model_with_a_problem_exits_one_and_leaves_a_filled_out_ident
     assert snapshot(out) == before, "--check rewrites no report and writes nothing"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check")
 def test_check_with_only_a_convention_line_prints_it_to_stdout_and_exits_one(tmp_path, capsys):
     builder, _ = build_library(tmp_path)  # Chapter and Folio carry no note
 
@@ -394,6 +421,7 @@ def test_check_with_only_a_convention_line_prints_it_to_stdout_and_exits_one(tmp
     assert stdout == sorted(stdout), "the lines are sorted"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", "a clean model")
 @pytest.mark.parametrize("stereotype", [None, "root"], ids=["no stereotype", "agreeing root"])
 def test_check_on_a_clean_model_exits_zero_prints_nothing_and_needs_no_out(
     tmp_path, capsys, stereotype
@@ -408,6 +436,7 @@ def test_check_on_a_clean_model_exits_zero_prints_nothing_and_needs_no_out(
     assert not (tmp_path / "out").exists(), "--check writes nothing"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", "a check writes nothing", part=True)
 def test_check_with_an_out_still_writes_nothing(tmp_path, capsys):
     builder, _ = noted_library(tmp_path, None)
     out = tmp_path / "given"
@@ -418,6 +447,9 @@ def test_check_with_an_out_still_writes_nothing(tmp_path, capsys):
     assert not out.exists(), "--out is accepted under --check and not written"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", confidence="medium"
+)
 def test_a_run_without_check_and_without_out_exits_two(tmp_path, capsys):
     builder, _ = noted_library(tmp_path)
     argv = [str(builder.finish()), "--package", ROOT, "--prefixes", str(prefixes_file(tmp_path))]
@@ -428,6 +460,7 @@ def test_a_run_without_check_and_without_out_exits_two(tmp_path, capsys):
     assert capsys.readouterr().err.startswith(PREFIX), "one usage line with the program name"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check")
 def test_a_normal_run_with_a_convention_line_exits_zero_and_writes(tmp_path, capsys):
     builder, _ = build_library(tmp_path)
 
@@ -506,6 +539,7 @@ BREACHES = [
 ]
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", "each convention fails the check")
 @pytest.mark.parametrize(
     ("seed", "stereotype", "stream", "kind", "element"),
     [row[1:] for row in BREACHES],
@@ -527,6 +561,7 @@ def test_each_convention_fails_the_check(tmp_path, capsys, seed, stereotype, str
     assert not other, f"nothing on the other stream: {other}"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check")
 def test_a_converter_problem_stops_the_check_and_no_convention_line_is_printed(tmp_path, capsys):
     """D-15: a problem and a convention line in one model; the problem alone is printed."""
     builder, ids = noted_library(tmp_path, "root")
@@ -541,6 +576,7 @@ def test_a_converter_problem_stops_the_check_and_no_convention_line_is_printed(t
     assert not stdout, f"no convention line while a problem stands: {stdout}"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check")
 def test_a_reader_problem_short_circuits_check_and_is_the_only_output(tmp_path, capsys):
     builder, ids = build_library(tmp_path)  # the noteless classes would give convention lines
     builder.realisation(ids["book"], ids["chapter"])

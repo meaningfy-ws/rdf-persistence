@@ -36,6 +36,8 @@ from tests.events_follow import (
 from tests.scene import Scene
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
+pytestmark = pytest.mark.spec("rp-events")
+
 
 @pytest.fixture
 async def streams() -> AsyncIterator[set[asyncio.Task]]:
@@ -65,6 +67,7 @@ def without_carol(held: GrantSet) -> GrantSet:
     return GrantSet(grants=keep, prohibitions=None)
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access", confidence="medium")
 async def test_a_reader_hears_the_replace_of_a_book_with_its_id_class_and_json(
     settled: Scene, fast: str, streams: set[asyncio.Task]
 ) -> None:  # TC-32
@@ -88,6 +91,7 @@ async def test_a_reader_hears_the_replace_of_a_book_with_its_id_class_and_json(
     )
 
 
+@pytest.mark.spec("rp-events", confidence="medium")
 async def test_the_default_route_is_served_with_the_link_and_no_event_before_a_commit(
     settled: Scene, streams: set[asyncio.Task]
 ) -> None:
@@ -104,6 +108,7 @@ async def test_the_default_route_is_served_with_the_link_and_no_event_before_a_c
     ], "the first event is the sentinel's own commit, of the book"
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access", "a hidden aggregate")
 async def test_a_reader_barred_from_one_book_hears_only_the_other_books_event(
     settled: Scene, fast: str, streams: set[asyncio.Task]
 ) -> None:  # TC-33
@@ -119,6 +124,7 @@ async def test_a_reader_barred_from_one_book_hears_only_the_other_books_event(
     )
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access")
 async def test_a_grant_removed_while_following_ends_the_stream_at_the_next_event(
     settled: Scene, fast: str, streams: set[asyncio.Task]
 ) -> None:  # TC-35
@@ -130,6 +136,7 @@ async def test_a_grant_removed_while_following_ends_the_stream_at_the_next_event
     assert (await carol).events == [], "no event; the stream is over"
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access")
 async def test_a_grant_removed_while_following_ends_the_stream_at_the_next_keep_alive(
     settled: Scene, streams: set[asyncio.Task]
 ) -> None:  # TC-35
@@ -195,6 +202,9 @@ async def heard(stream: "asyncio.Task", name: str, expected: int, trace: list[st
     return opened.events
 
 
+@pytest.mark.spec(
+    "rp-events", "Server-sent events respect access", "resuming a stream", confidence="medium"
+)
 async def test_a_reader_whose_queue_filled_resumes_and_gets_every_missed_activity_once(
     small_queue: Scene, streams: set[asyncio.Task]
 ) -> None:  # TC-36, D-14
@@ -249,6 +259,11 @@ def handmade(scene: Scene, iri: str) -> Activity:
     return Activity(id=iri, generations=[part])
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "The hub tells who follows a tenant and what they have not taken",
+    confidence="medium",
+)
 async def test_a_follower_kept_subscribed_does_not_take_a_new_streams_event(
     small_queue: Scene, streams: set[asyncio.Task]
 ) -> None:  # probe of H1 (#271)
@@ -271,6 +286,13 @@ async def test_a_follower_kept_subscribed_does_not_take_a_new_streams_event(
     )
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "Server-sent events respect access",
+    "resuming a stream",
+    confidence="medium",
+    part=True,
+)
 async def test_a_resume_after_the_first_commit_returns_the_later_ones_in_order(
     settled: Scene, fast: str, streams: set[asyncio.Task]
 ) -> None:  # probe of H3 (#271)
@@ -291,6 +313,13 @@ async def test_a_resume_after_the_first_commit_returns_the_later_ones_in_order(
     assert [iri for iri, _ in found] == missed, "exactly the missed ones, in the order relayed"
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "Server-sent events respect access",
+    "resuming a stream",
+    confidence="medium",
+    part=True,
+)
 async def test_a_stream_whose_queue_filled_is_ended_and_a_resume_returns_each_missed_activity_once(
     small_queue: Scene, streams: set[asyncio.Task]
 ) -> None:  # probe of H4 (#271)
@@ -375,6 +404,7 @@ async def test_a_last_event_id_that_is_no_activity_id_sends_a_reset_and_the_stre
     )
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access", "resuming a stream")
 async def test_a_resume_sends_what_was_relayed_after_the_id_then_live_events_none_twice(
     settled: Scene, fast: str, streams: set[asyncio.Task]
 ) -> None:  # TC-37
@@ -419,6 +449,7 @@ async def test_an_activity_relayed_after_the_named_one_is_sent_though_applied_be
     assert event.id == first, "the event sent is the one relayed after the named id"
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access")
 async def test_a_resume_does_not_send_what_the_caller_may_not_read(
     settled: Scene, fast: str, streams: set[asyncio.Task]
 ) -> None:  # TC-37b
@@ -451,6 +482,11 @@ async def under_policy() -> AsyncIterator[Scene]:
         yield scene
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Activities follow the activity template",
+    "resuming a stream under the template",
+)
 async def test_a_follower_resumes_after_an_activity_iri_of_the_policy(
     under_policy: Scene, streams: set[asyncio.Task]
 ) -> None:  # PD-7, PD-11
@@ -515,6 +551,7 @@ async def test_an_id_never_relayed_sends_a_reset(
     assert reset.event == "reset", "an unknown id gets a reset event"
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access")
 async def test_a_caller_barred_from_reading_the_tenant_gets_a_403_problem_and_no_stream(
     settled: Scene, fast: str
 ) -> None:  # TC-39
@@ -528,12 +565,14 @@ async def test_a_caller_barred_from_reading_the_tenant_gets_a_403_problem_and_no
     assert response.headers["content-type"] == PROBLEM_JSON, "the refusal is a problem document"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_no_token_is_a_401_problem(settled: Scene, fast: str) -> None:
     response = await settled.http.get(events_of(settled))
     assert response.status_code == 401, "a call without a token gets 401"
     assert response.headers["content-type"] == PROBLEM_JSON, "the refusal is a problem document"
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access")
 async def test_the_follower_of_another_tenant_hears_nothing(
     settled: Scene, fast: str, streams: set[asyncio.Task]
 ) -> None:  # TC-40

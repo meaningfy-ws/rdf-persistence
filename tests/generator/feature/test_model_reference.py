@@ -13,8 +13,19 @@ from pytest_bdd import given, parsers, scenario, scenarios, then, when
 
 from .toy_run import TOY, copy_toy, edit, generate, tree
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A module's class reference is generated as an includable AsciiDoc fragment",
+    "the toy library's reference is the golden file",
+)
+
 
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows a class's workflow from the workflow files beside the schema",
+    "a reference page edited by hand",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("model_reference.feature", "A reference page edited by hand is reported")
@@ -22,6 +33,11 @@ def test_a_reference_page_edited_by_hand_is_reported() -> None:
     pass
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows the roles of the roles file beside the schema",
+    "a roles file changed after generation",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("model_reference.feature", "A role added without regenerating is reported as stale")
@@ -29,6 +45,11 @@ def test_a_role_added_without_regenerating_is_reported_as_stale() -> None:
     pass
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows a class's workflow from the workflow files beside the schema",
+    "a workflow file changed after generation",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("model_reference.feature", "A workflow changed without regenerating is reported as stale")
@@ -36,6 +57,11 @@ def test_a_workflow_changed_without_regenerating_is_reported_as_stale() -> None:
     pass
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows the roles of the roles file beside the schema",
+    "an invalid roles file",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario(
@@ -45,6 +71,11 @@ def test_an_invalid_roles_file_stops_generation_and_nothing_is_written() -> None
     pass
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows a class's workflow from the workflow files beside the schema",
+    "an invalid workflow file",
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("model_reference.feature", "An invalid workflow stops generation and nothing is written")

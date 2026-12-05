@@ -10,7 +10,10 @@ from rdf_persistence_generation.uml.models.packages import (
     leaf_of,
 )
 
+pytestmark = pytest.mark.spec(none="design decision S3|S4|S5")
 
+
+@pytest.mark.spec(none="design decision S2")
 @pytest.mark.parametrize(
     ("path", "expected"),
     [("a/b/c", "c"), ("c", "c"), ("", "")],

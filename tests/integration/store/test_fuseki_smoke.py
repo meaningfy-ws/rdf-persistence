@@ -3,6 +3,11 @@
 import uuid
 
 import httpx
+import pytest
+
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "Adapters are tested against real containers", confidence="medium"
+)
 
 
 def test_fuseki_answers_ping(fuseki) -> None:

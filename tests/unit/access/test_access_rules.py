@@ -25,6 +25,8 @@ from tests.toy import (
     role,
 )
 
+pytestmark = pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
+
 BOOK = book_iri(1)
 BOOK_GRAPH = graph_of(BOOK)
 OTHER_GRAPH = graph_of(book_iri(2))
@@ -374,6 +376,7 @@ CASES = [
 ]
 
 
+@pytest.mark.spec("rp-access", confidence="medium")
 def test_every_rule_of_the_check_has_a_case_that_fires_and_a_case_that_does_not():
     seen = {(rule, applies) for rule, applies, *_ in CASES}
     assert seen == {(rule, applies) for rule in RULES for applies in (True, False)}, (
@@ -395,6 +398,12 @@ def test_each_rule_case(verified_caller, access, target, action, answer):
         rules.require(verified_caller, access, target, action)
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "Access is decided per tenant and per aggregate",
+    "a permission on one aggregate only",
+    confidence="medium",
+)
 def test_a_role_defined_at_aggregate_level_applies_to_that_aggregate_only(tmp_path):
     path = tmp_path / "roles.yaml"
     path.write_text("- {role: editor, level: aggregate, actions: [modify]}\n")
@@ -443,6 +452,7 @@ LISTED = [
 ]
 
 
+@pytest.mark.spec("rp-service-api", "Reads tell the caller what it may do", confidence="medium")
 @pytest.mark.parametrize(("case", "access", "target", "listed"), LISTED, ids=[c[0] for c in LISTED])
 def test_the_actions_listed_are_those_the_routes_on_the_target_allow(
     case, access, target, listed
@@ -452,6 +462,7 @@ def test_the_actions_listed_are_those_the_routes_on_the_target_allow(
     assert [a.value for a in actions] == listed.split(), case
 
 
+@pytest.mark.spec(none="design decision D-18")
 def test_a_caller_may_read_every_slot_until_fine_grained_access_narrows_them() -> None:  # D-18
     cls = load_schema(TOY_SCHEMA).get_class("Book")
     rules = AccessRules(load_role_definitions(ROLES))

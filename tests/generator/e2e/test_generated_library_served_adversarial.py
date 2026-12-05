@@ -13,7 +13,12 @@ import pytest
 
 from tests.generator.e2e.generated_toy import PACKAGE, generated_toy
 
-pytestmark = pytest.mark.slow
+pytestmark = [
+    pytest.mark.slow,
+    pytest.mark.spec(
+        "rp-generation", "The generator has its own test pyramid", confidence="medium"
+    ),
+]
 
 
 def _leftovers(tmp_path: Path) -> tuple[list[str], bool]:

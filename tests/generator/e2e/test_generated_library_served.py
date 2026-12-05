@@ -41,7 +41,14 @@ from tests.toy_service import assert_problem, body_of, drop_buckets, drop_databa
 
 LIBRARIAN, READER, OUTSIDER = "librarian", "reader", "outsider"
 
-pytestmark = pytest.mark.slow
+pytestmark = [
+    pytest.mark.slow,
+    pytest.mark.spec(
+        "rp-generation",
+        "The generator has its own test pyramid",
+        "freshly generated code is served",
+    ),
+]
 
 
 @asynccontextmanager
@@ -193,6 +200,7 @@ async def test_an_outsider_finds_no_library(tmp_path, fuseki, garage, zitadel_pr
             assert_problem(answer, 404, "not-found")
 
 
+@pytest.mark.spec("rp-generation", "The generator has its own test pyramid", confidence="medium")
 def test_the_generated_package_leaves_neither_modules_nor_path_behind(tmp_path: Path) -> None:
     """TC-54."""
     with generated_toy(tmp_path) as generated:

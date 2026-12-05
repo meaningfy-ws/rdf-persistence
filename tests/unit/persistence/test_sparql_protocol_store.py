@@ -21,6 +21,8 @@ from rdf_persistence.persistence.adapters.sparql_protocol import SparqlProtocolS
 from rdf_persistence.testkit import assert_isomorphic
 from tests.logs import attributes, records_of
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 URL = "http://toy.test:7878"
 EX = "http://example.org/"
 RESULTS_JSON = "application/sparql-results+json"

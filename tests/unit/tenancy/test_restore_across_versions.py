@@ -47,6 +47,12 @@ from tests.toy import (
     toy_rules,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "Collections state their members with dct:hasPart",
+    "a dump at version 2 is restored",
+)
+
 HAD_MEMBER = URIRef("http://www.w3.org/ns/prov#hadMember")
 HAS_PART = URIRef("http://purl.org/dc/terms/hasPart")
 VERSION_TWO = "2"

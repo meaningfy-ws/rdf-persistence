@@ -58,6 +58,10 @@ from tests.migration_helpers import (
 from tests.tenancy_world import CREATOR, make_world
 from tests.toy import SETTINGS, TOY_SCHEMA, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations", "Each database records the schema version its data follows"
+)
+
 RP_OLD = URIRef("urn:rp:old")
 RP_NEW = URIRef("urn:rp:new")
 STAMP = v.DATA_SCHEMA_VERSION
@@ -138,6 +142,9 @@ def another_instance(
 # -- 1. order and atomicity -----------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 @pytest.mark.parametrize(
     ("operation", "call"),
     [(op, n) for op, total in SCHEMA_STORE_CALLS.items() for n in range(total)],
@@ -163,6 +170,9 @@ async def test_a_failure_at_each_store_call_leaves_a_database_a_second_run_compl
     assert await count(world.store, world.database, RP_OLD) == 0, "and left nothing behind"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_a_clean_run_makes_the_store_calls_the_matrix_above_counts(world, three, rp_one):
     queries, updates = len(world.store.sent("query")), len(world.store.sent("update"))
     await migrate_database(world.store, world.database, [(RP, rp_one), (LIB, three)], STAMPS)
@@ -170,6 +180,9 @@ async def test_a_clean_run_makes_the_store_calls_the_matrix_above_counts(world, 
     assert len(world.store.sent("update")) - updates == SCHEMA_STORE_CALLS["update"], "updates"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_a_failed_read_back_sets_the_tenant_aside_and_the_next_start_serves_it(
     world, lib_chain
 ):
@@ -194,6 +207,11 @@ async def test_a_failed_read_back_sets_the_tenant_aside_and_the_next_start_serve
 # -- 2. other instances ---------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a second start",
+)
 async def test_another_instance_sending_the_same_request_after_ours_changes_nothing(
     world, lib_chain
 ):
@@ -208,6 +226,9 @@ async def test_another_instance_sending_the_same_request_after_ours_changes_noth
     assert await count(world.store, world.database, ISBN) == 1, "migrated once"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_another_instance_applying_every_remaining_migration_ends_the_run_at_the_last(
     world, three
 ):
@@ -223,6 +244,9 @@ async def test_another_instance_applying_every_remaining_migration_ends_the_run_
     assert await count(world.store, world.database, ISBN) == 1, "migrated once"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_another_instance_finishing_the_consumer_chain_while_this_one_is_on_the_toolkits(
     world, three, rp_one
 ):
@@ -255,6 +279,9 @@ class RacingStore(FakeStore):
         await super().update(dataset, sparql)
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_a_stamp_another_writer_set_first_with_another_version_is_the_one_migrated_from(
     three,
 ):
@@ -272,6 +299,9 @@ async def test_a_stamp_another_writer_set_first_with_another_version_is_the_one_
     assert await count(store, "db", MID_ISBN) == 0, "and nothing is left in the middle"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_a_stamp_moved_backwards_after_the_last_request_is_a_failure(world, three):
     async def back_to_one() -> None:
         await set_stamp(world.store, world.database, LIB, '"1"')
@@ -281,6 +311,9 @@ async def test_a_stamp_moved_backwards_after_the_last_request_is_a_failure(world
         await migrate_database(world.store, world.database, [(LIB, three)], STAMPS)
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_a_stamp_moved_to_an_unknown_version_between_requests_is_a_failure(world, three):
     async def to_nine() -> None:
         await set_stamp(world.store, world.database, LIB, '"9"')
@@ -290,6 +323,9 @@ async def test_a_stamp_moved_to_an_unknown_version_between_requests_is_a_failure
         await migrate_database(world.store, world.database, [(LIB, three)], STAMPS)
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_a_hostile_writer_moving_the_stamp_back_after_every_second_request_cannot_loop_the_runner(
     world, three
 ):
@@ -393,6 +429,11 @@ async def test_a_database_holding_the_stamp_of_one_schema_gets_the_other_stamped
 # -- 4. tenants -----------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    "a failing migration",
+)
 async def test_one_failing_tenant_among_three_is_set_aside_and_the_others_run_in_iri_order(
     world, lib_chain
 ):
@@ -410,6 +451,9 @@ async def test_one_failing_tenant_among_three_is_set_aside_and_the_others_run_in
     assert await held(world.store, world.tenancy.database_of(order[1])) == {LIB: "1"}, "kept at 1"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_a_tenant_set_aside_and_deleted_before_the_next_run_leaves_nothing_behind(
     world, lib_chain
 ):
@@ -452,6 +496,9 @@ async def test_the_start_up_sweep_keeps_the_database_of_a_tenant_set_aside(world
     assert world.database in await world.store.list_datasets(), "its database is not an orphan"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_an_access_record_that_does_not_decode_stops_the_run_and_sends_no_tenant_anything(
     world, lib_chain
 ):
@@ -534,6 +581,9 @@ async def test_a_tenancy_built_without_stamps_writes_none():
 # -- 6. the shared databases ----------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_a_failing_system_database_leaves_the_application_database_untouched(lib_chain):
     made = await make_world(Iris(SETTINGS), SETTINGS)
     await made.tenancy.ensure_application_database()
@@ -548,6 +598,9 @@ async def test_a_failing_system_database_leaves_the_application_database_untouch
     assert await quads(made.store, app) == before, "the application database was not reached"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations", "Migrations run once, in order, and leave a tenant usable"
+)
 async def test_a_shared_failure_is_logged_with_its_database_migration_and_cause(
     world, lib_chain, caplog
 ):

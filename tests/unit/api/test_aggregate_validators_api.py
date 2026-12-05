@@ -19,6 +19,10 @@ from tests.scene import PROBLEMS, Scene, ban_reading, problem_of
 from tests.toy import REVIEW_WORKFLOW, toy_mapper
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on the writes of any root"
+)
+
 REFUSED = "a shelf holds one book at most"
 SHELF_BODY = {"label": "Shelf", "description": "A shelf.", "member_class": "Book"}
 
@@ -73,6 +77,11 @@ async def two_books(scene: Scene) -> list[str]:
     return [m.json()["id"] for m in made]
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer enforces its own rules on the writes of any root",
+    "a refused create",
+)
 async def test_a_refused_create_is_a_422_with_the_message_and_nothing_is_listed() -> None:  # A-1
     async with scene_with({"Shelf": [at_most_one_member]}) as scene:
         books = await two_books(scene)
@@ -85,6 +94,11 @@ async def test_a_refused_create_is_a_422_with_the_message_and_nothing_is_listed(
         assert await shelf_listing(scene) == [], "nothing was written"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer enforces its own rules on the writes of any root",
+    "a refused replace",
+)
 async def test_a_refused_replace_is_a_422_and_the_stored_version_stays() -> None:  # A-2
     async with scene_with({"Shelf": [at_most_one_member]}) as scene:
         books = await two_books(scene)
@@ -102,6 +116,11 @@ async def test_a_refused_replace_is_a_422_and_the_stored_version_stays() -> None
         assert after.headers["etag"] == etag, "the stored version is unchanged"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer enforces its own rules on the writes of any root",
+    "an async rule reads a referenced class",
+)
 async def test_an_async_rule_reads_the_class_of_a_referenced_aggregate() -> None:  # A-3
     async with scene_with({"Shelf": [members_of_one_class]}) as scene:
         books = await two_books(scene)
@@ -112,6 +131,11 @@ async def test_an_async_rule_reads_the_class_of_a_referenced_aggregate() -> None
         assert one.status_code == 201, "one member passes the same rule"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer enforces its own rules on the writes of any root",
+    "a reference the writer may not read",
+)
 async def test_a_reference_the_writer_may_not_read_is_unknown_to_the_rule() -> None:  # A-4
     seen = Seen()
     async with scene_with({"Book": [seen]}) as scene:
@@ -123,6 +147,11 @@ async def test_a_reference_the_writer_may_not_read_is_unknown_to_the_rule() -> N
         assert seen.answers[-1] == frozenset(), "the writer may not read the shelf"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer enforces its own rules on the writes of any root",
+    "a write that is not the generic API",
+)
 async def test_a_unit_of_work_commit_is_refused_with_invalid_body_and_writes_nothing() -> None:
     async with scene_with({"Shelf": [at_most_one_member]}) as scene:  # A-5
         books = await two_books(scene)
@@ -204,6 +233,11 @@ async def refuses_a_forbidden_shelf(old: Any, new: Any, who: Any, reader: Aggreg
         raise InvalidBody("the shelf is forbidden")
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule reads an aggregate its root references",
+    "a rule compares a referenced value",
+)
 async def test_a_rule_reads_the_aggregate_a_book_names_through_the_generic_route() -> None:  # T1
     async with scene_with({"Book": [refuses_a_forbidden_shelf]}) as scene:
         bad = (await post(scene, "shelves", {**SHELF_BODY, "label": "forbidden"})).json()["id"]
@@ -215,6 +249,11 @@ async def test_a_rule_reads_the_aggregate_a_book_names_through_the_generic_route
         assert accepted.status_code == 201, accepted.text
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule reads an aggregate its root references",
+    "an unreadable reference",
+)
 async def test_a_shelf_the_caller_may_not_read_is_none_to_the_rule_not_a_refusal() -> None:  # T2
     async with scene_with({"Book": [refuses_a_forbidden_shelf]}) as scene:
         bad = (await post(scene, "shelves", {**SHELF_BODY, "label": "forbidden"})).json()["id"]
@@ -223,11 +262,19 @@ async def test_a_shelf_the_caller_may_not_read_is_none_to_the_rule_not_a_refusal
         assert response.status_code == 201, "the hidden shelf reads as a missing one"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer enforces its own rules on the writes of any root",
+    "a class name that is not a root",
+)
 def test_a_class_name_that_is_not_a_root_stops_the_start_up_naming_it() -> None:  # A-6
     with pytest.raises(ValueError, match="Chapter"):
         ToyService(aggregate_validators={"Chapter": [at_most_one_member]})
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on the writes of any root", "no validators"
+)
 async def test_without_validators_a_shelf_is_written_as_before() -> None:  # A-7
     toy = ToyService()
     async with toy.app.router.lifespan_context(toy.app), toy.client() as http:
@@ -309,6 +356,7 @@ async def delete(scene: Scene, url: str, etag: str) -> httpx.Response:
     return await scene.http.delete(url, headers=scene.headers("ada", **{"If-Match": etag}))
 
 
+@pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root", "a refused delete")
 @pytest.mark.parametrize(
     ("description", "status"),
     [(ON_LOAN, 409), ("shelved", 204)],
@@ -338,6 +386,7 @@ async def test_a_delete_rule_answers_a_409_and_keeps_the_book(
             assert after.status_code == 404, "the book is gone"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root")
 @pytest.mark.parametrize("readable", [True, False], ids=["readable", "hidden"])  # T15, E2
 async def test_a_delete_rule_reads_only_what_the_caller_may_read(readable: bool) -> None:
     seen: list[bool] = []
@@ -355,6 +404,7 @@ async def test_a_delete_rule_reads_only_what_the_caller_may_read(readable: bool)
         assert seen == [readable], "the shelf is seen only if the caller may read it"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root")
 @pytest.mark.parametrize("readable", [True, False], ids=["readable", "hidden"])  # T15, R2-W1
 async def test_a_delete_rule_reached_through_remove_with_files_reads_only_what_the_caller_may_read(
     readable: bool,
@@ -375,6 +425,7 @@ async def test_a_delete_rule_reached_through_remove_with_files_reads_only_what_t
         assert seen == [readable], "the shelf is seen only if the caller may read it"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root", "a bad key")
 def test_a_delete_rule_key_that_is_not_a_root_stops_the_start_up_naming_it() -> None:  # T13
     with pytest.raises(ValueError, match="Chapter"):
         ToyService(delete_validators={"Chapter": [not_while_on_loan]})

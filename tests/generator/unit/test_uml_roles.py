@@ -35,6 +35,10 @@ from .uml_role_rows import (
     _valid,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-uml-import", "Role definitions drawn in UML convert to the roles file"
+)
+
 
 @pytest.mark.parametrize("row", [pytest.param(r, id=r.case) for r in ROLE_ROWS])
 def test_a_role_object_row(row: RoleRow) -> None:
@@ -119,6 +123,11 @@ def test_a_realisation_row(uml, check: Check) -> None:
     check(run(uml))
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "Role definitions drawn in UML convert to the roles file",
+    "a role object that realises its class",
+)
 def test_an_agreeing_realisation_leaves_the_roles_file_unchanged() -> None:
     drawn = _given(*READER, name="reader at tenant")
     plain = run(_uml(drawn))
@@ -128,6 +137,7 @@ def test_an_agreeing_realisation_leaves_the_roles_file_unchanged() -> None:
     )
 
 
+@pytest.mark.spec("rp-uml-import", "A model without roles or workflows converts as before")
 def test_a_role_object_changes_no_schema() -> None:
     plain = run(model(klass(BOOK, "lib:Book"), klass(ROLE_DEFINITION, "rp:RoleDefinition")))
     drawn = run(_uml(_given(*READER)))

@@ -12,6 +12,8 @@ from pydantic import ValidationError
 
 from rdf_persistence_generation.extensions.pydantic_split import render as render_modules
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 PACKAGE = "rp_hostile_generated"
 TITLE = "Say \"hi\" \\ {x} 'q'"
 TEXT = 'Close """ and \\ and {braces} {{x}} \'q\' and "dq"\nand a new line'

@@ -22,6 +22,10 @@ from tests.toy import BOOK_CLASS, TENANT, WRITTEN_BY, author_iri, book_iri
 from tests.unit.persistence import dependent_helpers as dep
 from tests.unit.persistence.referrer_helpers import StubRefusal, author, opened, stored
 
+pytestmark = pytest.mark.spec(
+    "rp-reverse-references", "A class may refuse deletion while referenced"
+)
+
 LIB = "https://example.org/ns/library#"
 NOTE_CLASS = URIRef(LIB + "Note")
 COMMENT_PAIR: DependentRecords = ((v.ANNOTATION, v.HAS_TARGET),)
@@ -65,6 +69,9 @@ async def test_the_dependent_pair_is_only_for_the_comment_class(session):
     assert await stored(session, A1), "nothing was deleted"
 
 
+@pytest.mark.spec(
+    "rp-discussion", "Comments are found through what they reference", confidence="medium"
+)
 @pytest.mark.parametrize("remove_first", [False, True], ids=["add-then-remove", "remove-then-add"])
 @pytest.mark.parametrize("dependents_only", [False, True], ids=["refusing", "no-refusal"])
 async def test_a_comment_added_for_the_author_the_same_commit_removes_is_refused_unsent(
@@ -92,6 +99,9 @@ async def test_a_comment_added_for_the_author_the_same_commit_removes_is_refused
         assert not await stored(session, C1), "the comment is not stored"
 
 
+@pytest.mark.spec(
+    "rp-discussion", "Comments are found through what they reference", confidence="medium"
+)
 async def test_a_comment_replaced_to_target_the_author_the_same_commit_removes_is_refused(
     session, store
 ):
@@ -107,6 +117,9 @@ async def test_a_comment_replaced_to_target_the_author_the_same_commit_removes_i
     assert await stored(session, A1), "the author is kept"
 
 
+@pytest.mark.spec(
+    "rp-discussion", "Comments are found through what they reference", confidence="medium"
+)
 async def test_a_comment_on_another_root_is_added_beside_the_removal(session):
     """probe of #226: only a dependent of the removed root is refused."""
     a2 = author_iri(2)

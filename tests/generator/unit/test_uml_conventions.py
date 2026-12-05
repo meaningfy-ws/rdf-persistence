@@ -52,6 +52,8 @@ from tests.generator.uml_model import (
     tag,
 )
 
+pytestmark = pytest.mark.spec("rp-uml-import", "The conventions check")
+
 NO_NOTE = "no note, so no description"
 
 
@@ -321,6 +323,7 @@ def test_an_aggregates_diagram_shows_compositions_and_generalisations_only(what,
     assert _of("aggregates_diagram", found) == expected, what
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_an_association_the_diagram_hides_is_not_shown():
     found = _convention_lines(_diagram(AGGREGATES, EVERYTHING, hidden=(ASSOCIATION,)))
     assert _of("aggregates_diagram", found) == [], "EA's own display rule: a Hidden row hides it"
@@ -364,6 +367,7 @@ def test_a_statechart_gives_no_aggregates_line_whatever_its_name():
     assert _of("aggregates_diagram", found) == [], "a workflow is read apart (PD-12)"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_an_object_on_an_aggregates_diagram_is_named():
     drawn = UmlObject(object_id=70, uml_name="librarian", classifier_id=None)
     found = _convention_lines(_diagram(AGGREGATES, [BOOK, 70], hidden=()), objects=(drawn,))
@@ -375,6 +379,7 @@ def test_an_object_on_an_aggregates_diagram_is_named():
 # --- PD-13: the eleven kinds that fail --check ----------------------------------------------------------
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_the_convention_kinds_are_exactly_the_eleven_of_pd_13():
     assert {kind.value for kind in CONVENTION_KINDS} == {
         "boundary_disagrees",
@@ -459,6 +464,7 @@ def test_a_class_an_attribute_or_a_role_is_written_with_a_prefix(what, book, lin
     assert _unprefixed(book, *links) == expected, what
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_an_enumeration_literal_with_no_prefix_keeps_its_own_line():
     genre = klass(
         GENRE,
@@ -485,6 +491,9 @@ def _range_usage(holder: UmlElement, range_: str) -> Usage:
     )
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "The conventions check", "each convention fails the check", part=True
+)
 def test_an_enumeration_no_slot_ranges_over_is_reported():
     found = _convention_lines(usages=[])
     assert _of("unused_enumeration", found) == [
@@ -519,16 +528,25 @@ def _toolkit_parent(toolkit_class: str, *, classifying: bool) -> list[str]:
     )
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The conventions check",
+    "each convention fails the check",
+    confidence="medium",
+    part=True,
+)
 def test_a_generalisation_to_a_drawn_toolkit_class_prefers_rp_mixins():
     assert _toolkit_parent("Described", classifying=False) == [
         "drawn_toolkit_parent: Book: prefer rp_mixins=Described"
     ], "the LinkML is the same either way; the tag is the convention (R-28)"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_a_drawn_role_definition_that_classifies_objects_is_not_a_parent():
     assert _toolkit_parent("RoleDefinition", classifying=True) == [], "the roles file's own type"
 
 
+@pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")
 def test_a_drawn_role_definition_that_classifies_nothing_is_a_parent_like_any():
     assert _toolkit_parent("RoleDefinition", classifying=False) == [
         "drawn_toolkit_parent: Book: prefer rp_mixins=RoleDefinition"
@@ -579,6 +597,13 @@ TENANT_ROWS = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-uml-import",
+    "The conventions check",
+    "each convention fails the check",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("what", "usage", "reported"), TENANT_ROWS, ids=[row[0] for row in TENANT_ROWS]
 )
@@ -682,6 +707,9 @@ def _reference_collection():
     )
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "The conventions check", "the reference collection pattern passes the check"
+)
 def test_the_reference_collection_pattern_passes_the_check():
     out = run(_reference_collection())
     assert out.problems == [], out.problem_texts()

@@ -10,6 +10,8 @@ from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TENANT, TITLE
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 BUDGET_SECONDS = 2.0  # the cartesian form took 51 s for the first case
 SIZES = [pytest.param(50, 2000, id="50 aggregate, 2000 loaded")]
 

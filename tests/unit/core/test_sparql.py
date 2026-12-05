@@ -40,6 +40,8 @@ from rdf_persistence.core.domain.sparql import (
     value_variables,
 )
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "SPARQL is never built by concatenating input")
+
 EX = "http://example.org/"
 HOSTILE = [
     '"} ; DROP ALL ; #',
@@ -105,6 +107,11 @@ def test_any_string_literal_round_trips(text):
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "SPARQL is never built by concatenating input",
+    "a control character followed by hex digits",
+)
 @given(
     st.sampled_from(CONTROL_CHARACTERS),
     st.text(alphabet="0123456789abcdefABCDEF", min_size=1, max_size=9),
@@ -133,6 +140,9 @@ def test_an_iri_that_could_break_out_is_refused(iri):
         term(URIRef(iri))
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Whoever may modify an aggregate sets its assignees; a mover takes it for itself"
+)
 @pytest.mark.parametrize(
     ("value", "accepted"),
     [
@@ -210,6 +220,9 @@ def test_every_template_kind_stays_valid_with_a_hostile_literal(kind, text):
     (prepareUpdate if kind == "update" else prepareQuery)(filled(kind, text))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", "an injection attempt"
+)
 def test_an_injection_attempt_matches_nothing_and_changes_nothing():
     dataset = Dataset()
     dataset.graph(GRAPH).add((SUBJECT, PREDICATE, Literal("kept")))
@@ -368,6 +381,7 @@ def _inner() -> SparqlTerm:
     return match_patterns("t", [(URIRef(f"{EX}q"), Literal("x"))])
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters through references")
 def test_hop_patterns_render_the_hop_its_bound_graph_and_the_inner_patterns():
     patterns = hop_patterns("root", URIRef(f"{EX}p"), "t", "/graph", [], _inner())
     assert patterns == (
@@ -378,6 +392,9 @@ def test_hop_patterns_render_the_hop_its_bound_graph_and_the_inner_patterns():
     prepareQuery(fill("ASK { $patterns }", patterns=patterns))
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filters through references", "a hidden referenced aggregate"
+)
 def test_hop_patterns_leave_hidden_graphs_out_with_one_not_in_filter():
     hidden = [URIRef(f"{EX}h1/graph"), URIRef(f"{EX}h2/graph")]
     patterns = hop_patterns("root", URIRef(f"{EX}p"), "t", "/graph", hidden, _inner())
@@ -390,6 +407,9 @@ def test_hop_patterns_leave_hidden_graphs_out_with_one_not_in_filter():
     prepareQuery(fill("ASK { $patterns }", patterns=patterns))
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filters through references", "a statement in another graph"
+)
 def test_hop_patterns_match_only_in_the_graph_of_the_target():
     p, q, kind = URIRef(f"{EX}p"), URIRef(f"{EX}q"), URIRef(f"{EX}type")
     root, hit, miss = URIRef(f"{EX}r"), URIRef(f"{EX}hit"), URIRef(f"{EX}miss")
@@ -409,6 +429,9 @@ def test_hop_patterns_match_only_in_the_graph_of_the_target():
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", "an injection attempt"
+)
 @pytest.mark.parametrize("variable", ["r o", "", "?x"])
 def test_hop_patterns_refuse_a_subject_or_target_that_is_not_a_plain_name(variable):
     with pytest.raises(SparqlError):
@@ -417,6 +440,9 @@ def test_hop_patterns_refuse_a_subject_or_target_that_is_not_a_plain_name(variab
         hop_patterns("root", URIRef(f"{EX}p"), variable, "/graph", [], _inner())
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", "an injection attempt"
+)
 @pytest.mark.parametrize("suffix", CONTAINS_INJECTIONS)
 def test_hop_patterns_keep_a_hostile_suffix_inside_one_literal(suffix):
     patterns = hop_patterns("root", URIRef(f"{EX}p"), "t", suffix, [], _inner())
@@ -425,6 +451,9 @@ def test_hop_patterns_keep_a_hostile_suffix_inside_one_literal(suffix):
     prepareQuery(fill("ASK { $patterns }", patterns=patterns))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "SPARQL is never built by concatenating input", "an injection attempt"
+)
 @pytest.mark.parametrize("iri", ["http://x/> ) } ; DROP ALL ; {", "a b", ""])
 def test_hop_patterns_refuse_a_hidden_or_predicate_iri_that_could_break_out(iri):
     with pytest.raises(SparqlError):
@@ -433,6 +462,7 @@ def test_hop_patterns_refuse_a_hidden_or_predicate_iri_that_could_break_out(iri)
         hop_patterns("root", URIRef(iri), "t", "/graph", [], _inner())
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 def test_no_value_patterns_render_one_not_exists_per_predicate_counting_blank_nodes_as_values():
     predicates = [URIRef(f"{EX}p"), URIRef(f"{EX}q")]
     patterns = no_value_patterns("root", predicates)
@@ -449,16 +479,19 @@ def test_no_value_patterns_render_one_not_exists_per_predicate_counting_blank_no
     assert not graph.query(asked).askAnswer, "a blank node is a value: the subject is not matched"
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 def test_no_value_patterns_are_empty_without_predicates():
     assert no_value_patterns("root", []) == ""
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 @pytest.mark.parametrize("variable", ["r o", "", "?x", "x } ; DROP ALL ; {"])
 def test_no_value_patterns_refuse_a_variable_that_is_not_a_plain_name(variable):
     with pytest.raises(SparqlError):
         no_value_patterns(variable, [])
 
 
+@pytest.mark.spec("rp-service-api", "A listing filters on an absent slot")
 def test_no_value_patterns_refuse_an_iri_that_could_break_out():
     with pytest.raises(SparqlError, match="IRI"):
         no_value_patterns("root", [URIRef(f"{EX}a>b")])
@@ -666,22 +699,26 @@ REFUSED_IN_A_WHERE = {
 }
 
 
+@pytest.mark.spec("rp-schema-migrations")
 @pytest.mark.parametrize("template", [False, True], ids=["where", "template"])
 def test_a_pattern_that_is_fine_comes_back_as_a_term(template):
     text = "?s <urn:p> ?o ." if template else FINE
     assert isinstance(checked_group(text, template=template), SparqlTerm), "what fill() accepts"
 
 
+@pytest.mark.spec("rp-schema-migrations")
 @pytest.mark.parametrize("template", [False, True], ids=["where", "template"])
 def test_a_pattern_that_is_fine_is_not_changed(template):
     text = "?s <urn:p> ?o ." if template else FINE
     assert str(checked_group(text, template=template)) == text, "the same text"
 
 
+@pytest.mark.spec("rp-schema-migrations")
 def test_the_graph_variable_is_open_to_a_pattern():
     assert checked_group("?rp_graph <urn:p> ?o .", template=False), "?rp_graph is allowed"
 
 
+@pytest.mark.spec("rp-schema-migrations")
 @pytest.mark.parametrize("template", [False, True], ids=["where", "template"])
 @pytest.mark.parametrize(("text", "reason"), REFUSED_ANYWHERE.values(), ids=REFUSED_ANYWHERE)
 def test_a_pattern_the_parser_does_not_accept_as_a_group_is_refused(text, reason, template):
@@ -689,12 +726,14 @@ def test_a_pattern_the_parser_does_not_accept_as_a_group_is_refused(text, reason
         checked_group(text, template=template)
 
 
+@pytest.mark.spec("rp-schema-migrations")
 @pytest.mark.parametrize(("text", "reason"), REFUSED_IN_A_WHERE.values(), ids=REFUSED_IN_A_WHERE)
 def test_a_where_with_a_filter_or_service_is_refused_for_what_the_parser_read(text, reason):
     with pytest.raises(SparqlError, match=reason):
         checked_group(text, template=False)
 
 
+@pytest.mark.spec("rp-schema-migrations")
 @pytest.mark.parametrize(
     "text",
     ["?s <urn:p> _:b .", "?s <urn:p> [ <urn:q> 1 ] .", "?s <urn:p> ( 1 2 ) .", "?s <urn:p> () ."],
@@ -705,29 +744,34 @@ def test_a_blank_node_or_a_collection_is_refused_in_a_template(text):
         checked_group(text, template=True)
 
 
+@pytest.mark.spec("rp-schema-migrations")
 @pytest.mark.parametrize("text", ["?s <urn:p> [ <urn:q> ?o ] .", "?s <urn:p> ( 1 ) ."])
 def test_a_blank_node_or_a_collection_is_allowed_in_a_where(text):
     assert checked_group(text, template=False), "a where only matches"
 
 
 # Every member of the forbidden list is one class (list membership); one stands for them.
+@pytest.mark.spec("rp-schema-migrations")
 @pytest.mark.parametrize("own", [RP_VERSION])
 def test_a_template_that_names_a_forbidden_predicate_is_refused(own):
     with pytest.raises(SparqlError, match="the toolkit's own"):
         checked_group(f"?s <{own}> ?o .", template=True, forbidden=OWN)
 
 
+@pytest.mark.spec("rp-schema-migrations")
 @pytest.mark.parametrize("own", [RP_VERSION])
 def test_a_where_may_read_a_forbidden_predicate(own):
     assert checked_group(f"?s <{own}> ?o .", template=False, forbidden=OWN), "reading is fine"
 
 
+@pytest.mark.spec("rp-schema-migrations")
 def test_a_template_may_name_a_predicate_that_is_not_forbidden():
     assert checked_group("?s <urn:p> ?o .", template=True, forbidden=OWN), (
         "only the list is refused"
     )
 
 
+@pytest.mark.spec("rp-schema-migrations", confidence="medium")
 def test_a_template_with_a_filter_is_refused_because_a_template_is_read_as_one():
     text = "?s <urn:p> ?o . FILTER (?o > 1)"
     assert checked_group(text, template=False), "a where takes a filter"
@@ -754,6 +798,7 @@ def _triples(number: int) -> str:
     return " ".join(f"?s <urn:p{n}> ?o{n} ." for n in range(number))
 
 
+@pytest.mark.spec("rp-schema-migrations")
 @pytest.mark.parametrize(
     "recursion_limit",
     [DEFAULT_RECURSION_LIMIT, RAISED_RECURSION_LIMIT],
@@ -797,6 +842,7 @@ T1 = term(URIRef("urn:x"))
 T2 = term(URIRef("urn:y"))
 
 
+@pytest.mark.spec("rp-generation", "A generated field can hold a toolkit type")
 def test_a_term_field_keeps_the_sparql_term_it_is_given():
     """TC-14."""
     assert type(Pair(a=T1).a) is SparqlTerm, "the field must stay a SparqlTerm, not become a str"
@@ -813,6 +859,11 @@ def test_a_term_field_of_a_model_built_now_takes_a_term_and_refuses_a_raw_string
         Built(a="<urn:x>")  # type: ignore[arg-type]
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A generated field can hold a toolkit type",
+    "a raw string in a SPARQL term field",
+)
 def test_a_term_field_refuses_a_raw_string():
     """TC-15."""
     with pytest.raises(ValidationError, match="SparqlTerm"):
@@ -861,6 +912,7 @@ def _assign_a_raw_string() -> object:
     return bundle
 
 
+@pytest.mark.spec("rp-generation", "A generated field can hold a toolkit type")
 @pytest.mark.parametrize(
     "way_in",
     [

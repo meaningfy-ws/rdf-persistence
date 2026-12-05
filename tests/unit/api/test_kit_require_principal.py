@@ -13,6 +13,8 @@ from rdf_persistence.core.domain.exceptions import (
 from tests.scene import Scene
 from tests.toy_service import ADA, RITA, principal_of
 
+pytestmark = pytest.mark.spec("rp-service-api", "Trusted code acts as a principal without a token")
+
 
 async def test_a_principal_with_a_grant_gets_its_access_to_the_tenant(scene: Scene) -> None:
     kit = scene.service.kit
@@ -63,6 +65,9 @@ async def test_a_principal_or_tenant_that_cannot_be_read_is_refused(
         await kit.require_principal(named, principal, Action.READ)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Trusted code acts as a principal without a token", "no global role"
+)
 async def test_a_system_role_of_a_token_does_not_count_for_a_principal_named_by_trusted_code(
     scene: Scene,
 ) -> None:
@@ -81,6 +86,11 @@ def tenant_of(scene: Scene, which: str | None) -> str:
     return which or scene.tenant_iri
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Trusted code acts as a principal without a token",
+    "a principal who lost the tenant",
+)
 async def test_a_grant_removed_between_two_calls_is_refused_at_the_second(scene: Scene) -> None:
     kit = scene.service.kit
     rita = principal_of(RITA)
@@ -101,6 +111,9 @@ async def test_a_tenant_being_deleted_is_refused(scene: Scene) -> None:
         await scene.service.kit.require_principal(scene.tenant_iri, principal_of(ADA), Action.READ)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Trusted code acts as a principal without a token", "a prohibited action"
+)
 async def test_a_prohibition_of_the_action_on_the_tenant_is_forbidden(scene: Scene) -> None:
     ada = principal_of(ADA)
     grant = Grant(assignee=ada, target=scene.tenant_iri, role="librarian")

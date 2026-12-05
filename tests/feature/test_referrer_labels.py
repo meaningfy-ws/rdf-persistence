@@ -24,6 +24,31 @@ from tests.scene import Scene, everyone_has_a_role
 from tests.toy import graph_of
 from tests.toy_service import DUNE_BODY, ToyService, assert_problem, principal_of
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "The router serves an aggregate's referrers", "a bad option"
+)
+SPEC_SCENARIOS = {
+    "Each referrer comes with its label": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves an aggregate's referrers",
+        "referrers named by their labels",
+    ),
+    "Without the option nothing changes": pytest.mark.spec(
+        "rp-service-api", "The router serves an aggregate's referrers", "labels without the option"
+    ),
+    "A comment that names the author has no label": pytest.mark.spec(
+        "rp-service-api", "The router serves an aggregate's referrers", "a referrer with no label"
+    ),
+    "A referrer the reader may not read is counted, never named": pytest.mark.spec(
+        "rp-service-api",
+        "The router serves an aggregate's referrers",
+        "a hidden referrer is never labelled",
+    ),
+    "Only the page is labelled, and every page keeps its counts": pytest.mark.spec(
+        "rp-service-api", "The router serves an aggregate's referrers", "pages keep their counts"
+    ),
+}
+
 scenarios("referrer_labels.feature")
 
 ADA, BOB = "ada", "rita"  # Bob is the scene's reader

@@ -33,6 +33,46 @@ from tests.unit.api.write_transformer_scene import (
     without_minted,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a JSON-LD body is derived as its JSON",
+)
+SPEC_SCENARIOS = {
+    "A book replaced as JSON-LD keeps its chapter": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer derives slots on the generic writes",
+        "a JSON-LD replace keeps its named parts",
+    ),
+    "A changed author renames the book": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer derives slots on the generic writes",
+        "a replace gets the stored aggregate",
+    ),
+    "A JSON-LD body describing something else besides the book is refused": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer derives slots on the generic writes",
+        "a JSON-LD body the parse refuses",
+    ),
+    "A new book gets its derived name": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer derives slots on the generic writes",
+        "a required slot the client does not send",
+        part=True,
+    ),
+    "An author the writer may not read names nothing": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer derives slots on the generic writes",
+        "an author the writer may not read",
+    ),
+    "The rule refuses a book": pytest.mark.spec(
+        "rp-service-api", "A consumer derives slots on the generic writes", "a transformer refuses"
+    ),
+    "Two books added together are each named": pytest.mark.spec(
+        "rp-service-api", "A consumer derives slots on the generic writes", "in a batch"
+    ),
+}
+
 scenarios("write_transformers.feature")
 
 CHAPTER = {"type": "Chapter", "number": 1}

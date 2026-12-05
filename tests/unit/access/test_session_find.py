@@ -22,6 +22,8 @@ from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.fixtures.library.domain.generated.scans import Scan
 from tests.toy import ADA, ROLES, TOY_SCHEMA, ban, caller, graph_of, held, role, toy_mapper
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "A session finds aggregates by slot values")
+
 OTHER_TENANT = "https://example.org/libraries/other"
 
 
@@ -60,6 +62,7 @@ async def test_find_without_listings_says_how_to_get_them():  # T-21
             await session.find(Scan, file_name="a")
 
 
+@pytest.mark.spec("rp-aggregate-store", "A session finds aggregates by slot values", "one match")
 async def test_find_returns_exactly_the_aggregate_with_the_value(listings):  # T-16
     async with fake_session(listings=listings) as session:
         first = await put_scan(session, 1, "a")
@@ -69,6 +72,11 @@ async def test_find_returns_exactly_the_aggregate_with_the_value(listings):  # T
         )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session finds aggregates by slot values",
+    "other tenants and classes stay out",
+)
 async def test_find_leaves_out_other_tenants_and_other_classes(listings):  # T-17
     store = FakeStore()
     async with fake_session(store, tenant_iri=OTHER_TENANT, listings=listings) as elsewhere:
@@ -81,6 +89,9 @@ async def test_find_leaves_out_other_tenants_and_other_classes(listings):  # T-1
         )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "A session finds aggregates by slot values", "an unknown slot"
+)
 async def test_find_by_an_unknown_slot_is_a_bad_query_naming_slot_and_class(listings):  # T-18
     async with fake_session(listings=listings) as session:
         with pytest.raises(BadQuery, match=r"Scan has no slot 'colour'"):
@@ -105,6 +116,14 @@ async def test_find_pages_until_every_match_is_collected(listings):  # T-20
         assert found == sorted(expected), "find pages until every match is collected"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "A session finds aggregates without a value for a slot", "absence"
+)
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session finds aggregates without a value for a slot",
+    "absence with another filter",
+)
 async def test_find_by_none_matches_the_aggregates_with_no_value_for_the_slot(listings):  # E9
     async with fake_session(listings=listings) as session:
         bare = await put_scan(session, 1, "a")
@@ -121,6 +140,7 @@ async def test_find_by_none_matches_the_aggregates_with_no_value_for_the_slot(li
         )
 
 
+@pytest.mark.spec("rp-aggregate-store", "A session finds aggregates without a value for a slot")
 async def test_find_by_none_on_a_multivalued_slot_matches_those_with_no_value_at_all(listings):
     async with fake_session(listings=listings) as session:
         await put_book(session, 1, ["X"])
@@ -128,6 +148,11 @@ async def test_find_by_none_on_a_multivalued_slot_matches_those_with_no_value_at
         assert await session.find(Book, authors=None) == [bare], "no author at all"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session finds aggregates without a value for a slot",
+    "absence and a value together",
+)
 @pytest.mark.parametrize("value", [[None, "x"], ["x", None], [None]])
 async def test_find_refuses_none_inside_a_list(listings, value):  # E10
     async with fake_session(listings=listings) as session:
@@ -135,6 +160,7 @@ async def test_find_refuses_none_inside_a_list(listings, value):  # E10
             await session.find(Scan, file_name=value)
 
 
+@pytest.mark.spec("rp-aggregate-store", "A session finds aggregates without a value for a slot")
 def test_a_none_filter_is_an_absence_filter_with_an_empty_value():
     assert _filters({"media_type": None}) == [Filter(slot="media_type", value="", absent=True)], (
         "None is an absent filter, not the text 'None'"
@@ -207,6 +233,9 @@ async def test_find_returns_an_aggregate_the_principal_may_not_read(listings):  
         assert await session.find(Scan, file_name="a") == [iri], "the session ignores prohibitions"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "A session finds aggregates by slot values", "a substring in any case"
+)
 async def test_find_by_a_contains_matches_a_substring_in_any_case(listings):  # TC-07 a
     async with fake_session(listings=listings) as session:
         dune = await put_book(session, 1, ["Herbert"], label="Dune")
@@ -231,6 +260,11 @@ def test_a_contains_refuses_a_text_that_is_not_a_string():  # TC-07 c
         Contains(text=19)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session finds aggregates by slot values",
+    "a substring of a slot that holds no text",
+)
 async def test_find_by_a_contains_on_a_slot_that_is_not_text_is_a_bad_query(listings):  # TC-07 d
     async with fake_session(listings=listings) as session:
         await put_book(session, 1, ["X"])

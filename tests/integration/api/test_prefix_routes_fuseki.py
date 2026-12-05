@@ -2,9 +2,13 @@
 
 import asyncio
 
+import pytest
+
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import PrefixProblem
 from tests.scene import Scene
 from tests.toy_service import ADA, assert_problem
+
+pytestmark = pytest.mark.spec("rp-prefix-registry", "A declaration is checked on write")
 
 EPO = "http://data.europa.eu/a4g/ontology#"
 

@@ -38,6 +38,31 @@ from tests.scene import Scene, ada_and_mia_are_members, ban_reading, use_roles
 from tests.toy import REVIEW_WORKFLOW, ROLES, TOY_MIGRATIONS, TOY_SCHEMA, dune, toy_mapper
 from tests.toy_service import ADA, DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
+pytestmark = pytest.mark.spec("rp-service-api", "A consumer authorises a further aggregate by IRI")
+SPEC_SCENARIOS = {
+    "a rule and the kit share one set of workflows": pytest.mark.spec(
+        "rp-workflow",
+        "A service takes workflows already loaded",
+        "a rule and the kit share one Workflows",
+    ),
+    "a worker kit commits as a member": pytest.mark.spec(
+        "rp-identity", "A kit may be built without an identity", "a worker kit commits as a member"
+    ),
+    "an aggregate of another tenant is not found": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer authorises a further aggregate by IRI",
+        "an aggregate of another tenant",
+    ),
+    "an identity operation on a kit without one": pytest.mark.spec(
+        "rp-identity",
+        "A kit may be built without an identity",
+        "an identity operation on a kit without one",
+    ),
+    "workflows loaded for another schema stop the service": pytest.mark.spec(
+        "rp-workflow", "A service takes workflows already loaded", "a Workflows over another schema"
+    ),
+}
+
 scenarios("kit_api_gaps.feature")
 
 REFUSED = "a book in review is not edited"

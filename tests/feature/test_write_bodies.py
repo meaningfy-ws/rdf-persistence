@@ -18,6 +18,24 @@ from rdf_persistence.core.domain.media import JSON
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "A create or replace body asks only what the client sends",
+    "a class without derived slots",
+)
+SPEC_SCENARIOS = {
+    "A family's bodies are any of its write forms": pytest.mark.spec(
+        "rp-service-api",
+        "A create or replace body asks only what the client sends",
+        "a family's bodies",
+    ),
+    "A derived label with nothing to derive it stops the start": pytest.mark.spec(
+        "rp-service-api",
+        "A create or replace body asks only what the client sends",
+        "a derived slot with no transformer",
+    ),
+}
+
 scenarios("write_bodies.feature")
 
 COMPONENT = "#/components/schemas/"

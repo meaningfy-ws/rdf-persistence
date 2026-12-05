@@ -13,6 +13,8 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
 )
 from rdf_persistence.iris.services.iris import check_iri_policy
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
+
 DEFAULTS = {
     "tenant_template": "{base}{tenant_segment}/{tenant_id}",
     "access_template": "{tenant}/access",
@@ -55,22 +57,26 @@ def settings(**changes: object) -> ServiceSettings:
     return ServiceSettings(**{**fields, **changes})
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 @pytest.mark.parametrize(("slot", "template"), DEFAULTS.items())
 def test_the_default_policy_has_todays_template(slot: str, template: str) -> None:
     assert getattr(IriPolicy(), slot) == template, f"default of {slot}"
 
 
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 @pytest.mark.parametrize("slot", ["tenant_id", "object_id"])
 def test_an_absent_id_spec_is_the_default_uuid4(slot: str) -> None:
     assert getattr(IriPolicy(), slot) is None, f"{slot} is set by default; absent means uuid4"
 
 
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 def test_the_default_alphabet_is_lower_case_letters_and_digits() -> None:
     assert IdSpec(kind="uuid4").alphabet == "0123456789abcdefghijklmnopqrstuvwxyz", (
         "the default alphabet is lower-case letters and digits"
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 def test_settings_without_a_policy_hold_none_and_no_deployment() -> None:
     made = settings()
     assert (made.iri_policy, made.deployment) == (None, None), "absent means default"
@@ -81,6 +87,7 @@ def test_the_consumers_policy_is_accepted() -> None:
     assert check_iri_policy(made) is None, "the policy of the proposal was refused"
 
 
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 @pytest.mark.parametrize("length", [3, 33, 0, -1])
 def test_a_random_id_length_outside_4_to_32_is_refused(length: int) -> None:
     with pytest.raises(ValidationError, match="length"):
@@ -88,6 +95,7 @@ def test_a_random_id_length_outside_4_to_32_is_refused(length: int) -> None:
 
 
 # Interior lengths are one class with the ends; the ends 4 and 32 are the boundaries.
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 @pytest.mark.parametrize("length", [4, 32])
 def test_a_random_id_length_from_4_to_32_is_accepted(length: int) -> None:
     assert IdSpec(kind="random", length=length).length == length, (
@@ -102,17 +110,26 @@ def test_a_random_id_without_a_length_is_refused() -> None:
 
 
 # "ABC" stands for every character outside [a-z0-9]; "" is the separate empty-alphabet case.
+@pytest.mark.spec("rp-iri-policy", "Ids are random, short when configured, and never reserved")
 @pytest.mark.parametrize("alphabet", ["ABC", ""])
 def test_an_alphabet_outside_lower_case_letters_and_digits_is_refused(alphabet: str) -> None:
     with pytest.raises(ValidationError, match="alphabet"):
         IdSpec(kind="random", length=7, alphabet=alphabet)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Ids are random, short when configured, and never reserved",
+    confidence="medium",
+)
 def test_an_unknown_id_kind_is_refused() -> None:
     with pytest.raises(ValidationError, match="kind"):
         IdSpec(kind="snowflake")
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Policies are checked when settings are made", confidence="medium"
+)
 @pytest.mark.parametrize("deployment", ["k3f9a2x", "a", "a" * 32])
 def test_a_lower_case_deployment_of_at_most_32_characters_is_accepted(deployment: str) -> None:
     assert settings(deployment=deployment).deployment == deployment, (
@@ -120,12 +137,18 @@ def test_a_lower_case_deployment_of_at_most_32_characters_is_accepted(deployment
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Policies are checked when settings are made", confidence="medium"
+)
 @pytest.mark.parametrize("deployment", ["", "K3F", "a-b", "a" * 33])
 def test_any_other_deployment_is_refused(deployment: str) -> None:
     with pytest.raises(ValidationError, match="deployment"):
         settings(deployment=deployment)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Policies are checked when settings are made", "a template without its id"
+)
 def test_a_template_without_its_id_is_refused_naming_the_aggregate_template() -> None:
     with pytest.raises(ValidationError, match="aggregate_template"):
         example_policy(aggregate_template="{base}{tenant_id}/{type}")
@@ -163,10 +186,17 @@ def test_a_template_with_allowed_variables_is_accepted(slot: str, template: str)
     assert getattr(IriPolicy(**{slot: template}), slot) == template, "an accepted template is kept"
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 def test_the_activity_template_defaults_to_a_urn_uuid_and_ends_in_its_id() -> None:
     assert IriPolicy().activity_template == "urn:uuid:{id}", "the default activity template"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "The activity template is checked",
+    "a tenant-less activity template",
+    part=True,
+)
 @pytest.mark.parametrize(
     "template", ["{tenant}/activity", "{tenant}/{type}/{id}", "{base}activity/{id}"]
 )
@@ -177,6 +207,7 @@ def test_an_activity_template_without_the_tenant_or_the_closing_id_is_refused(
         settings(iri_policy={"activity_template": template})
 
 
+@pytest.mark.spec("rp-iri-policy", "Activities follow the activity template")
 @pytest.mark.parametrize(
     "template", ["urn:uuid:{id}", "{base}{tenant_id}/activity/{id}", "{tenant}/activity/{id}"]
 )
@@ -234,6 +265,7 @@ def test_no_policy_needs_no_check() -> None:
     assert check_iri_policy(settings()) is None, "no policy needs no check"
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 @pytest.mark.parametrize("slot", ["part_template", "loaded_graph_template"])
 def test_the_default_part_and_loaded_graph_templates_need_neither_type_tenant_nor_base(slot):
     """The module functions mint them with no tenant and no class (PD-12j)."""
@@ -246,12 +278,14 @@ def test_the_default_part_and_loaded_graph_templates_need_neither_type_tenant_no
 # app-level-data (PD-1): the application template
 
 
+@pytest.mark.spec("rp-iri-policy", "The application space has its own IRI")
 def test_the_default_application_template_is_base_app() -> None:
     assert IriPolicy().application_template == "{base}app", (
         "the default application template is base followed by app"
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "The application space has its own IRI")
 @pytest.mark.parametrize("template", ["{base}{deployment}/app", "{base}{tenant_segment}-app"])
 def test_an_application_template_of_the_allowed_placeholders_is_accepted(template: str) -> None:
     assert IriPolicy(application_template=template).application_template == template, (
@@ -259,12 +293,14 @@ def test_an_application_template_of_the_allowed_placeholders_is_accepted(templat
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "The application space has its own IRI")
 @pytest.mark.parametrize("template", ["{base}{tenant_id}", "{base}App", "", "{tenant}/app"])
 def test_an_application_template_outside_the_pattern_is_refused(template: str) -> None:
     with pytest.raises(ValidationError, match="application_template"):
         IriPolicy(application_template=template)
 
 
+@pytest.mark.spec("rp-iri-policy", "The application space has its own IRI")
 def test_a_recorded_policy_without_the_field_holds_the_default_and_the_effective_one_parses() -> (
     None
 ):

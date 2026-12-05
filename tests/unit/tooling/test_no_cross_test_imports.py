@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec("rp-developer-checks", confidence="low")
+
 REPO = Path(__file__).resolve().parents[3]
 TESTS = "tests"
 TEST_MODULE = re.compile(r"^test_[a-z0-9_]+$")

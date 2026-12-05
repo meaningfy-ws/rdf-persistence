@@ -23,6 +23,12 @@ from rdf_persistence.messaging.services.messagebus import MessageBus
 from rdf_persistence.persistence.adapters.fuseki import FusekiStore
 from rdf_persistence.persistence.services.mapper import Mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-settings",
+    "Deployment values are generated settings with today's defaults",
+    confidence="medium",
+)
+
 REMOVED = {
     "retention",
     "claim_idle",

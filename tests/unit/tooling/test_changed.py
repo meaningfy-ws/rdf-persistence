@@ -12,6 +12,10 @@ from rdf_persistence_test_control import changed_tests
 from tests import changed
 from tests.changed import LAYOUT, OUTSIDE_THEMES, THEMES
 
+pytestmark = pytest.mark.spec(
+    "rp-developer-checks", "The tests of the changed files run on their own"
+)
+
 REPO = Path(__file__).resolve().parents[3]
 CONTAINER_TEST = "tests/integration/api/test_routes.py"
 PACKAGE_TESTS = ["tests/unit/package/"]
@@ -148,6 +152,9 @@ def test_a_changed_example_file_selects_nothing_and_hints_at_its_check():
     assert selection.hints == [f"{path}: make check-example covers it"], selection.hints
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The tests of the changed files run on their own", confidence="medium"
+)
 def test_the_folders_of_the_package_are_the_themes_and_the_testkit():
     """Every package folder is a theme the mapper knows or the testkit (PD-11, TC-70)."""
     folders = {p.parent.name for p in (REPO / "rdf_persistence").glob("*/__init__.py")}
@@ -156,6 +163,9 @@ def test_the_folders_of_the_package_are_the_themes_and_the_testkit():
     assert not OUTSIDE_THEMES & THEMES, "a name cannot be the testkit and a theme"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The tests of the changed files run on their own", confidence="medium"
+)
 def test_the_themes_are_the_thirteen_of_the_design():
     """thematic-structure PD-1: the themes of the module map."""
     expected = {
@@ -177,6 +187,12 @@ def test_the_themes_are_the_thirteen_of_the_design():
     assert set(THEMES) == expected, "the set of themes"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The tests of the changed files run on their own",
+    "a change in one layer",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("changed", "expected"),
     [
@@ -195,6 +211,9 @@ def test_a_changed_theme_file_selects_the_tests_of_its_theme(changed, expected):
     assert not selection.fallback_reasons, f"{changed} must not fall back"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The tests of the changed files run on their own", confidence="medium"
+)
 def test_a_changed_theme_file_whose_test_folder_does_not_exist_falls_back_with_a_reason():
     """A theme folder that is gone or never made must not leave an empty selection that exits 0."""
     selection = select(["rdf_persistence/tenancy/services/sweep.py"], lambda path: False)
@@ -213,6 +232,12 @@ def test_two_changed_themes_select_both_folders():
     assert selection.paths == ["tests/unit/events/", "tests/unit/tenancy/"], "both, sorted"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The tests of the changed files run on their own",
+    "a change to shared test infrastructure",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "changed",
     [
@@ -239,6 +264,11 @@ def test_the_theme_rule_and_the_generator_rule_are_kept():
     assert selection.paths == ["tests/generator/", "tests/unit/api/"], "theme and generator"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The tests of the changed files run on their own",
+    "a change outside a theme",
+)
 @pytest.mark.parametrize(
     "changed",
     [
@@ -256,6 +286,11 @@ def test_a_change_outside_a_theme_and_the_testkit_selects_the_package_tests_only
     assert not selection.fallback_reasons, f"{changed} must not fall back"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The tests of the changed files run on their own",
+    "a changed tooling test file",
+)
 def test_a_changed_tooling_test_file_selects_the_tooling_folder_in_parallel():
     selection = _select(["tests/unit/tooling/test_markers.py"])
 
@@ -265,6 +300,11 @@ def test_a_changed_tooling_test_file_selects_the_tooling_folder_in_parallel():
     ], "a folder runs in parallel"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The tests of the changed files run on their own",
+    "a changed root-level test file",
+)
 def test_a_changed_root_level_test_file_selects_that_file_on_one_process():
     selection = _select([ROOT_FILE])
 
@@ -280,6 +320,11 @@ def test_a_changed_path_selects_what_its_rule_says(rule, changed, expected):
     assert not selection.fallback_reasons, f"rule {rule}: {changed} must not fall back"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The tests of the changed files run on their own",
+    "a change to shared test infrastructure",
+)
 @pytest.mark.parametrize(("rule", "changed"), FALLS_BACK)
 def test_shared_infrastructure_and_unmapped_files_fall_back(rule, changed):
     selection = _select([changed])
@@ -288,6 +333,11 @@ def test_shared_infrastructure_and_unmapped_files_fall_back(rule, changed):
     assert changed in selection.fallback_reasons[0], "the reason names the path"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The tests of the changed files run on their own",
+    "a changed container test",
+)
 @pytest.mark.parametrize(("rule", "changed", "make_target"), NAMED_NOT_RUN)
 def test_container_and_perf_tests_are_named_not_run(rule, changed, make_target):
     selection = _select([changed])
@@ -311,6 +361,11 @@ def test_the_worked_example_selects_one_folder_and_hints_at_the_container_test()
     assert _arguments(changed) == [_folder_run(("tests/unit/api/",), 4)], "the arguments"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The tests of the changed files run on their own",
+    "a changed container test",
+)
 def test_a_changed_container_test_alone_gives_no_arguments():
     selection = _select([CONTAINER_TEST])
 
@@ -325,6 +380,9 @@ def test_a_lone_deleted_test_file_gives_no_arguments():
     assert plan([ROOT_FILE], False, lambda _: False).invocations == [], "no invocation"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The tests of the changed files run on their own", "nothing changed"
+)
 def test_nothing_changed_selects_nothing():
     selection = _select([])
 
@@ -372,6 +430,11 @@ def _git(repo: Path, *args: str) -> None:
     subprocess.run(command, cwd=repo, check=True, capture_output=True)
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "The tests of the changed files run on their own",
+    "a change in the core theme",
+)
 def test_main_through_our_classifier_falls_back_when_core_changed(tmp_path, monkeypatch, capsys):
     """F5: the real classifier and LAYOUT wired to ``main``: core changed gives 75 and names it."""
     _git(tmp_path, "init", "-b", "develop")
@@ -515,6 +578,9 @@ def test_a_plan_called_twice_is_the_same(has_data):
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "The tests of the changed files run on their own", confidence="medium"
+)
 def test_a_shared_file_unchanged_since_the_seed_hints_and_one_changed_after_it_falls_back():
     """PD-8: the Makefile the seed covers is a hint; the schema changed after the seed is not."""
     got = changed_tests.plan(
@@ -558,6 +624,7 @@ NOT_MANIFESTS = [
 ]
 
 
+@pytest.mark.spec("rp-developer-checks", "A changed generation manifest selects no tests")
 @pytest.mark.parametrize("changed_path", MANIFEST_PATHS)
 def test_a_changed_manifest_selects_nothing_and_hints_at_the_freshness_check(changed_path):
     got = changed.classify(changed_path)
@@ -567,6 +634,7 @@ def test_a_changed_manifest_selects_nothing_and_hints_at_the_freshness_check(cha
     assert got.hints == [f"{changed_path}: make check-freshness covers it"], "the hint"
 
 
+@pytest.mark.spec("rp-developer-checks", "A changed generation manifest selects no tests")
 @pytest.mark.parametrize("changed_path", NOT_MANIFESTS)
 def test_a_changed_generated_or_schema_file_that_is_no_manifest_still_falls_back(changed_path):
     got = changed.classify(changed_path)
@@ -574,6 +642,9 @@ def test_a_changed_generated_or_schema_file_that_is_no_manifest_still_falls_back
     assert got.fallback_reasons != [], "a fallback reason is kept"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "A changed generation manifest selects no tests", confidence="medium"
+)
 def test_a_manifest_that_differs_from_the_seed_but_not_from_the_base_gives_no_fallback():
     got = changed_tests.plan(
         ["rdf_persistence/api/services/a.py"],

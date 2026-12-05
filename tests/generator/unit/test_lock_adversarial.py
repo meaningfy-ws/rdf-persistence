@@ -35,6 +35,11 @@ from .lock_helpers import (
     locks_after,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
+
 SCHEMA = "https://example.org/ns/library"
 
 
@@ -110,6 +115,11 @@ ALT_LAST = BOOK_SLOTS.replace("written_by]", "written_by, isbn_alt]")
 ALT_FIRST = BOOK_SLOTS.replace("[isbn,", "[isbn_alt, isbn,")
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
+@pytest.mark.spec("rp-schema-migrations", "Slots that share an IRI are locked apart")
 def test_two_slots_that_share_an_iri_give_the_same_lock_in_either_order(
     toy_copy: Path, break_toy: Breaker
 ) -> None:

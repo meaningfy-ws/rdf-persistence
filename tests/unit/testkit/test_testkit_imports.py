@@ -4,7 +4,10 @@ import ast
 from importlib import import_module
 from pathlib import Path
 
+import pytest
 import yaml
+
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
 
 PACKAGE = Path(__file__).resolve().parents[3] / "rdf_persistence"
 TESTKIT = PACKAGE / "testkit"
@@ -50,6 +53,7 @@ def is_under(module: str, package: str) -> bool:
     return module == package or module.startswith(f"{package}.")
 
 
+@pytest.mark.spec("rp-testkit", confidence="medium")
 def test_no_library_testkit_module_imports_the_generator():
     """TC-01: no testkit module imports rdf_persistence_generation."""
     offenders = [
@@ -62,6 +66,7 @@ def test_no_library_testkit_module_imports_the_generator():
     assert offenders == [], f"the library testkit imports the generator: {offenders}"
 
 
+@pytest.mark.spec("rp-testkit", confidence="medium")
 def test_the_records_a_library_testkit_module_imports_live_in_the_testkit_models():
     """TC-02: each record imported from the testkit models is defined there, not in rp_generation."""
     testkit_models = import_module(f"{TESTKIT_MODELS}.rp_testkit")

@@ -22,6 +22,10 @@ from rdf_persistence.testkit import (  # noqa: F401  (no_network is a fixture)
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TENANT, TITLE, book_iri, book_json, encoded
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
+
 BOOK = f"{TENANT}/books/{UUID(int=1)}"
 CONTEXT_UNREACHABLE = "http://context.invalid/context.jsonld"
 ABSOLUTE = "a JSON-LD document must use absolute IRIs"
@@ -49,6 +53,7 @@ def encoded_file(document: object) -> bytes:
     return json.dumps(document).encode()
 
 
+@pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own")
 @pytest.mark.parametrize("document", GOOD_SAMPLES.values(), ids=GOOD_SAMPLES.keys())
 async def test_a_good_file_loads_to_the_triples_rdflib_gave(document):
     golden = Graph().parse(data=RDFLIB_GOLDEN, format="nt")
@@ -63,6 +68,7 @@ def test_a_document_without_a_graph_keyword_gives_its_triples_as_the_default_gra
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own")
 async def test_a_loaded_file_with_a_top_level_graph_and_no_id_loads():
     document = {"@graph": [{"@id": "https://example.org/b", str(TITLE): "Dune"}]}
     graph = await parse_graph(encoded_file(document), RdfFormat.JSONLD)
@@ -77,6 +83,11 @@ def test_a_named_graph_is_refused_by_triples_of():
         triples_of(NAMED_GRAPH)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "RDF files load into a graph of their own",
+    "a JSON-LD file that names a graph",
+)
 async def test_a_loaded_file_holding_a_named_graph_is_refused_and_nothing_is_sent():
     store = FakeStore()
     await store.create_dataset(FAKE_DATABASE)
@@ -107,12 +118,18 @@ def test_a_relative_iri_without_a_base_is_refused_by_triples_of():
         triples_of(RELATIVE)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "RDF files load into a graph of their own",
+    "a JSON-LD file with a relative IRI",
+)
 async def test_a_loaded_file_with_a_relative_iri_and_no_base_is_refused():
     with pytest.raises(InvalidGraph) as raised:
         await parse_graph(encoded_file(RELATIVE), RdfFormat.JSONLD)
     assert str(raised.value) == ABSOLUTE, "TC-42b: the reason, not lost triples"
 
 
+@pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own")
 async def test_a_loaded_file_with_a_base_of_its_own_resolves_against_it():
     document = {"@context": {"@base": "https://ex.org/"}, **RELATIVE}
     graph = await parse_graph(encoded_file(document), RdfFormat.JSONLD)
@@ -158,6 +175,7 @@ def test_triples_of_refuses_a_document_that_is_not_an_object_or_an_array(documen
         triples_of(document)
 
 
+@pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own")
 @pytest.mark.parametrize(
     "document",
     [UNREADABLE["space in a subject"], UNREADABLE["control character"]],
@@ -169,12 +187,18 @@ async def test_a_loaded_file_with_an_iri_that_is_not_valid_is_refused(document):
     assert str(raised.value) == NOT_VALID, "the reason, not a shorter graph"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "RDF files load into a graph of their own",
+    "a JSON-LD file with a relative IRI",
+)
 async def test_a_loaded_file_with_a_null_base_and_a_relative_iri_is_refused():
     with pytest.raises(InvalidGraph) as raised:
         await parse_graph(encoded_file(UNREADABLE["relative under a null base"]), RdfFormat.JSONLD)
     assert str(raised.value) == ABSOLUTE
 
 
+@pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own")
 @pytest.mark.parametrize("data", [b"123", b"true", b"null"], ids=repr)
 async def test_a_loaded_file_that_is_not_an_object_or_an_array_is_refused(data):
     with pytest.raises(InvalidGraph) as raised:
@@ -210,6 +234,11 @@ def test_a_context_that_is_not_inline_is_refused_by_triples_of_before_any_fetch(
         triples_of(document)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "RDF files load into a graph of their own",
+    "a JSON-LD file with a remote context",
+)
 @pytest.mark.usefixtures("no_network")
 @pytest.mark.parametrize("document", NON_INLINE.values(), ids=NON_INLINE.keys())
 async def test_a_loaded_file_with_a_context_that_is_not_inline_is_refused(document):

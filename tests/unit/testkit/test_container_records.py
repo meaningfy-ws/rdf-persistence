@@ -9,6 +9,8 @@ from rdf_persistence.testkit.generated.rp_testkit import (
     ZitadelServer,
 )
 
+pytestmark = pytest.mark.spec("rp-testkit", confidence="medium")
+
 SECRET = "s3cr3t-value"
 
 

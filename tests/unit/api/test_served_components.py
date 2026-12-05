@@ -25,6 +25,8 @@ from rdf_persistence.schema.services.schema import (
     TENANCY_SCHEMA,
 )
 
+pytestmark = pytest.mark.spec("rp-service-api", "The contract is published", confidence="medium")
+
 
 def folder_with(root: Path, name: str, *classes: str) -> Path:
     """A generated folder whose components file declares ``classes``."""

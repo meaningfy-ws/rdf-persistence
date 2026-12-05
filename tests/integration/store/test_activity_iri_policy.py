@@ -24,6 +24,8 @@ from rdf_persistence.testkit import assert_isomorphic
 from tests.toy import ADA, TENANT, ShelveBooks, book_iri, dune, toy_mapper
 from tests.toy_service import ToyService
 
+pytestmark = pytest.mark.spec("rp-messages", "A command goes to the nearest handler")
+
 POLICY = IriPolicy(activity_template="{tenant}/activity/{id}")
 FIRST = "5c0f5f4a-8d0a-4c1e-9d55-0e5bb1b6c101"
 SECOND = "5c0f5f4a-8d0a-4c1e-9d55-0e5bb1b6c102"
@@ -94,6 +96,11 @@ async def relay(store, database: str, iri: str, at: str, iris: Iris) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Activities follow the activity template",
+    "a commit under an activity template",
+)
 async def test_a_served_commit_records_its_activity_at_the_placed_iri(session):  # IT-A1
     await add_book(session, 1, FIRST)
     assert await session.is_recorded(placed(FIRST)), "the placed IRI is recorded"
@@ -110,6 +117,13 @@ async def test_a_second_commit_of_a_command_with_the_same_uuid_is_refused_and_wr
     assert_isomorphic(await database_graph(store, database), before)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Activities follow the activity template",
+    "resuming a stream under the template",
+    confidence="medium",
+    part=True,
+)
 async def test_relayed_since_the_placed_iri_returns_the_later_activity(
     store, database, session, iris
 ):  # IT-A3

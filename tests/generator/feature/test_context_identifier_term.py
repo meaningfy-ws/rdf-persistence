@@ -12,6 +12,34 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from rdf_persistence_generation.exceptions import SchemaGenerationError
 from rdf_persistence_generation.extensions.jsonld_context import render_context
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "The identifier keeps its JSON-LD term",
+    "a class that narrows the field keeps the identifier's term",
+)
+SPEC_SCENARIOS = {
+    "A field shown as id beside the identifier": pytest.mark.spec(
+        "rp-generation",
+        "The identifier keeps its JSON-LD term",
+        "a field named id beside the identifier",
+    ),
+    "A field that is used as a list in one class keeps its new term there": pytest.mark.spec(
+        "rp-generation",
+        "The identifier keeps its JSON-LD term",
+        "the new term in a class that makes it a list",
+    ),
+    "A field named id that is not the identifier is refused": pytest.mark.spec(
+        "rp-generation",
+        "The identifier keeps its JSON-LD term",
+        "a field named like the identifier is refused",
+    ),
+    "A model with no identifier keeps its id field": pytest.mark.spec(
+        "rp-generation",
+        "The identifier keeps its JSON-LD term",
+        "a model with no identifier keeps its id field",
+    ),
+}
+
 scenarios("context_identifier_term.feature")
 
 HEADER = """id: https://example.org/ns/terms

@@ -38,6 +38,8 @@ from .conftest import (
 )
 from .golden import ROOT_SCHEMA, Breaker
 
+pytestmark = pytest.mark.spec("rp-generation", confidence="medium")
+
 METAMODEL = Path(__file__).parents[3] / "rdf_persistence" / "model" / "rp.yaml"
 GENERATION_MODEL = (
     Path(__file__).parents[3] / "rdf_persistence_generation" / "model" / "rp_generation.yaml"
@@ -286,15 +288,24 @@ FAULTS = (
 )
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on missing IRIs, labels or definitions")
 def test_the_toy_library_passes(toy_copy: Path) -> None:
     assert problems_of(toy_copy / ROOT_SCHEMA) == [], "the toy library must pass its own hard check"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on missing IRIs, labels or definitions")
 @pytest.mark.parametrize("root", [METAMODEL, GENERATION_MODEL], ids=["metamodel", "generation"])
 def test_the_toolkits_own_schemas_pass(root: Path) -> None:
     assert problems_of(root) == [], f"{root.name} must pass the hard check"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on missing IRIs, labels or definitions")
+@pytest.mark.spec(
+    "rp-generation",
+    "An application slot does not take the name of a carried toolkit slot",
+    "an application slot named graph",
+    confidence="medium",
+)
 @pytest.mark.parametrize("fault", FAULTS, ids=lambda f: f"{f.rule}-{f.element}")
 def test_a_planted_fault_is_reported_with_its_rule_and_element(
     break_toy: Breaker, fault: Fault
@@ -305,6 +316,7 @@ def test_a_planted_fault_is_reported_with_its_rule_and_element(
     assert any(expected in problem for problem in problems), f"{expected!r} not in {problems}"
 
 
+@pytest.mark.spec("rp-generation", "A consumer does not redefine what the toolkit fills")
 @pytest.mark.parametrize(
     ("edit", "slot"),
     [
@@ -324,6 +336,7 @@ def test_a_toolkit_filled_problem_names_the_class_and_the_slot(
     assert slot in found[0], f"the slot is not named in {found[0]}"
 
 
+@pytest.mark.spec("rp-generation", "A consumer does not redefine what the toolkit fills")
 def test_a_root_that_is_an_activity_may_not_narrow_started_at_time(break_toy: Breaker) -> None:
     """SPIKE-1 S-2 (DEC-4, F-3): a toolkit-filled slot stays refused on an activity root."""
     roots = "    mixins: [AggregateRoot, Described, Tracked]\n"
@@ -338,6 +351,11 @@ def test_a_root_that_is_an_activity_may_not_narrow_started_at_time(break_toy: Br
     assert "started_at_time" in found[0], f"the slot is not named in {found[0]}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A consumer does not redefine what the toolkit fills",
+    "a slot that aliases a toolkit-filled slot",
+)
 def test_a_slot_that_aliases_a_toolkit_filled_slot_is_refused(break_toy: Breaker) -> None:
     """D-11 e: another name for the slot the toolkit fills would let a caller write it too."""
     root = break_toy(
@@ -381,17 +399,24 @@ def _class_rule_problems(tmp_path: Path, module_kind: str) -> list[str]:
     return [p for p in problems_of(root) if f"[{HardRule.DESCRIBED.value}]" in p]
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_the_class_rules_skip_the_classes_of_a_technical_module(tmp_path: Path) -> None:
     """D-49: a technical class is never stored, so its owned class need not include `Described`."""
     assert _class_rule_problems(tmp_path, "technical") == [], "a technical class is never stored"
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_the_class_rules_still_bind_the_classes_of_a_domain_module(tmp_path: Path) -> None:
     """D-49's counterpart: a domain module keeps the rule, so the exemption is by module kind."""
     found = _class_rule_problems(tmp_path, "domain")
     assert any("Group" in p for p in found), f"a domain module lost the Described rule: {found}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can default to an instance of its class",
+    "a slot that cannot default to an instance",
+)
 def test_default_instance_on_a_slot_ranging_over_a_type_is_refused_naming_the_slot(
     tmp_path: Path,
 ) -> None:
@@ -401,6 +426,11 @@ def test_default_instance_on_a_slot_ranging_over_a_type_is_refused_naming_the_sl
     assert "label" in found[0], f"the slot is not named in {found[0]}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can default to an instance of its class",
+    "a slot that cannot default to an instance",
+)
 def test_default_instance_on_a_class_with_a_required_slot_without_default_is_refused(
     tmp_path: Path,
 ) -> None:
@@ -411,6 +441,7 @@ def test_default_instance_on_a_class_with_a_required_slot_without_default_is_ref
     assert "name" in named[0], f"the required slot is not named in {named[0]}"
 
 
+@pytest.mark.spec("rp-generation", "A slot can default to an instance of its class")
 def test_default_instance_on_a_class_whose_required_slots_all_default_passes(
     tmp_path: Path,
 ) -> None:
@@ -421,6 +452,11 @@ def test_default_instance_on_a_class_whose_required_slots_all_default_passes(
     assert [p for p in found if "] group:" in p] == [], f"the group has defaults: {found}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can default to an instance of its class",
+    "a slot that cannot default to an instance",
+)
 def test_default_instance_on_a_multivalued_slot_is_refused_naming_the_slot(tmp_path: Path) -> None:
     """D-32 (3): a list of groups has no one default instance; the check names the slot `groups`."""
     text = DEFAULT_INSTANCE_SCHEMA.format(name_required="false", name_default="")
@@ -436,6 +472,11 @@ def test_default_instance_on_a_multivalued_slot_is_refused_naming_the_slot(tmp_p
     assert "multivalued" in found[0], f"the reason is not given in {found[0]}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can default to an instance of its class",
+    "a slot that cannot default to an instance",
+)
 def test_default_instance_over_a_class_declared_after_the_holder_is_refused(
     tmp_path: Path,
 ) -> None:
@@ -462,6 +503,11 @@ def test_default_instance_over_a_class_declared_after_the_holder_is_refused(
     assert "Holder" in found[0], f"the class that holds it is not named in {found[0]}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can default to an instance of its class",
+    "a slot that cannot default to an instance",
+)
 def test_a_run_with_a_default_instance_over_a_type_exits_1_naming_the_slot_and_writes_nothing(
     break_toy: Breaker, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -477,6 +523,11 @@ def test_a_run_with_a_default_instance_over_a_type_exits_1_naming_the_slot_and_w
     assert sorted(p.name for p in root.parent.iterdir()) == before, "outputs were touched"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Two slots do not share one IRI",
+    "an application slot on the toolkit's membership predicate",
+)
 def test_two_slots_on_one_iri_are_named_with_their_modules_and_the_iri_and_nothing_is_written(
     break_toy: Breaker, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -497,6 +548,7 @@ def test_two_slots_on_one_iri_are_named_with_their_modules_and_the_iri_and_nothi
     assert sorted(p.name for p in root.parent.iterdir()) == before, "outputs were touched"
 
 
+@pytest.mark.spec("rp-generation", "A consumer does not redefine what the toolkit fills")
 def test_a_comment_subclass_that_narrows_a_state_slot_is_refused(break_toy: Breaker) -> None:
     """D-11 j: the slots a comment carries from a transition are the toolkit's too."""
     break_toy(
@@ -516,6 +568,7 @@ def test_a_comment_subclass_that_narrows_a_state_slot_is_refused(break_toy: Brea
     assert "from_state_iri" in found[0], f"the slot is not named in {found[0]}"
 
 
+@pytest.mark.spec("rp-generation", "A consumer does not redefine what the toolkit fills")
 @pytest.mark.parametrize(
     "edit",
     [
@@ -590,6 +643,7 @@ def test_a_subclass_of_an_annotated_root_inherits_the_annotation(break_toy: Brea
     assert problems_of(root) == [], "the subclass is a root under the workflow, inherited"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on missing IRIs, labels or definitions")
 def test_a_fault_names_only_the_broken_element(break_toy: Breaker) -> None:
     root = break_toy(
         "books.yaml", "    description: The International Standard Book Number of the book.\n", ""
@@ -597,6 +651,9 @@ def test_a_fault_names_only_the_broken_element(break_toy: Breaker) -> None:
     assert len(problems_of(root)) == 1, "one planted fault must give one problem"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Generation fails on missing IRIs, labels or definitions", confidence="medium"
+)
 def test_every_rule_has_a_row_in_the_table() -> None:
     # the stored-schema rules need the target's settings, the package rules a toolkit target; the
     # project rule runs over every target at once, planted in test_project_iris.py
@@ -606,6 +663,7 @@ def test_every_rule_has_a_row_in_the_table() -> None:
     assert planted == set(HardRule), "a hard rule has no planted fault"
 
 
+@pytest.mark.spec("rp-metamodel", "Instances of aggregate roots and owned classes are described")
 def test_an_unlabelled_class_still_needs_the_described_mixin(break_toy: Breaker) -> None:
     root = break_toy(
         "books.yaml",
@@ -616,6 +674,7 @@ def test_an_unlabelled_class_still_needs_the_described_mixin(break_toy: Breaker)
     assert any(expected in p for p in problems_of(root)), "rp_unlabelled only relaxes the label"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on missing IRIs, labels or definitions")
 def test_a_missing_default_prefix_names_only_elements_without_an_explicit_uri(
     break_toy: Breaker,
 ) -> None:
@@ -626,6 +685,11 @@ def test_a_missing_default_prefix_names_only_elements_without_an_explicit_uri(
 ISBN_DESCRIPTION = "    description: The International Standard Book Number of the book.\n"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Generation fails on missing IRIs, labels or definitions",
+    "a slot without a description",
+)
 def test_the_step_reports_a_slot_without_a_description_by_name(break_toy: Breaker) -> None:
     root = break_toy("books.yaml", ISBN_DESCRIPTION, "")
     target = GenerationTarget(
@@ -638,6 +702,11 @@ def test_the_step_reports_a_slot_without_a_description_by_name(break_toy: Breake
     assert "isbn" in line, "the line names the slot"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Generation fails on missing IRIs, labels or definitions",
+    "a slot without a description",
+)
 def test_a_run_with_a_missing_description_exits_1_and_writes_nothing(
     break_toy: Breaker, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -648,6 +717,7 @@ def test_a_run_with_a_missing_description_exits_1_and_writes_nothing(
     assert sorted(p.name for p in root.parent.iterdir()) == before, "outputs were touched"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on missing IRIs, labels or definitions")
 def test_the_rp_path_pattern_is_checked_when_the_schema_does_not_import_the_metamodel(
     tmp_path: Path,
 ) -> None:
@@ -685,6 +755,7 @@ def _iri_type_problems(root: Path) -> list[str]:
     return [p for p in problems_of(root) if f"[{HardRule.IRI_TYPE.value}]" in p]
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_two_classes_with_one_explicit_type_are_refused_naming_both(tmp_path: Path) -> None:
     problems = _iri_type_problems(_bare_schema(tmp_path, {"Alpha": "thing", "Beta": "thing"}))
     assert len(problems) == 1, problems
@@ -692,6 +763,7 @@ def test_two_classes_with_one_explicit_type_are_refused_naming_both(tmp_path: Pa
     assert "Beta" in problems[0], problems
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_a_type_equal_to_another_classes_kebab_name_is_refused(tmp_path: Path) -> None:
     problems = _iri_type_problems(
         _bare_schema(tmp_path, {"OntologyFile": None, "Other": "ontology-file"})
@@ -701,6 +773,7 @@ def test_a_type_equal_to_another_classes_kebab_name_is_refused(tmp_path: Path) -
     assert "Other" in problems[0], problems
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 @pytest.mark.parametrize("word", ["content", "graph", "parts", "access", "meta", "registry"])
 def test_a_reserved_type_is_refused(tmp_path: Path, word: str) -> None:
     problems = _iri_type_problems(_bare_schema(tmp_path, {"Alpha": word}))
@@ -709,12 +782,14 @@ def test_a_reserved_type_is_refused(tmp_path: Path, word: str) -> None:
     assert word in problems[0], problems
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_a_class_named_like_a_reserved_word_is_refused(tmp_path: Path) -> None:
     assert len(_iri_type_problems(_bare_schema(tmp_path, {"Graph": None}))) == 1, (
         "a class named like a reserved word gives exactly one problem"
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_distinct_types_pass(tmp_path: Path) -> None:
     root = _bare_schema(tmp_path, {"OntologyFile": None, "Alpha": "alpha-1"})
     kinds = (HardRule.IRI_TYPE.value, HardRule.ANNOTATION.value)
@@ -723,6 +798,7 @@ def test_distinct_types_pass(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_a_bad_iri_type_pattern_is_refused_when_the_schema_does_not_import_the_metamodel(
     tmp_path: Path,
 ) -> None:
@@ -740,6 +816,7 @@ def _planted(break_toy: Breaker, module: str, old: str, new: str) -> list[str]:
     return problems_of(break_toy(module, old, new))
 
 
+@pytest.mark.spec("rp-reverse-references", "A class may refuse deletion while referenced")
 @pytest.mark.parametrize("value", ["refuse", '"refuse"'], ids=["plain", "quoted"])
 def test_a_class_that_refuses_a_referenced_delete_passes(break_toy: Breaker, value: str) -> None:
     """TC-1 (PD-1): `refuse` is the one value of `rp_on_referenced_delete`, written plain or quoted."""
@@ -752,6 +829,7 @@ def test_a_class_that_refuses_a_referenced_delete_passes(break_toy: Breaker, val
     assert problems == [], "refuse must be accepted"
 
 
+@pytest.mark.spec("rp-reverse-references", "A class may refuse deletion while referenced")
 def test_a_referenced_delete_value_other_than_refuse_gives_one_problem_naming_it(
     break_toy: Breaker,
 ) -> None:
@@ -767,6 +845,11 @@ def test_a_referenced_delete_value_other_than_refuse_gives_one_problem_naming_it
     assert "'cascade'" in named[0], problems
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A dependent class points at its whole with a required single slot",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("value", "refused"),
     [
@@ -870,6 +953,14 @@ DERIVED = (
 )
 
 
+@pytest.mark.spec(
+    "rp-generation", "A class names the slots its writes derive", "on a service-written root"
+)
+@pytest.mark.spec(
+    "rp-generation",
+    "A class names the slots its writes derive",
+    "a derived slot that is no slot of the class",
+)
 @pytest.mark.parametrize("case", DERIVED, ids=lambda case: f"{case.element}-{case.value}")
 def test_rp_derived_names_slots_a_client_written_root_lets_the_service_fill(
     break_toy: Breaker, case: Derived
@@ -889,6 +980,9 @@ def test_rp_derived_names_slots_a_client_written_root_lets_the_service_fill(
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "A class names the slots its writes derive", "a class named like a write form"
+)
 @pytest.mark.parametrize(
     ("name", "root", "fragment"),
     [
@@ -913,6 +1007,7 @@ def test_no_class_or_served_type_is_named_like_a_write_form_or_family(
     assert fragment in named[0], f"the problem says {fragment!r}: {named}"
 
 
+@pytest.mark.spec("rp-generation", "A unique key across aggregates is declared with its scope")
 @pytest.mark.parametrize("slot", ["chapters", "authors", "id", "created", "binding"])
 def test_a_key_over_a_slot_that_cannot_be_keyed_names_class_key_and_slot(
     break_toy: Breaker, slot: str
@@ -923,6 +1018,11 @@ def test_a_key_over_a_slot_that_cannot_be_keyed_names_class_key_and_slot(
     assert any(p.startswith(named) for p in problems), problems
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A language-string slot keeps one range and stays out of unique keys",
+    "a language string in a unique key",
+)
 @pytest.mark.parametrize(
     ("slot", "refused"), [("titles", True), ("isbn", False)], ids=["lang-string", "string"]
 )
@@ -939,6 +1039,7 @@ def test_a_language_string_in_a_unique_key_is_refused_naming_class_and_slot(
     )
 
 
+@pytest.mark.spec("rp-generation", "A unique key across aggregates is declared with its scope")
 def test_a_scope_other_than_tenant_is_refused_naming_the_value_and_the_allowed_one(
     break_toy: Breaker,
 ) -> None:
@@ -950,6 +1051,7 @@ def test_a_scope_other_than_tenant_is_refused_naming_the_value_and_the_allowed_o
     assert any(p.startswith(named) and "'world'" in p and "tenant" in p for p in problems), problems
 
 
+@pytest.mark.spec("rp-generation", "A unique key across aggregates is declared with its scope")
 @pytest.mark.parametrize(
     ("module", "old", "slot", "cls"),
     [
@@ -969,6 +1071,11 @@ def test_a_key_on_a_class_that_is_no_tenant_database_root_is_refused(
     assert any(p.startswith(named) for p in problems), problems
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A unique key across aggregates is declared with its scope",
+    "a root key without a scope",
+)
 def test_an_unscoped_key_on_a_root_is_refused_with_the_fix(break_toy: Breaker) -> None:
     """TC-07"""
     problems = _planted(break_toy, "books.yaml", KEY_SCOPE, "")
@@ -981,6 +1088,7 @@ def test_an_unscoped_key_on_a_root_is_refused_with_the_fix(break_toy: Breaker) -
 NULLS_NEED_TENANT = "consider_nulls_inequal: false needs rp_unique_scope: tenant"
 
 
+@pytest.mark.spec("rp-generation", "A unique key across aggregates is declared with its scope")
 @pytest.mark.parametrize(
     ("scope", "option", "refused"),
     [
@@ -1018,6 +1126,7 @@ MIXIN = """  Keyed:
 """
 
 
+@pytest.mark.spec("rp-generation", "A unique key across aggregates is declared with its scope")
 def test_an_unscoped_key_a_root_only_inherits_is_not_refused(break_toy: Breaker) -> None:
     """TC-08a: Keyed types a root and an owned part; on the part it is an in-aggregate key."""
     root = break_toy("books.yaml", "  Chapter:\n    title: Chapter\n", MIXIN)
@@ -1040,6 +1149,7 @@ def test_an_unscoped_key_a_root_only_inherits_is_not_refused(break_toy: Breaker)
     assert ("chapters", "label_key") in chapters, "the key stays in-aggregate on Chapter"
 
 
+@pytest.mark.spec("rp-generation", "A unique key across aggregates is declared with its scope")
 def test_a_run_with_a_bad_key_exits_1_naming_the_slot_and_writes_nothing(
     break_toy: Breaker, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1119,6 +1229,7 @@ def _annotation_problems(tmp_path: Path, classes: str) -> list[str]:
     return [p for p in problems_of(root) if p.startswith(f"[{HardRule.ANNOTATION.value}]")]
 
 
+@pytest.mark.spec("rp-tenancy", "The application keeps its own aggregates outside any tenant")
 @pytest.mark.parametrize("row", APPLICATION_ROWS, ids=lambda r: r.name)
 def test_an_application_class_that_breaks_a_row_gets_that_rows_problem(
     tmp_path: Path, row: ApplicationRow
@@ -1129,6 +1240,9 @@ def test_an_application_class_that_breaks_a_row_gets_that_rows_problem(
     assert problems[0].endswith(row.ending), problems
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The application keeps its own aggregates outside any tenant", confidence="medium"
+)
 def test_every_application_row_has_a_case() -> None:
     endings = [row.ending for row in APPLICATION_ROWS]
     for message in ROWS:
@@ -1137,6 +1251,7 @@ def test_every_application_row_has_a_case() -> None:
     assert len(endings) == len(ROWS), "and no case for a row the check does not define"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on missing IRIs, labels or definitions")
 @pytest.mark.parametrize("tag", list(ALLOWED_ANNOTATIONS), ids=lambda t: t.value)
 def test_a_value_outside_the_allowed_ones_is_refused_for_every_annotation_the_toolkit_reads(
     tmp_path: Path, tag: RpAnnotation
@@ -1150,6 +1265,11 @@ def test_a_value_outside_the_allowed_ones_is_refused_for_every_annotation_the_to
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "An annotation the toolkit reads takes only its allowed values",
+    "a loaded-graph flag that is not a boolean",
+)
 @pytest.mark.parametrize(
     ("value", "refused"),
     [("maybe", True), ("true", False), ("false", False)],
@@ -1169,6 +1289,9 @@ def test_rp_loaded_graph_on_a_slot_takes_a_boolean_only(
     assert refused or problems == [], f"{tag}: {value} must raise no annotation problem: {problems}"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A target's kind is derived from its modules", confidence="medium"
+)
 def test_a_field_name_annotation_other_than_slot_is_refused_naming_the_slot(tmp_path: Path) -> None:
     """D-52: `field_name` takes the one value `slot`."""
     tag = GenerationAnnotation.FIELD_NAME
@@ -1181,21 +1304,27 @@ def test_a_field_name_annotation_other_than_slot_is_refused_naming_the_slot(tmp_
     ], f"a bad field_name value is not refused: {problems}"
 
 
+@pytest.mark.spec("rp-generation", "Generation fails on missing IRIs, labels or definitions")
 def test_every_annotation_the_toolkit_reads_has_an_allowed_value_rule_or_a_pattern() -> None:
     checked = set(ALLOWED_ANNOTATIONS) | set(PATTERNED_ANNOTATIONS) | set(METAMODEL_ANNOTATIONS)
 
     assert checked == set(RpAnnotation), "an annotation has neither allowed values nor a pattern"
 
 
+@pytest.mark.spec("rp-tenancy", "The application keeps its own aggregates outside any tenant")
 def test_a_valid_application_root_passes(tmp_path: Path) -> None:
     assert _annotation_problems(tmp_path, VALID_APPLICATION) == [], "a path and a root: no problem"
 
 
+@pytest.mark.spec("rp-tenancy", "The application keeps its own aggregates outside any tenant")
 def test_an_abstract_application_class_is_skipped(tmp_path: Path) -> None:
     classes = "  Tpl:\n    abstract: true\n    annotations:\n      database: application\n"
     assert _annotation_problems(tmp_path, classes) == [], "abstract classes are not reported"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The application keeps its own aggregates outside any tenant", confidence="medium"
+)
 def test_an_unknown_database_lists_the_three_kinds(tmp_path: Path) -> None:
     classes = "  Tpl:\n" + _ROOT + "    annotations:\n      database: elsewhere\n      rp_path: t\n"
     problems = _annotation_problems(tmp_path, classes)
@@ -1220,6 +1349,10 @@ def _stored_schema_problems(root: Path, migrations: str | None) -> list[str]:
     return [format_problem(p) for p in found]
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
 def test_a_target_with_root_classes_and_no_migrations_folder_is_refused(toy_copy: Path) -> None:
     """TC-10"""
     found = _stored_schema_problems(toy_copy / ROOT_SCHEMA, None)
@@ -1231,6 +1364,10 @@ def test_a_target_with_root_classes_and_no_migrations_folder_is_refused(toy_copy
     assert ROOT_SCHEMA in line, "the schema of the target is named"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
 def test_a_target_with_migrations_and_no_version_is_refused(break_toy: Breaker) -> None:
     """TC-10"""
     root = break_toy(ROOT_SCHEMA, TOY_VERSION, "")
@@ -1241,6 +1378,10 @@ def test_a_target_with_migrations_and_no_version_is_refused(break_toy: Breaker) 
     assert ROOT_SCHEMA in found[0], "the schema is named"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
 @pytest.mark.parametrize("written", ["1.10", "1", "true", "v1"])
 def test_an_unquoted_version_is_refused(break_toy: Breaker, written: str) -> None:
     """TC-10: `version: 1.10` is read as 1.1, so every spelling is quoted."""
@@ -1252,6 +1393,10 @@ def test_an_unquoted_version_is_refused(break_toy: Breaker, written: str) -> Non
     assert ROOT_SCHEMA in found[0], "the schema is named"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
 @pytest.mark.parametrize("quote", ['"', "'"])
 @pytest.mark.parametrize("written", ["1.10", "1", "true", "v1"])
 def test_a_quoted_version_passes(break_toy: Breaker, written: str, quote: str) -> None:
@@ -1276,6 +1421,10 @@ def test_a_schema_with_no_source_file_gives_a_problem(toy_copy: Path) -> None:
     assert "source" in problem.message, "the missing file is the reason"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
 def test_the_toy_with_migrations_and_a_quoted_version_passes(toy_copy: Path) -> None:
     assert _stored_schema_problems(toy_copy / ROOT_SCHEMA, "migrations") == [], "the toy is stored"
 
@@ -1297,6 +1446,7 @@ def _hard_problems_of_all(project: Path) -> list[str]:
     return [format_problem(p) for p in found]
 
 
+@pytest.mark.spec("rp-generation", "Each domain module is generated in its theme")
 def test_a_theme_target_that_generates_a_tenant_root_needs_no_migrations_folder(
     toolkit_project: Path,
 ) -> None:
@@ -1305,6 +1455,7 @@ def test_a_theme_target_that_generates_a_tenant_root_needs_no_migrations_folder(
     assert _hard_problems_of_all(toolkit_project) == [], "the five domain targets pass"
 
 
+@pytest.mark.spec("rp-generation", "Each domain module is generated in its theme")
 def test_a_theme_target_that_generates_an_aggregate_root_needs_no_migrations_folder(
     toolkit_project: Path,
 ) -> None:
@@ -1314,6 +1465,7 @@ def test_a_theme_target_that_generates_an_aggregate_root_needs_no_migrations_fol
     assert [p for p in found if "rp_collaboration" in p or "Comment" in p] == [], found
 
 
+@pytest.mark.spec("rp-generation", "Each domain module is generated in its theme")
 def test_the_target_of_rp_yaml_still_needs_migrations_for_the_roots_of_every_theme(
     toolkit_project: Path,
 ) -> None:
@@ -1324,6 +1476,9 @@ def test_the_target_of_rp_yaml_still_needs_migrations_for_the_roots_of_every_the
     assert HardRule.MIGRATIONS_FOLDER.value in found[0], "the rule is named"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Each domain module is generated in its theme", confidence="medium"
+)
 def test_a_toolkit_target_other_than_rp_yaml_that_stores_roots_without_migrations_is_still_refused(
     toolkit_project: Path,
 ) -> None:
@@ -1355,6 +1510,9 @@ def test_a_toolkit_target_other_than_rp_yaml_that_stores_roots_without_migration
     assert any(HardRule.MIGRATIONS_FOLDER.value in p and "Lone" in p for p in found), found
 
 
+@pytest.mark.spec(
+    "rp-generation", "Each domain module is generated in its theme", confidence="medium"
+)
 def test_a_theme_target_that_sets_migrations_keeps_the_version_rule(toolkit_project: Path) -> None:
     """D-10: the stored-schema rules are skipped only for a target without `migrations`; one that sets them is checked."""
     tenancy = toolkit_project / "model" / "rp_tenancy.yaml"
@@ -1375,6 +1533,10 @@ def test_a_theme_target_that_sets_migrations_keeps_the_version_rule(toolkit_proj
     ), found
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "A schema change that stored data must follow needs a new version and a migration",
+)
 def test_the_toolkits_seven_targets_pass_the_hard_check_with_their_own_settings() -> None:
     """TC-10: rp_service, rp_templates, rp_telemetry, rp_settings, rp_wire, rp_testkit and rp_generation need no migrations folder; rp.yaml has one.
 
@@ -1457,11 +1619,19 @@ def _package_problems(base: Path) -> list[str]:
     return [format_problem(p) for p in found if p.rule in _package_rules()]
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The metamodel declares where its generated classes are imported from",
+    confidence="medium",
+)
 def test_the_metamodel_copy_passes_both_python_package_rules(toolkit_copy: Path) -> None:
     """The control of TC-35 and TC-36: the copy as it is raises no problem."""
     assert _package_problems(toolkit_copy) == [], "the unbroken copy"
 
 
+@pytest.mark.spec(
+    "rp-generation", "The metamodel declares where its generated classes are imported from"
+)
 def test_a_toolkit_module_without_python_package_is_refused_naming_it(toolkit_copy: Path) -> None:
     """TC-35"""
     _rewrite(
@@ -1476,6 +1646,11 @@ def test_a_toolkit_module_without_python_package_is_refused_naming_it(toolkit_co
     assert "python_package" in line, "the missing annotation is named"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The metamodel declares where its generated classes are imported from",
+    "an annotation that disagrees",
+)
 def test_a_module_in_another_package_than_its_target_is_refused_naming_both(
     toolkit_copy: Path,
 ) -> None:
@@ -1488,6 +1663,9 @@ def test_a_module_in_another_package_than_its_target_is_refused_naming_both(
         assert named in line, f"{named} is named"
 
 
+@pytest.mark.spec(
+    "rp-generation", "The metamodel declares where its generated classes are imported from"
+)
 def test_an_application_run_never_checks_the_package_of_its_target(toy_copy: Path) -> None:
     """TC-37: the toy is no toolkit schema, has no python_package, and its package is its own."""
     target = GenerationTarget(schema_file=ROOT_SCHEMA, package="app.domain.generated")
@@ -1556,6 +1734,9 @@ TOOLKIT_PACKAGES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-generation", "The metamodel declares where its generated classes are imported from"
+)
 @pytest.mark.parametrize(("schema", "expected"), TOOLKIT_PACKAGES)
 def test_a_toolkit_schema_says_the_package_it_is_generated_into(schema: str, expected: str) -> None:
     """TC-38"""
@@ -1564,6 +1745,9 @@ def test_a_toolkit_schema_says_the_package_it_is_generated_into(schema: str, exp
     assert found == expected, f"python_package of {schema}"
 
 
+@pytest.mark.spec(
+    "rp-generation", "The metamodel declares where its generated classes are imported from"
+)
 def test_the_public_package_is_named_by_the_root_of_the_metamodel() -> None:
     """TC-33's source: rp.yaml carries public_package."""
     module = load_schema(METAMODEL).schema
@@ -1572,6 +1756,9 @@ def test_the_public_package_is_named_by_the_root_of_the_metamodel() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "The metamodel declares where its generated classes are imported from"
+)
 def test_every_toolkit_target_is_generated_into_the_package_its_modules_say() -> None:
     """TC-38: each [[tool.rp-generate]] entry of the toolkit's pyproject raises neither rule."""
     targets = read_targets(REPO / "pyproject.toml")

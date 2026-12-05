@@ -18,6 +18,10 @@ from rdf_persistence.schema.services.schema import load_schema
 from tests.fixtures.library.domain.generated.templates import Template
 from tests.toy import GENERATED, TENANT, TOY_SCHEMA, encoded, template, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
+
 TEMPLATE = "https://example.org/templates/t1"
 DCAT_VERSION = URIRef("http://www.w3.org/ns/dcat#version")
 CODE, EDITION = "tpl-1", "2nd"
@@ -48,6 +52,13 @@ async def test_a_body_with_the_values_becomes_their_triples_and_passes_the_shape
     await documents.validate(graph)  # #277: no shape asks dcterms:identifier to be an IRI
 
 
+@pytest.mark.spec("rp-aggregate-store")
+@pytest.mark.spec(
+    "rp-generation",
+    "The identifier slot is never a property",
+    "a business identifier on the identifier's property",
+    confidence="medium",
+)
 def test_the_mapper_writes_and_reads_the_values(stored: Graph) -> None:
     node = URIRef(TEMPLATE)
     assert (node, DCTERMS.identifier, Literal(CODE)) in stored, "the identifier is written"
@@ -56,6 +67,8 @@ def test_the_mapper_writes_and_reads_the_values(stored: Graph) -> None:
     assert (read.id, read.identifier, read.version) == (TEMPLATE, CODE, EDITION), "read back"
 
 
+@pytest.mark.spec("rp-reverse-references", confidence="medium")
+@pytest.mark.spec("rp-generation", "The identifier slot is never a property")
 def test_the_identifier_slot_never_names_a_predicate() -> None:
     """#277: a dcterms:identifier statement is the business identifier, not the IRI."""
     view = load_schema(TOY_SCHEMA)

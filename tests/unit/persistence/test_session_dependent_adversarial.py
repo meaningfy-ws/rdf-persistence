@@ -40,6 +40,8 @@ from tests.unit.persistence.dependent_helpers import (
 )
 from tests.unit.persistence.referrer_helpers import StubRefusal
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "Deleting a whole deletes its dependent parts")
+
 FINDING, NOTE, SUBRESULT = (URIRef(LIB + n) for n in ("Finding", "Note", "SubResult"))
 OF_RESULT, OF_FINDING, NOTE_OF, CITES = (
     URIRef(LIB + n) for n in ("of_result", "of_finding", "note_of", "cites_finding")
@@ -102,6 +104,7 @@ async def test_a_whole_with_parts_of_two_links_loses_both_kinds(store):
 
 
 # --- the same root written and removed in one transaction -----------------------------------------
+@pytest.mark.spec("rp-aggregate-store", "Several aggregates of one tenant commit atomically")
 async def test_a_whole_added_and_removed_in_one_transaction_is_a_value_error(store):
     """Attacks PD-5 (a part's whole both added and removed); probe of PD-5."""
     async with opened(store) as session:
@@ -188,6 +191,12 @@ async def test_deleting_the_top_of_a_chain_removes_three_levels(store):
         assert stored == [False] * 4, "every level went"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a part written during the delete",
+    part=True,
+)
 async def test_a_note_written_under_a_finding_while_the_top_is_deleted_is_a_conflict(store):
     """Attacks PD-7 at depth three (a late part of a cascaded part); probe of PD-7."""
     async with opened(store, links=CHAIN) as session, opened(store, "ben", links=CHAIN) as other:
@@ -211,6 +220,12 @@ def sub_result(root: str, whole: str, *classes: URIRef) -> list:
     ]
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    confidence="medium",
+    part=True,
+)
 async def test_a_part_of_a_subclass_needs_its_whole_and_goes_with_it(store):
     """Attacks PD-1/PD-3 (a part typed with a subclass of the part class); probe of PD-3."""
     async with opened(store, links=(LINK_SUB,)) as session:
@@ -251,6 +266,9 @@ async def test_double_typed_parts_cannot_hide_the_parts_past_the_row_limit(store
 
 
 # --- a sibling written while a part is deleted explicitly -----------------------------------------
+@pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
 async def test_a_sibling_added_while_a_part_is_deleted_does_not_block_it(store):
     """Attacks PD-7 (the guard is per removed root, not per whole); probe of PD-7."""
     async with opened(store) as session, opened(store, "ben") as other:
@@ -267,6 +285,12 @@ async def test_a_sibling_added_while_a_part_is_deleted_does_not_block_it(store):
         assert await is_stored(session, A1), "the whole stays"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a part written during the delete",
+    part=True,
+)
 async def test_a_child_added_under_a_part_deleted_explicitly_is_a_conflict(store):
     """Attacks PD-7 (the explicit part is itself a removed root); probe of PD-7."""
     async with opened(store, links=CHAIN) as session, opened(store, "ben", links=CHAIN) as other:
@@ -292,6 +316,7 @@ INJECTED = (
 )
 
 
+@pytest.mark.spec("rp-aggregate-store", "SPARQL is never built by concatenating input")
 @pytest.mark.parametrize("whole", INJECTED, ids=["foreign", "tenant prefix", "space", "nul"])
 async def test_a_pointer_that_carries_sparql_is_refused_and_never_sent(store, whole):
     """Attacks PD-3 (a pointer value is put in a guard and an ASK); probe of PD-3."""
@@ -348,6 +373,12 @@ async def test_a_delete_rule_refusing_a_part_names_it_only_when_readable(store, 
         assert await is_stored(session, R2), "all or nothing: the part stays"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a refusing part referred to from outside",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("hidden", "named"),
     [pytest.param(F1, False, id="unreadable part"), pytest.param(None, True, id="readable part")],
@@ -415,6 +446,12 @@ async def test_a_part_changed_meanwhile_is_never_named_when_unreadable(store):
         assert error.value.iris == (A1,), "the whole is named"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a part added under a whole the cascade reaches",
+    part=True,
+)
 async def test_a_part_added_under_an_unreadable_cascaded_part_names_the_removed_root(store):
     """Attacks PD-10/PD-5 step 2 (a Conflict naming the whole of a cascaded unreadable part)."""
     async with opened(store, links=CHAIN, may_read=reading(R1)) as session:
@@ -428,6 +465,9 @@ async def test_a_part_added_under_an_unreadable_cascaded_part_names_the_removed_
 
 
 # --- sessions and rows nothing else reaches -------------------------------------------------------
+@pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
 async def test_a_session_with_no_links_discovers_nothing(store):
     """Attacks PD-6 (a session with no links pays no discovery query); probe of PD-6."""
     async with opened(store, links=()) as session:
@@ -437,6 +477,9 @@ async def test_a_session_with_no_links_discovers_nothing(store):
         assert not any("VALUES ?whole" in q for q in store.sent("query")[before:]), "no discovery"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
 async def test_a_part_removed_with_a_validator_that_passes_goes_with_its_whole(store):
     """Attacks D-1 (the positive case: validators run per part and let it pass); probe of D-1."""
     async with opened(store, guards=Pinning(frozenset({R3}))) as session:

@@ -21,6 +21,8 @@ from rdf_persistence_generation.manifest import recorded_path, resolve_recorded
 
 from .golden import DEFAULT_HINT, MANIFEST, NAMED, PYPROJECT, SCHEMA, check, project, read_manifest
 
+pytestmark = pytest.mark.spec("rp-generation", "Stale or edited generated output is detected")
+
 OUTPUT = "app/domain/generated/m.py"
 PART = SCHEMA.replace("name: m", "name: part").replace("Thing:", "Part:").replace("things", "parts")
 NESTED = """
@@ -89,6 +91,9 @@ def test_linkml_types_and_the_generated_folder_are_not_inputs(generated: Path) -
     )
 
 
+@pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
 def test_the_generators_testkit_modules_are_not_inputs(generated: Path) -> None:
     """The freshness plugin, conformance, round trip and strategies never shape the output (TC-09)."""
     testkit = sorted(manifest_module.GENERATION_DIR.joinpath("testkit").glob("*.py"))
@@ -114,6 +119,11 @@ def test_a_schema_changed_without_regenerating_is_stale_and_named(
 BASE_TEMPLATE = "rdf_persistence_generation/templates/pydantic/base_model.py.jinja"
 
 
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "The public names survive the move, the old deep paths do not",
+    "a consumer's generated code before it regenerates",
+)
 def test_a_consumer_generated_before_the_template_line_changed_is_stale_and_named(
     generated: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -137,6 +147,11 @@ def test_a_consumer_generated_before_the_template_line_changed_is_stale_and_name
     assert DEFAULT_HINT in error, "the fixing command is not named"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Stale or edited generated output is detected",
+    "a generated file edited by hand",
+)
 def test_a_generated_file_edited_by_hand_is_named(
     generated: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -267,6 +282,11 @@ def stale(tmp_path: Path, pyproject: str, *changed: str) -> Path:
     return path
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Stale or edited generated output is detected",
+    "an application that sets no command",
+)
 @pytest.mark.slow
 def test_without_a_command_the_hint_names_rp_generate(
     generated: Path, capsys: pytest.CaptureFixture[str]
@@ -276,6 +296,11 @@ def test_without_a_command_the_hint_names_rp_generate(
     assert error.rstrip().endswith(DEFAULT_HINT), "the default command is not the hint"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Stale or edited generated output is detected",
+    "an application that names its own command",
+)
 def test_an_entry_names_its_own_command_in_the_hint(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -325,6 +350,9 @@ def _problem(message: str) -> CheckProblem:
 SHARED = "stale input: rdf_persistence_generation/cli.py (changed)"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
 def test_a_problem_shared_by_several_targets_is_reported_once_naming_them() -> None:
     """Issue #164 item 4: an edited generator module is one line, not one per target."""
     targets = [GenerationTarget(schema=f"{name}.yaml", package=f"app.{name}") for name in "abc"]
@@ -340,12 +368,18 @@ def test_a_problem_shared_by_several_targets_is_reported_once_naming_them() -> N
     ], report
 
 
+@pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
 def test_a_problem_of_one_target_keeps_its_line_unchanged() -> None:
     target = GenerationTarget(schema="a.yaml", package="app.a.domain.generated")
     report = manifest_module.freshness_report([(target, [_problem(SHARED)])])
     assert [problem.message for problem in report] == [SHARED], "a lone problem was annotated"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
 @pytest.mark.slow
 def test_a_schema_shared_by_two_targets_is_reported_once_through_the_check(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -397,6 +431,12 @@ def test_a_stale_entry_without_a_command_and_one_with_name_both(
     ), "not both"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "Stale or edited generated output is detected",
+    "an application that names its own command",
+    confidence="medium",
+)
 @pytest.mark.slow
 def test_the_installed_rp_generate_command_exits_1_and_hints_the_entry_command(
     tmp_path: Path,
@@ -413,6 +453,9 @@ def test_the_installed_rp_generate_command_exits_1_and_hints_the_entry_command(
     assert done.stdout == "", "a failed check wrote to stdout"
 
 
+@pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
 @pytest.mark.slow
 def test_a_fresh_project_through_the_installed_command_exits_0_silently(generated: Path) -> None:
     command = Path(sys.executable).parent / "rp-generate"
@@ -423,6 +466,9 @@ def test_a_fresh_project_through_the_installed_command_exits_0_silently(generate
 
 
 # the hosted runner ran these more than 4 x slower than locally (safe-defaults-and-green-nightly D-16)
+@pytest.mark.spec(
+    "rp-generation", "TypeScript targets get the service's types", "the service schema changes"
+)
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 def test_a_change_to_the_service_schema_makes_a_typescript_target_stale(
@@ -450,6 +496,11 @@ def test_a_file_is_recorded_under_its_package_or_relative_to_the_base(tmp_path: 
     assert recorded_path(other, tmp_path) == "app/m.yaml", "relative to the base"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The freshness check is skipped when nothing it reads changed",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     "file",
     [

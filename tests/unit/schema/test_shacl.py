@@ -15,6 +15,8 @@ from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import GENERATED, TOY_SCHEMA
 from tests.unit.builders import RecordingLock
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="low")
+
 EX = Namespace("urn:example:")
 SHAPES = """
 @prefix ex: <urn:example:> .

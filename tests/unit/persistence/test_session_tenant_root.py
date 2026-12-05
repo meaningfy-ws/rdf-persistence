@@ -13,6 +13,12 @@ from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TITLE
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store",
+    "One named graph per aggregate, at a derived IRI",
+    "URIRef tenant, string IRI",
+)
+
 TENANT = "https://example.org/libraries/6f1c0c1e"
 ROOT_TRIPLES = [(URIRef(TENANT), TITLE, Literal("Ghent"))]
 HAS_AGGREGATE_ENTRY = "ASK { GRAPH $r { ?g $kind $aggregate } }"
@@ -43,6 +49,7 @@ PAIRINGS = [
 ]
 
 
+@pytest.mark.spec("rp-aggregate-store", "One named graph per aggregate, at a derived IRI")
 @pytest.mark.parametrize(("tenant_type", "root_type"), PAIRINGS)
 async def test_tc00a_the_root_is_stored_in_meta_without_an_aggregate_entry(
     store, tenant_type, root_type

@@ -48,9 +48,18 @@ from tests.unit.api.collection_members_library import (  # noqa: F401  (fixture)
 )
 from tests.unit.collaboration.collaboration_data import a_shelf, cascade_put
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "The router serves the collections that hold an aggregate"
+)
+
 SHELF = "https://example.org/data/shelf/s1"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves the collections that hold an aggregate",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("page", "refused"),
     [
@@ -73,6 +82,11 @@ def test_a_collection_page_refuses_a_missing_required_field(page, refused):
     assert refused in str(raised.value), f"the refusal names {refused}"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves the collections that hold an aggregate",
+    confidence="medium",
+)
 def test_a_collection_ref_dumps_without_its_address_when_it_has_none():
     ref = CollectionRef(collection=SHELF, collection_class="Shelf", by_rule=True)
     dumped = ref.model_dump(exclude_none=True)
@@ -213,6 +227,11 @@ def schema_without_collection_classes(root: Path, *, imports: bool) -> Path:
     return project / "library.yaml"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves the collections that hold an aggregate",
+    "a schema without collections",
+)
 @pytest.mark.parametrize("imports", [False, True], ids=["partial", "imports-collections"])
 async def test_a_schema_without_a_collection_class_has_no_collections_route(
     imports: bool, tmp_path: Path

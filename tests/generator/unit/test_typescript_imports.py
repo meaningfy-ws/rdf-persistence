@@ -19,6 +19,12 @@ from rdf_persistence_generation.steps import TYPESCRIPT_STEP, _typescript_owners
 
 from .golden import TOY, assert_matches_toy, run_toy
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A module another target writes as TypeScript is imported, not copied",
+    "the owner writes TypeScript",
+)
+
 VALUE_SCHEMA = "values/loan_checks.yaml"
 TECHNICAL_SCHEMA = "services/loan_checks_response.yaml"
 VALUE_PACKAGE = "tests.fixtures.library.domain.generated.values"
@@ -68,6 +74,11 @@ def files_of(folder: Path | None, owners: dict[str, Path]) -> dict[str, str]:
     return {f.name: f.text for f in typescript.render(schema, folder=folder, owners=owners)}
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module another target writes as TypeScript is imported, not copied",
+    "the owner's folder is under the importer's",
+)
 def test_a_nested_owner_folder_gives_a_dotted_relative_specifier() -> None:  # TC-4
     files = files_of(
         Path("web/src/domain/generated"),
@@ -79,6 +90,11 @@ def test_a_nested_owner_folder_gives_a_dotted_relative_specifier() -> None:  # T
     assert "loan_checks.ts" not in files, "the owner's module is not copied"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A module another target writes as TypeScript is imported, not copied",
+    "the owner writes no TypeScript",
+)
 def test_with_no_owner_the_module_is_copied_and_exported() -> None:  # TC-5
     files = files_of(Path("web/src/services/generated"), {})
     assert "loan_checks.ts" in files, "no owner writes TypeScript, so the module is copied"
@@ -86,6 +102,9 @@ def test_with_no_owner_the_module_is_copied_and_exported() -> None:  # TC-5
     assert 'export * from "./loan_checks";' in files["index.ts"], "the copy is exported"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A module another target writes as TypeScript is imported, not copied"
+)
 @pytest.mark.slow
 def test_a_flags_only_run_over_a_project_with_no_table_copies(tmp_path: Path) -> None:  # C1
     project = tmp_path / "library"
@@ -109,6 +128,9 @@ def test_a_flags_only_run_over_a_project_with_no_table_copies(tmp_path: Path) ->
     assert (project / "client/types/loan_checks.ts").is_file(), "a flags run knows no owner: copy"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A module another target writes as TypeScript is imported, not copied"
+)
 def test_the_runs_own_package_is_never_an_owner(tmp_path: Path) -> None:  # C1
     own = toy_target(TECHNICAL_SCHEMA)
     other = toy_target(VALUE_SCHEMA)

@@ -20,6 +20,10 @@ from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.tenancy_world import CREATOR, NOW
 from tests.toy import SETTINGS, library_slots, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
+
 TENANT = "https://example.org/libraries/6f1c0c1e"
 LINK = DependenceLink(
     part_classes=["https://example.org/Audit"],

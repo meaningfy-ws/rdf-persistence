@@ -17,6 +17,8 @@ from tests.library_app import build_library_app
 from tests.toy import SETTINGS
 from tests.toy_service import TENANT_BODY, principal_of, store_scan, toy_key
 
+pytestmark = pytest.mark.spec("rp-file-store", confidence="medium")
+
 BYTES = b"%PDF-1.7 dune"
 LIMIT = 4096  # holds a tenant's body, not a scan's bytes of LIMIT + 1
 
@@ -110,6 +112,12 @@ async def shelf(world: World, http: httpx.AsyncClient) -> Shelf:
     return await Shelf(world, http).set_up()
 
 
+@pytest.mark.spec(
+    "rp-file-store",
+    "Files are kept byte for byte, per tenant, over S3",
+    "round trip",
+    confidence="medium",
+)
 async def test_the_bytes_are_kept_under_the_id_of_the_scan_and_read_back(
     world, http, shelf
 ) -> None:
@@ -121,6 +129,12 @@ async def test_the_bytes_are_kept_under_the_id_of_the_scan_and_read_back(
     assert read.content == BYTES, "a reader gets them"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Some roots are written only through a session",
+    "the consumer's route writes it",
+    confidence="medium",
+)
 async def test_the_apps_post_writes_the_record_through_a_session_and_the_bytes_to_the_bucket(
     world, http, shelf
 ) -> None:
@@ -175,6 +189,7 @@ async def test_a_failing_cleanup_does_not_hide_the_error_that_caused_it(world, h
     assert response.status_code == 503, "the commit's error, not a second 500"
 
 
+@pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
 async def test_a_reader_cannot_post_a_scan(world, http, shelf) -> None:
     refused = await http.post(
         f"{shelf.tenant}/scan-files",
@@ -185,6 +200,7 @@ async def test_a_reader_cannot_post_a_scan(world, http, shelf) -> None:
     assert refused.status_code == 403, refused.text
 
 
+@pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
 async def test_a_read_prohibition_on_the_scan_stops_the_file_too(world, http, shelf) -> None:
     await http.put(shelf.file, content=BYTES, headers=world.as_("ada"))
     ban = Prohibition(
@@ -195,6 +211,7 @@ async def test_a_read_prohibition_on_the_scan_stops_the_file_too(world, http, sh
     assert read.status_code == 403, "the rule on the scan applies to its file"
 
 
+@pytest.mark.spec("rp-access", "Access is decided per tenant and per aggregate")
 async def test_a_reader_cannot_write_the_file_and_an_outsider_cannot_see_it(
     world, http, shelf
 ) -> None:
@@ -206,6 +223,7 @@ async def test_a_reader_cannot_write_the_file_and_an_outsider_cannot_see_it(
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 @pytest.mark.parametrize(
     "scan_id",
     [
@@ -225,6 +243,9 @@ async def test_a_name_that_is_not_a_scan_id_is_a_404_before_the_store_is_asked(
     assert len(world.store.sent("query")) == asked, "no query"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A file aggregate can be removed with its blobs", "a scan's blob goes with it"
+)
 async def test_a_posted_scan_survives_the_sweep_and_its_blob_goes_with_its_delete(
     world, http, shelf
 ) -> None:

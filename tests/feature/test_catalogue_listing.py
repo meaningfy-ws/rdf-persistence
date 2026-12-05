@@ -27,6 +27,77 @@ from tests.toy_service import (
 )
 from tests.unit.api.listing_shelf import Shelf
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A listing takes any of several IRIs", confidence="medium"
+)
+SPEC_SCENARIOS = {
+    "A paged, filtered and sorted listing": pytest.mark.spec(
+        "rp-catalogue",
+        "Reads that find aggregates go through the Catalogue",
+        "a paged, filtered and sorted listing",
+    ),
+    "A listing takes any of several IRIs": pytest.mark.spec(
+        "rp-service-api", "A listing takes any of several IRIs", "three books by IRI"
+    ),
+    "A listing leaves out an IRI the caller may not read": pytest.mark.spec(
+        "rp-service-api", "A listing takes any of several IRIs", "a hidden IRI"
+    ),
+    "A listing refuses an id that is not an IRI": pytest.mark.spec(
+        "rp-service-api", "A listing takes any of several IRIs", "not an IRI"
+    ),
+    "A listing takes fifty distinct IRIs and no more": pytest.mark.spec(
+        "rp-service-api", "A listing takes any of several IRIs", "too many IRIs"
+    ),
+    "A listing neither shows nor counts a book the caller may not read": pytest.mark.spec(
+        "rp-catalogue", "Reads that find aggregates go through the Catalogue"
+    ),
+    "A read by slot value leaves out a book the caller may not read": pytest.mark.spec(
+        "rp-catalogue",
+        "What the caller may not read is neither listed nor counted",
+        "a hidden book by slot value",
+    ),
+    "A book of another library is not answered": pytest.mark.spec(
+        "rp-catalogue",
+        "What the caller may not read is neither listed nor counted",
+        "another tenant's book",
+    ),
+    "An outsider is refused": pytest.mark.spec(
+        "rp-catalogue", "What the caller may not read is neither listed nor counted", "an outsider"
+    ),
+    "A page of summaries with two slots": pytest.mark.spec(
+        "rp-service-api",
+        "A listing answers summaries on request",
+        "a page of book summaries with two slots",
+    ),
+    "A class that marks no summary slot answers its identity and label": pytest.mark.spec(
+        "rp-service-api",
+        "A listing answers summaries on request",
+        "the default summary of a class that marks none",
+    ),
+    "A class answers the summary slots it marks": pytest.mark.spec(
+        "rp-service-api", "A listing answers summaries on request", "the class's own summary slots"
+    ),
+    "A subclass's own slot is in the summary of its own items only": pytest.mark.spec(
+        "rp-service-api", "A listing answers summaries on request", "a subclass's own slot"
+    ),
+    "A listing refuses a summary it cannot give": pytest.mark.spec(
+        "rp-service-api", "A listing answers summaries on request", "summaries in JSON-LD"
+    ),
+    "A listing by IRI answers summaries on request": pytest.mark.spec(
+        "rp-service-api", "A listing takes any of several IRIs", "summaries by IRI"
+    ),
+    "A summary listing neither shows nor counts a book the caller may not read": pytest.mark.spec(
+        "rp-catalogue",
+        "What the caller may not read is neither listed nor counted",
+        "a hidden book in a summary listing",
+    ),
+    "A summary listing holds no book of another library": pytest.mark.spec(
+        "rp-catalogue",
+        "What the caller may not read is neither listed nor counted",
+        "another tenant's book",
+    ),
+}
+
 scenarios("catalogue_listing.feature")
 
 # uvicorn's h11 refuses a request line longer than h11's default incomplete-event size (16 KiB).

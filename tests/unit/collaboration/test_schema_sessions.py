@@ -20,6 +20,12 @@ from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import AUTHOR, TENANT, TOY_SCHEMA, WRITTEN_BY, author_iri, book_iri
 from tests.unit.activity_helpers import BOOK, isbn_book
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session opened from the schema enforces the schema's invariants",
+    "an invariant switched off by name",
+)
+
 A1, B1, B2 = author_iri(1), book_iri(1), book_iri(2)
 WHO = Principal(id="https://example.org/people/ada")
 VIEW = load_schema(TOY_SCHEMA)
@@ -39,6 +45,11 @@ async def fresh() -> FakeStore:
     return store
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session opened from the schema enforces the schema's invariants",
+    "a duplicate key is refused",
+)
 async def test_a_duplicate_key_is_refused():
     async with opened(await fresh()) as session:
         await session.add_graph(B1, isbn_book(B1, "1"))
@@ -46,6 +57,11 @@ async def test_a_duplicate_key_is_refused():
             await session.add_graph(B2, isbn_book(B2, "1"))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session opened from the schema enforces the schema's invariants",
+    "a referenced removal is refused",
+)
 async def test_a_referenced_removal_is_refused():
     async with opened(await fresh()) as session:
         version = await session.add_graph(A1, [(URIRef(A1), RDF.type, AUTHOR)])
@@ -74,21 +90,39 @@ def test_a_name_in_without_gives_that_fields_empty_default(name):
     assert full.dependence, "the toy has dependence"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session opened from the schema enforces the schema's invariants",
+    "an unknown name",
+)
 def test_an_unknown_name_raises_naming_it():
     with pytest.raises(ValueError, match="nonsense"):
         schema_invariants(VIEW, without=frozenset({"nonsense"}))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session opened from the schema enforces the schema's invariants",
+    "an unknown name",
+)
 async def test_an_unknown_name_opens_no_session():
     with pytest.raises(ValueError, match="nonsense"):
         async with opened(FakeStore(), without=frozenset({"nonsense"})):
             pytest.fail("a session was opened")
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "A session opened from the schema enforces the schema's invariants"
+)
 def test_a_schema_without_the_discussion_module_has_no_dependent_records():
     assert schema_invariants(PARTIAL).dependent_records == (), "empty, no error"
     assert schema_invariants(VIEW).dependent_records, "the toy has the discussion"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session opened from the schema enforces the schema's invariants",
+    confidence="medium",
+)
 def test_limits_none_gives_the_default_limits():
     assert schema_invariants(VIEW, None).removals is not None, "limits=None is accepted"

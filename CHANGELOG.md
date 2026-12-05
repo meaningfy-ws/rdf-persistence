@@ -82,6 +82,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **Your first `rp-generate --check` after upgrading reports every target stale** (`generator-boundary`,
   RISK-11). The five new inputs change each manifest. Run `rp-generate` once; no generated file
   other than `rp-manifest.json` changes.
+- **The scenario map is generated from `spec` markers** (`scenario-map-from-markers`, stage 1,
+  DEC-1, DEC-4). Each test carries `@pytest.mark.spec(...)`, or takes its module's `pytestmark`
+  default or a feature module's `SPEC_SCENARIOS` entry; `make scenario-map` writes
+  `tests/audit/scenario-map.csv` (`make refresh-map` is its alias until stage 2) and
+  `make check-map` fails a map that was not regenerated. Never edit or merge the map by hand: on a
+  conflict, take develop's file, mark the branch's new tests and run `make scenario-map` (D-8).
+  Contributors only; nothing in the wheel changes.
 
 ### Deprecated
 - **`rdf_persistence.schema.services.schema_structure.iri_types` and `.aggregate_keys`**

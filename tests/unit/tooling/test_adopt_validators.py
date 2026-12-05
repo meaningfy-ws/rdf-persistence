@@ -12,6 +12,10 @@ import pytest
 
 from rdf_persistence import Grant, GrantSet, InvalidBody, Principal
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer enforces its own rules on tenant writes", confidence="medium"
+)
+
 GUIDE = Path(__file__).parents[3] / "docs" / "modules" / "ROOT" / "pages" / "howto" / "access.adoc"
 LISTING = re.compile(r"\[source,python\]\n----\n(.*?)\n----", re.DOTALL)
 TENANT = "https://example.org/libraries/6f1c0c1e"
@@ -51,6 +55,7 @@ def test_the_guides_rule_refuses_a_grant_set_without_a_librarian() -> None:
         _keep_a_librarian()(_librarians("ada"), GrantSet(), WHO)
 
 
+@pytest.mark.spec("rp-service-api", "A consumer enforces its own rules on tenant writes")
 def test_the_guides_install_call_passes_the_validators_by_keyword() -> None:
     call = _example().split("\n\ninstall_service(", 1)[1]
     assert "grant_validators=[keep_a_librarian]" in call, "the validators are a keyword argument"

@@ -9,6 +9,8 @@ from tests.fixtures.library.domain import generated
 from tests.toy import REVIEW_WORKFLOW, ROLES, TOY_MIGRATIONS, TOY_SCHEMA
 from tests.toy_service import ToyService
 
+pytestmark = pytest.mark.spec("rp-workflow", "A service takes workflows already loaded")
+
 
 def wiring(toy: ToyService) -> dict:
     """Every argument of the kit but ``workflows``, shared with ``toy``."""
@@ -24,6 +26,13 @@ def wiring(toy: ToyService) -> dict:
     }
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "A service takes workflows already loaded",
+    "a rule and the kit share one Workflows",
+    confidence="medium",
+    part=True,
+)
 def test_a_given_workflows_is_kept_as_the_kits_own():
     toy = ToyService()
     given = Workflows.from_files([REVIEW_WORKFLOW], service_view(TOY_SCHEMA), toy.kit.rules)
@@ -31,6 +40,9 @@ def test_a_given_workflows_is_kept_as_the_kits_own():
     assert kit.workflows is given, "the same object, so a rule built on it and the kit agree"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A service takes workflows already loaded", "a Workflows over another schema"
+)
 def test_a_given_workflows_that_does_not_match_the_kit_stops_construction():
     toy = ToyService()
     other_schema = load_schema(TOY_SCHEMA.parent / "partial.yaml")  # no class names a workflow
@@ -39,6 +51,11 @@ def test_a_given_workflows_that_does_not_match_the_kit_stops_construction():
         ServiceKit(**wiring(toy), workflows=given)
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "A service takes workflows already loaded",
+    "a Workflows with a role the service lacks",
+)
 def test_a_given_workflows_with_a_role_the_kit_lacks_stops_construction():
     toy = ToyService()
     given = Workflows.from_files([REVIEW_WORKFLOW], service_view(TOY_SCHEMA), toy.kit.rules)

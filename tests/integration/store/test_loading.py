@@ -27,6 +27,8 @@ from tests.fixtures.library.domain.generated.values.loan_checks import (
 )
 from tests.toy import TITLE, value_mapper
 
+pytestmark = pytest.mark.spec("rp-aggregate-store")
+
 TENANT = "https://example.org/libraries/6f1c0c1e"
 BOOK = f"{TENANT}/books/{UUID(int=1)}"
 ADA = Principal(id="https://example.org/people/ada")
@@ -63,6 +65,7 @@ async def registered(store, database) -> Graph:
     return await contents(store, database, DEFAULT_IRIS.registry(TENANT))
 
 
+@pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own", "a broken file")
 async def test_a_broken_file_fails_with_the_parsers_message_and_creates_no_graph(
     store, database, session
 ):
@@ -74,6 +77,7 @@ async def test_a_broken_file_fails_with_the_parsers_message_and_creates_no_graph
     assert await graphs_in(store, database) == set(), "no graph was created"
 
 
+@pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own")
 async def test_a_jsonld_file_with_a_context_that_is_not_inline_creates_no_graph(
     store, database, session
 ):
@@ -83,6 +87,7 @@ async def test_a_jsonld_file_with_a_context_that_is_not_inline_creates_no_graph(
     assert await graphs_in(store, database) == set(), "no graph was created"
 
 
+@pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own")
 async def test_a_good_file_lands_in_its_own_graph_under_the_aggregate(store, database, session):
     loaded = await session.load_graph(BOOK, TURTLE, rdf_format=RdfFormat.TURTLE)
     expected = Graph().parse(data=TURTLE, format="turtle")
@@ -161,6 +166,9 @@ async def test_replace_drops_the_triples_of_unlisted_loaded_graphs_and_keeps_lis
 SECOND_BOOK = f"{TENANT}/books/{UUID(int=2)}"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "A loaded graph can be read back", "a graph of another aggregate"
+)
 async def test_a_loaded_graph_reads_back_and_one_of_another_aggregate_is_not_found(session):
     first = await session.load_graph(BOOK, TURTLE, rdf_format=RdfFormat.TURTLE)
     second = await session.load_graph(SECOND_BOOK, TURTLE, rdf_format=RdfFormat.TURTLE)
@@ -173,6 +181,11 @@ async def test_a_loaded_graph_reads_back_and_one_of_another_aggregate_is_not_fou
         await session.loaded_graph(BOOK, str(second))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An aggregate's loaded graphs can be listed",
+    "a later session finds the loaded graph",
+)
 async def test_a_later_session_lists_the_loaded_graph_and_reads_it(store, database, session):
     loaded = await session.load_graph(BOOK, TURTLE, rdf_format=RdfFormat.TURTLE)
     await session.add_graph(BOOK, [], [loaded])
@@ -186,6 +199,7 @@ async def test_a_later_session_lists_the_loaded_graph_and_reads_it(store, databa
         await later.loaded_graphs(SECOND_BOOK)
 
 
+@pytest.mark.spec("rp-aggregate-store", "A value maps to and from a graph")
 async def test_t11_a_value_with_nested_blank_nodes_reads_back_from_the_store(
     store, database, session
 ):
@@ -216,6 +230,9 @@ async def _root_with(session: Session, loaded: list[URIRef]) -> str:
     return await session.replace_graph(TENANT, ROOT_TRIPLES, version, loaded_graphs=loaded)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "The tenant root's loaded graphs are registered", "a root load comes back"
+)
 async def test_it01_a_root_load_comes_back_in_a_later_session(store, database, session):
     loaded = await session.load_graph(TENANT, TURTLE, rdf_format=RdfFormat.TURTLE)
     await _root_with(session, [loaded])
@@ -226,6 +243,11 @@ async def test_it01_a_root_load_comes_back_in_a_later_session(store, database, s
     assert_isomorphic(read, expected)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The tenant root's loaded graphs are registered",
+    "a replace that drops a root load empties it",
+)
 async def test_it03_a_root_replace_with_an_empty_list_empties_its_load(store, database, session):
     loaded = await session.load_graph(TENANT, TURTLE, rdf_format=RdfFormat.TURTLE)
     version = await _root_with(session, [loaded])

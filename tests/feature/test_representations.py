@@ -21,6 +21,24 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.testkit import assert_isomorphic
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, assert_problem
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "N-Quads name the aggregate's graph",
+)
+SPEC_SCENARIOS = {
+    "A listing cannot be served as N-Quads": pytest.mark.spec(
+        "rp-service-api",
+        "Plain JSON by default, RDF serialisations on request",
+        "a listing in N-Quads",
+    ),
+    "The same book in every RDF serialisation": pytest.mark.spec(
+        "rp-service-api",
+        "Plain JSON by default, RDF serialisations on request",
+        "the same book in every RDF serialisation",
+    ),
+}
+
 scenarios("representations.feature")
 
 MEDIA_TYPES = {

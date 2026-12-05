@@ -29,6 +29,8 @@ from tests.toy import (
     toy_mapper_limited,
 )
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 BEN = "https://example.org/people/ben"
 NOW = datetime(2026, 11, 5, 9, 0, tzinfo=UTC)
 TTL = b'<https://example.org/b> <http://purl.org/dc/terms/title> "Dune" .'
@@ -87,6 +89,7 @@ async def test_a_re_read_and_re_commit_keeps_the_part_iris(session):
     assert after.label == "Dune, revised", "the change is stored"
 
 
+@pytest.mark.spec("rp-metamodel", "Write tracking is stated about the graph")
 async def test_a_change_is_tracked_as_a_later_commit_by_its_author(store):
     iri = book_iri(3)
     async with session_of(store, ADA) as ada:
@@ -105,6 +108,7 @@ async def test_a_change_is_tracked_as_a_later_commit_by_its_author(store):
     assert read.modified == NOW, "the modification time is read back"
 
 
+@pytest.mark.spec("rp-metamodel", "Access is modelled with an ODRL subset", confidence="medium")
 async def test_grants_are_stored_as_skolemised_parts_and_read_back(session):
     record = access(grants=[Grant(assignee=ADA, target=TENANT, role="librarian")])
     work = unit(session)
@@ -120,6 +124,7 @@ async def test_grants_are_stored_as_skolemised_parts_and_read_back(session):
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "One named graph per aggregate, at a derived IRI")
 async def test_the_tenant_root_is_stored_in_the_meta_graph(session):
     library = Library(id=TENANT, label="City library", description="d", city="Brussels")
     work = unit(session)
@@ -130,6 +135,7 @@ async def test_the_tenant_root_is_stored_in_the_meta_graph(session):
     assert back.creator == ADA, "the tenant root keeps its creator"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Stale writes are refused", "two editors")
 async def test_two_editors_of_one_book_the_second_commit_conflicts(session):
     iri = book_iri(4)
     seed = unit(session)
@@ -146,6 +152,7 @@ async def test_two_editors_of_one_book_the_second_commit_conflicts(session):
     assert (await unit(session).get(Book, iri)).label == "one", "the first edit stands"
 
 
+@pytest.mark.spec("rp-aggregate-store", "Several aggregates of one tenant commit atomically")
 async def test_a_new_book_over_an_existing_one_conflicts(session):
     seed = unit(session)
     seed.add(dune(book_iri(5)))
@@ -262,6 +269,11 @@ async def change_elsewhere(store, iri: str, label: str) -> None:
         await work.commit()
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Several aggregates of one tenant commit atomically",
+    "one root changed meanwhile",
+)
 async def test_a_conflict_on_one_book_leaves_every_book_of_the_commit_unwritten(session, store):
     a, b = book_iri(20), book_iri(21)
     await seed(session, 20, 21)
@@ -278,6 +290,11 @@ async def test_a_conflict_on_one_book_leaves_every_book_of_the_commit_unwritten(
     assert (await unit(session).get(Book, b)).label == "elsewhere", "B keeps the other edit"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Several aggregates of one tenant commit atomically",
+    "adds and a remove together",
+)
 async def test_one_commit_stores_new_books_and_removes_a_read_one_in_one_request(session, store):
     a = book_iri(22)
     await seed(session, 22)
@@ -299,6 +316,11 @@ async def test_one_commit_stores_new_books_and_removes_a_read_one_in_one_request
         work.version(a)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The unit of work removes roots and exposes version tokens",
+    "record the version that was used",
+)
 async def test_version_of_a_read_book_is_the_session_token(session):
     iri = book_iri(26)
     await seed(session, 26)
@@ -309,6 +331,11 @@ async def test_version_of_a_read_book_is_the_session_token(session):
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The unit of work removes roots and exposes version tokens",
+    "after a commit",
+)
 async def test_version_after_a_commit_is_the_new_token(session):
     iri = book_iri(27)
     await seed(session, 27)
@@ -324,17 +351,24 @@ async def test_version_after_a_commit_is_the_new_token(session):
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "The unit of work removes roots and exposes version tokens")
 async def test_version_of_an_unread_book_is_a_lookup_error_naming_it(session):
     with pytest.raises(LookupError) as raised:
         unit(session).version(book_iri(28))
     assert raised.value.args == (book_iri(28),), "the error names the IRI"
 
 
+@pytest.mark.spec("rp-aggregate-store", "The unit of work removes roots and exposes version tokens")
 async def test_a_book_not_read_here_cannot_be_removed(session):
     with pytest.raises(ValueError, match="read"):
         unit(session).remove(dune(book_iri(29)))
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The unit of work removes roots and exposes version tokens",
+    "remove with the others",
+)
 async def test_a_conflict_in_a_commit_with_a_removal_keeps_the_removed_book(session, store):
     a, b = book_iri(30), book_iri(31)
     await seed(session, 30, 31)
@@ -350,6 +384,7 @@ async def test_a_conflict_in_a_commit_with_a_removal_keeps_the_removed_book(sess
     assert (await unit(session).get(Book, b)).id == b, "B is still stored"
 
 
+@pytest.mark.spec("rp-aggregate-store", "The unit of work removes roots and exposes version tokens")
 async def test_a_failed_commit_leaves_the_held_book_and_its_version_unchanged(session, store):
     a, b = book_iri(32), book_iri(33)
     await seed(session, 32, 33)
@@ -393,6 +428,11 @@ async def test_a_book_read_with_a_uriref_and_changed_is_replaced_not_added(sessi
     assert (await unit(session).get(Book, iri)).label == "changed", "the stored book was replaced"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The unit of work removes roots and exposes version tokens",
+    confidence="medium",
+)
 async def test_a_new_book_that_is_removed_before_commit_is_refused_at_remove(session):
     work = unit(session)
     book = dune(book_iri(34))
@@ -401,6 +441,11 @@ async def test_a_new_book_that_is_removed_before_commit_is_refused_at_remove(ses
         work.remove(book)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The unit of work removes roots and exposes version tokens",
+    confidence="medium",
+)
 async def test_remove_wins_over_an_earlier_add_and_a_later_add_is_refused(session):
     iri = book_iri(35)
     await seed(session, 35)
@@ -442,6 +487,9 @@ def three_records(first: int) -> list[LibraryAccess]:
     ]
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "A commit has a size limit and an explicit batch mode", "over the limit"
+)
 async def test_tc30_a_commit_over_the_limit_is_refused_naming_both_numbers_and_sends_nothing(
     session, store
 ):
@@ -454,6 +502,7 @@ async def test_tc30_a_commit_over_the_limit_is_refused_naming_both_numbers_and_s
     assert {kind: len(store.sent(kind)) for kind in ("query", "update")} == sent, "nothing sent"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_tc30_removed_roots_count_towards_the_limit(session):
     await seed(session, 43)
     work = limited(session, 2)
@@ -464,6 +513,7 @@ async def test_tc30_removed_roots_count_towards_the_limit(session):
         await work.commit()
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_tc31_batches_commit_one_transaction_per_max_roots(session, store):
     books = three_books(46)
     work = limited(session, 2)
@@ -479,6 +529,11 @@ async def test_tc31_batches_commit_one_transaction_per_max_roots(session, store)
         assert work.version(book.id) == stored_version, "the unit of work holds the stored token"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A commit has a size limit and an explicit batch mode",
+    "batches re-run after an interruption",
+)
 async def test_tc32_a_re_run_after_a_failed_batch_stores_each_book_once(session, store):
     first_run = limited(session, 2)
     for book in three_books(50):
@@ -500,6 +555,7 @@ async def test_tc32_a_re_run_after_a_failed_batch_stores_each_book_once(session,
     assert third == "Dune", "the third book is stored by the re-run"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_tc32a_a_re_run_of_roots_with_anonymous_parts_is_idempotent(session, store):
     first_run = limited(session, 2)
     for record in three_records(60):
@@ -518,6 +574,11 @@ async def test_tc32a_a_re_run_of_roots_with_anonymous_parts_is_idempotent(sessio
     assert len(stored.grants) == 1, "the third was stored once"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A commit has a size limit and an explicit batch mode",
+    "a batch fails and the same unit of work retries",
+)
 async def test_tc32b_the_same_unit_of_work_retries_only_what_is_left(session, store):
     work = limited(session, 2)
     for book in three_books(70):
@@ -532,6 +593,7 @@ async def test_tc32b_the_same_unit_of_work_retries_only_what_is_left(session, st
         assert (await unit(session).get(Book, book_iri(n))).id == book_iri(n), f"book {n} stored"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_a_re_run_of_books_with_random_part_iris_conflicts_and_duplicates_nothing(session):
     first_run = limited(session, 2)
     first_run.add(dune(book_iri(75)))  # new_part: random part IRIs
@@ -545,6 +607,7 @@ async def test_a_re_run_of_books_with_random_part_iris_conflicts_and_duplicates_
     assert (await session.get_graph(book_iri(75)))[2] == kept, "the stored book is untouched"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_tc33_a_batch_that_conflicts_stops_there_and_says_how_many_committed(session):
     clash = book_iri(82)
     seed_one = unit(session)
@@ -560,6 +623,7 @@ async def test_tc33_a_batch_that_conflicts_stops_there_and_says_how_many_committ
     assert (await unit(session).get(Book, clash)).label == "Another title", "the clash is kept"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_tc34_a_commit_of_exactly_the_limit_is_one_request(session, store):
     work = limited(session, 2)
     books = three_books(90)[:2]
@@ -576,6 +640,7 @@ async def test_tc34_a_commit_of_exactly_the_limit_is_one_request(session, store)
 # -- fixes after the review (PD-20)----------------------------------------------------
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_a_retry_after_a_failed_batch_does_not_rewrite_a_root_taken_as_committed(
     session, store
 ):
@@ -605,12 +670,14 @@ async def test_a_retry_after_a_failed_batch_does_not_rewrite_a_root_taken_as_com
 
 
 # Class: a limit below one; 0 is the boundary and -1 the same class
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 @pytest.mark.parametrize("limit", [0])
 def test_a_limit_below_one_is_refused_naming_the_value(session, limit):
     with pytest.raises(ValueError, match=str(limit)):
         limited(session, limit)
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_a_failing_batch_keeps_the_conflict_roots_and_adds_the_count_to_the_message(session):
     clash = book_iri(97)
     seeding = unit(session)
@@ -625,6 +692,7 @@ async def test_a_failing_batch_keeps_the_conflict_roots_and_adds_the_count_to_th
     assert str(clash) in str(raised.value), "the original message is kept"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_a_failing_batch_keeps_the_arguments_of_a_foreign_exception_and_notes_the_count(
     session, store
 ):
@@ -639,6 +707,7 @@ async def test_a_failing_batch_keeps_the_arguments_of_a_foreign_exception_and_no
     )
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_a_failing_batch_extends_only_the_first_argument_of_a_toolkit_error(session, store):
     work = limited(session, 2)
     work.add(steady_dune(book_iri(99)))
@@ -661,6 +730,11 @@ async def stored_book(session) -> str:
     return book_iri(114)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "The unit of work removes roots and exposes version tokens",
+    "leave the clashing root out and commit the rest",
+)
 async def test_discarding_the_root_a_batch_refused_lets_the_rest_commit(session, store):
     clash = book_iri(110)
     theirs = unit(session)
@@ -682,6 +756,7 @@ async def test_discarding_the_root_a_batch_refused_lets_the_rest_commit(session,
         work.version(clash)
 
 
+@pytest.mark.spec("rp-aggregate-store", "The unit of work removes roots and exposes version tokens")
 async def test_a_discarded_change_of_a_read_root_is_not_written(session, store, stored_book):
     work = unit(session)
     book = await work.get(Book, stored_book)
@@ -695,6 +770,7 @@ async def test_a_discarded_change_of_a_read_root_is_not_written(session, store, 
     assert work.version(stored_book) == read_at, "the root is still held at the version read"
 
 
+@pytest.mark.spec("rp-aggregate-store", "The unit of work removes roots and exposes version tokens")
 async def test_a_discarded_removal_keeps_the_root_and_it_can_be_added_again(
     session, store, stored_book
 ):
@@ -707,11 +783,13 @@ async def test_a_discarded_removal_keeps_the_root_and_it_can_be_added_again(
     assert (await unit(session).get(Book, stored_book)).id == stored_book, "the book is stored"
 
 
+@pytest.mark.spec("rp-aggregate-store", "The unit of work removes roots and exposes version tokens")
 async def test_discarding_a_root_this_unit_of_work_does_not_hold_is_a_lookup_error(session):
     with pytest.raises(LookupError, match="books"):
         unit(session).discard(book_iri(113))
 
 
+@pytest.mark.spec("rp-aggregate-store", "A commit has a size limit and an explicit batch mode")
 async def test_tc26b_a_unit_of_work_takes_the_limit_of_its_mapper(session):
     work = UnitOfWork(session, toy_mapper_limited(2))
     for book in three_books(60):
@@ -720,6 +798,7 @@ async def test_tc26b_a_unit_of_work_takes_the_limit_of_its_mapper(session):
         await work.commit()
 
 
+@pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
 def test_tc26b_a_unit_of_work_no_longer_takes_a_limit_of_its_own(session):  # DEC-5
     with pytest.raises(TypeError, match="max_roots"):
         UnitOfWork(session, toy_mapper(), max_roots=5)  # type: ignore[call-arg]

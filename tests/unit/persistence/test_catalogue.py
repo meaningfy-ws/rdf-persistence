@@ -19,6 +19,10 @@ from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.fixtures.library.domain.generated.books import Genre
 from tests.toy import BOOK_CLASS, TENANT, TOY_SCHEMA, book_iri, dune, graph_of, toy_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-catalogue", "Reads that find aggregates go through the Catalogue", confidence="medium"
+)
+
 EX_SECRET = "https://example.org/ns/library#secret"
 LABELS = {1: "Dune", 2: "Emma", 3: "Ulysses", 4: "Candide", 5: "Beloved"}
 NONFICTION = (2, 4)
@@ -46,6 +50,12 @@ async def books(toy_session: Session) -> Session:
     return toy_session
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Reads that find aggregates go through the Catalogue",
+    "existing listings answer as before",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("params", "numbers", "total"),
     [
@@ -81,6 +91,10 @@ async def test_a_graph_page_holds_each_aggregates_whole_graph_and_no_total(books
         assert len({s for s in graph.subjects() if s != root}) >= 1, "and its owned parts'"
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "Reads that find aggregates go through the Catalogue", confidence="medium"
+)
+@pytest.mark.spec("rp-catalogue", "Many aggregates are read by IRI", confidence="medium")
 @pytest.mark.parametrize(
     ("asked", "hidden", "extra", "numbers"),
     [
@@ -129,6 +143,12 @@ async def test_a_walk_pages_by_iri_keyset_and_leaves_no_aggregate_out(crowd):
     assert all(page.total is None for page in pages), "a walk counts nothing"
 
 
+@pytest.mark.spec(
+    "rp-catalogue",
+    "Reads that find aggregates go through the Catalogue",
+    "existing listings answer as before",
+    confidence="medium",
+)
 async def test_find_walks_the_catalogue_and_returns_every_iri_in_order(crowd):
     assert await crowd.find(type(dune(book_iri(1)))) == sorted(
         book_iri(n) for n in range(1, PAGE + 2)
@@ -142,6 +162,7 @@ async def test_a_graph_walk_holds_each_aggregates_whole_graph(books):
     assert all(len(graph) > 1 for _, graph in pages[0].items), "each with its whole graph"
 
 
+@pytest.mark.spec("rp-catalogue", "Reads that find aggregates go through the Catalogue")
 @pytest.mark.parametrize("reading", ["page", "walk"])
 async def test_a_hidden_graph_of_a_root_with_two_aggregate_graphs_reaches_no_item(reading):
     """D-33 S1-2: the graph projection's second read leaves out the caller's hidden graphs too."""

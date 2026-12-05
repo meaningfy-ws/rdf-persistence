@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime
 
+import pytest
+
 from rdf_persistence.collaboration.domain.generated.rp_discussion import PostComment
 from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Activity,
@@ -9,6 +11,8 @@ from rdf_persistence.provenance.domain.generated.rp_provenance import (
     Invalidation,
 )
 from rdf_persistence.provenance.services.visible_part import visible_part
+
+pytestmark = pytest.mark.spec("rp-events", "Server-sent events respect access")
 
 DUNE = "https://lib.example/book/dune"
 EMMA = "https://lib.example/book/emma"
@@ -34,6 +38,9 @@ def _except(*hidden: str):
     return lambda iri: iri not in hidden
 
 
+@pytest.mark.spec(
+    "rp-events", "Server-sent events respect access", "a hidden aggregate", confidence="medium"
+)
 def test_a_hidden_generation_is_dropped_and_the_other_kept():
     activity = _activity(generations=[_gen(DUNE), _gen(EMMA)])
 
@@ -86,6 +93,7 @@ def test_a_readable_used_resource_keeps_the_activity():
     assert visible_part(comment, lambda _: True) == comment, "the readable activity is kept"
 
 
+@pytest.mark.spec("rp-events", "Server-sent events respect access", confidence="medium")
 def test_the_input_is_left_unchanged():
     activity = _activity(generations=[_gen(DUNE), _gen(EMMA)], invalidations=[_inv(DUNE)])
     before = activity.model_copy(deep=True)

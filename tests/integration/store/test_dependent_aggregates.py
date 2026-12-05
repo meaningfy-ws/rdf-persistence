@@ -41,6 +41,12 @@ from tests.unit.persistence.dependent_helpers import (
     result,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    confidence="medium",
+)
+
 ROUNDS = 20
 FINDING, OF_RESULT = (URIRef(LIB + name) for name in ("Finding", "of_result"))
 LINK_F = DependenceLink(
@@ -92,6 +98,11 @@ async def mentioned(store, database: str, root: str) -> bool:
     return bool(answer.askAnswer)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a whole with parts on two levels",
+)
 async def test_it_d1_removing_a_whole_removes_three_levels_and_a_loaded_graph(
     store, database, session
 ):
@@ -148,6 +159,11 @@ async def test_it_d2_concurrent_part_writes_and_the_whole_delete_leave_no_part_w
     print(f"IT-D2 delete outcomes over {ROUNDS} rounds: {dict(counts)}")
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    "parallel parts",
+)
 async def test_it_d3_two_parts_written_in_parallel_both_succeed_and_leave_the_whole_as_it_was(
     store, database, session
 ):
@@ -165,6 +181,11 @@ async def test_it_d3_two_parts_written_in_parallel_both_succeed_and_leave_the_wh
         assert await is_stored(session, second), f"round {n}: the second part is stored"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a part written during the delete",
+)
 async def test_it_d4_a_part_added_after_the_deletes_discovery_makes_the_delete_a_conflict(
     store, database, session
 ):
@@ -185,6 +206,11 @@ async def test_it_d4_a_part_added_after_the_deletes_discovery_makes_the_delete_a
         assert await is_stored(session, root), f"nothing was removed: {root}"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    "the whole is deleted while the part is being written",
+)
 async def test_it_d5_a_whole_deleted_after_the_parts_check_makes_the_part_not_found(
     store, database, session
 ):

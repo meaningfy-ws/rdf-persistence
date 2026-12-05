@@ -21,6 +21,8 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
 )
 from rdf_persistence.iris.services.iris import Iris, effective_policy
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "The application space has its own IRI")
+
 BASE = "https://ex.org/"
 APPLICATION = f"{BASE}app"
 UUID_TAIL = "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
@@ -61,6 +63,9 @@ def flat_or_default(request: pytest.FixtureRequest) -> IriPolicy | None:
     return POLICIES[request.param]
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The application space has its own IRI", "the default application IRI"
+)
 def test_tc15_default_policy_mints_under_the_application_iri() -> None:
     iris = _iris()
     assert iris.application == URIRef(APPLICATION), "the default application IRI is {base}app"
@@ -113,6 +118,9 @@ def test_tc18_a_tenant_aggregate_is_not_the_applications(iris: Iris) -> None:
     assert not iris.is_aggregate(iris.application, book), "and not the application's"
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The application space has its own IRI", "the application IRI is not a tenant"
+)
 @pytest.mark.parametrize(
     ("ask", "expected"),
     [
@@ -144,12 +152,18 @@ def test_an_application_template_that_needs_a_deployment_slug_is_refused_without
         _iris(policy)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The application space has its own IRI", "a colliding application IRI"
+)
 def test_tc21_flat_policy_starts_and_app_is_no_tenant() -> None:
     iris = _iris(FLAT_POLICY)
     with pytest.raises(InvalidIri):
         iris.tenant_id_of(APPLICATION)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The application space has its own IRI", "a colliding application IRI"
+)
 def test_tc22_an_application_iri_that_reads_as_a_tenant_is_refused() -> None:
     policy = FLAT_POLICY.model_copy(
         update={
@@ -190,6 +204,9 @@ def test_tc24_the_application_iri_stays_under_the_base_and_off_the_toolkit(
 
 
 # "Lib" stands for every invalid prefix (one class: the prefix pattern; test_service_model has more).
+@pytest.mark.spec(
+    "rp-tenancy", "The application keeps its own aggregates outside any tenant", confidence="medium"
+)
 @pytest.mark.parametrize(("prefix", "expected"), [("lib", "lib-app"), ("Lib", InvalidIri)])
 def test_tc25_application_database_name(prefix: str, expected: str | type[Exception]) -> None:
     assert APPLICATION_SUFFIX == "-app", "the suffix is the one the design names"
@@ -214,6 +231,7 @@ def test_tc26_the_effective_policy_holds_the_application_template() -> None:
 GRAPH_SLOTS = ["access", "meta", "registry", "provenance"]
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 @pytest.mark.parametrize("slot", GRAPH_SLOTS)
 def test_a_graph_template_that_mints_the_tenant_itself_is_refused_naming_the_graph(
     slot: str,
@@ -223,6 +241,7 @@ def test_a_graph_template_that_mints_the_tenant_itself_is_refused_naming_the_gra
         _iris(IriPolicy(**{f"{slot}_template": "{tenant}"}))
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_a_graph_template_that_mints_the_tenants_iri_for_a_tenant_only_is_refused() -> None:
     """Fails if the probe tenant is not checked (only the application is): for the application the
     template mints ``{base}tenants/app``, which is not the application."""
@@ -230,12 +249,16 @@ def test_a_graph_template_that_mints_the_tenants_iri_for_a_tenant_only_is_refuse
         _iris(IriPolicy(provenance_template="{base}tenants/{tenant_id}"))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Policies are checked when settings are made", "colliding graphs"
+)
 def test_a_graph_template_that_mints_another_graph_is_refused_naming_both() -> None:
     """Fails if the graphs minted so far are not remembered under their names."""
     with pytest.raises(InvalidIri, match="the registry template mints the same IRI as the meta"):
         _iris(IriPolicy(registry_template="{tenant}/meta"))
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_a_graph_template_that_reads_as_an_aggregate_of_the_tenant_is_refused() -> None:
     """Fails if a graph IRI is not matched against the aggregate pattern and its tenant."""
     with pytest.raises(
@@ -244,6 +267,7 @@ def test_a_graph_template_that_reads_as_an_aggregate_of_the_tenant_is_refused() 
         _iris(IriPolicy(meta_template="{tenant}/meta/{tenant_id}"))
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_a_graph_template_that_reads_as_an_aggregate_of_another_tenant_is_accepted() -> None:
     """Fails if any aggregate-shaped graph IRI is refused, whoever the aggregate belongs to."""
     iris = _iris(IriPolicy(meta_template="{tenant}/a/b/{tenant_id}"))

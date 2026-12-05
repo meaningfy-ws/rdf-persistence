@@ -34,6 +34,96 @@ from rdf_persistence_generation.cli import main as generate
 from tests.import_contracts import Linted, lint_scratch
 from tests.toy_service import ToyService
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "A generated field can hold a toolkit type",
+    "a raw string in a SPARQL term field",
+)
+SPEC_SCENARIOS = {
+    "A generated domain model may not import a technical model": pytest.mark.spec(
+        "rp-generation",
+        "Technical models are generated apart from domain models",
+        "a domain model imports a technical one",
+    ),
+    "The IRI layout of the domain may not import the service settings": pytest.mark.spec(
+        "rp-generation",
+        "Technical models are generated apart from domain models",
+        "a hand-written domain module imports a technical one",
+    ),
+    "A technical layer refuses a domain module": pytest.mark.spec(
+        "rp-generation",
+        "A target's kind is derived from its modules",
+        "a domain module in a technical target",
+    ),
+    "A target without a kind generates as before": pytest.mark.spec(
+        "rp-generation", "A target's kind is derived from its modules", "a target without a kind"
+    ),
+    "A group defaults to its own defaults": pytest.mark.spec(
+        "rp-generation",
+        "A slot can default to an instance of its class",
+        "a group defaults to its own defaults",
+    ),
+    "A slot that cannot default to an instance stops generation": pytest.mark.spec(
+        "rp-generation",
+        "A slot can default to an instance of its class",
+        "a slot that cannot default to an instance",
+    ),
+    "A list default is a list of its own for each object": pytest.mark.spec(
+        "rp-generation", "A slot can default to an instance of its class", "a list default"
+    ),
+    "A list default in another form stops generation": pytest.mark.spec(
+        "rp-generation",
+        "A slot can default to an instance of its class",
+        "a list default in another form",
+    ),
+    "A service may import an adapter": pytest.mark.spec(
+        "rp-package-boundaries", "Layers import downward only", "a service imports an adapter"
+    ),
+    "A service may import a wire model": pytest.mark.spec(
+        "rp-package-boundaries", "Layers import downward only", "a service imports a wire model"
+    ),
+    "A domain module may not import a generated technical model": pytest.mark.spec(
+        "rp-package-boundaries",
+        "Layers import downward only",
+        "a domain module imports a technical model",
+    ),
+    "Without settings, every value is the one the toolkit used before": pytest.mark.spec(
+        "rp-settings",
+        "Deployment values are generated settings with today's defaults",
+        "the defaults",
+    ),
+    "A read timeout set by the consumer reaches the store and the token verifier": pytest.mark.spec(
+        "rp-settings",
+        "Deployment values are generated settings with today's defaults",
+        "a timeout set by the consumer",
+    ),
+    "A shared-secret algorithm is refused in the settings": pytest.mark.spec(
+        "rp-settings",
+        "Deployment values are generated settings with today's defaults",
+        "a shared-secret algorithm in the settings",
+    ),
+    "An algorithm the installed JWT library lacks fails at start-up": pytest.mark.spec(
+        "rp-settings",
+        "Deployment values are generated settings with today's defaults",
+        "an asymmetric algorithm the installed library lacks",
+    ),
+    "A value from the environment sets one setting and leaves the others": pytest.mark.spec(
+        "rp-settings",
+        "Settings can be read from the environment on request",
+        "a value from the environment",
+    ),
+    "Importing the toolkit reads no environment variable": pytest.mark.spec(
+        "rp-settings",
+        "Settings can be read from the environment on request",
+        "importing the toolkit",
+    ),
+    "A consumer imports the domain schemas and the technical schemas": pytest.mark.spec(
+        "rp-generation",
+        "Technical models are generated apart from domain models",
+        "the schemas a consumer imports",
+    ),
+}
+
 scenarios("technical_models.feature")
 
 ROOT = Path(__file__).parents[2]

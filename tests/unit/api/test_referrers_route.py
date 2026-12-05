@@ -24,6 +24,8 @@ from tests.unit.api.collection_members_library import (  # noqa: F401  (fixture)
 )
 from tests.unit.collaboration.collaboration_data import annotation
 
+pytestmark = pytest.mark.spec("rp-service-api", "The router serves an aggregate's referrers")
+
 WRITTEN_BY = "https://example.org/ns/library#writtenBy"
 GHOST = "https://example.org/ns/library#Ghost"
 
@@ -86,6 +88,9 @@ def ordered(authored: Authored, *names: str) -> list[str]:
     return sorted(names, key=lambda name: authored.iris[name])
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves an aggregate's referrers", "a readable referrer"
+)
 async def test_a_readable_referrer_says_where_to_read_it(authored: Authored) -> None:
     page = await authored.page()
     assert authored.named(page) == ordered(authored, "b1", "b2", "b3"), "the three books, by IRI"
@@ -96,6 +101,12 @@ async def test_a_readable_referrer_says_where_to_read_it(authored: Authored) -> 
     assert (page.total, page.hidden_count, page.limit, page.offset) == (3, 0, 50, 0), "counts"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves an aggregate's referrers",
+    "pages keep their counts",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("who", "query", "window", "total", "hidden"),
     [
@@ -119,6 +130,7 @@ async def test_pages_and_hidden_referrers_keep_their_counts(
         assert authored.iris["b2"] not in response.text, "the hidden book's IRI is nowhere"
 
 
+@pytest.mark.spec("rp-reverse-references", "A session lists the referrers of a resource")
 async def test_a_comment_on_the_author_is_neither_listed_nor_counted(authored: Authored) -> None:
     kit = authored.scene.service.kit
     comment = str(kit.iris.mint_aggregate(authored.scene.tenant_iri, "rp-comment", "rp-comments"))
@@ -130,6 +142,9 @@ async def test_a_comment_on_the_author_is_neither_listed_nor_counted(authored: A
     assert (len(page.referrers), page.total, page.hidden_count) == (3, 3, 0), "the books only"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A referrer says where to read it", "a referrer that cannot be located"
+)
 async def test_a_referrer_of_an_unserved_class_has_no_address(authored: Authored) -> None:
     kit = authored.scene.service.kit
     ghost = str(kit.iris.mint_aggregate(authored.scene.tenant_iri, "ghost", "ghosts"))
@@ -147,6 +162,11 @@ async def test_a_referrer_of_an_unserved_class_has_no_address(authored: Authored
     assert page.total == 4, "counted with the books"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves an aggregate's referrers",
+    "no aggregate of the route's class",
+)
 @pytest.mark.parametrize("target", ["nope", "b1"])
 async def test_no_aggregate_of_the_route_s_class_is_not_found(
     authored: Authored, target: str
@@ -156,6 +176,7 @@ async def test_no_aggregate_of_the_route_s_class_is_not_found(
     assert_problem(response, 404, "not-found")
 
 
+@pytest.mark.spec("rp-access", "Tenants without a grant stay hidden", confidence="medium")
 @pytest.mark.parametrize("target", ["a1", "missing"])
 async def test_a_caller_who_sees_nothing_learns_nothing_of_existence(
     authored: Authored, target: str
@@ -170,6 +191,13 @@ async def test_a_caller_who_sees_nothing_learns_nothing_of_existence(
     assert "total" not in response.json(), f"no counts in the refusal: {problem.type}"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves an aggregate's referrers",
+    "a filter is refused",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize(
     "query",
     [

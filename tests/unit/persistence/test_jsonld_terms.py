@@ -9,6 +9,10 @@ from rdf_persistence.persistence.services import jsonld as one_path
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import TermMap
 from rdf_persistence.persistence.services.jsonld import LOADER, expand_id, expand_key, term_map
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Concurrent requests never fail on the JSON-LD processor"
+)
+
 PROBE = "urn:rdf-persistence:probe"  # a property no context maps: it keeps the probe node from being dropped
 NO_BASE = {**LOADER, "base": None}
 ROOT = Path(__file__).parents[3]

@@ -22,6 +22,27 @@ from tests.read_bodies import BUILDERS, CLASSES, Reads
 from tests.scene import Scene
 from tests.toy_service import ToyService, assert_problem
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A read body goes back unchanged", "a book goes back as it was read"
+)
+SPEC_SCENARIOS = {
+    "A body that names another kind is refused": pytest.mark.spec(
+        "rp-service-api", "A read body goes back unchanged", "a type of another class"
+    ),
+    "A read body goes back in a batch": pytest.mark.spec(
+        "rp-service-api", "A read body goes back unchanged", "in a batch"
+    ),
+    "Every kind of aggregate a client writes goes back": pytest.mark.spec(
+        "rp-service-api", "A read body goes back unchanged", "every class written by clients"
+    ),
+    "The generated class takes what a read gave": pytest.mark.spec(
+        "rp-service-api", "A read body goes back unchanged", "the generated class takes a read body"
+    ),
+    "The library's own record goes back": pytest.mark.spec(
+        "rp-service-api", "A read body goes back unchanged", "the tenant root"
+    ),
+}
+
 scenarios("read_body_round_trip.feature")
 
 

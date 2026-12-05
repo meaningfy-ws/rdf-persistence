@@ -15,6 +15,10 @@ from tests.measures import generate_measures
 
 from .golden import TOY_TARGET, assert_matches_toy, run_toy
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 BOOK = "https://example.org/books/1"
 BOOK_BODY = {
     "id": BOOK,
@@ -103,6 +107,7 @@ def test_one_frame_per_aggregate_type_the_tenant_root_and_each_activity(staged: 
     ), "a frame per root, the tenant root, and Activity with every descendant of the closure"
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_the_metamodel_has_a_frame_per_activity_class_and_its_root_frames_stay() -> None:
     names = sorted(f.name for f in render(PACKAGE_DIR / "model" / "rp.yaml") if "frame" in f.name)
     assert names == sorted(
@@ -150,6 +155,7 @@ def test_the_book_frame_nests_the_members_slots_of_a_part_and_keeps_references_a
     )
 
 
+@pytest.mark.spec("rp-generation", "Generated output is reproducible")
 def test_the_output_is_reproducible(staged: Path, tmp_path: Path) -> None:
     again = run_toy(CONTEXT_STEP, tmp_path) / str(TOY_TARGET.python)
     first = {p.name: p.read_bytes() for p in staged.iterdir()}
@@ -167,6 +173,11 @@ def test_framing_the_triples_of_a_book_returns_the_body(staged: Path) -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The aggregate strategy draws what the class accepts",
+    "a slot made multivalued by the class",
+)
 @pytest.mark.parametrize(
     ("scope", "container"),
     [("Display", "@set"), (None, None)],
@@ -244,12 +255,14 @@ def render_enums(tmp_path: Path, red: str, blue: str) -> dict:
     return context
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_an_enum_without_meanings_keeps_its_plain_values(tmp_path: Path) -> None:
     color = render_enums(tmp_path, "", "")["color"]
     assert "@context" not in color, "no meaning, no term to map"
     assert "@type" not in color, "the values stay literals, as the shapes list them"
 
 
+@pytest.mark.spec("rp-generation", "LinkML is the single source of every model artefact")
 def test_an_enum_with_some_meanings_only_is_refused(tmp_path: Path) -> None:
     with pytest.raises(SchemaGenerationError, match="every value a meaning"):
         render_enums(tmp_path, "meaning: s:Red", "")
@@ -282,6 +295,7 @@ slots:
 """
 
 
+@pytest.mark.spec("rp-generation", confidence="medium")
 def test_a_slot_annotated_field_name_slot_keeps_its_slot_name_as_its_term(tmp_path: Path) -> None:
     """D-55 (9): `schema_file` (alias `schema`) is the term `schema_file`; no term `schema` shadows the prefix."""
     schema = tmp_path / "tiny.yaml"
@@ -292,6 +306,7 @@ def test_a_slot_annotated_field_name_slot_keeps_its_slot_name_as_its_term(tmp_pa
     assert "other" in context, "a slot with an alias and no opt-in keeps its alias as its term"
 
 
+@pytest.mark.spec("rp-generation", confidence="medium")
 def test_the_generated_context_of_the_generation_model_keeps_its_prefix_and_kind_terms() -> None:
     """D-55 (9): in `rp_generation`, `schema` is not a term over `schema_file`; `kind` is the slot over `ConstraintKind`."""
     context_file = GENERATOR_DIR / "generated" / "context.jsonld"
@@ -376,6 +391,7 @@ def scoped_terms(context: dict, scope: str) -> dict:
     return class_term.get("@context", {}) if isinstance(class_term, dict) else {}
 
 
+@pytest.mark.spec("rp-testkit", "The aggregate strategy draws what the class accepts")
 @pytest.mark.parametrize(
     ("scope", "term", "scoped", "container"),
     [
@@ -403,6 +419,7 @@ def test_a_class_scopes_a_slot_by_how_it_uses_it(
     assert (entry or {}).get("@container") == container, f"{term} in {scope}: {entry}"
 
 
+@pytest.mark.spec("rp-testkit", "The aggregate strategy draws what the class accepts")
 @pytest.mark.parametrize(
     ("term", "container"), [("single", None), ("many", "@set")], ids=["single", "multivalued"]
 )
@@ -413,12 +430,14 @@ def test_the_global_term_keeps_the_slot_as_declared(
     assert entry.get("@container") == container, f"global {term}: {entry}"
 
 
+@pytest.mark.spec("rp-testkit", "The aggregate strategy draws what the class accepts")
 def test_a_range_narrowing_and_a_multivalued_usage_keep_both_terms(tmp_path: Path) -> None:
     entry = scoped_terms(usage_context(tmp_path), "Both").get("single", {})
     assert entry.get("@type") == "xsd:integer", f"the narrowed range is lost: {entry}"
     assert entry.get("@container") == "@set", f"the multivalued usage is lost: {entry}"
 
 
+@pytest.mark.spec("rp-testkit", "The aggregate strategy draws what the class accepts")
 @pytest.mark.parametrize("name", ["Abstract", "Mixed"])
 def test_a_class_without_a_node_gets_no_scoped_term(tmp_path: Path, name: str) -> None:
     assert scoped_terms(usage_context(tmp_path), name) == {}, f"{name} has no node type"
@@ -463,6 +482,12 @@ def lang_context(tmp_path: Path) -> dict:
     return context
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot can hold language-tagged strings",
+    "the generated targets of a language-string slot",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("term", "datatype", "container"),
     [("titles", None, "@set"), ("tags", None, "@set"), ("born", "xsd:date", None)],
@@ -477,6 +502,7 @@ def test_a_lang_string_slot_has_no_datatype_and_keeps_id_and_container(
     assert entry.get("@container") == container, f"{term} container: {entry}"
 
 
+@pytest.mark.spec("rp-generation", "A slot can hold language-tagged strings", confidence="medium")
 def test_a_tagged_value_compacts_to_a_value_object_under_the_slot_name(tmp_path: Path) -> None:
     context = lang_context(tmp_path)
     expanded = jsonld.expand(
@@ -501,6 +527,7 @@ def measures_context(tmp_path_factory: pytest.TempPathFactory) -> dict:
     return terms
 
 
+@pytest.mark.spec("rp-generation", "A decimal number has one form in JSON and TypeScript")
 @pytest.mark.parametrize(
     ("term", "datatype"),
     [("dbl", None), ("dec", "xsd:decimal"), ("flt", "xsd:float")],

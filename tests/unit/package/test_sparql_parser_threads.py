@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="low")
+
 ROUNDS = 5
 SUBPROCESS_TIMEOUT = 90  # seconds, below pytest's 120: a hung worker fails this test, not the run
 ROOT = Path(__file__).resolve().parents[3]

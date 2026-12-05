@@ -10,6 +10,12 @@ import importlib
 import tomllib
 from pathlib import Path
 
+import pytest
+
+pytestmark = pytest.mark.spec(
+    "rp-release", "The version lives in one file and the release matches the tag"
+)
+
 
 def test_version_matches_pyproject() -> None:
     """``__version__`` is the ``pyproject.toml`` version, the one file release-please bumps (TC-01)."""

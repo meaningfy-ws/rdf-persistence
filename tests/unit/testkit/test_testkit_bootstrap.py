@@ -16,6 +16,10 @@ from rdf_persistence.testkit.bootstrap import (
 )
 from tests.toy import FAST_POLL
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "Tests wait on a condition with a deadline through the public test module"
+)
+
 
 class FakeClock:
     """A clock whose sleep advances time, so waits take no real time."""
@@ -48,6 +52,11 @@ async def _wait_async(probe, clock: AsyncFakeClock, **kwargs):
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "Tests wait on a condition with a deadline through the public test module",
+    "an async probe that succeeds on the third call",
+)
 async def test_async_wait_returns_the_value_of_the_third_call_without_real_sleeping() -> None:
     clock = AsyncFakeClock()
     answers = iter([None, None, ["a.csv"]])
@@ -59,6 +68,9 @@ async def test_async_wait_returns_the_value_of_the_third_call_without_real_sleep
     assert len(clock.sleeps) == 2, "two sleeps happened between the three calls"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "Tests share one signing key and poll in-process fakes quickly", "a fast poll"
+)
 async def test_a_fast_poll_returns_before_one_default_poll_interval_has_passed() -> None:
     clock = AsyncFakeClock()
     answers = iter([None, None, ["a.csv"]])
@@ -73,6 +85,7 @@ async def test_a_fast_poll_returns_before_one_default_poll_interval_has_passed()
     assert clock.now < POLL_SECONDS, f"{clock.now}s waited, not under one default poll interval"
 
 
+@pytest.mark.spec("rp-testkit", "Tests share one signing key and poll in-process fakes quickly")
 def test_a_fast_sync_poll_sleeps_the_given_interval_between_polls() -> None:
     clock = FakeClock()
     answers = iter([None, None, "node-1"])
@@ -91,6 +104,7 @@ def test_a_fast_sync_poll_sleeps_the_given_interval_between_polls() -> None:
     assert clock.sleeps == [0.01, 0.01], f"each sleep is the given interval: {clock.sleeps}"
 
 
+@pytest.mark.spec("rp-testkit", "Tests share one signing key and poll in-process fakes quickly")
 async def test_async_wait_polls_every_default_interval_when_none_is_given() -> None:
     clock = AsyncFakeClock()
     answers = iter([None, ["a.csv"]])
@@ -103,6 +117,11 @@ async def test_async_wait_polls_every_default_interval_when_none_is_given() -> N
     assert clock.sleeps == [POLL_SECONDS], f"the default interval is used: {clock.sleeps}"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "Tests wait on a condition with a deadline through the public test module",
+    "a probe that never succeeds",
+)
 async def test_async_wait_times_out_naming_what_it_waited_for() -> None:
     async def probe():
         return None
@@ -111,6 +130,11 @@ async def test_async_wait_times_out_naming_what_it_waited_for() -> None:
         await _wait_async(probe, AsyncFakeClock())
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "Tests wait on a condition with a deadline through the public test module",
+    'an error that is not "not ready yet"',
+)
 async def test_async_wait_retries_the_listed_errors_and_propagates_others() -> None:
     calls = []
 
@@ -152,6 +176,11 @@ def test_wait_retries_a_probe_that_fails_twice_then_returns_its_value() -> None:
     assert len(clock.sleeps) == 2, "two sleeps happened between the three calls"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "Tests wait on a condition with a deadline through the public test module",
+    'an error that is not "not ready yet"',
+)
 def test_wait_retries_the_listed_errors_only() -> None:
     clock = FakeClock()
     calls = []
@@ -169,6 +198,11 @@ def test_wait_retries_the_listed_errors_only() -> None:
         _wait(lambda: (_ for _ in ()).throw(ValueError("bug")), clock, retry_on=(OSError,))
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "Tests wait on a condition with a deadline through the public test module",
+    "a probe that never succeeds",
+)
 def test_wait_times_out_naming_what_it_waited_for() -> None:
     clock = FakeClock()
     with pytest.raises(TimeoutError, match="thing did not answer within 10s"):
@@ -202,6 +236,9 @@ async def _bounded_wait_async(probe, clock: AsyncFakeClock, **kwargs):
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A waiting helper can bound one probe call", "a probe that never returns"
+)
 def test_wait_times_out_naming_what_and_starts_one_call_when_a_probe_never_returns() -> None:
     release = threading.Event()  # never set during the wait; set after, to free the thread
     calls = []
@@ -218,6 +255,11 @@ def test_wait_times_out_naming_what_and_starts_one_call_when_a_probe_never_retur
     assert calls == [1], "a hung call must not be followed by a new thread on every poll"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A waiting helper can bound one probe call",
+    "a slow sync call is waited for, not repeated",
+)
 def test_wait_returns_the_answer_of_a_slow_call_once_it_finishes() -> None:
     release = threading.Event()
     calls = []
@@ -246,6 +288,11 @@ def test_wait_returns_the_answer_of_a_slow_call_once_it_finishes() -> None:
     assert calls == [1], "the slow call was made once"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A waiting helper can bound one probe call",
+    "a slow sync call is waited for, not repeated",
+)
 def test_wait_calls_again_when_a_slow_call_finishes_with_nothing() -> None:
     release = threading.Event()
     calls = []
@@ -276,12 +323,22 @@ def test_wait_calls_again_when_a_slow_call_finishes_with_nothing() -> None:
     assert calls == [1, 1], "the probe was called twice"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A waiting helper can bound one probe call",
+    "a probe timeout that is not positive",
+)
 @pytest.mark.parametrize("probe_timeout", [0, -1])
 def test_wait_refuses_a_probe_timeout_that_is_not_positive(probe_timeout) -> None:
     with pytest.raises(ValueError, match="probe_timeout"):
         _bounded_wait(lambda: True, FakeClock(), probe_timeout=probe_timeout)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A waiting helper can bound one probe call",
+    "a probe timeout that is not positive",
+)
 @pytest.mark.parametrize("probe_timeout", [0, -1])
 async def test_async_wait_refuses_a_probe_timeout_that_is_not_positive(probe_timeout) -> None:
     async def probe():
@@ -291,12 +348,22 @@ async def test_async_wait_refuses_a_probe_timeout_that_is_not_positive(probe_tim
         await _bounded_wait_async(probe, AsyncFakeClock(), probe_timeout=probe_timeout)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "Tests share one signing key and poll in-process fakes quickly",
+    "a poll interval that is not positive",
+)
 @pytest.mark.parametrize("poll_seconds", [0, -1])
 def test_wait_refuses_a_poll_interval_that_is_not_positive(poll_seconds) -> None:
     with pytest.raises(ValueError, match="poll_seconds"):
         _bounded_wait(lambda: True, FakeClock(), poll_seconds=poll_seconds)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "Tests share one signing key and poll in-process fakes quickly",
+    "a poll interval that is not positive",
+)
 @pytest.mark.parametrize("poll_seconds", [0, -1])
 async def test_async_wait_refuses_a_poll_interval_that_is_not_positive(poll_seconds) -> None:
     async def probe():
@@ -306,6 +373,9 @@ async def test_async_wait_refuses_a_poll_interval_that_is_not_positive(poll_seco
         await _wait_async(probe, AsyncFakeClock(), poll_seconds=poll_seconds)
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A waiting helper can bound one probe call", "an error inside the bounded call"
+)
 def test_wait_propagates_a_non_retry_error_from_the_bounded_call() -> None:
     calls = []
 
@@ -318,6 +388,7 @@ def test_wait_propagates_a_non_retry_error_from_the_bounded_call() -> None:
     assert calls == [1], "an error not listed is raised on the first call"
 
 
+@pytest.mark.spec("rp-testkit", "A waiting helper can bound one probe call")
 def test_wait_retries_a_retry_on_error_from_the_bounded_call() -> None:
     calls = []
 
@@ -332,6 +403,9 @@ def test_wait_retries_a_retry_on_error_from_the_bounded_call() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A waiting helper can bound one probe call", "a probe that never returns"
+)
 async def test_async_wait_times_out_naming_what_when_a_probe_call_never_returns() -> None:
     async def probe():
         await asyncio.Event().wait()
@@ -340,6 +414,9 @@ async def test_async_wait_times_out_naming_what_when_a_probe_call_never_returns(
         await _bounded_wait_async(probe, AsyncFakeClock(), probe_timeout=PROBE_TIMEOUT)
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A waiting helper can bound one probe call", "a slow call, then an answer"
+)
 async def test_async_wait_goes_on_after_a_slow_call_and_returns_the_next_answer() -> None:
     calls = []
 
@@ -354,6 +431,9 @@ async def test_async_wait_goes_on_after_a_slow_call_and_returns_the_next_answer(
     ], "after a slow call the next answer is returned"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A waiting helper can bound one probe call", "an error inside the bounded call"
+)
 async def test_async_wait_propagates_a_non_retry_error_from_the_bounded_call() -> None:
     calls = []
 
@@ -366,6 +446,7 @@ async def test_async_wait_propagates_a_non_retry_error_from_the_bounded_call() -
     assert calls == [1], "an error not listed is raised on the first call"
 
 
+@pytest.mark.spec("rp-testkit", "A waiting helper can bound one probe call")
 async def test_async_wait_treats_a_timeout_raised_by_the_probe_like_any_retry_error() -> None:
     calls = []
 
@@ -394,6 +475,7 @@ async def test_async_wait_treats_a_timeout_raised_by_the_probe_like_any_retry_er
 OUTPUT = "==== KEY INFORMATION ====\nKey name: rp\nKey ID: GK123\nSecret key: s3cr3t\n"
 
 
+@pytest.mark.spec("rp-testkit", "Adapters are tested against real containers")
 def test_value_after_reads_the_labelled_line() -> None:
     assert value_after("key id", OUTPUT) == "GK123", "the key id is read from its labelled line"
     assert value_after("secret key", OUTPUT) == "s3cr3t", (
@@ -401,6 +483,7 @@ def test_value_after_reads_the_labelled_line() -> None:
     )
 
 
+@pytest.mark.spec("rp-testkit", "Adapters are tested against real containers")
 def test_value_after_names_the_missing_label_but_not_the_output() -> None:
     with pytest.raises(ValueError) as error:
         value_after("bucket", OUTPUT)
@@ -408,12 +491,14 @@ def test_value_after_names_the_missing_label_but_not_the_output() -> None:
     assert "s3cr3t" not in str(error.value), "the output's secret is not in the error"
 
 
+@pytest.mark.spec("rp-testkit", "Adapters are tested against real containers")
 def test_redact_secrets_drops_the_secret_line() -> None:
     redacted = redact_secrets(OUTPUT)
     assert "s3cr3t" not in redacted, "the secret line is dropped"
     assert "GK123" in redacted, "the other lines are kept"
 
 
+@pytest.mark.spec("rp-testkit", "Adapters are tested against real containers")
 def test_environment_sets_variables_and_restores_every_one(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -567,6 +652,7 @@ async def test_async_timeout_message_renders_a_fractional_timeout_plainly() -> N
         )
 
 
+@pytest.mark.spec("rp-testkit", confidence="medium")
 def test_importing_the_testkit_loads_no_third_party_module() -> None:
     import subprocess
     import sys

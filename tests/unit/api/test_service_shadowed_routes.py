@@ -7,6 +7,12 @@ from starlette.routing import Mount
 
 from tests.toy_service import ToyService, installed
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "A route that repeats a toolkit route stops the start",
+    "a later included router repeats the move",
+)
+
 MOVE = "/libraries/{t}/books/{aggregate_id}/transitions"
 MOVE_OTHER_NAME = "/libraries/{t}/books/{cm_id}/transitions"
 MEMBER = "/libraries/{t}/books/{aggregate_id}"
@@ -29,6 +35,16 @@ CLASHES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route that repeats a toolkit route stops the start",
+    "a later route repeats the move",
+)
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route that repeats a toolkit route stops the start",
+    "a later route repeats another generic route",
+)
 @pytest.mark.parametrize(
     ("method", "path", "toolkit_path", "hinted"), CLASHES, ids=["the-move", "another-route"]
 )
@@ -47,6 +63,11 @@ async def test_a_later_route_that_repeats_a_toolkit_route_stops_the_start(  # E5
     assert await toy.store.list_datasets() == [], "no database was created"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route that repeats a toolkit route stops the start",
+    "routes that do not clash",
+)
 async def test_routes_that_do_not_clash_let_the_service_start() -> None:  # E7
     toy = ToyService()
     toy.app.add_api_route(MEMBER, own, methods=["PATCH"])
@@ -55,12 +76,22 @@ async def test_routes_that_do_not_clash_let_the_service_start() -> None:  # E7
     await start(toy.app)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router moves an aggregate along its workflow",
+    "the consumer's own move on a declined path",
+)
 async def test_the_consumers_move_on_a_declined_class_lets_the_service_start() -> None:  # E2
     toy = ToyService(declined_moves=["Book"])
     toy.app.add_api_route(MOVE_OTHER_NAME, own, methods=["POST"])
     await start(toy.app)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route that repeats a toolkit route stops the start",
+    "an earlier route keeps overriding",
+)
 async def test_a_route_registered_before_install_service_keeps_answering() -> None:  # E8
     app = FastAPI()
     app.add_api_route(MOVE, own, methods=["POST"])
@@ -74,6 +105,9 @@ async def test_a_route_registered_before_install_service_keeps_answering() -> No
     assert response.json() == {"mine": True}, "the consumer's route answers"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A route that repeats a toolkit route stops the start", "a prefix"
+)
 async def test_a_clash_is_named_by_its_full_path_under_a_prefix() -> None:  # E9
     app = FastAPI()
     installed(app, ToyService(), prefix="/api")

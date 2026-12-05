@@ -15,6 +15,10 @@ from rdf_persistence_generation.generated.rp_generation import BoundaryRule
 
 from .checks import boundary_problems
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "A dependent class points at its whole with a required single slot"
+)
+
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "dependence"
 RULE = f"[{BoundaryRule.DEPENDENCE.value}]"
 
@@ -92,12 +96,22 @@ def test_a_refused_schema_gives_one_problem_naming_its_class_and_slot(refusal: R
         assert word in lines[0], f"{word!r} is not named in {lines[0]}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A dependent class points at its whole with a required single slot",
+    confidence="medium",
+)
 @pytest.mark.parametrize("fixture", ACCEPTED)
 def test_an_accepted_schema_passes_the_whole_boundary_check(fixture: str) -> None:
     found = boundary_problems(FIXTURES / f"{fixture}.yaml")
     assert found == [], f"{fixture} must pass: {found}"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A dependent class points at its whole with a required single slot",
+    confidence="medium",
+)
 def test_a_class_mixing_in_an_annotated_mixin_is_not_dependent() -> None:
     lines = dependence_lines(MIXIN_FIXTURE)
     assert len(lines) == 1, f"only the mixin's own placement is refused; Memo is no part: {lines}"
@@ -114,6 +128,7 @@ def test_a_refusal_is_lost_when_its_check_is_removed(
     assert lines == [], f"{refusal.check} is not what refuses {refusal.fixture}: {lines}"
 
 
+@pytest.mark.spec(none="test helper")
 def test_every_fixture_on_disk_has_a_row() -> None:
     on_disk = {path.stem for path in FIXTURES.glob("*.yaml")}
     rows = {r.fixture for r in REFUSALS} | set(ACCEPTED) | {MIXIN_FIXTURE}

@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 PACKAGE = Path(__file__).parents[3] / "rdf_persistence"
 DEFINED_IN = "persistence/services/session.py"
 CALLERS = {
@@ -51,6 +53,7 @@ def test_a_private_piece_of_the_transaction_has_one_caller_and_one_definition(na
     )
 
 
+@pytest.mark.spec("rp-workflow", "Losing read access releases an assignment")
 def test_the_release_of_assignees_is_called_only_by_the_kit():  # T7
     """``release_unreadable`` takes no access record: it tests against the one the kit built (D-2)."""
     used, defined = uses_and_definitions("release_unreadable")

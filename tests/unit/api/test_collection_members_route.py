@@ -48,6 +48,8 @@ from tests.unit.api.collection_members_library import (  # noqa: F401  (fixture)
 )
 from tests.unit.collaboration.collaboration_data import cascade_put
 
+pytestmark = pytest.mark.spec("rp-service-api", "The router serves a collection's members")
+
 DROPPING = "members-dropping"
 
 
@@ -96,6 +98,9 @@ async def library(scene: Scene, service: ToyService) -> Library:
     return made
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a collection's members", "a shelf's own members"
+)
 async def test_a_shelfs_own_members(library: Library) -> None:
     iris = library.iris
     iris["p1"] = await library.make("books", body_of(dune_book("p1")))
@@ -116,6 +121,9 @@ async def test_a_shelfs_own_members(library: Library) -> None:
     assert (page.total, page.hidden_count) == (3, 0), "the counts"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a collection's members", "a deep read of three levels"
+)
 async def test_a_deep_read_of_three_levels(library: Library) -> None:
     page = await library.page("root", "deep=true")
     assert library.named(page) == library.ordered("b1", "b2", "b3", "b4", "b5"), (
@@ -124,6 +132,13 @@ async def test_a_deep_read_of_three_levels(library: Library) -> None:
     assert page.total == 5, "the total"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves a collection's members",
+    "a hidden member",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize(
     ("hidden", "listed", "label"),
     [
@@ -143,6 +158,9 @@ async def test_what_the_reader_may_not_read_is_counted_never_shown(
     assert library.iris[label] not in response.text, "its IRI is nowhere in the answer"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a collection's members", "paging after the walk"
+)
 async def test_paging_after_the_walk(library: Library) -> None:
     await library.hide("b3")
     first = await library.page("root", "deep=true&limit=2", who="rita")
@@ -160,6 +178,11 @@ async def test_a_page_past_the_end_is_empty_with_the_same_total(library: Library
     assert (page.items, page.total, page.offset) == ([], 5, 50), "no items, the same total"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves a collection's members",
+    "a collection of collections in a cycle",
+)
 async def test_a_collection_of_collections_in_a_cycle(library: Library, scene: Scene) -> None:
     headers = scene.headers("ada")
     a = await library.make(
@@ -188,6 +211,7 @@ async def test_a_collection_of_collections_in_a_cycle(library: Library, scene: S
     )
 
 
+@pytest.mark.spec("rp-service-api", "The router serves a collection's members", "a deleted member")
 async def test_a_deleted_member(library: Library, scene: Scene) -> None:
     iris = library.iris
     iris["d1"] = await library.make("books", body_of(dune_book("d1")))
@@ -226,6 +250,9 @@ async def queries_of(library: Library, query: str) -> int:
     return len(store.sent("query")) - before
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "Reads that find aggregates go through the Catalogue", confidence="medium"
+)
 async def test_a_members_page_sends_as_many_queries_for_one_item_as_for_five(
     library: Library,
 ) -> None:  # one query for the page's graphs (#493)
@@ -235,12 +262,16 @@ async def test_a_members_page_sends_as_many_queries_for_one_item_as_for_five(
     assert five == one, "the walk's queries do not depend on the limit: no read per item"
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "Reads that find aggregates go through the Catalogue", confidence="medium"
+)
 async def test_a_page_past_the_end_reads_no_graphs(library: Library) -> None:
     five = await queries_of(library, "deep=true&limit=5")
     past = await queries_of(library, "deep=true&offset=50")
     assert past == five - 2, "an empty slice sends neither the roots query nor the graphs query"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves a collection's members", confidence="medium")
 async def test_each_member_item_is_the_document_its_read_answers(library: Library) -> None:
     headers = library.scene.headers("ada")
     page = await library.page("root", "deep=true")
@@ -252,6 +283,9 @@ async def test_each_member_item_is_the_document_its_read_answers(library: Librar
         assert item == read.json(), f"{item['id']} is the document its own read answers"
 
 
+@pytest.mark.spec(
+    "rp-catalogue", "Reads that find aggregates go through the Catalogue", confidence="medium"
+)
 async def test_two_members_sharing_a_subject_each_keep_it(
     library: Library,
 ) -> None:  # RISK-11, Q-26
@@ -284,6 +318,7 @@ async def test_two_members_sharing_a_subject_each_keep_it(
         )
 
 
+@pytest.mark.spec("rp-service-api", "The router serves a collection's members", confidence="medium")
 async def test_a_reader_granted_only_the_collection_and_members_gets_its_page(
     library: Library,
 ) -> None:
@@ -322,6 +357,9 @@ async def test_a_reader_granted_only_the_collection_and_members_gets_its_page(
     assert library.named(page) == ["p1"], "the member, though nina holds no tenant read"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a collection's members", "the read right on the collection"
+)
 async def test_the_read_right_on_the_collection(library: Library) -> None:
     await library.hide("root")
     response = await library.read("root", who="rita")
@@ -346,12 +384,16 @@ REFUSED_QUERIES = [
 ]
 
 
+@pytest.mark.spec("rp-service-api", "The router serves a collection's members", "refused queries")
 @pytest.mark.parametrize("query", REFUSED_QUERIES)
 async def test_refused_queries(library: Library, query: str) -> None:
     response = await library.read("root", query)
     assert_problem(response, 400, "bad-query")
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a collection's members", "only JSON or JSON-LD"
+)
 async def test_only_json_or_json_ld(library: Library) -> None:
     response = await library.read("root", Accept="text/turtle")
     assert_problem(response, 406, "not-acceptable")
@@ -368,6 +410,11 @@ def members_paths(paths: dict[str, Any]) -> set[str]:
     }
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves a collection's members",
+    "the contract shows the route for each collection class",
+)
 def test_the_route_is_registered_on_each_collection_class_and_on_no_other() -> None:
     paths = ToyService().app.openapi()["paths"]
     assert members_paths(paths) == {
@@ -396,6 +443,11 @@ async def test_a_book_collection_answers_its_members(scene: Scene) -> None:
     assert MemberPage.model_validate(response.json()).total == 1, "the one book"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves a collection's members",
+    "no route on a class that is no collection",
+)
 async def test_a_book_has_no_members_route(scene: Scene) -> None:
     headers = scene.headers("ada")
     book = await scene.http.post(f"{scene.tenant}/books", json=DUNE_BODY, headers=headers)
@@ -404,6 +456,7 @@ async def test_a_book_has_no_members_route(scene: Scene) -> None:
     assert response.status_code == 404, "no route on a class that is no collection"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves a collection's members", confidence="medium")
 def test_a_collection_the_consumer_writes_has_the_route_and_no_writes(
     service_written_schema: Path,  # noqa: F811
 ) -> None:

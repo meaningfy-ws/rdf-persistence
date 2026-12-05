@@ -21,6 +21,34 @@ from tests.scene import Scene, ban_reading
 from tests.toy_service import DUNE_BODY, HELD, ToyService, held_isbn
 from tests.unit.api.cascade_shelves import SHELF_BODY
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "A consumer rule learns that a hidden aggregate refers to the root it guards"
+)
+SPEC_SCENARIOS = {
+    "A book Bob may not read still holds the shelf": [
+        pytest.mark.spec(
+            "rp-service-api",
+            "A consumer rule learns that a hidden aggregate refers to the root it guards",
+            "a hidden aggregate refers to the root",
+        ),
+        pytest.mark.spec(
+            "rp-service-api",
+            "A consumer rule learns that a hidden aggregate refers to the root it guards",
+            "a delete rule",
+        ),
+    ],
+    "A book Bob may read holds the shelf": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer rule learns that a hidden aggregate refers to the root it guards",
+        "only readable referrers",
+    ),
+    "Guessing a hidden book's isbn tells nothing": pytest.mark.spec(
+        "rp-access",
+        "A write rule learns of hidden aggregates only what refers to its own root",
+        "a value probe stays blind",
+    ),
+}
+
 scenarios("write_rule_hidden_referrers.feature")
 
 RENAMED = "Renamed"

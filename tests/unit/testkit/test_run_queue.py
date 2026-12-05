@@ -18,12 +18,21 @@ import pytest
 
 from rdf_persistence_test_control import run_queue as queue
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit",
+    "The test queue shares a machine's core slots among one user's runs",
+    confidence="medium",
+)
+
 REPO = Path(__file__).resolve().parents[3]
 PYTHON = sys.executable
 READY_THEN_WAIT = "import sys; print('ready', flush=True); sys.stdin.read()"
 MEMINFO = "MemTotal:       65536000 kB\nMemFree:         1000 kB\nMemAvailable:   41943040 kB\n"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test queue shares a machine's core slots among one user's runs"
+)
 @pytest.mark.parametrize(
     ("cpus", "available_mb", "expected"),
     [
@@ -80,6 +89,12 @@ def run_in_process(argv, tmp_path, *, meminfo=MEMINFO, cpus=20, **env):
     return code, execute.calls, Path(lock)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The test queue shares a machine's core slots among one user's runs",
+    "the worker count",
+    part=True,
+)
 def test_the_workers_token_is_replaced_and_announced(tmp_path, capsys):
     _, calls, _ = run_in_process(["--", "pytest", "-n", "@workers", "tests"], tmp_path)
     assert calls == [("pytest", ["pytest", "-n", "15", "tests"])], "the token was not replaced"
@@ -112,6 +127,9 @@ def test_a_literal_count_runs_unchanged(tmp_path, capsys):
     assert "workers" not in capsys.readouterr().err, "no count line without the token"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test queue shares a machine's core slots among one user's runs"
+)
 def test_the_worker_memory_is_configurable(tmp_path):
     _, calls, _ = run_in_process(
         ["--", "pytest", "-n", "@workers"],
@@ -122,6 +140,9 @@ def test_the_worker_memory_is_configurable(tmp_path):
     assert calls[0][1][-1] == "3", "12288 MB at 4096 MB each is 3 workers"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test queue shares a machine's core slots among one user's runs"
+)
 @pytest.mark.parametrize(
     ("cpus", "meminfo", "per_worker_mb"),
     [
@@ -154,6 +175,9 @@ def test_workers_flag_prints_the_count(tmp_path, capsys):
     assert not lock.exists(), "--workers must not take the lock"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test queue shares a machine's core slots among one user's runs"
+)
 @pytest.mark.parametrize(
     ("env", "expected"),
     [
@@ -194,6 +218,9 @@ def test_the_default_lock_is_under_the_cache_folder(tmp_path):
     assert not (tmp_path / "meaningfy" / "pytest.lock").exists(), "the old lock must stay unopened"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A project queues and selects its tests with the testkit", confidence="medium"
+)
 def test_an_unwritable_lock_folder_exits_2_naming_the_path(tmp_path, capsys):
     blocker = tmp_path / "file"
     blocker.write_text("")
@@ -211,6 +238,9 @@ RANGE = queue.Demand(slots=6, minimum=2, reserve_mb=3072)
 BIG = 40960
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test queue shares a machine's core slots among one user's runs"
+)
 @pytest.mark.parametrize(
     ("slots", "free", "others", "budget", "demand", "expected"),
     [
@@ -308,6 +338,9 @@ def test_the_queue_knobs_must_be_integers_in_range(tmp_path, capsys, name, value
     assert ok or (calls == [] and not (tmp_path / "cores").exists()), "a bad value takes no lock"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test queue shares a machine's core slots among one user's runs"
+)
 @pytest.mark.parametrize(
     ("value", "workers", "ok"),
     [
@@ -331,6 +364,9 @@ def test_a_ranged_slots_value_is_parsed_and_sizes_the_token(tmp_path, capsys, va
     assert not ok or calls[0][1][-1] == workers, f"the token for {value!r}"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A project queues and selects its tests with the testkit", confidence="medium"
+)
 def test_a_command_that_cannot_be_executed_exits_127_naming_it(capsys):
     def refuse(file, argv):
         raise FileNotFoundError(2, "No such file or directory")
@@ -442,6 +478,9 @@ sys.stdin.read()
 """
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test queue shares a machine's core slots among one user's runs"
+)
 def test_the_command_holds_folder_and_slots_not_the_gate_and_sigterm_frees_all(tmp_path):
     """TC-6: a grandchild (default close_fds) holds nothing; killing the run frees every lock."""
     folder = workspace(tmp_path, "w")
@@ -470,6 +509,12 @@ def test_the_command_holds_folder_and_slots_not_the_gate_and_sigterm_frees_all(t
         process.stdin.close()
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The test queue shares a machine's core slots among one user's runs",
+    "a run is killed",
+    part=True,
+)
 def test_a_run_waits_when_every_slot_is_held_and_starts_when_the_holder_dies(tmp_path):
     """TC-3: the waiting line once, naming the holder; start when it dies; `waited`."""
     holder = start_holder(tmp_path, "holder", slots=SLOTS)
@@ -489,6 +534,9 @@ def test_a_run_waits_when_every_slot_is_held_and_starts_when_the_holder_dies(tmp
     assert (tmp_path / "q" / "cores" / "0").exists(), "queue files must never be unlinked"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "The test queue shares a machine's core slots among one user's runs"
+)
 @pytest.mark.parametrize("same_folder", [True, False])
 def test_the_same_folder_waits_and_another_folder_does_not(tmp_path, same_folder):
     """TC-4: one heavy run per working folder, although slots are free."""
@@ -512,6 +560,11 @@ def test_the_same_folder_waits_and_another_folder_does_not(tmp_path, same_folder
         stop(holder)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The test queue shares a machine's core slots among one user's runs",
+    "a container run and a lane side by side",
+)
 def test_a_wide_run_leaves_two_slots_free_beside_a_container_run(tmp_path):
     """TC-2: a 2-slot 3072 MB holder; `@workers` starts with S - 4 = 13 and two slots stay free."""
     holder = start_holder(tmp_path, "containers", slots=2, mb=3072)
@@ -539,6 +592,12 @@ def test_a_wide_run_leaves_two_slots_free_beside_a_container_run(tmp_path):
     assert "13 workers (20 cores, 15 free," in err, "the count line names the free slots"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The test queue shares a machine's core slots among one user's runs",
+    "a narrow run beside a wide one",
+    part=True,
+)
 def test_a_fixed_run_starts_beside_a_lone_wide_run_and_a_second_wide_run_waits(tmp_path):
     """TC-2a: a lone wide run holds S - 2 = 15; a 2-slot run starts at once; another wide waits."""
     wide = start_holder(tmp_path, "wide")
@@ -564,6 +623,11 @@ def test_a_fixed_run_starts_beside_a_lone_wide_run_and_a_second_wide_run_waits(t
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "The test queue shares a machine's core slots among one user's runs",
+    "a narrow run beside a waiting wide one",
+)
 def test_a_fixed_run_starts_beside_a_wide_run_short_of_its_floor(tmp_path):
     """TC-2b: 12 slots held leave 5 free; a wide run (needs 4 + 2) waits; a 2-slot run starts."""
     holder = start_holder(tmp_path, "holder", slots=12)

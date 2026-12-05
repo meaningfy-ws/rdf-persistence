@@ -25,6 +25,8 @@ from tests.toy import ADA, BOB, ROLES, SETTINGS, library_slots, toy_mapper, toy_
 from tests.unit.api.iri_policy_helpers import BASE
 from tests.unit.api.iri_policy_helpers import IRIS as FLAT_IRIS
 
+pytestmark = pytest.mark.spec("rp-tenancy", "Setting grants checks their roles on every path")
+
 CREATOR = Principal(id=ADA)
 GHOST = RoleDefinition(role="ghost", level=RoleLevel.TENANT, actions=[Action.READ])
 
@@ -63,6 +65,16 @@ def _grant(tenant: str, role: str, assignee: str = BOB) -> GrantSet:
 
 
 # E4 an undefined role, E5 a role defined only at system level: refused, nothing written
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Setting grants checks their roles on every path",
+    "an undefined role through the service",
+)
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Setting grants checks their roles on every path",
+    "a system role through the service",
+)
 @pytest.mark.parametrize("role", ["no-such-role", "admin"], ids=["undefined", "system-only"])
 async def test_set_grants_refuses_a_role_that_cannot_be_granted_and_writes_nothing(
     store, files, role
@@ -109,6 +121,11 @@ async def test_set_grants_refuses_a_foreign_target_as_invalid_grant(store, files
 
 
 # E7 a stored role that is no longer defined is dropped by the new set; E8 the new set keeps it
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Setting grants checks their roles on every path",
+    "a stored bad grant can be dropped",
+)
 async def test_a_stored_role_that_is_no_longer_defined_can_be_dropped_but_not_kept(store, files):
     defined = AccessRules([*load_role_definitions(ROLES), GHOST])
     old, tenant = await _made(store, files, rules=defined)

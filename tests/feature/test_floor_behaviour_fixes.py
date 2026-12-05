@@ -37,6 +37,41 @@ from tests.unit.collaboration.collaboration_data import (
 )
 from tests.unit.persistence.referrer_helpers import StubRefusal, author, opened, stored
 
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a member-class change in the transaction that frees it",
+)
+SPEC_SCENARIOS = {
+    "A consumer registers two refusal classes that bring a definition named Status": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer rule refuses a write with its own problem",
+        "two registered classes share an equal definition",
+        part=True,
+    ),
+    "A refusal class takes a name FastAPI already uses": pytest.mark.spec(
+        "rp-service-api",
+        "A consumer rule refuses a write with its own problem",
+        "a name FastAPI uses",
+    ),
+    "A root added in the commit that removes the author it links to": pytest.mark.spec(
+        "rp-reverse-references",
+        "A class may refuse deletion while referenced",
+        "an untyped root added in the same commit",
+        part=True,
+    ),
+    "A shelf no one nests changes its member class": pytest.mark.spec(
+        "rp-reference-collections",
+        "A collection may nest collections of its own kind",
+        "a member-class change with no holder",
+    ),
+    "A shelf's member class changes while another save nests it": pytest.mark.spec(
+        "rp-reference-collections",
+        "A collection may nest collections of its own kind",
+        "a member-class change races a new holder",
+    ),
+}
+
 scenarios("floor_behaviour_fixes.feature")
 
 COMPONENT = "#/components/schemas/"

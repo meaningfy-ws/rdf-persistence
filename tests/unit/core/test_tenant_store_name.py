@@ -12,6 +12,8 @@ from pydantic import ValidationError
 from rdf_persistence import PersistenceError, StoreNotWired, TenantAccess
 from tests.unit.builders import tenant_access
 
+pytestmark = pytest.mark.spec("rp-tenancy", "A tenant's database may live on another wired store")
+
 MIGRATIONS = Path(__file__).parents[3] / "rdf_persistence" / "model" / "migrations"
 
 
@@ -30,6 +32,7 @@ def test_tc02_an_invalid_store_name_is_refused(name: str) -> None:
         with_store(name)
 
 
+@pytest.mark.spec("rp-schema-migrations", confidence="medium")
 def test_tc04_the_lock_is_at_the_toolkits_version_3_and_its_chain_holds_both_migrations() -> None:
     lock = json.loads((MIGRATIONS / "schema.lock.json").read_text("utf-8"))
     assert str(lock["schema_version"]) == "3", "the lock is at version 3"
@@ -38,6 +41,9 @@ def test_tc04_the_lock_is_at_the_toolkits_version_3_and_its_chain_holds_both_mig
     )
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant's database may live on another wired store", confidence="medium"
+)
 def test_store_not_wired_is_a_value_error_of_the_toolkit() -> None:
     assert issubclass(StoreNotWired, PersistenceError), "a toolkit error"
     assert issubclass(StoreNotWired, ValueError), "and a value error"

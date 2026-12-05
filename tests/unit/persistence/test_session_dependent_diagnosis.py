@@ -23,6 +23,12 @@ from tests.unit.persistence.dependent_helpers import (
     result,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store",
+    "A dependent part is written only while its whole exists",
+    confidence="medium",
+)
+
 
 @pytest.fixture
 async def store():
@@ -48,6 +54,7 @@ async def test_a_gone_whole_is_named_before_a_stale_replace(store):
         assert not await is_stored(session, R1), "the part was not written"
 
 
+@pytest.mark.spec("rp-aggregate-store", "A dependent part is written only while its whole exists")
 async def test_a_whole_that_changed_class_is_not_found(store):
     async with opened(store) as session, opened(store, "ben") as other:
         await session.add_graph(A1, audit(A1))
@@ -62,6 +69,11 @@ async def test_a_whole_that_changed_class_is_not_found(store):
         assert names(error.value, A1), "the NotFound names the whole of the wrong class"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "Deleting a whole deletes its dependent parts",
+    "a part written during the delete",
+)
 async def test_a_part_added_after_the_delete_was_collected_is_a_conflict_naming_the_whole(store):
     async with opened(store) as session, opened(store, "ben") as other:
         version = await session.add_graph(A1, audit(A1))
@@ -78,6 +90,9 @@ async def test_a_part_added_after_the_delete_was_collected_is_a_conflict_naming_
         assert await is_stored(session, A1), "nothing was removed"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
 async def test_a_removal_with_no_part_written_since_goes_through(store):
     async with opened(store) as session:
         version = await session.add_graph(A1, audit(A1))
@@ -103,6 +118,9 @@ async def test_a_gone_whole_is_named_before_a_late_part(store):
         assert names(error.value, A1), "the gone whole comes first"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
 async def test_a_late_part_is_named_before_a_stale_replace(store):
     async with opened(store) as session, opened(store, "ben") as other:
         a1_version = await session.add_graph(A1, audit(A1))
@@ -128,6 +146,9 @@ def after_versions(store) -> list[str]:
     return queries[last + 1 :]
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
 async def test_late_parts_of_three_roots_are_diagnosed_by_one_query_naming_the_first_reported(
     store,
 ):

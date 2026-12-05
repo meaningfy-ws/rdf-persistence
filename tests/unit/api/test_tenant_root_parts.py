@@ -1,10 +1,17 @@
 """A tenant root that owns a part: the service mints the part's IRI on create and on the root's PUT (#276)."""
 
+import pytest
+
 from tests.toy_service import TENANT_BODY
+
+pytestmark = pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 
 CHARTER = {"label": "Charter", "description": "Read freely."}
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A new tenant's root may own parts", "a root with a part is created"
+)
 async def test_a_tenant_whose_root_owns_a_part_is_created_with_the_part_iri_minted(scene) -> None:
     body = {**TENANT_BODY, "root": {**TENANT_BODY["root"], "charter": CHARTER}}
     made = await scene.http.post("/libraries", json=body, headers=scene.headers("ada"))
@@ -27,6 +34,9 @@ async def test_a_root_put_with_a_new_part_mints_its_iri(scene) -> None:
     assert root.json()["charter"]["id"].startswith(scene.tenant_iri + "/parts/"), "minted"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A new tenant's root may own parts", "a part IRI from the body is refused"
+)
 async def test_a_tenant_create_refuses_a_part_iri_from_the_body(scene) -> None:
     part = {**CHARTER, "id": "http://example.org/elsewhere/charter"}
     body = {**TENANT_BODY, "root": {**TENANT_BODY["root"], "charter": part}}

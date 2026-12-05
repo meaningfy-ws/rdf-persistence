@@ -60,6 +60,8 @@ from tests.unit.collaboration.collaboration_data import (
     version,
 )
 
+pytestmark = pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
+
 COMMENT_CLASS = str(v.ANNOTATION)
 
 
@@ -102,6 +104,9 @@ def before(store: FakeStore, operation: str, action) -> None:
     setattr(store, operation, wrapped)
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Only defined and permitted transitions happen", "an allowed transition"
+)
 async def test_a_librarian_moves_a_book_and_gets_the_new_version(session, ada, books):  # TC-82
     first = await version(session, B1)
     new = await go(ada, session, "in_review")
@@ -110,6 +115,9 @@ async def test_a_librarian_moves_a_book_and_gets_the_new_version(session, ada, b
     assert new != first, "and it is a new one"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Only defined and permitted transitions happen", "an undefined transition"
+)
 @pytest.mark.parametrize(
     ("to", "said"),
     [("accepted", r"draft.*accepted"), ("nonsense", r"'nonsense' is an unknown state")],
@@ -123,6 +131,9 @@ async def test_a_move_the_workflow_has_not_is_a_conflict_naming_both_states(
     assert await status_of(session, B1) == [DRAFT], "b1 stays in draft"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Only defined and permitted transitions happen", "a role not on the transition"
+)
 async def test_a_reader_may_not_make_the_move_and_nothing_changes(session, bob, books):  # TC-84
     with pytest.raises(Forbidden):
         await go(bob, session, "in_review")
@@ -130,6 +141,9 @@ async def test_a_reader_may_not_make_the_move_and_nothing_changes(session, bob, 
     assert await records_of(session, B1) == [], "and no record was written"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Only defined and permitted transitions happen", "a required comment is missing"
+)
 @pytest.mark.parametrize("text", [None, "  "])
 async def test_a_move_that_needs_a_comment_refuses_none_and_blank(
     session, ada, books, text
@@ -141,6 +155,7 @@ async def test_a_move_that_needs_a_comment_refuses_none_and_blank(
     assert len(await records_of(session, B1)) == 1, "only the first move has a record"
 
 
+@pytest.mark.spec("rp-workflow", "Only defined and permitted transitions happen")
 async def test_a_stale_version_is_a_conflict_with_no_record_and_no_comment(
     session, ada, books
 ):  # TC-86
@@ -151,6 +166,9 @@ async def test_a_stale_version_is_a_conflict_with_no_record_and_no_comment(
     assert await comments_on(session, B1) == [], "no comment"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Every transition is recorded as provenance", "the history of a book"
+)
 async def test_each_move_is_recorded_with_its_agent_time_and_comment(
     store, now, rules, books
 ):  # TC-87
@@ -177,6 +195,7 @@ async def test_each_move_is_recorded_with_its_agent_time_and_comment(
     assert second.transition_comment is None, "the second has none"
 
 
+@pytest.mark.spec("rp-workflow", "Only defined and permitted transitions happen")
 async def test_a_prohibition_of_modify_freezes_the_book_for_transitions(
     rules, session, books
 ):  # TC-87a
@@ -187,6 +206,11 @@ async def test_a_prohibition_of_modify_freezes_the_book_for_transitions(
     assert await records_of(session, B1) == [], "and no record was written"
 
 
+@pytest.mark.spec(
+    "rp-discussion",
+    "A transition with a comment posts it into the thread",
+    "a review decision in the thread",
+)
 async def test_a_move_with_a_comment_posts_it_in_the_thread_in_one_request(
     store, session, ada, bob, books
 ):  # TC-88
@@ -255,6 +279,9 @@ async def test_a_transition_has_no_aggregate_of_its_own(store, session, ada, boo
     assert not (await store.query(FAKE_DATABASE, owned)).askAnswer, "no registry entry of a record"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Every transition is recorded as provenance", "the history outlives the book"
+)
 async def test_removing_the_book_keeps_its_transitions_and_removes_its_comments(
     store, now, rules, session, ada, books
 ):  # TC-44
@@ -286,6 +313,7 @@ async def test_a_book_added_again_shows_the_old_history(
     assert await ada.transitions(B1) == before_remove, "the two old transitions"
 
 
+@pytest.mark.spec("rp-workflow", "Only defined and permitted transitions happen")
 @pytest.mark.parametrize("how", ["stale", "role"])
 async def test_a_refused_transition_leaves_no_activity(
     store, session, ada, bob, books, how
@@ -317,6 +345,9 @@ async def test_a_transition_typed_activity_that_did_not_replace_the_book_is_not_
     assert await ada.transitions(B1) == [], "b1 was not replaced by it"
 
 
+@pytest.mark.spec(
+    "rp-messages", "A command's record carries only its own statements", confidence="medium"
+)
 async def test_a_move_with_a_comment_shows_only_the_parts_about_the_book(session, ada, books):
     await go(ada, session, "in_review", comment="ready")
     [found] = await ada.transitions(B1)
@@ -344,6 +375,9 @@ async def test_a_transition_of_a_subclass_comes_back_as_a_transition(
     assert found.used_resource == B1, "the found transition keeps its used resource"
 
 
+@pytest.mark.spec(
+    "rp-messages", "The toolkit fills the provenance of a command", confidence="medium"
+)
 async def test_a_value_the_caller_set_for_a_computed_slot_is_overwritten(
     store, session, ada, books
 ):  # TC-49a
@@ -364,6 +398,9 @@ async def test_a_value_the_caller_set_for_a_computed_slot_is_overwritten(
     assert list(graph.objects(URIRef(forged.id), v.TO_STATE)) == [URIRef(IN_REVIEW)], "and so is to"
 
 
+@pytest.mark.spec(
+    "rp-messages", "A command's record carries only its own statements", confidence="medium"
+)
 async def test_a_command_naming_another_aggregate_is_stored_against_the_moved_one(
     store, session, ada, books
 ):  # beside TC-49a: the aggregate is the one moved, not the one the command names
@@ -380,6 +417,9 @@ async def test_a_command_naming_another_aggregate_is_stored_against_the_moved_on
     assert list(graph.objects(URIRef(forged.id), v.USED)) == [URIRef(B1)], "the moved aggregate"
 
 
+@pytest.mark.spec(
+    "rp-messages", "The toolkit fills the provenance of a command", confidence="medium"
+)
 def test_the_toolkit_fills_ten_slots_and_the_session_five_of_them():  # TC-49b
     computed = {
         "from_state_iri",
@@ -392,6 +432,9 @@ def test_the_toolkit_fills_ten_slots_and_the_session_five_of_them():  # TC-49b
     assert set(v.SESSION_FILLED) < v.TOOLKIT_FILLED, "the session's five are a subset"
 
 
+@pytest.mark.spec(
+    "rp-messages", "The toolkit fills the provenance of a command", confidence="medium"
+)
 def test_a_served_transition_drops_the_payload_and_keeps_the_computed_slots():  # TC-49c
     command = Transition(
         id="urn:uuid:5c0f5f4a-8d0a-4c1e-9d55-0e5bb1b6c04c",
@@ -413,6 +456,9 @@ def test_a_served_transition_drops_the_payload_and_keeps_the_computed_slots():  
     assert served.types == [v.TRANSITION, v.ACTIVITY], "the served transition keeps its types"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_book_stored_before_its_class_named_the_workflow_starts_from_the_initial_state(
     session, ada, plain
 ):  # TC-91
@@ -424,6 +470,7 @@ async def test_a_book_stored_before_its_class_named_the_workflow_starts_from_the
     assert record.from_state_iri == DRAFT, "the move was from the initial state"
 
 
+@pytest.mark.spec("rp-workflow", "Only defined and permitted transitions happen")
 async def test_a_state_the_file_no_longer_lists_is_stored_as_it_is_and_no_move_leaves_it(
     session, ada, plain
 ):  # TC-92
@@ -437,6 +484,7 @@ async def test_a_state_the_file_no_longer_lists_is_stored_as_it_is_and_no_move_l
     assert await status_of(session, B1) == [RETIRED], "a label replace passes and keeps the state"
 
 
+@pytest.mark.spec("rp-workflow", "Only defined and permitted transitions happen")
 async def test_a_grant_on_one_book_lets_the_caller_move_that_book_only(
     rules, session, books
 ):  # TC-93
@@ -448,12 +496,16 @@ async def test_a_grant_on_one_book_lets_the_caller_move_that_book_only(
     assert await status_of(session, B2) == [DRAFT], "b2 did not"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_shelf_is_under_no_workflow(session, ada):  # TC-94
     await put(session, shelf(S1))
     with pytest.raises(InvalidBody, match="workflow"):
         await go(ada, session, "in_review", S1)
 
 
+@pytest.mark.spec("rp-workflow", "Only defined and permitted transitions happen")
 async def test_two_moves_from_one_version_store_the_first_and_refuse_the_second(
     store, now, rules, session, ada, books
 ):  # TC-95
@@ -473,11 +525,13 @@ async def test_two_moves_from_one_version_store_the_first_and_refuse_the_second(
     assert await comments_on(session, B1) == [], "the loser left no comment"
 
 
+@pytest.mark.spec("rp-reverse-references", "A session lists the referrers of a resource")
 async def test_the_records_are_not_referrers_of_the_book(session, ada, books):  # TC-96, TC-47
     await go(ada, session, "in_review", comment="ready")
     assert (await ada.referrers(B1)).referrers is None, "neither the move nor its comment is listed"
 
 
+@pytest.mark.spec("rp-workflow", confidence="medium")
 async def test_a_record_takes_no_comment(rules, session, ada, books):
     await go(ada, session, "in_review")
     [record] = await ada.transitions(B1)
@@ -489,6 +543,7 @@ async def test_a_record_takes_no_comment(rules, session, ada, books):
     assert await comments_on(session, record.id) == [], "nothing was stored"
 
 
+@pytest.mark.spec("rp-workflow", confidence="medium")
 async def test_a_schema_without_the_module_has_no_transitions(rules, session, books):
     view = load_schema(Path(TOY_SCHEMA).parent / "partial.yaml")
     bare = collab(rules, session, ADA, role("librarian"), view=view)

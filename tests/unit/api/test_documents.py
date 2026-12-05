@@ -58,6 +58,10 @@ from tests.toy import (
     toy_mapper,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request"
+)
+
 GRAPH = graph_iri(BOOK)
 BOOK_TYPE = URIRef(f"{BIBO}Book")
 
@@ -127,6 +131,9 @@ def graph_of_json(default_documents: Documents, body: dict) -> Graph:
 # --- what is served -------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 def test_the_aggregate_types_are_the_roots_with_a_path_in_the_tenant_database(
     default_documents,
 ) -> None:
@@ -149,6 +156,9 @@ def test_the_aggregate_types_are_the_roots_with_a_path_in_the_tenant_database(
     ], "the tenant root and the access record have no generic route"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "One named graph per aggregate, at a derived IRI", confidence="medium"
+)
 def test_the_tenant_root_is_the_class_in_the_meta_graph(default_documents) -> None:
     assert default_documents.tenant_root.name == "Library", "the toy's tenant root"
 
@@ -175,6 +185,7 @@ async def minted_parts(default_documents: Documents, book_class) -> set[URIRef]:
     return {s for s in graph.subjects() if s != URIRef(BOOK)}
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's")
 async def test_a_part_without_an_iri_gets_one_under_its_root_by_the_default_policy(
     default_documents, book_class
 ) -> None:
@@ -185,6 +196,7 @@ async def test_a_part_without_an_iri_gets_one_under_its_root_by_the_default_poli
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Each kind of IRI follows its configured template")
 async def test_a_part_without_an_iri_gets_one_beside_its_root_by_a_flat_policy(
     flat_documents, book_class
 ) -> None:
@@ -220,6 +232,9 @@ async def test_a_json_ld_body_and_the_same_json_body_give_the_same_triples(
     assert_same_triples(as_json, as_ld)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_body_may_leave_out_the_id_on_a_replace(default_documents, book_class) -> None:
     graph, _ = await parse(
         default_documents, encoded(book_json()), JSON, book_class, BOOK, creating=False
@@ -227,6 +242,9 @@ async def test_a_body_may_leave_out_the_id_on_a_replace(default_documents, book_
     assert (URIRef(BOOK), RDF.type, BOOK_TYPE) in graph, "the path names the root"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_body_may_repeat_the_id_of_the_path_on_a_replace(
     default_documents, book_class
 ) -> None:
@@ -241,6 +259,9 @@ async def test_a_body_may_repeat_the_id_of_the_path_on_a_replace(
     assert (URIRef(BOOK), RDF.type, BOOK_TYPE) in graph, "the same id is no change"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_replace_with_another_id_is_refused(default_documents, book_class) -> None:
     with pytest.raises(InvalidBody, match="differs from the path"):
         await parse(
@@ -253,6 +274,7 @@ async def test_a_replace_with_another_id_is_refused(default_documents, book_clas
         )
 
 
+@pytest.mark.spec("rp-service-api", "One generic router serves every aggregate type")
 async def test_a_create_with_an_id_is_refused(default_documents, book_class) -> None:
     with pytest.raises(InvalidBody, match="assigns the IRI"):
         await parse(
@@ -265,12 +287,18 @@ async def test_a_create_with_an_id_is_refused(default_documents, book_class) -> 
         )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_body_typed_as_another_class_is_refused(default_documents, book_class) -> None:
     body = {"@context": default_documents.context, "type": "Scan", **book_json()}
     with pytest.raises(InvalidBody, match="must be a"):
         await parse(default_documents, encoded(body), JSON_LD, book_class, BOOK, creating=True)
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Only IRIs the policy would mint are accepted", confidence="medium"
+)
 async def test_a_body_that_describes_a_node_outside_the_aggregate_is_refused(
     each_policy_documents, book_class
 ) -> None:
@@ -287,6 +315,7 @@ OUTSIDE = f"{TENANT}/books/elsewhere"
 OUTSIDE_BODY = book_json() | {"chapters": [{"id": OUTSIDE, "number": 1}]}
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 async def test_a_part_outside_the_aggregate_is_refused_when_parts_are_nested(
     default_documents, book_class
 ) -> None:
@@ -294,6 +323,7 @@ async def test_a_part_outside_the_aggregate_is_refused_when_parts_are_nested(
         await parse(default_documents, encoded(OUTSIDE_BODY), JSON, book_class, BOOK, creating=True)
 
 
+@pytest.mark.spec("rp-iri-policy", "Only IRIs the policy would mint are accepted")
 async def test_a_part_outside_the_aggregate_is_reported_as_named_when_parts_are_flat(
     flat_documents, book_class
 ) -> None:
@@ -304,6 +334,9 @@ async def test_a_part_outside_the_aggregate_is_reported_as_named_when_parts_are_
     assert named == {URIRef(OUTSIDE)}, "the part outside the aggregate is reported as named"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "One named graph per aggregate, at a derived IRI", confidence="medium"
+)
 async def test_a_part_cannot_take_the_iri_of_its_aggregates_graph(
     default_documents, book_class
 ) -> None:
@@ -313,6 +346,7 @@ async def test_a_part_cannot_take_the_iri_of_its_aggregates_graph(
         await parse(default_documents, encoded(body), JSON, book_class, BOOK, creating=False)
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 async def test_a_remote_context_is_not_fetched(default_documents, book_class) -> None:
     body = {"@context": "http://127.0.0.1:9/ctx.jsonld", "type": "Book", "label": "x"}
     with pytest.raises(InvalidBody, match="inline"):
@@ -320,6 +354,7 @@ async def test_a_remote_context_is_not_fetched(default_documents, book_class) ->
 
 
 # Classes: unparseable text ({not json; the empty text is the same), JSON that is no object
+@pytest.mark.spec("rp-service-api", confidence="medium")
 @pytest.mark.parametrize("data", [b"{not json", b"[1, 2]", b'"text"'])
 async def test_a_body_that_is_not_a_json_object_is_refused(
     default_documents, book_class, data
@@ -328,6 +363,7 @@ async def test_a_body_that_is_not_a_json_object_is_refused(
         await parse(default_documents, data, JSON, book_class, BOOK, creating=True)
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 async def test_the_bookkeeping_a_client_sends_is_dropped(default_documents, book_class) -> None:
     body = book_json() | {"created": "2001-01-01T00:00:00Z", "creator": "https://evil.example/u"}
     graph, _ = await parse(default_documents, encoded(body), JSON, book_class, BOOK, creating=True)
@@ -338,6 +374,9 @@ async def test_the_bookkeeping_a_client_sends_is_dropped(default_documents, book
 # --- the shapes ---------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_valid_body_passes_the_shapes(default_documents, book_class) -> None:
     graph, _ = await parse(
         default_documents, encoded(book_json()), JSON, book_class, BOOK, creating=True
@@ -345,12 +384,18 @@ async def test_a_valid_body_passes_the_shapes(default_documents, book_class) -> 
     await default_documents.validate(graph)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_body_without_a_description_is_accepted(default_documents, book_class) -> None:
     body = {k: v for k, v in book_json().items() if k != "description"}
     graph, _ = await parse(default_documents, encoded(body), JSON, book_class, BOOK, creating=True)
     await default_documents.validate(graph)  # PD-1: a root's description is optional
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_an_unknown_field_is_refused(default_documents, book_class) -> None:
     with pytest.raises(InvalidBody, match="colour"):
         await parse(
@@ -363,6 +408,7 @@ async def test_an_unknown_field_is_refused(default_documents, book_class) -> Non
         )
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 async def test_validating_leaves_the_cached_shapes_unchanged(default_documents, book_class) -> None:
     before = len(default_documents.shapes)
     graph, _ = await parse(
@@ -394,6 +440,11 @@ async def test_the_json_ld_of_an_aggregate_carries_the_context(
     assert body["@context"] == default_documents.context, "a JSON-LD document is self-contained"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "the same book three ways",
+)
 async def test_the_three_representations_describe_the_same_triples(
     default_documents, book_class, stored
 ) -> None:
@@ -421,6 +472,9 @@ async def test_what_the_service_returns_it_accepts_back(
     await each_policy_documents.validate(graph)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
 async def test_the_bookkeeping_of_the_stored_graph_is_not_shown(
     default_documents, book_class, stored
 ) -> None:
@@ -440,6 +494,11 @@ def parsed(body: str, media_type: str) -> Dataset:
     return dataset
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "the same book in every RDF serialisation",
+)
 @pytest.mark.parametrize("media_type", RDF_REPRESENTATIONS)
 async def test_every_rdf_representation_holds_the_triples_of_the_aggregate(  # TC-55
     default_documents, book_class, stored, media_type
@@ -456,6 +515,9 @@ async def test_every_rdf_representation_holds_the_triples_of_the_aggregate(  # T
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
 @pytest.mark.parametrize("media_type", RDF_REPRESENTATIONS)
 async def test_an_rdf_representation_is_written_off_the_event_loop(  # L4+L5 W3
     default_documents, book_class, stored, media_type, monkeypatch
@@ -477,6 +539,11 @@ async def test_an_rdf_representation_is_written_off_the_event_loop(  # L4+L5 W3
     assert threading.current_thread() not in writers, "the event loop did not write it"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "Plain JSON by default, RDF serialisations on request",
+    "N-Quads name the aggregate's graph",
+)
 @pytest.mark.parametrize("media_type", DATASET_REPRESENTATIONS)
 async def test_a_dataset_representation_puts_every_quad_in_the_graph_of_the_aggregate(  # TC-56
     default_documents, book_class, stored, media_type
@@ -622,6 +689,9 @@ async def test_a_tagged_label_is_plain_in_json_and_tagged_in_json_ld(
 # --- the one implementation of a body and of a frame ---------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
 def test_expanding_a_json_body_gives_the_triples_of_the_typed_node(
     default_documents, book_class
 ) -> None:
@@ -630,11 +700,17 @@ def test_expanding_a_json_body_gives_the_triples_of_the_typed_node(
     assert len(set(graph.subjects(RDF.type, None))) == 3, "the book, its chapter and the note"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
 def test_expanding_refuses_a_key_the_class_has_no_slot_for(default_documents, book_class) -> None:
     with pytest.raises(InvalidBody, match="colour"):
         default_documents.expand(book_json() | {"colour": "red"}, book_class)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Plain JSON by default, RDF serialisations on request", confidence="medium"
+)
 def test_framing_gives_back_the_body_that_was_expanded(default_documents, book_class) -> None:
     graph = default_documents.expand({"id": BOOK, **book_json()}, book_class)
     framed = default_documents.frame(graph, book_class)
@@ -655,12 +731,14 @@ PREFIXES = {
 }
 
 
+@pytest.mark.spec(none="test helper")
 def test_the_toy_context_declares_prefixes() -> None:
     assert {"lib", "review"} <= PREFIXES.keys(), (
         "the table below is not empty and has the toy's own"
     )
 
 
+@pytest.mark.spec("rp-service-api", "A listing filter reads a compact IRI as a body does")
 @pytest.mark.parametrize(("prefix", "namespace"), sorted(PREFIXES.items()))
 def test_expand_iri_undoes_the_compaction_framing_does_for_every_prefix(
     default_documents, book_class, stored, prefix, namespace
@@ -673,6 +751,9 @@ def test_expand_iri_undoes_the_compaction_framing_does_for_every_prefix(
     assert default_documents.expand_iri(f"{prefix}:x") == f"{namespace}x", "expand_iri undoes it"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing filter reads a compact IRI as a body does", confidence="medium"
+)
 @pytest.mark.parametrize(
     "text",
     ["http://example.org/x", "https://example.org/x", "urn:isbn:123", "foo:bar", "draft", ""],
@@ -683,6 +764,7 @@ def test_expand_iri_leaves_what_the_context_does_not_expand_as_written(
     assert default_documents.expand_iri(text) == text, "no declared prefix, no change"
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 def test_the_internal_values_of_the_nodes_a_replacement_keeps_are_kept(default_documents) -> None:
     key = URIRef("https://meaningfy.ws/ns/rdf-persistence#fileKey")
     gone = URIRef(f"{BOOK}/parts/gone")
@@ -696,6 +778,7 @@ def test_the_internal_values_of_the_nodes_a_replacement_keeps_are_kept(default_d
     ], "only internal statements, only of nodes the replacement describes"
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 def test_the_internal_values_of_a_part_the_replacement_keeps_are_kept(default_documents) -> None:
     key = URIRef("https://meaningfy.ws/ns/rdf-persistence#fileKey")
     part = URIRef(f"{BOOK}/parts/kept")
@@ -707,6 +790,7 @@ def test_the_internal_values_of_a_part_the_replacement_keeps_are_kept(default_do
     )
 
 
+@pytest.mark.spec("rp-service-api", confidence="medium")
 def test_a_folder_without_the_frame_of_a_served_type_stops_start_up(tmp_path) -> None:
     folder = tmp_path / "generated"
     shutil.copytree(GENERATED, folder)
@@ -750,6 +834,11 @@ async def _measure_graph(measures: Documents, measure_class, body: dict, media_t
     return graph
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A decimal number has one form in JSON and TypeScript",
+    "a number or a string written to a double slot",
+)
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
 @pytest.mark.parametrize(
     "written",
@@ -768,6 +857,11 @@ async def test_a_number_or_a_string_written_to_a_double_slot_is_stored_as_a_doub
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A decimal number has one form in JSON and TypeScript",
+    "a boolean written to a double slot",
+)
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
 async def test_a_boolean_written_to_a_double_slot_is_refused_naming_the_slot(
     measures, measure_class, media_type
@@ -776,6 +870,7 @@ async def test_a_boolean_written_to_a_double_slot_is_refused_naming_the_slot(
         await _measure_graph(measures, measure_class, MEASURE_LABEL | {"dbl": True}, media_type)
 
 
+@pytest.mark.spec("rp-generation", "A decimal number has one form in JSON and TypeScript")
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
 async def test_a_decimal_and_a_label_are_left_as_they_were_beside_a_double(
     measures, measure_class, media_type
@@ -791,6 +886,13 @@ async def test_a_decimal_and_a_label_are_left_as_they_were_beside_a_double(
     )
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A decimal number has one form in JSON and TypeScript",
+    "reading the three ranges",
+    confidence="medium",
+    part=True,
+)
 async def test_a_double_is_read_as_a_number_and_a_decimal_as_text(measures, measure_class) -> None:
     graph = await _measure_graph(
         measures, measure_class, MEASURE_LABEL | {"dec": "1.5", "dbl": 1.5}, JSON
@@ -801,6 +903,9 @@ async def test_a_double_is_read_as_a_number_and_a_decimal_as_text(measures, meas
     assert framed["dec"] == "1.5", "a decimal reads as text"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A decimal number has one form in JSON and TypeScript", confidence="medium"
+)
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
 async def test_a_string_an_integer_and_a_reference_are_left_as_they_were_by_the_double_helper(
     default_documents, book_class, media_type
@@ -849,6 +954,12 @@ def _sorted(values: list[dict]) -> list[dict]:
     return sorted(folded, key=lambda value: value["@language"])
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A language tag is never dropped",
+    "every format shows each title with its language",
+    part=True,
+)
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
 async def test_every_json_form_shows_each_title_with_its_language(
     default_documents, book_class, stored, media_type
@@ -860,6 +971,12 @@ async def test_every_json_form_shows_each_title_with_its_language(
     assert body["label"] == "Dune", "a string slot still shows its text"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A language tag is never dropped",
+    "every format shows each title with its language",
+    part=True,
+)
 async def test_turtle_shows_each_title_as_a_tagged_literal(
     default_documents, book_class, stored
 ) -> None:
@@ -870,6 +987,7 @@ async def test_turtle_shows_each_title_as_a_tagged_literal(
     assert titles == {("Dune", "en"), ("Dune", "FR")}, "Turtle keeps both tags as written"
 
 
+@pytest.mark.spec("rp-service-api", "A language tag is never dropped", confidence="medium")
 async def test_a_language_is_still_dropped_from_a_string_slot_in_plain_json(
     default_documents, book_class, stored
 ) -> None:  # P-1: the other slots keep today's behaviour
@@ -892,6 +1010,9 @@ async def _titles_graph(default_documents, book_class, titles, media_type) -> Gr
     return graph
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A language tag is never dropped", "a plain-JSON write of value objects"
+)
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
 async def test_a_write_of_value_objects_stores_tagged_literals(
     default_documents, book_class, media_type
@@ -901,6 +1022,13 @@ async def test_a_write_of_value_objects_stores_tagged_literals(
     assert stored == {("Dune", "en"), ("Dune", "fr")}, "each title is a literal with its tag"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A language tag is never dropped",
+    "a plain-JSON write of value objects",
+    confidence="medium",
+    part=True,
+)
 async def test_a_bare_title_in_plain_json_is_refused_by_the_shapes(
     default_documents, book_class
 ) -> None:
@@ -909,6 +1037,9 @@ async def test_a_bare_title_in_plain_json_is_refused_by_the_shapes(
         await default_documents.validate(graph)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A language tag is never dropped", "a malformed language tag in a write"
+)
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
 @pytest.mark.parametrize(
     "tag", ["en\n", "not a tag!", "", "1en"], ids=["newline", "space", "empty", "digit"]
@@ -925,6 +1056,7 @@ async def test_a_malformed_language_tag_in_a_write_is_refused_naming_the_titles(
         )
 
 
+@pytest.mark.spec("rp-service-api", "A language tag is never dropped", confidence="medium")
 async def test_a_value_object_in_another_slot_of_plain_json_is_still_refused(
     default_documents, book_class
 ) -> None:
@@ -1024,6 +1156,7 @@ def _typed(graph: Graph, predicate: URIRef) -> list[tuple]:
     )
 
 
+@pytest.mark.spec("rp-generation", "A decimal number has one form in JSON and TypeScript")
 async def test_a_string_slot_of_another_class_with_a_double_name_stays_a_string_in_json_ld(
     shared,
 ) -> None:  # F-4
@@ -1034,12 +1167,14 @@ async def test_a_string_slot_of_another_class_with_a_double_name_stays_a_string_
     )
 
 
+@pytest.mark.spec("rp-generation", "A decimal number has one form in JSON and TypeScript")
 async def test_a_double_nested_in_an_owned_part_is_typed_in_json_ld(shared) -> None:  # F-2
     body = {"label": "m", "readings": [{"type": "Reading", "label": "r", "amount": 2}]}
     graph = await _shared_graph(shared, body)
     assert _typed(graph, AMOUNT) == [(XSD.double, 2.0)], "a double of a part is typed"
 
 
+@pytest.mark.spec("rp-generation", "A decimal number has one form in JSON and TypeScript")
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
 async def test_a_list_of_doubles_is_typed_and_a_boolean_among_them_is_refused(
     shared, media_type
@@ -1050,12 +1185,18 @@ async def test_a_list_of_doubles_is_typed_and_a_boolean_among_them_is_refused(
         await _shared_graph(shared, {"label": "m", "samples": [1, True]}, media_type)
 
 
+@pytest.mark.spec(
+    "rp-generation", "A decimal number has one form in JSON and TypeScript", confidence="medium"
+)
 async def test_a_value_object_on_a_double_term_is_left_as_json_ld_gives_it(shared) -> None:  # F-2
     body = {"label": "m", "dbl": {"@value": 3}}
     graph = await _shared_graph(shared, body)
     assert _typed(graph, DOUBLE) == [(XSD.integer, 3)], "the client's own value object stands"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A decimal number has one form in JSON and TypeScript", confidence="medium"
+)
 async def test_a_graph_body_is_typed_per_class_too(shared) -> None:  # F-2
     node = {"@id": MEASURE, "type": "Measure", "label": "m", "dbl": 3}
     body = {"@context": shared.context, "@graph": [node]}
@@ -1073,6 +1214,7 @@ async def test_a_graph_body_is_typed_per_class_too(shared) -> None:  # F-2
     assert _typed(graph, DOUBLE) == [(XSD.double, 3.0)], "a double in @graph is typed"
 
 
+@pytest.mark.spec("rp-generation", "A decimal number has one form in JSON and TypeScript")
 @pytest.mark.parametrize("media_type", [JSON, JSON_LD], ids=["plain-json", "json-ld"])
 @pytest.mark.parametrize("written", [3, "3"], ids=["integer", "text"])
 async def test_a_type_derived_from_double_is_stored_as_a_double(
@@ -1082,6 +1224,9 @@ async def test_a_type_derived_from_double_is_stored_as_a_double(
     assert _typed(graph, WEIGHT) == [(XSD.double, 3.0)], "a derived type is a double too"
 
 
+@pytest.mark.spec(
+    "rp-generation", "A decimal number has one form in JSON and TypeScript", confidence="medium"
+)
 def test_the_context_of_a_type_derived_from_double_has_no_datatype_tag(shared) -> None:  # F-5
     assert "@type" not in shared.context["weight"], "the context leaves it native, as a double's"
 
@@ -1104,6 +1249,9 @@ def nested_documents() -> Documents:
     return Documents(view, GENERATED)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("types", "expected"),
     [
@@ -1124,6 +1272,7 @@ def test_served_class_is_the_most_specific_served_type(nested_documents, types, 
     assert nested_documents.served_class(types).name == expected, "the same on every read"
 
 
+@pytest.mark.spec("rp-service-api", "A route serves its class's subclasses as themselves")
 @pytest.mark.parametrize(
     ("types", "expected"),
     [
@@ -1154,6 +1303,9 @@ def test_stored_class_is_the_most_specific_class_of_the_family_among_the_types(
     assert nested_documents.stored_class(magazine, types).name == expected, "the same on every read"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 @pytest.mark.parametrize(
     "types",
     [
@@ -1166,6 +1318,9 @@ def test_served_class_refuses_a_member_of_no_served_class(nested_documents, type
         nested_documents.served_class(types)
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("types", "expected"),
     [
@@ -1185,6 +1340,11 @@ def test_serves_says_whether_a_class_or_a_descendant_is_among_the_types(
 # -- the plain body of a write: JSON as sent, JSON-LD framed (generic-write-contract PD-5, DEC-7) --
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A write body is a bounded JSON object that sets no internal slot",
+    confidence="medium",
+)
 @pytest.mark.parametrize(
     ("data", "error"),
     [
@@ -1208,6 +1368,7 @@ def test_a_plain_body_is_a_json_object_within_the_bound(data, error) -> None:
     assert type(refusal.value) is error, "422 for a malformed body, 413 for an over-large one"
 
 
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged")
 @pytest.mark.parametrize(
     ("body", "expected"),
     [
@@ -1223,12 +1384,18 @@ def test_the_class_of_a_body_is_the_route_class_or_the_subclass_it_names(
     assert nested_documents.body_class(body, magazine).name == expected, "read as _type_of reads"
 
 
+@pytest.mark.spec("rp-service-api", "A read body goes back unchanged", "a type of another class")
 def test_the_class_of_a_body_typed_as_an_unrelated_class_is_refused(nested_documents) -> None:
     magazine = nested_documents.aggregates["magazines"]
     with pytest.raises(InvalidBody, match="cannot be typed"):
         nested_documents.body_class({"type": "Book"}, magazine)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A write body is a bounded JSON object that sets no internal slot",
+    "the slots a client writes",
+)
 def test_the_field_names_of_a_class_are_its_json_names_without_the_internal_slots(
     default_documents,
 ) -> None:
@@ -1260,6 +1427,7 @@ async def framed(documents: Documents, cls, body: dict, *, creating: bool, iri: 
     return await documents.framed_body(encoded(body), cls, iri, creating=creating, tenant=TENANT)
 
 
+@pytest.mark.spec("rp-service-api", "A consumer derives slots on the generic writes")
 async def test_a_json_ld_create_body_is_framed_to_the_plain_json_a_read_gives(
     default_documents, book_class
 ) -> None:
@@ -1274,6 +1442,13 @@ async def test_a_json_ld_create_body_is_framed_to_the_plain_json_a_read_gives(
     }, "plain JSON: typed, the reference an IRI string, no minted id on the root or the part"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A consumer derives slots on the generic writes",
+    "a JSON-LD replace keeps its named parts",
+    confidence="medium",
+    part=True,
+)
 async def test_a_json_ld_replace_body_keeps_the_ids_it_names(default_documents, book_class) -> None:
     body = ld_book(
         default_documents,
@@ -1287,6 +1462,7 @@ async def test_a_json_ld_replace_body_keeps_the_ids_it_names(default_documents, 
     )
 
 
+@pytest.mark.spec("rp-service-api", "A language tag is never dropped")
 async def test_a_language_string_keeps_its_value_object_when_framed(
     default_documents, book_class
 ) -> None:
@@ -1302,6 +1478,9 @@ def stray_node(documents: Documents) -> dict:
     return {"@context": documents.context, "@graph": [ld_book(documents), other]}
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer derives slots on the generic writes", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("make", "match"),
     [
@@ -1321,6 +1500,11 @@ async def test_a_json_ld_body_the_parse_refuses_is_refused_the_same_before_frami
         await framed(default_documents, book_class, make(default_documents), creating=True)
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A write body is a bounded JSON object that sets no internal slot",
+    "a JSON-LD body that sets an internal slot",
+)
 async def test_a_json_ld_body_setting_an_internal_slot_is_refused(default_documents) -> None:
     scan_class = default_documents.aggregates["scans"]
     rp = "https://meaningfy.ws/ns/rdf-persistence#"
@@ -1348,6 +1532,9 @@ def _blanked(graph: Graph, root: str) -> Graph:
     return rewritten
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A consumer derives slots on the generic writes", confidence="medium"
+)
 async def test_the_framed_body_parses_to_the_triples_of_the_json_ld_body(
     default_documents, book_class
 ) -> None:

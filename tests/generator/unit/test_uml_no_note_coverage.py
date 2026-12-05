@@ -4,11 +4,15 @@ The model's classes carry a note (``klass`` default), the role object, the state
 transitions carry none: a ``no-note`` line would then name one of them. The how-to says none does.
 """
 
+import pytest
+
 from tests.generator.uml_model import run
 
 from .uml_role_rows import READER, _given
 from .uml_role_rows import _uml as roles_uml
 from .uml_workflow_rows import OVERRIDES, _loan
+
+pytestmark = pytest.mark.spec("rp-uml-import", "The conventions check")
 
 
 def test_a_role_object_with_no_note_gets_no_no_note_line() -> None:

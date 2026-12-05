@@ -44,6 +44,8 @@ from rdf_persistence.schema.services.served_structure import (
     root_paths,
 )
 
+pytestmark = pytest.mark.spec("rp-service-api", confidence="medium")
+
 ROOT = Path(__file__).parents[3]
 TOY = ROOT / "tests" / "fixtures" / "library" / "library.yaml"
 METAMODEL = ROOT / "rdf_persistence" / "model" / "rp.yaml"
@@ -92,6 +94,11 @@ def test_a_tag_that_is_not_there_gives_none_and_a_false_flag() -> None:
     assert not flag(slot, RpAnnotation.OWNED), "an absent annotation is not a true flag"
 
 
+@pytest.mark.spec(
+    "rp-metamodel",
+    "The metamodel declares the annotation tags the toolkit reads",
+    "the loaded-graph tag",
+)
 def test_the_metamodel_declares_rp_loaded_graph_with_its_description() -> None:
     """PD-9: the tag is listed and documented where every `rp_` tag is."""
     declared = load_schema(METAMODEL).get_enum("RpAnnotation").permissible_values
@@ -138,6 +145,7 @@ classes:
 )
 
 
+@pytest.mark.spec("rp-service-api", "Some roots are written only through a session")
 @pytest.mark.parametrize(
     ("name", "expected"),
     [("Plain", False), ("Marked", True), ("Filed", True), ("Derived", True)],
@@ -149,12 +157,14 @@ def test_a_root_is_service_written_by_annotation_or_by_a_stored_file_ancestor(
     assert is_service_written(view, view.get_class(name)) is expected, name
 
 
+@pytest.mark.spec("rp-service-api", "Some roots are written only through a session")
 def test_the_toys_scan_is_service_written_and_its_book_is_not() -> None:
     view = load_schema(TOY)
     assert is_service_written(view, view.get_class("Scan")), "a file root"
     assert not is_service_written(view, view.get_class("Book")), "a plain root"
 
 
+@pytest.mark.spec("rp-package-boundaries", confidence="medium")
 def test_a_schema_that_never_imports_the_stored_file_has_no_stored_file_class(
     tmp_path: Path,
 ) -> None:
@@ -164,6 +174,9 @@ def test_a_schema_that_never_imports_the_stored_file_has_no_stored_file_class(
     assert not is_stored_file(view, view.get_class("Plain")), "so none is a stored file"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Some roots are written only through a session", confidence="medium"
+)
 def test_a_stored_file_of_none_is_trusted_as_no_stored_file_class() -> None:
     """PD-6: ``None`` is "the schema has none", not "compute it"."""
     view = load_schema(TOY)
@@ -172,6 +185,9 @@ def test_a_stored_file_of_none_is_trusted_as_no_stored_file_class() -> None:
     assert is_stored_file(view, view.get_class(named), stored_file=None) is False, "None is trusted"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "Some roots are written only through a session", confidence="medium"
+)
 def test_a_given_stored_file_class_agrees_with_the_computed_one_for_every_class() -> None:
     view = load_schema(TOY)
     given = stored_file_class(view)
@@ -180,6 +196,7 @@ def test_a_given_stored_file_class_agrees_with_the_computed_one_for_every_class(
         assert is_stored_file(view, cls, stored_file=given) == is_stored_file(view, cls), name
 
 
+@pytest.mark.spec("rp-package-boundaries", confidence="medium")
 def test_a_class_named_stored_file_without_the_class_uri_is_not_the_stored_file(
     tmp_path: Path,
 ) -> None:
@@ -238,6 +255,7 @@ def test_a_slot_holds_owned_parts_or_iris_or_neither(cls, slot, owned_part, iri)
     assert holds_iri(view, induced) is iri, f"{cls}.{slot} IRI"
 
 
+@pytest.mark.spec("rp-service-api", "A listing filter reads a compact IRI as a body does")
 @pytest.mark.parametrize(
     ("slot", "expected"),
     [
@@ -260,6 +278,7 @@ def test_an_equality_filter_names_an_iri_on_a_uri_slot_or_a_reference_not_on_tex
 TEMPLATES = ROOT / "rdf_persistence" / "model" / "technical" / "schema" / "rp_schema_templates.yaml"
 
 
+@pytest.mark.spec("rp-service-api", "Listings filter by a case-insensitive substring")
 @pytest.mark.parametrize(
     ("slot", "expected"),
     [
@@ -281,6 +300,7 @@ def test_a_slot_holds_text_when_it_is_written_as_a_plain_literal(slot, expected)
     assert holds_text(view, view.induced_slot(slot, "Book")) is expected, f"Book.{slot}"
 
 
+@pytest.mark.spec("rp-service-api", "Listings filter by a case-insensitive substring")
 def test_a_type_derived_from_string_with_its_own_uri_is_not_text() -> None:
     """TC-02 (PD-3): sparql_term is a string by repr, rp:SparqlTerm by datatype; it is also the default range."""
     view = load_schema(TEMPLATES)
@@ -304,6 +324,7 @@ def test_the_json_name_of_a_slot_is_its_alias_or_its_name_in_snake_case(
     )
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 def test_the_iri_types_of_the_toy_library_are_its_roots_and_its_owned_classes() -> None:
     roots, owned = iri_types(load_schema(TOY))
     assert "book" in roots, "Book is a concrete aggregate root"
@@ -311,6 +332,7 @@ def test_the_iri_types_of_the_toy_library_are_its_roots_and_its_owned_classes() 
     assert not roots & owned, "a type is a root's or a part's, not both"
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 @pytest.mark.parametrize(
     ("name", "annotated", "expected"),
     [
@@ -355,18 +377,21 @@ classes:
 )
 
 
+@pytest.mark.spec("rp-discussion", confidence="medium")
 def test_the_comment_is_a_root_the_generic_router_does_not_serve() -> None:
     """TC-45: its audience would leak through a generic GET (PD-11)."""
     served = [root.name for root in served_roots(load_schema(TOY))]
     assert "Comment" not in served, "no generic route, listing or frame for a comment"
 
 
+@pytest.mark.spec("rp-discussion", confidence="medium")
 def test_the_comment_still_has_an_iri_type_the_policy_mints_and_recognises() -> None:
     """TC-46"""
     roots, _ = iri_types(load_schema(TOY))
     assert "rp-comment" in roots, "the IRI policy mints and recognises comment IRIs"
 
 
+@pytest.mark.spec("rp-workflow", confidence="medium")
 def test_the_transition_is_no_served_root() -> None:
     """A transition is an activity of the provenance graph, no aggregate: no route or listing serves it."""
     served = [root.name for root in served_roots(load_schema(TOY))]
@@ -374,6 +399,7 @@ def test_the_transition_is_no_served_root() -> None:
     assert "Book" in served, "the workflow mixin changes nothing for the book's route"
 
 
+@pytest.mark.spec("rp-workflow", confidence="medium")
 def test_the_transition_has_no_iri_type_the_policy_mints() -> None:
     roots, _ = iri_types(load_schema(TOY))
     assert "rp-transition" not in roots, "an activity has a urn:uuid, not an aggregate IRI"
@@ -395,6 +421,7 @@ classes:
 )
 
 
+@pytest.mark.spec("rp-iri-policy", confidence="medium")
 def test_a_root_the_toolkit_writes_is_no_served_root_but_keeps_its_iri_type() -> None:
     view = SchemaView(TOOLKIT_WRITTEN)
     assert [root.name for root in served_roots(view)] == ["Book"], "the note is not served"
@@ -422,6 +449,7 @@ classes:
 )
 
 
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked", confidence="medium")
 def test_the_root_paths_of_a_schema_are_the_type_and_path_of_each_tenant_and_application_root() -> (
     None
 ):
@@ -430,6 +458,7 @@ def test_the_root_paths_of_a_schema_are_the_type_and_path_of_each_tenant_and_app
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "The activity template is checked", confidence="medium")
 def test_the_root_paths_of_the_toy_library_hold_its_books_and_shelves() -> None:
     assert {("book", "books"), ("shelf", "shelves")} <= set(root_paths(load_schema(TOY))), (
         "the toy's served roots with their paths"
@@ -518,6 +547,7 @@ classes:
 R = "https://example.org/ns/r#"
 
 
+@pytest.mark.spec("rp-reverse-references", "A class may refuse deletion while referenced")
 def test_the_refusing_classes_of_the_toy_are_the_authors_and_the_audit_findings() -> None:
     assert refusing_classes(load_schema(TOY)) == frozenset(
         {
@@ -527,6 +557,7 @@ def test_the_refusing_classes_of_the_toy_are_the_authors_and_the_audit_findings(
     )
 
 
+@pytest.mark.spec("rp-reverse-references", "A class may refuse deletion while referenced")
 def test_a_subclass_of_a_refusing_class_refuses_but_a_mixing_in_class_does_not() -> None:
     refusing = refusing_classes(SchemaView(REFUSING))
     assert refusing == frozenset(
@@ -553,6 +584,7 @@ classes:
 )
 
 
+@pytest.mark.spec("rp-reverse-references", "A class may refuse deletion while referenced")
 def test_a_refuse_value_in_any_case_refuses_deletion_as_the_generator_accepts_it() -> None:
     assert refusing_classes(SchemaView(CASED_REFUSING)) == frozenset(
         URIRef(R + name) for name in ("Capitalised", "Shouting")
@@ -591,6 +623,9 @@ classes:
 )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A route serves its class's subclasses as themselves", confidence="medium"
+)
 @pytest.mark.parametrize(
     ("concrete", "expected"),
     [
@@ -606,6 +641,9 @@ def test_a_family_is_the_class_then_its_descendants_by_name_a_mixin_user_include
     assert [c.name for c in members] == expected, "the class first, then its descendants by name"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A route serves its class's subclasses as themselves", confidence="medium"
+)
 def test_a_class_without_descendants_is_its_own_family() -> None:
     assert [c.name for c in family(SchemaView(FAMILY), "Aside")] == ["Aside"], "only itself"
 
@@ -615,6 +653,7 @@ ABSTRACT_FAMILY = FAMILY.replace(
 )
 
 
+@pytest.mark.spec("rp-generation", "A slot over a class family is typed as its concrete classes")
 @pytest.mark.parametrize(
     ("schema", "name", "expected"),
     [

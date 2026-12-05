@@ -31,6 +31,8 @@ from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import WriteBa
 from tests.scene import Scene
 from tests.toy_service import DUNE_BODY, ToyService, drop_databases, unique_prefix
 
+pytestmark = pytest.mark.spec("rp-service-api", confidence="medium")
+
 SIZES = (1, 10, 100)
 WARM_UP = 1
 ROUNDS = 5

@@ -38,6 +38,42 @@ from tests.toy_service import (
 )
 from tests.unit.api.cascade_shelves import AUTHOR_BODY, SHELF_BODY, Shelves
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "Several aggregates are written in one transaction",
+    "a book moves between two shelves",
+)
+SPEC_SCENARIOS = {
+    "An invalid new book stops the others": pytest.mark.spec(
+        "rp-service-api",
+        "Several aggregates are written in one transaction",
+        "an invalid body in one operation",
+    ),
+    "One refused change stops every change": pytest.mark.spec(
+        "rp-service-api",
+        "Several aggregates are written in one transaction",
+        "one stale version refuses all",
+        part=True,
+    ),
+    "Removing from holders and deleting is two steps": pytest.mark.spec(
+        "rp-service-api",
+        "Several aggregates are written in one transaction",
+        "unlink and delete in one batch",
+        part=True,
+    ),
+    "The same shelf cannot be changed twice at once": pytest.mark.spec(
+        "rp-service-api", "Several aggregates are written in one transaction", "one aggregate twice"
+    ),
+    "Too many changes at once are refused whole": pytest.mark.spec(
+        "rp-service-api", "Several aggregates are written in one transaction", "too many operations"
+    ),
+    "Two changes that together make a cycle are refused": pytest.mark.spec(
+        "rp-service-api",
+        "Several aggregates are written in one transaction",
+        "a cycle made across two operations",
+    ),
+}
+
 scenarios("write_transactions.feature")
 
 POST, PUT, DELETE = WriteMethod.POST, WriteMethod.PUT, WriteMethod.DELETE

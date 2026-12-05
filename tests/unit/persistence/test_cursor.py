@@ -21,6 +21,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListProjection,
 )
 
+pytestmark = pytest.mark.spec("rp-service-api", "A listing pages by cursor")
+
 BOOK = "https://example.org/ns/library#Book"
 MAGAZINE = "https://example.org/ns/library#Magazine"
 GENRE = "http://schema.org/genre"
@@ -103,6 +105,9 @@ def test_the_fingerprint_does_not_hold_the_page_the_caller_or_the_position(chang
     assert fingerprint(plan_of(**changes)) == fingerprint(plan_of()), "the same listing"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "A listing pages by cursor", "a cursor after the schema changed"
+)
 @pytest.mark.parametrize(
     "changes",
     [
@@ -140,6 +145,7 @@ def test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position() -> 
     )
 
 
+@pytest.mark.spec("rp-service-api", "A listing pages by cursor", "a made-up cursor")
 @pytest.mark.parametrize(
     "text",
     [
@@ -182,6 +188,7 @@ def test_a_text_that_is_no_cursor_the_service_gave_is_refused(text) -> None:
         decode(text)
 
 
+@pytest.mark.spec("rp-service-api", "A listing pages by cursor", "a cursor from another query")
 def test_a_cursor_of_another_listing_is_refused_naming_it() -> None:
     text = next_cursor(plan_of(), KeysetPosition(after_root=ROOT))
     with pytest.raises(BadQuery, match="belongs to another listing"):

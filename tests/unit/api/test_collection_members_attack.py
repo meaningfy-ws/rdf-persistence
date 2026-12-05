@@ -13,6 +13,8 @@ from rdf_persistence.core.domain.media import JSON, JSON_LD
 from tests.toy_service import assert_problem, body_of, nesting_shelf
 from tests.unit.api.collection_members_library import Library, build_library
 
+pytestmark = pytest.mark.spec("rp-identity", "Every request carries a valid token")
+
 WALK_BOUND = (
     10  # offsets walked: the worked example holds five books and two shelves, fewer than this
 )
@@ -26,6 +28,13 @@ async def library(scene) -> Library:
 # the visibility boundary, DEC-3
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "The router serves a collection's members",
+    "paging after the walk",
+    confidence="medium",
+    part=True,
+)
 @pytest.mark.parametrize("limit", [1, 3])
 @pytest.mark.parametrize("hidden", ["b3", "leaf"])
 async def test_a_hidden_member_is_on_no_page_and_the_counts_never_move(
@@ -47,6 +56,7 @@ async def test_a_hidden_member_is_on_no_page_and_the_counts_never_move(
     )
 
 
+@pytest.mark.spec("rp-service-api", "The router serves a collection's members", "a hidden member")
 async def test_the_json_ld_page_hides_the_hidden_member_too(library: Library) -> None:
     await library.hide("b3")
     response = await library.read("root", "deep=true", who="rita", Accept=JSON_LD)
@@ -58,6 +68,7 @@ async def test_the_json_ld_page_hides_the_hidden_member_too(library: Library) ->
     assert len(body["items"]) == 4, "the readable members, each a document"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves a collection's members", confidence="medium")
 async def test_a_member_hidden_and_deleted_stays_in_hidden_count(library: Library) -> None:
     await library.hide("b6")
     page = await library.page("root", who="rita")
@@ -96,6 +107,7 @@ async def collection_of_shelves(library: Library) -> None:
     )
 
 
+@pytest.mark.spec("rp-service-api", "The router serves a collection's members")
 async def test_each_item_renders_in_its_own_class(library: Library) -> None:
     await collection_of_shelves(library)
     page = await library.page("all", "deep=true")
@@ -104,6 +116,7 @@ async def test_each_item_renders_in_its_own_class(library: Library) -> None:
     assert page.total == 4, "shelves and books are all members"
 
 
+@pytest.mark.spec("rp-service-api", "The router serves a collection's members", "a hidden level")
 async def test_a_deep_read_counts_an_unreadable_sub_collection_once_and_does_not_enter_it(
     library: Library,
 ) -> None:

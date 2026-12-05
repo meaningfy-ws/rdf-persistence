@@ -11,6 +11,8 @@ from typing import Final
 
 import pytest
 
+pytestmark = pytest.mark.spec("rp-developer-checks", "A module holds at most 300 lines")
+
 REPO = Path(__file__).resolve().parents[3]
 PACKAGES: Final = (
     "rdf_persistence",
@@ -103,6 +105,12 @@ def _write(root: Path, name: str, lines: int) -> None:
     path.write_text("\n" * lines, encoding="utf-8")
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "A module holds at most 300 lines", "a new module over the limit"
+)
+@pytest.mark.spec(
+    "rp-developer-checks", "A module holds at most 300 lines", "a module at the limit"
+)
 @pytest.mark.parametrize(
     ("package", "lines", "problems"),
     [
@@ -127,6 +135,14 @@ def test_g1_a_module_not_listed_is_flagged_over_300_and_not_at_300(
     assert size_problems(counted(tmp_path), {}, {}) == problems, f"{lines} lines in {package}"
 
 
+@pytest.mark.spec(
+    "rp-developer-checks",
+    "A module holds at most 300 lines",
+    "a listed module grows past its ceiling",
+)
+@pytest.mark.spec(
+    "rp-developer-checks", "A module holds at most 300 lines", "a listed module that was split"
+)
 @pytest.mark.parametrize(
     ("lines", "problems"),
     [
@@ -149,6 +165,9 @@ def test_g2_a_listed_module_is_flagged_over_its_ceiling_and_not_at_it(
     )
 
 
+@pytest.mark.spec(
+    "rp-developer-checks", "A module holds at most 300 lines", "a listed module that was split"
+)
 @pytest.mark.parametrize(
     ("ceilings", "exempt", "problems"),
     [
@@ -180,6 +199,8 @@ def test_g4_the_real_tree_has_no_size_problem() -> None:
     )
 
 
+@pytest.mark.spec("rp-developer-checks", "A module holds at most 300 lines", "a generated module")
+@pytest.mark.spec("rp-developer-checks", "A module holds at most 300 lines", "an exempt module")
 def test_g5_a_generated_module_is_not_counted_and_the_exempt_one_is_not_named(
     tmp_path: Path,
 ) -> None:

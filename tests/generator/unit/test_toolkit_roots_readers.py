@@ -7,7 +7,11 @@ alias included) are found, and the word in a comment or a string is not.
 import ast
 from pathlib import Path
 
+import pytest
+
 from rdf_persistence_generation.config import GENERATOR_DIR
+
+pytestmark = pytest.mark.spec("rp-developer-checks", confidence="low")
 
 NAME = "TOOLKIT_ROOTS"
 HOME = "config.py"

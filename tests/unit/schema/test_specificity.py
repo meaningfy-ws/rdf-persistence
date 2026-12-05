@@ -14,6 +14,10 @@ from rdf_persistence.schema.services.specificity import (
 )
 from tests.toy import TOY_SCHEMA
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "The router serves the collections that hold an aggregate"
+)
+
 # A class that takes a served class as a mixin is in its family; two classes may share a class_uri.
 INLINE = """
 id: https://example.org/ns/specificity
@@ -82,6 +86,7 @@ def test_most_specific_inline(inline: SchemaView, names: list[str], expected: st
     assert most_specific(inline, names) == expected, f"most specific of {names}"
 
 
+@pytest.mark.spec(none="design decision D-8")
 @pytest.mark.parametrize(
     ("unrelated", "expected"),
     [("first", "BookCollection"), ("none", None)],
@@ -95,6 +100,7 @@ def test_two_unrelated_types_answer_by_the_unrelated_mode(
     )
 
 
+@pytest.mark.spec("rp-service-api", "A referrer says where to read it")
 @pytest.mark.parametrize(
     ("schema", "name", "expected"),
     [
@@ -119,6 +125,11 @@ def test_served_root_of_the_toy(
     assert (root.name if root else None) == expected, f"served root of {name}"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A route serves its class's subclasses as themselves",
+    "a subclass with a path of its own created through its parent's path",
+)
 @pytest.mark.parametrize(
     ("route", "types", "expected"),
     [

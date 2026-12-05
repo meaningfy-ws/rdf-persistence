@@ -3,6 +3,7 @@ RISK-1 to RISK-7 accepted): failing open, refusals that differ from ``find``'s, 
 
 from typing import Any
 
+import pytest
 from pydantic import BaseModel
 
 from rdf_persistence import generated_models
@@ -22,6 +23,12 @@ from tests.unit.collaboration.reading_helpers import (
     counting_queries,
     finding_session,
     isbn_book_iri,
+)
+
+pytestmark = pytest.mark.spec(
+    "rp-service-api",
+    "A consumer rule learns that a hidden aggregate refers to the root it guards",
+    confidence="medium",
 )
 
 S1 = shelf_iri(1)

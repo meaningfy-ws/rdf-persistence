@@ -12,6 +12,10 @@ from cryptography.hazmat.primitives.asymmetric import ec
 
 from rdf_persistence.testkit.tokens import TokenSigner, file_key, new_key
 
+pytestmark = pytest.mark.spec(
+    "rp-testkit", "A test signer's key can be kept in a file", confidence="medium"
+)
+
 ES256 = "ES256"
 THREADS = 8
 
@@ -24,6 +28,12 @@ def _jwk(signer: TokenSigner) -> dict[str, object]:
     return signer._jwk(signer.kid, signer._keys[signer.kid])
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A test signer's key can be kept in a file",
+    "a restart keeps the key",
+    confidence="medium",
+)
 def test_file_key_creates_the_file_once_and_loads_it_after(tmp_path: Path) -> None:
     path = tmp_path / "toy-key.pem"
     created = file_key(path, ES256)
@@ -37,6 +47,12 @@ def test_file_key_creates_the_file_once_and_loads_it_after(tmp_path: Path) -> No
     assert [p.name for p in tmp_path.iterdir()] == ["toy-key.pem"], "no temporary file is left"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A test signer's key can be kept in a file",
+    "a server and a client in two processes",
+    confidence="medium",
+)
 @pytest.mark.slow
 def test_a_fresh_interpreter_loads_the_same_key(tmp_path: Path) -> None:
     path = tmp_path / "toy-key.pem"
@@ -63,6 +79,9 @@ def _encrypted_pem() -> bytes:
     )
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test signer's key can be kept in a file", "a file that holds no key"
+)
 @pytest.mark.parametrize(
     ("content", "algorithm"),
     [
@@ -89,6 +108,9 @@ def test_a_file_without_a_fitting_key_is_refused_and_left_unchanged(
     assert path.read_bytes() == content, "the file is unchanged"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test signer's key can be kept in a file", "the file is written once"
+)
 def test_eight_racing_callers_answer_the_one_stored_key(tmp_path: Path) -> None:
     path = tmp_path / "race.pem"
     with ThreadPoolExecutor(THREADS) as pool:

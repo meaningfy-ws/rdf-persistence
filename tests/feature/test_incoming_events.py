@@ -22,6 +22,10 @@ from rdf_persistence.testkit import (
 from tests.toy import FAST_POLL
 from tests.toy_service import DUNE_BODY, ToyService, made
 
+pytestmark = pytest.mark.spec(
+    "rp-events", "Incoming events reach the message bus", "another deployment's commit"
+)
+
 scenarios("incoming_events.feature")
 
 

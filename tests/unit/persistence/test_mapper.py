@@ -58,6 +58,8 @@ from tests.toy import (
 )
 from tests.toy import access as toy_access
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 SCHEMA = URIRef("http://schema.org/")
 LIB = "https://example.org/ns/library#"
 RP = "https://meaningfy.ws/ns/rdf-persistence#"
@@ -174,6 +176,9 @@ def test_owned_parts_are_nested_and_typed():
     assert (note, URIRef("http://schema.org/text"), Literal("a note")) in graph, "notes nest too"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "The application keeps its own aggregates outside any tenant", confidence="medium"
+)
 def test_an_application_class_round_trips_through_the_mapper():
     """TC-14: the generated ``Template`` has a label and survives the graph."""
     iri = "https://example.org/app/templates/" + str(UUID(int=1))
@@ -188,6 +193,11 @@ def test_an_application_class_round_trips_through_the_mapper():
     assert canonical(back) == canonical(untracked(obj)), "the template differs after the graph"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "A slot named by a Python keyword keeps its schema name on the wire",
+    "A part's `class` slot is written and read",
+)
 def test_a_slot_named_after_a_python_keyword_is_written_and_read_under_its_own_name():
     """DEC-1: the note's ``class`` slot is the field ``class_``; the graph says ``lib:class`` (T2)."""
     iri = book_iri(3)
@@ -245,6 +255,9 @@ def test_a_book_keeps_its_shelf_and_its_prequel_as_plain_references():
     assert path == "shelves", "the shelf is a root with its own collection path"
 
 
+@pytest.mark.spec(
+    "rp-reference-collections", "Membership can be given by a stored rule", confidence="medium"
+)
 def test_a_shelf_with_members_and_a_rule_round_trips_and_is_typed_by_its_own_class_only():
     """TC-14: the rule is an owned part with no identifier; the mixin's class is not written."""
     rule = MembershipRule(
@@ -269,6 +282,7 @@ def test_a_shelf_with_members_and_a_rule_round_trips_and_is_typed_by_its_own_cla
     assert untracked(back) == untracked(on), "the same shelf comes back"
 
 
+@pytest.mark.spec("rp-discussion", "A comment can be posted on any aggregate")
 def test_a_comment_with_every_slot_round_trips_typed_as_a_web_annotation():
     """The motivation is stored as the enum's IRI, the type is oa:Annotation (PD-10)."""
     iri = f"{TENANT}/rp-comments/{UUID(int=1)}"
@@ -301,6 +315,7 @@ def test_a_comment_with_every_slot_round_trips_typed_as_a_web_annotation():
 REVIEW = "https://example.org/ns/library/workflows/review"
 
 
+@pytest.mark.spec("rp-discussion", "A transition with a comment posts it into the thread")
 def test_a_comment_names_the_states_of_the_transition_that_posted_it():
     """PD-16: the two state slots are optional slots of the comment, stored as IRIs."""
     iri = f"{TENANT}/rp-comments/{UUID(int=3)}"
@@ -324,6 +339,7 @@ def test_a_comment_names_the_states_of_the_transition_that_posted_it():
     assert untracked(back) == untracked(comment), "the same comment comes back"
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance", confidence="medium")
 def test_a_transition_with_every_stored_slot_round_trips_typed_rp_transition():
     """The stored type is rp:Transition; prov:Activity is in the generated OWL and shapes only."""
     iri = f"urn:uuid:{UUID(int=1)}"
@@ -354,6 +370,11 @@ def test_a_transition_with_every_stored_slot_round_trips_typed_rp_transition():
     assert untracked(back) == untracked(record), "the same record comes back"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    confidence="medium",
+)
 def test_a_book_under_a_workflow_keeps_its_state_as_an_adms_status_iri():
     iri = book_iri(1)
     book = dune(iri, workflow_status=f"{REVIEW}/draft")
@@ -365,6 +386,7 @@ def test_a_book_under_a_workflow_keeps_its_state_as_an_adms_status_iri():
     assert canonical(back) == canonical(untracked(book)), "the same book comes back"
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 def test_the_workflow_file_of_the_toy_validates_into_the_generated_model():
     """PD-17: the file is the model's own shape; the loader is tested apart."""
     text = (TOY_SCHEMA.parent / "review.workflow.yaml").read_text(encoding="utf-8")
@@ -384,6 +406,7 @@ def test_the_workflow_file_of_the_toy_validates_into_the_generated_model():
     assert workflow.workflow_transitions[0].comment_required is False, "the first does not"
 
 
+@pytest.mark.spec("rp-metamodel", "Access is modelled with an ODRL subset", confidence="medium")
 def test_a_grant_assignee_that_is_an_iri_string_is_written_and_read_as_an_iri():
     """linkml's rdflib_dumper fails on this: the slot ranges over Principal but holds an IRI."""
     access = toy_access(
@@ -419,6 +442,7 @@ def test_parts_without_an_identifier_are_blank_nodes_that_nest_back_when_skolemi
     ), "the skolemised grants nest back as the original grants"
 
 
+@pytest.mark.spec("rp-metamodel", "Write tracking is stated about the graph")
 def test_tracking_is_read_from_the_statements_about_the_graph_iri_not_the_root():
     iri = book_iri(4)
     mapper = toy_mapper()
@@ -445,6 +469,7 @@ def test_tracking_is_read_from_the_statements_about_the_graph_iri_not_the_root()
     assert back.created.year == 2026, "created is a date-time"
 
 
+@pytest.mark.spec("rp-metamodel", "Write tracking is stated about the graph")
 def test_the_tenant_root_reads_its_tracking_from_the_meta_graph():
     mapper = toy_mapper()
     library = Library(id=TENANT, label="City library", description="d", city="Brussels")
@@ -455,6 +480,7 @@ def test_the_tenant_root_reads_its_tracking_from_the_meta_graph():
     )
 
 
+@pytest.mark.spec("rp-metamodel", "Write tracking is stated about the graph")
 def test_tracking_is_not_written_by_the_mapper():
     iri = book_iri(5)
     book = dune(iri).model_copy(update={"creator": ADA, "contributor": [ADA]})
@@ -467,6 +493,7 @@ def test_a_graph_without_the_root_is_refused():
         toy_mapper().from_graph(Book, book_iri(6), Graph(), graph_iri(book_iri(6)))
 
 
+@pytest.mark.spec("rp-iri-policy", "Without a policy, IRIs are today's", confidence="medium")
 def test_new_part_mints_an_iri_under_the_root_and_keeps_the_fields():
     root = book_iri(7)
     one, two = new_part(Chapter, root, number=1), new_part(Chapter, root, number=1)
@@ -518,6 +545,9 @@ SESSION_SLOT_VALUES = {
 }
 
 
+@pytest.mark.spec(
+    "rp-messages", "A command's record carries only its own statements", confidence="medium"
+)
 def test_tc20_a_served_command_names_its_types_and_leaves_its_own_triples_empty():
     served = toy_mapper().served(Replace(id=ACTIVITY_ID))
     assert served.types == [URIRef(f"{RP}Replace"), URIRef(f"{PROV}Activity")], (
@@ -527,11 +557,15 @@ def test_tc20_a_served_command_names_its_types_and_leaves_its_own_triples_empty(
     assert served.activity.id == ACTIVITY_ID, "the command's id is the activity's"
 
 
+@pytest.mark.spec(
+    "rp-messages", "A command's record carries only its own statements", confidence="medium"
+)
 def test_tc20_a_served_command_of_the_bare_activity_has_the_one_type():
     served = toy_mapper().served(Activity(id=ACTIVITY_ID))
     assert served.types == [URIRef(f"{PROV}Activity")], "no ancestor beyond prov:Activity"
 
 
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 @pytest.mark.parametrize("slot", sorted(v.SESSION_FILLED))
 def test_tc21_a_served_command_keeps_no_statement_of_a_slot_the_session_fills(slot):
     served = toy_mapper().served(Replace(id=ACTIVITY_ID, **{slot: SESSION_SLOT_VALUES[slot]}))
@@ -539,12 +573,14 @@ def test_tc21_a_served_command_keeps_no_statement_of_a_slot_the_session_fills(sl
 
 
 # Classes: not a urn:uuid IRI (https and urn:isbn are the same), the bare prefix
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 @pytest.mark.parametrize("bad", ["https://example.org/x", "urn:uuid"])
 def test_tc21a_a_command_whose_id_is_not_a_uuid_urn_is_refused_naming_the_id(bad):
     with pytest.raises(ValueError, match=bad):
         toy_mapper().served(Replace(id=bad))
 
 
+@pytest.mark.spec("rp-messages", "A command's record carries only its own statements")
 def test_a_served_command_serves_one_commit_and_a_second_claim_is_refused():
     served = toy_mapper().served(Replace(id=ACTIVITY_ID))
     served.claim()
@@ -552,11 +588,17 @@ def test_a_served_command_serves_one_commit_and_a_second_claim_is_refused():
         served.claim()
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A commit has a size limit and an explicit batch mode",
+    confidence="medium",
+)
 def test_a_mapper_holds_its_root_limit() -> None:  # TC-26b
     assert toy_mapper().max_roots == LimitSettings().max_roots == 500, "the default group"
     assert toy_mapper_limited(7).max_roots == 7, "the one its limits group gave"
 
 
+@pytest.mark.spec("rp-settings", "Deployment values are generated settings with today's defaults")
 def test_a_mapper_no_longer_takes_the_roots_limit_as_a_keyword() -> None:  # TC-26b, DEC-5
     with pytest.raises(TypeError, match="max_roots"):
         Mapper(load_schema(TOY_SCHEMA), generated_models(*MODULES), max_roots=7)  # type: ignore[call-arg]

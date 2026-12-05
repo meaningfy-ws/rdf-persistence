@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 
+import pytest
 from rdflib import Graph, URIRef
 
 from rdf_persistence.core.domain.generated.rp_core import Principal
@@ -20,6 +21,12 @@ from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.fixtures.library.domain.generated.books import Book
 from tests.toy import TENANT, TOY_SCHEMA, book_iri
+
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session reads listings through the catalogue it is given",
+    "a session given a catalogue",
+)
 
 PRINCIPAL = Principal(id="https://example.org/people/ada")
 
@@ -78,6 +85,11 @@ async def test_page_reaches_construct_of_the_given_catalogue_with_the_plan():
     assert answer is catalogue.answer, "its graph is the answer"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "A session reads listings through the catalogue it is given",
+    "a session given no catalogue",
+)
 async def test_a_session_without_a_catalogue_builds_one_sparql_catalogue_once():
     """TC-2.2c."""
     store = FakeStore()

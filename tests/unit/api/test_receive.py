@@ -35,6 +35,8 @@ from tests.logs import attributes
 from tests.toy import FAST_POLL, toy_mapper
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, made, principal_of
 
+pytestmark = pytest.mark.spec("rp-events", "Incoming events reach the message bus")
+
 LOGGER = "rdf_persistence.api.entrypoints.kit"
 
 
@@ -115,6 +117,9 @@ async def sent(world, **changes) -> None:
     await world.lib_bus.publish(envelope, world.replace)
 
 
+@pytest.mark.spec(
+    "rp-events", "Incoming events reach the message bus", "another deployment's commit"
+)
 async def test_a_commit_of_another_deployment_reaches_the_observer_once_with_the_toolkits_session(
     world,
 ) -> None:  # TC-24
@@ -137,6 +142,7 @@ async def test_a_message_of_the_own_origin_is_not_handed_again(world, caplog) ->
     )
 
 
+@pytest.mark.spec("rp-events", "Incoming events reach the message bus", confidence="medium")
 async def test_a_kit_without_a_bus_skips_the_message(world, caplog) -> None:
     world.cat.kit.bus = None
     caplog.set_level(logging.DEBUG, LOGGER)
@@ -329,6 +335,11 @@ async def test_a_looping_observer_over_the_limit_leaves_one_error_record_in_the_
     )
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Log records carry a constant message and conventional attributes",
+    "the message limit reached through an incoming event",
+)
 async def test_a_failing_observer_and_then_the_limit_leave_one_record_each(
     world, caplog
 ) -> None:  # TC-12
@@ -385,6 +396,7 @@ async def test_an_application_activity_without_an_application_class_is_logged_an
     assert len(world.there.activities) == 1, "acked"
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 @pytest.mark.parametrize(
     ("public_url", "link"),
     [

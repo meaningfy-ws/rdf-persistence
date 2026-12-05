@@ -12,6 +12,10 @@ from rdf_persistence_generation.cli import main
 
 from .generated_project import module, root_class, write_project
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "Stale or edited generated output is detected", confidence="medium"
+)
+
 
 def test_a_check_passes_beside_a_roles_file_and_a_workflow_file_that_are_garbage(
     project: Path,  # the fixture of this folder's conftest.py

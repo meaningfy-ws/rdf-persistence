@@ -20,6 +20,10 @@ from tests.fixtures.library.domain.generated.values.loan_checks import (
 )
 from tests.toy import TENANT, book_iri, dune, toy_mapper, value_mapper
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "A value maps to and from a graph", "a value in a loaded graph"
+)
+
 scenarios("value_class_mapping.feature")
 
 CHECK_ROOT = URIRef("https://example.org/checks/1")

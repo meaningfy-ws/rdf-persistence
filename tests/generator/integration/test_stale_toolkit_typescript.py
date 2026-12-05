@@ -12,6 +12,12 @@ import pytest
 
 from rdf_persistence_generation.cli import main
 
+pytestmark = pytest.mark.spec(
+    "rp-generation",
+    "The toolkit's TypeScript has one owner in a project",
+    "the old copies are removed",
+)
+
 TOY = Path(__file__).parents[2] / "fixtures" / "library"
 DOMAIN_TYPESCRIPT = 'typescript = "web/src/domain/generated"\n'
 DOMAIN_OWNER = "toolkit-typescript = true\n"

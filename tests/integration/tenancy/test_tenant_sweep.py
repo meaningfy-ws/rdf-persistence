@@ -24,6 +24,8 @@ from tests.tenancy_world import CREATOR, TURTLE
 from tests.toy import SETTINGS, library_slots, toy_mapper
 from tests.toy_service import SCAN_BODY
 
+pytestmark = pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
+
 HOUR = timedelta(hours=1)
 
 
@@ -117,6 +119,9 @@ async def test_the_sweep_gives_the_worked_examples_outcome_on_real_stores(shelf)
     assert await shelf.holds(g3), "committed and young graphs stay"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A file aggregate can be removed with its blobs", "a shared blob stays"
+)
 async def test_removing_with_files_deletes_only_the_keys_no_other_aggregate_names(shelf):
     own, own_version = await shelf.commit_scan("own")
     (shared, shared_version), _ = (
@@ -135,6 +140,11 @@ async def test_removing_with_files_deletes_only_the_keys_no_other_aggregate_name
     assert await shelf.blobs() == ["shared"], "a key another scan still names stays"
 
 
+@pytest.mark.spec(
+    "rp-tenancy",
+    "Orphans inside a live tenant are removed",
+    "a root load is swept only when no commit owns it",
+)
 @FAKE_FILES_ONLY
 async def test_it02_a_root_load_is_swept_only_when_no_commit_owns_it(shelf):
     now = datetime.now(UTC)

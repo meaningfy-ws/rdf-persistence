@@ -2,7 +2,11 @@
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from rdf_persistence.persistence.services.session_scope import utc_now
+
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="low")
 
 
 def test_the_default_clock_is_timezone_aware_utc() -> None:

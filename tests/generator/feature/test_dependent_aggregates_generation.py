@@ -17,6 +17,22 @@ from tests.generator.uml_model import run as convert
 
 from .toy_run import copy_toy, edit, generate, tree
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "A dependent class points at its whole with a required single slot"
+)
+SPEC_SCENARIOS = {
+    "A cycle of dependence is refused": pytest.mark.spec(
+        "rp-generation",
+        "A dependent class points at its whole with a required single slot",
+        "a cycle of dependence",
+    ),
+    "The converter makes a generated «own graph» part a dependent root": pytest.mark.spec(
+        "rp-uml-import",
+        "An «own graph» composition to a generated part converts to a dependent root",
+        "a generated «own graph» part",
+    ),
+}
+
 scenarios("dependent_aggregates_generation.feature")
 
 AUDITS = "audits.yaml"

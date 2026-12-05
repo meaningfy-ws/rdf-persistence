@@ -14,12 +14,15 @@ from rdf_persistence.testkit import InMemoryBroker, InMemoryEventBus, wait_until
 from tests.toy import FAST_POLL
 from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, installed, made, principal_of
 
+pytestmark = pytest.mark.spec("rp-events")
+
 
 def relayed_book(broker: InMemoryBroker) -> list:
     """The messages of the broker once the book of ``made`` is there: its tenant's Add, then its own."""
     return broker.messages[-1:] if len(broker.messages) >= 2 else []
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 async def test_a_post_reaches_the_broker_within_the_wait() -> None:  # TC-19
     broker = InMemoryBroker()
     toy = ToyService(event_bus=InMemoryEventBus(broker), deployment="here")
@@ -45,6 +48,7 @@ async def test_leaving_the_lifespan_ends_the_relay_and_closes_the_bus() -> None:
     assert bus not in broker._buses, "close() was called on the bus"
 
 
+@pytest.mark.spec("rp-testkit", "The testkit opens a tenant's event stream in-process")
 async def test_the_lifespan_flag_is_set_while_the_lifespan_runs() -> None:  # PD-3
     toy = ToyService()
     state = toy.app.state
@@ -77,6 +81,7 @@ async def test_with_no_event_bus_the_activity_is_still_relayed_to_the_hub() -> N
     assert activity.was_associated_with == [principal_of("ada")], "carried out by the caller"
 
 
+@pytest.mark.spec("rp-events", confidence="medium")
 async def test_a_commit_wakes_the_relay_before_its_interval() -> None:  # 125-i1, PD-13
     """A commit reaches the hub within 2 s though the relay's interval is 60 s: only ``relay.wake()`` does that.
 
@@ -118,6 +123,7 @@ def test_an_event_bus_without_a_deployment_is_refused() -> None:  # TC-21a
         installed(FastAPI(), toy, settings=settings, event_bus=InMemoryEventBus(InMemoryBroker()))
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 async def test_a_public_url_makes_the_context_of_the_envelope_absolute() -> None:
     broker = InMemoryBroker()
     toy = ToyService(
@@ -133,6 +139,7 @@ async def test_a_public_url_makes_the_context_of_the_envelope_absolute() -> None
     )
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 async def test_without_a_public_url_the_context_is_relative() -> None:
     broker = InMemoryBroker()
     toy = ToyService(event_bus=InMemoryEventBus(broker), deployment="here")
@@ -146,6 +153,7 @@ async def test_without_a_public_url_the_context_is_relative() -> None:
     )
 
 
+@pytest.mark.spec("rp-events", confidence="medium")
 def test_a_public_url_with_a_trailing_slash_is_not_a_valid_setting() -> None:
     with pytest.raises(ValueError):
         ServiceSettings(base="https://e.org/", prefix="lib", public_url="https://e.org/")

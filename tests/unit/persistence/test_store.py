@@ -16,6 +16,8 @@ from rdf_persistence.persistence.services.store import ToolkitStore, TracedStore
 from rdf_persistence.testkit import FakeStore, assert_isomorphic
 from tests.spans import assert_no_text_in_spans
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
+
 DATASET = "d"
 GRAPH = URIRef("https://example.org/g")
 
@@ -39,6 +41,7 @@ async def test_an_update_the_store_finds_malformed_is_a_sparql_error(store):
         await store.update(DATASET, "INSERT nothing")
 
 
+@pytest.mark.spec("rp-aggregate-store", "A store exports and imports a whole database as N-Quads")
 async def test_the_dataset_level_export_and_import_pass_through_unchanged(store):
     put = Graph().parse(data="<urn:x> <urn:y> <urn:z> .", format="nt")
     await store.put_graph(DATASET, GRAPH, put)
@@ -99,6 +102,7 @@ async def _call(store, method: str) -> None:
     await calls[method]()
 
 
+@pytest.mark.spec("rp-observability", "Store calls are traced with database conventions")
 @pytest.mark.parametrize("method", sorted(FakeStore.OPERATIONS))
 async def test_tc25_each_port_method_is_one_client_span_named_after_it(spans, method):
     fake = FakeStore()
@@ -121,6 +125,7 @@ async def test_tc25_each_port_method_is_one_client_span_named_after_it(spans, me
     assert dict(span.attributes) == expected
 
 
+@pytest.mark.spec("rp-observability", "Store calls are traced with database conventions")
 def test_tc26_system_name_of_reads_the_attribute_and_falls_back_to_sparql():
     fuseki = FusekiStore("http://fuseki.test:3030", "u", "p")
     assert system_name_of(fuseki) == "fuseki"
@@ -128,6 +133,11 @@ def test_tc26_system_name_of_reads_the_attribute_and_falls_back_to_sparql():
     assert system_name_of(object()) == "sparql", "no attribute: the generic name"
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Store calls are traced with database conventions",
+    "tenant data stays out of spans",
+)
 async def test_tc18_no_span_holds_the_text_of_an_update(spans):
     fake = FakeStore()
     await fake.create_dataset(DATASET)
@@ -149,6 +159,11 @@ class QuotingStore(FakeStore):
         raise StoreUnavailable("unreadable") from ValueError(f"bad value {SECRET}")
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Store calls are traced with database conventions",
+    "tenant data stays out of spans",
+)
 async def test_a_store_failure_chained_to_a_cause_quoting_tenant_text_leaves_it_out(spans):
     traced_store = TracedStore(QuotingStore(), "rdflib")  # D-10
     with pytest.raises(StoreUnavailable):
@@ -158,6 +173,11 @@ async def test_a_store_failure_chained_to_a_cause_quoting_tenant_text_leaves_it_
     assert_no_text_in_spans([span], SECRET)
 
 
+@pytest.mark.spec(
+    "rp-observability",
+    "Store calls are traced with database conventions",
+    "tenant data stays out of spans",
+)
 async def test_a_store_failure_quoting_tenant_text_leaves_it_out_of_every_span(spans):  # D-10
     turtle = f"<urn:a> <urn:b> {SECRET} .".encode()
     transport = httpx.MockTransport(
@@ -173,6 +193,9 @@ async def test_a_store_failure_quoting_tenant_text_leaves_it_out_of_every_span(s
     assert_no_text_in_spans([span], SECRET)
 
 
+@pytest.mark.spec(
+    "rp-observability", "Store calls are traced with database conventions", "a failing store call"
+)
 async def test_a_failure_of_the_store_passes_through_and_marks_the_span(spans):
     traced_store = TracedStore(FakeStore(), "rdflib")
     with pytest.raises(DatabaseGone):

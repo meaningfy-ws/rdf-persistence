@@ -8,6 +8,10 @@ from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TENANT
 
+pytestmark = pytest.mark.spec(
+    "rp-aggregate-store", "Deleting a whole deletes its dependent parts", confidence="medium"
+)
+
 ME = Principal(id="http://example.org/people/me")
 
 

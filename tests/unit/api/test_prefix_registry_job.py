@@ -1,8 +1,16 @@
 """W3 of tenant-prefix-registry: a job reads a tenant's prefixes for a principal through the kit."""
 
+import pytest
+
 from rdf_persistence.access.domain.generated.rp_access import Action
 from tests.scene import Scene
 from tests.toy_service import ADA, RITA, principal_of
+
+pytestmark = pytest.mark.spec(
+    "rp-prefix-registry",
+    "A collaboration reads the tenant's prefix mapping",
+    "a job reads the mapping",
+)
 
 EPO = "http://data.europa.eu/a4g/ontology#"
 

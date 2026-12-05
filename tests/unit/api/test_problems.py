@@ -26,6 +26,8 @@ from rdf_persistence.persistence.services.decoding import error_text
 from tests.logs import attributes
 from tests.toy_service import assert_problem
 
+pytestmark = pytest.mark.spec("rp-service-api", confidence="medium")
+
 BASE = "https://example.org/library/"
 ERRORS = [
     cls
@@ -123,15 +125,18 @@ async def get(app: FastAPI, path: str = "/boom") -> httpx.Response:
         return await client.get(path)
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", confidence="medium")
 @pytest.mark.parametrize("error", ERRORS, ids=lambda cls: cls.__name__)
 def test_every_error_class_of_the_toolkit_has_a_problem_kind(error: type[PersistenceError]) -> None:
     assert kind_of(built(error, "x")) is not None, f"{error.__name__} would escape as a bare 500"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", confidence="medium")
 def test_the_table_has_a_row_for_every_error_class() -> None:
     assert {row[0] for row in ROWS} == set(ERRORS), "an error class has no row in this table"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 @pytest.mark.parametrize(("error", "status", "slug"), ROWS, ids=[r[0].__name__ for r in ROWS])
 async def test_an_error_answers_with_its_status_and_problem_type(
     error: type[PersistenceError], status: int, slug: str
@@ -152,6 +157,7 @@ async def test_an_error_answers_with_its_status_and_problem_type(
     assert response.headers["content-type"] == PROBLEM_JSON, "media type"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned", confidence="medium")
 def test_the_kinds_are_exactly_the_slugs_and_titles_of_pd_15() -> None:
     assert {k.slug: k.title for k in KINDS} == TITLES, "slugs and their fixed titles"
     assert all(isinstance(k, ProblemKind) for k in KINDS), "each kind is a generated ProblemKind"
@@ -160,6 +166,7 @@ def test_the_kinds_are_exactly_the_slugs_and_titles_of_pd_15() -> None:
     )
 
 
+@pytest.mark.spec("rp-service-api", "A key clash is a problem of its own type")
 def test_a_key_conflict_has_its_own_kind_and_a_version_conflict_keeps_its_own() -> None:  # TC-30
     key = kind_of(exceptions.KeyConflict("x", iris=("i",), keys=("k",)))
     assert key is not None, "the key conflict was raised"
@@ -169,6 +176,7 @@ def test_a_key_conflict_has_its_own_kind_and_a_version_conflict_keeps_its_own() 
     assert (version.slug, version.title) == ("conflict", "Version conflict"), "unchanged"
 
 
+@pytest.mark.spec("rp-service-api", "A key clash is a problem of its own type", confidence="medium")
 @pytest.mark.parametrize(
     "error",
     [exceptions.NotFound, exceptions.Forbidden, exceptions.Conflict, exceptions.KeyConflict],
@@ -185,6 +193,7 @@ async def test_an_outage_hides_where_the_store_or_the_provider_is(
     assert "fuseki" not in (await get(app_raising(error(SECRET)))).text, "no internal address"
 
 
+@pytest.mark.spec("rp-service-api", "A consumer refuses the delete of a root", "a refused delete")
 async def test_a_refusal_by_a_rule_keeps_its_message_and_a_version_conflict_keeps_none() -> None:
     refused = assert_problem(
         await get(app_raising(exceptions.Refused("b1 is on loan"))), 409, "refused"
@@ -194,6 +203,9 @@ async def test_a_refusal_by_a_rule_keeps_its_message_and_a_version_conflict_keep
     assert plain.detail is None, "a version conflict sends no text"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The router serves a tenant's prefix declarations", "a refused field"
+)
 @pytest.mark.parametrize(
     ("error", "field"),
     [
@@ -222,6 +234,7 @@ async def test_a_prefix_problem_names_the_field_and_keeps_its_detail(
     assert problem.detail == str(error), "the detail names only what the caller sent, 409 too"
 
 
+@pytest.mark.spec("rp-service-api", "A key clash is a problem of its own type")
 async def test_a_plain_key_conflict_still_has_no_field_and_no_detail() -> None:
     body = (await get(app_raising(exceptions.KeyConflict(SECRET)))).json()
     assert body["type"] == f"{BASE}problems/key-conflict", "its own kind"
@@ -236,6 +249,11 @@ async def test_a_rejected_body_says_why() -> None:
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A delete refused while referenced is a problem of its own type",
+    "the in-use problem",
+)
 async def test_an_in_use_refusal_names_the_referrers_as_members_and_has_no_detail() -> (
     None
 ):  # TC-9, PD-11
@@ -265,6 +283,12 @@ async def test_an_in_use_refusal_names_the_referrers_as_members_and_has_no_detai
     assert response.headers["content-type"] == PROBLEM_JSON, "media type"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A delete refused while referenced is a problem of its own type",
+    "the in-use problem",
+    confidence="medium",
+)
 async def test_an_in_use_refusal_with_only_hidden_referrers_has_an_empty_list_and_the_count() -> (
     None
 ):  # E2
@@ -276,6 +300,9 @@ async def test_an_in_use_refusal_with_only_hidden_referrers_has_an_empty_list_an
     assert problem.detail is None, "no detail"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_an_unfiltered_in_use_refusal_names_nobody_and_hides_every_referrer() -> None:  # D-10
     error = exceptions.InUse(
         "x",
@@ -297,6 +324,9 @@ async def test_an_unfiltered_in_use_refusal_names_nobody_and_hides_every_referre
     assert "http://lib/books" not in response.text, "no referrer IRI is in the response"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "Referrers the caller may not read are counted, not listed"
+)
 async def test_a_filtered_in_use_refusal_is_answered_as_it_was_judged() -> None:  # D-10
     error = exceptions.InUse(
         "x",
@@ -311,16 +341,25 @@ async def test_a_filtered_in_use_refusal_is_answered_as_it_was_judged() -> None:
     assert (problem.more_count, problem.hidden_count) == (1, 1), "the counts as given"
 
 
+@pytest.mark.spec(
+    "rp-service-api",
+    "A delete refused while referenced is a problem of its own type",
+    "a stale delete stays a version conflict",
+)
 async def test_a_version_conflict_is_not_an_in_use_problem() -> None:  # TC-9
     body = (await get(app_raising(exceptions.Conflict("stale")))).json()
     assert not {"referrers", "more_count", "hidden_count"} & set(body), "no members on a conflict"
 
 
+@pytest.mark.spec("rp-identity", "Every request carries a valid token")
 async def test_an_invalid_token_asks_for_a_bearer_token() -> None:
     response = await get(app_raising(exceptions.InvalidToken("expired")))
     assert response.headers["www-authenticate"] == "Bearer", "RFC 6750: a 401 names its scheme"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "One generic router serves every aggregate type", confidence="medium"
+)
 async def test_a_pydantic_validation_error_is_an_invalid_body_naming_the_field() -> None:
     try:
         LabelUpdate(label="")
@@ -342,6 +381,7 @@ def refusal() -> exceptions.RuleRefusal:
     return exceptions.RuleRefusal(Problem(type=f"{BASE}problems/held", title="Held", status=422))
 
 
+@pytest.mark.spec("rp-service-api", "Several aggregates are written in one transaction")
 @pytest.mark.parametrize(
     "error",
     [
@@ -441,6 +481,9 @@ class Stored(BaseModel):
     count: int
 
 
+@pytest.mark.spec(
+    "rp-observability", "Log records carry a constant message and conventional attributes"
+)
 async def test_a_500_from_stored_data_the_schema_refuses_logs_no_traceback_and_no_value(
     caplog,
 ) -> None:  # TC-13c, D-11

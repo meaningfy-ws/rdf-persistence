@@ -6,6 +6,10 @@ import pytest
 
 from rdf_persistence.testkit.guards import assert_models_generated
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact"
+)
+
 PKG = "fakepkg"
 DOMAIN_FILE = f"{PKG}/domain/thing.py"
 
@@ -161,12 +165,22 @@ def assert_hand_written_model_is_named(tmp_path, layer, source, name):
 
 # Class: the form axis is a rule table (rule 8), kept whole on domain; the layer axis repeats
 # identical lines, so each other layer keeps one form below.
+@pytest.mark.spec(
+    "rp-generation",
+    "LinkML is the single source of every model artefact",
+    "a hand-written domain class",
+)
 @pytest.mark.parametrize(("case", "source", "name"), MODEL_CASES, ids=[c[0] for c in MODEL_CASES])
 def test_hand_written_model_is_named(tmp_path, case, source, name):
     assert_hand_written_model_is_named(tmp_path, "domain", source, name)
 
 
 # Class: layer axis, one form per layer; the guard scans every layer in SCANNED_LAYERS.
+@pytest.mark.spec(
+    "rp-generation",
+    "LinkML is the single source of every model artefact",
+    "a hand-written domain class",
+)
 @pytest.mark.parametrize("layer", ["services", "entrypoints"])
 def test_hand_written_model_is_named_in_every_other_scanned_layer(tmp_path, layer):
     _, source, name = MODEL_CASES[0]
@@ -230,6 +244,11 @@ def test_other_layers_are_not_scanned(tmp_path):
 THEME_SOURCE = "from pydantic import BaseModel\nclass Thing(BaseModel): ...\n"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "LinkML is the single source of every model artefact",
+    "a hand-written domain class",
+)
 def test_a_theme_scan_names_a_hand_written_model_under_any_layer_of_the_theme(tmp_path):
     """TC-17: ``layers=("tenancy",)`` scans the whole theme, whatever its layer folders are."""
     plant(tmp_path, f"{PKG}/tenancy/services/x.py", THEME_SOURCE)
@@ -321,6 +340,11 @@ CORE_BASE = "rdf_persistence.core.domain.base"
 BOOK = "from rdf_persistence import RpModel\n\n\nclass Book(RpModel):\n    title: str\n"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "LinkML is the single source of every model artefact",
+    "a consumer's class derived from the public base",
+)
 def test_a_class_derived_from_the_public_rpmodel_is_named_once_rpmodel_lives_in_core(tmp_path):
     """TC-24: the package export resolves to where ``RpModel`` is defined, and that name is forbidden."""
     plant(tmp_path, "rdf_persistence/__init__.py", f"from {CORE_BASE} import RpModel\n")
@@ -330,6 +354,11 @@ def test_a_class_derived_from_the_public_rpmodel_is_named_once_rpmodel_lives_in_
         assert_models_generated(tmp_path / "rdf_persistence", roots=[])
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "LinkML is the single source of every model artefact",
+    "a consumer's class derived from the public base",
+)
 def test_a_consumer_class_derived_from_the_public_rpmodel_is_named(tmp_path):
     """TC-24 as a consumer meets it: its own package, ``from rdf_persistence import RpModel``."""
     plant(tmp_path, "consumer/__init__.py", "")

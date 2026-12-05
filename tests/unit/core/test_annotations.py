@@ -1,10 +1,13 @@
 """The annotations the toolkit reads from a schema (dependent-aggregates PD-1)."""
 
+import pytest
 from linkml_runtime.linkml_model.annotations import Annotation
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
 from rdf_persistence.schema.services.schema_structure import annotation
+
+pytestmark = pytest.mark.spec("rp-metamodel", "A root may depend on another root")
 
 
 def test_rp_dependent_on_is_an_annotation_the_toolkit_reads() -> None:

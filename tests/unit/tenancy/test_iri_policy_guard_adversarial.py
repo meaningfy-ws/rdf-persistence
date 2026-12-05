@@ -25,6 +25,8 @@ from tests.fixtures.library.domain.generated.library import Library
 from tests.fixtures.library.domain.generated.library_access import LibraryAccess
 from tests.toy import ADA, SETTINGS, library_slots, toy_mapper, toy_rules
 
+pytestmark = pytest.mark.spec("rp-iri-policy", "The policy is fixed once a deployment has data")
+
 SYSTEM = "lib-system"
 RECORD_GRAPH = URIRef(f"{SETTINGS.base}{POLICY_SEGMENT}")
 THIRTEEN = IriPolicy(object_id=IdSpec(kind=IdKind.RANDOM, length=13))
@@ -112,6 +114,11 @@ async def test_an_older_record_is_still_refused_for_a_policy_that_really_differs
         await guard_iri_policy(store, tenancy, settings_of(THIRTEEN))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy",
+    "Activities follow the activity template",
+    "a policy recorded before the activity template",
+)
 async def test_an_older_record_without_the_activity_template_is_the_default(store, tenancy):
     older = Iris(settings_of(None)).effective_policy.model_dump_json(exclude={"activity_template"})
     assert "activity_template" not in older, "the record is the old shape"
@@ -147,6 +154,9 @@ async def test_the_same_alphabet_in_another_order_is_a_changed_alphabet(store, t
         await guard_iri_policy(store, tenancy, settings_of(second))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "The policy is fixed once a deployment has data", "a changed deployment slug"
+)
 async def test_a_changed_deployment_slug_under_a_deployment_template_is_refused(store, tenancy):
     policy = IriPolicy(tenant_template="{base}{deployment}/{tenant_id}")
     await guard_iri_policy(store, tenancy, settings_of(policy, deployment="dep1"))
@@ -202,6 +212,9 @@ def iris_of(**templates) -> Iris:
 
 
 # Classes: a template built on {base}, one built on {tenant}
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 @pytest.mark.parametrize(
     "access", ["{base}{deployment}/access/{tenant_id}", "{tenant}/{deployment}/access"]
 )
@@ -214,6 +227,9 @@ def test_a_custom_access_record_round_trips_to_its_tenant(access):
 
 
 # Classes: a sibling graph of the tenant (meta; registry, "" and x are the same), one nested under access
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 @pytest.mark.parametrize("other", ["meta", "access/access"])
 def test_the_default_access_template_does_not_read_a_sibling_graph_as_a_record(other):
     iris = iris_of()
@@ -222,6 +238,9 @@ def test_the_default_access_template_does_not_read_a_sibling_graph_as_a_record(o
         iris.tenant_of_access(f"{tenant}/{other}")
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 def test_an_access_record_of_a_template_under_deployment_is_not_found_under_another_slug():
     one = iris_of(access_template="{base}{deployment}/access/{tenant_id}")
     two = Iris(
@@ -234,6 +253,9 @@ def test_an_access_record_of_a_template_under_deployment_is_not_found_under_anot
         two.tenant_of_access(str(record))
 
 
+@pytest.mark.spec(
+    "rp-iri-policy", "Each kind of IRI follows its configured template", confidence="medium"
+)
 def test_tenant_of_access_raises_only_invalid_iri_for_a_reserved_word_id():
     spec = IdSpec(kind=IdKind.RANDOM, length=6, alphabet="acesx")
     iris = Iris(settings_of(IriPolicy(tenant_id=spec, access_template="{base}a/{tenant_id}")))
@@ -241,6 +263,7 @@ def test_tenant_of_access_raises_only_invalid_iri_for_a_reserved_word_id():
         iris.tenant_of_access(f"{SETTINGS.base}a/access")
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 @pytest.mark.parametrize(
     "templates",
     [
@@ -260,6 +283,7 @@ def test_two_kinds_of_iri_of_one_tenant_may_not_coincide(templates):
         raise InvalidIri("distinct")  # reached only if they are distinct, which they are not here
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_distinct_default_templates_mint_distinct_iris():
     iris = iris_of()
     tenant = iris.mint_tenant()
@@ -268,6 +292,7 @@ def test_distinct_default_templates_mint_distinct_iris():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Policies are checked when settings are made")
 def test_a_meta_graph_is_not_an_aggregate_under_default_templates():
     iris = iris_of()
     tenant = iris.mint_tenant()
@@ -285,6 +310,7 @@ ISSUER = "https://issuer.example"
 
 
 # Class: every character `quote(sub, safe="")` encodes; one per delimiter the asserts watch, and a double encoding
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 @pytest.mark.parametrize("sub", ["a/b", "a?b#c", "%2F"])
 def test_an_odd_subject_stays_in_one_segment_and_decodes_back(sub):
     iri = str(Iris(SETTINGS).principal(ISSUER, sub))
@@ -296,6 +322,7 @@ def test_an_odd_subject_stays_in_one_segment_and_decodes_back(sub):
 
 
 # Classes: an issuer with and without a trailing slash
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 @pytest.mark.parametrize("issuer", [ISSUER, ISSUER + "/"])
 def test_a_trailing_slash_on_the_issuer_never_doubles_the_separator(issuer):
     iri = str(Iris(SETTINGS).principal(issuer, "u1"))
@@ -305,6 +332,7 @@ def test_a_trailing_slash_on_the_issuer_never_doubles_the_separator(issuer):
     assert "//users" not in iri, "the principal IRI has no doubled separator"
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 def test_an_issuer_with_and_without_a_trailing_slash_name_one_principal():
     iris = Iris(SETTINGS)
     assert iris.principal(ISSUER, "u1") == iris.principal(ISSUER + "/", "u1"), (
@@ -312,6 +340,7 @@ def test_an_issuer_with_and_without_a_trailing_slash_name_one_principal():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 def test_a_subject_and_its_encoding_stay_two_principals_even_with_a_custom_template():
     iris = Iris(settings_of(IriPolicy(principal_template="{base}people/{sub}")))
     assert iris.principal(ISSUER, "a/b") != iris.principal(ISSUER, "a%2Fb"), (
@@ -322,6 +351,7 @@ def test_a_subject_and_its_encoding_stay_two_principals_even_with_a_custom_templ
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 def test_a_template_without_the_issuer_gives_one_principal_for_two_issuers():
     iris = Iris(settings_of(IriPolicy(principal_template="{base}people/{sub}")))
     assert iris.principal("https://a.example", "u1") == iris.principal("https://b.example", "u1"), (
@@ -329,11 +359,13 @@ def test_a_template_without_the_issuer_gives_one_principal_for_two_issuers():
     )
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 def test_an_issuer_with_braces_is_written_in_verbatim_not_formatted_again():
     iri = str(Iris(SETTINGS).principal("https://x.example/{sub}", "u1"))
     assert iri == "https://x.example/{sub}/users/u1", "braces in the issuer are written verbatim"
 
 
+@pytest.mark.spec("rp-iri-policy", "Principals are minted by the service's policy")
 @pytest.mark.parametrize("issuer", [ISSUER, ISSUER + "/"])
 def test_the_verifier_mints_the_principal_by_the_policy_of_its_iris(issuer):
     iris = Iris(settings_of(IriPolicy(principal_template="{issuer}/u/{sub}")))

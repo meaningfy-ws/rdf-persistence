@@ -102,6 +102,8 @@ from tests.unit.collaboration.collaboration_data import (
     version,
 )
 
+pytestmark = pytest.mark.spec("rp-workflow", "Only defined and permitted transitions happen")
+
 LIB = "https://example.org/ns/library#"
 SHELF_CLASS = URIRef(f"{LIB}Shelf")
 OTHER_FLOW = "https://example.org/ns/library/workflows/other/accepted"
@@ -249,6 +251,11 @@ assert len(BAD_STATES_OF_AN_ADD) == len(IDS_OF_AN_ADD), (
 )
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a new book starts in draft",
+)
 @pytest.mark.parametrize("states", BAD_STATES_OF_AN_ADD)
 @pytest.mark.parametrize("add", ADDS, ids=named)
 async def test_a_new_book_takes_no_state_but_the_initial_one_through_any_add(session, add, states):
@@ -258,6 +265,11 @@ async def test_a_new_book_takes_no_state_but_the_initial_one_through_any_add(ses
         await session.get_graph(B1)
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a plain write cannot skip review",
+)
 @pytest.mark.parametrize("states", BAD_STATES)
 @pytest.mark.parametrize("replace", REPLACES, ids=named)
 async def test_a_stored_book_takes_no_other_state_through_any_replace(
@@ -270,6 +282,9 @@ async def test_a_stored_book_takes_no_other_state_through_any_replace(
 
 
 # Class: a state the unit of work may not set; another state, and the initial one in another spelling.
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 @pytest.mark.parametrize("state", [ACCEPTED, f"{DRAFT}/"])
 async def test_the_unit_of_work_cannot_set_a_state_on_a_new_or_a_stored_book(session, books, state):
     work = UnitOfWork(session, toy_mapper())
@@ -286,6 +301,9 @@ async def test_the_unit_of_work_cannot_set_a_state_on_a_new_or_a_stored_book(ses
         await session.get_graph(book_iri(7))
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_status_on_a_part_is_no_state_of_the_book(session, ada, books):  # pinned
     chapter = next(o for s, p, o in typed(B1) if s == URIRef(B1) and p == URIRef(f"{LIB}chapter"))
     sneaked = [*typed(B1), (chapter, v.WORKFLOW_STATUS, URIRef(ACCEPTED))]
@@ -297,6 +315,9 @@ async def test_a_status_on_a_part_is_no_state_of_the_book(session, ada, books): 
     assert record.from_state_iri == DRAFT, "the move starts from the state of the root"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 @pytest.mark.parametrize("replace", REPLACES, ids=named)
 async def test_a_replace_without_a_status_keeps_the_state_a_transition_gave(
     session, ada, books, replace
@@ -314,6 +335,11 @@ TYPE_CHANGES = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a write that hides the class",
+)
 @pytest.mark.parametrize("types", TYPE_CHANGES)
 @pytest.mark.parametrize("replace", REPLACES, ids=named)
 async def test_a_replace_that_changes_the_type_cannot_write_a_state(
@@ -329,6 +355,11 @@ async def test_a_replace_that_changes_the_type_cannot_write_a_state(
 
 
 # Class: a retype to a class under no workflow; one case per type shape, one per replace path.
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    "a write that hides the class",
+)
 @pytest.mark.parametrize(
     ("replace", "types"),
     [
@@ -353,6 +384,9 @@ async def test_the_three_write_path_is_closed_at_its_first_step(
     assert await status_of(session, B1) == [IN_REVIEW], "still in review, not back in draft"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 @pytest.mark.parametrize("add", ADDS, ids=named)
 async def test_an_application_own_status_on_a_class_under_no_workflow_is_written(session, add):
     """PD-32 item 1 (turns round PD-31): a shelf follows no workflow, so its adms:status is the application's."""
@@ -367,6 +401,9 @@ async def test_an_application_own_status_on_a_class_under_no_workflow_is_written
     assert await status_of(session, S1) == [], "a replace without it drops it, as any slot"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 @pytest.mark.parametrize("add", ADDS, ids=named)
 async def test_a_root_added_without_a_class_in_a_state_cannot_become_a_book_holding_it(
     session, add
@@ -381,6 +418,9 @@ async def test_a_root_added_without_a_class_in_a_state_cannot_become_a_book_hold
     assert {str(s) for s in held[v.WORKFLOW_STATUS]} == {ACCEPTED}, "and its own state, as written"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_book_typed_with_the_workflow_class_and_another_takes_no_state(session):
     with pytest.raises(Forbidden):
         await add_by_session(session, B1, typed(B1, ACCEPTED, types=(v.ANNOTATION, BOOK_CLASS)))
@@ -388,6 +428,9 @@ async def test_a_book_typed_with_the_workflow_class_and_another_takes_no_state(s
         await session.get_graph(B1)
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_removing_a_book_and_adding_it_again_starts_in_the_initial_state(session, ada, books):
     await go(ada, session, "in_review", comment="ready")
     await session.remove(B1, await version(session, B1))
@@ -401,6 +444,9 @@ async def test_removing_a_book_and_adding_it_again_starts_in_the_initial_state(s
     assert await ada.thread(B1) == [], "and none of the old comments"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_cascade_then_an_add_starts_in_the_initial_state(rules, session, ada, books):
     await go(ada, session, "in_review", comment="ready")
     await put(session, shelf(S1).model_copy(update={"has_part": [B1]}))
@@ -425,6 +471,11 @@ def public_calls():
                 yield pytest.param(member, id=f"{owner.__name__}.{name}")
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    confidence="medium",
+)
 @pytest.mark.parametrize("call", list(public_calls()))
 def test_no_public_callable_takes_a_state_allowance(call):  # TC-80a
     names = set(inspect.signature(call).parameters) - {"self"}
@@ -433,6 +484,9 @@ def test_no_public_callable_takes_a_state_allowance(call):  # TC-80a
     )
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_an_allowance_for_one_book_lets_no_other_book_change_state(store, session, books):
     seen = await snapshot(session, store, B2)
     with pytest.raises(Forbidden):
@@ -446,6 +500,9 @@ async def test_an_allowance_for_one_book_lets_no_other_book_change_state(store, 
     assert await snapshot(session, store, B2) == seen, "the other book is as it was"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_an_allowance_for_one_book_lets_no_other_book_be_added_in_a_state(session, books):
     async with session.transaction() as transaction:
         transaction._allow_state(B1, ACCEPTED)
@@ -453,6 +510,9 @@ async def test_an_allowance_for_one_book_lets_no_other_book_be_added_in_a_state(
             await transaction.add_graph(book_iri(9), typed(book_iri(9), ACCEPTED))
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_an_allowance_does_not_let_the_book_hold_two_states(session, books):
     with pytest.raises(Forbidden):
         async with session.transaction() as transaction:
@@ -466,6 +526,11 @@ async def test_an_allowance_does_not_let_the_book_hold_two_states(session, books
 # -- 1e. finding aggregates by state (PD-32 item 9: the how-to says only what this test shows) ----
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    confidence="medium",
+)
 async def test_session_find_filters_the_books_of_a_state(session, ada, books):
     await go(ada, session, "in_review")
     book = type(dune(B1))
@@ -550,6 +615,9 @@ async def replace_stale(
         await transaction.replace_graph(iri, triples, read)
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 @pytest.mark.parametrize("by", ["session", "transaction"])
 async def test_a_replace_of_the_body_read_before_a_transition_is_a_conflict_not_a_refusal(
     store, session, ada, books, by
@@ -566,6 +634,11 @@ async def test_a_replace_of_the_body_read_before_a_transition_is_a_conflict_not_
     assert await snapshot(session, store) == seen, "nothing changed"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    confidence="medium",
+)
 @pytest.mark.parametrize("by", ["session", "transaction"])
 async def test_a_stale_replace_the_guards_do_not_refuse_is_still_refused_by_the_commit(
     store, session, ada, books, by
@@ -719,6 +792,9 @@ async def test_one_role_of_an_edge_with_several_is_enough(rules, session, books,
     assert await status_of(session, B1) == [IN_REVIEW], "moved by one of the roles"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Only defined and permitted transitions happen", confidence="medium"
+)
 async def test_a_role_granted_on_the_aggregate_of_an_edge_with_several_roles_only_may_not_read_more(
     rules, session, books
 ):
@@ -788,6 +864,7 @@ async def test_a_caller_banned_from_reading_gets_the_same_refusal_for_a_stored_a
     assert texts[0] == texts[1], "a ban says the same of a book that is there and one that is not"
 
 
+@pytest.mark.spec("rp-access", "Tenants without a grant stay hidden", confidence="medium")
 async def test_a_tenant_being_deleted_is_not_found(rules, session, books):
     who = make(rules, session, ADA, [role("librarian")], state=TenantState.DELETING)
     with pytest.raises(NotFound):
@@ -855,6 +932,9 @@ async def test_a_transition_of_a_class_that_inherits_the_workflow_finds_it(tmp_p
     assert workflows.for_iri(f"{LIB}Novel") is REVIEW, "by its IRI too"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_book_of_a_subclass_takes_no_state_through_a_plain_write(tmp_path, rules):
     folder = copy_schema(tmp_path)
     edit(folder, "books.yaml", "  Shelf:\n", NOVEL)
@@ -869,6 +949,9 @@ async def test_a_book_of_a_subclass_takes_no_state_through_a_plain_write(tmp_pat
             await workflows.keep_state(session, str(novel), triples, None, None)
 
 
+@pytest.mark.spec(
+    "rp-workflow", "The toolkit owns the current state of an aggregate under a workflow"
+)
 async def test_a_subclass_inherits_the_workflow_through_a_guarded_session_and_a_transition(
     tmp_path, rules, store, now
 ):  # PD-32 item 8, L2 W5. The toy has no generated Novel model: the raw triples stand for it.
@@ -902,6 +985,9 @@ async def test_a_subclass_inherits_the_workflow_through_a_guarded_session_and_a_
         assert (record.from_state_iri, record.to_state_iri) == (DRAFT, IN_REVIEW), "and recorded it"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Only defined and permitted transitions happen", confidence="medium"
+)
 @pytest.mark.parametrize("target", [TENANT, "https://example.org/elsewhere", EVIL, ""])
 async def test_the_tenant_and_a_foreign_iri_are_documented_errors_for_transition(
     rules, session, ada, books, target
@@ -911,6 +997,11 @@ async def test_the_tenant_and_a_foreign_iri_are_documented_errors_for_transition
     assert await status_of(session, B1) == [DRAFT], "nothing changed"
 
 
+@pytest.mark.spec(
+    "rp-workflow",
+    "The toolkit owns the current state of an aggregate under a workflow",
+    confidence="medium",
+)
 async def test_a_comment_and_a_transition_are_under_no_workflow(session, ada, books):
     await go(ada, session, "in_review", comment="ready")
     [record] = await ada.transitions(B1)
@@ -923,6 +1014,7 @@ async def test_a_comment_and_a_transition_are_under_no_workflow(session, ada, bo
     assert len(await ada.thread(B1)) == 1, "no second comment"
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance", confidence="medium")
 async def test_the_transitions_of_a_comment_are_none_and_of_a_transition_are_not_found(
     session, ada, books
 ):
@@ -985,6 +1077,7 @@ async def test_after_a_refused_transition_nothing_is_left(
     assert after_it == before_it, "state, version, records, thread, count and marker are as before"
 
 
+@pytest.mark.spec("rp-discussion", "A transition with a comment posts it into the thread")
 async def test_two_moves_from_one_version_keep_the_winners_comment_only(
     store, now, rules, session, ada, books
 ):
@@ -1023,6 +1116,7 @@ async def test_a_transition_racing_a_plain_replace_loses_and_leaves_nothing(
     assert not await marker_left(session), "no marker"
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
 async def test_a_transition_racing_a_remove_leaves_no_orphan_record_or_comment(
     store, now, rules, session, ada, books
 ):
@@ -1043,6 +1137,7 @@ async def test_a_transition_racing_a_remove_leaves_no_orphan_record_or_comment(
     assert not await marker_left(session), "no marker"
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
 async def test_a_transition_racing_a_cascade_that_holds_the_book_leaves_no_orphan(
     store, now, rules, session, ada, books
 ):
@@ -1065,6 +1160,9 @@ async def test_a_transition_racing_a_cascade_that_holds_the_book_leaves_no_orpha
     assert not await marker_left(session), "no marker"
 
 
+@pytest.mark.spec(
+    "rp-discussion", "A transition with a comment posts it into the thread", confidence="medium"
+)
 async def test_a_comment_posted_while_a_transition_runs_stays_in_the_thread(
     store, now, rules, session, ada, books
 ):
@@ -1084,6 +1182,7 @@ async def test_a_comment_posted_while_a_transition_runs_stays_in_the_thread(
 
 
 # Class: a blank comment; whitespace only stands for it (the empty one short-circuits like None, kept in the ban test).
+@pytest.mark.spec("rp-discussion", "A transition with a comment posts it into the thread")
 @pytest.mark.parametrize("text", ["\n\t "])
 async def test_a_blank_comment_on_a_move_that_needs_none_stores_no_blank_comment(
     session, ada, books, text
@@ -1093,6 +1192,7 @@ async def test_a_blank_comment_on_a_move_that_needs_none_stores_no_blank_comment
     assert blank == [], "the thread of a book holds no comment without text"
 
 
+@pytest.mark.spec("rp-discussion", "A comment can be posted on any aggregate")
 @pytest.mark.parametrize(
     "text",
     [
@@ -1114,6 +1214,7 @@ async def test_a_comment_is_stored_and_read_back_exactly_and_touches_nothing_els
 # -- 5. the records (spec "recorded as provenance", PD-21, D-9 item 4) ---------------------------
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
 async def test_the_records_are_oldest_first_whatever_the_order_they_were_made_in(
     now, session, ada, books
 ):
@@ -1125,6 +1226,7 @@ async def test_the_records_are_oldest_first_whatever_the_order_they_were_made_in
     assert times[0] < times[1], "the earlier time first"
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
 async def test_records_of_one_time_are_ordered_by_iri(session, ada, books):
     await go(ada, session, "in_review")
     await go(ada, session, "draft", comment="back")
@@ -1134,6 +1236,7 @@ async def test_records_of_one_time_are_ordered_by_iri(session, ada, books):
     assert ids == sorted(ids), "the clock stood still, so the IRIs order them"
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
 async def test_the_records_of_a_book_are_its_own(session, ada, books):
     await go(ada, session, "in_review")
     await go(ada, session, "in_review", B2)
@@ -1144,6 +1247,7 @@ async def test_the_records_of_a_book_are_its_own(session, ada, books):
     assert {r.used_resource for r in await ada.transitions(B2)} == {B2}, "only the moves of b2"
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
 async def test_the_agent_of_a_record_is_the_principal_of_the_session(rules, session, books):
     other_caller = make(rules, session, BOB, [role("librarian", who=BOB)])
     await go(other_caller, session, "in_review")
@@ -1153,6 +1257,9 @@ async def test_the_agent_of_a_record_is_the_principal_of_the_session(rules, sess
     )  # pinned
 
 
+@pytest.mark.spec(
+    "rp-workflow", "Every transition is recorded as provenance", "the history outlives the book"
+)
 @pytest.mark.parametrize("path", ["session", "transaction", "unit-of-work", "cascade"])
 async def test_removing_a_book_keeps_its_transitions_and_removes_its_comments_through_every_path(
     store, session, ada, books, path
@@ -1177,6 +1284,7 @@ async def test_removing_a_book_keeps_its_transitions_and_removes_its_comments_th
     assert await records_of(session, B1) == [kept], "and the transition is"
 
 
+@pytest.mark.spec("rp-reference-collections", confidence="medium")
 async def test_a_transition_is_no_member_class_and_no_member_of_a_collection(session, ada, books):
     await go(ada, session, "in_review")
     [record] = await ada.transitions(B1)
@@ -1190,6 +1298,9 @@ async def test_a_transition_is_no_member_class_and_no_member_of_a_collection(ses
     assert not await session.heads([S1]), "no shelf was stored"
 
 
+@pytest.mark.spec(
+    "rp-reverse-references", "A session lists the referrers of a resource", confidence="medium"
+)
 async def test_what_the_referrers_of_the_comment_of_a_move_show(session, ada, bob, books):  # pinned
     await go(ada, session, "in_review", comment="ready")
     [record] = await ada.transitions(B1)
@@ -1219,6 +1330,7 @@ async def foreign_transition(
     return iri
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
 @pytest.mark.parametrize("extra", ["", f'; <{LIB}p> "x"'], ids=["bare", "with-a-stray-triple"])
 async def test_a_foreign_activity_typed_as_a_transition_is_listed_beside_the_genuine_one(
     store, ada, session, books, extra
@@ -1230,6 +1342,7 @@ async def test_a_foreign_activity_typed_as_a_transition_is_listed_beside_the_gen
     assert foreign in {r.id for r in records}, "a bare activity of the type is a valid Transition"
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
 @pytest.mark.parametrize(
     "stamp",
     ["2026-11-14T08:00:00", "not a time"],
@@ -1244,6 +1357,7 @@ async def test_a_foreign_transition_with_an_odd_time_does_not_break_the_listing(
     assert any(isinstance(r, Transition) for r in listed), "a list, with no undocumented error"
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance")
 async def test_a_foreign_transition_that_names_the_book_stays_when_the_book_goes(
     store, session, ada, books
 ):
@@ -1255,6 +1369,7 @@ async def test_a_foreign_transition_that_names_the_book_stays_when_the_book_goes
     )
 
 
+@pytest.mark.spec("rp-workflow", "Every transition is recorded as provenance", confidence="medium")
 async def test_an_aggregate_of_another_class_that_names_the_book_with_prov_used_stays(
     plain, session, ada, books
 ):
@@ -1268,6 +1383,7 @@ async def test_an_aggregate_of_another_class_that_names_the_book_with_prov_used_
     assert await session.heads([S1]), "the shelf stays: a remove drops only the comments"
 
 
+@pytest.mark.spec("rp-reverse-references", "A session lists the referrers of a resource")
 async def test_an_aggregate_of_another_class_that_links_to_the_book_with_prov_used_is_a_referrer(
     plain, ada, session, books
 ):  # PD-32 item 8, L2 W6
@@ -1333,6 +1449,7 @@ REFUSED_FILES = [
 ]
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 @pytest.mark.parametrize("changes", REFUSED_FILES)
 def test_a_hostile_workflow_file_is_refused_naming_the_file(tmp_path, changes):
     path = written(tmp_path, **changes)
@@ -1350,6 +1467,7 @@ RAW_FILES = [
 ]
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 @pytest.mark.parametrize("content", RAW_FILES)
 def test_a_file_that_is_no_workflow_in_any_way_is_refused_naming_the_file(tmp_path, content):
     path = text_file(tmp_path, content)
@@ -1358,11 +1476,13 @@ def test_a_file_that_is_no_workflow_in_any_way_is_refused_naming_the_file(tmp_pa
     assert str(path) in str(refused.value), "the message names the file"
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 def test_a_directory_given_as_the_path_is_refused_naming_it(tmp_path):
     with pytest.raises(InvalidWorkflow, match=str(tmp_path)):
         load_workflow(tmp_path)
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 def test_a_workflow_file_with_yaml_anchors_is_read(tmp_path):
     text = (
         "id: https://example.org/w/flow\nworkflow_name: flow\nworkflow_states: [a, b]\n"
@@ -1379,6 +1499,7 @@ ACCEPTED_FILES = [
 ]
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 @pytest.mark.parametrize("changes", ACCEPTED_FILES)
 def test_pinned_a_file_the_model_does_not_refuse_is_loaded(tmp_path, changes):
     """Pinned: a file the model and PD-31 accept is loaded."""
@@ -1396,6 +1517,7 @@ REFUSED_BY_THE_LOADER = [  # PD-31 item 5, decided: these were pinned as loading
 ]
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 @pytest.mark.parametrize(("changes", "element"), REFUSED_BY_THE_LOADER)
 def test_a_file_with_a_repeated_state_a_slash_id_or_an_empty_role_list_is_refused(
     tmp_path, changes, element
@@ -1407,6 +1529,9 @@ def test_a_file_with_a_repeated_state_a_slash_id_or_an_empty_role_list_is_refuse
     assert element in str(refused.value), "and the element"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 def test_a_huge_states_list_loads_and_is_checked_quickly(tmp_path, rules):
     names = [f"s{n}" for n in range(3000)]
     moves = [
@@ -1426,6 +1551,7 @@ def test_a_huge_states_list_loads_and_is_checked_quickly(tmp_path, rules):
 BAD_IDS = ["flow", "https://example.org/w>"]
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 @pytest.mark.parametrize("workflow_id", BAD_IDS)
 def test_a_workflow_id_that_is_no_iri_is_refused_naming_the_file(tmp_path, workflow_id):
     """A state is the id, a slash and its name: an id that is no IRI makes states that are none."""
@@ -1435,6 +1561,7 @@ def test_a_workflow_id_that_is_no_iri_is_refused_naming_the_file(tmp_path, workf
     assert str(path) in str(refused.value), "the message names the file"
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 def test_two_workflows_with_one_id_and_two_names_are_refused(rules):
     """Their states would be one scheme's concepts: the IRI of a state names no one workflow."""
     twin = REVIEW.model_copy(update={"workflow_name": "twin"})
@@ -1442,10 +1569,14 @@ def test_two_workflows_with_one_id_and_two_names_are_refused(rules):
         Workflows([REVIEW, twin], VIEW, rules)
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 def test_the_state_iri_of_a_name_with_the_workflow_id_is_unique_per_name():
     assert state_iri(REVIEW, "draft") != state_iri(REVIEW, "in_review"), "one IRI per name"
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 def test_a_kit_given_an_inconsistent_file_names_the_file(tmp_path):
     path = tmp_path / "ghost.workflow.yaml"
     path.write_text(REVIEW_WORKFLOW.read_text().replace("[librarian]", "[ghost]", 1))
@@ -1454,11 +1585,13 @@ def test_a_kit_given_an_inconsistent_file_names_the_file(tmp_path):
     assert str(path) in str(refused.value), "the file is named, not only the workflow"
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 def test_a_kit_given_one_file_twice_refuses_to_start_naming_the_workflow():
     with pytest.raises(InvalidWorkflow, match="review"):
         ToyService(workflows=(REVIEW_WORKFLOW, REVIEW_WORKFLOW))
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 def test_pinned_a_kit_given_a_file_no_class_uses_starts(tmp_path):
     extra = tmp_path / "unused.workflow.yaml"
     extra.write_text(
@@ -1517,12 +1650,14 @@ def workflow_problems(folder: Path) -> list[str]:
     return [p for p in found if f"[{HardRule.WORKFLOW.value}]" in p]
 
 
+@pytest.mark.spec("rp-generation", confidence="medium")
 def test_a_mixin_that_names_a_workflow_is_a_hard_problem(tmp_path):
     folder = copy_schema(tmp_path)
     edit(folder, "books.yaml", "  Shelf:\n", MIXIN)
     assert any("Flagged" in p for p in workflow_problems(folder)), "the mixin is named"
 
 
+@pytest.mark.spec("rp-generation", confidence="medium")
 def test_an_abstract_root_with_a_workflow_and_a_concrete_subclass_is_no_problem(tmp_path, rules):
     folder = copy_schema(tmp_path)
     edit(folder, "books.yaml", "  Shelf:\n", ABSTRACT_ROOT)
@@ -1531,6 +1666,9 @@ def test_an_abstract_root_with_a_workflow_and_a_concrete_subclass_is_no_problem(
     assert workflows.for_class("Novel") is REVIEW, "the concrete class inherits it"
 
 
+@pytest.mark.spec(
+    "rp-workflow", "A workflow is defined in a file and validated", confidence="medium"
+)
 def test_pinned_a_subclass_that_names_another_workflow_follows_that_one(tmp_path, rules):
     folder = copy_schema(tmp_path)
     edit(
@@ -1549,6 +1687,7 @@ def test_pinned_a_subclass_that_names_another_workflow_follows_that_one(tmp_path
     assert workflows.for_class("Book") is REVIEW, "the parent keeps its own"
 
 
+@pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 def test_a_subclass_that_names_a_workflow_no_file_defines_refuses_the_kit(tmp_path, rules):
     folder = copy_schema(tmp_path)
     edit(

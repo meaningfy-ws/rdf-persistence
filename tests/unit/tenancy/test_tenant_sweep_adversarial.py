@@ -25,6 +25,8 @@ from tests.tenancy_world import (
 )
 from tests.toy import library_slots
 
+pytestmark = pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed")
+
 SUBJECT, PREDICATE = URIRef("https://example.org/s"), URIRef("https://example.org/p")
 
 
@@ -120,6 +122,7 @@ UNREADABLE = {
 
 # design RF-1: such a marker counts as none. Classes: a datetime with no zone (naive), a value
 # that is no datetime (ill-typed; a date-only, a plain and a number literal are the same)
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed", confidence="medium")
 @pytest.mark.parametrize("kind", UNREADABLE)
 @pytest.mark.parametrize("remove", [False, True])
 async def test_a_marker_another_tool_wrote_badly_does_not_crash_the_sweep(world, kind, remove):
@@ -285,6 +288,9 @@ async def test_two_sweeps_at_once_remove_each_orphan_once_and_keep_the_rest(worl
 # -- (d) (c) (e) what is touched and what is said ----------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "Orphans inside a live tenant are removed", "a dry run changes nothing"
+)
 async def test_a_dry_run_sends_no_update_and_no_delete(world):
     updates, deletes = len(world.store.sent("update")), len(world.files.sent("delete"))
     report = await world.sweep()
@@ -322,6 +328,7 @@ async def test_the_sweep_reads_and_deletes_only_in_the_tenants_bucket(world):
     )
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed", confidence="medium")
 async def test_a_remove_blobs_report_says_nothing_was_skipped_when_nothing_was(world):
     report = await world.sweep(remove=True)
     assert report.removed_blobs is False, "the report says no blob was removed"

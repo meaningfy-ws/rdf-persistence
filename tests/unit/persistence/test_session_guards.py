@@ -8,6 +8,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.testkit import FakeStore, fake_session
 from tests.toy import TENANT, TITLE, book_iri
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "Stale writes are refused")
+
 
 def title(iri: str, text: str) -> list:
     return [(URIRef(iri), TITLE, Literal(text))]
@@ -18,6 +20,7 @@ def store() -> FakeStore:
     return FakeStore()
 
 
+@pytest.mark.spec("rp-aggregate-store", "A session finds aggregates by slot values")
 @pytest.mark.parametrize(("text", "expected"), [("UN", True), ("zz", False)])
 async def test_matches_reads_a_contains_condition_as_a_substring_in_any_case(store, text, expected):
     iri = book_iri(1)

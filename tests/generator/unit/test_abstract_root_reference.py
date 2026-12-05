@@ -16,6 +16,10 @@ from rdf_persistence_generation.testkit.roundtrip import round_trip
 from rdf_persistence_generation.testkit.strategies import IRI_BASE, aggregate
 from tests.toy import BIBO as BIBO_IRI
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "A slot over an abstract aggregate root is a reference", "a loan lends an item"
+)
+
 ROOT = Path(__file__).parents[3]
 TOY = ROOT / "tests" / "fixtures" / "library"
 TOY_SCHEMA = TOY / "library.yaml"
@@ -102,6 +106,7 @@ def test_the_shape_of_a_slot_over_a_root_asks_for_an_iri(
     assert (properties[0], SH.nodeKind, SH.IRI) in shapes, f"{slot_iri} does not ask for an IRI"
 
 
+@pytest.mark.spec("rp-generation", "A slot over an abstract aggregate root is a reference")
 def test_the_shape_of_an_abstract_root_has_no_property_for_the_identifier() -> None:
     """The identifier is never a property of a shape (#277); the abstract root only names it."""
     shapes = opened().shapes

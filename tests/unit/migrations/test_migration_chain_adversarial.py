@@ -9,6 +9,10 @@ import yaml
 from rdf_persistence.migrations.services.migrations import first_version, load_chain, pending_from
 from tests.unit.migrations.migration_steps import SCHEMA, put, refused
 
+pytestmark = pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder"
+)
+
 
 def name_of(version: str) -> str:
     """The file-name form of a version, written here from PD-4 and not from the code under test."""
@@ -38,6 +42,11 @@ ODD = {
 }
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 @pytest.mark.parametrize("versions", ODD.values(), ids=ODD)
 def test_odd_versions_form_a_chain_in_order(tmp_path, versions):
     chain_of(tmp_path, versions)
@@ -52,6 +61,11 @@ def test_odd_versions_form_a_chain_in_order(tmp_path, versions):
     assert pending_from(chain, versions[-1]) == (), "nothing is pending from the last version"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_versions_that_collide_after_the_file_name_mapping_are_still_told_apart(tmp_path):
     """``1/0`` and ``1_0`` are two versions with one spelling in a file name; the fields are the truth."""
     chain_of(tmp_path, ["1_0", "1/0", "2"])
@@ -83,14 +97,29 @@ def empty_first_version_chain(tmp_path):
     return load_chain(tmp_path, SCHEMA, "1")
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_the_empty_version_is_a_version_of_the_chain(empty_first_version_chain):
     assert empty_first_version_chain[0] == ("", "1"), "the empty version is in the chain"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_the_empty_version_can_be_the_first_one(empty_first_version_chain):
     assert first_version(empty_first_version_chain) == "", "a database with no stamp starts there"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_the_migrations_pending_from_the_empty_version_are_the_one_step(empty_first_version_chain):
     pending = pending_from(empty_first_version_chain, "")
     assert [m.to_version for m in pending] == ["1"], "the step from the empty version"
@@ -98,6 +127,11 @@ def test_the_migrations_pending_from_the_empty_version_are_the_one_step(empty_fi
 
 # Class: a version that is not in the chain (the empty one and a padded "1 ", which
 # only an exact-text comparison tells from "1")
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 @pytest.mark.parametrize("version", ["", "1 "])
 def test_a_version_not_in_the_chain_has_no_pending_migrations(tmp_path, version):
     chain_of(tmp_path, ["1", "2", "3"])
@@ -157,6 +191,9 @@ def test_a_cycle_that_does_not_contain_current_but_leads_into_it_is_refused(tmp_
 # -- folders, files, links -----------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", confidence="medium"
+)
 def test_a_sub_folder_with_migrations_is_not_read(tmp_path):
     chain_of(tmp_path, ["1", "2"])
     sub = tmp_path / "archive"
@@ -176,6 +213,9 @@ def test_a_folder_named_like_a_migration_is_refused_naming_it(tmp_path):
     assert "old.yaml" in refused(tmp_path, "2"), "the unreadable entry is named"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", confidence="medium"
+)
 def test_other_extensions_are_not_migrations(tmp_path):
     """Only ``*.yaml`` is read (PD-4); a file the loader skips cannot take part in the chain."""
     chain_of(tmp_path, ["1", "2"])
@@ -196,6 +236,9 @@ def test_a_skipped_file_leaves_a_visible_gap_when_the_chain_needs_it(tmp_path):
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", confidence="medium"
+)
 def test_a_hidden_file_named_yaml_is_read(tmp_path):
     put(tmp_path, "1", "2", name=".1__2.yaml")
     assert ".1__2.yaml" in refused(tmp_path, "2"), "its name is not <from>__<to>.yaml"
@@ -209,6 +252,9 @@ def test_a_link_to_a_migration_is_a_second_file_for_the_same_step(tmp_path):
     assert "1__2_link.yaml" in message, "the refusal names its link"
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", confidence="medium"
+)
 def test_a_link_to_a_migration_outside_the_folder_is_read(tmp_path):
     outside = tmp_path / "outside"
     folder = tmp_path / "migrations"
@@ -256,6 +302,11 @@ def test_a_file_for_another_schema_poisons_the_folder_whatever_its_name(tmp_path
     assert "7__8.yaml" in refused(tmp_path, "2"), "the refusal names the file of another schema"
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_the_same_files_give_the_same_chain_whatever_the_order_they_are_listed(tmp_path):
     versions = [str(i) for i in range(1, 12)]
     for old, new in reversed(list(zip(versions, versions[1:], strict=False))):
@@ -268,6 +319,11 @@ def test_the_same_files_give_the_same_chain_whatever_the_order_they_are_listed(t
 # -- length --------------------------------------------------------------------------------------
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_a_chain_of_several_hundred_files_loads_in_order_without_recursion(tmp_path):
     count = 300
     versions = [f"v{i}" for i in range(count + 1)]
@@ -280,12 +336,20 @@ def test_a_chain_of_several_hundred_files_loads_in_order_without_recursion(tmp_p
     )
 
 
+@pytest.mark.spec(
+    "rp-service-api", "The service is installed with its migrations folder", confidence="medium"
+)
 def test_a_long_cycle_of_several_hundred_files_ends_in_a_refusal(tmp_path):
     versions = [f"v{i}" for i in range(100)]
     chain_of(tmp_path, [*versions, versions[0]])
     refused(tmp_path, versions[-1])
 
 
+@pytest.mark.spec(
+    "rp-schema-migrations",
+    "Migrations run once, in order, and leave a tenant usable",
+    confidence="medium",
+)
 def test_pending_from_does_not_mutate_or_alias_the_chain(tmp_path):
     chain_of(tmp_path, ["1", "2", "3"])
     chain = load_chain(tmp_path, SCHEMA, "3")

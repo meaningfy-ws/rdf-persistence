@@ -16,6 +16,10 @@ from tests.unit.collaboration.collaboration_data import (
     version_of,
 )
 
+pytestmark = pytest.mark.spec(
+    "rp-reference-collections", "A collection may nest collections of its own kind"
+)
+
 S1 = shelf_iri(1)
 
 
@@ -24,6 +28,11 @@ def round_trip(model: Shelf) -> Shelf:
     return mapper.from_graph(Shelf, model.id, mapper.to_graph(model), graph_iri(model.id))
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    confidence="medium",
+)
 def test_a_shelf_without_nests_does_not_nest():
     restored = round_trip(shelf(S1))
     assert restored.nests is None, "absent stays absent after the round trip"
@@ -65,6 +74,11 @@ NESTING = [
 ]
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "nesting over a collection member class",
+)
 @pytest.mark.parametrize(("child", "parent", "refusal"), NESTING)
 async def test_a_collection_nests_only_collections_of_its_own_class_and_member_class(
     child, parent, refusal

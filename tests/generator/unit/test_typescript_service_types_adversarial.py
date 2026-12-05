@@ -20,6 +20,8 @@ from .checks import add_api_module
 from .checks import boundary_problems as problems_of
 from .golden import ROOT_SCHEMA
 
+pytestmark = pytest.mark.spec("rp-generation", "TypeScript targets get the service's types")
+
 SERVICE_INPUT = "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml"
 EXPORT = re.compile(r'export \* from "\./(\w+)";')
 IMPORT = re.compile(r'from "\./(\w+)";')
@@ -146,6 +148,11 @@ def test_no_declared_type_name_is_exported_by_two_files(toy_copy: Path) -> None:
             seen[declared] = name
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "TypeScript targets get the service's types",
+    "a consumer class named like a service type",
+)
 @pytest.mark.slow
 @pytest.mark.parametrize("clash", ["Page"])  # Class: a reserved class name
 def test_a_consumer_class_named_like_a_service_type_is_refused_naming_the_clash(
@@ -267,18 +274,30 @@ def any_files(toy_copy: Path) -> dict[str, str]:
     return by_name(render_names(root))
 
 
+@pytest.mark.spec(
+    "rp-generation", "TypeScript targets get the service's types", confidence="medium"
+)
 def test_a_consumer_any_slot_is_unknown(any_files: dict[str, str]) -> None:
     assert "payload?: unknown;" in any_files["anyapi.ts"], "single-valued Any is unknown"
 
 
+@pytest.mark.spec(
+    "rp-generation", "TypeScript targets get the service's types", confidence="medium"
+)
 def test_a_consumer_multivalued_any_slot_is_unknown_array(any_files: dict[str, str]) -> None:
     assert "items?: unknown[];" in any_files["anyapi.ts"], "multivalued Any is unknown[]"
 
 
+@pytest.mark.spec(
+    "rp-generation", "TypeScript targets get the service's types", confidence="medium"
+)
 def test_a_consumer_any_class_has_no_interface(any_files: dict[str, str]) -> None:
     assert "interface Anything" not in any_files["anyapi.ts"], "Any gets no interface"
 
 
+@pytest.mark.spec(
+    "rp-generation", "TypeScript targets get the service's types", confidence="medium"
+)
 def test_a_class_that_is_a_any_does_not_extend_a_missing_interface(
     any_files: dict[str, str],
 ) -> None:
@@ -286,6 +305,9 @@ def test_a_class_that_is_a_any_does_not_extend_a_missing_interface(
     assert "extends Anything" not in text, "extends an interface that is never declared"
 
 
+@pytest.mark.spec(
+    "rp-generation", "TypeScript targets get the service's types", confidence="medium"
+)
 def test_a_slot_ranging_over_a_subclass_of_any_names_a_declared_type(
     any_files: dict[str, str],
 ) -> None:
@@ -299,6 +321,7 @@ def test_a_slot_ranging_over_a_subclass_of_any_names_a_declared_type(
 # --- PD-9: the technical exemption --------------------------------------------------------------
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_a_technical_class_used_as_the_range_of_a_domain_class_is_still_a_reference_problem(
     toy_copy: Path,
 ) -> None:
@@ -324,6 +347,7 @@ def test_a_technical_class_used_as_the_range_of_a_domain_class_is_still_a_refere
     )
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_a_technical_class_pointing_at_a_class_has_no_reference_problem(toy_copy: Path) -> None:
     body = module_body(
         "tech",
@@ -340,6 +364,7 @@ def test_a_technical_class_pointing_at_a_class_has_no_reference_problem(toy_copy
     )
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_a_domain_class_named_like_a_technical_class_does_not_escape_ownership(
     toy_copy: Path,
 ) -> None:
@@ -357,6 +382,7 @@ def test_a_domain_class_named_like_a_technical_class_does_not_escape_ownership(
     )
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_the_annotation_value_is_read_case_insensitively(toy_copy: Path) -> None:
     root = add_api_module(toy_copy, "Technical")
     assert problems_of(root) == [], (
@@ -364,6 +390,7 @@ def test_the_annotation_value_is_read_case_insensitively(toy_copy: Path) -> None
     )
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_without_the_technical_twin_the_same_domain_class_is_reported(toy_copy: Path) -> None:
     domain = module_body("lost", "domain", simple_class("Orphan"))
     root = import_module(toy_copy, "lost", domain)
@@ -371,12 +398,14 @@ def test_without_the_technical_twin_the_same_domain_class_is_reported(toy_copy: 
     assert any("[ownership] Orphan" in p for p in found), f"control case failed: {found}"
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_a_technical_module_importing_a_domain_module_is_exempt_and_clean(toy_copy: Path) -> None:
     body = module_body("tech", "technical", simple_class("Helper"), imports="  - books\n")
     root = import_module(toy_copy, "tech", body)
     assert problems_of(root) == [], "a technical module may import a domain module"
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_a_module_without_kind_is_not_exempt(toy_copy: Path) -> None:
     body = module_body("nokind", "technical", simple_class("Loose")).replace(
         "annotations:\n  module_kind: technical\n", ""
@@ -386,6 +415,7 @@ def test_a_module_without_kind_is_not_exempt(toy_copy: Path) -> None:
     assert any("[ownership] Loose" in p for p in found), f"no kind, no exemption: {found}"
 
 
+@pytest.mark.spec("rp-generation", "A technical module may hold shapes that are never stored")
 def test_a_domain_module_importing_a_technical_one_is_still_a_module_kind_problem(
     toy_copy: Path,
 ) -> None:

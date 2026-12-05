@@ -37,6 +37,8 @@ from tests.unit.activity_helpers import (
 )
 from tests.unit.tenancy.tenancy_helpers import PLUMBING, three_commits
 
+pytestmark = pytest.mark.spec("rp-events", "A committed change is pending publication atomically")
+
 
 @pytest.fixture
 async def store() -> FakeStore:
@@ -55,6 +57,9 @@ async def activity_ids(store: FakeStore) -> set[str]:
     return {a.id for a in await activities(store)}
 
 
+@pytest.mark.spec(
+    "rp-events", "A committed change is pending publication atomically", confidence="medium"
+)
 def test_the_plumbing_predicates_are_the_toolkit_namespace_ones():
     prefix = str(v.STARTED_AT).removesuffix("startedAt")
     assert [str(p) for p in PLUMBING] == [
@@ -91,6 +96,11 @@ async def test_tc02_a_session_that_does_not_record_marks_nothing_and_still_hands
     assert [type(a) for a, _ in hook.calls] == [Add], "the hook got the activity"
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "A committed change is pending publication atomically",
+    "a stale write records nothing",
+)
 async def test_tc03_a_refused_commit_leaves_no_activity_and_no_mark(store):
     async with opened(store, keys=KEYS) as session:
         v1 = await session.add_graph(B1, isbn_book(B1, "1"))
@@ -158,6 +168,11 @@ async def test_the_system_database_records_nothing_so_marks_nothing():
     assert not asked.askAnswer, "no mark in the system database"
 
 
+@pytest.mark.spec(
+    "rp-events",
+    "A committed change is pending publication atomically",
+    "a restore publishes nothing again",
+)
 async def test_tc05_a_restore_drops_every_mark_and_keeps_the_activities():
     world = await make_world(Iris(SETTINGS), SETTINGS, BASE_STAMPS)
     iri = str(world.iris.mint_aggregate(world.tenant, "Book", "books"))
@@ -191,6 +206,7 @@ async def test_tc05_a_restore_drops_every_mark_and_keeps_the_activities():
     assert [t for p in PLUMBING for t in stored.triples((None, p, None))] == [], "no plumbing"
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 async def test_tc43_pending_activities_are_the_unrelayed_ones_in_pending_since_order(store):
     async with opened(store) as session:
         await three_commits(session)
@@ -204,6 +220,7 @@ async def test_tc43_pending_activities_are_the_unrelayed_ones_in_pending_since_o
     assert all((URIRef(i), RDF.type, v.ACTIVITY) in g for i, g in pending), "with the activity"
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 async def test_pending_activities_are_ordered_by_the_mark_then_by_iri(store):
     async with opened(store) as session:
         await three_commits(session)
@@ -240,6 +257,7 @@ async def test_a_mark_that_is_not_a_zoned_time_is_ordered_after_every_valid_one(
         assert [i for i, _ in await session.pending_activities()] == [b, a, c], "valid, then bad"
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 async def test_pending_activities_of_a_database_that_is_gone_raise_database_gone(store):
     async with opened(store) as session:
         await store.drop_dataset(FAKE_DATABASE)
@@ -249,6 +267,7 @@ async def test_pending_activities_of_a_database_that_is_gone_raise_database_gone
             await session.mark_relayed(X)
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 async def test_tc44_marking_relayed_twice_relays_once_and_marking_failed_is_the_same(store):
     async with opened(store) as session:
         await three_commits(session)
@@ -265,6 +284,7 @@ async def test_tc44_marking_relayed_twice_relays_once_and_marking_failed_is_the_
     assert {a, b}.isdisjoint(left), "neither is pending"
 
 
+@pytest.mark.spec("rp-events", "Events reach the bus at least once, in order per aggregate")
 async def test_a_mark_of_an_activity_that_is_not_pending_adds_nothing(store):
     async with opened(store) as session:
         await session.add_graph(B1, book(B1))

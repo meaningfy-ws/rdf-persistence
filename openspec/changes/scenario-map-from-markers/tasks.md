@@ -9,18 +9,18 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 
 ## 1. Stage 1: markers, generation, marking (branch `feat/scenario-map-from-markers-1`)
 
-- [ ] 1.1 Builder: `tests/audit/spec_markers.py`, the collection plugin
+- [x] 1.1 Builder: `tests/audit/spec_markers.py`, the collection plugin
   ([D-1](design.md#d-1-markers-are-read-by-a-collection-plugin)), the closest-node rule
   ([D-2](design.md#d-2-the-closest-node-with-a-spec-marker-wins)) and the marker-to-row function
   ([D-3](design.md#d-3-a-marker-becomes-a-row)); register `spec` in `pytest.ini` and name it in the
   `pytestmark` comment as the one per-file marker allowed besides `slow`. Tests TC-1 to TC-4 in
   `tests/unit/tooling/test_spec_markers.py`. Accept: TC-1 to TC-4 green; `--strict-markers` accepts
   `spec`.
-- [ ] 1.2 Builder (after 1.1): the feature scenario table in `tests/conftest.py`'s
+- [x] 1.2 Builder (after 1.1): the feature scenario table in `tests/conftest.py`'s
   `pytest_collection_modifyitems`, and the plugin's title check
   ([D-5](design.md#d-5-a-feature-modules-scenario-table)). Test TC-5. Accept: TC-5 green;
   `tests/unit/tooling/test_markers.py` unchanged and green.
-- [ ] 1.3 Builder (after 1.1): `tests/audit/refresh_map.py` generates from the plugin's records with
+- [x] 1.3 Builder (after 1.1): `tests/audit/refresh_map.py` generates from the plugin's records with
   the hybrid order ([D-6](design.md#d-6-stage-1s-hybrid-map)), the fixed form
   ([D-4](design.md#d-4-the-files-form-is-fixed)) and the guard
   ([D-9](design.md#d-9-the-removal-guard)); `--collect` becomes `--records`; `--check` gains
@@ -31,16 +31,16 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
   alias of it; `check-map` unchanged. Tests TC-6 to TC-9a, TC-11, TC-12; `test_refresh_map.py` re-fed
   with records. Accept: those TCs green; each scenario of the delta spec has a TC, the DEC-3 scenario
   checked on a test with no hand row.
-- [ ] 1.4 Builder (after 1.1 and 1.2): `tests/audit/mark_from_map.py`
+- [x] 1.4 Builder (after 1.1 and 1.2): `tests/audit/mark_from_map.py`
   ([D-7](design.md#d-7-the-marking-script)), run only on `tmp_path` copies in its tests. Test TC-10
   in `tests/unit/tooling/test_mark_from_map.py`. Accept: TC-10 green, every shape it lists included.
-- [ ] 1.5 Builder (docs, after 1.3): `develop/index.adoc` (rows of `scenario-map`, `check-map`,
+- [x] 1.5 Builder (docs, after 1.3): `develop/index.adoc` (rows of `scenario-map`, `check-map`,
   `refresh-map` as an alias), `develop/agents.adoc` (line 80: a new test gets a `spec` marker, then
   `make scenario-map`; the conflict rule of [D-8](design.md#d-8-merges-after-stage-1)),
   `develop/testing.adoc` (a short "Mapping a test" section: the marker forms of D-3, default and
   override of DEC-3, the feature table of D-5); move each page's `:page-checked:`. Accept:
   `make check-docs` green (checker).
-- [ ] 1.6 Lead: ask the coordinator for the marking slot; merge `develop`; copy the map to
+- [x] 1.6 Lead: ask the coordinator for the marking slot; merge `develop`; copy the map to
   `evidence/scenario-map-before.csv`; run the script, read its `part` lists, then `make format`, then
   `make scenario-map`; write M-1 ([design.md#algorithm--approach](design.md#algorithm--approach)) to
   `evidence/equivalence.md`. Then `make check-all` once in the background, the review, fixes,
@@ -49,9 +49,10 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 
 ## 2. Stage 2: no hand rows (branch `feat/scenario-map-from-markers-2`)
 
-- [ ] 2.1 Lead (on the coordinator's go, after stage 1 merges): merge `develop`; run the script
-  again for the tests whose rows were kept from the map (late merges); mark the unplaced of 1.6 by
-  hand; M-1 for them, appended to `evidence/equivalence.md`. Accept: *rows kept from the map* is 0.
+- [ ] 2.1 Lead (on the coordinator's go, after stage 1 merges): merge `develop`; mark by hand the
+  tests whose rows were kept from the map (late merges), not by re-running the script (S3, review
+  L2-2: on a marked tree it recomputes the default and adds no table entry); M-1 for them,
+  appended to `evidence/equivalence.md`. Accept: *rows kept from the map* is 0.
 - [ ] 2.2 Builder (after 2.1): remove rule 2 of D-6, `renames`, `git_renames`, `--moved`, `--base`,
   the `refresh-map` target, `mark_from_map.py` and its test; `scenario-map`'s recipe drops `--base`;
   TC-9b replaces TC-9a; `develop/index.adoc` and `develop/agents.adoc` drop `refresh-map` and the
@@ -63,7 +64,7 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3
 
 (1.2 and 1.3 in parallel after 1.1, in separate worktrees; 1.4 after 1.2; 1.5 after 1.3.)
 
@@ -74,4 +75,13 @@ Stage 1: M-1 in `evidence/equivalence.md` and `make check-all` green. Stage 2: n
 
 ## Open issues
 
-None.
+From stage 1's review (design.md, *Under the floor*), for the owner to take into 2.2 or leave:
+
+- [ ] L2-1: feed the `check-map` row tests (`ROW_CASES`, `_check`) from marked records, not hand
+  rows; 2.2 must rewrite them anyway when rule 2 goes, and today the marker path through `--check`
+  is unproven.
+- [ ] L3-1: move the map model (`MapRow`, `SpecMarker`, `Record`, `Problem`, `marker_to_row`) out of
+  the pytest plugin into its own module, so a model change does not reach every test session
+  through `tests/conftest.py`.
+- [ ] L3-2: one reader of the records JSON beside its writer (`to_document`, `read_document`).
+- [ ] S5: decide whether the eight `(part: …)` rows get `part=True`.

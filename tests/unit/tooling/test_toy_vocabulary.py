@@ -1,6 +1,10 @@
 """The toy's test vocabulary: ``book_json()`` hands every caller a body of its own (PD-17)."""
 
+import pytest
+
 from tests.toy import book_json
+
+pytestmark = pytest.mark.spec("rp-developer-checks", confidence="low")
 
 
 def test_book_json_is_new_on_each_call() -> None:

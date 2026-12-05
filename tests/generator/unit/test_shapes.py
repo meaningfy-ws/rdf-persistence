@@ -10,6 +10,10 @@ from rdflib.namespace import RDF, SH
 
 from rdf_persistence_generation.extensions.shacl import render
 
+pytestmark = pytest.mark.spec(
+    "rp-metamodel", "Instances of aggregate roots and owned classes are described"
+)
+
 METAMODEL = Path(__file__).parents[3] / "rdf_persistence" / "model" / "rp.yaml"
 
 PREFIXES = """

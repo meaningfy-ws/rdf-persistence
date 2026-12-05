@@ -6,6 +6,10 @@ import pytest
 
 from rdf_persistence_generation.extensions.pydantic_split import alias_heads, alias_leaf, render
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "LinkML is the single source of every model artefact", confidence="medium"
+)
+
 
 @pytest.mark.parametrize(
     ("expression", "aliased"),

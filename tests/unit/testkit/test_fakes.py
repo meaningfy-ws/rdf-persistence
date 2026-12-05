@@ -16,6 +16,8 @@ from tests.fixtures.library.domain.generated.books import Book
 from tests.toy import ADA, SETTINGS, TENANT, TOY_SCHEMA, book_iri, dune, toy_mapper
 from tests.toy_service import EXAMPLE_POLICY
 
+pytestmark = pytest.mark.spec("rp-testkit", "Consumers test without servers")
+
 BEN = "https://example.org/people/ben"
 
 
@@ -32,6 +34,7 @@ async def read(session: Session, iri: str) -> Book:
     return await UnitOfWork(session, toy_mapper()).get(Book, iri)
 
 
+@pytest.mark.spec("rp-testkit", "Consumers test without servers", "a unit test of a domain service")
 async def test_a_domain_service_runs_over_the_fake_session_with_no_network(no_network):  # noqa: F811
     async with fake_session(tenant_iri=TENANT) as session:
         work = UnitOfWork(session, toy_mapper())
@@ -320,6 +323,11 @@ def recorder(ran: list, name: str = "ran"):
     return callback
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A test can plant a change between a read and a write",
+    "a change planted after a read",
+)
 async def test_a_change_planted_after_a_read_makes_the_move_at_the_read_version_conflict(
     hooked, ada
 ):
@@ -332,12 +340,20 @@ async def test_a_change_planted_after_a_read_makes_the_move_at_the_read_version_
         await ada.replace_graph(BOOK, [], read_version)
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A test can plant a change between a read and a write",
+    "a change planted after a read",
+    confidence="medium",
+    part=True,
+)
 async def test_the_graph_returned_holds_the_state_from_before_the_callback(hooked, ada):
     hooked.after_read(BOOK, ben_renames(hooked))
     graph, _, _ = await ada.get_graph(BOOK)
     assert "Planted" not in {str(o) for o in graph.objects()}, "the read result is the old state"
 
 
+@pytest.mark.spec("rp-testkit", "A test can plant a change between a read and a write")
 async def test_a_real_session_read_fires_the_hook_pinning_the_text_it_matches(hooked, ada):
     ran: list = []
     hooked.after_read(BOOK, recorder(ran))
@@ -345,6 +361,7 @@ async def test_a_real_session_read_fires_the_hook_pinning_the_text_it_matches(ho
     assert ran == ["ran"], "Session.get_graph sends the text after_read matches (PD-2)"
 
 
+@pytest.mark.spec("rp-testkit", "A test can plant a change between a read and a write")
 async def test_a_hook_on_one_aggregate_ignores_the_read_of_another(hooked, ada):
     other = UnitOfWork(ada, toy_mapper())
     other.add(dune(book_iri(2)))
@@ -355,6 +372,9 @@ async def test_a_hook_on_one_aggregate_ignores_the_read_of_another(hooked, ada):
     assert ran == [], "another aggregate's read does not fire the hook"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test can plant a change between a read and a write", "the nth read"
+)
 async def test_the_nth_read_fires_the_callback_once_before_that_read_returns(hooked, ada):
     events: list = []
     hooked.after_read(BOOK, recorder(events, "callback"), nth=2)
@@ -364,6 +384,11 @@ async def test_the_nth_read_fires_the_callback_once_before_that_read_returns(hoo
     assert events == ["read 1", "callback", "read 2", "read 3"], "once, inside the second read"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A test can plant a change between a read and a write",
+    "a callback does not trigger itself",
+)
 async def test_a_callback_does_not_trigger_itself_and_its_calls_are_recorded(hooked, ada):
     runs: list = []
 
@@ -380,6 +405,11 @@ async def test_a_callback_does_not_trigger_itself_and_its_calls_are_recorded(hoo
     assert len(hooked.sent("query")) > reads_before + 1, "its calls are listed in sent('query')"
 
 
+@pytest.mark.spec(
+    "rp-testkit",
+    "A test can plant a change between a read and a write",
+    "a failed read fires nothing",
+)
 async def test_a_failed_read_neither_counts_nor_fires(hooked, ada):
     ran: list = []
     hooked.after_read(BOOK, recorder(ran))
@@ -391,6 +421,9 @@ async def test_a_failed_read_neither_counts_nor_fires(hooked, ada):
     assert ran == ["ran"], "the callback runs after the second read"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test can plant a change between a read and a write", confidence="medium"
+)
 async def test_two_hooks_on_one_read_fire_in_registration_order(hooked, ada):
     order: list = []
     hooked.after_read(BOOK, recorder(order, "first"))
@@ -399,6 +432,9 @@ async def test_two_hooks_on_one_read_fire_in_registration_order(hooked, ada):
     assert order == ["first", "second"], "registration order"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test can plant a change between a read and a write", confidence="medium"
+)
 async def test_a_callback_exception_leaves_the_read_and_stops_the_later_hooks(hooked, ada):
     later: list = []
 
@@ -413,6 +449,9 @@ async def test_a_callback_exception_leaves_the_read_and_stops_the_later_hooks(ho
     assert later == [], "the hook after the failing one does not run, and is not re-armed"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test can plant a change between a read and a write", confidence="medium"
+)
 async def test_a_context_variable_the_caller_set_is_at_its_default_inside_the_callback(hooked, ada):
     variable: contextvars.ContextVar[str] = contextvars.ContextVar("v", default="default")
     seen: list = []
@@ -427,6 +466,9 @@ async def test_a_context_variable_the_caller_set_is_at_its_default_inside_the_ca
     assert variable.get() == "caller", "the caller's context is untouched"
 
 
+@pytest.mark.spec(
+    "rp-testkit", "A test can plant a change between a read and a write", "a mistaken hook"
+)
 @pytest.mark.parametrize(
     ("iri", "nth", "valid"),
     [

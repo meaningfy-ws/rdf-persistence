@@ -5,9 +5,12 @@ import pytest
 from tests.toy_service import DUNE_BODY, TENANT_BODY
 from tests.unit.api.tenant_requests import put_root, rename
 
+pytestmark = pytest.mark.spec("rp-tenancy", "A tenant has one label")
+
 ROOT = {"description": "Books for all.", "city": "Ghent"}
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_a_rename_without_if_match_is_428_and_writes_nothing(scene) -> None:
     response = await scene.http.put(
         f"{scene.tenant}/label", json={"label": "B"}, headers=scene.headers("ada")
@@ -17,6 +20,7 @@ async def test_a_rename_without_if_match_is_428_and_writes_nothing(scene) -> Non
     assert root.json()["label"] == "Ghent", "the root is untouched"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
 async def test_a_rename_of_an_unknown_tenant_is_404_and_creates_nothing(scene) -> None:
     before = await scene.service.store.list_datasets()
     response = await scene.http.put(
@@ -55,6 +59,7 @@ async def test_a_root_put_with_two_labels_is_refused(scene) -> None:
     assert root.json()["label"] == "Ghent", "the root keeps its label"
 
 
+@pytest.mark.spec("rp-service-api", "Writes are versioned")
 async def test_a_root_put_with_a_stale_if_match_conflicts_even_with_the_right_label(scene) -> None:
     first = await put_root(scene, "Ghent", scene.root_etag)
     assert first.status_code == 200, "the first PUT is fresh"
@@ -62,6 +67,9 @@ async def test_a_root_put_with_a_stale_if_match_conflicts_even_with_the_right_la
     assert stale.status_code == 409, "the second PUT used a spent ETag"
 
 
+@pytest.mark.spec(
+    "rp-tenancy", "A tenant has one label", "the root cannot change the label", confidence="medium"
+)
 async def test_a_root_put_with_a_wrong_label_and_a_stale_if_match_is_refused_without_a_write(
     scene,
 ) -> None:
@@ -85,6 +93,7 @@ async def test_a_book_may_keep_a_label_unlike_its_tenants(scene) -> None:
     assert response.status_code == 200, "the label rule is the tenant root's only"
 
 
+@pytest.mark.spec("rp-tenancy", "A tenant has one label", confidence="medium")
 async def test_a_root_put_in_another_tenant_checks_that_tenants_record(scene) -> None:
     other = await scene.http.post("/libraries", json=TENANT_BODY, headers=scene.headers("ada"))
     other_root = await scene.http.get(other.headers["location"], headers=scene.headers("ada"))

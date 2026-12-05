@@ -4,8 +4,12 @@ It lives in the generator's pyramid because the library's tests do not import th
 (``TOOL_USERS`` of ``tests/unit/tooling/test_library_tests_stay_apart.py``).
 """
 
+import pytest
+
 from rdf_persistence_generation.manifest import MANIFEST_NAME
 from tests import changed
+
+pytestmark = pytest.mark.spec(none="tooling")
 
 
 def test_the_manifest_name_of_the_classifier_is_the_generators():

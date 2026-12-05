@@ -148,11 +148,43 @@ nightly workflow runs it, as the job "example-release".
 
 * Mark the test itself: `@pytest.mark.slow` on the function or the class. Never a module
   `pytestmark`: it would hide the fast tests of the file, and `tests/conftest.py` stamps the other
-  markers by path.
+  markers by path. The one marker besides `slow` that a file sets is `spec`, and it may be a module
+  default (<<mapping>>).
 * To find candidates, run `make profile-tests PROFILE_MARK="(unit or feature) and not slow"`. It
   lists the 15 slowest tests that are not marked yet.
 * A module or session fixture that is slow to build is not a reason to mark: the tests that share
   it pay for it once. Mark a test only for its own time.
+
+[#mapping]
+== Mapping a test
+
+_How does a test get its row in the scenario map?_
+
+Every test says which spec it serves with a `spec` marker. `make scenario-map` reads the markers and
+writes `tests/audit/scenario-map.csv`; the file is generated and never edited by hand. A marker gives
+one row:
+
+[cols="3,1,3",options="header"]
+|===
+|Marker |Level |Row
+|`spec("c")` |capability |capability `c`, confidence high
+|`spec("c", "R")` |requirement |capability `c`, requirement `R`, confidence high
+|`spec("c", "R", "s")` |scenario |capability `c`, requirement `R`, scenario `s`, confidence high
+|`spec("c", "R", confidence="medium", part=True)` |requirement |as the requirement form, with the given confidence and `part` in the evidence
+|`spec(none="tooling")` |none |no spec, the reason as given, confidence none
+|===
+
+A test with several markers gives one row each. A malformed marker gives no row: `make scenario-map`
+lists it under *Malformed markers* and writes nothing, and `make check-map` fails.
+
+*Default and override.* A module's `pytestmark = pytest.mark.spec(...)` is the default for every test
+in it. A `spec` marker on a test, or on its class, replaces the default; the closest node with a `spec`
+marker wins, and the markers further out are ignored.
+
+*Feature modules.* pytest-bdd generates the test functions, so there is nothing to decorate. The module
+defines `SPEC_SCENARIOS`, a dict keyed by the Gherkin scenario title whose value is one marker or a
+list of markers. The module's `pytestmark` stays the default for titles not in the table. A key that
+matches no title, or a title held by two tests of the module, is listed under *Malformed markers*.
 
 [#run-rules]
 == Quarantine, timeouts, order and shared fixtures

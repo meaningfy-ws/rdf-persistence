@@ -10,6 +10,12 @@ from rdf_persistence_generation.cli import main
 from .golden import TOY
 from .terms import terms_of
 
+pytestmark = pytest.mark.spec(
+    "rp-metamodel",
+    "The metamodel ships as separate modules",
+    "an application imports only what it uses",
+)
+
 LEAKED = ("TenantAccess", "Grant", "StoredFile", "Provenanced")
 OUTPUTS = {
     "classes": "domain/generated/partial.py",

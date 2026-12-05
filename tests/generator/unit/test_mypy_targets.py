@@ -11,6 +11,10 @@ import pytest
 from rdf_persistence_generation.checks.importable import _mypy_targets
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 
+pytestmark = pytest.mark.spec(
+    "rp-generation", "A value module generates never-stored domain values"
+)
+
 
 def _target(folder: str) -> GenerationTarget:
     return GenerationTarget(schema_file="m.yaml", package="no.such.package", python=folder)

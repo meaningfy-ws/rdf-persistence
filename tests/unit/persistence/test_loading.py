@@ -34,6 +34,8 @@ from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import TITLE
 from tests.unit.persistence.loading_helpers import AGGREGATE, TENANT
 
+pytestmark = pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own")
+
 BOOK = URIRef("https://example.org/b")
 EXPECTED = Graph()
 EXPECTED.add((BOOK, TITLE, Literal("Dune")))
@@ -72,6 +74,9 @@ async def session(store) -> AsyncIterator[Session]:
         yield opened
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "RDF files load into a graph of their own", confidence="medium"
+)
 def test_every_format_has_a_good_and_a_broken_sample():
     assert set(GOOD) == set(BROKEN) == set(RdfFormat), "a row for every format"
 
@@ -99,6 +104,7 @@ async def test_each_load_gets_its_own_graph(store, session):
     assert first != second, "a fresh IRI every time"
 
 
+@pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own", "a broken file")
 @pytest.mark.parametrize("fmt", list(RdfFormat), ids=lambda f: f.value)
 async def test_a_broken_file_is_refused_with_the_parsers_message_and_nothing_is_sent(
     store, session, fmt
@@ -125,6 +131,9 @@ async def test_parsing_runs_in_a_worker_thread(store, session, monkeypatch):
     assert seen[0] != threading.main_thread().name, "not on the event-loop thread"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "RDF files load into a graph of their own", confidence="medium"
+)
 async def test_an_aggregate_outside_the_tenant_is_refused_before_any_request(session, store):
     with pytest.raises(ValueError, match="not an aggregate IRI of the tenant"):
         await session.load_graph(
@@ -140,6 +149,7 @@ def rdflib_message(data: bytes, fmt: RdfFormat) -> str:
     return str(raised.value)
 
 
+@pytest.mark.spec("rp-aggregate-store", "RDF files load into a graph of their own", "a broken file")
 @pytest.mark.parametrize("fmt", list(RdfFormat), ids=lambda f: f.value)
 async def test_the_message_of_a_refused_file_is_the_parsers_own(fmt):
     with pytest.raises(InvalidGraph) as raised:
@@ -186,6 +196,11 @@ NON_INLINE = {
 }
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "RDF files load into a graph of their own",
+    "a JSON-LD file with a remote context",
+)
 @pytest.mark.usefixtures("no_network")
 @pytest.mark.parametrize("make", NON_INLINE.values(), ids=NON_INLINE.keys())
 async def test_a_jsonld_context_that_is_not_inline_is_refused_before_any_fetch(make):
@@ -223,12 +238,18 @@ async def loaded_for(session, iri):
     return loaded
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "A loaded graph can be read back", "the loaded triples come back"
+)
 async def test_a_loaded_graph_reads_back_as_the_file_that_was_loaded(session):
     loaded = await loaded_for(session, AGGREGATE)
     read = await session.loaded_graph(AGGREGATE, str(loaded))
     assert_isomorphic(read, EXPECTED)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "A loaded graph can be read back", "a graph of another aggregate"
+)
 async def test_a_graph_of_another_aggregate_or_an_unknown_one_is_not_found(session):
     await loaded_for(session, AGGREGATE)
     other = await loaded_for(session, SECOND)
@@ -244,6 +265,11 @@ async def listed_by_a_new_session(store, iri):
         return await later.loaded_graphs(iri)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An aggregate's loaded graphs can be listed",
+    "a later session finds the loaded graph",
+)
 async def test_a_later_session_finds_the_loaded_graph_and_reads_it(store, session):
     loaded = await loaded_for(session, AGGREGATE)
     await loaded_for(session, SECOND)
@@ -254,6 +280,9 @@ async def test_a_later_session_finds_the_loaded_graph_and_reads_it(store, sessio
     assert_isomorphic(read, EXPECTED)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's loaded graphs can be listed", "the graph was replaced"
+)
 async def test_after_a_replace_only_the_new_loaded_graph_is_listed(store, session):
     await loaded_for(session, AGGREGATE)
     _, _, version = await session.get_graph(AGGREGATE)
@@ -266,6 +295,7 @@ async def test_after_a_replace_only_the_new_loaded_graph_is_listed(store, sessio
     assert await listed_by_a_new_session(store, AGGREGATE) == [new], "None keeps the registered"
 
 
+@pytest.mark.spec("rp-aggregate-store", "An aggregate's loaded graphs can be listed")
 async def test_several_loaded_graphs_are_listed_sorted_by_iri(store, session):
     graphs = [
         await session.load_graph(AGGREGATE, GOOD[RdfFormat.TURTLE], rdf_format=RdfFormat.TURTLE)
@@ -277,6 +307,9 @@ async def test_several_loaded_graphs_are_listed_sorted_by_iri(store, session):
     )
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's loaded graphs can be listed", "no loaded graph"
+)
 async def test_an_aggregate_without_loaded_graphs_lists_none(store, session):
     await session.add_graph(AGGREGATE, [])
     unregistered = await session.load_graph(
@@ -289,6 +322,9 @@ async def test_an_aggregate_without_loaded_graphs_lists_none(store, session):
     assert unregistered not in await listed_by_a_new_session(store, SECOND), "loaded, not committed"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's loaded graphs can be listed", "the aggregate was removed"
+)
 async def test_a_removed_or_never_stored_aggregate_is_not_found(session):
     await loaded_for(session, AGGREGATE)
     _, _, version = await session.get_graph(AGGREGATE)
@@ -299,6 +335,11 @@ async def test_a_removed_or_never_stored_aggregate_is_not_found(session):
         await session.loaded_graphs(SECOND)
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store",
+    "An aggregate's loaded graphs can be listed",
+    "an IRI the policy does not mint",
+)
 async def test_an_iri_the_policy_does_not_mint_is_refused_before_any_query(store, session):
     before = len(store.sent("query"))
     with pytest.raises(InvalidIri):
@@ -306,6 +347,9 @@ async def test_an_iri_the_policy_does_not_mint_is_refused_before_any_query(store
     assert len(store.sent("query")) == before, "nothing sent"
 
 
+@pytest.mark.spec(
+    "rp-aggregate-store", "An aggregate's loaded graphs can be listed", confidence="medium"
+)
 async def test_a_dropped_tenant_database_is_reported(store, session):
     await store.drop_dataset(FAKE_DATABASE)
     with pytest.raises(DatabaseGone):
@@ -351,6 +395,7 @@ async def _marked(clock=lambda: MARKER_TIME, store=None):
     return store, fake_session(store, tenant_iri=TENANT, principal=PRINCIPAL, clock=clock)
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed", confidence="medium")
 async def test_the_marker_is_written_to_the_registry_before_the_graph_is_put():
     store, opened = await _marked()
     async with opened as session:
@@ -362,6 +407,7 @@ async def test_the_marker_is_written_to_the_registry_before_the_graph_is_put():
     assert await _marker_triples(store, loaded) == expected, "the one marker triple, nothing more"
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed", confidence="medium")
 async def test_the_marker_holds_the_session_clock_as_a_date_time():
     store, opened = await _marked(clock=lambda: MARKER_TIME)
     async with opened as session:
@@ -373,6 +419,7 @@ async def test_the_marker_holds_the_session_clock_as_a_date_time():
     assert stamp.toPython() == MARKER_TIME, "the marker holds the session clock"
 
 
+@pytest.mark.spec("rp-tenancy", "Orphans inside a live tenant are removed", confidence="medium")
 async def test_a_failed_put_leaves_the_marker():
     store, opened = await _marked()
     store.on("put_graph", StoreUnavailable("down"))
@@ -387,6 +434,7 @@ async def test_a_failed_put_leaves_the_marker():
     assert held.askAnswer, "the marker is there for the sweep to clear"
 
 
+@pytest.mark.spec("rp-aggregate-store", "An aggregate's loaded graphs can be listed")
 async def test_a_commit_of_the_loaded_graph_keeps_its_registry_entry_and_listing():
     store, opened = await _marked()
     async with opened as session:
