@@ -10,6 +10,17 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **The reference tables are generated from the code** (`docs-generated-reference`, stage 1,
+  D-1 to D-4). The metamodel's classes, slots and enums on the models page, both CLIs' options,
+  the `[tool.rp-generate]` keys, the settings groups and the IRI policy fields are partials written
+  by `make docs-reference` or `rp-generate`, stale-checked by `make check-docs` and
+  `make check-generation`. The hand meanings they replaced moved into the LinkML descriptions and
+  the parsers' `help=` texts.
+- **`make check-docs` fails on a partial no page includes, and checks links through partials**
+  (D-9): an anchor defined in an included partial resolves, and a broken link written in one is
+  reported against the page.
+
 ## [0.31.0] - 2026-12-05
 
 ### ⚠ BREAKING

@@ -270,6 +270,11 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
   `howto/generate.adoc`, a log-message map) when the tasks that replace those pages start. Why:
   B15 checked those pages' facts on 2026-12-05 and left their rewrite to this EPIC.
 
+- [ ] `howto/iri-policy.adoc`'s variable list and refusal rules stay hand-written beside the
+  generated IRI policy table (B15 page-check todo). Why: task 1.5 moved each template's variables
+  into its description, so the how-to now repeats them; a later docs pass trims it to a pointer.
+- [ ] Under the floor from stage 1 (`design.md` DD-4). Why: each is minor, recorded for a later pass.
+
 ## Roadmap
 
 0.1 → 0.2 → 1.1 → 1.2 ∥ 1.3 → 1.4 → 1.5 → 1.6 → 1.7 → 0.2 → 2.1 → 2.2 ∥ 2.3 → 2.4 → 2.5

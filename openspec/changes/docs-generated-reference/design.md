@@ -218,3 +218,13 @@ lead re-runs it once 1.1 is in. Builders report their `evidence/page-check.md` r
 `scenario-map.csv` rows; the lead writes both files (no merge conflicts across worktrees).
 Builders do not use Serena: its project is the main checkout (`develop/agents.adoc#serena-worktree`);
 they read and edit with absolute worktree paths.
+
+**DD-4: under the floor in stage 1** (seen by the lead in the diffs; not fixed in this stage).
+- 1.2 wrote its code before its tests; red shown afterwards by a probe (10 of 11 cases failed), removed.
+- 1.2: an unsigned `leveloffset=2` is read as relative (Asciidoctor reads it as absolute); no
+  partial uses one. The level shift also touches `=` lines inside listing blocks of a shifted partial.
+- 1.4: booleans in the keys table read `False`/`True` (D-3's `repr`), where TOML writes
+  `false`/`true`; an absent default reads `none`; the `Gt`/`Lt` bounds have no case of their own.
+- 1.5: `IriPolicy.tenant_id` and `object_id` show the default `none` where the old table said
+  "a UUID" (the description says "absent, a UUIDv4"); a description ending in a sentence is
+  followed by its bounds in brackets.
