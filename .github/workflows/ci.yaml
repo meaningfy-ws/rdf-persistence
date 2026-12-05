@@ -21,7 +21,8 @@ on:
     branches: [develop]
     paths-ignore:
       - "docs/**"
-      - "*.md"
+      - "openspec/**"
+      - "**/*.md"
       - "LICENSE"
       - ".claude/**"
       - ".mcp.json"
@@ -77,14 +78,51 @@ jobs:
       - run: make check-spec-docs
       - run: make check-generation
 
-  feature:
-    name: Feature tests (BDD)
+  # The feature tests in FEATURE_SPLITS groups (Makefile), balanced by the durations.
+  feature-shard:
+    name: Feature tests ${{ matrix.group }}/3
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - run: make test-feature
+      - name: Restore the newest durations
+        uses: actions/cache/restore@v4
+        with:
+          path: .test_durations
+          key: test-durations-${{ github.run_id }}
+          restore-keys: test-durations-
+      - run: make test-feature-ci GROUP=${{ matrix.group }}
+
+      - name: Upload the shard's coverage data and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feature-shard-${{ matrix.group }}
+          retention-days: 1
+          include-hidden-files: true
+          path: |
+            .coverage.feature.${{ matrix.group }}
+            test-results-feature-${{ matrix.group }}.xml
+
+  # The 50 % floor reads the shards' union, so it runs once, after every shard.
+  feature:
+    name: Feature tests (coverage floor)
+    needs: [feature-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: feature-shard-*
+          merge-multiple: true
+      - run: make coverage-combine-feature
 
   example:
     name: Example (the toy-library tutorial)

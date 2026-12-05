@@ -6,8 +6,8 @@
 #
 # Fuseki: Apache publishes the Dockerfile, not an image, so fuseki/ vendors the unmodified
 # jena-fuseki-docker 5.6.0 (Apache-2.0; LICENSE and NOTICE alongside), built at Jena 5.6.0.
-# Garage and Zitadel are pinned by digest; the tags in the comments are what the digests were
-# taken from.
+# Garage, Redis, Postgres and Zitadel are pinned by digest; the tags in the comments are what the
+# digests were taken from.
 
 # Every published port binds 127.0.0.1 only: the services carry test credentials.
 
@@ -57,7 +57,8 @@ services:
 
   redis:
     # The adapter's redelivery needs Redis 8.4 or later (XREADGROUP CLAIM).
-    image: redis:8
+    # redis:8.12, the newest 8.x; index digest read on 2026-12-05 with `docker buildx imagetools inspect`.
+    image: redis@sha256:b80ef1faddf9f0770ea4ee3da03b9d826dc3e566d541a5ae6c833acf80307212
     ports:
       - "127.0.0.1:${RP_REDIS_PORT:-6379}:6379"
 

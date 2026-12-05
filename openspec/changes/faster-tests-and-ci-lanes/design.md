@@ -68,7 +68,9 @@ jobs run nightly. `make test-feature` is unchanged.
 ### D-4
 
 Spine-only PRs (DEC-5): `ci.yaml` ignores `openspec/**` and `**/*.md`; a PR with any other file runs
-every job. `docs.yaml` runs on `openspec/**` and calls `make check-spec`. No PR job reads Markdown.
+every job. `docs.yaml` runs on `openspec/**` and calls `make check-spec`. One PR job does read
+Markdown: `check-docs` reads `CHANGELOG.md`. A PR that changes only a root Markdown file ran no
+check before this change either (D-12, W6).
 
 ### D-5
 
@@ -191,7 +193,90 @@ Asked: what outside could change, who is hurt, what we do, what we accept (R-000
 
 ## Delivery decisions
 
-None yet. D-6 (ii), if needed, is recorded here with the owner's answer.
+D-6 (ii), if needed, is recorded here with the owner's answer.
+
+### D-9
+
+A shard that dies before pytest writes its durations copies nothing (developer, 2026-12-05,
+Q-B3-4). With `STORE_DURATIONS` set, the lane touches `temp/durations/.<name>.start` before pytest
+and copies `.test_durations` only when it is newer than that marker. Without it, a crashed shard
+would copy the whole restored file, and its old values could overwrite fresher ones merged before
+it. Task 1.2 carries it; the open issue it came from is closed.
+
+### D-11
+
+The review set (P-0005, `develop/agents.adoc#challenge`, which overrides `epic-delivery`'s grouping
+here). Each stage gets one pass of lenses L2 and L3 together. After the last stage, the full review
+runs once: L1, L2 and L3 each alone, then L4 and L5 together. A checker runs per stage. If stage 2
+is struck, stage 1 is the last stage, and its PR gets both.
+
+### D-12
+
+Stage 1's L2+L3 pass (2026-12-05) found 12 findings, none of them Critical. The lead accepts four
+into the fix pass, because each guards logic that can break without anything going red, and tests
+for such logic are never cut:
+
+- **W1.** The recording recipe and the merge are proven only by substring checks. Fix: run the
+  `durations-combine` lines and the `RECORD_START`/`RECORD_COPY` text in `tmp_path`, on TCs 1.2-c
+  to 1.2-f.
+- **W2.** `test-feature-ci`'s split flags and its floors, `coverage-combine-feature`'s 50 %, and
+  `least_duration` on `test-generator-ci` have no test. Neither does the coverage file name the
+  workflows upload.
+- **W5.** Two comments contradict the code: `Makefile:89` and the header of `nightly.yaml`.
+- **W7.** A failed `make test-durations` leaves the committed `.test_durations` holding one lane's
+  ids. Fix: the target restores the file it started from and exits non-zero.
+
+Under the floor (not fixed in this change):
+
+- **W3:** the nightly's feature-shard upload and download are not asserted (a typo turns the
+  nightly red, so it is visible).
+- **W4:** that recording leaves the selection and the floor unchanged.
+- **W6:** D-4's claim, reworded below. A CHANGELOG-only PR ran no check before this change either.
+- **W8:** `testing.adoc` does not say the generator shards now split by duration.
+- **S1 to S4:** duplication across the three workflow-test modules, the repeated restore step, the
+  repeated feature selection, and a literal `3` in a job-name check.
+
+### D-13
+
+The full review (2026-12-05) ran once, after stage 1, because stage 2 was struck (D-11). L1 found 3
+Suggestions, L2 found 3, L3 found 2, and L4 with L5 found 1 Warning and 11 Suggestions. None was
+Critical, so there is no second fix pass. L2 confirmed that the fix commit closed W1, W2, W5 and W7.
+
+The lead fixed two as light chores: the stale `make help` text of `test-feature` (L2-S1), and the
+docs sentence on unreported ids, which held for the nightly but not for the local refresh (L4-S6).
+
+Under the floor (not fixed in this change):
+
+- **L4-W1.** The floor job is skipped, not failed, when a shard fails. A required check on it alone
+  would pass. `develop` requires no check today, and the failing shard is red.
+- **L1-S1.** `STORE_DURATIONS` reaches the shell unquoted. CI passes only fixed words.
+- **L1-S2, L4-S2.** Save the cache only from `develop` or the schedule. The cache holds balance
+  data, never code.
+- **L2-S2, L4-S3.** Add `github.run_attempt` to the cache key, so a re-run saves its durations.
+- **L2-S3.** The nightly cache keeps the ids of vanished tests. pytest-split ignores them, and a
+  committed local refresh clears them.
+- **L3-S1.** Extend the thin-workflow check to `generator.yaml` and `docs.yaml`.
+- **L3-S2.** Guard for `jq` in `durations-combine`.
+- **L4-S1.** Pin third-party actions by SHA.
+- **L4-S4, L4-S5.** The marker's edge cases. An interrupted refresh is restored by hand, as
+  `testing.adoc` now says.
+- **L4-S7.** Files left in `temp/`.
+- **L4-S11.** The Redis pin has no update path; it needs re-reading by hand.
+- **L5 S8 to S10.** A composite restore action, a reusable feature-shard workflow, and shared
+  feature flags.
+- **L1-S3.** Spine-only PRs skip `check-version` and `check-map`. This is D-4's accepted trade-off.
+
+### D-10
+
+Re-check at stage start (task 0.2, `develop` at `9e2de5aa6`, 2026-12-05). B1 is merged
+(`generator.yaml`, `GENERATOR_SPLITS = 3`, `test-generator-ci` split by count, the timeout rule of
+`tests/unit/tooling/test_timeouts.py`), and this delta already copies B1's text of the CI
+requirement, so no rebase edit was needed. Drift folded in: the `test_lanes.py` checks the tasks
+cite moved to `:131` (every lane's recipe) and `:229` (the `not slow` check). The schedule saves its
+durations cache under `main`; pull requests into `develop` read caches of their base and of the
+default branch, so D-2 holds. Shards split on durations recorded locally, while GitHub's runner ran
+the generator tests about 4 times slower (B1 D-15): the ratio between tests, not their size, sets
+the split.
 
 ## Open Questions
 

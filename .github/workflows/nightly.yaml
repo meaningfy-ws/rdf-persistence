@@ -1,8 +1,10 @@
 # Nightly workflow for RDF Persistence: the full test suite on develop
 # ============================================================================
 # The PR gate (ci.yaml) runs the static checks and the feature tests only
-# (ci-minimal-gate DEC-2); the unit lane, the generator's tests and the
-# SonarCloud scan run here, once a day on develop and by hand
+# (ci-minimal-gate DEC-2); the unit shards, the feature shards (as in the PR gate,
+# here recording their durations), the generator's tests, the durations job that
+# merges every lane's durations for the next run, and the SonarCloud scan run
+# here, once a day on develop and by hand
 # (`gh workflow run nightly.yaml --ref develop`). Locally, `make check-all`
 # runs them before every PR, slow tests included. Thin workflow (D12): every
 # step calls a `make` target. No container, e2e or Fuseki work runs here.
@@ -43,7 +45,13 @@ jobs:
         with:
           ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
       - uses: ./.github/actions/setup
-      - run: make test-unit-ci GROUP=${{ matrix.group }}
+      - name: Restore the newest durations
+        uses: actions/cache/restore@v4
+        with:
+          path: .test_durations
+          key: test-durations-${{ github.run_id }}
+          restore-keys: test-durations-
+      - run: make test-unit-ci GROUP=${{ matrix.group }} STORE_DURATIONS=unit-${{ matrix.group }}
 
       - name: Upload the shard's coverage data and results
         if: always()
@@ -55,6 +63,103 @@ jobs:
           path: |
             .coverage.${{ matrix.group }}
             test-results-${{ matrix.group }}.xml
+
+      - name: Upload the shard's durations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: durations-unit-${{ matrix.group }}
+          retention-days: 1
+          path: temp/durations/
+          if-no-files-found: ignore
+
+  # The feature tests, sharded as in the PR gate (ci.yaml), so the nightly records their durations.
+  feature-shard:
+    name: Feature tests ${{ matrix.group }}/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - uses: ./.github/actions/setup
+      - name: Restore the newest durations
+        uses: actions/cache/restore@v4
+        with:
+          path: .test_durations
+          key: test-durations-${{ github.run_id }}
+          restore-keys: test-durations-
+      - run: make test-feature-ci GROUP=${{ matrix.group }} STORE_DURATIONS=feature-${{ matrix.group }}
+
+      - name: Upload the shard's coverage data and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feature-shard-${{ matrix.group }}
+          retention-days: 1
+          include-hidden-files: true
+          path: |
+            .coverage.feature.${{ matrix.group }}
+            test-results-feature-${{ matrix.group }}.xml
+
+      - name: Upload the shard's durations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: durations-feature-${{ matrix.group }}
+          retention-days: 1
+          path: temp/durations/
+          if-no-files-found: ignore
+
+  # The 50 % floor reads the shards' union, so it runs once, after every shard.
+  feature:
+    name: Feature tests (coverage floor)
+    needs: [feature-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: feature-shard-*
+          merge-multiple: true
+      - run: make coverage-combine-feature
+
+  # Merges the lanes' durations onto the newest ones and saves them for the next run's shards
+  # (D-2, D-3). It runs after a failed lane too: a shard that failed may still have recorded.
+  durations:
+    name: Durations
+    needs: [unit-shard, feature-shard, test-generator]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - name: Restore the newest durations
+        uses: actions/cache/restore@v4
+        with:
+          path: .test_durations
+          key: test-durations-${{ github.run_id }}
+          restore-keys: test-durations-
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: durations-*
+          merge-multiple: true
+          path: temp/durations/
+      - run: make durations-combine
+      - uses: actions/cache/save@v4
+        with:
+          path: .test_durations
+          key: test-durations-${{ github.run_id }}
 
   # The floor reads the shards' union, so it runs once, after every shard. It needs the shards
   # alone: a generator failure leaves it green (generator-package D-19).
@@ -142,7 +247,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: make test-generator
+      - run: make test-generator STORE_DURATIONS=generator
+
+      - name: Upload the generator's durations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: durations-generator
+          retention-days: 1
+          path: temp/durations/
+          if-no-files-found: ignore
 
       # The scan job downloads it by this name. It is not named like the unit shards: the unit job
       # merges their artifacts and must not depend on this lane.

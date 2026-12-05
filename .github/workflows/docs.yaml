@@ -1,8 +1,9 @@
 # Docs workflow for RDF Persistence
 # ============================================================================
-# The main CI workflow ignores docs/**, so changes there are checked here
-# (PD-20): the consumer-term and nav check, then the Antora build. Thin
-# workflow: every step calls a `make` target.
+# The main CI workflow ignores docs/** and openspec/**, so changes there are
+# checked here (PD-20, faster-tests-and-ci-lanes DEC-5): the spine check, the
+# consumer-term and nav check, then the Antora build. Thin workflow: every
+# step calls a `make` target.
 
 name: Docs
 
@@ -12,11 +13,13 @@ on:
     paths:
       - "docs/**"
       - "examples/**"
+      - "openspec/**"
   pull_request:
     branches: [develop]
     paths:
       - "docs/**"
       - "examples/**"
+      - "openspec/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -41,6 +44,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"  # the mermaid CLI of check-diagrams needs 22.13 or later
+
+      - name: Check the spine
+        run: make check-spec  # npx runs the pinned OpenSpec CLI; Node is set up above
 
       - name: Check the docs
         run: make check-docs

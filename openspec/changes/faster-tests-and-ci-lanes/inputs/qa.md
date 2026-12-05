@@ -18,5 +18,13 @@ may overrule any of them, and an overruled answer re-opens the decision it feeds
 | Q-B3-2 spine-only PRs | planning PRs run the 10 to 17 min feature lane | (a) skip `ci.yaml`, `make check-spec` in `docs.yaml`; (b) run everything | (a) | nothing those jobs test can change | DEC-5 |
 | Q-B3-3 sharing the service | the router's unit tests build a service per test | (a) `service`, `client`, `scene` shared, rule-matched tests move to `fresh_*`; (b) new `shared_*` fixtures adopted per file | (a) | the common case needs no edit; the teardown check and the seeded runs find the tests that must move | DEC-6 |
 
+## Round 2, delivery, 2026-12-05 (answered by the developer)
+
+| Question | Options | Answer | Feeds |
+|---|---|---|---|
+| Q-B3-4 sign off the 12 ADDED or MODIFIED scenarios of `specs/rp-developer-checks`; fold the marker fix of the open issue "A shard stops before writing" into task 1.2, so "a failed shard" holds as written | (a) sign off, fold the fix; (b) sign off, fix stays open; (c) revise first | (a) | D-9, task 1.2 |
+
+The answers of round 1 still hold on `develop` at `9e2de5aa6`; none revisited.
+
 Q-14 and Q-17 were answered in B1 (`safe-defaults-and-green-nightly/inputs/qa.md`). Q-18 belongs to
 B14 (DEC-11).

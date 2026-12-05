@@ -1,8 +1,10 @@
 """Every developer and CI lane leaves the quarantined tests out (rule 14, PD-9)."""
 
+import json
 import os
 import re
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -19,8 +21,8 @@ THREE_LANES = ["test-unit", "test-feature", "test-generator"]
 LANES = [
     "test-unit",
     "test-unit-ci",
-    "test-durations",
     "test-feature",
+    "test-feature-ci",
     "test-generator",
     "test-generator-ci",
     "test-fast",
@@ -36,8 +38,8 @@ LANES = [
 PARALLEL_LANES = [
     "test-unit",
     "test-unit-ci",
-    "test-durations",
     "test-feature",
+    "test-feature-ci",
     "test-generator",
     "test-generator-ci",
     "test-fast",
@@ -130,11 +132,11 @@ def test_the_library_lanes_leave_the_generators_tests_to_their_own_lane() -> Non
     """generator-package PD-10, TC-29, TC-30: the pyramids are measured apart."""
     recipes = {lane: expanded("\n".join(recipe_of(lane))) for lane in LANES}
 
-    for lane in ("test-unit", "test-unit-ci", "test-feature", "test-durations"):
+    for lane in ("test-unit", "test-unit-ci", "test-feature", "test-feature-ci"):
         assert re.search(r"--ignore=.*?/tests/generator\s", recipes[lane] + " "), (
             f"{lane} collects tests/generator"
         )
-        assert re.search(r"--cov=rdf_persistence\s", recipes[lane]) or lane == "test-durations", (
+        assert re.search(r"--cov=rdf_persistence\s", recipes[lane]), (
             f"{lane} does not measure the library"
         )
         assert "--cov=rdf_persistence_generation" not in recipes[lane], (
@@ -170,8 +172,8 @@ GENERATOR_E2E_IGNORE = re.compile(
 LANES_WITHOUT_CONTAINERS = [
     "test-unit",
     "test-unit-ci",
-    "test-durations",
     "test-feature",
+    "test-feature-ci",
     "test-generator",
     "test-generator-ci",
     "test-fast",
@@ -208,12 +210,239 @@ def test_the_ci_generator_job_sets_up_node_before_it_runs_the_lane() -> None:
     )
 
 
-def test_the_durations_lane_replaces_the_file_instead_of_merging_into_it() -> None:
-    """generator-package D-14: keys of moved tests must not survive a refresh."""
-    recipe = expanded("\n".join(recipe_of("test-durations")))
+def dry_run(target: str, *arguments: str) -> str:
+    """What ``make -n`` prints for ``target`` with ``arguments``, in an environment without the pytest knobs."""
+    environment = {k: v for k, v in os.environ.items() if k not in PYTEST_FROM_ENVIRONMENT}
+    result = subprocess.run(
+        ["make", "-n", "--no-print-directory", target, *arguments],
+        cwd=TESTS_ROOT_DIR.parent,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout
 
-    assert "--store-durations" in recipe, "test-durations no longer stores durations"
-    assert "--clean-durations" in recipe, "test-durations merges into .test_durations"
+
+RECORDED_STEPS = [
+    "mkdir -p temp/durations",
+    "touch temp/durations/.x.start",
+    "--store-durations --clean-durations",
+    "rc=$?",
+    "[ .test_durations -nt temp/durations/.x.start ] && cp .test_durations temp/durations/x.json",
+    "exit $rc",
+]
+
+
+@pytest.mark.parametrize("lane", ["test-unit-ci", "test-feature-ci", "test-generator"])
+@pytest.mark.parametrize("stored", [True, False], ids=["recording", "plain"])
+def test_a_lane_records_its_durations_only_when_asked(lane: str, stored: bool) -> None:
+    """rp-developer-checks: "a failed shard" keeps the exit code; "a plain lane records nothing" (D-9)."""
+    printed = dry_run(lane, *(["STORE_DURATIONS=x"] if stored else []), "GROUP=1")
+
+    if stored:
+        positions = [printed.find(step) for step in RECORDED_STEPS]
+        assert min(positions) >= 0, f"{lane} lacks a recording step: {positions}"
+        assert positions == sorted(positions), f"{lane} records in the wrong order: {positions}"
+    else:
+        for step in ("--store-durations", "--clean-durations", "rc=", "temp/durations", "exit $"):
+            assert step not in printed, f"{lane} without STORE_DURATIONS prints {step!r}"
+
+
+def test_the_durations_refresh_runs_the_three_lanes_then_combines_and_runs_no_pytest() -> None:
+    """D-2: each lane's --clean-durations leaves only its own tests, the combine merges them."""
+    recipe = "\n".join(recipe_of("test-durations"))
+    steps = [
+        "rm -rf temp/durations",
+        "cp .test_durations temp/durations.base",
+        "test-unit-ci STORE_DURATIONS=unit",
+        "test-feature-ci STORE_DURATIONS=feature",
+        "test-generator STORE_DURATIONS=generator",
+        "durations-combine",
+        "cp temp/durations.base .test_durations",
+    ]
+    positions = [recipe.find(step) for step in steps]
+
+    assert min(positions) >= 0, f"test-durations lacks a step: {positions}"
+    assert positions == sorted(positions), (
+        f"test-durations runs its steps out of order: {positions}"
+    )
+    assert "pytest" not in recipe.lower(), "test-durations runs no pytest of its own"
+
+
+def test_the_combine_merges_the_lane_files_over_the_committed_durations() -> None:
+    recipe = "\n".join(recipe_of("durations-combine"))
+
+    assert "no durations" in recipe, "an empty temp/durations is an error"
+    assert "jq -s add .test_durations temp/durations/*.json" in recipe, "later files win"
+
+
+def run_make_in(folder: Path, makefile: str, *goals: str) -> subprocess.CompletedProcess[str]:
+    """Run real ``make`` on ``makefile`` (text built from the repository Makefile's own lines) in ``folder``."""
+    (folder / "Makefile").write_text(makefile, encoding="utf-8")
+    return subprocess.run(
+        ["make", "--no-print-directory", *goals],
+        cwd=folder,
+        env={k: v for k, v in os.environ.items() if k not in PYTEST_FROM_ENVIRONMENT},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def target_text(target: str) -> str:
+    """The repository Makefile's own recipe of ``target``, as a target of a scratch Makefile."""
+    return f"{target}:\n" + "\n".join(recipe_of(target)) + "\n"
+
+
+def variable_line(name: str) -> str:
+    found = re.search(rf"^{name}\s*=.*$", MAKEFILE, re.MULTILINE)
+    assert found, f"the Makefile defines no {name}"
+    return found.group(0)
+
+
+def write_durations(folder: Path, content: dict[str, float]) -> Path:
+    path = folder / ".test_durations"
+    path.write_text(json.dumps(content), encoding="utf-8")
+    return path
+
+
+def lane_files(folder: Path, files: dict[str, dict[str, float]]) -> None:
+    (folder / "temp" / "durations").mkdir(parents=True)
+    for name, content in files.items():
+        (folder / "temp" / "durations" / name).write_text(json.dumps(content), encoding="utf-8")
+
+
+COMBINE_CASES = [
+    pytest.param(
+        {"a.json": {"a": 10, "x": 5}, "b.json": {"a": 20}},
+        0,
+        {"a": 20, "b": 2, "c": 3, "x": 5},
+        id="later-file-wins-unreported-ids-keep-their-value",  # TC 1.2-c
+    ),
+    pytest.param(
+        {}, 1, {"a": 1, "b": 2, "c": 3}, id="empty-folder-fails-file-unchanged"
+    ),  # TC 1.2-e
+]
+
+
+@pytest.mark.parametrize(("files", "status", "durations"), COMBINE_CASES)
+def test_durations_combine_merges_the_lane_files_onto_the_committed_file(
+    tmp_path: Path, files: dict, status: int, durations: dict
+) -> None:
+    write_durations(tmp_path, {"a": 1, "b": 2, "c": 3})
+    lane_files(tmp_path, files)
+
+    result = run_make_in(tmp_path, target_text("durations-combine"), "durations-combine")
+
+    assert (result.returncode == 0) == (status == 0), f"exit status: {result.stderr}"
+    assert json.loads((tmp_path / ".test_durations").read_text()) == durations, "merged file"
+
+
+RECORD_CASES = [
+    pytest.param("write", 0, True, id="passes-and-copies"),
+    pytest.param("write", 3, True, id="fails-and-still-copies"),  # TC 1.2-d
+    pytest.param("skip", 3, False, id="dies-before-writing-copies-nothing"),  # TC 1.2-f, D-9
+]
+
+
+@pytest.mark.parametrize(("writes", "code", "copied"), RECORD_CASES)
+def test_a_recording_lane_copies_a_file_it_wrote_and_keeps_the_exit_code(
+    tmp_path: Path, writes: str, code: int, copied: bool
+) -> None:
+    """RECORD_START and RECORD_COPY around a fake in place of pytest, run by the real shell."""
+    stale = write_durations(tmp_path, {"stale": 1})
+    os.utime(stale, (1, 1))
+    (tmp_path / "fake.sh").write_text(
+        '[ "$1" = write ] && { echo \'{"fresh": 1}\' > .test_durations; '
+        "touch -d '+1 minute' .test_durations; }\nexit $2\n",
+        encoding="utf-8",
+    )
+    makefile = (
+        f"{variable_line('RECORD_START')}\n{variable_line('RECORD_COPY')}\n"
+        f"lane:\n\t@ $(RECORD_START)sh fake.sh {writes} {code}$(RECORD_COPY)\n"
+    )
+
+    result = run_make_in(tmp_path, makefile, "lane", "STORE_DURATIONS=x")
+    recorded = tmp_path / "temp" / "durations" / "x.json"
+
+    assert (result.returncode == 0) == (code == 0), f"the exit code is lost: {result.stderr}"
+    assert (f"Error {code}" in result.stderr) == (code != 0), "the lane's own status is kept"
+    assert recorded.exists() == copied, "copied exactly when the lane wrote the file"
+    if copied:
+        assert json.loads(recorded.read_text()) == {"fresh": 1}, "the copy is the fresh file"
+
+
+FAKE_LANES = """FAIL ?=
+test-unit-ci test-feature-ci test-generator:
+\t@ mkdir -p temp/durations; printf '{"%s": 1}' $(STORE_DURATIONS) > .test_durations; cp .test_durations temp/durations/$(STORE_DURATIONS).json; [ "$(FAIL)" != "$(STORE_DURATIONS)" ]
+"""
+REFRESH_CASES = [
+    pytest.param(
+        "", {"unit": 1, "feature": 1, "generator": 1}, 0, id="succeeds-and-drops-vanished"
+    ),
+    pytest.param("unit", {"old": 1, "gone": 2}, 1, id="first-lane-fails-original-restored"),
+    pytest.param("feature", {"old": 1, "gone": 2}, 1, id="middle-lane-fails-original-restored"),
+    pytest.param("generator", {"old": 1, "gone": 2}, 1, id="last-lane-fails-original-restored"),
+]
+
+
+@pytest.mark.parametrize(("failing", "durations", "status"), REFRESH_CASES)
+def test_a_failed_refresh_restores_the_committed_durations(
+    tmp_path: Path, failing: str, durations: dict, status: int
+) -> None:
+    """W7: a failed lane leaves one lane's ids in the file, so the target restores the original."""
+    write_durations(tmp_path, {"old": 1, "gone": 2})
+    (tmp_path / "temp").mkdir()
+    makefile = FAKE_LANES + target_text("test-durations") + target_text("durations-combine")
+
+    result = run_make_in(tmp_path, makefile, "test-durations", f"FAIL={failing}")
+
+    assert (result.returncode == 0) == (status == 0), f"exit status: {result.stderr}"
+    assert json.loads((tmp_path / ".test_durations").read_text()) == durations, "the file"
+
+
+FEATURE_SHARD = "--splits 3 --group 2 --splitting-algorithm least_duration --cov-fail-under=0"
+FEATURE_CASES = [
+    pytest.param(["GROUP=2"], [FEATURE_SHARD], ["--cov-fail-under=50"], id="a-shard-has-no-floor"),
+    pytest.param(
+        [],
+        ["--cov-fail-under=50"],
+        ["--splits", "--group", "--cov-fail-under=0"],
+        id="no-group-keeps-the-floor",
+    ),
+]
+
+
+@pytest.mark.parametrize(("arguments", "present", "absent"), FEATURE_CASES)
+def test_the_feature_lane_splits_by_duration_with_a_group_and_keeps_the_floor_without(
+    arguments: list[str], present: list[str], absent: list[str]
+) -> None:
+    printed = dry_run("test-feature-ci", *arguments)
+
+    for flag in present:
+        assert flag in printed, f"test-feature-ci {arguments} lacks {flag!r}"
+    for flag in absent:
+        assert flag not in printed, f"test-feature-ci {arguments} carries {flag!r}"
+
+
+def test_the_feature_coverage_combine_checks_the_50_percent_floor_once() -> None:
+    commands = dry_run("coverage-combine-feature").splitlines()
+
+    assert [c.split("coverage ")[1].split()[0] for c in commands] == ["combine", "xml", "report"], (
+        "combine, then xml, then report"
+    )
+    assert all("COVERAGE_FILE=.coverage.feature " in c for c in commands), "the shards' data"
+    assert "--fail-under=50" in commands[2], "the report checks the 50 % floor"
+    assert "--fail-under=50" in commands[1], (
+        "coverage xml also applies fail_under, so without it the config's 80 % fails the feature union"
+    )
+
+
+def test_a_generator_shard_splits_by_duration() -> None:
+    printed = dry_run("test-generator-ci", "GROUP=1")
+
+    assert "--splits 3 --group 1 --splitting-algorithm least_duration" in printed, "by duration"
 
 
 def test_the_perf_lane_selects_perf_tests_not_in_quarantine() -> None:
@@ -251,7 +480,19 @@ def test_the_nightly_example_release_job_runs_the_pinned_example_on_its_own() ->
 
 QUEUED_LANES = [*PARALLEL_LANES, "test-containers"]
 QUEUE_PREFIX = "TEST_QUEUE_LABEL=$@ $(PYTEST) "
-PYTEST_FROM_ENVIRONMENT = ("CI", "PYTEST_N", "PYTEST_WORKER_MB")
+# The knobs a child make must not inherit: the three pytest ones, the parent make's own, and the
+# lane variables a parent make exports from its command line (`make test-unit-ci GROUP=1
+# STORE_DURATIONS=unit-1` runs these tests in the nightly).
+PYTEST_FROM_ENVIRONMENT = (
+    "CI",
+    "PYTEST_N",
+    "PYTEST_WORKER_MB",
+    "MAKEFLAGS",
+    "MFLAGS",
+    "MAKELEVEL",
+    "GROUP",
+    "STORE_DURATIONS",
+)
 QUEUED_PYTEST = "uv run python -m rdf_persistence.testkit.run_queue -- pytest"
 PLAIN_PYTEST = "uv run pytest"
 
@@ -523,6 +764,7 @@ def test_the_pr_gate_runs_the_static_checks_and_the_feature_tests_only() -> None
         "types",
         "architecture",
         "spec-docs-generation",
+        "feature-shard",
         "feature",
         "example",
     ]
@@ -569,7 +811,10 @@ def test_the_full_suite_runs_nightly_and_by_hand() -> None:
 
     assert sorted(_triggers(nightly)) == ["schedule", "workflow_dispatch"]
     assert sorted(_jobs(nightly)) == [
+        "durations",
         "example-release",
+        "feature",
+        "feature-shard",
         "sonar",
         "test-generator",
         "unit",
@@ -582,7 +827,7 @@ def test_a_scheduled_nightly_run_checks_out_develop() -> None:
     nightly = _workflow("nightly.yaml")
     ref = "ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}"
 
-    assert nightly.count("uses: actions/checkout@v4") == nightly.count(ref) == 5
+    assert nightly.count("uses: actions/checkout@v4") == nightly.count(ref) == 8
 
 
 def _ci_job(name: str) -> str:
