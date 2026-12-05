@@ -663,6 +663,12 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   under a guard a hidden part's IRI would reach the caller, against DD-22 and PD-10. Fix (2.3's
   second round): under a guard, a refusal on a cascaded part is raised as `Forbidden` naming
   the removed root the part came from (`Cascade.named`), never the part; a test pins it.
+- **DD-30 No size ceiling rises in stage 2** (lead). `kit.py` (1028), `router.py` (1174),
+  `aggregates.py` (472), `assignments.py` (325), `discussion.py` (320), `messagebus.py` (327)
+  and `session.py` sit at their ceilings. Where a task must add lines, its builder moves one
+  cohesive block into a part the module composes (P-0059), the direction B6 split-the-api-kit
+  takes, and names it in its report; 2.3 did so (`store_wiring.py`, `session_span`). A ceiling a
+  task frees is lowered to the new count.
 - **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
   subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
   survive, not that the tables are not mixed up.
