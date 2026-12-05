@@ -443,20 +443,19 @@ def toy_with_annotations(folder: Path) -> Path:
             "domain", "web", "golden", "migrations", "services", "*.roles.yaml", "*.workflow.yaml"
         ),
     )
-    behaviour = {
-        "rp_policy": {
-            "tag": "rp_policy",
-            "value": {"roles": yaml.safe_load((TOY / "library.roles.yaml").read_text("utf-8"))},
-        },
-        "rp_workflows": {
-            "tag": "rp_workflows",
-            "value": [yaml.safe_load((TOY / "review.workflow.yaml").read_text("utf-8"))],
-        },
-    }
-    root = folder / "library.yaml"
-    root.write_text(
-        root.read_text("utf-8") + yaml.safe_dump({"annotations": behaviour}), encoding="utf-8"
-    )
+    return folder / "library.yaml"
+
+
+def toy_with_files(folder: Path) -> Path:
+    """A copy of the toy's schemas whose root has no annotations, with its roles and workflow as files beside it."""
+    root = toy_with_annotations(folder)
+    schema = yaml.safe_load(root.read_text("utf-8"))
+    behaviour = schema.pop("annotations")
+    root.write_text(yaml.safe_dump(schema, sort_keys=False), encoding="utf-8")
+    roles = behaviour["rp_policy"]["value"]
+    (folder / "library.roles.yaml").write_text(yaml.safe_dump(roles), encoding="utf-8")
+    workflow = behaviour["rp_workflows"]["value"][0]
+    (folder / "review.workflow.yaml").write_text(yaml.safe_dump(workflow), encoding="utf-8")
     return root
 
 
@@ -474,10 +473,12 @@ def test_the_annotations_give_the_pages_the_files_gave(
 
 
 def test_files_beside_a_schema_without_annotations_are_read_with_a_warning_per_kind(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    folder: Path, staging: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """TC-2.3-2: the pages are the committed ones (``test_t1``); here, the warnings."""
-    run_toy(docs_step(), tmp_path, DOCS_TARGET)
+    root = toy_with_files(folder)
+    run = Run(DOCS_TARGET, folder, staging, load_schema(root), targets=(DOCS_TARGET,))
+    docs_step().run(run)
     warnings = [line for line in capsys.readouterr().err.splitlines() if "deprecated" in line]
     assert len(warnings) == 2, f"one warning per kind, got {warnings}"
     assert any("library.roles.yaml" in w and "rp_policy" in w for w in warnings), "the roles file"

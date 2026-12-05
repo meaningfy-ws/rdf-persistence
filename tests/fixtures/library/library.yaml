@@ -9,6 +9,26 @@ prefixes:
   rp: https://meaningfy.ws/ns/rdf-persistence#
 default_prefix: lib
 default_range: string
+annotations:
+  rp_policy:
+    tag: rp_policy
+    value:
+      roles:
+        - {role: admin, level: system, actions: [read]}
+        - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
+        - {role: reader, level: tenant, actions: [read]}
+        - {role: app-editor, level: system, actions: [read, modify]}
+  rp_workflows:
+    tag: rp_workflows
+    value:
+      - id: https://example.org/ns/library/workflows/review
+        workflow_name: review
+        workflow_states: [draft, in_review, accepted]
+        initial_state: draft
+        workflow_transitions:
+          - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
+          - {from_state: in_review, to_state: accepted, transition_roles: [librarian]}
+          - {from_state: in_review, to_state: draft, transition_roles: [librarian], comment_required: true}
 imports:
   - linkml:types
   - library_tenant

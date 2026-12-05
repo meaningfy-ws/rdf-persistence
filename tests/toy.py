@@ -65,8 +65,9 @@ TOY_MIGRATIONS = Path(__file__).parent / "fixtures" / "library" / "migrations"
 TENANT = "https://example.org/libraries/6f1c0c1e"
 ADA = "https://example.org/people/ada"
 BOB = "https://example.org/people/bob"
-ROLES = Path(__file__).parent / "fixtures" / "library" / "library.roles.yaml"
-REVIEW_WORKFLOW = Path(__file__).parent / "fixtures" / "library" / "review.workflow.yaml"
+_GENERATED = Path(__file__).parent / "fixtures" / "library" / "domain" / "generated"
+ROLES = _GENERATED / "library.roles.yaml"
+REVIEW_WORKFLOW = _GENERATED / "workflows" / "review.workflow.yaml"
 DATABASE = "acme-t-" + "0" * 32
 MODULES = (
     books,

@@ -1,6 +1,5 @@
 """The whole pipeline on the toy library whose roles and workflow are annotations of its root schema (generator-boundary 2.2, RISK-1)."""
 
-import json
 from pathlib import Path
 
 import pytest
@@ -22,19 +21,8 @@ def test_the_toy_with_its_roles_and_workflow_as_annotations_generates_the_two_fi
 ) -> None:
     folder = tmp_path / "library"
     copy_toy(folder)
-    roles = yaml.safe_load((folder / ROLES).read_text(encoding="utf-8"))
-    workflow = yaml.safe_load((folder / WORKFLOW).read_text(encoding="utf-8"))
-    (folder / ROLES).unlink()
-    (folder / WORKFLOW).unlink()
-    annotations = {
-        "rp_policy": {"tag": "rp_policy", "value": {"roles": roles}},
-        "rp_workflows": {"tag": "rp_workflows", "value": [workflow]},
-    }
-    root = folder / "library.yaml"
-    root.write_text(
-        root.read_text(encoding="utf-8") + f"annotations: {json.dumps(annotations)}\n",
-        encoding="utf-8",
-    )
+    schema = yaml.safe_load((folder / "library.yaml").read_text(encoding="utf-8"))
+    roles = schema["annotations"]["rp_policy"]["value"]["roles"]
     code, printed = generate(folder / "pyproject.toml", capsys)
     assert code == 0, f"the toy must generate: {printed}"
     written = folder / "domain" / "generated"

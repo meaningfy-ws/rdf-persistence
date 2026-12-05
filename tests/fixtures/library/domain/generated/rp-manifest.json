@@ -14,12 +14,8 @@
       "sha256": "4e258c03ec09e4518f23daef1e2056f38b91f3c754591c43d2a00f780423ea73"
     },
     {
-      "path": "library.roles.yaml",
-      "sha256": "543d20e1e83920b3647c8c7b59370bb5f588684e7b8c1351b6a5878dcc068d8e"
-    },
-    {
       "path": "library.yaml",
-      "sha256": "8aeb5d7eba60502cbc3a83db2b8025f8814b794544e22c22e6dcbf8c01a8e205"
+      "sha256": "1499d9d154019c0add80c1f143b3cb15c79ae8b2a3e0bb7c80829638967dae70"
     },
     {
       "path": "library_access.yaml",
@@ -610,10 +606,6 @@
       "sha256": "c2567e2ad168f1cbaf124fb48b1d42fc948dd96f90eb6dfda37b36b36c8d14a0"
     },
     {
-      "path": "review.workflow.yaml",
-      "sha256": "9ab8a39e95050752afbffa7eef49d78e5383b406b18ddc926027197a45b790f3"
-    },
-    {
       "path": "scans.yaml",
       "sha256": "04ff04ce52931ba4580f2dac6d40a132cd7ebac08ce6a2fc565965ace0fa4f3b"
     },
@@ -796,6 +788,10 @@
       "sha256": "af0a08c68af2fe59cdfadd909ae4c57108111ebbcecf5abe8144690bc58b2afa"
     },
     {
+      "path": "domain/generated/diagrams/workflows/review.mmd",
+      "sha256": "37615710fa7a881b01697bb10d8dac8bdc8bb0ffa4e6a59972cf200062b0ef79"
+    },
+    {
       "path": "domain/generated/docs/audits.adoc",
       "sha256": "29d85da0c6ec2acc68ded375178e28ca0df678bb7cae845faaae22c55b14be8b"
     },
@@ -828,6 +824,10 @@
       "sha256": "724abeb4c37b72b4b752668447e72a8065ff478245b90411edc755081016da1d"
     },
     {
+      "path": "domain/generated/library.roles.yaml",
+      "sha256": "3d4a2a26a327ce1585c80139fa62aeb73519b2deb248d72ede5b4a307788024f"
+    },
+    {
       "path": "domain/generated/library_access.py",
       "sha256": "e8f865b8d52662f856540dfd6b6e540f6795ea693becd7c5889a3636ca10304f"
     },
@@ -850,6 +850,10 @@
     {
       "path": "domain/generated/templates.py",
       "sha256": "e291a06f5f6e479efc20863d7eda91a6b394c74125ae32a5585fc142f368c065"
+    },
+    {
+      "path": "domain/generated/workflows/review.workflow.yaml",
+      "sha256": "2e72c837111e343c3707ba2a4c17c97d27a70655898a1e8d1595d6eed844cc0d"
     },
     {
       "path": "migrations/schema.lock.json",

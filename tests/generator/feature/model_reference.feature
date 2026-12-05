@@ -15,7 +15,7 @@ Feature: The generator writes a class reference for each module of a library
     And the reference pages equal the committed ones
     And the manifest lists the reference pages
 
-  # spec: rp-generation / The reference shows a class's workflow ... (a workflow file changed after generation)
+  # spec: rp-generation / Roles and workflows are generated from the model (a generated workflow file edited by hand)
   @slow
   Scenario: A workflow changed without regenerating is reported as stale
     Given a copy of the toy library that has been generated
@@ -25,7 +25,7 @@ Feature: The generator writes a class reference for each module of a library
     And it names the review workflow file
     And it names the command that regenerates
 
-  # spec: rp-generation / The reference shows a class's workflow ... (a reference page edited by hand)
+  # spec: rp-generation / The reference shows a class's workflow and the roles from the model (a reference page edited by hand)
   @slow
   Scenario: A reference page edited by hand is reported
     Given a copy of the toy library that has been generated
@@ -34,27 +34,27 @@ Feature: The generator writes a class reference for each module of a library
     Then the check fails
     And it names the books reference page
 
-  # spec: rp-generation / The reference shows a class's workflow ... (an invalid workflow file)
+  # spec: rp-generation / Roles and workflows are generated from the model (an invalid workflow in the model)
   @slow
-  Scenario: An invalid workflow stops generation and nothing is written
+  Scenario: An invalid workflow in the model stops generation and nothing is written
     Given a copy of the toy library that has been generated
-    When the review workflow lists the state "draft" twice
+    When the root schema's rp_workflows lists the state "draft" twice
     And the library is generated
     Then generation fails
-    And the problem names the review workflow file
+    And the problem names "rp_workflows"
     And no reference page has changed
 
-  # spec: rp-generation / The reference shows the roles ... (an invalid roles file)
+  # spec: rp-generation / Roles and workflows are generated from the model (an invalid policy in the model)
   @slow
-  Scenario: An invalid roles file stops generation and nothing is written
+  Scenario: An invalid policy in the model stops generation and nothing is written
     Given a copy of the toy library that has been generated
-    When the roles file gives a role the level "planet"
+    When the root schema's rp_policy gives a role the level "planet"
     And the library is generated
     Then generation fails
-    And the problem names the roles file
+    And the problem names "rp_policy"
     And no reference page has changed
 
-  # spec: rp-generation / The reference shows the roles ... (a roles file changed after generation)
+  # spec: rp-generation / Roles and workflows are generated from the model (a generated policy file edited by hand)
   @slow
   Scenario: A role added without regenerating is reported as stale
     Given a copy of the toy library that has been generated

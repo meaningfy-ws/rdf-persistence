@@ -159,7 +159,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
 Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4. Wave E:
 2.5. Wave F: 2.6. Wave G: 2.7.
 
-- [ ] 2.1 The annotations and their reader ([D-5](design.md#d-5), DEC-4, DEC-5). Layer: generator
+- [x] 2.1 The annotations and their reader ([D-5](design.md#d-5), DEC-4, DEC-5). Layer: generator
   model and services. Files: `rdf_persistence_generation/model/rp_generation.yaml`
   (`GenerationAnnotation`: `rp_policy`, `rp_workflows`, `rp_editor`, `rp_viewer`; `HardRule`:
   `behaviour`) and its regenerated code; new `rdf_persistence_generation/model_behaviour.py`
@@ -228,7 +228,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   | TC-2.4-6 | `--out` holding `library.roles.yaml` and `workflows/review.workflow.yaml` from an earlier conversion; a model that draws roles, and one that draws none | in both runs a `stale-file` report line for each, "delete it"; both files still present |
   | TC-2.4-7 | `--out` is a target's Python folder whose `rp-manifest.json` records `library.roles.yaml` and `workflows/review.workflow.yaml` as outputs | no `stale-file` line for either |
 
-- [ ] 2.5 The toolkit's own models move ([D-5](design.md#d-5)), after 2.4. Files:
+- [x] 2.5 The toolkit's own models move ([D-5](design.md#d-5)), after 2.4. Files:
   `examples/toy-library/models/library.yaml` (the two annotations, copied from the two files),
   `models/library.roles.yaml` and `models/workflows/review.workflow.yaml` deleted,
   `examples/toy-library/app.py:40-41` (the generated paths);
@@ -312,6 +312,9 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 - [ ] Remove the deprecated hand-written files path (D-7: `config.workflow_files`, `roles_files`,
   their manifest inputs, the warning) in the next minor release after this one.
 - [ ] Remove the `schema_structure` shim for `iri_types` and `aggregate_keys` in the same release.
+- [ ] Move `examples/first-api`'s hand-written `library.roles.yaml` into its root schema's
+  `rp_policy` when its pinned release (`check-example-release`) is this one or later (DD-16).
+  Why: until then it is the one example still on the deprecated path.
 - [ ] Drop the converter's dead `files` plumbing (DD-15): `convert` now always returns `{}` as its
   fourth value and `write(files=…)` is exercised only by tests; kept in 2.4 to limit the blast
   radius (CLI, `uml_model`, `uml_accept`, tests). Why: dead parameters mislead the next reader.

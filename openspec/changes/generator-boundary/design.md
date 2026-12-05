@@ -654,3 +654,15 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   converter has no `GenerationTarget`. The lead reworded three steps of `uml_import.feature`
   (`lead-fixed: 2.4-feature-wording`): "the roles file", "the file workflows/loan.workflow.yaml"
   became the root schema's policy and workflow, as the delta's scenarios say.
+- **DD-16 (2.5, lead).** Once the fixture's roles and workflow files are generated outputs, two
+  `model_reference.feature` scenarios ("an invalid workflow / roles file stops generation") edited
+  a file the next run rewrites, and went green-to-red (exit 0). The `rp-generation` delta's
+  REMOVED requirements migrate an invalid policy to "Roles and workflows are generated from the
+  model", which names the annotation: the two scenarios now edit the copy's root schema
+  `rp_workflows` / `rp_policy` and assert the problem names the annotation; "no reference page has
+  changed" stays. The feature's `# spec:` comments point to the delta's requirements. The toy
+  example's `models/` was refreshed through `RP_REFRESH_GOLDEN=1` (its golden rule), the two old
+  files removed with `git rm`. `examples/first-api` keeps its hand-written roles file: it also
+  runs against its pinned release (`make check-example-release`), which reads no annotation, so it
+  moves when its pin passes this release; until then `make check-example` generates it with the
+  deprecation warning (todo in tasks.md).

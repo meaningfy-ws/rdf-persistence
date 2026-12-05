@@ -38,8 +38,8 @@ kit = install_service(
     verifier=verifier,
     settings=settings,
     migrations=Path("migrations"),
-    rules=Path("models/library.roles.yaml"),
-    workflows=[Path("models/workflows/review.workflow.yaml")],
+    rules=Path("library/domain/generated/library.roles.yaml"),
+    workflows=[Path("library/domain/generated/workflows/review.workflow.yaml")],
 )
 # end::service[]
 

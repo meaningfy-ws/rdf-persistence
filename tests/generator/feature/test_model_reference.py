@@ -6,9 +6,12 @@ Each scenario copies the toy library to ``tmp_path``, makes the copy ask for a r
 to the module that declares it.
 """
 
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
+import yaml
 from pytest_bdd import given, parsers, scenario, scenarios, then, when
 
 from .toy_run import TOY, copy_toy, edit, generate, tree
@@ -65,9 +68,10 @@ def test_a_workflow_changed_without_regenerating_is_reported_as_stale() -> None:
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario(
-    "model_reference.feature", "An invalid roles file stops generation and nothing is written"
+    "model_reference.feature",
+    "An invalid policy in the model stops generation and nothing is written",
 )
-def test_an_invalid_roles_file_stops_generation_and_nothing_is_written() -> None:
+def test_an_invalid_policy_in_the_model_stops_generation_and_nothing_is_written() -> None:
     pass
 
 
@@ -78,8 +82,11 @@ def test_an_invalid_roles_file_stops_generation_and_nothing_is_written() -> None
 )
 @pytest.mark.slow
 @pytest.mark.timeout(600)
-@scenario("model_reference.feature", "An invalid workflow stops generation and nothing is written")
-def test_an_invalid_workflow_stops_generation_and_nothing_is_written() -> None:
+@scenario(
+    "model_reference.feature",
+    "An invalid workflow in the model stops generation and nothing is written",
+)
+def test_an_invalid_workflow_in_the_model_stops_generation_and_nothing_is_written() -> None:
     pass
 
 
@@ -87,17 +94,13 @@ scenarios("model_reference.feature")
 
 DOCS = "domain/generated/docs"
 MANIFEST = "domain/generated/rp-manifest.json"
-REVIEW = "review.workflow.yaml"
-ROLES = "library.roles.yaml"
+REVIEW = "domain/generated/workflows/review.workflow.yaml"
+ROLES = "domain/generated/library.roles.yaml"
 BOOKS_PAGE = f"{DOCS}/books.adoc"
-LAST_TRANSITION = (
-    "  - {from_state: in_review, to_state: draft, transition_roles: [librarian],"
-    " comment_required: true}\n"
-)
-ADDED_TRANSITION = "  - {from_state: accepted, to_state: draft, transition_roles: [librarian]}\n"
-STATES = "workflow_states: [draft, in_review, accepted]\n"
-LAST_ROLE = "- {role: app-editor, level: system, actions: [read, modify]}\n"
-ADDED_ROLE = "- {role: auditor, level: tenant, actions: [read]}\n"
+LAST_TRANSITION = "  comment_required: true\n"
+ADDED_TRANSITION = "- from_state: accepted\n  to_state: draft\n  transition_roles:\n  - librarian\n"
+LAST_ROLE = "- role: app-editor\n  level: system\n  actions:\n  - read\n  - modify\n"
+ADDED_ROLE = "- role: auditor\n  level: tenant\n  actions:\n  - read\n"
 REGENERATE_COMMAND = "run `rp-generate` to regenerate, then commit the result"
 PAGES = (
     "audits",
@@ -171,14 +174,26 @@ def page_edited(reference: Reference) -> None:
     edit(reference.folder / BOOKS_PAGE, "== Book\n", "== Tome\n")
 
 
-@when(parsers.parse('the review workflow lists the state "{state}" twice'))
+def edit_annotation(reference: Reference, name: str, change: Callable[[Any], None]) -> None:
+    """Change the value of the root schema's annotation ``name`` in the copy, through its parsed YAML."""
+    root = reference.folder / "library.yaml"
+    schema = yaml.safe_load(root.read_text(encoding="utf-8"))
+    change(schema["annotations"][name]["value"])
+    root.write_text(yaml.safe_dump(schema, sort_keys=False), encoding="utf-8")
+
+
+@when(parsers.parse('the root schema\'s rp_workflows lists the state "{state}" twice'))
 def state_twice(reference: Reference, state: str) -> None:
-    edit(reference.folder / REVIEW, STATES, STATES.replace(f"[{state}, ", f"[{state}, {state}, "))
+    edit_annotation(
+        reference,
+        "rp_workflows",
+        lambda workflows: workflows[0]["workflow_states"].append(state),
+    )
 
 
-@when(parsers.parse('the roles file gives a role the level "{level}"'))
+@when(parsers.parse('the root schema\'s rp_policy gives a role the level "{level}"'))
 def role_level(reference: Reference, level: str) -> None:
-    edit(reference.folder / ROLES, "level: system", f"level: {level}")
+    edit_annotation(reference, "rp_policy", lambda policy: policy["roles"][0].update(level=level))
 
 
 @when("a role is added to the roles file")
@@ -243,14 +258,9 @@ def names_command(reference: Reference) -> None:
     )
 
 
-@then("the problem names the review workflow file")
-def problem_names_review(reference: Reference) -> None:
-    names_review(reference)
-
-
-@then("the problem names the roles file")
-def problem_names_roles(reference: Reference) -> None:
-    names_roles(reference)
+@then(parsers.parse('the problem names "{name}"'))
+def problem_names(reference: Reference, name: str) -> None:
+    assert name in reference.error, f"{name} is not named in {reference.error!r}"
 
 
 @then("no reference page has changed")
