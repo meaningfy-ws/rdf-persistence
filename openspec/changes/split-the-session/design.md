@@ -330,7 +330,27 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
 
 ## Delivery decisions
 
-(none)
+- **DD-1 (stage 1, lead):** task 1.1 was briefed before `make reindex`, which waited for the
+  machine's one reindex slot. 1.1 adds a test and moves no symbol, so it needs no impact run; the
+  index and the impact on the stage-1 symbols come before the 1.2 brief.
+- **DD-2 (stage 1, task 1.1):** D-8 compares a non-callable default by its `repr`. A default whose
+  `repr` carries an address (`iris=Iris()`) is recorded by its type, `<Iris instance>`, since the
+  address changes per run. The face also records `Session.transaction` and `open_session` as
+  async context managers, and `find_graphs` as an async generator with positional-only parameters,
+  as they stand on `develop`.
+- **DD-3 (stage 1, lead):** the worktree's `.venv` was built by a builder's first `uv run`,
+  without the extras, so `make check-quality` failed on missing imports. The lead ran
+  `make install` (`uv sync --all-extras`) in the worktree. Each later stage's worktree gets
+  `make install` at its start.
+- **DD-4 (stage 1, task 1.2):** a moved name imported next to one that stays splits one import
+  line into two. `assignments.py` and `write_guards.py` sat at their ceilings, so their ceilings in
+  `test_module_size.py` rise by one each (325, 469); shortening them elsewhere would change code a
+  pure move must not touch (DEC-4). `ruff.toml` gives `write_request.py` the `PLR0913` ignore
+  `session.py` has, since `add_parts`, `replace_parts`, `remove_parts` moved with their parameters.
+- **DD-5 (stage 1, task 1.2):** `session.py` imports private names (`_skolemised`, `_tracking_of`,
+  `_MARKED`, `_absent`, ...) from the two new modules, because the code left in it uses them. They
+  stay private: they are the session's parts, not a public surface. The three labels of
+  `test_term_models.py`'s template reads name `write_request` (lead-fixed).
 
 ## Open Questions
 
