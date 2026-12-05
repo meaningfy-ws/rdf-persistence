@@ -104,6 +104,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   | TC-1.3-4 | agent Z (absent) for editor, `decide(b1, READ)` | `Forbidden` |
   | TC-1.3-5 | agent A for outsider, `decide(b1, READ)` | `NotFound` (user first) |
   | TC-1.3-6 | reviewer granted on T, `decide(b1, ANNOTATE)` without / with `relations={"assignee"}` | `Forbidden` / passes |
+  | TC-1.3-6b | holding only `reviewer` on T, `decide(b1, READ, relations={"assignee"})` | `NotFound` (DD-6, DD-10) |
   | TC-1.3-7 | `visible_graphs` for editor with a Prohibition of `read` on b1 | `Visibility(True, {graph(b1)})` |
   | TC-1.3-8 | `readable_slots(...)` | `None` |
   | TC-1.3-9 | `decide_application(agent A for app-editor, MODIFY)` | `Forbidden` |
@@ -120,7 +121,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   `AccessRules`, `AccessPolicy`. Tests: `tests/unit/api/test_service_kit.py` (new cases:
   `install_service` with each of the three; an agent token through `kit.require` refused when
   absent from the policy; `kit.authorise` on an agent's `Authorised` keeps the ceiling). Test
-  first: the agent case red. Accept: new cases green; `rg "_?rules\.(require|may|roles|allowed_actions|hidden_graphs|prohibits|require_application)\("
+  first: the agent case red. Accept: new cases green; `rg "_?rules\.(require|may|roles|allowed_actions|hidden_graphs|prohibits|require_application|readable_slots)\("
   rdf_persistence/` finds calls only inside `rdf_persistence/access/services/policy.py`; every
   existing access test green unchanged (stage rule).
 - [x] 1.5 SHACL in the library ([D-7](design.md#d-7), DEC-9). Layer: schema services. Files:
@@ -318,7 +319,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 (stage-1 part done; B4 check open) · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [ ] 0.2 (stage-1 part done; B4 check open) · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 

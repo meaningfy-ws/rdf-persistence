@@ -549,3 +549,19 @@ Stage 1, part two (lead, 2026-12-05, branch `feat/enforcement-in-the-core-1b`):
   repetition); whether `Assignments` (taking the work) and `Discussion` (comment audiences) count
   the relation role is open (D-9 names only the transition edge and `roles_held`): a todo in
   tasks.md.
+- **DD-18 Review L2-W1 promoted to Critical, fixed in this stage** (lead). A workflow move
+  (`Transitions.transition`) and taking or dropping work (`Assignments`) decide on `read` and the
+  user's roles only, so an agent with ceiling `[read]` could move or take work: against "a
+  service agent acts with at most its user's rights". Stage 2 does not close it, since these verbs
+  write in a trusted block after their own decision (D-6). Fix: `AccessPolicy` makes its ceiling
+  check public (`within_ceiling(caller, action)`); a move and a change of assignees need `modify`
+  in the agent's ceiling, a move with a comment also `annotate`. Users without an agent are
+  unchanged.
+- **Under the floor (review of stage 1 part two, `result: lenses=L2,L3 critical=0 warning=4
+  suggestion=5`, accepted=1):** L2-W2 (DD-6 pinned only at `decide(READ)`, not at
+  `allowed_actions`, implied read, `visible_graphs`, `roles`); L2-W3 (the application ceiling test
+  has no positive row; the "any ceiling action implies read" branch is untested; asserts without
+  messages); L3-S1 (`from_rules` bypasses `__init__`; the `kit.rules` setter is a test seam);
+  L3-S2 (the sorted hidden list, DD-17); L3-S3 (`relations` on `allowed_actions` has no caller);
+  L3-S4 (1.4's acceptance `rg` is not an automated check). L2-S1 lead-fixed in tasks.md. All
+  go to the epic-end full review (DD-2).
