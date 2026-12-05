@@ -280,6 +280,17 @@ None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1)
   so no red run was seen; accepted because their assertions are exact (the marker, its source and
   the problem list) and cannot pass without the code. Task 1.3 ran its task gate three times
   (formatting, then three ruff findings); no full lane was run.
+- **DD-5 (lead, 1.6): the marking's generation starts from a header-only map.** On the first run
+  every test left bare (its rows equal the module default) still has its hand row, and D-6 puts
+  rule 2 before rule 3: `make scenario-map` kept 3,077 hand rows, against M-1's "kept equals
+  unplaced". The lead emptied the committed map to its header for that one run, so every row came
+  from markers (`rows kept from the map: 0`); M-1 then compared the result with
+  `evidence/scenario-map-before.csv`. D-6 itself is unchanged: an open branch's hand rows still
+  survive a merge. Rejected: changing D-6 for the marking run (a code change for one run).
+- **DD-6 (lead, 1.6): M-1 judged as sets of projections.** One test had two hand rows with the same
+  projection (different evidence notes); D-2 makes identical markers one row, so the multisets
+  differ by that one row and nothing else (`evidence/equivalence.md`). No mapping is lost; the stage
+  goes on. The repeated decorator was removed by hand.
 
 ### Under the floor (stage 1, for the review)
 
@@ -292,3 +303,8 @@ None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1)
   recomputes, even where the module's `pytestmark` differs. It does not matter for 1.6 (one run on
   an unmarked tree); D-8 (markers by hand, then `make scenario-map`) stays the rule for open
   branches.
+- **S4** `mark_from_map.py` adds `import pytest` only with a module default: a file with no default
+  and no import (`tests/unit/api/test_components_folder.py`, the one case) got decorators and no
+  import. `make lint` caught it (F821); the lead added the import by hand.
+- **S5** Eight hand rows wrote the `part` flag as `(part: …)` inside a phrase; the token rule of D-7
+  does not match it, so their markers carry no `part` (listed in `evidence/equivalence.md`).
