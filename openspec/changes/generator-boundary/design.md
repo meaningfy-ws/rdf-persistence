@@ -770,6 +770,14 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
 - **`make check-all`, first run on `438c84554`: stopped at `make lint`** (C901 and PT018 in fix
   pass C's `test_library_interface.py`, which its builder reported green: the rebase onto
   `d6bd35e2f` came between). The lead split the scan's name check (`lead-fixed: fix-c-lint`).
+- **`make check-all`, second run on `e46e16cd0`: quality, docs, examples and the map green; unit
+  2 failed of 11,590 (feature and generator lanes not reached).** Both caused by this stage,
+  treated as Critical: (1) a monkeypatch of an interface table without its kind marker in fix pass
+  C's test (`test_patch_markers.py`; marked `# X1`, `lead-fixed: patch-marker`); (2) the model
+  guard refuses `FormTerms`, a hand-written `NamedTuple` (principle 2, P-0007 [hard]): the lead
+  had put L4-1 under the floor, wrongly. Fix pass E models the editor and viewer names as the
+  generator model's enums `FormEditor` and `FormViewer`, each term the value's `meaning`; the
+  three predicates stay module constants. L4-1 is no longer under the floor.
 - **Checker (one pass, on `e46e16cd0`): `met=7 not_met=2 not_checked=0`.** Both unmet items are
   in fix pass D, raised before the checker reported: (7) the six drift-check scenarios unnamed by a
   marker (L2-2); (8) the deleted A-21 assertion (L2-4). Its other notes were folded in by the lead:

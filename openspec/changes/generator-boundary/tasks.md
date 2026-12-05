@@ -339,9 +339,8 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
   claims to close.
 - [ ] Why `make refresh-surface` and the committed `public-surface.json` disagree on
   `SessionInvariants`, `open_schema_session`, `schema_invariants` (DD-4).
-- [ ] Final review, under the floor (design.md "Final review"): a LinkML enum for the editor and
-  viewer names when B11 wants typed names (L4-1); rename the listing's `ABSENT` (S-L3-1) with
-  the next breaking change of the listing. Why: each is a clarity gain the epic did not need.
+- [ ] Final review, under the floor (design.md "Final review"): rename the listing's `ABSENT`
+  (S-L3-1) with the next breaking change of the listing (L4-1 was done in fix pass E). Why: each is a clarity gain the epic did not need.
 - [ ] Agents per deployment (Q-B10-2 (b), generated settings) if a consumer meets differing agent
   IRIs and the `AccessPolicy` escape hatch is not enough.
 - [x] Whether MWBv2 imports moved `schema_structure` names directly (review Q-25): decides RISK-5's
