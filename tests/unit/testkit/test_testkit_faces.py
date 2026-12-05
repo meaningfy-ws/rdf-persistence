@@ -10,7 +10,7 @@ import types
 
 import pytest
 
-from rdf_persistence.testkit.fake_event_bus import InMemoryEventBus
+from rdf_persistence.testkit.fake_event_bus import InMemoryBroker, InMemoryEventBus
 from rdf_persistence.testkit.fake_ports import FakeFileStore, FakeIdentity
 from rdf_persistence.testkit.fake_reader import FakeAggregateReader
 from rdf_persistence.testkit.fake_store import FakeStore
@@ -35,7 +35,13 @@ def _req(*names: str) -> tuple:
 
 
 ATTRIBUTE = ("attribute", ())
+# the public members the three instrumented fakes inherit from ``Instrumented``
+INSTRUMENTED_FACE = {
+    "on": ("method", (SELF, *_req("operation", "error"), ("times", P, "1"), ("after", P, "0"))),
+    "sent": ("method", (SELF, *_req("operation"))),
+}
 FAKE_STORE_FACE = {
+    **INSTRUMENTED_FACE,
     "OPERATIONS": ATTRIBUTE,
     "db_system_name": ATTRIBUTE,
     "__init__": ("method", (SELF,)),
@@ -54,6 +60,7 @@ FAKE_STORE_FACE = {
     "update": ("async method", (SELF, *_req("dataset", "sparql"))),
 }
 FAKE_FILE_STORE_FACE = {
+    **INSTRUMENTED_FACE,
     "OPERATIONS": ATTRIBUTE,
     "__init__": ("method", (SELF, ("clock", P, "utc_now"))),
     "create_bucket": ("async method", (SELF, *_req("name"))),
@@ -65,6 +72,7 @@ FAKE_FILE_STORE_FACE = {
     "put": ("async method", (SELF, *_req("bucket", "key", "data"))),
 }
 FAKE_IDENTITY_FACE = {
+    **INSTRUMENTED_FACE,
     "OPERATIONS": ATTRIBUTE,
     "__init__": ("method", (SELF, ("accounts", P, "()"), ("roles", K, "None"))),
     "disable": ("async method", (SELF, *_req("account_id"))),
@@ -90,6 +98,7 @@ FAKE_AGGREGATE_READER_FACE = {
     "classes_of": ("async method", (SELF, *_req("iri"))),
     "find": ("async method", (SELF, *_req("cls"), ("equals", "VAR_KEYWORD", REQ))),
 }
+IN_MEMORY_BROKER_FACE = {"__init__": ("method", (SELF,))}
 IN_MEMORY_EVENT_BUS_FACE = {
     "__init__": ("method", (SELF, *_req("broker"))),
     "close": ("async method", (SELF,)),
@@ -132,6 +141,7 @@ RUN_QUEUE_MAIN_FACE = {
     )
 }
 RUN_QUEUE_WORKERS_FACE = {"workers": ("method", _req("cpus", "available_mb", "per_worker_mb"))}
+RUN_QUEUE_NAMES = {"main": "function", "workers": "function"}
 SELECTION_DATA_NAMES = {
     "CHECK_EXIT": "constant",
     "MESSAGES": "constant",
@@ -171,6 +181,7 @@ CHANGED_TESTS_NAMES = {
         pytest.param(FakeFileStore, FAKE_FILE_STORE_FACE, id="FakeFileStore"),
         pytest.param(FakeIdentity, FAKE_IDENTITY_FACE, id="FakeIdentity"),
         pytest.param(FakeAggregateReader, FAKE_AGGREGATE_READER_FACE, id="FakeAggregateReader"),
+        pytest.param(InMemoryBroker, IN_MEMORY_BROKER_FACE, id="InMemoryBroker"),
         pytest.param(InMemoryEventBus, IN_MEMORY_EVENT_BUS_FACE, id="InMemoryEventBus"),
         pytest.param(fake_session, FAKE_SESSION_FACE, id="fake_session"),
         pytest.param(run_queue.main, RUN_QUEUE_MAIN_FACE, id="run_queue.main"),
@@ -186,6 +197,7 @@ def test_the_face_is_the_recorded_literal(subject, expected):
 @pytest.mark.parametrize(
     ("module", "expected"),
     [
+        pytest.param(run_queue, RUN_QUEUE_NAMES, id="run_queue"),
         pytest.param(selection_data, SELECTION_DATA_NAMES, id="selection_data"),
         pytest.param(changed_tests, CHANGED_TESTS_NAMES, id="changed_tests"),
     ],
@@ -207,6 +219,26 @@ def test_a_planted_extra_keyword_names_its_member():
     found = differences(face_of(planted), FAKE_STORE_FACE)
     assert len(found) == 1, f"expected one difference, got {found}"
     assert found[0].startswith("query:"), f"the difference does not name query: {found}"
+
+
+@pytest.mark.spec(*_FACE_MEMBERS)
+def test_a_planted_extra_keyword_on_an_inherited_member_names_it():
+    """TC-1.1b: a base method that gained a keyword fails naming it, on the subclass that inherits it."""
+
+    class Base:
+        def run(self, item, extra=None): ...
+
+    class Child(Base):
+        def own(self): ...
+
+    recorded = {
+        "run": ("method", (SELF, *_req("item"))),
+        "own": ("method", (SELF,)),
+    }
+    found = differences(face_of(Child), recorded)
+    assert len(found) == 1, f"expected one difference, got {found}"
+    assert found[0].startswith("run:"), f"the difference does not name run: {found}"
+    assert "extra" in found[0], f"run is not shown as changed: {found}"
 
 
 @pytest.mark.spec(*_TOOL_NAMES)

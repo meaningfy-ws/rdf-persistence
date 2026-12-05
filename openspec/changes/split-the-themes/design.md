@@ -646,6 +646,20 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
     `selection_files`).
   - `test_test_control_imports.py`'s "testmon at top" planted case now plants into
     `selection_files`, which owns the `testmon` import.
+- **DD-3 Stage 1's review: three Warnings fixed, four Notes under the floor** (one L2+L3 pass,
+  P-0005; `review L2+L3: critical=0 warning=3 note=4`). The lead takes the three Warnings into
+  the fix pass, though below Critical: the face test is the stage's proof (DEC-13) and every
+  later stage reuses `face_of`. Fixed: `face_of` records a class's public members over its MRO
+  (the fakes inherit `on` and `sent` from `Instrumented`); `run_queue`'s `__all__` is pinned;
+  `InMemoryBroker` joins the face test. Under the floor:
+  - N1: the scenario "a face does not list a moved name" has no test yet; no face of this stage
+    has an `__all__` it applies to (stage 2 onwards).
+  - N2: `FAKE_DATABASE`, `FAKE_TENANT`, `FAKE_PRINCIPAL` are not in the face literals; their
+    values are pinned by their many importers.
+  - N3: `seed_commit` has two homes with two meanings (todo under task 1.4).
+  - N4: `rdf_persistence.testkit.fakes.FakeStore` still imports, because the face imports
+    `FakeStore` for `fake_session` (D-12's error-matrix row); nothing in the repository imports it,
+    and the CHANGELOG lists the move.
 
 ## Open Questions
 

@@ -1,7 +1,7 @@
 """Face tests' helpers (split-the-themes D-12): the public face of a class, a function or a module.
 
 A face is recorded as a literal and compared with ``differences``. A class or function records its
-members' names, kinds and parameters ``(name, kind, default)``; annotations and module paths are
+members (a class's over its MRO, ``object`` apart) with their names, kinds and parameters ``(name, kind, default)``; annotations and module paths are
 not recorded, so a type that moves changes its path, not the face. A module with ``__all__``
 records each listed name with its kind, and ``face_of`` fails when a listed name is not defined.
 """
@@ -70,15 +70,19 @@ def face_of(obj) -> dict:
     if not inspect.isclass(obj):
         return {obj.__name__: (_kind(obj), _parameters(obj))}
     face = {}
-    for name, raw in vars(obj).items():
-        if name.startswith("_") and name != "__init__":
+    # base first, so a member defined on a subclass wins, as attribute lookup does
+    for cls in reversed(obj.__mro__):
+        if cls is object:
             continue
-        if isinstance(raw, property):
-            face[name] = ("property", ())
-        elif callable(raw):
-            face[name] = (_kind(raw), _parameters(raw))
-        else:
-            face[name] = ("attribute", ())
+        for name, raw in vars(cls).items():
+            if name.startswith("_") and name != "__init__":
+                continue
+            if isinstance(raw, property):
+                face[name] = ("property", ())
+            elif callable(raw):
+                face[name] = (_kind(raw), _parameters(raw))
+            else:
+                face[name] = ("attribute", ())
     return face
 
 

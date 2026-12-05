@@ -7013,6 +7013,7 @@ tests/unit/testkit/test_testkit_bootstrap.py::test_wait_times_out_naming_what_it
 tests/unit/testkit/test_testkit_faces.py::test_a_callable_default_is_recorded_by_its_name,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/testkit/test_testkit_faces.py::test_a_planted_all_without_swap_names_swap,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a tool face keeps its public names,high,marker
 tests/unit/testkit/test_testkit_faces.py::test_a_planted_extra_keyword_names_its_member,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
+tests/unit/testkit/test_testkit_faces.py::test_a_planted_extra_keyword_on_an_inherited_member_names_it,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/testkit/test_testkit_faces.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
 tests/unit/testkit/test_testkit_faces.py::test_the_tool_names_are_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a tool face keeps its public names,high,marker
 tests/unit/testkit/test_testkit_imports.py::test_no_library_testkit_module_imports_the_generator,capability,rp-testkit,,,medium,marker
