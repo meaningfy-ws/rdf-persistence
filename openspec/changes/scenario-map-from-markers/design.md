@@ -258,3 +258,11 @@ run `make scenario-map`, see one row moved; change a marker, see `make check-map
 ## Open Questions
 
 None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1).
+
+## Delivery decisions
+
+- **DD-1 (owner, 2026-12-05): marking does not wait for every stage branch to close.** The
+  coordinator gives the marking go once B5 stage 1 and B10 stage 1 (the branches that touch the
+  most tests) have merged; B4 stage 3 and B14 stage 3, open for hours, rebase onto stage 1's merge
+  and resolve their one map conflict by D-8. Rejected: waiting until no stage branch is open
+  (hours of delay for a conflict D-8 already resolves).
