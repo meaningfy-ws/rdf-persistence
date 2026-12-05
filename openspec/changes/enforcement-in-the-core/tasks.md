@@ -139,7 +139,33 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
 
 ## 2. Stage 2: the check in the session
 
-Wave A: 2.1 ∥ 2.2. Wave B: 2.3. Wave C: 2.4. Wave D: 2.5. Wave E: 2.6.
+Wave A: 2.0a ∥ 2.0c ∥ 2.0d+2.0e ∥ 2.1. Wave B: 2.2 (after 2.0a) ∥ 2.3 (after 2.1). Wave C: 2.4.
+Wave D: 2.5. Wave E: 2.6. (DD-21 added 2.0a to 2.0e and moved 2.2 after 2.0a.)
+
+- [ ] 2.0a The policy's rules injected; relations typed (DD-21: review L3 W2, L45 W1). Layer:
+  access services. Files: `rdf_persistence/access/services/{policy.py,access.py}` (a generation
+  input: `make generate` in the builder's worktree), `rdf_persistence/collaboration/services/
+  transitions.py`, the kit and service where they build a policy. `AccessPolicy(rules, ceilings)`
+  takes its `AccessRules` injected; `AccessPolicy.from_document(document, iris)` builds both;
+  `from_rules` and `with_rules` construct through `__init__` (no `cls.__new__`, no
+  `copy.copy`). `relations` is `frozenset[RelationCondition]` on every signature; the
+  `access.ASSIGNEE` string constant goes (the vocabulary's `ASSIGNEE` predicate keeps its name).
+  Tests: `tests/unit/access/test_policy.py` (a policy from rules alone refuses an unnamed agent;
+  `with_rules` keeps the ceilings). Accept: existing access tests green unchanged but for the
+  constructor call sites.
+- [ ] 2.0c `act.sub` validated as `sub` is (DD-21: review L45 W2). Layer: access adapters.
+  Files: `rdf_persistence/model/technical/access/rp_access_callers.yaml` (new class `ActorClaim`,
+  `sub` with the pattern `JwtClaims.sub` has; a generation input), `rdf_persistence/access/
+  adapters/jwt_claims.py`. Tests: `tests/unit/access/test_jwks_agent.py` (`act.sub = " a"` →
+  `InvalidToken`; a valid one still names the agent).
+- [ ] 2.0d The ceiling cannot be skipped again (DD-21: review L1 S1, closes L3-S4). Files: new
+  `tests/unit/tooling/test_policy_decisions.py`: fails when `.rules.<name>(` or `_rules.<name>(`
+  for the 1.4 names plus `require_tenant_creation` appears outside
+  `rdf_persistence/access/services/`; a planted call in a temp file fails it.
+- [ ] 2.0e The shapes copied off the event loop (DD-21: review L2 W3). Files:
+  `rdf_persistence/schema/services/shacl.py` (`require_conforms` copies the shapes inside the
+  worker thread), `tests/unit/schema/test_shacl.py` (the copy runs off the loop thread; the
+  shapes graph is unchanged after a call).
 
 - [ ] 2.1 The port on the scope ([D-4](design.md#d-4), DEC-2, DEC-5). Layer: persistence services.
   Files: new `rdf_persistence/persistence/services/scope_guard.py`; B4's `session_scope.py`

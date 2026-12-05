@@ -615,3 +615,14 @@ Critical fix before stage 2 (lead, 2026-12-05, branch `fix/tenant-creation-ceili
   `AggregateReads.find` / `find_graphs` walk `scope.catalogue`, so `GuardedCatalogue` covers them.
   `CommitChange` and `ChangeKind` are LinkML (DD-19, P-0007), a generation input. Stage 2's lead
   finishes 0.2 (the D-6 site table's line numbers) before briefing 2.1.
+
+Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
+
+- **DD-24 Stage 2 runs in the session of the fix** (owner, 2026-12-05: "implement next stage now
+  here"), not a fresh one. Serena's `activate_project` needs a session id this harness does not
+  give, so builders and reviewers do not use Serena: they read and edit with absolute worktree
+  paths (`agents.adoc#serena-worktree`). Each wave-A builder has its own worktree, since 2.0a,
+  2.0c and 2.1 edit generation inputs.
+- **DD-25 D-4's `CommitChange` and `ChangeKind` are LinkML** (DD-19, P-0007): in
+  `model/technical/persistence/rp_persistence_services.yaml`, generated beside the persistence
+  services' other models; `scope_guard.py` holds only the `ScopeGuard` protocol.
