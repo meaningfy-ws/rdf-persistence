@@ -779,6 +779,12 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   had put L4-1 under the floor, wrongly. Fix pass E models the editor and viewer names as the
   generator model's enums `FormEditor` and `FormViewer`, each term the value's `meaning`; the
   three predicates stay module constants. L4-1 is no longer under the floor.
+- **`make check-all`, third run on `9f91f3cc3` (rebased on `b2c13b1b5`, fix passes D and E in):
+  quality (43 items), docs, examples and the map green; unit 11,592 and feature 382 passed;
+  generator 4 failed of 2,873**, all `test_extension_register.py` for the new module
+  `extensions/form_hints.py` (PD-25, PD-27: its own `test_ext_form_hints.py`, a golden, a row in
+  `generation.adoc#extensions`). The registry lesson again: no brief named that register. Fix pass
+  F moves the form-hint tests into their own file with a golden and adds the row.
 - **Checker (one pass, on `e46e16cd0`): `met=7 not_met=2 not_checked=0`.** Both unmet items are
   in fix pass D, raised before the checker reported: (7) the six drift-check scenarios unnamed by a
   marker (L2-2); (8) the deleted A-21 assertion (L2-4). Its other notes were folded in by the lead:
