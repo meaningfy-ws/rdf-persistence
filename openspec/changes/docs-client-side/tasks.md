@@ -58,12 +58,12 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Wave C: 1.4, 1.5 (lead).
   | TC-1.1-14 | `gap = "X1"`; then `gap = "-"` | `page 1: gap X1 is not G<n> or -`; then no failure |
   | TC-1.1-15 | page `index.adoc` listed before any title, row `nav` `(top)` | no failure |
 
-- [ ] 1.2 The register (data; [D-1](design.md#d-1)), after 1.1. Files: `docs/pages-owed.toml`, rows
+- [x] 1.2 The register (data; [D-1](design.md#d-1)), after 1.1. Files: `docs/pages-owed.toml`, rows
   1 to 7 of [page-list.md](page-list.md#the-registers-first-rows-task-12). Accept: `make check-docs`
   green. A row failing because its change shipped without the page: the lead decides at once, per
   [design.md#error-matrix](design.md#error-matrix) row 1 (write the page in this PR, or reassign the
   row to a named change with the reason in the PR body); no row is left red.
-- [ ] 1.3 The written rule (docs; [D-3](design.md#d-3)). Files: `develop/agents.adoc` (`[#pages-owed]`
+- [x] 1.3 The written rule (docs; [D-3](design.md#d-3)). Files: `develop/agents.adoc` (`[#pages-owed]`
   and the link in "Where the work lands"), `questions.adoc` ("Which pages must a change ship?").
   Accept: `make check-docs` green.
 - [ ] 1.4 Lead: checker and L2+L3 pass against [D-1](design.md#d-1) to [D-3](design.md#d-3);

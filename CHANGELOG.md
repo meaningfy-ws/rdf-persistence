@@ -15,6 +15,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   list raises `TypeError`. The documented call, `restore_tenant`, is unchanged.
 
 ### Added
+- **A change cannot be archived without the pages it owes** (`docs-client-side`, stage 1, D-1 to
+  D-3). `docs/pages-owed.toml` registers each page a change promises, with its gap, nav section and
+  change; `make check-docs` fails a row whose change does not exist, an archived change whose page
+  is missing, and a page listed outside its row's nav section. The rule is in
+  `develop/agents.adoc#pages-owed`.
 - **The reference tables are generated from the code** (`docs-generated-reference`, stage 1,
   D-1 to D-4). The metamodel's classes, slots and enums on the models page, both CLIs' options,
   the `[tool.rp-generate]` keys, the settings groups and the IRI policy fields are partials written

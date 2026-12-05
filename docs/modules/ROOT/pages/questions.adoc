@@ -655,6 +655,11 @@ By skillery's delivery method (the `epic-delivery` skill): one epic session per 
 lead runs a small team and the developer decides. What is specific here is on
 xref:develop/agents.adoc[Working with agents].
 
+*Which pages must a change ship?*::
+Those its proposal lists under *What Changes*, each with a row in `docs/pages-owed.toml` from the
+change's first stage; `make check-docs` fails an archived change that still owes one. See
+xref:develop/agents.adoc#pages-owed[Which pages a change must ship].
+
 *How do we keep review and checking from doubling the work?*::
 The adversarial tester runs right after the riskiest task, lenses L4 and L5 are one review pass,
 and the checker trusts the lead's full-suite run. See
