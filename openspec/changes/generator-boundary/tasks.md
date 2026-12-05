@@ -41,7 +41,10 @@ their new test ids; the lead adds the rows at each stage's close.
 | `tests/generator/unit/test_uml_roles.py`, `test_uml_workflows.py`, `test_uml_write.py`, `test_uml_write_adversarial.py` asserting written files | assert the root schema's annotations; the write-time refusals unchanged (2.4) | generator | the converter's role and workflow rules and the start-up check before writing |
 | tests loading `tests/fixtures/library/library.roles.yaml` or `review.workflow.yaml` (`tests/toy.py`, `tests/unit/api/test_service_kit.py`, `tests/unit/collaboration/assignees_world.py`, `tests/unit/collaboration/test_workflows_consistent.py`, `tests/unit/persistence/test_mapper.py`, `tests/feature/test_toy_service_without_workarounds.py`, `tests/generator/feature/test_model_reference.py`) | path only: the generated files in the fixture's Python folder (2.5) | unit, feature, generator | the service with roles and workflows; the reference pages |
 
-No test is removed.
+No test is removed, except the eight UML tests of DD-15 (they asserted behaviour the
+`rp-uml-import` delta removes; TC-2.4-1, -5, -6, -7 hold their ideas). The two "invalid … file"
+scenarios of `tests/generator/feature/model_reference.feature` are rewritten to edit the
+annotation and name it (DD-16), not path only.
 
 ## 0. Before the stages
 
@@ -315,6 +318,11 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 - [ ] Move `examples/first-api`'s hand-written `library.roles.yaml` into its root schema's
   `rp_policy` when its pinned release (`check-example-release`) is this one or later (DD-16).
   Why: until then it is the one example still on the deprecated path.
+- [ ] Stage-2 review, under the floor (design.md, "Stage 2 review"): fold into stage 3 or the
+  final review. Worth doing: L3-3 and L3-4 (move `render_files` out of `behaviour_files` and share
+  one load-back between the policy step and the converter's check: two copies drift); L2-2 (TC-2.3-2
+  compares the pages); L2-3 (the four markers); L2-5 (TC-2.2-3 from a generated folder). Why: each
+  is a requirement proven loosely or a duplicate that can drift.
 - [ ] Drop the converter's dead `files` plumbing (DD-15): `convert` now always returns `{}` as its
   fourth value and `write(files=…)` is exercised only by tests; kept in 2.4 to limit the blast
   radius (CLI, `uml_model`, `uml_accept`, tests). Why: dead parameters mislead the next reader.

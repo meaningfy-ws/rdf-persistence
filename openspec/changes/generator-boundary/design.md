@@ -666,3 +666,20 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   runs against its pinned release (`make check-example-release`), which reads no annotation, so it
   moves when its pin passes this release; until then `make check-example` generates it with the
   deprecation warning (todo in tasks.md).
+- **Stage 2 review (L2+L3, one pass, DD-9): 2 Critical, 5 Warning, 5 Suggestion; accepted=2
+  for the fix pass (Critical only, as in stage 1).** Both Critical findings were checked by the
+  lead before acceptance:
+  - L3-1 `config.py:12` imports the `rdf_persistence` facade for `__version__`
+    (`rp-package-boundaries`); `test_the_generator_breaches_nothing` fails on it. Fix: read the
+    version without the facade.
+  - L2-1 `uml/adapters/write.py:_recorded` resolves a manifest's recorded paths against `--out`;
+    they are relative to the `pyproject.toml` folder, so with `--out` a target's Python folder
+    (TC-2.4-7's case) the generator's own files are reported stale. Its test recorded unrealistic
+    paths. Fixed together with L3-2 (one manifest function for both callers), its cause.
+  Under the floor (todo in tasks.md where worth doing): L2-2 TC-2.3-2 asserts the warnings, not the
+  pages; L2-3 four tests' markers name a neighbouring requirement; L2-4 tasks.md header (lead-fixed);
+  L3-3 the converter adapter reaches `pipeline` through `behaviour_files` for `render_files`;
+  L3-4 `staged_behaviour` and `load_back` duplicate the load-back; L3-5 `mermaid.workflow_files`
+  shadows a config name; L3-6 dead `files` plumbing (already a todo); L3-7 warning text in
+  `config.py`; L2-5 TC-2.2-3 checks "no output changes" from an empty folder only; L2-6 TC-2.4-4
+  asserts absence of `rp_`, not byte identity.
