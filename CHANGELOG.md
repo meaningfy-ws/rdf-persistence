@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-05
+
 ### Added
 - **Every docs page states its kind and when it was checked** (`docs-first-hour`, stage 4, D-11,
   D-12). `make check-docs` fails a page without `:page-quadrant:` (tutorial, how-to, reference,
@@ -34,6 +36,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   the settings, the access check's answers, the tenant archive, the spans and attributes, and the
   rules and checks moved unchanged out of the guides and architecture pages into `reference/`.
   `id_source`, the catalogue's time targets and the escaping of filter values are now documented.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.30.0).
 
 ## [0.29.0] - 2026-12-04
 
@@ -1679,7 +1683,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.26.0...v0.27.0
