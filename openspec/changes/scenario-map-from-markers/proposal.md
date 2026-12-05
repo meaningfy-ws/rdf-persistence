@@ -100,23 +100,23 @@ comparison. After stage 2, a branch that adds or renames tests changes the map o
 
 ## Reconciliation (rolling; final at stage 2's PR)
 
-Branch `feat/scenario-map-from-markers-1`, tasks 1.1 to 1.5 committed; 1.6 not started.
+Stage 1 delivered in #842 (tasks 1.1 to 1.6); stage 2 waiting.
 
 | Shape item | State | PR | Delivered as / differs because |
 |---|---|---|---|
-| Outline 1: the `spec` marker, default and override (DEC-2, DEC-3) | delivered | stage 1 branch | `tests/audit/spec_markers.py`, closest node wins (D-2), TC-1 to TC-4 |
-| Outline 1: a feature module's scenario table | delivered | stage 1 branch | `SPEC_SCENARIOS` applied from `tests/conftest.py` through `apply_scenario_table`; title checks in the plugin; TC-5 (red run not seen, DD-4) |
-| Outline 2: `make scenario-map` writes the CSV (DEC-4) | delivered | stage 1 branch | split over three modules (DD-2); fixed form D-4; guard D-9; TC-6 to TC-9a, TC-11, TC-12 |
-| Outline 3: `make check-map` checks markers and the file | delivered, narrowed | stage 1 branch | *Malformed markers*, *Not generated*; no row counts in `--check`, *Stale rows* left empty until stage 2 (DD-3) |
-| Outline 4: stage 1 marking script | delivered | stage 1 branch | `tests/audit/mark_from_map.py`, TC-10; re-run limits S3 |
-| Outline 4: the marking of about 580 files, in a slot the coordinator clears | waiting | - | task 1.6; the slot opens after B10 stage 1 merges, not when every stage branch is closed (DD-1) |
-| Success: generated map equals the hand map (M-1) | waiting | - | task 1.6, `evidence/equivalence.md` |
-| Docs: `develop/index.adoc`, `agents.adoc`, `testing.adoc` | delivered | stage 1 branch | as task 1.5; pages name the change where stage 1 and 2 differ |
-| What Changes: `tests/conftest.py` registers `spec` | delivered, moved | stage 1 branch | `spec` is registered in `pytest.ini` only; `tests/conftest.py` gains one import and one call |
-| What Changes, not listed but changed | delivered | stage 1 branch | `tests/audit/map_generation.py`, `tests/audit/map_form.py` (DD-2); `tests/unit/tooling/test_mark_from_map.py`; `tests/unit/tooling/test_lanes.py` (its `refresh-map` test now checks `scenario-map` and the alias) |
-| What Changes: `tests/audit/scenario-map.csv` regenerated, `CHANGELOG.md` | waiting | - | task 1.6 |
-| Stage 2 (tasks 2.1 to 2.3) | waiting | - | starts on the coordinator's go after stage 1 merges |
-| Under the floor | open | - | S1 to S3 (design.md), for stage 1's review |
+| Outline 1: the `spec` marker, default and override (DEC-2, DEC-3) | delivered | #842 | `tests/audit/spec_markers.py`, closest node wins (D-2), TC-1 to TC-4 |
+| Outline 1: a feature module's scenario table | delivered | #842 | `SPEC_SCENARIOS` applied from `tests/conftest.py` through `apply_scenario_table`; title checks in the plugin; TC-5 (red run not seen, DD-4) |
+| Outline 2: `make scenario-map` writes the CSV (DEC-4) | delivered | #842 | split over three modules (DD-2); fixed form D-4; guard D-9; TC-6 to TC-9a, TC-11, TC-12 |
+| Outline 3: `make check-map` checks markers and the file | delivered, narrowed | #842 | *Malformed markers*, *Not generated*; no row counts in `--check`, *Stale rows* left empty until stage 2 (DD-3) |
+| Outline 4: stage 1 marking script | delivered | #842 | `tests/audit/mark_from_map.py`, TC-10; re-run limits S3 (2.1 marks late tests by hand); a file with no default got no `import pytest` (S4) |
+| Outline 4: the marking of about 580 files, in a slot the coordinator clears | delivered | #842 | 593 files, 3,789 functions, 291 table entries, after B10 stage 1 merged (DD-1); the generation started from a header-only map (DD-5); B14 stage 3's ten tests marked by hand after it merged first (D-8) |
+| Success: generated map equals the hand map (M-1) | delivered, as sets | #842 | `evidence/equivalence.md`: equal as sets of projections; one pair of identical mappings became one row (DD-6); eight `(part: …)` rows lose their flag (S5, open) |
+| Docs: `develop/index.adoc`, `agents.adoc`, `testing.adoc` | delivered | #842 | as task 1.5; pages name the change where stage 1 and 2 differ |
+| What Changes: `tests/conftest.py` registers `spec` | delivered, moved | #842 | `spec` is registered in `pytest.ini` only; `tests/conftest.py` gains one import and one call |
+| What Changes, not listed but changed | delivered | #842 | `tests/audit/map_generation.py`, `tests/audit/map_form.py` (DD-2); `tests/unit/tooling/test_mark_from_map.py`; `tests/unit/tooling/test_lanes.py` (its `refresh-map` test now checks `scenario-map` and the alias) |
+| What Changes: `tests/audit/scenario-map.csv` regenerated, `CHANGELOG.md` | delivered | #842 | 7,310 rows, all from markers; entry under *Changed* |
+| Stage 2 (tasks 2.1 to 2.3) | waiting | - | starts on the coordinator's go after stage 1 merges (`handover.md`) |
+| Under the floor | open | - | S1 to S5 and the stage 1 review's warnings (design.md); the open ones in tasks.md *Open issues* |
 
 ---
 

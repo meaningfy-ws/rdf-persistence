@@ -40,7 +40,7 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
   `develop/testing.adoc` (a short "Mapping a test" section: the marker forms of D-3, default and
   override of DEC-3, the feature table of D-5); move each page's `:page-checked:`. Accept:
   `make check-docs` green (checker).
-- [ ] 1.6 Lead: ask the coordinator for the marking slot; merge `develop`; copy the map to
+- [x] 1.6 Lead: ask the coordinator for the marking slot; merge `develop`; copy the map to
   `evidence/scenario-map-before.csv`; run the script, read its `part` lists, then `make format`, then
   `make scenario-map`; write M-1 ([design.md#algorithm--approach](design.md#algorithm--approach)) to
   `evidence/equivalence.md`. Then `make check-all` once in the background, the review, fixes,
@@ -64,7 +64,7 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3
 
 (1.2 and 1.3 in parallel after 1.1, in separate worktrees; 1.4 after 1.2; 1.5 after 1.3.)
 
