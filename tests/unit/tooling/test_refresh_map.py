@@ -1,12 +1,13 @@
-"""The scenario-map refresher drops rows of vanished tests and lists unmapped ids (PD-16)."""
+"""The scenario-map tool generates the map from the plugin's records (scenario-map-from-markers)."""
 
+import json
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
 from tests.audit import refresh_map
+from tests.audit.map_generation import generate
 from tests.audit.refresh_map import (
     EXIT_COLLECTION_FAILED,
     EXIT_MALFORMED_MAP,
@@ -14,152 +15,296 @@ from tests.audit.refresh_map import (
     EXIT_NEW_IDS,
     EXIT_OK,
     EXIT_REFUSED,
-    function_ids,
     main,
-    refresh,
     renames,
 )
+from tests.audit.spec_markers import MapRow, Record, SpecMarker
 
 HEADER = "test,level,capability,requirement,scenario,confidence,evidence"
 KEPT_FIRST = "tests/unit/test_a.py::test_kept_first,scenario,cap,Req A,sc,high,name"
 GONE = "tests/unit/test_a.py::test_gone,requirement,cap,Req B,,high,name"
-KEPT_LAST = 'tests/unit/test_b.py::test_param,scenario,cap,Req C,sc,high,"name; code (x, y)"'
-COLLECTED = """\
-tests/unit/test_a.py::test_kept_first
-tests/unit/test_b.py::test_param[one]
-tests/unit/test_b.py::test_param[two-2]
-tests/unit/test_b.py::TestKlass::test_new
-
-3 tests collected in 0.10s
-"""
+NEW_ID = "tests/unit/test_b.py::TestKlass::test_new"
+MARKED = ("cap", "Req P", "sc")
 
 
-def test_the_collect_command_prints_node_ids_whatever_the_ini_verbosity() -> None:
-    """``pytest.ini`` adds ``-q``; a relative ``-qq`` then printed per-file counts, no ids."""
-    program, run_, pytest_, path, *flags = refresh_map.COLLECT_COMMAND
-    assert (program, run_, pytest_, path) == ("uv", "run", "pytest", "tests"), "the command's shape"
-    here = Path(__file__).relative_to(Path.cwd())
-    # Popen, not run: the module's autouse fixture fakes subprocess.run for the git calls
-    with subprocess.Popen(
-        [sys.executable, "-m", "pytest", str(here), *flags], stdout=subprocess.PIPE, text=True
-    ) as child:
-        out, _ = child.communicate()
-    name = test_the_collect_command_prints_node_ids_whatever_the_ini_verbosity.__name__
-    assert f"{here}::{name}" in function_ids(out), out[-500:]
+def test_the_collect_command_runs_the_plugin_and_keeps_the_ids_in_their_order() -> None:
+    command = " ".join(refresh_map.COLLECT_COMMAND)
+
+    assert command == (
+        "uv run pytest tests --collect-only -q -p no:randomly -p tests.audit.spec_markers "
+        "--spec-markers-out temp/spec-markers.json"
+    ), "D-1: the tool's own collection, writing the plugin's JSON under temp/"
 
 
 def _map_text(*rows: str) -> str:
     return "\n".join((HEADER, *rows)) + "\n"
 
 
-def test_a_parametrised_id_collapses_to_its_function() -> None:
-    ids = function_ids(COLLECTED)
-
-    assert ids == {
-        "tests/unit/test_a.py::test_kept_first",
-        "tests/unit/test_b.py::test_param",
-        "tests/unit/test_b.py::TestKlass::test_new",
-    }, "case suffixes and non-node lines must not leave the id set"
+def _mark(*args: str, **kwargs: object) -> dict:
+    return {"args": list(args), "kwargs": kwargs}
 
 
-def test_refresh_removes_vanished_rows_and_keeps_the_rest_in_order() -> None:
-    result = refresh(_map_text(KEPT_FIRST, GONE, KEPT_LAST), function_ids(COLLECTED))
-
-    assert result.removed == ["tests/unit/test_a.py::test_gone"], "the vanished row is reported"
-    assert result.text == _map_text(KEPT_FIRST, KEPT_LAST), (
-        "kept rows are unchanged, quoting included, and in their order"
-    )
-
-
-def test_refresh_lists_collected_ids_that_have_no_row() -> None:
-    result = refresh(_map_text(KEPT_FIRST, GONE, KEPT_LAST), function_ids(COLLECTED))
-
-    assert result.new == ["tests/unit/test_b.py::TestKlass::test_new"], "unmapped id is reported"
+def _record(function: str, *markers: dict, source: str | None = None) -> dict:
+    kind = source or ("own" if markers else "none")
+    return {
+        "nodeid": function,
+        "function": function,
+        "markers": list(markers),
+        "source": kind,
+        "title": None,
+    }
 
 
-def test_refresh_of_a_complete_map_changes_nothing() -> None:
-    text = _map_text(KEPT_FIRST, KEPT_LAST)
+def _document(*records: dict, problems: tuple[dict, ...] = ()) -> str:
+    return json.dumps({"records": list(records), "problems": list(problems)})
 
-    result = refresh(
-        text, {"tests/unit/test_a.py::test_kept_first", "tests/unit/test_b.py::test_param"}
-    )
 
-    assert (result.text, result.removed, result.new) == (text, [], []), "nothing to remove or map"
+def _unmarked(*ids: str) -> list[dict]:
+    return [_record(test_id) for test_id in ids]
 
 
 PADDING_IDS = tuple(f"tests/unit/test_pad.py::test_pad_{n}" for n in range(4))
-PADDING_ROWS = tuple(f"{test_id},scenario,cap,Req P,sc,high,name" for test_id in PADDING_IDS)
-PADDING_COLLECTED = "".join(f"{test_id}\n" for test_id in PADDING_IDS)
+PADDING_ROWS = tuple(f"{test_id},scenario,cap,Req P,sc,high,marker" for test_id in PADDING_IDS)
+PADDING_RECORDS = [_record(test_id, _mark(*MARKED)) for test_id in PADDING_IDS]
 
 
-@pytest.mark.parametrize(
-    ("collected", "code"),
-    [
-        ("tests/unit/test_a.py::test_kept_first\n", EXIT_OK),
-        (COLLECTED, EXIT_NEW_IDS),
-    ],
-    ids=["no-new-ids", "new-ids"],
-)
-def test_main_exits_one_only_when_ids_are_unmapped(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], collected: str, code: int
-) -> None:
-    csv_path = tmp_path / "map.csv"
-    csv_path.write_text(_map_text(KEPT_FIRST, GONE, *PADDING_ROWS))
-    collect_path = tmp_path / "collect.txt"
-    collect_path.write_text(collected + PADDING_COLLECTED)
-
-    status = main(["--map", str(csv_path), "--collect", str(collect_path)])
-
-    out = capsys.readouterr().out
-    assert status == code, "exit code follows the presence of unmapped ids"
-    assert csv_path.read_text() == _map_text(KEPT_FIRST, *PADDING_ROWS), (
-        "the map is rewritten without the gone row"
-    )
-    assert "test_gone" in out, "removed ids are printed"
-    assert ("TestKlass::test_new" in out) is (code == EXIT_NEW_IDS), "new ids are printed"
-
-
-def test_refresh_keeps_the_line_endings_of_the_map() -> None:
-    crlf = _map_text(KEPT_FIRST, GONE).replace("\n", "\r\n")
-
-    result = refresh(crlf, {"tests/unit/test_a.py::test_kept_first"})
-
-    assert result.text == _map_text(KEPT_FIRST).replace("\n", "\r\n"), (
-        "CRLF must survive the rewrite"
-    )
-
-
-COLLECT_ERROR_OUTPUT = "ERROR: file or directory not found: tests\n\nno tests ran in 0.01s\n"
-
-
-def _run_main(tmp_path: Path, rows: tuple[str, ...], collected: str) -> tuple[int, Path, str]:
+def _run(
+    tmp_path: Path, rows: tuple[str, ...], document: str, *flags: str
+) -> tuple[int, Path, str]:
+    """Run the tool on a map of `rows` and the records `document`; return status, map path, map text."""
     csv_path = tmp_path / "map.csv"
     original = _map_text(*rows)
     csv_path.write_text(original)
-    collect_path = tmp_path / "collect.txt"
-    collect_path.write_text(collected)
-    status = main(["--map", str(csv_path), "--collect", str(collect_path)])
+    records_path = tmp_path / "records.json"
+    records_path.write_text(document)
+    status = main(["--map", str(csv_path), "--records", str(records_path), *flags])
     return status, csv_path, original
 
 
-def test_a_collection_with_an_error_and_no_node_ids_leaves_the_map_untouched(
+def _hand(test: str, capability: str = "hand", evidence: str = "name") -> MapRow:
+    return MapRow(test, "capability", capability, "", "", "high", evidence)
+
+
+def _marked_record(function: str, source: str) -> Record:
+    markers = () if source == "none" else (SpecMarker(("mk",)),)
+    return Record(function, function, markers, source, None)
+
+
+TEST_X = "tests/unit/test_x.py::test_x"
+# the plugin's source, the committed hand row's evidence (None: no row) -> rows' capabilities
+HYBRID_CASES = [
+    pytest.param("own", "name", {"mk"}, True, False, id="own-marker-beats-a-hand-row"),
+    pytest.param("module", "name", {"hand"}, False, False, id="hand-row-beats-the-module-default"),
+    pytest.param(
+        "module", "see the marker here", {"hand"}, False, False, id="marker-in-a-sentence"
+    ),
+    pytest.param("module", None, {"mk"}, False, False, id="module-default-without-a-hand-row"),
+    pytest.param("none", "name", {"hand"}, False, False, id="hand-row-of-an-unmarked-test"),
+    pytest.param("none", None, set(), False, True, id="unmarked-without-a-row-is-unmapped"),
+    pytest.param("own", "marker; part", {"mk"}, False, False, id="a-generated-row-is-no-hand-row"),
+]
+
+
+@pytest.mark.parametrize(
+    ("source", "evidence", "capabilities", "replaced", "unmapped"), HYBRID_CASES
+)
+def test_the_hybrid_order_picks_markers_hand_rows_module_default_then_nothing(
+    source: str, evidence: str | None, capabilities: set[str], replaced: bool, unmapped: bool
+) -> None:
+    committed = [] if evidence is None else [_hand(TEST_X, evidence=evidence)]
+
+    result = generate([_marked_record(TEST_X, source)], committed)
+
+    assert {row.capability for row in result.rows} == capabilities, (
+        "the first rule that applies wins"
+    )
+    assert (TEST_X in result.replaced) is replaced, "a hand row an own marker replaces is listed"
+    assert (TEST_X in result.unmapped) is unmapped, (
+        "only a test with no marker and no row is unmapped"
+    )
+
+
+def test_main_writes_the_rows_of_the_markers_sorted_with_lf_endings(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    records = [
+        _record(
+            "tests/unit/test_z.py::test_two", _mark("cap", "Req B", "s2"), _mark("cap", "Req A")
+        ),
+        _record("tests/unit/test_a.py::test_tool", _mark(none="tooling")),
+        _record("tests/unit/test_a.py::test_module", _mark("cap"), source="module"),
+    ]
+
+    status, csv_path, _ = _run(tmp_path, (), _document(*records))
+
+    assert status == EXIT_OK, "every test is mapped"
+    assert (
+        csv_path.read_bytes()
+        == _map_text(
+            "tests/unit/test_a.py::test_module,capability,cap,,,high,marker",
+            "tests/unit/test_a.py::test_tool,none,,,,none,tooling; marker",
+            "tests/unit/test_z.py::test_two,requirement,cap,Req A,,high,marker",
+            "tests/unit/test_z.py::test_two,scenario,cap,Req B,s2,high,marker",
+        ).encode()
+    ), "rows of the delta spec's scenarios, sorted, one per marker, LF endings"
+    assert "rows from markers: 4, rows kept from the map: 0" in capsys.readouterr().out, (
+        "the counts"
+    )
+
+
+def test_a_renamed_marked_test_keeps_its_mapping(tmp_path: Path) -> None:
+    old = "tests/unit/test_r.py::test_x"
+    new = "tests/unit/test_r.py::test_y"
+
+    status, csv_path, _ = _run(
+        tmp_path,
+        (f"{old},scenario,cap,Req P,sc,high,marker", *PADDING_ROWS),
+        _document(_record(new, _mark(*MARKED)), *PADDING_RECORDS),
+    )
+
+    assert status == EXIT_OK, "one id of five moving is under the guard"
+    assert csv_path.read_text() == _map_text(
+        *PADDING_ROWS, f"{new},scenario,cap,Req P,sc,high,marker"
+    ), "the row follows the test, none is left for the old name"
+
+
+def test_a_map_in_step_changes_no_byte_and_a_second_run_gives_the_same_bytes(
     tmp_path: Path,
 ) -> None:
-    status, csv_path, original = _run_main(
-        tmp_path, (KEPT_FIRST, GONE, KEPT_LAST), COLLECT_ERROR_OUTPUT
+    records = _document(*PADDING_RECORDS)
+    unsorted_with_duplicate = (PADDING_ROWS[1], PADDING_ROWS[0], PADDING_ROWS[0], *PADDING_ROWS[2:])
+
+    _, csv_path, _ = _run(tmp_path, unsorted_with_duplicate, records)
+    first = csv_path.read_bytes()
+    status = main(["--map", str(csv_path), "--records", str(tmp_path / "records.json")])
+
+    assert status == EXIT_OK, "a map in step exits zero"
+    assert csv_path.read_bytes() == first == _map_text(*PADDING_ROWS).encode(), (
+        "sorted, duplicates dropped, and the second run changes no byte"
     )
+
+
+def test_two_branches_regenerated_from_either_side_hold_the_rows_of_both(tmp_path: Path) -> None:
+    first = _record("tests/unit/test_one.py::test_one", _mark("cap", "Req 1"))
+    second = _record("tests/unit/test_two.py::test_two", _mark("cap", "Req 2"))
+    side_one = (f"{first['function']},requirement,cap,Req 1,,high,marker", *PADDING_ROWS)
+    side_two = (f"{second['function']},requirement,cap,Req 2,,high,marker", *PADDING_ROWS)
+
+    texts = []
+    for side in (side_one, side_two):
+        status, csv_path, _ = _run(tmp_path, side, _document(first, second, *PADDING_RECORDS))
+        assert status == EXIT_OK, "the union of the records is mapped"
+        texts.append(csv_path.read_text())
+
+    assert texts[0] == texts[1], "either side gives the same map"
+    assert first["function"] in texts[0], "the first branch's test has a row"
+    assert second["function"] in texts[0], "the second branch's test has a row"
+
+
+@pytest.mark.parametrize(
+    ("rows", "records", "code", "rewritten"),
+    [
+        pytest.param(
+            (*PADDING_ROWS, f"{PADDING_IDS[0]},scenario,cap,Req Q,sc2,high,marker"),
+            PADDING_RECORDS,
+            EXIT_OK,
+            True,
+            id="rows-lost-but-no-id",
+        ),
+        pytest.param(
+            tuple(row.replace("Req P", "Req Z") for row in PADDING_ROWS),
+            PADDING_RECORDS,
+            EXIT_OK,
+            True,
+            id="every-row-changed-no-id-lost",
+        ),
+        pytest.param(
+            (*PADDING_ROWS, KEPT_FIRST, GONE),
+            PADDING_RECORDS,
+            EXIT_REFUSED,
+            False,
+            id="two-of-six-ids-lost",
+        ),
+    ],
+)
+def test_the_removal_guard_counts_ids_that_lose_every_row_not_changed_rows(
+    tmp_path: Path, rows: tuple[str, ...], records: list[dict], code: int, rewritten: bool
+) -> None:
+    status, csv_path, original = _run(tmp_path, rows, _document(*records))
+
+    assert status == code, "D-9: over a fifth of the committed ids gone is refused"
+    assert (csv_path.read_text() != original) is rewritten, "a refused run leaves the map as it was"
+
+
+def test_a_marked_test_with_a_hand_row_lists_it_as_replaced(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    row = f"{TEST_X},capability,hand,,,high,name"
+
+    status, csv_path, _ = _run(
+        tmp_path, (row, *PADDING_ROWS), _document(_record(TEST_X, _mark("cap")), *PADDING_RECORDS)
+    )
+
+    out = capsys.readouterr().out
+    assert status == EXIT_OK, "a replaced hand row is no failure"
+    assert f"Hand rows replaced (1):\n  {TEST_X}" in out, "the replaced row's test is listed"
+    assert "hand" not in csv_path.read_text(), "the marker's row stands alone"
+
+
+PROBLEM = {"kind": "cases disagree", "nodeid": TEST_X, "detail": "2 different marker sets"}
+MALFORMED_CASES = [
+    pytest.param(_record(TEST_X, _mark()), (), id="marker-without-capability"),
+    pytest.param(_record(TEST_X, _mark("cap", extra=1)), (), id="unknown-keyword"),
+    pytest.param(_record(TEST_X, _mark("cap")), (PROBLEM,), id="problem-from-the-plugin"),
+]
+
+
+@pytest.mark.parametrize("check", [False, True], ids=["scenario-map", "check-map"])
+@pytest.mark.parametrize(("record", "problems"), MALFORMED_CASES)
+def test_a_malformed_marker_is_listed_and_fails_without_writing(
+    tmp_path: Path,
+    openspec_dir: Path,
+    capsys: pytest.CaptureFixture[str],
+    record: dict,
+    problems: tuple[dict, ...],
+    check: bool,
+) -> None:
+    flags = ("--check", "--openspec", str(openspec_dir)) if check else ()
+
+    status, csv_path, original = _run(tmp_path, (), _document(record, problems=problems), *flags)
+
+    out = capsys.readouterr().out
+    assert status == EXIT_MAP_UNSOUND, "malformed markers fail both modes with exit 5"
+    assert f"Malformed markers (1):\n  {TEST_X}" in out, "the test is listed under its heading"
+    assert csv_path.read_text() == original, "nothing is written"
+
+
+def test_the_exit_is_one_only_when_a_test_has_no_row(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    records = _document(_record(KEPT_FIRST.split(",")[0]), *_unmarked(NEW_ID), *PADDING_RECORDS)
+
+    status, csv_path, _ = _run(tmp_path, (KEPT_FIRST, GONE, *PADDING_ROWS), records)
+
+    out = capsys.readouterr().out
+    assert status == EXIT_NEW_IDS, "an unmapped test is exit 1"
+    assert csv_path.read_text() == _map_text(KEPT_FIRST, *PADDING_ROWS), "the vanished row is gone"
+    assert "test_gone" in out, "removed ids are printed"
+    assert f"New ids with no row (1):\n  {NEW_ID}" in out, "the unmapped test is printed"
+
+
+@pytest.mark.parametrize(
+    "document",
+    [_document(), "not json", json.dumps({"records": [{"nodeid": "x"}], "problems": []})],
+    ids=["no-records", "not-json", "record-without-fields"],
+)
+def test_a_collection_that_gives_no_usable_records_leaves_the_map_untouched(
+    tmp_path: Path, document: str
+) -> None:
+    status, csv_path, original = _run(tmp_path, (KEPT_FIRST, GONE), document)
 
     assert status == EXIT_COLLECTION_FAILED, "a failed collection must exit non-zero"
     assert csv_path.read_text() == original, "a failed collection must not erase the map"
-
-
-def test_more_than_a_fifth_of_the_rows_going_refuses_the_rewrite(tmp_path: Path) -> None:
-    status, csv_path, original = _run_main(
-        tmp_path, (KEPT_FIRST, GONE, KEPT_LAST), "tests/unit/test_a.py::test_kept_first\n"
-    )
-
-    assert status == EXIT_REFUSED, "removing 2 of 3 rows must be refused, apart from a failed run"
-    assert csv_path.read_text() == original, "a refused rewrite must leave the map as it was"
 
 
 def test_the_two_ways_to_keep_the_map_have_their_own_exit_codes() -> None:
@@ -189,10 +334,10 @@ def test_a_malformed_map_exits_with_a_message_and_stays_as_it_was(
 ) -> None:
     csv_path = tmp_path / "map.csv"
     csv_path.write_text(map_text)
-    collect_path = tmp_path / "collect.txt"
-    collect_path.write_text(COLLECTED)
+    records_path = tmp_path / "records.json"
+    records_path.write_text(_document(*_unmarked(NEW_ID)))
 
-    status = main(["--map", str(csv_path), "--collect", str(collect_path)])
+    status = main(["--map", str(csv_path), "--records", str(records_path)])
 
     assert status == EXIT_MALFORMED_MAP, "a malformed map must not end in a traceback"
     assert "malformed" in capsys.readouterr().out, "the message says what is wrong"
@@ -203,7 +348,6 @@ OLD_FILE = "tests/unit/old/test_m.py"
 NEW_FILE = "tests/unit/new/test_m.py"
 MOVED_ROW = f"{OLD_FILE}::test_moved,scenario,cap,Req M,sc,high,name"
 MOVED_GONE_ROW = f"{OLD_FILE}::test_dropped,requirement,cap,Req N,,high,name"
-MOVED_COLLECTED = f"{NEW_FILE}::test_moved\n"
 
 
 def _git_stdout(monkeypatch: pytest.MonkeyPatch, stdout: str, returncode: int = 0) -> list[list]:
@@ -224,94 +368,83 @@ def _no_renames(monkeypatch: pytest.MonkeyPatch) -> None:
     _git_stdout(monkeypatch, "")
 
 
-def test_a_renamed_file_re_keys_its_rows_to_the_new_path() -> None:
-    result = refresh(_map_text(MOVED_ROW), {f"{NEW_FILE}::test_moved"}, moves={OLD_FILE: NEW_FILE})
+def _unmarked_records(*ids: str) -> list[Record]:
+    return [Record(test_id, test_id, (), "none", None) for test_id in ids]
 
-    assert result.text == _map_text(MOVED_ROW.replace(OLD_FILE, NEW_FILE)), (
-        "the row keeps its fields and takes the new path"
+
+NESTED_OLD = "tests/unit/old/sub/test_n.py::test_deep"
+NESTED_NEW = "tests/unit/new/sub/test_n.py::test_deep"
+FOLDER = {"tests/unit/old": "tests/unit/new"}
+MOVE_CASES = [
+    pytest.param(
+        [f"{OLD_FILE}::test_moved"],
+        {OLD_FILE: NEW_FILE},
+        [f"{NEW_FILE}::test_moved"],
+        [(f"{OLD_FILE}::test_moved", f"{NEW_FILE}::test_moved")],
+        id="renamed-file",
+    ),
+    pytest.param(
+        [f"{OLD_FILE}::test_moved", f"{OLD_FILE}::test_dropped"],
+        {OLD_FILE: NEW_FILE},
+        [f"{NEW_FILE}::test_moved"],
+        [(f"{OLD_FILE}::test_moved", f"{NEW_FILE}::test_moved")],
+        id="function-gone-at-the-new-path",
+    ),
+    pytest.param(
+        [f"{OLD_FILE}::test_moved", NESTED_OLD],
+        FOLDER,
+        [f"{NEW_FILE}::test_moved", NESTED_NEW],
+        [(f"{OLD_FILE}::test_moved", f"{NEW_FILE}::test_moved"), (NESTED_OLD, NESTED_NEW)],
+        id="folder-prefix",
+    ),
+    pytest.param(
+        ["tests/unit/older/test_s.py::test_s"],
+        FOLDER,
+        ["tests/unit/newer/test_s.py::test_s"],
+        [],
+        id="sibling-sharing-the-text",
+    ),
+]
+
+
+@pytest.mark.parametrize(("committed", "moves", "collected", "rekeyed"), MOVE_CASES)
+def test_a_hand_row_follows_its_renamed_file_to_the_new_path(
+    committed: list[str],
+    moves: dict[str, str],
+    collected: list[str],
+    rekeyed: list[tuple[str, str]],
+) -> None:
+    result = generate(
+        _unmarked_records(*collected), [_hand(test_id) for test_id in committed], moves
     )
-    assert result.rekeyed == [(f"{OLD_FILE}::test_moved", f"{NEW_FILE}::test_moved")], (
-        "the re-keyed row is reported old to new"
-    )
-    assert result.removed == [], "a re-keyed row is not a removed one"
-    assert result.new == [], "the moved test is mapped, not new"
 
-
-def test_a_renamed_file_whose_function_is_gone_drops_the_row() -> None:
-    result = refresh(
-        _map_text(MOVED_ROW, MOVED_GONE_ROW),
-        {f"{NEW_FILE}::test_moved"},
-        moves={OLD_FILE: NEW_FILE},
+    assert list(result.rekeyed) == rekeyed, "the re-keyed rows are reported old to new"
+    assert {row.test for row in result.rows} == {new for _, new in rekeyed}, (
+        "the row keeps its fields and takes the new path; the others are dropped"
     )
 
-    assert result.removed == [f"{OLD_FILE}::test_dropped"], "no function at the new path: dropped"
-    assert result.text == _map_text(MOVED_ROW.replace(OLD_FILE, NEW_FILE)), "the other row moved"
 
-
-def test_a_folder_prefix_move_re_keys_every_file_under_it() -> None:
-    nested = "tests/unit/old/sub/test_n.py::test_deep,scenario,cap,Req D,sc,high,name"
-
-    result = refresh(
-        _map_text(MOVED_ROW, nested),
-        {f"{NEW_FILE}::test_moved", "tests/unit/new/sub/test_n.py::test_deep"},
-        moves={"tests/unit/old": "tests/unit/new"},
-    )
-
-    assert [new for _, new in result.rekeyed] == [
-        f"{NEW_FILE}::test_moved",
-        "tests/unit/new/sub/test_n.py::test_deep",
-    ], "a folder prefix applies to the files below it"
-
-
-def test_a_folder_prefix_does_not_match_a_sibling_sharing_the_text() -> None:
-    sibling = "tests/unit/older/test_s.py::test_s,scenario,cap,Req S,sc,high,name"
-
-    result = refresh(
-        _map_text(sibling),
-        {"tests/unit/newer/test_s.py::test_s"},
-        moves={"tests/unit/old": "tests/unit/new"},
-    )
-
-    assert result.rekeyed == [], "`old` is a folder, not a text prefix of `older`"
-    assert result.removed == ["tests/unit/older/test_s.py::test_s"], "the sibling row is dropped"
-
-
-def test_rows_re_keyed_by_a_move_do_not_count_towards_the_twenty_percent_share(
+def test_rows_re_keyed_by_a_move_do_not_count_towards_the_removal_guard(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    csv_path = tmp_path / "map.csv"
-    csv_path.write_text(_map_text(MOVED_ROW, *PADDING_ROWS))
-    collect_path = tmp_path / "collect.txt"
-    collect_path.write_text(MOVED_COLLECTED + PADDING_COLLECTED)
+    records = _document(*_unmarked(f"{NEW_FILE}::test_moved"), *PADDING_RECORDS)
 
-    status = main(
-        [
-            "--map",
-            str(csv_path),
-            "--collect",
-            str(collect_path),
-            "--moved",
-            f"{OLD_FILE}={NEW_FILE}",
-        ]
+    status, csv_path, _ = _run(
+        tmp_path, (MOVED_ROW, *PADDING_ROWS), records, "--moved", f"{OLD_FILE}={NEW_FILE}"
     )
 
     out = capsys.readouterr().out
-    assert status == EXIT_OK, "one of five rows moving is no refusal"
+    assert status == EXIT_OK, "one of five ids moving is no refusal"
     assert csv_path.read_text() == _map_text(MOVED_ROW.replace(OLD_FILE, NEW_FILE), *PADDING_ROWS)
-    assert "Re-keyed rows (1):" in out, "the output lists the re-keyed rows"
-    assert f"{OLD_FILE}::test_moved -> {NEW_FILE}::test_moved" in out, "each as old -> new"
+    assert f"{OLD_FILE}::test_moved -> {NEW_FILE}::test_moved" in out, "re-keyed old -> new"
 
 
-def test_without_the_move_the_same_rows_are_refused(tmp_path: Path) -> None:
-    csv_path = tmp_path / "map.csv"
-    rows = (MOVED_ROW, MOVED_GONE_ROW, *PADDING_ROWS[:1])
-    csv_path.write_text(_map_text(*rows))
-    collect_path = tmp_path / "collect.txt"
-    collect_path.write_text(MOVED_COLLECTED + PADDING_COLLECTED)
+def test_without_the_move_the_same_ids_are_refused(tmp_path: Path) -> None:
+    records = _document(*_unmarked(f"{NEW_FILE}::test_moved"), *PADDING_RECORDS)
 
-    status = main(["--map", str(csv_path), "--collect", str(collect_path)])
+    status, _, _ = _run(tmp_path, (MOVED_ROW, MOVED_GONE_ROW, *PADDING_ROWS[:1]), records)
 
-    assert status == EXIT_REFUSED, "control: dropped rows still count towards the share"
+    assert status == EXIT_REFUSED, "control: ids that lose every row still count towards the guard"
 
 
 def test_git_renames_re_key_rows_and_the_base_is_passed_to_git(
@@ -321,13 +454,10 @@ def test_git_renames_re_key_rows_and_the_base_is_passed_to_git(
         monkeypatch,
         f"R100\t{OLD_FILE}\t{NEW_FILE}\nM\ttests/unit/other.py\nA\ttests/unit/added.py\n",
     )
-    csv_path = tmp_path / "map.csv"
-    csv_path.write_text(_map_text(MOVED_ROW, *PADDING_ROWS))
-    collect_path = tmp_path / "collect.txt"
-    collect_path.write_text(MOVED_COLLECTED + PADDING_COLLECTED)
+    records = _document(*_unmarked(f"{NEW_FILE}::test_moved"), *PADDING_RECORDS)
 
-    status = main(
-        ["--map", str(csv_path), "--collect", str(collect_path), "--base", "origin/develop"]
+    status, csv_path, _ = _run(
+        tmp_path, (MOVED_ROW, *PADDING_ROWS), records, "--base", "origin/develop"
     )
 
     assert status == EXIT_OK, "the rename read from git moves the row"
@@ -358,12 +488,7 @@ def test_git_unavailable_behaves_as_before_with_a_warning(
         monkeypatch.setattr(refresh_map.subprocess, "run", no_git)
     else:
         _git_stdout(monkeypatch, "", returncode=128)
-    csv_path = tmp_path / "map.csv"
-    csv_path.write_text(_map_text(MOVED_ROW, *PADDING_ROWS))
-    collect_path = tmp_path / "collect.txt"
-    collect_path.write_text(PADDING_COLLECTED)
-
-    status = main(["--map", str(csv_path), "--collect", str(collect_path)])
+    status, csv_path, _ = _run(tmp_path, (MOVED_ROW, *PADDING_ROWS), _document(*PADDING_RECORDS))
 
     out = capsys.readouterr().out
     assert "Warning: no moves from git" in out, "the warning line says moves were not read"
@@ -382,8 +507,8 @@ def test_a_failed_replace_leaves_the_map_whole_and_no_temporary_file(
     csv_path = tmp_path / "map.csv"
     original = _map_text(KEPT_FIRST, GONE, *PADDING_ROWS)
     csv_path.write_text(original)
-    collect_path = tmp_path / "collect.txt"
-    collect_path.write_text("tests/unit/test_a.py::test_kept_first\n" + PADDING_COLLECTED)
+    records_path = tmp_path / "records.json"
+    records_path.write_text(_document(*_unmarked(KEPT_FIRST.split(",")[0]), *PADDING_RECORDS))
 
     def refuse(self: Path, target: Path) -> Path:
         raise OSError("disk gone")
@@ -391,10 +516,10 @@ def test_a_failed_replace_leaves_the_map_whole_and_no_temporary_file(
     monkeypatch.setattr(Path, "replace", refuse)
 
     with pytest.raises(OSError, match="disk gone"):
-        main(["--map", str(csv_path), "--collect", str(collect_path)])
+        main(["--map", str(csv_path), "--records", str(records_path)])
 
     assert csv_path.read_text() == original, "the map is replaced whole or not at all"
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["collect.txt", "map.csv"], (
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["map.csv", "records.json"], (
         "the temporary file is removed when the replace fails"
     )
 
@@ -406,6 +531,7 @@ STALE = "Stale rows"
 UNMAPPED = "Unmapped ids"
 UNKNOWN = "Unknown names"
 INCONSISTENT = "Inconsistent rows"
+NOT_GENERATED = "Not generated"
 
 
 def _spec(requirements: dict[str, tuple[str, ...]], section: str = "ADDED") -> str:
@@ -441,13 +567,14 @@ def _check(
     collected: str,
     *flags: str,
 ) -> int:
-    """Run `--check` and return its status, after asserting the map's bytes did not change."""
+    """Run `--check` on unmarked tests `collected` (ids, one per line) and return its status,
+    after asserting the map's bytes did not change."""
     csv_path = tmp_path / "map.csv"
     original = _map_text(*rows)
     csv_path.write_bytes(original.encode())
-    collect_path = tmp_path / "collect.txt"
-    collect_path.write_text(collected)
-    args = ["--check", "--map", str(csv_path), "--collect", str(collect_path)]
+    records_path = tmp_path / "records.json"
+    records_path.write_text(_document(*_unmarked(*collected.split())))
+    args = ["--check", "--map", str(csv_path), "--records", str(records_path)]
     args += ["--openspec", str(openspec_dir), *flags]
     status = main(args)
     assert csv_path.read_bytes() == original.encode(), "--check writes nothing"
@@ -537,7 +664,7 @@ def test_check_judges_each_row_and_writes_nothing(
         assert CHECKED_TEST in out, "the row is named"
 
 
-def test_check_names_a_renamed_test_as_stale_and_as_unmapped(
+def test_check_names_a_renamed_test_as_not_generated_and_as_unmapped(
     tmp_path: Path, openspec_dir: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     old = "tests/unit/test_c.py::test_x"
@@ -546,10 +673,35 @@ def test_check_names_a_renamed_test_as_stale_and_as_unmapped(
     status = _check(tmp_path, openspec_dir, rows, "tests/unit/test_c.py::test_y\n")
 
     out = capsys.readouterr().out
-    assert status == EXIT_MAP_UNSOUND, "a stale row fails the check"
-    stale_part = out.split(STALE, 1)[1].split(UNMAPPED, 1)[0]
-    assert old in stale_part, "the old id is under the stale heading"
-    assert "test_y" in out.split(UNMAPPED, 1)[1], "the new id is under the unmapped heading"
+    assert status == EXIT_MAP_UNSOUND, "a row of a vanished test fails the check"
+    assert old in out.split(NOT_GENERATED, 1)[1], "the old id's row is only in the file"
+    assert "make scenario-map" in out, "the message names the command that regenerates the map"
+    assert "test_y" in out.split(UNMAPPED, 1)[1].split(NOT_GENERATED, 1)[0], (
+        "the new id is unmapped"
+    )
+
+
+def test_a_committed_map_that_was_not_regenerated_lists_both_rows_and_is_unchanged(
+    tmp_path: Path, openspec_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    committed = f"{CHECKED_TEST},scenario,cap,Req A,sc,high,marker"
+    record = _record(CHECKED_TEST, _mark("cap", "Req A", "sc", confidence="medium"))
+    csv_path = tmp_path / "map.csv"
+    csv_path.write_text(_map_text(committed))
+    records_path = tmp_path / "records.json"
+    records_path.write_text(_document(record))
+
+    status = main(
+        ["--check", "--map", str(csv_path), "--records", str(records_path)]
+        + ["--openspec", str(openspec_dir)]
+    )
+
+    out = capsys.readouterr().out
+    assert status == EXIT_MAP_UNSOUND, "a map not regenerated since a marker changed fails"
+    assert f"{CHECKED_TEST}, scenario, cap, Req A, sc, high, marker" in out, "the committed row"
+    assert f"{CHECKED_TEST}, scenario, cap, Req A, sc, medium, marker" in out, "the generated row"
+    assert "make scenario-map" in out, "the command that regenerates it"
+    assert csv_path.read_text() == _map_text(committed), "--check writes nothing"
 
 
 @pytest.mark.parametrize(
@@ -585,7 +737,7 @@ def test_an_option_of_the_other_mode_is_refused_before_collecting(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], flags: list[str], named: str
 ) -> None:
     # neither file exists: a run that read the map or the collection would not end in a usage error
-    args = ["--map", str(tmp_path / "no-map.csv"), "--collect", str(tmp_path / "no-collect.txt")]
+    args = ["--map", str(tmp_path / "no-map.csv"), "--records", str(tmp_path / "no-records.json")]
 
     with pytest.raises(SystemExit) as stop:
         main([*args, *flags])
@@ -601,8 +753,8 @@ def test_a_malformed_map_is_refused_before_collecting(
     csv_path = tmp_path / "map.csv"
     csv_path.write_text("")
 
-    # the collection file does not exist: reading it would raise, not exit 4
-    status = main(["--map", str(csv_path), "--collect", str(tmp_path / "no-collect.txt"), *flags])
+    # the records file does not exist: reading it would raise, not exit 4
+    status = main(["--map", str(csv_path), "--records", str(tmp_path / "no-records.json"), *flags])
 
     assert status == EXIT_MALFORMED_MAP, "the map is judged before the suite is collected"
     assert "malformed" in capsys.readouterr().out, "the message says what is wrong"
@@ -613,11 +765,11 @@ def test_check_on_a_map_without_the_evidence_column_exits_four(
 ) -> None:
     csv_path = tmp_path / "map.csv"
     csv_path.write_text("test,level,capability,requirement,scenario,confidence\n")
-    collect_path = tmp_path / "collect.txt"
-    collect_path.write_text(f"{CHECKED_TEST}\n")
+    records_path = tmp_path / "records.json"
+    records_path.write_text(_document(*_unmarked(CHECKED_TEST)))
 
     status = main(
-        ["--check", "--map", str(csv_path), "--collect", str(collect_path)]
+        ["--check", "--map", str(csv_path), "--records", str(records_path)]
         + ["--openspec", str(openspec_dir)]
     )
 

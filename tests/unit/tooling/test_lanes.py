@@ -901,10 +901,14 @@ def test_the_combined_coverage_keeps_the_80_percent_floor() -> None:
     )
 
 
-def test_the_refresh_map_target_runs_the_refresher() -> None:
-    assert any("tests.audit.refresh_map" in line for line in recipe_of("refresh-map")), (
-        "make refresh-map must run tests/audit/refresh_map.py"
+def test_the_scenario_map_target_runs_the_refresher_and_refresh_map_is_its_alias() -> None:
+    assert any("tests.audit.refresh_map" in line for line in recipe_of("scenario-map")), (
+        "make scenario-map must run tests/audit/refresh_map.py"
     )
+    assert re.search(r"^refresh-map: scenario-map\b", MAKEFILE, re.MULTILINE), (
+        "make refresh-map must be a prerequisite-only alias of scenario-map"
+    )
+    assert recipe_of("refresh-map") == [], "the alias has no recipe of its own"
 
 
 GOLDEN_RESET = "test_the_toy_typescript_equals_the_golden_files"
