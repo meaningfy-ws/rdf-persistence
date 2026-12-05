@@ -1,0 +1,193 @@
+# Design: docs-generated-reference
+
+> Derives from: EPIC `docs-generated-reference` (proposal.md), backlog B16. Cites DEC-1 to DEC-10.
+> Paths of pages and partials are under `docs/modules/ROOT/`. The word-for-word detail of each
+> decision is in the task that uses it ([tasks.md](tasks.md)).
+
+## Context
+
+`reference.py` (131 lines) writes three partials and `--check` fails on a stale one; `make check-docs`
+runs it on every PR (inputs/recheck.md). B15 left seven hand-written tables marked for this EPIC.
+The site is not published, so agents read the repository.
+
+## Goals / Non-Goals
+
+**Goals:** the tables of DEC-7 generated and stale-checked; the metamodel tables; the unused-partial
+rule; `llms.txt` and `for-agents.adoc`. **Non-Goals:** the proposal's no-gos.
+
+## Decisions
+
+### D-1
+
+**One renderer per table, one file per partial.** `reference.py` gains functions returning
+AsciiDoc text. `render()`'s keys become paths relative to the repository root
+(`docs/modules/ROOT/partials/reference/public-api.adoc`, `llms.txt`), so `llms_index()`'s output
+lands at the root (D-7); `main()` and `--check` read and write those paths; `--check` covers all. Which partial, from which source, replacing which
+hand-written table: [partials-map.md](partials-map.md). Code PRs run `check-docs` through `ci.yaml`
+(`check-spec-docs`), docs-only PRs through `docs.yaml`.
+
+### D-2
+
+**Model fragments** (DEC-2): a `docs` key on the metamodel target; `rp-generate` writes one
+`rp_<module>.adoc` per module, included by `reference/models.adoc`. Task 1.1 is a spike; if the
+writer refuses the metamodel or an anchor collides, the fallback is a SchemaView table in
+`reference.py` with the fragment's columns.
+
+### D-3
+
+**Values as text**, one rule for every model table (settings, IRI policy, keys): default, bounds and
+escaping as task 1.4 states; rows in model field order.
+
+### D-4
+
+**The hand text goes to the source** (DEC-3). Where a hand row says more than the generated
+description, the fact goes into the LinkML `description` or the argparse `help=`, in the task that
+replaces the table. Facts about several rows stay as page prose above the table. The checker
+compares old and new tables row by row (M2, `evidence/docs-owed.md`).
+
+### D-5
+
+**Routes** (DEC-4), read from `tests/fixtures/library/golden/openapi/openapi.json` (equal to the
+served document by TC-07), no app started. The tenant segment and each root's `rp_path` and class are
+generalised to `{tenant_segment}`, `{rp_path}`, `{Class}` (whole words, longest first); columns
+Route, Method, Does, Needs. Rules: tasks 2.1 and 2.2.
+
+**One source for the need.** Each route declares one `Need` value (scope: nothing, a token, the
+tenant or the aggregate; and an `Action` for the last two). The same value builds the gate dependency
+(`gate.need(need, rp_path)`, dispatching to today's `gate.tenant`, `gate.aggregate`,
+`gate.tenant_creation`) and, through a required `need=` argument of `route_options`
+(`openapi.py:336`), the description's first sentence `Needs: <need>.` No sentence is typed. A unit
+test walks the toy app's routes and asserts each operation's `Needs:` text equals the sentence of the
+`Need` its gate was built from. `Need` is a frozen dataclass beside `RouteDocs`, not a dict. A need decided at run time takes an
+optional `extra` sentence, appended after the scope's: `rp-transactions` (`Needs: read on the
+tenant, and each operation's own permission.`, checked per operation at `router.py:746`) and
+transitions (`…; the transition's roles decide.`).
+
+**Rows.** Operations equal after generalising merge. Same path and method, different Does text (a
+`Served on …` sentence; e.g. `DELETE …/{aggregate_id}` with `?cascade=members` on `ReferenceCollection`
+classes only) give one row per distinct text, the unconditioned first. Same path and method with a
+different `Needs:` raise, naming both. An untagged operation (`/context.jsonld`, `router.py:1117`)
+is not generalised; its registration gets `Needs: nothing.` from `Need` too.
+
+Worked example. The golden has `GET /libraries/{t}/shelves/{aggregate_id}/members` (tag `shelves`,
+class `Shelf`, summary "List the members of a Shelf", description "Needs: read on it. Served on the
+classes that mix in ReferenceCollection."), and the same for `study-shelves`, `book-collections`.
+All three generalise to `{prefix}/{tenant_segment}/{t}/{rp_path}/{aggregate_id}/members`, "List the
+members of a {Class}", and merge into one row.
+
+### D-6
+
+**The Python API page** `reference/python-api.adoc`: the name table with a Theme column, then one
+section per public name, grouped by theme, with its signature and its docstring in a literal block.
+Signatures are rebuilt, never `str(inspect.signature(...))`, which prints memory addresses
+(`clock = <function utc_now at 0x77ce…>`, read on `9e2de5aa6`) and full module paths. Rules per kind
+of name: task 1.6.
+
+Worked example. `open_session` gives:
+
+```
+[#api-open_session]
+==== open_session
+
+function
+
+[source,python]
+----
+open_session(store: Store, *, database: str, tenant_iri: str, principal: Principal,
+    clock: Callable[[], datetime] = utc_now, iris: Iris = <Iris>, ...) -> AsyncIterator[Session]
+----
+
+....
+<docstring as written>
+....
+```
+
+### D-7
+
+**`llms.txt`** (DEC-5), llmstxt.org form, built from `nav.adoc` and page headers by text processing
+only (no import): a "Read first" list opening with `for-agents.adoc`, then the product nav sections;
+"Contribute" and "Archive" left out. Layout: task 2.4.
+
+### D-8
+
+**Tags** (DEC-10). Every new page carries `:page-quadrant: reference` and `:page-checked:` (B15
+D-11); every edited page gets B15 D-12's whole-page check before its date moves, one row each in
+`evidence/page-check.md`.
+
+**`for-agents.adoc`** (DEC-6): reading order and rules for an adopter's agent, each rule citing the
+page that states it; reading the docs at the installed release's tag rests on DEC-5. A rule no page
+states becomes a todo, not new substance. Content: task 2.3.
+
+### D-9
+
+**Partials** (DEC-8). `check_docs.py` fails on a partial no page or used partial includes, and
+reads each page with its partial includes expanded, so anchors defined in a partial resolve and links
+written in one are checked (today `check_links`, l.205, sees neither). Detail: task 1.2.
+
+### D-10
+
+**Review set** (MEDIUM, `develop/agents.adoc#challenge`): per stage the checker against the briefs
+and `evidence/docs-owed.md`, and the two grouped review runs; a cold reader for `for-agents.adoc`
+and M1 in stage 2.
+
+## Algorithm / approach
+
+Order: model fragments first (a spike, D-2), then the partial rule (it must see the new partials),
+then each table with its hand text moved to its source, then the API page; stage 2 the descriptions
+in code, the routes table, the agents page, `llms.txt` last (it reads every page header). Generation
+is deterministic and idempotent: `reference.py` rewrites whole files; re-running changes nothing.
+
+### Anti-patterns
+
+| Don't | Do instead | Why |
+|---|---|---|
+| Edit a generated partial or `llms.txt` by hand | Change the code, schema or page header; `make docs-reference` | `--check` fails on the next PR |
+| Write a better sentence into the page beside the table | Put it in the schema description or `help=` | The page would copy the code again (DEC-3) |
+| Render docstrings as AsciiDoc | A literal block | 218 docstrings in Markdown-ish style break markup |
+| Keep a hand "Needs" map | The `Needs:` sentence in the operation's description | One source; clients see it in `/docs` too |
+| Publish the toy's whole OpenAPI document | Point to the adopter's own `/openapi.json` | The toy's types are not theirs |
+| Add a rule to `for-agents.adoc` no page states | A todo for the page that should state it | No new substance in an index page |
+
+## Error matrix
+
+| Failure mode | How it is detected | Expected handling |
+|---|---|---|
+| A generated partial or `llms.txt` is stale | `reference.py --check` in `make check-docs` (CI every PR) | Fails naming the file and `make docs-reference` |
+| A model fragment is stale | `make check-generation` | Fails naming the file; `make generate` |
+| A partial no page includes | `check_partials_used` | Fails naming the file; include it or delete its writer |
+| An xref to an anchor defined in a partial, or a broken link inside a partial | `check_links` with includes expanded (D-9) | Passes for the first; fails naming the page for the second |
+| The `docs` writer refuses the metamodel, or an anchor collides | spike 1.1 | Fallback of D-2; recorded as a Delivery decision |
+| An operation without `Needs:` | `routes_table()` raises | Fails naming method and path; the route's builder gets the sentence |
+| Two roots generalise to different Does text | `routes_table()` | One row per distinct text (D-5) |
+| Two roots generalise to different `Needs:` | `routes_table()` raises | Fails naming both; the route's `Need` is fixed |
+| An operation's `Needs:` and its gate disagree | unit test TC-2.1e | Impossible by construction; the test guards a route registered without `Need` |
+| A nav page without `:description:` | `llms_index()` raises | Fails naming the page |
+| A public name cannot be imported (missing extra) | `reference.py` raises at import | CI's setup installs every extra; the error names the name |
+| A default or annotation prints an address or a full path | unit test TC-1.6c | Task 1.6's rules; an unknown object is `<TypeName>` |
+| Signature text differs on another Python | `--check` fails locally only | RISK-4: run under the project's 3.12 venv |
+| A docstring holds `....` | literal block ends early, `make build-docs` warns | The renderer uses a longer delimiter when the text holds one |
+| A replaced table loses a fact | checker's row comparison (M2) | The fact goes to its source (D-4) before the stage PR |
+
+## Risks / Trade-offs
+
+| Id | Risk | Likelihood | Impact | Response |
+|---|---|---|---|---|
+| RISK-1 | B15 stage 4 changes the tags, the nav or a reference page after this PLAN | high | low | Task 0.2 re-reads B15's archive and re-points the line numbers of partials-map.md before stage 1 |
+| RISK-2 | `split-the-api-kit` (B6) stage 3 moves the operation builders and its task 3.5 adds descriptions to the workflow and transaction operations, while stage 2 edits them | medium | medium | Stage 2 starts after B6 stage 3 merges, or rebases onto it; task 2.1 names the modules at its start; B6 3.5's sentences follow the `Needs:` sentence |
+| RISK-8 | B5 (`enforcement-in-the-core`) edits `auth.py` (the gate), `sse.py`, `catalogue_routes.py`, `kit.py`, while task 2.1 adds `gate.need` and rewires every route | high | medium | Stage 2 starts after B5 merges, or `gate.need` is named in B5's brief; task 0.2 checks which |
+| RISK-3 | In-flight changes adding routes (`graphql-read-api`, `mcp-surface`, `ldes-view`) write table rows by hand | medium | low | Their route needs a `Needs:` sentence; `routes_table()` fails their CI until it has one; the lead tells their planners |
+| RISK-4 | `inspect` writes a signature differently on Python 3.13 | low | low | Accepted: CI and setup pin 3.12; the error names the file |
+| RISK-5 | An adopter's agent reads `develop` pages for an older install | medium | medium | `for-agents.adoc` and `llms.txt`: read at tag `v<installed version>`; M1 checks an agent does |
+| RISK-6 | Generated descriptions read terser than the hand text | medium | low | D-4; M2 |
+| RISK-7 | The site is published later and wants `llms.txt` at its root | low | low | Accepted: copy it as an Antora attachment then; links are relative |
+
+Trade-off: the toy's routes stand for every application's; a route the toy does not serve (a file
+route of an application's own) is not listed: the page's prose already says so (`http-api.adoc:76-80`).
+
+## Open Questions
+
+None. Q-1 to Q-6 answered by the developer on 2026-12-05, each option (a) ([inputs/qa.md](inputs/qa.md)).
+
+## Delivery decisions
+
+None yet.
