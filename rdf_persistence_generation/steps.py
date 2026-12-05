@@ -46,6 +46,7 @@ from rdf_persistence_generation.extensions import (
 )
 from rdf_persistence_generation.generated.rp_generation import CheckProblem
 from rdf_persistence_generation.lock_step import lock_problems, write_lock
+from rdf_persistence_generation.model_behaviour import behaviour_problems, recorded_outputs
 from rdf_persistence_generation.pipeline import (
     Run,
     Step,
@@ -214,6 +215,7 @@ def _hard_problems(run: Run) -> list[CheckProblem]:
     )
     return [
         *hard_problems(run.view, folder),
+        *behaviour_problems(run.view, run.schema_path, recorded_outputs(run.target, run.base)),
         *stored,
         *python_package_problems(
             run.view, folder, run.target.package, _toolkit_packages(run), _generated_by(run)

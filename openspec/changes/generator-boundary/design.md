@@ -622,5 +622,16 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   schema validation (model, shape, root only, duplicate workflow, file beside the schema); those
   four refusals surface at the policy step, where D-6 step 3 loads the written file back with
   `load_policy` and turns `InvalidRoleDefinition` into a problem naming `rp_policy`. No PLAN
-  change. 2.1 adds `rdf_persistence.access.services.policy_file` to `LOADERS` (DD-1), since the
-  generator now imports it.
+  change. `rdf_persistence.access.services.policy_file` joins `LOADERS` (DD-1) in the task whose
+  code first imports it (DD-13).
+- **DD-12 (2.1, lead).** `behaviour_problems(view, schema_path, recorded=())`: the target's
+  recorded outputs come in as a parameter, read by `recorded_outputs(target, base)` from the
+  manifest, so the reader stays free of manifest I/O; `steps._hard_problems` passes them. D-5's
+  two-argument call still works (no file is then recorded). In 2.1 the module was written before
+  its test, so TC-2.1-1 was never seen red for its own reason; the ten rows are green and each
+  asserts its own outcome, so no re-run was asked for.
+- **DD-13 (2.1, lead).** 2.1 imports the generated `PolicyDocument` and `Workflow` models, not
+  `policy_file`, so `LOADERS` is unchanged there; the policy step (2.2) imports `load_policy` and
+  adds the entry. Bootstrap note for later tasks: a new `GenerationAnnotation` or `HardRule` value
+  that the generator reads at import time breaks the first `make generate` (the enum is generated
+  from the same YAML); generate once with the string, then switch to the enum.

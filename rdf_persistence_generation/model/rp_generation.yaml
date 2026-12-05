@@ -2500,6 +2500,14 @@ enums:
           class or enum and a slot or value, a slot and a value, or slots of two ranges on one IRI are
           refused. Checked once over every target's schemas, technical modules left out.
         meaning: rp:HardRuleProjectIri
+      behaviour:
+        title: Behaviour
+        description: >-
+          The `rp_policy` and `rp_workflows` annotations of the root schema are valid: a policy document
+          and a list of workflows that the library's models accept, no two workflows of one name, neither
+          annotation on a module that is not the root, and no roles or workflow file of the same kind
+          beside the root schema that the generator did not write.
+        meaning: rp:HardRuleBehaviour
   LockRule:
     title: Lock rule
     description: How a change between two locks is treated.
@@ -2715,6 +2723,31 @@ enums:
           On the root schema of the metamodel (`rp.yaml`), the package an application's generated code
           imports the metamodel's classes from, which re-exports them.
         meaning: rp:GenerationAnnotationPublicPackage
+      rp_policy:
+        title: Policy
+        description: >-
+          On the root schema, the policy document of the application: its role definitions and, when it
+          has any, its agent ceilings, in the form of the policy file. The generator checks it and writes
+          the policy file from it.
+        meaning: rp:GenerationAnnotationRpPolicy
+      rp_workflows:
+        title: Workflows
+        description: >-
+          On the root schema, a list of the application's workflows, each in the form of a workflow file.
+          The generator checks them and writes one workflow file for each.
+        meaning: rp:GenerationAnnotationRpWorkflows
+      rp_editor:
+        title: Editor
+        description: >-
+          On a slot, the editing hint of the form the application shows for it (the widget the user edits
+          the value with).
+        meaning: rp:GenerationAnnotationRpEditor
+      rp_viewer:
+        title: Viewer
+        description: >-
+          On a slot, the viewing hint of the page the application shows for it (the widget that displays
+          the value).
+        meaning: rp:GenerationAnnotationRpViewer
   UmlLinkKind:
     title: UML link kind
     description: The kinds of connector the UML reader keeps.
