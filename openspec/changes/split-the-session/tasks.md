@@ -96,7 +96,7 @@ before the last commit; PR into `develop` (`refactor:` subject, not breaking).
 
   Accept: `session.py` holds no name of rows 1 and 2; `make lint check-quality` green.
 
-- [ ] 1.3 Close stage 1 (lead): as "Each stage ends". The CHANGELOG entry opens with one line:
+- [x] 1.3 Close stage 1 (lead): as "Each stage ends". The CHANGELOG entry opens with one line:
   "`persistence/services/session.py` is split by concern (`split-the-session`); `Session` and
   `open_session` and every root name are unchanged; these deep paths moved:" and the stage's list.
 
@@ -321,7 +321,7 @@ Todos for what this change leaves (R-0012); each names what is to be done and wh
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [ ] 1.3 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
   · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
 
 (2.2 and 2.3 in parallel: 2.3 edits only its new test files.)
