@@ -497,3 +497,11 @@ Stage 1 (lead, 2026-12-05):
   `visible_graphs`), or a relation role would reveal what DEC-8 hides.
 - **DD-7 Public names.** `AgentCeiling`, `PolicyDocument`, `RelationCondition` join
   `rdf_persistence`'s public surface (the regenerated library fixture imports them from there).
+- **DD-8 No review, merge without CI** (owner, 2026-12-05, in the session: "skip the review, just
+  merge when green"; "merge it admin skip cis"). Stage 1's PR merges on the local `make check-all`
+  (R-0001) with admin rights, without the L2+L3 pass and the checker of DD-2; the epic-end full
+  review covers this stage's diff. This narrows `epic-delivery`'s "merge only on green CI" for
+  this PR only.
+- **DD-9 Gate fixes after `make check-all`** (fix pass, T3): `jwks.py` was over 300 lines, so the
+  `act` and roles claim helpers moved to `access/adapters/jwt_claims.py`; `layout_table.py` and
+  `.test_durations` follow the moved and new modules.
