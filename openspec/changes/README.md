@@ -301,6 +301,17 @@ follow-ups. The owner decided each home on 2026-12-02.
 | 45 | #713, #715, #656 | bug-fix session "slot naming and usage" | closed |
 | 46 | #719 | debugging session: a service kit keeps about 28 MB | closed |
 
+### The module-size follow-ups (shaped 2026-12-05)
+
+`module-size-and-layers` DEC-7's follow-ups F4 to F7, shaped with the owner in four rounds
+(`split-the-themes/inputs/qa.md`). F1 and F2 are `split-the-session` (B4) and `split-the-api-kit`
+(B6); F3 (#818, the generator) waits for `generator-boundary` (B10).
+
+| # | Id | Appetite | Issues | Waits for (merged) | Needed by (MWB2) | State |
+|---|---|---|---|---|---|---|
+| F4–F7 | `split-the-themes` | VERY LARGE (5 stages, 8 PRs) | #819, #820, #821, #822 | per stage: B4 always; B14 (stages 1, 2, 4a); B5 (2, 3, 4a, 4b); B6 (2, 4a, 4b); B10 (3, 4b) | none (structure); **BREAKING** `Tenancy`'s constructor (stage 2) | planned 2026-12-05; PLAN gated by a fresh reviewer (`evidence/clarity-gate.md`) |
+| – | `themes-follow-features` | LARGE (planner's estimate) | none | `split-the-themes` stages 4a and 4b | none | seed only (`inputs/seed.md`), the owner's split of `split-the-themes` (its DEC-6); not shaped |
+
 ### Why this order
 
 1. **#72 and the release first, as fillers.** Both are independent and small. Cutting 0.2.0

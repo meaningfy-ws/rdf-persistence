@@ -1,0 +1,330 @@
+> Derives from: EPIC `split-the-themes` (proposal.md); `module-size-and-layers` DEC-7 (F4 #819, F5 #820, F6 #821, F7 #822). Decisions: DEC-1 to DEC-17 ([proposal.md#key-decisions](proposal.md#key-decisions)), D-1 to D-14 ([design.md#decisions](design.md#decisions)). Answers: [inputs/qa.md](inputs/qa.md). Clarity gate: [evidence/clarity-gate.md](evidence/clarity-gate.md).
+
+Every task: the failing test first, in the tier named, seen red for the reason the test names;
+narrow checks `uv run pytest <file>` (each edited test file only) and `make lint`; task gate
+`make lint check-quality`, once, in the background (P-0049). Builders never commit, never run by
+hand `make test-fast` (it runs only as `make test-changed`'s fallback), `make test`,
+`make test-changed`, `make check-all`, `make test-seed` or `pytest --testmon`; wait for a long
+command through its completion notice, never `tail --pid`, `tail -f … | grep -m1` or a `timeout`
+around a wait; only the lead runs `make generate` or `uv sync` in a shared worktree. A task that
+edits a file listed under `inputs` of an `rp-manifest.json` (the generator package,
+`rdf_persistence/schema/services/` `schema.py` and `schema_structure.py`) stops every pytest
+session until `make generate` runs: its brief says so, and its builder works in its own worktree
+and runs `make generate` there. After B10 (D-13) the inputs are `library_interface.READING`'s
+modules, which add `schema/services/vocabulary.py`, `core/domain/sparql.py` and
+`iris/domain/layout.py`: tasks 3.3, 3.4 and 5.5 carry this guard. Commit body
+`Refs: split-the-themes <task> <D-n>`. Review set
+for VERY LARGE per `epic-delivery`; the checker per stage.
+
+**Moves.** A move task moves the symbols of the D rows it names, by symbol (Serena), as D-1 and
+D-10 allow (DEC-4, DEC-15). Its "test first" is the edited test files' imports from the new
+module, red with `ImportError` before the move, green after; and the stage's face test, green
+before and after. The moves of one face run one after another (each edits the face); moves of
+different faces run in parallel on disjoint files. Each move task also edits the structure pins
+of D-10 and the contracts of D-11 for its modules, and its accept line includes: each new module
+at most 300 lines (`test_module_size.py`, its `CEILINGS` entry removed when the face reaches 300),
+`make check-architecture` green, the face test green, `make lint check-quality` green.
+
+**Loggers** (D-1.6). The first task of this change that moves a logging body (2.2, 2.3 or 5.2,
+whichever runs first) extends `tests/unit/package/test_log_calls.py` to check calls on
+`self._log` in the one style, unless B4 or B6 has already changed that test (then it follows
+their form, and the lead records which in `## Delivery decisions`). Test first: a planted part
+with `self._log.info(f"...")` red.
+
+**Tests moved or rewritten.** None moved, renamed or removed. Edited only as D-10 allows; each
+still runs in its lane as today (`tests/unit/**` unit, `tests/feature/**` feature,
+`tests/integration/**` in `make test-containers`, `tests/generator/**` the generator lane) and
+proves what it proved.
+
+**Scenario map.** `tests/audit/scenario-map.csv` is strict (`make check-map`): builders list their
+new test ids; the lead adds the rows in the stage's close task; each ADDED or MODIFIED scenario of
+`specs/` is named by at least one row by the stage that proves it.
+
+**Each stage starts** (lead, D-14): every wait merged, each named with its merge commit in the
+brief; branch `refactor/split-the-themes-<stage>` from `develop`; `make reindex`; GitNexus impact
+on the symbols the stage moves (HIGH or CRITICAL pre-approved for the move PR under DEC-14; a
+redesign PR's go to the owner); the map re-read and the test pins grepped; drift → back to the
+planner (D-14). **Each stage ends** (lead, its close task): the CHANGELOG *Unreleased* *Changed*
+entry lists the stage's moved deep paths, old → new; scenario-map rows; `make check-all` (and
+`make test-containers` where an adapter or a store call moved); the review set and the checker;
+GitNexus `detect_changes` before the last commit; PR into `develop` (`refactor:` for a move PR,
+`feat!:` for D-9's, `refactor:` for D-7's and D-8's).
+
+## 0. Before the first stage
+
+- [x] 0.1 The owner's four rounds folded into proposal.md, design.md and this file (planner,
+  2026-12-05). Accept: no open question; the gate at or above 9 by a fresh reviewer.
+- [x] 0.2 `themes-follow-features/inputs/seed.md` and its backlog row in
+  `openspec/changes/README.md` (planner, this PR; DEC-6).
+
+## 1. Stage 1: the testkit (D-2). Waits: B4 merged; B14 stage 3 merged.
+
+- [ ] 1.1 The faces' test ([D-12](design.md#d-12)). Tier unit. Files:
+  `tests/unit/testkit/test_testkit_faces.py` (new): a helper `face_of(obj)` in
+  `tests/face_helpers.py` (new, beside `tests/dump_helpers.py`; every stage's face test imports
+  it), and the literals of `FakeStore`, `FakeFileStore`, `FakeIdentity`,
+  `FakeAggregateReader`, `InMemoryEventBus`, `fake_session`, `run_queue.main`, `workers`, and the
+  `__all__` of `selection_data` and `changed_tests` with each name's kind. Test first: `face_of` on
+  a planted class with one extra keyword, red naming the member.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-1.1a | the faces on the stage's `develop` | pass |
+  | TC-1.1b | a planted copy of `FakeStore` with `query(self, text, extra=None)` | fails naming `query` |
+  | TC-1.1c | a planted `__all__` missing `swap` | fails naming `swap` |
+  | TC-1.1d | `face_of` on a callable default `clock=utc_now` | recorded as `utc_now`, not an address |
+
+  Accept: green on `develop` before any move.
+- [ ] 1.2 `fakes.py` ([D-2](design.md#d-2) rows `fake_instruments` to `fakes`), after 1.1. Files: the five modules
+  (new); `fakes.py`; `testkit/__init__.py:13-21`; the importers of D-10 (`test_fake_identity.py:10`,
+  `sparql_threads.py:26`, `test_mapper_unit_of_work.py:18`, `test_listing_query.py:38`); the patch
+  target `test_fakes.py:257`; `layout_table.py`; `.importlinter` `testkit-fakes-parts`. Accept: the
+  general accept line; about 55 files importing `FAKE_*` from `fakes` unchanged.
+- [ ] 1.3 The three tools ([D-2](design.md#d-2) rows `queue_rule` to `changed_tests`), after 1.1,
+  parallel to 1.2.
+  Files: the six modules (new) under `test-control/rdf_persistence_test_control/`; the three
+  faces (`selection_data`, `changed_tests` list their moved `__all__` names, DEC-16); the test
+  edits of D-10 (`test_changed_tests.py:14-33`, `test_selection_data.py:21-28`,
+  `test_run_queue.py:143`, `:258`); `HAND_WRITTEN` (`Demand`, `_Admission`, `_Plan`);
+  `test_test_control_imports.py` `ALLOWED`; `test_module_size.py` `PACKAGES` gains
+  `test-control/rdf_persistence_test_control` (DEC-9) and `CEILINGS` names the three at their new
+  path until each face is measured; `.importlinter` `root_packages` gains
+  `rdf_persistence_test_control` and `test-control-parts`.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-1.3a | a 301-line module planted in the test-control package (the guard's g1 parametrised over it) | fails naming it (the MODIFIED scenario of `rp-developer-checks`) |
+  | TC-1.3b | `test_changed_tests.py` `PUBLIC_NAMES` | green: each face's `__all__` unchanged |
+  | TC-1.3c | `test_selection_data.py:289` (patch of `_delete_seed_files` on the face) | green |
+
+  Accept: the general accept line; `CEILINGS` holds none of the four testkit modules.
+- [ ] 1.4 Close stage 1 (lead): as "Each stage ends".
+
+## 2. Stage 2: tenancy and migrations (D-3, D-9). Waits: B4; B14 stage 1; B5 stage 2; B6.
+
+- [ ] 2.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/tenancy/test_tenancy_faces.py` (new): the literals
+  of `Tenancy`, the `tenant_dump`, `migration_runner` and `migrations` module functions. Accept:
+  green on `develop`.
+- [ ] 2.2 `tenancy.py` ([D-3](design.md#d-3), the tenancy rows), after 2.1. Files: the eight modules (new);
+  `tenancy.py`; importers of `DEFAULT_STORE`, `store_name_in`, `MAX_TENANT_CLASH_DRAWS` (D-10);
+  `tests/scene.py:91`; `.importlinter` `tenancy-parts`, `tenancy-without-the-runner`; `layout_table.py`.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-2.2a | `test_tenancy_stores.py:322`, `:338`, `test_tenant_dump.py:809` (logger) | green, logger `rdf_persistence.tenancy.services.tenancy` (the face's `log`, injected) |
+  | TC-2.2b | `tests/unit/tenancy/`, `tests/unit/api/test_tenancy_double.py` | green, expected values unchanged |
+  | TC-2.2c | `tests/unit/events/test_relay.py:345`, `:439`, `:472` (instance patches of `tenancy.tenants`) | green: the relay calls the face |
+
+  Accept: the general accept line. If `tenancy.py` measures over 300, its `CEILINGS` entry is
+  lowered to the measured size, and task 2.5 carries DEC-17.
+- [ ] 2.3 `tenant_dump.py`, `migration_runner.py`, `migrations.py` ([D-3](design.md#d-3), their
+  rows), after 2.1,
+  parallel to 2.2 (disjoint files). Files: the six modules (new); the three faces; importers of
+  the chain and stamp names (D-10); `HEAVY`; `test_term_models.py:248`;
+  `test_removed_keywords_adversarial.py:52-53`; `.importlinter` `tenant-dump-parts`,
+  `runner-parts`, `migrations-parts`. Accept: the general accept line;
+  `test_migration_files.py:224` green.
+- [ ] 2.4 Close the move PR (lead): as "Each stage ends".
+- [ ] 2.5 The bundle ([D-9](design.md#d-9)), after 2.4 merges, its own PR. Tier unit. Files:
+  `persistence/services/session_scope.py` (gains `SessionInvariants`);
+  `collaboration/services/schema_sessions.py`; `tenant_sessions.py` (`TenantSessionOptions`);
+  `tenancy.py` (the signature); `rdf_persistence/__init__.py` (the root name, lazy map);
+  `public-surface.json`, `NAMES`; `HAND_WRITTEN`; `kit_wiring.py`; the nine construction sites and
+  four `**kwargs` forwarders of D-9; `howto/store-and-read.adoc:554`; `CHANGELOG.md` (`feat!` and
+  the migration note); `tests/unit/tenancy/test_tenancy_bundle.py` (new). Test first: the bundle
+  test red (no `invariants` keyword).
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-2.5a | a `Tenancy` built with `invariants=SessionInvariants(removals=x, dependent_records=d, dependence=l)` and `sessions=TenantSessionOptions(clock=c, listings=s, guards=g, on_commit=o, limits=m)`; a recording `open_session` | its keyword arguments equal the literal recorded in this task's first commit from the old constructor with the same eight keywords |
+  | TC-2.5b | `Tenancy(..., clock=c)` | `TypeError` naming `clock` |
+  | TC-2.5c | `invariants=SessionInvariants(keys=(k,))`, `k` not a key of the schema | `ValueError`, D-9's message |
+  | TC-2.5f | `invariants=schema_invariants(view, limits)` (keys the schema's own, as the kit builds them) | accepted; the sessions check those keys |
+  | TC-2.5d | a `Tenancy` with default invariants over a schema with a unique key | the session it opens checks that key (keys derived from the mapper) |
+  | TC-2.5e | `from rdf_persistence import SessionInvariants, TenantSessionOptions` | both import; `SessionInvariants.__module__` is `...persistence.services.session_scope` |
+
+  If task 2.2 measured the face over 300 (DEC-17, D-3's A-1), this task also makes
+  `tenancy.records` public and drops its eleven delegates, their callers repointed (the builder
+  lists them with `ast-grep`), the CHANGELOG migration note covering both, and the face leaves
+  `CEILINGS`.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-2.5g | (DEC-17 only) `tenancy.records.visible_tenants(principal)` | today's `tenancy.visible_tenants(principal)` result; `tenancy.visible_tenants` gone (`AttributeError`) |
+
+  Accept: green; the face test changes only by `Tenancy.__init__`'s parameters (and DEC-17's
+  `records`); `make docs-reference`
+  regenerates `python-api.adoc`; GitNexus impacts to the owner (DEC-14).
+- [ ] 2.6 Close the bundle PR (lead): as "Each stage ends", `feat!:`.
+
+## 3. Stage 3: iris, schema, core, access (D-4, D-13). Waits: B4; B10 merged; B5 merged.
+
+- [ ] 3.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/iris/test_core_faces.py` (new): `Iris`, `AccessRules`,
+  and the public functions of `schema_structure`, `schema`, `vocabulary`, `sparql`. Accept: green
+  on `develop`.
+- [ ] 3.2 `iris.py` ([D-4](design.md#d-4), the iris rows), after 3.1. Files: the five modules (new); `iris.py`;
+  importers of `IdSource`, `draw_id`, `check_iri_policy`, `effective_policy`, `policy_differences`,
+  `iri_template_variables` (D-10); the patch target `test_iris_application_adversarial.py:250-353`;
+  `public-surface.json` (`IdSource`); `setup.cfg:21`; `.importlinter` `iris-parts`.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-3.2a | `tests/unit/iris/`, `tests/feature/test_iri_policy.py` | green, expected values unchanged |
+  | TC-3.2b | `iris.x = 1` on a built `Iris` | refused as today (`__setattr__` stays on the face) |
+  | TC-3.2c | `make check-docs` (`reference.py --check`) | `Iris`' public members unchanged in `python-api.adoc` |
+
+  Accept: the general accept line.
+- [ ] 3.3 `schema_structure.py`, `schema.py`, `vocabulary.py` ([D-4](design.md#d-4), their rows;
+  [D-13](design.md#d-13)), after 3.1,
+  in its own worktree with `make generate`. Files: the six modules (new); the three faces; the
+  importers in the library, the generator and the tests (D-10; the readers' list, re-made with
+  `ast-grep`); `checks/boundary.py`, `checks/hard.py`, `listing.py` import `AGGREGATE_ROOT` from
+  `schema`; B10's `READING` (each new `schema_*` module the generator imports); `.importlinter`
+  `schema-structure-parts`, `works-without-the-generate-extra` and its pin
+  `test_technical_split.py:465-469`; `.github/workflows/generator.yaml:18-19`; the `v.<factory>`
+  qualifiers (D-10); `public-surface.json` (`service_view`). The manifests regenerated.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-3.3a | `make generate` then `rp-generate --check` | no stale input; the targets unchanged but their manifests' input lists |
+  | TC-3.3b | B10's `test_library_interface` | green: every generator import of a `schema_*` part listed |
+  | TC-3.3c | `tests/unit/schema/`, `tests/generator/` | green, expected values unchanged |
+
+  Accept: the general accept line.
+- [ ] 3.4 `sparql.py`, `access.py` ([D-4](design.md#d-4), their rows), after 3.1, parallel to 3.2 and 3.3, in its
+  own worktree with `make generate` (`sparql.py` is a manifest input after B10, D-13).
+  Files: the four modules (new, or B5's `policy_file.py` extended); the two faces; importers
+  (D-10: `sparql_patterns` and `sparql_check` users; `load_role_definitions` in 41 test files and
+  `uml/adapters/write.py:18`, `extensions/asciidoc.py:22`; `load_caller_access`; `_access_mapper`
+  in five test files becomes `access_mapper` from `caller_access`); B10's `LOADERS` gains
+  `policy_file`; `public-surface.json` (`load_caller_access`, `load_role_definitions`);
+  `.importlinter` `sparql-parts`, `access-parts`, `collaboration-layers`' access row.
+  Accept: the general accept line; `test_public_imports.py:34` green (`AccessRules` on the face).
+- [ ] 3.5 Close stage 3 (lead): as "Each stage ends", plus `make generate` once on the stage branch.
+
+## 4. Stage 4a: the commit-side rules (D-5, D-7). Waits: B4; B5; B6 stages 2–3; B14 stage 2.
+
+- [ ] 4.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_rule_faces.py` (new):
+  `AggregateValidators`, `DeleteValidators`, `WriteTransformers`, `WriteGuards`,
+  `ReferenceCollections`. Accept: green on `develop`.
+- [ ] 4.2 `aggregate_validators.py` ([D-5](design.md#d-5), its rows), after 4.1. Files: the five modules (new,
+  `rule_types` among them); the face; `public-surface.json` (the rule types' module rows);
+  `rdf_persistence/__init__.py` lazy map; `write_guards.py:20`, `kit.py:48`, `aggregates.py:17`; the test importers of D-10 (the
+  `find_checks` names from `find_checks`); `.importlinter` `collaboration-rule-parts`;
+  `layout_table.py`. Accept: the general accept line.
+- [ ] 4.3 `write_guards.py`, `reference_collections.py` ([D-5](design.md#d-5), their rows), after 4.2 (the guards
+  import `rule_runs`). Files: the five modules (new); the two faces; `router.py:76`,
+  `openapi.py:98` (`collection_shape`); `test_collaboration_collections.py:541`,
+  `test_collaboration_nesting_adversarial.py:12`; `HAND_WRITTEN` (`nesting_walk.py:CollectionCheck`);
+  `test_private_transaction_pieces.py:22`, `:26`; `ruff.toml:70`; `collaboration-layers` rows.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-4.3a | `test_aggregate_validators.py:764` (patch of `write_guards.root_types`) | green |
+  | TC-4.3b | `tests/unit/collaboration/test_collaboration_collections.py`, `test_collaboration_nesting*.py`, `test_write_guards.py` | green, expected values unchanged |
+
+  Accept: the general accept line.
+- [ ] 4.4 Close the move PR (lead).
+- [ ] 4.5 The keyed registry ([D-7](design.md#d-7)), after 4.4 merges, its own PR. Tier unit.
+  Files: `rule_keys.py` → `rule_registry.py` (`RuleKind`, `RuleRegistry`, `RootRuleRegistry`);
+  the three registries as subtypes; the face test (`applies_to`, `model_class` added);
+  `.importlinter` (`rule_registry` above `aggregate_reader`);
+  `tests/unit/collaboration/test_rule_registry.py` (new). No call site changes. Test first:
+  `RuleRegistry` red (no module).
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-4.5a | each `RuleKind` over one mapping of three keys on an `is_a` chain | the selected rules and order equal the literal recorded in this task's first commit from today's classes |
+  | TC-4.5b | a key naming a mixin, for each kind | `"<key>: a mixin"`, as today |
+  | TC-4.5c | `WriteTransformers(...).select("Magazine")` (`test_write_transformers.py:98`, `:100`) | today's result; `mypy` green (no override with another signature) |
+  | TC-4.5d | `tests/unit/collaboration/test_aggregate_validators.py`, `test_write_transformers.py`, `test_hidden_referrers.py` | green, expected values unchanged |
+  | TC-4.5e | `make check-architecture` | green: `rule_registry` imports `aggregate_reader`, nothing above |
+
+  Accept: green; GitNexus impacts to the owner (DEC-14).
+- [ ] 4.6 Close the registry PR (lead).
+
+## 5. Stage 4b: collaboration and the bus (D-6, D-8). Waits: B4; B5; B6 stage 3; B10.
+
+- [ ] 5.1 The faces' test ([D-12](design.md#d-12)). Files: `tests/unit/collaboration/test_collaboration_faces.py` (new):
+  `Workflows`, `Assignments`, `Discussion`, `Collaboration`, `MessageBus`, `load_workflow`,
+  `command`. Accept: green on `develop`.
+- [ ] 5.2 `workflows.py`, `assignments.py` ([D-6](design.md#d-6), their rows), after 5.1. Files: the four modules
+  (new); the two faces; `rdf_persistence/__init__.py` lazy map (`state_iri`, `state_name`);
+  `test_lazy_exports.py:72-75`; the state-function importers (D-10); `public-surface.json`;
+  `.importlinter` `workflow-parts`, `collaboration-layers`.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-5.2a | `test_assignee_release_service.py:156-157` (the release logged) | green, logger `rdf_persistence.collaboration.services.assignments` |
+  | TC-5.2b | `test_private_transaction_pieces.py:55-60` | green: `release_unreadable` defined in `assignments.py`, called by `kit.py` |
+
+  Accept: the general accept line.
+- [ ] 5.3 `discussion.py`, `collaboration.py`, `messagebus.py` ([D-6](design.md#d-6), their rows),
+  after 5.1,
+  parallel to 5.2. Files: the four modules (new); the three faces; `Work`'s importers (eleven
+  lines, D-6) and lazy map; `test_discussion_visible.py:7`; `aggregate_activities.py:12`
+  (`moment_of`); `public-surface.json` (`Work`); `.importlinter` `bus-parts`,
+  `collaboration-layers`. Accept: the general accept line; `test_messagebus.py:434` green.
+- [ ] 5.4 Close the move PR (lead).
+- [ ] 5.5 The provenance home ([D-8](design.md#d-8)), after 5.4 merges, its own PR, in its own
+  worktree with `make generate` (`iris/domain/layout.py` is a manifest input after B10). Tier
+  unit. Files: `iris/domain/layout.py` (`URN_UUID`); `provenance/services/activity_ids.py`,
+  `activity_reads.py` (new); `provenance.py`; `persistence/services/decoding.py`;
+  `collaboration/services/aggregate_activities.py` (removed); `stored_triples.py:90`;
+  `iris` part holding `_PROVISIONAL_PREFIX`; `discussion.py`, `messagebus.py`,
+  `file_removal.py:53`, B4's `commit_state.py` (`placed_activity`); the importers of D-8
+  (`tests/integration/store/test_activity_cost.py:26` among them);
+  `layout_table.py`; `.importlinter` (`collaboration-layers` loses `aggregate_activities`);
+  `tests/unit/provenance/test_activity_mint.py` (new). Test first: the mint-site test red, naming
+  today's extra sites.
+
+  | ID | Input | Expected |
+  |---|---|---|
+  | TC-5.5a | the mint-site test on the tree | pass after the change; before, it names `session.py` (or `commit_state.py`) and the `urn:uuid:` literals |
+  | TC-5.5b | a planted `uuid.uuid4()` in a collaboration module | fails naming module and line |
+  | TC-5.5c | a planted `"urn:uuid:"` literal outside `layout.py` | fails naming it |
+  | TC-5.5d | `make check-architecture` | green: provenance imports neither persistence nor collaboration |
+  | TC-5.5e | `tests/unit/persistence/test_decode_activity.py`, `tests/unit/events/`, `tests/unit/messaging/` | green, expected values unchanged |
+  | TC-5.5f | a commit serving a command with id `urn:uuid:` + U; a commit serving none, under the default policy | the first activity's IRI is `urn:uuid:` + U; the second's is the policy's activity template filled with a UUIDv4 in canonical form (the rp-messages scenario "ids are unchanged") |
+
+  Accept: green; GitNexus impacts to the owner (DEC-14).
+- [ ] 5.6 Close the provenance PR (lead).
+
+## 6. After the last stage
+
+- [ ] 6.1 Docs ([D-10](design.md#d-10)'s moved names; lead or a writer, after every stage merged): `architecture/index.adoc`,
+  `data-flows.adoc`, `generation.adoc`, `howto/iri-policy.adoc`, `howto/prefix-registry.adoc`,
+  `howto/store-and-read.adoc` name the module that now holds each symbol they cite; `:page-checked:`
+  moved. Accept: `make check-docs` (checker); for each moved name of the CHANGELOG lists,
+  `grep -rn "<old module path>.<name>\|<old file>.*<name>" docs/modules/` returns nothing (the
+  checker runs it from the lists and reports each hit).
+- [ ] 6.2 ([D-12](design.md#d-12), guard and contracts) `test_module_size.py`'s `CEILINGS` holds no module of this change (the ADDED scenario
+  "the size guard after the split"). Close issues #819 to #822 through the owner; tell the first
+  consumer's owner the moved paths and the `Tenancy` break (D-12 of the repository; nothing sent
+  without consent).
+
+## Open issues
+
+- [ ] **`themes-follow-features`**: shape it after stages 4a and 4b (DEC-6); its seed is in this PR.
+- [ ] **`toolkit_records`**: `mint_iri` and `decode_typed` are shared by `discussion`,
+  `transitions`, `prefixes`; a module of their own when the theme move settles their home.
+- [ ] **`CommitRules` from `SessionInvariants`** (RISK-8): build B4's `CommitRules` from one
+  `SessionInvariants`, so one type holds the four fields.
+- [ ] **B14's shims at the old testkit paths**: removed in B14's next release; stage 1's maps
+  name the new paths.
+- [ ] **B10's `__getattr__` shim in `schema_structure.py`**: removed when B10 says.
+
+## Roadmap
+
+- [x] 0.1 · [x] 0.2 · stage 1: [ ] 1.1 · [ ] 1.2 ∥ [ ] 1.3 · [ ] 1.4 · stage 2: [ ] 2.1 ·
+  [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · stage 3: [ ] 3.1 · [ ] 3.2 ∥ [ ] 3.3 ∥
+  [ ] 3.4 · [ ] 3.5 · stage 4a: [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6 ·
+  stage 4b: [ ] 5.1 · [ ] 5.2 ∥ [ ] 5.3 · [ ] 5.4 · [ ] 5.5 · [ ] 5.6 · [ ] 6.1 · [ ] 6.2
+
+The stages run in the order their waits clear (DEC-8), not in their numbers.
+
+## Verification
+
+Each ADDED or MODIFIED scenario of `specs/` maps to a test in `tests/audit/scenario-map.csv`;
+`make check-all` green at each PR; the face tests unchanged but for D-7's added members, D-9's
+constructor and DEC-17's `records` if taken; `openspec validate split-the-themes --strict` green.
