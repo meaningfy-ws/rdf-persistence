@@ -266,6 +266,12 @@ Todos the owner sees (R-0012): each says what is to be done and why.
 - [ ] The 66 no-argument `ToyService()` calls in 32 unit files: move those that fit D-5's rule to
   the shared fixture in a later pass; each needs reading (they may control the lifespan).
 - [ ] An M1 or M2 miss found by 1.9: a fourth feature shard, or the feature set-up, for the owner.
+- [ ] M2 missed (1.9, 2026-12-05): the nightly unit shards spread 1.59 (425.79 s to 675.23 s) on
+  the second hand-run nightly 47494756762, which split on the first one's durations; target 1.3,
+  baseline 1.76. Per-shard times in [evidence/ci-times.md](evidence/ci-times.md). The cause is not
+  measured: find why durations-balanced shards stay uneven (runner variance, set-up per worker
+  outside the recorded durations, or tests whose time moves between runs) before choosing a fix;
+  the owner schedules it.
 - [ ] F-P2-010 and Q-18 (test-control tooling in the wheel): B14's (DEC-11).
 
 ## Roadmap
