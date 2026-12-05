@@ -204,8 +204,11 @@ one row by the end of its stage (`make check-map`).
 - [ ] 7.4 Ask `graphql-read-api` to resolve its listings through the Catalogue.
 - [ ] 7.5 For EPIC B: an index adapter needs `ListPlan` reachable from `adapters`
   (`module-size-and-layers` DEC-8).
-- [ ] 7.7 Inject the `Catalogue` into `Session` as the port type and put the body read on the
+- [x] 7.7 Inject the `Catalogue` into `Session` as the port type and put the body read on the
   port, so EPIC B can swap in an index-backed catalogue (stage 1 review S1-4, D-33; D-1).
+  Delivered by `split-the-session` stage 2 (#837, its DEC-8, D-3): `Session` and `open_session`
+  take `catalogue: Catalogue`, and the port gains `construct`, which `Session.page` calls. Noted
+  here at that change's close (2026-12-05); no issue tracked 7.7.
 - [ ] 7.8 Check `_DISCOVERY` (`persistence/services/dependence.py`) and every other grouped or
   aggregate sub-select for rdflib's one unbound row on no match; guard with `HAVING (BOUND(…))`
   and a test with no match (stage 2 review S2-5, D-39).

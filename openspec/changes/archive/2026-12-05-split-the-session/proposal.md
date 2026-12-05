@@ -181,6 +181,10 @@ left `session.py` (stage 4's entry adds those stages 1 to 3 missed). The spec de
 the code; each ADDED scenario has a scenario-map row (two added at the epic review, L2-W1).
 Promised and not delivered: nothing; the epic review's structural findings (the transaction's
 hold on the session, the ledger's bookkeeping spread over three modules) are tasks.md open issues.
+Closed 2026-12-05: all four stages merged (#826, #837, #844, #849); accepted by the owner without
+a demo, no use case changed ([evidence/acceptance.md](evidence/acceptance.md)); no docs owed
+([evidence/docs-owed.md](evidence/docs-owed.md)); task 4.6's messages and the follow-up issues
+drafted for the owner, none sent from the close.
 
 ## Impact
 
