@@ -307,7 +307,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/cli.py",
-      "sha256": "41a03e16f253e6789450765cb147148e646cc4de316a5675ad7a6e8d0cea476c"
+      "sha256": "79df8732f9f8962d6f9bc4d539c216062e73dc4dd0b9041e6637c055aa550182"
     },
     {
       "path": "rdf_persistence_generation/uml/models/__init__.py",
@@ -508,36 +508,76 @@
   ],
   "outputs": [
     {
+      "path": "docs/modules/ROOT/partials/model/rp_access.adoc",
+      "sha256": "e87bd1c0089b9eac1e8c34e2cad0db543c9ee2834d27838185d8607c6deece9f"
+    },
+    {
       "path": "docs/modules/ROOT/partials/model/rp_access.mmd",
       "sha256": "9d27db4d8b7825c03f460f44b36fc5de3fc4e5bcb17189cf339177733b38e2c9"
+    },
+    {
+      "path": "docs/modules/ROOT/partials/model/rp_annotations.adoc",
+      "sha256": "639ea89a6f3456fa54b42cef2abf36c0bc8d2624d4de4a3786c331fdafd0a2ac"
+    },
+    {
+      "path": "docs/modules/ROOT/partials/model/rp_collections.adoc",
+      "sha256": "99602bc247dc589a9d76d2b67971798f6455547a8d127866f2fb6245d5d8ab32"
     },
     {
       "path": "docs/modules/ROOT/partials/model/rp_collections.mmd",
       "sha256": "5a680fc05de53b311afb3fee045121d0b790658d383e8eadc9eea2c8305fd75f"
     },
     {
+      "path": "docs/modules/ROOT/partials/model/rp_core.adoc",
+      "sha256": "1cf2012b9b0f4c0534b261658cbdff7fd332b1b030b603f7b36a4c2c5b647ec9"
+    },
+    {
       "path": "docs/modules/ROOT/partials/model/rp_core.mmd",
       "sha256": "370fe5ca49b13c5964b7843c0487adc6d44de57605b1a7d7e3c6d1d02aec982e"
+    },
+    {
+      "path": "docs/modules/ROOT/partials/model/rp_discussion.adoc",
+      "sha256": "234bf84b13c855ae576e498b78d5f1746d200eab7d4d78aaa5dd214cc9a75bc6"
     },
     {
       "path": "docs/modules/ROOT/partials/model/rp_discussion.mmd",
       "sha256": "023612abfa296f8f04ec71f3a1c428a90ec811bc2550e652229a97f06a69dd77"
     },
     {
+      "path": "docs/modules/ROOT/partials/model/rp_files.adoc",
+      "sha256": "b56d24c747450c707b5cc74e814ac54291156f45105e29bef7afe8d74db70798"
+    },
+    {
       "path": "docs/modules/ROOT/partials/model/rp_files.mmd",
       "sha256": "6e44c60262116839f88b43dc16ac6081b077bde8fdeb6c6f5675716883945480"
+    },
+    {
+      "path": "docs/modules/ROOT/partials/model/rp_prefixes.adoc",
+      "sha256": "15c52c8d234a483a68160502f690a41fdc58ffef350b8fa4348204ef6eb7b99e"
     },
     {
       "path": "docs/modules/ROOT/partials/model/rp_prefixes.mmd",
       "sha256": "a23f544c35f2992bbf1e92714d8e76763a20e574391879a112afc2b56774b1d4"
     },
     {
+      "path": "docs/modules/ROOT/partials/model/rp_provenance.adoc",
+      "sha256": "524293ba73b7eba65bc92a647bb16af2dfd0cc0b0bf760b2c316a1c87189b483"
+    },
+    {
       "path": "docs/modules/ROOT/partials/model/rp_provenance.mmd",
       "sha256": "99a0a50d325b42480870857963e18d571ca3642f54d9fddcfe59b96330fd9059"
     },
     {
+      "path": "docs/modules/ROOT/partials/model/rp_tenancy.adoc",
+      "sha256": "2a0d7ba17fcb1f3ff36c480195716336fa39c51ac417e2ccb575761c6d55391f"
+    },
+    {
       "path": "docs/modules/ROOT/partials/model/rp_tenancy.mmd",
       "sha256": "718f51d6ffe4770f378763ba8d8b17e621ee5453f628a8dd204f2e8457df140c"
+    },
+    {
+      "path": "docs/modules/ROOT/partials/model/rp_workflow.adoc",
+      "sha256": "967fe925de94b4ad79f6e42a6fa1dad1c13d5183e65a54e50abe217a2de23c0a"
     },
     {
       "path": "docs/modules/ROOT/partials/model/rp_workflow.mmd",

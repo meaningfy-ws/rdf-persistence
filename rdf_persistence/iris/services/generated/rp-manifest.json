@@ -3,7 +3,7 @@
   "inputs": [
     {
       "path": "rdf_persistence/model/technical/iris/rp_iris_services.yaml",
-      "sha256": "b366e0bfce62c489b986b19fab3bb2a252b07ff8f453e83f721cce519d33c75f"
+      "sha256": "4943552a10ce7126797308aed98e2e7275904a03e5fd33003292158ff88f5087"
     },
     {
       "path": "rdf_persistence/schema/services/schema.py",
@@ -267,7 +267,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/cli.py",
-      "sha256": "41a03e16f253e6789450765cb147148e646cc4de316a5675ad7a6e8d0cea476c"
+      "sha256": "79df8732f9f8962d6f9bc4d539c216062e73dc4dd0b9041e6637c055aa550182"
     },
     {
       "path": "rdf_persistence_generation/uml/models/__init__.py",
@@ -477,15 +477,15 @@
     },
     {
       "path": "rdf_persistence/iris/services/generated/openapi-components.json",
-      "sha256": "50df620a1715e31a6ee809aae7e94b0ade6361946811fea4a13f0ce5ba7dc633"
+      "sha256": "471bbd185d8356f8bcd80d0cbdc83d221fca15ce8efe505942c76f9e3bdc0334"
     },
     {
       "path": "rdf_persistence/iris/services/generated/rp_iris_services.py",
-      "sha256": "0c8d4c62fdbe92f728ba644cbbb565e725b70ed8d01c36225a3b967c9f9392ff"
+      "sha256": "bc80f48c5b396092582cb27855467be1607cc32e59317770d30e1228ffc9c074"
     },
     {
       "path": "rdf_persistence/iris/services/generated/shapes.ttl",
-      "sha256": "3c76e2c1c3acfdcf758ceae3f83c8f74414258994d617c75467821b40cdd032e"
+      "sha256": "84d654cc781de6b84cd79c4e16df0476b90d9a3ca6e1c7e9545f517eb937d583"
     }
   ]
 }

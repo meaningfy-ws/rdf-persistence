@@ -601,7 +601,7 @@ xref:architecture/generation.adoc#target-kind[The kind of a target]), and the co
 is in xref:architecture/generation.adoc#kinds[Two kinds of model].
 
 The names a consumer may import from the top-level package, theme by theme, are listed in
-xref:reference/index.adoc#exports[What a consumer imports].
+xref:reference/python-api.adoc#exports[The Python API].
 
 [#layering]
 === The contracts

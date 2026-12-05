@@ -10,6 +10,20 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **The reference tables are generated from the code** (`docs-generated-reference`, stage 1,
+  D-1 to D-4). The metamodel's classes, slots and enums on the models page, both CLIs' options,
+  the `[tool.rp-generate]` keys, the settings groups and the IRI policy fields are partials written
+  by `make docs-reference` or `rp-generate`, stale-checked by `make check-docs` and
+  `make check-generation`. The hand meanings they replaced moved into the LinkML descriptions and
+  the parsers' `help=` texts.
+- **A Python API page** (`reference/python-api.adoc`, D-6): one section per public name of
+  `rdf_persistence` and `rdf_persistence.testkit`, grouped by theme, with its signature and its
+  docstring. The hand-kept import map on `reference/index.adoc` is gone; the page is a landing.
+- **`make check-docs` fails on a partial no page includes, and checks links through partials**
+  (D-9): an anchor defined in an included partial resolves, and a broken link written in one is
+  reported against the page.
+
 ### Changed
 - **`persistence/services/session.py` is split by concern** (`split-the-session`); `Session` and
   `open_session` and every root name are unchanged; these deep paths moved:

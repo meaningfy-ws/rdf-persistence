@@ -46,7 +46,8 @@
 * xref:howto/observability.adoc[See what the toolkit is doing]
 
 .Reference
-* xref:reference/index.adoc[Python API and rp-generate]
+* xref:reference/python-api.adoc[Python API]
+* xref:reference/index.adoc[Reference]
 * xref:reference/http-api.adoc[The HTTP API]
 * xref:reference/settings.adoc[The settings]
 * xref:reference/upgrade-notes.adoc[Upgrade notes]

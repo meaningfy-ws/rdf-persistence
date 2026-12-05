@@ -35,7 +35,7 @@ it serves (lead, 1.7, 2.5).
 Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Then 1.4 → 1.5 → 1.6 one after another: each edits
 `docs/tools/reference.py` and its test file. Last: 1.7.
 
-- [ ] 1.1 Model fragments (config, docs; [D-2](design.md#d-2)). Spike first: `docs` key on the
+- [x] 1.1 Model fragments (config, docs; [D-2](design.md#d-2)). Spike first: `docs` key on the
   metamodel entry (`pyproject.toml:117-123`, `docs = "docs/modules/ROOT/partials/model"`),
   `make generate` (own worktree) writes one `rp_<module>.adoc` per module that defines a class or
   enum (`extensions/asciidoc.py:386`); then `reference/models.adoc` includes each fragment under its
@@ -51,7 +51,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Then 1.4 → 1.5 → 1.6 one after another: ea
   | TC-1.1a | `make generate` with the key | one `rp_<module>.adoc` per metamodel module with a class or enum |
   | TC-1.1b | built `reference/models.adoc` | a table for `AggregateRoot`; the `rp_prefixes` diagram shown |
 
-- [ ] 1.2 The unused-partial rule and links through partials (tooling; [D-9](design.md#d-9)), after
+- [x] 1.2 The unused-partial rule and links through partials (tooling; [D-9](design.md#d-9)), after
   1.1. `check_partials_used()`: every file under `partials/` (any suffix) is named by an
   `include::partial$…` line of a page, or of a partial that is itself used, else it fails naming the
   file; reuses `INCLUDE` (l.458) and `check_includes`'s walk. `check_links` (l.205) reads each page
@@ -73,7 +73,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Then 1.4 → 1.5 → 1.6 one after another: ea
   | TC-1.2e | a page xref to `models.adoc#rp_X`, `rp_X` defined only in an included partial | passes |
   | TC-1.2f | a partial holding `xref:nowhere.adoc[]`, included by a page | fails naming the page and `nowhere.adoc` |
 
-- [ ] 1.3 Both CLIs' options (tooling, docs; [D-1](design.md#d-1), [D-4](design.md#d-4)). `cli_usage`
+- [x] 1.3 Both CLIs' options (tooling, docs; [D-1](design.md#d-1), [D-4](design.md#d-4)). `cli_usage`
   becomes `options_table(parser)`, positionals included; `render()`'s keys become paths relative to
   the repository root and `main()` writes and checks them there ([D-1](design.md#d-1)); the hand meanings of
   `reference/rp-uml2linkml.adoc:9-30` move into `help=` of `uml/entrypoints/cli.py:54-87`; the
@@ -87,7 +87,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Then 1.4 → 1.5 → 1.6 one after another: ea
   | TC-1.3a | a parser with a positional `qea` and an option `--out` without metavar | rows `qea` and `--out OUT` |
   | TC-1.3b | `rp-uml2linkml` parser | every option of the old table present (checker, M2) |
 
-- [ ] 1.4 `[tool.rp-generate]` keys (tooling, schema, docs; [D-1](design.md#d-1), [D-3](design.md#d-3),
+- [x] 1.4 `[tool.rp-generate]` keys (tooling, schema, docs; [D-1](design.md#d-1), [D-3](design.md#d-3),
   [D-4](design.md#d-4)). `model_table(GenerationTarget)`: key (alias), CLI flag, default, meaning.
   Values as text (D-3, used again by 1.5): a default is `repr()` for numbers and booleans, code text
   for strings, a list joined by ", ", "required" for no default, the factory's result for
@@ -104,7 +104,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Then 1.4 → 1.5 → 1.6 one after another: ea
   | TC-1.4a | a model with field `schema_file` aliased `schema`, `cli_flag` `--schema` | row `schema`, `--schema` |
   | TC-1.4b | a description holding `|` | escaped `\|` |
 
-- [ ] 1.5 Settings and IRI policy fields (tooling, schema, docs; [D-1](design.md#d-1),
+- [x] 1.5 Settings and IRI policy fields (tooling, schema, docs; [D-1](design.md#d-1),
   [D-3](design.md#d-3), [D-4](design.md#d-4)). `settings_table()` and `model_table(IriPolicy)`;
   hand texts of `reference/settings.adoc:21-60,70-100` into the descriptions of
   `rdf_persistence/model/technical/{access,events,persistence,api}/rp_*_settings.yaml`,
@@ -118,7 +118,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Then 1.4 → 1.5 → 1.6 one after another: ea
   | TC-1.5b | `JwksSettings.allowed_algorithms` (list default) | the ten names joined by ", " |
   | TC-1.5c | a field with no default | "required" |
 
-- [ ] 1.6 The Python API page (tooling, docs; [D-6](design.md#d-6)), after 1.5 (same file). New
+- [x] 1.6 The Python API page (tooling, docs; [D-6](design.md#d-6)), after 1.5 (same file). New
   `reference/python-api.adoc` (hand-written head, `:page-quadrant: reference`, `:page-checked:`)
   includes `public-api.adoc` and `python-api.adoc`. `api_table` gains a Theme column linking each
   name to its section. Theme from the import site, never from `__module__` (an alias's is
@@ -153,7 +153,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Then 1.4 → 1.5 → 1.6 one after another: ea
   | TC-1.6d | annotation `a.b.Store \| None` | `Store \| None` |
   | TC-1.6e | a docstring holding `....` | a longer delimiter; block closed once |
 
-- [ ] 1.7 Lead: the old-against-new comparison of the five replaced tables in
+- [x] 1.7 Lead: the old-against-new comparison of the five replaced tables in
   `evidence/docs-owed.md` (M2); scenario-map rows; `CHANGELOG.md`; the stage's review set
   ([D-10](design.md#d-10)); `make build-docs`; `make check-all`; PR 1.
 
@@ -269,6 +269,11 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
   `reference/{rp-generate,rp-uml2linkml,settings,http-api}.adoc`, the keys table of
   `howto/generate.adoc`, a log-message map) when the tasks that replace those pages start. Why:
   B15 checked those pages' facts on 2026-12-05 and left their rewrite to this EPIC.
+
+- [ ] `howto/iri-policy.adoc`'s variable list and refusal rules stay hand-written beside the
+  generated IRI policy table (B15 page-check todo). Why: task 1.5 moved each template's variables
+  into its description, so the how-to now repeats them; a later docs pass trims it to a pointer.
+- [ ] Under the floor from stage 1 (`design.md` DD-4). Why: each is minor, recorded for a later pass.
 
 ## Roadmap
 

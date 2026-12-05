@@ -190,4 +190,81 @@ None. Q-1 to Q-6 answered by the developer on 2026-12-05, each option (a) ([inpu
 
 ## Delivery decisions
 
-None yet.
+**DD-1 (owner, 2026-12-05): stage 1 starts before `module-size-and-layers` stage 3 merges; 1.6
+waits for it.** Task 0.2's precondition "stage 3 merged" moves from the stage start to the start of
+1.6, the only task that reads the module paths stage 3 moves. `make reindex` waits for that merge
+too (the coordinating session asks for one re-index at a time, and an index taken before it goes
+stale), so tasks 1.1 to 1.5 run without the GitNexus impact gate: they touch the docs tooling, the
+`rp-uml2linkml` parser's `help=` texts, schema descriptions and one config key, none of which other
+code calls in a new way. At the merge: rebase, `make check-architecture`, `make generate` if a
+manifest input changed, `make reindex`, impact for 1.6. Still one PR.
+
+**DD-2: the RISK-1 re-check, on develop `8a72ebe5a`.** B15 is archived
+(`archive/2026-12-05-docs-first-hour`). The findings of `inputs/recheck.md` still hold, but one:
+`reference/models.adoc` already has `=== rp_prefixes` including `rp_prefixes.mmd` (l.95-99), so
+F-DOC-016's unused diagram is closed and task 1.1 adds only that module's fragment. Line numbers
+that moved (task text → today): `reference/rp-uml2linkml.adoc` options l.9-30 → l.10-32;
+`reference/index.adoc` the `rp-generate` include l.35 → l.38, `[#exports]` l.37-92 → l.40-96, the
+`public-api` include l.99 → l.102; `reference/settings.adoc` the range paragraph l.16-19 → l.18-22,
+the groups table l.21-60 → l.24-62, the IRI policy table l.70-100 → l.73-105;
+`howto/generate.adoc` the keys table l.43 → l.45-60; `reference/http-api.adoc` the routes table
+l.40-70 → l.43-72 (stage 2 re-checks); `check_docs.py` `check_links` l.205 → l.207,
+`mermaid_markdown` l.232 → l.231, `INCLUDE` l.458 → l.460, `include_tags` l.463 → l.465,
+`check_includes` l.473 → l.475. `pyproject.toml:117-123` and `reference.py` (131 lines) unchanged.
+
+**DD-3: 1.1, 1.2 and 1.3 run in parallel**, each in its own worktree. They edit disjoint files, and
+every partial on develop is already included, so 1.2's TC-1.2d holds before and after 1.1; the
+lead re-runs it once 1.1 is in. Builders report their `evidence/page-check.md` rows and
+`scenario-map.csv` rows; the lead writes both files (no merge conflicts across worktrees).
+Builders do not use Serena: its project is the main checkout (`develop/agents.adoc#serena-worktree`);
+they read and edit with absolute worktree paths.
+
+**DD-4: under the floor in stage 1** (seen by the lead in the diffs; not fixed in this stage).
+- 1.2 wrote its code before its tests; red shown afterwards by a probe (10 of 11 cases failed), removed.
+- 1.2: an unsigned `leveloffset=2` is read as relative (Asciidoctor reads it as absolute); no
+  partial uses one. The level shift also touches `=` lines inside listing blocks of a shifted partial.
+- 1.4: booleans in the keys table read `False`/`True` (D-3's `repr`), where TOML writes
+  `false`/`true`; an absent default reads `none`; the `Gt`/`Lt` bounds have no case of their own.
+- 1.5: `IriPolicy.tenant_id` and `object_id` show the default `none` where the old table said
+  "a UUID" (the description says "absent, a UUIDv4"); a description ending in a sentence is
+  followed by its bounds in brackets.
+
+**DD-5: two choices the 1.6 builder made, kept by the lead.** The old import map's "Outside the
+themes" table (modules reached by a deep import) has no generated source, so it stays as a
+hand-written section of `reference/python-api.adoc` rather than losing its facts. Any public class
+with a `rp_<Name>` anchor on the models page links to it, enums such as `Action` included, not only
+the pydantic metamodel classes the task names.
+
+**DD-6: the stage 1 review** (L1+L2, L3+L4+L5, checker pass with no finding, cold reader).
+Critical, fixed in the one fix pass:
+- **C-1** (cold reader 3, DD-4's boolean item raised): the model tables (D-3: keys, settings, IRI
+  policy) print a boolean default `true`/`false`, as TOML and environment variables write it; the
+  `repr` rule of D-3 is narrowed to numbers. Python signatures on the API page keep `True`/`False`.
+
+Under the floor (not fixed in this stage; minor or not caused by it):
+- L1-1: an enum default prints its `repr` (`<Action.READ: 'read'>`), not D-6's `<TypeName>`.
+- L1-2: `options_table` ignores a positional's `metavar` and `choices`; neither parser has one.
+- L1-3: a `@dataclass` without a docstring shows its generated `__doc__`.
+- L1-4: `cached_property` and other descriptors are not listed among methods.
+- L2-1: the `leveloffset` row of the link test passes with the offset code removed.
+- L2-2: TC-1.1a and TC-1.1b have no unit test; `make check-generation` and `make build-docs` stand.
+- L2-3: no test for an enum default, a constant cut at 80, a `classmethod` or property row.
+- L3-1, L3-2: `|` escaped in three places, not through `cell()`; constants in two blocks, mixed `_` naming.
+- L3-3, L3-4: `reference.py` (509 lines) has three concerns, split when a fourth comes;
+  `expand_partials` keeps a second tag parser beside `check_includes`.
+- L4-1, L4-2: `themes()` raises a bare `KeyError` for a name `__init__` defines; `main` shows a
+  traceback, not a `FAIL` line, when `render()` fails.
+- L4-3: a `set` constant or default would print in hash order (none today).
+- L4-4, L4-5, L4-6: the `eval_str` fallback is silent; an unknown object is a constant; an include
+  cycle reads as an unused partial.
+- L5-1: `--prefixes` help points to "step 1 of the how-to", which a terminal reader cannot follow.
+- L5-2: `CHANGELOG.md` cites decision ids, as earlier entries do.
+- Cold reader 1, 6, 7, 9, 10, 11, 13, 14: the generated API page shows what the docstrings and
+  signatures hold (an `AsyncIterator` with no "use `async with`", empty docstrings on aliases,
+  `<Iris>`, unlabelled field lists, decision ids and RST backticks in docstrings, no async marker on
+  methods). Each is a docstring or renderer improvement for a later pass.
+- Cold reader 2, 5: the settings table does not name the environment variable or how to write a
+  list in one (the settings how-to covers `settings_from_env`).
+- Cold reader 4: `[tool.rp-generate]` names the entries, written `[[tool.rp-generate]]`.
+- Cold reader 8, 15, 16, 17, 18: the themes, "metamodel", `make docs-reference`, the `generate`
+  extra are not explained on these pages; `SCHEMA_FILE` metavar.

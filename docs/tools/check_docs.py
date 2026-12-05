@@ -207,7 +207,7 @@ def link_targets(text: str) -> list[tuple[str, str]]:
 def check_links() -> list[str]:
     """Every xref and cross reference names a page (or an alias) and an anchor that exist."""
     prefix, separator = playbook_attribute("idprefix", "_"), playbook_attribute("idseparator", "_")
-    texts = {rel(p): p.read_text() for p in pages()}
+    texts = {rel(p): expand_partials(p.read_text()) for p in pages()}
     ids = {name: page_ids(text, prefix, separator) for name, text in texts.items()}
     for name, text in texts.items():
         for line in ALIASES.findall(text):
@@ -460,6 +460,7 @@ def check_example_pin() -> list[str]:
 INCLUDE = re.compile(r"^include::(example|partial)\$([^\[]+)\[([^\]]*)\]")
 TAG_WILDCARDS = {"*", "**"}
 TAG_EXCLUDE = "!"
+MAX_INCLUDE_DEPTH = 10  # a partial that includes itself stops here
 
 
 def include_tags(attributes: str) -> list[str]:
@@ -470,6 +471,74 @@ def include_tags(attributes: str) -> list[str]:
         if key in ("tag", "tags"):
             names += value.strip("\"'").split(";")
     return [n for n in names if n and n not in TAG_WILDCARDS and not n.startswith(TAG_EXCLUDE)]
+
+
+TAG_OPEN, TAG_CLOSE, PARTIAL = "tag", "end", "partial"
+LEVEL_OFFSET = re.compile(r"leveloffset=([+-]?\d+)")
+SECTION_MARK = re.compile(r"^=+(?=\s)")
+
+
+def _tagged(lines: list[str], tags: list[str]) -> list[str]:
+    """The lines between `tag::<name>[]` and `end::<name>[]` of each named region."""
+    kept, open_tags = [], set()
+    for line in lines:
+        marks = re.findall(r"\b(tag|end)::([^\[\s]+)\[\]", line)
+        open_tags |= {name for kind, name in marks if kind == TAG_OPEN}
+        open_tags -= {name for kind, name in marks if kind == TAG_CLOSE}
+        if not marks and open_tags & set(tags):
+            kept.append(line)
+    return kept
+
+
+def expand_partials(
+    text: str, used: set[str] | None = None, offset: int = 0, depth: int = 0
+) -> str:
+    """`text` with each `include::partial$` line replaced by the partial's text, recursively (D-9).
+
+    A `tag=`/`tags=` include keeps only its regions; wildcards and exclusions keep the whole file;
+    `leveloffset` shifts the section marks; an `example$` include stays as it is. The partials met go
+    into `used`.
+    """
+    out = []
+    for line in text.splitlines():
+        found = INCLUDE.match(line)
+        if offset and not found:
+            line = SECTION_MARK.sub(lambda m: "=" * (len(m.group()) + offset), line)
+        if not found or found.group(1) != PARTIAL or depth > MAX_INCLUDE_DEPTH:
+            out.append(line)
+            continue
+        target, attributes = found.group(2), found.group(3)
+        file = MODULE / "partials" / target
+        if MODULE_MARK in target or ATTRIBUTE_MARK in target or not file.is_file():
+            out.append(line)
+            continue
+        if used is not None:
+            used.add(target)
+        lines = file.read_text(errors="replace").splitlines()
+        tags = include_tags(attributes)
+        shift = LEVEL_OFFSET.search(attributes)
+        out.append(
+            expand_partials(
+                "\n".join(_tagged(lines, tags) if tags else lines),
+                used,
+                offset + int(shift.group(1) if shift else 0),
+                depth + 1,
+            )
+        )
+    return "\n".join(out)
+
+
+def check_partials_used() -> list[str]:
+    """Every file under `partials/` is included by a page, or by a partial that is used (D-9)."""
+    used: set[str] = set()
+    for page in pages():
+        expand_partials(page.read_text(), used)
+    root = MODULE / "partials"
+    return [
+        f"partials/{name}: no page includes it"
+        for name in sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+        if name not in used
+    ]
 
 
 def check_includes() -> list[str]:
@@ -576,6 +645,7 @@ def main() -> int:
         + check_mermaid_pin()
         + check_links()
         + check_includes()
+        + check_partials_used()
         + check_spec_links()
         + check_changelog()
         + check_example_pin()

@@ -121,6 +121,7 @@ regenerate-command = "make generate"
 openapi = false
 migrations = "rdf_persistence/model/migrations"
 diagrams = "docs/modules/ROOT/partials/model"
+docs = "docs/modules/ROOT/partials/model"
 
 [[tool.rp-generate]]
 schema = "rdf_persistence/model/rp_tenancy.yaml"

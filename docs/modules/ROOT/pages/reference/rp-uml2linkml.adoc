@@ -8,28 +8,9 @@ _Which options does `rp-uml2linkml` take, and what do its exit codes mean?_
 This page lists the options and the exit codes of `rp-uml2linkml`. How to prepare the model, run the converter and read its report is in xref:howto/uml-to-linkml.adoc[Generate the model from UML].
 
 [#options]
-[cols="2,5",options="header"]
-|===
-|Option |Meaning
+The prefixes file is written in xref:howto/uml-to-linkml.adoc#prefixes[step 1]; `--check` is described in xref:howto/uml-to-linkml.adoc#check-model[Check the model].
 
-|`qea` |The `.qea` file. Required.
-|`--package` |The package to convert, with its subpackages: a name, or a path from the model's root
-package (`MODEL/library`) when the name is ambiguous. Required.
-|`--prefixes` |The prefixes file of xref:howto/uml-to-linkml.adoc#prefixes[step 1]. Required.
-|`--out` |The folder to write into. Required unless `--check` is given.
-|`--check` |Convert and report, write nothing (xref:howto/uml-to-linkml.adoc#check-model[Check the model]).
-It prints the convention lines the model breaks on standard output and exits 1 when there is one, 0
-when there is none.
-|`--root-name` |The root schema's name (default `app`). It is also the prefix of every module file
-and of the report.
-|`--exclude-package` |A package path to leave out with its subtree; repeatable. A connector that
-reaches an excluded package makes no slot (`excluded-link` in the report).
-|`--default-mixins` |The toolkit mixins of a root and of its parts, comma separated (default
-`Described,Tracked`). A name that is not a toolkit class is a model problem (exit 1).
-|`--not-generated` |A stereotype whose classes and enumerations are not generated; repeatable. The
-default is `loaded graph`; naming one or more replaces it, so name `loaded graph` again to keep it.
-Quote a stereotype with a space: `--not-generated "loaded graph"`.
-|===
+include::partial$reference/rp-uml2linkml-usage.adoc[]
 
 The run ends in one of three ways:
 

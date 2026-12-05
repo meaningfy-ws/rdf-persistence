@@ -123,27 +123,27 @@ export interface IdSpec {
 
 /** The templates the toolkit mints and accepts IRIs by, one per kind of IRI, and the id specifications of tenant and object ids. Every slot defaults to today's shape, so an empty policy is the default one. A template fills the variables allowed for its kind; the tenant, aggregate, part, loaded graph and principal templates end in their id variable, the access, meta, registry and provenance templates contain the tenant, and the aggregate, part and loaded graph templates name their tenant or, for the last two, their root. The activity template is the default `urn:uuid:{id}` or names the tenant and ends in `{id}`. */
 export interface IriPolicy {
-  /** The template of a tenant IRI; ends in `{tenant_id}`. */
+  /** The template of a tenant IRI; may use `{base}`, `{deployment}`, `{tenant_segment}` and `{tenant_id}`, and ends in `{tenant_id}`. */
   tenant_template?: string;
-  /** The template of the application IRI, the root of the application database's IRIs. */
+  /** The template of the application IRI, which holds the data that belongs to no tenant; may use `{base}`, `{deployment}` and `{tenant_segment}`. */
   application_template?: string;
-  /** The template of the IRI of a tenant's access record; contains `{tenant}` or `{tenant_id}`. */
+  /** The template of the IRI of a tenant's access record; may use `{base}`, `{deployment}`, `{tenant}` and `{tenant_id}`, and names `{tenant}` or `{tenant_id}`. */
   access_template?: string;
-  /** The template of the IRI of a tenant's meta graph; contains `{tenant}` or `{tenant_id}`. */
+  /** The template of the IRI of a tenant's meta graph; may use `{base}`, `{deployment}`, `{tenant}` and `{tenant_id}`, and names `{tenant}` or `{tenant_id}`. */
   meta_template?: string;
-  /** The template of the IRI of a tenant's registry graph; contains `{tenant}` or `{tenant_id}`. */
+  /** The template of the IRI of a tenant's registry graph; may use `{base}`, `{deployment}`, `{tenant}` and `{tenant_id}`, and names `{tenant}` or `{tenant_id}`. */
   registry_template?: string;
-  /** The template of the IRI of a tenant's provenance graph; contains `{tenant}` or `{tenant_id}`. */
+  /** The template of the IRI of a tenant's provenance graph; may use `{base}`, `{deployment}`, `{tenant}` and `{tenant_id}`, and names `{tenant}` or `{tenant_id}`. */
   provenance_template?: string;
-  /** The template of an aggregate root IRI; contains `{tenant}` or `{tenant_id}` and ends in `{id}`. */
+  /** The template of an aggregate root IRI; may use `{base}`, `{deployment}`, `{tenant}`, `{tenant_id}`, `{type}`, `{rp_path}` and `{id}`, names `{tenant}` or `{tenant_id}` and ends in `{id}`. */
   aggregate_template?: string;
-  /** The template of the IRI of an owned part; contains `{tenant}`, `{tenant_id}` or `{root}` and ends in `{id}`. */
+  /** The template of the IRI of an owned part; may use `{base}`, `{deployment}`, `{tenant}`, `{tenant_id}`, `{root}`, `{type}` and `{id}`, names `{tenant}`, `{tenant_id}` or `{root}` and ends in `{id}`. */
   part_template?: string;
-  /** The template of the IRI of a loaded graph; contains `{tenant}`, `{tenant_id}` or `{root}` and ends in `{id}`. */
+  /** The template of the IRI of a loaded graph; as the part template, and its `{type}` is `content`. */
   loaded_graph_template?: string;
-  /** The template of the IRI of a principal; ends in `{sub}`. */
+  /** The template of the IRI of a principal; may use `{base}`, `{deployment}`, `{issuer}` and `{sub}`, and ends in `{sub}`. */
   principal_template?: string;
-  /** The template of the IRI of an activity: the default `urn:uuid:{id}`, or a template that contains `{tenant}` or `{tenant_id}` and ends in `{id}`, so a restore moves the activity with its tenant. */
+  /** The template of the IRI of an activity: the default `urn:uuid:{id}`, or a template that contains `{tenant}` or `{tenant_id}` and ends in `{id}`, so a restore moves the activity with its tenant. It may use `{base}`, `{deployment}`, `{tenant}`, `{tenant_id}` and `{id}`, which is always the activity's UUID. */
   activity_template?: string;
   /** How the id of a new tenant is drawn; absent, a UUIDv4. */
   tenant_id?: IdSpec;

@@ -46,7 +46,8 @@ slots:
     title: Key refresh cooldown
     description: >-
       The most often, in seconds, that the keys are fetched again, whether they are stale or a token
-      names a key id that is not in the cache.
+      names a key id that is not in the cache. Not above `ttl_seconds`: the token verifier refuses a
+      longer cooldown when it is built, because it would refuse every token for the difference.
     range: float
     required: true
     ifabsent: float(10.0)
@@ -55,7 +56,7 @@ slots:
   allowed_algorithms:
     title: Allowed algorithms
     description: >-
-      The JWS algorithms a token may be signed with. Any name but `none` and the shared-secret `HS*`
+      The JWS algorithms a token may be signed with, a list of at least one. Any name but `none` and the shared-secret `HS*`
       family is accepted here; the token verifier checks each name against the installed JWT library
       when it is built.
     range: string
