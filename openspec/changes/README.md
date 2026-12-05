@@ -43,7 +43,7 @@ after an attack; until then it is the planner's own score.
 | 12 | `second-store` | MEDIUM | none | no | 3, 5 (the descriptor states their atomicity need) | GraphDB (confirmed), the capability descriptor |
 | 13 | `typescript-client` | LARGE | none | closed unbuilt 2026-11-27, overtaken by consumer practice; archived with `--skip-specs`; live remainder #402, #415 | 2 | the generated client |
 | 14 | `fine-grained-access` | VERY LARGE (staged) | none | no | 10 | OpenFGA, property- and triple-level access |
-| — | `graphql-read-api` | LARGE | none | no | — | deferred by the developer (2026-11-06) |
+| — | `graphql-read-api` | LARGE | none | no | — | superseded by `gated-sparql-graphql` (backlog B9) and archived unbuilt, 2026-12-05 (developer's Q-B9-1) |
 
 ### Where the backlog stands (2026-11-19)
 
@@ -73,7 +73,7 @@ Work outside the table, all delivered and archived: `test-suite-grooming`, `alig
 | `openapi-refusal-problems` (#457; task 1.4 of `consumer-write-rules`, stopped by its D-5) | SMALL (1 stage) | 2026-11-28, one question round (`inputs/qa.md`); gated by a fresh reviewer 8.2 → 8.9, accepted (R-0005); scenarios S1–S4 signed off | delivered 2026-11-28 (#462, admin-merged on the local green gate at the developer's word), demo skipped, archived `2026-11-28-openapi-refusal-problems`; #457 closed; under the floor: #459 |
 | `write-rules-followups` (#455, `consumer-write-rules`' floor) | SMALL (1 stage) | 2026-11-28, shaped in one round (`inputs/qa.md`); `_item_type` and the cache's lock dropped (DEC-1); gated by a fresh reviewer 8.1 → 8.8, accepted (R-0005); scenarios signed off | delivered 2026-11-28 (#464, admin-merged on the local green gate at the developer's word), demo not run (no use case added), no docs owed; archived `2026-11-28-write-rules-followups`; #455 closed; under the floor: D-7, D-8. **BREAKING**: a rule's `find(cls)` with no slot, the fake's `BadQuery` for a dotted keyword (DEC-6), `Seeded`'s two new arguments (D-8) |
 | `test-queue-core-slots` (test-containers held the machine's lock at 15 % of a core, 2026-11-29) | MEDIUM (1 stage) | planned 2026-11-29, planner's score 9.1 → 9.2; fresh reviewer 8.4 → 9.2, pass, its findings folded; `CORE_RESERVE` kept at 3 by the developer (DEC-3); OPEN-1 to OPEN-5 answered by the developer 2026-11-29 (OPEN-1: a wide run leaves two slots free); scenarios signed off 2026-11-29 (`evidence/clarity-gate.md`) | delivered in #522 (2026-11-29), accepted and archived as `archive/2026-11-29-test-queue-core-slots`; MWBv2 migrated in mapping-workbench-v2#179 |
-| `second-store`, `fine-grained-access`, `graphql-read-api` | as above | no | a shaping session; no consumer need yet |
+| `second-store`, `fine-grained-access` | as above | no | a shaping session; no consumer need yet (`graphql-read-api` is superseded by `gated-sparql-graphql`) |
 
 ### The first consumer's needs (shaped 2026-11-20)
 
