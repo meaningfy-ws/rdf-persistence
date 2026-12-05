@@ -64,6 +64,111 @@ async def test_the_timeouts_come_from_the_http_settings_given() -> None:
     assert timeout.read == 7.0, "the read timeout is the group's"
 
 
+PROXY_VARIABLES = (
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "ALL_PROXY",
+    "NO_PROXY",
+    "http_proxy",
+    "https_proxy",
+    "all_proxy",
+    "no_proxy",
+)
+
+
+@pytest.fixture
+def no_proxy_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in PROXY_VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture
+def transport_calls(monkeypatch: pytest.MonkeyPatch) -> list[tuple[dict, httpx.AsyncHTTPTransport]]:
+    """Patch ``httpx.AsyncHTTPTransport`` as ``_http`` sees it with a factory that records each call (a third-party name)."""
+    real = httpx.AsyncHTTPTransport
+    calls: list[tuple[dict, httpx.AsyncHTTPTransport]] = []
+
+    def factory(*args, **kwargs):
+        transport = real(*args, **kwargs)
+        calls.append((kwargs, transport))
+        return transport
+
+    monkeypatch.setattr(httpx, "AsyncHTTPTransport", factory)
+    return calls
+
+
+def retry_transports(calls, retries: int) -> list[httpx.AsyncHTTPTransport]:
+    """The transports built with only ``retries`` (httpx's own builds pass other arguments)."""
+    return [transport for kwargs, transport in calls if kwargs == {"retries": retries}]
+
+
+@pytest.mark.parametrize("attempts", [1, 3, 5])
+async def test_a_client_without_a_transport_mounts_a_retrying_one(
+    attempts: int, no_proxy_environment: None, transport_calls: list
+) -> None:
+    """TC-1.2a: the connection is tried again ``max_attempts - 1`` times (D-1)."""
+    probe = Probe(base_url="http://probe.test", http=HttpSettings(max_attempts=attempts))
+    async with probe:
+        built = retry_transports(transport_calls, attempts - 1)
+        mounted = probe.client._transport_for_url(httpx.URL("http://probe.test/x"))
+    assert len(built) == 1, "one transport was built with retries of max_attempts - 1"
+    assert mounted is built[0], "the client sends through that transport"
+
+
+async def test_a_connection_that_cannot_be_opened_is_unavailable(
+    no_proxy_environment: None,
+) -> None:
+    """TC-1.2c: the retries end in the adapter's own error."""
+    async with Probe(base_url="http://127.0.0.1:1", http=HttpSettings(max_attempts=2)) as probe:
+        with pytest.raises(ProbeUnavailableError, match="Probe is unreachable"):
+            await probe.request("GET", "/ping")
+
+
+async def test_a_given_transport_is_used_as_given(
+    no_proxy_environment: None, transport_calls: list
+) -> None:
+    """TC-1.2d: no retry is added around a transport the caller gave."""
+    calls = 0
+
+    def time_out(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        raise httpx.ReadTimeout("slow", request=request)
+
+    async with probe_answering(time_out) as probe:
+        with pytest.raises(ProbeUnavailableError):
+            await probe.request("GET", "/ping")
+    assert calls == 1, "the given transport was called once"
+    assert not retry_transports(transport_calls, 2), "no retrying transport was built"
+
+
+async def test_an_environment_proxy_is_kept(
+    monkeypatch: pytest.MonkeyPatch, no_proxy_environment: None, transport_calls: list
+) -> None:
+    """TC-1.2e: the ``all://`` mount does not hide ``HTTPS_PROXY``."""
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy.invalid:3128")
+    async with Probe(base_url="https://store.example") as probe:
+        chosen = probe.client._transport_for_url(httpx.URL("https://store.example/x"))
+    assert chosen not in retry_transports(transport_calls, 2), (
+        "the request does not take the retrying mount"
+    )
+    assert type(chosen._pool).__name__ == "AsyncHTTPProxy", (
+        "the request goes through the proxy transport"
+    )
+
+
+@pytest.mark.parametrize("name", ["ALL_PROXY", "all_proxy"])
+async def test_an_all_proxy_is_not_replaced_by_the_retrying_mount(
+    name: str, monkeypatch: pytest.MonkeyPatch, no_proxy_environment: None, transport_calls: list
+) -> None:
+    """TC-1.2f: with ``ALL_PROXY`` set, httpx's proxy keeps the ``all://`` key (no retry, as today)."""
+    monkeypatch.setenv(name, "http://proxy.invalid:3128")
+    async with Probe(base_url="http://store.example") as probe:
+        chosen = probe.client._transport_for_url(httpx.URL("http://store.example/x"))
+    assert not retry_transports(transport_calls, 2), "no retrying transport was built"
+    assert type(chosen._pool).__name__ == "AsyncHTTPProxy", "the mount is httpx's proxy transport"
+
+
 async def test_leaving_the_context_closes_the_client() -> None:
     async with probe_answering(lambda _r: httpx.Response(200)) as probe:
         pass

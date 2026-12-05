@@ -1,12 +1,14 @@
 """The base of the HTTP adapters (PD-28a): one client with explicit timeouts, a transport for test doubles,
 and one place that turns a transport error into the adapter's own "unavailable" error.
 
-A request is never retried here; the caller decides.
+A connection that cannot be opened is tried again, ``max_attempts`` times in all; a request that
+reached the server is never sent again.
 """
 
 from http import HTTPMethod
 from types import TracebackType
 from typing import Any, ClassVar, Self
+from urllib.request import getproxies
 
 import httpx
 from pydantic import BaseModel
@@ -16,12 +18,28 @@ from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.media import CONTENT_TYPE, JSON
 
 EMPTY_JSON_OBJECT = "{}"
+ALL_URLS = "all://"
+ALL_PROXY_SCHEME = "all"  # the key ``getproxies`` gives ``ALL_PROXY`` and ``all_proxy``
 
 
 def json_body(body: BaseModel | None) -> dict[str, Any]:
     """The ``request`` arguments that send ``body`` as JSON, leaving out what is unset; ``{}`` when there is none."""
     content = body.model_dump_json(exclude_none=True) if body else EMPTY_JSON_OBJECT
     return {"content": content, "headers": {CONTENT_TYPE: JSON}}
+
+
+def _retrying_mounts(
+    transport: httpx.AsyncBaseTransport | None, http: HttpSettings
+) -> dict[str, httpx.AsyncBaseTransport] | None:
+    """The ``all://`` mount that retries a connection, or none.
+
+    It is a mount, not ``transport=``, so that httpx still reads ``HTTP_PROXY`` and ``HTTPS_PROXY``
+    (more specific mounts win). ``ALL_PROXY`` claims the same ``all://`` key, so it is left alone
+    (``getproxies`` is the source httpx reads the proxies from). A given transport is used as given.
+    """
+    if transport is not None or ALL_PROXY_SCHEME in getproxies():
+        return None
+    return {ALL_URLS: httpx.AsyncHTTPTransport(retries=http.max_attempts - 1)}
 
 
 class HttpAdapter:
@@ -50,6 +68,7 @@ class HttpAdapter:
             auth=auth,
             headers=headers,
             transport=transport,
+            mounts=_retrying_mounts(transport, http),
             timeout=httpx.Timeout(http.read_timeout_seconds, connect=http.connect_timeout_seconds),
         )
 
