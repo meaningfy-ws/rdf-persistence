@@ -279,7 +279,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
   Accept: the general accept line; `session.py` holds only `Session` and `open_session`.
 
-- [ ] 4.4 Docs (after 4.3). Files: `docs/modules/ROOT/pages/architecture/index.adoc:190` (the
+- [x] 4.4 Docs (after 4.3). Files: `docs/modules/ROOT/pages/architecture/index.adoc:190` (the
   `Session` row names its parts and `SessionScope` as the one store point),
   `architecture/data-flows.adoc:336`, `:647`, `architecture/api.adoc:434` (the module that now
   holds the named symbol). Accept: `make check-docs` green (checker); no other page names a moved
@@ -318,11 +318,18 @@ Todos for what this change leaves (R-0012); each names what is to be done and wh
   stay or are deprecated in favour of `transaction()` (DEC-7, F-P1A-023). Why: an API change, not
   a split.
 - [ ] **Archived `catalogue-port` task 7.7**: note on its issue that this change delivers it.
+- [ ] **The transaction's hold on the session**: `Transaction` reads about 40 private attributes
+  of `Session` (`_scope`, `_rules`, `_reads`, `_loaded`, `_entries`, `_log`; epic review L3-W1).
+  Have `Session.transaction()` hand it the scope, rules, parts and log, the session only as the
+  object the guards and hook receive, and pin "no `session._x` in a part" in the scope test
+  (L3-S4). Why: D-8's face test pins `Transaction(session, served, readable)`, so the change
+  needs a constructor change outside this pure split; B5's seam (`CommitRequest.send`) needs
+  none of those attributes.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [ ] 3.1
-  · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [x] 3.1
+  · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [ ] 4.5 · [ ] 4.6
 
 (2.2 and 2.3 in parallel: 2.3 edits only its new test files.)
 

@@ -141,6 +141,11 @@ def test_the_snapshot_holds_the_names_of_the_public_surface():
     "The public names survive the move, the old deep paths do not",
     "the public names",
 )
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "A session's concerns live in their own modules behind one face",
+    "the root names do not move",
+)
 def test_every_public_name_is_the_object_at_its_layout_home():
     """TC-03: each name resolves, through the lazy map, to the object of its module in ``LAYOUT``."""
     problems = surface_problems(
