@@ -63,4 +63,3 @@ classes:
     title: Shelf
     mixins:
     - AggregateRoot
-# files

@@ -48,7 +48,7 @@ def test_a_role_added_without_regenerating_is_reported_as_stale() -> None:
     pass
 
 
-@pytest.mark.spec("rp-generation", "Roles and workflows are generated from the model")
+@pytest.mark.spec("rp-generation", "Stale or edited generated output is detected")
 @pytest.mark.slow
 @pytest.mark.timeout(600)
 @scenario("model_reference.feature", "A workflow changed without regenerating is reported as stale")

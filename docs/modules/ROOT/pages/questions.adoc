@@ -94,6 +94,11 @@ See xref:reference/telemetry.adoc[The spans and attributes].
 *Which rules does each operation apply, and what does a refusal answer?*::
 See xref:reference/rules-and-checks.adoc[Rules and checks].
 
+*Which form hints do the generated shapes carry, and how do I ask for an editor?*::
+A group, a read-only flag, an editor and a viewer on each property shape, from the SHACL 1.2 UI terms,
+with the names an `rp_editor` and an `rp_viewer` may take. See
+xref:reference/form-hints.adoc[The form hints of the shapes].
+
 == Building an application
 
 *How do I start an application?*::

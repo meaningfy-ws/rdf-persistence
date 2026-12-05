@@ -116,8 +116,9 @@ slot the toolkit fills (annotated `toolkit_filled: true`) or derives (`rp_derive
 an `is_a` ancestor), a read-only hint; and for a slot annotated `rp_editor` or `rp_viewer`, the
 named editor or viewer. The terms SHALL be the SHACL 1.2 UI draft's where it defines one, else the
 toolkit's, fixed in one table the reference page shows. An editor or viewer name outside the table
-SHALL fail the run naming the slot and the allowed names. The hints SHALL NOT change what a body
-conforms to.
+SHALL fail the run naming the slot and the allowed names, and so SHALL a slot group name that is
+not a URL segment (the group's IRI ends with it). The hints SHALL NOT change what a body conforms
+to.
 
 #### Scenario: a slot group
 - **GIVEN** `Book`'s `title` and `isbn` in the slot group `identity`, titled `Identity`, rank 1
@@ -128,6 +129,17 @@ conforms to.
 - **GIVEN** a served class whose `rp_derived` names `display_name`
 - **WHEN** the shapes are generated
 - **THEN** the `display_name` property carries the read-only hint
+
+#### Scenario: an editor and a viewer
+- **GIVEN** a slot annotated `rp_editor: textArea` and `rp_viewer: html`
+- **WHEN** the shapes are generated
+- **THEN** its property shape carries `shui:editor shui:TextAreaEditor` and
+  `shui:viewer shui:HTMLViewer`
+
+#### Scenario: a group name
+- **GIVEN** a slot whose `slot_group` is named `two words`, not a URL segment
+- **WHEN** it is generated
+- **THEN** the run fails naming the slot and the group name
 
 #### Scenario: an unknown editor
 - **GIVEN** a slot annotated `rp_editor: slider`, a name not in the table

@@ -58,6 +58,7 @@
 * xref:reference/migration-files.adoc[The rules for a change and the migration file]
 * xref:reference/access-rules.adoc[What the access check answers]
 * xref:reference/rules-and-checks.adoc[Rules and checks]
+* xref:reference/form-hints.adoc[The form hints of the shapes]
 * xref:reference/tenant-archive.adoc[The tenant archive format]
 * xref:reference/telemetry.adoc[The spans and attributes]
 * xref:reference/models.adoc[Models]

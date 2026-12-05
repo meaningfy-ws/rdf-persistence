@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from rdf_persistence.core.services import yaml_files
 from rdf_persistence_generation.exceptions import QeaUsageError
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
@@ -16,7 +17,7 @@ from rdf_persistence_generation.generated.rp_generation import (
 )
 from rdf_persistence_generation.problems import format_problem
 from rdf_persistence_generation.uml.adapters.qea import read_qea
-from rdf_persistence_generation.uml.adapters.qea.database import TABLE_COLUMNS
+from rdf_persistence_generation.uml.adapters.qea.database import SHOWN, TABLE_COLUMNS
 from tests.generator.uml_qea import QeaBuilder
 
 pytestmark = pytest.mark.spec(
@@ -1512,6 +1513,13 @@ def test_the_diagram_tables_are_read_by_their_ids_only():
     assert TABLE_COLUMNS["t_diagramlinks"] == ("DiagramID", "ConnectorID", "Hidden"), (
         "no geometry, no style: membership and visibility only (PD-12)"
     )
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries", "The generator imports the library only across its interface"
+)
+def test_the_converter_echoes_as_much_as_the_library_does():
+    assert SHOWN == yaml_files.SHOWN, "W-L2-4: the converter's own SHOWN copies the library's"
 
 
 @pytest.mark.spec("rp-uml-import", "The conventions check", confidence="medium")

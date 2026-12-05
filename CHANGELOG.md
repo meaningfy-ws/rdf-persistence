@@ -10,7 +10,22 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **`rp-uml2linkml --compare FOLDER`, a drift check for CI** (`generator-boundary`, stage 3, D-9,
+  DEC-8). It converts, writes nothing and prints `missing`, `changed` or `extra` with the path of
+  each schema file of the folder that differs from the conversion; exit 1 when there is a line.
+  How to use it: the how-to "Generate the model from UML", section "Check for drift in CI".
+- **Form hints on the generated shapes** (stage 3, D-10, DEC-9). A slot with `slot_group` gets
+  `sh:group` and a `sh:PropertyGroup`; a derived or toolkit-filled slot gets `shui:readOnly true`;
+  `rp_editor` and `rp_viewer` give `shui:editor` and `shui:viewer`, from the SHACL 1.2 UI terms.
+  The new hard rule `form_hints` refuses an editor or viewer name the table does not define, and a
+  slot group name that is not a URL segment. The table and the group form are on the reference
+  page "The form hints of the shapes".
+
 ### Changed
+- **Every generated `shapes.ttl` gains `shui:readOnly true`** on its derived and toolkit-filled
+  properties (`generator-boundary`, stage 3, D-10). The hint is non-validating, so no graph
+  validates differently. Regenerate.
 - **`persistence/services/session.py` holds only the face** (`split-the-session`, stage 4):
   `Session` and `open_session`, and every root name, are unchanged. These deep paths moved:
   - `rdf_persistence.persistence.services.session.Transaction` → `rdf_persistence.persistence.services.transaction.Transaction`

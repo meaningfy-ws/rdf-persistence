@@ -69,4 +69,3 @@ classes:
     - AggregateRoot
     slots:
     - count_report
-# files

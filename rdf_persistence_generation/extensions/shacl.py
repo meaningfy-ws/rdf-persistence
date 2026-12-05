@@ -1,6 +1,6 @@
 """gen-shacl with the toolkit's bookkeeping, its reference rule and the declared rules (PD-24, PD-7).
 
-The stock generator lacks seven things:
+The stock generator lacks eight things:
 
 * the predicates the session writes (``rp:version``, ``dcterms:created``, ``dcterms:modified``,
   ``dcterms:creator``, ``dcterms:contributor``) are added to the ignored properties of closed shapes,
@@ -18,7 +18,9 @@ The stock generator lacks seven things:
   ``$`` also matches before a final newline in Python and in Java, so each pattern is wrapped as
   ``^(?:pattern)`` followed by a look-ahead for any further character (``NO_MORE_INPUT``), which no
   engine reads loosely. XPath regular expressions lack the
-  look-ahead; the shape consumers of the toolkit, pyshacl and Jena, are not XPath engines.
+  look-ahead; the shape consumers of the toolkit, pyshacl and Jena, are not XPath engines;
+* each property shape carries the non-validating form hints of ``form_hints`` (group, read-only,
+  editor, viewer; the enums ``FormEditor`` and ``FormViewer``).
 """
 
 from dataclasses import dataclass
@@ -40,7 +42,12 @@ from rdf_persistence.schema.services.schema_structure import (
 )
 from rdf_persistence.schema.services.vocabulary import BOOKKEEPING_PREDICATES
 from rdf_persistence_generation.config import toolkit_roots
-from rdf_persistence_generation.extensions.shacl_constraints import constraints_graph, shape_uri
+from rdf_persistence_generation.extensions.form_hints import add_form_hints
+from rdf_persistence_generation.extensions.shacl_constraints import (
+    constraints_graph,
+    property_shapes,
+    shape_uri,
+)
 from rdf_persistence_generation.generated.rp_generation import GeneratedFile
 
 NO_MORE_INPUT = r"(?![\s\S])"
@@ -108,10 +115,8 @@ class RpShaclGenerator(ShaclGenerator):
                 continue
             shape = shape_uri(sv, cls)
             g.add((shape, SH.nodeKind, SH.IRI))
-            induced = sv.class_induced_slots(cls.name)
-            order = next(i for i, slot in enumerate(induced) if slot.identifier)
-            for prop in list(g.objects(shape, SH.property)):
-                if (prop, SH.order, Literal(order)) in g:
+            for slot, prop in property_shapes(g, sv, cls):
+                if slot.identifier:
                     g.remove((shape, SH.property, prop))
                     g.remove((prop, None, None))
 
@@ -140,6 +145,7 @@ class RpShaclGenerator(ShaclGenerator):
         self._refer_by_iri(g)
         self._require_iri_nodes(g)
         self._relax_internal_slots(g)
+        add_form_hints(g, self.schemaview)
         g += constraints_graph(self.schemaview)
         return g
 

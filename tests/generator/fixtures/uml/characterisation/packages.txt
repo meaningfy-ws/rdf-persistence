@@ -143,4 +143,3 @@ classes:
     title: Folio
     mixins:
     - AggregateRoot
-# files

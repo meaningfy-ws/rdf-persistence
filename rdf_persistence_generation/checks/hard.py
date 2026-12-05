@@ -70,6 +70,7 @@ from rdf_persistence.schema.services.schema_structure import (
 from rdf_persistence_generation.checks.application import application_problems
 from rdf_persistence_generation.checks.boundary import technical_classes
 from rdf_persistence_generation.checks.default_instance import default_instance_problems
+from rdf_persistence_generation.checks.form_hints import form_hint_problems
 from rdf_persistence_generation.checks.toolkit_filled import toolkit_filled_problems
 from rdf_persistence_generation.config import toolkit_roots
 from rdf_persistence_generation.generated.rp_generation import (
@@ -282,6 +283,7 @@ def _annotation_problems(schema: SchemaDefinition) -> Iterator[CheckProblem]:
                     name,
                     f"{tag.value}: {text!r} does not match {pattern}",
                 )
+        yield from form_hint_problems(element, segment_pattern())
 
 
 def _inherited_path(view: SchemaView, cls: ClassDefinition) -> bool:

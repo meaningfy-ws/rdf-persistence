@@ -116,4 +116,3 @@ classes:
     abstract: true
     slots:
     - has_chapter
-# files

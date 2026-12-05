@@ -1,0 +1,157 @@
+= The form hints of the shapes
+:description: The hints the generated SHACL shapes carry for a form (group, read-only, editor, viewer), the table of terms, how to ask for them in the LinkML schema, and the rule that checks them.
+:page-quadrant: reference
+:page-checked: 2026-12-05
+
+_Which form hints do the generated shapes carry, and how do I ask for an editor?_
+
+This page lists what the SHACL step adds to each property shape for a user interface to lay out a
+form, and how a schema asks for it. The shapes themselves are described in
+xref:architecture/generation.adoc[Generation].
+
+The hints are data, not code: they are generated from the LinkML schema like the rest of
+`shapes.ttl`, and a UI reads them at start-up. They are non-validating: `pyshacl` ignores them, so a
+graph validates the same with or without them.
+
+[#hints]
+== What each property shape gets
+
+For each property shape of a class, the step adds the triples below, and only when the condition
+holds.
+
+[cols="1,3,3",options="header"]
+|===
+|Hint |When |Triples
+|group |The slot has `slot_group: g` and the slot `g` is `is_grouping_slot: true` |`<prop> sh:group <G>`; once per group, `<G> a sh:PropertyGroup ; rdfs:label <title of g, else its name> ; sh:order <rank of g>` (no `sh:order` when `g` has no `rank`)
+|read-only |The slot is derived (a write transformer fills it) or is annotated `toolkit_filled: true` |`<prop> shui:readOnly true`
+|editor |The slot is annotated `rp_editor: <name>` |`<prop> shui:editor <term of name>`
+|viewer |The slot is annotated `rp_viewer: <name>` |`<prop> shui:viewer <term of name>`
+|===
+
+`sh:group`, `sh:PropertyGroup` and `sh:order` are SHACL core. The `shui:` terms are those of SHACL
+1.2 UI, with the namespace `http://www.w3.org/ns/shacl-ui/`.
+
+[#group-iri]
+== The group IRI
+
+A group is a node of its own, named `<default prefix namespace>groups/<slot group name>`. The prefix is
+the default prefix of the schema that declares the class. With `default_prefix: lib` and the
+namespace `https://example.org/ns/library#`, the group `identity` is
+`https://example.org/ns/library#groups/identity`.
+
+[#terms]
+== The terms
+
+The three predicates are constants of `rdf_persistence_generation/form_terms.py`; the editor and
+viewer names are the enums `FormEditor` and `FormViewer` of the generator's model
+(`rdf_persistence_generation/model/rp_generation.yaml`), each value with its term as `meaning`. This
+page copies them.
+
+[cols="1,2",options="header"]
+|===
+|Hint |Predicate
+|read-only |`shui:readOnly`
+|editor |`shui:editor`
+|viewer |`shui:viewer`
+|===
+
+The names an `rp_editor` may take, and the term each gives:
+
+[cols="1,2",options="header"]
+|===
+|`rp_editor` |Term
+|`autoComplete` |`shui:AutoCompleteEditor`
+|`blankNode` |`shui:BlankNodeEditor`
+|`boolean` |`shui:BooleanEditor`
+|`datePicker` |`shui:DatePickerEditor`
+|`dateTimePicker` |`shui:DateTimePickerEditor`
+|`details` |`shui:DetailsEditor`
+|`enumSelect` |`shui:EnumSelectEditor`
+|`instancesSelect` |`shui:InstancesSelectEditor`
+|`iri` |`shui:IRIEditor`
+|`numberField` |`shui:NumberFieldEditor`
+|`richText` |`shui:RichTextEditor`
+|`subClass` |`shui:SubClassEditor`
+|`textArea` |`shui:TextAreaEditor`
+|`textAreaWithLang` |`shui:TextAreaWithLangEditor`
+|`textField` |`shui:TextFieldEditor`
+|`textFieldWithLang` |`shui:TextFieldWithLangEditor`
+|===
+
+The names an `rp_viewer` may take, and the term each gives:
+
+[cols="1,2",options="header"]
+|===
+|`rp_viewer` |Term
+|`blankNode` |`shui:BlankNodeViewer`
+|`details` |`shui:DetailsViewer`
+|`html` |`shui:HTMLViewer`
+|`hyperlink` |`shui:HyperlinkViewer`
+|`image` |`shui:ImageViewer`
+|`iri` |`shui:IRIViewer`
+|`label` |`shui:LabelViewer`
+|`langString` |`shui:LangStringViewer`
+|`literal` |`shui:LiteralViewer`
+|`valueTable` |`shui:ValueTableViewer`
+|===
+
+[#source]
+== The source, and a draft term that changes
+
+The terms come from the SHACL 1.2 UI Working Draft of 1 December 2026
+(https://www.w3.org/TR/2026/WD-shacl12-ui-20261201/). A working draft can rename a term. When it
+does, only the `meaning` of an enum value of `FormEditor` or `FormViewer` changes, this page's
+tables with it, and `make generate` rewrites the shapes.
+
+[#write]
+== Ask for a hint in the schema
+
+A group is a slot with `is_grouping_slot: true`; a slot joins it with `slot_group`. An editor or a
+viewer is an annotation of the slot.
+
+[source,yaml]
+----
+slots:
+  identity:
+    title: Identity
+    description: The slots that name a book.
+    is_grouping_slot: true
+    rank: 1
+  title:
+    title: Title
+    description: The title of the book.
+    slot_group: identity
+    annotations: {rp_editor: textArea, rp_viewer: html}
+----
+
+The property shape of `title` then carries:
+
+[source,turtle]
+----
+<prop> sh:group <https://example.org/ns/library#groups/identity> ;
+       shui:editor shui:TextAreaEditor ;
+       shui:viewer shui:HTMLViewer .
+
+<https://example.org/ns/library#groups/identity> a sh:PropertyGroup ;
+    rdfs:label "Identity" ;
+    sh:order 1 .
+----
+
+No editor is inferred from a slot's range: a slot with no `rp_editor` carries no `shui:editor`, and
+the UI picks one itself (DEC-9).
+
+[#rule]
+== The hard rule `form_hints`
+
+An `rp_editor` or `rp_viewer` whose value is not a name of the tables above fails the hard check
+(rule `FORM_HINTS`, `rp-generate` refuses the schema). The problem names the slot and says:
+
+----
+rp_editor: 'tickBox' is not one of autoComplete, blankNode, boolean, ...
+----
+
+with `rp_viewer` in place for a viewer, and the allowed names, sorted, after `is not one of`.
+
+A `slot_group` that is not a URL segment is refused by the same rule, because the group becomes the
+IRI `<namespace>groups/<name>`; the problem names the slot and says
+`slot_group: 'Bad Name' does not match` followed by the segment pattern.

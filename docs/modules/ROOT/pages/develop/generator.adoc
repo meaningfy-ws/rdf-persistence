@@ -32,7 +32,7 @@ import of a module outside a kind below fails a unit test. The kinds:
 |`CONTRACTS` and the generated models |`core/domain/base.py`, `core/domain/exceptions.py` and every module in a `generated` package.
 |`LOADERS` |The modules that load the files the generator writes or reads beside a schema (`access.services.access`, `collaboration.services.workflows`, `migrations.services.migrations`). They refuse what start-up would refuse and shape no output, so they are no inputs.
 |`TESTKIT_ONLY` |Modules allowed only under `rdf_persistence_generation/testkit/`, where the conformance kit must read a body exactly as the server does.
-|`FACADE_READERS` |The importers that may import `rdf_persistence` itself: `technical_checks.py`, which reads `__all__`.
+|`FACADE_READERS` |The importers that may import `rdf_persistence` itself: `technical_checks.py`, which reads `__all__`. A test fails when a facade reader uses a name that `__all__` does not list.
 |===
 
 `served_structure.py`, the rules only the running library uses, is deliberately not in `READING`:
@@ -40,9 +40,14 @@ the generator never imports it, and an edit to it makes nothing stale.
 
 `tests/generator/unit/test_library_interface.py` parses every module under `rdf_persistence_generation/`
 and fails with one line per breach, `<file>:<line> imports <module>`. It also catches a submodule
-imported from its package, a name that an allowed module re-exports from a refused one, and a
-dynamic import with a computed name. A second case fails when a module the interface names no
-longer exists, so a rename in the library shows there first.
+imported from its package, a name that an allowed module re-exports from a refused one (read as
+`from M import n`, as `m.n` after `import M as m`, or through `from M import *`), a dynamic import
+with a constant name (also through `from importlib import import_module as im`) and a dynamic
+import with a computed name. The scan follows no constant: `import_module(NAME)` with
+`NAME = "..."` counts as computed, so it fails outside the files the test lists as dynamic
+importers. A second case fails when a module named in any table of the interface no longer exists,
+so a rename in the library shows there first. The kit of `testkit/` is matched as a package, name
+or name and a dot: a sibling such as `testkit_extra` is refused.
 
 For example, a check imports `served_structure`:
 

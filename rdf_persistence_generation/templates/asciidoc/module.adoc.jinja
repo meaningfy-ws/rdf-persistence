@@ -56,7 +56,7 @@ Keys:: {% for k in cls.keys %}`{{ k.key_name }}` ({{ codes(k.key_slots) }}), {{ 
 
 {% endif %}
 {% if cls.workflow %}
-Workflow:: `{{ cls.workflow.name }}`{% if cls.workflow.found %} (`{{ cls.workflow.iri }}`){% else %} (no workflow file beside the schema){% endif %}
+Workflow:: `{{ cls.workflow.name }}`{% if cls.workflow.found %} (`{{ cls.workflow.iri }}`){% else %} (no workflow of that name){% endif %}
 
 {% endif %}
 {% if cls.doc_slots %}

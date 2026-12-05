@@ -136,6 +136,14 @@ FAULTS = (
         "\nslots:\n  isbn:\n",
         "BookWrite",
     ),
+    # D-10: an editor name outside the FormEditor enum (the viewer and the message: its own test)
+    Fault(
+        HardRule.FORM_HINTS,
+        "books.yaml",
+        "    slot_uri: bibo:isbn\n",
+        "    slot_uri: bibo:isbn\n    annotations:\n      rp_editor: slider\n",
+        "isbn",
+    ),
     Fault(HardRule.MEANING, "books.yaml", "        meaning: schema:Fiction\n", "", "fiction"),
     Fault(HardRule.IRI, "books.yaml", "default_prefix: lib\n", "", "Genre"),
     # #278: a slot of the application under the name of a slot a toolkit class carries
@@ -1309,6 +1317,56 @@ def test_a_field_name_annotation_other_than_slot_is_refused_naming_the_slot(tmp_
     assert [
         p for p in problems if f"Probe: {tag.value}: 'not-a-value' is not one of ('slot',)" in p
     ], f"a bad field_name value is not refused: {problems}"
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "an unknown editor")
+@pytest.mark.parametrize(
+    ("tag", "value", "allowed"),
+    [
+        ("rp_editor", "slider", "textArea"),
+        ("rp_viewer", "gauge", "hyperlink"),
+        ("rp_editor", "textArea", None),
+    ],
+    ids=["editor-refused", "viewer-refused", "known-editor-accepted"],
+)
+def test_an_editor_or_viewer_outside_form_terms_is_refused_naming_slot_value_and_names(
+    break_toy: Breaker, tag: str, value: str, allowed: str | None
+) -> None:
+    root = break_toy(
+        "books.yaml",
+        "    slot_uri: bibo:isbn\n",
+        f"    slot_uri: bibo:isbn\n    annotations:\n      {tag}: {value}\n",
+    )
+    found = [p for p in problems_of(root) if f"[{HardRule.FORM_HINTS.value}]" in p]
+    if allowed is None:
+        assert found == [], f"{value} is a name of the table: {found}"
+        return
+    assert len(found) == 1, f"one problem for {tag}: {value}: {found}"
+    for part in ("isbn", f"{tag}: '{value}'", allowed):
+        assert part in found[0], f"{part!r} missing from {found[0]!r}"
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "a group name")
+@pytest.mark.parametrize(
+    ("group", "refused"),
+    [("identity-data", False), ("Identity Data", True)],
+    ids=["url-segment-accepted", "not-a-url-segment-refused"],
+)
+def test_a_slot_group_that_is_not_a_url_segment_is_refused_naming_slot_and_group(
+    break_toy: Breaker, group: str, refused: bool
+) -> None:
+    root = break_toy(
+        "books.yaml",
+        "    slot_uri: bibo:isbn\n",
+        f"    slot_uri: bibo:isbn\n    slot_group: {group!r}\n",
+    )
+    found = [p for p in problems_of(root) if f"[{HardRule.FORM_HINTS.value}]" in p]
+    if not refused:
+        assert found == [], f"{group} is a URL segment: {found}"
+        return
+    assert len(found) == 1, f"one problem for the group {group}: {found}"
+    for part in ("isbn", f"slot_group: {group!r}"):
+        assert part in found[0], f"{part!r} missing from {found[0]!r}"
 
 
 @pytest.mark.spec("rp-generation", "Generation fails on missing IRIs, labels or definitions")

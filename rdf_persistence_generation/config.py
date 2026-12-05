@@ -45,6 +45,15 @@ PYPROJECT = "pyproject.toml"
 ROLES_SUFFIX = ".roles.yaml"  # the file is ``<root name>.roles.yaml``, beside the root schema
 WORKFLOWS_FOLDER = "workflows/"
 WORKFLOWS_SUFFIX = ".workflow.yaml"  # the file is ``workflows/<workflow name>.workflow.yaml``
+NOT_PLAIN_NAMES = ("", ".", "..")  # what a path component can be without naming a file
+PATH_SEPARATORS = ("/", "\\")
+
+
+def is_plain_name(name: str) -> bool:
+    """Whether ``name`` can be one file's name: not empty, ``.`` or ``..``, and no path separator."""
+    return name not in NOT_PLAIN_NAMES and not any(sep in name for sep in PATH_SEPARATORS)
+
+
 GENERATION_MODEL = GENERATOR_DIR / "model" / "rp_generation.yaml"
 TARGET_CLASS = "GenerationTarget"
 

@@ -1,0 +1,42 @@
+@prefix ns1: <http://www.w3.org/ns/shacl-ui/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/ns/s#groups/loose> a sh:PropertyGroup ;
+    rdfs:label "Loose" .
+
+<https://example.org/ns/s#groups/identity> a sh:PropertyGroup ;
+    rdfs:label "Identity" ;
+    sh:order 1 .
+
+[] sh:path <https://example.org/ns/s#audit> ;
+    ns1:readOnly true .
+
+[] sh:group <https://example.org/ns/s#groups/identity> ;
+    sh:path <https://example.org/ns/s#isbn> .
+
+[] sh:group <https://example.org/ns/s#groups/loose> ;
+    sh:path <https://example.org/ns/s#filled> ;
+    ns1:readOnly true .
+
+[] sh:group <https://example.org/ns/s#groups/identity> ;
+    sh:path <https://example.org/ns/s#title> ;
+    ns1:editor ns1:TextAreaEditor ;
+    ns1:viewer ns1:HTMLViewer .
+
+[] sh:path <https://example.org/ns/s#audit> ;
+    ns1:readOnly true .
+
+[] sh:group <https://example.org/ns/s#groups/loose> ;
+    sh:path <https://example.org/ns/s#filled> ;
+    ns1:readOnly true .
+
+[] sh:group <https://example.org/ns/s#groups/identity> ;
+    sh:path <https://example.org/ns/s#isbn> .
+
+[] sh:group <https://example.org/ns/s#groups/identity> ;
+    sh:path <https://example.org/ns/s#title> ;
+    ns1:editor ns1:TextAreaEditor ;
+    ns1:viewer ns1:HTMLViewer .
+

@@ -337,7 +337,6 @@ class Converted:
     schemas: dict[str, SchemaDefinition]
     report: list[ReportLine]
     problems: list[CheckProblem]
-    files: dict[str, str]
 
     def annotation_value(self, tag: str) -> Any:
         """The value of the root schema's annotation ``tag`` as plain data; the root is the first schema (D-8)."""
@@ -362,5 +361,5 @@ class Converted:
 
 
 def run(uml: UmlModel, **overrides: object) -> Converted:
-    schemas, report, problems, files = convert(uml, settings(**overrides), load_toolkit())
-    return Converted({schema.name: schema for schema in schemas}, report, problems, files)
+    schemas, report, problems = convert(uml, settings(**overrides), load_toolkit())
+    return Converted({schema.name: schema for schema in schemas}, report, problems)

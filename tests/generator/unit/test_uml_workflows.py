@@ -50,8 +50,33 @@ pytestmark = pytest.mark.spec(
 )
 
 
-@pytest.mark.parametrize("row", [pytest.param(r, id=r.case) for r in WORKFLOW_ROWS])
+_REQUIREMENT = "Workflows drawn as state machines convert to the schema's workflows"
+_PLAIN_NAME = "a plain diagram name is written"  # the row of the scenario "a plain diagram name"
+_FINAL_NODE = "a StateNode that is not Initial is no rule"  # the row of the scenario "a final node"
+_NAMED_ROWS = (_PLAIN_NAME, _FINAL_NODE)
+
+
+def _row(case: str) -> WorkflowRow:
+    (row,) = [r for r in WORKFLOW_ROWS if r.case == case]
+    return row
+
+
+@pytest.mark.parametrize(
+    "row", [pytest.param(r, id=r.case) for r in WORKFLOW_ROWS if r.case not in _NAMED_ROWS]
+)
 def test_a_workflow_row(row: WorkflowRow) -> None:
+    row.check(run(row.uml, **OVERRIDES))
+
+
+@pytest.mark.spec("rp-uml-import", _REQUIREMENT, "a plain diagram name")
+def test_a_plain_diagram_name_derives_the_workflow_iri_and_reports_it() -> None:
+    row = _row(_PLAIN_NAME)
+    row.check(run(row.uml, **OVERRIDES))
+
+
+@pytest.mark.spec("rp-uml-import", _REQUIREMENT, "a final node")
+def test_a_final_node_is_refused_naming_the_node() -> None:
+    row = _row(_FINAL_NODE)
     row.check(run(row.uml, **OVERRIDES))
 
 

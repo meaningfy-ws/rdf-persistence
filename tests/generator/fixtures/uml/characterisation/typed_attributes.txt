@@ -10,4 +10,3 @@ not_generated | Book.loaded: typed by lib:Loaded, which is not generated, so no 
 not_generated | Loaded: stereotype loaded graph, not generated
 root | Book: no parts
 unspecified_multiplicity | Book.price: read as 0..*
-# files

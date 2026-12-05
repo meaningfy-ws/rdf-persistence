@@ -194,13 +194,12 @@ def _check_slots(
 
 def convert(
     model: UmlModel, settings: UmlSettings, toolkit: ToolkitLookups
-) -> tuple[list[SchemaDefinition], list[ReportLine], list[CheckProblem], dict[str, str]]:
+) -> tuple[list[SchemaDefinition], list[ReportLine], list[CheckProblem]]:
     """Convert the subtree of ``model`` into a root schema and one module per package.
 
-    Returns the schemas (root first, then the modules by path), the report lines, the problems, each
-    sorted, and the other files to write (PD-8): a path relative to ``--out`` to its text; none today,
-    for the roles and the workflows are annotations of the root schema (D-8). With any problem the
-    schemas and the files are empty: nothing is to be written.
+    Returns the schemas (root first, then the modules by path), the report lines and the problems,
+    each sorted. The roles and the workflows are annotations of the root schema (D-8). With any
+    problem the schemas are empty: nothing is to be written.
     """
     prefixes = {each.prefix_name: each.namespace for each in settings.prefixes or []}
     ctx = Context(settings, toolkit, prefixes)
@@ -226,7 +225,7 @@ def convert(
     workflows = workflow_entries(ctx, model, {each.role for each in entries})
     problems = ctx.findings.problems()
     if problems:
-        return [], ctx.findings.report(), problems, {}
+        return [], ctx.findings.report(), problems
     schemas = assemble(ctx, layout, built)
     schemas[0].annotations.update(policy_annotation(entries) | workflows_annotation(workflows))
-    return schemas, ctx.findings.report(), [], {}
+    return schemas, ctx.findings.report(), []
