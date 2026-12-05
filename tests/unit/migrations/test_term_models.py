@@ -36,6 +36,7 @@ from rdf_persistence.migrations.services.migrations import migration_request
 from rdf_persistence.persistence.services import (
     aggregate_reads,
     listing,
+    outbox,
     session,
     stored_triples,
     unique_keys,
@@ -254,7 +255,16 @@ def _placeholder_dicts(module: ModuleType) -> list[int]:
 
 @pytest.mark.parametrize(
     "module",
-    [unique_keys, session, write_request, stored_triples, aggregate_reads, listing, migrations],
+    [
+        unique_keys,
+        session,
+        write_request,
+        stored_triples,
+        aggregate_reads,
+        outbox,
+        listing,
+        migrations,
+    ],
 )
 def test_no_dict_literal_is_keyed_by_a_templates_placeholders(module):
     """TC-21: a template's terms are a model, never a dict literal keyed by its placeholders."""

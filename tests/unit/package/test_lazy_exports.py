@@ -30,6 +30,7 @@ HEAVY = (
     "rdf_persistence.persistence.services.guard_port",
     "rdf_persistence.persistence.services.find_filters",
     "rdf_persistence.persistence.services.aggregate_reads",
+    "rdf_persistence.persistence.services.outbox",
 )
 PROBE = """
 import sys

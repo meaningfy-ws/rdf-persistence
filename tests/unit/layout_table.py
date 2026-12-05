@@ -133,6 +133,7 @@ LAYOUT: tuple[Move, ...] = (
             "guard_port",
             "find_filters",
             "aggregate_reads",
+            "outbox",
         ),
     ),
     *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol",)),

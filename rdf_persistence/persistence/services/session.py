@@ -19,7 +19,7 @@ from collections.abc import (
     Sequence,
 )
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from types import MappingProxyType
 
 from pydantic import BaseModel
@@ -73,6 +73,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 from rdf_persistence.persistence.services.guard_port import GuardContext, Node, WriteGuard
 from rdf_persistence.persistence.services.listing import Listings, condition_patterns
 from rdf_persistence.persistence.services.loading import parse_graph
+from rdf_persistence.persistence.services.outbox import Outbox
 from rdf_persistence.persistence.services.referrers import (
     DependentRecords,
     Readable,
@@ -134,7 +135,6 @@ from rdf_persistence.provenance.services.provenance import (
     activity_triples,
     class_in,
     completed,
-    is_activity_id,
 )
 from rdf_persistence.schema.services import vocabulary as v
 
@@ -147,63 +147,6 @@ OWNED_ELSEWHERE = """
 ASK { GRAPH $registry { ?g $p_owned_by ?owner ; $p_kind $loaded . FILTER (?g IN ($graphs) && ?owner != $root) } }
 """
 READ_LOADED = "SELECT ?lg WHERE { GRAPH $registry { ?lg $p_owned_by $root ; $p_kind $loaded } }"
-# Every activity of the provenance graph typed $type that has the statement ($predicate $object): its own
-# statements and those of its generations and invalidations, one row per triple and activity (PD-11).
-# The selective statement ($predicate $object) comes first, then the type, so the store starts from the
-# few activities that hold the statement; the parts are read through $generation and $invalidation.
-# $of_entity is empty, or requires a generation of one entity (D-6 b).
-READ_ACTIVITIES = """
-SELECT DISTINCT ?activity ?s ?p ?o WHERE {
-  GRAPH $provenance {
-    ?activity $predicate $object ; a $type .
-    $of_entity
-    { ?activity ?p ?o . BIND (?activity AS ?s) }
-    UNION { VALUES ?link { $generation $invalidation } ?activity ?link ?s . ?s ?p ?o }
-    FILTER (?p NOT IN ($plumbing))
-  }
-}
-"""
-# Every activity with a pending mark, of any type: its own statements, its parts' and the mark's value.
-READ_PENDING = """
-SELECT DISTINCT ?activity ?since ?s ?p ?o WHERE {
-  GRAPH $provenance {
-    ?activity $pending_since ?since .
-    { ?activity ?p ?o . BIND (?activity AS ?s) }
-    UNION { VALUES ?link { $generation $invalidation } ?activity ?link ?s . ?s ?p ?o }
-    FILTER (?p NOT IN ($plumbing))
-  }
-}
-"""
-# When the activity $id was relayed.
-READ_RELAYED_AT = "SELECT ?at WHERE { GRAPH $provenance { $id $relayed_at ?at } }"
-# Every activity relayed at or after $since (a mark that is no timestamp does not compare, so it drops
-# out), except $id: its own statements, its parts' and the mark's value, as READ_PENDING (PD-12).
-READ_RELAYED = """
-SELECT DISTINCT ?activity ?at ?s ?p ?o WHERE {
-  GRAPH $provenance {
-    ?activity $relayed_at ?at .
-    FILTER (?at >= $since && ?activity != $id)
-    { ?activity ?p ?o . BIND (?activity AS ?s) }
-    UNION { VALUES ?link { $generation $invalidation } ?activity ?link ?s . ?s ?p ?o }
-    FILTER (?p NOT IN ($plumbing))
-  }
-}
-"""
-# Replace the pending mark of $id by $mark at the store's clock; nothing happens when it is not pending.
-MARK_ACTIVITY = (
-    "DELETE { GRAPH $provenance { $id $pending_since ?since } } "
-    "INSERT { GRAPH $provenance { $id $mark ?now } } "
-    "WHERE { GRAPH $provenance { $id $pending_since ?since } BIND (NOW() AS ?now) }"
-)
-_OF_ENTITY = "?activity $generation ?of_part . ?of_part $p_entity $entity ."
-
-
-def _mark_key(mark: object, iri: str) -> tuple[int, datetime, str]:
-    """Total sort key of a pending mark: a zoned time by its value, any other mark (a string, a
-    naive time) after every valid one, so one bad mark never stalls the relay of a database."""
-    if isinstance(mark, datetime) and mark.tzinfo is not None:
-        return (0, mark, iri)
-    return (1, datetime.min.replace(tzinfo=UTC), iri)
 
 
 class Session:
@@ -260,6 +203,7 @@ class Session:
             max_roots=(limits or LimitSettings()).max_roots,
         )
         self._reads = AggregateReads(self._scope, self._rules, listings)
+        self._outbox = Outbox(self._scope)
 
     @property
     def catalogue(self) -> Catalogue:
@@ -452,32 +396,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        of_entity = (
-            SparqlTerm("")
-            if entity is None
-            else fragment(
-                _OF_ENTITY,
-                generation=term(v.HAS_GENERATION),
-                p_entity=term(v.ENTITY),
-                entity=term(entity),
-            )
-        )
-        text = fill(
-            READ_ACTIVITIES,
-            provenance=term(self._scope.provenance),
-            type=term(type_iri),
-            predicate=term(predicate),
-            object=term(obj),
-            of_entity=of_entity,
-            generation=term(v.HAS_GENERATION),
-            invalidation=term(v.HAS_INVALIDATION),
-            plumbing=term_list(v.RELAY_PLUMBING),
-        )
-        graphs: dict[str, Graph] = {}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
-                graphs.setdefault(str(row.activity), Graph()).add((row.s, row.p, row.o))
-        return graphs
+        return await self._outbox.activities(type_iri, predicate, obj, entity=entity)
 
     async def pending_activities(self) -> list[tuple[str, Graph]]:
         """The activities of the provenance graph that wait to be relayed, each with its own
@@ -487,21 +406,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        text = fill(
-            READ_PENDING,
-            provenance=term(self._scope.provenance),
-            pending_since=term(v.PENDING_SINCE),
-            generation=term(v.HAS_GENERATION),
-            invalidation=term(v.HAS_INVALIDATION),
-            plumbing=term_list(v.RELAY_PLUMBING),
-        )
-        graphs: dict[str, Graph] = {}
-        since: dict[str, object] = {}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
-                graphs.setdefault(str(row.activity), Graph()).add((row.s, row.p, row.o))
-                since[str(row.activity)] = Literal(row.since).toPython()
-        return [(iri, graphs[iri]) for iri in sorted(graphs, key=lambda i: _mark_key(since[i], i))]
+        return await self._outbox.pending_activities()
 
     async def relayed_since(
         self, iri: str, window: timedelta, now: datetime
@@ -514,39 +419,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        named = URIRef(iri)
-        marks = [
-            Literal(row.at).toPython()
-            for row in await self._scope.query(
-                fill(
-                    READ_RELAYED_AT,
-                    provenance=term(self._scope.provenance),
-                    id=term(named),
-                    relayed_at=term(v.RELAYED_AT),
-                ),
-            )
-            if isinstance(row, ResultRow)
-        ]
-        at = marks[0] if marks else None
-        if not isinstance(at, datetime) or at.tzinfo is None or at < now - window:
-            return None
-        text = fill(
-            READ_RELAYED,
-            provenance=term(self._scope.provenance),
-            id=term(named),
-            relayed_at=term(v.RELAYED_AT),
-            since=term(Literal(at)),
-            generation=term(v.HAS_GENERATION),
-            invalidation=term(v.HAS_INVALIDATION),
-            plumbing=term_list(v.RELAY_PLUMBING),
-        )
-        graphs: dict[str, Graph] = {}
-        relayed: dict[str, object] = {}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
-                graphs.setdefault(str(row.activity), Graph()).add((row.s, row.p, row.o))
-                relayed[str(row.activity)] = Literal(row.at).toPython()
-        return [(i, graphs[i]) for i in sorted(graphs, key=lambda i: _mark_key(relayed[i], i))]
+        return await self._outbox.relayed_since(iri, window, now)
 
     async def mark_relayed(self, iri: str) -> None:
         """Replace the pending mark of the activity ``iri`` by ``rp:relayedAt`` at the store's
@@ -555,21 +428,11 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        await self._mark(iri, v.RELAYED_AT)
+        await self._outbox.mark_relayed(iri)
 
     async def mark_failed(self, iri: str) -> None:
         """As ``mark_relayed``, with ``rp:publicationFailed``: the activity is given up."""
-        await self._mark(iri, v.PUBLICATION_FAILED)
-
-    async def _mark(self, iri: str, mark: URIRef) -> None:
-        text = fill(
-            MARK_ACTIVITY,
-            provenance=term(self._scope.provenance),
-            id=term(URIRef(iri)),
-            pending_since=term(v.PENDING_SINCE),
-            mark=term(mark),
-        )
-        await self._scope.update(text)
+        await self._outbox.mark_failed(iri)
 
     def activity_iri(self, command_id: str) -> str:
         """The IRI the commit serving the command ``command_id`` records as its activity under the
@@ -582,18 +445,7 @@ class Session:
             ValueError: ``command_id`` is neither, for example a foreign activity IRI or another
                 tenant's.
         """
-        if not (
-            is_activity_id(command_id)
-            or self._scope.iris.is_activity(self._scope.tenant, command_id)
-        ):
-            raise ValueError(
-                f"{command_id!r} is no activity id of the tenant {self._scope.tenant!r}"
-            )
-        return str(
-            self._scope.iris.activity(
-                self._scope.tenant, self._scope.iris.activity_uuid(command_id)
-            )
-        )
+        return self._outbox.activity_iri(command_id)
 
     async def is_recorded(self, activity_iri: str) -> bool:
         """Whether the provenance graph holds a statement about ``activity_iri``: one cheap ``ASK``
@@ -603,9 +455,7 @@ class Session:
             DatabaseGone: The tenant database does not exist.
             StoreUnavailable: The store does not answer.
         """
-        return await self._scope.ask(
-            ID_TAKEN, provenance=term(self._scope.provenance), id=term(URIRef(activity_iri))
-        )
+        return await self._outbox.is_recorded(activity_iri)
 
     async def matches(self, iri: str, class_iri: str, conditions: Sequence[Condition]) -> bool:
         """Whether the aggregate ``iri`` is of exactly the class ``class_iri`` and holds every condition.
