@@ -437,6 +437,58 @@ Under the floor (not fixed in this stage):
   `check_docs.py`, whose functions only its tests and the Makefile call; `detect_changes` before
   the last commit stays. No tester: one pure rule with its scenario table.
 
+### Stage 4 review (L1+L2 10 findings, L3+L4+L5 14 findings; one cold read, M2)
+
+No Critical finding. Re-labelled Critical and given to one fixer (each cheap, each a wrong fact,
+a gap in the rule's tests or a defect a reader meets):
+
+- **F-17** `adr/adr-009-access-engine.adoc` (L1 W2): Fluree's licence is named as forbidding
+  embedding; the sources (`background/soa/variants.adoc`, `risks.adoc` R1) say it needs a legal
+  reading. Say that; the in-database enforcement stays the reason.
+- **F-18** `docs/tools/check_docs.py` (L1 W1): "today" is the machine's local day, so a page dated
+  just after midnight ahead of UTC fails a UTC CI job. A date is refused only when it is later than
+  the day of the run anywhere on Earth (UTC+14), with a test at that edge.
+- **F-19** `tests/unit/tooling/test_check_docs.py` (L1 S3): an impossible date (`2026-13-45`) and
+  a date with trailing text (`2026-12-04 by the developer`) join the bad-tag table.
+- **F-20** `reference/upgrade-notes.adoc` (L1 S6): 0.24.0 asks consumer actions (a route at
+  `…/{id}/collections` is shadowed; pyld through the new module) and has no note: add one from
+  the changelog.
+- **F-21** `evidence/page-check.md` (L2 W8): one row per page, the Page column as the path under
+  `pages/`; ADR-006 to ADR-018 a row each; a row for `howto/linkml-from-diagrams.adoc`. M2's
+  cold read says the page was read as source with its includes expanded by hand (L1 S5).
+- **F-22** `architecture/open-decisions.adoc` row D-6 (L3 W2): the question cell's link and the
+  "Now" cell name two ADRs; the question cell links ADR-011, as its "Now" cell does.
+- **F-23** `adr/index.adoc` (L3 W3, L5 S): one table for ADR-001 to ADR-018, and the intro says
+  ADR-006 to ADR-018 keep the date of the decision, not of the record.
+- **F-24** `reference/upgrade-notes.adoc` 0.25.0 and 0.17.0 (L5 W2): the long sentences become
+  lists.
+- **F-25** ADR-006, ADR-009, ADR-010 and the log's D-4 cell (L4 W2): "(not started)" goes; the
+  in-flight change is named as the one that will supersede or extend the record, without its state.
+- **F-26** `howto/linkml-from-diagrams.adoc` (L5 W1): no time claim.
+
+Under the floor (no change, with the reason):
+
+- ADR-018 holds the four parts of one revision (L3 W1): D-13 asks for one record of
+  `[#revision]`, and its parts point to ADR-011 to ADR-014.
+- Counts and module lists on `architecture/index.adoc` (L4 W1): true today, checked; making
+  `check-docs` count them is B16's kind of work.
+- The decision text in the ADR, the index table, the archived log and `questions.adoc` (L4 W3):
+  the log is the archive as it was; the questions follow ADR-001 to ADR-005's form.
+- Upgrade notes repeat the changelog (L4 S): D-10 accepted it.
+- `core.services.telemetry` until `module-size-and-layers` stage 3 (L4 W2, part): true today;
+  that change edits the same sentences.
+- `develop/agents.adoc` "L1, L2 and L3 are never combined" (L2 W9): the repository's rule
+  (P-0005); this epic's grouped runs are the owner's instruction for it (D-16), not a change of
+  the rule.
+- `datetime.now(tz=UTC)` over `date.today()` (L3 S): ruff's DTZ rule; F-18 replaces the line.
+- The `#revised` anchor name on the "checked" rule (L3 S), `develop/agents.adoc` as reference (L3
+  S, D-32 (c)), ADR-006's short title in the nav (L5 S), the scenario-map trace (L5 S), the
+  map rows' order (L2 S10, the map check passes in `make check-all`).
+- D-11 without an ADR (L1 S4): carried out by `toolkit-v1-foundation`; the "Now" cell says so,
+  which is what D-13's accept asks ("or what superseded it" read as "or where it went").
+- The `generation.adoc#revision` anchor is gone (L1 S7): no live link in the repository; links
+  from outside land at the page's top.
+
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 
 Accepted, re-labelled Critical:
