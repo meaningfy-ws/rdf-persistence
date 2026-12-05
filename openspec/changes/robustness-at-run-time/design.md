@@ -384,6 +384,11 @@ DEC-6 and DEC-2 as written.
 - **DD-10** (lead, task 3.0). `uv lock` under uv 0.13.5 rewrote the lock at revision 5 (it was 3),
   which also drops redundant `python_full_version < '3.13'` markers. CI's `setup-uv@v6` installs the
   latest uv, which reads it; no resolved version changed.
+- **DD-11** (lead, TC-3.3d). On a scratch worktree of the stage at its 3.1 commit, `VERSION`, both
+  `pyproject.toml` versions, the `rdf-persistence==` pin and both `uv.lock` entries were bumped by
+  hand to 0.32.0, as release-please would; `uv lock --check` exited 0 (uv records the workspace
+  dependency as `editable = "."` with no specifier). D-7's fallback is not applied: the `==` pin
+  stays, and TC-3.3e does not apply.
 
 ### Stage 1 review findings (L2+L3, 10 findings)
 
