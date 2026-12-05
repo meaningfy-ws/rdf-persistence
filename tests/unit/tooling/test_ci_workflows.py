@@ -149,6 +149,59 @@ def test_every_run_step_of_the_pr_gate_is_a_make_target() -> None:
     assert run_step_problems(load_workflow("ci.yaml")) == [], "ci.yaml runs a tool directly"
 
 
+CODE_PATHS = [
+    "rdf_persistence/**",
+    "tests/**",
+    "Makefile",
+    "pyproject.toml",
+    "uv.lock",
+    ".github/**",
+]
+SPINE_GLOBS = ["openspec/**", "**/*.md"]
+
+
+def paths_ignore_problems(ignored: list[str]) -> list[str]:
+    """What is wrong with the PR gate's `paths-ignore`: a spine glob missing, a code path ignored."""
+    problems = [f"paths-ignore lacks {glob}" for glob in SPINE_GLOBS if glob not in ignored]
+    problems += [
+        f"paths-ignore holds the code path {path}" for path in CODE_PATHS if path in ignored
+    ]
+    return problems
+
+
+@pytest.mark.parametrize(
+    ("ignored", "expected"),
+    [
+        (["docs/**", "openspec/**", "**/*.md"], []),
+        (["docs/**", "**/*.md"], ["paths-ignore lacks openspec/**"]),  # TC 1.5-a
+        (
+            ["openspec/**", "**/*.md", "tests/**"],
+            ["paths-ignore holds the code path tests/**"],  # TC 1.5-b
+        ),
+    ],
+    ids=["the spine and Markdown", "no spine glob", "a code path"],
+)
+def test_the_pr_gate_ignores_the_spine_and_never_code(ignored, expected) -> None:
+    assert paths_ignore_problems(ignored) == expected, "paths-ignore: the spine yes, code no"
+
+
+def test_ci_yaml_does_not_run_for_a_spine_only_pull_request() -> None:  # TC 1.5-a
+    for event, trigger in load_workflow("ci.yaml")[True].items():
+        assert paths_ignore_problems(trigger["paths-ignore"]) == [], f"ci.yaml {event} paths-ignore"
+
+
+@pytest.mark.parametrize("event", ["push", "pull_request"])
+def test_docs_yaml_runs_on_the_spine_and_checks_it(event: str) -> None:  # TC 1.5-c
+    workflow = load_workflow("docs.yaml")
+
+    assert "openspec/**" in workflow[True][event]["paths"], (
+        f"docs.yaml {event} must watch the spine"
+    )
+    assert any(step.get("run") == "make check-spec" for step in steps_of(workflow, "docs")), (
+        "docs.yaml must run make check-spec"
+    )
+
+
 @pytest.mark.parametrize("target", ["test-feature-ci", "coverage-combine-feature"])
 def test_each_feature_make_target_the_pr_gate_calls_exists(target: str) -> None:
     runs = " ".join(

@@ -146,7 +146,7 @@ both edit `Makefile` and `test_lanes.py`) ∥ 1.5 (after 1.3: both edit `ci.yaml
   | 1.4-b | the restore after `make` | red: order |
   | 1.4-c | `durations` job without `!cancelled()`, or an upload without `if: always()` | red |
 
-- [ ] 1.5 Spine-only PRs ([D-4](design.md#d-4), DEC-5), after 1.3. Files: `.github/workflows/ci.yaml`
+- [x] 1.5 Spine-only PRs ([D-4](design.md#d-4), DEC-5), after 1.3. Files: `.github/workflows/ci.yaml`
   (`paths-ignore` gains `openspec/**` and `**/*.md`), `.github/workflows/docs.yaml` (`openspec/**` in
   push and PR paths; a step `make check-spec`), `tests/unit/tooling/test_ci_workflows.py`. Test first:
   `ci.yaml`'s `paths-ignore` holds both globs and no code path (`rdf_persistence/**`, `tests/**`,

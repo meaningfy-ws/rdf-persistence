@@ -21,7 +21,8 @@ on:
     branches: [develop]
     paths-ignore:
       - "docs/**"
-      - "*.md"
+      - "openspec/**"
+      - "**/*.md"
       - "LICENSE"
       - ".claude/**"
       - ".mcp.json"
