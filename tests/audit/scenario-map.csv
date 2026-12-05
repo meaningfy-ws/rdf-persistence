@@ -1924,6 +1924,13 @@ tests/unit/access/test_access_rules.py::test_each_rule_case,requirement,rp-acces
 tests/unit/access/test_access_rules.py::test_every_rule_of_the_check_has_a_case_that_fires_and_a_case_that_does_not,capability,rp-access,,,medium,marker
 tests/unit/access/test_access_rules.py::test_the_actions_listed_are_those_the_routes_on_the_target_allow,requirement,rp-service-api,Reads tell the caller what it may do,,medium,marker
 tests/unit/access/test_access_tenant_creation.py::test_a_caller_creates_a_tenant_exactly_when_a_role_or_star_is_listed,requirement,rp-access,Creating a tenant is closed until the consumer names who may,,high,marker
+tests/unit/access/test_caller_guard.py::test_a_plain_grant_reads_no_assignees,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_caller_guard.py::test_a_prohibited_part_blocks_the_whole_removal,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_caller_guard.py::test_a_reader_may_not_create,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_caller_guard.py::test_a_relation_role_counts_for_the_assignee_only,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
+tests/unit/access/test_caller_guard.py::test_an_application_guard_decides_on_the_application,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_caller_guard.py::test_the_trusted_mark_is_task_local,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_caller_guard.py::test_trusted_opens_one_span,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/access/test_jwks.py::test_a_broken_discovery_document_is_unavailable,requirement,rp-identity,Every request carries a valid token,,medium,marker
 tests/unit/access/test_jwks.py::test_a_burst_of_unknown_kids_refreshes_once,requirement,rp-identity,Every request carries a valid token,,high,marker
 tests/unit/access/test_jwks.py::test_a_cooldown_longer_than_the_ttl_is_refused_naming_both,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker

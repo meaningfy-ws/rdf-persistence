@@ -6,6 +6,9 @@
       "schema": "http://schema.org/",
       "shex": "http://www.w3.org/ns/shex#",
       "@vocab": "https://meaningfy.ws/ns/rdf-persistence#",
+      "rp.access.verb": {
+         "@id": "accessVerb"
+      },
       "rp.activity.class": {
          "@id": "activityClass"
       },

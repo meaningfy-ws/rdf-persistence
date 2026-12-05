@@ -1,0 +1,163 @@
+"""The caller's guard: what a commit may do, the assignee condition, the trusted block (enforcement-in-the-core D-5)."""
+
+import anyio
+import pytest
+
+from rdf_persistence import Action
+from rdf_persistence.access.domain.generated.rp_access import (
+    PolicyDocument,
+    RelationCondition,
+    RoleDefinition,
+    RoleLevel,
+)
+from rdf_persistence.access.services.guard import CallerGuard
+from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.core.domain.exceptions import Forbidden
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    ChangeKind,
+    CommitChange,
+)
+from tests.toy import ADA, BOB, ban, book_iri, caller, graph_of, held, role
+
+B1, B4, C1 = book_iri(1), book_iri(4), book_iri(11)
+
+
+def _definition(name, actions, level=RoleLevel.TENANT, relation=None):
+    return RoleDefinition(role=name, level=level, actions=actions, relation=relation)
+
+
+POLICY = AccessPolicy.from_document(
+    PolicyDocument(
+        roles=[
+            _definition("editor", [Action.READ, Action.MODIFY, Action.DELETE]),
+            _definition("reader", [Action.READ]),
+            _definition(
+                "reviewer", [Action.READ, Action.MODIFY], relation=RelationCondition.ASSIGNEE
+            ),
+            _definition("app-editor", [Action.MODIFY], RoleLevel.SYSTEM),
+        ]
+    )
+)
+
+
+class Assignees:
+    """The fake of the assignees reader: the assignees it answers with, and how often it was asked."""
+
+    def __init__(self, *principals: str) -> None:
+        self._principals = frozenset(principals)
+        self.calls = 0
+
+    async def __call__(self, root: str) -> frozenset[str]:
+        self.calls += 1
+        return self._principals
+
+
+def _change(root: str, kind: ChangeKind) -> CommitChange:
+    return CommitChange(root=root, kind=kind)
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+async def test_a_reader_may_not_create():
+    """TC-2.2-1."""
+    guard = CallerGuard(POLICY, caller(), held(role("reader")))
+    with pytest.raises(Forbidden):
+        await guard.require_commit([_change(B4, ChangeKind.CREATED)])
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+@pytest.mark.parametrize(
+    "access",
+    [
+        held(role("editor"), bans=[ban(Action.DELETE, graph_of(C1))]),  # TC-2.2-2
+        held(role("editor", B1)),  # a part outside the grants: Forbidden, not NotFound (DD-22)
+    ],
+)
+async def test_a_prohibited_part_blocks_the_whole_removal(access):
+    """TC-2.2-2: the first refusal is raised and it names no hidden part."""
+    guard = CallerGuard(POLICY, caller(), access)
+    changes = [_change(B1, ChangeKind.REMOVED), _change(C1, ChangeKind.REMOVED)]
+    with pytest.raises(Forbidden) as refused:
+        await guard.require_commit(changes)
+    assert C1 not in str(refused.value), "the refusal quotes the IRI of the part it hides"
+
+
+@pytest.mark.spec("rp-access", "A role may hold only for the aggregate's assignees")
+@pytest.mark.parametrize(
+    ("assigned", "outcome"),
+    [((ADA,), None), ((BOB,), Forbidden)],  # TC-2.2-3, TC-2.2-4
+)
+async def test_a_relation_role_counts_for_the_assignee_only(assigned, outcome):
+    assignees = Assignees(*assigned)
+    guard = CallerGuard(
+        POLICY, caller(), held(role("reader"), role("reviewer")), assignees=assignees
+    )
+    changes = [_change(B1, ChangeKind.REPLACED)]
+    if outcome is None:
+        await guard.require_commit(changes)
+    else:
+        with pytest.raises(outcome):
+            await guard.require_commit(changes)
+    assert assignees.calls == 1, "the assignees are read once, and only for a relation role"
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+async def test_a_plain_grant_reads_no_assignees():
+    """TC-2.2-5."""
+    assignees = Assignees()
+    guard = CallerGuard(POLICY, caller(), held(role("editor")), assignees=assignees)
+    await guard.require_commit([_change(B1, ChangeKind.REPLACED)])
+    assert assignees.calls == 0, "a caller whose grant needs no relation costs no read"
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+async def test_the_trusted_mark_is_task_local():
+    """TC-2.2-6: a task started outside the block is not trusted."""
+    guard = CallerGuard(POLICY, caller(), held(role("editor")))
+    inside, outside = anyio.Event(), anyio.Event()
+    seen: dict[str, bool] = {}
+
+    async def trusted_task():
+        with guard.trusted("comment"):
+            seen["a"] = guard.is_trusted
+            inside.set()
+            await outside.wait()
+        seen["a_after"] = guard.is_trusted
+
+    async def other_task():
+        await inside.wait()
+        seen["b"] = guard.is_trusted
+        outside.set()
+
+    async with anyio.create_task_group() as group:
+        group.start_soon(trusted_task)
+        group.start_soon(other_task)
+    assert (seen["a"], seen["b"]) == (True, False), "the mark leaked to a task outside the block"
+    assert seen["a_after"] is False, "the mark outlived the block"
+    assert guard.is_trusted is False, "the mark outlived the block in the parent task"
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+@pytest.mark.parametrize(
+    ("who", "outcome"),
+    [(caller("app-editor"), None), (caller("owner"), Forbidden)],  # TC-2.2-7
+)
+async def test_an_application_guard_decides_on_the_application(who, outcome):
+    guard = CallerGuard.application(POLICY, who)
+    changes = [_change(B1, ChangeKind.CREATED)]
+    if outcome is None:
+        await guard.require_commit(changes)
+    else:
+        with pytest.raises(outcome):
+            await guard.require_commit(changes)
+    assert guard.hidden() == frozenset(), "an application session hides no graph"
+
+
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
+def test_trusted_opens_one_span(spans):
+    """TC-2.2-8."""
+    guard = CallerGuard(POLICY, caller(), held(role("editor")))
+    with guard.trusted("comment"):
+        pass
+    finished = [span for span in spans() if span.name == "rp.access.trusted"]
+    assert len(finished) == 1, "one span per trusted block"
+    assert finished[0].attributes["rp.access.verb"] == "comment", "the verb names the span"

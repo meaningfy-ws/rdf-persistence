@@ -10,6 +10,9 @@
          "@type": "xsd:float",
          "@id": "access_ttl_seconds"
       },
+      "rp.access.verb": {
+         "@id": "accessVerb"
+      },
       "rp.activity.class": {
          "@id": "activityClass"
       },

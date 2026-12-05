@@ -168,6 +168,12 @@ slots:
     slot_uri: rp:messageLimit
     alias: rp.message.limit
     range: integer
+  access_verb:
+    title: Access verb
+    description: >-
+      The verb a trusted block of the access guard acts for, such as a comment.
+    slot_uri: rp:accessVerb
+    alias: rp.access.verb
   error_detail:
     title: Error detail
     description: >-
@@ -273,6 +279,7 @@ classes:
       - event_origin
       - observer_name
       - message_limit
+      - access_verb
       - error_detail
       - response_body
       - db_system_name
