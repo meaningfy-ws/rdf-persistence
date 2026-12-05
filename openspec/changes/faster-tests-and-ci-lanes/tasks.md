@@ -41,7 +41,7 @@ both edit `Makefile` and `test_lanes.py`) ∥ 1.5 (after 1.3: both edit `ci.yaml
 `test_ci_workflows.py`). Wave C: 1.4 (after 1.2 and 1.5). Wave D: 1.7 (lead, after 1.2). Wave E:
 1.8. After merge: 1.9.
 
-- [ ] 1.1 **(lead)** The baseline ([D-1](design.md#d-1), DEC-1). Files: `evidence/baseline.md`
+- [x] 1.1 (2026-12-05: `E / T` 0.047, stage 2 struck; run A once per lane, run B not run, `T` from JUnit, all as [evidence/baseline.md](evidence/baseline.md) says) **(lead)** The baseline ([D-1](design.md#d-1), DEC-1). Files: `evidence/baseline.md`
   (new), `tests/audit/report-<yyyy-mm-dd>.md` (new, test-suite-care's template). Runs, into folders
   under `temp/b3/`, `<n>` 1 and 2:
   - run A: `PYTHONPATH=<test-suite-care>/scripts PYTEST_ADDOPTS="-p phase_times --phase-times-out=temp/b3/before-<lane>-<n>/phases.jsonl --no-cov -p no:randomly" make test-unit`,
@@ -200,7 +200,7 @@ requirement "The router's unit tests share one service per module" is taken out 
 `specs/rp-developer-checks/spec.md` in stage 1's PR, and the EPIC closes after 1.9. Wave A: 2.1.
 Wave B: 2.2 (after 2.1). Wave C: 2.3 (lead). Wave D: 2.4.
 
-- [ ] 2.1 The loop test ([D-6](design.md#d-6)). Files: `tests/unit/tooling/test_shared_service_loop.py`
+- [x] ~~2.1~~ **Struck** (go rule failed, [evidence/baseline.md](evidence/baseline.md)). The loop test ([D-6](design.md#d-6)). Files: `tests/unit/tooling/test_shared_service_loop.py`
   (new). It runs, with `pytester`, a module of two async tests that take a module-scoped,
   module-loop fixture holding an `asyncio.Event` created in it. Test first: without the hook, red
   with a loop or scope error; then with D-6's hook (i) in its `conftest.py`. Accept: green with
@@ -214,7 +214,7 @@ Wave B: 2.2 (after 2.1). Wave C: 2.3 (lead). Wave D: 2.4.
   | 2.1-c | a third test that takes no shared fixture | runs on its own function loop |
   | 2.1-d | a shared-fixture test that also takes a function-scoped async fixture with `loop_scope="module"` | green; without that loop scope, red with a loop error |
 
-- [ ] 2.2 The shared service ([D-5](design.md#d-5), [D-6](design.md#d-6), DEC-6), after 2.1.
+- [x] ~~2.2~~ **Struck** (go rule failed, [evidence/baseline.md](evidence/baseline.md)). The shared service ([D-5](design.md#d-5), [D-6](design.md#d-6), DEC-6), after 2.1.
   Files: `tests/unit/api/conftest.py`, `tests/conftest.py` (hook (i), or `pytest.ini` for (ii) once
   approved), the test files whose tests D-5's rule moves (parameter renamed only). Candidates:
   `grep -nE 'list_datasets|graph_stored|"/libraries"|\.store\.|\.files\.|\.kit\.|\.app\.|settings|lifespan_context|signer|event_bus|spans' tests/unit/api/test_*.py`,
@@ -233,7 +233,7 @@ Wave B: 2.2 (after 2.1). Wave C: 2.3 (lead). Wave D: 2.4.
   | 2.2-c | a test that reads `GET /libraries` `total` on the shared service | moved to `fresh_client` (rule 3) |
   | 2.2-d | a test that arms a `FakeStore` fault | moved to `fresh_service` (rule 2) |
 
-- [ ] 2.3 **(lead)** Measure after ([D-1](design.md#d-1) M3, M4). Files: `evidence/after.md`
+- [x] ~~2.3~~ **Struck** (go rule failed, [evidence/baseline.md](evidence/baseline.md)). **(lead)** Measure after ([D-1](design.md#d-1) M3, M4). Files: `evidence/after.md`
   (new), the report's after section. Runs: run A twice and run B once for `make test-unit` as in
   1.1 with `after` in the paths; `overlap.py temp/b3/after-B/.coverage --compare temp/b3/before-B/.coverage`;
   `make test-unit` with `PYTEST_ADDOPTS="--randomly-seed=1"`, then `"--randomly-seed=2"` (in place of
@@ -241,7 +241,7 @@ Wave B: 2.2 (after 2.1). Wave C: 2.3 (lead). Wave D: 2.4.
   unit test ids of run A equal before and after; no test that uses `service` listed by
   `overlap.py`; both seeded runs green; M3 against its target; a miss reported to the owner before
   the PR.
-- [ ] 2.4 Docs and close the stage ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 2.3. Files:
+- [x] ~~2.4~~ **Struck** (go rule failed, [evidence/baseline.md](evidence/baseline.md)). Docs and close the stage ([D-7](design.md#d-7), [D-8](design.md#d-8)), after 2.3. Files:
   `develop/testing.adoc` (D-5's rule), `develop/index.adoc` (the `tests/unit/api` row, dated). Lead:
   scenario-map rows; `make check-all`; the review set; the checker; PR into `develop` stating
   test-suite-care's residual risk (RISK-2). Accept: `make check-docs` green; `make check-map` green.
@@ -270,7 +270,7 @@ Todos the owner sees (R-0012): each says what is to be done and why.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 · [ ] 1.1 ∥ [x] 1.3 ∥ [x] 1.6 · [ ] 1.2 ∥ [ ] 1.5 · [ ] 1.4 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4
+- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.3 ∥ [x] 1.6 · [x] 1.2 ∥ [x] 1.5 · [x] 1.4 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9 · ~~2.1 · 2.2 · 2.3 · 2.4~~ (struck by 1.1's go rule)
 
 ## Verification
 
