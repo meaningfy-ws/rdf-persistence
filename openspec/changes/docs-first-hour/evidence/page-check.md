@@ -126,6 +126,15 @@ No link to `architecture/generation.adoc#revision` in these pages (the anchor do
 
 ## Group P7 (task 4.3, contributor pages and UML conventions)
 
+After the rebase on `e366f68cd` (`faster-tests-and-ci-lanes` merged), the lead checked the lines
+it added to `develop/index.adoc` and `develop/testing.adoc` against the `Makefile` and the
+workflows: `test-feature-ci`, `coverage-combine-feature`, `test-durations`, `durations-combine`,
+`FEATURE_SPLITS = 3`, `ci.yaml`'s `paths-ignore` (`docs/**`, `openspec/**`, `**/*.md`) and its
+jobs `feature-shard` ("Feature tests n/3") and `feature` ("Feature tests (coverage floor)"),
+`docs.yaml`'s `make check-spec` and `make check-docs`, the nightly's `STORE_DURATIONS` and job
+"Durations", `temp/durations.base`: all hold. Its two "to be measured (task 1.9)" durations rows
+are that change's.
+
 | Page | Quadrant | Names: cited / not in code (each miss: why) | Facts checked (commands, defaults, routes, statuses) | Links | Fixed | Todo (what, why) |
 |---|---|---|---|---|---|---|
 | reference/uml-conventions.adoc | reference (conventions to look up) | 342 / 8: Album, Photo, DataType, loan-review (examples written by the reader or EA terms); excluded-link, outside-link, external-list, ignored-stereotype (report kinds, hyphen form of `ReportKind`, exist as `excluded_link` etc.) | CLI options (`--package --prefixes --out --check --root-name --exclude-package --default-mixins=Described,Tracked --not-generated=loaded graph`), report file `<root>.uml-report.txt`, exit codes 0/1/2, the 11 convention kinds vs `CONVENTION_KINDS`, informational kinds vs `ReportKind`, XSD table vs `xsd_types.py`, quoted problem messages (grep in `uml/`), role levels and actions vs `rp_access.yaml`, `rp` prefix IRI, `install_service(rules=, workflows=)`, `load_role_definitions`, `load_workflow`, module kinds, class annotations vs `rp_core.yaml` | 11 xrefs into howto/architecture anchors all exist (`#assign-the-work` is the auto id of "Assign the work"); `<<anchors>>` internal all exist | line 536-538: class-annotation list lacked `rp_dependent_on` (a class annotation in `rp_core.yaml`, written by the converter on an own-graph part); added | none |

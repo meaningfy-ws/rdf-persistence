@@ -39,3 +39,15 @@ checker reads each row against the diff.
 | `nav.adoc`, `index.adoc`, `questions.adoc`, `reference/index.adoc` | D-9, hand-over | the new pages under Reference; the team door links the upgrade notes; one question per new page; the look-up table points to the new pages | `check_nav`; checker |
 | `howto/iri-policy.adoc`, `howto/summaries-lookup-and-streams.adoc`, `reference/http-api.adoc`, `develop/testing.adoc` | D-15 | `id_source`; the catalogue's time targets; the escaping rule; the PR gate links the durations table | checker against the spec lines cited in the commit |
 | `CHANGELOG.md` | D-10, 3.6 | the intro links the upgrade notes; *Unreleased* names the splits | `make check-docs` |
+
+## Stage 4: freshness and decision history
+
+| Page or file | Owed by | What it must hold | Checked by |
+|---|---|---|---|
+| every page under `pages/` | D-11, D-12, 4.1 to 4.6 | `:page-quadrant:`; a `:page-checked:` date but on archive pages; no `:page-revised:`; product pages checked against the code | the tag rule in `make check-docs`; `evidence/page-check.md`; checker |
+| `adr/adr-006` to `adr-018`, `adr/index.adoc`, `architecture/open-decisions.adoc`, `nav.adoc` | D-13 | one record per decision in force; the log's "Now" column; the log under Archive | checker; review L1 |
+| `howto/linkml-from-diagrams.adoc` | D-14 | the LinkML-first loop on first-api, every step run | M2 cold read (`cold-read.md`) |
+| `questions.adoc`, `howto/index.adoc`, `tutorials/first-api.adoc` | AGENTS.md | a question per new page; the new how-to listed and linked | checker |
+| `reference/upgrade-notes.adoc` | D-10 | a note per breaking release from 0.16.0 to 0.29.0 | review L1 against `CHANGELOG.md` |
+| `develop/agents.adoc#revised`, `AGENTS.md` | D-12, 4.6 | "Pages checked against the code" | `make check-bindings`; checker |
+| `CHANGELOG.md` *Unreleased* | 4.7 | the tag rule, the ADRs, the how-to, the upgrade notes | `make check-docs` |
