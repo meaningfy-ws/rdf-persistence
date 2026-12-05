@@ -150,7 +150,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
   (DD-6: the moved names with their new modules, the two facade names and the deprecated deep
   path, the five new manifest inputs and the one regeneration). Accept: `make check-docs`
   green (checker); the guard sentence names `library_interface.py` `READING`.
-- [ ] 1.7 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into `develop`
+- [x] 1.7 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into `develop`
   (`refactor: draw the generator's line to the library`); GitNexus `detect_changes` before the
   last commit. Accept: the stage rule holds.
 
@@ -329,7 +329,7 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.1 ∥ [ ] 3.3 · [ ] 3.2 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [ ] 0.2 (stage-1 half done) · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.1 ∥ [ ] 3.3 · [ ] 3.2 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 
