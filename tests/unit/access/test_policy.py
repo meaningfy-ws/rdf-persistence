@@ -16,6 +16,7 @@ from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from tests.toy import ADA, BOB, ban, book_iri, caller, graph_of, held, role
 
 AGENT_A = "https://example.org/agents/a"
+AGENT_B = "https://example.org/agents/b"  # may modify: the user's rights still bound it
 AGENT_Z = "https://example.org/agents/z"
 B1 = book_iri(1)
 RELATION = frozenset({"assignee"})
@@ -33,7 +34,10 @@ POLICY = AccessPolicy(
             _definition("reviewer", [Action.ANNOTATE], relation=RelationCondition.ASSIGNEE),
             _definition("app-editor", [Action.MODIFY], RoleLevel.SYSTEM),
         ],
-        agents=[AgentCeiling(agent=AGENT_A, actions=[Action.READ])],
+        agents=[
+            AgentCeiling(agent=AGENT_A, actions=[Action.READ]),
+            AgentCeiling(agent=AGENT_B, actions=[Action.READ, Action.MODIFY]),
+        ],
     )
 )
 EDITOR = held(role("editor"))
@@ -54,6 +58,8 @@ def _acting(agent, *global_roles):
         (_acting(AGENT_A), EDITOR, Action.MODIFY, frozenset(), Forbidden),  # TC-1.3-3, beyond it
         (_acting(AGENT_Z), EDITOR, Action.READ, frozenset(), Forbidden),  # TC-1.3-4
         (_acting(AGENT_A), OUTSIDER, Action.READ, frozenset(), NotFound),  # TC-1.3-5, user first
+        # never more than the user: the ceiling allows modify, the reader may not
+        (_acting(AGENT_B), held(role("reader")), Action.MODIFY, frozenset(), Forbidden),
         (caller(), REVIEWER, Action.ANNOTATE, frozenset(), Forbidden),  # TC-1.3-6 without
         (caller(), REVIEWER, Action.ANNOTATE, RELATION, None),  # TC-1.3-6 with
         (caller(), held(role("reviewer")), Action.READ, RELATION, NotFound),  # TC-1.3-6b, DD-6
@@ -65,6 +71,7 @@ def _acting(agent, *global_roles):
         "agent beyond its ceiling",
         "agent the policy does not name",
         "agent for an outsider: the user's not found first",
+        "agent allowed modify, for a reader: the user's forbidden",
         "relation role without the relation",
         "relation role with the relation",
         "a relation role reveals nothing",
