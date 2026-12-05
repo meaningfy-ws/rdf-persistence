@@ -635,3 +635,10 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   adds the entry. Bootstrap note for later tasks: a new `GenerationAnnotation` or `HardRule` value
   that the generator reads at import time breaks the first `make generate` (the enum is generated
   from the same YAML); generate once with the string, then switch to the enum.
+- **DD-14 (2.2, lead; amends D-6 step 2).** A workflow file is dumped with
+  `exclude_none=True, exclude_defaults=True`: `exclude_none` alone writes
+  `clears_assignees: false` on every transition (a model default), which today's files do not
+  carry (TC-2.2-1). A value equal to its default is the loader's default, so the file loads to the
+  same `Workflow`. The roles file keeps `exclude_none` only. The writing side lives in its own
+  module `behaviour_files.py` (`render_files`, `load_back`, `write_behaviour`), apart from
+  `model_behaviour.py`'s reading (P-0059); `LOADERS` gains `policy_file` there (DD-13).

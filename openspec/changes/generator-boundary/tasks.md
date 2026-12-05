@@ -180,7 +180,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   | TC-2.1-9 | `rp_policy` with `agents: [{agent: "https://id.example.org/agents/assistant", actions: [read]}]` | kept in the `PolicyDocument` |
   | TC-2.1-10 | target whose Python folder is the schema's folder, generated once, then checked again | no problem for its own `library.roles.yaml` (a recorded output) |
 
-- [ ] 2.2 The policy step ([D-6](design.md#d-6), DEC-7), after 2.1. Layer: generator. Files:
+- [x] 2.2 The policy step ([D-6](design.md#d-6), DEC-7), after 2.1. Layer: generator. Files:
   `rdf_persistence_generation/steps.py` (`POLICY_STEP` in `STEPS` after `CONTEXT_STEP`),
   `model_behaviour.py` (`write_behaviour`). Own worktree, `make generate`. Tests: new
   `tests/generator/unit/test_policy_step.py` (unit) and a case in the toy-library feature test of

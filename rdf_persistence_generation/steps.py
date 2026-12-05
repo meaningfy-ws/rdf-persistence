@@ -20,6 +20,7 @@ from rdf_persistence.schema.services.schema_structure import (
     root_classes,
 )
 from rdf_persistence_generation import components
+from rdf_persistence_generation.behaviour_files import write_behaviour
 from rdf_persistence_generation.checks.boundary import (
     boundary_problems,
     derived_kind,
@@ -294,6 +295,7 @@ LOCK_CHECK_STEP = check_step("lock check", lock_problems)
 PYTHON_STEP = render_step("python", pydantic_split.render, _python_folder)
 SHAPES_STEP = render_step("shapes", shacl.render, _python_folder)
 CONTEXT_STEP = render_step("context", jsonld_context.render, _python_folder)
+POLICY_STEP = Step("policy", write_behaviour, writes=True)
 COMPONENTS_STEP = render_step("openapi components", components.render, _components_folder)
 TYPESCRIPT_STEP = Step("typescript", _write_typescript, writes=True)
 DIAGRAMS_STEP = render_step("diagrams", mermaid.render, _diagrams_folder)
@@ -311,6 +313,7 @@ STEPS = (
     PYTHON_STEP,
     SHAPES_STEP,
     CONTEXT_STEP,
+    POLICY_STEP,
     COMPONENTS_STEP,
     TYPESCRIPT_STEP,
     DIAGRAMS_STEP,

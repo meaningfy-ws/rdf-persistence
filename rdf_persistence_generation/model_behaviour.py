@@ -3,7 +3,7 @@
 The root schema's ``rp_policy`` annotation holds the policy document (roles, optional agents) and its
 ``rp_workflows`` annotation a list of workflows. This module reads them (``policy_of``,
 ``workflows_of``) and checks them (``behaviour_problems``, the hard rule ``behaviour``). It writes
-nothing: the files come from the policy step (task 2.2).
+nothing: the files come from the policy step (``behaviour_files.write_behaviour``).
 """
 
 from collections.abc import Collection, Iterator
