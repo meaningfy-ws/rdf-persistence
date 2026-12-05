@@ -269,7 +269,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
   as the pin and the report says so. Accept: the rp-events scenarios green; a revoked grant stops
   events within `access_ttl_seconds` + 1 s with a fake clock.
 - [ ] 3.4 Docs ([D-10](design.md#d-10), [D-11](design.md#d-11)), after 3.1 to 3.3. Files:
-  `docs/modules/ROOT/pages/user-manual/access.adoc`,
+  `docs/modules/ROOT/pages/howto/access.adoc`,
   `docs/modules/ROOT/pages/architecture/access-control.adoc`, new
   `docs/modules/ROOT/pages/howto/enforce-access-on-a-new-surface.adoc`,
   `docs/modules/ROOT/pages/questions.adoc`, the nav file listing how-tos. Accept: the docs gate

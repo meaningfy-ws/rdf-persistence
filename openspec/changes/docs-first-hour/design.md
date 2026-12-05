@@ -420,6 +420,22 @@ Under the floor (not fixed in this stage):
   write span is only `db.namespace`; old log messages not mapped; a start-up stop naming a tenant
   (`StoreNotWired`) not on `migrate.adoc`; "Six recipes" lists seven, the roles recipe's file name
   and quoting; "step N" links to pages without numbered steps: stage 4's page check.
+- **D-32 (lead, 2026-12-05): stage 4 Prepare.** (a) 4.1 runs beside Wave B, not before it: D-11
+  fixes the tags' form, and the rule stays off for product pages until 4.6, so no page check
+  waits on it. (b) The page check is cut into seven groups of disjoint pages; 4.4 checks
+  `generation.adoc` and the ADR pages it edits, 4.5 its own page. `nav.adoc` is 4.4's,
+  `questions.adoc` and `howto/index.adoc` the P1 group's; every other builder lists its edits to
+  them and the lead applies them (D-27 (b)). F-DOC-013's script is `temp/stage4/codecheck.py`.
+  (c) Quadrants: `index.adoc` explanation, `questions.adoc` reference, ADRs and `adr/index.adoc`
+  explanation, the `develop/` pages by their main genre (the reason in `evidence/page-check.md`).
+  (d) An alias that overwrites a page (hand-over, for 4.1) stays with `make build-docs`, its
+  error-matrix row; the tag rule's requirement does not ask for it. (e) In-flight changes' cited
+  paths: the lead re-points the page paths in their open tasks (`tasks.md` of
+  `enforcement-in-the-core`, `generator-boundary`, `module-size-and-layers`) after the page check,
+  text only; their proposals, designs and inputs are left as D-23 decided (aliases keep the links,
+  line numbers are of their day). (f) No impact run per task: 4.1 adds one rule to
+  `check_docs.py`, whose functions only its tests and the Makefile call; `detect_changes` before
+  the last commit stays. No tester: one pure rule with its scenario table.
 
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 

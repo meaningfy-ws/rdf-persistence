@@ -145,7 +145,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
 - [ ] 1.6 Docs and the guard ([D-4](design.md#d-4), [D-11](design.md#d-11)). Files: `AGENTS.md`
   "Guards for builders", `docs/modules/ROOT/pages/develop/agents.adoc#brief`,
   `develop/generator.adoc` (the line), `develop/index.adoc:32`, `architecture/index.adoc:398`,
-  `user-manual/iri-policy.adoc:215`, `howto/prefix-registry.adoc:113`. Accept: `make check-docs`
+  `howto/iri-policy.adoc:191`, `howto/prefix-registry.adoc:115`. Accept: `make check-docs`
   green (checker); the guard sentence names `library_interface.py` `READING`.
 - [ ] 1.7 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into `develop`
   (`refactor: draw the generator's line to the library`); GitNexus `detect_changes` before the
@@ -234,8 +234,8 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   generated files of the fixture's Python folder. Own worktree, `make generate`. Accept: those
   tests green with their assertions unchanged; the toy library starts; `make generate` prints no
   `deprecated` warning.
-- [ ] 2.6 Docs ([D-11](design.md#d-11)). Files: `user-manual/generate.adoc`,
-  `howto/workflow.adoc`, `user-manual/access.adoc`, `howto/uml-to-linkml.adoc` (the converter's
+- [ ] 2.6 Docs ([D-11](design.md#d-11)). Files: `howto/generate.adoc`,
+  `howto/workflow.adoc`, `howto/access.adoc`, `howto/uml-to-linkml.adoc` (the converter's
   new output); the changelog entry (moved names with their new modules, the five new manifest
   inputs and the one regeneration they cause (RISK-11), the EA output and the step to delete the
   roles and workflow files an earlier conversion wrote (D-8), the deprecation). Accept:

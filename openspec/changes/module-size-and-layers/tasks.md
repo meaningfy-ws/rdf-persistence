@@ -119,7 +119,7 @@ Branch `refactor/module-size-and-layers-stage-3` from `develop` after stage 2 me
   with its new value (`test_hard_check.py:1253-1255,1388-1405`, `test_boundary_check.py:803,829-833`,
   `test_components_folder.py:13,15`, whose served folders of `access` and `events` move,
   `layout_table.py:288,289,341-353,362-369`, `test_shape_snapshot.py:45,46,49,50`,
-  `generation.adoc:364-365,396`, `user-manual/generate.adoc:142-143`), `rdf_persistence/__init__.py`'s
+  `generation.adoc:364-365,396`, `howto/generate.adoc:146-147`), `rdf_persistence/__init__.py`'s
   lazy table, `.importlinter` (the 13 waiting pairs whose target is a moved model go, from both
   contracts that list them; 4/4 gains `allow_indirect_imports = true` and its
   `adapters.generated` ignore, D-8), `tests/unit/package/test_technical_split.py` (L4: the
