@@ -402,6 +402,11 @@ three to Critical and fixes four in one pass, each a light chore (`lead-fixed`):
   worktree by another session, not by this stage's lead; the lead read both, kept them, and re-ran
   `check-architecture`, `check-docs`, `check-map` and develop's new `test_check_docs.py` (92 passed),
   all green. `develop` brought only docs and the docs checker, so no second `check-all` (P-0049).
+- **DD-25** After the PR opened, `develop` released 0.30.0 (#816 and the docs-only #812 to #814).
+  The lead rebased onto `fbb81a6ac`: `CHANGELOG.md` conflicted, and this stage's entries now sit
+  under a new *[Unreleased]* above *[0.30.0]*. `make check-architecture`, `check-map` and
+  `check-quality` (version 0.30.0 in sync, generated code fresh) passed; `develop` touched no
+  source this stage changes, so no third `check-all` (P-0049).
 
 ## Open Questions
 
