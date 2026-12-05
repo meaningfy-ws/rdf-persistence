@@ -9,7 +9,7 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 
 ## 1. Stage 1: markers, generation, marking (branch `feat/scenario-map-from-markers-1`)
 
-- [ ] 1.1 Builder: `tests/audit/spec_markers.py`, the collection plugin
+- [x] 1.1 Builder: `tests/audit/spec_markers.py`, the collection plugin
   ([D-1](design.md#d-1-markers-are-read-by-a-collection-plugin)), the closest-node rule
   ([D-2](design.md#d-2-the-closest-node-with-a-spec-marker-wins)) and the marker-to-row function
   ([D-3](design.md#d-3-a-marker-becomes-a-row)); register `spec` in `pytest.ini` and name it in the
