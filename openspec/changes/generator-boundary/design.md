@@ -551,3 +551,10 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   can fall between stages: the stage-1 changelog entry (the moved names with their new modules,
   the two facade names and the deprecated deep path, the five new manifest inputs and the one
   regeneration they cause) goes in 1.6, under `[Unreleased]`, not only in 2.6.
+- **DD-7 (1.5, lead).** D-3 missed that `listable_slots` reads `RESERVED`
+  (`listing.py:62,67`: `LIMIT, OFFSET, SORT, ABSENT` and the frozenset of them, the listing's
+  reserved query parameters). `schema_structure.py` cannot import `listing.py` (a cycle, and a
+  persistence service in an input's imports), so the five constants move with the three readers
+  into `schema_structure.py`, values unchanged; `listing.py` and their other importers import them
+  from there. It also makes the manifest honest: those names decide which slots are listable,
+  which shapes the generated OpenAPI, yet an edit to them staled nothing.
