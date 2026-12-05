@@ -392,6 +392,16 @@ three to Critical and fixes four in one pass, each a light chore (`lead-fixed`):
   (`_option`, `scratch_config`).
 - Under the floor, K-2 to K-4 (Suggestions): the Superseded row's escaped pipe is right; `.test_durations`
   keeps old ids until its refresh; a direct import test of the renamed schema paths is optional.
+- **DD-24** The rebase onto `9ab466576` (`docs-first-hour` stage 4, #811) conflicted only in
+  `CHANGELOG.md` (both kept, BREAKING first). It touched no `rp-manifest.json` input, so no
+  `make generate`. Develop's `questions.adoc` still said telemetry moves "in stage 3"; the lead
+  restated it (`225c1f498`). Every page this stage edits carries develop's new `:page-checked:
+  2026-12-05`. The breaking entries get their `reference/upgrade-notes.adoc` section with the
+  release, which writes that page per version. `make check-architecture` (27 kept, 0 broken) and
+  `make check-docs` passed on the rebased tree. This rebase and `225c1f498` were made in this
+  worktree by another session, not by this stage's lead; the lead read both, kept them, and re-ran
+  `check-architecture`, `check-docs`, `check-map` and develop's new `test_check_docs.py` (92 passed),
+  all green. `develop` brought only docs and the docs checker, so no second `check-all` (P-0049).
 
 ## Open Questions
 
