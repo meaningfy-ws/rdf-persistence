@@ -683,3 +683,10 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   shadows a config name; L3-6 dead `files` plumbing (already a todo); L3-7 warning text in
   `config.py`; L2-5 TC-2.2-3 checks "no output changes" from an empty folder only; L2-6 TC-2.4-4
   asserts absence of `rp_`, not byte identity.
+- **DD-17 (lead, 2026-12-05).** 0.32.0 was released during the stage (develop `VERSION` 0.32.0),
+  so stage 2 ships in 0.33: the deprecated hand-written files are read until 0.34.0
+  (`removal_version()` computes it from the installed version; the docs and the changelog say
+  0.34.0), and the tasks.md open issue removes the path in 0.34. The rebase had placed stage 2's
+  changelog lines inside `[0.32.0]` by context; they are under `[Unreleased]`. The fix pass's
+  `recorded_outputs_of` takes as base the nearest folder above a manifest holding a
+  `pyproject.toml`, the folder the generator records from (L2-1).
