@@ -226,7 +226,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
 ## 4. Stage 4: the transaction
 
-- [ ] 4.1 `commit_state.py` (row `commit_state` of [D-1](design.md#d-1)). Files: the module
+- [x] 4.1 `commit_state.py` (row `commit_state` of [D-1](design.md#d-1)). Files: the module
   (new); `session.py` (`Transaction` holds a `Ledger`; the five private methods of
   [D-6](design.md#d-6) delegate; `_guards` a read-only property; `_context` binds
   `self._rely_on`); `tests/unit/testkit/test_model_guard.py` (`HAND_WRITTEN` gains

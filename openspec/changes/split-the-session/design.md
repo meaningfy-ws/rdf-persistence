@@ -384,6 +384,18 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   `CommitRules` joins `ALLOWED` in `test_removed_keywords_adversarial.py` (the entry names the
   class): its field `max_roots` holds the value the session reads from `LimitSettings`, not a
   settings keyword.
+- **DD-10 (stage 4, lead; settles DD-5 and the stage-1 and stage-3 L3 suggestions):** after stage
+  4 no module among `session.py` and the modules of `session-parts` imports a private name from
+  another of them. A private name the moved code imports from another part becomes public in its
+  defining module, where it stays (D-1's map holds); every user, and each test that reads or
+  patches it (a D-5 kind of edit), follows. A name used only inside its own module stays private.
+  The renamed names were never public (no `__all__`, no root export), so the CHANGELOG does not
+  list them.
+- **DD-11 (stage 4, lead):** impact on `develop` `b2872508d`'s index: `Transaction` HIGH (24
+  direct, 77 in all), `Transaction.commit` HIGH (flows `comment`, `transition`,
+  `delete_cascade`), both accepted under Q-5 (a). The five private methods of D-6 resolve no
+  caller (UNKNOWN); a text search finds exactly the callers `test_private_transaction_pieces.py`
+  pins, plus tests. The `Ledger`'s source members have no user outside `session.py`.
 
 **Stage 1 review, under the floor** (no Critical; `L1+L2: critical=0 warning=1 suggestion=3`,
 `L3+L4+L5: critical=0 warning=0 suggestion=3`; none fixed in this stage):

@@ -32,6 +32,7 @@ HEAVY = (
     "rdf_persistence.persistence.services.aggregate_reads",
     "rdf_persistence.persistence.services.outbox",
     "rdf_persistence.persistence.services.loaded_graphs",
+    "rdf_persistence.persistence.services.commit_state",
 )
 PROBE = """
 import sys

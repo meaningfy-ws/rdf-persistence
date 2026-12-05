@@ -48,7 +48,7 @@ _ID_FREE = "FILTER NOT EXISTS { GRAPH $provenance { $id ?taken_p ?taken_o } }"
 _RECORDED = "GRAPH $provenance { $id a $activity_class }"
 # no stored aggregate graph outside ``$written`` holds a root of ``$cls`` stating ``$statements``;
 # the variables end in ``$n``, the guard's index, so two guards of one request do not join (PD-12)
-_NO_HOLDER = """
+NO_HOLDER = """
 FILTER NOT EXISTS {
   GRAPH ?g$n { ?holder$n a $cls . $statements }
   GRAPH $registry { ?g$n $p_kind $aggregate ; $p_owned_by ?holder$n }
@@ -100,11 +100,11 @@ WHERE {{ {_MARKED}
 """
 # What the transaction wrote, in one ASK (PD-3), and which graph holds what, for the diagnosis (PD-4).
 CONFIRM = "ASK { $patterns }"
-_HOLDS_TOKEN = "GRAPH $graph { $graph $p_version $new }"
+HOLDS_TOKEN = "GRAPH $graph { $graph $p_version $new }"
 # The same as a guard of a transaction: its variables carry $n, the guard's index in the transaction,
 # so the guards never join.
-_PRESENT = "GRAPH $graph { $graph $p_version ?held$n }"
-_MATCH_GUARD = "GRAPH $graph { ?root$n a $type . $patterns FILTER (?root$n = $iri) }"
+PRESENT = "GRAPH $graph { $graph $p_version ?held$n }"
+MATCH_GUARD = "GRAPH $graph { ?root$n a $type . $patterns FILTER (?root$n = $iri) }"
 READ_VERSIONS = (
     "SELECT ?g ?version WHERE { VALUES ?g { $graphs } "
     "OPTIONAL { GRAPH ?g { ?g $p_version ?version } } }"
@@ -189,7 +189,7 @@ def _absent(graph: URIRef, number: int) -> SparqlTerm:
     return fragment(_ABSENT, graph=term(graph), n=count(number))
 
 
-def _at_version(graph: URIRef, version: str) -> SparqlTerm:
+def at_version(graph: URIRef, version: str) -> SparqlTerm:
     return fragment(
         _AT_VERSION, graph=term(graph), p_version=term(v.VERSION), old=term(Literal(version))
     )
@@ -220,7 +220,7 @@ def replace_parts(
         triples=triples_block(triples),
         entries=_entries_block(entries),
     )
-    return _at_version(graph, old_version), operations
+    return at_version(graph, old_version), operations
 
 
 def remove_parts(
@@ -244,7 +244,7 @@ def remove_parts(
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
             pairs=pair_values(dependent_records),
         )
-    return _at_version(graph, old_version), operations
+    return at_version(graph, old_version), operations
 
 
 def registry_entries(
