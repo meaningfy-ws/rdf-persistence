@@ -639,7 +639,7 @@ def by_agent(world, session, who: str, actions: list[Action]) -> Collaboration:
     return Collaboration(
         session,
         view=VIEW,
-        policy=AccessPolicy(document).with_rules(world.rules),
+        policy=AccessPolicy.from_document(document).with_rules(world.rules),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=generated_models(*MODULES),

@@ -1977,12 +1977,14 @@ tests/unit/access/test_jwks_agent.py::test_an_act_subject_is_the_agent_and_the_u
 tests/unit/access/test_jwks_agent.py::test_the_gate_carries_the_agent_into_authorised,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_no_identity.py::test_every_method_raises_identity_not_wired_naming_itself,scenario,rp-identity,A kit may be built without an identity,an identity operation on a kit without one,high,marker
 tests/unit/access/test_no_identity.py::test_the_port_has_no_method_that_no_identity_lacks,requirement,rp-identity,A kit may be built without an identity,,high,marker
+tests/unit/access/test_policy.py::test_a_policy_from_rules_alone_refuses_an_agent_it_does_not_name,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_policy.py::test_an_agent_for_a_system_role_is_held_to_its_ceiling_on_the_application,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_policy.py::test_decide_answers_the_user_first_then_the_agent_ceiling,scenario,rp-access,A service agent acts with at most its user's rights,never more than the user,high,marker
 tests/unit/access/test_policy.py::test_decide_tenant_creation_bounds_the_creator_by_the_agent_ceiling,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_policy.py::test_holds_relation_role_when_a_grant_names_a_relation_role,requirement,rp-access,A role may hold only for the aggregate's assignees,,high,marker
 tests/unit/access/test_policy.py::test_readable_slots_is_none_until_fine_grained_access,none,,,,none,design decision D-18; marker
 tests/unit/access/test_policy.py::test_visible_graphs_lists_what_a_prohibition_of_read_hides,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/access/test_policy.py::test_with_rules_keeps_the_agent_ceilings,requirement,rp-access,A service agent acts with at most its user's rights,,high,marker
 tests/unit/access/test_policy_file.py::test_list_file_holds_roles_only,scenario,rp-access,One policy file holds the roles and the agents,today's file,high,marker
 tests/unit/access/test_policy_file.py::test_mapping_file_holds_roles_and_agents,requirement,rp-access,One policy file holds the roles and the agents,,high,marker
 tests/unit/access/test_policy_file.py::test_refused_files,scenario,rp-access,One policy file holds the roles and the agents,a relation role that reads,high,marker

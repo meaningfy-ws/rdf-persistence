@@ -5,8 +5,7 @@ file. The user's step runs first, so a target the user cannot see stays ``NotFou
 agent may do; an agent never widens what its user may do.
 """
 
-import copy
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -15,8 +14,12 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
     Visibility,
 )
-from rdf_persistence.access.domain.generated.rp_access import Action, PolicyDocument
-from rdf_persistence.access.services.access import ASSIGNEE, AccessRules
+from rdf_persistence.access.domain.generated.rp_access import (
+    Action,
+    PolicyDocument,
+    RelationCondition,
+)
+from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 
@@ -24,19 +27,25 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 class AccessPolicy:
     """Decides what a caller, and the agent acting for it, may do on the tenant, an aggregate or the application."""
 
-    def __init__(self, document: PolicyDocument, iris: Iris = DEFAULT_IRIS) -> None:
-        """``iris`` is the IRI policy that says what an aggregate and its graph are (default: the default policy)."""
-        self._rules = AccessRules(document.roles or [], iris)
-        self._ceilings: dict[str, set[Action]] = {
-            ceiling.agent: set(ceiling.actions) for ceiling in document.agents or []
-        }
+    def __init__(
+        self, rules: AccessRules, ceilings: Mapping[str, set[Action]] | None = None
+    ) -> None:
+        """``ceilings`` maps each agent the policy names to its actions; none means no agent is named."""
+        self._rules = rules
+        self._ceilings: dict[str, set[Action]] = dict(ceilings or {})
+
+    @classmethod
+    def from_document(cls, document: PolicyDocument, iris: Iris = DEFAULT_IRIS) -> "AccessPolicy":
+        """The policy of ``document``; ``iris`` says what an aggregate and its graph are (default: the default policy)."""
+        return cls(
+            AccessRules(document.roles or [], iris),
+            {ceiling.agent: set(ceiling.actions) for ceiling in document.agents or []},
+        )
 
     @classmethod
     def from_rules(cls, rules: AccessRules) -> "AccessPolicy":
         """A policy over ``rules`` and no agent: any token that names an agent is refused."""
-        policy = cls.__new__(cls)
-        policy._rules, policy._ceilings = rules, {}
-        return policy
+        return cls(rules)
 
     @property
     def rules(self) -> AccessRules:
@@ -45,9 +54,7 @@ class AccessPolicy:
 
     def with_rules(self, rules: AccessRules) -> "AccessPolicy":
         """The same agent ceilings over another role table; this object is unchanged."""
-        replaced = copy.copy(self)
-        replaced._rules = rules
-        return replaced
+        return AccessPolicy(rules, self._ceilings)
 
     def with_iris(self, iris: Iris) -> "AccessPolicy":
         """The same roles and ceilings under the IRI policy ``iris``; this object is unchanged."""
@@ -60,7 +67,7 @@ class AccessPolicy:
         target_iri: str,
         action: Action,
         *,
-        relations: frozenset[str] = frozenset(),
+        relations: frozenset[RelationCondition] = frozenset(),
     ) -> None:
         """Raise unless ``caller`` may take ``action`` on ``target_iri``, and so may its agent, if any.
 
@@ -100,7 +107,7 @@ class AccessPolicy:
         target_iri: str,
         action: Action,
         *,
-        relations: frozenset[str] = frozenset(),
+        relations: frozenset[RelationCondition] = frozenset(),
     ) -> bool:
         """True when ``decide`` would let ``caller`` take ``action`` on ``target_iri``."""
         try:
@@ -115,7 +122,7 @@ class AccessPolicy:
         access: CallerAccess,
         target_iri: str,
         *,
-        relations: frozenset[str] = frozenset(),
+        relations: frozenset[RelationCondition] = frozenset(),
     ) -> list[Action]:
         """``AccessRules.allowed_actions`` less the actions the agent's ceiling forbids.
 
@@ -136,7 +143,7 @@ class AccessPolicy:
         access: CallerAccess,
         target_iri: str,
         *,
-        relations: frozenset[str] = frozenset(),
+        relations: frozenset[RelationCondition] = frozenset(),
     ) -> set[str]:
         """The roles ``caller`` holds on ``target_iri`` (``AccessRules.roles``); an agent's ceiling removes none.
 
@@ -176,7 +183,7 @@ class AccessPolicy:
             NotFound: ``target_iri`` is not the tenant or one of its aggregates.
         """
         with_relation = self._rules.roles(
-            caller, access, target_iri, relations=frozenset({ASSIGNEE})
+            caller, access, target_iri, relations=frozenset({RelationCondition.ASSIGNEE})
         )
         return bool(with_relation - self._rules.roles(caller, access, target_iri))
 
