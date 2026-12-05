@@ -88,7 +88,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   | TC-1.2-5 | `act: {sub: a1, act: {sub: a2}}` | `InvalidToken` (chain) |
   | TC-1.2-6 | `Gate.authorised(caller with agent a1, access, b1)` | `Authorised.agent == {iss}/users/a1` |
 
-- [ ] 1.3 `AccessPolicy` and the relation roles ([D-1](design.md#d-1), [D-9](design.md#d-9),
+- [x] 1.3 `AccessPolicy` and the relation roles ([D-1](design.md#d-1), [D-9](design.md#d-9),
   DEC-1, DEC-7, DEC-8), after 1.2. Layer: access services. Files: new
   `rdf_persistence/access/services/policy.py`; `access.py` (`_relation_permits`, the `relations`
   keyword on `require`, `may`, `roles`, `allowed_actions`; `readable_slots` removed). Tests:
@@ -302,6 +302,10 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 - [ ] A commit-time SHACL guard: a body and a stored aggregate validate differently; decide when
   a surface writes without a body (B8 tools may).
 - [ ] Relations beyond `assignee` (author, member of): only when a story needs one (R-0021).
+- [ ] Split `access/services/access.py` by responsibility (P-0059): move the access-record loading
+  (`load_caller_access`, `_caller_access`, `_access_mapper`, `CONSTRUCT_CALLER_ACCESS`) to its
+  own module and lower the size ceiling (DD-15 raised it to 475). It touches 15 importers, the
+  public surface fixture and the generated reference, so it is its own small change.
 - [ ] `fine-grained-access` reshaped onto the point (Q-27 (b)): its owner's change, not this one.
 - [ ] `graphql-read-api` moves onto `kit.caller_session` (B9).
 - [ ] Whether MWBv2 opens sessions directly for users (review Q-25): decides RISK-1's weight.

@@ -505,3 +505,29 @@ Stage 1 (lead, 2026-12-05):
 - **DD-9 Gate fixes after `make check-all`** (fix pass, T3): `jwks.py` was over 300 lines, so the
   `act` and roles claim helpers moved to `access/adapters/jwt_claims.py`; `layout_table.py` and
   `.test_durations` follow the moved and new modules.
+
+Stage 1, part two (lead, 2026-12-05, branch `feat/enforcement-in-the-core-1b`):
+
+- **DD-10 TC-1.3-6's reviewer also reads.** Under DD-6 a principal holding only a relation role
+  sees nothing of the aggregate, so `decide(b1, ANNOTATE)` would be `NotFound`, not the
+  `Forbidden` the table expects. The row's reviewer holds `reader` and `reviewer` on T; a new row
+  TC-1.3-6b pins the reviewer-only case (`NotFound`, even with `relations={"assignee"}`).
+- **DD-11 `readable_slots` leaves `AccessRules` in 1.4, not 1.3.** Its three callers
+  (`catalogue_routes.py:88`, `lookup.py:91`, `:226`) reach the policy only in 1.4; 1.3 adds
+  `AccessPolicy.readable_slots` and 1.4 removes the old one with them.
+- **DD-12 1.4's files, drift (RISK-5).** `api/entrypoints/router.py` (six calls: `:330`, `:332`,
+  `:342`, `:385`, `:734`, `:746`) and `tenancy/services/tenancy.py:898` (the tenant listing's
+  `allowed_actions`) also decide on `AccessRules`; they join 1.4, as its acceptance `rg` requires.
+  `grant_report.py` and `workflows.py` only validate role names (`defines`, `undefined_roles`) and
+  keep `AccessRules` (through `policy.rules`).
+- **DD-13 `kit.py`'s size ceiling** (owner's go, 2026-12-05). `kit.py` is at its ceiling (1012);
+  `caller_of` replaces three hand-built callers, and the ceiling rises by the net lines it adds
+  rather than splitting the kit in this task.
+- **DD-14 1.4 approved** (owner, 2026-12-05, this session), with the visible change that a token
+  whose agent the policy does not name is refused (403, DEC-7).
+- **DD-15 `access.py`'s ceiling rises to 475** (lead). The relation keyword on four signatures,
+  the relation permits and a helper that keeps `roles` at Xenon rank B take 33 lines over the
+  ceiling (442). Moving the access-record loading
+  out (`load_caller_access` and its query, about 80 lines) would touch 15 importers, the public
+  surface and the generated reference, outside 1.3; it is a todo in tasks.md. 1.4 lowers the
+  ceiling by what removing `readable_slots` frees.

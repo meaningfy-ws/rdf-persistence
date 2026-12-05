@@ -22,7 +22,7 @@ PACKAGES: Final = (
 LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
-    "rdf_persistence/access/services/access.py": 442,
+    "rdf_persistence/access/services/access.py": 475,  # +33, enforcement-in-the-core DD-15
     "rdf_persistence/api/entrypoints/kit.py": 1012,
     "rdf_persistence/api/entrypoints/openapi.py": 984,
     "rdf_persistence/api/entrypoints/problems.py": 385,

@@ -23,21 +23,21 @@ undefined_roles(grants: Iterable[Grant], tenant: str) -> list[tuple[RoleLevel, s
 # True when a grant of ``grants`` gives ``administer`` on ``tenant``, by role or directly.
 administered(grants: Iterable[Grant], tenant: str) -> bool
 # Raise unless ``caller`` may take ``action`` on ``target_iri``.
-require(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action) -> None
+require(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[str] = frozenset()) -> None
 # Raise unless the caller's global roles permit ``action`` on the application's data (PD-9).
 require_application(caller: VerifiedCaller, action: Action) -> None
 # Raise unless the caller may create a tenant, by its global roles and ``creator_roles`` alone.
 require_tenant_creation(caller: VerifiedCaller, creator_roles: Sequence[str]) -> None
 # True when ``require`` would let ``caller`` take ``action`` on ``target_iri``.
-may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action) -> bool
+may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[str] = frozenset()) -> bool
 # The names of the roles ``caller`` holds on ``target_iri``: its role grants in scope and those of its token's roles that the roles file defines at system level (a token role of another name, which the identity provider's administrator chose, counts for nothing; PD-30).
-roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> set[str]
+roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[str] = frozenset()) -> set[str]
 # True when a role of this name is defined at any level.
 defines(role: str) -> bool
 # True when a Prohibition forbids ``caller`` ``action`` on ``target_iri`` (a ban of ``read`` forbids all).
 prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action) -> bool
 # The actions of ``ACTIONS``, in that order, that the routes on ``target_iri`` allow ``caller``.
-allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> list[Action]
+allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[str] = frozenset()) -> list[Action]
 # The graphs of the aggregates a Prohibition of ``read`` keeps from the caller, sorted.
 hidden_graphs(caller: VerifiedCaller, access: CallerAccess) -> list[str]
 # The slots of ``cls`` the caller may read, or ``None`` for every listable one (D-18).

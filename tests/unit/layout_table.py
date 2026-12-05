@@ -140,7 +140,7 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol",)),
     *_rows("migrations", "services", "migrations"),
     *_rows("access", "domain", created=("generated",)),
-    *_rows("access", "services", "access", "identity", "tokens", created=("policy_file",)),
+    *_rows("access", "services", "access", "identity", "tokens", created=("policy_file", "policy")),
     *_rows("access", "adapters", "jwks", "zitadel", created=("ports", "jwt_claims")),
     *_rows(
         "tenancy",
