@@ -348,6 +348,20 @@ Stage 3 (lead, 2026-12-05; R-0007):
   without `iris`. The owner chose: 3.3 adds `iris=DEFAULT_IRIS` to both. 0.29.0 accepts it, so
   `check-example-release` holds. 3.2 found 24 telemetry importers, not 23
   (`api/entrypoints/catalogue_routes.py` is new since the PLAN).
+- **DD-21** 3.3 changed 25 Python and 4 AsciiDoc constructions, not 29 and 5, plus the two examples
+  of DD-20. `docs/modules/ROOT/examples/getting-started/library_app.py` no longer exists (its page
+  includes `examples/first-api/app.py`), `tests/library_app.py` receives a verifier rather than
+  building one, and two helper calls take `iris` in the helper. `TokenVerifier.iris` returns
+  `PrincipalIris` (the error matrix's "adjust the Protocol"). `Receive` is a public name with no layout
+  row, so the lead ran `make refresh-surface` and kept only its line in `public-surface.json`; the
+  three `schema_sessions` lines it also rewrote stay as committed (DD-17).
+- **DD-22** 3.4 removes L5 (`test_a_waiting_pair_is_…`, `test_every_waiting_pair_…`) with the list it
+  checked; L6 (`test_no_layer_contract_keeps_a_waiting_list`) takes its place, and L1 pins only the
+  order. The pages that spoke of the waiting list or of telemetry moving "in stage 3" (`AGENTS.md`
+  principle 1, `architecture/index.adoc`, `develop/index.adoc`, `openspec/config.yaml`,
+  `.importlinter`'s header) state the present, and gloss the two exceptions in plain words, which
+  settles the stage-2 cold read and R-6. The map gains the five L4 scenarios DD-12 deferred and the
+  `rp-generation` delta's three, which had no row.
 
 ## Open Questions
 

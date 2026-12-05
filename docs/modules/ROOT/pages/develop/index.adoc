@@ -42,8 +42,8 @@ types are allowed only where a field holds a run-time object LinkML cannot expre
 
 The layers import downward only: `entrypoints > services > adapters > domain`. Only services import
 adapters; the toolkit's entrypoints import no adapter code but an adapters layer's generated models
-and `core.adapters.telemetry` (it moves there in stage 3 of `module-size-and-layers`).
-`make check-architecture` enforces this, with a waiting list in `.importlinter` until stage 3.
+(plain data classes such as the settings) and `core.adapters.telemetry` (the logging helpers).
+`make check-architecture` enforces this.
 
 A hand-written module holds at most 300 lines; the larger ones are listed, each with its ceiling,
 in `CEILINGS` of `tests/unit/tooling/test_module_size.py`, and a change that grows one past its

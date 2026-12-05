@@ -57,7 +57,7 @@ def scratch_config(
     for key in contracts:
         section = f"importlinter:contract:{key}"
         assert parsed.has_section(section), f"contract {key} is gone from {source.name}"
-        # the copied ignores name modules of the real tree (the waiting list), which a scratch lacks;
+        # the copied ignores name modules of the real tree, which a scratch lacks;
         # a test that needs one sets it in ``overrides`` (D-8)
         scratch[section] = {
             **parsed[section],

@@ -19,7 +19,7 @@ context: |
   Architecture: cosmic-python layering, `entrypoints > services > adapters > domain`;
   innermost layer is `domain`; only services import adapters; entrypoints import no adapter code
   but an adapters layer's generated models and the telemetry module. Enforced by .importlinter
-  (`make check-architecture`), with a waiting list until module-size-and-layers stage 3.
+  (`make check-architecture`).
   Top-level package: rdf_persistence (no /src). Default branch: develop.
   Commits: Conventional Commits (imperative, no trailing punctuation).
   Artifact vocabulary: EPIC ≡ proposal.md (Shape-Up work shape);

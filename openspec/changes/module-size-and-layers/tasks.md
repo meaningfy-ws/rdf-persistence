@@ -106,7 +106,7 @@ Wave B: 2.2 ∥ 2.3.
 Branch `refactor/module-size-and-layers-stage-3` from `develop` after stage 2 merged. Wave A: 3.1
 (lead, alone). Wave B: 3.2. Wave C: 3.3 (it shares `redis_events.py` with 3.2). Wave D: 3.4.
 
-- [ ] 3.1 The technical models move down (model; [D-11](design.md#d-11), [D-13](design.md#d-13),
+- [x] 3.1 The technical models move down (model; [D-11](design.md#d-11), [D-13](design.md#d-13),
   DEC-8, DEC-12). Lead. Files: the five schemas of
   [D-11](inputs/plan-detail.md#d-11-the-technical-schemas-of-stage-3) (three renamed, each
   `python_package` annotation), their `[tool.rp-generate]` rows in `pyproject.toml`,
@@ -134,7 +134,7 @@ Branch `refactor/module-size-and-layers-stage-3` from `develop` after stage 2 me
   contexts and TypeScript unchanged; `public-surface.json` and the shape snapshot change only
   module paths; `make check-architecture` green (no unmatched ignore); the affected unit files
   green.
-- [ ] 3.2 Telemetry moves to `core/adapters/` (adapters; [D-8](design.md#d-8),
+- [x] 3.2 Telemetry moves to `core/adapters/` (adapters; [D-8](design.md#d-8),
   [D-12](design.md#d-12), DEC-10, DEC-13). Files: `rdf_persistence/core/services/telemetry.py` →
   `rdf_persistence/core/adapters/telemetry.py` (content unchanged), its 23 importers and their
   tests (imports only; `api/entrypoints/kit.py` and `problems.py` included), `.importlinter` (the
@@ -143,7 +143,7 @@ Branch `refactor/module-size-and-layers-stage-3` from `develop` after stage 2 me
   telemetry case (red: 4/4 breaks on `core.adapters.telemetry`); L5 red for the 4 pairs. Accept:
   no module imports `core.services.telemetry`; L4, L5 green; `make check-architecture` green; the
   test files of the 23 importers green.
-- [ ] 3.3 Ports and the verifier's policy (adapters; [D-12](design.md#d-12), DEC-9, DEC-11).
+- [x] 3.3 Ports and the verifier's policy (adapters; [D-12](design.md#d-12), DEC-9, DEC-11).
   Files: `rdf_persistence/events/adapters/ports.py`, `rdf_persistence/access/adapters/ports.py`
   (new), `rdf_persistence/events/services/events.py`, `rdf_persistence/access/services/tokens.py`,
   `rdf_persistence/events/adapters/redis_events.py`, `rdf_persistence/access/adapters/jwks.py`, the
@@ -155,7 +155,7 @@ Branch `refactor/module-size-and-layers-stage-3` from `develop` after stage 2 me
   `iris` (red: it defaults); L5 red for the pairs. Accept: those pass; `make check-quality` (mypy)
   green with no `cast`; every verifier test passes with `iris=DEFAULT_IRIS` added and nothing else
   changed.
-- [ ] 3.4 The list is empty; the record (lead or tooling builder; DEC-1). Files: `.importlinter`
+- [x] 3.4 The list is empty; the record (lead or tooling builder; DEC-1). Files: `.importlinter`
   (the two `ignore_imports` blocks and their comment go), `tests/unit/package/test_theme_contracts.py`
   (L6), `CHANGELOG.md` (*Unreleased*: *Changed* lists each moved module old → new, and
   `JwksTokenVerifier`'s required `iris`, marked BREAKING, and the three renamed schemas, marked
@@ -169,7 +169,7 @@ Branch `refactor/module-size-and-layers-stage-3` from `develop` after stage 2 me
 
 - [x] 0.1 · [x] 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4 · [x] 1.5 · [x] stage-1 review ∥ checker · [x] fix ·
   [x] `make check-all` · [x] PR 1 (#757) · [x] 2.1 · [x] 2.2 ∥ 2.3 · [x] stage-2 review ∥ checker ·
-  [x] fix · [x] `make check-all` · [x] PR 2 (#795) · [ ] 3.1 · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 ·
+  [x] fix · [x] `make check-all` · [x] PR 2 (#795) · [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 ·
   [ ] stage-3 review (the full LARGE set) ∥ checker · [ ] fix · [ ] `make check-all`,
   `make test-containers` · [ ] PR 3 · [ ] the issue todos below
 

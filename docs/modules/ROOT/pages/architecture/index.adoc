@@ -611,9 +611,9 @@ _What keeps the themes and the layers in order?_
 Inside each theme, layers import downward only: `entrypoints > services > adapters > domain`.
 Only services import adapters, and an adapter never imports a service or an entrypoint. The
 toolkit's own entrypoints import no adapter code, with two exceptions: an adapters layer's
-generated models, which are data, and `core.adapters.telemetry`. The consumer's composition root
-wires the adapters, importing them from the top level. Until stage 3, a waiting list in
-`.importlinter` names the imports that still break the order. Between themes, a theme imports only the themes below it (<<themes>>). `testkit` and
+generated models (plain data classes such as the settings) and `core.adapters.telemetry` (the
+logging helpers). The consumer's composition root wires the adapters, importing them from the top
+level. Between themes, a theme imports only the themes below it (<<themes>>). `testkit` and
 the generator package may import any layer.
 
 `.importlinter` holds these contracts; `make check-architecture` runs them:
@@ -626,8 +626,8 @@ exhaustive: a theme holds no module outside its four layers.
 |`themes-ordered` |A theme importing a theme above it, or a theme of its own row (the order of <<themes>>).
 |`layers-across-themes` (four forbidden contracts) |The `domain` of any theme importing the `services`,
 `adapters` or `entrypoints` of any theme; the `adapters` of any theme importing `services` or
-`entrypoints` (but the waiting list, until stage 3); the `services` importing `entrypoints`; and the
-`entrypoints` importing `adapters`.
+`entrypoints`; the `services` importing `entrypoints`; and the `entrypoints` importing `adapters`
+directly, but for the two exceptions above.
 Since every technical model sits in a `services`, `adapters` or `entrypoints` folder, no domain
 imports one (<<models-in-themes>>).
 |`domain-pure` |A `domain` importing an I/O, web, token or validation
