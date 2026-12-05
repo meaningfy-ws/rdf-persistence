@@ -90,7 +90,14 @@ LAYOUT: tuple[Move, ...] = (
     *_rows("iris", "domain", "layout"),
     *_rows("iris", "services", "iris"),
     *_rows(
-        "schema", "services", "schema", "schema_structure", "shacl", "specificity", "vocabulary"
+        "schema",
+        "services",
+        "schema",
+        "schema_structure",
+        "served_structure",
+        "shacl",
+        "specificity",
+        "vocabulary",
     ),
     *_rows("files", "domain", "blob_keys"),
     *_rows("files", "services", "files"),

@@ -1532,7 +1532,6 @@ tests/generator/unit/test_library_interface.py::test_the_moved_names_import_from
 tests/generator/unit/test_manifest_inputs.py::test_the_reading_interface_modules_are_inputs,requirement,rp-generation,The manifest records the library's reading interface,,high,TC-1.2-1 + covered code (manifest._toolkit_files)
 tests/generator/unit/test_manifest_inputs.py::test_the_schema_readers_and_generator_stay_inputs_and_other_library_code_is_not,requirement,rp-generation,The manifest records the library's reading interface,,high,TC-1.2-2
 tests/generator/unit/test_manifest_inputs.py::test_a_changed_reading_interface_hash_makes_the_target_stale,scenario,rp-generation,The manifest records the library's reading interface,a module of the interface changes,high,TC-1.2-3 + covered code (stale_targets)
-tests/unit/schema/test_served_structure.py::test_the_served_module_is_no_manifest_input,scenario,rp-generation,The manifest records the library's reading interface,a library-only schema helper changes,high,TC-1.4-4 (no input: an edit cannot stale)
 tests/unit/schema/test_served_structure.py::test_the_facade_gives_the_functions_of_served_structure,requirement,rp-package-boundaries,Consumers use the public API only,,high,TC-1.4-1 (facade exports iri_types aggregate_keys)
 tests/unit/schema/test_served_structure.py::test_the_old_import_still_works_and_names_the_new_one,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,TC-1.4-2 (deprecated deep path)
 tests/unit/schema/test_served_structure.py::test_another_moved_name_is_an_import_error,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,high,TC-1.4-3
@@ -3109,35 +3108,27 @@ tests/unit/tenancy/test_restore_across_versions_adversarial.py::test_a_tenant_wi
 tests/unit/tenancy/test_restore_across_versions_adversarial.py::test_a_tenant_with_two_stamps_is_not_dumped_and_nothing_is_written,requirement,rp-schema-migrations,A dump carries the version of its data and a restore migrates it,,high,covered code; spec id
 tests/unit/tenancy/test_restore_across_versions_adversarial.py::test_the_toolkits_chain_runs_before_the_libraries_and_both_move_the_data,requirement,rp-schema-migrations,A dump carries the version of its data and a restore migrates it,,high,covered code; spec id
 tests/unit/schema/test_schema_structure.py::test_a_class_without_descendants_is_its_own_family,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,name; follow-up decision (mixin rule of the family helper)
-tests/unit/schema/test_schema_structure.py::test_a_condition_other_than_a_clear_presence_is_refused,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_a_family_is_the_class_then_its_descendants_by_name_a_mixin_user_included,requirement,rp-service-api,A route serves its class's subclasses as themselves,,medium,name; follow-up decision (mixin rule of the family helper)
 tests/unit/schema/test_schema_structure.py::test_a_predicate_reads_its_annotation_from_the_metamodel,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_a_root_is_service_written_by_annotation_or_by_a_stored_file_ancestor,requirement,rp-service-api,Some roots are written only through a session,,high,name; covered code
 tests/unit/schema/test_schema_structure.py::test_a_root_the_toolkit_writes_is_no_served_root_but_keeps_its_iri_type,capability,rp-iri-policy,,,medium,covered code
 tests/unit/schema/test_schema_structure.py::test_a_root_under_a_system_database_ancestor_is_no_served_root,capability,rp-service-api,,,medium,spec id
-tests/unit/schema/test_schema_structure.py::test_a_rule_is_read_from_the_class_that_declares_it,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_a_slot_holds_owned_parts_or_iris_or_neither,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_a_slot_holds_text_when_it_is_written_as_a_plain_literal,requirement,rp-service-api,Listings filter by a case-insensitive substring,,high,name; covered code
-tests/unit/schema/test_schema_structure.py::test_a_slot_of_objects_is_keyed_by_the_keys_of_its_range,capability,rp-service-api,,,medium,spec id
-tests/unit/schema/test_schema_structure.py::test_a_slot_that_refers_by_identifier_is_not_keyed,capability,rp-service-api,,,medium,spec id
-tests/unit/schema/test_schema_structure.py::test_a_subclass_has_the_keyed_slots_it_inherits,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_a_refuse_value_in_any_case_refuses_deletion_as_the_generator_accepts_it,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,name + covered code (schema_structure; D-15)
 tests/unit/schema/test_schema_structure.py::test_a_subclass_of_a_refusing_class_refuses_but_a_mixing_in_class_does_not,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,name + covered code (schema_structure; TC-2 PD-2)
 tests/unit/schema/test_schema_structure.py::test_a_tag_that_is_not_there_gives_none_and_a_false_flag,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_a_type_derived_from_string_with_its_own_uri_is_not_text,requirement,rp-service-api,Listings filter by a case-insensitive substring,,high,name; covered code
 tests/unit/schema/test_schema_structure.py::test_every_value_set_of_the_vocabulary_has_members,capability,rp-service-api,,,medium,spec id
-tests/unit/schema/test_schema_structure.py::test_presence_alternatives_list_each_slot_present_or_absent,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_the_comment_is_a_root_the_generic_router_does_not_serve,capability,rp-discussion,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_the_comment_still_has_an_iri_type_the_policy_mints_and_recognises,capability,rp-discussion,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_the_defaults_leave_a_root_description_slot_usage_alone,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_the_refusing_classes_of_the_toy_are_the_authors_and_the_audit_findings,requirement,rp-reverse-references,A class may refuse deletion while referenced,,high,name + covered code (schema_structure; TC-2 PD-13)
 tests/unit/schema/test_schema_structure.py::test_the_generation_view_has_the_defaults_applied,capability,rp-service-api,,,medium,spec id
-tests/unit/schema/test_schema_structure.py::test_the_grants_of_an_access_record_are_keyed_in_the_metamodel,capability,rp-access,,,medium,covered code
 tests/unit/schema/test_schema_structure.py::test_the_iri_type_is_the_annotation_else_the_kebab_case_name,capability,rp-iri-policy,,,medium,covered code
 tests/unit/schema/test_schema_structure.py::test_the_iri_types_of_the_toy_library_are_its_roots_and_its_owned_classes,capability,rp-iri-policy,,,medium,covered code
 tests/unit/schema/test_schema_structure.py::test_the_json_name_of_a_slot_is_its_alias_or_its_name_in_snake_case,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_the_metamodel_is_left_untouched,capability,rp-service-api,,,medium,spec id
-tests/unit/schema/test_schema_structure.py::test_the_nearest_declaration_of_a_key_name_wins,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_the_tenant_root_is_the_class_in_the_meta_graph,capability,rp-service-api,,,medium,spec id
 tests/unit/schema/test_schema_structure.py::test_the_toys_scan_is_service_written_and_its_book_is_not,requirement,rp-service-api,Some roots are written only through a session,,high,name; covered code
 tests/unit/schema/test_schema_structure.py::test_the_transition_has_no_iri_type_the_policy_mints,capability,rp-workflow,,,medium,covered code
@@ -5238,7 +5229,6 @@ tests/generator/unit/test_abstract_root_reference.py::test_a_loan_accepts_the_ir
 tests/generator/unit/test_abstract_root_reference.py::test_a_loan_survives_json_rdf_and_a_frame,scenario,rp-generation,A slot over an abstract aggregate root is a reference,a loan lends an item,high,#303; covered code (testkit/roundtrip)
 tests/unit/persistence/test_mapper_abstract_root_reference.py::test_a_loan_of_an_item_maps_to_the_iri_and_reads_back_as_it,scenario,rp-generation,A slot over an abstract aggregate root is a reference,a loan lends an item,high,#303; covered code (persistence/mapper)
 tests/unit/persistence/test_mapper_abstract_root_reference.py::test_loading_the_toy_leaves_the_source_module_unchanged,requirement,rp-generation,A slot over an abstract aggregate root is a reference,,high,#303; covered code (schema/schema)
-tests/unit/persistence/test_mapper_abstract_root_reference.py::test_the_runtime_view_reads_a_slot_over_an_abstract_root_as_a_reference,requirement,rp-generation,A slot over an abstract aggregate root is a reference,,high,#303; covered code (schema/schema)
 tests/unit/persistence/test_mapper_abstract_root_reference.py::test_only_an_abstract_root_with_kinds_is_given_the_identifier_of_them,requirement,rp-generation,A slot over an abstract aggregate root is a reference,,high,#303; covered code (schema/schema)
 tests/unit/persistence/test_mapper_abstract_root_reference.py::test_kinds_with_different_identifier_slots_are_refused_naming_the_class_and_the_slots,requirement,rp-generation,A slot over an abstract aggregate root is a reference,,high,#303; covered code (schema/schema)
 tests/unit/package/test_version_helpers_exported.py::test_expected_version_from_the_top_level_package,scenario,rp-service-api,A consumer's route reads If-Match through the public API,one strong tag,high,#300; covered code (entrypoints/negotiation)
@@ -6812,7 +6802,6 @@ tests/unit/schema/test_schema_structure_dependence.py::test_an_abstract_annotate
 tests/unit/schema/test_schema_structure_dependence.py::test_concrete_class_names,requirement,rp-metamodel,A root may depend on another root,,medium,covered code (concrete classes of a dependence link); PD-4
 tests/unit/schema/test_schema_structure_dependence.py::test_dependence_links_read_the_annotation_and_subclasses,requirement,rp-metamodel,A root may depend on another root,,high,name; text (annotation rp_dependent_on read with its subclasses); PD-2
 tests/unit/schema/test_schema_structure_dependence.py::test_the_annotation_of_a_mixin_gives_no_link,requirement,rp-metamodel,A root may depend on another root,,high,name; text (a mixin's annotation SHALL NOT count)
-tests/unit/schema/test_schema_structure_dependence.py::test_the_pointer_helpers,requirement,rp-metamodel,A root may depend on another root,,high,text (first class of the is_a chain that carries it; a mixin does not count); PD-4
 tests/unit/schema/test_schema_structure_dependence.py::test_whole_class_iris,requirement,rp-metamodel,A root may depend on another root,,medium,covered code (whole classes of the links); PD-4
 tests/unit/schema/test_service_view.py::test_a_service_view_is_shared_exactly_while_the_file_content_is_the_same,requirement,rp-service-api,Services built from one schema file share one parse,,high,name; spec text (a file with other content gives a new view); epic review L2
 tests/unit/schema/test_service_view.py::test_two_threads_started_together_on_one_file_load_it_once,requirement,rp-service-api,Services built from one schema file share one parse,,medium,spec text (one parse); epic review L2
@@ -7052,7 +7041,6 @@ tests/unit/schema/test_schema_loading.py::test_a_slot_usage_annotation_is_merged
 tests/generator/unit/test_ext_pydantic_split.py::test_a_python_package_with_a_keyword_part_is_refused_by_target_module,scenario,rp-generation,A Python package name holds no keyword,`app.class` is refused,high,T5 (generator-consumer-schemas D-3)
 tests/generator/unit/test_roundtrip.py::test_a_book_whose_note_sets_a_keyword_named_slot_survives_json_rdf_and_a_frame,scenario,rp-generation,A slot named by a Python keyword keeps its schema name on the wire,A part's `class` slot is written and read,high,T2 (generator-consumer-schemas D-1)
 tests/unit/persistence/test_mapper.py::test_a_slot_named_after_a_python_keyword_is_written_and_read_under_its_own_name,scenario,rp-generation,A slot named by a Python keyword keeps its schema name on the wire,A part's `class` slot is written and read,high,T2 (generator-consumer-schemas D-1)
-tests/unit/schema/test_schema_structure.py::test_a_dotted_name_is_identifiers_that_are_not_keywords,requirement,rp-generation,A Python package name holds no keyword,,high,T5 (generator-consumer-schemas D-3)
 tests/unit/testkit/test_model_shape.py::test_a_field_named_after_a_keyword_slot_matches_its_slot,requirement,rp-generation,A slot named by a Python keyword keeps its schema name on the wire,,high,T3 (generator-consumer-schemas D-1)
 tests/generator/unit/test_lint_exclude.py::test_the_prefix_rule_skips_only_the_prefixes_a_target_excludes,scenario,rp-generation,A consumer may keep a deliberate prefix binding,A legacy namespace bound on purpose,high,T4 (generator-consumer-schemas D-2)
 tests/generator/unit/test_lint_exclude.py::test_a_key_that_is_not_a_list_of_strings_is_a_config_error,requirement,rp-generation,A consumer may keep a deliberate prefix binding,,medium,T4 (generator-consumer-schemas D-2)
@@ -7226,6 +7214,18 @@ tests/unit/tooling/test_generator_workflow.py::test_each_make_target_it_calls_ex
 tests/unit/tooling/test_timeouts.py::test_each_timeout_rule_has_its_case,scenario,rp-developer-checks,A test cannot hang the checks,a timeout mark where none is allowed,high,name; safe-defaults-and-green-nightly 1.2 D-4 D-12
 tests/unit/tooling/test_timeouts.py::test_the_repository_tests_pass_the_timeout_rules,scenario,rp-developer-checks,A test cannot hang the checks,a whole-pipeline test on a loaded runner,medium,name; the marks of 1.2 (D-4) stand where the rule allows them
 tests/unit/tooling/test_lanes.py::test_the_generator_lane_runs_its_unit_feature_and_integration_tiers_only,scenario,rp-developer-checks,The fast lane leaves out slow tests,the generator lane,high,name; its assert that the generator lane keeps the slow tests (safe-defaults-and-green-nightly DEC-8)
+tests/generator/unit/test_served_module_not_input.py::test_the_served_module_is_no_manifest_input,scenario,rp-generation,The manifest records the library's reading interface,a library-only schema helper changes,high,TC-1.4-4 (no input: an edit cannot stale)
+tests/generator/unit/test_schema_reading.py::test_a_condition_other_than_a_clear_presence_is_refused,capability,rp-service-api,,,medium,spec id
+tests/generator/unit/test_schema_reading.py::test_a_rule_is_read_from_the_class_that_declares_it,capability,rp-service-api,,,medium,spec id
+tests/generator/unit/test_schema_reading.py::test_a_slot_of_objects_is_keyed_by_the_keys_of_its_range,capability,rp-service-api,,,medium,spec id
+tests/generator/unit/test_schema_reading.py::test_a_slot_that_refers_by_identifier_is_not_keyed,capability,rp-service-api,,,medium,spec id
+tests/generator/unit/test_schema_reading.py::test_a_subclass_has_the_keyed_slots_it_inherits,capability,rp-service-api,,,medium,spec id
+tests/generator/unit/test_schema_reading.py::test_presence_alternatives_list_each_slot_present_or_absent,capability,rp-service-api,,,medium,spec id
+tests/generator/unit/test_schema_reading.py::test_the_grants_of_an_access_record_are_keyed_in_the_metamodel,capability,rp-access,,,medium,covered code
+tests/generator/unit/test_schema_reading.py::test_the_nearest_declaration_of_a_key_name_wins,capability,rp-service-api,,,medium,spec id
+tests/generator/unit/test_schema_reading.py::test_the_runtime_view_reads_a_slot_over_an_abstract_root_as_a_reference,requirement,rp-generation,A slot over an abstract aggregate root is a reference,,high,#303; covered code (schema/schema)
+tests/generator/unit/test_schema_reading.py::test_the_pointer_helpers,requirement,rp-metamodel,A root may depend on another root,,high,text (first class of the is_a chain that carries it; a mixin does not count); PD-4
+tests/generator/unit/test_schema_reading.py::test_a_dotted_name_is_identifiers_that_are_not_keywords,requirement,rp-generation,A Python package name holds no keyword,,high,T5 (generator-consumer-schemas D-3)
 tests/unit/tooling/test_ci_workflows.py::test_the_shard_matrix_lists_every_group_of_feature_splits,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,name; faster-tests-and-ci-lanes 1.3 D-3
 tests/unit/tooling/test_ci_workflows.py::test_ci_yaml_shards_the_feature_tests_by_the_makefile_splits,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,name; faster-tests-and-ci-lanes 1.3 D-3
 tests/unit/tooling/test_ci_workflows.py::test_the_combine_job_waits_for_the_shards_and_checks_the_floor_once,scenario,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",the feature tests in shards,high,name; faster-tests-and-ci-lanes 1.3 D-3 (the 50 % floor once)

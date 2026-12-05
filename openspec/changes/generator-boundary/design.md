@@ -565,3 +565,32 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   only users are generator modules, which the boundary scan already holds. `schema_structure.py`
   636 → 702, `listing.py` 639 → 579; no other ceiling changes. `KNOWN_BREACHES` is gone: the scan
   of the generator finds no breach.
+- **DD-9 (the developer, 2026-12-05).** Stage 1's review is one pass of L2 and L3 together plus
+  the checker (P-0005); the full review (L1, L2, L3 apart, L4 with L5) runs once, at the end of
+  stage 3, over the whole epic. The session brief had said "LARGE review set"; the developer
+  chose P-0005 when asked.
+- **Stage 1 review (L2+L3, one pass): 0 Critical, 4 Warning, 10 Suggestion; accepted=0 for a fix
+  pass (the developer: fix Critical only).** Under the floor, each carried as a `tasks.md` open
+  issue where it is worth doing:
+  - W-L2-1 the existence case skips `CONTRACTS` and `FACADE_READERS` (todo).
+  - W-L2-2 "facade readers read `__all__` only" is not enforced (todo: test it or reword the
+    delta).
+  - W-L2-3 the re-export rule covers `from M import n` only (`import M as m; m.n`, `import *`,
+    an aliased `import_module`, two-hop constants pass); `generator.adoc` claims more (todo).
+  - W-L2-4 `SHOWN = 200` in the converter is an unpinned copy (todo: one assertion).
+  - S-L2-1 TC-1.2-2 asserts less than "library inputs equal `READING`"; S-L2-2
+    `test_the_moved_names_import_from_schema_reading` is redundant; S-L2-3 TC-1.3-3 half
+    duplicates `library-never-imports-the-generator`; S-L2-4 TC-1.4-5 is textual only; S-L2-5
+    two scenario-map rows are loose (no change).
+  - S-L3-1 the two `ABSENT` constants (DD-8) can be confused silently (todo: rename the listing
+    one, e.g. `ABSENT_PARAM`); S-L3-2 two `tests/unit/` files test generator names (todo, DD-3);
+    S-L3-3 `list_parameters.py` (an input) imports `listing.py` (not one): RISK-8 widened (todo:
+    name it in RISK-8); S-L3-4 `TESTKIT_ONLY`'s `startswith` would match a sibling
+    `testkit_extra` (todo); S-L3-5 ceilings consistent (no change).
+- **Stage 1 gates, first run (2026-12-05, head `a45d14505`).** `make check-generated` and
+  `make check-architecture` (27 contracts kept) green; `make check-all` red, 3 failed of 11,405
+  (1,829 s), each caused by this stage, treated as Critical: (1) four `tests/unit/` files import
+  the generator (`test_library_tests_stay_apart.py`; S-L3-2 was a defect, not a follow-up);
+  (2) the generator CI workflow's `paths` lack the five new inputs (`test_generator_workflow.py`);
+  (3) `served_structure` has no `LAYOUT` row (`test_theme_layout.py`). One fixer: the
+  generator-name cases move to `tests/generator/unit/`, the paths and the row are added.

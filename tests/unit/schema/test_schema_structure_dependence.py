@@ -10,11 +10,8 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import (
     concrete_class_names,
     dependence_links,
-    inherited_pointer,
-    own_pointer,
 )
 from rdf_persistence.schema.services.served_structure import whole_class_iris
-from rdf_persistence_generation.schema_reading import pointer_of
 
 R = "https://example.org/ns/r#"
 
@@ -199,36 +196,6 @@ def view_of(tmp_path: Path, schema: str) -> SchemaView:
 def test_concrete_class_names(tmp_path: Path, schema: str, name: str, expected: list[str]) -> None:
     assert concrete_class_names(view_of(tmp_path, schema), name) == expected, (
         "PD-4: the concrete classes of the name and its is_a descendants, sorted; abstract and mixin left out"
-    )
-
-
-@pytest.mark.parametrize(
-    ("schema", "name", "own", "inherited", "pointer"),
-    [
-        (CONCRETE_PART, "Audit", "shelf", None, "shelf"),
-        (ABSTRACT_BASE, "Note", "subject", None, "subject"),
-        (ABSTRACT_BASE, "Memo", None, "subject", "subject"),
-        (CONCRETE_ROOT, "Metric", None, "shelf", "shelf"),
-        (CONCRETE_PART, "Plain", None, None, None),
-        (MIXED_IN, "Memo", None, None, None),
-    ],
-    ids=["own", "abstract-base", "inherited", "subclass-of-part", "none", "mixin-not-counted"],
-)
-def test_the_pointer_helpers(
-    tmp_path: Path,
-    schema: str,
-    name: str,
-    own: str | None,
-    inherited: str | None,
-    pointer: str | None,
-) -> None:
-    view = view_of(tmp_path, schema)
-    assert own_pointer(view, name) == own, "PD-4: own_pointer is the class's own annotation"
-    assert inherited_pointer(view, name) == inherited, (
-        "PD-4: inherited_pointer is the one of the is_a ancestors, the class left out"
-    )
-    assert pointer_of(view, name) == pointer, (
-        "PD-4: pointer_of is the first of the is_a chain; a mixin does not count"
     )
 
 

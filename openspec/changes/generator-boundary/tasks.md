@@ -312,6 +312,16 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 - [ ] Remove the deprecated hand-written files path (D-7: `config.workflow_files`, `roles_files`,
   their manifest inputs, the warning) in the next minor release after this one.
 - [ ] Remove the `schema_structure` shim for `iri_types` and `aggregate_keys` in the same release.
+- [ ] Stage-1 review, under the floor (design.md, "Stage 1 review"); fold into stage 2's tasks or
+  the end-of-epic review: harden `test_library_interface.py` (existence of `CONTRACTS` and
+  `FACADE_READERS`; `import M as m; m.n`, `import *` and aliased `import_module` bypasses; the
+  facade readers' `__all__`-only use, or reword the delta and `generator.adoc`) (W-L2-1 to -3);
+  pin the converter's `SHOWN` to `yaml_files.SHOWN` (W-L2-4); rename the listing's `ABSENT`
+  (S-L3-1, DD-8); name `listing.py`'s reach through `list_parameters.py` in RISK-8 (S-L3-3);
+  `TESTKIT_ONLY`'s package match (S-L3-4). Why: each is cheap and closes a gap the boundary test
+  claims to close.
+- [ ] Why `make refresh-surface` and the committed `public-surface.json` disagree on
+  `SessionInvariants`, `open_schema_session`, `schema_invariants` (DD-4).
 - [ ] Agents per deployment (Q-B10-2 (b), generated settings) if a consumer meets differing agent
   IRIs and the `AccessPolicy` escape hatch is not enough.
 - [x] Whether MWBv2 imports moved `schema_structure` names directly (review Q-25): decides RISK-5's
