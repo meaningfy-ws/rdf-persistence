@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-05
+
 ### ⚠ BREAKING
 - **Every access decision goes through `AccessPolicy`** (`enforcement-in-the-core`, stage 1, D-1,
   DEC-1, DEC-7). A token whose `act` claim names a service agent the policy file does not list is
@@ -63,6 +65,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   still read, and `rp-generate` prints one `rp-generate: deprecated: ...` warning per kind. They
   are read until 0.34.0. Move the content into the annotations; with both, the run fails naming
   both.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.33.0).
 
 ## [0.32.0] - 2026-12-05
 
@@ -1886,7 +1890,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.29.0...v0.30.0
