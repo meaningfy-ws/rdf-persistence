@@ -971,3 +971,17 @@ async def test_authorise_keeps_the_ceiling_of_the_agent_of_the_token(scene: Scen
     assert kit.authorise(checked, scene.book_iri, Action.READ), "read is inside the ceiling"
     with pytest.raises(Forbidden, match="ceiling"):
         kit.authorise(checked, scene.book_iri, Action.MODIFY)
+
+
+@pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+def test_require_tenant_creator_holds_the_agent_to_its_ceiling() -> None:
+    kit = ToyService().kit
+    kit.settings.tenant_creator_roles = ["founder"]
+    kit.policy = policy_with_agent(kit, Action.READ)
+    bot = VerifiedCaller(
+        principal=principal_of("ada"), global_roles=["founder"], agent=principal_of("bot")
+    )
+    with pytest.raises(Forbidden, match="ceiling"):
+        kit.require_tenant_creator(bot)
+    kit.policy = policy_with_agent(kit, Action.MODIFY)
+    assert kit.require_tenant_creator(bot) is None, "modify in the ceiling lets the agent create"

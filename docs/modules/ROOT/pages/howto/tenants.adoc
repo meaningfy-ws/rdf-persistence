@@ -64,12 +64,13 @@ Not every caller may create a tenant. The service setting `tenant_creator_roles`
 roles, those of the caller's token, whose holders may. A role matches exactly, with no trimming or
 case folding. `["*"]` lets any verified caller create. Left unset, or empty, nobody may: every
 creation answers 403. No grant, prohibition or role definition decides it, because the tenant does
-not exist yet. Set it where you build the settings, or in the environment as a JSON list:
+not exist yet. When a service agent acts for the caller (the token's `act` claim), the policy file
+must list the agent with `modify` in its ceiling, or the creation answers 403 too. Set it where you build the settings, or in the environment as a JSON list:
 `RP_TENANT_CREATOR_ROLES='["founder"]'`.
 
 A route of your own that creates a tenant, such as one that calls `restore_tenant`, does not run
 this check by itself. Call `kit.require_tenant_creator(caller)` first: it raises `Forbidden` (403)
-by the same setting.
+by the same setting and the same agent ceiling.
 
 The answer is 201 with a `TenantSummary` (`id`, `label`, `state`) and a `Location`. In code, the
 same call is `kit.tenancy.create(label, root_slots, creator)`:

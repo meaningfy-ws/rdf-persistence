@@ -26,6 +26,8 @@ with_iris(iris: Iris) -> AccessPolicy
 decide(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[str] = frozenset()) -> None
 # Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
 decide_application(caller: VerifiedCaller, action: Action) -> None
+# Raise unless ``caller`` may create a tenant, and so may its agent: ``modify`` in its ceiling.
+decide_tenant_creation(caller: VerifiedCaller, creator_roles: Sequence[str]) -> None
 # True when ``decide`` would let ``caller`` take ``action`` on ``target_iri``.
 may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[str] = frozenset()) -> bool
 # ``AccessRules.allowed_actions`` less the actions the agent's ceiling forbids.
@@ -983,7 +985,7 @@ require_aggregate(authorization: str | None, tenant_id: str, rp_path: str, aggre
 authorise(checked: Authorised, iri: str, action: Action) -> Authorised
 # The verified caller ``checked`` was answered for: its principal, global roles and agent (D-3).
 caller_of(checked: Authorised) -> VerifiedCaller
-# Raise unless the caller's global roles may create a tenant, by ``settings.tenant_creator_roles``.
+# Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
 require_tenant_creator(caller: VerifiedCaller) -> None
 # The tenant's file bucket: the database name its access record stores (PD-6a).
 bucket_of(tenant: str) -> str
