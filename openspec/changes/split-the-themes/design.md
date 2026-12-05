@@ -657,9 +657,11 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   - N2: `FAKE_DATABASE`, `FAKE_TENANT`, `FAKE_PRINCIPAL` are not in the face literals; their
     values are pinned by their many importers.
   - N3: `seed_commit` has two homes with two meanings (todo under task 1.4).
-  - N4: `rdf_persistence.testkit.fakes.FakeStore` still imports, because the face imports
-    `FakeStore` for `fake_session` (D-12's error-matrix row); nothing in the repository imports it,
-    and the CHANGELOG lists the move.
+  - N4: some old deep paths still import, because a face imports the name for its own use
+    (D-12's error-matrix row): `fakes.FakeStore` (for `fake_session`), and, outside the tools'
+    `__all__`, `run_queue.Demand`, `run_queue.mem_available_mb`, `selection_data.DATA`, `SEED`,
+    `SIDE_FILES`, `RED_SEED_MESSAGE`, `changed_tests.TESTMON` (the checker's list). Nothing in
+    the repository imports them there, and the CHANGELOG names each new home.
 
 ## Open Questions
 
