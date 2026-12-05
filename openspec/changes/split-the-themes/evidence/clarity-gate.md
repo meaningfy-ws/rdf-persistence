@@ -64,7 +64,7 @@ anti-pattern rows, 26 error-matrix rows, 4 worked examples.
 | 2 | major | "a moved name at its old deep path" claimed an `ImportError` that a face's own import prevents | the scenario is "a face does not list a moved name"; D-12's face test checks `__all__` |
 | 3 | major | `check_no_cycle` takes `_CollectionCheck`, mapped above it | `CollectionCheck` to `nesting_walk.py`; `HAND_WRITTEN` row |
 | 4 | major | A-1 undecided | the owner's Q-19: DEC-17 (`tenancy.records`); TC-2.5g |
-| 5 | minor | design.md 56 KB against a 24 KB budget | not folded: the maps stay in design.md (the precedent PLAN overran 2x); to the owner at sign-off |
+| 5 | minor | design.md 56 KB against a 24 KB budget | not folded: the maps stay in design.md (the precedent PLAN overran 2x); accepted by the owner, 2026-12-05 ([signoff.md](signoff.md)) |
 | 6 | minor | `ensure_application_database`, `_routed_session` unmapped; renames unmarked | D-3 note |
 | 7 | minor | "15 parameters" | 14 |
 | 8 | minor | `_PROVISIONAL_PREFIX`, `ID_PREFIX` left to the builder | decided in D-8 |
