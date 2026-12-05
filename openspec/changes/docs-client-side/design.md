@@ -126,4 +126,14 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
 
 ## Delivery decisions
 
-None yet.
+- **DD-1 (stage 1, the lead).** The builder of 1.1 writes T1's rows in
+  `tests/audit/scenario-map.csv`, since the brief checklist (`develop/agents.adoc#brief`) puts a
+  new test's row in the task that adds it and `make check-all` runs the strict `make check-map`;
+  task 1.5 is the lead's check of those rows.
+- **DD-2 (stage 1, the lead).** The builder of 1.1 wrote `check_pages_owed` before T1, so the red
+  run with `AttributeError` was not seen. Accepted without a re-run: every T1 case asserts the
+  exact list of failures, nine of the fifteen expect a named failure, and a missing function fails
+  all of them; the stage checker reads T1 against D-2.
+- **DD-3 (stage 1, the lead, task 1.5).** The scenario map holds one row per test id, and T1 is
+  one parametrised test serving the requirement's four scenarios, so T1 has one `requirement` row
+  whose evidence names the four scenarios, not four rows (`make check-map` green).

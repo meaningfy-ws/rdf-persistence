@@ -849,3 +849,120 @@ def test_a_product_page_without_tags_fails_the_run(tmp_path, monkeypatch, folder
 
     assert errors, f"{folder}: no error for a page without tags"
     assert all(f"{folder}/planted.adoc" in error for error in errors), errors
+
+
+def _row(path="howto/a.adoc", gap="-", nav="Reference", change='"b"'):
+    return f'[[page]]\npath = "{path}"\ngap = "{gap}"\nnav = "{nav}"\nchange = {change}\n'
+
+
+_NAV = ".Reference\n* xref:howto/a.adoc[A]\n"
+_OWED_CASES = [
+    # id, register (None: no file), nav, page present, change folders, expected failures
+    ("no register file", None, _NAV, False, [], ["docs/pages-owed.toml: missing"]),
+    (
+        "row without nav",
+        '[[page]]\npath = "howto/a.adoc"\ngap = "-"\nchange = "b"\n',
+        _NAV,
+        False,
+        ["b"],
+        ["docs/pages-owed.toml: page 1: missing nav"],
+    ),
+    (
+        "same path twice",
+        _row() + _row(),
+        _NAV,
+        False,
+        ["b"],
+        ["docs/pages-owed.toml: page 2: path howto/a.adoc twice"],
+    ),
+    (
+        "archive folder of another change",
+        _row(),
+        _NAV,
+        False,
+        ["archive/2026-01-01-ab"],
+        ["docs/pages-owed.toml: howto/a.adoc names no change b"],
+    ),
+    ("active change, page absent", _row(), _NAV, False, ["b"], []),
+    (
+        "archived change, page absent",
+        _row(),
+        _NAV,
+        False,
+        ["archive/2026-01-01-b"],
+        ["b is archived but owes howto/a.adoc"],
+    ),
+    (
+        "page under another nav section",
+        _row(nav="How-to: x"),
+        _NAV,
+        True,
+        ["b"],
+        ["howto/a.adoc: in nav under Reference, register says How-to: x"],
+    ),
+    ("archived change, page in place", _row(), _NAV, True, ["archive/2026-01-01-b"], []),
+    ("active wins over archived", _row(), _NAV, False, ["b", "archive/2026-01-01-b"], []),
+    ("page not in the nav", _row(), ".Reference\n", True, ["b"], []),
+    ("anchor xref counts", _row(), ".Reference\n* xref:howto/a.adoc#x[A]\n", True, ["b"], []),
+    (
+        "path not adoc",
+        _row(path="howto/a.md"),
+        _NAV,
+        False,
+        ["b"],
+        ["docs/pages-owed.toml: page 1: path howto/a.md is not .adoc"],
+    ),
+    (
+        "change not a string",
+        _row(change="3"),
+        _NAV,
+        False,
+        [],
+        ["docs/pages-owed.toml: page 1: change is not a string"],
+    ),
+    (
+        "gap not G<n>",
+        _row(gap="X1"),
+        _NAV,
+        False,
+        ["b"],
+        ["docs/pages-owed.toml: page 1: gap X1 is not G<n> or -"],
+    ),
+    ("gap dash", _row(gap="-"), _NAV, False, ["b"], []),
+    (
+        "line before any title is (top)",
+        _row(path="index.adoc", nav="(top)"),
+        "* xref:index.adoc[Home]\n.Reference\n",
+        True,
+        ["b"],
+        [],
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("register", "nav", "page", "folders", "expected"),
+    [case[1:] for case in _OWED_CASES],
+    ids=[case[0] for case in _OWED_CASES],
+)
+def test_the_register_of_pages_owed_is_checked_by_rule(
+    tmp_path, monkeypatch, register, nav, page, folders, expected
+):
+    module = tmp_path / "docs/modules/ROOT"
+    monkeypatch.setattr(check_docs, "ROOT", tmp_path)
+    monkeypatch.setattr(check_docs, "MODULE", module)
+    monkeypatch.setattr(check_docs, "PAGES_OWED", tmp_path / "docs/pages-owed.toml")
+    module.mkdir(parents=True)
+    (module / "nav.adoc").write_text(nav)
+    if register is not None:
+        (tmp_path / "docs/pages-owed.toml").write_text(register)
+    for folder in folders:
+        (tmp_path / "openspec/changes" / folder).mkdir(parents=True)
+    if page:
+        name = "index.adoc" if "index.adoc" in register else "howto/a.adoc"
+        (module / "pages" / name).parent.mkdir(parents=True)
+        (module / "pages" / name).write_text("= A\n")
+
+    errors = check_docs.check_pages_owed()
+
+    assert errors == expected, f"expected {expected}, got {errors}"

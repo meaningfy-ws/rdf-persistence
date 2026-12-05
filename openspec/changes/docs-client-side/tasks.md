@@ -24,16 +24,18 @@ review pass. Cold reader: stage 2, `@manual` M1 and M2.
 
 - [x] 0.1 Lead: the owner answers B17-Q1 to B17-Q5 ([design.md#open-questions](design.md#open-questions));
   answers go to `inputs/qa.md`. Done 2026-12-05: (a) for each, as recommended; no re-plan.
-- [ ] 0.2 Lead: the owner signs off `specs/rp-developer-checks/spec.md` and
-  `features/docs_client_side_manual.feature` ([design.md#tests](design.md#tests)).
-- [ ] 0.3 Lead: `docs-first-hour` is merged (all four stages); branch `docs/docs-client-side` from
+- [x] 0.2 Lead: the owner signs off `specs/rp-developer-checks/spec.md` and
+  `features/docs_client_side_manual.feature` ([design.md#tests](design.md#tests)). Signed off
+  2026-12-05.
+- [x] 0.3 Lead: `docs-first-hour` is merged (all four stages); branch `docs/docs-client-side` from
   `develop`; `make reindex`. Accept: `nav.adoc` holds B15's sections ([RISK-1](design.md#risks--trade-offs)).
+  Done 2026-12-05: archived as `2026-12-05-docs-first-hour`; branch from `457fc5e37`.
 
 ## 1. Stage 1: the frame (PR 1)
 
 Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Wave C: 1.4, 1.5 (lead).
 
-- [ ] 1.1 Register rule (tooling; [D-1](design.md#d-1), [D-2](design.md#d-2)). Files:
+- [x] 1.1 Register rule (tooling; [D-1](design.md#d-1), [D-2](design.md#d-2)). Files:
   `docs/tools/check_docs.py` (`PAGES_OWED`, `check_pages_owed`, added to `main`),
   `tests/unit/tooling/test_check_docs.py`. Test first: T1, red with `AttributeError` (no
   `check_pages_owed`). Accept: TC table green.
@@ -66,7 +68,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Wave C: 1.4, 1.5 (lead).
   Accept: `make check-docs` green.
 - [ ] 1.4 Lead: checker and L2+L3 pass against [D-1](design.md#d-1) to [D-3](design.md#d-3);
   `make check-all`; `CHANGELOG.md` *Unreleased*; PR 1.
-- [ ] 1.5 Lead: scenario-map row for T1 ([design.md#tests](design.md#tests)).
+- [x] 1.5 Lead: scenario-map row for T1 ([design.md#tests](design.md#tests)). One row, DD-3.
 
 ## 2. Stage 2: the two unclaimed pages (PR 2)
 
