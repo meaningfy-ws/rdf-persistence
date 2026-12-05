@@ -131,5 +131,7 @@ instructions are missing, route by the skills' descriptions and say so once.
 - Branch off `develop` and open the PR into it; never commit to it. Commits follow
   `meaningfy-git-workflow`, the body wrapped at ~72 columns, the trace line naming the decisions
   (`Refs: <change-id> <task> PD-24`, or `Refs: #<issue>`). No AI attribution.
-- A new docs page adds the question it answers to `questions.adoc`. A page the developer revised
-  carries `:page-revised:` ([`develop/agents.adoc#revised`](docs/modules/ROOT/pages/develop/agents.adoc)).
+- A new docs page adds the question it answers to `questions.adoc`. Every page carries
+  `:page-quadrant:` and, but for archive pages, `:page-checked:`, the date its whole content was
+  last checked against the code, which whoever changes its claims moves
+  ([`develop/agents.adoc#revised`](docs/modules/ROOT/pages/develop/agents.adoc)).

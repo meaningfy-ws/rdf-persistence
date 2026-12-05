@@ -10,6 +10,21 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Added
+- **Every docs page states its kind and when it was checked** (`docs-first-hour`, stage 4, D-11,
+  D-12). `make check-docs` fails a page without `:page-quadrant:` (tutorial, how-to, reference,
+  explanation or archive) or, but for archive pages, without a `:page-checked:` date that is not in
+  the future; `:page-revised:` is retired. Every product page was checked against the code and
+  dated 2026-12-05, its wrong facts fixed (`evidence/page-check.md` of the change).
+- **Decision records ADR-006 to ADR-018** (`docs-first-hour`, stage 4, D-13): the decisions of the
+  2026-11-05 log still in force and the metamodel revision, each a record of its own; the log is
+  an archive page whose "Now" column names where each row went.
+- **A how-to for the LinkML-first loop** (`docs-first-hour`, stage 4, D-14):
+  `howto/linkml-from-diagrams.adoc` edits the model, regenerates, reads the Mermaid diagrams and
+  shows what `rp-generate --check` reports for a stale or hand-edited one.
+- **Upgrade notes for every breaking release from 0.16.0 to 0.29.0** in
+  `reference/upgrade-notes.adoc`, from this changelog's entries.
+
 ### Changed
 - **The upgrade notes have a page of their own** (`docs-first-hour`, stage 3, D-10).
   `reference/upgrade-notes.adoc` holds the notes of 0.15.0, 0.5.0, 0.3.0 and 0.2.0, moved

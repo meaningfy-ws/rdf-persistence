@@ -738,18 +738,14 @@ def test_a_page_with_good_tags_passes(text):
     assert check_docs.page_tag_errors(Path("planted.adoc"), text, _TODAY) == []
 
 
-@pytest.mark.parametrize(
-    ("folder", "enforce", "reported"),
-    [("reference", True, True), ("reference", False, False), ("background", False, True)],
-)
-def test_the_tag_rule_reaches_the_product_pages_only_when_enforced(
-    tmp_path, monkeypatch, folder, enforce, reported
-):
+@pytest.mark.parametrize("folder", ["reference", "howto", "background"])
+def test_a_product_page_without_tags_fails_the_run(tmp_path, monkeypatch, folder):
     monkeypatch.setattr(check_docs, "MODULE", tmp_path / "docs/modules/ROOT")
     page = tmp_path / "docs/modules/ROOT/pages" / folder / "planted.adoc"
     page.parent.mkdir(parents=True)
     page.write_text("= A page\n:description: x\n\nBody.\n")
 
-    errors = check_docs.check_page_tags(today=_TODAY, enforce=enforce)
+    errors = check_docs.check_page_tags(today=_TODAY)
 
-    assert bool(errors) is reported, f"{folder}, enforce={enforce}: {errors}"
+    assert errors, f"{folder}: no error for a page without tags"
+    assert all(f"{folder}/planted.adoc" in error for error in errors), errors

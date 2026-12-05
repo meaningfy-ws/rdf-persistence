@@ -500,8 +500,6 @@ def check_includes() -> list[str]:
     return errors
 
 
-# Until task 4.6 tags every product page, the tag rule reads the archive pages only.
-ENFORCE_PAGE_TAGS = False
 REVISED = "revised"
 CHECKED = "checked"
 ARCHIVE = "archive"
@@ -552,14 +550,12 @@ def page_tag_errors(page: Path, text: str, today: date) -> list[str]:
     return errors
 
 
-def check_page_tags(today: date | None = None, enforce: bool | None = None) -> list[str]:
-    """Every page states its quadrant and when it was checked; the archive pages only while not enforced (D-11)."""
+def check_page_tags(today: date | None = None) -> list[str]:
+    """Every page states its quadrant and, but for archive pages, when it was checked (D-11)."""
     today = today or datetime.now(tz=UTC).astimezone().date()  # the local day the page was dated
-    everywhere = ENFORCE_PAGE_TAGS if enforce is None else enforce
     return [
         error
         for page in pages()
-        if everywhere or rel(page).startswith("background/")
         for error in page_tag_errors(Path(rel(page)), page.read_text(), today)
     ]
 

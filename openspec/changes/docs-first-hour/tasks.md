@@ -141,20 +141,20 @@ in its target, moved not rewritten; every xref to a moved anchor re-pointed; `ma
 
 Wave A: 4.1. Wave B: 4.2 ∥ 4.3 ∥ 4.4 ∥ 4.5. Wave C: 4.6. Wave D: 4.7 (lead).
 
-- [ ] 4.1 The tag rule (tooling; [D-11](design.md#d-11)), with `ENFORCE_PAGE_TAGS = False` (archive
+- [x] 4.1 The tag rule (tooling; [D-11](design.md#d-11)), with `ENFORCE_PAGE_TAGS = False` (archive
   pages only) and the 34 background pages tagged `archive`. Files: `docs/tools/check_docs.py`,
   `tests/unit/tooling/test_check_docs.py`, `background/soa/**`. Test first: T2 (with the constant
   set to `True` in the test).
-- [ ] 4.2 Page check: start, tutorials, how-to (docs; [D-12](design.md#d-12)). Files: those pages'
+- [x] 4.2 Page check: start, tutorials, how-to (docs; [D-12](design.md#d-12)). Files: those pages'
   headers; fixes of facts; `evidence/page-check.md` rows; `:page-revised:` removed where present.
-- [ ] 4.3 Page check: reference, explanation, contributor (docs; [D-12](design.md#d-12)). As 4.2.
-- [ ] 4.4 ADRs from the decision log (docs; [D-13](design.md#d-13); cut line DEC-11). Files:
+- [x] 4.3 Page check: reference, explanation, contributor (docs; [D-12](design.md#d-12)). As 4.2.
+- [x] 4.4 ADRs from the decision log (docs; [D-13](design.md#d-13); cut line DEC-11). Files:
   `adr/adr-006-*.adoc` onwards, `adr/index.adoc`, `architecture/open-decisions.adoc` ("Now" column,
   `:page-quadrant: archive`, nav to Archive: 35), `architecture/generation.adoc` (`[#revision]` out),
   `nav.adoc`. Accept: every row of the log names an ADR or what superseded it.
-- [ ] 4.5 The LinkML-first how-to (docs; [D-14](design.md#d-14); cut line DEC-11). Files:
+- [x] 4.5 The LinkML-first how-to (docs; [D-14](design.md#d-14); cut line DEC-11). Files:
   `howto/linkml-from-diagrams.adoc`, `howto/index.adoc`, `nav.adoc`, `questions.adoc`.
-- [ ] 4.6 The rule in force (tooling, docs; [D-11](design.md#d-11), [D-12](design.md#d-12)), after
+- [x] 4.6 The rule in force (tooling, docs; [D-11](design.md#d-11), [D-12](design.md#d-12)), after
   4.2 to 4.5. Files: `ENFORCE_PAGE_TAGS` removed, `develop/agents.adoc#revised`, `AGENTS.md:122`.
   Accept: `make check-docs` green with the rule on every page; `make check-bindings` green.
 - [ ] 4.7 Lead: M2 of the `@manual` feature ([D-14](design.md#d-14)); scenario-map rows (T2);

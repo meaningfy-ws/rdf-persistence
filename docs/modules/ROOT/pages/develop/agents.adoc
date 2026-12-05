@@ -239,7 +239,10 @@ merges it; the steps are in xref:develop/index.adoc#release[Cutting a release].
   of profiling.
 
 [#revised]
-* *Pages the developer revised* (developer, 2026-11-10): when the developer says they revised a
-  page, add `:page-revised: <date> by the developer` under its `:description:` line, or move the
-  date forward. Only the developer's word sets or moves it. List them with
-  `grep -rl ':page-revised:' docs/`; what changed since is `git log --since=<date> -- <page>`.
+* *Pages checked against the code* (developer, 2026-12-04, `docs-first-hour` DEC-4): every page
+  carries `:page-quadrant:` (tutorial, how-to, reference, explanation or archive) and, but for
+  archive pages, `:page-checked:` with the date its claims were last checked against the code.
+  Whoever changes a page's claims checks the whole page (every name, command, default, route and
+  status against the code, every link) and moves the date. `make check-docs` fails a page without
+  them. `:page-revised:` is retired; what changed since a date is
+  `git log --since=<date> -- <page>`.
