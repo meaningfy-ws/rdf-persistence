@@ -325,6 +325,11 @@ Todos for what this change leaves (R-0012); each names what is to be done and wh
   (L3-S4). Why: D-8's face test pins `Transaction(session, served, readable)`, so the change
   needs a constructor change outside this pure split; B5's seam (`CommitRequest.send`) needs
   none of those attributes.
+- [ ] **Tidy the session's parts**: the epic review's L4+L5 warnings W2 to W4 and suggestions
+  (design.md "Epic review after stage 4, under the floor"): one ledger method for a write's
+  bookkeeping, one home for the removed roots, one version-guard template, `scope.rows` and
+  `v.registry_terms` everywhere, private helpers in `find_filters`. Why: DEC-4 froze the
+  bodies during the split; each is a body change with its own tests.
 
 ## Roadmap
 

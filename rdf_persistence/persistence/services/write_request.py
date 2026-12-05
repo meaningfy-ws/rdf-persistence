@@ -256,7 +256,8 @@ def registry_entries(
         RegistryEntry(graph=str(g), kind=RegistryKind.LOADED_GRAPH, owned_by=iri)
         for g in loaded_graphs
     ]
-    if str(iri) == tenant:  # as in _graph: the root's graph is meta, never listed (DEC-2)
+    # as in SessionScope.graph: the root's graph is meta, never listed (DEC-2)
+    if str(iri) == tenant:
         return loaded
     return [RegistryEntry(graph=str(graph), kind=RegistryKind.AGGREGATE, owned_by=iri), *loaded]
 

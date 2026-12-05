@@ -4,7 +4,7 @@
 whether it took effect and, when it did, records the commit's activity and hands it to the
 session's hook (PD-2 to PD-10). A refused confirmation goes to ``CommitRefusals``. It takes the
 scope, the rules, the ledger, the cascade and the refusals, and the session only to hand it to the
-hook, so ``session`` imports this module and the import back is for type checking alone.
+hook, so ``transaction`` imports this module and the import of ``session`` is for type checking alone.
 """
 
 import logging

@@ -475,6 +475,41 @@ L2-W1 lead-fixed, the rest not fixed in this stage; checker 28 items, 0 unmet):
 - Checker: `find_filters.filter_of` has no docstring; stage 4's close adds it with
   `registry_entries`'.
 
+**Epic review after stage 4, under the floor** (the full set, P-0005: `L1: critical=0
+warning=0 suggestion=0`, `L2: critical=0 warning=3 suggestion=3`, `L3: critical=0 warning=1
+suggestion=3`, `L4+L5: critical=0 warning=5 suggestion=6`; checker stage 4 pass, 0 findings).
+Lead-fixed: L2-W1 (two face scenarios mapped), L2-W3 (tasks ticked), L2-S4 (the seam cites
+`CommitRequest.send`), L45-W5 (19 moved constants added to the CHANGELOG), L45-S10 in part (the
+stale "``session`` imports this module" docstrings and the `_graph` comment). The rest, not fixed
+here (a pure split, DEC-4):
+
+- L2 W: `make test-containers` timed out once in `test_activity_cost.py` under load (load average
+  ~9.8); the file alone passed in 61 s. Recorded in the PR body, not a defect.
+- L2 S: no direct test of the four one-line delegates' forwarding; the transaction suites and
+  `test_private_transaction_pieces.py` cover them.
+- L3 W, L45 W1: `Transaction` reads six private attributes of `Session` 41 times; a todo in
+  tasks.md ("The transaction's hold on the session"), since D-8 pins its constructor.
+- L3 S: `Transaction` builds its `Ledger`, `Cascade`, refusals and request itself (inject them
+  through the same todo); `Session._entries` exists only for it; the scope test does not pin
+  `session._x` reads in a part (the same todo).
+- L45 W2: `Transaction` and `CommitRequest` change the ledger's fields after `collect`
+  (`collected`, `read_cache`, `key_claims`, `ended`, `removed`, `guards`); a
+  `Ledger.collect_write` and `Ledger.end` would keep it in one place.
+- L45 W3: `Ledger.removed` equals `set(removed_graphs().values())`, recomputed seven times in the
+  commit parts.
+- L45 W4: `HOLDS_TOKEN` duplicates `_AT_VERSION` (`$new`/`$old`), so `Ledger.holds` equals
+  `at_version`.
+- L45 S6 to S9, S11: seven `isinstance(r, ResultRow)` filters remain in `aggregate_reads.py` and
+  `outbox.py` beside `scope.rows`; repeated row grouping and relay and registry keywords
+  (`v.registry_terms` exists); `commit_refusals` spells out `changed_text(root, None)`;
+  `find_filters`' public `items`, `filter_of`, `text_of` are used only in their module; the two
+  stage-4 unit tests copy one 22-line scope set-up. A later change: they rewrite bodies DEC-4
+  froze.
+- L45 note: `CommitRequest.send` and `Transaction.replace_graph` are 60 lines each (moved as
+  they were).
+
+These go to one follow-up, "tidy the session's parts", listed in tasks.md's open issues.
+
 ## Open Questions
 
 None open. Q-1 to Q-5 are settled as option (a) by the lead on the developer's instruction "go

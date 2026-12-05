@@ -3,7 +3,7 @@
 ``CommitRefusals`` holds the checks over what a transaction collected: a link to a removed root, a
 dependent record of one, and the diagnosis after a failed confirmation (PD-4, PD-5, #226). It
 takes the scope, the rules, the ledger, the cascade and the reads, never the session or the
-transaction, so ``session`` imports this module and not the other way round.
+transaction, so ``transaction`` imports this module and not the other way round.
 """
 
 from rdflib import URIRef
