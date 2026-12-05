@@ -172,7 +172,7 @@ both edit `Makefile` and `test_lanes.py`) ∥ 1.5 (after 1.3: both edit `ci.yaml
   | 1.6-b | the Postgres anchor `*postgres_image` | resolved, passes |
   | 1.6-c | `image: x@sha256:abc` (short) | red |
 
-- [ ] 1.7 **(lead)** Refresh `.test_durations` ([D-2](design.md#d-2)), after 1.2:
+- [x] 1.7 (14,182 ids: 11,052 unit, 381 feature, 2,749 generator) **(lead)** Refresh `.test_durations` ([D-2](design.md#d-2)), after 1.2:
   `make test-durations`. Accept: unit (not slow), feature and generator ids; the counts per lane in
   `evidence/baseline.md`; committed in this stage.
 - [ ] 1.8 Docs, manual feature, close the stage ([D-8](design.md#d-8)), after 1.1 to 1.7. Files:
@@ -270,7 +270,7 @@ Todos the owner sees (R-0012): each says what is to be done and why.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.3 ∥ [x] 1.6 · [x] 1.2 ∥ [x] 1.5 · [x] 1.4 · [ ] 1.7 · [ ] 1.8 · [ ] 1.9 · ~~2.1 · 2.2 · 2.3 · 2.4~~ (struck by 1.1's go rule)
+- [x] 0.1 · [x] 0.2 · [x] 1.1 ∥ [x] 1.3 ∥ [x] 1.6 · [x] 1.2 ∥ [x] 1.5 · [x] 1.4 · [x] 1.7 · [ ] 1.8 · [ ] 1.9 · ~~2.1 · 2.2 · 2.3 · 2.4~~ (struck by 1.1's go rule)
 
 ## Verification
 

@@ -160,8 +160,8 @@ comes later.
 |`make test-feature-ci GROUP=n` (CI, 3 shards) |to be measured (task 1.9) |to be measured (task 1.9) |2026-12-05, faster-tests-and-ci-lanes stage 1
 |One third of the feature tests per shard, balanced by `.test_durations`, no floor; the job "Feature tests (coverage floor)" then combines the shards. Replaces the single job `make test-feature` ran in the PR gate.
 
-|`make test-durations` |to be measured (task 1.9) |to be measured (task 1.9) |2026-12-05, faster-tests-and-ci-lanes stage 1
-|The unit (not slow), feature and generator lanes with their durations recorded, then merged onto `.test_durations`. Before: the fast unit tests alone.
+|`make test-durations` |14,182 |16 min 9 s |2026-12-05, faster-tests-and-ci-lanes stage 1
+|The unit (not slow), feature and generator lanes with their durations recorded, then merged onto `.test_durations`, run one after the other at a load of 13 to 17. Before: the fast unit tests alone.
 
 |`make test-containers` |389 |3 min 34 s |2026-11-29, test-queue-core-slots D-12
 |389 tests, 3 min 34 s on 6 workers (the default range 2 to 6, alone on the machine), a stack each. Before: pytest 4 min 53 s on 4 workers (`CONTAINERS_N=4`), a stack each, after 10 min 47 s in the test queue; serial it took 10 min 29 s. Before: 266 tests, 7 min 18 s at the end of aggregate-events stage 3, with Redis added to the containers. Before: 241 tests, 3 min 45 s unloaded and 12 min 38 s with other sessions running containers, at the end of schema-migrations stage 2. Before: 232 tests, pytest 6 min 24 s on 2026-11-14 at the end of app-level-data; 230 tests, pytest 9 min 58 s the same day with two other agent sessions on the laptop (211 tests, 3 min 24 s for stage 1); 3 min 1 s (pytest 2 min 53 s) on 2026-11-13, atomic-commit stage 2; ≈ 2 min 40 s (pytest ≈ 2 min 35 s) on 2026-11-09; ≈ 8.5 min the same day with another project's container stack running beside it. The default is now 2 to 6 workers (`CONTAINERS_MIN`, `CONTAINERS_MAX`; `CONTAINERS_N=<n>` fixes it). Earlier, one run in four failed at start-up on a Docker Compose

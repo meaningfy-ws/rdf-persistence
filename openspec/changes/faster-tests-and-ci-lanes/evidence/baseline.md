@@ -72,4 +72,17 @@ records its durations.
 
 ## Durations recorded (task 1.7)
 
-Filled in by task 1.7.
+`make test-durations` ran on the branch from 06:50 to 07:06 UTC on 2026-12-05, 969 s of wall time
+at a load of 13 to 17. It wrote 14,182 ids, where the file before held 7,601 unit ids from
+2026-11-22:
+
+| Lane | Tests recorded | pytest time |
+|---|---|---|
+| unit, not slow (`test-unit-ci`) | 11,052 | 426.1 s |
+| feature (`test-feature-ci`) | 381 | 99.9 s |
+| generator (`test-generator`) | 2,749 | 201.0 s |
+
+The first two attempts failed. They surfaced a test-isolation bug: GNU make exports its
+command-line variables (`STORE_DURATIONS`, `GROUP`) to the recipe's environment, so the lane tests'
+own `make -n` calls saw recording turned on. It is fixed in `test_lanes.py`, commits `3d1ba9329` and
+`a31d1f7f0`. Both failed attempts restored the committed file, as D-12 W7 intended.
