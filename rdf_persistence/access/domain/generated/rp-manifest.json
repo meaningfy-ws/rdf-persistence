@@ -319,7 +319,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/adapters/write.py",
-      "sha256": "a9f2751acef55aafb0c0319d059ed6072493283eaaf84ff41c8c35202e63e2e8"
+      "sha256": "5a1f6d41df01e70962c7fb1d6e9055e077d0219690636d70400ed3bd7d31dd8b"
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/__init__.py",
@@ -327,7 +327,7 @@
     },
     {
       "path": "rdf_persistence_generation/uml/entrypoints/cli.py",
-      "sha256": "6d3c8cb6a53c5f0fa600ffc17f56f5bbd92dfd4e0e9f2c4e54ba411514bba28a"
+      "sha256": "acdc1fd2e9ba7a4c1c9d2c3c369be74849256fd7a7e90810e4eb3ab414c9af7a"
     },
     {
       "path": "rdf_persistence_generation/uml/models/__init__.py",

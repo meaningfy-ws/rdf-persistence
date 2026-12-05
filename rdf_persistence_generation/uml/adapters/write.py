@@ -50,6 +50,30 @@ def report_text(report: Sequence[ReportLine]) -> str:
     return "".join(f"{line}\n" for line in lines)
 
 
+def schema_text(schema: SchemaDefinition) -> str:
+    """The text of a schema file: what ``write`` writes and ``compare`` compares, one renderer (D-9)."""
+    return str(yaml_dumper.dumps(schema))
+
+
+def compare(schemas: Sequence[SchemaDefinition], root_name: str, folder: Path) -> list[str]:
+    """The drift of ``folder`` from a fresh conversion: ``missing``, ``changed`` and ``extra`` lines, sorted by path.
+
+    Only the schema files are compared (not the report or the diagrams); a file in ``folder`` that
+    is not ``<root_name>_*.yaml`` and not produced is not reported (D-9).
+    """
+    texts = {f"{schema.name}{SCHEMA_SUFFIX}": schema_text(schema) for schema in schemas}
+    drift: dict[str, str] = {}
+    for name, text in texts.items():
+        path = folder / name
+        if not path.is_file():
+            drift[name] = "missing"
+        elif path.read_text(encoding="utf-8") != text:
+            drift[name] = "changed"
+    for line in _stale_in(folder, f"{root_name}_*{SCHEMA_SUFFIX}", texts):
+        drift[line.element] = "extra"
+    return [f"{kind} {name}" for name, kind in sorted(drift.items())]
+
+
 def _stale_in(
     out: Path, pattern: str, written: Collection[str], message: str = KEPT
 ) -> list[ReportLine]:
@@ -168,7 +192,9 @@ def write(  # noqa: PLR0913 - the injected move (PD-3) and schema loader (PD-4) 
         with tempfile.TemporaryDirectory(dir=out, prefix=STAGING_PREFIX) as folder:
             staging = Path(folder)
             for schema in schemas:
-                yaml_dumper.dump(schema, str(staging / f"{schema.name}{SCHEMA_SUFFIX}"))
+                (staging / f"{schema.name}{SCHEMA_SUFFIX}").write_text(
+                    schema_text(schema), encoding="utf-8"
+                )
             _stage(staging, files)
             if root := behaviour_root(schemas, root_name):
                 check_behaviour(staging, out, root, load_view)
