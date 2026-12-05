@@ -43,7 +43,7 @@ GENERATOR_COV_FLAGS = --cov=$(GENERATOR_NAME) \
                       --cov-report=xml:$(REPO_ROOT)/coverage-generator.xml \
                       --cov-fail-under=80
 
-# The git ref `test-changed` and `refresh-map` read the changed and renamed files against.
+# The git ref `test-changed` reads the changed files against.
 BASE ?= develop
 
 # The unit lane never collects the container tests, so it runs without testcontainers (PD-16).
@@ -122,7 +122,7 @@ help: ## Display available targets
 #-----------------------------------------------------------------------------
 # Install / build (mutating)
 #-----------------------------------------------------------------------------
-.PHONY: install-uv install lock generate check-freshness check-generated refresh-snapshot refresh-surface refresh-golden refresh-served-golden refresh-term-models-golden scenario-map refresh-map build
+.PHONY: install-uv install lock generate check-freshness check-generated refresh-snapshot refresh-surface refresh-golden refresh-served-golden refresh-term-models-golden scenario-map build
 
 install-uv: ## Install uv if not present
 	@ command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -164,10 +164,8 @@ refresh-snapshot: ## Rewrite the reviewed model-shape snapshots after a delibera
 refresh-surface: ## Rewrite public-surface.json; this resets the move's public-surface baseline (TC-03), so run it only when a stage deliberately moves a public name (review the diff)
 	@ RP_REFRESH_SNAPSHOT=1 uv run pytest tests/unit/package/test_public_surface.py -q
 
-scenario-map: ## Generate the scenario map from the tests' spec markers (hand rows of renamed files re-keyed against BASE, default develop); list the tests with no row (exit 1 while some are unmapped)
-	@ uv run python -m tests.audit.refresh_map --base $(BASE)
-
-refresh-map: scenario-map ## Alias of scenario-map
+scenario-map: ## Generate the scenario map from the tests' spec markers; list the tests with no row (exit 1 while some are unmapped)
+	@ uv run python -m tests.audit.refresh_map
 
 refresh-golden: ## Rewrite the golden files of the extensions' schemas that are not the toy (the toy's golden is the committed tree: make generate; the served goldens: make refresh-served-golden)
 	@ RP_REFRESH_GOLDEN=1 uv run pytest tests/generator/unit -k "(ext_ or uml_) and not test_the_toy_typescript_equals_the_golden_files" -q

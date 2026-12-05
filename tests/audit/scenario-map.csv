@@ -1691,7 +1691,7 @@ tests/integration/identity/test_zitadel_smoke.py::test_zitadel_answers_an_authen
 tests/integration/network/test_loading_network.py::test_a_jsonld_context_that_is_not_inline_never_reaches_the_server,requirement,rp-aggregate-store,RDF files load into a graph of their own,,high,marker
 tests/integration/store/test_activity_cost.py::test_a_commit_that_records_its_activity_costs_what_beside_one_that_does_not,requirement,rp-messages,Every commit records one activity with its PROV events,,high,marker
 tests/integration/store/test_activity_iri_policy.py::test_a_second_commit_of_a_command_with_the_same_uuid_is_refused_and_writes_nothing,requirement,rp-messages,A command goes to the nearest handler,,high,marker
-tests/integration/store/test_activity_iri_policy.py::test_a_served_commit_records_its_activity_at_the_placed_iri,scenario,rp-iri-policy,Activities follow the activity template,a commit under an activity template,high,marker
+tests/integration/store/test_activity_iri_policy.py::test_a_served_commit_records_its_activity_at_the_placed_iri,scenario,rp-iri-policy,Activities follow the activity template,a commit under an activity template,high,marker; part
 tests/integration/store/test_activity_iri_policy.py::test_relayed_since_the_placed_iri_returns_the_later_activity,scenario,rp-iri-policy,Activities follow the activity template,resuming a stream under the template,medium,marker; part
 tests/integration/store/test_catalogue.py::test_a_graph_page_narrowed_by_iris_holds_each_whole_graph_and_no_total,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/integration/store/test_catalogue.py::test_a_keyset_walk_on_fuseki_gives_each_book_once_in_the_total_order,scenario,rp-catalogue,A cursor walks a listing without repeating or skipping,equal sort values,high,marker
@@ -3908,8 +3908,8 @@ tests/unit/collaboration/test_collaboration_workflow_adversarial.py::test_the_un
 tests/unit/collaboration/test_collaboration_workflow_adversarial.py::test_two_moves_from_one_version_keep_the_winners_comment_only,requirement,rp-discussion,A transition with a comment posts it into the thread,,high,marker
 tests/unit/collaboration/test_collaboration_workflow_adversarial.py::test_two_workflows_with_one_id_and_two_names_are_refused,requirement,rp-workflow,A workflow is defined in a file and validated,,high,marker
 tests/unit/collaboration/test_collaboration_workflow_adversarial.py::test_what_the_referrers_of_the_comment_of_a_move_show,requirement,rp-reverse-references,A session lists the referrers of a resource,,medium,marker
-tests/unit/collaboration/test_collection_class.py::test_a_cascade_deletes_a_collection_stored_as_shelf_and_study_shelf_as_a_nested_member,scenario,rp-reference-collections,A collection may nest collections of its own kind,a collection stored as a class and its parent is read as the class,high,marker
-tests/unit/collaboration/test_collection_class.py::test_a_nesting_study_shelf_accepts_a_collection_stored_as_shelf_and_study_shelf,scenario,rp-reference-collections,A collection may nest collections of its own kind,a collection stored as a class and its parent is read as the class,high,marker
+tests/unit/collaboration/test_collection_class.py::test_a_cascade_deletes_a_collection_stored_as_shelf_and_study_shelf_as_a_nested_member,scenario,rp-reference-collections,A collection may nest collections of its own kind,a collection stored as a class and its parent is read as the class,high,marker; part
+tests/unit/collaboration/test_collection_class.py::test_a_nesting_study_shelf_accepts_a_collection_stored_as_shelf_and_study_shelf,scenario,rp-reference-collections,A collection may nest collections of its own kind,a collection stored as a class and its parent is read as the class,high,marker; part
 tests/unit/collaboration/test_collection_class.py::test_the_collection_class_is_the_most_specific_of_the_collection_types,scenario,rp-reference-collections,A collection may nest collections of its own kind,a collection stored as a class and its parent is read as the class,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_chain_of_five_thousand_replies_in_any_order_is_visible_in_order,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
 tests/unit/collaboration/test_discussion_visible.py::test_a_cycle_in_stored_replies_is_hidden,requirement,rp-discussion,A thread shows only what the caller's roles may see,,high,marker
@@ -7090,7 +7090,7 @@ tests/unit/tooling/test_check_docs.py::test_a_page_with_a_bad_tag_fails_naming_t
 tests/unit/tooling/test_check_docs.py::test_a_page_with_good_tags_passes,scenario,rp-developer-checks,Every docs page states its quadrant and when it was checked,an archive page without a date,high,marker
 tests/unit/tooling/test_check_docs.py::test_a_playbook_serving_another_mermaid_fails,scenario,rp-developer-checks,The docs' diagrams render with the site's mermaid,a playbook loads another mermaid,high,marker
 tests/unit/tooling/test_check_docs.py::test_a_product_page_without_tags_fails_the_run,requirement,rp-developer-checks,Every docs page states its quadrant and when it was checked,,high,marker
-tests/unit/tooling/test_check_docs.py::test_a_target_outside_the_root_is_broken_and_only_an_inside_one_is_fixed,scenario,rp-developer-checks,Relative links in the living specs resolve,the fixer repairs the depth,high,marker
+tests/unit/tooling/test_check_docs.py::test_a_target_outside_the_root_is_broken_and_only_an_inside_one_is_fixed,scenario,rp-developer-checks,Relative links in the living specs resolve,the fixer repairs the depth,high,marker; part
 tests/unit/tooling/test_check_docs.py::test_a_testkit_without_all_is_reported_as_such_not_as_every_name_unexported,requirement,rp-developer-checks,The testing checklist names only public helpers,,high,marker
 tests/unit/tooling/test_check_docs.py::test_a_titled_link_and_a_target_with_parentheses_are_read_like_any_other,requirement,rp-developer-checks,Relative links in the living specs resolve,,high,marker
 tests/unit/tooling/test_check_docs.py::test_a_too_deep_spec_link_is_reported,scenario,rp-developer-checks,Relative links in the living specs resolve,a link the archive left one level too deep,high,marker
@@ -7108,14 +7108,14 @@ tests/unit/tooling/test_check_docs.py::test_every_partial_must_be_included,scena
 tests/unit/tooling/test_check_docs.py::test_every_partial_must_be_included,scenario,rp-developer-checks,Every docs partial is included,a partial nobody shows,high,marker
 tests/unit/tooling/test_check_docs.py::test_fix_spec_links_keeps_the_title_of_a_link,requirement,rp-developer-checks,Relative links in the living specs resolve,,high,marker
 tests/unit/tooling/test_check_docs.py::test_fix_spec_links_leaves_a_link_with_no_or_several_targets,scenario,rp-developer-checks,Relative links in the living specs resolve,a link the fixer cannot place,high,marker
-tests/unit/tooling/test_check_docs.py::test_fix_spec_links_rewrites_a_link_after_a_code_span,scenario,rp-developer-checks,Relative links in the living specs resolve,the fixer repairs the depth,high,marker
+tests/unit/tooling/test_check_docs.py::test_fix_spec_links_rewrites_a_link_after_a_code_span,scenario,rp-developer-checks,Relative links in the living specs resolve,the fixer repairs the depth,high,marker; part
 tests/unit/tooling/test_check_docs.py::test_fix_spec_links_rewrites_a_unique_target_and_is_idempotent,scenario,rp-developer-checks,Relative links in the living specs resolve,the fixer repairs the depth,high,marker
 tests/unit/tooling/test_check_docs.py::test_forbidden_in_reports_whole_word_terms,requirement,rp-package-boundaries,The toolkit depends on no consumer,,high,marker
 tests/unit/tooling/test_check_docs.py::test_forbidden_terms_are_read_in_every_page_but_the_background,scenario,rp-package-boundaries,The toolkit depends on no consumer,a consumer term in an architecture page,high,marker
 tests/unit/tooling/test_check_docs.py::test_links_in_listings_and_comments_are_ignored,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_check_docs.py::test_links_resolve_through_included_partials,scenario,rp-developer-checks,Every docs link resolves to a page and an anchor,an anchor defined in an included partial,high,marker
 tests/unit/tooling/test_check_docs.py::test_links_that_are_not_checked_pass,scenario,rp-developer-checks,Relative links in the living specs resolve,links that are not checked,high,marker
-tests/unit/tooling/test_check_docs.py::test_main_fix_spec_links_exits_one_when_a_link_is_left,scenario,rp-developer-checks,Relative links in the living specs resolve,a link the fixer cannot place,high,marker
+tests/unit/tooling/test_check_docs.py::test_main_fix_spec_links_exits_one_when_a_link_is_left,scenario,rp-developer-checks,Relative links in the living specs resolve,a link the fixer cannot place,high,marker; part
 tests/unit/tooling/test_check_docs.py::test_mermaid_markdown_expands_included_partials,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_check_docs.py::test_mermaid_markdown_holds_every_block_of_every_page,requirement,rp-developer-checks,The docs' diagrams render with the site's mermaid,,high,marker
 tests/unit/tooling/test_check_docs.py::test_playbooks_serving_the_pinned_mermaid_pass,requirement,rp-developer-checks,The docs' diagrams render with the site's mermaid,,high,marker
@@ -7250,7 +7250,7 @@ tests/unit/tooling/test_lanes.py::test_the_pr_gate_runs_the_static_checks_and_th
 tests/unit/tooling/test_lanes.py::test_the_public_surface_has_a_refresh_target_of_its_own,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_lanes.py::test_the_queue_slots_follow_the_worker_count_and_the_container_lane_fixes_its_own,requirement,rp-developer-checks,The heavy lanes run through the testkit's queue,,high,marker
 tests/unit/tooling/test_lanes.py::test_the_scan_job_keeps_its_gate_and_runs_whatever_the_lanes_did,requirement,rp-developer-checks,"CI runs the static checks and the tests in parallel jobs, without containers",,medium,marker
-tests/unit/tooling/test_lanes.py::test_the_scenario_map_target_runs_the_refresher_and_refresh_map_is_its_alias,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
+tests/unit/tooling/test_lanes.py::test_the_scenario_map_target_runs_the_refresher_without_a_base_and_refresh_map_is_gone,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
 tests/unit/tooling/test_lanes.py::test_the_seed_restores_a_cached_seed_first_and_seeds_only_on_a_miss,requirement,rp-developer-checks,The lead seeds a worktree with the testkit's seed,,high,marker
 tests/unit/tooling/test_lanes.py::test_the_seed_run_is_queued_selects_slow_tests_and_follows_the_test_order,requirement,rp-developer-checks,The lead seeds a worktree with the testkit's seed,,high,marker
 tests/unit/tooling/test_lanes.py::test_the_seed_writes_its_own_data_file,requirement,rp-developer-checks,The lead seeds a worktree with the testkit's seed,,medium,marker
@@ -7266,9 +7266,6 @@ tests/unit/tooling/test_library_tests_stay_apart.py::test_a_listed_tool_user_pas
 tests/unit/tooling/test_library_tests_stay_apart.py::test_the_generators_own_tests_may_import_it,scenario,rp-package-boundaries,The library never imports the generator,a library test imports the generator,medium,marker
 tests/unit/tooling/test_library_tests_stay_apart.py::test_the_repository_tests_keep_the_two_pyramids_apart,scenario,rp-package-boundaries,The library never imports the generator,a library test imports the generator,high,marker
 tests/unit/tooling/test_library_tests_stay_apart.py::test_tool_users_are_the_eleven_files_of_the_designs,requirement,rp-package-boundaries,The library never imports the generator,,medium,marker
-tests/unit/tooling/test_mark_from_map.py::test_a_second_run_changes_nothing,requirement,rp-developer-checks,Every test is mapped to what it serves,,high,marker
-tests/unit/tooling/test_mark_from_map.py::test_the_script_lists_what_the_lead_reads,requirement,rp-developer-checks,Every test is mapped to what it serves,,high,marker
-tests/unit/tooling/test_mark_from_map.py::test_the_script_writes_the_markers_of_each_shape,requirement,rp-developer-checks,Every test is mapped to what it serves,,high,marker
 tests/unit/tooling/test_markers.py::test_a_serial_run_fails_the_test_past_its_timeout_naming_it_and_the_next_test_runs,scenario,rp-developer-checks,A test cannot hang the checks,"a test that never returns, in a serial run",high,marker
 tests/unit/tooling/test_markers.py::test_a_test_past_its_timeout_does_not_replace_the_xdist_worker,requirement,rp-developer-checks,A test cannot hang the checks,,high,marker
 tests/unit/tooling/test_markers.py::test_a_test_past_its_timeout_fails_naming_itself_and_the_next_test_runs,scenario,rp-developer-checks,A test cannot hang the checks,"a test that never returns, in a parallel lane",high,marker
@@ -7305,34 +7302,27 @@ tests/unit/tooling/test_pyld_race.py::test_a_thread_still_running_at_the_deadlin
 tests/unit/tooling/test_refresh_map.py::test_a_collection_that_gives_no_usable_records_leaves_the_map_untouched,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,the collection fails,high,marker
 tests/unit/tooling/test_refresh_map.py::test_a_committed_map_that_was_not_regenerated_lists_both_rows_and_is_unchanged,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a committed map that was not regenerated,high,marker
 tests/unit/tooling/test_refresh_map.py::test_a_failed_replace_leaves_the_map_whole_and_no_temporary_file,capability,rp-developer-checks,,,medium,marker
-tests/unit/tooling/test_refresh_map.py::test_a_hand_row_follows_its_renamed_file_to_the_new_path,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
+tests/unit/tooling/test_refresh_map.py::test_a_hand_row_is_not_generated_and_the_check_lists_it_as_not_generated,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a committed map that was not regenerated,high,marker
 tests/unit/tooling/test_refresh_map.py::test_a_malformed_map_exits_with_a_message_and_stays_as_it_was,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_refresh_map.py::test_a_malformed_map_is_refused_before_collecting,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
 tests/unit/tooling/test_refresh_map.py::test_a_malformed_marker_is_listed_and_fails_without_writing,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a malformed marker,high,marker
 tests/unit/tooling/test_refresh_map.py::test_a_map_in_step_changes_no_byte_and_a_second_run_gives_the_same_bytes,scenario,rp-developer-checks,Every test is mapped to what it serves,refreshing a map in step,high,marker
-tests/unit/tooling/test_refresh_map.py::test_a_marked_test_with_a_hand_row_lists_it_as_replaced,requirement,rp-developer-checks,Every test is mapped to what it serves,,high,marker
-tests/unit/tooling/test_refresh_map.py::test_a_moved_argument_without_an_equals_sign_is_a_usage_error,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_refresh_map.py::test_a_renamed_marked_test_keeps_its_mapping,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a test renamed inside its file,high,marker
 tests/unit/tooling/test_refresh_map.py::test_allow_unmapped_passes_an_unmapped_id_and_nothing_else,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
 tests/unit/tooling/test_refresh_map.py::test_an_option_of_the_other_mode_is_refused_before_collecting,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,an option of the other mode,high,marker
-tests/unit/tooling/test_refresh_map.py::test_check_judges_each_row_and_writes_nothing,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a row names a requirement the specs do not hold,high,marker
-tests/unit/tooling/test_refresh_map.py::test_check_names_a_renamed_test_as_not_generated_and_as_unmapped,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
+tests/unit/tooling/test_refresh_map.py::test_check_judges_the_row_of_each_marker_and_writes_nothing,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a row names a requirement the specs do not hold,high,marker; part
+tests/unit/tooling/test_refresh_map.py::test_check_names_a_renamed_test_as_not_generated,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a test renamed inside its file,high,marker
+tests/unit/tooling/test_refresh_map.py::test_check_names_a_row_whose_columns_disagree,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a none row without a reason,high,marker; part
 tests/unit/tooling/test_refresh_map.py::test_check_of_a_sound_map_prints_one_pass_line,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a map in step with the suite,high,marker
 tests/unit/tooling/test_refresh_map.py::test_check_on_a_map_without_the_evidence_column_exits_four,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
 tests/unit/tooling/test_refresh_map.py::test_check_on_an_interrupted_collection_exits_two_naming_make_install,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,the collection fails,high,marker
-tests/unit/tooling/test_refresh_map.py::test_checked_returns_the_report_and_the_row_count_it_parsed,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a map in step with the suite,high,marker
-tests/unit/tooling/test_refresh_map.py::test_git_renames_re_key_rows_and_the_base_is_passed_to_git,capability,rp-developer-checks,,,medium,marker
-tests/unit/tooling/test_refresh_map.py::test_git_unavailable_behaves_as_before_with_a_warning,capability,rp-developer-checks,,,medium,marker
+tests/unit/tooling/test_refresh_map.py::test_checked_returns_the_report_and_the_row_count_it_parsed,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a map in step with the suite,high,marker; part
 tests/unit/tooling/test_refresh_map.py::test_main_writes_the_rows_of_the_markers_sorted_with_lf_endings,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
-tests/unit/tooling/test_refresh_map.py::test_renames_parses_only_rename_lines_with_a_score,capability,rp-developer-checks,,,medium,marker
-tests/unit/tooling/test_refresh_map.py::test_rows_re_keyed_by_a_move_do_not_count_towards_the_removal_guard,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
 tests/unit/tooling/test_refresh_map.py::test_the_collect_command_runs_the_plugin_and_keeps_the_ids_in_their_order,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
 tests/unit/tooling/test_refresh_map.py::test_the_exit_is_one_only_when_a_test_has_no_row,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
-tests/unit/tooling/test_refresh_map.py::test_the_hybrid_order_picks_markers_hand_rows_module_default_then_nothing,requirement,rp-developer-checks,Every test is mapped to what it serves,,high,marker
 tests/unit/tooling/test_refresh_map.py::test_the_removal_guard_counts_ids_that_lose_every_row_not_changed_rows,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
 tests/unit/tooling/test_refresh_map.py::test_the_two_ways_to_keep_the_map_have_their_own_exit_codes,capability,rp-developer-checks,,,medium,marker
 tests/unit/tooling/test_refresh_map.py::test_two_branches_regenerated_from_either_side_hold_the_rows_of_both,scenario,rp-developer-checks,Every test is mapped to what it serves,two branches add tests,high,marker
-tests/unit/tooling/test_refresh_map.py::test_without_the_move_the_same_ids_are_refused,requirement,rp-developer-checks,The scenario map is in step with the suite and the specs,,high,marker
 tests/unit/tooling/test_spec_markers.py::test_a_title_held_by_two_tests_is_reported,requirement,rp-developer-checks,Every test is mapped to what it serves,,high,marker
 tests/unit/tooling/test_spec_markers.py::test_closest_of_class_and_module_wins,requirement,rp-developer-checks,Every test is mapped to what it serves,,high,marker
 tests/unit/tooling/test_spec_markers.py::test_malformed_marker_gives_no_row,scenario,rp-developer-checks,The scenario map is in step with the suite and the specs,a malformed marker,high,marker

@@ -291,6 +291,21 @@ None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1)
   projection (different evidence notes); D-2 makes identical markers one row, so the multisets
   differ by that one row and nothing else (`evidence/equivalence.md`). No mapping is lost; the stage
   goes on. The repeated decorator was removed by hand.
+- **DD-7 (owner, 2026-12-05): S5 and the stage 1 warnings.** 2.1 adds `part=True` to the eight
+  markers whose hand rows wrote `(part: …)` (`evidence/equivalence.md`), since the hand map stated
+  the flag. 2.2 takes L2-1, L3-1 and L3-2, since it rewrites the same tests and modules.
+- **DD-8 (lead, 2.2): what 2.2 delivered and where `refresh-map` may still appear.** The map model,
+  `marker_to_row` and the records JSON's writer and one reader (`to_document`, `read_document`) moved
+  to `tests/audit/map_model.py` (L3-1, L3-2); the plugin keeps only collection. The `check-map` row
+  tests are fed from marked records (L2-1); the twelve rows no marker can produce (columns that
+  disagree) are a separate table through `check` on map text, since `--check` now judges only
+  generated rows. `refresh-map` is accepted where it is history or replaced at archive: released
+  CHANGELOG sections, `openspec/changes/README.md` (the archived change `refresh-map-collect`), an
+  old audit report (`tests/audit/report-2026-11-17-after.md`) and the living spec
+  `rp-developer-checks`, which the delta replaces in 2.3. Builder deviations accepted, as in DD-4:
+  the code was edited before the tests, so TC-9b was not seen red alone (its assertions name the
+  *Not generated* heading and the row, which only stage 2's code gives); the task gate ran twice
+  (import order, a non-test check, P-0049).
 
 ### Under the floor (stage 1, for the review)
 
@@ -314,5 +329,36 @@ None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1)
   TC-6's last step, three tests that repeat a class, a stale Makefile comment, `refresh_map.py`'s
   size, `_collect`'s hard-wired output path, duplicate constants, dead `check`). S1 and S2 judged
   acceptable. The open ones are in tasks.md *Open issues*.
-- **S5** Eight hand rows wrote the `part` flag as `(part: …)` inside a phrase; the token rule of D-7
+- **S5** (taken in 2.1, DD-7) Eight hand rows wrote the `part` flag as `(part: …)` inside a phrase; the token rule of D-7
   does not match it, so their markers carry no `part` (listed in `evidence/equivalence.md`).
+
+### Under the floor (stage 2, the full review)
+
+The end-of-epic review (P-0005: L1, L2, L3 apart, L4 with L5) on HEAD `5eb887b4c`, the epic's
+tooling from `4fb644bf8`: no Critical finding, so no fix pass. Results: L1 `findings=2`,
+L2 `findings=4`, L3 `findings=7`, L4+L5 `findings=9`; `accepted=0`. Every finding is below the
+floor and stays open for a follow-up change (tasks.md *Open issues*):
+
+- **Robustness of the tool** (L1-1 = L4-3, L1-2, L4-1, L4-2, L4-4, L4-5): marker arguments are
+  not type-checked (a list argument ends in a pytest INTERNALERROR, `part="no"` counts as true);
+  a missing `--records` or `--map` file gives a traceback; the fixed `temp/spec-markers.json` and
+  `scenario-map.csv.tmp` collide when two runs share a worktree; a failed collection hides pytest's
+  output; no timeout on the collection.
+- **Tests** (L2-9, L2-11, L2-10): the `--check` fallback for a map whose rows match but whose
+  order or form differs has no test; one test asserts only that six constants differ;
+  `.test_durations` holds a deleted id (the nightly rewrites it).
+- **Structure** (L3-7 to L3-13): `apply_scenario_table` runs in every session from the
+  plugin module whose docstring says it loads only with `-p`; the check rules still live in
+  `refresh_map.py` (stage 1's L3-5); `check` wraps `checked` for tests only (L3-6); `LEVELS`,
+  `CONFIDENCES` and the plugin's option name are repeated (L3-5); `_collect` hard-wires its output
+  path (S1); `Record.table` does not survive the JSON round trip; one mangled docstring line.
+- **Docs** (L5-1 to L5-5): `testing.adoc#mapping` lacks a code example, the four `none` reasons,
+  and how to mark one parametrised case; the `check-map` and `scenario-map` help lines are stale or
+  thin; `questions.adoc` has no "how does a test get its row" entry.
+- **L2-8, the acceptance demo:** the Test plan's `tests/manual/scenario_map_from_markers.feature`
+  was not written in stage 1. Recorded as DD-9.
+
+- **DD-9 (lead): the acceptance demo is offered live, not as a file.** The steps of the Test plan
+  (rename a marked test, `make scenario-map`, one row moves; change a marker, `make check-map`
+  fails) are offered to the owner at the stage 2 PR; the `@manual` feature file is not written.
+  The behaviour it walks through is proven by TC-6 and TC-7.

@@ -72,6 +72,19 @@ from develop's rows (D-8) and regenerated from a header-only map (DD-5). M-1 aga
 (7,323 rows): equal as sets; the same single collapsed pair; `rows from markers: 7310, rows kept
 from the map: 0`; `make check-map`: `scenario map in step: 7310 rows, 7195 collected tests`.
 
+## Stage 2, task 2.1 (develop `b73c20ce8`)
+
+Run by the lead on 2026-12-05 on `feat/scenario-map-from-markers-2`.
+
+- `make scenario-map` on develop as it stood: `rows from markers: 7337, rows kept from the map: 0`.
+  No late merge brought hand rows, so no test needed marking by hand and M-1 has no test to cover.
+- S5 (DD-7): `part=True` added to the eight markers listed above. The two tests in
+  `test_collection_class.py` ran on the module default, so each now carries its own marker (the
+  default plus `part=True`); the other six already carried one.
+- Regenerated from a header-only map (DD-5): `rows from markers: 7337, rows kept from the map: 0`.
+  Against develop's map, exactly the eight rows changed, each only from evidence `marker` to
+  `marker; part`. No other row changed.
+
 ## After the marking
 
 `make format`, `make lint` and `make check-map` (`scenario map in step: 7300 rows, 7185 collected

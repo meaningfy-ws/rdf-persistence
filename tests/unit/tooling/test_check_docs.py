@@ -548,6 +548,7 @@ def test_fix_spec_links_rewrites_a_unique_target_and_is_idempotent(tmp_path, mon
     "rp-developer-checks",
     "Relative links in the living specs resolve",
     "the fixer repairs the depth",
+    part=True,
 )
 def test_fix_spec_links_rewrites_a_link_after_a_code_span(tmp_path, monkeypatch):
     spec = _specs(
@@ -617,6 +618,7 @@ def test_fix_spec_links_leaves_a_link_with_no_or_several_targets(
     "rp-developer-checks",
     "Relative links in the living specs resolve",
     "the fixer repairs the depth",
+    part=True,
 )
 @pytest.mark.parametrize("kind", ["outside the root", "absolute"])
 def test_a_target_outside_the_root_is_broken_and_only_an_inside_one_is_fixed(
@@ -649,6 +651,7 @@ def test_a_target_outside_the_root_is_broken_and_only_an_inside_one_is_fixed(
     "rp-developer-checks",
     "Relative links in the living specs resolve",
     "a link the fixer cannot place",
+    part=True,
 )
 def test_main_fix_spec_links_exits_one_when_a_link_is_left(tmp_path, monkeypatch, capsys):
     _specs(tmp_path, monkeypatch, {"openspec/specs/rp-x/spec.md": "[d](../../../gone.md)\n"})

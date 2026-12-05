@@ -100,6 +100,7 @@ async def relay(store, database: str, iri: str, at: str, iris: Iris) -> None:
     "rp-iri-policy",
     "Activities follow the activity template",
     "a commit under an activity template",
+    part=True,
 )
 async def test_a_served_commit_records_its_activity_at_the_placed_iri(session):  # IT-A1
     await add_book(session, 1, FIRST)

@@ -2,11 +2,8 @@
 
 Standard library only, apart from the plugin it runs. It collects the suite with the plugin
 `tests.audit.spec_markers` (or reads that plugin's JSON from `--records FILE`), generates the map
-rows (`map_generation`: a test's own markers, the committed hand rows, its module's markers; stage 1)
-and writes them in the fixed form of `map_form`. A hand row whose test file was renamed
-(`git diff --name-status -M --base`, or an explicit `--moved OLD=NEW` file or folder pair) is
-re-keyed to the new path. Every run prints `rows from markers: N, rows kept from the map: M`.
-Exit status: 0 when every test has a row, 1 otherwise; the map is kept untouched with 2 when the
+rows (`map_generation`: a test's own markers, else its module's) and writes them in the fixed form of
+`map_form`. Every run prints `rows from markers: N`. Exit status: 0 when every test has a row, 1 otherwise; the map is kept untouched with 2 when the
 collection failed (pytest status other than 0 or 5, or no records), 3 when the test ids that would
 lose every row exceed 20 % of the committed map's ids, 4 when the map itself is malformed (a column
 missing, or a row shorter than the header) and 5 when a marker is malformed. The rewrite goes
@@ -17,8 +14,8 @@ through a temporary file, so the map is replaced whole or not at all.
 and confidence disagree and the rows the committed file and the generated map do not share, each
 under its heading, and exits 5 when any list is not empty (2 when the collection failed, 4 when the
 map is malformed); a sound map prints one line and exits 0. The map is read and validated before
-the suite is collected, and an option of the other mode (`--allow-unmapped` without `--check`,
-`--moved` or `--base` with it) is a usage error (exit 2) before anything is read.
+the suite is collected, and `--allow-unmapped` without `--check` is a usage error (exit 2) before
+anything is read.
 """
 
 import argparse
@@ -33,14 +30,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 from tests.audit.map_form import committed_rows, render
-from tests.audit.map_generation import (
-    Generated,
-    exceeds_guard,
-    generate,
-    lost_ids,
-    read_document,
-)
-from tests.audit.spec_markers import MapRow, Record
+from tests.audit.map_generation import Generated, exceeds_guard, generate, lost_ids
+from tests.audit.map_model import MapRow, Problem, Record, read_document
 
 EXIT_OK = 0
 EXIT_NEW_IDS = 1
@@ -52,9 +43,6 @@ PYTEST_OK = 0
 PYTEST_NO_TESTS = 5
 COLLECT_STATUSES = (PYTEST_OK, PYTEST_NO_TESTS)
 
-TAB = "\t"
-RENAME_STATUS = "R"
-DEFAULT_BASE = "develop"
 TEST_COLUMN = "test"
 TEMP_SUFFIX = ".tmp"
 RECORDS_OUT = Path("temp/spec-markers.json")
@@ -63,14 +51,12 @@ DEFAULT_OPENSPEC = Path(__file__).resolve().parents[2] / "openspec"
 ARCHIVE_FOLDER = "archive"
 REQUIREMENT_HEADING = "### Requirement:"
 SCENARIO_HEADING = "#### Scenario:"
-STALE_HEADING = "Stale rows"
 UNMAPPED_HEADING = "Unmapped ids"
 UNKNOWN_HEADING = "Unknown names"
 INCONSISTENT_HEADING = "Inconsistent rows"
 MALFORMED_HEADING = "Malformed markers"
 NOT_GENERATED_HEADING = "Not generated"
 CHECK_HEADINGS = (
-    STALE_HEADING,
     UNMAPPED_HEADING,
     UNKNOWN_HEADING,
     INCONSISTENT_HEADING,
@@ -101,40 +87,6 @@ MAKE_SCENARIO_MAP = "make scenario-map"
 
 class MalformedMapError(ValueError):
     """The scenario map cannot be read as a table with a `test` column."""
-
-
-class GitUnavailableError(RuntimeError):
-    """The renames could not be read from git."""
-
-
-def renames(name_status: str) -> dict[str, str]:
-    """The `old -> new` file pairs of the `R<score>\\told\\tnew` lines of `git diff --name-status`."""
-    moves: dict[str, str] = {}
-    for line in name_status.splitlines():
-        status, *paths = line.split(TAB)
-        if status.startswith(RENAME_STATUS) and len(paths) == 2:
-            moves[paths[0]] = paths[1]
-    return moves
-
-
-def git_renames(base: str) -> dict[str, str]:
-    """The test files renamed since `base`; raises `GitUnavailableError` when git cannot say."""
-    command = ["git", "diff", "--name-status", "-M", base, "--", "tests"]
-    try:
-        run = subprocess.run(command, capture_output=True, text=True, check=False)
-    except OSError as error:
-        raise GitUnavailableError(str(error)) from error
-    if run.returncode != 0:
-        raise GitUnavailableError(run.stderr.strip() or f"git exited with {run.returncode}")
-    return renames(run.stdout)
-
-
-def _moved_pair(text: str) -> tuple[str, str]:
-    """An `OLD=NEW` argument as a pair; anything else is a usage error."""
-    old, separator, new = text.partition("=")
-    if not (old and separator and new):
-        raise argparse.ArgumentTypeError(f"expected OLD=NEW, got {text!r}")
-    return old.rstrip("/"), new.rstrip("/")
 
 
 def read_map(map_text: str) -> tuple[list[str], list[list[str]]]:
@@ -251,7 +203,6 @@ def checked(
     _, records = _records(map_text, CHECKED_COLUMNS)
     report: dict[str, list[str]] = {heading: [] for heading in CHECK_HEADINGS}
     held = {record[TEST_COLUMN] for record in records}
-    report[STALE_HEADING] = [test for test in sorted(held) if test not in collected]
     report[UNMAPPED_HEADING] = sorted(collected - held)
     for record in records:
         test = record[TEST_COLUMN]
@@ -281,7 +232,12 @@ def _load(records_file: str | None) -> tuple[list[Record], list[str]] | None:
         records, problems = read_document(text)
     except (ValueError, KeyError, TypeError):
         return None
-    return (records, problems) if records else None
+    return (records, [_problem_line(problem) for problem in problems]) if records else None
+
+
+def _problem_line(problem: Problem) -> str:
+    detail = f" ({problem.detail})" if problem.detail else ""
+    return f"{problem.nodeid}: {problem.kind}{detail}"
 
 
 def _write_whole(path: Path, text: str) -> None:
@@ -343,40 +299,25 @@ def _check_main(
     return EXIT_OK
 
 
-def _moves(args: argparse.Namespace) -> dict[str, str]:
-    """The renamed test files git reports against the base, then the explicit `--moved` pairs."""
-    base = args.base or DEFAULT_BASE
-    moves: dict[str, str] = {}
-    try:
-        moves.update(git_renames(base))
-    except GitUnavailableError as error:
-        print(f"Warning: no moves from git against {base} ({error})")
-    moves.update(args.moved)
-    return moves
-
-
 def _generate_main(
     args: argparse.Namespace,
     committed: Sequence[MapRow],
     result: Generated,
     problems: Sequence[str],
-    moves: dict[str, str],
 ) -> int:
     """`make scenario-map`: write the generated map unless a marker is malformed or too many ids go."""
     if problems or result.malformed:
         _print_list(MALFORMED_HEADING, [*problems, *result.malformed])
         print("Map not written")
         return EXIT_MAP_UNSOUND
-    lost = lost_ids(committed, result.rows, moves)
+    lost = lost_ids(committed, result.rows)
     if exceeds_guard(lost, committed):
         print(f"Refused: {len(lost)} test ids would lose every row: map kept")
         return EXIT_REFUSED
     _write_whole(args.map, render(result.rows))
-    _print_list("Re-keyed rows", [f"{old} -> {new}" for old, new in result.rekeyed])
     _print_list("Removed ids", lost)
-    _print_list("Hand rows replaced", result.replaced)
     _print_list("New ids with no row", result.unmapped)
-    print(f"rows from markers: {result.from_markers}, rows kept from the map: {result.kept}")
+    print(f"rows from markers: {result.from_markers}")
     return EXIT_NEW_IDS if result.unmapped else EXIT_OK
 
 
@@ -386,18 +327,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--records",
         help="file with the JSON of the spec_markers plugin (default: collect the suite with it)",
-    )
-    parser.add_argument(
-        "--base",
-        help=f"git ref the renamed test files are read against (default {DEFAULT_BASE}); not with --check",
-    )
-    parser.add_argument(
-        "--moved",
-        type=_moved_pair,
-        action="append",
-        default=[],
-        metavar="OLD=NEW",
-        help="a moved file or folder prefix, re-keying its rows; repeatable",
     )
     parser.add_argument(
         "--check",
@@ -419,8 +348,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.allow_unmapped and not args.check:
         parser.error("--allow-unmapped applies only with --check")
-    if args.check and (args.moved or args.base is not None):
-        parser.error(f"{'--moved' if args.moved else '--base'} does not apply with --check")
     with args.map.open("r", newline="") as handle:
         map_text = handle.read()
     try:
@@ -436,12 +363,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_COLLECTION_FAILED
     records, problems = loaded
     committed = committed_rows(map_records)
-    moves = {} if args.check else _moves(args)
-    result = generate(records, committed, moves)
+    result = generate(records)
     if args.check:
         collected = {record.function for record in records}
         return _check_main(map_text, committed, collected, result, problems, args)
-    return _generate_main(args, committed, result, problems, moves)
+    return _generate_main(args, committed, result, problems)
 
 
 if __name__ == "__main__":

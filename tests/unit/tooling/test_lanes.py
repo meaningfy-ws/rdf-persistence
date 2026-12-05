@@ -1062,14 +1062,16 @@ def test_the_combined_coverage_keeps_the_80_percent_floor() -> None:
 
 
 @pytest.mark.spec("rp-developer-checks", "The scenario map is in step with the suite and the specs")
-def test_the_scenario_map_target_runs_the_refresher_and_refresh_map_is_its_alias() -> None:
-    assert any("tests.audit.refresh_map" in line for line in recipe_of("scenario-map")), (
+def test_the_scenario_map_target_runs_the_refresher_without_a_base_and_refresh_map_is_gone() -> (
+    None
+):
+    recipe = recipe_of("scenario-map")
+
+    assert any("tests.audit.refresh_map" in line for line in recipe), (
         "make scenario-map must run tests/audit/refresh_map.py"
     )
-    assert re.search(r"^refresh-map: scenario-map\b", MAKEFILE, re.MULTILINE), (
-        "make refresh-map must be a prerequisite-only alias of scenario-map"
-    )
-    assert recipe_of("refresh-map") == [], "the alias has no recipe of its own"
+    assert not any("--base" in line for line in recipe), "the re-keying against a base is gone"
+    assert not re.search(r"^refresh-map:", MAKEFILE, re.MULTILINE), "make refresh-map is removed"
 
 
 GOLDEN_RESET = "test_the_toy_typescript_equals_the_golden_files"
