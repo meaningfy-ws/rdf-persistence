@@ -95,6 +95,9 @@ async def bob_reviewing(store, now, rules, session, workflows, *, assigned: bool
 @pytest.mark.parametrize(
     ("assigned", "moves"), [(True, True), (False, False)], ids=["assignee", "not-assignee"]
 )
+@pytest.mark.spec(
+    "rp-access", "A role may hold only for the aggregate's assignees", "only the assignee approves"
+)
 async def test_only_the_assignee_makes_a_move_that_names_a_relation_role(
     store, now, rules, session, by_reviewers, assigned, moves
 ):  # D-9, "only the assignee approves"
@@ -113,6 +116,11 @@ async def test_only_the_assignee_makes_a_move_that_names_a_relation_role(
     ("assigned", "expected"),
     [(True, {"reader", "reviewer"}), (False, {"reader"})],
     ids=["assignee", "not-assignee"],
+)
+@pytest.mark.spec(
+    "rp-access",
+    "A role may hold only for the aggregate's assignees",
+    "roles held name the condition",
 )
 async def test_the_roles_held_name_the_relation_role_only_for_an_assignee(
     store, now, rules, session, by_reviewers, assigned, expected

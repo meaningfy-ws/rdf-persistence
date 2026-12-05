@@ -928,6 +928,7 @@ def bot_header(scene: Scene, user: str = "ada") -> str:
     return f"Bearer {token}"
 
 
+@pytest.mark.spec("rp-access", "One policy file holds the roles and the agents")
 @pytest.mark.parametrize("given", ["path", "rules", "policy"])
 def test_install_service_takes_a_policy_file_a_rule_table_or_a_policy(given: str) -> None:
     table = AccessRules(load_role_definitions(ROLES))
@@ -943,6 +944,11 @@ def test_install_service_takes_a_policy_file_a_rule_table_or_a_policy(given: str
         )
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "A service agent acts with at most its user's rights",
+    "an agent the policy does not name",
+)
 async def test_a_token_whose_agent_the_policy_does_not_name_is_forbidden(scene: Scene) -> None:
     kit = scene.service.kit
     tenant_id = scene.tenant_iri.rsplit("/", 1)[-1]
@@ -951,6 +957,11 @@ async def test_a_token_whose_agent_the_policy_does_not_name_is_forbidden(scene: 
         await kit.require(bot_header(scene), tenant_id, Action.READ)
 
 
+@pytest.mark.spec(
+    "rp-access",
+    "A service agent acts with at most its user's rights",
+    "an agent limited to reading",
+)
 async def test_authorise_keeps_the_ceiling_of_the_agent_of_the_token(scene: Scene) -> None:
     kit = scene.service.kit
     kit.policy = policy_with_agent(kit, Action.READ)

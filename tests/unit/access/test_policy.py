@@ -69,6 +69,9 @@ def _acting(agent, *global_roles):
         "a relation role reveals nothing",
     ],
 )
+@pytest.mark.spec(
+    "rp-access", "A service agent acts with at most its user's rights", "never more than the user"
+)
 def test_decide_answers_the_user_first_then_the_agent_ceiling(
     who, access, action, relations, outcome
 ):
@@ -79,6 +82,7 @@ def test_decide_answers_the_user_first_then_the_agent_ceiling(
         POLICY.decide(who, access, B1, action, relations=relations)
 
 
+@pytest.mark.spec("rp-access", "Access is checked below every surface")
 def test_visible_graphs_lists_what_a_prohibition_of_read_hides():
     visibility = POLICY.visible_graphs(
         caller(), held(role("editor"), bans=[ban(Action.READ, graph_of(B1))])
@@ -88,10 +92,12 @@ def test_visible_graphs_lists_what_a_prohibition_of_read_hides():
     )
 
 
+@pytest.mark.spec(none="design decision D-18")
 def test_readable_slots_is_none_until_fine_grained_access():
     assert POLICY.readable_slots(caller(), EDITOR, None) is None, "no slot is protected yet"
 
 
+@pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
 def test_an_agent_for_a_system_role_is_held_to_its_ceiling_on_the_application():
     agent = _acting(AGENT_A, "app-editor")
     with pytest.raises(Forbidden):
@@ -103,6 +109,7 @@ def test_an_agent_for_a_system_role_is_held_to_its_ceiling_on_the_application():
     [(REVIEWER, True), (EDITOR, False), (held(role("reviewer", who=BOB)), False)],
     ids=["reviewer", "editor", "another principal's grant"],
 )
+@pytest.mark.spec("rp-access", "A role may hold only for the aggregate's assignees")
 def test_holds_relation_role_when_a_grant_names_a_relation_role(access, held_relation):
     assert POLICY.holds_relation_role(caller(principal=ADA), access, B1) is held_relation, (
         "only the caller's own grant of a relation role counts"
