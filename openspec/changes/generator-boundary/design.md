@@ -319,8 +319,9 @@ of a class and each property shape of a slot:
 | editor | the slot is annotated `rp_editor: <name>` | `<prop> <EDITOR> <term of name>` |
 | viewer | the slot is annotated `rp_viewer: <name>` | `<prop> <VIEWER> <term of name>` |
 
-- (As delivered: the table is `rdf_persistence_generation/form_terms.py`, every term `shui:`;
-  DD-18, final review fix pass A.) `<READ_ONLY>`, `<EDITOR>`, `<VIEWER>` and the editor and viewer names are fixed in one table
+- (As delivered: the names and terms are the generator model's enums `FormEditor` and
+  `FormViewer`, each term a value's `meaning`, every term `shui:`; the three predicates are
+  constants of `rdf_persistence_generation/form_terms.py`; DD-18, fix passes A and E.) `<READ_ONLY>`, `<EDITOR>`, `<VIEWER>` and the editor and viewer names are fixed in one table
   `FORM_TERMS` in `extensions/shacl.py`, filled in task 3.1 from the SHACL 1.2 UI Working Draft
   (the term where the draft defines one; else `rp:readOnly`, `rp:editor`, `rp:viewer` and `rp:`
   names), and the table is copied into the reference page. `sh:group`, `sh:PropertyGroup` and

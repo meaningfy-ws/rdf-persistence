@@ -2581,7 +2581,7 @@ enums:
       form_hints:
         title: Form hints
         description: >-
-          An `rp_editor` or `rp_viewer` annotation names an editor or viewer `FORM_TERMS` defines.
+          An `rp_editor` or `rp_viewer` annotation names a value of `FormEditor` or `FormViewer`, and a slot group name is a URL segment.
         meaning: rp:HardRuleFormHints
       slot_iri:
         title: Slot IRI

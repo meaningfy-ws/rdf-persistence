@@ -14,8 +14,9 @@ delivered:
   tasks.md (lines ~143-145) widens the read-only rule (`is_internal`, workflow state and assignee
   slots) and amends B10's contract row: that is B11's change, made in B11's PR.
 - **Editor and viewer.** `shui:editor` / `shui:viewer` only where the slot carries `rp_editor` /
-  `rp_viewer`; nothing is inferred from a range (DEC-9). Names and terms:
-  `rdf_persistence_generation/form_terms.py` `FORM_TERMS`, page `reference/form-hints.adoc`
-  (SHACL 1.2 UI Working Draft of 1 December 2026).
+  `rp_viewer`; nothing is inferred from a range (DEC-9). Names and terms: the generator model's
+  enums `FormEditor` and `FormViewer` (each term a value's `meaning`), page
+  `reference/form-hints.adoc` (SHACL 1.2 UI Working Draft of 1 December 2026). Your design and
+  tasks name `FORM_TERMS`, which no longer exists: read those enums instead.
 - **Policy and workflow files** are generated into the Python folder from `rp_policy` and
   `rp_workflows` (B10 stage 2).
