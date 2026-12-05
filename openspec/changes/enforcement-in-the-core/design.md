@@ -592,3 +592,26 @@ Critical fix before stage 2 (lead, 2026-12-05, branch `fix/tenant-creation-ceili
   `rg` gains `require_tenant_creation`; re-run, it finds calls only in `policy.py`. CHANGELOG:
   a security fix under Fixed. Its own PR; `make test-containers` runs in its gates (review L2 W4:
   stage 1 changed `jwks.py` and `jwt_claims.py` without it).
+- **DD-21 Stage-1 review warnings** (owner, 2026-12-05). Stage 2 takes, before 2.2 (the guard
+  builds on them): L3 W2 (`AccessPolicy` takes its `AccessRules` injected, gains `from_document`;
+  `from_rules` and `with_rules` stop going round `__init__`), L45 W1 (relations typed by
+  `RelationCondition`, not `frozenset[str]`; one meaning per `ASSIGNEE` name), L45 W2 (`act.sub`
+  holds the pattern `sub` holds, through a generated `ActorClaim` model), L1 S1 (a tooling test
+  that fails on `.rules.require`, `.rules.may`, `.rules.require_tenant_creation` and the other
+  1.4 names outside `access/services/`; it automates 1.4's `rg`, closing L3-S4) and L2 W3
+  (`require_conforms` copies the shapes inside the worker thread again, with a test that pins
+  it). L2 W2 goes to task 3.1; L45 W3 and every other suggestion to the epic-end full review.
+- **DD-22 A cascade checks every part** (owner, 2026-12-05). D-4 stands as written: each owned
+  part a removal cascades to is claimed through `SessionScope.graph` (`require_read`) and
+  committed as `REMOVED` (`decide(part, DELETE)`). A part the caller may not read or delete
+  blocks the whole's removal, the refusal naming nothing hidden. No trusted path in the cascade.
+- **DD-23 0.2, D-4 against B4's code (RISK-5), first reading** (lead). `Ledger` keeps no prior
+  version inside `changes`; the kinds come from `Ledger.read_at[graph]` (`None` for an add:
+  `CREATED`) and `Ledger.removed_graphs()` (`REMOVED`), else `REPLACED`, so `commit_state.py`
+  needs no new property. `CommitRequest.send` (`commit_request.py:79`) claims cascaded parts at
+  `:86` and sends at `:133`: `require_commit` goes just before `:133`. `SessionScope` is a frozen
+  dataclass whose `of` takes `may_read` and `catalogue` (`session_scope.py:66`);
+  `AggregateReads.heads` (`:180`) and `graphs_with` (`:203`) exist as D-4 names them;
+  `AggregateReads.find` / `find_graphs` walk `scope.catalogue`, so `GuardedCatalogue` covers them.
+  `CommitChange` and `ChangeKind` are LinkML (DD-19, P-0007), a generation input. Stage 2's lead
+  finishes 0.2 (the D-6 site table's line numbers) before briefing 2.1.
