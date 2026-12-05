@@ -81,6 +81,22 @@ def resolve_recorded(recorded: str, base: Path) -> Path:
     return base / recorded
 
 
+def recorded_outputs_of(manifest_file: Path) -> frozenset[Path]:
+    """The absolute paths a manifest file records as outputs; none when it is absent or unreadable.
+
+    A manifest records its paths from the folder of the ``pyproject.toml`` that holds its target,
+    so the base is the nearest folder above the manifest with one (the manifest's own folder
+    when none): the layout the generator writes, not a guess from the recorded names.
+    """
+    try:
+        manifest = GenerationManifest.model_validate_json(manifest_file.read_text(encoding="utf-8"))
+    except (OSError, ValidationError):
+        return frozenset()
+    folder = manifest_file.resolve().parent
+    base = next((f for f in (folder, *folder.parents) if (f / "pyproject.toml").is_file()), folder)
+    return frozenset(resolve_recorded(entry.path, base) for entry in manifest.outputs or [])
+
+
 def _toolkit_files() -> Iterator[Path]:
     for dotted in READING:  # the library modules whose content shapes the output (D-4)
         yield PACKAGE_DIR / f"{dotted.removeprefix(LIBRARY + '.').replace('.', '/')}.py"

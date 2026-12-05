@@ -25,7 +25,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     GenerationTarget,
     HardRule,
 )
-from rdf_persistence_generation.manifest import read_manifest, resolve_recorded
+from rdf_persistence_generation.manifest import manifest_path, recorded_outputs_of
 from rdf_persistence_generation.problems import rule_problem
 
 POLICY = GenerationAnnotation.RP_POLICY.value
@@ -165,9 +165,7 @@ def _file_problems(
 
 def recorded_outputs(target: GenerationTarget, base: Path) -> frozenset[Path]:
     """The files the target's own manifest records as outputs; none without a readable manifest."""
-    manifest = read_manifest(target, base)
-    entries = (manifest.outputs or []) if manifest else []
-    return frozenset(resolve_recorded(entry.path, base) for entry in entries)
+    return recorded_outputs_of(manifest_path(target, base))
 
 
 def behaviour_problems(

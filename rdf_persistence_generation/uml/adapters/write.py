@@ -17,17 +17,15 @@ from pathlib import Path
 from linkml_runtime.dumpers import yaml_dumper
 from linkml_runtime.linkml_model.meta import SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
-from pydantic import ValidationError
 
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.config import ROLES_SUFFIX, WORKFLOWS_FOLDER, WORKFLOWS_SUFFIX
 from rdf_persistence_generation.exceptions import OutputError
 from rdf_persistence_generation.generated.rp_generation import (
-    GenerationManifest,
     ReportKind,
     ReportLine,
 )
-from rdf_persistence_generation.manifest import MANIFEST_NAME, resolve_recorded
+from rdf_persistence_generation.manifest import MANIFEST_NAME, recorded_outputs_of
 from rdf_persistence_generation.uml.adapters.staged_behaviour import (
     behaviour_root,
     check_behaviour,
@@ -68,14 +66,9 @@ def _stale_in(
 
 def _recorded(out: Path) -> set[str]:
     """The files under ``out`` that an ``rp-manifest.json`` in ``out`` records as outputs; none without a readable one."""
-    try:
-        manifest = GenerationManifest.model_validate_json(
-            (out / MANIFEST_NAME).read_text(encoding="utf-8")
-        )
-    except (OSError, ValidationError):
-        return set()
-    paths = (resolve_recorded(entry.path, out) for entry in manifest.outputs or [])
-    return {path.relative_to(out).as_posix() for path in paths if path.is_relative_to(out)}
+    folder = out.resolve()
+    paths = recorded_outputs_of(out / MANIFEST_NAME)
+    return {path.relative_to(folder).as_posix() for path in paths if path.is_relative_to(folder)}
 
 
 def _stale_files(out: Path, root_name: str, written: set[str]) -> list[ReportLine]:

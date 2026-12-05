@@ -281,14 +281,19 @@ def test_the_files_of_an_earlier_conversion_are_reported_and_kept(
 
 
 def test_the_outputs_a_manifest_in_out_records_are_not_stale(tmp_path: Path) -> None:
-    _earlier_run(tmp_path)  # TC-2.4-7
-    manifest = GenerationManifest(
+    out = tmp_path / "pkg" / "gen"  # a target's Python folder under the pyproject folder
+    (tmp_path / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+    _earlier_run(out)  # TC-2.4-7
+    manifest = GenerationManifest(  # recorded as the generator does: from the pyproject folder
         linkml="1.0",
-        outputs=[ManifestEntry(path=name, sha256="0" * 64) for name in (OLD_ROLES, OLD_WORKFLOW)],
+        outputs=[
+            ManifestEntry(path=f"pkg/gen/{name}", sha256="0" * 64)
+            for name in (OLD_ROLES, OLD_WORKFLOW)
+        ],
     )
-    (tmp_path / MANIFEST_NAME).write_text(manifest.model_dump_json(), encoding="utf-8")
+    (out / MANIFEST_NAME).write_text(manifest.model_dump_json(), encoding="utf-8")
 
-    added = _write(_loan(), tmp_path)
+    added = _write(_loan(), out)
 
     assert added == [], f"files the generator wrote are not stale: {added}"
 

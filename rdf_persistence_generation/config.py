@@ -5,11 +5,11 @@ import posixpath
 import tomllib
 from argparse import Namespace
 from importlib import resources
+from importlib.metadata import version
 from pathlib import Path
 
 from pydantic import ValidationError
 
-from rdf_persistence import __version__
 from rdf_persistence.schema.services.schema import PACKAGE_DIR, load_schema
 from rdf_persistence.schema.services.schema_structure import annotation_text
 from rdf_persistence.schema.services.vocabulary import METAMODEL
@@ -84,7 +84,7 @@ def roles_files(schema_path: Path) -> list[Path]:
 
 def removal_version() -> str:
     """The release that stops reading hand-written behaviour files: the minor after the next one (D-7)."""
-    major, minor, *_ = __version__.split(".")
+    major, minor, *_ = version("rdf-persistence").split(".")
     return f"{major}.{int(minor) + 2}.0"
 
 

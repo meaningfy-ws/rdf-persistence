@@ -187,6 +187,7 @@ def test_an_agent_ceiling_is_kept(tmp_path: Path) -> None:
 def test_a_file_the_manifest_records_as_an_output_is_not_hand_written(tmp_path: Path) -> None:
     """TC-2.1-10: a target whose Python folder is the schema's folder checks clean at its next run."""
     (tmp_path / "lib").mkdir()
+    (tmp_path / "pyproject.toml").write_text("[project]\n", encoding="utf-8")  # the manifests' base
     path = _root(tmp_path / "lib", POLICY)
     roles = tmp_path / "lib" / "library.roles.yaml"
     roles.write_text("roles: []\n", encoding="utf-8")
