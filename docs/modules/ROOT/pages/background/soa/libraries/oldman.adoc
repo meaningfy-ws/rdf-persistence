@@ -1,5 +1,6 @@
 = OldMan
 :description: An Object Linked Data Mapper that builds models from an RDF/Hydra schema plus a JSON-LD context; dead since early 2016 (master frozen 2015), but the closest prior art to a JSON-LD middleware.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

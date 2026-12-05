@@ -1,5 +1,6 @@
 = semantic.works
 :description: A stack of Docker microservices around one shared triplestore: zero-code JSON:API from a domain file, an authorizing SPARQL proxy and change deltas. Our reference architecture.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

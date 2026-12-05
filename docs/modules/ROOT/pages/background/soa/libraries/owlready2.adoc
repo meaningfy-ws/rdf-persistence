@@ -1,5 +1,6 @@
 = Owlready2
 :description: Ontology-oriented programming over an embedded SQLite quadstore, with its own SPARQL engine and bundled OWL reasoners; a build-time tool for us, not a runtime store.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

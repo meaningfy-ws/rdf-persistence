@@ -8,6 +8,7 @@
 5. Every xref and cross reference resolves to a page and an anchor (documentation-improvements
    DEC-7).
 6. Every `include::example$` and `include::partial$` names a file and tagged regions that exist.
+7. Every page header states its quadrant and, but for archive pages, when it was checked (D-11).
 """
 
 import ast
@@ -15,6 +16,7 @@ import os
 import re
 import sys
 from collections.abc import Iterator
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -498,6 +500,70 @@ def check_includes() -> list[str]:
     return errors
 
 
+# Until task 4.6 tags every product page, the tag rule reads the archive pages only.
+ENFORCE_PAGE_TAGS = False
+REVISED = "revised"
+CHECKED = "checked"
+ARCHIVE = "archive"
+QUADRANTS = {"tutorial", "how-to", "reference", "explanation", ARCHIVE}
+PAGE_TAG = re.compile(r"^:page-([\w-]+):[ \t]*(.*?)\s*$")
+CHECKED_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def page_header_tags(text: str) -> dict[str, str]:
+    """The `:page-*:` attributes of a page's header, the title line to the first blank line."""
+    tags: dict[str, str] = {}
+    for line in text.splitlines():
+        if not line.strip():
+            break
+        found = PAGE_TAG.match(line)
+        if found:
+            tags.setdefault(found.group(1), found.group(2))
+    return tags
+
+
+def _checked_error(name: str, value: str, today: date) -> str | None:
+    try:
+        when = date.fromisoformat(value) if CHECKED_DATE.match(value) else None
+    except ValueError:
+        when = None
+    if when is None:
+        return f"{name}: page-checked is not a YYYY-MM-DD date: {value!r}"
+    if when > today:
+        return f"{name}: page-checked is later than today ({today}): {value}"
+    return None
+
+
+def page_tag_errors(page: Path, text: str, today: date) -> list[str]:
+    """What is wrong with the quadrant and date tags of one page header (D-11)."""
+    name, tags, errors = page.as_posix(), page_header_tags(text), []
+    if REVISED in tags:
+        errors.append(f"{name}: page-revised is replaced by page-checked: remove it")
+    quadrant = tags.get("quadrant")
+    if quadrant is None:
+        errors.append(f"{name}: no page-quadrant in the header")
+    elif quadrant not in QUADRANTS:
+        errors.append(f"{name}: page-quadrant {quadrant!r} is not one of {sorted(QUADRANTS)}")
+    if quadrant != ARCHIVE:
+        if CHECKED not in tags:
+            errors.append(f"{name}: no page-checked in the header")
+        elif (error := _checked_error(name, tags[CHECKED], today)) is not None:
+            errors.append(error)
+    return errors
+
+
+def check_page_tags(today: date | None = None, enforce: bool | None = None) -> list[str]:
+    """Every page states its quadrant and when it was checked; the archive pages only while not enforced (D-11)."""
+    today = today or datetime.now(tz=UTC).astimezone().date()  # the local day the page was dated
+    everywhere = ENFORCE_PAGE_TAGS if enforce is None else enforce
+    return [
+        error
+        for page in pages()
+        if everywhere or rel(page).startswith("background/")
+        for error in page_tag_errors(Path(rel(page)), page.read_text(), today)
+    ]
+
+
 def main() -> int:
     if sys.argv[1:2] == [MERMAID_FLAG]:
         Path(sys.argv[2]).write_text(mermaid_markdown())
@@ -516,6 +582,7 @@ def main() -> int:
         + check_spec_links()
         + check_changelog()
         + check_example_pin()
+        + check_page_tags()
     )
     for e in errors:
         print(f"FAIL {e}")

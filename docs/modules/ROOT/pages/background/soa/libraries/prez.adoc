@@ -1,5 +1,6 @@
 = Prez
 :description: A read-only FastAPI Linked Data API driven by SHACL profiles and content negotiation by profile, with a typed SPARQL AST and a repository port over three stores.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

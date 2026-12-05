@@ -1,5 +1,6 @@
 = SuRF
 :description: A schema-less Active Record mapper for RDF, inspired by ActiveRDF; Python 2 only, last release 2016 and last commit 2017, with a few ideas worth keeping.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

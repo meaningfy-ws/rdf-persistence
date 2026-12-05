@@ -1,4 +1,5 @@
 = Feature taxonomy
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

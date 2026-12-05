@@ -1,5 +1,6 @@
 = Integration paths
 :description: Whether the hand-offs between building blocks work today, need a fix we own, or are missing — nine chains verified against code.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

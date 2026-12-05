@@ -1,5 +1,6 @@
 = LDkit
 :description: A small, fully typed TypeScript object-graph mapper over plain SPARQL 1.1: one schema literal, inferred types, a Lens per type. The JavaScript client for graph-direct reads (V5); an idea source otherwise.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

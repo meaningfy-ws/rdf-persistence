@@ -1,5 +1,6 @@
 = rdfproxy
 :description: A read-only adapter that turns a SPARQL SELECT into nested, paginated Pydantic models for FastAPI; a clean read side, no write path, GPL-3.0.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

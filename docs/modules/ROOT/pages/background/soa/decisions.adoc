@@ -1,5 +1,6 @@
 = Developer decisions and their consequences
 :description: The developer's answers to the open questions of the state-of-the-art review, what they decide, what they rule out, and what they change in the design of rdf-persistence.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

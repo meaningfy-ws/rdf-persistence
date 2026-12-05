@@ -1,5 +1,6 @@
 = Design implications for rdf-persistence
 :description: What the state-of-the-art review implies for the design of rdf-persistence: the core patterns, the developer-facing API shape, and the seams to keep open. Options, not decisions.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

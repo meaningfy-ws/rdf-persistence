@@ -1,5 +1,6 @@
 = pydantic-rdf
 :description: A thin Pydantic v2 to rdflib Graph codec with Annotated predicate markers and a URI type; clean and typed, but lossy and inactive.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment

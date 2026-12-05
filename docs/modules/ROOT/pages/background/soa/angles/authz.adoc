@@ -1,5 +1,6 @@
 = Identity and authorization (L3)
 :description: How identity and access control are done over RDF and graph data today, which engines to borrow, and where an ACL-agnostic rdf-persistence puts its enforcement seam.
+:page-quadrant: archive
 
 [IMPORTANT]
 .Background, not a commitment
