@@ -6,7 +6,7 @@
 
 .3+|`http` (`HttpSettings`) |`connect_timeout_seconds` |5.0 |The seconds an HTTP client waits to open a connection, for the store, JWKS, identity provider and object store clients. (0.001 to 31536000)
 |`read_timeout_seconds` |30.0 |The seconds an HTTP client waits for the answer. (0.001 to 31536000)
-|`max_attempts` |3 |The most times the object store client tries a request. (at least 1)
+|`max_attempts` |3 |The most times an HTTP client tries: the object store client any retryable request, the other clients a connection. (at least 1)
 .4+|`jwks` (`JwksSettings`) |`ttl_seconds` |600.0 |The seconds a fetched set of signing keys is used before it is fetched again. (0.001 to 31536000)
 |`unknown_kid_cooldown_seconds` |10.0 |The most often, in seconds, that the keys are fetched again, whether they are stale or a token names a key id that is not in the cache. Not above `ttl_seconds`: the token verifier refuses a longer cooldown when it is built, because it would refuse every token for the difference. (1 to 31536000)
 |`allowed_algorithms` |RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384, ES512, EdDSA |The JWS algorithms a token may be signed with, a list of at least one. Any name but `none` and the shared-secret `HS*` family is accepted here; the token verifier checks each name against the installed JWT library when it is built. (at least 1)

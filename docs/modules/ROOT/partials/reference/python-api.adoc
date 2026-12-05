@@ -3610,7 +3610,7 @@ ensure_application_database() -> bool
 # Create a tenant: its database and bucket, its root object, and last its access record.
 create(label: str, root_slots: Mapping[str, Any], creator: Principal, *, store: str = 'default') -> TenantSummary
 # Create a new tenant out of a dump: its database holding the quads of ``parsed``, its bucket holding ``blobs``, and last its access record, which grants ``creator`` the creator role (tenant-dump-restore PD-6, PD-13).
-restore(parsed: Dataset, source_tenant_id: str, blobs: Iterable[tuple[str, bytes]], creator: Principal, *, store: str = 'default') -> TenantSummary
+restore(parsed: Dataset, source_tenant_id: str, blobs: AsyncIterable[tuple[str, bytes]], creator: Principal, *, store: str = 'default') -> TenantSummary
 # The tenant's access record and its version token.
 get(tenant: str) -> tuple[TenantAccess, str]
 # The IRI of the tenant that ``record`` is the access record of.
