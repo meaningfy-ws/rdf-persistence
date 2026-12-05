@@ -243,6 +243,10 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
 - [ ] Live events over several processes of one deployment (Q-B14-1 (b), if the developer wants
   it): a relay lease and a hub fed from the bus. Why: today one process per deployment
   (`howto/event-driven.adoc` § Limits of the relay).
+- [ ] Find why one `POST /books` of 1,000 chapters takes 110 to 131 s on the toy service, against
+  about 1.3 s at 100 chapters, with SHACL under 1 % of it (task 1.1, DD-4). Why: the cost grows
+  far faster than the size, and DEC-4's rules, read at 100 chapters, do not see it; the fake
+  store's own parsing may be the cause, so measure against Fuseki before opening a change.
 - [ ] A follow-up change for each figure of task 1.1 past its rule (DEC-4). Why: the rule says so;
   the figure is in `evidence/measurements.md`.
 - [ ] Tell B6's lead that the dump half of its RISK-11 is closed on the library side by task 1.4

@@ -351,3 +351,7 @@ DEC-6 and DEC-2 as written.
   `anyio.CancelScope`. Accepted: no toolkit code cancels a dump or restore task natively, and an
   archive cut that way is refused at restore (no `end` member). The dump's holder is `_Writer`,
   listed in the model guard's `HAND_WRITTEN` beside `_Head`.
+- **DD-4** (lead, task 1.1). TC-1.1a's "5 runs each" holds for 1, 10 and 100 chapters; 1,000
+  chapters runs once (one `POST` of 1,000 chapters takes 110 to 131 s on the toy service, so five
+  would add about 10 minutes to every `make test-perf`), under `pytest.mark.timeout(600)`. The
+  rule is read at 100 chapters (D-6), where five runs stay, so RISK-5's medians are unchanged.
