@@ -32,14 +32,136 @@ def test_the_api_table_has_a_row_per_name_with_its_first_sentence():
     module.Widget, module.make, module.LIMIT = Widget, make, 5
     module.__all__ = ["make", "Widget", "LIMIT"]
 
-    table = reference.api_table(module)
+    table = reference.api_table(module, {"make": "persistence", "Widget": "core", "LIMIT": "core"})
 
-    rows = [line for line in table.splitlines() if line.startswith("|`")]
+    rows = [line for line in table.splitlines() if line.startswith("|<<")]
     assert rows == [
-        "|`LIMIT` |constant |",
-        "|`make` |function |Make one.",
-        "|`Widget` |class |A widget.",
-    ], "one row per name, sorted without case, with its kind and first sentence"
+        "|<<api-LIMIT,`LIMIT`>> |core |constant |",
+        "|<<api-make,`make`>> |persistence |function |Make one.",
+        "|<<api-Widget,`Widget`>> |core |class |A widget.",
+    ], "one row per name, sorted without case, linked to its section, with theme, kind and sentence"
+
+
+def _widget_module() -> types.ModuleType:
+    module = types.ModuleType("pkg")
+
+    class Widget:
+        """A widget."""
+
+        def spin(self, speed: int = 1) -> None:
+            """Spin it. Fast."""
+
+        def _hidden(self) -> None:
+            """Not public."""
+
+    def make() -> None:
+        """Make one."""
+
+    module.Widget, module.make, module.LIMIT = Widget, make, 5
+    module.__all__ = ["make", "Widget", "LIMIT"]
+    return module
+
+
+def test_a_function_a_class_and_a_constant_each_get_a_section_without_private_methods():
+    module = _widget_module()
+
+    text = reference.api_sections(module, dict.fromkeys(module.__all__, "core"))
+
+    for name in ("make", "Widget", "LIMIT"):
+        assert f"[#api-{name}]\n==== {name}\n" in text, f"{name} has its section"
+    assert text.count("\n==== ") == 3, "three sections"
+    assert "spin(speed: int = 1) -> None" in text, "a public method with its signature"
+    assert "_hidden" not in text, "a method with a leading underscore is absent"
+
+
+def test_the_theme_is_the_second_segment_of_the_module_the_name_is_imported_from():
+    source = "from pkg.persistence.services.x import f\nfrom pkg.core.domain import C as D\n"
+
+    themes = reference.import_sites(source, {"g": "pkg.events.adapters.ports"})
+
+    assert themes == {"f": "persistence", "D": "core", "g": "events"}, (
+        "eager imports (by their bound name) and the lazy map give the theme"
+    )
+
+
+def test_aliases_wrapped_functions_and_fixtures_have_their_kinds_and_import_site_themes():
+    import rdf_persistence
+    import rdf_persistence.testkit
+
+    themes = reference.themes(rdf_persistence)
+    assert themes["AggregateValidator"] == "collaboration", "an alias takes its import site"
+    assert themes["LangString"] == "core", "an eager import gives its theme"
+    assert themes["Receive"] == "events", "a moved name follows the import site"
+    kinds = {
+        name: reference.kind(getattr(module, name))
+        for module, name in (
+            (rdf_persistence, "AggregateValidator"),
+            (rdf_persistence, "LangString"),
+            (rdf_persistence.testkit, "shared_key"),
+            (rdf_persistence.testkit, "no_network"),
+        )
+    }
+    assert kinds == {
+        "AggregateValidator": "type alias",
+        "LangString": "type alias",
+        "shared_key": "cached function",
+        "no_network": "pytest fixture",
+    }, "the kinds"
+    assert set(reference.themes(rdf_persistence.testkit).values()) == {"testkit"}, "testkit group"
+    text = reference.api_sections(rdf_persistence) + reference.api_sections(rdf_persistence.testkit)
+    assert "AggregateValidator = Callable[[" in text, "an alias shown as an assignment"
+    assert "no_network(monkeypatch: MonkeyPatch) -> Iterator[None]" in text, (
+        "a fixture shows the wrapped signature"
+    )
+    assert "collections.abc" not in text, "no module path of an alias"
+    assert "typing." not in text, "no typing prefix"
+
+
+def test_a_default_is_its_name_or_its_type_and_never_an_address():
+    class Iris:
+        pass
+
+    def utc_now() -> None:
+        """Now."""
+
+    iris = Iris()
+
+    def run(clock=utc_now, iris=iris, limit=3, name="x", rest=(), flag=None):
+        """Run."""
+
+    text = reference.signature_text("run", run)
+
+    assert "clock=utc_now" in text, "a function default is its name"
+    assert "iris=<Iris>" in text, "an object default is its type"
+    assert "limit=3, name='x', rest=(), flag=None" in text, "plain defaults are their repr"
+    assert "0x" not in text, "no address"
+
+
+def test_a_dotted_annotation_is_cut_to_its_last_segment():
+    def put(store: "a.b.Store | None") -> None:  # noqa: F821
+        """Put."""
+
+    assert reference.signature_text("put", put) == "put(store: Store | None) -> None", (
+        "the dotted name is cut"
+    )
+
+
+def test_a_docstring_holding_a_literal_delimiter_gets_a_longer_one():
+    def make() -> None:
+        """Make.
+
+        ....
+        inner
+        ....
+        """
+
+    module = types.ModuleType("pkg")
+    module.make, module.__all__ = make, ["make"]
+
+    text = reference.api_sections(module, {"make": "core"})
+
+    assert "\n.....\n" in text, "a longer delimiter"
+    assert text.count("\n.....\n") == 2, "the block is opened and closed once"
 
 
 def test_the_options_table_has_a_row_for_a_positional_and_a_default_metavar():

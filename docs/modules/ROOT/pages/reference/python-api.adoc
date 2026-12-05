@@ -1,0 +1,42 @@
+= The Python API
+:description: Every name a consumer may import from rdf_persistence and rdf_persistence.testkit, generated from the code: a table with each name's theme and kind, then one section per name with its signature and docstring.
+:page-quadrant: reference
+:page-checked: 2026-12-05
+
+_What may a consumer import, and what is its signature?_
+
+Import these names from the package, never from a module path: only they are kept stable across
+releases (capability `rp-package-boundaries`). Both lists below are generated from the code
+(`make docs-reference`), so they match the release they are published with. The theme of a name is
+the theme the package imports it from; every name of `rdf_persistence.testkit` is in the group
+`testkit`.
+
+The metamodel's classes and the errors are imported at once; every other name is loaded on first
+use. So importing `rdf_persistence`, as every consumer's generated module does, loads no HTTP client
+or service. Graph loading has no function of its own: it is `Session.load_graph`.
+
+[#exports]
+== The names
+
+include::partial$reference/public-api.adoc[]
+
+== Each name
+
+A section per name, by theme and then by name: its kind, its signature and its docstring. A
+metamodel class links to its table on xref:reference/models.adoc[Models].
+
+include::partial$reference/python-api.adoc[]
+
+== Outside the top-level package
+
+`migrations` and `provenance` export nothing of their own. Beside the themes:
+
+[cols="2,3,4",options="header"]
+|===
+|Package |What it holds |Public
+|`rdf_persistence.testkit` |fakes, token signer, Zitadel provisioning, container fixtures, the
+waiting helpers (`wait_until`, `wait_until_async`), the adapter conformance suites, the model-shape
+snapshot, guards; its records, generated from `model/technical/testkit/rp_testkit.yaml` into `testkit/generated/` |`rdf_persistence.testkit` (a second public module, for tests only)
+|`rdf_persistence_generation` (a sibling top-level package, shipped in the same wheel) |`rp-generate` (build time; lint config, boundary check, templates) and its own testkit (`testkit/`: the freshness plugin, the conformance suites, round-trip strategies); its own records, from `model/rp_generation.yaml` into `generated/` |the `rp-generate` command (`rdf_persistence_generation.cli:main`); `rdf_persistence_generation.testkit` (for tests only; the old `rdf_persistence.testkit` paths of these modules were removed in 0.6.0)
+|`rdf_persistence/model/` |the schemas, shipped as package data: the ten metamodel modules (`rp_core`, `rp_annotations`, `rp_provenance`, `rp_access`, `rp_tenancy`, `rp_files`, `rp_collections`, `rp_discussion`, `rp_prefixes`, `rp_workflow`), `rp.yaml` and `rp_collaboration.yaml` (the root of the collaboration target, not imported by `rp.yaml`), flat; the technical schemas, `technical/<theme>/rp_<theme>_<layer>.yaml`, or `rp_<theme>_settings.yaml` / `rp_<theme>_templates.yaml` for a non-served group (and `technical/testkit/rp_testkit.yaml`) |the metamodel through the names above, and the technical schemas by their path under `model/` (`rdf_persistence/model/technical/<theme>/<module>`); `model/migrations/` is not mapped
+|===

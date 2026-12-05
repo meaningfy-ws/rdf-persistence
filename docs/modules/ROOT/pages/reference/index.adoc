@@ -5,16 +5,16 @@
 
 _What is the exact name, option or key?_
 
-This page is for looking things up. How to use each part is in the
-xref:howto/index.adoc[how-to guides]. The public Python API below is generated from the code
-(`make docs-reference`), so they match the release they are published with.
-
-== Where else to look
+This page is for looking things up: it points to the page that holds each answer. How to use each
+part is in the xref:howto/index.adoc[how-to guides]. The Python API and the options of both commands
+are generated from the code (`make docs-reference`), so they match the release they are published
+with.
 
 [cols="2,5",options="header"]
 |===
 |What |Where
 
+|The names a consumer may import, with their signatures and docstrings |xref:reference/python-api.adoc[The Python API]
 |What a client of the service sends and gets: the token, routes, headers, bodies, paging, problems and events |xref:reference/http-api.adoc[The HTTP API], and the OpenAPI document the service publishes
 |How to serve the routes from Python |xref:howto/serve.adoc[Serve the application]
 |The settings groups and their defaults |xref:reference/settings.adoc#groups[The settings]
@@ -32,67 +32,3 @@ xref:howto/index.adoc[how-to guides]. The public Python API below is generated f
 |What the toolkit commits to, capability by capability |xref:reference/capabilities.adoc[Capabilities]
 |The Make targets of the repository |`make help`, and xref:develop/index.adoc#make-targets[Make targets]
 |===
-
-[#exports]
-== What a consumer imports
-
-_What may a consumer import?_
-
-Everything below is exported from `rdf_persistence`, whichever theme defines it.
-
-[cols="1,6",options="header"]
-|===
-|Theme |Exported at top level
-|`core`
-|`RpModel`; `AggregateRoot`, `Described`, `Tracked`,
-`Provenanced`, `Activity`, `Principal`, `RegistryEntry`, `StoredFile`, `RdfFormat`; `Policy`,
-`Rule`, `Grant`, `Prohibition`, `RoleDefinition`, `RoleLevel`, `Action`; `TenantAccess`,
-`TenantLabelled`, `TenantState`, `TenantSweepReport`, `BlobEntry`, `PendingLoad`; the collaboration
-classes (`ReferenceCollection`, `MembershipRule`, `SlotEquality`; `Comment`, `Motivation`; `UnderWorkflow`,
-`Workflow`, `WorkflowTransition`, `Transition`); the annotation enums (`RpAnnotation`, `ModuleKind`, `DatabaseKind`,
-`GraphKind`, `RegistryKind`, `WritesKind`); the errors
-(`PersistenceError` and its subclasses: `Conflict`, `NotFound`, `DatabaseGone`, `TenantGone`,
-`Forbidden`, `InvalidBody`, `InvalidIri`, `InvalidToken`, `InvalidWorkflow`, `StoredDataInvalid`, …);
-`HttpSettings`
-|`iris` |`Iris`, `DEFAULT_IRIS`, `IdSource`;
-`ServiceSettings`, `IriPolicy`, `IdSpec`, `IdKind`
-|`schema` |`load_schema`
-|`files` |the port `FileStore` (with `list_blobs`); `S3FileStore`
-|`persistence` |`open_session`, `Session` (with `named_file_keys`), `UnitOfWork`, `Mapper`, `generated_models`,
-`new_part`, `Listings`; the port `Store`; `FusekiStore`; `Page`, `LimitSettings`
-|`access` |`AccessRules` (with `with_iris`), `load_role_definitions`, `load_caller_access`; the ports
-`Identity` and `TokenVerifier`; `ZitadelIdentity`, `zitadel_roles_claim`, `JwksTokenVerifier`;
-`VerifiedCaller`, `CallerAccess`, `GrantSet`, `AccountSummary`, `JwksSettings`, `DirectorySettings`
-|`tenancy` |`Tenancy`, `GrantValidator`, `RootValidator`, `sweep`, `sweep_tenant`; `TenantDump`, `TenantSummary`
-|`events` |the port `EventBus` (with `Receive`, `context_link`); `EventEnvelope`, `EventSettings`
-|`collaboration` |`Collaboration` (opened with `kit.collaboration`), `Workflows`; `Referrer`, `ReferrerList`, `MemberList`
-|`messaging` |`MessageBus`, `bootstrap`, `command`, `Work`
-|`api` |`install_service` (with `migrations=`, the folder of the migration files, and `workflows=`, the
-paths of the workflow files), `ServiceKit` (with `collaboration(authorised)` and `workflows`),
-`limited_body`, `remove_with_files`, `settings_from_env` (reads a settings model such as
-`ToolkitSettings` from `RP_` environment variables; needs the `settings` extra); `TenantCreate`,
-`LabelUpdate`, `Authorised`, `Problem`, `ProblemKind`, `SseSettings`, `ToolkitSettings`
-|===
-
-`migrations` and `provenance` export nothing of their own. Outside the themes:
-
-[cols="2,3,4",options="header"]
-|===
-|Package |What it holds |Public
-|`rdf_persistence.testkit` |fakes, token signer, Zitadel provisioning, container fixtures, the
-waiting helpers (`wait_until`, `wait_until_async`), the adapter conformance suites, the model-shape
-snapshot, guards; its records, generated from `model/technical/testkit/rp_testkit.yaml` into `testkit/generated/` |`rdf_persistence.testkit` (a second public module, for tests only)
-|`rdf_persistence_generation` (a sibling top-level package, shipped in the same wheel) |`rp-generate` (build time; lint config, boundary check, templates) and its own testkit (`testkit/`: the freshness plugin, the conformance suites, round-trip strategies); its own records, from `model/rp_generation.yaml` into `generated/` |the `rp-generate` command (`rdf_persistence_generation.cli:main`); `rdf_persistence_generation.testkit` (for tests only; the old `rdf_persistence.testkit` paths of these modules were removed in 0.6.0)
-|`rdf_persistence/model/` |the schemas, shipped as package data: the ten metamodel modules (`rp_core`, `rp_annotations`, `rp_provenance`, `rp_access`, `rp_tenancy`, `rp_files`, `rp_collections`, `rp_discussion`, `rp_prefixes`, `rp_workflow`), `rp.yaml` and `rp_collaboration.yaml` (the root of the collaboration target, not imported by `rp.yaml`), flat; the technical schemas, `technical/<theme>/rp_<theme>_<layer>.yaml`, or `rp_<theme>_settings.yaml` / `rp_<theme>_templates.yaml` for a non-served group (and `technical/testkit/rp_testkit.yaml`) |the metamodel through the import map, and the technical schemas by their path under `model/` (`rdf_persistence/model/technical/<theme>/<module>`); `model/migrations/` is not mapped
-|===
-
-The metamodel's classes and the errors are imported at once; every other name is loaded on first
-use. So importing `rdf_persistence`, as every consumer's generated module does, loads no HTTP client
-or service. Graph loading has no function of its own: it is `Session.load_graph`.
-
-== The public Python API
-
-Import these names from the package, never from a module path: only they are kept stable across
-releases (capability `rp-package-boundaries`).
-
-include::partial$reference/public-api.adoc[]

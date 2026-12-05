@@ -50,10 +50,13 @@ The metamodel, which an application's schema imports and which is stored as RDF,
 class diagram per module; and the technical schemas of the toolkit's own records, never stored as
 RDF. See xref:reference/models.adoc[Models].
 
-*What is the exact name of a class, a function or an `rp-generate` option?*::
-Look it up in the reference: the public Python API and the `rp-generate` usage, both generated
-from the code, and where the settings, routes and Make targets are listed. See
-xref:reference/index.adoc[Reference].
+*What may a consumer import, and what is the signature of a name?*::
+The names of `rdf_persistence` and `rdf_persistence.testkit` by theme, each with its kind,
+signature and docstring, generated from the code. See xref:reference/python-api.adoc[The Python API].
+
+*Where is the exact name, option or key I look for?*::
+The reference landing points to the page that holds each answer: the commands' options, the
+settings, routes, upgrade notes and Make targets. See xref:reference/index.adoc[Reference].
 
 *What must I do beyond regenerating when I upgrade the toolkit?*::
 Read the note of each version you pass, newest first: what breaks, and what to change. See
