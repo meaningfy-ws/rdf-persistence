@@ -45,10 +45,11 @@ verdict and the archive.
 
 ## Watch for
 
-- **The no-test-lost count of task 1.3** is read on PR #803's CI run, before its merge. The summed
-  `tests` of the three `test-results-feature-<g>.xml` must equal
-  `uv run pytest --collect-only -q -m "feature and not quarantine" tests --ignore=tests/generator --ignore=tests/integration --ignore=tests/e2e --ignore=tests/perf`.
-  The lead writes it into `evidence/baseline.md` in the archive PR if it is not in this PR.
+- **The no-test-lost count of task 1.3 holds.** On PR #803's CI run 47489387560, the three feature
+  shards ran 128, 127 and 126 tests: 381 in all. The lane collects 381 on the same commit, and
+  `evidence/baseline.md` records it. That run's floor job failed for another reason: `coverage xml`
+  applied the config's 80 % to a union at 77 %. It was fixed in the commit before this note; the
+  floor job ran only in CI, never in `make check-all`.
 - **The worktree `.worktrees/b3-baseline`** (detached at `9e2de5aa6`) holds the raw baseline runs
   under `temp/b3/`. Remove it once the archive is merged.
 - **Open issues the baseline made live:** the feature lane's set-up share is 34 %, above the 15 % of

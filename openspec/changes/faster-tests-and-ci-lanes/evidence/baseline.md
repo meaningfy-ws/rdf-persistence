@@ -70,6 +70,13 @@ Costliest fixtures, feature lane: `world` 172.5 s, 194; `run` 44.9 s, 167; `gene
 No test failed or flaked in either run. The generator lane was not measured here; task 1.7
 records its durations.
 
+## No test lost in the feature shards (task 1.3)
+
+On PR #803's CI run 47489387560, the three feature shards ran 128, 127 and 126 tests (381), with no
+failure, error or skip. The lane collects 381 on the same commit:
+`uv run pytest --collect-only -q -o addopts="" -m "feature and not quarantine" tests --ignore=tests/generator --ignore=tests/integration --ignore=tests/e2e --ignore=tests/perf`.
+The combined feature coverage of `rdf_persistence` was 77 %.
+
 ## Durations recorded (task 1.7)
 
 `make test-durations` ran on the branch from 06:50 to 07:06 UTC on 2026-12-05, 969 s of wall time
