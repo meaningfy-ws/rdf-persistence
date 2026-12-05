@@ -283,6 +283,7 @@ def run_make_in(folder: Path, makefile: str, *goals: str) -> subprocess.Complete
     return subprocess.run(
         ["make", "--no-print-directory", *goals],
         cwd=folder,
+        env={k: v for k, v in os.environ.items() if k not in PYTEST_FROM_ENVIRONMENT},
         capture_output=True,
         text=True,
         check=False,
@@ -476,7 +477,9 @@ def test_the_nightly_example_release_job_runs_the_pinned_example_on_its_own() ->
 
 QUEUED_LANES = [*PARALLEL_LANES, "test-containers"]
 QUEUE_PREFIX = "TEST_QUEUE_LABEL=$@ $(PYTEST) "
-PYTEST_FROM_ENVIRONMENT = ("CI", "PYTEST_N", "PYTEST_WORKER_MB")
+# The knobs a child make must not inherit: the three pytest ones, and the parent make's own, since
+# MAKEFLAGS carries its command-line variables (STORE_DURATIONS when `make test-durations` runs us).
+PYTEST_FROM_ENVIRONMENT = ("CI", "PYTEST_N", "PYTEST_WORKER_MB", "MAKEFLAGS", "MFLAGS", "MAKELEVEL")
 QUEUED_PYTEST = "uv run python -m rdf_persistence.testkit.run_queue -- pytest"
 PLAIN_PYTEST = "uv run pytest"
 
