@@ -10,7 +10,7 @@ have already passed. The upgrade itself is described in
 xref:howto/change-model.adoc#upgrade-the-toolkit[Upgrade the toolkit].
 
 Every version from 0.16.0 on that the changelog marks BREAKING, or whose entry asks you to change
-an import, has a note below; the changelog (`CHANGELOG.md`) has the full entry and the other
+an import or a route of yours, has a note below; the changelog (`CHANGELOG.md`) has the full entry and the other
 changes. From 0.15.0 on, a version with no note needs nothing beyond regenerating.
 
 [#v0-29-0]
@@ -89,11 +89,15 @@ that used `class_`.
   transformer derives are optional. `openapi-components.json` of an earlier release has no write
   form, so the service fails to start until you regenerate.
 * `rp-generate` runs a project check (rule `project_iri`) after every target passed and before
-  anything is written, `--check` included: one IRI names one element across the whole project. Two
-  classes or enums, a class or enum and a slot or enum value, a slot and an enum value, or slots of
-  two ranges on one expanded IRI are refused. A clash inside a single target or module is refused
-  too, such as two classes on one `class_uri`, which generation passed before.
-  Technical schemas are not compared.
+  anything is written, `--check` included: one IRI names one element across the whole project.
+  These clashes on one expanded IRI are refused:
+** two classes or enums;
+** a class or enum and a slot or enum value;
+** a slot and an enum value;
+** slots of two ranges.
++
+A clash inside a single target or module is refused too, such as two classes on one `class_uri`,
+which generation passed before. Technical schemas are not compared.
 * A consumer class named `<X>Write` (or `<Root>WriteFamily`) for a class that has a write form now
   fails generation, as does one named like a type the service serves.
 
@@ -103,6 +107,24 @@ it. Rename a class that clashes with a write form.
 
 *How to check.* Run `rp-generate --check`: it prints no `project_iri` or `write_form` problem. The
 service starts.
+
+[#v0-24-0]
+== 0.24.0
+
+*What breaks.* Two changes:
+
+* When a served class mixes in `ReferenceCollection`, every served root has the generic route
+  `GET …/{id}/collections`. A route of yours at that path is now shadowed by it.
+* pyld is called through one module, `rdf_persistence.persistence.services.jsonld`, one call at a
+  time, because pyld's shared caches are not safe for threads. Code of yours that calls pyld in the
+  same process should go through that module too.
+
+*What to do.* Remove your route at `…/{id}/collections`, or move it to another path, if you use
+the generic one. Replace your pyld calls with `expand`, `to_rdf`, `from_rdf` and `frame` of
+`rdf_persistence.persistence.services.jsonld`, now a supported import path.
+
+*How to check.* Call `GET …/{id}/collections` on a root: it answers a `CollectionPage`. Search your
+code for a direct `pyld` import.
 
 [#v0-23-0]
 == 0.23.0
@@ -214,14 +236,19 @@ floats and doubles as numbers.
   refused and boundary geometry is no longer read; roots are derived, and a drawn «root» must agree
   with them.
 
-*What to do.* Set the key before you run the tests, and import the toolkit types (`TenantSummary`,
-`Problem`, `InUseProblem`, a metamodel type) from the owning entry's folder. Implement `find` in a
-hand-written reader, or use `rdf_persistence.testkit.FakeAggregateReader`; pass the slot a rule
-matches on; expect `BadQuery` for a dotted keyword. For a UML model, redraw it as the guide says
-(xref:howto/uml-to-linkml.adoc#redraw[Redrawing a boundary model]): keep the schemas of the last
-conversion as a baseline, run `rp-uml2linkml --check` until no composite association is left,
-convert and diff against the baseline, then move loaded-graph parts to «own graph» compositions,
-and put `rp-uml2linkml --check` in CI.
+*What to do.*
+
+* Set the key before you run the tests, and import the toolkit types (`TenantSummary`, `Problem`,
+  `InUseProblem`, a metamodel type) from the owning entry's folder.
+* Implement `find` in a hand-written reader, or use `rdf_persistence.testkit.FakeAggregateReader`;
+  pass the slot a rule matches on; expect `BadQuery` for a dotted keyword.
+* For a UML model, redraw it as the guide says
+  (xref:howto/uml-to-linkml.adoc#redraw[Redrawing a boundary model]):
+** keep the schemas of the last conversion as a baseline;
+** run `rp-uml2linkml --check` until no composite association is left;
+** convert and diff against the baseline;
+** move loaded-graph parts to «own graph» compositions;
+** put `rp-uml2linkml --check` in CI.
 
 *How to check.* `rp-generate --check` and your tests pass; `rp-uml2linkml --check` exits 0.
 

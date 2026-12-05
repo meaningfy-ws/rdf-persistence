@@ -59,7 +59,7 @@ xref:adr/adr-018-metamodel-revision.adoc[ADR-018].
 |Which engine decides fine-grained access? (xref:architecture/access-control.adoc[access control])
 |A. Our own check over ODRL-shaped grants. B. A with OpenFGA. C. A plus property-level rules. D. Fluree's native policies.
 |*A*: our own ODRL specification in RDF and our own evaluation. *OpenFGA deferred*, unless a cheap opportunity to reuse it appears.
-|xref:adr/adr-009-access-engine.adoc[ADR-009]; the change `fine-grained-access` (not started) will supersede the deferral
+|xref:adr/adr-009-access-engine.adoc[ADR-009]; the change `fine-grained-access` will supersede the deferral
 
 |D-5
 |How do grants and ODRL relate?
@@ -68,7 +68,7 @@ xref:adr/adr-018-metamodel-revision.adoc[ADR-018].
 |xref:adr/adr-010-grants-are-odrl.adoc[ADR-010]
 
 |D-6
-|Which instance annotations are required? (xref:adr/adr-018-metamodel-revision.adoc[model revision])
+|Which instance annotations are required? (xref:adr/adr-011-instance-annotations.adoc[ADR-011])
 |On every class. On aggregate roots and owned classes, with an opt-out. Recommended only.
 |*On aggregate roots and owned classes*, with the opt-out `rp_unlabelled: true`.
 |xref:adr/adr-011-instance-annotations.adoc[ADR-011]

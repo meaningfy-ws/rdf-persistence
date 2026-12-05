@@ -6,7 +6,7 @@
 Status: *Accepted* (developer, 2026-11-05). Recorded from the
 xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-1. Narrowed and widened by
 xref:adr/adr-005-representations.adoc[ADR-005]: the representations grew from three to seven. The
-change `graphql-read-api` (not started) would build the backup this record names, option C.
+change `graphql-read-api` would build the backup this record names, option C.
 
 == Context
 

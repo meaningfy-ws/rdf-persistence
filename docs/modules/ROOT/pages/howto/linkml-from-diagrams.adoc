@@ -5,7 +5,7 @@
 
 _How do I see my LinkML model as diagrams, and keep them true?_
 
-Here the LinkML schema is the only thing you edit: `rp-generate` draws the class diagrams from it, so they never drift from the model. This page works on the `first-api` project that xref:tutorials/first-api.adoc[Your first API] built, and takes about ten minutes. If you draw the model in Enterprise Architect instead, see xref:howto/uml-to-linkml.adoc[Generate the LinkML schema from a UML model].
+Here the LinkML schema is the only thing you edit: `rp-generate` draws the class diagrams from it, so they never drift from the model. This page works on the `first-api` project that xref:tutorials/first-api.adoc[Your first API] built. If you draw the model in Enterprise Architect instead, see xref:howto/uml-to-linkml.adoc[Generate the LinkML schema from a UML model].
 
 You need the project of the tutorial with `uv sync` run, and `rp-generate` generated once (step 3 of the tutorial). Run every command in `first-api/`.
 

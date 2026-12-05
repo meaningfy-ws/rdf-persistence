@@ -2,7 +2,7 @@
 pin and every link resolving to a page and an anchor (documentation-improvements DEC-7)."""
 
 import importlib.util
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
@@ -711,6 +711,14 @@ def _page(*attributes: str) -> str:
             ["planted.adoc", "last week"],
         ),
         (
+            _page(":page-quadrant: how-to", ":page-checked: 2026-13-45"),
+            ["planted.adoc", "page-checked", "2026-13-45"],
+        ),
+        (
+            _page(":page-quadrant: how-to", ":page-checked: 2026-12-04 by the developer"),
+            ["planted.adoc", "page-checked", "by the developer"],
+        ),
+        (
             _page(
                 ":page-quadrant: how-to", ":page-checked: 2026-12-04", ":page-revised: 2026-11-10"
             ),
@@ -736,6 +744,21 @@ def test_a_page_with_a_bad_tag_fails_naming_the_page_and_the_attribute(text, nam
 )
 def test_a_page_with_good_tags_passes(text):
     assert check_docs.page_tag_errors(Path("planted.adoc"), text, _TODAY) == []
+
+
+def test_the_default_today_is_the_day_of_the_run_anywhere_on_earth(tmp_path, monkeypatch):
+    class _Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 4, 12, 0, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(check_docs, "datetime", _Clock)
+    monkeypatch.setattr(check_docs, "MODULE", tmp_path / "docs/modules/ROOT")
+    page = tmp_path / "docs/modules/ROOT/pages/reference/planted.adoc"
+    page.parent.mkdir(parents=True)
+    page.write_text(_page(":page-quadrant: reference", ":page-checked: 2026-12-05"))
+
+    assert check_docs.check_page_tags() == [], "a page dated the day ahead of UTC passes"
 
 
 @pytest.mark.parametrize("folder", ["reference", "howto", "background"])

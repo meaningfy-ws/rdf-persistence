@@ -16,7 +16,7 @@ import os
 import re
 import sys
 from collections.abc import Iterator
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -552,7 +552,8 @@ def page_tag_errors(page: Path, text: str, today: date) -> list[str]:
 
 def check_page_tags(today: date | None = None) -> list[str]:
     """Every page states its quadrant and, but for archive pages, when it was checked (D-11)."""
-    today = today or datetime.now(tz=UTC).astimezone().date()  # the local day the page was dated
+    # The furthest-ahead day on Earth (UTC+14): a page dated just after midnight there must pass a UTC job.
+    today = today or datetime.now(tz=timezone(timedelta(hours=14))).date()
     return [
         error
         for page in pages()

@@ -39,15 +39,6 @@ A record names the earlier decision it supersedes, narrows or widens.
 |xref:adr/adr-005-representations.adoc[ADR-005]
 |One aggregate is served in seven representations; a listing stays JSON. Narrows research DEC-27, widens D-1.
 |Accepted (developer, 2026-11-17); the routes are the leader's choice
-|===
-
-ADR-006 to ADR-018 were recorded from the decision log of 2026-11-05, each decision still in force
-dated the day it was taken. D-11 of the log, a one-time scheduling decision that was carried out,
-has no record.
-
-[cols="1,3,2",options="header"]
-|===
-|Record |Decision |Status
 
 |xref:adr/adr-006-api-contract.adoc[ADR-006]
 |One generic router, plain JSON by default, JSON-LD and Turtle by negotiation; GraphQL is the backup. Log row D-1, narrowed and widened by ADR-005.
@@ -101,3 +92,7 @@ has no record.
 |The metamodel revision of 2026-11-05: default vocabularies, mandatory labels, an access module of its own, artefacts in the package that uses them. Moved from the model-to-code page.
 |Accepted (developer, 2026-11-05)
 |===
+
+ADR-006 to ADR-018 were recorded from the decision log of 2026-11-05. Their date is the day the
+decision was taken, not the day the record was written. D-11 of the log, a one-time scheduling
+decision that was carried out, has no record.

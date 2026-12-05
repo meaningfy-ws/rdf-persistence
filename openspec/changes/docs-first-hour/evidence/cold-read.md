@@ -105,6 +105,7 @@ generate task was stuck, on a gap older than the split.
 
 ### `howto/linkml-from-diagrams.adoc` (2026-12-05)
 
+The reader read the page's AsciiDoc source with its includes expanded by hand, not the built site.
 A fresh agent with only the page and a copy of the first-api project (set up and generated once,
 as the tutorial leaves it) carried out every step: **stuck 0**, 4 hesitations. M2 holds: after the
 model edit and a regeneration, `docs/model/library.mmd` showed `+string isbn` under `Book`. Every

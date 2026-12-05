@@ -5,8 +5,8 @@
 
 Status: *Accepted* (developer, 2026-11-05). Recorded from the
 xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-4. The change
-`fine-grained-access` (not started; property- or triple-level access and OpenFGA) will supersede
-the "deferred" half when the developer raises it.
+`fine-grained-access` (property- or triple-level access and OpenFGA) will supersede the "deferred"
+half when the developer raises it.
 
 == Context
 
@@ -34,8 +34,9 @@ C, our check plus property-level rules::
 Not taken in v1; property-level access is the subject of `fine-grained-access`.
 
 D, Fluree's native policies::
-Not taken: Fluree enforces its policies inside its own database (BUSL-1.1 licence), so it cannot be
-embedded.
+Not taken: Fluree enforces its policies inside its own database, so it cannot be embedded. Its
+BUSL-1.1 licence is a further risk, not the reason: whether it allows a product where customers
+define schemas needs a legal reading (xref:background/soa/risks.adoc[Risks and licences], R1).
 
 == Sources
 
