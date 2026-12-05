@@ -10,8 +10,8 @@ from rdflib import RDF, URIRef
 from rdf_persistence.api.entrypoints.negotiation import ETAG, LINK, LOCATION, VARY, etag_of
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain.media import ACCEPT, JSON
+from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Page
-from rdf_persistence.persistence.services.session import Stored
 
 CONTEXT_REL = "http://www.w3.org/ns/json-ld#context"
 

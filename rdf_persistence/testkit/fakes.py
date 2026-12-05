@@ -39,6 +39,7 @@ from rdf_persistence.files.domain.blob_keys import checked_blob_key
 from rdf_persistence.files.domain.generated.rp_files import BlobEntry
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
+from rdf_persistence.persistence.services.aggregate_reads import READ_GRAPH
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Contains
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
@@ -46,7 +47,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
 from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
-from rdf_persistence.persistence.services.session import READ_GRAPH, Session, open_session
+from rdf_persistence.persistence.services.session import Session, open_session
 from rdf_persistence.persistence.services.session_scope import Clock, OnCommit, utc_now
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 

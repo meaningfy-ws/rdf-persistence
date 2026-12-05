@@ -28,6 +28,8 @@ HEAVY = (
     "rdf_persistence.persistence.services.stored_triples",
     "rdf_persistence.persistence.services.session_scope",
     "rdf_persistence.persistence.services.guard_port",
+    "rdf_persistence.persistence.services.find_filters",
+    "rdf_persistence.persistence.services.aggregate_reads",
 )
 PROBE = """
 import sys

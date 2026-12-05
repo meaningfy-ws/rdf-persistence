@@ -94,6 +94,7 @@ from rdf_persistence.core.domain.media import (
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, CONTEXT_KEY
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.catalogue import members_plan
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
@@ -108,7 +109,7 @@ from rdf_persistence.persistence.services.listing import (
     page_request,
     total_of,
 )
-from rdf_persistence.persistence.services.session import Session, Stored
+from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema_structure import (
     LABEL,
     is_service_written,

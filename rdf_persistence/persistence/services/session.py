@@ -20,9 +20,7 @@ from collections.abc import (
 )
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from enum import Enum
 from types import MappingProxyType
-from typing import cast
 
 from pydantic import BaseModel
 from rdflib import RDF, BNode, Graph, Literal, URIRef
@@ -60,17 +58,14 @@ from rdf_persistence.core.domain.sparql import (
 )
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
+from rdf_persistence.persistence.services.aggregate_reads import READ_GRAPH, AggregateReads, Stored
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.catalogue import Catalogue
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
     Condition,
-    Contains,
-    Filter,
     ListPlan,
-    ListProjection,
-    ListRequest,
 )
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
@@ -79,16 +74,13 @@ from rdf_persistence.persistence.services.guard_port import GuardContext, Node, 
 from rdf_persistence.persistence.services.listing import Listings, condition_patterns
 from rdf_persistence.persistence.services.loading import parse_graph
 from rdf_persistence.persistence.services.referrers import (
-    READ_REFERRERS,
     DependentRecords,
     Readable,
     RemovalRefusal,
     dependent_targets,
     referrer_guards,
     referrer_links,
-    referrers_pattern,
     row_key,
-    row_of,
 )
 from rdf_persistence.persistence.services.session_scope import (
     Clock,
@@ -100,7 +92,6 @@ from rdf_persistence.persistence.services.session_scope import (
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.stored_triples import (
     _skolemised,
-    _tracking_of,
     marker_triples,
     new_marker,
     payload_triples,
@@ -109,8 +100,6 @@ from rdf_persistence.persistence.services.unique_keys import (
     KeyClaim,
     claims_of,
     diagnosis,
-    duplicates,
-    duplicates_query,
     guard,
     held,
     key_conflict,
@@ -145,34 +134,12 @@ from rdf_persistence.provenance.services.provenance import (
     activity_triples,
     class_in,
     completed,
-    first_class,
     is_activity_id,
 )
 from rdf_persistence.schema.services import vocabulary as v
 
 log = logging.getLogger(__name__)
 
-# What a read of an aggregate answers: its triples with the bookkeeping, the graph that holds them
-# (where the tracking statements are made, PD-7) and its version token.
-Stored = tuple[Graph, URIRef, str]
-
-READ_STORED = """
-SELECT ?version ?created ?creator ?contributor ?type WHERE {
-  GRAPH $graph {
-    $graph $p_version ?version .
-    OPTIONAL { $graph $p_created ?created }
-    OPTIONAL { $graph $p_creator ?creator }
-    OPTIONAL { $graph $p_contributor ?contributor }
-    OPTIONAL { $root a ?type }
-  }
-}
-"""
-READ_GRAPH = "CONSTRUCT { ?s ?p ?o } WHERE { GRAPH $graph { ?s ?p ?o } }"
-READ_ROOT_VALUES = "SELECT ?p ?o WHERE { GRAPH $graph { $iri ?p ?o FILTER (?p IN ($predicates)) } }"
-READ_ROOT_TEXTS = "SELECT ?s ?o WHERE { VALUES (?s ?g) { $pairs } GRAPH ?g { ?s $predicate ?o } }"
-READ_NAMED_KEYS = (
-    "SELECT DISTINCT ?key WHERE { GRAPH ?g { ?s $p_file_key ?key } FILTER (?key IN ($keys)) }"
-)
 # The marker of a load (PD-2): when the graph was put, so a sweep can tell it from work in flight.
 MARK_LOAD = "INSERT DATA { GRAPH $registry { $marker } }"
 # Does any aggregate other than $root own one of the loaded graphs $graphs (PD-7)?
@@ -180,24 +147,6 @@ OWNED_ELSEWHERE = """
 ASK { GRAPH $registry { ?g $p_owned_by ?owner ; $p_kind $loaded . FILTER (?g IN ($graphs) && ?owner != $root) } }
 """
 READ_LOADED = "SELECT ?lg WHERE { GRAPH $registry { ?lg $p_owned_by $root ; $p_kind $loaded } }"
-# The registered aggregates among $members: each one's types and version (PD-6).
-READ_HEADS = """
-SELECT ?m ?type ?version WHERE {
-  VALUES ?m { $members }
-  GRAPH $registry { ?g $p_kind $aggregate ; $p_owned_by ?m }
-  GRAPH ?g { ?m a ?type . ?g $p_version ?version }
-}
-"""
-# The whole graph of every registered aggregate whose root has $predicate (with the object $object,
-# or any), one row per triple and root (PD-28). The predicate pattern comes first, so the store
-# starts from the triples that hold it and not from every aggregate.
-READ_GRAPHS_WITH = """
-SELECT DISTINCT ?root ?s ?p ?o WHERE {
-  GRAPH ?g { ?root $predicate $object }
-  GRAPH $registry { ?g $p_kind $aggregate ; $p_owned_by ?root }
-  GRAPH ?g { ?s ?p ?o }
-}
-"""
 # Every activity of the provenance graph typed $type that has the statement ($predicate $object): its own
 # statements and those of its generations and invalidations, one row per triple and activity (PD-11).
 # The selective statement ($predicate $object) comes first, then the type, so the store starts from the
@@ -247,8 +196,6 @@ MARK_ACTIVITY = (
     "WHERE { GRAPH $provenance { $id $pending_since ?since } BIND (NOW() AS ?now) }"
 )
 _OF_ENTITY = "?activity $generation ?of_part . ?of_part $p_entity $entity ."
-# Is $iri an aggregate of class $type whose graph holds every statement of $patterns (PD-7)?
-MATCHES = "ASK { GRAPH $graph { ?root a $type . $patterns FILTER (?root = $iri) } }"
 
 
 def _mark_key(mark: object, iri: str) -> tuple[int, datetime, str]:
@@ -312,7 +259,7 @@ class Session:
             dependence=tuple(dependence),
             max_roots=(limits or LimitSettings()).max_roots,
         )
-        self._listings = listings
+        self._reads = AggregateReads(self._scope, self._rules, listings)
 
     @property
     def catalogue(self) -> Catalogue:
@@ -404,27 +351,6 @@ class Session:
         rows = await self._scope.rows(text)
         return sorted(URIRef(r.lg) for r in rows)
 
-    async def _stored(self, graph: URIRef, root: str) -> tuple[str, Tracked, str | None]:
-        """The version and tracking stored for ``graph``, and the class IRI of its ``root`` (the first
-        in sorted order, none if it has no type); raises NotFound if it holds none."""
-        text = fill(
-            READ_STORED,
-            graph=term(graph),
-            root=term(URIRef(root)),
-            p_version=term(v.VERSION),
-            p_created=term(v.CREATED),
-            p_creator=term(v.CREATOR),
-            p_contributor=term(v.CONTRIBUTOR),
-        )
-        rows = await self._scope.rows(text)
-        if not rows:
-            raise NotFound(f"no graph {graph}")
-        return (
-            str(rows[0].version),
-            _tracking_of(rows),
-            first_class(r.type for r in rows if r.type is not None),
-        )
-
     async def get_graph(self, iri: str) -> Stored:
         """``(graph, graph_iri, version)`` of the aggregate: its stored triples with the bookkeeping,
         the IRI of the named graph that holds them, and its version token.
@@ -436,13 +362,7 @@ class Session:
             NotFound: The aggregate has no graph.
             DatabaseGone: The tenant database does not exist.
         """
-        graph = self._scope.graph(iri)
-        result = await self._scope.query(fill(READ_GRAPH, graph=term(graph)))
-        stored = result.graph or Graph()
-        version = stored.value(graph, v.VERSION)
-        if version is None:
-            raise NotFound(f"no graph {graph}")
-        return stored, graph, str(version)
+        return await self._reads.get_graph(iri)
 
     async def page(self, plan: ListPlan) -> Graph:
         """The triples of the aggregates of one page of a listing, and the size of the whole listing.
@@ -450,7 +370,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        return await self.catalogue.construct(plan)
+        return await self._reads.page(plan)
 
     async def referrer_rows(self, iri: str) -> list[ReferrerRow]:
         """What the tenant's aggregate graphs say that refers to ``iri``, one row per referrer, type and link.
@@ -462,14 +382,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        text = fill(
-            READ_REFERRERS,
-            pattern=referrers_pattern(
-                URIRef(iri), self._scope.registry, self._rules.dependent_records, SparqlTerm("")
-            ),
-        )
-        results = await self._scope.rows(text)
-        return [row_of(r) for r in results]
+        return await self._reads.referrer_rows(iri)
 
     async def root_values(
         self, iri: str, predicates: Sequence[URIRef]
@@ -481,17 +394,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        text = fill(
-            READ_ROOT_VALUES,
-            graph=term(self._scope.graph(iri)),
-            iri=term(URIRef(iri)),
-            predicates=term_list(list(predicates)),
-        )
-        found: dict[URIRef, set[URIRef | Literal | BNode]] = {p: set() for p in predicates}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
-                found[cast(URIRef, row.p)].add(cast(URIRef | Literal | BNode, row.o))
-        return found
+        return await self._reads.root_values(iri, predicates)
 
     async def root_texts(self, iris: Sequence[str], predicate: URIRef) -> dict[str, str]:
         """The text each of ``iris`` states of its root with ``predicate``, in one query.
@@ -503,24 +406,11 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        if not iris:
-            return {}
-        pairs = join(
-            fragment("($s $g)", s=term(URIRef(i)), g=term(self._scope.graph(i)))
-            for i in dict.fromkeys(iris)
-        )
-        text = fill(READ_ROOT_TEXTS, pairs=pairs, predicate=term(predicate))
-        found: dict[str, str] = {}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow) and isinstance(row.o, Literal):
-                value = str(row.o)
-                key = str(row.s)
-                found[key] = min(value, found.get(key, value))
-        return found
+        return await self._reads.root_texts(iris, predicate)
 
     def not_aggregates(self, iris: Iterable[str]) -> list[str]:
         """The ``iris`` the policy does not mint for an aggregate of this tenant."""
-        return [i for i in iris if not self._scope.iris.is_aggregate(self._scope.tenant, i)]
+        return self._reads.not_aggregates(iris)
 
     async def heads(self, iris: Sequence[str]) -> list[AggregateHead]:
         """The IRI, types and version of each of ``iris`` that is a registered aggregate, in IRI order.
@@ -530,26 +420,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        if not iris:
-            return []
-        text = fill(
-            READ_HEADS,
-            registry=term(self._scope.registry),
-            p_kind=term(v.REGISTRY_KIND),
-            aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-            p_owned_by=term(v.REGISTRY_OWNED_BY),
-            p_version=term(v.VERSION),
-            members=join(term(URIRef(i)) for i in iris),
-        )
-        rows = await self._scope.rows(text)
-        found: dict[str, tuple[set[str], str]] = {}
-        for r in rows:
-            types, _ = found.setdefault(str(r.m), (set(), str(r.version)))
-            types.add(str(r.type))
-        return [
-            AggregateHead(head_iri=iri, head_types=sorted(types), head_version=version)
-            for iri, (types, version) in sorted(found.items())
-        ]
+        return await self._reads.heads(iris)
 
     async def graphs_with(
         self, predicate: URIRef, obj: URIRef | Literal | None = None
@@ -566,20 +437,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        text = fill(
-            READ_GRAPHS_WITH,
-            registry=term(self._scope.registry),
-            p_kind=term(v.REGISTRY_KIND),
-            aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
-            p_owned_by=term(v.REGISTRY_OWNED_BY),
-            predicate=term(predicate),
-            object=SparqlTerm("?any") if obj is None else term(obj),
-        )
-        graphs: dict[str, Graph] = {}
-        for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
-                graphs.setdefault(str(row.root), Graph()).add((row.s, row.p, row.o))
-        return graphs
+        return await self._reads.graphs_with(predicate, obj)
 
     async def activities(
         self, type_iri: URIRef, predicate: URIRef, obj: URIRef, *, entity: URIRef | None = None
@@ -760,13 +618,7 @@ class Session:
             InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
             DatabaseGone: The tenant database does not exist.
         """
-        return await self._scope.ask(
-            MATCHES,
-            graph=term(self._scope.graph(iri)),
-            type=term(URIRef(class_iri)),
-            patterns=condition_patterns("root", conditions),
-            iri=term(URIRef(iri)),
-        )
+        return await self._reads.matches(iri, class_iri, conditions)
 
     async def find(self, cls: type[BaseModel], **equals: object) -> list[str]:
         """The IRIs of the tenant's aggregates of ``cls`` whose slots equal ``equals``, in IRI order.
@@ -798,8 +650,7 @@ class Session:
                 a slot that is not text or has an empty text.
             DatabaseGone: The tenant database does not exist.
         """
-        plan = self._walk_plan(cls, (), equals, ListProjection.IRI)
-        return [str(root) async for page in self.catalogue.walk(plan) for root, _ in page.items]
+        return await self._reads.find(cls, **equals)
 
     async def find_graphs(
         self, cls: type[BaseModel], hidden: Iterable[str], /, **equals: object
@@ -813,23 +664,8 @@ class Session:
         Raises:
             RuntimeError, ValueError, BadQuery, DatabaseGone: As ``find``.
         """
-        plan = self._walk_plan(cls, hidden, equals, ListProjection.GRAPH)
-        async for page in self.catalogue.walk(plan):
-            for item in page.items:
-                yield item
-
-    def _walk_plan(
-        self,
-        cls: type[BaseModel],
-        hidden: Iterable[str],
-        equals: dict[str, object],
-        projection: ListProjection,
-    ) -> ListPlan:
-        if self._listings is None:
-            raise RuntimeError("find needs a session opened with listings, e.g. by the service kit")
-        definition = self._listings.served_root(cls.__name__)
-        request = ListRequest(filters=_filters(equals) or None)
-        return self._listings.plan(definition, request, hidden).replaced(projection=projection)
+        async for item in self._reads.find_graphs(cls, hidden, **equals):
+            yield item
 
     async def add_graph(
         self,
@@ -936,17 +772,12 @@ class Session:
             NotFound: The aggregate has no graph.
             DatabaseGone: The tenant database does not exist.
         """
-        await self._stored(self._scope.graph(iri), iri)
+        await self._reads.stored(self._scope.graph(iri), iri)
         return await self._registered_loaded(iri)
 
     async def named_file_keys(self, keys: Iterable[str]) -> set[str]:
         """The members of ``keys`` that some graph of the tenant database still names in ``rp:fileKey``."""
-        wanted = [Literal(k) for k in keys]
-        if not wanted:
-            return set()
-        text = fill(READ_NAMED_KEYS, p_file_key=term(v.FILE_KEY), keys=term_list(wanted))
-        rows = await self._scope.rows(text)
-        return {str(r.key) for r in rows}
+        return await self._reads.named_file_keys(keys)
 
     async def key_duplicates(self) -> list[KeyDuplicate]:
         """The key values two aggregates of the tenant or more hold now, for the keys of the session.
@@ -960,11 +791,7 @@ class Session:
         Raises:
             DatabaseGone: The tenant database does not exist.
         """
-        found: list[KeyDuplicate] = []
-        for key in self._rules.keys:
-            result = await self._scope.query(duplicates_query(key, self._scope.registry))
-            found.extend(duplicates(key, result))
-        return sorted(found, key=lambda d: (d.key_name, d.key_values, d.key_roots))
+        return await self._reads.key_duplicates()
 
     async def remove(
         self,
@@ -1271,7 +1098,7 @@ class Transaction:
         triples = session._refuse_foreign(iri, triples)
         graph = self._claim(iri)
         await session._check_commit(iri, loaded_graphs or [])
-        found, stored, was = await session._stored(graph, iri)
+        found, stored, was = await session._reads.stored(graph, iri)
         if found != if_version:
             # the precondition comes first (#708, RFC 9110 §13.2.2): no guard reads a stale copy,
             # and a guard on a version no store holds makes the commit fail whatever happens to
@@ -1326,7 +1153,7 @@ class Transaction:
             Conflict: Naming the part; the message names the slot.
         """
         slot, whole = URIRef(link.pointer), self._cascade.whole_of(iri)
-        stored = (await self._session.root_values(iri, [slot]))[slot]
+        stored = (await self._session._reads.root_values(iri, [slot]))[slot]
         if stored and stored != {URIRef(whole)}:
             raise Conflict(
                 f"{slot} of {iri} cannot change: a part keeps its whole", iris=(str(iri),)
@@ -1342,7 +1169,7 @@ class Transaction:
             NotFound: The aggregate has no graph.
         """
         graph = self._claim(iri)
-        _, _, was = await self._session._stored(graph, iri)
+        _, _, was = await self._session._reads.stored(graph, iri)
         await self._collect_removal(iri, graph, if_version, was)
 
     async def _remove_read(self, iri: str, version: str, class_iri: str | None) -> None:
@@ -1643,7 +1470,7 @@ class Transaction:
     async def _refusing_among(self, roots: list[str]) -> list[str]:
         """The ``roots`` (sorted) that are stored with a refusing class."""
         refusing = {str(c) for c in self._refusing}
-        heads = await self._session.heads(roots)
+        heads = await self._session._reads.heads(roots)
         return [h.head_iri for h in heads if refusing & set(h.head_types)]
 
     async def _still_referenced(self) -> InUse | None:
@@ -1657,7 +1484,9 @@ class Transaction:
         removed = set(self._removed_graphs().values())
         referenced: dict[str, list[ReferrerRow]] = {}
         for root in await self._refusing_among(sorted(removed)):
-            rows = [r for r in await session.referrer_rows(root) if r.referrer not in removed]
+            rows = [
+                r for r in await session._reads.referrer_rows(root) if r.referrer not in removed
+            ]
             if rows:
                 referenced[root] = rows
         if not referenced:
@@ -1755,38 +1584,6 @@ class Transaction:
             or "the commit lost a race with another writer; read again and retry",
             iris=tuple(reasons),
         )
-
-
-def _items(name: str, value: object) -> list[object]:
-    """The values a filter asks for: a list or tuple gives its items; a ``None`` asks for absence and stands alone."""
-    items = list(value) if isinstance(value, list | tuple) else [value]
-    if not items:
-        raise ValueError(f"{name} is an empty list; give at least one value or leave it out")
-    if isinstance(value, list | tuple) and None in items:
-        raise ValueError(f"None cannot be combined with values for {name}")
-    return items
-
-
-def _filters(equals: dict[str, object]) -> list[Filter]:
-    """One filter per value; a list or tuple gives one per item.
-
-    A ``Contains`` item gives a filter that matches a substring, ignoring case; any other item
-    gives one that matches the value.
-    """
-    return [_filter(name, item) for name, value in equals.items() for item in _items(name, value)]
-
-
-def _filter(name: str, item: object) -> Filter:
-    if item is None:
-        return Filter(slot=name, value="", absent=True)
-    if isinstance(item, Contains):
-        return Filter(slot=name, value=item.text, contains=True)
-    return Filter(slot=name, value=_text(item))
-
-
-def _text(value: object) -> str:
-    """The RDF lexical form of a value (the mapper's); an enum gives its value."""
-    return value.value if isinstance(value, Enum) else str(Literal(value))
 
 
 @asynccontextmanager

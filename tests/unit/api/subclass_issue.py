@@ -7,7 +7,7 @@ import httpx
 
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.iris.domain.layout import graph_iri
-from rdf_persistence.persistence.services.session import READ_GRAPH
+from rdf_persistence.persistence.services.aggregate_reads import READ_GRAPH
 from tests.scene import Scene
 
 

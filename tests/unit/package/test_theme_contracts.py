@@ -474,6 +474,8 @@ SESSION_PARTS = "session-parts"
 SERVICES = "rdf_persistence.persistence.services"
 SESSION_PARTS_ORDER = [
     f"{SERVICES}.session",
+    f"{SERVICES}.aggregate_reads",
+    f"{SERVICES}.find_filters",
     f"{SERVICES}.write_request",
     f"{SERVICES}.stored_triples",
     f"{SERVICES}.session_scope",

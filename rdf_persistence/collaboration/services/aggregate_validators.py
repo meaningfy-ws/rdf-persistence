@@ -41,8 +41,9 @@ from rdf_persistence.core.domain.exceptions import (
 )
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.sparql import Triple
+from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.guard_port import GuardContext
-from rdf_persistence.persistence.services.session import Session, Stored
+from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema_structure import (
     own_classes,
     own_schemas,
