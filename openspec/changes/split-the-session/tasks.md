@@ -263,7 +263,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
   Accept: the general accept line.
 
-- [ ] 4.3 `transaction.py` (row `transaction` of [D-1](design.md#d-1)), after 4.2. Files: the
+- [x] 4.3 `transaction.py` (row `transaction` of [D-1](design.md#d-1)), after 4.2. Files: the
   module (new); `session.py` (imports `Transaction`; `Session.transaction` unchanged); importers of
   `Transaction` (`api/services/aggregates.py`, test files); `.importlinter` (the
   `transaction -> session` ignore; the final order of D-7; `collaboration-layers`' `session` row

@@ -77,7 +77,7 @@ def payload_triples(
     return [*skolemised(graph, kept), *_tracking_triples(graph, version, tracking)]
 
 
-def _tracking_of(rows: Sequence[ResultRow]) -> Tracked:
+def tracking_of(rows: Sequence[ResultRow]) -> Tracked:
     """The tracking the rows of ``READ_STORED`` state: the first creation time and creator, every contributor."""
     created = next((Literal(r.created).toPython() for r in rows if r.created is not None), None)
     creator = next((str(r.creator) for r in rows if r.creator is not None), None)

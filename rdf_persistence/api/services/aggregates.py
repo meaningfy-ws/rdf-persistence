@@ -29,7 +29,8 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     WriteMethod,
 )
 from rdf_persistence.persistence.services.referrers import Readable
-from rdf_persistence.persistence.services.session import Session, Transaction
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.schema.services.schema_structure import iri_type_of
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 

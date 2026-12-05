@@ -474,6 +474,7 @@ SESSION_PARTS = "session-parts"
 SERVICES = "rdf_persistence.persistence.services"
 SESSION_PARTS_ORDER = [
     f"{SERVICES}.session",
+    f"{SERVICES}.transaction",
     f"{SERVICES}.commit_request",
     f"{SERVICES}.commit_refusals",
     f"{SERVICES}.commit_state",

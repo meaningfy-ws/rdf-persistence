@@ -38,7 +38,7 @@ from rdf_persistence.persistence.services.referrers import (
     row_of,
 )
 from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
-from rdf_persistence.persistence.services.stored_triples import _tracking_of
+from rdf_persistence.persistence.services.stored_triples import tracking_of
 from rdf_persistence.persistence.services.unique_keys import duplicates, duplicates_query
 from rdf_persistence.provenance.services.provenance import first_class
 from rdf_persistence.schema.services import vocabulary as v
@@ -111,7 +111,7 @@ class AggregateReads:
             raise NotFound(f"no graph {graph}")
         return (
             str(rows[0].version),
-            _tracking_of(rows),
+            tracking_of(rows),
             first_class(r.type for r in rows if r.type is not None),
         )
 

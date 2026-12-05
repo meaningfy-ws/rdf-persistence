@@ -171,7 +171,7 @@ def add_parts(
     entries: Iterable[RegistryEntry],
 ) -> tuple[SparqlTerm, str]:
     """The guard (nothing is in ``graph``) and the marked operation that stores a new graph."""
-    guard = _absent(graph, number)
+    guard = absent(graph, number)
     operations = _fill_marked(
         _WRITE_NEW,
         graph,
@@ -183,7 +183,7 @@ def add_parts(
     return guard, operations
 
 
-def _absent(graph: URIRef, number: int) -> SparqlTerm:
+def absent(graph: URIRef, number: int) -> SparqlTerm:
     """The pattern that holds while ``graph`` has no triple; ``number`` suffixes its variables, so
     the patterns of several changes never join."""
     return fragment(_ABSENT, graph=term(graph), n=count(number))
@@ -259,7 +259,7 @@ def registry_entries(
     return [RegistryEntry(graph=str(graph), kind=RegistryKind.AGGREGATE, owned_by=iri), *loaded]
 
 
-_NEVER_STORED = "stale"  # a version token is a UUID: no graph ever holds this one
+NEVER_STORED = "stale"  # a version token is a UUID: no graph ever holds this one
 
 
 def changed_text(root: str, found: str | None) -> str:

@@ -189,7 +189,16 @@ class CommitRefusals:
 
     async def diagnose(self) -> None:
         """The confirmation failed: either nothing was written, or the commit applied and another
-        writer changed a graph before the ``ASK``. Returns in the second case, else raises (PD-4)."""
+        writer changed a graph before the ``ASK``. Returns in the second case, else raises (PD-4).
+
+        Two limits of the diagnosis after a failed confirmation (PD-4), documented and not changed:
+
+        * A transaction of removes only whose commit applied, and whose removed root another writer
+          added again before the confirming ``ASK``, raises a ``Conflict`` though the commit applied
+          (a false conflict, as for an overwritten write).
+        * An add whose graph holds triples but no version triple raises a ``Conflict`` with empty
+          ``iris`` and the message "lost a race with another writer", since the diagnosis finds no version to blame.
+        """
         found = await self._versions_found()
         if any(found.get(graph) == token for graph, token in self._ledger.wrote.items()):
             return  # all or nothing: the commit applied, and a later writer changed some graph

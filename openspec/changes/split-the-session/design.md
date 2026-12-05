@@ -404,6 +404,20 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   `# noqa: BLE001`: ruff recognises a logger by name and cannot see that the injected
   `self._log` (DD-9) is one; ruff's `logger-objects` names module-level objects only, so it
   cannot cover an attribute.
+- **DD-13 (stage 4, task 4.3; the cut D-1 asks the lead to record):** `transaction.py` measured
+  346 lines after the move and 323 after D-1's named fallback (one-line delegate docstrings).
+  Three more cuts, each by responsibility: the class docstring's two limits of the diagnosis
+  (PD-4) move to `CommitRefusals.diagnose`, whose behaviour they describe; the ledger's set-up
+  (`refusing` from `removals`, the marker from the clock) becomes `Ledger.of(scope, rules,
+  served)` in `commit_state.py`; `commit` binds the scope and the rules once, so its two
+  constructor calls take one argument line each. D-1's estimate of 280 was low.
+- **DD-14 (stage 4, task 4.3):** D-7 replaced `collaboration-layers`' one `session` row by the
+  `session-parts` rows, so that contract now sees the same four `TYPE_CHECKING` edges to
+  `session` and ignores them too: four ignores in each contract, the same four edges, still
+  held under `TYPE_CHECKING` by `test_session_scope.py`. `Session` keeps the module `log` as
+  `_log`, which `Transaction` hands to `CommitRequest` (DD-9), since `transaction` imports
+  `session` for type hints only. `api/services/aggregates.py`'s ceiling rises 471 → 472 for a
+  split import line (DD-4).
 
 **Stage 1 review, under the floor** (no Critical; `L1+L2: critical=0 warning=1 suggestion=3`,
 `L3+L4+L5: critical=0 warning=0 suggestion=3`; none fixed in this stage):

@@ -29,6 +29,7 @@ from rdf_persistence.persistence.services.guard_port import Node
 from rdf_persistence.persistence.services.listing import condition_patterns
 from rdf_persistence.persistence.services.referrers import referrer_links
 from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
+from rdf_persistence.persistence.services.stored_triples import new_marker
 from rdf_persistence.persistence.services.unique_keys import KeyClaim
 from rdf_persistence.persistence.services.write_request import (
     HOLDS_TOKEN,
@@ -103,6 +104,15 @@ class Ledger:
     allowed: dict[str, str] = field(default_factory=dict)
     # root -> the exact assignees this transaction may leave on it (workflow-assignees D-2)
     allowed_assignees: dict[str, frozenset[str]] = field(default_factory=dict)
+
+    @classmethod
+    def of(cls, scope: SessionScope, rules: CommitRules, served: Served | None) -> "Ledger":
+        """The ledger of a new transaction on the session's ``scope`` and ``rules``."""
+        # the classes whose roots the session refuses to remove while referenced; none for a
+        # session without ``removals`` (G-3)
+        removals = rules.removals
+        refusing = frozenset() if removals is None else frozenset(removals.refusing)
+        return cls(scope, rules, served=served, refusing=refusing, marker=new_marker(scope.clock()))
 
     def collect(  # noqa: PLR0913 - one change: its root, versions, parts, confirmation and event
         self,

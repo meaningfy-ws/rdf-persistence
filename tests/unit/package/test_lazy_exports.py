@@ -35,6 +35,7 @@ HEAVY = (
     "rdf_persistence.persistence.services.commit_state",
     "rdf_persistence.persistence.services.commit_refusals",
     "rdf_persistence.persistence.services.commit_request",
+    "rdf_persistence.persistence.services.transaction",
 )
 PROBE = """
 import sys
