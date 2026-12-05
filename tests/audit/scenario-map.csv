@@ -5938,6 +5938,12 @@ tests/unit/tenancy/test_grant_report.py::test_a_clean_store_logs_nothing,require
 tests/unit/tenancy/test_grant_report.py::test_a_failed_read_is_logged_at_error_and_never_raised,requirement,rp-access,Start-up reports grants that name undefined roles,,high,marker
 tests/unit/tenancy/test_grant_report.py::test_a_role_the_definitions_lack_is_reported_with_its_tenant_and_pair,scenario,rp-access,Start-up reports grants that name undefined roles,a stale grant,high,marker
 tests/unit/tenancy/test_grant_report.py::test_a_tenant_no_grant_administers_is_reported_and_one_that_is_administered_is_not,scenario,rp-access,Start-up reports grants that name undefined roles,a tenant nobody administers,high,marker
+tests/unit/tenancy/test_guarded_sessions.py::test_tc231_a_guarded_session_refuses_the_read_its_guard_refuses,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/tenancy/test_guarded_sessions.py::test_tc232_a_session_without_a_guard_reads_and_names_its_reach_system,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/tenancy/test_guarded_sessions.py::test_tc233_a_guarded_session_names_its_reach_caller_and_exposes_its_guard,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/tenancy/test_guarded_sessions.py::test_tc234_a_guard_and_may_read_together_are_refused,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/tenancy/test_guarded_sessions.py::test_tc237_a_rename_through_a_refusing_guard_leaves_the_label,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/tenancy/test_guarded_sessions.py::test_tc238_the_assignees_reader_reads_the_root_in_one_query,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/tenancy/test_iri_policy_guard.py::test_a_changed_activity_template_refuses_start_up_naming_it,scenario,rp-iri-policy,Activities follow the activity template,a changed activity template,high,marker
 tests/unit/tenancy/test_iri_policy_guard.py::test_a_changed_template_names_the_differing_field_and_mints_nothing,scenario,rp-iri-policy,The policy is fixed once a deployment has data,a changed template,high,marker
 tests/unit/tenancy/test_iri_policy_guard.py::test_a_non_default_policy_over_data_without_a_record_is_refused,scenario,rp-iri-policy,The policy is fixed once a deployment has data,an upgrade of a deployment with data,high,marker

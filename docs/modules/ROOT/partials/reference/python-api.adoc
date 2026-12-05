@@ -1403,6 +1403,7 @@ open_schema_session(
     record_activities: bool = True,
     on_commit: Callable[[Activity, Session], Awaitable[None]] | None = None,
     may_read: Callable[[str], bool] | None = None,
+    guard: ScopeGuard | None = None,
 ) -> AbstractAsyncContextManager[Session]
 ----
 
@@ -1410,7 +1411,8 @@ open_schema_session(
 A session on ``database`` for ``principal`` that enforces ``view``'s invariants, but those named in ``without``.
 
 Every other argument is ``open_session``'s, with its default. Write guards are the caller's
-(``guards``), not derived.
+(``guards``), not derived. ``guard`` is the caller's check; none: system reach, every read and
+write allowed. The schema's invariants still apply under a guard.
 
 Raises:
     ValueError: A name in ``without`` is unknown (see ``schema_invariants``); no session is opened.
@@ -3209,6 +3211,7 @@ open_session(
     may_read: Callable[[str], bool] | None = None,
     dependence: Sequence[DependenceLink] = (),
     limits: LimitSettings | None = None,
+    guard: ScopeGuard | None = None,
     catalogue: Catalogue | None = None,
 ) -> AsyncIterator[Session]
 ----
@@ -3230,10 +3233,10 @@ that commit. ``removals`` names the classes whose roots a removal refuses while 
 refers to them and builds the ``InUse`` (none: no removal is refused for it, as for ``keys``).
 ``may_read`` tells whether the principal may read an aggregate IRI; the session keeps it, exposes
 it as ``Session.may_read`` and checks nothing with it (aggregate-validators PD-4).
-``dependence`` are the links of dependence (``schema_structure.dependence_links``) and
-``limits`` the central limits, whose ``max_roots`` bounds the roots of one commit (default: a
-fresh ``LimitSettings``). ``catalogue`` is the reads of many aggregates; none: a
-``SparqlCatalogue`` over the session's store.
+``dependence`` are the links of dependence (``schema_structure.dependence_links``) and ``limits`` the central
+limits, whose ``max_roots`` bounds the roots of one commit (default: a fresh ``LimitSettings``). ``guard`` is
+the caller's check; none: system reach, every read and write allowed. ``catalogue`` is the reads of many
+aggregates; none: a ``SparqlCatalogue`` over the store.
 ....
 
 [#api-Page]
@@ -3279,6 +3282,7 @@ Session(
     may_read: Callable[[str], bool] | None = None,
     dependence: Sequence[DependenceLink] = (),
     limits: LimitSettings | None = None,
+    guard: ScopeGuard | None = None,
     catalogue: Catalogue | None = None,
 ) -> None
 ----
@@ -3295,6 +3299,8 @@ tenant  (property)
 dependence  (property)
 # The most roots one commit may hold, cascades included.
 max_roots  (property)
+# The caller's check this session was opened with; none: system reach.
+guard  (property)
 # Whether the principal may read an aggregate IRI, as the caller gave it; ``None`` if none was given.
 may_read  (property)
 # The time by this session's clock, the one its writes are stamped with.
@@ -3715,9 +3721,9 @@ Tenancy(
 [source,python]
 ----
 # A session on the database of ``tenant`` for ``principal``; it refuses application classes (PD-6).
-tenant_session(tenant: str, principal: Principal, *, may_read: Callable[[str], bool] | None = None) -> AbstractAsyncContextManager[Session]
+tenant_session(tenant: str, principal: Principal, *, may_read: Callable[[str], bool] | None = None, guard: ScopeGuard | None = None) -> AbstractAsyncContextManager[Session]
 # A session on the application database for ``principal``; it takes application classes only (PD-7).
-application_session(principal: Principal) -> AbstractAsyncContextManager[Session]
+application_session(principal: Principal, *, guard: ScopeGuard | None = None) -> AbstractAsyncContextManager[Session]
 # A new aggregate IRI of the application for the application class ``cls``.
 application_iri(cls: type[BaseModel]) -> str
 # The name of the system database.
@@ -3759,7 +3765,7 @@ tenant_of(record: TenantAccess) -> str
 # Every access record, in one query, ordered by IRI; it also fills the routing cache of each tenant.
 access_records() -> list[TenantAccess]
 # Give the tenant a new label, in its root and in its access record, whose description follows; answers the record's new version.
-rename(tenant: str, label: str, if_version: str, principal: Principal, *, may_read: Callable[[str], bool] | None = None) -> str
+rename(tenant: str, label: str, if_version: str, principal: Principal, *, may_read: Callable[[str], bool] | None = None, guard: ScopeGuard | None = None) -> str
 # Refuse a replacement body of the tenant's root that gives the tenant another label than its record has (PD-3), or that a root validator refuses.
 vet_root(tenant: str, triples: Iterable[tuple[URIRef | BNode, URIRef, URIRef | Literal | BNode]], principal: Principal) -> None
 # Replace the grants and the prohibitions of the tenant's access record; answers the new version.

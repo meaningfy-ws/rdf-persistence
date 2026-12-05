@@ -11,12 +11,7 @@ guard per key a change claims, so the check and the write are one request; a cla
 """
 
 import logging
-from collections.abc import (
-    AsyncIterator,
-    Callable,
-    Iterable,
-    Sequence,
-)
+from collections.abc import AsyncIterator, Callable, Iterable, Sequence
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 
@@ -30,9 +25,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
     Principal,
     RegistryEntry,
 )
-from rdf_persistence.core.domain.sparql import (
-    Triple,
-)
+from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.aggregate_reads import AggregateReads, Stored
@@ -55,21 +48,19 @@ from rdf_persistence.persistence.services.referrers import (
     Readable,
     RemovalRefusal,
 )
+from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session_scope import (
     Clock,
     CommitRules,
     OnCommit,
     SessionScope,
+    session_span,
     utc_now,
 )
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.transaction import Transaction
-from rdf_persistence.persistence.services.write_request import (
-    registry_entries,
-)
-from rdf_persistence.provenance.services.provenance import (
-    Served,
-)
+from rdf_persistence.persistence.services.write_request import registry_entries
+from rdf_persistence.provenance.services.provenance import Served
 
 log = logging.getLogger(__name__)
 
@@ -98,13 +89,13 @@ class Session:
         may_read: Callable[[str], bool] | None = None,
         dependence: Sequence[DependenceLink] = (),
         limits: LimitSettings | None = None,
+        guard: ScopeGuard | None = None,
         catalogue: Catalogue | None = None,
     ) -> None:
         """``dependence`` are the schema's links of dependence and ``limits`` the central limits, whose
         ``max_roots`` bounds the roots of one commit, cascades included (dependent-aggregates PD-2,
         PD-6, D-9); both are kept here. Without ``limits`` a fresh ``LimitSettings`` gives the
-        default, so a cascade is always bounded (A-8). ``catalogue`` is the reads of many
-        aggregates; none: a ``SparqlCatalogue`` over the session's store."""
+        default, so a cascade is always bounded (A-8). ``guard``, ``catalogue``: as ``open_session``."""
         self._scope = SessionScope.of(
             store,
             database=database,
@@ -114,6 +105,7 @@ class Session:
             iris=iris,
             may_read=may_read,  # kept for the reader; the session checks nothing with it (PD-4)
             catalogue=catalogue,
+            guard=guard,
         )
         self._rules = CommitRules(
             keys=tuple(keys),
@@ -156,6 +148,11 @@ class Session:
     def max_roots(self) -> int:
         """The most roots one commit may hold, cascades included."""
         return self._rules.max_roots
+
+    @property
+    def guard(self) -> ScopeGuard | None:
+        """The caller's check this session was opened with; none: system reach."""
+        return self._scope.guard
 
     @property
     def may_read(self) -> Callable[[str], bool] | None:
@@ -580,6 +577,7 @@ async def open_session(
     may_read: Callable[[str], bool] | None = None,
     dependence: Sequence[DependenceLink] = (),
     limits: LimitSettings | None = None,
+    guard: ScopeGuard | None = None,
     catalogue: Catalogue | None = None,
 ) -> AsyncIterator[Session]:
     """Open a session on the tenant database ``database`` for ``principal``; ``iris`` is the IRI policy
@@ -598,29 +596,31 @@ async def open_session(
     refers to them and builds the ``InUse`` (none: no removal is refused for it, as for ``keys``).
     ``may_read`` tells whether the principal may read an aggregate IRI; the session keeps it, exposes
     it as ``Session.may_read`` and checks nothing with it (aggregate-validators PD-4).
-    ``dependence`` are the links of dependence (``schema_structure.dependence_links``) and
-    ``limits`` the central limits, whose ``max_roots`` bounds the roots of one commit (default: a
-    fresh ``LimitSettings``). ``catalogue`` is the reads of many aggregates; none: a
-    ``SparqlCatalogue`` over the session's store.
+    ``dependence`` are the links of dependence (``schema_structure.dependence_links``) and ``limits`` the central
+    limits, whose ``max_roots`` bounds the roots of one commit (default: a fresh ``LimitSettings``). ``guard`` is
+    the caller's check; none: system reach, every read and write allowed. ``catalogue`` is the reads of many
+    aggregates; none: a ``SparqlCatalogue`` over the store.
     """
-    yield Session(
-        store,
-        database=database,
-        tenant_iri=tenant_iri,
-        principal=principal,
-        clock=clock,
-        iris=iris,
-        listings=listings,
-        keys=keys,
-        guards=guards,
-        dependent_records=dependent_records,
-        refused_types=refused_types,
-        allowed_types=allowed_types,
-        record_activities=record_activities,
-        on_commit=on_commit,
-        removals=removals,
-        may_read=may_read,
-        dependence=dependence,
-        limits=limits,
-        catalogue=catalogue,
-    )
+    with session_span(database, guard):
+        yield Session(
+            store,
+            database=database,
+            tenant_iri=tenant_iri,
+            principal=principal,
+            clock=clock,
+            iris=iris,
+            listings=listings,
+            keys=keys,
+            guards=guards,
+            dependent_records=dependent_records,
+            refused_types=refused_types,
+            allowed_types=allowed_types,
+            record_activities=record_activities,
+            on_commit=on_commit,
+            removals=removals,
+            may_read=may_read,
+            dependence=dependence,
+            limits=limits,
+            guard=guard,
+            catalogue=catalogue,
+        )

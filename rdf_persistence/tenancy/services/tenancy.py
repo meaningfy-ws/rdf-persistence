@@ -67,6 +67,7 @@ from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import Mapper, UnitOfWork
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
+from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session, open_session
 from rdf_persistence.persistence.services.session_scope import Clock, OnCommit, utc_now
 from rdf_persistence.persistence.services.store import Store
@@ -86,6 +87,7 @@ from rdf_persistence.schema.services.served_structure import (
     tenant_root_class,
 )
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
+from rdf_persistence.tenancy.services.store_wiring import checked_stores
 from rdf_persistence.tenancy.services.tenant_move import check_graphs, rewrite
 
 log = logging.getLogger(__name__)
@@ -178,7 +180,7 @@ class Tenancy:
         self._listings = listings
         self._guards = guards
         self._store = store
-        self._stores = _checked_stores(store, stores, access_class)
+        self._stores = checked_stores(store, stores, access_class, DEFAULT_STORE)
         # tenant IRI -> store name (PD-4); a tenant never moves
         self._store_names: dict[str, str] = {}
         self._files = files
@@ -210,6 +212,7 @@ class Tenancy:
         listings: Listings | None = None,
         allowed_types: frozenset[URIRef] | None = None,
         may_read: Callable[[str], bool] | None = None,
+        guard: ScopeGuard | None = None,
     ) -> AbstractAsyncContextManager[Session]:
         """A session on ``database`` of ``store``; ``listings`` default to the tenant ones, the type sets are PD-6's."""
         return open_session(
@@ -231,6 +234,7 @@ class Tenancy:
             may_read=may_read,
             dependence=self._dependence,
             limits=self._limits,
+            guard=guard,
         )
 
     def tenant_session(
@@ -239,11 +243,14 @@ class Tenancy:
         principal: Principal,
         *,
         may_read: Callable[[str], bool] | None = None,
+        guard: ScopeGuard | None = None,
     ) -> AbstractAsyncContextManager[Session]:
         """A session on the database of ``tenant`` for ``principal``; it refuses application classes (PD-6).
 
         The session is on the store that holds the tenant's database, found on entry (``store_of``).
         ``may_read`` is kept on the session as ``Session.may_read`` (aggregate-validators PD-4).
+        ``guard`` is the caller's check; none: system reach, every read and write allowed. Give
+        ``guard`` or ``may_read``, not both.
 
         Raises:
             TenantBehind: The tenant's migration failed at start-up (``behind``); raised here, at the call.
@@ -252,11 +259,15 @@ class Tenancy:
         """
         if tenant in self.behind:
             raise TenantBehind(f"the tenant {tenant} is behind its schema: its migration failed")
-        return self._routed_session(tenant, principal, may_read)
+        return self._routed_session(tenant, principal, may_read, guard)
 
     @asynccontextmanager
     async def _routed_session(
-        self, tenant: str, principal: Principal, may_read: Callable[[str], bool] | None
+        self,
+        tenant: str,
+        principal: Principal,
+        may_read: Callable[[str], bool] | None,
+        guard: ScopeGuard | None,
     ) -> AsyncIterator[Session]:
         """The tenant's session on its own store; ``NotFound`` and ``StoreNotWired`` come on entry."""
         store = await self.store_of(tenant)
@@ -267,15 +278,19 @@ class Tenancy:
             self._application_types,
             store=store,
             may_read=may_read,
+            guard=guard,
         ) as session:
             yield session
 
-    def application_session(self, principal: Principal) -> AbstractAsyncContextManager[Session]:
+    def application_session(
+        self, principal: Principal, *, guard: ScopeGuard | None = None
+    ) -> AbstractAsyncContextManager[Session]:
         """A session on the application database for ``principal``; it takes application classes only (PD-7).
 
-        The session checks no right: ``principal`` may do whatever the caller lets through, so call
-        ``AccessRules.require_application`` (or the kit's) first. It also refuses a root that carries a
-        class of the tenant or system databases beside an application class (D-6 c).
+        Without ``guard`` (the caller's check; none: system reach) the session checks no right:
+        ``principal`` may do whatever the caller lets through, so call ``AccessRules.require_application``
+        (or the kit's) first. It also refuses a root that carries a class of the tenant or system
+        databases beside an application class (D-6 c).
 
         Raises:
             LookupError: The schema declares no application class.
@@ -290,6 +305,7 @@ class Tenancy:
             store=self._store,
             listings=self._application_listings,
             allowed_types=self._application_types,
+            guard=guard,
         )
 
     def application_iri(self, cls: type[BaseModel]) -> str:
@@ -769,10 +785,12 @@ class Tenancy:
         principal: Principal,
         *,
         may_read: Callable[[str], bool] | None = None,
+        guard: ScopeGuard | None = None,
     ) -> str:
         """Give the tenant a new label, in its root and in its access record, whose description follows; answers the record's new version.
 
-        ``may_read`` is kept on the session that writes the root, for the aggregate validators of its class.
+        ``may_read`` or ``guard`` (not both) is kept on the session that writes the root, for the
+        aggregate validators of its class; a guard also checks that write.
 
         The record's version is checked and the label validated first, so a stale or invalid rename
         writes nothing. The root is written before the record: a failure between the two leaves the
@@ -788,14 +806,21 @@ class Tenancy:
             raise Conflict(f"{tenant} was changed by someone else since it was read")
         record.label = label  # validates the label before anything is written
         record.description = RECORD_DESCRIPTION.format(label=label.rstrip("."))
-        await self._relabel_root(tenant, label, principal, may_read)
+        await self._relabel_root(tenant, label, principal, may_read, guard)
         return await self._replaced(tenant, principal, record, if_version)
 
     async def _relabel_root(
-        self, tenant: str, label: str, principal: Principal, may_read: Callable[[str], bool] | None
+        self,
+        tenant: str,
+        label: str,
+        principal: Principal,
+        may_read: Callable[[str], bool] | None,
+        guard: ScopeGuard | None,
     ) -> None:
         """Store ``label`` in the tenant's root, under the root's own version."""
-        async with self.tenant_session(tenant, principal, may_read=may_read) as session:
+        async with self.tenant_session(
+            tenant, principal, may_read=may_read, guard=guard
+        ) as session:
             work = UnitOfWork(session, self._mapper)
             root = await work.get(self._root_class, tenant)
             old = root.model_copy(deep=True)
@@ -972,42 +997,6 @@ class Tenancy:
     async def database_names(self) -> set[str]:
         """The database (and bucket) names the access records store, for every tenant."""
         return {record.database_name for record in await self._records()}
-
-
-def _checked_stores(
-    default: Store, others: Mapping[str, Store], access_class: type[TenantAccess]
-) -> dict[str, Store]:
-    """Every wired store by name, ``default`` first.
-
-    Raises:
-        ValueError: A name is ``default`` or one the record's ``store_name`` refuses (the generated model
-            decides), or a ``Store`` object is under two names.
-    """
-    wired = {DEFAULT_STORE: default}
-    for name, store in others.items():
-        if name == DEFAULT_STORE:
-            raise ValueError(
-                f"the store {name!r} is the default store: pass it as the first argument"
-            )
-        _refuse_bad_store_name(name, access_class)
-        twin = next((key for key, other in wired.items() if other is store), None)
-        if twin is not None:
-            raise ValueError(f"the store {name!r} is the same object as the store {twin!r}")
-        wired[name] = store
-    return wired
-
-
-def _refuse_bad_store_name(name: str, access_class: type[TenantAccess]) -> None:
-    """Refuse a ``name`` the record's ``store_name`` would refuse; pydantic's validator is the one place that holds the pattern, so it is asked in place of a copy of the regex."""
-    # ``model_construct`` skips validation, so the required fields take placeholders: only
-    # ``store_name`` is under test.
-    probe = access_class.model_construct(
-        id="", label="", state=next(iter(TenantState)), database_name=""
-    )
-    try:
-        access_class.__pydantic_validator__.validate_assignment(probe, "store_name", name)
-    except ValidationError as error:
-        raise ValueError(f"the store name {name!r} is not valid: {error}") from error
 
 
 def _plain(validators: Sequence[Callable[..., None]]) -> tuple[Callable[..., None], ...]:

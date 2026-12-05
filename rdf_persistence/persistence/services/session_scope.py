@@ -6,14 +6,18 @@ rules a commit follows. Both are frozen dataclasses of behaviour objects (a ``St
 guards), not LinkML models: P-0007 covers data.
 """
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Self
 
+from opentelemetry.trace import Span
 from rdflib import Graph, URIRef
 from rdflib.query import Result, ResultRow
 
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import traced
 from rdf_persistence.core.domain.exceptions import InvalidIri
 from rdf_persistence.core.domain.generated.rp_core import (
     AggregateKey,
@@ -41,6 +45,14 @@ OnCommit = Callable[[Activity, "Session"], Awaitable[None]]
 
 def utc_now() -> datetime:
     return datetime.now(UTC)
+
+
+@contextmanager
+def session_span(database: str, guard: ScopeGuard | None) -> Iterator[Span]:
+    """The span a session lives in; ``rp.access.reach`` names its reach, ``caller`` or ``system`` (no guard)."""
+    with traced("rp.session", LogContext(step="session", db_namespace=database)) as span:
+        span.set_attribute("rp.access.reach", "system" if guard is None else "caller")
+        yield span
 
 
 @dataclass(frozen=True)
