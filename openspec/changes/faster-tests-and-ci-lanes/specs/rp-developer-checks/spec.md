@@ -17,8 +17,9 @@ package, the LinkML models, a file listed under `inputs` of an `rp-manifest.json
 whose combined coverage SHALL fail under 80 % of `rdf_persistence_generation`; it SHALL NOT be a
 required check. A nightly workflow SHALL run on a schedule and by hand, on `develop`: the unit lane
 in shards whose combined coverage SHALL fail under 80 % of `rdf_persistence`, the feature tests in
-the same shards as the pull requests, and `test-generator`, which SHALL fail under 80 % coverage of
-`rdf_persistence_generation`. `test-feature` SHALL fail under 50 %; `test-unit`, `test-feature` and
+the same shards as the pull requests, `test-generator`, which SHALL fail under 80 % coverage of
+`rdf_persistence_generation`, and the first tutorial's example against its pinned release,
+installing Python and uv only. `test-feature` SHALL fail under 50 %; `test-unit`, `test-feature` and
 `test-feature-ci` SHALL NOT collect `tests/generator/`. `test-generator` SHALL run the generator's
 unit, feature and integration tests, slow ones included. Neither workflow SHALL run container, e2e
 or Fuseki work; `make test-containers` runs locally.
@@ -69,6 +70,12 @@ or Fuseki work; `make test-containers` runs locally.
 - **GIVEN** a PR into `develop` that changes a file under `examples/` and nothing else
 - **WHEN** CI runs
 - **THEN** the example job runs and reports
+
+#### Scenario: the nightly pinned example
+- **GIVEN** the nightly workflow on `develop`
+- **WHEN** it runs
+- **THEN** a job runs the first tutorial's example against the release it pins, apart from the unit
+  and generator jobs, and reports on its own
 
 ## ADDED Requirements
 

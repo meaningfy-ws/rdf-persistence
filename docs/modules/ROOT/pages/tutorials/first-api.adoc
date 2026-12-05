@@ -110,7 +110,7 @@ The whole file, in order:
 
 [source,yaml]
 ----
-include::example$first-api/models/library.yaml[]
+include::example$first-api/models/library.yaml[tags=**]
 ----
 
 NOTE: The toy library keeps these classes in separate files. This example uses one, and so leaves
