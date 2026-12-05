@@ -182,7 +182,7 @@ Every stage-3 and stage-4 task also edits `.importlinter` (its modules in `sessi
 line includes: `make lint check-quality` green, each new module at most 300 lines
 (`test_module_size.py`), the face test green.
 
-- [ ] 3.1 `find_filters.py` and `aggregate_reads.py` (rows `find_filters` and `aggregate_reads` of
+- [x] 3.1 `find_filters.py` and `aggregate_reads.py` (rows `find_filters` and `aggregate_reads` of
   [D-1](design.md#d-1)). Files: the two modules (new); `session.py` (`Session` builds
   `AggregateReads(scope, rules, listings)`; its 13 public read members delegate, docstrings kept;
   `Transaction` calls `session._reads.stored`, `.root_values`, `.heads`, `.referrer_rows`);
@@ -197,7 +197,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
   Accept: `session.py` holds no read body of the row; the general accept line.
 
-- [ ] 3.2 `outbox.py` (row `outbox` of [D-1](design.md#d-1)), after 3.1. Files: the module (new);
+- [x] 3.2 `outbox.py` (row `outbox` of [D-1](design.md#d-1)), after 3.1. Files: the module (new);
   `session.py` (its 7 public members delegate). Test first: a unit test
   `tests/unit/persistence/test_outbox_unit.py` (new) that builds `Outbox(scope)` over the
   testkit's fake store and reads an empty pending list, red (no module).
@@ -210,7 +210,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
   Accept: the general accept line.
 
-- [ ] 3.3 `loaded_graphs.py` (row `loaded_graphs` of [D-1](design.md#d-1)), after 3.2. Files: the
+- [x] 3.3 `loaded_graphs.py` (row `loaded_graphs` of [D-1](design.md#d-1)), after 3.2. Files: the
   module (new); `session.py` (`Session` builds `LoadedGraphs(scope, reads)`; its 3 public members
   delegate; `Transaction` calls `session._loaded.check` and `.registered`);
   `tests/unit/api/test_iri_policy_adversarial.py:118`, `:144` (D-5). Test first: the two edited

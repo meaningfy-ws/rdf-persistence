@@ -97,6 +97,7 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.stored_triples.<name>` for `without_bookkeeping`, `payload_triples`, `registry_triples`, `new_marker`
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.guard_port.<name>` for `GuardContext`, `WriteGuard`
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.session_scope.<name>` for `utc_now`, `Clock`, `OnCommit`
+  - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.aggregate_reads.<name>` for `Stored`, `READ_GRAPH`, `READ_HEADS`
 - **Your first `rp-generate --check` after upgrading reports every target stale** (`generator-boundary`,
   RISK-11). The five new inputs change each manifest. Run `rp-generate` once; no generated file
   other than `rp-manifest.json` changes.
