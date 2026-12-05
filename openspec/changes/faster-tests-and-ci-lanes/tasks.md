@@ -58,7 +58,7 @@ both edit `Makefile` and `test_lanes.py`) ∥ 1.5 (after 1.3: both edit `ci.yaml
   | 1.1-b | `S` 190 s, same `B`, `T` 1,500 s (`E / T` 0.054) | stage 2 struck through, numbers cited |
   | 1.1-c | a test fails or flakes in run A | listed under *Not measured*, in no proposal |
 
-- [ ] 1.2 Durations recorded ([D-2](design.md#d-2), DEC-4), after 1.3. Files: `Makefile`,
+- [x] 1.2 Durations recorded ([D-2](design.md#d-2), DEC-4), after 1.3. Files: `Makefile`,
   `tests/unit/tooling/test_lanes.py`. Make:
   - `STORE_DURATIONS` (empty by default). When set, `test-unit-ci`, `test-feature-ci` and
     `test-generator` add `--store-durations --clean-durations`, and their pytest line keeps the exit

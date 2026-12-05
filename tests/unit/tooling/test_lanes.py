@@ -19,7 +19,6 @@ THREE_LANES = ["test-unit", "test-feature", "test-generator"]
 LANES = [
     "test-unit",
     "test-unit-ci",
-    "test-durations",
     "test-feature",
     "test-feature-ci",
     "test-generator",
@@ -37,7 +36,6 @@ LANES = [
 PARALLEL_LANES = [
     "test-unit",
     "test-unit-ci",
-    "test-durations",
     "test-feature",
     "test-feature-ci",
     "test-generator",
@@ -132,11 +130,11 @@ def test_the_library_lanes_leave_the_generators_tests_to_their_own_lane() -> Non
     """generator-package PD-10, TC-29, TC-30: the pyramids are measured apart."""
     recipes = {lane: expanded("\n".join(recipe_of(lane))) for lane in LANES}
 
-    for lane in ("test-unit", "test-unit-ci", "test-feature", "test-feature-ci", "test-durations"):
+    for lane in ("test-unit", "test-unit-ci", "test-feature", "test-feature-ci"):
         assert re.search(r"--ignore=.*?/tests/generator\s", recipes[lane] + " "), (
             f"{lane} collects tests/generator"
         )
-        assert re.search(r"--cov=rdf_persistence\s", recipes[lane]) or lane == "test-durations", (
+        assert re.search(r"--cov=rdf_persistence\s", recipes[lane]), (
             f"{lane} does not measure the library"
         )
         assert "--cov=rdf_persistence_generation" not in recipes[lane], (
@@ -172,7 +170,6 @@ GENERATOR_E2E_IGNORE = re.compile(
 LANES_WITHOUT_CONTAINERS = [
     "test-unit",
     "test-unit-ci",
-    "test-durations",
     "test-feature",
     "test-feature-ci",
     "test-generator",
@@ -211,12 +208,69 @@ def test_the_ci_generator_job_sets_up_node_before_it_runs_the_lane() -> None:
     )
 
 
-def test_the_durations_lane_replaces_the_file_instead_of_merging_into_it() -> None:
-    """generator-package D-14: keys of moved tests must not survive a refresh."""
-    recipe = expanded("\n".join(recipe_of("test-durations")))
+def dry_run(target: str, *arguments: str) -> str:
+    """What ``make -n`` prints for ``target`` with ``arguments``, in an environment without the pytest knobs."""
+    environment = {k: v for k, v in os.environ.items() if k not in PYTEST_FROM_ENVIRONMENT}
+    result = subprocess.run(
+        ["make", "-n", "--no-print-directory", target, *arguments],
+        cwd=TESTS_ROOT_DIR.parent,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout
 
-    assert "--store-durations" in recipe, "test-durations no longer stores durations"
-    assert "--clean-durations" in recipe, "test-durations merges into .test_durations"
+
+RECORDED_STEPS = [
+    "mkdir -p temp/durations",
+    "touch temp/durations/.x.start",
+    "--store-durations --clean-durations",
+    "rc=$?",
+    "[ .test_durations -nt temp/durations/.x.start ] && cp .test_durations temp/durations/x.json",
+    "exit $rc",
+]
+
+
+@pytest.mark.parametrize("lane", ["test-unit-ci", "test-feature-ci", "test-generator"])
+@pytest.mark.parametrize("stored", [True, False], ids=["recording", "plain"])
+def test_a_lane_records_its_durations_only_when_asked(lane: str, stored: bool) -> None:
+    """rp-developer-checks: "a failed shard" keeps the exit code; "a plain lane records nothing" (D-9)."""
+    printed = dry_run(lane, *(["STORE_DURATIONS=x"] if stored else []), "GROUP=1")
+
+    if stored:
+        positions = [printed.find(step) for step in RECORDED_STEPS]
+        assert min(positions) >= 0, f"{lane} lacks a recording step: {positions}"
+        assert positions == sorted(positions), f"{lane} records in the wrong order: {positions}"
+    else:
+        for step in ("--store-durations", "--clean-durations", "rc=", "temp/durations", "exit $"):
+            assert step not in printed, f"{lane} without STORE_DURATIONS prints {step!r}"
+
+
+def test_the_durations_refresh_runs_the_three_lanes_then_combines_and_runs_no_pytest() -> None:
+    """D-2: each lane's --clean-durations leaves only its own tests, the combine merges them."""
+    recipe = "\n".join(recipe_of("test-durations"))
+    steps = [
+        "rm -rf temp/durations",
+        "test-unit-ci STORE_DURATIONS=unit",
+        "test-feature-ci STORE_DURATIONS=feature",
+        "test-generator STORE_DURATIONS=generator",
+        "durations-combine",
+    ]
+    positions = [recipe.find(step) for step in steps]
+
+    assert min(positions) >= 0, f"test-durations lacks a step: {positions}"
+    assert positions == sorted(positions), (
+        f"test-durations runs its steps out of order: {positions}"
+    )
+    assert "pytest" not in recipe.lower(), "test-durations runs no pytest of its own"
+
+
+def test_the_combine_merges_the_lane_files_over_the_committed_durations() -> None:
+    recipe = "\n".join(recipe_of("durations-combine"))
+
+    assert "no durations" in recipe, "an empty temp/durations is an error"
+    assert "jq -s add .test_durations temp/durations/*.json" in recipe, "later files win"
 
 
 def test_the_perf_lane_selects_perf_tests_not_in_quarantine() -> None:

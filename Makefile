@@ -92,6 +92,13 @@ GENERATOR_SPLITS = 3
 # The PR workflow splits the feature tests into FEATURE_SPLITS groups balanced by the durations; its
 # matrix lists 1..FEATURE_SPLITS, and `make coverage-combine-feature` checks the 50 % floor once.
 FEATURE_SPLITS = 3
+# STORE_DURATIONS=<name> makes test-unit-ci, test-feature-ci and test-generator record their durations
+# (pytest-split) into temp/durations/<name>.json, pass or fail; `make test-durations` runs the three and
+# `make durations-combine` merges the files onto .test_durations. The marker tells a run that wrote
+# .test_durations from one that died before writing it, so a stale file is never copied.
+RECORD_FLAGS = $(if $(STORE_DURATIONS),--store-durations --clean-durations)
+RECORD_START = $(if $(STORE_DURATIONS),mkdir -p temp/durations; touch temp/durations/.$(STORE_DURATIONS).start; )
+RECORD_COPY  = $(if $(STORE_DURATIONS),; rc=$$?; [ .test_durations -nt temp/durations/.$(STORE_DURATIONS).start ] && cp .test_durations temp/durations/$(STORE_DURATIONS).json; exit $$rc)
 
 # The tests `make profile-tests` times; narrow it, e.g. to the lane without the slow tests.
 PROFILE_MARK ?= unit or feature
@@ -194,7 +201,7 @@ pre-commit: ## Run pre-commit hooks on all files
 #-----------------------------------------------------------------------------
 # Validation — non-mutating targets
 #-----------------------------------------------------------------------------
-.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-feature-ci coverage-combine-feature test-generator-ci coverage-combine-generator test-durations
+.PHONY: format-check lint typecheck typecheck-generated typecheck-ts typecheck-openapi-ts check-architecture test test-unit test-feature test-generator test-containers fuseki-image test-e2e test-perf test-fast test-changed test-seed profile-tests test-unit-ci coverage-combine test-feature-ci coverage-combine-feature test-generator-ci coverage-combine-generator test-durations durations-combine
 
 format-check: ## Check formatting with Ruff, without changing files
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking formatting$(END_BUILD_PRINT)"
@@ -275,7 +282,7 @@ test-unit: ## Run the library's unit tests in parallel, slow ones included, with
 
 test-unit-ci: ## Run the unit tests not marked slow in parallel, with the 80 % floor; GROUP=i runs nightly shard i of SPLITS, without it
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the fast unit tests $(GROUP)$(END_BUILD_PRINT)"
-	@ COVERAGE_FILE=.coverage$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "unit and not slow $(NOT_QUARANTINE)" $(COV_FLAGS) $(if $(GROUP),$(SHARD_FLAGS)) --junitxml=$(REPO_ROOT)/test-results$(if $(GROUP),-$(GROUP)).xml
+	@ $(RECORD_START)COVERAGE_FILE=.coverage$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "unit and not slow $(NOT_QUARANTINE)" $(COV_FLAGS) $(if $(GROUP),$(SHARD_FLAGS)) $(RECORD_FLAGS) --junitxml=$(REPO_ROOT)/test-results$(if $(GROUP),-$(GROUP)).xml$(RECORD_COPY)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Fast unit tests passed$(END_BUILD_PRINT)"
 
 coverage-combine: ## Combine the coverage data of the CI unit shards and check the 80 % floor
@@ -283,8 +290,17 @@ coverage-combine: ## Combine the coverage data of the CI unit shards and check t
 	@ uv run coverage xml --include='$(PACKAGE_NAME)/*' -o $(REPO_ROOT)/coverage.xml
 	@ uv run coverage report --include='$(PACKAGE_NAME)/*' --fail-under=80
 
-test-durations: ## Record the fast unit tests' durations in .test_durations, which balance the CI shards
-	@ TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "unit and not slow $(NOT_QUARANTINE)" --store-durations --clean-durations
+test-durations: ## Refresh .test_durations, which balance the CI shards, from the fast unit, feature and generator lanes
+	@ rm -rf temp/durations
+	@ $(MAKE) --no-print-directory test-unit-ci STORE_DURATIONS=unit
+	@ $(MAKE) --no-print-directory test-feature-ci STORE_DURATIONS=feature
+	@ $(MAKE) --no-print-directory test-generator STORE_DURATIONS=generator
+	@ $(MAKE) --no-print-directory durations-combine
+
+durations-combine: ## Merge temp/durations/*.json onto .test_durations (later files win, unreported tests keep their value)
+	@ ls temp/durations/*.json > /dev/null 2>&1 || { echo "no durations in temp/durations" >&2; exit 1; }
+	@ jq -s add .test_durations temp/durations/*.json > temp/durations.merged && mv temp/durations.merged .test_durations
+	@ echo "$$(jq length .test_durations) test ids in .test_durations"
 
 test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % coverage floor over rdf_persistence (CI job "feature")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests$(END_BUILD_PRINT)"
@@ -293,7 +309,7 @@ test-feature: ## Run the library's BDD feature tests in parallel, with a 50 % co
 
 test-feature-ci: ## Run the feature tests; GROUP=i runs shard i of FEATURE_SPLITS without the floor, no GROUP keeps the 50 % floor (PR workflow "feature-shard")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running feature tests $(GROUP)$(END_BUILD_PRINT)"
-	@ COVERAGE_FILE=.coverage.feature$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml $(if $(GROUP),--splits $(FEATURE_SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0,--cov-fail-under=50) --junitxml=$(REPO_ROOT)/test-results-feature$(if $(GROUP),-$(GROUP)).xml
+	@ $(RECORD_START)COVERAGE_FILE=.coverage.feature$(if $(GROUP),.$(GROUP)) TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH) $(LIBRARY_LANE) $(PARALLEL) -m "feature $(NOT_QUARANTINE)" $(COV_FLAGS) --cov-report=xml:$(REPO_ROOT)/coverage-feature.xml $(if $(GROUP),--splits $(FEATURE_SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0,--cov-fail-under=50) $(RECORD_FLAGS) --junitxml=$(REPO_ROOT)/test-results-feature$(if $(GROUP),-$(GROUP)).xml$(RECORD_COPY)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Feature tests passed$(END_BUILD_PRINT)"
 
 coverage-combine-feature: ## Combine the coverage data of the feature shards and check the 50 % floor over rdf_persistence
@@ -303,7 +319,7 @@ coverage-combine-feature: ## Combine the coverage data of the feature shards and
 
 test-generator: ## Run the generator's own tests (tests/generator, unit, feature and integration) in parallel, with the 80 % floor over rdf_persistence_generation (nightly job "test-generator")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the generator tests$(END_BUILD_PRINT)"
-	@ COVERAGE_FILE=.coverage.generator TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/generator $(GENERATOR_E2E) $(PARALLEL) -m "(unit or feature or integration) $(NOT_QUARANTINE)" $(GENERATOR_COV_FLAGS) --junitxml=$(REPO_ROOT)/test-results-generator.xml
+	@ $(RECORD_START)COVERAGE_FILE=.coverage.generator TEST_QUEUE_LABEL=$@ $(PYTEST) $(TEST_PATH)/generator $(GENERATOR_E2E) $(PARALLEL) -m "(unit or feature or integration) $(NOT_QUARANTINE)" $(GENERATOR_COV_FLAGS) $(RECORD_FLAGS) --junitxml=$(REPO_ROOT)/test-results-generator.xml$(RECORD_COPY)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Generator tests passed$(END_BUILD_PRINT)"
 
 test-generator-ci: ## Run shard GROUP of GENERATOR_SPLITS of the generator's tests, slow ones included, without the floor (PR workflow "generator")
