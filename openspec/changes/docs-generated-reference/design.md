@@ -190,4 +190,31 @@ None. Q-1 to Q-6 answered by the developer on 2026-12-05, each option (a) ([inpu
 
 ## Delivery decisions
 
-None yet.
+**DD-1 (owner, 2026-12-05): stage 1 starts before `module-size-and-layers` stage 3 merges; 1.6
+waits for it.** Task 0.2's precondition "stage 3 merged" moves from the stage start to the start of
+1.6, the only task that reads the module paths stage 3 moves. `make reindex` waits for that merge
+too (the coordinating session asks for one re-index at a time, and an index taken before it goes
+stale), so tasks 1.1 to 1.5 run without the GitNexus impact gate: they touch the docs tooling, the
+`rp-uml2linkml` parser's `help=` texts, schema descriptions and one config key, none of which other
+code calls in a new way. At the merge: rebase, `make check-architecture`, `make generate` if a
+manifest input changed, `make reindex`, impact for 1.6. Still one PR.
+
+**DD-2: the RISK-1 re-check, on develop `8a72ebe5a`.** B15 is archived
+(`archive/2026-12-05-docs-first-hour`). The findings of `inputs/recheck.md` still hold, but one:
+`reference/models.adoc` already has `=== rp_prefixes` including `rp_prefixes.mmd` (l.95-99), so
+F-DOC-016's unused diagram is closed and task 1.1 adds only that module's fragment. Line numbers
+that moved (task text → today): `reference/rp-uml2linkml.adoc` options l.9-30 → l.10-32;
+`reference/index.adoc` the `rp-generate` include l.35 → l.38, `[#exports]` l.37-92 → l.40-96, the
+`public-api` include l.99 → l.102; `reference/settings.adoc` the range paragraph l.16-19 → l.18-22,
+the groups table l.21-60 → l.24-62, the IRI policy table l.70-100 → l.73-105;
+`howto/generate.adoc` the keys table l.43 → l.45-60; `reference/http-api.adoc` the routes table
+l.40-70 → l.43-72 (stage 2 re-checks); `check_docs.py` `check_links` l.205 → l.207,
+`mermaid_markdown` l.232 → l.231, `INCLUDE` l.458 → l.460, `include_tags` l.463 → l.465,
+`check_includes` l.473 → l.475. `pyproject.toml:117-123` and `reference.py` (131 lines) unchanged.
+
+**DD-3: 1.1, 1.2 and 1.3 run in parallel**, each in its own worktree. They edit disjoint files, and
+every partial on develop is already included, so 1.2's TC-1.2d holds before and after 1.1; the
+lead re-runs it once 1.1 is in. Builders report their `evidence/page-check.md` rows and
+`scenario-map.csv` rows; the lead writes both files (no merge conflicts across worktrees).
+Builders do not use Serena: its project is the main checkout (`develop/agents.adoc#serena-worktree`);
+they read and edit with absolute worktree paths.
