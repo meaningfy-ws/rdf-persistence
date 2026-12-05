@@ -49,9 +49,10 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 
 ## 2. Stage 2: no hand rows (branch `feat/scenario-map-from-markers-2`)
 
-- [ ] 2.1 Lead (on the coordinator's go, after stage 1 merges): merge `develop`; run the script
-  again for the tests whose rows were kept from the map (late merges); mark the unplaced of 1.6 by
-  hand; M-1 for them, appended to `evidence/equivalence.md`. Accept: *rows kept from the map* is 0.
+- [ ] 2.1 Lead (on the coordinator's go, after stage 1 merges): merge `develop`; mark by hand the
+  tests whose rows were kept from the map (late merges), not by re-running the script (S3, review
+  L2-2: on a marked tree it recomputes the default and adds no table entry); M-1 for them,
+  appended to `evidence/equivalence.md`. Accept: *rows kept from the map* is 0.
 - [ ] 2.2 Builder (after 2.1): remove rule 2 of D-6, `renames`, `git_renames`, `--moved`, `--base`,
   the `refresh-map` target, `mark_from_map.py` and its test; `scenario-map`'s recipe drops `--base`;
   TC-9b replaces TC-9a; `develop/index.adoc` and `develop/agents.adoc` drop `refresh-map` and the
@@ -74,4 +75,13 @@ Stage 1: M-1 in `evidence/equivalence.md` and `make check-all` green. Stage 2: n
 
 ## Open issues
 
-None.
+From stage 1's review (design.md, *Under the floor*), for the owner to take into 2.2 or leave:
+
+- [ ] L2-1: feed the `check-map` row tests (`ROW_CASES`, `_check`) from marked records, not hand
+  rows; 2.2 must rewrite them anyway when rule 2 goes, and today the marker path through `--check`
+  is unproven.
+- [ ] L3-1: move the map model (`MapRow`, `SpecMarker`, `Record`, `Problem`, `marker_to_row`) out of
+  the pytest plugin into its own module, so a model change does not reach every test session
+  through `tests/conftest.py`.
+- [ ] L3-2: one reader of the records JSON beside its writer (`to_document`, `read_document`).
+- [ ] S5: decide whether the eight `(part: …)` rows get `part=True`.

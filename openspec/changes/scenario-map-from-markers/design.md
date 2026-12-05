@@ -306,5 +306,13 @@ None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1)
 - **S4** `mark_from_map.py` adds `import pytest` only with a module default: a file with no default
   and no import (`tests/unit/api/test_components_folder.py`, the one case) got decorators and no
   import. `make lint` caught it (F821); the lead added the import by hand.
+- **Stage 1 review** (one L2+L3 pass, P-0005; `critical=0 warning=5 suggestion=9`): no Critical
+  finding, so no fix pass. Warnings: L2-1 (the `check-map` row tests are fed only by hand rows),
+  L2-2 (S3 matters for 2.1: 2.1 now marks late tests by hand), L2-3 (TC-10 lacks a multi-line import
+  and a docstring-only file), L3-1 (the map model lives in the pytest plugin), L3-2 (the records
+  JSON has three readers). Suggestions: L2-4 to L2-7, L3-3 to L3-6 (the conftest wiring untested,
+  TC-6's last step, three tests that repeat a class, a stale Makefile comment, `refresh_map.py`'s
+  size, `_collect`'s hard-wired output path, duplicate constants, dead `check`). S1 and S2 judged
+  acceptable. The open ones are in tasks.md *Open issues*.
 - **S5** Eight hand rows wrote the `part` flag as `(part: …)` inside a phrase; the token rule of D-7
   does not match it, so their markers carry no `part` (listed in `evidence/equivalence.md`).
