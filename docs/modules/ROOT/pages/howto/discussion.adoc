@@ -1,5 +1,7 @@
 = Comment on a resource without editing it
 :description: How to let a caller comment on an aggregate with the annotate action, post a comment or a reply, read a thread, limit a comment to an audience of roles, what a delete takes with it, the errors, and the limits.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _Can a reviewer comment without editing? Who sees a comment? How do I reply? Can a comment point
 at another book? What happens to the comments when the book is deleted?_

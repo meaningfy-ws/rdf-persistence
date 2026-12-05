@@ -1,11 +1,241 @@
 = Upgrade notes
 :description: What each toolkit version asks of you beyond regenerating, newest first.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _What must I do beyond regenerating when I upgrade the toolkit?_
 
 Some versions need more than a regeneration. Each has a note here; skip the notes of versions you
 have already passed. The upgrade itself is described in
 xref:howto/change-model.adoc#upgrade-the-toolkit[Upgrade the toolkit].
+
+Every version from 0.16.0 on that the changelog marks BREAKING, or whose entry asks you to change
+an import, has a note below; the changelog (`CHANGELOG.md`) has the full entry and the other
+changes. From 0.15.0 on, a version with no note needs nothing beyond regenerating.
+
+[#v0-29-0]
+== 0.29.0
+
+*What breaks.* Tenant creation is closed until you name who may. `POST /{tenant_segment}` answers
+403 unless the caller's token carries a global role listed in the service setting
+`tenant_creator_roles`; `["*"]` lets any verified caller create. The default is empty, so every
+creation is refused after the upgrade. A route of yours that restores or creates a tenant is open
+too, until it calls `kit.require_tenant_creator(caller)`.
+
+*What to do.* Set `tenant_creator_roles`, in code or as
+`RP_TENANT_CREATOR_ROLES='["founder"]'` (the role names are those of your token's global roles).
+In every route of yours that restores or creates a tenant, call `kit.require_tenant_creator(caller)`
+first, so it meets the same rule. How the setting decides is in
+xref:reference/access-rules.adoc[What the access check answers] and
+xref:howto/tenants.adoc#create-a-tenant[Create a tenant].
+
+*How to check.* Create a tenant with a token that carries a listed role: it answers 201. With a
+token that carries none, it answers 403.
+
+[#v0-28-0]
+== 0.28.0
+
+*What breaks.* Three changes, after you regenerate:
+
+* A slot that holds a class inline, over a range with concrete descendants, is typed as the union
+  of the concrete family, in Python, TypeScript and the OpenAPI components. Your type checker flags
+  every place that reads such a part as the range class.
+* A stored part typed only as an abstract class, or outside its slot's family, is refused on
+  read with `StoredDataInvalid`.
+* A write body's part over an abstract range must name a concrete class; if it names none, the
+  write answers 422 `invalid-body` and lists the range's members. Nothing is stored.
+
+*What to do.* Narrow each flagged read with `isinstance`. Before you read the data with the new
+version, retype each stored part that has only the abstract class to a concrete one (the SPARQL
+update is in xref:howto/migrate.adoc#abstract-part[Retype a part stored as an abstract class]).
+Make your clients and import code send the class of each such part, as `type` in plain JSON or
+`@type` in JSON-LD; a client that reads a dump reads `type` to tell the members apart.
+
+*How to check.* Run your type checker after `make generate`; read a stored aggregate that holds
+such a part. Data written through the toolkit's own write path never has the refused shape.
+
+[#v0-27-0]
+== 0.27.0
+
+*What breaks.* A route that you add after `install_service` with the method and the path pattern of
+a toolkit route (included routers and prefixes count) stops the start with a `ValueError` naming the
+method, both paths and, for a move, `declined_moves`. Such a route was never reached before. Routes
+registered before `install_service` still override.
+
+*What to do.* Remove the repeated route. To keep your own move for a class under a workflow, name
+the class in `install_service(..., declined_moves={...})` (xref:howto/workflow.adoc#own-move[Keep your own move]).
+
+*How to check.* Start the service: it starts without the `ValueError`.
+
+[#v0-26-0]
+== 0.26.0
+
+*What breaks.* A slot named by a Python keyword dumps and reads under its schema name: the
+generated field `class_` carries the alias `class`, so a body, a model and a round trip use
+`class`, no longer `class_`.
+
+*What to do.* Regenerate (`make generate` or `rp-generate`), and change the clients and fixtures
+that used `class_`.
+
+*How to check.* Run `rp-generate --check`, then your tests.
+
+[#v0-25-0]
+== 0.25.0
+
+*What breaks.* Three changes:
+
+* The create and replace bodies of the generic API are write forms. In the OpenAPI document the
+  body of a create or a replace names `<Class>Write`; the identifier and the slots a write
+  transformer derives are optional. `openapi-components.json` of an earlier release has no write
+  form, so the service fails to start until you regenerate.
+* `rp-generate` runs a project check (rule `project_iri`) after every target passed and before
+  anything is written, `--check` included: one IRI names one element across the whole project. Two
+  classes or enums, a class or enum and a slot or enum value, a slot and an enum value, or slots of
+  two ranges on one expanded IRI are refused. A clash inside a single target or module is refused
+  too, such as two classes on one `class_uri`, which generation passed before.
+  Technical schemas are not compared.
+* A consumer class named `<X>Write` (or `<Root>WriteFamily`) for a class that has a write form now
+  fails generation, as does one named like a type the service serves.
+
+*What to do.* Regenerate on upgrade (`make generate` or `rp-generate`), and regenerate a client
+built from the OpenAPI document. Give each element its own IRI, or import the module that defines
+it. Rename a class that clashes with a write form.
+
+*How to check.* Run `rp-generate --check`: it prints no `project_iri` or `write_form` problem. The
+service starts.
+
+[#v0-23-0]
+== 0.23.0
+
+*What breaks.* The public QEA reader moved from `rdf_persistence_generation.uml.qea.read_qea` to
+`rdf_persistence_generation.uml.adapters.qea.read_qea`.
+
+*What to do.* Update the import.
+
+*How to check.* Import the function from its new path.
+
+[#v0-22-0]
+== 0.22.0
+
+*What breaks.* Three changes:
+
+* A replace body that names a class other than the stored one is refused with 422, for example the
+  parent's `type` sent to re-type a stored subclass.
+* A route whose class has concrete subclasses describes its bodies, answers and items as `anyOf` in
+  the OpenAPI document, and the generated TypeScript gets `<Class>Family`.
+* A schema that declares a class or enum named `<Class>Family` beside a served `<Class>` with
+  subclasses is refused at generate time.
+
+*What to do.* To change the class of a stored aggregate, delete it and create it again as the other
+class. Regenerate a client built from the OpenAPI document; in TypeScript, type such values with
+`<Class>Family`. Rename a class or enum that clashes with a `<Class>Family`.
+
+*How to check.* Run `rp-generate --check`, then your tests.
+
+[#v0-21-0]
+== 0.21.0
+
+*What breaks.* Renames, with no alias kept:
+
+* the keyword `dependents=` of `Session`, `open_session`, `Tenancy` and `fake_session` is now
+  `dependent_records=`;
+* `referrers.Dependents` is now `DependentRecords`, and `discussion.dependents` is now
+  `discussion.dependent_records`;
+* `schema_structure.is_whole` is removed;
+* `AggregateOpenApi` takes `wholes=`, required.
+
+*What to do.* Rename the keyword, the import and the use. Replace `is_whole` with
+`whole_class_iris(links)`, and pass `whole_class_iris(links)` as `wholes=`.
+
+*How to check.* Run your tests and your type checker: a leftover old name fails to import or to
+type.
+
+[#v0-20-0]
+== 0.20.0
+
+*What breaks.* Four changes:
+
+* `Aggregates.remove` takes `readable` and `may_read` keyword-only; a caller that passes them by
+  position gets a `TypeError`.
+* `Collaboration.release_unreadable` is removed, and `Assignments.release_unreadable` takes no
+  argument any more.
+* A direct `Tenancy.set_grants` releases no assignees.
+* The grants route's failed-release record moves from WARNING to ERROR.
+
+*What to do.* Name the two arguments of `Aggregates.remove`. Call `ServiceKit.release_assignees(tenant,
+caller)` where you called `Collaboration.release_unreadable`. Call `ServiceKit.set_grants` where you
+called `Tenancy.set_grants`, and the release of assignees follows. Change an alert that matched the
+WARNING record.
+
+*How to check.* Run your tests; change grants through the kit and read back the assignees.
+
+[#v0-18-0]
+== 0.18.0
+
+*What breaks.* Four changes:
+
+* A language tag is never dropped: the mapper refuses a tagged literal in a slot that is not
+  `lang_string`. A session read, or a write guard's read, of an aggregate whose `string` slot holds
+  `"Arrakis"@en` raises `StoredDataInvalid` naming the class, the slot and the tag. Tagged
+  `skos:prefLabel` values on `label` are the likely case. An untagged literal stored in a
+  `lang_string` slot is refused the same way.
+* The plain JSON of a slot that becomes `lang_string` changes: each value is a JSON-LD value object
+  `{"@value": "Dune", "@language": "en"}`, read and written.
+* Every generated manifest and context changes (the metamodel binds `rdf`, `rdfs`, `owl`, `skos` and
+  `sh`, and `rp_core` declares `lang_string`).
+* Decimal and float are strings in TypeScript and OpenAPI, and a double is a JSON number.
+  TypeScript code that does arithmetic on a decimal or float field converts it first. A double is
+  read under the slot's name (it was keyed by the full IRI). A number or a string written to a
+  double slot is stored as `xsd:double`; a boolean is refused. Send an exact decimal as a string.
+
+*What to do.* Regenerate (`make generate`). For tagged values, give them a slot of your own ranged
+`lang_string` (a narrowed `label` is refused by `rp-generate`), or move the values with a SPARQL
+migration. Update clients that read or write such a slot, and the TypeScript that used decimals,
+floats and doubles as numbers.
+
+*How to check.* Read an aggregate that holds a tagged literal: it must not raise
+`StoredDataInvalid`. Run your type checker.
+
+[#v0-17-0]
+== 0.17.0
+
+*What breaks.* Three changes:
+
+* The toolkit's TypeScript modules are written once, in the entry that owns them. A project with
+  two or more TypeScript entries must set `toolkit-typescript = true` on one; until it does,
+  `rp-generate` refuses the table, and so does every test session that loads the freshness plugin.
+  The other entries no longer hold `rp_core.ts`, `rp_service.ts` and the other toolkit modules. A
+  project with one TypeScript entry is unchanged.
+* `AggregateReader` gains `find`. A rule's `reader.find(cls)` with no slot raises `ValueError`,
+  in the real reader and in `FakeAggregateReader`, and `FakeAggregateReader.find` raises `BadQuery`
+  for a dotted keyword (it raised `NotImplementedError`). `reader_conformance.Seeded` takes
+  `not_root_slot` and `not_root_wrong_value`, and `CASES` gains three cases.
+* `rp-uml2linkml` reads aggregates from compositions, not boundaries. A composite association is
+  refused and boundary geometry is no longer read; roots are derived, and a drawn «root» must agree
+  with them.
+
+*What to do.* Set the key before you run the tests, and import the toolkit types (`TenantSummary`,
+`Problem`, `InUseProblem`, a metamodel type) from the owning entry's folder. Implement `find` in a
+hand-written reader, or use `rdf_persistence.testkit.FakeAggregateReader`; pass the slot a rule
+matches on; expect `BadQuery` for a dotted keyword. For a UML model, redraw it as the guide says
+(xref:howto/uml-to-linkml.adoc#redraw[Redrawing a boundary model]): keep the schemas of the last
+conversion as a baseline, run `rp-uml2linkml --check` until no composite association is left,
+convert and diff against the baseline, then move loaded-graph parts to «own graph» compositions,
+and put `rp-uml2linkml --check` in CI.
+
+*How to check.* `rp-generate --check` and your tests pass; `rp-uml2linkml --check` exits 0.
+
+[#v0-16-0]
+== 0.16.0
+
+*What breaks.* A module that another target writes as TypeScript is no longer copied into the
+importing target's folder. The importing target's TypeScript files import its types from the
+owner's folder by a relative path, and its `index.ts` no longer lists the module. A module whose
+owner does not set `typescript` is copied as before.
+
+*What to do.* Import the types from the owner's folder.
+
+*How to check.* Run `rp-generate --check`, then your TypeScript build.
 
 [#v0-15-0]
 == 0.15.0

@@ -1,7 +1,8 @@
 = Serve the application
 :description: Serve the generated API with FastAPI: the routes, the representations and the composition root.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 :page-aliases: user-manual/serve.adoc
-:page-revised: 2026-11-10 by the developer
 
 _How do I serve it over HTTP?_
 

@@ -1,5 +1,7 @@
 = Reference
 :description: Look-up pages of rdf-persistence: the public Python API, the rp-generate command and its configuration, and a look-up table to the other reference pages (settings, routes, upgrade notes, rules, spans and Make targets).
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _What is the exact name, option or key?_
 
@@ -13,20 +15,21 @@ xref:howto/index.adoc[how-to guides]. The `rp-generate` usage and the public Pyt
 |===
 |What |Where
 
-|`[tool.rp-generate]` keys, outputs and exit codes |xref:howto/generate.adoc[Generate the code], xref:reference/rp-generate.adoc[The rp-generate command]
-|The settings groups and their defaults |xref:reference/settings.adoc#groups[The settings]
-|What each version of the toolkit asks of you beyond regenerating |xref:reference/upgrade-notes.adoc[Upgrade notes]
-|The rules a schema follows, or `rp-generate` refuses it |xref:reference/schema-rules.adoc[The rules a schema follows]
-|The options and exit codes of the UML converter |xref:reference/rp-uml2linkml.adoc[The rp-uml2linkml command]
-|What each kind of schema change needs from a migration, and what a migration file holds |xref:reference/migration-files.adoc[The rules for a change and the migration file]
-|In what order the access check answers, and what it refuses |xref:reference/access-rules.adoc[What the access check answers]
-|What is inside the archive that a tenant dump writes |xref:reference/tenant-archive.adoc[The tenant archive format]
-|The rules and checks the toolkit applies |xref:reference/rules-and-checks.adoc[Rules and checks]
 |What a client of the service sends and gets: the token, routes, headers, bodies, paging, problems and events |xref:reference/http-api.adoc[The HTTP API], and the OpenAPI document the service publishes
 |How to serve the routes from Python |xref:howto/serve.adoc[Serve the application]
+|The settings groups and their defaults |xref:reference/settings.adoc#groups[The settings]
+|What each version of the toolkit asks of you beyond regenerating |xref:reference/upgrade-notes.adoc[Upgrade notes]
+|`[tool.rp-generate]` keys, outputs and exit codes |xref:howto/generate.adoc[Generate the code], xref:reference/rp-generate.adoc[The rp-generate command]
+|The options and exit codes of the UML converter |xref:reference/rp-uml2linkml.adoc[The rp-uml2linkml command]
 |The UML conventions an Enterprise Architect model follows for `rp-uml2linkml` |xref:reference/uml-conventions.adoc[UML conventions]
+|The rules a schema follows, or `rp-generate` refuses it |xref:reference/schema-rules.adoc[The rules a schema follows]
+|What each kind of schema change needs from a migration, and what a migration file holds |xref:reference/migration-files.adoc[The rules for a change and the migration file]
+|In what order the access check answers, and what it refuses |xref:reference/access-rules.adoc[What the access check answers]
+|The rules and checks the toolkit applies |xref:reference/rules-and-checks.adoc[Rules and checks]
+|What is inside the archive that a tenant dump writes |xref:reference/tenant-archive.adoc[The tenant archive format]
 |The spans and attributes |xref:reference/telemetry.adoc[The spans and attributes]
 |The metamodel's classes and annotations |xref:reference/models.adoc[Models], xref:architecture/generation.adoc#annotations[Annotations]
+|What the toolkit commits to, capability by capability |xref:reference/capabilities.adoc[Capabilities]
 |The Make targets of the repository |`make help`, and xref:develop/index.adoc#make-targets[Make targets]
 |===
 
@@ -84,7 +87,7 @@ paths of the workflow files), `ServiceKit` (with `collaboration(authorised)` and
 waiting helpers (`wait_until`, `wait_until_async`), the adapter conformance suites, the model-shape
 snapshot, guards; its records, generated from `model/technical/testkit/rp_testkit.yaml` into `testkit/generated/` |`rdf_persistence.testkit` (a second public module, for tests only)
 |`rdf_persistence_generation` (a sibling top-level package, shipped in the same wheel) |`rp-generate` (build time; lint config, boundary check, templates) and its own testkit (`testkit/`: the freshness plugin, the conformance suites, round-trip strategies); its own records, from `model/rp_generation.yaml` into `generated/` |the `rp-generate` command (`rdf_persistence_generation.cli:main`); `rdf_persistence_generation.testkit` (for tests only; the old `rdf_persistence.testkit` paths of these modules were removed in 0.6.0)
-|`rdf_persistence/model/` |the schemas, shipped as package data: the nine metamodel modules (`rp_core`, `rp_annotations`, `rp_provenance`, `rp_access`, `rp_tenancy`, `rp_files`, `rp_collections`, `rp_discussion`, `rp_workflow`), `rp.yaml` and `rp_collaboration.yaml` (the root of the collaboration target, not imported by `rp.yaml`), flat; the technical schemas, `technical/<theme>/rp_<theme>_<layer>.yaml`, or `rp_<theme>_settings.yaml` / `rp_<theme>_templates.yaml` for a non-served group (and `technical/testkit/rp_testkit.yaml`) |the metamodel through the import map, and the technical schemas by their path under `model/` (`rdf_persistence/model/technical/<theme>/<module>`); `model/migrations/` is not mapped
+|`rdf_persistence/model/` |the schemas, shipped as package data: the ten metamodel modules (`rp_core`, `rp_annotations`, `rp_provenance`, `rp_access`, `rp_tenancy`, `rp_files`, `rp_collections`, `rp_discussion`, `rp_prefixes`, `rp_workflow`), `rp.yaml` and `rp_collaboration.yaml` (the root of the collaboration target, not imported by `rp.yaml`), flat; the technical schemas, `technical/<theme>/rp_<theme>_<layer>.yaml`, or `rp_<theme>_settings.yaml` / `rp_<theme>_templates.yaml` for a non-served group (and `technical/testkit/rp_testkit.yaml`) |the metamodel through the import map, and the technical schemas by their path under `model/` (`rdf_persistence/model/technical/<theme>/<module>`); `model/migrations/` is not mapped
 |===
 
 The metamodel's classes and the errors are imported at once; every other name is loaded on first

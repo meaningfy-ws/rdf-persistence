@@ -19,7 +19,7 @@ You need the project of the tutorial with `uv sync` run, and `rp-generate` gener
 include::example$first-api/pyproject.toml[tag=generate]
 ----
 
-add one line, `diagrams`:
+add one line, `diagrams`, anywhere in it:
 
 [source,toml]
 ----

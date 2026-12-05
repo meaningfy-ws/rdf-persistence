@@ -1,5 +1,7 @@
 = Models
 :description: The LinkML models of rdf-persistence: the metamodel an application imports, with a generated class diagram per module, and the technical schemas of the toolkit's own records.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 :page-aliases: architecture/models.adoc
 
 _Which models does the toolkit have, and what is in each?_
@@ -15,7 +17,7 @@ are generated from it (xref:architecture/generation.adoc[Model to code]). There 
 
 == The metamodel
 
-`rdf_persistence/model/rp.yaml` imports the nine modules; an application imports it, or only the
+`rdf_persistence/model/rp.yaml` imports the ten modules; an application imports it, or only the
 modules it uses (xref:howto/model.adoc[Write the model]). The Python classes of the modules
 are generated per theme (xref:architecture/index.adoc#models-in-themes[Where a model lives]); the
 diagrams below stay one set, generated from `rp.yaml`, whichever theme holds a module's classes. How the modules import each other,
@@ -34,6 +36,7 @@ xref:architecture/generation.adoc#metamodel[The metamodel].
 |`rp_files` |Stored files and the graphs loaded from RDF files.
 |`rp_collections` |Collections of aggregates the collection does not own.
 |`rp_discussion` |Comments and replies, on Web Annotation.
+|`rp_prefixes` |A tenant's prefix declarations, each binding one prefix to one namespace, with the registry's routes and its read for jobs.
 |`rp_workflow` |Workflow states and transitions, on ADMS and PROV-O.
 |===
 
@@ -87,6 +90,13 @@ include::partial$model/rp_collections.mmd[]
 [mermaid]
 ....
 include::partial$model/rp_discussion.mmd[]
+....
+
+=== rp_prefixes
+
+[mermaid]
+....
+include::partial$model/rp_prefixes.mmd[]
 ....
 
 === rp_workflow

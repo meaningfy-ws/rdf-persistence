@@ -1,5 +1,7 @@
 = The HTTP API
 :description: The contract a client of the generated service meets: the token, the routes, the headers, the bodies, listings, problem responses and the event stream.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _How does a front end or another system call the service?_
 
@@ -42,7 +44,7 @@ an `rp_path` has these routes.
 |Route |Method |Does |Needs
 
 |`{prefix}/{tenant_segment}` |`GET` |one page of the tenants the caller may read |a token
-| |`POST` |create a tenant; the caller gets the creator role |a token
+| |`POST` |create a tenant; the caller gets the creator role |a token with a global role listed in the service setting `tenant_creator_roles` (`["*"]` lets any verified caller; empty, the default, answers 403)
 |`{prefix}/{tenant_segment}/{t}` |`GET` |the tenant's root object |`read`
 | |`PUT` |replace the root object (not its label) |`modify`
 | |`DELETE` |delete the tenant |`administer`
@@ -98,6 +100,8 @@ guards only the root's `PUT`.
 |`Allowed-Actions` |Answered by the read of a tenant and of an aggregate: what the caller may do
 there, in the order `read, modify, delete, administer`. Show a button only for a listed action;
 see xref:howto/tenants.adoc#show-only-what-the-caller-may-do[Show only what the caller may do].
+|`Held-Roles` |Answered by the read of an aggregate: the names of the roles the caller holds
+there, sorted and comma separated; empty when it holds none.
 |`Location` |Answered by a create (201): the path of the new tenant or aggregate.
 |`Link` |On plain JSON and on the event stream: the generated context,
 `<{base}context.jsonld>; rel="http://www.w3.org/ns/json-ld#context"` (with the mount prefix before

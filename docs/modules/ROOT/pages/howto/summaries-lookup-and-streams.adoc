@@ -1,5 +1,7 @@
 = List summaries, look up by text and stream a listing
 :description: How a client lists aggregates as short summaries, asks for several aggregates by IRI, pages by cursor, streams every match as NDJSON and looks up aggregates of any type by text; and how a service reads aggregates by slot value with kit.aggregates_with.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _How do I fill a picker or a table without reading whole aggregates? How do I read 25 aggregates I
 know the IRIs of in one call? How do I read every match of a listing? How do I find an aggregate by

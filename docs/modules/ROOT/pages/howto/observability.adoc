@@ -1,5 +1,7 @@
 = See what the toolkit is doing
 :description: How an application turns on traces and structured logs for rdf-persistence: install the OpenTelemetry SDK and an exporter, enable FastAPI, httpx and Redis telemetry and the logging bridge, sample, and what never reaches telemetry.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _How do I see requests, store calls and background work in my tracing backend? How do I find a
 tenant's log records?_
@@ -7,7 +9,7 @@ tenant's log records?_
 The toolkit starts spans and writes log records, and configures nothing: it uses the
 OpenTelemetry API only, so without an SDK its spans are no-ops and its log records go to whatever
 handler your application set. The toolkit targets OpenTelemetry semantic conventions v1.45.0 and
-the `opentelemetry-api` 1.45.x release; it declares `opentelemetry-api>=1.44,<2`.
+the `opentelemetry-api` 1.45.x release; it declares `opentelemetry-api>=1.44,<1.46`.
 
 *Before you start:* a composition root that calls `install_service` (step 12 of Build an application,
 xref:howto/serve.adoc[Serve the application]), and a tracing and log backend that accepts
@@ -206,6 +208,11 @@ With the bridge on, the record the sweep writes when it drops an orphan database
 (`log.info("dropping an orphan database", extra=...)`) reaches the backend as a log record with the
 body `dropping an orphan database`, the attributes `rp.step`, `db.namespace` and `rp.store.name`,
 and the trace and span ids of the span that was current.
+
+To find one tenant's records, filter on `rp.tenant.id` where the record carries it: the records and
+spans of background work (the relay, the tenant sweep, the release of assignees, dumps). The span of
+a store call or of `rp.session.commit` on a request path carries no tenant id; it names the
+tenant's database in `db.namespace`, so filter on that for a write.
 
 The spans the toolkit starts and the attributes it writes are listed in
 xref:reference/telemetry.adoc[The spans and attributes].

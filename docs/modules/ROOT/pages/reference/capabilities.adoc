@@ -1,5 +1,7 @@
 = Capabilities
 :description: The capabilities of rdf-persistence, what each covers, and the pages that explain and use it; the requirements themselves are in openspec/specs.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 :page-aliases: requirements/index.adoc, requirements/capabilities.adoc
 :specs: https://github.com/meaningfy-ws/rdf-persistence/blob/develop/openspec/specs
 
@@ -22,6 +24,11 @@ The xref:requirements/use-cases.adoc[use cases] say which capabilities serve whi
 |One named graph per aggregate; versioned, all-or-nothing commits through a unit of work; loaded RDF graphs; unique keys across a tenant; database export and import.
 |`persistence`
 |xref:howto/store-and-read.adoc[Store and read], xref:architecture/commits.adoc[Commits and conflicts], xref:architecture/data-flows.adoc[Data flows]
+
+|{specs}/rp-catalogue/spec.md[rp-catalogue]
+|The read side: the one port through which every read that finds many aggregates runs (listings, summaries, many by IRI, the read by slot value, the lookup across types, cursor pages and streams); none lists or counts what the caller may not read.
+|`persistence`
+|xref:howto/summaries-lookup-and-streams.adoc[List summaries, look up by text and stream a listing], xref:howto/store-and-read.adoc[Store and read]
 
 |{specs}/rp-iri-policy/spec.md[rp-iri-policy]
 |How every IRI is minted, matched and parsed from a configured policy, and why the policy is fixed once there is data.
@@ -77,6 +84,11 @@ The xref:requirements/use-cases.adoc[use cases] say which capabilities serve whi
 |===
 |Capability |What it covers |Package themes |Explained in
 
+|{specs}/rp-prefix-registry/spec.md[rp-prefix-registry]
+|A tenant's prefix declarations, each binding a prefix to a namespace, when the schema imports `rp_prefixes`: the rules of form, who may read and write them, the mapping a service or a job reads. The toolkit never expands or compacts a name with them.
+|`collaboration`, `api`
+|xref:howto/prefix-registry.adoc[Keep a tenant's prefixes]
+
 |{specs}/rp-discussion/spec.md[rp-discussion]
 |Comments on an aggregate: who may post and see them, threads, deletion with the aggregate.
 |`collaboration`
@@ -113,6 +125,11 @@ The xref:requirements/use-cases.adoc[use cases] say which capabilities serve whi
 |`rp-generate`: the checks on a schema, where each artefact goes, reproducible and fresh output, technical and domain models apart.
 |`rdf_persistence_generation`
 |xref:howto/generate.adoc[Generate the code], xref:architecture/generation.adoc[Model to code], xref:develop/generator.adoc[Developing the generator]
+
+|{specs}/rp-uml-import/spec.md[rp-uml-import]
+|`rp-uml2linkml`: a UML class model drawn in Enterprise Architect becomes toolkit-conformant LinkML; the run fails, naming every element no rule maps, rather than guess.
+|`rdf_persistence_generation`
+|xref:howto/uml-to-linkml.adoc[Generate the model from UML], xref:reference/uml-conventions.adoc[UML conventions]
 
 |{specs}/rp-service-api/spec.md[rp-service-api]
 |One generic router for every aggregate type; JSON, JSON-LD and RDF; versioned writes; listings; the published contract; the consumer's hooks.

@@ -1,5 +1,7 @@
 = The rules for a change and the migration file
 :description: What each kind of schema change needs from a migration, and the fields and patterns of a migration file.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _What does a schema change need, and what does a migration file hold?_
 
@@ -106,6 +108,11 @@ A file has these fields:
 
 |`steps`
 |A list of steps. It may be empty.
+
+|`grant_roles`
+|Optional. `rename` (a map from an old role name to the new one) and `drop` (a list of role names),
+applied to the stored grants of the system database
+(xref:howto/migrate.adoc#roles[A model round renames or drops a role]).
 |===
 
 A step has one form:

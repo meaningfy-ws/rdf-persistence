@@ -1,5 +1,7 @@
 = Put tenants on several stores
 :description: How to wire several triple stores into one service, create a tenant on one of them, reach a tenant's store from your own code, copy a tenant to another store, retire a store, deploy safely, and what the start-up does with several stores.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _Can a tenant's data live on another server? How do I choose the server when I create a tenant?
 How do I copy a tenant to another server, or stop using one?_

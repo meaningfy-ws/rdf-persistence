@@ -1,5 +1,7 @@
 = Rules and checks
 :description: The rules each operation applies before anything is written, the order a write meets them, and the answer at each refusal.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _Which rules does each operation apply, and what does a refusal answer?_
 

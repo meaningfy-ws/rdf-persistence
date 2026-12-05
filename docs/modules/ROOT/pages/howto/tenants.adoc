@@ -1,7 +1,8 @@
 = Create tenants
-:description: Create, list and remove tenants, each with its own database.
+:description: Create, read, rename and remove tenants, each with its own database.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 :page-aliases: user-manual/tenants.adoc
-:page-revised: 2026-11-10 by the developer
 
 _How do tenants work?_
 
