@@ -576,6 +576,14 @@ tests/generator/unit/test_ext_asciidoc.py::test_t8_text_is_escaped_in_cells_and_
 tests/generator/unit/test_ext_asciidoc.py::test_t9_a_workflow_under_the_workflows_folder_is_read_too,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t9_an_invalid_workflow_file_fails_the_step_naming_it_and_stages_nothing,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_the_annotations_give_the_pages_the_files_gave,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_a_derived_or_toolkit_filled_slot_is_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_a_group_without_a_rank_has_no_order,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_a_slot_with_no_group_or_annotation_gets_no_hint_triple,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_an_editor_and_a_viewer_annotation_give_the_terms_of_the_table,scenario,rp-generation,The shapes carry form hints,an editor and a viewer,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_the_hint_triples_of_the_hinted_schema_match_the_golden_graph,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_form_hints.py::test_the_hints_leave_the_validation_of_a_body_unchanged,scenario,rp-generation,The shapes carry form hints,validation unchanged,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_the_slots_of_a_group_point_at_one_labelled_and_ordered_property_group,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
+tests/generator/unit/test_ext_form_hints.py::test_the_stock_generator_numbers_a_property_shape_by_its_slot_index,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
 tests/generator/unit/test_ext_jsonld_context.py::test_a_class_scopes_a_slot_by_how_it_uses_it,requirement,rp-testkit,The aggregate strategy draws what the class accepts,,high,marker
 tests/generator/unit/test_ext_jsonld_context.py::test_a_class_without_a_node_gets_no_scoped_term,requirement,rp-testkit,The aggregate strategy draws what the class accepts,,high,marker
 tests/generator/unit/test_ext_jsonld_context.py::test_a_double_term_has_no_datatype_and_a_decimal_or_float_keeps_it,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,high,marker
@@ -703,24 +711,17 @@ tests/generator/unit/test_ext_pydantic_validators.py::test_the_message_names_the
 tests/generator/unit/test_ext_pydantic_validators.py::test_two_absent_key_values_are_equal,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_pydantic_validators.py::test_unique_keys_refuse_two_entries_with_equal_keys,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_a_closed_shape_ignores_the_bookkeeping_predicates,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_ext_shacl.py::test_a_derived_or_toolkit_filled_slot_is_read_only,scenario,rp-generation,The shapes carry form hints,a derived slot,high,marker
-tests/generator/unit/test_ext_shacl.py::test_a_group_without_a_rank_has_no_order,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
 tests/generator/unit/test_ext_shacl.py::test_a_mixin_shape_is_left_open_and_without_bookkeeping,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_a_slot_that_refers_to_another_aggregate_is_not_checked_for_a_class,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_ext_shacl.py::test_a_slot_with_no_group_or_annotation_gets_no_hint_triple,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
-tests/generator/unit/test_ext_shacl.py::test_an_editor_and_a_viewer_annotation_give_the_terms_of_the_table,scenario,rp-generation,The shapes carry form hints,an editor and a viewer,high,marker
 tests/generator/unit/test_ext_shacl.py::test_an_internal_slot_is_optional_in_the_shape_though_the_class_requires_it,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_an_owned_part_is_checked_against_its_own_shape,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_shapes_are_written_next_to_the_python_output,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_the_application_slot_named_like_an_internal_one_keeps_its_iri,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_ext_shacl.py::test_the_hints_leave_the_validation_of_a_body_unchanged,scenario,rp-generation,The shapes carry form hints,validation unchanged,high,marker
 tests/generator/unit/test_ext_shacl.py::test_the_identifier_slot_gives_no_property_shape,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_the_identifier_slot_gives_no_property_shape,requirement,rp-generation,The identifier slot is never a property,,high,marker
 tests/generator/unit/test_ext_shacl.py::test_the_ignored_list_keeps_the_type_predicate,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_the_shape_of_a_class_without_an_identifier_has_no_node_kind,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_shacl.py::test_the_shape_of_an_identified_class_requires_an_iri_node,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
-tests/generator/unit/test_ext_shacl.py::test_the_slots_of_a_group_point_at_one_labelled_and_ordered_property_group,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
-tests/generator/unit/test_ext_shacl.py::test_the_stock_generator_numbers_a_property_shape_by_its_slot_index,scenario,rp-generation,The shapes carry form hints,a slot group,high,marker
 tests/generator/unit/test_ext_shacl.py::test_the_toy_shapes_equal_the_committed_tree,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_ext_shacl.py::test_two_classes_sharing_a_class_uri_get_two_shapes,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
 tests/generator/unit/test_ext_shacl_constraints.py::test_a_condition_other_than_presence_is_refused_not_dropped,requirement,rp-generation,LinkML is the single source of every model artefact,,high,marker
