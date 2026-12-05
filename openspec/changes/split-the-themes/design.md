@@ -630,6 +630,22 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   - B4's `test_session_face.py` keeps its own `face_of`; task 1.1's `tests/face_helpers.py` is
     the helper from this stage on. Moving B4's test onto it is a todo, not this stage.
   - D-14's five planned changes: none in delivery (no branch, no open PR) on this day.
+- **DD-2 Task 1.3 as built.**
+  - D-1.5 renames: `queue_slots`: `_holder_line` → `holder_line`, `_collect` → `collect`;
+    `selection_files`: `_delete` → `delete`, `_fold_into_one_file` → `fold_into_one_file`,
+    `_seed_commit` → `seed_commit`; `seed_cache`: `_store_or_warn` → `store_or_warn`;
+    `changed_git`: `_git` → `git`. Kept private for `HAND_WRITTEN` and the patch: `_Admission`,
+    `_Plan`, `_delete_seed_files`.
+  - Deviation from D-2 forced by the quality gate: `_say_waiting` and `_write_commit` stay private
+    on the `selection_data` face (moving them raised xenon's average for the face to B; the gate
+    requires A).
+  - `test-control-parts` is one `layers` contract with `|` rows: the three faces; the four parts
+    (`queue_slots`, `seed_cache`, `changed_selection`, `changed_git`); then `queue_rule` and
+    `selection_files`. Simpler than three chains, but `|` rows are independent siblings, so it does
+    not catch a part importing another tool's lower part (for example `queue_slots` importing
+    `selection_files`).
+  - `test_test_control_imports.py`'s "testmon at top" planted case now plants into
+    `selection_files`, which owns the `testmon` import.
 
 ## Open Questions
 

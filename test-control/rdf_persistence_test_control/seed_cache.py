@@ -19,8 +19,9 @@ TEMPORARY_MAX_AGE = 600  # seconds: an older ``<entry>.<pid>.tmp`` is left by an
 
 def default_cache_dir() -> Path:
     """``seeds/`` beside the queue's lock, so ``XDG_CACHE_HOME`` moves both."""
-    # The directory of ``run_queue.lock_path``, repeated here: this module may import no other
-    # testkit module (``test_test_control_imports.py``: a consumer may lack them).
+    # The directory of ``run_queue.lock_path``, repeated here: this module may import only
+    # ``selection_files`` among the test-control modules, never a tool face such as ``run_queue``
+    # (``test-control-parts`` contract; ``test_test_control_imports.py``: a consumer may lack them).
     cache = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")  # noqa: TID251 - the cache location is this module's config boundary
     return Path(cache) / "meaningfy" / "seeds"
 

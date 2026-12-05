@@ -5010,6 +5010,8 @@ tests/unit/package/test_theme_contracts.py::test_the_domain_contract_covers_the_
 tests/unit/package/test_theme_contracts.py::test_the_removed_shim_check_matches_the_package_and_its_submodules_only,capability,rp-package-boundaries,,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_the_scratch_layout_itself_keeps_both_contracts,requirement,rp-package-boundaries,Themes import in one order,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_the_session_parts_list_is_pinned,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/package/test_theme_contracts.py::test_the_test_control_parts_list_is_pinned,requirement,rp-package-boundaries,A theme module's concerns live in parts behind its face,,high,marker
+tests/unit/package/test_theme_contracts.py::test_the_testkit_fakes_parts_list_is_pinned,requirement,rp-package-boundaries,A theme module's concerns live in parts behind its face,,high,marker
 tests/unit/package/test_theme_contracts.py::test_the_theme_contracts_name_every_turned_on_theme,requirement,rp-package-boundaries,Layers import downward only,,medium,marker
 tests/unit/package/test_theme_contracts.py::test_the_themes_layered_list_is_pinned,requirement,rp-package-boundaries,Layers import downward only,,high,marker
 tests/unit/package/test_theme_domain_targets.py::test_a_module_names_the_package_of_its_theme,requirement,rp-generation,Each domain module is generated in its theme,,high,marker
@@ -7008,6 +7010,11 @@ tests/unit/testkit/test_testkit_bootstrap.py::test_wait_retries_the_listed_error
 tests/unit/testkit/test_testkit_bootstrap.py::test_wait_returns_the_answer_of_a_slow_call_once_it_finishes,scenario,rp-testkit,A waiting helper can bound one probe call,"a slow sync call is waited for, not repeated",high,marker
 tests/unit/testkit/test_testkit_bootstrap.py::test_wait_times_out_naming_what_and_starts_one_call_when_a_probe_never_returns,scenario,rp-testkit,A waiting helper can bound one probe call,a probe that never returns,high,marker
 tests/unit/testkit/test_testkit_bootstrap.py::test_wait_times_out_naming_what_it_waited_for,scenario,rp-testkit,Tests wait on a condition with a deadline through the public test module,a probe that never succeeds,high,marker
+tests/unit/testkit/test_testkit_faces.py::test_a_callable_default_is_recorded_by_its_name,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
+tests/unit/testkit/test_testkit_faces.py::test_a_planted_all_without_swap_names_swap,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a tool face keeps its public names,high,marker
+tests/unit/testkit/test_testkit_faces.py::test_a_planted_extra_keyword_names_its_member,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
+tests/unit/testkit/test_testkit_faces.py::test_the_face_is_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a face keeps its members,high,marker
+tests/unit/testkit/test_testkit_faces.py::test_the_tool_names_are_the_recorded_literal,scenario,rp-package-boundaries,A theme module's concerns live in parts behind its face,a tool face keeps its public names,high,marker
 tests/unit/testkit/test_testkit_imports.py::test_no_library_testkit_module_imports_the_generator,capability,rp-testkit,,,medium,marker
 tests/unit/testkit/test_testkit_imports.py::test_the_generation_schema_declares_the_conformance_cases_and_no_technical_record,capability,rp-generation,,,medium,marker
 tests/unit/testkit/test_testkit_imports.py::test_the_generation_schema_description_does_not_mention_the_testkit,capability,rp-generation,,,medium,marker
@@ -7306,6 +7313,7 @@ tests/unit/tooling/test_markers.py::test_path_outside_the_tests_tree_gets_no_mar
 tests/unit/tooling/test_markers.py::test_the_hypothesis_profile_is_derandomized_under_ci,scenario,rp-developer-checks,Property-based tests are derandomised in CI on every worker,a property test on any worker,high,marker
 tests/unit/tooling/test_markers.py::test_the_slow_marker_is_registered_and_not_slow_deselects_it,requirement,rp-developer-checks,The fast lane leaves out slow tests,,high,marker
 tests/unit/tooling/test_module_size.py::test_g1_a_module_not_listed_is_flagged_over_300_and_not_at_300,scenario,rp-developer-checks,A module holds at most 300 lines,a module at the limit,high,marker
+tests/unit/tooling/test_module_size.py::test_g1_a_module_not_listed_is_flagged_over_300_and_not_at_300,scenario,rp-developer-checks,A module holds at most 300 lines,a module of the test-control distribution over the limit,high,marker
 tests/unit/tooling/test_module_size.py::test_g1_a_module_not_listed_is_flagged_over_300_and_not_at_300,scenario,rp-developer-checks,A module holds at most 300 lines,a new module over the limit,high,marker
 tests/unit/tooling/test_module_size.py::test_g2_a_listed_module_is_flagged_over_its_ceiling_and_not_at_it,scenario,rp-developer-checks,A module holds at most 300 lines,a listed module grows past its ceiling,high,marker
 tests/unit/tooling/test_module_size.py::test_g2_a_listed_module_is_flagged_over_its_ceiling_and_not_at_it,scenario,rp-developer-checks,A module holds at most 300 lines,a listed module that was split,high,marker
