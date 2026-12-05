@@ -78,7 +78,7 @@ slots:
     maximum_value: 31536000
   hub_queue_size:
     title: Hub queue size
-    description: The events a subscriber of the hub may have waiting before it is reset.
+    description: The events queued for one server-sent-events reader of the hub before its connection is closed.
     range: integer
     required: true
     ifabsent: int(1000)

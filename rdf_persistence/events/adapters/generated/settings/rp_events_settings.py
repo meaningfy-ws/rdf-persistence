@@ -46,7 +46,7 @@ class EventSettings(ConfiguredBaseModel):
     polling_interval_ms: int = _Field(default=100, title="Polling interval", description="The milliseconds between two reads of the stream.", ge=1)
     relay_interval_seconds: float = _Field(default=5.0, title="Relay interval", description="The seconds the relay waits between two looks at the outbox.", ge=0.001, le=31536000)
     publish_timeout_seconds: float = _Field(default=10.0, title="Publish timeout", description="The seconds the relay waits for the bus to take one event.", ge=0.001, le=31536000)
-    hub_queue_size: int = _Field(default=1000, title="Hub queue size", description="The events a subscriber of the hub may have waiting before it is reset.", ge=1)
+    hub_queue_size: int = _Field(default=1000, title="Hub queue size", description="The events queued for one server-sent-events reader of the hub before its connection is closed.", ge=1)
 
 
 # Model rebuild

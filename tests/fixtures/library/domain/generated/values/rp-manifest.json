@@ -51,7 +51,7 @@
     },
     {
       "path": "rdf_persistence/model/technical/iris/rp_iris_services.yaml",
-      "sha256": "b366e0bfce62c489b986b19fab3bb2a252b07ff8f453e83f721cce519d33c75f"
+      "sha256": "4943552a10ce7126797308aed98e2e7275904a03e5fd33003292158ff88f5087"
     },
     {
       "path": "rdf_persistence/model/technical/migrations/rp_migrations_services.yaml",

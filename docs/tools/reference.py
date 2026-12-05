@@ -1,6 +1,7 @@
 """Write the generated reference partials of the docs (documentation-improvements DEC-6).
 
-`public-api.adoc` lists `rdf_persistence.__all__` and `rdf_persistence.testkit.__all__`, one row per
+`settings-groups.adoc` and `iri-policy-fields.adoc` are the fields of `ToolkitSettings` and
+`IriPolicy`. `public-api.adoc` lists `rdf_persistence.__all__` and `rdf_persistence.testkit.__all__`, one row per
 name with its kind and the first sentence of its docstring; `rp-generate-usage.adoc` and
 `rp-uml2linkml-usage.adoc` are the options of the two commands. Run `make docs-reference` to rewrite them; `--check` exits 1 when they are stale.
 """
@@ -21,6 +22,8 @@ import rdf_persistence
 import rdf_persistence.testkit
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ProblemKind
+from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
+from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence_generation.cli import build_parser
 from rdf_persistence_generation.config import cli_flags
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
@@ -132,20 +135,46 @@ def bounds_text(field: FieldInfo) -> str:
     return ", ".join(parts)
 
 
+def _field_cells(name: str, field: FieldInfo, flags: dict[str, str] | None) -> list[str]:
+    """The cells of one field: key (the alias), flag (only when `flags` is given), default and
+    meaning (the description, then its bounds)."""
+    bounds = bounds_text(field)
+    cells = [f"`{field.alias or name}`"]
+    if flags is not None:
+        cells.append(f"`{flags[name]}`" if name in flags else "")
+    cells.append(cell(default_text(field)))
+    cells.append(cell(field.description or "") + (f" ({bounds})" if bounds else ""))
+    return cells
+
+
+def _row(cells: list[str], prefix: str = "") -> str:
+    return (prefix + "|" + " |".join(cells)).rstrip()
+
+
 def model_table(model: type[BaseModel], flags: dict[str, str] | None = None) -> str:
     """One row per field of a model, in field order: key (the alias), command-line flag (from
-    `flags`, field name to flag), default and meaning (the description, then its bounds)."""
-    flags = flags or {}
+    `flags`, field name to flag; no Flag column without `flags`), default and meaning (the
+    description, then its bounds)."""
+    rows = [_row(_field_cells(n, f, flags)) for n, f in model.model_fields.items()]
+    if flags is None:
+        header, cols = "|Key |Default |Meaning", "2,2,5"
+    else:
+        header, cols = "|Key |Flag |Default |Meaning", "2,2,2,5"
+    return f'[cols="{cols}",options="header"]\n|===\n{header}\n\n' + "\n".join(rows) + "\n|===\n"
+
+
+def settings_table() -> str:
+    """The groups of `ToolkitSettings`, one block of rows per group: group and its class, then
+    key, default and meaning of each field of the group."""
     rows = []
-    for name, field in model.model_fields.items():
-        bounds = bounds_text(field)
-        meaning = cell(field.description or "") + (f" ({bounds})" if bounds else "")
-        flag = f"`{flags[name]}`" if name in flags else ""
-        rows.append(
-            f"|`{field.alias or name}` |{flag} |{cell(default_text(field))} |{meaning}".rstrip()
-        )
+    for group, group_field in ToolkitSettings.model_fields.items():
+        model = group_field.annotation
+        label = f"`{group}` (`{model.__name__}`) "
+        for index, (name, field) in enumerate(model.model_fields.items()):
+            prefix = f".{len(model.model_fields)}+|{label}" if index == 0 else ""
+            rows.append(_row(_field_cells(name, field, None), prefix))
     return (
-        '[cols="2,2,2,5",options="header"]\n|===\n|Key |Flag |Default |Meaning\n\n'
+        '[cols="2,2,2,5",options="header"]\n|===\n|Group |Key |Default |Meaning\n\n'
         + "\n".join(rows)
         + "\n|===\n"
     )
@@ -186,6 +215,8 @@ def render() -> dict[str, str]:
         + "\n"
         + model_table(GenerationTarget, {f.field: f.option for f in cli_flags()}),
         f"{partials}problem-types.adoc": HEADER + "\n" + problem_table(),
+        f"{partials}settings-groups.adoc": HEADER + "\n" + settings_table(),
+        f"{partials}iri-policy-fields.adoc": HEADER + "\n" + model_table(IriPolicy),
     }
 
 

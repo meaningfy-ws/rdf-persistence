@@ -25,7 +25,7 @@ annotations:
 slots:
   connect_timeout_seconds:
     title: Connect timeout
-    description: The seconds an HTTP client waits to open a connection.
+    description: The seconds an HTTP client waits to open a connection, for the store, JWKS, identity provider and object store clients.
     range: float
     required: true
     ifabsent: float(5.0)

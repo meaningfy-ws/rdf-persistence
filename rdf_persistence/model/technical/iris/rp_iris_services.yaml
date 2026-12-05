@@ -204,61 +204,61 @@ slots:
     range: IriPolicy
   tenant_template:
     title: Tenant template
-    description: The template of a tenant IRI; ends in `{tenant_id}`.
+    description: The template of a tenant IRI; may use `{base}`, `{deployment}`, `{tenant_segment}` and `{tenant_id}`, and ends in `{tenant_id}`.
     slot_uri: rp:tenantTemplate
     range: string
     pattern: '^(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant_segment|tenant_id)\})*\{tenant_id\}$'
   application_template:
     title: Application template
-    description: The template of the application IRI, the root of the application database's IRIs.
+    description: The template of the application IRI, which holds the data that belongs to no tenant; may use `{base}`, `{deployment}` and `{tenant_segment}`.
     slot_uri: rp:applicationTemplate
     range: string
     pattern: '^(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant_segment)\})+$'
   access_template:
     title: Access template
-    description: The template of the IRI of a tenant's access record; contains `{tenant}` or `{tenant_id}`.
+    description: The template of the IRI of a tenant's access record; may use `{base}`, `{deployment}`, `{tenant}` and `{tenant_id}`, and names `{tenant}` or `{tenant_id}`.
     slot_uri: rp:accessTemplate
     range: string
     pattern: '^(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id)\})*\{tenant(?:_id)?\}(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id)\})*$'
   meta_template:
     title: Meta template
-    description: The template of the IRI of a tenant's meta graph; contains `{tenant}` or `{tenant_id}`.
+    description: The template of the IRI of a tenant's meta graph; may use `{base}`, `{deployment}`, `{tenant}` and `{tenant_id}`, and names `{tenant}` or `{tenant_id}`.
     slot_uri: rp:metaTemplate
     range: string
     pattern: '^(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id)\})*\{tenant(?:_id)?\}(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id)\})*$'
   registry_template:
     title: Registry template
-    description: The template of the IRI of a tenant's registry graph; contains `{tenant}` or `{tenant_id}`.
+    description: The template of the IRI of a tenant's registry graph; may use `{base}`, `{deployment}`, `{tenant}` and `{tenant_id}`, and names `{tenant}` or `{tenant_id}`.
     slot_uri: rp:registryTemplate
     range: string
     pattern: '^(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id)\})*\{tenant(?:_id)?\}(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id)\})*$'
   provenance_template:
     title: Provenance template
-    description: The template of the IRI of a tenant's provenance graph; contains `{tenant}` or `{tenant_id}`.
+    description: The template of the IRI of a tenant's provenance graph; may use `{base}`, `{deployment}`, `{tenant}` and `{tenant_id}`, and names `{tenant}` or `{tenant_id}`.
     slot_uri: rp:provenanceTemplate
     range: string
     pattern: '^(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id)\})*\{tenant(?:_id)?\}(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id)\})*$'
   aggregate_template:
     title: Aggregate template
-    description: The template of an aggregate root IRI; contains `{tenant}` or `{tenant_id}` and ends in `{id}`.
+    description: The template of an aggregate root IRI; may use `{base}`, `{deployment}`, `{tenant}`, `{tenant_id}`, `{type}`, `{rp_path}` and `{id}`, names `{tenant}` or `{tenant_id}` and ends in `{id}`.
     slot_uri: rp:aggregateTemplate
     range: string
     pattern: '^(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id|type|rp_path|id)\})*\{tenant(?:_id)?\}(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id|type|rp_path|id)\})*\{id\}$'
   part_template:
     title: Part template
-    description: The template of the IRI of an owned part; contains `{tenant}`, `{tenant_id}` or `{root}` and ends in `{id}`.
+    description: The template of the IRI of an owned part; may use `{base}`, `{deployment}`, `{tenant}`, `{tenant_id}`, `{root}`, `{type}` and `{id}`, names `{tenant}`, `{tenant_id}` or `{root}` and ends in `{id}`.
     slot_uri: rp:partTemplate
     range: string
     pattern: '^(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id|root|type|id)\})*\{(?:tenant|tenant_id|root)\}(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id|root|type|id)\})*\{id\}$'
   loaded_graph_template:
     title: Loaded graph template
-    description: The template of the IRI of a loaded graph; contains `{tenant}`, `{tenant_id}` or `{root}` and ends in `{id}`.
+    description: The template of the IRI of a loaded graph; as the part template, and its `{type}` is `content`.
     slot_uri: rp:loadedGraphTemplate
     range: string
     pattern: '^(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id|root|type|id)\})*\{(?:tenant|tenant_id|root)\}(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id|root|type|id)\})*\{id\}$'
   principal_template:
     title: Principal template
-    description: The template of the IRI of a principal; ends in `{sub}`.
+    description: The template of the IRI of a principal; may use `{base}`, `{deployment}`, `{issuer}` and `{sub}`, and ends in `{sub}`.
     slot_uri: rp:principalTemplate
     range: string
     pattern: '^(?:[a-z0-9/:.-]|\{(?:base|deployment|issuer|sub)\})*\{sub\}$'
@@ -267,7 +267,8 @@ slots:
     description: >-
       The template of the IRI of an activity: the default `urn:uuid:{id}`, or a template that
       contains `{tenant}` or `{tenant_id}` and ends in `{id}`, so a restore moves the activity
-      with its tenant.
+      with its tenant. It may use `{base}`, `{deployment}`, `{tenant}`, `{tenant_id}` and `{id}`,
+      which is always the activity's UUID.
     slot_uri: rp:activityTemplate
     range: string
     pattern: '^urn:uuid:\{id\}$|^(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id|id)\})*\{tenant(?:_id)?\}(?:[a-z0-9/:.-]|\{(?:base|deployment|tenant|tenant_id|id)\})*\{id\}$'

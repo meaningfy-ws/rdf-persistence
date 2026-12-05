@@ -57,7 +57,7 @@ slots:
     maximum_value: 31536000
   access_ttl_seconds:
     title: Access check lifetime
-    description: The seconds the result of an access check is kept.
+    description: The seconds the caller's access is trusted before an open connection reads it again.
     range: float
     required: true
     ifabsent: float(1.0)
@@ -73,7 +73,7 @@ slots:
     maximum_value: 31536000
   resume_window_seconds:
     title: Resume window
-    description: The seconds back from now a client may resume from with its last event id.
+    description: The seconds back from now a client may resume from with its `Last-Event-ID`.
     range: float
     required: true
     ifabsent: float(604800)

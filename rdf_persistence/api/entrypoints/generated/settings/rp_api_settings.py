@@ -51,9 +51,9 @@ linkml_meta = None
 class SseSettings(ConfiguredBaseModel):
     "The lifetime, the access check, the keep-alive and the resume window of the events route."
     max_lifetime_seconds: float = _Field(default=300.0, title="Maximum lifetime", description="The seconds an events connection stays open before the client must reconnect.", ge=0.001, le=31536000)
-    access_ttl_seconds: float = _Field(default=1.0, title="Access check lifetime", description="The seconds the result of an access check is kept.", ge=0.001, le=31536000)
+    access_ttl_seconds: float = _Field(default=1.0, title="Access check lifetime", description="The seconds the caller\u0027s access is trusted before an open connection reads it again.", ge=0.001, le=31536000)
     keep_alive_seconds: float = _Field(default=15.0, title="Keep-alive interval", description="The seconds of silence after which the events route sends a comment line.", ge=0.001, le=31536000)
-    resume_window_seconds: float = _Field(default=604800, title="Resume window", description="The seconds back from now a client may resume from with its last event id.", ge=0.001, le=31536000)
+    resume_window_seconds: float = _Field(default=604800, title="Resume window", description="The seconds back from now a client may resume from with its `Last-Event-ID`.", ge=0.001, le=31536000)
 
 
 class ToolkitSettings(ConfiguredBaseModel):

@@ -99,6 +99,32 @@ def test_bounds_are_written_as_text(field, text):
     assert reference.bounds_text(field) == text, "the bounds as the table shows them"
 
 
+def test_the_settings_table_gives_each_field_its_group_default_bounds_and_description():
+    table = reference.settings_table()
+
+    retention = next(line for line in table.splitlines() if "`retention_seconds`" in line)
+    assert "|604800 |" in retention, "the int default as it is, without a decimal point"
+    assert "0.001 to 31536000" in retention, "the bounds follow the description"
+    assert "The seconds an event stays in the stream." in retention, "the field's description"
+    assert ".7+|`events` (`EventSettings`)" in table, "the group spans its fields"
+    assert "Flag" not in table, "the table has no flag column"
+
+    algorithms = next(line for line in table.splitlines() if "`allowed_algorithms`" in line)
+    assert "RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384, ES512, EdDSA" in algorithms, (
+        "a list default is joined by a comma"
+    )
+
+
+def test_a_model_table_without_flags_has_no_flag_column():
+    class Policy(BaseModel):
+        template: str = Field(default="{base}app", description="A template.")
+
+    table = reference.model_table(Policy)
+
+    assert "|Key |Default |Meaning" in table, "the header has no flag column"
+    assert "|`template` |`{base}app` |A template." in table, "the row has no flag cell"
+
+
 def test_the_uml2linkml_table_has_every_option_of_the_old_table():
     table = reference.options_table(uml_build_parser())
 
