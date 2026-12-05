@@ -29,6 +29,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     WriteMethod,
 )
 from rdf_persistence.persistence.services.referrers import Readable
+from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.transaction import Transaction
 from rdf_persistence.schema.services.schema_structure import iri_type_of
@@ -85,7 +86,7 @@ class Aggregates:
         principal: Principal,
         cls: ClassDefinition,
         iri: str,
-        may_read: Callable[[str], bool] | None,
+        guard: ScopeGuard | None,
     ) -> tuple[ClassDefinition, Stored | None]:
         """The class a replace body is read as, the class the aggregate ``iri`` is stored as (DEC-2, DEC-3), and the graph read to find it.
 
@@ -97,7 +98,7 @@ class Aggregates:
         """
         if len(self._documents.family(cls)) == 1:
             return cls, None
-        async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             found = await session.get_graph(iri)
         self._require_class(found, iri, cls)
         types = (str(t) for t in found[0].objects(URIRef(iri), RDF.type))
@@ -117,7 +118,7 @@ class Aggregates:
         media_type: str,
         *,
         creating: bool,
-        may_read: Callable[[str], bool] | None,
+        guard: ScopeGuard | None,
         stored: Stored | None = None,
     ) -> tuple[bytes, str]:
         """The body and its media type after the write transformers of ``cls`` (PD-7, DEC-5 to DEC-7).
@@ -136,7 +137,7 @@ class Aggregates:
         rules = transformers.select(named.name)
         if not rules:
             return data, media_type
-        async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             if creating:
                 old = None
             elif stored is not None:
@@ -183,14 +184,19 @@ class Aggregates:
         return transformers.decode_stored(iri, stored)
 
     async def read(
-        self, tenant: str, principal: Principal, iri: str, cls: ClassDefinition
+        self,
+        tenant: str,
+        principal: Principal,
+        iri: str,
+        cls: ClassDefinition,
+        guard: ScopeGuard | None = None,
     ) -> Stored:
-        """The aggregate ``iri``, as stored.
+        """The aggregate ``iri``, as stored; ``guard`` is the caller's check (none: system reach).
 
         Raises:
             NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
         """
-        async with self._tenancy.tenant_session(tenant, principal) as session:
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             stored = await session.get_graph(iri)
         self._require_class(stored, iri, cls)
         return stored
@@ -205,13 +211,13 @@ class Aggregates:
         media_type: str,
         represented_as: str = JSON,
         *,
-        may_read: Callable[[str], bool] | None = None,
+        guard: ScopeGuard | None = None,
     ) -> tuple[str, Stored]:
         """Store the body ``data`` as a new aggregate of ``cls`` served at ``rp_path``; answers its minted IRI and what was stored.
 
         ``represented_as`` is the representation the caller will be answered in; a write the
-        aggregate has no such form for is refused before anything is stored. ``may_read`` tells which
-        aggregates the writer may read, for the rules of the class (see ``AggregateReader``).
+        aggregate has no such form for is refused before anything is stored. ``guard`` is the
+        caller's check (none: system reach), which also tells what the writer may read.
 
         Raises:
             NotAcceptable: The aggregate has no form in ``represented_as``; nothing was stored.
@@ -220,12 +226,12 @@ class Aggregates:
         """
         iri = self._new_iri(tenant, cls, rp_path)
         data, media_type = await self._transformed(
-            tenant, principal, cls, iri, data, media_type, creating=True, may_read=may_read
+            tenant, principal, cls, iri, data, media_type, creating=True, guard=guard
         )
         triples, named = await self._triples(tenant, data, media_type, cls, iri, creating=True)
         self._require_no_parts(cls, named)
         self._documents.require_form(triples, represented_as)
-        async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             await session.add_graph(iri, triples)
             return iri, await session.get_graph(iri)
 
@@ -240,13 +246,13 @@ class Aggregates:
         if_version: str,
         represented_as: str = JSON,
         *,
-        may_read: Callable[[str], bool] | None = None,
+        guard: ScopeGuard | None = None,
     ) -> Stored:
         """Replace the aggregate ``iri`` by the body ``data`` if it is still at ``if_version``; answers what was stored.
 
         ``represented_as`` is the representation the caller will be answered in; a replacement the
-        aggregate has no such form for is refused before anything changes. ``may_read`` tells which
-        aggregates the writer may read, for the rules of the class (see ``AggregateReader``).
+        aggregate has no such form for is refused before anything changes. ``guard`` is the
+        caller's check (none: system reach), which also tells what the writer may read.
 
         What the service stored in the aggregate's ``internal`` slots stays: no body can set them.
 
@@ -258,23 +264,15 @@ class Aggregates:
             NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
             Conflict: Its version is not ``if_version``; nothing changed.
         """
-        kind, read = await self._replace_class(tenant, principal, cls, iri, may_read)
+        kind, old = await self._replace_class(tenant, principal, cls, iri, guard)
         data, media_type = await self._transformed(
-            tenant,
-            principal,
-            kind,
-            iri,
-            data,
-            media_type,
-            creating=False,
-            may_read=may_read,
-            stored=read,
+            tenant, principal, kind, iri, data, media_type, creating=False, guard=guard, stored=old
         )
         triples, named = await self._triples(tenant, data, media_type, kind, iri, creating=False)
         self._documents.require_form(triples, represented_as)
         if iri == tenant:
             await self._tenancy.vet_root(tenant, triples, principal)
-        async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             found = await session.get_graph(iri)
             replacement = self._replacement(found, cls, named, iri, triples)
             await session.replace_graph(iri, replacement, if_version)
@@ -289,15 +287,15 @@ class Aggregates:
         cls: ClassDefinition,
         *,
         readable: Readable | None = None,
-        may_read: Callable[[str], bool] | None = None,
+        guard: ScopeGuard | None = None,
     ) -> None:
         """Delete the aggregate ``iri`` if it is still at ``if_version``.
 
         ``readable`` says which referrers the caller may read; it shapes the ``InUse`` of a refusal.
         ``None`` gives an unfiltered ``InUse`` that names every referrer: fit for an in-process
         caller, never to be shown by name to a caller who may not read them (see ``InUse``).
-        ``may_read`` tells which aggregates the caller may read, so a delete rule's reader hides
-        the others (``None``: the session's full reach).
+        ``guard`` is the caller's check, so a delete rule's reader hides what the caller may not
+        read (``None``: system reach).
 
         Raises:
             NotFound: The aggregate has no graph, or is not of ``cls`` (a class derived from it will do).
@@ -306,7 +304,7 @@ class Aggregates:
             InUse: (a ``Conflict``) Its class refuses deletion while referred to and another aggregate
                 still refers to it; nothing changed.
         """
-        async with self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
+        async with self._tenancy.tenant_session(tenant, principal, guard=guard) as session:
             self._require_class(await session.get_graph(iri), iri, cls)
             await session.remove(iri, if_version, readable=readable)
 
@@ -317,7 +315,7 @@ class Aggregates:
         writes: list[PlannedWrite],
         *,
         at: Callable[[int | None], None],
-        may_read: Callable[[str], bool] | None,
+        guard: ScopeGuard | None,
         readable: Readable | None,
     ) -> list[PlannedWrite]:
         """Apply ``writes`` in one transaction, all or nothing (PD-12); answers them with ``planned_iri`` set and ``planned_version`` the new version (none for a delete).
@@ -325,7 +323,7 @@ class Aggregates:
         ``at(i)`` is called before the work of write ``i``, in the planning pass and again in the
         commit pass, so a refusal carries its write's index; ``at(None)`` follows the commit pass,
         so a commit refusal names its write itself: ``at(j)`` for the lowest ``j`` whose IRI a
-        ``Conflict`` lists, else the index stays ``None``. ``may_read`` and ``readable`` are as in
+        ``Conflict`` lists, else the index stays ``None``. ``guard`` and ``readable`` are as in
         ``create`` and ``remove``.
 
         Raises:
@@ -338,12 +336,12 @@ class Aggregates:
         planned: list[_Planned] = []
         for i, write in enumerate(writes):
             at(i)
-            planned.append(await self._plan(tenant, principal, write, may_read))
+            planned.append(await self._plan(tenant, principal, write, guard))
         done: list[PlannedWrite] = []
         committing = False
         try:
             async with (
-                self._tenancy.tenant_session(tenant, principal, may_read=may_read) as session,
+                self._tenancy.tenant_session(tenant, principal, guard=guard) as session,
                 session.transaction(readable=readable) as t,
             ):
                 for i, step in enumerate(planned):
@@ -364,7 +362,7 @@ class Aggregates:
         tenant: str,
         principal: Principal,
         write: PlannedWrite,
-        may_read: Callable[[str], bool] | None,
+        guard: ScopeGuard | None,
     ) -> "_Planned":
         """The IRI (minted for a create) and the validated triples of one write (PD-12 step 1)."""
         cls = self._documents.aggregates[write.planned_rp_path]
@@ -377,7 +375,7 @@ class Aggregates:
         kind, read = (
             (cls, None)
             if creating
-            else await self._replace_class(tenant, principal, cls, iri, may_read)
+            else await self._replace_class(tenant, principal, cls, iri, guard)
         )
         body, media_type = await self._transformed(
             tenant,
@@ -387,7 +385,7 @@ class Aggregates:
             (write.planned_body or "").encode(),
             write.planned_media_type or JSON,
             creating=creating,
-            may_read=may_read,
+            guard=guard,
             stored=read,
         )
         triples, named = await self._triples(tenant, body, media_type, kind, iri, creating=creating)

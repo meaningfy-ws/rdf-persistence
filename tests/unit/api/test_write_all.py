@@ -80,7 +80,7 @@ class World:
 
     async def write_all(self, writes: list[PlannedWrite]) -> list[PlannedWrite]:
         return await self.aggregates.write_all(
-            TENANT, ADA, writes, at=self.marks.append, may_read=lambda iri: True, readable=None
+            TENANT, ADA, writes, at=self.marks.append, guard=None, readable=None
         )
 
 

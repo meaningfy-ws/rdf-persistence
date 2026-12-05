@@ -97,7 +97,7 @@ def add_events_route(
             tenant,
             may_read=readable_by(access),
             refresh=refresh,
-            open_session=lambda: kit.session(tenant, caller.principal),
+            open_session=lambda: kit.checked_session(caller, access),
             decode=lambda iri, graph: decode_activity(kit.view, kit.models, kit.mapper, iri, graph),
             last_event_id=last_event_id,
             window=timedelta(seconds=sse.resume_window_seconds),

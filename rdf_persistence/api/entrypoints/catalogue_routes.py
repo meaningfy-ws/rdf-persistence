@@ -95,7 +95,7 @@ class _SummaryRead:
 
     async def page(self, plan: ListPlan) -> tuple[CataloguePage, list[dict[str, Any]]]:
         """The page ``plan`` asks for, read in a session of its own, and its items as summaries."""
-        async with self.kit.session(self.access.tenant, self.caller.principal) as session:
+        async with self.kit.checked_session(self.caller, self.access) as session:
             answer = await session.catalogue.page(plan)
         items = await self.kit.documents.summaries(
             answer.items, self.cls, fields=self.shown, readable=self.readable

@@ -8,6 +8,7 @@ import httpx
 import pytest
 
 from rdf_persistence import Action, InvalidBody, Refused, UnitOfWork
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateReader,
     AggregateValidator,
@@ -17,7 +18,7 @@ from rdf_persistence.collaboration.services.workflows import load_workflow, stat
 from tests.fixtures.library.domain.generated.books import Shelf
 from tests.scene import PROBLEMS, Scene, ban_reading, problem_of
 from tests.toy import REVIEW_WORKFLOW, toy_mapper
-from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService
+from tests.toy_service import DUNE_BODY, TENANT_BODY, ToyService, principal_of
 
 pytestmark = pytest.mark.spec(
     "rp-service-api", "A consumer enforces its own rules on the writes of any root"
@@ -417,10 +418,15 @@ async def test_a_delete_rule_reached_through_remove_with_files_reads_only_what_t
     async with scene_with(delete_validators={"Book": [looks_at_the_shelf]}) as scene:
         shelf = (await post(scene, "shelves", SHELF_BODY)).json()["id"]
         book = (await post(scene, "books", {**DUNE_BODY, "shelf": shelf})).json()["id"]
-        async with scene.service.kit.session(scene.tenant_iri, "ada") as session:
+        if not readable:
+            await ban_reading(scene, shelf)
+        kit = scene.service.kit
+        ada = VerifiedCaller(principal=principal_of("ada"), global_roles=None)
+        access = await kit.gate.tenant_access(ada, scene.tenant_iri.rsplit("/", 1)[-1], Action.READ)
+        async with kit.session(scene.tenant_iri, "ada") as session:
             version = (await session.get_graph(book))[2]
-        await scene.service.kit.remove_with_files(
-            scene.tenant_iri, "ada", book, version, may_read=lambda iri: readable
+        await kit.remove_with_files(
+            scene.tenant_iri, ada.principal, book, version, guard=kit.guard(ada, access)
         )
         assert seen == [readable], "the shelf is seen only if the caller may read it"
 
