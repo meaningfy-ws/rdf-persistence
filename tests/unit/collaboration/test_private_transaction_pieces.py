@@ -14,7 +14,7 @@ import pytest
 pytestmark = pytest.mark.spec("rp-aggregate-store", confidence="medium")
 
 PACKAGE = Path(__file__).parents[3] / "rdf_persistence"
-DEFINED_IN = "persistence/services/session.py"
+DEFINED_IN = "persistence/services/transaction.py"
 CALLERS = {
     "_allow_state": {"collaboration/services/transitions.py"},
     "_allow_assignees": {

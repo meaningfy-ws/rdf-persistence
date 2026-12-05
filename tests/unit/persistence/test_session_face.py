@@ -10,7 +10,8 @@ import inspect
 
 import pytest
 
-from rdf_persistence.persistence.services.session import Session, Transaction, open_session
+from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.transaction import Transaction
 
 pytestmark = pytest.mark.spec(
     "rp-package-boundaries",

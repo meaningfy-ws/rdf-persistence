@@ -110,6 +110,11 @@ def test_the_store_methods_are_read_from_the_port():
     "A session reaches its store through one scope",
     "a part calls the store directly",
 )
+@pytest.mark.spec(
+    "rp-package-boundaries",
+    "A session's concerns live in their own modules behind one face",
+    "a part imports the face",
+)
 @pytest.mark.parametrize(
     ("source", "expected"),
     [

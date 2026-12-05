@@ -255,7 +255,7 @@ checks and whether a path is a system read (F-P1A-003).
 |---|---|---|
 | `scope.graph(iri)` | every read or change naming one aggregate: `AggregateReads.get_graph`, `root_values`, `root_texts`, `matches`; `LoadedGraphs.load_graph`, `loaded_graph`, `loaded_graphs`; `Ledger.claim`, `rely_on`, `require_present`, `require_match` (so every add, replace and remove) | the aggregate IRI; raises `InvalidIri` today for an IRI the policy does not mint |
 | `scope.catalogue` | every listing: `AggregateReads.page`, `find`, `find_graphs`; the router and kit through `Session.catalogue` (`router.py:386`, `catalogue_routes.py:98`, `kit.py:771`) | a `ListPlan` (its `hidden` set is the pre-paging filter's slot) or a `LookupPlan`; B5 can wrap the port (D-3) |
-| `CommitRequest.send`, the line before `scope.update(request_text(...))` | every commit: `Transaction.commit`, so `Session.add_graph`, `replace_graph`, `remove` and `UnitOfWork.commit` (DEC-7) | the `Ledger` after the cascade expansion and the refusals before send (`send` runs them in today's order, `session.py:1816-1828`): `changes` (root IRI, class IRI, versions), `collected` (triples per root), `removed_graphs()`, `served`; the principal from the scope |
+| `CommitRequest.send`, the line before `scope.update(request_text(...))` | every commit: `Transaction.commit`, so `Session.add_graph`, `replace_graph`, `remove` and `UnitOfWork.commit` (DEC-7) | the `Ledger` after the cascade expansion and the refusals before send (`send` runs them in the order `_send_and_confirm` had, `commit_request.py` `CommitRequest.send`): `changes` (root IRI, class IRI, versions), `collected` (triples per root), `removed_graphs()`, `served`; the principal from the scope |
 | `scope.query`, `scope.rows`, `scope.ask`, `scope.update`, `scope.put_graph` | the rest: `referrer_rows`, `heads`, `graphs_with`, `named_file_keys`, `key_duplicates`, the outbox's reads and marks, the loaded-graph marker | SPARQL text only: B5 names these paths (system or checked) |
 
 - **`UnitOfWork`** (`mapper.py:457`) reads through `Session.get_graph` and commits through
@@ -384,6 +384,40 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   `CommitRules` joins `ALLOWED` in `test_removed_keywords_adversarial.py` (the entry names the
   class): its field `max_roots` holds the value the session reads from `LimitSettings`, not a
   settings keyword.
+- **DD-10 (stage 4, lead; settles DD-5 and the stage-1 and stage-3 L3 suggestions):** after stage
+  4 no module among `session.py` and the modules of `session-parts` imports a private name from
+  another of them. A private name the moved code imports from another part becomes public in its
+  defining module, where it stays (D-1's map holds); every user, and each test that reads or
+  patches it (a D-5 kind of edit), follows. A name used only inside its own module stays private.
+  The renamed names were never public (no `__all__`, no root export), so the CHANGELOG does not
+  list them.
+- **DD-11 (stage 4, lead):** impact on `develop` `b2872508d`'s index: `Transaction` HIGH (24
+  direct, 77 in all), `Transaction.commit` HIGH (flows `comment`, `transition`,
+  `delete_cascade`), both accepted under Q-5 (a). The five private methods of D-6 resolve no
+  caller (UNKNOWN); a text search finds exactly the callers `test_private_transaction_pieces.py`
+  pins, plus tests. The `Ledger`'s source members have no user outside `session.py`.
+- **DD-12 (stage 4, tasks 4.1 and 4.2):** `Ledger.placed_activity()` takes no argument: the
+  ledger holds the scope, whose `iris` and `tenant` it reads (TC-4.1g's `(iris, tenant)` named the
+  inputs, not a signature). `CommitRequest` takes one input D-1 did not list, `remove_read`, the
+  `Transaction._remove_read` the cascade calls for each part it finds: a callable, as `Cascade`
+  receives (anti-pattern "hand a part the whole `Session`"). `CommitRequest._publish` carries
+  `# noqa: BLE001`: ruff recognises a logger by name and cannot see that the injected
+  `self._log` (DD-9) is one; ruff's `logger-objects` names module-level objects only, so it
+  cannot cover an attribute.
+- **DD-13 (stage 4, task 4.3; the cut D-1 asks the lead to record):** `transaction.py` measured
+  346 lines after the move and 323 after D-1's named fallback (one-line delegate docstrings).
+  Three more cuts, each by responsibility: the class docstring's two limits of the diagnosis
+  (PD-4) move to `CommitRefusals.diagnose`, whose behaviour they describe; the ledger's set-up
+  (`refusing` from `removals`, the marker from the clock) becomes `Ledger.of(scope, rules,
+  served)` in `commit_state.py`; `commit` binds the scope and the rules once, so its two
+  constructor calls take one argument line each. D-1's estimate of 280 was low.
+- **DD-14 (stage 4, task 4.3):** D-7 replaced `collaboration-layers`' one `session` row by the
+  `session-parts` rows, so that contract now sees the same four `TYPE_CHECKING` edges to
+  `session` and ignores them too: four ignores in each contract, the same four edges, still
+  held under `TYPE_CHECKING` by `test_session_scope.py`. `Session` keeps the module `log` as
+  `_log`, which `Transaction` hands to `CommitRequest` (DD-9), since `transaction` imports
+  `session` for type hints only. `api/services/aggregates.py`'s ceiling rises 471 → 472 for a
+  split import line (DD-4).
 
 **Stage 1 review, under the floor** (no Critical; `L1+L2: critical=0 warning=1 suggestion=3`,
 `L3+L4+L5: critical=0 warning=0 suggestion=3`; none fixed in this stage):
@@ -440,6 +474,41 @@ L2-W1 lead-fixed, the rest not fixed in this stage; checker 28 items, 0 unmet):
   depends on it; kept.
 - Checker: `find_filters.filter_of` has no docstring; stage 4's close adds it with
   `registry_entries`'.
+
+**Epic review after stage 4, under the floor** (the full set, P-0005: `L1: critical=0
+warning=0 suggestion=0`, `L2: critical=0 warning=3 suggestion=3`, `L3: critical=0 warning=1
+suggestion=3`, `L4+L5: critical=0 warning=5 suggestion=6`; checker stage 4 pass, 0 findings).
+Lead-fixed: L2-W1 (two face scenarios mapped), L2-W3 (tasks ticked), L2-S4 (the seam cites
+`CommitRequest.send`), L45-W5 (19 moved constants added to the CHANGELOG), L45-S10 in part (the
+stale "``session`` imports this module" docstrings and the `_graph` comment). The rest, not fixed
+here (a pure split, DEC-4):
+
+- L2 W: `make test-containers` timed out once in `test_activity_cost.py` under load (load average
+  ~9.8); the file alone passed in 61 s. Recorded in the PR body, not a defect.
+- L2 S: no direct test of the four one-line delegates' forwarding; the transaction suites and
+  `test_private_transaction_pieces.py` cover them.
+- L3 W, L45 W1: `Transaction` reads six private attributes of `Session` 41 times; a todo in
+  tasks.md ("The transaction's hold on the session"), since D-8 pins its constructor.
+- L3 S: `Transaction` builds its `Ledger`, `Cascade`, refusals and request itself (inject them
+  through the same todo); `Session._entries` exists only for it; the scope test does not pin
+  `session._x` reads in a part (the same todo).
+- L45 W2: `Transaction` and `CommitRequest` change the ledger's fields after `collect`
+  (`collected`, `read_cache`, `key_claims`, `ended`, `removed`, `guards`); a
+  `Ledger.collect_write` and `Ledger.end` would keep it in one place.
+- L45 W3: `Ledger.removed` equals `set(removed_graphs().values())`, recomputed seven times in the
+  commit parts.
+- L45 W4: `HOLDS_TOKEN` duplicates `_AT_VERSION` (`$new`/`$old`), so `Ledger.holds` equals
+  `at_version`.
+- L45 S6 to S9, S11: seven `isinstance(r, ResultRow)` filters remain in `aggregate_reads.py` and
+  `outbox.py` beside `scope.rows`; repeated row grouping and relay and registry keywords
+  (`v.registry_terms` exists); `commit_refusals` spells out `changed_text(root, None)`;
+  `find_filters`' public `items`, `filter_of`, `text_of` are used only in their module; the two
+  stage-4 unit tests copy one 22-line scope set-up. A later change: they rewrite bodies DEC-4
+  froze.
+- L45 note: `CommitRequest.send` and `Transaction.replace_graph` are 60 lines each (moved as
+  they were).
+
+These go to one follow-up, "tidy the session's parts", listed in tasks.md's open issues.
 
 ## Open Questions
 

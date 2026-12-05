@@ -305,13 +305,33 @@ layers =
     rdf_persistence.collaboration.services.discussion | rdf_persistence.collaboration.services.reference_collections | rdf_persistence.collaboration.services.workflows | rdf_persistence.collaboration.services.referrer_naming
     rdf_persistence.access.services.access
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.transaction
+    rdf_persistence.persistence.services.commit_request
+    rdf_persistence.persistence.services.commit_refusals
+    rdf_persistence.persistence.services.commit_state
+    rdf_persistence.persistence.services.loaded_graphs
+    rdf_persistence.persistence.services.aggregate_reads | rdf_persistence.persistence.services.outbox
+    rdf_persistence.persistence.services.find_filters
+    rdf_persistence.persistence.services.write_request
+    rdf_persistence.persistence.services.stored_triples
+    rdf_persistence.persistence.services.session_scope
+    rdf_persistence.persistence.services.guard_port
     rdf_persistence.persistence.services.referrers
+ignore_imports =
+    rdf_persistence.persistence.services.transaction -> rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.commit_request -> rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.guard_port -> rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.session_scope -> rdf_persistence.persistence.services.session
 
 [importlinter:contract:session-and-provenance-without-mapper]
 name = the session and the activity shape never import the mapper, which imports the session (message-bus PD-6)
 type = forbidden
 source_modules =
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.transaction
+    rdf_persistence.persistence.services.commit_request
+    rdf_persistence.persistence.services.commit_refusals
+    rdf_persistence.persistence.services.commit_state
     rdf_persistence.persistence.services.loaded_graphs
     rdf_persistence.persistence.services.aggregate_reads
     rdf_persistence.persistence.services.outbox
@@ -329,6 +349,10 @@ name = the session imports its parts, the request text imports the stored triple
 type = layers
 layers =
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.transaction
+    rdf_persistence.persistence.services.commit_request
+    rdf_persistence.persistence.services.commit_refusals
+    rdf_persistence.persistence.services.commit_state
     rdf_persistence.persistence.services.loaded_graphs
     rdf_persistence.persistence.services.aggregate_reads | rdf_persistence.persistence.services.outbox
     rdf_persistence.persistence.services.find_filters
@@ -338,6 +362,8 @@ layers =
     rdf_persistence.persistence.services.guard_port
 exhaustive = false
 ignore_imports =
+    rdf_persistence.persistence.services.transaction -> rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.commit_request -> rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.guard_port -> rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.session_scope -> rdf_persistence.persistence.services.session
 

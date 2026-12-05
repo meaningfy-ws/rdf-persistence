@@ -264,7 +264,8 @@ JSON nor JSON-LD (NDJSON, or an RDF type alone); a collection's members answer J
 *Reading many aggregates: the Catalogue port.* Every read that finds many aggregates of a tenant
 goes through one port, `Catalogue` (`persistence/services/catalogue.py`), which runs a `ListPlan`;
 its implementation over any store is `SparqlCatalogue` (`sparql_catalogue.py`), and an index could
-be another. What each item shows is the plan's projection: the whole body (a full-body listing),
+be another: `Session` and `open_session` take it in their `catalogue` keyword, and a session
+without one uses a `SparqlCatalogue` over its store. What each item shows is the plan's projection: the whole body (a full-body listing),
 a summary, the IRI only (`Session.find`), or each aggregate's whole graph (a collection's members
 page, `kit.aggregates_with`). A read of one aggregate by IRI stays on the store. The reads it
 serves over HTTP, each needing `read` on the tenant:
@@ -433,8 +434,8 @@ operations: a guard operation that writes a commit marker only if the graph is a
 version token and the tracking statements, each matching only while the marker is there, and the
 release of the marker; then an `ASK` for the new token (see
 xref:architecture/data-flows.adoc#commit[Committing several aggregates at once]).
-|`persistence/services/session.py`, `Session.replace_graph`, `Transaction.replace_graph`
-(`replace_parts`, `request_text`, `payload_triples`), through `ToolkitStore`
+|`Session.replace_graph` (`session.py`), `Transaction.replace_graph` (`transaction.py`),
+`replace_parts` and `request_text` (`write_request.py`), `payload_triples` (`stored_triples.py`), through `ToolkitStore`
 |409; 500 if the store refuses the text
 
 |14
@@ -504,7 +505,7 @@ keyset position; one page, framed once.
 |5c
 |Otherwise one `CONSTRUCT` counts the matches and reads the page's graphs; each item is framed in
 the negotiated type.
-|`Session.page`, which calls `SparqlCatalogue.construct`; `items_of`, `total_of`
+|`Session.page`, which calls `Catalogue.construct` (a `SparqlCatalogue` unless the session was given another); `items_of`, `total_of`
 |—
 |===
 

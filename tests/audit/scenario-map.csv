@@ -4915,12 +4915,14 @@ tests/unit/package/test_public_surface.py::test_a_name_still_defined_at_its_old_
 tests/unit/package/test_public_surface.py::test_a_name_whose_new_module_does_not_exist_fails,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,medium,marker
 tests/unit/package/test_public_surface.py::test_a_name_whose_new_module_holds_another_object_fails,requirement,rp-package-boundaries,"The public names survive the move, the old deep paths do not",,medium,marker
 tests/unit/package/test_public_surface.py::test_a_package_that_matches_its_snapshot_has_no_problem,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",the public names,medium,marker
+tests/unit/package/test_public_surface.py::test_every_public_name_is_the_object_at_its_layout_home,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,the root names do not move,high,marker
 tests/unit/package/test_public_surface.py::test_every_public_name_is_the_object_at_its_layout_home,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",the public names,high,marker
 tests/unit/package/test_public_surface.py::test_the_snapshot_holds_the_names_of_the_public_surface,scenario,rp-package-boundaries,"The public names survive the move, the old deep paths do not",the public names,high,marker
 tests/unit/package/test_removed_keywords_adversarial.py::test_a_removed_keyword_is_a_type_error_naming_it,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/package/test_removed_keywords_adversarial.py::test_no_constructor_or_function_of_the_package_has_a_removed_keyword,requirement,rp-settings,Deployment values are generated settings with today's defaults,,medium,marker
 tests/unit/package/test_session_scope.py::test_an_emptied_contract_lists_no_session_module,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
 tests/unit/package/test_session_scope.py::test_the_planted_cases,scenario,rp-aggregate-store,A session reaches its store through one scope,a part calls the store directly,high,marker
+tests/unit/package/test_session_scope.py::test_the_planted_cases,scenario,rp-package-boundaries,A session's concerns live in their own modules behind one face,a part imports the face,high,marker
 tests/unit/package/test_session_scope.py::test_the_session_parts_never_go_round_the_scope,scenario,rp-aggregate-store,A session reaches its store through one scope,a part calls the store through the scope,high,marker
 tests/unit/package/test_session_scope.py::test_the_store_methods_are_read_from_the_port,requirement,rp-aggregate-store,A session reaches its store through one scope,,high,marker
 tests/unit/package/test_smoke.py::test_version_matches_pyproject,requirement,rp-release,The version lives in one file and the release matches the tag,,high,marker
@@ -5043,6 +5045,12 @@ tests/unit/persistence/test_catalogue_summary.py::test_a_root_of_two_family_type
 tests/unit/persistence/test_catalogue_summary.py::test_a_summary_item_holds_its_types_and_the_summary_predicates_and_nothing_else,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue_summary.py::test_a_summary_page_holds_the_roots_in_the_stores_order_and_counts_the_whole_listing,requirement,rp-catalogue,Reads that find aggregates go through the Catalogue,,medium,marker
 tests/unit/persistence/test_catalogue_summary.py::test_walking_the_cursors_gives_the_order_of_one_page_with_no_repeat_or_skip,requirement,rp-catalogue,A cursor walks a listing without repeating or skipping,,high,marker
+tests/unit/persistence/test_commit_ledger.py::test_a_second_claim_is_refused_once_a_change_on_the_graph_is_collected,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_commit_ledger.py::test_no_guard_is_taken_after_the_block_ends,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_commit_ledger.py::test_relying_on_two_versions_of_one_graph_is_a_conflict,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_commit_ledger.py::test_relying_twice_on_one_version_collects_one_guard,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_commit_ledger.py::test_the_activity_iri_is_placed_once,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
+tests/unit/persistence/test_commit_refusals_unit.py::test_an_add_whose_graph_now_holds_another_version_is_a_conflict,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_decodes_to_the_one_that_was_encoded,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_given_back_to_its_own_listing_resumes_after_its_position,requirement,rp-service-api,A listing pages by cursor,,high,marker
 tests/unit/persistence/test_cursor.py::test_a_cursor_of_another_listing_is_refused_naming_it,scenario,rp-service-api,A listing pages by cursor,a cursor from another query,high,marker

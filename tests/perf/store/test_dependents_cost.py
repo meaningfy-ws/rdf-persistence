@@ -29,7 +29,7 @@ pytestmark = pytest.mark.spec("rp-discussion", confidence="medium")
 BOOKS = 5000
 REMOVES = 5
 MAX_RATIO = 3
-MARKED = session_module._MARKED
+MARKED = session_module.MARKED
 DELETE = "DELETE { GRAPH ?d { ?s ?p ?o } GRAPH $registry { ?d ?ep ?eo } }"
 REGISTRY = "GRAPH $registry { ?d $p_kind $aggregate ; $p_owned_by ?c }"
 UNION = "{ GRAPH ?d { ?s ?p ?o } } UNION { GRAPH $registry { ?d ?ep ?eo } }"

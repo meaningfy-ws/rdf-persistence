@@ -226,7 +226,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
 ## 4. Stage 4: the transaction
 
-- [ ] 4.1 `commit_state.py` (row `commit_state` of [D-1](design.md#d-1)). Files: the module
+- [x] 4.1 `commit_state.py` (row `commit_state` of [D-1](design.md#d-1)). Files: the module
   (new); `session.py` (`Transaction` holds a `Ledger`; the five private methods of
   [D-6](design.md#d-6) delegate; `_guards` a read-only property; `_context` binds
   `self._rely_on`); `tests/unit/testkit/test_model_guard.py` (`HAND_WRITTEN` gains
@@ -247,7 +247,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
   Accept: the general accept line.
 
-- [ ] 4.2 `commit_refusals.py` and `commit_request.py` (rows `commit_refusals` and
+- [x] 4.2 `commit_refusals.py` and `commit_request.py` (rows `commit_refusals` and
   `commit_request` of [D-1](design.md#d-1)), after 4.1. Files: the two modules (new); `session.py`
   (`Transaction.commit` builds `CommitRefusals(...)` and `CommitRequest(...)` and awaits `send()`);
   `.importlinter` (the `commit_request -> session` ignore, [D-7](design.md#d-7)). Test first: a
@@ -263,7 +263,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
   Accept: the general accept line.
 
-- [ ] 4.3 `transaction.py` (row `transaction` of [D-1](design.md#d-1)), after 4.2. Files: the
+- [x] 4.3 `transaction.py` (row `transaction` of [D-1](design.md#d-1)), after 4.2. Files: the
   module (new); `session.py` (imports `Transaction`; `Session.transaction` unchanged); importers of
   `Transaction` (`api/services/aggregates.py`, test files); `.importlinter` (the
   `transaction -> session` ignore; the final order of D-7; `collaboration-layers`' `session` row
@@ -279,12 +279,12 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
   Accept: the general accept line; `session.py` holds only `Session` and `open_session`.
 
-- [ ] 4.4 Docs (after 4.3). Files: `docs/modules/ROOT/pages/architecture/index.adoc:190` (the
+- [x] 4.4 Docs (after 4.3). Files: `docs/modules/ROOT/pages/architecture/index.adoc:190` (the
   `Session` row names its parts and `SessionScope` as the one store point),
   `architecture/data-flows.adoc:336`, `:647`, `architecture/api.adoc:434` (the module that now
   holds the named symbol). Accept: `make check-docs` green (checker); no other page names a moved
   symbol under `session.py` (Grep).
-- [ ] 4.5 Close stage 4 (lead): as "Each stage ends", plus `make test-containers` once (RISK-3:
+- [x] 4.5 Close stage 4 (lead): as "Each stage ends", plus `make test-containers` once (RISK-3:
   the request reaches a real Fuseki unchanged), and `session.py` stays listed with its final
   ceiling (RISK-4).
 - [ ] 4.6 After merge (lead): hand design.md's [The seam for B5](design.md#the-seam-for-b5) to the
@@ -318,11 +318,23 @@ Todos for what this change leaves (R-0012); each names what is to be done and wh
   stay or are deprecated in favour of `transaction()` (DEC-7, F-P1A-023). Why: an API change, not
   a split.
 - [ ] **Archived `catalogue-port` task 7.7**: note on its issue that this change delivers it.
+- [ ] **The transaction's hold on the session**: `Transaction` reads about 40 private attributes
+  of `Session` (`_scope`, `_rules`, `_reads`, `_loaded`, `_entries`, `_log`; epic review L3-W1).
+  Have `Session.transaction()` hand it the scope, rules, parts and log, the session only as the
+  object the guards and hook receive, and pin "no `session._x` in a part" in the scope test
+  (L3-S4). Why: D-8's face test pins `Transaction(session, served, readable)`, so the change
+  needs a constructor change outside this pure split; B5's seam (`CommitRequest.send`) needs
+  none of those attributes.
+- [ ] **Tidy the session's parts**: the epic review's L4+L5 warnings W2 to W4 and suggestions
+  (design.md "Epic review after stage 4, under the floor"): one ledger method for a write's
+  bookkeeping, one home for the removed roots, one version-guard template, `scope.rows` and
+  `v.registry_terms` everywhere, private helpers in `find_filters`. Why: DEC-4 froze the
+  bodies during the split; each is a body change with its own tests.
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [ ] 3.1
-  · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [x] 3.1
+  · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 4.1 · [x] 4.2 · [x] 4.3 · [x] 4.4 · [x] 4.5 · [ ] 4.6
 
 (2.2 and 2.3 in parallel: 2.3 edits only its new test files.)
 

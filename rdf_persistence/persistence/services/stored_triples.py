@@ -45,7 +45,7 @@ def _tracking_triples(graph: URIRef, version: str, tracking: Tracked) -> list[Tr
     ]
 
 
-def _skolemised(graph: URIRef, triples: Iterable[Triple]) -> list[Triple]:
+def skolemised(graph: URIRef, triples: Iterable[Triple]) -> list[Triple]:
     """The triples with each blank node replaced by a fresh skolem IRI under ``graph`` (PD-8a)."""
     minted: dict[BNode, URIRef] = {}
 
@@ -74,10 +74,10 @@ def payload_triples(
     copy each blank node (PD-8a).
     """
     kept = without_bookkeeping(graph, triples)
-    return [*_skolemised(graph, kept), *_tracking_triples(graph, version, tracking)]
+    return [*skolemised(graph, kept), *_tracking_triples(graph, version, tracking)]
 
 
-def _tracking_of(rows: Sequence[ResultRow]) -> Tracked:
+def tracking_of(rows: Sequence[ResultRow]) -> Tracked:
     """The tracking the rows of ``READ_STORED`` state: the first creation time and creator, every contributor."""
     created = next((Literal(r.created).toPython() for r in rows if r.created is not None), None)
     creator = next((str(r.creator) for r in rows if r.creator is not None), None)

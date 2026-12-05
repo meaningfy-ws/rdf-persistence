@@ -90,6 +90,8 @@ HAND_WRITTEN = (
     "rdf_persistence/persistence/services/guard_port.py:GuardContext",
     "rdf_persistence/persistence/services/session_scope.py:SessionScope",
     "rdf_persistence/persistence/services/session_scope.py:CommitRules",
+    # holds the state one transaction collects and the bookkeeping over it: behaviour, not data (D-5)
+    "rdf_persistence/persistence/services/commit_state.py:Ledger",
     # holds behaviour objects, a RemovalRefusal and the session's invariants derived from a schema
     # (safe-defaults-and-green-nightly D-2)
     "rdf_persistence/collaboration/services/schema_sessions.py:SessionInvariants",

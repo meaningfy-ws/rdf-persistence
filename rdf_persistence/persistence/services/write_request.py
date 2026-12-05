@@ -36,19 +36,19 @@ START = "INSERT { GRAPH $registry { $marker_triples } } WHERE { $guards }"
 RELEASE = "DELETE { GRAPH $registry { $marker ?p ?o } } WHERE { GRAPH $registry { $marker ?p ?o } }"
 _AT_VERSION = "GRAPH $graph { $graph $p_version $old }"
 _ABSENT = "FILTER NOT EXISTS { GRAPH $graph { ?s$n ?p$n ?o$n } }"
-_MARKED = "GRAPH $registry { $marker a $commit_marker }"
+MARKED = "GRAPH $registry { $marker a $commit_marker }"
 # The commit's activity (message-bus PD-6, PD-8, D-5 a): one more marked operation of the request,
 # the guard that no statement is made of its IRI yet, what confirms it is stored, and the question
 # about an IRI that is taken.
-_RECORD = (
+RECORD = (
     "INSERT { GRAPH $provenance { $triples $id $pending_since ?now } } "
     "WHERE { $marked BIND (NOW() AS ?now) }"
 )
-_ID_FREE = "FILTER NOT EXISTS { GRAPH $provenance { $id ?taken_p ?taken_o } }"
-_RECORDED = "GRAPH $provenance { $id a $activity_class }"
+ID_FREE = "FILTER NOT EXISTS { GRAPH $provenance { $id ?taken_p ?taken_o } }"
+RECORDED = "GRAPH $provenance { $id a $activity_class }"
 # no stored aggregate graph outside ``$written`` holds a root of ``$cls`` stating ``$statements``;
 # the variables end in ``$n``, the guard's index, so two guards of one request do not join (PD-12)
-_NO_HOLDER = """
+NO_HOLDER = """
 FILTER NOT EXISTS {
   GRAPH ?g$n { ?holder$n a $cls . $statements }
   GRAPH $registry { ?g$n $p_kind $aggregate ; $p_owned_by ?holder$n }
@@ -63,24 +63,24 @@ WHERE {{ {marked} {entry} {unless} GRAPH ?lg {{ ?ls ?lp ?lo }} }}
 """
 _DROP_ENTRIES = (
     f"DELETE {{ GRAPH $registry {{ ?e ?ep ?eo }} }} "
-    f"WHERE {{ {_MARKED} GRAPH $registry {{ ?e $p_owned_by $root ; ?ep ?eo }} }}"
+    f"WHERE {{ {MARKED} GRAPH $registry {{ ?e $p_owned_by $root ; ?ep ?eo }} }}"
 )
 _DROP_GRAPH = (
-    f"DELETE {{ GRAPH $graph {{ ?s ?p ?o }} }} WHERE {{ {_MARKED} GRAPH $graph {{ ?s ?p ?o }} }}"
+    f"DELETE {{ GRAPH $graph {{ ?s ?p ?o }} }} WHERE {{ {MARKED} GRAPH $graph {{ ?s ?p ?o }} }}"
 )
 # The old version triple stays until the last operation, as it did when each operation was guarded.
 _DROP_GRAPH_BUT_VERSION = (
     "DELETE { GRAPH $graph { ?s ?p ?o } } "
-    f"WHERE {{ {_MARKED} GRAPH $graph {{ ?s ?p ?o }} FILTER (!(?s = $graph && ?p = $p_version)) }}"
+    f"WHERE {{ {MARKED} GRAPH $graph {{ ?s ?p ?o }} FILTER (!(?s = $graph && ?p = $p_version)) }}"
 )
 _WRITE_NEW = (
-    f"INSERT {{ GRAPH $graph {{ $triples }} GRAPH $registry {{ $entries }} }} WHERE {{ {_MARKED} }}"
+    f"INSERT {{ GRAPH $graph {{ $triples }} GRAPH $registry {{ $entries }} }} WHERE {{ {MARKED} }}"
 )
-_DROP_OLD_VERSION = f"DELETE {{ GRAPH $graph {{ $graph $p_version $old }} }} WHERE {{ {_MARKED} }}"
+_DROP_OLD_VERSION = f"DELETE {{ GRAPH $graph {{ $graph $p_version $old }} }} WHERE {{ {MARKED} }}"
 _DROP_UNLISTED = _DROP_LOADED.format(
-    marked=_MARKED, entry=_LOADED_ENTRY, unless="FILTER (?lg NOT IN ($kept))"
+    marked=MARKED, entry=_LOADED_ENTRY, unless="FILTER (?lg NOT IN ($kept))"
 )
-_DROP_ALL_LOADED = _DROP_LOADED.format(marked=_MARKED, entry=_LOADED_ENTRY, unless="")
+_DROP_ALL_LOADED = _DROP_LOADED.format(marked=MARKED, entry=_LOADED_ENTRY, unless="")
 REPLACE = ";\n".join(
     (_DROP_UNLISTED, _DROP_ENTRIES, _DROP_GRAPH_BUT_VERSION, _WRITE_NEW, _DROP_OLD_VERSION)
 )
@@ -92,7 +92,7 @@ REMOVE = ";\n".join((_DROP_ALL_LOADED, _DROP_ENTRIES, _DROP_GRAPH))
 # starts from the link to $root, so a tenant with no comment costs next to nothing (PD-30 item 6).
 _DROP_DEPENDENT_RECORDS = f"""
 DELETE {{ GRAPH ?d {{ ?s ?p ?o }} GRAPH $registry {{ ?d ?ep ?eo }} }}
-WHERE {{ {_MARKED}
+WHERE {{ {MARKED}
   VALUES (?type ?link) {{ $pairs }}
   GRAPH ?d {{ ?c ?link $root ; a ?type }}
   GRAPH $registry {{ ?d $p_kind $aggregate ; $p_owned_by ?c }}
@@ -100,11 +100,11 @@ WHERE {{ {_MARKED}
 """
 # What the transaction wrote, in one ASK (PD-3), and which graph holds what, for the diagnosis (PD-4).
 CONFIRM = "ASK { $patterns }"
-_HOLDS_TOKEN = "GRAPH $graph { $graph $p_version $new }"
+HOLDS_TOKEN = "GRAPH $graph { $graph $p_version $new }"
 # The same as a guard of a transaction: its variables carry $n, the guard's index in the transaction,
 # so the guards never join.
-_PRESENT = "GRAPH $graph { $graph $p_version ?held$n }"
-_MATCH_GUARD = "GRAPH $graph { ?root$n a $type . $patterns FILTER (?root$n = $iri) }"
+PRESENT = "GRAPH $graph { $graph $p_version ?held$n }"
+MATCH_GUARD = "GRAPH $graph { ?root$n a $type . $patterns FILTER (?root$n = $iri) }"
 READ_VERSIONS = (
     "SELECT ?g ?version WHERE { VALUES ?g { $graphs } "
     "OPTIONAL { GRAPH ?g { ?g $p_version ?version } } }"
@@ -171,7 +171,7 @@ def add_parts(
     entries: Iterable[RegistryEntry],
 ) -> tuple[SparqlTerm, str]:
     """The guard (nothing is in ``graph``) and the marked operation that stores a new graph."""
-    guard = _absent(graph, number)
+    guard = absent(graph, number)
     operations = _fill_marked(
         _WRITE_NEW,
         graph,
@@ -183,13 +183,13 @@ def add_parts(
     return guard, operations
 
 
-def _absent(graph: URIRef, number: int) -> SparqlTerm:
+def absent(graph: URIRef, number: int) -> SparqlTerm:
     """The pattern that holds while ``graph`` has no triple; ``number`` suffixes its variables, so
     the patterns of several changes never join."""
     return fragment(_ABSENT, graph=term(graph), n=count(number))
 
 
-def _at_version(graph: URIRef, version: str) -> SparqlTerm:
+def at_version(graph: URIRef, version: str) -> SparqlTerm:
     return fragment(
         _AT_VERSION, graph=term(graph), p_version=term(v.VERSION), old=term(Literal(version))
     )
@@ -220,7 +220,7 @@ def replace_parts(
         triples=triples_block(triples),
         entries=_entries_block(entries),
     )
-    return _at_version(graph, old_version), operations
+    return at_version(graph, old_version), operations
 
 
 def remove_parts(
@@ -244,22 +244,25 @@ def remove_parts(
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
             pairs=pair_values(dependent_records),
         )
-    return _at_version(graph, old_version), operations
+    return at_version(graph, old_version), operations
 
 
 def registry_entries(
     tenant: str, iri: str, graph: URIRef, loaded_graphs: Sequence[URIRef]
 ) -> list[RegistryEntry]:
+    """The registry entries a commit of the root ``iri`` writes: its graph's (unless the root is the
+    tenant's, whose graph is meta) and one per graph loaded for it."""
     loaded = [
         RegistryEntry(graph=str(g), kind=RegistryKind.LOADED_GRAPH, owned_by=iri)
         for g in loaded_graphs
     ]
-    if str(iri) == tenant:  # as in _graph: the root's graph is meta, never listed (DEC-2)
+    # as in SessionScope.graph: the root's graph is meta, never listed (DEC-2)
+    if str(iri) == tenant:
         return loaded
     return [RegistryEntry(graph=str(graph), kind=RegistryKind.AGGREGATE, owned_by=iri), *loaded]
 
 
-_NEVER_STORED = "stale"  # a version token is a UUID: no graph ever holds this one
+NEVER_STORED = "stale"  # a version token is a UUID: no graph ever holds this one
 
 
 def changed_text(root: str, found: str | None) -> str:
