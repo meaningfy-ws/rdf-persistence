@@ -440,7 +440,7 @@ def test_a_module_the_interface_names_must_exist(
     table: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     gone = "rdf_persistence.schema.services.gone"
-    monkeypatch.setattr(interface, table, (*getattr(interface, table), gone))
+    monkeypatch.setattr(interface, table, (*getattr(interface, table), gone))  # X1
     assert missing_in_interface() == [gone], f"TC-1.1-7: the planted name in {table} is found"
     monkeypatch.undo()
     real = missing_in_interface()
