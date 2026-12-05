@@ -16,11 +16,11 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
   `pytestmark` comment as the one per-file marker allowed besides `slow`. Tests TC-1 to TC-4 in
   `tests/unit/tooling/test_spec_markers.py`. Accept: TC-1 to TC-4 green; `--strict-markers` accepts
   `spec`.
-- [ ] 1.2 Builder (after 1.1): the feature scenario table in `tests/conftest.py`'s
+- [x] 1.2 Builder (after 1.1): the feature scenario table in `tests/conftest.py`'s
   `pytest_collection_modifyitems`, and the plugin's title check
   ([D-5](design.md#d-5-a-feature-modules-scenario-table)). Test TC-5. Accept: TC-5 green;
   `tests/unit/tooling/test_markers.py` unchanged and green.
-- [ ] 1.3 Builder (after 1.1): `tests/audit/refresh_map.py` generates from the plugin's records with
+- [x] 1.3 Builder (after 1.1): `tests/audit/refresh_map.py` generates from the plugin's records with
   the hybrid order ([D-6](design.md#d-6-stage-1s-hybrid-map)), the fixed form
   ([D-4](design.md#d-4-the-files-form-is-fixed)) and the guard
   ([D-9](design.md#d-9-the-removal-guard)); `--collect` becomes `--records`; `--check` gains
@@ -63,7 +63,7 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 
 ## Roadmap
 
-- [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3
 
 (1.2 and 1.3 in parallel after 1.1, in separate worktrees; 1.4 after 1.2; 1.5 after 1.3.)
 
