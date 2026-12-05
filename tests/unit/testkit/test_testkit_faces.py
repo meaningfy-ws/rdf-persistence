@@ -10,14 +10,11 @@ import types
 
 import pytest
 
-from rdf_persistence.testkit.fakes import (
-    FakeAggregateReader,
-    FakeFileStore,
-    FakeIdentity,
-    FakeStore,
-    InMemoryEventBus,
-    fake_session,
-)
+from rdf_persistence.testkit.fake_event_bus import InMemoryEventBus
+from rdf_persistence.testkit.fake_ports import FakeFileStore, FakeIdentity
+from rdf_persistence.testkit.fake_reader import FakeAggregateReader
+from rdf_persistence.testkit.fake_store import FakeStore
+from rdf_persistence.testkit.fakes import fake_session
 from rdf_persistence_test_control import changed_tests, run_queue, selection_data
 from tests.face_helpers import REQ, SELF, K, P, differences, face_of
 

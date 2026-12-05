@@ -367,6 +367,15 @@ ignore_imports =
     rdf_persistence.persistence.services.guard_port -> rdf_persistence.persistence.services.session
     rdf_persistence.persistence.services.session_scope -> rdf_persistence.persistence.services.session
 
+[importlinter:contract:testkit-fakes-parts]
+name = the testkit's fakes face imports its parts, the parts import the shared instruments, never the other way (split-the-themes D-2)
+type = layers
+layers =
+    rdf_persistence.testkit.fakes
+    rdf_persistence.testkit.fake_store | rdf_persistence.testkit.fake_ports | rdf_persistence.testkit.fake_reader | rdf_persistence.testkit.fake_event_bus
+    rdf_persistence.testkit.fake_instruments
+exhaustive = false
+
 [importlinter:contract:tenancy-without-the-runner]
 name = the tenancy never imports the runner, which imports the tenancy (PD-24.2, PD-25.6)
 type = forbidden

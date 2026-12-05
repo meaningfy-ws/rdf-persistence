@@ -620,8 +620,10 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
   - The FutureWarning shims at `rdf_persistence/testkit/{run_queue,selection_data,changed_tests}.py`
     star-import their face; DEC-16 keeps each face's `__all__`, so the shims stay untouched and
     keep working (`test_test_control_shims.py` proves it). They are not split and not listed.
-  - D-2's `fake_instruments` row names `_OPEN_BRACE`, already renamed `_SPARQL_TOKENS` before the
-    map's commit (`403d28b70`): the row reads `_SPARQL_TOKENS` … `_PROLOGUE`.
+  - D-1.5 also makes public the two names of `fake_instruments` its siblings import:
+    `_Instrumented` → `Instrumented`, `_PROLOGUE` → `PROLOGUE` (lead-fixed after task 1.2).
+    In `FakeStore.update` the local `operations` became `parts`, since it would shadow the now
+    public function `operations` (the one body change beyond D-10's, forced by D-1.5).
   - `HAND_WRITTEN` also lists `run_queue.py:_Settings`, which stays on the face.
   - `test_test_control_imports.py` checks only the modules in `ALLOWED`, so each new tool module
     gets a row (as D-10 says); TC-1.3a adds the test-control rows to g1's table.

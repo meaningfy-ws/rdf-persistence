@@ -525,6 +525,55 @@ def test_the_session_parts_list_is_pinned(old, new, named):  # L1
     assert all(named in problem for problem in problems), problems
 
 
+# --- split-the-themes stage 1: the parts of the testkit fakes import downwards only (D-2) ---
+
+TESTKIT_FAKES_PARTS = "testkit-fakes-parts"
+TESTKIT = "rdf_persistence.testkit"
+TESTKIT_FAKES_ORDER = [
+    f"{TESTKIT}.fakes",
+    f"{TESTKIT}.fake_store | {TESTKIT}.fake_ports | {TESTKIT}.fake_reader"
+    f" | {TESTKIT}.fake_event_bus",
+    f"{TESTKIT}.fake_instruments",
+]
+
+
+def _testkit_fakes_problems(text: str) -> list[str]:
+    """What differs in ``testkit-fakes-parts`` from the order of D-2."""
+    contract = _contracts(text).get(TESTKIT_FAKES_PARTS)
+    if contract is None:
+        return [f"no contract {TESTKIT_FAKES_PARTS}"]
+    if contract.get("layers") != TESTKIT_FAKES_ORDER:
+        return [f"layers are {contract.get('layers')}, not {TESTKIT_FAKES_ORDER}"]
+    return []
+
+
+@pytest.mark.spec(
+    "rp-package-boundaries", "A theme module's concerns live in parts behind its face"
+)
+@pytest.mark.parametrize(
+    ("old", "new", "named"),
+    [
+        pytest.param("", "", None, id="the real list"),
+        pytest.param(
+            f"layers =\n    {TESTKIT_FAKES_ORDER[0]}\n    {TESTKIT_FAKES_ORDER[1]}\n",
+            f"layers =\n    {TESTKIT_FAKES_ORDER[1]}\n    {TESTKIT_FAKES_ORDER[0]}\n",
+            "layers are",
+            id="swapped",
+        ),
+    ],
+)
+def test_the_testkit_fakes_parts_list_is_pinned(old, new, named):  # L1
+    text = _config_text()
+    if old:
+        assert old in text, f"{old!r} is not in .importlinter"
+        text = text.replace(old, new, 1)
+
+    problems = _testkit_fakes_problems(text)
+
+    assert len(problems) == (named is not None), problems
+    assert all(named in problem for problem in problems), problems
+
+
 WAITING_PAIR = "    rdf_persistence.core.adapters.x -> rdf_persistence.core.services.x\n"
 
 
