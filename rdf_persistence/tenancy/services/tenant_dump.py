@@ -11,15 +11,14 @@ shortcut: a blob is held whole in memory while it is read or written, and the N-
 them in chunks once a tenant outgrows memory.
 """
 
-import asyncio
 import gzip
 import io
 import logging
 import sys
 import tarfile
 import zlib
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from collections.abc import AsyncGenerator, Generator, Iterator, Sequence
+from contextlib import aclosing, contextmanager
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
 from types import TracebackType
@@ -281,24 +280,31 @@ async def restore(
         PersistenceError: The tenant could not be created; see ``Tenancy.restore``.
     """
     budget = _Budget(max_bytes)
-    with _opened(src, max_bytes + HEADER_ALLOWANCE) as (tar, stream):
-        members = iter(tar)
-        manifest = _manifest(tar, members, budget, (limits or LimitSettings()).max_manifest_bytes)
-        _check_manifest(manifest, view, iris, chains=chains)
-        parsed = _parsed(tar, _member(members, GRAPHS), budget)
-        _check_stamp_agrees(manifest, parsed, view, tenancy.stamps_graph)
-        await asyncio.to_thread(migrate_dataset, parsed, chains, tenancy.stamps_graph)
-        # a restore never re-publishes the source's activities (PD-14)
-        for plumbing in v.RELAY_PLUMBING:
-            for s, p, o, _graph in list(parsed.quads((None, plumbing, None, None))):
-                parsed.remove((s, p, o))  # a triple, not a quad: dropped from every graph
-        summary = await tenancy.restore(
-            parsed,
-            manifest.source_tenant_id,
-            _blobs(tar, members, stream, budget),
-            creator,
-            store=store,
+    head = _Head()
+    # what ``with tarfile.open(...)`` did, with each tar step in a worker thread, one at a time
+    try:
+        await anyio.to_thread.run_sync(
+            _head,
+            head,
+            src,
+            max_bytes + HEADER_ALLOWANCE,
+            budget,
+            view,
+            iris,
+            chains,
+            tenancy.stamps_graph,
+            (limits or LimitSettings()).max_manifest_bytes,
         )
+        manifest, parsed = head.manifest, head.parsed
+        assert manifest is not None, "the head step sets the manifest"
+        assert parsed is not None, "the head step sets the graphs"
+        await anyio.to_thread.run_sync(_migrated, parsed, chains, tenancy.stamps_graph)
+        async with aclosing(_blobs_async(head, budget)) as blobs:
+            summary = await tenancy.restore(
+                parsed, manifest.source_tenant_id, blobs, creator, store=store
+            )
+    finally:
+        await _close_reader(head)
     log.info(
         "restored a tenant",
         extra=log_extra(
@@ -310,18 +316,81 @@ async def restore(
     return summary
 
 
-@contextmanager
-def _opened(src: BinaryIO, limit: int) -> Iterator[tuple[tarfile.TarFile, gzip.GzipFile]]:
-    """The tar and, under it, the gzip stream: that one is read to its end (PD-12 F1), which the tar does not reach.
+@dataclass
+class _Head:
+    """What the head step of a restore opens and reads, each field ``None`` until it is set: a holder of open
+    objects, not data.
+
+    The step stores the tar here as soon as it is open, so a caller cancelled during the step still names the tar
+    to close. ``stream`` is the gzip stream under the tar: that one is read to its end (PD-12 F1), which the tar
+    does not reach.
+    """
+
+    tar: tarfile.TarFile | None = None
+    stream: gzip.GzipFile | None = None
+    members: Iterator[tarfile.TarInfo] | None = None
+    manifest: TenantDump | None = None
+    parsed: Dataset | None = None
+
+
+def _head(
+    head: _Head,
+    src: BinaryIO,
+    limit: int,
+    budget: _Budget,
+    view: SchemaView,
+    iris: Iris,
+    chains: Sequence[SchemaChain],
+    stamps_graph: URIRef,
+    manifest_cap: int,
+) -> None:
+    """Open the archive and read and check its manifest and graphs into ``head``; runs in a worker thread.
 
     The tar reads the stream through ``_Counted``, which refuses past ``limit`` decompressed bytes.
     """
-    stream = gzip.GzipFile(fileobj=src)
+    head.stream = gzip.GzipFile(fileobj=src)
     with _readable("it is not a gzipped tar"):
-        # a stream: members are read in order, never back; closed by the ``with`` below
-        tar = tarfile.open(fileobj=_Counted(stream, limit), mode="r|")  # type: ignore[call-overload]  # noqa: SIM115
-    with tar:
-        yield tar, stream
+        # a stream: members are read in order, never back; closed by ``_close_reader``
+        head.tar = tarfile.open(fileobj=_Counted(head.stream, limit), mode="r|")  # type: ignore[call-overload]  # noqa: SIM115
+    head.members = members = iter(head.tar)
+    head.manifest = manifest = _manifest(head.tar, members, budget, manifest_cap)
+    _check_manifest(manifest, view, iris, chains=chains)
+    head.parsed = parsed = _parsed(head.tar, _member(members, GRAPHS), budget)
+    _check_stamp_agrees(manifest, parsed, view, stamps_graph)
+
+
+def _migrated(parsed: Dataset, chains: Sequence[SchemaChain], stamps_graph: URIRef) -> None:
+    """Migrate the graphs to the last versions, then drop the relay plumbing; runs in a worker thread."""
+    migrate_dataset(parsed, chains, stamps_graph)
+    # a restore never re-publishes the source's activities (PD-14); after the migration, as before
+    for plumbing in v.RELAY_PLUMBING:
+        for s, p, o, _graph in list(parsed.quads((None, plumbing, None, None))):
+            parsed.remove((s, p, o))  # a triple, not a quad: dropped from every graph
+
+
+async def _close_reader(head: _Head) -> None:
+    """Close the tar, in a worker thread and shielded: a thread call in a cancelled scope would raise and skip it."""
+    if head.tar is None:
+        return
+    with anyio.CancelScope(shield=True):
+        await anyio.to_thread.run_sync(head.tar.close)
+
+
+_DONE = object()
+
+
+async def _blobs_async(head: _Head, budget: _Budget) -> AsyncGenerator[tuple[str, bytes]]:
+    """The blobs of the archive, each read in a worker thread when it is asked for, one step at a time."""
+    tar, members, stream = head.tar, head.members, head.stream
+    assert tar is not None, "the head step sets the tar"
+    assert members is not None, "the head step sets the members"
+    assert stream is not None, "the head step sets the stream"
+    sync_blobs = _blobs(tar, members, stream, budget)
+    try:
+        while (item := await anyio.to_thread.run_sync(next, sync_blobs, _DONE)) is not _DONE:
+            yield item  # type: ignore[misc]  # not ``_DONE``: a blob
+    finally:
+        sync_blobs.close()
 
 
 @contextmanager
@@ -452,7 +521,7 @@ def _blobs(
     members: Iterator[tarfile.TarInfo],
     stream: gzip.GzipFile,
     budget: _Budget,
-) -> Iterator[tuple[str, bytes]]:
+) -> Generator[tuple[str, bytes]]:
     """The ``(key, bytes)`` of each blob member, read as it is asked for; ends once the ``end`` member is checked.
 
     A member that is not a blob, a key the one key rule refuses (``checked_blob_key``) or that repeats, an archive

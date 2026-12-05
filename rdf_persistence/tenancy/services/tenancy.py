@@ -9,10 +9,11 @@ Work the toolkit does on its own behalf is attributed to ``{base}toolkit``.
 
 import inspect
 import logging
-from collections.abc import AsyncIterator, Callable, Iterable, Mapping, Sequence
+from collections.abc import AsyncIterable, AsyncIterator, Callable, Iterable, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager, asynccontextmanager, suppress
 from typing import Any
 
+import anyio.to_thread
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
@@ -563,7 +564,7 @@ class Tenancy:
         self,
         parsed: Dataset,
         source_tenant_id: str,
-        blobs: Iterable[tuple[str, bytes]],
+        blobs: AsyncIterable[tuple[str, bytes]],
         creator: Principal,
         *,
         store: str = DEFAULT_STORE,
@@ -594,10 +595,15 @@ class Tenancy:
         """
         target = self._wired(store)
         tenant = await self._free_tenant()
-        data = rewrite(
-            parsed, self._settings.base, source_tenant_id, self._iris.tenant_id_of(tenant)
+        data = await anyio.to_thread.run_sync(
+            _moved,
+            parsed,
+            self._settings.base,
+            source_tenant_id,
+            self._iris.tenant_id_of(tenant),
+            tenant,
+            self._iris,
         )
-        check_graphs(data, tenant, self._iris)
         self._refuse_other_stamps(data)
         self._refuse_application_objects(data)
         label = self._vet_restored_root(tenant, data.graph(self._iris.meta(tenant)), creator)
@@ -610,8 +616,8 @@ class Tenancy:
             await self._files.create_bucket(name)
             bucket_made = True
             _log_step("create-bucket", tenant, name)
-            await target.import_quads(name, data.serialize(format=N_QUADS).encode())
-            for key, payload in blobs:
+            await target.import_quads(name, await anyio.to_thread.run_sync(_nquads, data))
+            async for key, payload in blobs:
                 await self._files.put(name, key, payload)
             if (
                 name not in await target.list_datasets()
@@ -1037,6 +1043,20 @@ def _run_validators(
             if inspect.iscoroutine(result):
                 result.close()  # never awaited: no warning
             raise TypeError(f"a validator returns None or raises, not {result!r}")
+
+
+def _moved(
+    parsed: Dataset, base: str, source_id: str, new_id: str, tenant: str, iris: Iris
+) -> Dataset:
+    """``parsed`` moved to the new tenant and its graphs checked; runs in a worker thread (D-3)."""
+    data = rewrite(parsed, base, source_id, new_id)
+    check_graphs(data, tenant, iris)
+    return data
+
+
+def _nquads(data: Dataset) -> bytes:
+    """The quads of ``data`` as N-Quads bytes; runs in a worker thread (D-3)."""
+    return data.serialize(format=N_QUADS).encode()
 
 
 def _log_step(step: str, tenant: str, resource: str) -> None:

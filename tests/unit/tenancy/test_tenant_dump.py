@@ -11,6 +11,7 @@ import logging
 import random
 import tarfile
 import threading
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import UUID
@@ -46,10 +47,12 @@ from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.persistence.services.session import utc_now
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import iri_types
+from rdf_persistence.tenancy.services import tenancy as tenancy_module
+from rdf_persistence.tenancy.services import tenant_dump as tenant_dump_module
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantDump
 from rdf_persistence.tenancy.services.sweep import sweep
 from rdf_persistence.tenancy.services.tenancy import Tenancy
-from rdf_persistence.tenancy.services.tenant_dump import dump
+from rdf_persistence.tenancy.services.tenant_dump import dump, restore
 from rdf_persistence.testkit import FakeStore, assert_isomorphic
 from tests.dump_helpers import (
     BASE_STAMPS,
@@ -59,6 +62,7 @@ from tests.dump_helpers import (
     GRAPHS,
     LIBRARY_SCHEMA,
     MANIFEST,
+    MAX_BYTES,
     OLD_CITY,
     OWNER,
     RESTORER,
@@ -67,6 +71,7 @@ from tests.dump_helpers import (
     STAMPS_GRAPH,
     TOOLKIT_SCHEMA,
     TOOLKIT_VERSION,
+    TOY_CHAINS,
     VIEW,
     dumped,
     edited,
@@ -110,6 +115,12 @@ FLAT_SETTINGS = ServiceSettings(
         object_id=IdSpec(kind=IdKind.RANDOM, length=12),
     ),
 )
+
+
+async def _no_blobs() -> AsyncIterator[tuple[str, bytes]]:
+    """An empty async iterable of blobs, what ``Tenancy.restore`` reads."""
+    for _ in ():
+        yield "", b""
 
 
 @pytest.fixture
@@ -207,7 +218,7 @@ async def test_tenancy_restore_refuses_a_stamp_that_is_not_a_plain_literal(world
     before = await state_of(world)
     with pytest.raises(InvalidBody, match="not a stamp"):
         await world.tenancy.restore(
-            parsed, world.iris.tenant_id_of(world.tenant), iter(()), RESTORER
+            parsed, world.iris.tenant_id_of(world.tenant), _no_blobs(), RESTORER
         )
     assert await state_of(world) == before, "checked before any create"
 
@@ -219,7 +230,7 @@ async def test_a_tenancy_that_configures_no_stamp_refuses_a_dump_that_has_one(wo
     )  # fmt: skip
     parsed = stamp_graph_with(await dumped(world), stamp_line(LIBRARY_SCHEMA, "1"))
     with pytest.raises(InvalidBody, match=LIBRARY_SCHEMA):
-        await plain.restore(parsed, world.iris.tenant_id_of(world.tenant), iter(()), RESTORER)
+        await plain.restore(parsed, world.iris.tenant_id_of(world.tenant), _no_blobs(), RESTORER)
 
 
 async def test_a_tenant_with_no_stamp_dumps_with_no_version_and_that_dump_is_refused_on_restore():
@@ -651,6 +662,170 @@ async def test_tc14d_a_cancelled_dump_waits_for_the_running_write_then_closes_th
     assert scopes[0].cancelled_caught, "the dump was cancelled once the step returned"
     assert sink.most_running == 1, "the tar was never used by two threads at once"
     assert sink.after_release >= 1, "the archive was closed (shielded) after the step returned"
+
+
+class _Source(io.BytesIO):
+    """A restore's ``src``: records the thread of each read and can hold the first one."""
+
+    def __init__(self, data: bytes, *, hold_first: bool = False) -> None:
+        super().__init__(data)
+        self.threads: list[int] = []
+        self.hold_first = hold_first
+        self.entered = threading.Event()
+        self.release = threading.Event()
+
+    def read(self, size: int | None = -1, /) -> bytes:
+        self.threads.append(threading.get_ident())
+        if self.hold_first and not self.entered.is_set():
+            self.entered.set()
+            assert self.release.wait(10), "the test releases the first read"
+        return super().read(size)
+
+
+async def _restored_from(world: SimpleNamespace, src: _Source):
+    return await restore(
+        world.tenancy,
+        world.iris,
+        VIEW,
+        src,
+        RESTORER,
+        max_bytes=MAX_BYTES,
+        chains=TOY_CHAINS,
+    )
+
+
+def _spy_tar_close(monkeypatch, log: list[bool], src: _Source | None = None) -> None:
+    """Record each ``TarFile.close`` and whether ``src`` had been released by then."""
+    real = tarfile.TarFile.close
+
+    def closing(self) -> None:
+        log.append(src.release.is_set() if src else True)
+        real(self)
+
+    monkeypatch.setattr(tarfile.TarFile, "close", closing)  # X2
+
+
+async def test_tc15a_no_read_of_the_archive_happens_on_the_event_loops_thread(world):
+    src = _Source(await dumped(world))
+    summary = await _restored_from(world, src)
+    assert src.threads, "the archive was read"
+    assert threading.get_ident() not in src.threads, "no read on the event loop's thread"
+    book = await read_book(world, summary.id, moved(world, world.book, summary.id))
+    assert book.label == "Dune", "the new tenant reads back as today"
+
+
+async def test_tc15b_the_move_and_the_serialisation_run_once_each_off_the_loop(world, monkeypatch):
+    seen: dict[str, list[int]] = {"rewrite": [], "_nquads": []}
+    for name in seen:
+        real = getattr(tenancy_module, name)
+
+        def spying(*args, _real=real, _name=name):
+            seen[_name].append(threading.get_ident())
+            return _real(*args)
+
+        monkeypatch.setattr(tenancy_module, name, spying)  # X2
+    await restored(world, await dumped(world))
+    assert {name: len(threads) for name, threads in seen.items()} == {"rewrite": 1, "_nquads": 1}, (
+        "each called once"
+    )
+    assert threading.get_ident() not in seen["rewrite"] + seen["_nquads"], "both off the loop"
+
+
+async def test_tc15c_the_blobs_are_put_on_the_loop_in_archive_order_one_held_at_a_time(
+    world, monkeypatch
+):
+    await world.files.put(world.database, "k2", b"second")
+    await world.files.put(world.database, "k3", b"third")
+    reads: list[str] = []
+    real_read = tenant_dump_module._read
+
+    def reading(tar, member, *args, **kwargs):
+        reads.append(member.name)
+        return real_read(tar, member, *args, **kwargs)
+
+    monkeypatch.setattr(tenant_dump_module, "_read", reading)  # X2
+    puts: list[tuple[str, int, int]] = []
+    real_put = world.files.put
+
+    async def putting(bucket, key, data):
+        puts.append((key, threading.get_ident(), len(reads)))
+        await real_put(bucket, key, data)
+
+    data = await dumped(world)  # the dump's own puts are not the restore's
+    monkeypatch.setattr(world.files, "put", putting)  # X2
+    await restored(world, data)
+    assert [key for key, _, _ in puts] == ["k1", "k2", "k3"], "in archive order"
+    assert {thread for _, thread, _ in puts} == {threading.get_ident()}, "all on the loop"
+    assert [held for _, _, held in puts] == [3, 4, 5], (
+        "manifest, graphs and one blob read before each put: no blob held ahead"
+    )
+
+
+async def test_tc15d_a_cancelled_restore_waits_for_the_head_then_closes_the_tar(world, monkeypatch):
+    data = await dumped(world)
+    before = await state_of(world)
+    src = _Source(data, hold_first=True)
+    closes: list[bool] = []
+    _spy_tar_close(monkeypatch, closes, src)
+    scopes: list[anyio.CancelScope] = []
+    finished = threading.Event()
+
+    async def run() -> None:
+        with anyio.CancelScope() as scope:
+            scopes.append(scope)
+            try:
+                await _restored_from(world, src)
+            finally:
+                finished.set()
+
+    async with anyio.create_task_group() as group:
+        group.start_soon(run)
+        assert await anyio.to_thread.run_sync(src.entered.wait, 10), "the head is reading"
+        scopes[0].cancel()
+        for _ in range(3):
+            await anyio.lowlevel.checkpoint()  # let the cancellation reach the restore
+        assert not finished.is_set(), "the restore waits for the running thread step"
+        src.release.set()
+    assert scopes[0].cancelled_caught, "cancelled once the step returned"
+    assert closes == [True], "the tar was closed once, after the step returned"
+    assert await state_of(world) == before, "no database or bucket is left"
+
+
+async def test_tc15e_tenancy_restore_refuses_blobs_that_are_not_an_async_iterable(world):
+    parsed = Dataset()
+    parsed.parse(data=await world.store.export_quads(world.database), format="nquads")
+    before = await state_of(world)
+    with pytest.raises(TypeError):
+        await world.tenancy.restore(
+            parsed, world.iris.tenant_id_of(world.tenant), [("k1", b"x")], RESTORER
+        )
+    assert await state_of(world) == before, "nothing is left"
+
+
+async def test_tc15f_a_failing_put_closes_the_blob_generator_and_the_tar_and_leaves_nothing(
+    world, monkeypatch
+):
+    await world.files.put(world.database, "k2", b"second")
+    data = await dumped(world)
+    before = await state_of(world)
+    world.files.on("put", StoreUnavailable("the put failed"), after=1)
+    closes: list[bool] = []
+    _spy_tar_close(monkeypatch, closes)
+    generator_closed: list[bool] = []
+    real_blobs = tenant_dump_module._blobs
+
+    def watching(*args):
+        try:
+            yield from real_blobs(*args)
+        finally:
+            generator_closed.append(True)
+
+    monkeypatch.setattr(tenant_dump_module, "_blobs", watching)  # X2
+    with pytest.raises(StoreUnavailable, match="the put failed"):
+        await restored(world, data)
+    assert generator_closed == [True], "the blob generator was closed"
+    assert closes == [True], "the tar was closed"
+    assert await state_of(world) == before, "no database or bucket is left"
 
 
 async def test_a_dump_manifest_names_the_source_the_policy_and_the_schema(world):
@@ -1196,7 +1371,7 @@ async def test_tenancy_restore_vets_the_graphs_itself_and_creates_nothing_for_a_
     before = await state_of(world)
     with pytest.raises(InvalidBody, match="http://elsewhere.example/g"):
         await world.tenancy.restore(
-            foreign, world.iris.tenant_id_of(world.tenant), iter(()), RESTORER
+            foreign, world.iris.tenant_id_of(world.tenant), _no_blobs(), RESTORER
         )
     assert await state_of(world) == before, "checked before any create"
 

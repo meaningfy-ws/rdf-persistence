@@ -355,3 +355,7 @@ DEC-6 and DEC-2 as written.
   chapters runs once (one `POST` of 1,000 chapters takes 110 to 131 s on the toy service, so five
   would add about 10 minutes to every `make test-perf`), under `pytest.mark.timeout(600)`. The
   rule is read at 100 chapters (D-6), where five runs stay, so RISK-5's medians are unchanged.
+- **DD-5** (lead, task 1.5). D-3 lists the removal of the relay plumbing inside `_head`, which
+  would run it before `migrate_dataset`; the code before this change ran it after. The order is
+  kept: one thread step, `_migrated`, migrates and then drops the plumbing, so a migration that
+  rewrites a plumbing predicate cannot leave one behind. `_head` stops at `_check_stamp_agrees`.
