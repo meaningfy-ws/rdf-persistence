@@ -372,6 +372,19 @@ DEC-6 and DEC-2 as written.
   threaded move and the shielded cleanup; splitting it is a refactor beyond this stage, left as a
   todo.
 
+- **DD-8** (lead, stage 3 prepare). The repository's own guards follow the moved code, so nothing
+  stops being checked: lint, mypy, the quality report, coverage, Sonar, the module-size guard (its
+  `PACKAGES` and the three ceilings under their new paths) and the model guard (its hand-written
+  list under the new paths) all name `rdf_persistence_test_control` where they name the library's
+  packages today. D-7 lists none of them; without this the move would silently drop 1,318 lines
+  out of every check.
+- **DD-9** (lead, stage 3 prepare). The `.importlinter` contract lands in task 3.1 without
+  `ignore_imports`; task 3.2 adds them with the shims. An `ignore_imports` line that matches no
+  import fails `lint-imports`, so it cannot precede the shims it names.
+- **DD-10** (lead, task 3.0). `uv lock` under uv 0.13.5 rewrote the lock at revision 5 (it was 3),
+  which also drops redundant `python_full_version < '3.13'` markers. CI's `setup-uv@v6` installs the
+  latest uv, which reads it; no resolved version changed.
+
 ### Stage 1 review findings (L2+L3, 10 findings)
 
 The lead raised three Warnings to Critical, because each leaves a spec scenario or the docs false:
