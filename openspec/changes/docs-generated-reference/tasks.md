@@ -51,7 +51,7 @@ Wave A: 1.1. Wave B: 1.2 ∥ 1.3. Then 1.4 → 1.5 → 1.6 one after another: ea
   | TC-1.1a | `make generate` with the key | one `rp_<module>.adoc` per metamodel module with a class or enum |
   | TC-1.1b | built `reference/models.adoc` | a table for `AggregateRoot`; the `rp_prefixes` diagram shown |
 
-- [ ] 1.2 The unused-partial rule and links through partials (tooling; [D-9](design.md#d-9)), after
+- [x] 1.2 The unused-partial rule and links through partials (tooling; [D-9](design.md#d-9)), after
   1.1. `check_partials_used()`: every file under `partials/` (any suffix) is named by an
   `include::partial$…` line of a page, or of a partial that is itself used, else it fails naming the
   file; reuses `INCLUDE` (l.458) and `check_includes`'s walk. `check_links` (l.205) reads each page

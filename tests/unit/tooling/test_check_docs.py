@@ -269,6 +269,83 @@ def test_a_broken_link_is_reported(tmp_path, monkeypatch, text, missing):
     assert missing in errors[0], "the target is named"
 
 
+def _site_with_partials(tmp_path, monkeypatch, pages: dict[str, str], partials: dict[str, str]):
+    _site(tmp_path, monkeypatch, pages)
+    for path, text in partials.items():
+        (tmp_path / "partials" / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "partials" / path).write_text(text)
+
+
+_TAGGED = "// tag::a[]\n[[in_a]]x\n// end::a[]\n// tag::b[]\n[[in_b]]y\n// end::b[]\n"
+
+
+@pytest.mark.parametrize(
+    ("include", "partial", "link", "failures"),
+    [
+        ("include::partial$m.adoc[]", "[[rp_X]]x\n", "xref:models.adoc#rp_X[]", 0),
+        ("include::partial$m.adoc[tag=a]", _TAGGED, "xref:models.adoc#in_a[]", 0),
+        ("include::partial$m.adoc[tag=a]", _TAGGED, "xref:models.adoc#in_b[]", 1),
+        ("include::partial$m.adoc[tags=*]", _TAGGED, "xref:models.adoc#in_b[]", 0),
+        ("include::partial$m.adoc[leveloffset=+1]", "= Deep\n", "<<deep>>", 0),
+    ],
+    ids=["whole", "tag-in", "tag-out", "wildcard", "leveloffset"],
+)
+def test_links_resolve_through_included_partials(
+    tmp_path, monkeypatch, include, partial, link, failures
+):
+    _site_with_partials(
+        tmp_path,
+        monkeypatch,
+        {"models.adoc": f"= M\n\n{include}\n\n{link}\n"},
+        {"m.adoc": partial},
+    )
+
+    assert len(check_docs.check_links()) == failures, "the anchors the include brings in"
+
+
+def test_a_broken_link_inside_a_partial_names_the_page(tmp_path, monkeypatch):
+    _site_with_partials(
+        tmp_path,
+        monkeypatch,
+        {"a.adoc": "= A\n\ninclude::partial$m.adoc[]\n"},
+        {"m.adoc": "xref:nowhere.adoc[]\n"},
+    )
+
+    errors = check_docs.check_links()
+
+    assert len(errors) == 1, errors
+    assert "a.adoc" in errors[0], "the page is named"
+    assert "nowhere.adoc" in errors[0], "the target is named"
+
+
+@pytest.mark.parametrize(
+    ("partials", "unused"),
+    [
+        ({"x/used.adoc": "x\n"}, []),
+        ({"x/used.adoc": "x\n", "x/unused.adoc": "y\n"}, ["x/unused.adoc"]),
+        ({"x/used.adoc": "include::partial$x/nested.mmd[]\n", "x/nested.mmd": "graph\n"}, []),
+        ({"x/used.adoc": "x\n", "x/unused.mmd": "graph\n"}, ["x/unused.mmd"]),
+    ],
+    ids=["used", "unused-adoc", "nested", "unused-mmd"],
+)
+def test_every_partial_must_be_included(tmp_path, monkeypatch, partials, unused):
+    _site_with_partials(
+        tmp_path,
+        monkeypatch,
+        {"a.adoc": "= A\n\ninclude::partial$x/used.adoc[]\n"},
+        partials,
+    )
+
+    errors = check_docs.check_partials_used()
+
+    assert len(errors) == len(unused), errors
+    assert all(f"partials/{name}" in e for name, e in zip(unused, errors, strict=True)), errors
+
+
+def test_the_real_tree_has_no_unused_partial():
+    assert check_docs.check_partials_used() == [], "every partial on develop is included"
+
+
 def test_a_broken_link_in_the_nav_is_reported(tmp_path, monkeypatch):
     _site(tmp_path, monkeypatch, {"a.adoc": "= A\n"}, nav="* xref:a.adoc#nope[A]\n")
 
