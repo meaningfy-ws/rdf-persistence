@@ -3102,6 +3102,7 @@ open_session(
     may_read: Callable[[str], bool] | None = None,
     dependence: Sequence[DependenceLink] = (),
     limits: LimitSettings | None = None,
+    catalogue: Catalogue | None = None,
 ) -> AsyncIterator[Session]
 ----
 
@@ -3124,7 +3125,8 @@ refers to them and builds the ``InUse`` (none: no removal is refused for it, as 
 it as ``Session.may_read`` and checks nothing with it (aggregate-validators PD-4).
 ``dependence`` are the links of dependence (``schema_structure.dependence_links``) and
 ``limits`` the central limits, whose ``max_roots`` bounds the roots of one commit (default: a
-fresh ``LimitSettings``).
+fresh ``LimitSettings``). ``catalogue`` is the reads of many aggregates; none: a
+``SparqlCatalogue`` over the session's store.
 ....
 
 [#api-Page]
@@ -3170,6 +3172,7 @@ Session(
     may_read: Callable[[str], bool] | None = None,
     dependence: Sequence[DependenceLink] = (),
     limits: LimitSettings | None = None,
+    catalogue: Catalogue | None = None,
 ) -> None
 ----
 .Methods

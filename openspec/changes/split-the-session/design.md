@@ -392,6 +392,22 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   `REMOVE` also left `session` (never public: no `__all__`, no importer outside the tests edited);
   stage 4's close lists them with the rest of the moved constants.
 
+**Stage 2 review, under the floor** (no Critical; `L2+L3: critical=0 warning=1 suggestion=4`;
+L2-S1 lead-fixed, the rest not fixed in this stage):
+
+- L2 W: `architecture/api.adoc:507` says `Session.page` calls `SparqlCatalogue.construct` (now
+  `Catalogue.construct`, a `SparqlCatalogue` by default), and `:266` does not name the `catalogue`
+  keyword; task 4.4 fixes both, with the stage-1 lines of the same page.
+- L2 S (lead-fixed): the CHANGELOG names `Session.catalogue`'s new type `Catalogue`.
+- L2 S: task 2.3 plants its cases as strings into the test, not a fixture module under
+  `tests/unit/package/` (nothing for lint, types or pytest to scan; the same proof). Its planted
+  table repeats one equivalence class (three direct store calls; two `_scope` receivers); kept,
+  each names a D-9 receiver shape.
+- L3 S: the scope test flags any `.query`, `.update`, `.put_graph` call whose receiver is not
+  `scope`/`_scope`, so a `set.update` moved in stage 3 or 4 would fail it falsely. If it does, the
+  builder narrows the receiver check (store-like names), never loosens it; the stage-3 briefs say so.
+- L3 S: `write_guards.py`'s ceiling 469 → 470 (DD-8); kept, as DD-4.
+
 ## Open Questions
 
 None open. Q-1 to Q-5 are settled as option (a) by the lead on the developer's instruction "go

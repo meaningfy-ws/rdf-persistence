@@ -35,12 +35,18 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **The write-cost measurements** (`robustness-at-run-time`, DEC-4): `make test-perf` holds the
   SHACL share of a write and the waits on the SPARQL parser and pyld locks to their budgets; the
   figures are in the change's `evidence/measurements.md`.
+- **A session can be given its catalogue** (`split-the-session`, DEC-8): `Session` and `open_session`
+  take `catalogue`, last, default none (a `SparqlCatalogue` over the session's store, built once).
+  `Catalogue` gains `construct`, so an implementation of the port must provide it; `Session.catalogue`
+  is typed `Catalogue` (was `SparqlCatalogue`).
 
 ### Changed
 - **`persistence/services/session.py` is split by concern** (`split-the-session`); `Session` and
   `open_session` and every root name are unchanged; these deep paths moved:
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.write_request.<name>` for `changed_text`, `add_parts`, `replace_parts`, `remove_parts`, `request_text`
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.stored_triples.<name>` for `without_bookkeeping`, `payload_triples`, `registry_triples`, `new_marker`
+  - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.guard_port.<name>` for `GuardContext`, `WriteGuard`
+  - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.session_scope.<name>` for `utc_now`, `Clock`, `OnCommit`
 
 ### Fixed
 - **Every HTTP client tries a connection again** (`robustness-at-run-time`, DEC-2, D-1).
