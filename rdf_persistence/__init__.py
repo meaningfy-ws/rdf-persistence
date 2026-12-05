@@ -129,6 +129,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         CallerAccess,
         GrantSet,
         VerifiedCaller,
+        Visibility,
     )
     from rdf_persistence.access.adapters.generated.settings.rp_access_settings import (
         DirectorySettings,
@@ -142,7 +143,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         load_role_definitions,
     )
     from rdf_persistence.access.services.identity import Identity, NoIdentity
-    from rdf_persistence.access.services.policy import AccessPolicy, Visibility
+    from rdf_persistence.access.services.policy import AccessPolicy
     from rdf_persistence.access.services.tokens import TokenVerifier
     from rdf_persistence.api.entrypoints.environment import settings_from_env
     from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -268,7 +269,8 @@ _LAZY_MODULES = {
     **dict.fromkeys(("SseSettings", "ToolkitSettings"), _API_SETTINGS_MODELS),
     "settings_from_env": f"{_API_ENTRYPOINTS}.environment",
     **dict.fromkeys(
-        ("AccountSummary", "CallerAccess", "GrantSet", "VerifiedCaller"), _ACCESS_MODELS
+        ("AccountSummary", "CallerAccess", "GrantSet", "VerifiedCaller", "Visibility"),
+        _ACCESS_MODELS,
     ),
     **dict.fromkeys(("TenantDump", "TenantSummary"), _TENANCY_MODELS),
     **dict.fromkeys(
@@ -309,7 +311,7 @@ _LAZY_MODULES = {
     "Receive": "rdf_persistence.events.adapters.ports",
     "context_link": f"{_EVENTS}.events",
     "AccessRules": f"{_ACCESS}.access",
-    **dict.fromkeys(("AccessPolicy", "Visibility"), f"{_ACCESS}.policy"),
+    "AccessPolicy": f"{_ACCESS}.policy",
     "load_caller_access": f"{_ACCESS}.access",
     "load_role_definitions": f"{_ACCESS}.access",
     "TokenVerifier": f"{_ACCESS}.tokens",

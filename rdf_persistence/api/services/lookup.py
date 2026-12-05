@@ -120,7 +120,7 @@ class Lookups:
             types=[self._iri(cls) for cls in classes],
             candidates=self.candidates(access.tenant, text, scope),
             rows=self._rows(caller, access, classes),
-            hidden_graphs=sorted(self._policy.visible_graphs(caller, access).hidden),
+            hidden_graphs=self._policy.visible_graphs(caller, access).hidden or [],
             limit=limit,
         )
 

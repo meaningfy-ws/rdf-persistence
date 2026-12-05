@@ -96,6 +96,11 @@
          "@type": "@id",
          "@id": "graph"
       },
+      "hidden": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "hiddenAggregateGraph"
+      },
       "key_counts_absent": {
          "@id": "keyCountsAbsent"
       },
@@ -231,6 +236,9 @@
          "@type": "@id",
          "@id": "tenant"
       },
+      "tenant_readable": {
+         "@id": "tenantReadable"
+      },
       "url_segment": {
          "@id": "urlSegment"
       },
@@ -318,6 +326,9 @@
       },
       "VerifiedCaller": {
          "@id": "VerifiedCaller"
+      },
+      "Visibility": {
+         "@id": "Visibility"
       }
    }
 }

@@ -6,26 +6,18 @@ agent may do; an agent never widens what its user may do.
 """
 
 import copy
-from dataclasses import dataclass
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     VerifiedCaller,
+    Visibility,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action, PolicyDocument
 from rdf_persistence.access.services.access import ASSIGNEE, AccessRules
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
-
-
-@dataclass(frozen=True)
-class Visibility:
-    """What a listing may show a caller: the tenant, if readable, less the ``hidden`` aggregate graphs."""
-
-    tenant_readable: bool
-    hidden: frozenset[str]
 
 
 class AccessPolicy:
@@ -156,11 +148,11 @@ class AccessPolicy:
     def visible_graphs(self, caller: VerifiedCaller, access: CallerAccess) -> Visibility:
         """Whether the tenant is readable by ``caller`` and which aggregate graphs a Prohibition hides.
 
-        A relation role takes no part: only plain grants decide a read (DD-6).
+        ``hidden`` is sorted. A relation role takes no part: only plain grants decide a read (DD-6).
         """
         return Visibility(
             tenant_readable=self.may(caller, access, access.tenant, Action.READ),
-            hidden=frozenset(AccessRules.hidden_graphs(caller, access)),
+            hidden=AccessRules.hidden_graphs(caller, access),
         )
 
     def holds_relation_role(

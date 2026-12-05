@@ -824,7 +824,7 @@ class ServiceKit:
         caller = self.caller_of(checked)
         access = checked.caller_access
         self.policy.decide(caller, access, access.tenant, Action.READ)
-        hidden = sorted(self.policy.visible_graphs(caller, access).hidden)
+        hidden = self.policy.visible_graphs(caller, access).hidden or []
         asked = self.view.get_class(cls.__name__)
         async with self.session(access.tenant, checked.principal) as session:
             async for root, graph in session.find_graphs(cls, hidden, **equals):

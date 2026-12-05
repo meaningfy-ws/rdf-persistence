@@ -565,3 +565,14 @@ Stage 1, part two (lead, 2026-12-05, branch `feat/enforcement-in-the-core-1b`):
   L3-S2 (the sorted hidden list, DD-17); L3-S3 (`relations` on `allowed_actions` has no caller);
   L3-S4 (1.4's acceptance `rg` is not an automated check). L2-S1 lead-fixed in tasks.md. All
   go to the epic-end full review (DD-2).
+- **DD-19 `Visibility` is a LinkML model** (lead; gate fix after `make check-all`, T3). D-1 called
+  it behaviour, not data, and 1.3 wrote it as a dataclass; the model guard
+  (`test_model_guard.py`) refused it: a bool and a list of graph IRIs is data, and P-0007 (hard)
+  wins over D-1's line. It is now class `Visibility` (`tenant_readable`, `hidden`) in
+  `model/technical/access/rp_access_callers.yaml`, generated beside `CallerAccess`; `hidden` is a
+  sorted list, so the callers no longer sort it (L3-S2 closed). TC-1.3-7's test builds the
+  expected value with the model's keywords; its assertion is the same.
+- **Checker (stage 1 part two):** `result: checker items=6 met=5 unmet=1`. Unmet: the scenario
+  "never more than the user" (an agent whose ceiling allows `modify`, acting for a `reader`, is
+  refused a replace) has no test of its own; the marked test proves the user-first order on other
+  rows. Taken to the owner.

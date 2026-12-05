@@ -3,6 +3,7 @@
 import pytest
 
 from rdf_persistence import Action
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import Visibility
 from rdf_persistence.access.domain.generated.rp_access import (
     AgentCeiling,
     PolicyDocument,
@@ -10,7 +11,7 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RoleDefinition,
     RoleLevel,
 )
-from rdf_persistence.access.services.policy import AccessPolicy, Visibility
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
 from tests.toy import ADA, BOB, ban, book_iri, caller, graph_of, held, role
 
@@ -87,7 +88,7 @@ def test_visible_graphs_lists_what_a_prohibition_of_read_hides():
     visibility = POLICY.visible_graphs(
         caller(), held(role("editor"), bans=[ban(Action.READ, graph_of(B1))])
     )
-    assert visibility == Visibility(True, frozenset({graph_of(B1)})), (
+    assert visibility == Visibility(tenant_readable=True, hidden=[graph_of(B1)]), (
         "the tenant is readable and the banned graph is hidden"
     )
 

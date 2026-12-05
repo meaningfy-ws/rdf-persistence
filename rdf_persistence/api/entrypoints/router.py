@@ -340,7 +340,7 @@ class DocumentApi:
         media_type = accepted_aggregate_listing_type(
             request.headers.get(ACCEPT), summary=FIELDS in request.query_params
         )
-        hidden = sorted(self._kit.policy.visible_graphs(caller, access).hidden)
+        hidden = self._kit.policy.visible_graphs(caller, access).hidden or []
         asked = http_list_request(
             request.query_params.multi_items(), self._kit.documents.expand_iri
         )
@@ -384,7 +384,7 @@ class DocumentApi:
             graphs: dict[URIRef, Graph] = {}
             if wanted:  # one read for the page's graphs (D-21)
                 seen = self._kit.policy.visible_graphs(caller, checked.caller_access)
-                slice_page = await session.catalogue.page(members_plan(wanted, sorted(seen.hidden)))
+                slice_page = await session.catalogue.page(members_plan(wanted, seen.hidden or []))
                 graphs = dict(slice_page.items)
             items: list[object] = []
             for member in wanted:

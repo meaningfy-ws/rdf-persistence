@@ -31,7 +31,8 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     AccountSummary,
     CallerAccess,
     GrantSet,
-    VerifiedCaller
+    VerifiedCaller,
+    Visibility
 )
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,

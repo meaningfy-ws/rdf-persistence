@@ -517,13 +517,12 @@ What a token verifier returns for a valid token, the principal and its global ro
 
 class
 
-[source,python]
-----
-Visibility(tenant_readable: bool, hidden: frozenset[str]) -> None
-----
+* `tenant_readable`: `bool`, required
+* `hidden`: `list[str] | None`, none
+
 
 ....
-What a listing may show a caller: the tenant, if readable, less the ``hidden`` aggregate graphs.
+What a listing may show one caller in one tenant, decided before it pages: whether the caller may read the tenant, and the graphs of the aggregates a Prohibition of read hides.
 ....
 
 [#api-zitadel_roles_claim]
