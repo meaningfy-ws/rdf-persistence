@@ -719,3 +719,34 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   started beside 3.3 rather than after it: 3.2 depends only on 3.1, and each builder has its own
   worktree, so the staleness guard does not cross; the regenerated manifests are reconciled at
   the merge by P-0003.
+- **DD-20 (3.2, lead).** 3.2's builder wrote the hint code before its tests, so TC-3.2-1 was never
+  seen red for its own reason (as DD-12); the six rows are green and each asserts its own outcome.
+  TC-3.2-7 is held by the library's SHACL validation files, green unchanged (D-10's proof), and by
+  the lead's check: in each of the seven regenerated `shapes.ttl`, the graph without its `shui:`
+  triples is isomorphic to the old one, and `shui:readOnly` is the only new predicate (the
+  toolkit's schemas use no slot group, `rp_editor` or `rp_viewer`).
+- **Final review, L1, L3 and L4+L5 (DD-9: the full review over the whole change; L2 runs after
+  the fix pass, on the final code, with the gate report): 0 Critical; L1 2 Suggestion, L3 1
+  Warning 2 Suggestion, L4 1 Warning 2 Suggestion, L5 2 Warning 3 Suggestion.** The epic closes
+  here, so the lead takes into one fix pass (three builders, disjoint files, each in its own
+  worktree) the findings worth doing, with the open stage-1 and stage-2 ones:
+  - Fix pass A (form hints): L3-1/L5-2 one helper finds a class's property shape by the stock
+    generator's `sh:order` (also used by `_require_iri_nodes`), a slot without its shape raises
+    instead of being skipped, and a test pins the numbering (`sh:path` alone cannot tell the
+    identifier's two shapes apart); L5-4/L3-2/L4-2 `FORM_TERMS` moves to its own module
+    `form_terms.py` with the full local names, no re-export from `shacl.py`; L5-5 the
+    `_annotated_elements` move reverted; L1-1 a slot group name that is not a URL segment is a
+    `form_hints` problem.
+  - Fix pass B (behaviour files and the converter): L5-1 (= stage 2's L3-3, L3-4) one load-back
+    shared by the policy step and the converter's check, in a module free of `pipeline`; L5-3 (=
+    DD-15's todo) the converter's dead `files` plumbing removed; L1-2 `compare` refuses a schema
+    name that is not a plain file name, through the guard `stage()` uses; stage 2's L2-5 (TC-2.2-3
+    from a generated folder); the reference page's "(no workflow of that name)" (todo).
+  - Fix pass C (the boundary test): stage 1's W-L2-1 to W-L2-4 and S-L3-4.
+  - Under the floor, not done: L4-1 (a LinkML enum for the editor and viewer names; the table is an
+    index, P-0007 allows it, and the draft's names may still move: when B11 wants typed names);
+    L3-3 (`compare` in a module named `write`: one reader, the name still fits its pair
+    `schema_text`); L4-3 (`_dump` names: go with L5-1); S-L3-1 (rename the listing's `ABSENT`: a
+    public constant a consumer may import, for a clarity gain only).
+  - Lead: RISK-8 names `listing.py`'s reach through `list_parameters.py` (S-L3-3); the reference
+    page names the schema whose prefix a group IRI takes (L5).
