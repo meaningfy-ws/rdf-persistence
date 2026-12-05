@@ -28,7 +28,8 @@ from rdf_persistence.persistence.services.listing import (
     family_listable_slots,
     listable_slots,
 )
-from rdf_persistence.schema.services.schema_structure import DESCRIPTION, json_name, label_slots
+from rdf_persistence.schema.services.schema_structure import json_name, label_slots
+from rdf_persistence.schema.services.served_structure import DESCRIPTION
 
 PARAMETER_REFERENCES = "#/components/parameters/"
 SCHEMA_REFERENCES = "#/components/schemas/"

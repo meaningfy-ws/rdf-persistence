@@ -28,7 +28,7 @@ from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import iri_types
+from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.schema.services.vocabulary import TOOLKIT_MIGRATIONS, metamodel
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantDump
 from rdf_persistence.tenancy.services.tenancy import DEFAULT_STORE, Tenancy

@@ -76,9 +76,9 @@ from rdf_persistence.schema.services.schema_structure import (
     is_bookkeeping,
     is_tenant_root,
     kebab_case,
-    rdf_term,
     slot_field,
 )
+from rdf_persistence.schema.services.served_structure import rdf_term
 
 
 class GeneratedModels:

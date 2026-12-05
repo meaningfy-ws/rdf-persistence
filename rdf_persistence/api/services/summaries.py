@@ -14,7 +14,8 @@ from rdflib import URIRef
 
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.persistence.services.listing import DESCENDING, family_listable_slots
-from rdf_persistence.schema.services.schema_structure import json_name, label_slots, summary_slots
+from rdf_persistence.schema.services.schema_structure import json_name, label_slots
+from rdf_persistence.schema.services.served_structure import summary_slots
 
 # The keys an item holds before its slots; no slot is shown under one of them (D-7).
 IRI, TYPE, RP_PATH, ID, LABEL = "iri", "type", "rp_path", "id", "label"

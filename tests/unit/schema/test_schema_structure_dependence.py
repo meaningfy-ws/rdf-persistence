@@ -12,8 +12,8 @@ from rdf_persistence.schema.services.schema_structure import (
     dependence_links,
     inherited_pointer,
     own_pointer,
-    whole_class_iris,
 )
+from rdf_persistence.schema.services.served_structure import whole_class_iris
 from rdf_persistence_generation.schema_reading import pointer_of
 
 R = "https://example.org/ns/r#"

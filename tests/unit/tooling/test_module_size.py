@@ -17,13 +17,13 @@ LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/access/services/access.py": 442,
-    "rdf_persistence/api/entrypoints/kit.py": 1010,
-    "rdf_persistence/api/entrypoints/openapi.py": 982,
+    "rdf_persistence/api/entrypoints/kit.py": 1012,
+    "rdf_persistence/api/entrypoints/openapi.py": 984,
     "rdf_persistence/api/entrypoints/problems.py": 385,
     "rdf_persistence/api/entrypoints/router.py": 1173,
     "rdf_persistence/api/entrypoints/service.py": 315,
     "rdf_persistence/api/services/aggregates.py": 470,
-    "rdf_persistence/api/services/documents.py": 982,
+    "rdf_persistence/api/services/documents.py": 983,
     "rdf_persistence/collaboration/services/aggregate_validators.py": 694,
     "rdf_persistence/collaboration/services/assignments.py": 325,
     "rdf_persistence/collaboration/services/collaboration.py": 337,
@@ -39,10 +39,10 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/persistence/services/mapper.py": 677,
     "rdf_persistence/persistence/services/session.py": 1856,
     "rdf_persistence/schema/services/schema.py": 335,
-    "rdf_persistence/schema/services/schema_structure.py": 798,
+    "rdf_persistence/schema/services/schema_structure.py": 636,
     "rdf_persistence/schema/services/vocabulary.py": 305,
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
-    "rdf_persistence/tenancy/services/tenancy.py": 1070,  # +23, robustness-at-run-time DD-7
+    "rdf_persistence/tenancy/services/tenancy.py": 1072,  # +23, robustness-at-run-time DD-7; +2 generator-boundary DD-5
     "rdf_persistence/tenancy/services/tenant_dump.py": 340,
     "rdf_persistence/testkit/changed_tests.py": 402,
     "rdf_persistence/testkit/fakes.py": 737,

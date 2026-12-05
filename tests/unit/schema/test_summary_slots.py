@@ -5,11 +5,8 @@ from pathlib import Path
 import pytest
 
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import (
-    label_slots,
-    lookup_slots,
-    summary_slots,
-)
+from rdf_persistence.schema.services.schema_structure import label_slots
+from rdf_persistence.schema.services.served_structure import lookup_slots, summary_slots
 
 TOY = Path(__file__).parents[2] / "fixtures" / "library" / "library.yaml"
 VIEW = load_schema(TOY)

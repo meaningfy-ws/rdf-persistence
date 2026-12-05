@@ -49,16 +49,15 @@ from rdf_persistence.schema.services.schema_structure import (
     database_of,
     family,
     holds_iri,
-    holds_iri_value,
     holds_lang_string,
     holds_owned_part,
     holds_text,
     is_bookkeeping,
     is_internal,
     is_tenant_root,
-    rdf_term,
     served_roots,
 )
+from rdf_persistence.schema.services.served_structure import holds_iri_value, rdf_term
 
 LIMIT, OFFSET, SORT, ABSENT = "limit", "offset", "sort", "absent"
 # The largest page a listing gives: the bound the generated request model enforces.

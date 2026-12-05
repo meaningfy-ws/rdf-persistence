@@ -3452,6 +3452,37 @@ An activity that replaced an aggregate with a new version.
 
 === schema
 
+[#api-aggregate_keys]
+==== aggregate_keys
+
+function
+
+[source,python]
+----
+aggregate_keys(view: SchemaView) -> list[AggregateKey]
+----
+
+....
+The keys across aggregates of the schema: one per keyed root (outside the system database) and scoped key it has.
+
+A root has the scoped keys it declares and inherits; the nearest declaration of a key name wins.
+The entries are in the order of the root's class IRI, then the key name.
+....
+
+[#api-iri_types]
+==== iri_types
+
+function
+
+[source,python]
+----
+iri_types(view: SchemaView) -> tuple[frozenset[str], frozenset[str]]
+----
+
+....
+The ``{type}`` values of the concrete aggregate roots and of the concrete owned classes (PD-3b).
+....
+
 [#api-load_schema]
 ==== load_schema
 

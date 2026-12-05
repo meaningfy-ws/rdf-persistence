@@ -17,7 +17,7 @@ from rdf_persistence.persistence.services.generated.settings.rp_persistence_sett
     LimitSettings,
 )
 from rdf_persistence.persistence.services.referrers import Readable
-from rdf_persistence.schema.services.schema_structure import refusing_classes
+from rdf_persistence.schema.services.served_structure import refusing_classes
 
 
 class ReferencedRemovals:

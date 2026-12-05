@@ -534,3 +534,20 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   `tests/unit/persistence/test_mapper_abstract_root_reference.py` now import moved names from the
   generator (import path only, as 1.3 says); moving those cases to `tests/generator/unit/` is a
   follow-up the review may weigh, not done here (no test moved, tasks.md).
+- **DD-4 (1.4; the developer accepted the output change, 2026-12-05).** The facade gains
+  `iri_types` and `aggregate_keys` (D-2): `tests/fixtures/public-surface.json` gains exactly those
+  two entries (`NAMES` 183 → 185 in `test_public_surface.py`) and the generated partial
+  `public-api.adoc` is regenerated (`make docs-reference`). The developer had asked to stop on any
+  output change beyond the manifests; these two follow from D-2 and were accepted. No model-derived
+  output changes. `make refresh-surface` also rewrote three unrelated entries
+  (`SessionInvariants`, `open_schema_session`, `schema_invariants` lost their `collaboration.`
+  theme); the builder kept the committed values, so the snapshot's net change is the two names. A
+  follow-up for the review: why the refresher and the committed snapshot disagree on those three.
+- **DD-5 (1.4, lead).** Like DD-3: `schema_structure.py` 798 → 636; four ceilings rise by one or two
+  lines each, for the split import blocks (`api/entrypoints/kit.py` 1010 → 1012,
+  `api/entrypoints/openapi.py` 982 → 984, `api/services/documents.py` 982 → 983,
+  `tenancy/services/tenancy.py` 1047 → 1049).
+- **DD-6 (lead).** Stage 1 moves public deep-import names and adds two facade names, and a release
+  can fall between stages: the stage-1 changelog entry (the moved names with their new modules,
+  the two facade names and the deprecated deep path, the five new manifest inputs and the one
+  regeneration they cause) goes in 1.6, under `[Unreleased]`, not only in 2.6.

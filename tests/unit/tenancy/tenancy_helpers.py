@@ -11,7 +11,7 @@ from rdf_persistence.iris.domain.layout import system_database_name
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import iri_types
+from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 from rdf_persistence.testkit import FakeFileStore, FakeStore
 from tests.dump_helpers import LIBRARY_SCHEMA

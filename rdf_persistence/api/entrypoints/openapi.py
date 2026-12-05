@@ -118,12 +118,14 @@ from rdf_persistence.persistence.services.listing import (
     sort_keys,
 )
 from rdf_persistence.schema.services.schema_structure import (
-    DESCRIPTION,
-    holds_iri_value,
     holds_text,
     refuses_deletion,
-    refusing_classes,
     write_form,
+)
+from rdf_persistence.schema.services.served_structure import (
+    DESCRIPTION,
+    holds_iri_value,
+    refusing_classes,
 )
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantSummary
 

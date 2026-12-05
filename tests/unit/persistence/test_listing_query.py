@@ -34,7 +34,7 @@ from rdf_persistence.persistence.services.listing import (
 )
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import iri_types
+from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.testkit.fakes import FAKE_DATABASE, FAKE_PRINCIPAL, FAKE_TENANT, FakeStore
 from tests.fixtures.library.domain.generated.books import (
     Author,

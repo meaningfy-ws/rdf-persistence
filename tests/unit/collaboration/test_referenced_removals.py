@@ -11,7 +11,7 @@ from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows imp
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.schema.services import schema_structure
+from rdf_persistence.schema.services import served_structure
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import TOY_SCHEMA, book_iri
 
@@ -45,7 +45,7 @@ def only(readable: Iterable[str]):
 
 
 def test_it_refuses_the_classes_the_schema_marks_as_refusing():
-    assert removals().refusing == schema_structure.refusing_classes(VIEW)
+    assert removals().refusing == served_structure.refusing_classes(VIEW)
     assert URIRef(VIEW.get_uri("Author", expand=True)) in removals().refusing
 
 

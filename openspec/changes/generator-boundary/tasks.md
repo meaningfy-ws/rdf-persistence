@@ -118,7 +118,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
   | TC-1.3-2 | `from rdf_persistence_generation.schema_reading import presence_alternatives, keyed_slots` | imports |
   | TC-1.3-3 | the call graph of the new `schema_structure.py` | no name refers to a name now in `schema_reading.py` (no import of the generator) |
 
-- [ ] 1.4 Library-only names out ([D-2](design.md#d-2), DEC-3), after 1.3. Layer: schema
+- [x] 1.4 Library-only names out ([D-2](design.md#d-2), DEC-3), after 1.3. Layer: schema
   services, facade. Files: new `rdf_persistence/schema/services/served_structure.py` (the 16 public
   and 2 private names of D-2's second row, as the scan gives them; `schema_structure.py` must not
   import it, TC-1.4-5); `schema_structure.py` (module `__getattr__` for `iri_types`,
@@ -146,7 +146,9 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
 - [ ] 1.6 Docs and the guard ([D-4](design.md#d-4), [D-11](design.md#d-11)). Files: `AGENTS.md`
   "Guards for builders", `docs/modules/ROOT/pages/develop/agents.adoc#brief`,
   `develop/generator.adoc` (the line), `develop/index.adoc:32`, `architecture/index.adoc:398`,
-  `howto/iri-policy.adoc:191`, `howto/prefix-registry.adoc:115`. Accept: `make check-docs`
+  `howto/iri-policy.adoc:191`, `howto/prefix-registry.adoc:115`; `CHANGELOG.md` `[Unreleased]`
+  (DD-6: the moved names with their new modules, the two facade names and the deprecated deep
+  path, the five new manifest inputs and the one regeneration). Accept: `make check-docs`
   green (checker); the guard sentence names `library_interface.py` `READING`.
 - [ ] 1.7 Close stage 1 (lead): scenario-map rows; `make check-all`; review set; PR into `develop`
   (`refactor: draw the generator's line to the library`); GitNexus `detect_changes` before the

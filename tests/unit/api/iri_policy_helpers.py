@@ -21,7 +21,7 @@ from rdf_persistence.iris.services.generated.rp_iris_services import (
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import iri_types
+from rdf_persistence.schema.services.served_structure import iri_types
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.toy import GENERATED, TOY_SCHEMA

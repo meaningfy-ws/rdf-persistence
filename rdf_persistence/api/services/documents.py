@@ -72,12 +72,14 @@ from rdf_persistence.schema.services.schema_structure import (
     family,
     holds_lang_string,
     holds_owned_part,
-    internal_predicates,
     iri_type_of,
     is_internal,
     json_name,
-    refuse_internal,
     served_roots,
+)
+from rdf_persistence.schema.services.served_structure import (
+    internal_predicates,
+    refuse_internal,
     tenant_root_class,
 )
 from rdf_persistence.schema.services.shacl import load_warm_shapes, require_conforms

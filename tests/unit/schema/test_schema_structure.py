@@ -23,11 +23,9 @@ from rdf_persistence.schema.services.schema_structure import (
     flag,
     generation_view,
     holds_iri,
-    holds_iri_value,
     holds_owned_part,
     holds_text,
     iri_type_of,
-    iri_types,
     is_bookkeeping,
     is_internal,
     is_owned,
@@ -35,11 +33,15 @@ from rdf_persistence.schema.services.schema_structure import (
     is_stored_file,
     is_tenant_root,
     json_name,
-    refusing_classes,
-    root_paths,
     served_roots,
     stored_file_class,
     workflow_name_of,
+)
+from rdf_persistence.schema.services.served_structure import (
+    holds_iri_value,
+    iri_types,
+    refusing_classes,
+    root_paths,
 )
 from rdf_persistence_generation.schema_reading import (
     ABSENT,

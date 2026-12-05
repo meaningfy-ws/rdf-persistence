@@ -42,7 +42,7 @@ from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.session import Session, open_session
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import aggregate_keys
+from rdf_persistence.schema.services.served_structure import aggregate_keys
 from rdf_persistence.testkit import FakeAggregateReader, FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.fixtures.library.domain.generated.books import Book, Chapter, Genre

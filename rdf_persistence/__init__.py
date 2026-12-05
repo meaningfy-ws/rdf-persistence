@@ -223,6 +223,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.persistence.services.session import Session, open_session
     from rdf_persistence.persistence.services.store import Store
     from rdf_persistence.schema.services.schema import load_schema, service_view
+    from rdf_persistence.schema.services.served_structure import aggregate_keys, iri_types
     from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (
         TenantDump,
         TenantSummary,
@@ -252,6 +253,7 @@ _IRIS = "rdf_persistence.iris.services.iris"
 _FILES = "rdf_persistence.files.services.files"
 _S3 = "rdf_persistence.files.adapters.s3"
 _SCHEMA = "rdf_persistence.schema.services.schema"
+_SERVED_STRUCTURE = "rdf_persistence.schema.services.served_structure"
 _API_MODELS = f"{_API_ENTRYPOINTS}.generated.rp_api_entrypoints"
 _API_SETTINGS_MODELS = f"{_API_ENTRYPOINTS}.generated.settings.rp_api_settings"
 _PERSISTENCE = "rdf_persistence.persistence.services"
@@ -317,6 +319,7 @@ _LAZY_MODULES = {
     "Listings": f"{_PERSISTENCE}.listing",
     "load_schema": _SCHEMA,
     "service_view": _SCHEMA,
+    **dict.fromkeys(("aggregate_keys", "iri_types"), _SERVED_STRUCTURE),
     "Session": f"{_PERSISTENCE}.session",
     "open_session": f"{_PERSISTENCE}.session",
     "Store": f"{_PERSISTENCE}.store",
@@ -542,5 +545,7 @@ __all__ = [
     "state_name",
     "aggregate_rules",
     "delete_rules",
+    "aggregate_keys",
+    "iri_types",
     "zitadel_roles_claim",
 ]

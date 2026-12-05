@@ -14,7 +14,7 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.schema.services.schema import load_schema
-from rdf_persistence.schema.services.schema_structure import rdf_term
+from rdf_persistence.schema.services.served_structure import rdf_term
 from rdf_persistence.testkit import FakeStore, assert_isomorphic, fake_session
 from tests.fixtures.library.domain.generated.books import Book, Genre
 from tests.fixtures.library.domain.generated.scans import Scan
