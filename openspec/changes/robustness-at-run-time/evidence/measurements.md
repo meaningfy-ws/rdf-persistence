@@ -1,6 +1,8 @@
 # Measurements: task 1.1 (DEC-4, D-6)
 
-Lead, 2026-12-05, on `feat/robustness-at-run-time-1` at `b22273f77`, on the shared machine.
+Lead, 2026-12-05, on `feat/robustness-at-run-time-1` after task 1.6, on the shared machine. That
+commit (`b22273f77`) was since rebased; what changed after it (the NDJSON escape, the review fixes
+R-3 and R-5, the module split of DD-7) touches neither the write path nor the two locks measured.
 
 **How.** `make test-perf` ran three times: 18 passed each time (337 s, 326 s, 319 s), so every
 budget of `tests/perf/test_write_costs.py` holds. `make test-perf` captures the tests' printed
