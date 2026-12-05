@@ -27,6 +27,7 @@ from rdf_persistence.access.domain.generated.rp_access import Action, Grant
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess, TenantState
 from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
     InvalidBody,
@@ -45,7 +46,6 @@ from rdf_persistence.core.domain.generated.rp_core import (
 )
 from rdf_persistence.core.domain.media import N_QUADS
 from rdf_persistence.core.domain.sparql import Triple, fill, term
-from rdf_persistence.core.services.telemetry import log_extra
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.domain.layout import (
     application_database_name,

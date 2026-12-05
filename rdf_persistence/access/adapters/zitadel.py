@@ -33,8 +33,8 @@ from rdf_persistence.access.adapters.generated.rp_access_adapters import (
 from rdf_persistence.access.adapters.generated.settings.rp_access_settings import DirectorySettings
 from rdf_persistence.core.adapters._http import HttpAdapter, json_body
 from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings, LogContext
+from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable, NotFound
-from rdf_persistence.core.services.telemetry import log_extra
 
 ORG_HEADER = "x-zitadel-orgid"
 USERS = "/v2/users"

@@ -16,10 +16,10 @@ from rdf_persistence.api.entrypoints import service as service_module
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment
 from rdf_persistence.collaboration.services.aggregate_validators import AggregateReader
 from rdf_persistence.collaboration.services.workflows import load_workflow
+from rdf_persistence.core.adapters.telemetry import error_type
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON
-from rdf_persistence.core.services.telemetry import error_type
 from rdf_persistence.migrations.services.generated.rp_migrations_services import (
     GrantRoles,
     Migration,

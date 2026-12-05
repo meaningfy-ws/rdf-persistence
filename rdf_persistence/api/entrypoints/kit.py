@@ -59,6 +59,7 @@ from rdf_persistence.collaboration.services.schema_sessions import schema_invari
 from rdf_persistence.collaboration.services.workflows import Workflows
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra
 from rdf_persistence.core.domain.exceptions import (
     DatabaseGone,
     MessageLimitExceeded,
@@ -68,7 +69,6 @@ from rdf_persistence.core.domain.exceptions import (
 from rdf_persistence.core.domain.generated import rp_core
 from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE
-from rdf_persistence.core.services.telemetry import error_type, log_extra
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
 from rdf_persistence.events.services.event_hub import EventHub
 from rdf_persistence.events.services.events import EventBus, context_link

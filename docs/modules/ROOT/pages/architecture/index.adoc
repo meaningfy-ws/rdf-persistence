@@ -611,8 +611,7 @@ _What keeps the themes and the layers in order?_
 Inside each theme, layers import downward only: `entrypoints > services > adapters > domain`.
 Only services import adapters, and an adapter never imports a service or an entrypoint. The
 toolkit's own entrypoints import no adapter code, with two exceptions: an adapters layer's
-generated models, which are data, and `core.adapters.telemetry` (the module moves there from
-`core.services.telemetry` in stage 3 of `module-size-and-layers`). The consumer's composition root
+generated models, which are data, and `core.adapters.telemetry`. The consumer's composition root
 wires the adapters, importing them from the top level. Until stage 3, a waiting list in
 `.importlinter` names the imports that still break the order. Between themes, a theme imports only the themes below it (<<themes>>). `testkit` and
 the generator package may import any layer.

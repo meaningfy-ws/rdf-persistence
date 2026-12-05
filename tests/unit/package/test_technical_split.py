@@ -195,6 +195,14 @@ def test_an_adapter_or_entrypoint_reaching_across_a_layer_breaks_a_layer_contrac
             },
             id="entrypoint-through-a-service",
         ),
+        pytest.param(
+            {
+                "api/entrypoints/router.py": "import rdf_persistence.core.adapters.telemetry\n",
+                "core/adapters/__init__.py": "",
+                "core/adapters/telemetry.py": "",
+            },
+            id="entrypoint-to-telemetry",
+        ),
     ],
 )
 def test_an_entrypoint_importing_a_generated_adapter_model_or_a_service_keeps_every_contract(

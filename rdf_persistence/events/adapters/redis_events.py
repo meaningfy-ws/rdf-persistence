@@ -21,7 +21,7 @@ from faststream.redis.annotations import RedisMessage
 from pydantic import ValidationError
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.services.telemetry import log_extra
+from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.events import Receive

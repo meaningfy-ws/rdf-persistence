@@ -17,8 +17,8 @@ from rdflib import Graph
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra, traced
 from rdf_persistence.core.domain.exceptions import DatabaseGone, StoredDataInvalid
-from rdf_persistence.core.services.telemetry import error_type, log_extra, traced
 from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
 from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import Offer

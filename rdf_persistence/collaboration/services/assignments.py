@@ -37,6 +37,7 @@ from rdf_persistence.collaboration.services.workflows import (
     workflow_of,
 )
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import error_type, log_extra, traced
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
     Forbidden,
@@ -48,7 +49,6 @@ from rdf_persistence.core.domain.exceptions import (
     StoredDataInvalid,
 )
 from rdf_persistence.core.domain.sparql import Triple, is_absolute_iri
-from rdf_persistence.core.services.telemetry import error_type, log_extra, traced
 from rdf_persistence.core.services.yaml_files import SHOWN
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.session import Session, changed_text

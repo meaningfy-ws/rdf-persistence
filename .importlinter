@@ -93,11 +93,7 @@ forbidden_modules =
 ignore_imports =
     rdf_persistence.access.adapters.jwks -> rdf_persistence.access.services.tokens
     rdf_persistence.access.adapters.jwks -> rdf_persistence.iris.services.iris
-    rdf_persistence.access.adapters.zitadel -> rdf_persistence.core.services.telemetry
     rdf_persistence.events.adapters.redis_events -> rdf_persistence.events.services.events
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.core.services.telemetry
-    rdf_persistence.files.adapters.s3 -> rdf_persistence.core.services.telemetry
-    rdf_persistence.persistence.adapters.sparql_protocol -> rdf_persistence.core.services.telemetry
 
 [importlinter:contract:services-of-themes-import-no-entrypoints]
 name = layers-across-themes (3/4) the services of the themes import no entrypoints
@@ -119,6 +115,7 @@ forbidden_modules =
 allow_indirect_imports = true
 ignore_imports =
     rdf_persistence.*.entrypoints.** -> rdf_persistence.*.adapters.generated.**
+    rdf_persistence.*.entrypoints.** -> rdf_persistence.core.adapters.telemetry
 
 ; Technical models (service settings, wire shapes) sit in a `services`, `adapters` or `entrypoints`
 ; layer, which no domain imports (the first of the four `layers-across-themes` contracts), nor does a domain import
