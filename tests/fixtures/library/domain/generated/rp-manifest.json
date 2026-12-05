@@ -35,7 +35,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_access.yaml",
-      "sha256": "663b1d3189d71c7498dcf495ce36a2c69699a6aad83faaefa02df77632dff168"
+      "sha256": "a9cab552909fb9a4dc714e3b3d58982cb0af3eabd72a87a189ed858586d25678"
     },
     {
       "path": "rdf_persistence/model/rp_annotations.yaml",
@@ -75,11 +75,11 @@
     },
     {
       "path": "rdf_persistence/model/technical/access/rp_access_callers.yaml",
-      "sha256": "a0a98cdf31b8118599f09e4a5dbba8628f2cf5a9799565a3ecd7e942752de25c"
+      "sha256": "3cf7b6445402ad12176ef5fdaddedfd5a604d7e64275a26c8ee5194181f7e9d1"
     },
     {
       "path": "rdf_persistence/model/technical/api/rp_api_entrypoints.yaml",
-      "sha256": "18f833626fe68e81bb1f9ba84af00f99012c52020da83b429adce76cad2a259e"
+      "sha256": "e55a38a7cd9949d79be379e5c6b028f3bcf22d5a426be3f7476cdf2856f076e9"
     },
     {
       "path": "rdf_persistence/model/technical/collaboration/rp_collaboration_services.yaml",
@@ -793,7 +793,7 @@
     },
     {
       "path": "domain/generated/openapi-components.json",
-      "sha256": "11aa6f382d87d8b2be02c4faa96d60d039fc69edb7b647431fa0ca349f488582"
+      "sha256": "53d3963d2086f722e7fe20488a67021d4266e138fa7cc265238fc7831e8ce74e"
     },
     {
       "path": "domain/generated/scans.py",
@@ -801,7 +801,7 @@
     },
     {
       "path": "domain/generated/shapes.ttl",
-      "sha256": "8ace229d4f0ee66e05d4a203fdb36dd144aa742369bd655e4c0e8c5b1738d505"
+      "sha256": "f8dd5b9c4ec1f05cf8d4f30f4c6d18132bef908d3d60a5087a143d04d8b12ba8"
     },
     {
       "path": "domain/generated/templates.py",
@@ -837,7 +837,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_access.ts",
-      "sha256": "7a5ae39a96dff9e0aa20ab74f8ed60169a7d0267503b39f8ac99932061d3b197"
+      "sha256": "5b0318f5ef33297eec18d9036ad340cb19508343ced58bd58e07b8e59fab2a49"
     },
     {
       "path": "web/src/domain/generated/rp_collections.ts",
@@ -865,7 +865,7 @@
     },
     {
       "path": "web/src/domain/generated/rp_service.ts",
-      "sha256": "f45312f085a94ac64f218c4b52f38af7feac90ea07f0496f0bbef17262f09c59"
+      "sha256": "15bb13a81abb7e0876c46e669bd75d66b4071c30d19cfe30a52ba2ff33b64996"
     },
     {
       "path": "web/src/domain/generated/rp_tenancy.ts",

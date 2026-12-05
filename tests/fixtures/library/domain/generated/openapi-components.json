@@ -130,7 +130,7 @@
           "type": "array"
         },
         "agent": {
-          "description": "The IRI of the agent a ceiling applies to.",
+          "description": "The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller's principal (from the token's `act` claim, absent when the principal acts for itself).",
           "format": "uri",
           "type": "string"
         },

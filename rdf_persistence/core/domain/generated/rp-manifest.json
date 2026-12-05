@@ -7,7 +7,7 @@
     },
     {
       "path": "rdf_persistence/model/rp_access.yaml",
-      "sha256": "663b1d3189d71c7498dcf495ce36a2c69699a6aad83faaefa02df77632dff168"
+      "sha256": "a9cab552909fb9a4dc714e3b3d58982cb0af3eabd72a87a189ed858586d25678"
     },
     {
       "path": "rdf_persistence/model/rp_annotations.yaml",
@@ -509,7 +509,7 @@
   "outputs": [
     {
       "path": "docs/modules/ROOT/partials/model/rp_access.adoc",
-      "sha256": "e8373fa52e2213393493ea4d7f5eeeba5b40f0bccb84bbd16dd5d9c3eb6516ad"
+      "sha256": "c6c2ef85ac202bd014b266650d4353d45b8d4a2982e0fa0cd81ed521739d1ea8"
     },
     {
       "path": "docs/modules/ROOT/partials/model/rp_access.mmd",
@@ -649,7 +649,7 @@
     },
     {
       "path": "rdf_persistence/core/domain/generated/shapes.ttl",
-      "sha256": "24a5d4c43b25db25c12f9fa5ab46c8aeb4ffc0b4e0e33d44afb9a7f3aabe544f"
+      "sha256": "4bbe84c35eec4e03e007ec21762ef8912d209e9e4dbda55bcbbdb996912ee720"
     },
     {
       "path": "rdf_persistence/model/migrations/schema.lock.json",

@@ -197,6 +197,11 @@
       "additionalProperties": false,
       "description": "What a route's access check settled: the caller's principal, its access to the tenant, and the IRI of the tenant or aggregate it was checked on, which the route then acts on, and the global roles the token granted the caller.",
       "properties": {
+        "agent": {
+          "description": "The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller's principal (from the token's `act` claim, absent when the principal acts for itself).",
+          "format": "uri",
+          "type": "string"
+        },
         "caller_access": {
           "$ref": "#/components/schemas/CallerAccess",
           "description": "The caller's access to the tenant, as the access check loaded it."

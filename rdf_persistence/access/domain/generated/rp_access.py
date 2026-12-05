@@ -138,7 +138,7 @@ class RoleDefinition(ConfiguredBaseModel):
 
 class AgentCeiling(ConfiguredBaseModel):
     "The most an agent may do, whatever its principal may do; it never widens a principal\u0027s access."
-    agent: str = _Field(default=..., title="Agent", description="The IRI of the agent a ceiling applies to.")
+    agent: str = _Field(default=..., title="Agent", description="The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller\u0027s principal (from the token\u0027s `act` claim, absent when the principal acts for itself).")
     actions: list[Action] = _Field(default=..., title="Actions", description="The actions the role permits.")
 
 

@@ -369,6 +369,8 @@ export interface Migration {
 export interface VerifiedCaller {
   /** The user account the token identifies. */
   principal: string;
+  /** The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller's principal (from the token's `act` claim, absent when the principal acts for itself). */
+  agent?: string;
   /** The system-level roles the token grants the principal. */
   global_roles?: string[];
 }
@@ -525,6 +527,8 @@ export interface LabelUpdate {
 export interface Authorised {
   /** The user account the token identifies. */
   principal: string;
+  /** The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller's principal (from the token's `act` claim, absent when the principal acts for itself). */
+  agent?: string;
   /** The caller's access to the tenant, as the access check loaded it. */
   caller_access: CallerAccess;
   /** The IRI of the tenant or aggregate the access check was made on, which the route acts on. */

@@ -460,6 +460,7 @@ Turns an access token into the caller it identifies.
 class
 
 * `principal`: `str`, required
+* `agent`: `str | None`, none
 * `global_roles`: `list[str] | None`, none
 
 
@@ -530,6 +531,7 @@ Args:
 class
 
 * `principal`: `str`, required
+* `agent`: `str | None`, none
 * `caller_access`: `CallerAccess`, required
 * `checked_target`: `str`, required
 * `global_roles`: `list[str] | None`, none

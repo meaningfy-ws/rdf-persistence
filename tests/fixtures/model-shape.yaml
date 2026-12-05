@@ -354,6 +354,10 @@
     range: datetime
 - class_name: Authorised
   slots:
+  - name: agent
+    required: false
+    multivalued: false
+    range: uri
   - name: caller_access
     required: true
     multivalued: false
@@ -2886,6 +2890,10 @@
     range: uri
 - class_name: VerifiedCaller
   slots:
+  - name: agent
+    required: false
+    multivalued: false
+    range: uri
   - name: global_roles
     required: false
     multivalued: true

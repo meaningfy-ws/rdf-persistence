@@ -77,7 +77,7 @@ export interface RoleDefinition {
 
 /** The most an agent may do, whatever its principal may do; it never widens a principal's access. */
 export interface AgentCeiling {
-  /** The IRI of the agent a ceiling applies to. */
+  /** The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller's principal (from the token's `act` claim, absent when the principal acts for itself). */
   agent: string;
   /** The actions the role permits. */
   actions: Action[];

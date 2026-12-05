@@ -68,7 +68,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   | TC-1.1-6 | agent with empty `actions` | `InvalidRoleDefinition` |
   | TC-1.1-7 | `relation: author` | `InvalidRoleDefinition` (not in the enum) |
 
-- [ ] 1.2 The caller's agent ([D-3](design.md#d-3), DEC-7), after 1.1. Layer: technical model,
+- [x] 1.2 The caller's agent ([D-3](design.md#d-3), DEC-7), after 1.1. Layer: technical model,
   adapter. Files: the access callers model (`VerifiedCaller.agent`) and its regenerated code;
   `rdf_persistence/access/adapters/jwks.py`; `rdf_persistence/model/technical/api/rp_api_entrypoints.yaml`
   (`Authorised.agent`, also a generation input) and its regenerated code;

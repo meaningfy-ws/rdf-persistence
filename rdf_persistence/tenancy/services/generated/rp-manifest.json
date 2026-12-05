@@ -3,7 +3,7 @@
   "inputs": [
     {
       "path": "rdf_persistence/model/rp_access.yaml",
-      "sha256": "663b1d3189d71c7498dcf495ce36a2c69699a6aad83faaefa02df77632dff168"
+      "sha256": "a9cab552909fb9a4dc714e3b3d58982cb0af3eabd72a87a189ed858586d25678"
     },
     {
       "path": "rdf_persistence/model/rp_annotations.yaml",
@@ -509,7 +509,7 @@
     },
     {
       "path": "rdf_persistence/tenancy/services/generated/shapes.ttl",
-      "sha256": "7f70707c81d615d6be0a09b86a68714ac064399cd005645bbb2ffe8f83f97de5"
+      "sha256": "9a48febf5b690b595183f4a9353558046524bae4bdc142a272b723cd231d937d"
     }
   ]
 }

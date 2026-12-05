@@ -65,7 +65,7 @@
           "type": "array"
         },
         "agent": {
-          "description": "The IRI of the agent a ceiling applies to.",
+          "description": "The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller's principal (from the token's `act` claim, absent when the principal acts for itself).",
           "format": "uri",
           "type": "string"
         },
@@ -489,6 +489,11 @@
       "additionalProperties": false,
       "description": "What a token verifier returns for a valid token, the principal and its global roles.",
       "properties": {
+        "agent": {
+          "description": "The principal IRI of a service agent: the one a ceiling applies to, or the one acting for a caller's principal (from the token's `act` claim, absent when the principal acts for itself).",
+          "format": "uri",
+          "type": "string"
+        },
         "global_roles": {
           "description": "The system-level roles the token grants the principal.",
           "items": {
