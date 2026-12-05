@@ -26,10 +26,13 @@ from rdf_persistence.access.domain.generated.rp_tenancy import (
     TenantSweepReport,
 )
 from rdf_persistence.access.services.access import AccessRules, load_caller_access
+from rdf_persistence.access.services.guard import CallerGuard
 from rdf_persistence.access.services.identity import Identity, NoIdentity
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.access.services.tokens import TokenVerifier
+from rdf_persistence.api.entrypoints.assignee_release import release_everywhere
 from rdf_persistence.api.entrypoints.auth import Gate
+from rdf_persistence.api.entrypoints.caller_sessions import CallerSessions
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
     Authorised,
     LookupItem,
@@ -85,6 +88,7 @@ from rdf_persistence.persistence.services.decoding import error_text
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import Mapper, generated_models_of
 from rdf_persistence.persistence.services.referrers import Readable
+from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.store import (
     Store,
@@ -264,6 +268,7 @@ class ServiceKit:
         assert settings.max_restore_bytes is not None, "ServiceSettings defaults it"
         self.max_restore_bytes: int = settings.max_restore_bytes
         self.gate = Gate(self)
+        self._sessions = CallerSessions(self)
         self.system_database = system_database_name(settings.prefix)
         self.generated_folder = Path(next(iter(generated.__path__)))
         self.documents = Documents(
@@ -735,14 +740,14 @@ class ServiceKit:
         if_version: str,
         *,
         readable: Readable | None = None,
-        may_read: Callable[[str], bool] | None = None,
+        guard: ScopeGuard | None = None,
     ) -> None:
         """Remove the aggregate ``iri`` at ``if_version`` and delete the blobs only it names in
         ``rp:fileKey``. A blob that cannot be deleted is logged; the sweep removes it later.
 
-        A consumer route that has a caller should pass ``readable_by(caller, access)`` as ``may_read``,
-        as the generic delete does: a delete rule's reader then hides the aggregates the caller may not
-        read (``None``: it reads every aggregate of the tenant).
+        A consumer route that has a caller should pass ``guard(caller, access)`` as ``guard``, as the
+        generic delete does: the session then checks the caller's rights, and a delete rule's reader
+        hides the aggregates the caller may not read (``None``: system reach).
 
         A consumer route should pass its collaboration's ``readable_referrers`` as ``readable``, to
         have the referrers the caller may read named when the removal is refused as in use; without
@@ -765,7 +770,7 @@ class ServiceKit:
             if_version,
             self.mapper,
             readable=readable,
-            may_read=may_read,
+            guard=guard,
         )
 
     @property
@@ -795,7 +800,7 @@ class ServiceKit:
                 or a type is no path the service serves.
         """
         access = await self.gate.tenant_access(caller, tenant, Action.READ)
-        async with self.session(access.tenant, caller.principal) as session:
+        async with self.checked_session(caller, access) as session:
             items = await self.lookups.find(session.catalogue, caller, access, text, types, limit)
         return LookupPage(items=[LookupItem.model_validate(item) for item in items])
 
@@ -826,7 +831,7 @@ class ServiceKit:
         self.policy.decide(caller, access, access.tenant, Action.READ)
         hidden = self.policy.visible_graphs(caller, access).hidden or []
         asked = self.view.get_class(cls.__name__)
-        async with self.session(access.tenant, checked.principal) as session:
+        async with self.checked_session(caller, access) as session:
             async for root, graph in session.find_graphs(cls, hidden, **equals):
                 stored = self.documents.stored_class(asked, map(str, graph.objects(root, RDF.type)))
                 found = cast(type[M], self.models.named(stored.name))
@@ -842,7 +847,7 @@ class ServiceKit:
         """
         caller = self.caller_of(authorised)
         access = authorised.caller_access
-        async with self._collaboration(caller, access, self.readable_by(caller, access)) as opened:
+        async with self._collaboration(caller, access, self.guard(caller, access)) as opened:
             yield opened
 
     async def release_assignees(self, tenant: str, caller: VerifiedCaller) -> None:
@@ -926,41 +931,14 @@ class ServiceKit:
         goes on; a listing of the tenants that fails is logged at ERROR too; it never raises.
         """
         caller = VerifiedCaller(principal=self.tenancy.toolkit.id, global_roles=[])
-        try:
-            summaries = await self.tenancy.tenants()
-        except Exception as error:  # the start-up goes on without the release
-            log.error(
-                "could not list the tenants to release their assignees",
-                exc_info=True,
-                extra=log_extra(
-                    LogContext(step="release-assignees-at-start-up", error_type=error_type(error))
-                ),
-            )
-            return
-        for summary in summaries:
-            if summary.state != TenantState.ACTIVE or summary.id in self.tenancy.behind:
-                continue
-            try:
-                await self.release_assignees(summary.id, caller)
-            except Exception as error:  # one tenant must not stop the others
-                log.error(
-                    "could not release the assignees at start-up",
-                    exc_info=True,
-                    extra=log_extra(
-                        LogContext(
-                            step="release-assignees-at-start-up",
-                            tenant_id=summary.id,
-                            error_type=error_type(error),
-                        )
-                    ),
-                )
+        await release_everywhere(self.tenancy, caller, self.release_assignees)
 
     @asynccontextmanager
     async def _collaboration(
-        self, caller: VerifiedCaller, access: CallerAccess, may_read: Callable[[str], bool]
+        self, caller: VerifiedCaller, access: CallerAccess, guard: ScopeGuard
     ) -> AsyncIterator[Collaboration]:
         async with self.tenancy.tenant_session(
-            access.tenant, Principal(id=caller.principal), may_read=may_read
+            access.tenant, Principal(id=caller.principal), guard=guard
         ) as session:
             yield Collaboration(
                 session,
@@ -983,11 +961,32 @@ class ServiceKit:
             )
 
     def readable_by(self, caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]:
-        """Whether ``caller``, holding ``access``, may read an aggregate IRI: what a session carries as ``may_read``."""
-        return lambda iri: self.policy.may(caller, access, iri, Action.READ)
+        """Whether ``caller``, holding ``access``, may read an aggregate IRI: ``guard(caller, access).may_read``."""
+        return self.guard(caller, access).may_read
+
+    def guard(self, caller: VerifiedCaller, access: CallerAccess) -> CallerGuard:
+        """The guard of ``caller`` holding ``access``: what a session of the caller is opened with."""
+        return self._sessions.guard(caller, access)
+
+    def checked_session(
+        self, caller: VerifiedCaller, access: CallerAccess
+    ) -> AbstractAsyncContextManager[Session]:
+        """A session on the tenant of ``access`` that checks every read and write of ``caller``."""
+        return self._sessions.checked_session(caller, access)
+
+    def caller_session(
+        self, caller: VerifiedCaller, tenant_id: str, action: Action = Action.READ
+    ) -> AbstractAsyncContextManager[Session]:
+        """``checked_session`` once ``action`` on the tenant of the path id ``tenant_id`` is allowed (one access query).
+
+        Raises:
+            NotFound: The tenant is not visible to the caller.
+            Forbidden: The caller may see the tenant but not take ``action``.
+        """
+        return self._sessions.caller_session(caller, tenant_id, action)
 
     def session(self, tenant: str, principal: str) -> AbstractAsyncContextManager[Session]:
-        """A session on the tenant's database for ``principal``."""
+        """A session on the tenant's database for ``principal``: no access is checked; for trusted code; a caller's session is ``checked_session``."""
         return self.tenancy.tenant_session(tenant, Principal(id=principal))
 
     async def require_application(self, authorization: str | None, action: Action) -> Authorised:

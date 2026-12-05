@@ -89,11 +89,11 @@ async def library(scene: Scene, service: ToyService) -> Library:
     dropping = copy.copy(service.kit)  # X3: a member deleted between the heads and its graph
 
     @asynccontextmanager
-    async def session(tenant: str, principal: str) -> AsyncIterator[DroppingSession]:
-        async with service.kit.session(tenant, principal) as real:
+    async def session(caller, access) -> AsyncIterator[DroppingSession]:
+        async with service.kit.checked_session(caller, access) as real:
             yield DroppingSession(real, iris["b2"])
 
-    dropping.session = session  # type: ignore[method-assign]
+    dropping.checked_session = session  # type: ignore[method-assign]
     add_members_route(service, dropping, DROPPING)
     return made
 

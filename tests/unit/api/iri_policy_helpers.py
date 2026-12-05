@@ -91,7 +91,7 @@ class TenancyDouble:
         self.open_session = open_session
 
     @asynccontextmanager
-    async def tenant_session(self, tenant, principal, *, may_read=None):
+    async def tenant_session(self, tenant, principal, *, may_read=None, guard=None):
         yield self.open_session()
 
 

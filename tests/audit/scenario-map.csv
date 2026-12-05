@@ -2131,6 +2131,11 @@ tests/unit/api/test_assignee_release.py::test_the_start_up_release_goes_on_after
 tests/unit/api/test_assignee_release.py::test_the_start_up_release_never_raises_when_the_tenants_cannot_be_listed,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/api/test_assignee_release.py::test_the_start_up_release_skips_a_deleting_and_a_set_aside_tenant,requirement,rp-workflow,Losing read access releases an assignment,,high,marker
 tests/unit/api/test_batch_refactor_attack.py::test_a_write_all_of_another_class_is_not_found_before_its_parts_are_judged,requirement,rp-service-api,Several aggregates are written in one transaction,,medium,marker
+tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_finds_what_the_caller_may_read,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/api/test_caller_session.py::test_tc242_a_caller_session_refuses_the_read_of_the_hidden_book,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/api/test_caller_session.py::test_tc245_the_listing_route_answers_what_the_caller_may_read,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/api/test_caller_session.py::test_tc246_the_replay_leaves_out_the_event_of_a_hidden_book,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/api/test_caller_session.py::test_tc247_the_kit_session_is_system_reach,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/api/test_cascade_delete_route.py::test_a_cascade_on_the_id_of_another_class_is_not_found_and_deletes_nothing,requirement,rp-service-api,A collection is deleted with its members on request,,medium,marker
 tests/unit/api/test_cascade_delete_route.py::test_a_cascade_the_route_does_not_take_is_a_bad_query,scenario,rp-service-api,A collection is deleted with its members on request,an unknown cascade,high,marker
 tests/unit/api/test_cascade_delete_route.py::test_a_member_in_use_refuses_the_whole_cascade,scenario,rp-service-api,A collection is deleted with its members on request,a member in use refuses the whole cascade,high,marker

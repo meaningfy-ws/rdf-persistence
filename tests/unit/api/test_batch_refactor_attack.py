@@ -71,7 +71,7 @@ class Flat:
             ADA,
             list(writes),
             at=self.marks.append,
-            may_read=lambda iri: True,
+            guard=None,
             readable=None,
         )
 

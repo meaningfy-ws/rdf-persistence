@@ -222,7 +222,7 @@ LAYOUT: tuple[Move, ...] = (
         "router",
         "service",
         "sse",
-        created=("create_body",),
+        created=("create_body", "caller_sessions", "assignee_release"),  # the last two: 2.4, D-6
     ),
 )
 

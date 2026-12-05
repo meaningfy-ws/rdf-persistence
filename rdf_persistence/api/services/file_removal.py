@@ -1,7 +1,6 @@
 """Removing a file aggregate together with the blobs only it names (live-tenant-sweep PD-10)."""
 
 import logging
-from collections.abc import Callable
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra
@@ -11,6 +10,7 @@ from rdf_persistence.files.domain.generated.rp_files import DeleteFile
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.persistence.services.mapper import Mapper
 from rdf_persistence.persistence.services.referrers import Readable
+from rdf_persistence.persistence.services.scope_guard import ScopeGuard
 from rdf_persistence.provenance.services.provenance import new_activity_id
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.tenancy import Tenancy
@@ -28,7 +28,7 @@ async def remove_with_files(
     mapper: Mapper | None = None,
     *,
     readable: Readable | None = None,
-    may_read: Callable[[str], bool] | None = None,
+    guard: ScopeGuard | None = None,
 ) -> None:
     """Remove the aggregate ``iri`` at ``if_version``, then delete from the tenant's bucket the blobs
     it named in ``rp:fileKey`` that no other graph names. A blob that cannot be deleted is logged and
@@ -36,8 +36,8 @@ async def remove_with_files(
     without one it is the standard ``Remove``. ``readable`` is what ``Session.remove`` takes: a
     consumer route passes its collaboration's ``readable_referrers`` to have the readable referrers
     of a refused removal named; without it the refusal is unfiltered and names nobody over HTTP.
-    ``may_read`` tells which aggregates the caller may read, so a delete rule's reader hides the
-    others (``None``: the session's full reach); a route passes ``ServiceKit.readable_by``.
+    ``guard`` is the caller's check, so a delete rule's reader hides what the caller may not read
+    (``None``: system reach); a route passes ``ServiceKit.guard``.
 
     Raises:
         NotFound: The aggregate has no graph, or the tenant has no access record.
@@ -45,7 +45,7 @@ async def remove_with_files(
         InUse: The aggregate is a refusing class and another aggregate still refers to it.
     """
     access, _ = await tenancy.get(tenant)
-    async with tenancy.tenant_session(tenant, principal, may_read=may_read) as session:
+    async with tenancy.tenant_session(tenant, principal, guard=guard) as session:
         graph, _, _ = await session.get_graph(iri)
         keys = {str(k) for k in graph.objects(predicate=v.FILE_KEY)}
         served = None

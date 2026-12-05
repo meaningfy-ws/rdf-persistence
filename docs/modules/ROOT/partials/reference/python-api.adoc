@@ -919,7 +919,7 @@ remove_with_files(
     mapper: Mapper | None = None,
     *,
     readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None,
-    may_read: Callable[[str], bool] | None = None,
+    guard: ScopeGuard | None = None,
 ) -> None
 ----
 
@@ -930,8 +930,8 @@ left for the live-tenant sweep. The removal's activity is a ``DeleteFile``, buil
 without one it is the standard ``Remove``. ``readable`` is what ``Session.remove`` takes: a
 consumer route passes its collaboration's ``readable_referrers`` to have the readable referrers
 of a refused removal named; without it the refusal is unfiltered and names nobody over HTTP.
-``may_read`` tells which aggregates the caller may read, so a delete rule's reader hides the
-others (``None``: the session's full reach); a route passes ``ServiceKit.readable_by``.
+``guard`` is the caller's check, so a delete rule's reader hides what the caller may not read
+(``None``: system reach); a route passes ``ServiceKit.guard``.
 
 Raises:
     NotFound: The aggregate has no graph, or the tenant has no access record.
@@ -1003,7 +1003,7 @@ dump_tenant(tenant: str, out: BinaryIO) -> TenantDump
 # Create a new tenant, with a new IRI, from the archive ``dump_tenant`` wrote, which ``src`` holds; ``creator`` (a principal IRI) is granted the creator role in it and no one else is.
 restore_tenant(src: BinaryIO, creator: str, *, store: str = 'default') -> TenantSummary
 # Remove the aggregate ``iri`` at ``if_version`` and delete the blobs only it names in ``rp:fileKey``.
-remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, may_read: Callable[[str], bool] | None = None) -> None
+remove_with_files(tenant: str, principal: str, iri: str, if_version: str, *, readable: Callable[[str, Sequence[ReferrerRow]], Awaitable[set[str]]] | None = None, guard: ScopeGuard | None = None) -> None
 # The lookup service over the kit's current rules (a test may swap them).
 lookups  (property)
 # The aggregates of the tenant ``text`` finds across types, best match first, at most ``limit`` (D-14, D-17).
@@ -1018,9 +1018,15 @@ release_assignees(tenant: str, caller: VerifiedCaller) -> None
 set_grants(tenant: str, grants: GrantSet, if_version: str, principal: Principal) -> str
 # Release the unreadable assignees of every active tenant that is not set aside, in IRI order.
 release_assignees_everywhere() -> None
-# Whether ``caller``, holding ``access``, may read an aggregate IRI: what a session carries as ``may_read``.
+# Whether ``caller``, holding ``access``, may read an aggregate IRI: ``guard(caller, access).may_read``.
 readable_by(caller: VerifiedCaller, access: CallerAccess) -> Callable[[str], bool]
-# A session on the tenant's database for ``principal``.
+# The guard of ``caller`` holding ``access``: what a session of the caller is opened with.
+guard(caller: VerifiedCaller, access: CallerAccess) -> CallerGuard
+# A session on the tenant of ``access`` that checks every read and write of ``caller``.
+checked_session(caller: VerifiedCaller, access: CallerAccess) -> AbstractAsyncContextManager[Session]
+# ``checked_session`` once ``action`` on the tenant of the path id ``tenant_id`` is allowed (one access query).
+caller_session(caller: VerifiedCaller, tenant_id: str, action: Action = <Action.READ: 'read'>) -> AbstractAsyncContextManager[Session]
+# A session on the tenant's database for ``principal``: no access is checked; for trusted code; a caller's session is ``checked_session``.
 session(tenant: str, principal: str) -> AbstractAsyncContextManager[Session]
 # The caller's principal, once its token is verified and its global roles permit ``action`` on application data; ``checked_target`` is the application IRI.
 require_application(authorization: str | None, action: Action) -> Authorised

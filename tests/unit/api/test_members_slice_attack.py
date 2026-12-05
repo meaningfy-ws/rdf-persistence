@@ -117,11 +117,11 @@ async def library(scene, service: ToyService, watch: Watch) -> Library:
     watched = copy.copy(service.kit)  # X3: the plan the route gives the Catalogue
 
     @asynccontextmanager
-    async def session(tenant: str, principal: str) -> AsyncIterator[WatchedSession]:
-        async with service.kit.session(tenant, principal) as real:
+    async def session(caller, access) -> AsyncIterator[WatchedSession]:
+        async with service.kit.checked_session(caller, access) as real:
             yield WatchedSession(real, watch.plans)
 
-    watched.session = session  # type: ignore[method-assign]
+    watched.checked_session = session  # type: ignore[method-assign]
     add_members_route(service, watched, WATCHED)
     return made
 
