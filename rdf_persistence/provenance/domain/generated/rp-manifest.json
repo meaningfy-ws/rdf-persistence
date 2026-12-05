@@ -155,7 +155,7 @@
     },
     {
       "path": "rdf_persistence_generation/library_interface.py",
-      "sha256": "b5d29b2e04e256df5ff3648dcae910ee85971e84a2109734a2b0cb865c799629"
+      "sha256": "a6d1ff7f0820a0fdde823e00c744d3c399de1bdf6bf1190cfee2be9046e81e82"
     },
     {
       "path": "rdf_persistence_generation/lock.py",

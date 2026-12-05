@@ -90,6 +90,9 @@ def _check_import(
     if node.level or not _in_library(package, library):
         return found
     for alias in node.names:
+        if alias.name == "*":
+            found += _star_breaches(package, importer, library, allowed)
+            continue
         submodule = f"{package}.{alias.name}"
         if _spec_exists(submodule):
             if not allowed(importer, submodule):
@@ -103,16 +106,101 @@ def _check_import(
     return found
 
 
+def _star_breaches(
+    package: str, importer: str, library: str, allowed: Allowed
+) -> list[tuple[str, str]]:
+    """The refused modules that the allowed ``package`` re-exports through ``from package import *``."""
+    if not allowed(importer, package):
+        return [(package, package)]
+    mod = importlib.import_module(package)
+    names = getattr(mod, "__all__", None) or [n for n in vars(mod) if not n.startswith("_")]
+    found: list[tuple[str, str]] = []
+    for name in sorted(names):
+        defined_in = _imported_from_refused(package, name, importer, library, allowed)
+        if defined_in:
+            found.append((defined_in, f"{package}.{name} defined in {defined_in}"))
+    return found
+
+
+def _check_attribute(
+    node: ast.Attribute, aliases: dict[str, str], importer: str, library: str, allowed: Allowed
+) -> list[tuple[str, str]]:
+    """The ``(module, text)`` pairs ``m.name`` breaches, ``m`` being ``import M as m`` of the library."""
+    if not isinstance(node.value, ast.Name) or node.value.id not in aliases:
+        return []
+    module = aliases[node.value.id]
+    if not allowed(importer, module):
+        return []  # the import itself is the breach
+    submodule = f"{module}.{node.attr}"
+    if _spec_exists(submodule):
+        return [] if allowed(importer, submodule) else [(submodule, submodule)]
+    defined_in = _imported_from_refused(module, node.attr, importer, library, allowed)
+    return [(defined_in, f"{module}.{node.attr} defined in {defined_in}")] if defined_in else []
+
+
 def _in_library(module: str, library: str) -> bool:
     return module == library or module.startswith(library + ".")
 
 
-def _dynamic_target(node: ast.Call) -> ast.expr | None:
+_DYNAMIC = ("import_module", "__import__")
+
+
+def _module_aliases(tree: ast.Module, library: str) -> dict[str, str]:
+    """The names bound by ``import M as m`` for a module ``M`` of the library."""
+    return {
+        a.asname: a.name
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Import)
+        for a in n.names
+        if a.asname and _in_library(a.name, library)
+    }
+
+
+def _dynamic_names(tree: ast.Module) -> frozenset[str]:
+    """The names a call may import by: ``import_module``, ``__import__`` and their ``as`` aliases."""
+    aliased = {
+        a.asname
+        for n in ast.walk(tree)
+        if isinstance(n, ast.ImportFrom) and n.module in ("importlib", "builtins")
+        for a in n.names
+        if a.asname and a.name in _DYNAMIC
+    }
+    return frozenset((*_DYNAMIC, *aliased))
+
+
+def _dynamic_target(node: ast.Call, names: frozenset[str]) -> ast.expr | None:
     func = node.func
     name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
-    if name in ("import_module", "__import__") and node.args:
+    if name in names and node.args:
         return node.args[0]
     return None
+
+
+def facade_names_not_exported(source: str, exported: frozenset[str]) -> set[str]:
+    """The names ``source`` takes from the ``rdf_persistence`` facade that ``exported`` lacks.
+
+    ``__all__`` itself is the one name read without being exported. A name is taken as
+    ``rdf_persistence.n`` (also through ``import rdf_persistence as m``) or ``from rdf_persistence import n``.
+    """
+    tree = ast.parse(source)
+    bound = {LIBRARY} | {
+        a.asname
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Import)
+        for a in n.names
+        if a.name == LIBRARY and a.asname
+    }
+    used = {
+        n.attr
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in bound
+    } | {
+        a.name
+        for n in ast.walk(tree)
+        if isinstance(n, ast.ImportFrom) and n.module == LIBRARY
+        for a in n.names
+    }
+    return used - exported - {"__all__"}
 
 
 def scan(root: Path, allowed: Allowed = is_allowed, library: str = LIBRARY) -> list[Breach]:
@@ -121,11 +209,16 @@ def scan(root: Path, allowed: Allowed = is_allowed, library: str = LIBRARY) -> l
     for path in sorted(root.rglob("*.py")):
         rel = path.relative_to(root).as_posix()
         importer = _importer_name(root, path)
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        aliases = _module_aliases(tree, library)
+        dynamic = _dynamic_names(tree)
+        for node in ast.walk(tree):
             pairs: list[tuple[str, str]] = []
             if isinstance(node, ast.Import | ast.ImportFrom):
                 pairs = _check_import(node, importer, library, allowed)
-            elif isinstance(node, ast.Call) and (target := _dynamic_target(node)) is not None:
+            elif isinstance(node, ast.Attribute):
+                pairs = _check_attribute(node, aliases, importer, library, allowed)
+            elif isinstance(node, ast.Call) and (target := _dynamic_target(node, dynamic)):
                 if isinstance(target, ast.Constant) and isinstance(target.value, str):
                     if _in_library(target.value, library) and not allowed(importer, target.value):
                         pairs = [(target.value, target.value)]
@@ -184,6 +277,12 @@ def _tree(root: Path, files: dict[str, str]) -> Path:
         ),
         ("TC-1.1-5", "rdf_persistence_generation.cli", "rdf_persistence", False),
         ("TC-1.1-8", "rdf_persistence_generation.technical_checks", "rdf_persistence", True),
+        (
+            "TC-1.1-18",
+            "rdf_persistence_generation.testkit_extra",
+            "rdf_persistence.api.services.documents",
+            False,
+        ),
     ],
 )
 def test_is_allowed(case: str, importer: str, module: str, expected: bool) -> None:
@@ -239,6 +338,7 @@ def fixture_library(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Allowed:
     (lib / "__init__.py").write_text("", encoding="utf-8")
     (lib / "session.py").write_text("class X:\n    pass\n\nC = 1\n", encoding="utf-8")
     (lib / "reader.py").write_text("from fxlib.session import C, X\n", encoding="utf-8")
+    (lib / "clean.py").write_text("K = 1\n", encoding="utf-8")
     monkeypatch.syspath_prepend(str(tmp_path / "lib"))
     importlib.invalidate_caches()
     yield lambda importer, module: module != "fxlib.session"
@@ -258,17 +358,83 @@ def test_scan_refuses_a_reexported_name(
     assert texts == [f"checks/x.py:1 imports fxlib.reader.{name} defined in fxlib.session"], case
 
 
+@pytest.mark.parametrize(
+    ("case", "source", "expected"),
+    [
+        ("TC-1.1-13", "import fxlib.reader as r\nr.X\n", ["fxlib.reader.X defined in fxlib.session"]),
+        ("TC-1.1-14", "import fxlib as f\nf.session\n", ["fxlib.session"]),
+        ("TC-1.1-14n", "import fxlib.clean as c\nc.K\n", []),
+        (
+            "TC-1.1-15",
+            "from fxlib.reader import *\n",
+            ["fxlib.reader.C defined in fxlib.session", "fxlib.reader.X defined in fxlib.session"],
+        ),
+        ("TC-1.1-15n", "from fxlib.clean import *\n", []),
+        (
+            "TC-1.1-16",
+            'from importlib import import_module as im\nim("fxlib.session")\n',
+            ["fxlib.session"],
+        ),
+        ("TC-1.1-16n", 'from importlib import import_module as im\nim("fxlib.clean")\n', []),
+    ],
+)
+def test_scan_refuses_an_aliased_bypass(
+    tmp_path: Path, fixture_library: Allowed, case: str, source: str, expected: list[str]
+) -> None:
+    root = _tree(tmp_path, {"checks/x.py": source})
+    texts = [b.text.split(" imports ", 1)[1] for b in scan(root, fixture_library, "fxlib")]
+    assert texts == expected, case
+
+
+@pytest.mark.parametrize(
+    ("case", "source", "expected"),
+    [
+        ("TC-1.1-17", "import rdf_persistence\nrdf_persistence.__all__\n", set()),
+        ("TC-1.1-17b", "import rdf_persistence\nrdf_persistence.Known\n", set()),
+        ("TC-1.1-17c", "import rdf_persistence\nrdf_persistence.nope\n", {"nope"}),
+        ("TC-1.1-17d", "import rdf_persistence as rp\nrp.nope\n", {"nope"}),
+        ("TC-1.1-17e", "from rdf_persistence import nope\n", {"nope"}),
+    ],
+)
+def test_facade_names_not_exported_are_found(case: str, source: str, expected: set[str]) -> None:
+    assert facade_names_not_exported(source, frozenset({"Known"})) == expected, case
+
+
+def test_facade_readers_use_only_exported_names() -> None:
+    for name in interface.FACADE_READERS:
+        spec = importlib.util.find_spec(name)
+        assert spec is not None and spec.origin, name
+        source = Path(spec.origin).read_text(encoding="utf-8")
+        used = facade_names_not_exported(source, frozenset(rdf_persistence.__all__))
+        assert used == set(), f"TC-1.1-17: {name} uses names the facade does not export: {used}"
+
+
+def missing_in_interface() -> list[str]:
+    """The names in every table of the interface that are not modules."""
+    tables = [
+        value
+        for name, value in vars(interface).items()
+        if name.isupper() and isinstance(value, tuple)
+    ]
+    return missing_modules(*tables)
+
+
 @pytest.mark.spec(
     "rp-package-boundaries",
     "The generator imports the library only across its interface",
     "a renamed library module",
 )
-def test_a_module_the_interface_names_must_exist() -> None:
+@pytest.mark.parametrize(
+    "table", ["READING", "CONTRACTS", "LOADERS", "TESTKIT_ONLY", "FACADE_READERS"]
+)
+def test_a_module_the_interface_names_must_exist(
+    table: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     gone = "rdf_persistence.schema.services.gone"
-    assert missing_modules((*interface.READING, gone)) == [gone], (
-        "TC-1.1-7: the planted name is found"
-    )
-    real = missing_modules(interface.READING, interface.LOADERS, interface.TESTKIT_ONLY)
+    monkeypatch.setattr(interface, table, (*getattr(interface, table), gone))
+    assert missing_in_interface() == [gone], f"TC-1.1-7: the planted name in {table} is found"
+    monkeypatch.undo()
+    real = missing_in_interface()
     assert real == [], f"modules the interface names that do not exist: {real}"
 
 

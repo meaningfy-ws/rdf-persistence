@@ -66,5 +66,5 @@ def is_allowed(importer: str, module: str) -> bool:
     if not module.startswith(LIBRARY + "."):
         return True
     if module in TESTKIT_ONLY:
-        return importer.startswith(_TESTKIT_PACKAGE)
+        return importer == _TESTKIT_PACKAGE or importer.startswith(_TESTKIT_PACKAGE + ".")
     return is_generated(module) or module in _ALWAYS_ALLOWED

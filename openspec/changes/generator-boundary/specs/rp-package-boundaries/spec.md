@@ -7,10 +7,10 @@ models and their base and exceptions; the modules of the reading interface named
 `rdf_persistence_generation/library_interface.py`; the loaders named there of the files the
 generator writes or reads beside a schema; and, from `rdf_persistence_generation/testkit/` only,
 the modules named there for conformance tests. It SHALL NOT import the `rdf_persistence` facade
-itself, except from the modules the interface names as facade readers, which read its `__all__`
+itself, except from the modules the interface names as facade readers, which use `__all__` and the names it lists
 only. A unit test SHALL scan every import of the generator, at any depth, and fail naming the
-file, the line and the module of each other import; it SHALL also fail when a module the interface
-names does not exist.
+file, the line and the module of each other import; it SHALL also fail when a module any table of
+the interface names does not exist, and when a facade reader uses a name `__all__` does not list.
 
 #### Scenario: an import outside the interface
 - **GIVEN** a generator check module that imports `rdf_persistence.persistence.services.session`
