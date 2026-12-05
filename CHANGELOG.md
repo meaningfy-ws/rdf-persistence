@@ -57,6 +57,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   kept, `--moved` and `--base` are removed, and `make check-map` lists a hand row under *Not
   generated*. Use `make scenario-map`. Contributors only; nothing in the wheel changes.
 
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.34.0).
+
 ## [0.33.0] - 2026-12-05
 
 ### ⚠ BREAKING
