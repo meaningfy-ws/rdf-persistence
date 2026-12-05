@@ -137,3 +137,12 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
 - **DD-3 (stage 1, the lead, task 1.5).** The scenario map holds one row per test id, and T1 is
   one parametrised test serving the requirement's four scenarios, so T1 has one `requirement` row
   whose evidence names the four scenarios, not four rows (`make check-map` green).
+- **Stage 1 review (L2+L3, one pass): no Critical, no Warning; five Suggestions under the floor**,
+  not fixed in this stage:
+  - S1: the requirement says each failure names the page and the change; rules 0 and 3 name only
+    the page (D-2 sets those messages; the scenarios hold).
+  - S2: a register that does not parse ends `make check-docs` in a traceback, not a `FAIL` line.
+  - S3: T1's "gap dash" case repeats a class every default row already holds.
+  - S4: T1 picks the planted page's name from the register text; a `page_name` column would say it.
+  - S5: rule 3 repeats `check_nav`'s xref regex instead of sharing one constant; and
+    `check_pages_owed` could extract the change state.
