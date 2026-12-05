@@ -713,3 +713,9 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   open issue 824 asks whether they move to `shui:`, a move this table would then follow. Risk the
   owner accepted (F-P4-014): a Working Draft's terms can change before Recommendation; the one
   table and the reference page are the places to change.
+- **DD-19 (3.2, lead).** The `rp_editor` / `rp_viewer` value check is its own hard rule,
+  `form_hints` (a new `HardRule` value), not part of `behaviour`: it checks slot annotations, not
+  the root schema's policy and workflows, and its problems then name their own rule. Wave B (3.2)
+  started beside 3.3 rather than after it: 3.2 depends only on 3.1, and each builder has its own
+  worktree, so the staleness guard does not cross; the regenerated manifests are reconciled at
+  the merge by P-0003.
