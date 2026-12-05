@@ -259,7 +259,7 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
   `design.md` `## Delivery decisions`, the draft's date and, for read-only, editor, viewer and the
   editor and viewer names used, the draft's term or "none: `rp:<name>`". Accept: every row of
   D-10's table has its term; nothing in code.
-- [ ] 3.2 The hints ([D-10](design.md#d-10), DEC-9), after 3.1. Layer: generator extension, hard
+- [x] 3.2 (DD-19, DD-20) The hints ([D-10](design.md#d-10), DEC-9), after 3.1. Layer: generator extension, hard
   check. Files: `extensions/shacl.py` (`FORM_TERMS`, the four hints), `checks/hard.py` (the
   `rp_editor`/`rp_viewer` value check), golden files and snapshots regenerated. Own worktree,
   `make generate`. Tests: `tests/generator/unit/test_ext_shacl.py` (new cases). Test first:
@@ -275,7 +275,7 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
   | TC-3.2-6 | a slot with no group or annotation | no new triple |
   | TC-3.2-7 | a valid and an invalid body validated against the new shapes | the same conformance as against the old shapes |
 
-- [ ] 3.3 The drift check ([D-9](design.md#d-9), DEC-8). Layer: converter entrypoint. Files:
+- [x] 3.3 The drift check ([D-9](design.md#d-9), DEC-8). Layer: converter entrypoint. Files:
   `uml/entrypoints/cli.py`; `uml/adapters/write.py` (`schema_text(schema)`, the one renderer
   `write` and `--compare` share, D-9); tests `tests/generator/unit/test_uml_cli.py` (new cases, the existing
   `.qea` fixture builders). Own worktree, `make generate`. Test first: TC-3.3-1 red. Accept: table
@@ -292,7 +292,7 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
   | TC-3.3-6 | `--compare missing/` | exit 2, `missing/ is not a folder` |
   | TC-3.3-7 | a model with a conversion problem | the problem printed, exit 1, no comparison line |
 
-- [ ] 3.4 Docs ([D-11](design.md#d-11)). Files: new `reference/form-hints.adoc` (+ its question in
+- [x] 3.4 Docs ([D-11](design.md#d-11)). Files: new `reference/form-hints.adoc` (+ its question in
   `questions.adoc`), `howto/uml-to-linkml.adoc` (the drift check as a CI step). Accept:
   `make check-docs` green (checker).
 - [ ] 3.5 Close stage 3 (lead): scenario-map rows; `make check-all`; review set; PR into
@@ -346,7 +346,7 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 (stage-1 half done) · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 2.7 · [ ] 3.1 ∥ [ ] 3.3 · [ ] 3.2 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 1.7 · [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6 · [x] 2.7 · [x] 3.1 ∥ [x] 3.3 · [x] 3.2 · [x] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 

@@ -211,12 +211,13 @@ the policy file; this is the moment to derive it.
 | annotations, `policy` step, `model_behaviour.py` | delivered | stage 2, #847 | three modules, not one: reading `model_behaviour.py`, writing `behaviour_files.py` (DD-14), the docs' choice of source `documented_behaviour.py` (review fix); hard rule `behaviour`; `rp_editor`/`rp_viewer` are names only until stage 3 |
 | BREAKING: the converter writes annotations | delivered | stage 2, #847 | old files reported `stale-file` unless a manifest in `--out` records them (D-8, base found by `manifest.recorded_outputs_of`, review L2-1); the write-time check is `uml/adapters/staged_behaviour.py`; eight UML tests of removed behaviour removed (DD-15) |
 | Deprecated: hand-written files | delivered | stage 2, #847 | read until 0.34.0, not "one minor" from 0.31: 0.32.0 shipped mid-stage (DD-17); `examples/first-api` stays on its file until its pin passes 0.33 (DD-16) |
-| `rp-uml2linkml --compare` | stage 3 | | |
-| form hints on the shapes | stage 3 | | |
+| `rp-uml2linkml --compare` | delivered | stage 3, #PR3 | as DEC-8; `write` and `--compare` share `schema_text` (D-9); a schema name that is not a plain file name is refused (final review L1-2) |
+| form hints on the shapes | delivered | stage 3, #PR3 | terms from the SHACL 1.2 UI Working Draft of 1 December 2026, all `shui:` (DD-18, no `rp:` term needed); the value check is its own hard rule `form_hints` (DD-19), which also refuses a group name that is not a URL segment; `FORM_TERMS` in its own module `form_terms.py`; the toolkit's own shapes gain only `shui:readOnly` (DD-20) |
 | Mermaid state diagram per workflow | delivered | stage 2, #847 | none |
-| Docs | stage 1 and 2 parts delivered; form hints page and drift check in stage 3 | #839, #847 | the pages are `howto/generate.adoc` and `howto/access.adoc`, not `user-manual/…`; `architecture/generation.adoc` also changed |
+| Docs | delivered | #839, #847, #PR3 | the pages are `howto/generate.adoc` and `howto/access.adoc`, not `user-manual/…`; `architecture/generation.adoc` also changed (stage 3: the `FORM_HINTS` rule); the new page is `reference/form-hints.adoc` |
 | DEC-5: a deployment passes its own `AccessPolicy` | holds | B5 #845, #847 | `AccessPolicy` landed with B5's #845 during the stage; `howto/access.adoc` names it |
-| No-gos | held | #839, #847 | no library code changed in stage 2 but generated manifests; output changes only for schemas with the annotations (the toy and the fixture, by 2.5) |
+| No-gos | held | #839, #847, #PR3 | no library code changed in stages 2 and 3 but generated files; output changes only for schemas with the annotations (the toy and the fixture, by 2.5) and the shapes' new hint triples (stage 3) |
+| Final review and the open findings | delivered | stage 3, #PR3 | the full review ran once over the whole change (DD-9); its findings worth doing and the open stage-1 and stage-2 ones were fixed in one pass (design.md "Final review"); four stay under the floor, with their reason |
 
 ## Capabilities
 

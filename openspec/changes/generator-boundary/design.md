@@ -471,7 +471,9 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   (F-P4-014); `FORM_TERMS` is the one place to change.
 - **RISK-8** A module the reading interface imports and that is not itself listed (today only
   `core/domain/exceptions.py` and the generated models, imported by `schema_structure.py:30-39`
-  and `vocabulary.py:18-20`) changes output without staling a manifest. Likelihood low, impact a stale artefact
+  and `vocabulary.py:18-20`; and, through `persistence/services/list_parameters.py`, an input,
+  the listing module `persistence/services/listing.py`, which is not one, S-L3-3) changes output
+  without staling a manifest. Likelihood low, impact a stale artefact
   undetected until the next regeneration. Accepted, as today; the test of D-1 makes the list
   visible, and an edit known to change output adds its module to `READING`.
 - **RISK-9** B6 moves `Documents` out of `api/services/documents.py`. Likelihood low: B6's plan
