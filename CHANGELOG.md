@@ -21,6 +21,12 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.outbox.<name>` for `READ_ACTIVITIES`, `READ_PENDING`, `READ_RELAYED`, `READ_RELAYED_AT`, `MARK_ACTIVITY` (moved in stage 3, not listed then)
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.loaded_graphs.<name>` for `MARK_LOAD`, `OWNED_ELSEWHERE`, `READ_LOADED` (moved in stage 3, not listed then)
 
+### Removed
+- **`make refresh-map` and the re-keying of hand rows are gone** (`scenario-map-from-markers`,
+  stage 2, D-6). The scenario map is generated from `spec` markers only: a hand row is no longer
+  kept, `--moved` and `--base` are removed, and `make check-map` lists a hand row under *Not
+  generated*. Use `make scenario-map`. Contributors only; nothing in the wheel changes.
+
 ## [0.33.0] - 2026-12-05
 
 ### ⚠ BREAKING

@@ -1,11 +1,18 @@
 """The ``spec`` markers become map rows: D-3 (pure) and D-2 (against real pytest, RISK-4)."""
 
-import json
 from pathlib import Path
 
 import pytest
 
-from tests.audit.spec_markers import MalformedMarkerError, MapRow, SpecMarker, marker_to_row
+from tests.audit.map_model import (
+    MalformedMarkerError,
+    MapRow,
+    Problem,
+    Record,
+    SpecMarker,
+    marker_to_row,
+    read_document,
+)
 
 pytestmark = pytest.mark.spec("rp-developer-checks", "Every test is mapped to what it serves")
 
@@ -93,8 +100,8 @@ def test_malformed_marker_gives_no_row(marker: SpecMarker, complaint: str) -> No
         marker_to_row(marker, TEST)
 
 
-def _collect(pytester: pytest.Pytester, source: str) -> dict:
-    """Collect ``source`` with the plugin in real pytest; return the JSON document."""
+def _collect(pytester: pytest.Pytester, source: str) -> tuple[list[Record], list[Problem]]:
+    """Collect ``source`` with the plugin in real pytest; return the records and problems it wrote."""
     pytester.makeini("[pytest]\nmarkers =\n    spec: what the test serves\n")
     pytester.makepyfile(test_mod=source)
     out = pytester.path / "markers.json"
@@ -107,15 +114,11 @@ def _collect(pytester: pytest.Pytester, source: str) -> dict:
         str(out),
     )
     assert result.ret == 0, f"collection succeeds, got exit {result.ret}"
-    return json.loads(Path(out).read_text(encoding="utf-8"))
+    return read_document(Path(out).read_text(encoding="utf-8"))
 
 
-def _by_function(document: dict) -> dict[str, dict]:
-    return {record["function"].split("::", 1)[1]: record for record in document["records"]}
-
-
-def _spec(*args: str) -> dict:
-    return {"args": list(args), "kwargs": {}}
+def _by_function(document: tuple[list[Record], list[Problem]]) -> dict[str, Record]:
+    return {record.function.split("::", 1)[1]: record for record in document[0]}
 
 
 def test_strict_markers_accepts_spec(pytestconfig: pytest.Config) -> None:
@@ -141,10 +144,10 @@ def test_own_marker_replaces_the_module_default(pytester: pytest.Pytester) -> No
     )
 
     own, plain = records["test_own"], records["test_plain"]
-    assert own["markers"] == [_spec("rp-b", "R-B", "s")], "the module default is replaced"
-    assert own["source"] == "own", "a function's marker is own"
-    assert plain["markers"] == [_spec("rp-a", "R-A")], "an unmarked test takes the default"
-    assert plain["source"] == "module", "the default comes from the module"
+    assert own.markers == (_marker("rp-b", "R-B", "s"),), "the module default is replaced"
+    assert own.source == "own", "a function's marker is own"
+    assert plain.markers == (_marker("rp-a", "R-A"),), "an unmarked test takes the default"
+    assert plain.source == "module", "the default comes from the module"
 
 
 def test_closest_of_class_and_module_wins(pytester: pytest.Pytester) -> None:
@@ -163,11 +166,11 @@ def test_closest_of_class_and_module_wins(pytester: pytest.Pytester) -> None:
         )
     )
 
-    assert records["TestMarked::test_inherits"]["markers"] == [_spec("rp-c")], "class beats module"
-    assert records["TestMarked::test_inherits"]["source"] == "own", "a class's marker is own"
-    assert records["TestMarked::test_overrides"]["markers"] == [_spec("rp-f")], "method beats class"
-    assert records["TestBare::test_default"]["markers"] == [_spec("rp-m")], "no class mark: module"
-    assert records["TestBare::test_default"]["source"] == "module", "module source"
+    assert records["TestMarked::test_inherits"].markers == (_marker("rp-c"),), "class beats module"
+    assert records["TestMarked::test_inherits"].source == "own", "a class's marker is own"
+    assert records["TestMarked::test_overrides"].markers == (_marker("rp-f"),), "method beats class"
+    assert records["TestBare::test_default"].markers == (_marker("rp-m"),), "no class mark: module"
+    assert records["TestBare::test_default"].source == "module", "module source"
 
 
 @pytest.mark.spec(
@@ -194,11 +197,11 @@ def test_several_markers_and_disagreeing_cases(pytester: pytest.Pytester) -> Non
     )
 
     records = _by_function(document)
-    assert len(records["test_two"]["markers"]) == 2, "two different markers give two"
-    assert len(records["test_twice"]["markers"]) == 1, "identical markers give one"
-    assert records["test_unmarked"]["source"] == "none", "no marker anywhere: none"
-    assert records["test_unmarked"]["markers"] == [], "and no markers"
-    assert [(p["kind"], p["nodeid"].split("::", 1)[1]) for p in document["problems"]] == [
+    assert len(records["test_two"].markers) == 2, "two different markers give two"
+    assert len(records["test_twice"].markers) == 1, "identical markers give one"
+    assert records["test_unmarked"].source == "none", "no marker anywhere: none"
+    assert records["test_unmarked"].markers == (), "and no markers"
+    assert [(p.kind, p.nodeid.split("::", 1)[1]) for p in document[1]] == [
         ("cases disagree", "test_differ")
     ], "only the function whose cases differ is reported, once"
 
@@ -218,7 +221,7 @@ APPLY_TABLE = (
 )
 
 
-def _collect_feature(pytester: pytest.Pytester, source: str) -> dict:
+def _collect_feature(pytester: pytest.Pytester, source: str) -> tuple[list[Record], list[Problem]]:
     pytester.makefile(".feature", test_mod=FEATURE)
     pytester.makeconftest(APPLY_TABLE)
     return _collect(pytester, STEPS + source)
@@ -238,13 +241,13 @@ def test_scenario_table_marks_generated_tests_and_unknown_title_is_reported(
         " 'Nope': pytest.mark.spec('rp-x')}\n",
     )
 
-    records = {r["title"]: r for r in document["records"]}
-    assert records["Alpha"]["markers"] == [_spec("rp-a", "R")], "the table's marker is on the test"
-    assert records["Alpha"]["source"] == "own", "it sits on the function node"
-    assert records["Beta"]["source"] == "none", "a title outside the table keeps no marker"
-    assert [(p["kind"], p["detail"]) for p in document["problems"]] == [
-        ("unknown scenario title", "Nope")
-    ], "only the key matching no title is reported"
+    records = {r.title: r for r in document[0]}
+    assert records["Alpha"].markers == (_marker("rp-a", "R"),), "the table's marker is on the test"
+    assert records["Alpha"].source == "own", "it sits on the function node"
+    assert records["Beta"].source == "none", "a title outside the table keeps no marker"
+    assert [(p.kind, p.detail) for p in document[1]] == [("unknown scenario title", "Nope")], (
+        "only the key matching no title is reported"
+    )
 
 
 def test_a_title_held_by_two_tests_is_reported(pytester: pytest.Pytester) -> None:
@@ -254,6 +257,6 @@ def test_a_title_held_by_two_tests_is_reported(pytester: pytest.Pytester) -> Non
         "@scenario('test_mod.feature', 'Alpha')\ndef test_two(): pass\n",
     )
 
-    assert [(p["kind"], p["detail"]) for p in document["problems"]] == [
-        ("duplicate title", "Alpha")
-    ], "two tests of one module with one title are reported once"
+    assert [(p.kind, p.detail) for p in document[1]] == [("duplicate title", "Alpha")], (
+        "two tests of one module with one title are reported once"
+    )

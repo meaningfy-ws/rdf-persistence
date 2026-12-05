@@ -294,6 +294,18 @@ None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1)
 - **DD-7 (owner, 2026-12-05): S5 and the stage 1 warnings.** 2.1 adds `part=True` to the eight
   markers whose hand rows wrote `(part: …)` (`evidence/equivalence.md`), since the hand map stated
   the flag. 2.2 takes L2-1, L3-1 and L3-2, since it rewrites the same tests and modules.
+- **DD-8 (lead, 2.2): what 2.2 delivered and where `refresh-map` may still appear.** The map model,
+  `marker_to_row` and the records JSON's writer and one reader (`to_document`, `read_document`) moved
+  to `tests/audit/map_model.py` (L3-1, L3-2); the plugin keeps only collection. The `check-map` row
+  tests are fed from marked records (L2-1); the twelve rows no marker can produce (columns that
+  disagree) are a separate table through `check` on map text, since `--check` now judges only
+  generated rows. `refresh-map` is accepted where it is history or replaced at archive: released
+  CHANGELOG sections, `openspec/changes/README.md` (the archived change `refresh-map-collect`), an
+  old audit report (`tests/audit/report-2026-11-17-after.md`) and the living spec
+  `rp-developer-checks`, which the delta replaces in 2.3. Builder deviations accepted, as in DD-4:
+  the code was edited before the tests, so TC-9b was not seen red alone (its assertions name the
+  *Not generated* heading and the row, which only stage 2's code gives); the task gate ran twice
+  (import order, a non-test check, P-0049).
 
 ### Under the floor (stage 1, for the review)
 

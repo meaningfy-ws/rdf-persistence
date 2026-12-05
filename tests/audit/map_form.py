@@ -9,7 +9,7 @@ import io
 from collections.abc import Iterable, Mapping
 from dataclasses import astuple, fields
 
-from tests.audit.spec_markers import MapRow
+from tests.audit.map_model import MapRow
 
 COLUMNS = tuple(field.name for field in fields(MapRow))
 LF = "\n"
