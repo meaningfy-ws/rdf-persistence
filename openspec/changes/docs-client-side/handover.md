@@ -29,6 +29,12 @@ T1 has one `requirement` row naming the four scenarios, since the map holds one 
 - No nav section `How-to: clients and surfaces` exists yet: the first change that ships a page in
   it (rows 1 and 3) adds it, or rule 3 fails on its PR.
 
+- Lessons of stage 1 (`evidence/retrospective-stage-1.md`): start `make check-all` with the longest
+  background timeout (the test queue held the feature lane 90 min); rebase before the full gates
+  when a merge the PLAN names is imminent; ask each builder for its red run's one-line output.
+- The proposal's `## Reconciliation` table is rolling: stage 2 updates its rows before its PR
+  (P-0004). DD-4 narrowed the first requirement's last sentence to match D-2.
+
 ## Next: stage 2 "the two unclaimed pages" (tasks 2.0 to 2.6)
 Do not start before both prerequisites hold (tasks.md § 2): `typed-ts-client` (B7) archived and in a
 tagged release that holds `typescript-client`, and `generator-boundary` (B10) stage 3 merged. If only
