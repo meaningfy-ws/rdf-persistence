@@ -136,7 +136,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
   | TC-1.4-4 | `current_inputs(toy target)` | no `served_structure.py` |
   | TC-1.4-5 | `ast` scan of `schema_structure.py` | no top-level import of `served_structure` (only the lazy one inside `__getattr__`) |
 
-- [ ] 1.5 The other reaches ([D-3](design.md#d-3), DEC-1), after 1.4. Layer: persistence and
+- [x] 1.5 The other reaches ([D-3](design.md#d-3), DEC-1), after 1.4. Layer: persistence and
   schema services, generator. Files: `listable_slots`, `family_kinds`, `family_listable_slots`
   from `persistence/services/listing.py:175-235` into `schema_structure.py` (listing imports them);
   `checks/hard.py:32`; `uml/adapters/qea/database.py` (own `SHOWN`); `test_library_interface.py`

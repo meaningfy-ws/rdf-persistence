@@ -618,6 +618,72 @@ def label_slots(view: SchemaView, cls: ClassDefinition) -> list[SlotDefinition]:
     return sorted(found, key=lambda slot: (not holds_lang_string(view, slot), str(slot.name)))
 
 
+# The query parameters a listing reserves: a slot named like one is not listable.
+LIMIT, OFFSET, SORT, ABSENT = "limit", "offset", "sort", "absent"
+RESERVED = frozenset({LIMIT, OFFSET, SORT, ABSENT})
+
+
+def listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefinition]:
+    """The slots of ``cls`` a listing may filter or sort on, by name.
+
+    Not the identifier (the IRI orders by itself), not the bookkeeping and ``internal`` slots, not
+    the parts the aggregate owns, and not a slot named like a paging parameter.
+    """
+    return {
+        underscore(slot.name): slot
+        for slot in view.class_induced_slots(cls.name)
+        if not (
+            slot.identifier
+            or is_internal(slot)
+            or is_bookkeeping(slot)
+            or holds_owned_part(view, slot)
+            or underscore(slot.name) in RESERVED
+        )
+    }
+
+
+def family_kinds(view: SchemaView, cls: ClassDefinition) -> list[ClassDefinition]:
+    """The concrete, non-mixin classes of ``cls``'s family a route of ``cls`` may carry: ``cls`` first, then by name (D-8)."""
+    return [cls, *family(view, cls.name, concrete=True)[1:]]
+
+
+def family_listable_slots(view: SchemaView, cls: ClassDefinition) -> dict[str, SlotDefinition]:
+    """The slots a listing of ``cls`` may filter or sort on: those of ``cls`` and of its kinds (D-7).
+
+    A name some kind induces but ``listable_slots`` excludes for it (internal, bookkeeping, an
+    owned part) is left out, ``cls``'s own included: the filter would probe a value the rendering
+    hides. Every other listable slot of ``cls`` itself is kept, as ``cls`` induces it, whatever
+    its descendants declare about range or multiplicity (F-W1). A name only descendants have is
+    kept only when every kind inducing it induces it with the same ``slot_uri``, ``range`` and
+    ``multivalued`` (DEC-7: the same filter would otherwise change meaning); the slot is then the
+    one the first kind by name induces. The kinds
+    are ``family_kinds``: an abstract or mixin descendant is never stored, so it adds no slot. A
+    class without descendants gets ``listable_slots`` as it is.
+    """
+    kinds = sorted(family_kinds(view, cls), key=lambda kind: kind.name)
+    by_name: dict[str, list[SlotDefinition]] = {}
+    hidden: set[str] = set()
+    for kind in kinds:
+        listable = listable_slots(view, kind)
+        hidden |= {
+            underscore(slot.name)
+            for slot in view.class_induced_slots(kind.name)
+            if underscore(slot.name) not in listable
+        }
+        for key, slot in listable.items():
+            by_name.setdefault(key, []).append(slot)
+
+    def shape(slot: SlotDefinition) -> tuple[str, str | None, bool]:
+        return (view.get_uri(slot, expand=True), slot.range, bool(slot.multivalued))
+
+    own = listable_slots(view, cls)
+    return {
+        key: own.get(key, slots[0])
+        for key, slots in sorted(by_name.items())
+        if key not in hidden and (key in own or len({shape(slot) for slot in slots}) == 1)
+    }
+
+
 _MOVED_WITH_SHIM = ("iri_types", "aggregate_keys")
 
 

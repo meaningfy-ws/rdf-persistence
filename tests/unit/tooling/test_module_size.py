@@ -35,11 +35,11 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/iris/services/iris.py": 785,
     "rdf_persistence/messaging/services/messagebus.py": 327,
     "rdf_persistence/migrations/services/migrations.py": 543,
-    "rdf_persistence/persistence/services/listing.py": 639,
+    "rdf_persistence/persistence/services/listing.py": 579,
     "rdf_persistence/persistence/services/mapper.py": 677,
     "rdf_persistence/persistence/services/session.py": 1856,
     "rdf_persistence/schema/services/schema.py": 335,
-    "rdf_persistence/schema/services/schema_structure.py": 636,
+    "rdf_persistence/schema/services/schema_structure.py": 702,
     "rdf_persistence/schema/services/vocabulary.py": 305,
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
     "rdf_persistence/tenancy/services/tenancy.py": 1072,  # +23, robustness-at-run-time DD-7; +2 generator-boundary DD-5

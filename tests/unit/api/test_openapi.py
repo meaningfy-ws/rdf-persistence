@@ -24,8 +24,7 @@ from rdf_persistence.core.domain.media import (
     TURTLE,
 )
 from rdf_persistence.persistence.services.list_parameters import PARAMETERS as LISTING_PARAMETERS
-from rdf_persistence.persistence.services.listing import listable_slots
-from rdf_persistence.schema.services.schema_structure import holds_text, is_internal
+from rdf_persistence.schema.services.schema_structure import holds_text, is_internal, listable_slots
 from tests.fixtures.library.services.generated.library_problems import HeldKeyProblem
 from tests.toy import TOY_SCHEMA
 from tests.toy_service import ToyService

@@ -7,12 +7,10 @@ and ``clash`` with another range by each.
 import pytest
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.persistence.services.listing import (
-    Listings,
+from rdf_persistence.persistence.services.listing import Listings, list_request, sort_keys
+from rdf_persistence.schema.services.schema_structure import (
     family_listable_slots,
-    list_request,
     listable_slots,
-    sort_keys,
 )
 
 SCHEMA = """

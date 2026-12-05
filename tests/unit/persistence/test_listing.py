@@ -11,14 +11,13 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
     ListRequest,
 )
 from rdf_persistence.persistence.services.listing import (
-    RESERVED,
     Listings,
     list_request,
-    listable_slots,
     sort_keys,
     typed_value,
 )
 from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence.schema.services.schema_structure import RESERVED, listable_slots
 from tests.toy import TOY_SCHEMA, dune, toy_mapper
 
 SCHEMA_ORG = "http://schema.org/"

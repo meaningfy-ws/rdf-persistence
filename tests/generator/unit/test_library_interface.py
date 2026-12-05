@@ -21,12 +21,6 @@ SESSION = "rdf_persistence.persistence.services.session"
 # Files, relative to the generator package, that import modules by names they compute.
 DYNAMIC_IMPORTERS = ("testkit/__init__.py", "testkit/conformance.py", "checks/importable.py")
 
-# Today's breaches as (file, module); each task that removes one removes its row (task 1.5 the tuple).
-KNOWN_BREACHES = (
-    ("checks/hard.py", "rdf_persistence.persistence.services.listing"),
-    ("uml/adapters/qea/database.py", "rdf_persistence.core.services.yaml_files"),
-)
-
 Allowed = Callable[[str, str], bool]
 
 
@@ -260,8 +254,10 @@ def test_a_module_the_interface_names_must_exist() -> None:
 
 
 STRUCTURE_MODULE = "rdf_persistence.schema.services.schema_structure"
+# The presence ``ABSENT`` is no longer listed: since task 1.5 ``schema_structure`` holds the
+# listing's own, unrelated ``ABSENT`` query parameter (DD-7), so the name proves nothing.
 GENERATOR_ONLY = [
-    *("ABSENT", "ANY_OF", "Alternative", "EXACTLY_ONE_OF", "PRESENT", "UNDER_WORKFLOW"),
+    *("ANY_OF", "Alternative", "EXACTLY_ONE_OF", "PRESENT", "UNDER_WORKFLOW"),
     *("UnsupportedRuleError", "_SUPPORTED_CONDITION_FIELDS", "_alternative"),
     *("_condition_presence", "_holds_objects", "_keys_of", "generated_schemas"),
     *("inherits_from_metamodel", "is_dotted_name", "is_generated_with", "is_switched_on"),
@@ -323,6 +319,6 @@ def test_schema_structure_refers_to_no_moved_name() -> None:
     assert not any(m.startswith("rdf_persistence_generation") for m in imported), "TC-1.3-3"
 
 
-def test_the_generator_breaches_only_what_is_known() -> None:
-    found = {(b.file, b.module) for b in scan(GENERATOR_ROOT)}
-    assert found == set(KNOWN_BREACHES), "\n".join(b.text for b in scan(GENERATOR_ROOT))
+def test_the_generator_breaches_nothing() -> None:
+    found = scan(GENERATOR_ROOT)
+    assert found == [], "\n".join(b.text for b in found)

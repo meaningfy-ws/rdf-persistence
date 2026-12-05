@@ -29,7 +29,6 @@ from rdf_persistence.core.domain.generated.rp_core import (
 )
 from rdf_persistence.iris.domain.layout import LAYOUT_WORDS
 from rdf_persistence.persistence.services.list_parameters import CURSOR, FIELDS
-from rdf_persistence.persistence.services.listing import family_listable_slots
 from rdf_persistence.schema.services.schema import (
     PACKAGE_DIR,
     SERVED_SCHEMAS,
@@ -45,6 +44,7 @@ from rdf_persistence.schema.services.schema_structure import (
     annotation_text,
     client_written_roots,
     family,
+    family_listable_slots,
     flag,
     holds_lang_string,
     holds_owned_part,

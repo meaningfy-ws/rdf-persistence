@@ -558,3 +558,10 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   into `schema_structure.py`, values unchanged; `listing.py` and their other importers import them
   from there. It also makes the manifest honest: those names decide which slots are listable,
   which shapes the generated OpenAPI, yet an edit to them staled nothing.
+- **DD-8 (1.5, lead).** Two different constants are named `ABSENT`: the presence value in
+  `schema_reading.py` (moved in 1.3) and the listing's reserved parameter now in
+  `schema_structure.py` (DD-7). TC-1.3-1/-3 check by name, so `ABSENT` leaves their list
+  (commented); the presence constant's return into the library is no longer guarded by name. Its
+  only users are generator modules, which the boundary scan already holds. `schema_structure.py`
+  636 → 702, `listing.py` 639 → 579; no other ceiling changes. `KNOWN_BREACHES` is gone: the scan
+  of the generator finds no breach.
