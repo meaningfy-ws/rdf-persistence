@@ -10,6 +10,10 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### ⚠ BREAKING
+- **`Tenancy.restore` takes its blobs as an async iterable** (`robustness-at-run-time`, D-3). A
+  list raises `TypeError`. The documented call, `restore_tenant`, is unchanged.
+
 ### Added
 - **The reference tables are generated from the code** (`docs-generated-reference`, stage 1,
   D-1 to D-4). The metamodel's classes, slots and enums on the models page, both CLIs' options,
@@ -23,12 +27,27 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 - **`make check-docs` fails on a partial no page includes, and checks links through partials**
   (D-9): an anchor defined in an included partial resolves, and a broken link written in one is
   reported against the page.
+- **The write-cost measurements** (`robustness-at-run-time`, DEC-4): `make test-perf` holds the
+  SHACL share of a write and the waits on the SPARQL parser and pyld locks to their budgets; the
+  figures are in the change's `evidence/measurements.md`.
 
 ### Changed
 - **`persistence/services/session.py` is split by concern** (`split-the-session`); `Session` and
   `open_session` and every root name are unchanged; these deep paths moved:
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.write_request.<name>` for `changed_text`, `add_parts`, `replace_parts`, `remove_parts`, `request_text`
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.stored_triples.<name>` for `without_bookkeeping`, `payload_triples`, `registry_triples`, `new_marker`
+
+### Fixed
+- **Every HTTP client tries a connection again** (`robustness-at-run-time`, DEC-2, D-1).
+  `max_attempts` now covers the Fuseki, JWKS and Zitadel clients' connection attempts too; a
+  request that reached the server is never sent again. A store that drops packets answers 503
+  after 15.5 s at the defaults, where it was 5 s. Requests through an environment proxy are not
+  retried.
+- **Dump and restore keep the service answering** (`robustness-at-run-time`, D-3). The archive is
+  written and read, and the quads parsed, moved and serialised, in worker threads; a cancelled
+  dump or restore closes the archive only after its thread step returns.
+- **A streamed NDJSON line escapes U+2028 and U+2029** (`robustness-at-run-time`, D-2), so a reader
+  that splits text on them no longer cuts a record in two.
 
 ## [0.31.0] - 2026-12-05
 
