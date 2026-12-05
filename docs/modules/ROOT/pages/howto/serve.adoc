@@ -116,6 +116,7 @@ import uvicorn
 
 from rdf_persistence import (
     FusekiStore,
+    Iris,
     JwksTokenVerifier,
     S3FileStore,
     ServiceSettings,
@@ -134,7 +135,9 @@ settings = ServiceSettings(
 async with (
     FusekiStore(fuseki_url, fuseki_user, fuseki_password) as store,
     ZitadelIdentity(issuer, service_token, organisation_id, project_id) as identity,
-    JwksTokenVerifier(issuer, project_id, zitadel_roles_claim(project_id)) as verifier,
+    JwksTokenVerifier(
+        issuer, project_id, zitadel_roles_claim(project_id), iris=Iris(settings)
+    ) as verifier,
 ):
     files = S3FileStore(s3_endpoint, access_key_id, secret_access_key, region)
     app = build_library_app(
@@ -177,10 +180,10 @@ of `JwksSettings`, the `jwks` group of `ToolkitSettings`, and you pass the group
 
 [source,python]
 ----
-from rdf_persistence import JwksSettings
+from rdf_persistence import Iris, JwksSettings
 
 verifier = JwksTokenVerifier(
-    issuer, project_id, zitadel_roles_claim(project_id),
+    issuer, project_id, zitadel_roles_claim(project_id), iris=Iris(settings),
     jwks=JwksSettings(allowed_algorithms=["ES256", "ES384"], leeway_seconds=10),
 )
 ----

@@ -13,6 +13,7 @@ import warnings
 import pytest
 
 import rdf_persistence
+from rdf_persistence import DEFAULT_IRIS
 from rdf_persistence.access.adapters.jwks import JwksTokenVerifier
 from rdf_persistence.access.adapters.zitadel import ZitadelIdentity
 from rdf_persistence.events.adapters.redis_events import RedisEventBus
@@ -88,8 +89,18 @@ def test_no_constructor_or_function_of_the_package_has_a_removed_keyword() -> No
 @pytest.mark.parametrize(
     ("build", "keyword"),
     [
-        (lambda **k: JwksTokenVerifier("https://idp.test", "aud", "roles", **k), "algorithms"),
-        (lambda **k: JwksTokenVerifier("https://idp.test", "aud", "roles", **k), "leeway_seconds"),
+        (
+            lambda **k: JwksTokenVerifier(
+                "https://idp.test", "aud", "roles", iris=DEFAULT_IRIS, **k
+            ),
+            "algorithms",
+        ),
+        (
+            lambda **k: JwksTokenVerifier(
+                "https://idp.test", "aud", "roles", iris=DEFAULT_IRIS, **k
+            ),
+            "leeway_seconds",
+        ),
         (lambda **k: RedisEventBus("redis://localhost:1", deployment="d", **k), "stream"),
         (lambda **k: RedisEventBus("redis://localhost:1", deployment="d", **k), "retention"),
         (lambda **k: RedisEventBus("redis://localhost:1", deployment="d", **k), "claim_idle"),

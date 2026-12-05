@@ -32,6 +32,7 @@ you already pass them to these constructors:
 [source,python]
 ----
 from rdf_persistence import (
+    DEFAULT_IRIS,
     FusekiStore,
     HttpSettings,
     JwksSettings,
@@ -49,7 +50,9 @@ settings = ToolkitSettings(
 )
 
 store = FusekiStore(fuseki_url, fuseki_user, fuseki_password, http=settings.http)
-verifier = JwksTokenVerifier(issuer, audience, roles_claim, jwks=settings.jwks, http=settings.http)
+verifier = JwksTokenVerifier(
+    issuer, audience, roles_claim, iris=DEFAULT_IRIS, jwks=settings.jwks, http=settings.http
+)
 identity = ZitadelIdentity(
     issuer, service_token, organisation_id, project_id, http=settings.http, directory=settings.directory
 )

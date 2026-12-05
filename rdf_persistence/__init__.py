@@ -190,7 +190,8 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
     from rdf_persistence.events.adapters.generated.settings.rp_events_settings import (
         EventSettings,
     )
-    from rdf_persistence.events.services.events import EventBus, Receive, context_link
+    from rdf_persistence.events.adapters.ports import Receive
+    from rdf_persistence.events.services.events import EventBus, context_link
     from rdf_persistence.files.adapters.s3 import S3FileStore
     from rdf_persistence.files.services.files import FileStore
     from rdf_persistence.iris.services.generated.rp_iris_services import (
@@ -299,7 +300,7 @@ _LAZY_MODULES = {
     **dict.fromkeys(("Identity", "NoIdentity"), f"{_ACCESS}.identity"),
     **dict.fromkeys(("DEFAULT_IRIS", "IdSource", "Iris"), _IRIS),
     "EventBus": f"{_EVENTS}.events",
-    "Receive": f"{_EVENTS}.events",
+    "Receive": "rdf_persistence.events.adapters.ports",
     "context_link": f"{_EVENTS}.events",
     "AccessRules": f"{_ACCESS}.access",
     "load_caller_access": f"{_ACCESS}.access",

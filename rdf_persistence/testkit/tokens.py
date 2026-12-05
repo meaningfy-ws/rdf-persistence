@@ -22,8 +22,8 @@ from rdf_persistence.access.adapters.generated.rp_access_adapters import (
     JwtClaims,
 )
 from rdf_persistence.access.adapters.jwks import DISCOVERY_PATH, RS256
+from rdf_persistence.access.adapters.ports import EpochClock
 from rdf_persistence.access.adapters.zitadel import zitadel_roles_claim
-from rdf_persistence.access.services.tokens import EpochClock
 
 ISSUER: Final = "https://idp.test"
 AUDIENCE: Final = "rp-test"

@@ -342,6 +342,12 @@ Stage 3 (lead, 2026-12-05; R-0007):
   `architecture/index.adoc:582-588` and `generation.adoc:337`. The move makes them wrong, so 3.1
   rewrites them. The three renamed schemas' `title` follows the new name, and the two settings
   schemas' descriptions say "beside the served callers" or "envelope".
+- **DD-20** (owner, 2026-12-05) GitNexus rates `JwksTokenVerifier` and `log_extra` CRITICAL. Every
+  importer of the moved names is in the pre-approved folders except `examples/first-api/app.py` and
+  `examples/toy-library/app.py` (added by `docs-first-hour` after the PLAN), which build the verifier
+  without `iris`. The owner chose: 3.3 adds `iris=DEFAULT_IRIS` to both. 0.29.0 accepts it, so
+  `check-example-release` holds. 3.2 found 24 telemetry importers, not 23
+  (`api/entrypoints/catalogue_routes.py` is new since the PLAN).
 
 ## Open Questions
 

@@ -86,13 +86,17 @@ xref:howto/tenants.adoc#create-a-tenant[Create a tenant]:
 import httpx
 from fastapi import FastAPI
 
-from rdf_persistence import JwksTokenVerifier, install_service
+from rdf_persistence import Iris, JwksTokenVerifier, install_service
 from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore, TokenSigner
 
 signer = TokenSigner()
 settings = settings.model_copy(update={"roles_claim": signer.roles_claim})
 verifier = JwksTokenVerifier(
-    "https://idp.test", signer.audience, signer.roles_claim, transport=signer.transport
+    "https://idp.test",
+    signer.audience,
+    signer.roles_claim,
+    iris=Iris(settings),
+    transport=signer.transport,
 )
 app = FastAPI()
 kit = install_service(

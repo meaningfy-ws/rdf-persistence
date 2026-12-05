@@ -32,8 +32,8 @@ from rdf_persistence.access.adapters.generated.rp_access_adapters import (
     ZitadelTokenRequest,
 )
 from rdf_persistence.access.adapters.jwks import RS256
+from rdf_persistence.access.adapters.ports import EpochClock
 from rdf_persistence.access.adapters.zitadel import MANAGEMENT, ORG_HEADER, user_grant_path
-from rdf_persistence.access.services.tokens import EpochClock
 from rdf_persistence.core.adapters._http import json_body
 from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
 from rdf_persistence.testkit.exceptions import ProvisioningError, TokenRefusedError

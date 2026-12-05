@@ -276,7 +276,8 @@ and serves its public keys on `transport`, an in-memory HTTP transport. `file_ke
 it the key from the file `toy-key.pem`, and makes the file the first time (step 7 says why).
 `JwksTokenVerifier` is the real verifier: given the issuer, the audience and the roles claim, it
 fetches the keys and checks every token. With `transport=signer.transport` it fetches them from the
-signer, in memory, so it never calls `https://idp.test`.
+signer, in memory, so it never calls `https://idp.test`. `iris=DEFAULT_IRIS` is the IRI policy it
+mints each caller's principal by.
 
 Second, the service itself:
 

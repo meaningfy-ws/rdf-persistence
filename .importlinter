@@ -50,8 +50,6 @@ exhaustive = true
 ; imports inside one theme that stage 3 has not yet removed, exact pairs only. Each stage-3 task
 ; deletes a pair in the edit that removes its import; this list only shrinks.
 ignore_imports =
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.access.services.tokens
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.events.services.events
 
 [importlinter:contract:themes-ordered]
 name = Themes: a theme imports only the themes below it (core is the lowest)
@@ -91,9 +89,6 @@ forbidden_modules =
 ; theme). Exact pairs only, no wildcard; each stage-3 task deletes a pair in the edit that removes
 ; its import.
 ignore_imports =
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.access.services.tokens
-    rdf_persistence.access.adapters.jwks -> rdf_persistence.iris.services.iris
-    rdf_persistence.events.adapters.redis_events -> rdf_persistence.events.services.events
 
 [importlinter:contract:services-of-themes-import-no-entrypoints]
 name = layers-across-themes (3/4) the services of the themes import no entrypoints

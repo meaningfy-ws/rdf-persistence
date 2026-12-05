@@ -6,7 +6,7 @@ from datetime import timedelta
 import httpx
 import pytest
 
-from rdf_persistence import Grant, GrantSet, JwksTokenVerifier
+from rdf_persistence import DEFAULT_IRIS, Grant, GrantSet, JwksTokenVerifier
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
 from rdf_persistence.core.domain.exceptions import NotFound, StoreUnavailable
 from rdf_persistence.core.domain.media import JSON
@@ -27,7 +27,11 @@ class World:
         self.files = FakeFileStore()
         self.store = FakeStore()
         verifier = JwksTokenVerifier(
-            ISSUER, self.signer.audience, self.signer.roles_claim, transport=self.signer.transport
+            ISSUER,
+            self.signer.audience,
+            self.signer.roles_claim,
+            iris=DEFAULT_IRIS,
+            transport=self.signer.transport,
         )
         settings = SETTINGS.model_copy(
             update={

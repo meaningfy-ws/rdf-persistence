@@ -22,11 +22,10 @@ from rdf_persistence.access.adapters.generated.rp_access_adapters import (
     JwtClaims,
 )
 from rdf_persistence.access.adapters.generated.settings.rp_access_settings import JwksSettings
-from rdf_persistence.access.services.tokens import EpochClock
+from rdf_persistence.access.adapters.ports import EpochClock, PrincipalIris
 from rdf_persistence.core.adapters._http import HttpAdapter
 from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable, InvalidToken
-from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 
 RS256 = "RS256"  # the testkit signs with it
 # Asymmetric only (DEC-1): `none` and the HS* family are refused at construction, even when listed
@@ -72,10 +71,10 @@ class JwksTokenVerifier(HttpAdapter):
         roles_claim: str,
         *,
         jwks_uri: str | None = None,
+        iris: PrincipalIris,
         transport: httpx.AsyncBaseTransport | None = None,
         clock: EpochClock = time.time,
         allow_insecure_issuer: bool = False,
-        iris: Iris = DEFAULT_IRIS,
         jwks: JwksSettings | None = None,
         http: HttpSettings | None = None,
     ) -> None:
@@ -121,7 +120,7 @@ class JwksTokenVerifier(HttpAdapter):
         self._lock = asyncio.Lock()
 
     @property
-    def iris(self) -> Iris:
+    def iris(self) -> PrincipalIris:
         return self._iris
 
     async def verify(self, token: str) -> VerifiedCaller:

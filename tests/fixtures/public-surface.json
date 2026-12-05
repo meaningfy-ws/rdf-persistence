@@ -97,7 +97,7 @@
   "Prohibition": "rdf_persistence.core.domain.generated.rp_access",
   "Provenanced": "rdf_persistence.core.domain.generated.rp_provenance",
   "RdfFormat": "rdf_persistence.core.domain.generated.rp_files",
-  "Receive": "rdf_persistence.services.events",
+  "Receive": "rdf_persistence.events.adapters.ports",
   "ReferenceCollection": "rdf_persistence.core.domain.generated.rp_collections",
   "Referrer": "rdf_persistence.services.generated.service.rp_service",
   "ReferrerList": "rdf_persistence.services.generated.service.rp_service",

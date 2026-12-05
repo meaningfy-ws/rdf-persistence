@@ -16,6 +16,7 @@ from rdf_persistence.access.adapters.generated.rp_access_adapters import (
 from rdf_persistence.access.adapters.jwks import JwksTokenVerifier
 from rdf_persistence.access.adapters.zitadel import ZitadelIdentity, zitadel_roles_claim
 from rdf_persistence.core.domain.exceptions import InvalidToken, NotFound
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.testkit.bootstrap import wait_until_async
 from rdf_persistence.testkit.exceptions import TokenRefusedError
 from rdf_persistence.testkit.identity_conformance import CASES, run_case
@@ -29,6 +30,7 @@ async def verifier(zitadel_project, toolkit):
         zitadel_project.server.url,
         zitadel_project.project_id,
         zitadel_roles_claim(zitadel_project.project_id),
+        iris=DEFAULT_IRIS,
         allow_insecure_issuer=True,
         jwks=toolkit.jwks,
         http=toolkit.http,
@@ -90,6 +92,7 @@ async def test_a_token_for_another_audience_is_refused_by_the_live_issuers_keys(
         zitadel_project.server.url,
         "another-project",
         "roles",
+        iris=DEFAULT_IRIS,
         allow_insecure_issuer=True,
         jwks=toolkit.jwks,
         http=toolkit.http,

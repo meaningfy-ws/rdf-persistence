@@ -14,7 +14,7 @@ from rdf_persistence.access.adapters.jwks import DISCOVERY_PATH, JwksTokenVerifi
 from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable, InvalidToken
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy, ServiceSettings
-from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.testkit import TokenSigner, shared_key
 from rdf_persistence.testkit.tokens import ISSUER, new_key
 
@@ -43,11 +43,14 @@ def signer(clock: ManualClock) -> TokenSigner:
     return TokenSigner(clock=clock, key=shared_key())
 
 
-def verifier_for(signer: TokenSigner, clock: ManualClock, **kwargs: object) -> JwksTokenVerifier:
+def verifier_for(
+    signer: TokenSigner, clock: ManualClock, iris: Iris = DEFAULT_IRIS, **kwargs: object
+) -> JwksTokenVerifier:
     return JwksTokenVerifier(
         ISSUER,
         signer.audience,
         signer.roles_claim,
+        iris=iris,
         transport=signer.transport,
         clock=clock,
         **kwargs,
@@ -75,6 +78,7 @@ async def test_an_explicit_jwks_uri_skips_discovery(
         signer.audience,
         signer.roles_claim,
         jwks_uri=f"{ISSUER}/keys",
+        iris=DEFAULT_IRIS,
         transport=httpx.MockTransport(spy),
         clock=clock,
     )
@@ -195,7 +199,12 @@ async def test_a_transport_error_is_unavailable(clock: ManualClock) -> None:
         raise httpx.ConnectError("down", request=request)
 
     verifier = JwksTokenVerifier(
-        ISSUER, "aud", "roles", transport=httpx.MockTransport(refuse), clock=clock
+        ISSUER,
+        "aud",
+        "roles",
+        iris=DEFAULT_IRIS,
+        transport=httpx.MockTransport(refuse),
+        clock=clock,
     )
     with pytest.raises(IdentityUnavailable):
         await verifier.verify(TokenSigner(clock=clock).issue())
@@ -206,7 +215,9 @@ async def test_a_transport_error_is_unavailable(clock: ManualClock) -> None:
 )
 async def test_a_broken_discovery_document_is_unavailable(body: str, clock: ManualClock) -> None:
     transport = httpx.MockTransport(lambda _r: httpx.Response(200, text=body))
-    verifier = JwksTokenVerifier(ISSUER, "aud", "roles", transport=transport, clock=clock)
+    verifier = JwksTokenVerifier(
+        ISSUER, "aud", "roles", iris=DEFAULT_IRIS, transport=transport, clock=clock
+    )
     with pytest.raises(IdentityUnavailable):
         await verifier.verify(TokenSigner(clock=clock).issue())
 
@@ -218,7 +229,9 @@ async def test_a_jwks_without_a_usable_key_is_unavailable(clock: ManualClock) ->
         return httpx.Response(200, json={"keys": "oops"})
 
     transport = httpx.MockTransport(respond)
-    verifier = JwksTokenVerifier(ISSUER, "aud", "roles", transport=transport, clock=clock)
+    verifier = JwksTokenVerifier(
+        ISSUER, "aud", "roles", iris=DEFAULT_IRIS, transport=transport, clock=clock
+    )
     with pytest.raises(IdentityUnavailable):
         await verifier.verify(TokenSigner(clock=clock).issue())
 
@@ -255,7 +268,12 @@ def provider(signer: TokenSigner) -> StallingProvider:
 
 def verifier_over(provider: StallingProvider, signer: TokenSigner, clock: ManualClock):
     return JwksTokenVerifier(
-        ISSUER, signer.audience, signer.roles_claim, transport=provider.transport, clock=clock
+        ISSUER,
+        signer.audience,
+        signer.roles_claim,
+        iris=DEFAULT_IRIS,
+        transport=provider.transport,
+        clock=clock,
     )
 
 
@@ -350,6 +368,7 @@ async def test_a_discovery_document_naming_another_issuer_is_unavailable(
         ISSUER,
         signer.audience,
         signer.roles_claim,
+        iris=DEFAULT_IRIS,
         transport=httpx.MockTransport(respond),
         clock=clock,
     )
@@ -357,15 +376,20 @@ async def test_a_discovery_document_naming_another_issuer_is_unavailable(
         await verifier.verify(signer.issue())
 
 
+def test_a_verifier_without_the_iri_policy_is_refused() -> None:
+    with pytest.raises(TypeError, match="iris"):
+        JwksTokenVerifier("https://idp.test", "aud", "roles")  # type: ignore[call-arg]
+
+
 def test_an_issuer_that_is_not_https_is_refused() -> None:
     with pytest.raises(ValueError, match="https"):
-        JwksTokenVerifier("http://idp.test", "aud", "roles")
+        JwksTokenVerifier("http://idp.test", "aud", "roles", iris=DEFAULT_IRIS)
 
 
 def test_an_insecure_issuer_is_allowed_when_the_caller_opts_out() -> None:
-    assert JwksTokenVerifier("http://idp.test", "aud", "roles", allow_insecure_issuer=True), (
-        "a verifier that opts out of the secure-issuer rule is built"
-    )
+    assert JwksTokenVerifier(
+        "http://idp.test", "aud", "roles", iris=DEFAULT_IRIS, allow_insecure_issuer=True
+    ), "a verifier that opts out of the secure-issuer rule is built"
 
 
 @pytest.mark.parametrize("field", ["issuer", "audience", "roles_claim"])
@@ -373,7 +397,7 @@ def test_an_empty_issuer_audience_or_roles_claim_is_refused(field: str) -> None:
     arguments = {"issuer": "https://idp.test", "audience": "aud", "roles_claim": "roles"}
     arguments[field] = ""
     with pytest.raises(ValueError, match=field):
-        JwksTokenVerifier(**arguments)
+        JwksTokenVerifier(**arguments, iris=DEFAULT_IRIS)
 
 
 # --- the principal IRI follows the IRI policy (PD-2, PD-3a) --------------------------------------
@@ -453,7 +477,7 @@ def test_an_algorithm_the_installed_pyjwt_does_not_implement_is_refused_at_const
     """TC-60: the settings model accepts the name (PD-6); the verifier's start-up check refuses it."""
     jwks = JwksSettings(allowed_algorithms=[named, "RS256"])
     with pytest.raises(ValueError, match=named):
-        JwksTokenVerifier("https://idp.test", "aud", "roles", jwks=jwks)
+        JwksTokenVerifier("https://idp.test", "aud", "roles", iris=DEFAULT_IRIS, jwks=jwks)
 
 
 @pytest.mark.parametrize(
@@ -474,7 +498,7 @@ def test_a_group_that_got_past_the_schema_with_an_unusable_list_is_still_refused
     """Defence in depth (DEC-1): ``model_construct`` skips the schema's checks, the verifier's hold."""
     jwks = JwksSettings.model_construct(allowed_algorithms=algorithms)
     with pytest.raises(ValueError, match=named):
-        JwksTokenVerifier("https://idp.test", "aud", "roles", jwks=jwks)
+        JwksTokenVerifier("https://idp.test", "aud", "roles", iris=DEFAULT_IRIS, jwks=jwks)
 
 
 async def test_a_token_outside_the_instance_algorithms_is_refused_before_any_key_fetch(
@@ -574,7 +598,13 @@ def _jwks_verifier(jwks: list[dict[str, object]], clock: ManualClock) -> JwksTok
     """A verifier over a JWKS the test wrote by hand, served by a mock transport."""
     transport = httpx.MockTransport(lambda _r: httpx.Response(200, json={"keys": jwks}))
     return JwksTokenVerifier(
-        ISSUER, "aud", "roles", jwks_uri=f"{ISSUER}/keys", transport=transport, clock=clock
+        ISSUER,
+        "aud",
+        "roles",
+        iris=DEFAULT_IRIS,
+        jwks_uri=f"{ISSUER}/keys",
+        transport=transport,
+        clock=clock,
     )
 
 
@@ -701,7 +731,9 @@ async def test_a_read_timeout_set_by_the_consumer_reaches_the_token_verifier() -
     """
     http = HttpSettings(read_timeout_seconds=60)
     transport = httpx.MockTransport(lambda _r: httpx.Response(200))
-    verifier = JwksTokenVerifier(ISSUER, "aud", "roles", http=http, transport=transport)
+    verifier = JwksTokenVerifier(
+        ISSUER, "aud", "roles", iris=DEFAULT_IRIS, http=http, transport=transport
+    )
     async with verifier:
         assert verifier.client.timeout.read == 60.0, (
             "the verifier reads for the consumer's 60 seconds"

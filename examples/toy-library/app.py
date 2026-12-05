@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from library.domain import generated
 
-from rdf_persistence import JwksTokenVerifier, ServiceSettings, install_service
+from rdf_persistence import DEFAULT_IRIS, JwksTokenVerifier, ServiceSettings, install_service
 from rdf_persistence.testkit import FakeFileStore, FakeIdentity, FakeStore, TokenSigner, file_key
 
 ISSUER = "https://idp.test"  # the issuer TokenSigner signs for
@@ -22,7 +22,7 @@ settings = ServiceSettings(
 )
 signer = TokenSigner(roles_claim=settings.roles_claim, key=file_key(KEY_FILE))
 verifier = JwksTokenVerifier(
-    ISSUER, signer.audience, settings.roles_claim, transport=signer.transport
+    ISSUER, signer.audience, settings.roles_claim, iris=DEFAULT_IRIS, transport=signer.transport
 )
 # end::setup[]
 

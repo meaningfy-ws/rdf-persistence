@@ -13,6 +13,7 @@ from rdf_persistence.access.adapters.generated.settings.rp_access_settings impor
 from rdf_persistence.access.adapters.jwks import JwksTokenVerifier
 from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.core.domain.exceptions import InvalidToken
+from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.testkit import TokenSigner, shared_key
 from rdf_persistence.testkit.tokens import ISSUER
 
@@ -31,7 +32,12 @@ def signer() -> TokenSigner:
 @pytest.fixture
 def verifier(signer: TokenSigner) -> TokenVerifier:
     return JwksTokenVerifier(
-        ISSUER, signer.audience, signer.roles_claim, transport=signer.transport, clock=lambda: NOW
+        ISSUER,
+        signer.audience,
+        signer.roles_claim,
+        iris=DEFAULT_IRIS,
+        transport=signer.transport,
+        clock=lambda: NOW,
     )
 
 
@@ -96,7 +102,12 @@ async def test_a_roles_claim_of_another_shape_gives_no_roles(
 
 async def test_the_roles_claim_is_configurable(signer: TokenSigner) -> None:
     verifier = JwksTokenVerifier(
-        ISSUER, signer.audience, "groups", transport=signer.transport, clock=lambda: NOW
+        ISSUER,
+        signer.audience,
+        "groups",
+        iris=DEFAULT_IRIS,
+        transport=signer.transport,
+        clock=lambda: NOW,
     )
     token = signer.issue(extra={"groups": ["staff"]})
     assert (await verifier.verify(token)).global_roles == ["staff"], "the configured claim is read"
