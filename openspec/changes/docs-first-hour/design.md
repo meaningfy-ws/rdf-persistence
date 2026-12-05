@@ -488,6 +488,15 @@ Under the floor (no change, with the reason):
   which is what D-13's accept asks ("or what superseded it" read as "or where it went").
 - The `generation.adoc#revision` anchor is gone (L1 S7): no live link in the repository; links
   from outside land at the page's top.
+- **D-33 (owner, 2026-12-05): the checker's one unmet item.** The checker (verdict fail, one
+  item) found F-21 partly met: `architecture/generation.adoc` kept two rows in
+  `evidence/page-check.md` (its check and the second pass). The owner chose to fix it with a
+  full-gates run after it: the two rows are one (lead-fixed). The post-fix `make check-all` had
+  failed `make check-map` on two scenario-map rows F-19 added under scenario names the spec does
+  not have; both cases are malformed dates, which the row "a date in the future or malformed"
+  already maps, so the two rows went (lead-fixed). GitNexus `detect_changes` against develop:
+  "high" by file count (126 files, nearly all pages); the only code is `check_docs.py`, whose
+  affected flows all start at its own `main`.
 
 ### Stage 1 review (PR #779; L1+L2 8 findings, L3+L4+L5 9 findings)
 
