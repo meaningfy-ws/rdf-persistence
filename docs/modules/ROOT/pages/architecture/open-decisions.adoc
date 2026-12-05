@@ -1,10 +1,12 @@
 = Decision log of 2026-11-05
 :description: The developer's decisions on the API, access control, the metamodel and the generators, taken on 2026-11-05, with the options that were weighed.
+:page-quadrant: archive
 
 This log holds the decisions (D-1 to D-13) taken before the toolkit kept one
-xref:adr/index.adoc[architecture decision record] per settled decision; a later record that
-narrows or widens one of them says so, as xref:adr/adr-005-representations.adoc[ADR-005] does for
-D-1.
+xref:adr/index.adoc[architecture decision record] per settled decision. It is kept as taken, with
+the options weighed. The column "Now" says where each decision stands today: the record that holds
+it, and any later record that narrows or widens it, as xref:adr/adr-005-representations.adoc[ADR-005]
+does for D-1.
 
 The developer reviewed the metamodel on 2026-11-05 and asked for:
 
@@ -28,74 +30,90 @@ Decided with the request itself:
   each in the package that uses it; LinkML generators are extended where needed.
 * JSON-LD and GraphQL are considered now, not deferred.
 
-[cols="1,3,4,3",options="header"]
+The revision of the metamodel that followed from these requests is recorded in
+xref:adr/adr-018-metamodel-revision.adoc[ADR-018].
+
+[cols="1,3,4,3,3",options="header"]
 |===
-|Id |Question |Options weighed |Decision
+|Id |Question |Options weighed |Decision |Now
 
 |D-1
 |Which API contract? (xref:architecture/api.adoc[API])
 |A. JSON-LD documents from a generic router. B. Plain JSON, typed by classes, with the context by `Link` header. C. GraphQL with the JSON-LD context. D. JSON:API from configuration.
 |*A and B together*: one generic router driven by the schema, plain JSON by default, JSON-LD and Turtle by content negotiation. *C is the backup* for a later implementation. The representations widened to seven in xref:adr/adr-005-representations.adoc[ADR-005].
+|xref:adr/adr-006-api-contract.adoc[ADR-006]; narrowed and widened by xref:adr/adr-005-representations.adoc[ADR-005]
 
 |D-2
 |Do we need generated Python classes and the mapper? (xref:architecture/api.adoc#mapper[API])
 |Always. Only for domain services. Never.
 |*Only for domain services*; the API path uses the context and the shapes.
+|xref:adr/adr-007-mapper-domain-services.adoc[ADR-007]
 
 |D-3
 |Where does the OpenAPI document come from?
 |A small hook of our own over the schema. linkml-openapi.
 |*Our own hook*, and a short spike of linkml-openapi.
+|xref:adr/adr-008-openapi-hook.adoc[ADR-008]
 
 |D-4
 |Which engine decides fine-grained access? (xref:architecture/access-control.adoc[access control])
 |A. Our own check over ODRL-shaped grants. B. A with OpenFGA. C. A plus property-level rules. D. Fluree's native policies.
 |*A*: our own ODRL specification in RDF and our own evaluation. *OpenFGA deferred*, unless a cheap opportunity to reuse it appears.
+|xref:adr/adr-009-access-engine.adoc[ADR-009]; the change `fine-grained-access` (not started) will supersede the deferral
 
 |D-5
 |How do grants and ODRL relate?
 |One model (a grant is an ODRL Permission). Two models side by side.
 |*One model.*
+|xref:adr/adr-010-grants-are-odrl.adoc[ADR-010]
 
 |D-6
-|Which instance annotations are required? (xref:architecture/generation.adoc#revision[model to code])
+|Which instance annotations are required? (xref:adr/adr-018-metamodel-revision.adoc[model revision])
 |On every class. On aggregate roots and owned classes, with an opt-out. Recommended only.
 |*On aggregate roots and owned classes*, with the opt-out `rp_unlabelled: true`.
+|xref:adr/adr-011-instance-annotations.adoc[ADR-011]
 
 |D-7
 |Who writes created, modified and creator?
 |The session, about the graph IRI. The application, about the entity.
 |*The session, about the graph IRI*; PROV-O derivation stays the application's.
+|xref:adr/adr-012-session-writes-bookkeeping.adoc[ADR-012]
 
 |D-8
 |Which diagram format?
 |PlantUML rendered locally. Mermaid.
 |*Mermaid*, with small diagrams (one module each) to keep them readable.
+|xref:adr/adr-013-mermaid-diagrams.adoc[ADR-013]
 
 |D-9
 |How is output placement configured?
 |A `[tool.rp-generate]` table in the application's `pyproject.toml`. Command-line flags only.
 |*The table*, with flags as overrides.
+|xref:adr/adr-014-output-placement.adoc[ADR-014]
 
 |D-10
 |How do people and programs sign in? (xref:architecture/access-control.adoc#identity[identity])
 |The identity provider's flows. A login endpoint of our own.
 |*The provider's flows*; the API accepts any valid token.
+|xref:adr/adr-015-sign-in.adoc[ADR-015]
 
 |D-11
 |When are the adapters implemented?
 |Now. After the decisions.
 |*In a separate implementation epic*, after the architecture.
+|Carried out by the archived change `toolkit-v1-foundation` (2026-11-06); a one-time scheduling decision, so no record
 
 |D-12
 |Where is the implementation planned?
 |In the consumer's spine. In this repository's spine.
 |*In this repository*: a new epic in `openspec/changes/`, shaped once the architecture is ready.
+|xref:adr/adr-016-epics-planned-here.adoc[ADR-016]
 
 |D-13
 |Where is the model specified, and may anything restate it by hand? (xref:architecture/generation.adoc#guarding[model to code]; rule from https://meaningfy.atlassian.net/wiki/spaces/MR/pages/2107342856[the model-driven development runbook])
 |A. LinkML is the single source; every artefact that restates it is generated. B. Generate what the stock generators cover; hand-write the rest (validators for declared rules, the toolkit's own data types, API bodies).
 |*A*: LinkML is the single source of specification; every model artefact is generated by default or toolkit-extended generators; nothing that restates the model is hand-written or edited.
+|xref:adr/adr-017-linkml-single-source.adoc[ADR-017]; narrowed by "generate contracts, configure behaviour" (`record-rules-and-decisions` DEC-1, 2026-12-03)
 |===
 
 == What changed in architecture v1
@@ -103,7 +121,7 @@ Decided with the request itself:
 * Decision O-1 narrows to domain services (D-2); O-2 widens to content negotiation (D-1).
 * JSON-LD and Turtle by content negotiation and per-aggregate access are v1; GraphQL and OpenFGA are
   deferred, as backups.
-* The metamodel splits into modules (xref:architecture/generation.adoc#revision[model to code]).
+* The metamodel splits into modules (xref:adr/adr-018-metamodel-revision.adoc[ADR-018]).
 * Epics for this toolkit are planned in this repository (D-12), not in the consumer's.
 * LinkML is the single source of specification (D-13): the toolkit's own data types are declared in
   LinkML too, gaps in the stock generators are closed by toolkit extensions, and generated output is

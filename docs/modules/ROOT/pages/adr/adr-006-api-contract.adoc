@@ -1,0 +1,44 @@
+= ADR-006: One generic router, plain JSON by default, JSON-LD by negotiation
+:description: Which API contract the toolkit serves: a generic router driven by the schema, with plain JSON, JSON-LD and Turtle, and GraphQL kept as a backup.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-1. Narrowed and widened by
+xref:adr/adr-005-representations.adoc[ADR-005]: the representations grew from three to seven. The
+change `graphql-read-api` (not started) would build the backup this record names, option C.
+
+== Context
+
+The developer asked for a lighter API. Four contracts were open: JSON-LD documents from a generic
+router (A), plain JSON typed by the generated classes with the context linked by a `Link` header
+(B), GraphQL with the JSON-LD context (C), and JSON:API from a configuration derived from LinkML
+(D). The research found no maintained Python library that serves read-write CRUD with access
+control over a triple store from configuration, but mature parts to build it.
+
+== Decision
+
+*A and B together.* One generic router, driven by the LinkML schema, serves every aggregate. Plain
+JSON is the default; JSON-LD and Turtle come by content negotiation. *C is the backup*, for a
+client that needs deep nested reads, to be built later.
+
+== Consequences
+
+* The fewest generated artefacts: the router needs the context and the shapes, not a class per
+  aggregate (xref:adr/adr-007-mapper-domain-services.adoc[ADR-007]).
+* Each route checks access through one dependency, and keeps the HTTP `ETag` and status codes that
+  a GraphQL endpoint would not bring.
+* GraphQL stays out of v1, with its SPARQL compiler unbuilt.
+
+== Alternatives weighed
+
+C, GraphQL, as the first contract::
+Deferred, not rejected: no `ETag` or status codes, and the SPARQL compiler would be ours.
+
+D, JSON:API from configuration::
+Rejected. It was too immature (one small project with no releases) and names resources by opaque
+ids instead of IRIs.
+
+== Sources
+
+xref:architecture/api.adoc#why[API: why it is built this way]; the log row D-1.

@@ -1,5 +1,7 @@
 = ADR-005: Seven representations for one aggregate
 :description: Which media types a route that answers one aggregate serves, which routes they are, and why a listing stays JSON.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
 
 Status: *Accepted* (developer, 2026-11-17: serve more serialisations, N-Quads in
 particular). Which routes serve them is the leader's choice. It narrows research decision DEC-27
@@ -35,7 +37,9 @@ representations:
 * N-Quads and TriG name the graph the aggregate was read from. The others carry triples only.
 * On a tie, JSON wins, then JSON-LD, Turtle, N-Triples, N-Quads, TriG and RDF/XML.
 * A *listing* stays JSON and JSON-LD. A page carries its total and its paging, which no RDF
-  serialisation holds. A listing asked for in another type answers 406.
+  serialisation holds. A listing asked for in another type answers 406. An aggregate listing of the
+  catalogue also offers `application/x-ndjson`, one summary per line, a later addition that is no RDF
+  serialisation.
 * RDF/XML cannot write a predicate that has no XML local name. An aggregate with such a
   predicate, or a value with a character XML 1.0 forbids, answers 406 for RDF/XML, naming the
   type; the other six still work. On a create or a replace the 406 comes before the write.

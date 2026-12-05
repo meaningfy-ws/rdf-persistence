@@ -1,0 +1,33 @@
+= ADR-010: A grant is an ODRL Permission, one model
+:description: Why grants and the ODRL policy are one model, not two kept side by side.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-5. The change
+`fine-grained-access` (not started) extends the model and keeps this decision.
+
+== Context
+
+The tenancy records say who may do what. ODRL says the same thing in a standard vocabulary. Keeping
+both would mean two records for one fact.
+
+== Decision
+
+One model: a `Grant` is an `odrl:Permission`, a `Prohibition` an `odrl:Prohibition`, and a tenant's
+access record is an ODRL `Policy`.
+
+== Consequences
+
+* The grant is stored once, in RDF, in the standard vocabulary, and evaluated by the check of
+  xref:adr/adr-009-access-engine.adoc[ADR-009].
+* The metamodel's access module carries the ODRL classes (xref:adr/adr-018-metamodel-revision.adoc[ADR-018]).
+
+== Alternatives weighed
+
+Two models side by side::
+Not taken.
+
+== Sources
+
+xref:architecture/access-control.adoc#why[Access control: why it is built this way].

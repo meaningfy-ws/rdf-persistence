@@ -1,0 +1,44 @@
+= ADR-018: The metamodel revision of 2026-11-05
+:description: The four changes the developer asked of the metamodel on 2026-11-05: default vocabularies, mandatory labels, a module for access and generated artefacts in the package that uses them.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Moved here from the "Revision of 2026-11-05" section of
+xref:architecture/generation.adoc[Model to code]; the decisions D-2 and D-6 to D-9 of the
+xref:architecture/open-decisions.adoc[decision log] are its parts
+(xref:adr/adr-007-mapper-domain-services.adoc[ADR-007],
+xref:adr/adr-011-instance-annotations.adoc[ADR-011] to
+xref:adr/adr-014-output-placement.adoc[ADR-014]).
+
+== Context
+
+The developer reviewed the metamodel and asked for a richer one, a lighter API and fine-grained
+access.
+
+== Decision
+
+Four things on top of the metamodel as first designed:
+
+. a default set of annotation vocabularies everywhere: SKOS, DCTerms, PROV-O, and ODRL for access;
+. models that always carry IRIs, labels and definitions, enforced by a hard check;
+. the access model in a module of its own;
+. every generated artefact in the package that uses it.
+
+== Consequences
+
+* The metamodel splits into modules, each optional: see
+  xref:architecture/generation.adoc#modules[Modules of the metamodel].
+* Schema metadata uses LinkML's own fields, which map to the standard vocabularies; instance data
+  uses mixins (xref:architecture/generation.adoc#annotations[Annotations]).
+* Generation fails on a missing IRI, title, description or label
+  (xref:architecture/generation.adoc#hard-check[The hard check]).
+* Each gap in a stock generator has an extension
+  (xref:architecture/generation.adoc#extensions[Generated artefacts and extensions]).
+
+== Alternatives weighed
+
+See the decisions it comprises; the options of each are in its record.
+
+== Sources
+
+The decision log of 2026-11-05; the former section of `generation.adoc`.

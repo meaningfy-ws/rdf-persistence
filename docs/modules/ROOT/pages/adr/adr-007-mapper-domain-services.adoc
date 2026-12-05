@@ -1,0 +1,38 @@
+= ADR-007: Generated classes and the mapper serve domain services only
+:description: Why the API path reads the context and the shapes and needs no generated class, while a domain service gets typed classes and the mapper.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
+
+Status: *Accepted* (developer, 2026-11-05). Recorded from the
+xref:architecture/open-decisions.adoc[decision log of 2026-11-05], row D-2. It narrows the O-1 of the
+xref:architecture/index.adoc#decisions-taken[architecture overview].
+
+== Context
+
+Generated Pydantic classes and a mapper give typed code, at the cost of one more generated artefact
+per model. The API turns JSON into triples with the JSON-LD context and validates them with the
+shapes, so it needs neither. A domain service that writes rules beyond CRUD does.
+
+== Decision
+
+Generate the classes and use the mapper *only for domain services*. The API path uses the context
+and the shapes.
+
+== Consequences
+
+* An application with only CRUD needs no class and no mapper.
+* A domain service is typed and testable without a store.
+* Code on the API path never imports a generated class to serve a route.
+
+== Alternatives weighed
+
+Always::
+Not taken: the API path needs no class.
+
+Never::
+Not taken: a domain service that writes rules beyond CRUD would have no types.
+
+== Sources
+
+xref:architecture/api.adoc#mapper[API: where classes and the mapper are needed];
+xref:architecture/generation.adoc#decision[Model to code: the decision].
