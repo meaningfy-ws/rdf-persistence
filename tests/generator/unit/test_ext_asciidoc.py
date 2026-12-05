@@ -472,13 +472,23 @@ def test_the_annotations_give_the_pages_the_files_gave(
     assert "deprecated" not in capsys.readouterr().err, "no warning when the schema carries them"
 
 
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows a class's workflow and the roles from the model",
+    "hand-written files of an older schema",
+)
 def test_files_beside_a_schema_without_annotations_are_read_with_a_warning_per_kind(
     folder: Path, staging: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """TC-2.3-2: the pages are the committed ones (``test_t1``); here, the warnings."""
+    """TC-2.3-2: the same pages as the annotations give, and one warning per kind of file."""
     root = toy_with_files(folder)
     run = Run(DOCS_TARGET, folder, staging, load_schema(root), targets=(DOCS_TARGET,))
     docs_step().run(run)
+    for module in ("books", "library_access"):
+        committed = (TOY / DOCS_FOLDER / f"{module}.adoc").read_text(encoding="utf-8")
+        assert page(staging / DOCS_FOLDER, module) == committed, (
+            f"{module}.adoc as from the annotations"
+        )
     warnings = [line for line in capsys.readouterr().err.splitlines() if "deprecated" in line]
     assert len(warnings) == 2, f"one warning per kind, got {warnings}"
     assert any("library.roles.yaml" in w and "rp_policy" in w for w in warnings), "the roles file"
@@ -628,7 +638,7 @@ def test_d5_a_name_in_a_roles_cell_is_escaped_and_keeps_the_columns(piped: Path)
 def test_t8_a_workflow_with_no_file_shows_its_name_only(small: Path) -> None:
     thing = section(small, "m", "Thing", "tst")
     assert "`missing`" in line_with(thing, "Workflow::"), "the name"
-    assert "(no workflow file beside the schema)" in thing, "the missing file is said"
+    assert "(no workflow file beside the schema)" in thing, "(no workflow of that name) is said"
 
 
 @pytest.mark.spec(
