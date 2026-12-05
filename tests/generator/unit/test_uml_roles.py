@@ -2,7 +2,7 @@
 
 Each row builds a ``UmlModel`` with Objects typed by the drawn ``rp:RoleDefinition``, converts it and checks
 the one problem it gives, naming the object, or the report line a valid entry gets. Entries are the
-library's ``RoleDefinition`` records, sorted by role and level; the converted schemas do not change with them.
+library's ``RoleDefinition`` records, sorted by role and level; they reach only the root schema's ``rp_policy``.
 """
 
 import pytest
@@ -36,7 +36,7 @@ from .uml_role_rows import (
 )
 
 pytestmark = pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the roles file"
+    "rp-uml-import", "Role definitions drawn in UML convert to the schema's policy"
 )
 
 
@@ -123,28 +123,38 @@ def test_a_realisation_row(uml, check: Check) -> None:
     check(run(uml))
 
 
+def _policy(converted) -> object:
+    """The root schema's ``rp_policy`` value; the root is the first schema."""
+    return converted.annotation_value("rp_policy")
+
+
 @pytest.mark.spec(
     "rp-uml-import",
-    "Role definitions drawn in UML convert to the roles file",
+    "Role definitions drawn in UML convert to the schema's policy",
     "a role object that realises its class",
 )
-def test_an_agreeing_realisation_leaves_the_roles_file_unchanged() -> None:
+def test_an_agreeing_realisation_leaves_the_policy_unchanged() -> None:
     drawn = _given(*READER, name="reader at tenant")
     plain = run(_uml(drawn))
     realised = run(_uml(_realising(drawn, ROLE_DEFINITION)))
-    assert realised.files == plain.files, (
-        "the roles file is the one written without the Realisation"
+    assert _policy(realised) == _policy(plain), (
+        "the policy is the one written without the Realisation"
     )
 
 
-@pytest.mark.spec("rp-uml-import", "A model without roles or workflows converts as before")
-def test_a_role_object_changes_no_schema() -> None:
+@pytest.mark.spec(
+    "rp-uml-import", "Role definitions drawn in UML convert to the schema's policy", "three roles"
+)
+def test_a_role_object_changes_only_the_root_annotations() -> None:
     plain = run(model(klass(BOOK, "lib:Book"), klass(ROLE_DEFINITION, "rp:RoleDefinition")))
     drawn = run(_uml(_given(*READER)))
     assert drawn.problems == [], drawn.problem_texts()
-    assert {n: yaml_dumper.dumps(s) for n, s in drawn.schemas.items()} == {
-        n: yaml_dumper.dumps(s) for n, s in plain.schemas.items()
-    }, "the entries are not part of the schemas"
+    modules = lambda c: {n: yaml_dumper.dumps(s) for n, s in list(c.schemas.items())[1:]}  # noqa: E731
+    assert modules(drawn) == modules(plain), "the modules are the same"
+    assert list(next(iter(drawn.schemas.values())).annotations) == ["rp_policy"], "only the policy"
+    assert _policy(drawn) == {
+        "roles": [{"role": "reader", "level": "tenant", "actions": ["read", "annotate"]}]
+    }, "the one role, as the policy step dumps it"
 
 
 def test_the_entries_are_role_definitions_sorted_by_role_then_level() -> None:

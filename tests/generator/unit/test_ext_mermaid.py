@@ -4,6 +4,9 @@ from pathlib import Path
 
 import pytest
 
+from rdf_persistence.schema.services.schema import load_schema
+from rdf_persistence_generation.generated.rp_generation import GenerationTarget
+from rdf_persistence_generation.pipeline import Run
 from rdf_persistence_generation.steps import DIAGRAMS_STEP
 
 from .golden import TOY_TARGET, assert_matches_toy, run_toy
@@ -31,12 +34,12 @@ def block(staged: Path, module: str, name: str) -> str:
 
 
 def test_the_output_equals_the_committed_tree(rendered: Path) -> None:
-    assert_matches_toy(rendered, "domain/generated/diagrams/*.mmd")
+    assert_matches_toy(rendered, "domain/generated/diagrams/**/*.mmd")
 
 
 @pytest.mark.spec("rp-generation", "Each artefact goes to its declared place", confidence="medium")
 def test_one_diagram_per_module_of_the_application(staged: Path) -> None:
-    names = sorted(p.name for p in staged.iterdir())
+    names = sorted(p.name for p in staged.glob("*.mmd"))
     assert names == [
         "audits.mmd",
         "books.mmd",
@@ -81,9 +84,9 @@ def test_a_class_of_another_module_is_shown_by_name_only(staged: Path) -> None:
 
 
 def test_an_internal_slot_is_not_drawn(staged: Path) -> None:
-    assert "file_key" not in "".join(p.read_text(encoding="utf-8") for p in staged.iterdir()), (
-        "an internal slot is not drawn"
-    )
+    assert "file_key" not in "".join(
+        p.read_text(encoding="utf-8") for p in staged.rglob("*.mmd")
+    ), "an internal slot is not drawn"
 
 
 @pytest.mark.spec("rp-generation", "Each artefact goes to its declared place")
@@ -95,5 +98,71 @@ def test_an_unconfigured_target_writes_nothing(tmp_path: Path) -> None:
 @pytest.mark.spec("rp-generation", "Generated output is reproducible")
 def test_the_output_is_reproducible(staged: Path, tmp_path: Path) -> None:
     again = run_toy(DIAGRAMS_STEP, tmp_path) / str(TOY_TARGET.diagrams)
-    first = {p.name: p.read_bytes() for p in staged.iterdir()}
-    assert first == {p.name: p.read_bytes() for p in again.iterdir()}, "two runs differ"
+    first = {p.relative_to(staged): p.read_bytes() for p in staged.rglob("*.mmd")}
+    assert first == {p.relative_to(again): p.read_bytes() for p in again.rglob("*.mmd")}, (
+        "two runs differ"
+    )
+
+
+# --- one state diagram per workflow of the root schema's annotations (generator-boundary 2.3, D-7) ---
+
+LIBRARY = """\
+id: https://example.org/ns/library
+name: library
+prefixes:
+  linkml: https://w3id.org/linkml/
+  lib: https://example.org/ns/library#
+default_prefix: lib
+imports:
+  - linkml:types
+"""
+REVIEW = """\
+annotations:
+  rp_workflows:
+    tag: rp_workflows
+    value:
+      - id: https://example.org/ns/library#review
+        workflow_name: review
+        workflow_states: [accepted, draft, in_review]
+        initial_state: draft
+        workflow_transitions:
+          - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
+          - {from_state: in_review, to_state: accepted, transition_roles: [reviewer]}
+          - {from_state: in_review, to_state: draft, transition_roles: [reviewer], comment_required: true}
+"""
+DIAGRAMS = GenerationTarget(schema_file="library.yaml", package="app.gen", diagrams="diagrams")
+
+
+def run_library(tmp_path: Path, body: str) -> Path:
+    """The diagrams step over a root schema of ``body``; returns its staged ``diagrams`` folder."""
+    folder, staging = tmp_path / "project", tmp_path / "staging"
+    folder.mkdir()
+    staging.mkdir()
+    (folder / "library.yaml").write_text(LIBRARY + body, encoding="utf-8")
+    run = Run(DIAGRAMS, folder, staging, load_schema(folder / "library.yaml"), targets=(DIAGRAMS,))
+    DIAGRAMS_STEP.run(run)
+    return staging / "diagrams"
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows a class's workflow and the roles from the model",
+    "the state diagram",
+)
+def test_a_workflow_of_the_annotations_is_drawn_as_a_state_diagram(tmp_path: Path) -> None:
+    """TC-2.3-3."""
+    diagram = run_library(tmp_path, REVIEW) / "workflows" / "review.mmd"
+    assert diagram.read_text(encoding="utf-8") == (
+        "stateDiagram-v2\n"
+        "    [*] --> draft\n"
+        "    draft --> in_review : librarian\n"
+        "    in_review --> accepted : reviewer\n"
+        "    in_review --> draft : reviewer (comment)\n"
+    ), "the initial state, then one line per transition"
+
+
+@pytest.mark.spec(
+    "rp-generation", "The reference shows a class's workflow and the roles from the model"
+)
+def test_a_schema_with_no_workflow_writes_no_workflow_diagram(tmp_path: Path) -> None:
+    assert not (run_library(tmp_path, "") / "workflows").exists(), "no workflows, no folder"

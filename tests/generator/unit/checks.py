@@ -5,14 +5,19 @@ from pathlib import Path
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.checks import boundary
 from rdf_persistence_generation.checks.hard import hard_problems
+from rdf_persistence_generation.model_behaviour import behaviour_problems
 from rdf_persistence_generation.problems import format_problem
 
 from .golden import ROOT_SCHEMA
 
 
 def hard_check_problems(root: Path) -> list[str]:
-    """The hard check's problems of the schema at ``root``, one formatted line each."""
-    return [format_problem(p) for p in hard_problems(load_schema(root), root.parent)]
+    """The hard step's problems of the schema at ``root`` (the hard rules and ``behaviour``), one line each."""
+    view = load_schema(root)
+    return [
+        format_problem(p)
+        for p in (*hard_problems(view, root.parent), *behaviour_problems(view, root))
+    ]
 
 
 def boundary_problems(root: Path) -> list[str]:

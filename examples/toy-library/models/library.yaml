@@ -1,4 +1,44 @@
 name: library
+annotations:
+  rp_policy:
+    tag: rp_policy
+    value:
+      roles:
+      - role: librarian
+        level: tenant
+        actions:
+        - read
+        - modify
+        - delete
+        - administer
+      - role: reviewer
+        level: tenant
+        actions:
+        - read
+  rp_workflows:
+    tag: rp_workflows
+    value:
+    - id: https://example.org/ns/library#review
+      workflow_name: review
+      workflow_states:
+      - accepted
+      - draft
+      - in_review
+      initial_state: draft
+      workflow_transitions:
+      - from_state: draft
+        to_state: in_review
+        transition_roles:
+        - librarian
+      - from_state: in_review
+        to_state: accepted
+        transition_roles:
+        - reviewer
+      - from_state: in_review
+        to_state: draft
+        transition_roles:
+        - reviewer
+        comment_required: true
 description: The library model, converted from UML.
 title: Library
 id: https://example.org/ns/library/library

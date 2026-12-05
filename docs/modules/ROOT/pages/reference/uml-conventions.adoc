@@ -1091,10 +1091,12 @@ _Run State_ dialog, sets three variables, each once, with the operator `=`:
 
 The converter does not copy these lists: it asks the toolkit's own `RoleDefinition` to judge each
 Object, so the levels and the actions are always the toolkit's. It writes the definitions, sorted by
-role and then level, to `<root-name>.roles.yaml` beside the schemas, in the format
-`install_service(rules=...)` loads (xref:howto/uml-to-linkml.adoc#roles-file[the how-to]), and one `role` report line per definition:
-`role` `<object name>` `<role> at <level>: <actions>`. A model that draws no role definition gets
-no roles file.
+role and then level, into the root schema's annotation `rp_policy` (`value: {roles: [...]}`; EA
+draws no agent and no relation), and one `role` report line per definition:
+`role` `<object name>` `<role> at <level>: <actions>`. `rp-generate` then writes
+`<root-name>.roles.yaml` into the Python folder, in the format `install_service(rules=...)` loads
+(xref:howto/uml-to-linkml.adoc#roles-file[the how-to]); the converter writes no roles file. A model
+that draws no role definition gets no annotation.
 
 Mermaid has no object diagram, so the diagram draws each Object as a box named
 `<object> : <classifier>`, with its run-state values as the rows.
@@ -1119,9 +1121,13 @@ classDiagram
   }
 ....
 
+The roles file `rp-generate` writes from the annotation (the schema holds the same entries under
+`rp_policy`):
+
 [source,yaml]
 ----
-# library.roles.yaml
+# library/domain/generated/library.roles.yaml
+roles:
 - role: librarian
   level: tenant
   actions:
@@ -1141,8 +1147,8 @@ classDiagram
 ----
 
 A role definition that the toolkit would refuse stops the run, naming the Object (<<fails>>). The
-converter then loads the staged file with the toolkit's `load_role_definitions`, as a last check;
-if that refuses it, the run exits 1 with the loader's message and moves nothing.
+converter then dumps the staged annotation and loads it with the toolkit's `load_policy`, as a last
+check; if that refuses it, the run exits 1 with the loader's message and moves nothing.
 
 [#workflows]
 === A workflow
@@ -1205,12 +1211,12 @@ under the workflow may have assignees (xref:howto/workflow.adoc#assign-the-work[
 |===
 
 The converter asks the toolkit's own `Workflow` to judge the result, so the name pattern and the
-rules of a workflow are always the toolkit's. It writes one file for each diagram, with the states
-sorted by name and the transitions by their two states, to `workflows/<name>.workflow.yaml` under
-`--out`, in the format `install_service(workflows=...)` loads, and a `workflow` report line:
-`workflow` `<diagram>` `<n> states, <m> transitions`. A model that draws no Statechart diagram
-writes no `workflows/` file. The converter moves each workflow file into `workflows/` on its own,
-so the folder may hold other files; they are kept.
+rules of a workflow are always the toolkit's. It writes one item of the root schema's annotation
+`rp_workflows` for each diagram, with the states sorted by name and the transitions by their two
+states, and a `workflow` report line: `workflow` `<diagram>` `<n> states, <m> transitions`. A model
+that draws no Statechart diagram gets no annotation. The converter writes no workflow file:
+`rp-generate` writes `workflows/<name>.workflow.yaml` into the Python folder, in the format
+`install_service(workflows=...)` loads.
 
 [mermaid]
 ....
@@ -1225,11 +1231,12 @@ stateDiagram-v2
 The diagram is named `lib:loan`, `lib` standing for `https://example.org/ns/library/`, and the
 roles `librarian` and `reader` are drawn as in <<roles>>. The diagram is owned by the StateMachine
 `Loan`, tagged `assignable = true`. The label of an arrow lists the tagged values of the StateFlow.
-The file it becomes:
+The file `rp-generate` writes from it (the schema holds the same content as an item of
+`rp_workflows`):
 
 [source,yaml]
 ----
-# workflows/loan.workflow.yaml
+# library/domain/generated/workflows/loan.workflow.yaml
 id: https://example.org/ns/library/loan
 workflow_name: loan
 workflow_states:
@@ -1266,8 +1273,8 @@ refused sets clears_assignees, but the workflow is not assignable (set assignabl
 transition tagged `clears_assignees = false`, like `requested -> approved`, writes no key.
 
 A diagram that the toolkit would refuse stops the run, naming the element (<<fails>>). As for the
-roles, the converter then loads each staged file with the toolkit's `load_workflow`; if that
-refuses one, the run exits 1 with the loader's message and moves nothing.
+roles, the converter then dumps the staged annotation and loads each workflow with the toolkit's
+`load_workflow`; if that refuses one, the run exits 1 with the loader's message and moves nothing.
 
 [#fails]
 == What fails

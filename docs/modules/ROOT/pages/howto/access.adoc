@@ -14,20 +14,23 @@ why access works this way is in xref:architecture/access-control.adoc[Access con
 
 == Define the roles
 
-*Roles are data.* Write them in a YAML file. Each entry names a role, the level it applies at
-(`system`, `tenant` or `aggregate`) and the actions it permits (`read`, `modify`, `delete`,
-`administer`). The file has no fixed name or place: you pass its path to `install_service` as
-`rules=Path("models/library.roles.yaml")`, as `examples/first-api/app.py` does, and it is read once
-at start-up. The toy library's file (`tests/fixtures/library/library.roles.yaml` in the
-toolkit's repository) is:
+*Roles are data, and part of the model.* Write them in the root schema, as the annotation
+`rp_policy` (xref:howto/generate.adoc#behaviour[Write the roles and the workflows in the schema]).
+Each entry names a role, the level it applies at (`system`, `tenant` or `aggregate`) and the
+actions it permits (`read`, `modify`, `delete`, `administer`). `rp-generate` writes the policy file
+`<root name>.roles.yaml` into the Python folder; it is generated, so never edit it. You pass its
+path to `install_service` as `rules=Path("library/domain/generated/library.roles.yaml")`, and it is
+read once at start-up. The toy library's annotation (`examples/toy-library/models/library.yaml`) is:
 
 [source,yaml]
 ----
-# tests/fixtures/library/library.roles.yaml
-- {role: admin, level: system, actions: [read]}
-- {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
-- {role: reader, level: tenant, actions: [read]}
-- {role: app-editor, level: system, actions: [read, modify]}
+annotations:
+  rp_policy:
+    tag: rp_policy
+    value:
+      roles:
+        - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
+        - {role: reviewer, level: tenant, actions: [read]}
 ----
 
 A role that may change but not administer a tenant is one more entry; the toy has none. Extended
@@ -38,6 +41,13 @@ with this one, a `member` can delete the tenant's aggregates but not the tenant,
 ----
 - {role: member, level: tenant, actions: [read, modify, delete]}
 ----
+
+The policy may also carry `agents` (the ceilings of agent principals). The generated file holds
+them as the model states them; a deployment whose agent IRIs differ passes its own `AccessPolicy`,
+or points `rules` at its own policy file in the same form, instead of the generated one. A schema without `rp_policy` and with a hand-written
+roles file beside it still works, with a `deprecated` warning, until 0.34.0
+(xref:howto/generate.adoc#behaviour[the generate page]); `examples/first-api` still passes its
+hand-written `models/library.roles.yaml`.
 
 `load_role_definitions(path)` reads and validates the file. A malformed entry, an entry with no
 actions, or a role defined twice at one level raises `InvalidRoleDefinition`, which names the

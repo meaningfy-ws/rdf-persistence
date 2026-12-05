@@ -35,6 +35,7 @@ CONTRACTS: tuple[str, ...] = (
 
 LOADERS: tuple[str, ...] = (
     "rdf_persistence.access.services.access",
+    "rdf_persistence.access.services.policy_file",
     "rdf_persistence.collaboration.services.workflows",
     "rdf_persistence.migrations.services.migrations",
 )

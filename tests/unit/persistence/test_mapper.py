@@ -389,7 +389,9 @@ def test_a_book_under_a_workflow_keeps_its_state_as_an_adms_status_iri():
 @pytest.mark.spec("rp-workflow", "A workflow is defined in a file and validated")
 def test_the_workflow_file_of_the_toy_validates_into_the_generated_model():
     """PD-17: the file is the model's own shape; the loader is tested apart."""
-    text = (TOY_SCHEMA.parent / "review.workflow.yaml").read_text(encoding="utf-8")
+    text = (
+        TOY_SCHEMA.parent / "domain" / "generated" / "workflows" / "review.workflow.yaml"
+    ).read_text(encoding="utf-8")
     workflow = Workflow.model_validate(yaml.safe_load(text))
     assert workflow.id == REVIEW, "the identifier"
     assert workflow.workflow_name == "review", "the name"

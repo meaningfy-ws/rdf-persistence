@@ -611,3 +611,82 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   stage rule, a dangling-import scan, the generation, architecture, quality (spec, docs) and map
   gates, and the 13 test files that conflicted or guard this stage; the full `make check-all`
   green of `46f09a804` covers the rest. The PR merges with `--admin` on those local gates.
+- **DD-11 (0.2's B5 half, lead, 2026-12-05, `develop` at `ed3793d41`).** B5's stage 1 is on
+  `develop` (#838): `access/services/policy_file.py` `load_policy(path) -> PolicyDocument`, the
+  file a list (roles only) or a mapping with only `roles` and `agents`. Drift against D-5 and D-6:
+  (1) `RoleDefinition` gained an optional `relation` (`RelationCondition`); an `rp_policy` role
+  may carry it, `exclude_none` drops it when absent, and the converter still writes none (EA draws
+  no relation), so D-8's `{roles: [...]}` holds. (2) `load_policy` refuses more than
+  `PolicyDocument.model_validate` does: empty `actions`, a role defined twice at one level, a role
+  with a `relation` that permits `read`, an agent named twice. D-5's `behaviour_problems` stays
+  schema validation (model, shape, root only, duplicate workflow, file beside the schema); those
+  four refusals surface at the policy step, where D-6 step 3 loads the written file back with
+  `load_policy` and turns `InvalidRoleDefinition` into a problem naming `rp_policy`. No PLAN
+  change. `rdf_persistence.access.services.policy_file` joins `LOADERS` (DD-1) in the task whose
+  code first imports it (DD-13).
+- **DD-12 (2.1, lead).** `behaviour_problems(view, schema_path, recorded=())`: the target's
+  recorded outputs come in as a parameter, read by `recorded_outputs(target, base)` from the
+  manifest, so the reader stays free of manifest I/O; `steps._hard_problems` passes them. D-5's
+  two-argument call still works (no file is then recorded). In 2.1 the module was written before
+  its test, so TC-2.1-1 was never seen red for its own reason; the ten rows are green and each
+  asserts its own outcome, so no re-run was asked for.
+- **DD-13 (2.1, lead).** 2.1 imports the generated `PolicyDocument` and `Workflow` models, not
+  `policy_file`, so `LOADERS` is unchanged there; the policy step (2.2) imports `load_policy` and
+  adds the entry. Bootstrap note for later tasks: a new `GenerationAnnotation` or `HardRule` value
+  that the generator reads at import time breaks the first `make generate` (the enum is generated
+  from the same YAML); generate once with the string, then switch to the enum.
+- **DD-14 (2.2, lead; amends D-6 step 2).** A workflow file is dumped with
+  `exclude_none=True, exclude_defaults=True`: `exclude_none` alone writes
+  `clears_assignees: false` on every transition (a model default), which today's files do not
+  carry (TC-2.2-1). A value equal to its default is the loader's default, so the file loads to the
+  same `Workflow`. The roles file keeps `exclude_none` only. The writing side lives in its own
+  module `behaviour_files.py` (`render_files`, `load_back`, `write_behaviour`), apart from
+  `model_behaviour.py`'s reading (P-0059); `LOADERS` gains `policy_file` there (DD-13).
+- **DD-15 (2.4, lead; departs from tasks.md "No test is removed").** D-8's function is `convert`
+  (`uml/services/convert.py`), not `assemble`. Eight UML tests asserted behaviour this change's
+  `rp-uml-import` delta REMOVES (the converter writing roles and workflow files, a stray file left
+  unreported, "the file this run writes is not stale on a rerun", the new workflow file moving in
+  beside others); each idea is now held by a TC-2.4 row (written-file cases → TC-2.4-1 and -5;
+  stale cases → TC-2.4-6 and -7) or a renamed test (`…_byte_identical`, `…_only_the_root_annotations`),
+  so they were removed, not rewritten. The write-time check moved to
+  `uml/adapters/staged_behaviour.py` (Xenon rank) and now loads roles with `load_policy` (DD-11's
+  refusals apply to EA models too); `write.py` reads `<out>/rp-manifest.json` itself, since the
+  converter has no `GenerationTarget`. The lead reworded three steps of `uml_import.feature`
+  (`lead-fixed: 2.4-feature-wording`): "the roles file", "the file workflows/loan.workflow.yaml"
+  became the root schema's policy and workflow, as the delta's scenarios say.
+- **DD-16 (2.5, lead).** Once the fixture's roles and workflow files are generated outputs, two
+  `model_reference.feature` scenarios ("an invalid workflow / roles file stops generation") edited
+  a file the next run rewrites, and went green-to-red (exit 0). The `rp-generation` delta's
+  REMOVED requirements migrate an invalid policy to "Roles and workflows are generated from the
+  model", which names the annotation: the two scenarios now edit the copy's root schema
+  `rp_workflows` / `rp_policy` and assert the problem names the annotation; "no reference page has
+  changed" stays. The feature's `# spec:` comments point to the delta's requirements. The toy
+  example's `models/` was refreshed through `RP_REFRESH_GOLDEN=1` (its golden rule), the two old
+  files removed with `git rm`. `examples/first-api` keeps its hand-written roles file: it also
+  runs against its pinned release (`make check-example-release`), which reads no annotation, so it
+  moves when its pin passes this release; until then `make check-example` generates it with the
+  deprecation warning (todo in tasks.md).
+- **Stage 2 review (L2+L3, one pass, DD-9): 2 Critical, 5 Warning, 5 Suggestion; accepted=2
+  for the fix pass (Critical only, as in stage 1).** Both Critical findings were checked by the
+  lead before acceptance:
+  - L3-1 `config.py:12` imports the `rdf_persistence` facade for `__version__`
+    (`rp-package-boundaries`); `test_the_generator_breaches_nothing` fails on it. Fix: read the
+    version without the facade.
+  - L2-1 `uml/adapters/write.py:_recorded` resolves a manifest's recorded paths against `--out`;
+    they are relative to the `pyproject.toml` folder, so with `--out` a target's Python folder
+    (TC-2.4-7's case) the generator's own files are reported stale. Its test recorded unrealistic
+    paths. Fixed together with L3-2 (one manifest function for both callers), its cause.
+  Under the floor (todo in tasks.md where worth doing): L2-2 TC-2.3-2 asserts the warnings, not the
+  pages; L2-3 four tests' markers name a neighbouring requirement; L2-4 tasks.md header (lead-fixed);
+  L3-3 the converter adapter reaches `pipeline` through `behaviour_files` for `render_files`;
+  L3-4 `staged_behaviour` and `load_back` duplicate the load-back; L3-5 `mermaid.workflow_files`
+  shadows a config name; L3-6 dead `files` plumbing (already a todo); L3-7 warning text in
+  `config.py`; L2-5 TC-2.2-3 checks "no output changes" from an empty folder only; L2-6 TC-2.4-4
+  asserts absence of `rp_`, not byte identity.
+- **DD-17 (lead, 2026-12-05).** 0.32.0 was released during the stage (develop `VERSION` 0.32.0),
+  so stage 2 ships in 0.33: the deprecated hand-written files are read until 0.34.0
+  (`removal_version()` computes it from the installed version; the docs and the changelog say
+  0.34.0), and the tasks.md open issue removes the path in 0.34. The rebase had placed stage 2's
+  changelog lines inside `[0.32.0]` by context; they are under `[Unreleased]`. The fix pass's
+  `recorded_outputs_of` takes as base the nearest folder above a manifest holding a
+  `pyproject.toml`, the folder the generator records from (L2-1).

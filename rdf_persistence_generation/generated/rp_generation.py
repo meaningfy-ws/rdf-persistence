@@ -81,6 +81,8 @@ class HardRule(str, _Enum):
     "The `python_package` of a schema module of the toolkit\u0027s own targets equals the `package` of the `[[tool.rp-generate]]` entry that generates it."
     PROJECT_IRI = "project_iri"
     "One expanded IRI names one element across the targets of a run: two classes or enums, a class or enum and a slot or value, a slot and a value, or slots of two ranges on one IRI are refused. Checked once over every target\u0027s schemas, technical modules left out."
+    BEHAVIOUR = "behaviour"
+    "The `rp_policy` and `rp_workflows` annotations of the root schema are valid: a policy document and a list of workflows that the library\u0027s models accept, no two workflows of one name, neither annotation on a module that is not the root, and no roles or workflow file of the same kind beside the root schema that the generator did not write."
 
 
 class LockRule(str, _Enum):
@@ -187,6 +189,14 @@ class GenerationAnnotation(str, _Enum):
     "On a schema module of the toolkit, the Python package its classes are generated into: a toolkit run imports them from `\u003cpython_package\u003e.\u003cmodule name\u003e`. It equals the `package` of the `[[tool.rp-generate]]` entry that generates the module, which the hard check compares."
     PUBLIC_PACKAGE = "public_package"
     "On the root schema of the metamodel (`rp.yaml`), the package an application\u0027s generated code imports the metamodel\u0027s classes from, which re-exports them."
+    RP_POLICY = "rp_policy"
+    "On the root schema, the policy document of the application: its role definitions and, when it has any, its agent ceilings, in the form of the policy file. The generator checks it and writes the policy file from it."
+    RP_WORKFLOWS = "rp_workflows"
+    "On the root schema, a list of the application\u0027s workflows, each in the form of a workflow file. The generator checks them and writes one workflow file for each."
+    RP_EDITOR = "rp_editor"
+    "On a slot, the editing hint of the form the application shows for it (the widget the user edits the value with)."
+    RP_VIEWER = "rp_viewer"
+    "On a slot, the viewing hint of the page the application shows for it (the widget that displays the value)."
 
 
 class UmlLinkKind(str, _Enum):

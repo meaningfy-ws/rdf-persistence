@@ -21,6 +21,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `Tenancy.visible_tenants` take `policy: AccessPolicy` where they took `rules: AccessRules`.
   Migration: `rules=rules` becomes `policy=AccessPolicy.from_rules(rules)`, or pass `kit.policy`.
   `AccessRules.readable_slots` is removed; call `AccessPolicy.readable_slots` (DD-11).
+- **`rp-uml2linkml` no longer writes a roles file or workflow files** (`generator-boundary`,
+  stage 2, D-8). A project that passes `<root>.roles.yaml` or `workflows/*.workflow.yaml` from the
+  converter's `--out` to `install_service` must pass the files `rp-generate` writes into the Python
+  folder instead (`library/domain/generated/library.roles.yaml`, `.../workflows/<name>.workflow.yaml`),
+  and delete the old ones: the converter reports each as `stale-file` and never deletes it.
 
 ### Added
 - **The access policy** (`enforcement-in-the-core`, stage 1, D-1, D-9). `AccessPolicy` decides
@@ -29,11 +34,35 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   `ServiceKit.policy` holds the policy (`kit.rules` returns its role table), `ServiceKit.caller_of`
   rebuilds a caller with its agent, and `install_service(rules=...)` takes a path to a policy file
   with `agents`, an `AccessRules` or an `AccessPolicy`.
+- **Roles and workflows are written in the root schema** (`generator-boundary`, stage 2, DEC-4 to
+  DEC-7). The annotations `rp_policy` (the policy document: `roles`, optional `agents`) and
+  `rp_workflows` are checked by the hard rule `behaviour`. A new `policy` step, after `context`,
+  writes `<root name>.roles.yaml` and `workflows/<workflow_name>.workflow.yaml` into the Python
+  folder, loads them back with the service's loaders, and records them as manifest outputs
+  (`--check` names one edited by hand). Pass those paths to `install_service(rules=...,
+  workflows=...)`. A target with an annotation regenerates its manifest once. See
+  `howto/generate.adoc#behaviour`.
 
 ### Changed
+- **`rp-uml2linkml` writes the roles and workflows into the root schema** (`generator-boundary`,
+  stage 2, D-8). The annotations `rp_policy` and `rp_workflows` replace `<root>.roles.yaml` and
+  `workflows/*.workflow.yaml`, which the converter no longer writes. It reports every such file
+  under `--out` as `stale-file` ("written by an earlier conversion; the schema's annotations
+  replace it: delete it"), unless an `rp-manifest.json` in `--out` records it; it never deletes.
+  Delete them, run `rp-generate`, and pass the generated files to `install_service`.
+- **The workflow tables, the roles section and the diagrams come from the annotations**
+  (`generator-boundary`, stage 2). The docs step reads `rp_policy` and `rp_workflows`; the
+  diagrams step writes a state diagram `workflows/<workflow_name>.mmd` per workflow.
 - **`persistence/services/session.py` is split further** (`split-the-session`, stage 3); `Session`
   and `open_session` and every root name are unchanged; these deep paths moved:
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.aggregate_reads.<name>` for `Stored`, `READ_GRAPH`, `READ_HEADS`
+
+### Deprecated
+- **Hand-written roles and workflow files** (`generator-boundary`, stage 2, DEC-6). A root schema
+  without `rp_policy` or `rp_workflows`, with a `*.roles.yaml` or `*.workflow.yaml` beside it, is
+  still read, and `rp-generate` prints one `rp-generate: deprecated: ...` warning per kind. They
+  are read until 0.34.0. Move the content into the annotations; with both, the run fails naming
+  both.
 
 ## [0.32.0] - 2026-12-05
 

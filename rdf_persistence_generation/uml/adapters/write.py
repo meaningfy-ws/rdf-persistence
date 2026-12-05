@@ -2,30 +2,40 @@
 
 The files are dumped into a temporary folder inside ``out`` and moved into place, the report
 last (PD-3). The only file deleted is the previous report. A ``<root>_*.yaml`` this run did not
-write, and a staging folder a killed run left, are reported as ``stale-file``, never deleted. The other files the conversion draws (PD-8) are staged with them and
-checked by the library's loader before anything is moved (PD-4); a file it refuses moves nothing.
+write, and a staging folder a killed run left, are reported as ``stale-file``, never deleted. The other files the conversion draws (PD-8) are staged with them. The
+root schema's ``rp_policy`` and ``rp_workflows`` are dumped as the documents the library loads, into a
+temporary folder inside the staging folder, and checked by the library's loaders before anything is
+moved (PD-4, D-8); a document it refuses moves nothing. Every roles and workflow file an earlier
+conversion left under ``out`` is reported as ``stale-file``, unless ``out``'s manifest records it.
 """
 
 import os
 import tempfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from pathlib import Path
 
 from linkml_runtime.dumpers import yaml_dumper
 from linkml_runtime.linkml_model.meta import SchemaDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
-from rdf_persistence.collaboration.services.workflows import Workflows, load_workflow
-from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition, InvalidWorkflow
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.config import ROLES_SUFFIX, WORKFLOWS_FOLDER, WORKFLOWS_SUFFIX
-from rdf_persistence_generation.exceptions import OutputError, StagedFileRefused
-from rdf_persistence_generation.generated.rp_generation import ReportKind, ReportLine
+from rdf_persistence_generation.exceptions import OutputError
+from rdf_persistence_generation.generated.rp_generation import (
+    ReportKind,
+    ReportLine,
+)
+from rdf_persistence_generation.manifest import MANIFEST_NAME, recorded_outputs_of
+from rdf_persistence_generation.uml.adapters.staged_behaviour import (
+    behaviour_root,
+    check_behaviour,
+)
 
 REPORT_SUFFIX = ".uml-report.txt"
 SCHEMA_SUFFIX = ".yaml"
 STAGING_PREFIX = ".uml-write-"
+KEPT = "kept: this run did not write it"
+REPLACED = "written by an earlier conversion; the schema's annotations replace it: delete it"
 FIELD_SEPARATOR = "\t"
 
 
@@ -40,67 +50,39 @@ def report_text(report: Sequence[ReportLine]) -> str:
     return "".join(f"{line}\n" for line in lines)
 
 
-def _stale_in(out: Path, pattern: str, written: set[str]) -> list[ReportLine]:
-    """The files matching ``pattern`` that this run did not write, named by their path relative to ``out``."""
+def _stale_in(
+    out: Path, pattern: str, written: Collection[str], message: str = KEPT
+) -> list[ReportLine]:
+    """The files matching ``pattern`` that ``written`` does not name, by their path relative to ``out``."""
     found = (
         file.relative_to(out).as_posix() for file in sorted(out.glob(pattern)) if file.is_file()
     )
     return [
-        ReportLine(
-            report_kind=ReportKind.STALE_FILE,
-            element=name,
-            message="kept: this run did not write it",
-        )
+        ReportLine(report_kind=ReportKind.STALE_FILE, element=name, message=message)
         for name in found
         if name not in written
     ]
 
 
-def _stale_files(
-    out: Path, root_name: str, written: set[str], files: Mapping[str, str]
-) -> list[ReportLine]:
-    """The schemas this run did not write; the roles and workflow files only when this run draws one (PD-4)."""
-    stale = _stale_in(out, f"{root_name}_*{SCHEMA_SUFFIX}", written)
-    if any(name.endswith(ROLES_SUFFIX) for name in files):
-        stale += _stale_in(out, f"*{ROLES_SUFFIX}", set(files))
-    if any(name.endswith(WORKFLOWS_SUFFIX) for name in files):
-        stale += _stale_in(out, f"{WORKFLOWS_FOLDER}*{WORKFLOWS_SUFFIX}", set(files))
-    return stale
+def _recorded(out: Path) -> set[str]:
+    """The files under ``out`` that an ``rp-manifest.json`` in ``out`` records as outputs; none without a readable one."""
+    folder = out.resolve()
+    paths = recorded_outputs_of(out / MANIFEST_NAME)
+    return {path.relative_to(folder).as_posix() for path in paths if path.is_relative_to(folder)}
 
 
-def _check_staged(
-    staging: Path,
-    out: Path,
-    root_name: str,
-    files: Mapping[str, str],
-    load_view: Callable[[Path], SchemaView],
-) -> None:
-    """Read each staged file with the library's loader, then the workflows as the service does (PD-4).
+def _stale_files(out: Path, root_name: str, written: set[str]) -> list[ReportLine]:
+    """The schemas this run did not write, and every roles and workflow file an earlier conversion left (D-8).
 
-    A refusal is the conversion's miss. The whole-model check runs only when a workflow file is
-    staged; the library's message has the staging folder replaced by ``out``.
+    The roles and the workflows are annotations now, so a file of either kind is old, unless the
+    manifest in ``out`` records it as the generator's own output (PD-4: reported, never deleted).
     """
-    for name in sorted(files):
-        try:
-            _load(staging / name)
-        except (InvalidRoleDefinition, InvalidWorkflow) as error:
-            raise StagedFileRefused(str(error)) from error
-    paths = sorted(staging / name for name in files if name.endswith(WORKFLOWS_SUFFIX))
-    if not paths:
-        return
-    try:
-        rules = AccessRules(load_role_definitions(staging / f"{root_name}{ROLES_SUFFIX}"))
-        Workflows.from_files(paths, load_view(staging / f"{root_name}{SCHEMA_SUFFIX}"), rules)
-    except (InvalidRoleDefinition, InvalidWorkflow) as error:
-        shown = str(error).replace(str(staging), str(out))
-        raise StagedFileRefused(f"the written files would stop the service: {shown}") from error
-
-
-def _load(path: Path) -> None:
-    if path.name.endswith(ROLES_SUFFIX):
-        load_role_definitions(path)
-    elif path.name.endswith(WORKFLOWS_SUFFIX):
-        load_workflow(path)
+    recorded = _recorded(out)
+    return [
+        *_stale_in(out, f"{root_name}_*{SCHEMA_SUFFIX}", written),
+        *_stale_in(out, f"*{ROLES_SUFFIX}", recorded, REPLACED),
+        *_stale_in(out, f"{WORKFLOWS_FOLDER}*{WORKFLOWS_SUFFIX}", recorded, REPLACED),
+    ]
 
 
 def _stage(staging: Path, files: Mapping[str, str]) -> None:
@@ -157,12 +139,11 @@ def write(  # noqa: PLR0913 - the injected move (PD-3) and schema loader (PD-4) 
         out: The output folder, created if missing.
         root_name: The root module's name: the report is ``<root_name>.uml-report.txt`` and the
             files ``<root_name>_*.yaml`` this run did not write are reported, not deleted.
-        files: The other files, a path relative to ``out`` to its text (PD-8); a ``*.roles.yaml``
-            or ``workflows/*.workflow.yaml`` is read with the library's loader before anything is
-            moved, and the files are moved one by one, so a folder in ``out`` keeps its other files.
+        files: The other files, a path relative to ``out`` to its text (PD-8); the files are moved
+            one by one, so a folder in ``out`` keeps its other files.
         move: Moves one staged file to its target; injected so a test can fail a move.
         load_view: Opens the staged root schema for the start-up check of the workflows; it is
-            called only when a workflow file is staged.
+            called only when the root schema carries ``rp_workflows``.
 
     Returns:
         The lines this function added to the report (``stale-file``), already in the written file.
@@ -183,13 +164,14 @@ def write(  # noqa: PLR0913 - the injected move (PD-3) and schema loader (PD-4) 
     report_name = f"{root_name}{REPORT_SUFFIX}"
     try:
         out.mkdir(parents=True, exist_ok=True)
-        added = [*_stale_files(out, root_name, names, files), *_left_staging(out)]
+        added = [*_stale_files(out, root_name, names), *_left_staging(out)]
         with tempfile.TemporaryDirectory(dir=out, prefix=STAGING_PREFIX) as folder:
             staging = Path(folder)
             for schema in schemas:
                 yaml_dumper.dump(schema, str(staging / f"{schema.name}{SCHEMA_SUFFIX}"))
             _stage(staging, files)
-            _check_staged(staging, out, root_name, files, load_view)
+            if root := behaviour_root(schemas, root_name):
+                check_behaviour(staging, out, root, load_view)
             (staging / report_name).write_text(report_text([*report, *added]), encoding="utf-8")
             (out / report_name).unlink(missing_ok=True)
             _move(staging, out, report_name, move)

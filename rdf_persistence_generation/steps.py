@@ -20,6 +20,7 @@ from rdf_persistence.schema.services.schema_structure import (
     root_classes,
 )
 from rdf_persistence_generation import components
+from rdf_persistence_generation.behaviour_files import write_behaviour
 from rdf_persistence_generation.checks.boundary import (
     boundary_problems,
     derived_kind,
@@ -32,6 +33,7 @@ from rdf_persistence_generation.checks.rules import rules_problems
 from rdf_persistence_generation.config import (
     METAMODEL_ROOT,
     PYPROJECT,
+    WORKFLOWS_FOLDER,
     migrations_folder,
     read_targets,
     toolkit_roots,
@@ -46,6 +48,7 @@ from rdf_persistence_generation.extensions import (
 )
 from rdf_persistence_generation.generated.rp_generation import CheckProblem
 from rdf_persistence_generation.lock_step import lock_problems, write_lock
+from rdf_persistence_generation.model_behaviour import behaviour_problems, recorded_outputs
 from rdf_persistence_generation.pipeline import (
     Run,
     Step,
@@ -214,6 +217,7 @@ def _hard_problems(run: Run) -> list[CheckProblem]:
     )
     return [
         *hard_problems(run.view, folder),
+        *behaviour_problems(run.view, run.schema_path, recorded_outputs(run.target, run.base)),
         *stored,
         *python_package_problems(
             run.view, folder, run.target.package, _toolkit_packages(run), _generated_by(run)
@@ -292,9 +296,21 @@ LOCK_CHECK_STEP = check_step("lock check", lock_problems)
 PYTHON_STEP = render_step("python", pydantic_split.render, _python_folder)
 SHAPES_STEP = render_step("shapes", shacl.render, _python_folder)
 CONTEXT_STEP = render_step("context", jsonld_context.render, _python_folder)
+POLICY_STEP = Step("policy", write_behaviour, writes=True)
 COMPONENTS_STEP = render_step("openapi components", components.render, _components_folder)
 TYPESCRIPT_STEP = Step("typescript", _write_typescript, writes=True)
-DIAGRAMS_STEP = render_step("diagrams", mermaid.render, _diagrams_folder)
+_MODULE_DIAGRAMS = render_step("diagrams", mermaid.render, _diagrams_folder)
+
+
+def _write_diagrams(run: Run) -> None:
+    """The module diagrams, then the workflow state diagrams under ``workflows/`` beside them (D-7)."""
+    _MODULE_DIAGRAMS.run(run)
+    folder = _diagrams_folder(run)
+    if folder is not None:
+        stage(run, folder / WORKFLOWS_FOLDER, mermaid.workflow_files(run.view))
+
+
+DIAGRAMS_STEP = Step("diagrams", _write_diagrams, writes=True)
 DOCS_STEP = render_step("docs", asciidoc.render, _docs_folder)
 # Last, so a draft is never written by a run whose earlier steps of the target failed.
 LOCK_STEP = Step("lock", write_lock, writes=True)
@@ -309,6 +325,7 @@ STEPS = (
     PYTHON_STEP,
     SHAPES_STEP,
     CONTEXT_STEP,
+    POLICY_STEP,
     COMPONENTS_STEP,
     TYPESCRIPT_STEP,
     DIAGRAMS_STEP,

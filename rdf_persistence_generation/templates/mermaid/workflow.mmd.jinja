@@ -1,0 +1,5 @@
+stateDiagram-v2
+    [*] --> {{ workflow.initial_state }}
+{% for transition in workflow.workflow_transitions or [] %}
+    {{ transition.from_state }} --> {{ transition.to_state }} : {{ transition.transition_roles | join(", ") }}{{ " (comment)" if transition.comment_required }}
+{% endfor %}

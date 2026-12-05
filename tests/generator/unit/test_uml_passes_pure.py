@@ -42,7 +42,12 @@ QEA_MODULES = frozenset(
         )
     }
 )
-NOT_PASSES = QEA_MODULES | {"adapters.write", "adapters.toolkit", "entrypoints.cli"}
+NOT_PASSES = QEA_MODULES | {
+    "adapters.write",
+    "adapters.staged_behaviour",  # writes and removes a temporary folder in staging
+    "adapters.toolkit",
+    "entrypoints.cli",
+}
 PACKAGES = frozenset(
     {
         "adapters",

@@ -60,9 +60,10 @@ def rules() -> AccessRules:
 def by_reviewers(tmp_path, rules) -> Workflows:
     """The review workflow with the first edge in the reviewer's hands."""
     text = REVIEW_WORKFLOW.read_text().replace(
-        "from_state: draft, to_state: in_review, transition_roles: [librarian]",
-        "from_state: draft, to_state: in_review, transition_roles: [reviewer]",
+        "to_state: in_review\n  transition_roles:\n  - librarian",
+        "to_state: in_review\n  transition_roles:\n  - reviewer",
     )
+    assert "- reviewer" in text, "the generated workflow's first edge is rewritten"
     path = tmp_path / "review.workflow.yaml"
     path.write_text(text)
     return Workflows([load_workflow(path)], VIEW, rules)

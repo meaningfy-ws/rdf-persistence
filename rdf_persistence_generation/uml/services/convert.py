@@ -12,7 +12,6 @@ from collections.abc import Mapping
 
 from linkml_runtime.linkml_model import SchemaDefinition
 
-from rdf_persistence_generation.config import ROLES_SUFFIX
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
     LeftOutReason,
@@ -45,7 +44,7 @@ from rdf_persistence_generation.uml.services.conventions.lines import convention
 from rdf_persistence_generation.uml.services.conventions.notes import missing_notes
 from rdf_persistence_generation.uml.services.layout import lay_out
 from rdf_persistence_generation.uml.services.links.link_slots import link_usages
-from rdf_persistence_generation.uml.services.roles import role_entries, roles_file_text
+from rdf_persistence_generation.uml.services.roles import policy_annotation, role_entries
 from rdf_persistence_generation.uml.services.schemas import (
     Built,
     assemble,
@@ -65,7 +64,7 @@ from rdf_persistence_generation.uml.services.toolkit_slots import (
 )
 from rdf_persistence_generation.uml.services.workflows.entries import (
     workflow_entries,
-    workflow_files,
+    workflows_annotation,
 )
 
 
@@ -199,8 +198,9 @@ def convert(
     """Convert the subtree of ``model`` into a root schema and one module per package.
 
     Returns the schemas (root first, then the modules by path), the report lines, the problems, each
-    sorted, and the other files to write (PD-8): a path relative to ``--out`` to its text, empty when
-    nothing is drawn. With any problem the schemas and the files are empty: nothing is to be written.
+    sorted, and the other files to write (PD-8): a path relative to ``--out`` to its text; none today,
+    for the roles and the workflows are annotations of the root schema (D-8). With any problem the
+    schemas and the files are empty: nothing is to be written.
     """
     prefixes = {each.prefix_name: each.namespace for each in settings.prefixes or []}
     ctx = Context(settings, toolkit, prefixes)
@@ -228,7 +228,5 @@ def convert(
     if problems:
         return [], ctx.findings.report(), problems, {}
     schemas = assemble(ctx, layout, built)
-    files = workflow_files(workflows)
-    if entries:
-        files[f"{settings.root_name}{ROLES_SUFFIX}"] = roles_file_text(entries)
-    return schemas, ctx.findings.report(), [], files
+    schemas[0].annotations.update(policy_annotation(entries) | workflows_annotation(workflows))
+    return schemas, ctx.findings.report(), [], {}

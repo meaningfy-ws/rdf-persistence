@@ -2,17 +2,18 @@
 
 from collections.abc import Collection
 
+from linkml_runtime.linkml_model.meta import Annotation
+
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
 from rdf_persistence.core.domain.generated.rp_core import RpAnnotation
-from rdf_persistence_generation.config import WORKFLOWS_FOLDER, WORKFLOWS_SUFFIX
 from rdf_persistence_generation.generated.rp_generation import (
+    GenerationAnnotation,
     ReportKind,
     UmlModel,
     UmlRule,
     UmlStatechart,
     UmlStateFlow,
 )
-from rdf_persistence_generation.uml.models.dump import yaml_text
 from rdf_persistence_generation.uml.services.context import Context
 from rdf_persistence_generation.uml.services.workflows.placement import (
     Drawn,
@@ -29,17 +30,19 @@ from rdf_persistence_generation.uml.services.workflows.statechart import workflo
 WORKFLOW_TAG = RpAnnotation.WORKFLOW.value  # the class tag that names a workflow
 
 
-def workflow_file_text(entry: Workflow) -> str:
-    """PD-6: the workflow in the key order of the library's fixture, ``comment_required`` only when true."""
-    return yaml_text(entry)
+def workflows_annotation(entries: Collection[Workflow]) -> dict[str, Annotation]:
+    """D-8: the workflows, in the given order, as the root schema's ``rp_workflows`` list; none without entries.
 
-
-def workflow_files(entries: Collection[Workflow]) -> dict[str, str]:
-    """PD-8: each workflow's file, a path relative to ``--out`` to its text."""
-    return {
-        f"{WORKFLOWS_FOLDER}{each.workflow_name}{WORKFLOWS_SUFFIX}": workflow_file_text(each)
-        for each in entries
-    }
+    Each value is dumped as the policy step dumps a workflow (``exclude_none``, ``exclude_defaults``,
+    DD-14), so ``rp-generate`` writes the same files from it.
+    """
+    if not entries:
+        return {}
+    tag = GenerationAnnotation.RP_WORKFLOWS.value
+    value = [
+        each.model_dump(mode="json", exclude_none=True, exclude_defaults=True) for each in entries
+    ]
+    return {tag: Annotation(tag=tag, value=value)}
 
 
 def workflow_entries(ctx: Context, model: UmlModel, roles: Collection[str]) -> list[Workflow]:

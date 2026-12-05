@@ -24,21 +24,39 @@ state's name or to the order of the states. A service may hold several workflows
 to the classes that name it. The running example is the toy library, whose books go through a
 review. That review is only an example: any states and transitions work the same way.
 
-== Write the workflow file
+[#write-the-workflow]
+== Write the workflow in the schema
 
-One file holds one workflow. The toy's is `review.workflow.yaml`:
+Write each workflow as one item of the annotation `rp_workflows` in the root schema, with its
+explicit `tag` and `value`. The toy's is in `examples/toy-library/models/library.yaml`:
 
 [source,yaml]
 ----
-id: https://example.org/ns/library/workflows/review
-workflow_name: review
-workflow_states: [draft, in_review, accepted]
-initial_state: draft
-workflow_transitions:
-  - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
-  - {from_state: in_review, to_state: accepted, transition_roles: [librarian]}
-  - {from_state: in_review, to_state: draft, transition_roles: [librarian], comment_required: true}
+annotations:
+  rp_workflows:
+    tag: rp_workflows
+    value:
+      - id: https://example.org/ns/library#review
+        workflow_name: review
+        workflow_states: [accepted, draft, in_review]
+        initial_state: draft
+        workflow_transitions:
+          - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
+          - {from_state: in_review, to_state: accepted, transition_roles: [reviewer]}
+          - {from_state: in_review, to_state: draft, transition_roles: [reviewer], comment_required: true}
 ----
+
+`rp-generate` checks the annotation, then writes one file per workflow,
+`workflows/<workflow_name>.workflow.yaml`, into the Python folder
+(`library/domain/generated/workflows/review.workflow.yaml`), and a state diagram,
+`workflows/review.mmd`, into the `diagrams` folder
+(xref:howto/generate.adoc#behaviour[Write the roles and the workflows in the schema]). The service
+reads the generated file; never edit it. The fields below are those of the item and of the file.
+
+*Hand-written files (deprecated).* A workflow written by hand as `*.workflow.yaml`, beside the
+schema or in its `workflows/` folder, is still read when the schema has no `rp_workflows`, with a
+`deprecated` warning, until 0.34.0. Move the content into the annotation; with both, the run fails
+naming the annotation and the file.
 
 [cols="1,3",options="header"]
 |===
@@ -55,7 +73,7 @@ workflow_transitions:
 |`clears_assignees` |`true` when the transition removes every assignee; only on an assignable workflow, else the file is refused; `false` when left out.
 |===
 
-To draw `assignable` and `clears_assignees` in EA instead of writing the file, see xref:reference/uml-conventions.adoc#workflows[the UML conventions].
+To draw `assignable` and `clears_assignees` in EA instead of writing the annotation, see xref:reference/uml-conventions.adoc#workflows[the UML conventions].
 
 The IRI of a state is the workflow's `id`, a slash and the state's name:
 `https://example.org/ns/library/workflows/review/draft`. This IRI is what an aggregate stores as
@@ -120,7 +138,10 @@ Give the paths of the workflow files to `install_service` (or to `ServiceKit`):
 
 [source,python]
 ----
-kit = install_service(app, ..., workflows=[Path("models/review.workflow.yaml")])
+kit = install_service(
+    app, ...,
+    workflows=[Path("library/domain/generated/workflows/review.workflow.yaml")],
+)
 ----
 
 The files are checked when the kit is built, before the service serves. A fault raises
@@ -167,7 +188,7 @@ def _kit_rules(schema, workflow_files, access):
         "workflows": flows,       # the kit keeps this very object as kit.workflows
     }
 
-kit = install_service(app, ..., **_kit_rules(schema, [Path("models/review.workflow.yaml")], access))
+kit = install_service(app, ..., **_kit_rules(schema, [Path("library/domain/generated/workflows/review.workflow.yaml")], access))
 ----
 
 The aggregate validators run on every write of the root, and a transition or an assignment is

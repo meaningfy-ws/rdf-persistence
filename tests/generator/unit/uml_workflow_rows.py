@@ -3,6 +3,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+import yaml
+
 from rdf_persistence_generation.generated.rp_generation import UmlModel, UmlPrefix, UmlRule
 from tests.generator.uml_model import (
     BOOK,
@@ -126,10 +128,10 @@ def _owned(
 
 
 def _written(out: Converted) -> set[str]:
-    """The lines of the one workflow file written, stripped: a key is there when its line is."""
+    """The lines of the one workflow annotated, as YAML and stripped: a key is there when its line is."""
     assert out.problems == [], out.problem_texts()
-    (text,) = [each for path, each in out.files.items() if path.endswith(".workflow.yaml")]
-    return {line.strip() for line in text.splitlines()}
+    (written,) = out.annotation_value("rp_workflows")
+    return {line.strip() for line in yaml.safe_dump(written, sort_keys=False).splitlines()}
 
 
 def _keys(*, has: tuple[str, ...] = (), lacks: tuple[str, ...] = ()) -> Check:

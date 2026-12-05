@@ -117,9 +117,12 @@ xref:architecture/generation.adoc#hard-check[The hard check].
 |`typescript`
 |one file per module the target owns, `index.ts`; a family type for each served class with subclasses (below); a module another target writes as TypeScript is imported from that target's folder; in a project with several TypeScript entries, the metamodel modules that have classes or enums and `rp_service.ts` only in the entry with `toolkit-typescript`
 |the TypeScript types
+|`python`
+|`<root name>.roles.yaml`, and one `workflows/<workflow_name>.workflow.yaml` per workflow; only when the root schema carries `rp_policy` or `rp_workflows` (<<behaviour>>)
+|the roles and the workflows `install_service` reads
 |`diagrams`
-|one `.mmd` file per module
-|the Mermaid class diagrams
+|one `.mmd` file per module, and one `workflows/<workflow_name>.mmd` state diagram per workflow
+|the Mermaid class and state diagrams
 |`docs`
 |one `<module>.adoc` per module that defines a class or an enum
 |the model reference fragments (<<reference>>)
@@ -176,6 +179,67 @@ or renamed, is deleted by the next run, unless it was edited since: then the run
 new output already in place. Before you regenerate, `--check` reports the removed schema file as
 `stale input: models/<file>.yaml (removed)`.
 
+[#behaviour]
+== Write the roles and the workflows in the schema
+
+The roles of a service and its workflows are part of the model. Write them in the root schema, as
+the annotations `rp_policy` (the policy document: `roles`, and optionally `agents`) and
+`rp_workflows` (a list of workflows), each with its explicit `tag` and `value`:
+
+[source,yaml]
+----
+# models/library.yaml
+annotations:
+  rp_policy:
+    tag: rp_policy
+    value:
+      roles:
+        - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
+        - {role: reviewer, level: tenant, actions: [read]}
+  rp_workflows:
+    tag: rp_workflows
+    value:
+      - id: https://example.org/ns/library/workflows/review
+        workflow_name: review
+        workflow_states: [draft, in_review, accepted]
+        initial_state: draft
+        workflow_transitions:
+          - {from_state: draft, to_state: in_review, transition_roles: [librarian]}
+          - {from_state: in_review, to_state: accepted, transition_roles: [reviewer]}
+----
+
+The fields are those of the roles file (xref:howto/access.adoc#define-the-roles[Define the roles])
+and of the workflow file (xref:howto/workflow.adoc#write-the-workflow[Write the workflow]). Only the
+root schema is read; an annotation on any other module fails the hard rule `behaviour`, as do an
+invalid value, two workflows with one `workflow_name`, and an annotation with a hand-written file of
+the same kind beside the schema.
+
+The `policy` step runs after `context` and writes, into the Python folder,
+`<root name>.roles.yaml` (when the schema has `rp_policy`) and
+`workflows/<workflow_name>.workflow.yaml` (one per workflow). It loads them back with the loaders
+the service uses at start-up and checks each workflow's roles against the roles, so a refused role
+or a workflow naming an undefined role fails the run and writes nothing. The files are outputs in
+`rp-manifest.json`: `--check` names one edited by hand. A schema with neither annotation writes
+none. Pass the generated paths to the service
+(xref:howto/serve.adoc#the-service-kit[Serve the application]):
+
+[source,python]
+----
+install_service(
+    app, ...,
+    rules=Path("library/domain/generated/library.roles.yaml"),
+    workflows=[Path("library/domain/generated/workflows/review.workflow.yaml")],
+)
+----
+
+Never edit these files: change the annotation and generate again.
+
+*Hand-written files (deprecated).* A root schema without the annotation, with a hand-written
+`<root name>.roles.yaml` or `*.workflow.yaml` beside it (or `workflows/*.workflow.yaml`), is still
+read, and `rp-generate` prints one `rp-generate: deprecated: ...` warning per kind. The files are
+read until 0.34.0; move their content into the annotation before then. With the annotation and a
+hand-written file of the same kind beside the schema, the run fails and names both: delete the file.
+
 [#reference]
 == Include the reference
 
@@ -208,26 +272,24 @@ Include all the fragments of one target on one page. A link to a class of anothe
 in-page link (`+<<lib_Book,Book>>+`), and it resolves only when both fragments are on the page that
 holds the link; on separate pages the link does not resolve.
 
-*Where the other files are found.* A fragment shows workflows and a roles table
-(xref:reference/rp-generate.adoc#fragment[the fragment format]); they come from files beside the root schema:
+*Where the workflows and roles come from.* A fragment shows workflows and a roles table
+(xref:reference/rp-generate.adoc#fragment[the fragment format]); they come from the root schema's
+annotations `rp_policy` and `rp_workflows` (<<behaviour>>). A class's workflow is matched by its
+name; a class whose workflow is not defined shows the name only. A root schema without the
+annotations falls back to the deprecated hand-written files: `*.workflow.yaml` beside the schema or
+in its `workflows/` folder, and the one `.roles.yaml` beside it (with two, the run fails; an
+invalid file fails it too). With neither, there is no roles table.
 
-* The workflow files are `*.workflow.yaml` beside the root schema and in its `workflows/` folder,
-  where `rp-uml2linkml` writes them (xref:howto/uml-to-linkml.adoc#workflows-file[The workflow
-  files]). A class's workflow is matched by its name. A class whose workflow has no file shows the
-  name only. An invalid file, or two files with one workflow name, fails the run and writes nothing.
-* The roles file is the one file ending in `.roles.yaml` beside the root schema (`library.roles.yaml`
-  for `library.yaml`). With none, there is no roles table; with two, the run fails; an invalid file
-  fails it too.
-
-Both kinds of file are inputs of a target that sets `docs`, so `--check` reports a changed, added or
-removed one as stale (<<check>>).
+The hand-written files are inputs of a target that sets `docs`, so `--check` reports a changed,
+added or removed one as stale (<<check>>); the annotations are in the schema, already an input.
 
 Two cautions:
 
 * The configuration is not recorded in the manifest. After you add `docs`, or change its folder,
   run `rp-generate` again: `--check` alone does not notice the new key.
-* Two targets whose root schemas sit in one folder both find that folder's roles file, so a page that
-  includes both would show the roles table twice, under one anchor. Set `docs` on one of the two.
+* Two targets whose root schemas sit in one folder both find that folder's hand-written roles file
+  (the deprecated path), so a page that includes both would show the roles table twice, under one
+  anchor. Set `docs` on one of the two.
 
 [#check]
 == Check without writing: `--check`

@@ -4,10 +4,12 @@ The stock ``gen-doc`` writes one Markdown page per element and knows nothing of 
 subclass keeps its ``cardinality`` and ``uri`` helpers, opens the schema through the metamodel import
 map, and fills the generated view-models (``DocModule`` and the ones it holds); the template writes
 every line of AsciiDoc. Aggregate roles come from the ``schema_structure`` helpers the diagram and the
-lock use (D-3), workflows and roles from the files beside the root schema (D-4, D-9).
+lock use (D-3), workflows and roles from the root schema's annotations, or, deprecated, from the
+files beside it (D-4, D-9, generator-boundary D-7).
 """
 
 import re
+import sys
 from pathlib import Path
 
 from linkml.generators.docgen import DocGenerator
@@ -19,10 +21,6 @@ from linkml_runtime.linkml_model.meta import (
 )
 from linkml_runtime.utils.schemaview import SchemaView
 
-from rdf_persistence.access.services.access import load_role_definitions
-from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
-from rdf_persistence.collaboration.services.workflows import load_workflow
-from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition, InvalidWorkflow
 from rdf_persistence.core.domain.generated.rp_core import DependenceLink, ModuleKind, RpAnnotation
 from rdf_persistence.schema.services.schema import AGGREGATE_ROOT, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import (
@@ -44,8 +42,7 @@ from rdf_persistence.schema.services.schema_structure import (
     workflow_name_of,
 )
 from rdf_persistence_generation.checks.boundary import technical_classes
-from rdf_persistence_generation.config import roles_files, workflow_files
-from rdf_persistence_generation.exceptions import SchemaGenerationError
+from rdf_persistence_generation.documented_behaviour import documented_behaviour
 from rdf_persistence_generation.generated.rp_generation import (
     DocClass,
     DocEnum,
@@ -108,47 +105,18 @@ class ToolkitDocGenerator(DocGenerator):
         self.iris = {
             str(view.get_uri(cls, expand=True)): name for name, cls in self.classes.items()
         }
-        self.workflows = self._workflows()
+        self.workflows, self.definitions, warnings = documented_behaviour(view, self.source)
+        for warning in warnings:
+            print(warning, file=sys.stderr)
         self.roles, self.roles_module = self._roles()
 
-    # --- what the files beside the schema say --------------------------------------------------
-
-    def _relative(self, path: Path) -> str:
-        return path.relative_to(self.folder).as_posix()
-
-    def _workflows(self) -> dict[str, Workflow]:
-        """The workflows of the files beside the schema by name (D-4); an invalid file or a name twice is a fault."""
-        found: dict[str, tuple[Path, Workflow]] = {}
-        for path in workflow_files(self.source):
-            try:
-                workflow = load_workflow(path)
-            except InvalidWorkflow as error:
-                raise SchemaGenerationError(
-                    str(error).replace(str(path), self._relative(path))
-                ) from error
-            name = str(workflow.workflow_name)
-            if name in found:
-                raise SchemaGenerationError(
-                    f"{self._relative(found[name][0])} and {self._relative(path)} both define the "
-                    f"workflow {name!r}: one file per workflow"
-                )
-            found[name] = (path, workflow)
-        return {name: workflow for name, (_, workflow) in found.items()}
+    # --- roles ---------------------------------------------------------------------------------
 
     def _roles(self) -> tuple[list[DocRole], str | None]:
         """The rows of the roles table and the name of the module that carries it (D-9)."""
-        paths = roles_files(self.source)
-        if not paths:
+        definitions = self.definitions
+        if not definitions:
             return [], None
-        if len(paths) > 1:
-            names = ", ".join(self._relative(path) for path in paths)
-            raise SchemaGenerationError(f"one roles file beside the schema, found {names}")
-        try:
-            definitions = load_role_definitions(paths[0])
-        except InvalidRoleDefinition as error:
-            raise SchemaGenerationError(
-                str(error).replace(str(paths[0]), self._relative(paths[0]))
-            ) from error
         rows = [
             DocRole(
                 role=definition.role,

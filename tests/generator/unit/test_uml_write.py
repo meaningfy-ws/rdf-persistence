@@ -2,22 +2,27 @@
 
 import errno
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 import yaml
-from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition
+from linkml_runtime.linkml_model.meta import Annotation, ClassDefinition, SchemaDefinition
 
-from rdf_persistence.access.services.access import load_role_definitions
-from rdf_persistence.collaboration.services.workflows import load_workflow
+from rdf_persistence.access.domain.generated.rp_access import PolicyDocument
 from rdf_persistence.core.domain.exceptions import InvalidRoleDefinition, InvalidWorkflow
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.exceptions import OutputError, StagedFileRefused
 from rdf_persistence_generation.generated.rp_generation import (
     CheckProblem,
+    GenerationManifest,
+    ManifestEntry,
     ReportKind,
 )
+from rdf_persistence_generation.manifest import MANIFEST_NAME
+from rdf_persistence_generation.model_behaviour import policy_of, workflows_of
 from rdf_persistence_generation.problems import format_problem, format_problems
+from rdf_persistence_generation.uml.adapters import staged_behaviour
 from rdf_persistence_generation.uml.adapters import write as write_module
 from rdf_persistence_generation.uml.adapters.write import write
 from tests.generator.uml_model import (
@@ -42,8 +47,6 @@ from .uml_write_rows import (
 pytestmark = pytest.mark.spec(
     "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML"
 )
-
-ROLES_FILE = f"{ROOT}.roles.yaml"
 
 
 def _files(folder: Path) -> dict[str, bytes]:
@@ -176,90 +179,133 @@ def _two_roles() -> Converted:
     )
 
 
+LOAN_ROLES = [
+    {"role": "auditor", "level": "tenant", "actions": ["read"]},
+    {"role": "librarian", "level": "tenant", "actions": ["read"]},
+    {"role": "reader", "level": "tenant", "actions": ["read"]},
+]
+
+
+def _annotations(converted: Converted) -> dict[str, object]:
+    """The root schema's annotations as plain data, ``tag`` to value."""
+    return {tag: converted.annotation_value(tag) for tag in converted.schemas[ROOT].annotations}
+
+
 @pytest.mark.spec(
-    "rp-uml-import", "Role definitions drawn in UML convert to the roles file", "three roles"
+    "rp-uml-import", "Role definitions drawn in UML convert to the schema's policy", "three roles"
 )
-def test_the_roles_file_is_written_sorted_and_read_back_by_the_loader(tmp_path: Path) -> None:
-    converted = _two_roles()
+def test_the_roles_and_the_workflow_are_annotations_of_the_root_and_no_file_is_written(
+    tmp_path: Path,
+) -> None:  # TC-2.4-1
+    converted = _loan()
 
     _write(converted, tmp_path)
 
-    expected = [
-        {"role": "reader", "level": "aggregate", "actions": ["read"]},
-        {"role": "reader", "level": "tenant", "actions": ["read"]},
-        {"role": "writer", "level": "tenant", "actions": ["read", "modify"]},
-    ]
-    text = (tmp_path / ROLES_FILE).read_text(encoding="utf-8")
-    assert text == yaml.safe_dump(expected, sort_keys=False, allow_unicode=True, width=100), text
-    loaded = [(d.role, d.level, d.actions) for d in load_role_definitions(tmp_path / ROLES_FILE)]
-    assert loaded == [(e["role"], e["level"], e["actions"]) for e in expected], loaded
+    found = _annotations(converted)
+    assert found["rp_policy"] == {"roles": LOAN_ROLES}, "three roles, sorted by role and level"
+    assert found["rp_workflows"] == [yaml.safe_load(LOAN_YAML)], "the loan workflow, as the design"
+    assert converted.files == {}, "no roles or workflow file is handed to the writer"
+    assert sorted(path.name for path in tmp_path.iterdir()) == [
+        "lib.uml-report.txt",
+        "lib.yaml",
+        "lib_library.yaml",
+    ], "the schemas and the report: no roles file, no workflows folder"
+
+
+def test_the_annotations_are_the_tag_value_form_and_load_back_equal(tmp_path: Path) -> None:
+    converted = _loan()
+    _write(converted, tmp_path)  # TC-2.4-5
+
+    document = yaml.safe_load((tmp_path / "lib.yaml").read_text(encoding="utf-8"))["annotations"]
+    view = load_schema(tmp_path / "lib.yaml")
+
+    assert set(document["rp_policy"]) == {"tag", "value"}, f"explicit tag and value: {document}"
+    assert set(document["rp_workflows"]) == {"tag", "value"}, f"explicit tag and value: {document}"
+    assert policy_of(view) == PolicyDocument(roles=LOAN_ROLES), "the loaded policy is the converted"
+    assert [w.workflow_name for w in workflows_of(view)] == ["loan"], "and its workflow"
 
 
 @pytest.mark.spec(
     "rp-uml-import", "A model without roles or workflows converts as before", "nothing drawn"
 )
-def test_no_role_object_writes_no_roles_file_and_no_files_are_returned(tmp_path: Path) -> None:
-    converted = _drawn()
+def test_no_role_object_and_no_statechart_annotate_nothing(tmp_path: Path) -> None:
+    converted = _drawn()  # TC-2.4-4
 
     _write(converted, tmp_path)
 
     assert converted.files == {}, "nothing drawn, nothing to write"
-    assert not (tmp_path / ROLES_FILE).exists(), "no roles file"
+    assert _annotations(converted) == {}, "the root schema holds no behaviour annotation"
+    assert "rp_" not in (tmp_path / "lib.yaml").read_text(encoding="utf-8"), "none in the file"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
-def test_a_second_run_with_roles_is_byte_identical(tmp_path: Path) -> None:
-    _write(_two_roles(), tmp_path)
-    first = {file.name: file.read_bytes() for file in sorted(tmp_path.iterdir())}
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
+def test_a_second_run_with_roles_and_a_workflow_is_byte_identical(tmp_path: Path) -> None:
+    _write(_loan(), tmp_path)
+    first = _files(tmp_path)
 
-    _write(_two_roles(), tmp_path)
+    _write(_loan(), tmp_path)
 
-    assert {file.name: file.read_bytes() for file in sorted(tmp_path.iterdir())} == first
-    assert ROLES_FILE in first, "the roles file is among them"
-
-
-@pytest.mark.spec("rp-uml-import", "A model without roles or workflows converts as before")
-def test_a_stray_roles_file_is_left_unreported_when_no_role_is_drawn(tmp_path: Path) -> None:
-    (tmp_path / "hand.roles.yaml").write_text("- role: x\n", encoding="utf-8")
-    plain = _drawn()
-
-    added = _write(plain, tmp_path)
-
-    assert added == [], f"a hand-written roles file is not stale: {added}"
-    assert "stale-file" not in (tmp_path / "lib.uml-report.txt").read_text(encoding="utf-8")
-    assert (tmp_path / "hand.roles.yaml").read_text(encoding="utf-8") == "- role: x\n", "kept"
+    assert _files(tmp_path) == first, "the second run changes no byte"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
-def test_another_roots_roles_file_is_stale_when_roles_are_drawn(tmp_path: Path) -> None:
-    (tmp_path / "old.roles.yaml").write_text("[]\n", encoding="utf-8")
+OLD_ROLES = "library.roles.yaml"
+OLD_WORKFLOW = "workflows/review.workflow.yaml"
 
-    added = _write(_two_roles(), tmp_path)
+
+def _earlier_run(out: Path) -> None:
+    (out / "workflows").mkdir(parents=True)
+    (out / OLD_ROLES).write_text("[]\n", encoding="utf-8")
+    (out / OLD_WORKFLOW).write_text("keep: me\n", encoding="utf-8")
+
+
+@pytest.mark.spec(
+    "rp-uml-import",
+    "Role definitions drawn in UML convert to the schema's policy",
+    "files an earlier conversion wrote",
+)
+@pytest.mark.parametrize("drawn", [_loan, _drawn], ids=["a-model-that-draws-roles", "draws-none"])
+def test_the_files_of_an_earlier_conversion_are_reported_and_kept(
+    tmp_path: Path, drawn: Callable[[], Converted]
+) -> None:  # TC-2.4-6
+    _earlier_run(tmp_path)
+
+    added = _write(drawn(), tmp_path)
 
     assert [(line.report_kind, line.element) for line in added] == [
-        (ReportKind.STALE_FILE, "old.roles.yaml")
-    ], f"the other root's file is reported: {added}"
-    assert (tmp_path / "old.roles.yaml").exists(), "and kept"
-    assert "stale-file\told.roles.yaml\t" in (tmp_path / "lib.uml-report.txt").read_text(
-        encoding="utf-8"
+        (ReportKind.STALE_FILE, OLD_ROLES),
+        (ReportKind.STALE_FILE, OLD_WORKFLOW),
+    ], f"both files are reported: {added}"
+    assert all("delete it" in line.message for line in added), f"the message: {added}"
+    assert (tmp_path / OLD_ROLES).exists(), "the roles file is kept"
+    assert (tmp_path / OLD_WORKFLOW).exists(), "the workflow file is kept"
+
+
+def test_the_outputs_a_manifest_in_out_records_are_not_stale(tmp_path: Path) -> None:
+    out = tmp_path / "pkg" / "gen"  # a target's Python folder under the pyproject folder
+    (tmp_path / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+    _earlier_run(out)  # TC-2.4-7
+    manifest = GenerationManifest(  # recorded as the generator does: from the pyproject folder
+        linkml="1.0",
+        outputs=[
+            ManifestEntry(path=f"pkg/gen/{name}", sha256="0" * 64)
+            for name in (OLD_ROLES, OLD_WORKFLOW)
+        ],
     )
+    (out / MANIFEST_NAME).write_text(manifest.model_dump_json(), encoding="utf-8")
+
+    added = _write(_loan(), out)
+
+    assert added == [], f"files the generator wrote are not stale: {added}"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
-def test_the_roles_file_this_run_writes_is_not_stale_on_a_rerun(tmp_path: Path) -> None:
-    _write(_two_roles(), tmp_path)
-
-    assert _write(_two_roles(), tmp_path) == [], "its own roles file is not stale"
-
-
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the roles file")
+@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
 def test_a_staged_file_the_loader_refuses_moves_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def refuse(path: Path):
         raise InvalidRoleDefinition(f"{path.name}: entry 1: refused")
 
-    monkeypatch.setattr(write_module, "load_role_definitions", refuse)  # X3
+    monkeypatch.setattr(staged_behaviour, "load_policy", refuse)  # X3
     out = tmp_path / "out"
     out.mkdir()
     (out / "lib_main.yaml").write_text("kept: yes\n", encoding="utf-8")
@@ -274,7 +320,6 @@ def test_a_staged_file_the_loader_refuses_moves_nothing(
 
 # --- the workflow files (PD-4, PD-6, PD-8) -------------------------------------------------------
 
-WORKFLOW_FILE = "workflows/loan.workflow.yaml"
 LOAN_YAML = f"""\
 id: {LIBRARY}loan
 workflow_name: loan
@@ -308,81 +353,16 @@ workflow_transitions:
 
 @pytest.mark.spec(
     "rp-uml-import",
-    "Workflows drawn as state machines convert to workflow files",
-    "a drawn workflow",
+    "Workflows drawn as state machines convert to the schema's workflows",
+    "a workflow the service would refuse",
 )
-def test_the_workflow_file_is_written_as_the_design_example_and_read_back(tmp_path: Path) -> None:
-    converted = _loan()
-
-    _write(converted, tmp_path)
-
-    assert (tmp_path / WORKFLOW_FILE).read_text(encoding="utf-8") == LOAN_YAML
-    loaded = load_workflow(tmp_path / WORKFLOW_FILE)
-    assert (loaded.id, loaded.initial_state) == (f"{LIBRARY}loan", "requested")
-    assert sorted(converted.files) == [ROLES_FILE, WORKFLOW_FILE], "roles and workflow are files"
-
-
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
-def test_a_second_run_with_a_workflow_is_byte_identical(tmp_path: Path) -> None:
-    _write(_loan(), tmp_path)
-    first = {str(file): file.read_bytes() for file in sorted(tmp_path.rglob("*")) if file.is_file()}
-
-    _write(_loan(), tmp_path)
-
-    assert {
-        str(file): file.read_bytes() for file in sorted(tmp_path.rglob("*")) if file.is_file()
-    } == first
-    assert str(tmp_path / WORKFLOW_FILE) in first, "the workflow file is among them"
-
-
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
-def test_the_new_workflow_moves_in_beside_the_files_already_in_the_folder(tmp_path: Path) -> None:
-    (tmp_path / "workflows").mkdir()
-    (tmp_path / "workflows" / "x.workflow.yaml").write_text("keep: me\n", encoding="utf-8")
-
-    added = _write(_loan(), tmp_path)
-
-    assert sorted(file.name for file in (tmp_path / "workflows").iterdir()) == [
-        "loan.workflow.yaml",
-        "x.workflow.yaml",
-    ], "no ENOTEMPTY, and the other file kept"
-    assert (tmp_path / "workflows" / "x.workflow.yaml").read_text(encoding="utf-8") == "keep: me\n"
-    assert [(line.report_kind, line.element) for line in added] == [
-        (ReportKind.STALE_FILE, "workflows/x.workflow.yaml")
-    ], f"the other workflow file is reported: {added}"
-    assert "stale-file\tworkflows/x.workflow.yaml\t" in (tmp_path / "lib.uml-report.txt").read_text(
-        encoding="utf-8"
-    )
-
-
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
-def test_the_workflow_this_run_writes_is_not_stale_on_a_rerun(tmp_path: Path) -> None:
-    _write(_loan(), tmp_path)
-
-    assert _write(_loan(), tmp_path) == [], "its own workflow file is not stale"
-
-
-@pytest.mark.spec("rp-uml-import", "A model without roles or workflows converts as before")
-def test_a_workflow_file_in_the_folder_is_unreported_when_no_workflow_is_drawn(
-    tmp_path: Path,
-) -> None:
-    (tmp_path / "workflows").mkdir()
-    (tmp_path / "workflows" / "x.workflow.yaml").write_text("keep: me\n", encoding="utf-8")
-
-    added = _write(_drawn(), tmp_path)
-
-    assert added == [], f"a hand-written workflow file is not stale: {added}"
-    assert "stale-file" not in (tmp_path / "lib.uml-report.txt").read_text(encoding="utf-8")
-
-
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
 def test_a_staged_workflow_the_loader_refuses_moves_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def refuse(path: Path):
         raise InvalidWorkflow(f"{path.name}: refused")
 
-    monkeypatch.setattr(write_module, "load_workflow", refuse)  # X3
+    monkeypatch.setattr(staged_behaviour, "load_workflow", refuse)  # X3
     out = tmp_path / "out"
     out.mkdir()
 
@@ -492,8 +472,13 @@ def test_an_output_folder_that_is_a_file_is_an_output_error(tmp_path: Path) -> N
 SHARED_IRI = f"{LIBRARY}Loanable"
 
 
-def _workflow_text(name: str) -> str:
-    return f"id: {LIBRARY}{name}\nworkflow_name: {name}\nworkflow_states:\n- open\ninitial_state: open\n"
+def _workflow(name: str) -> dict[str, object]:
+    return {
+        "id": f"{LIBRARY}{name}",
+        "workflow_name": name,
+        "workflow_states": ["open"],
+        "initial_state": "open",
+    }
 
 
 def _class(name: str, workflow: str) -> ClassDefinition:
@@ -514,25 +499,30 @@ def _root_schema(*classes: ClassDefinition) -> SchemaDefinition:
     )
 
 
-def _staged_files(*workflows: str) -> dict[str, str]:
-    files = {
-        ROLES_FILE: "- role: librarian\n  level: tenant\n  actions:\n  - read\n",
-    }
-    files.update({f"workflows/{name}.workflow.yaml": _workflow_text(name) for name in workflows})
-    return files
+def _with_behaviour(schema: SchemaDefinition, *workflows: str) -> SchemaDefinition:
+    """``schema`` annotated with one role and the named workflows, in D-5's ``tag``/``value`` form."""
+    schema.annotations["rp_policy"] = Annotation(
+        tag="rp_policy",
+        value={"roles": [{"role": "librarian", "level": "tenant", "actions": ["read"]}]},
+    )
+    if workflows:
+        schema.annotations["rp_workflows"] = Annotation(
+            tag="rp_workflows", value=[_workflow(name) for name in workflows]
+        )
+    return schema
 
 
 @pytest.mark.spec(
     "rp-uml-import",
-    "Workflows drawn as state machines convert to workflow files",
+    "Workflows drawn as state machines convert to the schema's workflows",
     confidence="medium",
 )
 def test_the_start_up_check_refuses_a_staged_workflow(tmp_path: Path) -> None:
     out = tmp_path / "out"
     schema = _root_schema(_class("First", "loan"), _class("Second", "return"))
 
-    with pytest.raises(StagedFileRefused) as raised:
-        write([schema], [], out, ROOT, files=_staged_files("loan", "return"))
+    with pytest.raises(StagedFileRefused) as raised:  # TC-2.4-3
+        write([_with_behaviour(schema, "loan", "return")], [], out, ROOT)
 
     text = str(raised.value)
     assert text.startswith("the written files would stop the service: "), text
@@ -556,17 +546,19 @@ def _module(name: str, other: str, klass_: ClassDefinition) -> SchemaDefinition:
     )
 
 
-@pytest.mark.spec("rp-uml-import", "Workflows drawn as state machines convert to workflow files")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_the_start_up_check_loads_modules_that_import_each_other(tmp_path: Path) -> None:
     """RISK-6: ``load_schema`` follows a cyclic import to the classes of both modules."""
     out = tmp_path / "out"
     books = _module(f"{ROOT}_books", f"{ROOT}_shelves", _class("First", "loan"))
     shelves = _module(f"{ROOT}_shelves", f"{ROOT}_books", _class("Second", "return"))
-    root = _root_schema()
+    root = _with_behaviour(_root_schema(), "loan", "return")
     root.imports = [books.name, shelves.name]
 
     with pytest.raises(StagedFileRefused) as raised:
-        write([root, books, shelves], [], out, ROOT, files=_staged_files("loan", "return"))
+        write([root, books, shelves], [], out, ROOT)
 
     text = str(raised.value)
     assert text.startswith("the written files would stop the service: "), text
@@ -586,7 +578,7 @@ def test_a_refusal_naming_a_file_names_it_under_out(tmp_path: Path) -> None:
     schema = _root_schema(_class("Lonely", "missing"))
 
     with pytest.raises(StagedFileRefused) as raised:
-        write([schema], [], out, ROOT, files=_staged_files("loan", "return"))
+        write([_with_behaviour(schema, "loan", "return")], [], out, ROOT)
 
     text = str(raised.value)
     assert "class Lonely names workflow 'missing'" in text, text
@@ -616,15 +608,15 @@ def test_the_python_package_setting_annotates_the_root_and_every_module(
     "rp-uml-import", "A model without roles or workflows converts as before", confidence="medium"
 )
 @pytest.mark.parametrize(
-    ("files", "loaded"),
+    ("workflows", "loaded"),
     [
-        (_staged_files(), False),
-        (_staged_files("loan"), True),
+        ((), False),
+        (("loan",), True),
     ],
     ids=["no-workflow-loads-no-schema", "a-workflow-loads-the-root-schema"],
 )
 def test_a_run_without_workflows_loads_no_schema(
-    tmp_path: Path, files: dict[str, str], loaded: bool
+    tmp_path: Path, workflows: tuple[str, ...], loaded: bool
 ) -> None:
     seen: list[Path] = []
 
@@ -634,7 +626,9 @@ def test_a_run_without_workflows_loads_no_schema(
 
     out = tmp_path / "out"
 
-    write([_root_schema(_class("Loan", "loan"))], [], out, ROOT, files=files, load_view=load)
+    root = _with_behaviour(_root_schema(_class("Loan", "loan")), *workflows)
+
+    write([root], [], out, ROOT, load_view=load)
 
     assert bool(seen) == loaded, f"the schema loads only for a workflow: {seen}"
     assert [path.name for path in seen] == (["lib.yaml"] if loaded else []), seen

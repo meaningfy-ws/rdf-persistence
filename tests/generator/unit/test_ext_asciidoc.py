@@ -5,16 +5,18 @@ each test then reports its own missing name, not one collection error for the fi
 """
 
 import re
+import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence_generation.exceptions import StepError
 from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.pipeline import Run, Step
 
-from .golden import TOY_TARGET, assert_matches_toy, run_toy
+from .golden import TOY, TOY_TARGET, assert_matches_toy, run_toy
 
 pytestmark = pytest.mark.spec(
     "rp-generation", "A module's class reference is generated as an includable AsciiDoc fragment"
@@ -114,7 +116,7 @@ imports:
   - rdf_persistence/model/rp_workflow
 {imports}annotations:
   module_kind: {kind}
-"""
+{behaviour}"""
 THING = """\
 classes:
   Thing:
@@ -187,6 +189,14 @@ classes:
     class_uri: tst:Money
 """
 ROLES = "- {role: editor, level: tenant, actions: [read, modify]}\n"
+# the same roles as the root schema's annotation (generator-boundary D-5)
+ROLES_ANNOTATION = (
+    "  rp_policy:\n"
+    "    tag: rp_policy\n"
+    "    value:\n"
+    "      roles:\n"
+    "        - {role: editor, level: tenant, actions: [read, modify]}\n"
+)
 WORKFLOW = (
     "id: https://example.org/ns/workflows/{name}\n"
     "workflow_name: {name}\n"
@@ -207,9 +217,16 @@ def write(folder: Path, name: str, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def module_text(name: str, body: str, kind: str = "domain", imports: tuple[str, ...] = ()) -> str:
+def module_text(
+    name: str,
+    body: str,
+    kind: str = "domain",
+    imports: tuple[str, ...] = (),
+    behaviour: str = "",
+) -> str:
+    """A module's text; ``behaviour`` is annotation lines (``ROLES_ANNOTATION``, ...) for its header."""
     listed = "".join(f"  - {m}\n" for m in imports)
-    return HEADER.format(name=name, kind=kind, imports=listed) + body
+    return HEADER.format(name=name, kind=kind, imports=listed, behaviour=behaviour) + body
 
 
 def small_target() -> GenerationTarget:
@@ -382,7 +399,7 @@ def test_t6_an_abstract_root_says_its_subclasses_are_roots(staged: Path) -> None
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
     "a class under a workflow",
 )
 def test_t7_the_workflow_of_book(staged: Path) -> None:
@@ -396,7 +413,7 @@ def test_t7_the_workflow_of_book(staged: Path) -> None:
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
     "the roles of the toy library",
 )
 def test_t14_the_access_page_ends_with_the_roles_table_in_file_order(staged: Path) -> None:
@@ -405,7 +422,7 @@ def test_t14_the_access_page_ends_with_the_roles_table_in_file_order(staged: Pat
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
     "the roles of the toy library",
     part=True,
 )
@@ -414,6 +431,69 @@ def test_t14_the_access_page_ends_with_the_roles_table_in_file_order(staged: Pat
 )
 def test_t14_no_other_page_has_the_roles_table(staged: Path, module: str) -> None:
     assert "== Roles" not in page(staged, module), f"{module} shows no roles"
+
+
+def toy_with_annotations(folder: Path) -> Path:
+    """A copy of the toy's schemas whose root carries its roles and workflow as annotations, with no file of either."""
+    shutil.copytree(
+        TOY,
+        folder,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns(
+            "domain", "web", "golden", "migrations", "services", "*.roles.yaml", "*.workflow.yaml"
+        ),
+    )
+    return folder / "library.yaml"
+
+
+def toy_with_files(folder: Path) -> Path:
+    """A copy of the toy's schemas whose root has no annotations, with its roles and workflow as files beside it."""
+    root = toy_with_annotations(folder)
+    schema = yaml.safe_load(root.read_text("utf-8"))
+    behaviour = schema.pop("annotations")
+    root.write_text(yaml.safe_dump(schema, sort_keys=False), encoding="utf-8")
+    roles = behaviour["rp_policy"]["value"]
+    (folder / "library.roles.yaml").write_text(yaml.safe_dump(roles), encoding="utf-8")
+    workflow = behaviour["rp_workflows"]["value"][0]
+    (folder / "review.workflow.yaml").write_text(yaml.safe_dump(workflow), encoding="utf-8")
+    return root
+
+
+def test_the_annotations_give_the_pages_the_files_gave(
+    folder: Path, staging: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """TC-2.3-1."""
+    root = toy_with_annotations(folder)
+    run = Run(DOCS_TARGET, folder, staging, load_schema(root), targets=(DOCS_TARGET,))
+    docs_step().run(run)
+    for module in ("books", "library_access"):
+        committed = (TOY / DOCS_FOLDER / f"{module}.adoc").read_text(encoding="utf-8")
+        assert page(staging / DOCS_FOLDER, module) == committed, f"{module}.adoc as from the files"
+    assert "deprecated" not in capsys.readouterr().err, "no warning when the schema carries them"
+
+
+@pytest.mark.spec(
+    "rp-generation",
+    "The reference shows a class's workflow and the roles from the model",
+    "hand-written files of an older schema",
+)
+def test_files_beside_a_schema_without_annotations_are_read_with_a_warning_per_kind(
+    folder: Path, staging: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """TC-2.3-2: the same pages as the annotations give, and one warning per kind of file."""
+    root = toy_with_files(folder)
+    run = Run(DOCS_TARGET, folder, staging, load_schema(root), targets=(DOCS_TARGET,))
+    docs_step().run(run)
+    for module in ("books", "library_access"):
+        committed = (TOY / DOCS_FOLDER / f"{module}.adoc").read_text(encoding="utf-8")
+        assert page(staging / DOCS_FOLDER, module) == committed, (
+            f"{module}.adoc as from the annotations"
+        )
+    warnings = [line for line in capsys.readouterr().err.splitlines() if "deprecated" in line]
+    assert len(warnings) == 2, f"one warning per kind, got {warnings}"
+    assert any("library.roles.yaml" in w and "rp_policy" in w for w in warnings), "the roles file"
+    assert any("review.workflow.yaml" in w and "rp_workflows" in w for w in warnings), "workflow"
+    assert all(re.search(r"read until \d+\.\d+\.0$", w) for w in warnings), "the release is named"
 
 
 # --- small schemas -------------------------------------------------------------------------------
@@ -483,23 +563,28 @@ enums:
       "{type}":
         description: Plain.
 """
-PIPED_WORKFLOW = (
-    "id: https://example.org/ns/workflows/flow\n"
-    "workflow_name: flow\n"
-    "workflow_states: [open, done]\n"
-    "initial_state: open\n"
-    "workflow_transitions:\n"
-    "  - {from_state: open, to_state: done, transition_roles: ['ed|itor']}\n"
+# the annotations of the root schema; the loader accepts any role name but only the five known actions
+PIPED_BEHAVIOUR = (
+    "  rp_policy:\n"
+    "    tag: rp_policy\n"
+    "    value:\n"
+    "      roles:\n"
+    "        - {role: 'ed|itor', level: tenant, actions: [read]}\n"
+    "  rp_workflows:\n"
+    "    tag: rp_workflows\n"
+    "    value:\n"
+    "      - id: https://example.org/ns/workflows/flow\n"
+    "        workflow_name: flow\n"
+    "        workflow_states: [open, done]\n"
+    "        initial_state: open\n"
+    "        workflow_transitions:\n"
+    "          - {from_state: open, to_state: done, transition_roles: ['ed|itor']}\n"
 )
-# the loader accepts any role name but only the five known actions
-PIPED_ROLES = "- {role: 'ed|itor', level: tenant, actions: [read]}\n"
 
 
 @pytest.fixture
 def piped(folder: Path, staging: Path) -> Path:
-    write(folder, "m.yaml", module_text("m", PIPED))
-    write(folder, "flow.workflow.yaml", PIPED_WORKFLOW)
-    write(folder, "m.roles.yaml", PIPED_ROLES)
+    write(folder, "m.yaml", module_text("m", PIPED, behaviour=PIPED_BEHAVIOUR))
     return run_small(folder, staging) / "docs"
 
 
@@ -547,17 +632,17 @@ def test_d5_a_name_in_a_roles_cell_is_escaped_and_keeps_the_columns(piped: Path)
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
-    "a workflow with no file",
+    "The reference shows a class's workflow and the roles from the model",
+    "a workflow with no definition",
 )
 def test_t8_a_workflow_with_no_file_shows_its_name_only(small: Path) -> None:
     thing = section(small, "m", "Thing", "tst")
     assert "`missing`" in line_with(thing, "Workflow::"), "the name"
-    assert "(no workflow file beside the schema)" in thing, "the missing file is said"
+    assert "(no workflow file beside the schema)" in thing, "(no workflow of that name) is said"
 
 
 @pytest.mark.spec(
-    "rp-generation", "The reference shows the roles of the roles file beside the schema"
+    "rp-generation", "The reference shows a class's workflow and the roles from the model"
 )
 def test_t8_no_roles_file_means_no_roles_table(small: Path) -> None:
     assert "== Roles" not in page(small, "m"), "no roles file, no table"
@@ -571,8 +656,7 @@ def broken(folder: Path, staging: Path) -> Path:
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
-    "an invalid workflow file",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t9_an_invalid_workflow_file_fails_the_step_naming_it_and_stages_nothing(
     broken: Path, staging: Path
@@ -585,7 +669,7 @@ def test_t9_an_invalid_workflow_file_fails_the_step_naming_it_and_stages_nothing
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t9_a_workflow_under_the_workflows_folder_is_read_too(broken: Path, staging: Path) -> None:
     write(broken, "workflows/bad.workflow.yaml", INVALID_WORKFLOW)
@@ -595,7 +679,7 @@ def test_t9_a_workflow_under_the_workflows_folder_is_read_too(broken: Path, stag
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows a class's workflow from the workflow files beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t10_two_workflow_files_with_one_name_fail_the_step_naming_both(
     broken: Path, staging: Path
@@ -626,8 +710,7 @@ def test_t11_a_target_without_docs_writes_no_page(tmp_path: Path) -> None:
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
-    "an invalid roles file",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t15_an_invalid_roles_file_fails_the_step_naming_it(broken: Path, staging: Path) -> None:
     write(broken, "m.roles.yaml", "- {role: editor, level: planet, actions: [read]}\n")
@@ -637,7 +720,7 @@ def test_t15_an_invalid_roles_file_fails_the_step_naming_it(broken: Path, stagin
 
 
 @pytest.mark.spec(
-    "rp-generation", "The reference shows the roles of the roles file beside the schema"
+    "rp-generation", "The reference shows a class's workflow and the roles from the model"
 )
 def test_t15_two_roles_files_fail_the_step_naming_both(broken: Path, staging: Path) -> None:
     write(broken, "a.roles.yaml", ROLES)
@@ -652,14 +735,12 @@ def test_t15_two_roles_files_fail_the_step_naming_both(broken: Path, staging: Pa
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
-    "no access module",
+    "The reference shows a class's workflow and the roles from the model",
 )
 def test_t16_without_an_access_module_the_root_module_holds_only_the_roles(
     folder: Path, staging: Path
 ) -> None:
-    write(folder, "m.yaml", module_text("m", ""))
-    write(folder, "m.roles.yaml", ROLES)
+    write(folder, "m.yaml", module_text("m", "", behaviour=ROLES_ANNOTATION))
     docs = run_small(folder, staging) / "docs"
     assert [p.name for p in docs.iterdir()] == ["m.adoc"], "the root module gets a fragment"
     text = page(docs, "m")
@@ -670,15 +751,14 @@ def test_t16_without_an_access_module_the_root_module_holds_only_the_roles(
 
 @pytest.mark.spec(
     "rp-generation",
-    "The reference shows the roles of the roles file beside the schema",
+    "The reference shows a class's workflow and the roles from the model",
     "the roles of the toy library",
     confidence="medium",
     part=True,
 )
 def test_t16_the_roles_go_to_the_access_module_not_the_root(folder: Path, staging: Path) -> None:
-    write(folder, "m.yaml", module_text("m", THING, imports=("acc",)))
+    write(folder, "m.yaml", module_text("m", THING, imports=("acc",), behaviour=ROLES_ANNOTATION))
     write(folder, "acc.yaml", module_text("acc", VALUES, kind="access"))
-    write(folder, "m.roles.yaml", ROLES)
     docs = run_small(folder, staging) / "docs"
     assert "== Roles" in page(docs, "acc"), "the access module carries the roles"
     assert "== Roles" not in page(docs, "m"), "and no other module does"

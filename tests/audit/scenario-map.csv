@@ -334,12 +334,13 @@ tests/generator/feature/test_generation_across_targets.py::test_with_the_reset_t
 tests/generator/feature/test_generation_across_targets.py::test_without_the_reset_the_rename_is_refused,scenario,rp-schema-migrations,A project that re-seeds may reset the lock at an unchanged version,a rename at the same version without the flag,high,marker
 tests/generator/feature/test_generation_adversarial.py::test_every_activity_class_of_the_toy_gets_a_frame,requirement,rp-generation,The generator has its own test pyramid,,medium,marker
 tests/generator/feature/test_generation_adversarial.py::test_generation_does_not_depend_on_the_hash_seed_of_the_process,requirement,rp-generation,Generated output is reproducible,,medium,marker
-tests/generator/feature/test_model_reference.py::test_a_reference_page_edited_by_hand_is_reported,scenario,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,a reference page edited by hand,high,marker
-tests/generator/feature/test_model_reference.py::test_a_role_added_without_regenerating_is_reported_as_stale,scenario,rp-generation,The reference shows the roles of the roles file beside the schema,a roles file changed after generation,high,marker
-tests/generator/feature/test_model_reference.py::test_a_workflow_changed_without_regenerating_is_reported_as_stale,scenario,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,a workflow file changed after generation,high,marker
-tests/generator/feature/test_model_reference.py::test_an_invalid_roles_file_stops_generation_and_nothing_is_written,scenario,rp-generation,The reference shows the roles of the roles file beside the schema,an invalid roles file,high,marker
-tests/generator/feature/test_model_reference.py::test_an_invalid_workflow_stops_generation_and_nothing_is_written,scenario,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,an invalid workflow file,high,marker
+tests/generator/feature/test_model_reference.py::test_a_reference_page_edited_by_hand_is_reported,scenario,rp-generation,Stale or edited generated output is detected,a generated file edited by hand,high,marker
+tests/generator/feature/test_model_reference.py::test_a_role_added_without_regenerating_is_reported_as_stale,scenario,rp-generation,Roles and workflows are generated from the model,a generated policy file edited by hand,high,marker
+tests/generator/feature/test_model_reference.py::test_a_workflow_changed_without_regenerating_is_reported_as_stale,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/feature/test_model_reference.py::test_an_invalid_policy_in_the_model_stops_generation_and_nothing_is_written,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/feature/test_model_reference.py::test_an_invalid_workflow_in_the_model_stops_generation_and_nothing_is_written,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
 tests/generator/feature/test_model_reference.py::test_the_reference_of_the_toy_library_is_generated,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,the toy library's reference is the golden file,high,marker
+tests/generator/feature/test_policy_generation.py::test_the_toy_with_its_roles_and_workflow_as_annotations_generates_the_two_files,scenario,rp-generation,Roles and workflows are generated from the model,a schema with roles and a workflow,high,marker
 tests/generator/feature/test_uml_import.py::test_a_book_owns_its_chapters_through_a_composition,scenario,rp-uml-import,Aggregates are drawn as compositions,a part is owned and inlined,high,marker
 tests/generator/feature/test_uml_import.py::test_a_business_identifier,scenario,rp-uml-import,"The toolkit is reused, not redefined",a business identifier,high,marker
 tests/generator/feature/test_uml_import.py::test_a_check_writes_nothing,scenario,rp-uml-import,The conventions check,a check writes nothing,high,marker
@@ -350,13 +351,13 @@ tests/generator/feature/test_uml_import.py::test_a_collection_of_collections,sce
 tests/generator/feature/test_uml_import.py::test_a_composition_the_converter_cannot_read_fails_the_run,scenario,rp-uml-import,Aggregates are drawn as compositions,refused compositions,high,marker
 tests/generator/feature/test_uml_import.py::test_a_connectors_direction,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,a connector's direction,high,marker
 tests/generator/feature/test_uml_import.py::test_a_drawn_root_that_disagrees_with_the_compositions_fails,scenario,rp-uml-import,Roots are derived from the compositions,a «root» that disagrees,high,marker
-tests/generator/feature/test_uml_import.py::test_a_drawn_workflow,scenario,rp-uml-import,Workflows drawn as state machines convert to workflow files,a drawn workflow,high,marker
+tests/generator/feature/test_uml_import.py::test_a_drawn_workflow,scenario,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,a drawn workflow,high,marker
 tests/generator/feature/test_uml_import.py::test_a_layout_change_never_changes_what_is_stored_together,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,a boundary moved in a layout pass,high,marker
 tests/generator/feature/test_uml_import.py::test_a_loaded_graph_cannot_be_an_inline_part,scenario,rp-uml-import,Aggregates are drawn as compositions,refused compositions,high,marker
 tests/generator/feature/test_uml_import.py::test_a_model_drawn_the_old_way_and_with_compositions_converts_the_same,scenario,rp-uml-import,Roots are derived from the compositions,«root» and compositions that agree,high,marker
 tests/generator/feature/test_uml_import.py::test_a_package_with_a_root_and_a_part,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,a package with a root and a part,high,marker
 tests/generator/feature/test_uml_import.py::test_a_pointer_must_target_a_root,scenario,rp-uml-import,Pointers target roots,a pointer into another aggregate's part,high,marker
-tests/generator/feature/test_uml_import.py::test_a_role_object_and_its_realisation,scenario,rp-uml-import,Role definitions drawn in UML convert to the roles file,a role object that realises its class,high,marker
+tests/generator/feature/test_uml_import.py::test_a_role_object_and_its_realisation,scenario,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,a role object that realises its class,high,marker
 tests/generator/feature/test_uml_import.py::test_a_root_that_is_an_activity,scenario,rp-uml-import,"The toolkit is reused, not redefined",a root that is an activity,high,marker
 tests/generator/feature/test_uml_import.py::test_a_shelf_count_keeps_its_loaded_reports_in_their_own_graphs,scenario,rp-uml-import,A part stored in its own graph,loaded reports of a shelf count,high,marker
 tests/generator/feature/test_uml_import.py::test_a_state_machine_the_converter_cannot_place,scenario,rp-uml-import,A drawn workflow carries its assignee settings,a machine that owns no diagram,high,marker
@@ -374,8 +375,8 @@ tests/generator/feature/test_uml_import.py::test_an_element_no_rule_maps,scenari
 tests/generator/feature/test_uml_import.py::test_an_element_without_a_note,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,an element without a note,high,marker
 tests/generator/feature/test_uml_import.py::test_an_enumeration_with_no_literals,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,an enumeration with no literals,high,marker
 tests/generator/feature/test_uml_import.py::test_an_excluded_package,scenario,rp-uml-import,"The toolkit is reused, not redefined",an excluded package,high,marker
-tests/generator/feature/test_uml_import.py::test_an_undefined_role,scenario,rp-uml-import,Workflows drawn as state machines convert to workflow files,an undefined role,high,marker
-tests/generator/feature/test_uml_import.py::test_an_unknown_level,scenario,rp-uml-import,Role definitions drawn in UML convert to the roles file,an unknown level,high,marker
+tests/generator/feature/test_uml_import.py::test_an_undefined_role,scenario,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,an undefined role,high,marker
+tests/generator/feature/test_uml_import.py::test_an_unknown_level,scenario,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,an unknown level,high,marker
 tests/generator/feature/test_uml_import.py::test_each_convention_fails_the_check,scenario,rp-uml-import,The conventions check,each convention fails the check,high,marker
 tests/generator/feature/test_uml_import.py::test_multiplicity,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,multiplicity,high,marker
 tests/generator/feature/test_uml_import.py::test_one_association_to_an_abstract_parent,scenario,rp-uml-import,One role of a class ranges over one class,one association to an abstract parent,high,marker
@@ -390,7 +391,7 @@ tests/generator/feature/test_uml_import.py::test_the_machines_and_the_transition
 tests/generator/feature/test_uml_import.py::test_the_old_composite_association_is_refused,scenario,rp-uml-import,Aggregates are drawn as compositions,refused compositions,high,marker
 tests/generator/feature/test_uml_import.py::test_the_reference_collection_the_conventions_page_prescribes_passes_the_check,scenario,rp-uml-import,The conventions check,the reference collection pattern passes the check,high,marker
 tests/generator/feature/test_uml_import.py::test_the_report_lists_every_root_with_its_parts,scenario,rp-uml-import,Roots are derived from the compositions,the roots are reported,high,marker
-tests/generator/feature/test_uml_import.py::test_three_roles,scenario,rp-uml-import,Role definitions drawn in UML convert to the roles file,three roles,high,marker
+tests/generator/feature/test_uml_import.py::test_three_roles,scenario,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,three roles,high,marker
 tests/generator/feature/test_uml_import.py::test_two_owned_roles_and_a_reference_to_one_part_class,scenario,rp-uml-import,Aggregates are drawn as compositions,two roles to one part class,high,marker
 tests/generator/feature/test_write_forms_generation.py::test_a_derived_label_is_not_asked,scenario,rp-generation,A class names the slots its writes derive,a derived label,high,marker
 tests/generator/feature/test_write_forms_generation.py::test_a_derivedslot_annotation_that_cannot_hold_fails_generation,scenario,rp-generation,A class names the slots its writes derive,a derived slot that is no slot of the class,high,marker
@@ -425,6 +426,7 @@ tests/generator/integration/test_uml_generate.py::test_a_collection_s_drawn_memb
 tests/generator/integration/test_uml_generate.py::test_a_shared_slot_whose_usages_disagree_on_description_passes_the_lint,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,medium,marker
 tests/generator/integration/test_uml_generate.py::test_an_abstract_collection_narrowed_by_its_subclass_type_checks,scenario,rp-uml-import,"The toolkit is reused, not redefined",a reference collection's member class,high,marker
 tests/generator/integration/test_uml_generate.py::test_an_access_package_passes_the_boundary_rule_for_the_root_that_imports_it,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,an access package,high,marker
+tests/generator/integration/test_uml_generate.py::test_rp_generate_writes_the_roles_and_workflow_files_from_the_converted_annotations,scenario,rp-generation,Roles and workflows are generated from the model,a schema with roles and a workflow,high,marker
 tests/generator/integration/test_uml_generate.py::test_the_golden_passes_the_lint_and_boundary_steps,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,a package with a root and a part,medium,marker
 tests/generator/integration/test_uml_generate.py::test_the_redrawn_library_converts_and_passes_the_generator_checks,requirement,rp-generation,LinkML may be generated from a UML class model,,medium,marker
 tests/generator/integration/test_uml_generate.py::test_the_shelf_count_generates_with_its_loaded_graph_slots_as_uri,scenario,rp-uml-import,A part stored in its own graph,loaded reports of a shelf count,high,marker
@@ -544,15 +546,16 @@ tests/generator/unit/test_dependence_check.py::test_every_fixture_on_disk_has_a_
 tests/generator/unit/test_ext_asciidoc.py::test_d5_a_name_in_a_roles_cell_is_escaped_and_keeps_the_columns,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,a description that would break the table,medium,marker; part
 tests/generator/unit/test_ext_asciidoc.py::test_d5_a_name_in_a_transitions_cell_is_escaped_and_keeps_the_columns,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,a description that would break the table,medium,marker; part
 tests/generator/unit/test_ext_asciidoc.py::test_d5_a_name_in_an_enum_value_cell_is_escaped_and_keeps_the_columns,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,a description that would break the table,medium,marker; part
+tests/generator/unit/test_ext_asciidoc.py::test_files_beside_a_schema_without_annotations_are_read_with_a_warning_per_kind,scenario,rp-generation,The reference shows a class's workflow and the roles from the model,hand-written files of an older schema,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_pages_start_with_the_header_and_end_with_one_newline,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,medium,marker
-tests/generator/unit/test_ext_asciidoc.py::test_t10_two_workflow_files_with_one_name_fail_the_step_naming_both,requirement,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_t10_two_workflow_files_with_one_name_fail_the_step_naming_both,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t11_a_target_without_docs_writes_no_page,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,a target without docs,high,marker
-tests/generator/unit/test_ext_asciidoc.py::test_t14_no_other_page_has_the_roles_table,scenario,rp-generation,The reference shows the roles of the roles file beside the schema,the roles of the toy library,high,marker; part
-tests/generator/unit/test_ext_asciidoc.py::test_t14_the_access_page_ends_with_the_roles_table_in_file_order,scenario,rp-generation,The reference shows the roles of the roles file beside the schema,the roles of the toy library,high,marker
-tests/generator/unit/test_ext_asciidoc.py::test_t15_an_invalid_roles_file_fails_the_step_naming_it,scenario,rp-generation,The reference shows the roles of the roles file beside the schema,an invalid roles file,high,marker
-tests/generator/unit/test_ext_asciidoc.py::test_t15_two_roles_files_fail_the_step_naming_both,requirement,rp-generation,The reference shows the roles of the roles file beside the schema,,high,marker
-tests/generator/unit/test_ext_asciidoc.py::test_t16_the_roles_go_to_the_access_module_not_the_root,scenario,rp-generation,The reference shows the roles of the roles file beside the schema,the roles of the toy library,medium,marker; part
-tests/generator/unit/test_ext_asciidoc.py::test_t16_without_an_access_module_the_root_module_holds_only_the_roles,scenario,rp-generation,The reference shows the roles of the roles file beside the schema,no access module,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_t14_no_other_page_has_the_roles_table,scenario,rp-generation,The reference shows a class's workflow and the roles from the model,the roles of the toy library,high,marker; part
+tests/generator/unit/test_ext_asciidoc.py::test_t14_the_access_page_ends_with_the_roles_table_in_file_order,scenario,rp-generation,The reference shows a class's workflow and the roles from the model,the roles of the toy library,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_t15_an_invalid_roles_file_fails_the_step_naming_it,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_t15_two_roles_files_fail_the_step_naming_both,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_t16_the_roles_go_to_the_access_module_not_the_root,scenario,rp-generation,The reference shows a class's workflow and the roles from the model,the roles of the toy library,medium,marker; part
+tests/generator/unit/test_ext_asciidoc.py::test_t16_without_an_access_module_the_root_module_holds_only_the_roles,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t1_the_output_equals_the_committed_tree,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,the toy library's reference is the golden file,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t2_a_module_with_neither_a_class_nor_an_enum_has_no_page,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t2_one_page_per_module_that_defines_a_class_or_an_enum,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
@@ -563,15 +566,16 @@ tests/generator/unit/test_ext_asciidoc.py::test_t5_a_whole_lists_its_dependents,
 tests/generator/unit/test_ext_asciidoc.py::test_t6_a_root_that_refuses_deletion_says_so,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,medium,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t6_an_abstract_root_says_its_subclasses_are_roots,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t6_the_role_of_a_class,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
-tests/generator/unit/test_ext_asciidoc.py::test_t7_the_workflow_of_book,scenario,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,a class under a workflow,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_t7_the_workflow_of_book,scenario,rp-generation,The reference shows a class's workflow and the roles from the model,a class under a workflow,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t8_a_loaded_graph_slot_says_so_and_a_plain_slot_does_not,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t8_a_mixin_a_value_class_and_a_plain_root,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t8_a_range_of_the_toolkit_is_code_text_and_an_own_enum_a_link,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
-tests/generator/unit/test_ext_asciidoc.py::test_t8_a_workflow_with_no_file_shows_its_name_only,scenario,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,a workflow with no file,high,marker
-tests/generator/unit/test_ext_asciidoc.py::test_t8_no_roles_file_means_no_roles_table,requirement,rp-generation,The reference shows the roles of the roles file beside the schema,,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_t8_a_workflow_with_no_file_shows_its_name_only,scenario,rp-generation,The reference shows a class's workflow and the roles from the model,a workflow with no definition,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_t8_no_roles_file_means_no_roles_table,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
 tests/generator/unit/test_ext_asciidoc.py::test_t8_text_is_escaped_in_cells_and_paragraphs,scenario,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,a description that would break the table,high,marker
-tests/generator/unit/test_ext_asciidoc.py::test_t9_a_workflow_under_the_workflows_folder_is_read_too,requirement,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,,high,marker
-tests/generator/unit/test_ext_asciidoc.py::test_t9_an_invalid_workflow_file_fails_the_step_naming_it_and_stages_nothing,scenario,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,an invalid workflow file,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_t9_a_workflow_under_the_workflows_folder_is_read_too,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_t9_an_invalid_workflow_file_fails_the_step_naming_it_and_stages_nothing,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
+tests/generator/unit/test_ext_asciidoc.py::test_the_annotations_give_the_pages_the_files_gave,requirement,rp-generation,A module's class reference is generated as an includable AsciiDoc fragment,,high,marker
 tests/generator/unit/test_ext_jsonld_context.py::test_a_class_scopes_a_slot_by_how_it_uses_it,requirement,rp-testkit,The aggregate strategy draws what the class accepts,,high,marker
 tests/generator/unit/test_ext_jsonld_context.py::test_a_class_without_a_node_gets_no_scoped_term,requirement,rp-testkit,The aggregate strategy draws what the class accepts,,high,marker
 tests/generator/unit/test_ext_jsonld_context.py::test_a_double_term_has_no_datatype_and_a_decimal_or_float_keeps_it,requirement,rp-generation,A decimal number has one form in JSON and TypeScript,,high,marker
@@ -599,6 +603,8 @@ tests/generator/unit/test_ext_jsonld_context.py::test_the_output_equals_the_comm
 tests/generator/unit/test_ext_jsonld_context.py::test_the_output_is_reproducible,requirement,rp-generation,Generated output is reproducible,,high,marker
 tests/generator/unit/test_ext_jsonld_context.py::test_the_replace_frame_nests_the_generations_and_invalidations,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_mermaid.py::test_a_class_of_another_module_is_shown_by_name_only,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
+tests/generator/unit/test_ext_mermaid.py::test_a_schema_with_no_workflow_writes_no_workflow_diagram,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
+tests/generator/unit/test_ext_mermaid.py::test_a_workflow_of_the_annotations_is_drawn_as_a_state_diagram,scenario,rp-generation,The reference shows a class's workflow and the roles from the model,the state diagram,high,marker
 tests/generator/unit/test_ext_mermaid.py::test_an_internal_slot_is_not_drawn,requirement,rp-generation,LinkML is the single source of every model artefact,,medium,marker
 tests/generator/unit/test_ext_mermaid.py::test_an_unconfigured_target_writes_nothing,requirement,rp-generation,Each artefact goes to its declared place,,high,marker
 tests/generator/unit/test_ext_mermaid.py::test_one_diagram_per_module_of_the_application,requirement,rp-generation,Each artefact goes to its declared place,,medium,marker
@@ -880,10 +886,10 @@ tests/generator/unit/test_generation_inputs.py::test_a_staged_path_outside_the_s
 tests/generator/unit/test_generation_inputs.py::test_an_entry_that_resolves_outside_through_a_link_is_kept_and_reported,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generation_inputs.py::test_an_output_name_that_is_not_a_plain_file_name_is_a_step_error,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generation_inputs.py::test_every_served_schema_is_an_input_of_a_target_that_renders_typescript,requirement,rp-generation,Stale or edited generated output is detected,,medium,marker
-tests/generator/unit/test_generation_inputs.py::test_t12_t11_a_target_with_docs_has_the_workflow_and_roles_files_as_inputs,requirement,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,,high,marker; part
-tests/generator/unit/test_generation_inputs.py::test_t12_the_roles_files_are_those_beside_the_schema,requirement,rp-generation,The reference shows the roles of the roles file beside the schema,,high,marker
-tests/generator/unit/test_generation_inputs.py::test_t12_the_suffixes_and_the_folder_are_the_converters,requirement,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,,medium,marker
-tests/generator/unit/test_generation_inputs.py::test_t12_the_workflow_files_are_those_beside_the_schema_then_under_workflows,requirement,rp-generation,The reference shows a class's workflow from the workflow files beside the schema,,high,marker
+tests/generator/unit/test_generation_inputs.py::test_t12_t11_a_target_with_docs_has_the_workflow_and_roles_files_as_inputs,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker; part
+tests/generator/unit/test_generation_inputs.py::test_t12_the_roles_files_are_those_beside_the_schema,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
+tests/generator/unit/test_generation_inputs.py::test_t12_the_suffixes_and_the_folder_are_the_converters,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,medium,marker
+tests/generator/unit/test_generation_inputs.py::test_t12_the_workflow_files_are_those_beside_the_schema_then_under_workflows,requirement,rp-generation,The reference shows a class's workflow and the roles from the model,,high,marker
 tests/generator/unit/test_generation_inputs.py::test_the_generators_toolkit_roots_count_both_packages,capability,rp-generation,,,medium,marker
 tests/generator/unit/test_generation_inputs.py::test_the_library_alone_knows_only_itself,requirement,rp-package-boundaries,The library never imports the generator,,medium,marker
 tests/generator/unit/test_generation_own_schema.py::test_the_generators_own_schema_gets_the_toolkit_rules_not_the_consumers,capability,rp-generation,,,medium,marker
@@ -1070,6 +1076,15 @@ tests/generator/unit/test_manifest_inputs.py::test_a_changed_reading_interface_h
 tests/generator/unit/test_manifest_inputs.py::test_the_reading_interface_modules_are_inputs,requirement,rp-generation,The manifest records the library's reading interface,,high,marker
 tests/generator/unit/test_manifest_inputs.py::test_the_schema_readers_and_generator_stay_inputs_and_other_library_code_is_not,requirement,rp-generation,The manifest records the library's reading interface,,high,marker
 tests/generator/unit/test_manifest_name_of_changed.py::test_the_manifest_name_of_the_classifier_is_the_generators,none,,,,none,tooling; marker
+tests/generator/unit/test_model_behaviour.py::test_a_file_the_manifest_records_as_an_output_is_not_hand_written,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/unit/test_model_behaviour.py::test_a_file_without_the_annotation_is_not_a_problem,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/unit/test_model_behaviour.py::test_a_hand_written_file_of_the_same_kind_is_refused,scenario,rp-generation,Roles and workflows are generated from the model,an annotation and a hand-written file,high,marker
+tests/generator/unit/test_model_behaviour.py::test_a_wrong_annotation_is_one_behaviour_problem_naming_it,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/unit/test_model_behaviour.py::test_an_agent_ceiling_is_kept,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/unit/test_model_behaviour.py::test_an_annotation_on_an_imported_module_is_refused_and_not_read,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/unit/test_model_behaviour.py::test_no_annotation_is_no_policy_no_workflow_no_problem,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/unit/test_model_behaviour.py::test_policy_of_reads_the_roles_of_the_root_schema,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/unit/test_model_behaviour.py::test_workflows_of_reads_the_workflows_of_the_root_schema,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
 tests/generator/unit/test_module_cycles.py::test_a_base_class_from_the_cycle_is_needed_at_load,requirement,rp-generation,Modules of one target that import each other generate Python that loads,,high,marker
 tests/generator/unit/test_module_cycles.py::test_a_default_factory_and_a_union_alias_are_needed_at_load,requirement,rp-generation,Modules of one target that import each other generate Python that loads,,high,marker
 tests/generator/unit/test_module_cycles.py::test_a_half_load_cycle_is_accepted,requirement,rp-generation,Modules of one target that import each other generate Python that loads,,high,marker
@@ -1114,6 +1129,11 @@ tests/generator/unit/test_partial_import.py::test_no_class_of_a_module_the_schem
 tests/generator/unit/test_partial_import.py::test_the_application_class_is_generated,scenario,rp-metamodel,The metamodel ships as separate modules,an application imports only what it uses,high,marker
 tests/generator/unit/test_placement.py::test_a_flag_overrides_the_table,requirement,rp-generation,Each artefact goes to its declared place,,high,marker
 tests/generator/unit/test_placement.py::test_typescript_goes_to_the_declared_folder_and_nowhere_else,scenario,rp-generation,Each artefact goes to its declared place,placement from the table,high,marker
+tests/generator/unit/test_policy_step.py::test_a_file_the_library_refuses_fails_the_run_naming_the_annotation,scenario,rp-generation,Roles and workflows are generated from the model,a transition with an undefined role,high,marker
+tests/generator/unit/test_policy_step.py::test_a_generated_file_edited_by_hand_is_named_by_the_check,scenario,rp-generation,Roles and workflows are generated from the model,a generated policy file edited by hand,high,marker
+tests/generator/unit/test_policy_step.py::test_a_model_with_both_annotations_gets_its_two_files,scenario,rp-generation,Roles and workflows are generated from the model,a schema with roles and a workflow,high,marker
+tests/generator/unit/test_policy_step.py::test_a_model_without_the_annotations_writes_no_behaviour_file,requirement,rp-generation,Roles and workflows are generated from the model,,high,marker
+tests/generator/unit/test_policy_step.py::test_the_files_load_with_the_library_and_are_manifest_outputs,scenario,rp-generation,Roles and workflows are generated from the model,a schema with roles and a workflow,high,marker
 tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clash_once_and_passes_the_rest,scenario,rp-generation,One IRI names one element across a project's targets,a module shared by two targets,high,marker
 tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clash_once_and_passes_the_rest,scenario,rp-generation,One IRI names one element across a project's targets,a slot in one target and an enum value in another,high,marker
 tests/generator/unit/test_project_iris.py::test_project_iri_check_refuses_a_clash_once_and_passes_the_rest,scenario,rp-generation,One IRI names one element across a project's targets,one class IRI in two value targets,high,marker
@@ -1291,7 +1311,7 @@ tests/generator/unit/test_uml_cli.py::test_a_prefixes_file_without_a_key_is_a_us
 tests/generator/unit/test_uml_cli.py::test_a_prefixes_value_that_is_unusable_is_a_usage_error,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_cli.py::test_a_python_package_that_is_not_a_dotted_name_is_a_usage_error,scenario,rp-uml-import,A converted schema names the package it is generated into,a package that is not a dotted name,high,marker
 tests/generator/unit/test_uml_cli.py::test_a_reader_problem_short_circuits_check_and_is_the_only_output,requirement,rp-uml-import,The conventions check,,high,marker
-tests/generator/unit/test_uml_cli.py::test_a_roles_file_the_loader_refuses_exits_one_with_its_message_and_writes_nothing,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
+tests/generator/unit/test_uml_cli.py::test_a_roles_file_the_loader_refuses_exits_one_with_its_message_and_writes_nothing,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
 tests/generator/unit/test_uml_cli.py::test_a_root_name_that_is_not_an_ncname_is_a_usage_error,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_cli.py::test_a_run_without_check_and_without_out_exits_two,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,medium,marker
 tests/generator/unit/test_uml_cli.py::test_an_exclude_package_that_matches_nothing_is_a_usage_error,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
@@ -1343,8 +1363,8 @@ tests/generator/unit/test_uml_conventions.py::test_the_convention_kinds_are_exac
 tests/generator/unit/test_uml_conventions.py::test_the_reference_collection_pattern_passes_the_check,scenario,rp-uml-import,The conventions check,the reference collection pattern passes the check,high,marker
 tests/generator/unit/test_uml_definitions.py::test_a_note_counts_only_when_it_has_text,none,,,,none,design decision S3|S4|S5; marker
 tests/generator/unit/test_uml_dependence_ends.py::test_the_ends_of_a_dependent_part,requirement,rp-uml-import,An «own graph» composition to a generated part converts to a dependent root,,medium,marker
-tests/generator/unit/test_uml_dump.py::test_a_workflow_is_written_in_field_order_with_comment_required_only_when_true,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_dump.py::test_roles_are_written_as_a_list_with_plain_strings_for_level_and_actions,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
+tests/generator/unit/test_uml_dump.py::test_a_workflow_is_written_in_field_order_with_comment_required_only_when_true,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_dump.py::test_roles_are_written_as_a_list_with_plain_strings_for_level_and_actions,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
 tests/generator/unit/test_uml_ea_terms.py::test_conventions_and_classes_import_nothing_from_qea,none,,,,none,tooling; marker
 tests/generator/unit/test_uml_ea_terms.py::test_no_other_module_defines_a_term,none,,,,none,tooling; marker
 tests/generator/unit/test_uml_ea_terms.py::test_the_collector_reads_a_tuple_target,none,,,,none,design decision S4; marker
@@ -1407,40 +1427,40 @@ tests/generator/unit/test_uml_qea.py::test_a_connector_to_a_note_boundary_text_o
 tests/generator/unit/test_uml_qea.py::test_a_corrupt_page_is_a_read_error_not_a_traceback,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,a read error,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_dependency_to_an_outside_enumeration_names_it,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_diagram_is_read_by_its_members_its_package_and_its_type,requirement,rp-uml-import,The conventions check,,medium,marker
-tests/generator/unit/test_uml_qea.py::test_a_diagram_that_is_not_a_statechart_is_not_read,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_diagram_that_is_not_a_statechart_is_not_read,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_generalisation_to_an_outside_class_names_it,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_hidden_row_of_a_connector_with_an_end_off_the_diagram_is_not_kept,requirement,rp-uml-import,The conventions check,,medium,marker
 tests/generator/unit/test_uml_qea.py::test_a_link_between_outside_classes_names_none,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_machine_in_a_sibling_package_still_gives_its_name_and_tags,requirement,rp-uml-import,A drawn workflow carries its assignee settings,,medium,marker
 tests/generator/unit/test_uml_qea.py::test_a_machine_owning_a_statechart_gives_its_name_and_its_tags_sorted,requirement,rp-uml-import,A drawn workflow carries its assignee settings,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_machine_tagged_with_nothing_gives_its_name_and_no_tags,requirement,rp-uml-import,A drawn workflow carries its assignee settings,,medium,marker
-tests/generator/unit/test_uml_qea.py::test_a_memo_connector_tag_takes_its_text_from_the_notes,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_memo_connector_tag_takes_its_text_from_the_notes,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_memo_tag_takes_its_text_from_the_notes,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_misdrawn_machine_is_a_no_rule_problem_and_a_sound_one_is_not,scenario,rp-uml-import,A drawn workflow carries its assignee settings,a machine that owns no diagram,medium,marker; part
 tests/generator/unit/test_uml_qea.py::test_a_missing_column_is_named_with_its_table,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_missing_diagram_links_table_is_named,requirement,rp-uml-import,The conventions check,,medium,marker
 tests/generator/unit/test_uml_qea.py::test_a_missing_path_is_named_as_missing,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,a missing model file,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_missing_run_state_column_is_named_with_its_table,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_missing_run_state_column_is_named_with_its_table,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_missing_table_is_named,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_model_with_no_diagram_reads_no_diagram,requirement,rp-uml-import,The conventions check,,medium,marker
 tests/generator/unit/test_uml_qea.py::test_a_model_with_no_state_machine_reads_no_state_records,requirement,rp-uml-import,A model without roles or workflows converts as before,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_package_carries_its_own_object_and_that_object_s_tags_are_read,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,an access package,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_package_is_named_by_its_name_when_the_name_is_unique,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_realisation_from_a_class_stays_a_problem,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,medium,marker
-tests/generator/unit/test_uml_qea.py::test_a_realisation_from_an_object_is_read_as_realised,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_realisation_to_a_target_outside_the_subtree_is_kept,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,medium,marker
-tests/generator/unit/test_uml_qea.py::test_a_state_flow_between_two_outside_states_is_not_read,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_state_flow_with_a_construct_the_converter_does_not_know_is_a_no_rule_problem,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_state_flow_with_one_end_outside_the_subtree_is_a_no_rule_problem,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_state_node_of_another_kind_is_still_read_with_its_type,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_state_owning_operations_is_a_no_rule_problem,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_realisation_from_a_class_stays_a_problem,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,medium,marker
+tests/generator/unit/test_uml_qea.py::test_a_realisation_from_an_object_is_read_as_realised,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_realisation_to_a_target_outside_the_subtree_is_kept,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,medium,marker
+tests/generator/unit/test_uml_qea.py::test_a_state_flow_between_two_outside_states_is_not_read,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_state_flow_with_a_construct_the_converter_does_not_know_is_a_no_rule_problem,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_state_flow_with_one_end_outside_the_subtree_is_a_no_rule_problem,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_state_node_of_another_kind_is_still_read_with_its_type,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_state_owning_operations_is_a_no_rule_problem,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_state_under_the_machine_is_not_a_substate_but_under_a_state_it_is,scenario,rp-uml-import,A drawn workflow carries its assignee settings,states moved under the machine,high,marker; part
-tests/generator/unit/test_uml_qea.py::test_a_statechart_in_a_sibling_package_showing_converted_states_is_read,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_statechart_in_an_excluded_package_showing_converted_states_is_read,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_statechart_outside_the_subtree_is_not_read,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_statechart_in_a_sibling_package_showing_converted_states_is_read,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_statechart_in_an_excluded_package_showing_converted_states_is_read,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_statechart_outside_the_subtree_is_not_read,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_statechart_owned_by_no_machine_has_no_machine_name_and_no_tags,requirement,rp-uml-import,A drawn workflow carries its assignee settings,,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_statechart_reads_into_one_chart_with_its_nodes_and_flows,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_qea.py::test_a_substate_is_a_no_rule_problem,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_statechart_reads_into_one_chart_with_its_nodes_and_flows,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_qea.py::test_a_substate_is_a_no_rule_problem,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_text_file_is_not_an_ea_file,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_view_named_like_a_table_is_refused,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,a view in place of a table,high,marker
 tests/generator/unit/test_uml_qea.py::test_a_wal_model_with_a_wal_file_is_read,requirement,rp-uml-import,The model is read without change and the output is written whole or visibly not,,medium,marker
@@ -1450,15 +1470,15 @@ tests/generator/unit/test_uml_qea.py::test_an_ambiguous_package_lists_the_paths_
 tests/generator/unit/test_uml_qea.py::test_an_association_class_is_a_no_rule_problem,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,an element no rule maps,high,marker
 tests/generator/unit/test_uml_qea.py::test_an_association_to_a_class_in_an_excluded_package_names_it_too,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,medium,marker
 tests/generator/unit/test_uml_qea.py::test_an_association_to_a_class_outside_the_subtree_names_it_without_attributes,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
-tests/generator/unit/test_uml_qea.py::test_an_empty_statechart_in_a_converted_package_is_not_read,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
+tests/generator/unit/test_uml_qea.py::test_an_empty_statechart_in_a_converted_package_is_not_read,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
 tests/generator/unit/test_uml_qea.py::test_an_exclude_path_that_matches_no_package_is_a_usage_error,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_an_excluded_package_leaves_out_its_subtree,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
-tests/generator/unit/test_uml_qea.py::test_an_object_keeps_the_text_outside_its_run_state_blocks,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
-tests/generator/unit/test_uml_qea.py::test_an_object_not_converted_is_skipped_with_its_realisation,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,medium,marker
-tests/generator/unit/test_uml_qea.py::test_an_object_outside_the_subtree_is_not_read,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
-tests/generator/unit/test_uml_qea.py::test_an_object_reads_into_a_record_with_its_classifier_and_run_values,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
-tests/generator/unit/test_uml_qea.py::test_an_object_with_no_realisation_has_none,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,medium,marker
-tests/generator/unit/test_uml_qea.py::test_an_object_without_a_classifier_or_a_run_state_keeps_them_absent,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
+tests/generator/unit/test_uml_qea.py::test_an_object_keeps_the_text_outside_its_run_state_blocks,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
+tests/generator/unit/test_uml_qea.py::test_an_object_not_converted_is_skipped_with_its_realisation,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,medium,marker
+tests/generator/unit/test_uml_qea.py::test_an_object_outside_the_subtree_is_not_read,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
+tests/generator/unit/test_uml_qea.py::test_an_object_reads_into_a_record_with_its_classifier_and_run_values,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
+tests/generator/unit/test_uml_qea.py::test_an_object_with_no_realisation_has_none,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,medium,marker
+tests/generator/unit/test_uml_qea.py::test_an_object_without_a_classifier_or_a_run_state_keeps_them_absent,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
 tests/generator/unit/test_uml_qea.py::test_an_outside_class_carries_the_columns_the_reader_copies,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_an_unexpected_object_type_is_a_no_rule_problem,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_an_unknown_connector_type_away_from_every_converted_class_is_not_read,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,medium,marker
@@ -1482,7 +1502,7 @@ tests/generator/unit/test_uml_qea.py::test_the_outside_packages_hold_what_the_ou
 tests/generator/unit/test_uml_qea.py::test_the_reader_reads_no_geometry,requirement,rp-uml-import,The conventions check,,medium,marker
 tests/generator/unit/test_uml_qea.py::test_the_result_is_sorted_whatever_the_order_the_rows_were_written_in,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea.py::test_the_states_drawn_as_children_of_the_machine_are_still_the_charts_nodes,scenario,rp-uml-import,A drawn workflow carries its assignee settings,states moved under the machine,high,marker; part
-tests/generator/unit/test_uml_qea.py::test_two_realisations_are_both_read_sorted,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,medium,marker
+tests/generator/unit/test_uml_qea.py::test_two_realisations_are_both_read_sorted,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,medium,marker
 tests/generator/unit/test_uml_qea.py::test_two_stereotypes_in_xref_are_a_no_rule_problem,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_qea_characterisation.py::test_the_reader_gives_the_recorded_model,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,stable output,medium,marker
 tests/generator/unit/test_uml_qea_fixture.py::test_a_built_model_reopens_read_only_with_the_rows_written,none,,,,none,test helper; marker
@@ -1496,17 +1516,17 @@ tests/generator/unit/test_uml_records.py::test_a_diagram_carries_membership_only
 tests/generator/unit/test_uml_records.py::test_a_model_holds_compositions_and_diagrams,requirement,rp-uml-import,Aggregates are drawn as compositions,,medium,marker
 tests/generator/unit/test_uml_records.py::test_a_row_of_the_aggregates_record_needs_its_ids,requirement,rp-uml-import,Roots are derived from the compositions,,medium,marker
 tests/generator/unit/test_uml_records.py::test_an_element_is_not_a_drawn_root_by_default,requirement,rp-uml-import,Roots are derived from the compositions,,high,marker
-tests/generator/unit/test_uml_records.py::test_an_object_holds_the_classes_it_realises,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,medium,marker
+tests/generator/unit/test_uml_records.py::test_an_object_holds_the_classes_it_realises,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,medium,marker
 tests/generator/unit/test_uml_records.py::test_an_unknown_report_kind_is_refused,requirement,rp-uml-import,The conventions check,,medium,marker
 tests/generator/unit/test_uml_records.py::test_every_uml_rule_description_names_its_rule_number,none,,,,none,design decision PD-2; marker
 tests/generator/unit/test_uml_records.py::test_the_aggregates_record_keeps_its_rows_and_findings,requirement,rp-uml-import,Roots are derived from the compositions,,medium,marker
 tests/generator/unit/test_uml_records.py::test_the_report_kind_has_the_values_of_pd_13,requirement,rp-uml-import,The conventions check,,medium,marker
 tests/generator/unit/test_uml_records.py::test_uml_rule_has_exactly_the_values_of_pd_2,none,,,,none,design decision PD-2; marker
-tests/generator/unit/test_uml_roles.py::test_a_realisation_row,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
-tests/generator/unit/test_uml_roles.py::test_a_role_object_changes_no_schema,requirement,rp-uml-import,A model without roles or workflows converts as before,,high,marker
-tests/generator/unit/test_uml_roles.py::test_a_role_object_row,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
-tests/generator/unit/test_uml_roles.py::test_an_agreeing_realisation_leaves_the_roles_file_unchanged,scenario,rp-uml-import,Role definitions drawn in UML convert to the roles file,a role object that realises its class,high,marker
-tests/generator/unit/test_uml_roles.py::test_the_entries_are_role_definitions_sorted_by_role_then_level,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
+tests/generator/unit/test_uml_roles.py::test_a_realisation_row,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
+tests/generator/unit/test_uml_roles.py::test_a_role_object_changes_only_the_root_annotations,scenario,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,three roles,high,marker
+tests/generator/unit/test_uml_roles.py::test_a_role_object_row,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
+tests/generator/unit/test_uml_roles.py::test_an_agreeing_realisation_leaves_the_policy_unchanged,scenario,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,a role object that realises its class,high,marker
+tests/generator/unit/test_uml_roles.py::test_the_entries_are_role_definitions_sorted_by_role_then_level,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
 tests/generator/unit/test_uml_rules.py::test_a_link_end_the_model_lists_nowhere_is_an_internal_error,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,medium,marker
 tests/generator/unit/test_uml_rules.py::test_a_rule_row,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,medium,marker
 tests/generator/unit/test_uml_rules.py::test_a_rule_row,requirement,rp-uml-import,A redrawn role keeps its own cardinality bounds,,high,marker
@@ -1546,12 +1566,12 @@ tests/generator/unit/test_uml_toolkit.py::test_started_at_time_is_filled_by_the_
 tests/generator/unit/test_uml_toolkit.py::test_the_class_annotations_are_those_the_metamodel_describes_as_class_annotations,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
 tests/generator/unit/test_uml_toolkit.py::test_the_identifier_slot_is_not_offered_for_reuse,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
 tests/generator/unit/test_uml_toolkit.py::test_the_segment_pattern_of_the_hard_check_is_public_for_the_converter,requirement,rp-uml-import,"The toolkit is reused, not redefined",,high,marker
-tests/generator/unit/test_uml_workflows.py::test_a_class_tagged_with_a_workflow_and_no_statechart_converts_as_today,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_workflows.py::test_a_curie_name_gives_the_expanded_iri_and_the_local_name,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_workflows.py::test_a_diagram_changes_no_schema,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_workflows.py::test_a_workflow_row,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
+tests/generator/unit/test_uml_workflows.py::test_a_class_tagged_with_a_workflow_and_no_statechart_converts_as_today,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_workflows.py::test_a_curie_name_gives_the_expanded_iri_and_the_local_name,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_workflows.py::test_a_diagram_changes_only_the_root_annotations,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_workflows.py::test_a_workflow_row,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
 tests/generator/unit/test_uml_workflows.py::test_the_assignee_example_is_the_file_it_yields,scenario,rp-uml-import,A drawn workflow carries its assignee settings,an assignable workflow with a clearing transition,high,marker
-tests/generator/unit/test_uml_workflows.py::test_the_design_example_is_the_workflow_it_yields,scenario,rp-uml-import,Workflows drawn as state machines convert to workflow files,a drawn workflow,medium,marker
+tests/generator/unit/test_uml_workflows.py::test_the_design_example_is_the_workflow_it_yields,scenario,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,a drawn workflow,medium,marker
 tests/generator/unit/test_uml_write.py::test_a_failed_move_leaves_no_report_and_names_the_file,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an interrupted write,high,marker
 tests/generator/unit/test_uml_write.py::test_a_file_outside_the_root_pattern_is_untouched_and_not_reported,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_write.py::test_a_file_this_run_did_not_write_is_kept_and_reported_stale,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
@@ -1559,30 +1579,25 @@ tests/generator/unit/test_uml_write.py::test_a_left_staging_folder_is_reported_n
 tests/generator/unit/test_uml_write.py::test_a_refusal_naming_a_file_names_it_under_out,requirement,rp-uml-import,The model is read without change and the output is written whole or visibly not,,medium,marker
 tests/generator/unit/test_uml_write.py::test_a_run_without_workflows_loads_no_schema,requirement,rp-uml-import,A model without roles or workflows converts as before,,medium,marker
 tests/generator/unit/test_uml_write.py::test_a_second_run_is_byte_identical,scenario,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,stable output,high,marker
-tests/generator/unit/test_uml_write.py::test_a_second_run_with_a_workflow_is_byte_identical,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_write.py::test_a_second_run_with_roles_is_byte_identical,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
-tests/generator/unit/test_uml_write.py::test_a_staged_file_the_loader_refuses_moves_nothing,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
-tests/generator/unit/test_uml_write.py::test_a_staged_workflow_the_loader_refuses_moves_nothing,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_write.py::test_a_stray_roles_file_is_left_unreported_when_no_role_is_drawn,requirement,rp-uml-import,A model without roles or workflows converts as before,,high,marker
-tests/generator/unit/test_uml_write.py::test_a_workflow_file_in_the_folder_is_unreported_when_no_workflow_is_drawn,requirement,rp-uml-import,A model without roles or workflows converts as before,,high,marker
+tests/generator/unit/test_uml_write.py::test_a_second_run_with_roles_and_a_workflow_is_byte_identical,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
+tests/generator/unit/test_uml_write.py::test_a_staged_file_the_loader_refuses_moves_nothing,requirement,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,,high,marker
+tests/generator/unit/test_uml_write.py::test_a_staged_workflow_the_loader_refuses_moves_nothing,scenario,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,a workflow the service would refuse,high,marker
 tests/generator/unit/test_uml_write.py::test_a_written_file_is_not_stale_on_a_rerun,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_write.py::test_an_output_folder_that_does_not_exist_is_created,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_write.py::test_an_output_folder_that_is_a_file_is_an_output_error,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an output folder that cannot be written,high,marker
-tests/generator/unit/test_uml_write.py::test_another_roots_roles_file_is_stale_when_roles_are_drawn,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
 tests/generator/unit/test_uml_write.py::test_each_schema_and_the_report_are_written,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
-tests/generator/unit/test_uml_write.py::test_no_role_object_writes_no_roles_file_and_no_files_are_returned,scenario,rp-uml-import,A model without roles or workflows converts as before,nothing drawn,high,marker
+tests/generator/unit/test_uml_write.py::test_no_role_object_and_no_statechart_annotate_nothing,scenario,rp-uml-import,A model without roles or workflows converts as before,nothing drawn,high,marker
 tests/generator/unit/test_uml_write.py::test_problems_print_sorted_one_line_each,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_write.py::test_staging_happens_inside_out,requirement,rp-uml-import,The model is read without change and the output is written whole or visibly not,,high,marker
-tests/generator/unit/test_uml_write.py::test_the_new_workflow_moves_in_beside_the_files_already_in_the_folder,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
+tests/generator/unit/test_uml_write.py::test_the_annotations_are_the_tag_value_form_and_load_back_equal,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
+tests/generator/unit/test_uml_write.py::test_the_files_of_an_earlier_conversion_are_reported_and_kept,scenario,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,files an earlier conversion wrote,high,marker
+tests/generator/unit/test_uml_write.py::test_the_outputs_a_manifest_in_out_records_are_not_stale,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
 tests/generator/unit/test_uml_write.py::test_the_python_package_setting_annotates_the_root_and_every_module,requirement,rp-uml-import,A converted schema names the package it is generated into,,high,marker
 tests/generator/unit/test_uml_write.py::test_the_report_is_sorted_and_prints_kinds_with_a_dash,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
-tests/generator/unit/test_uml_write.py::test_the_roles_file_is_written_sorted_and_read_back_by_the_loader,scenario,rp-uml-import,Role definitions drawn in UML convert to the roles file,three roles,high,marker
-tests/generator/unit/test_uml_write.py::test_the_roles_file_this_run_writes_is_not_stale_on_a_rerun,requirement,rp-uml-import,Role definitions drawn in UML convert to the roles file,,high,marker
-tests/generator/unit/test_uml_write.py::test_the_start_up_check_loads_modules_that_import_each_other,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
-tests/generator/unit/test_uml_write.py::test_the_start_up_check_refuses_a_staged_workflow,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,medium,marker
+tests/generator/unit/test_uml_write.py::test_the_roles_and_the_workflow_are_annotations_of_the_root_and_no_file_is_written,scenario,rp-uml-import,Role definitions drawn in UML convert to the schema's policy,three roles,high,marker
+tests/generator/unit/test_uml_write.py::test_the_start_up_check_loads_modules_that_import_each_other,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,high,marker
+tests/generator/unit/test_uml_write.py::test_the_start_up_check_refuses_a_staged_workflow,requirement,rp-uml-import,Workflows drawn as state machines convert to the schema's workflows,,medium,marker
 tests/generator/unit/test_uml_write.py::test_the_temporary_folder_is_gone_afterwards,requirement,rp-uml-import,A UML class model converts to toolkit-conformant LinkML,,high,marker
-tests/generator/unit/test_uml_write.py::test_the_workflow_file_is_written_as_the_design_example_and_read_back,scenario,rp-uml-import,Workflows drawn as state machines convert to workflow files,a drawn workflow,high,marker
-tests/generator/unit/test_uml_write.py::test_the_workflow_this_run_writes_is_not_stale_on_a_rerun,requirement,rp-uml-import,Workflows drawn as state machines convert to workflow files,,high,marker
 tests/generator/unit/test_uml_write_adversarial.py::test_a_cross_device_error_on_a_subfolder_is_an_output_error_naming_the_target,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an interrupted write,medium,marker; part
 tests/generator/unit/test_uml_write_adversarial.py::test_a_dangling_symlink_as_out_is_an_output_error,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an output folder that cannot be written,medium,marker; part
 tests/generator/unit/test_uml_write_adversarial.py::test_a_failed_run_then_a_rerun_with_a_left_stale_file_reports_it_in_the_report,scenario,rp-uml-import,The model is read without change and the output is written whole or visibly not,an interrupted write,medium,marker; part

@@ -1,4 +1,4 @@
-"""Step 7: one Mermaid class diagram per module (D-8, PD-25).
+"""Step 7: one Mermaid class diagram per module (D-8, PD-25), and one state diagram per workflow (D-7).
 
 The stock ``gen-mermaid-class-diagram`` writes one Markdown file per class from a template that knows
 nothing of aggregates, and it opens the schema without the metamodel import map (PD-22). This subclass
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from linkml.generators.mermaidclassdiagramgen import MermaidClassDiagramGenerator
 from linkml_runtime.linkml_model.meta import ClassDefinition, SchemaDefinition, SlotDefinition
+from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import (
@@ -27,11 +28,13 @@ from rdf_persistence_generation.generated.rp_generation import (
     MmdClass,
     MmdModule,
 )
+from rdf_persistence_generation.model_behaviour import workflows_of
 from rdf_persistence_generation.schema_reading import owned_class_names
 from rdf_persistence_generation.templating import environment
 
 TEMPLATES = "mermaid"
 TEMPLATE = "module.mmd.jinja"
+WORKFLOW_TEMPLATE = "workflow.mmd.jinja"
 ROOT = "root"
 OWNED = "owned"
 
@@ -105,6 +108,20 @@ class ToolkitMermaidGenerator(MermaidClassDiagramGenerator):
             for schema in schemas
             if any(not cls.mixin for cls in schema.classes.values())
         ]
+
+
+def workflow_files(view: SchemaView) -> list[GeneratedFile]:
+    """One ``<workflow name>.mmd`` state diagram per workflow of the root schema's ``rp_workflows`` (D-7).
+
+    The steps stage them under ``workflows/`` beside the module diagrams; this module's name does not
+    shadow ``config.workflow_files`` (the hand-written files) because it is reached as
+    ``mermaid.workflow_files``.
+    """
+    template = environment(TEMPLATES).get_template(WORKFLOW_TEMPLATE)
+    return [
+        GeneratedFile(name=f"{workflow.workflow_name}.mmd", text=template.render(workflow=workflow))
+        for workflow in workflows_of(view)
+    ]
 
 
 def render(schema_path: Path) -> list[GeneratedFile]:

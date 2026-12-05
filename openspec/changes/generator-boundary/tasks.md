@@ -41,7 +41,10 @@ their new test ids; the lead adds the rows at each stage's close.
 | `tests/generator/unit/test_uml_roles.py`, `test_uml_workflows.py`, `test_uml_write.py`, `test_uml_write_adversarial.py` asserting written files | assert the root schema's annotations; the write-time refusals unchanged (2.4) | generator | the converter's role and workflow rules and the start-up check before writing |
 | tests loading `tests/fixtures/library/library.roles.yaml` or `review.workflow.yaml` (`tests/toy.py`, `tests/unit/api/test_service_kit.py`, `tests/unit/collaboration/assignees_world.py`, `tests/unit/collaboration/test_workflows_consistent.py`, `tests/unit/persistence/test_mapper.py`, `tests/feature/test_toy_service_without_workarounds.py`, `tests/generator/feature/test_model_reference.py`) | path only: the generated files in the fixture's Python folder (2.5) | unit, feature, generator | the service with roles and workflows; the reference pages |
 
-No test is removed.
+No test is removed, except the eight UML tests of DD-15 (they asserted behaviour the
+`rp-uml-import` delta removes; TC-2.4-1, -5, -6, -7 hold their ideas). The two "invalid … file"
+scenarios of `tests/generator/feature/model_reference.feature` are rewritten to edit the
+annotation and name it (DD-16), not path only.
 
 ## 0. Before the stages
 
@@ -49,8 +52,8 @@ No test is removed.
   [evidence/clarity-gate.md](evidence/clarity-gate.md); the developer's answers to Q-02 and
   Q-B10-1 to -3 (each the recommended option) folded in (planner, 2026-12-04). Accept: gate at or
   above 8.8 (R-0005).
-- [ ] 0.2 (stage-1 half done 2026-12-05: B2 holds, D-2 re-checked, reindex, impact, design.md
-  `## Delivery decisions`; the B5 half waits for stage 2) Confirm B2 is
+- [x] 0.2 (stage-1 half done 2026-12-05: B2 holds, D-2 re-checked, reindex, impact, design.md
+  `## Delivery decisions`; the B5 half done at stage 2's start, DD-11) Confirm B2 is
   delivered (`AGENTS.md` principle 2 holds option B) and, before stage 2, B5's stage 1
   (`access/services/policy_file.py` `load_policy`, `PolicyDocument`) and fold a drift into D-1,
   D-5, D-6 (RISK-4); re-read `schema_structure.py` and `listing.py` on `develop` and refresh D-2's
@@ -159,7 +162,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
 Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wave D: 2.4. Wave E:
 2.5. Wave F: 2.6. Wave G: 2.7.
 
-- [ ] 2.1 The annotations and their reader ([D-5](design.md#d-5), DEC-4, DEC-5). Layer: generator
+- [x] 2.1 The annotations and their reader ([D-5](design.md#d-5), DEC-4, DEC-5). Layer: generator
   model and services. Files: `rdf_persistence_generation/model/rp_generation.yaml`
   (`GenerationAnnotation`: `rp_policy`, `rp_workflows`, `rp_editor`, `rp_viewer`; `HardRule`:
   `behaviour`) and its regenerated code; new `rdf_persistence_generation/model_behaviour.py`
@@ -180,7 +183,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   | TC-2.1-9 | `rp_policy` with `agents: [{agent: "https://id.example.org/agents/assistant", actions: [read]}]` | kept in the `PolicyDocument` |
   | TC-2.1-10 | target whose Python folder is the schema's folder, generated once, then checked again | no problem for its own `library.roles.yaml` (a recorded output) |
 
-- [ ] 2.2 The policy step ([D-6](design.md#d-6), DEC-7), after 2.1. Layer: generator. Files:
+- [x] 2.2 The policy step ([D-6](design.md#d-6), DEC-7), after 2.1. Layer: generator. Files:
   `rdf_persistence_generation/steps.py` (`POLICY_STEP` in `STEPS` after `CONTEXT_STEP`),
   `model_behaviour.py` (`write_behaviour`). Own worktree, `make generate`. Tests: new
   `tests/generator/unit/test_policy_step.py` (unit) and a case in the toy-library feature test of
@@ -196,7 +199,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   | TC-2.2-5 | the generated `review.workflow.yaml` edited by hand, then `--check` | named as edited by hand |
   | TC-2.2-6 | a target with no annotation | no `.roles.yaml`, no `workflows/` written |
 
-- [ ] 2.3 Docs and diagrams from the model; the deprecated path ([D-7](design.md#d-7), DEC-6,
+- [x] 2.3 Docs and diagrams from the model; the deprecated path ([D-7](design.md#d-7), DEC-6,
   DEC-7), after 2.2. Layer: generator extensions. Files: `extensions/asciidoc.py`,
   `extensions/mermaid.py`, new `templates/mermaid/workflow.mmd.jinja`, `config.py` (warning text),
   `tests/generator/unit/test_ext_asciidoc.py` (rewritten as in the table above),
@@ -211,7 +214,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   | TC-2.3-3 | toy schema with `review` | `workflows/review.mmd` = `stateDiagram-v2` / `[*] --> draft` / `draft --> in_review : librarian` / `in_review --> accepted : reviewer` / `in_review --> draft : reviewer (comment)` |
   | TC-2.3-4 | a class annotated `workflow: intake`, no such workflow | shows `intake` by name; run succeeds (as today) |
 
-- [ ] 2.4 The converter writes annotations ([D-8](design.md#d-8), DEC-7), after 2.3. Layer:
+- [x] 2.4 The converter writes annotations ([D-8](design.md#d-8), DEC-7), after 2.3. Layer:
   generator (UML services, writer). Files: `uml/services/convert.py:224-233`, `uml/services/roles.py`
   (`roles_file_text` replaced by the annotation value), `uml/services/workflows/entries.py`,
   `uml/adapters/write.py:59-68` (`_stale_files` always reports old roles and workflow files, D-8)
@@ -228,7 +231,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   | TC-2.4-6 | `--out` holding `library.roles.yaml` and `workflows/review.workflow.yaml` from an earlier conversion; a model that draws roles, and one that draws none | in both runs a `stale-file` report line for each, "delete it"; both files still present |
   | TC-2.4-7 | `--out` is a target's Python folder whose `rp-manifest.json` records `library.roles.yaml` and `workflows/review.workflow.yaml` as outputs | no `stale-file` line for either |
 
-- [ ] 2.5 The toolkit's own models move ([D-5](design.md#d-5)), after 2.4. Files:
+- [x] 2.5 The toolkit's own models move ([D-5](design.md#d-5)), after 2.4. Files:
   `examples/toy-library/models/library.yaml` (the two annotations, copied from the two files),
   `models/library.roles.yaml` and `models/workflows/review.workflow.yaml` deleted,
   `examples/toy-library/app.py:40-41` (the generated paths);
@@ -237,13 +240,13 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   generated files of the fixture's Python folder. Own worktree, `make generate`. Accept: those
   tests green with their assertions unchanged; the toy library starts; `make generate` prints no
   `deprecated` warning.
-- [ ] 2.6 Docs ([D-11](design.md#d-11)). Files: `howto/generate.adoc`,
+- [x] 2.6 Docs ([D-11](design.md#d-11)). Files: `howto/generate.adoc`,
   `howto/workflow.adoc`, `howto/access.adoc`, `howto/uml-to-linkml.adoc` (the converter's
   new output); the changelog entry (moved names with their new modules, the five new manifest
   inputs and the one regeneration they cause (RISK-11), the EA output and the step to delete the
   roles and workflow files an earlier conversion wrote (D-8), the deprecation). Accept:
   `make check-docs` green (checker).
-- [ ] 2.7 Close stage 2 (lead): scenario-map rows; `make check-all`; review set; PR into
+- [x] 2.7 Close stage 2 (lead): scenario-map rows; `make check-all`; review set; PR into
   `develop` (`feat: generate roles and workflows from the model`); GitNexus `detect_changes`.
   Accept: the stage rule holds.
 
@@ -312,6 +315,20 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 - [ ] Remove the deprecated hand-written files path (D-7: `config.workflow_files`, `roles_files`,
   their manifest inputs, the warning) in the next minor release after this one.
 - [ ] Remove the `schema_structure` shim for `iri_types` and `aggregate_keys` in the same release.
+- [ ] Move `examples/first-api`'s hand-written `library.roles.yaml` into its root schema's
+  `rp_policy` when its pinned release (`check-example-release`) is this one or later (DD-16).
+  Why: until then it is the one example still on the deprecated path.
+- [ ] Stage-2 review, under the floor (design.md, "Stage 2 review"): fold into stage 3 or the
+  final review. Worth doing: L3-3 and L3-4 (move `render_files` out of `behaviour_files` and share
+  one load-back between the policy step and the converter's check: two copies drift); L2-2 (TC-2.3-2
+  compares the pages); L2-3 (the four markers); L2-5 (TC-2.2-3 from a generated folder). Why: each
+  is a requirement proven loosely or a duplicate that can drift.
+- [ ] Reword the reference page's "(no workflow file beside the schema)" for an undefined workflow
+  to "(no workflow of that name)" (`module.adoc.jinja:59`, its test `test_t8_…`): since stage 2
+  workflows live in the model, the text points the reader at the wrong place.
+- [ ] Drop the converter's dead `files` plumbing (DD-15): `convert` now always returns `{}` as its
+  fourth value and `write(files=…)` is exercised only by tests; kept in 2.4 to limit the blast
+  radius (CLI, `uml_model`, `uml_accept`, tests). Why: dead parameters mislead the next reader.
 - [ ] Stage-1 review, under the floor (design.md, "Stage 1 review"); fold into stage 2's tasks or
   the end-of-epic review: harden `test_library_interface.py` (existence of `CONTRACTS` and
   `FACADE_READERS`; `import M as m; m.n`, `import *` and aliased `import_module` bypasses; the

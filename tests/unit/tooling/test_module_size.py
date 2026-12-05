@@ -60,7 +60,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence_generation/extensions/pydantic_split.py": 797,
     "rdf_persistence_generation/extensions/typescript.py": 594,
     "rdf_persistence_generation/lock.py": 321,
-    "rdf_persistence_generation/steps.py": 317,
+    "rdf_persistence_generation/steps.py": 334,  # +17 generator-boundary stage 2: the policy step
 }
 EXEMPT: Final[Mapping[str, str]] = {
     "rdf_persistence/__init__.py": "the table of the library's public names, one line each (DEC-4)",

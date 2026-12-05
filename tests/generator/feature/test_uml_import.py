@@ -16,9 +16,8 @@ import pytest
 import yaml
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from rdf_persistence.access.services.access import load_role_definitions
+from rdf_persistence.access.domain.generated.rp_access import PolicyDocument
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Workflow
-from rdf_persistence.collaboration.services.workflows import load_workflow
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.pipeline import generate
 from rdf_persistence_generation.steps import BOUNDARY_STEP, LINT_STEP
@@ -41,7 +40,7 @@ SPEC_SCENARIOS = {
     ),
     "A drawn workflow": pytest.mark.spec(
         "rp-uml-import",
-        "Workflows drawn as state machines convert to workflow files",
+        "Workflows drawn as state machines convert to the schema's workflows",
         "a drawn workflow",
     ),
     "An attribute typed as a language string converts": pytest.mark.spec(
@@ -92,12 +91,12 @@ SPEC_SCENARIOS = {
     ),
     "An undefined role": pytest.mark.spec(
         "rp-uml-import",
-        "Workflows drawn as state machines convert to workflow files",
+        "Workflows drawn as state machines convert to the schema's workflows",
         "an undefined role",
     ),
     "An unknown level": pytest.mark.spec(
         "rp-uml-import",
-        "Role definitions drawn in UML convert to the roles file",
+        "Role definitions drawn in UML convert to the schema's policy",
         "an unknown level",
     ),
     "Multiplicity": pytest.mark.spec(
@@ -112,7 +111,9 @@ SPEC_SCENARIOS = {
         "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", "stable output"
     ),
     "Three roles": pytest.mark.spec(
-        "rp-uml-import", "Role definitions drawn in UML convert to the roles file", "three roles"
+        "rp-uml-import",
+        "Role definitions drawn in UML convert to the schema's policy",
+        "three roles",
     ),
     "A book owns its chapters through a composition": pytest.mark.spec(
         "rp-uml-import", "Aggregates are drawn as compositions", "a part is owned and inlined"
@@ -152,7 +153,7 @@ SPEC_SCENARIOS = {
     ),
     "A role object and its Realisation": pytest.mark.spec(
         "rp-uml-import",
-        "Role definitions drawn in UML convert to the roles file",
+        "Role definitions drawn in UML convert to the schema's policy",
         "a role object that realises its class",
     ),
     "A shelf count keeps its loaded reports in their own graphs": pytest.mark.spec(
@@ -246,6 +247,10 @@ TOOLKIT_NAMESPACE = "https://meaningfy.ws/ns/rdf-persistence#"
 COUNTS = {"no": 0, "one": 1}
 GOLDEN = Path(__file__).parents[1] / "fixtures" / "uml" / "golden" / "stage1"
 NONE = "none"
+POLICY_TAG = (
+    "rp_policy"  # the root schema's annotations that hold the roles and the workflows (D-8)
+)
+WORKFLOWS_TAG = "rp_workflows"
 
 
 @dataclass
@@ -1811,40 +1816,50 @@ def _roles_unchanged(world: World) -> None:
     _realised_role(bare, world.drawing["classifier"], world.drawing["target"], realise=False)
     bare.convert(bare.out)
     assert bare.code == 0, "the model without the Realisation must convert"
-    name = f"{ROOT_NAME}.roles.yaml"
-    assert (world.out / name).read_bytes() == (bare.out / name).read_bytes(), (
-        "the Realisation changes nothing in the roles file"
+    assert _annotated(bare, POLICY_TAG) == _annotated(world, POLICY_TAG), (
+        "the Realisation changes nothing in the root schema's rp_policy"
     )
+
+
+def _annotated(world: World, tag: str) -> object:
+    """The value of the root schema's annotation ``tag``, as written (D-8: the roles and workflows are annotations)."""
+    written = yaml.safe_load((world.out / f"{ROOT_NAME}.yaml").read_text(encoding="utf-8"))
+    return written["annotations"][tag]["value"]
 
 
 @then("it is read as a role definition")
 def _read_as_role(world: World) -> None:
     assert world.code == 0, f"the model must convert: {world.error()}"
-    found = yaml.safe_load((world.out / f"{ROOT_NAME}.roles.yaml").read_text(encoding="utf-8"))
+    found = _annotated(world, POLICY_TAG)["roles"]
     assert [each["role"] for each in found] == ["librarian"], "the object is a role definition"
 
 
-# --- Then: the roles file ------------------------------------------------------------------------------
+# --- Then: the roles in the root schema ----------------------------------------------------------------
 
 
-@then(parsers.parse('the roles file holds the three roles "{first}", "{second}" and "{third}"'))
+@then(
+    parsers.parse(
+        'the root schema\'s policy holds the three roles "{first}", "{second}" and "{third}"'
+    )
+)
 def _roles_file(world: World, first: str, second: str, third: str) -> None:
-    found = yaml.safe_load((world.out / f"{ROOT_NAME}.roles.yaml").read_text(encoding="utf-8"))
+    found = _annotated(world, POLICY_TAG)["roles"]
     assert [each["role"] for each in found] == [first, second, third], "the three roles, sorted"
 
 
-@then("the library's role loader reads the roles file")
+@then("the library's policy model reads the root schema's policy")
 def _loader_reads(world: World) -> None:
-    loaded = load_role_definitions(world.out / f"{ROOT_NAME}.roles.yaml")
-    assert len(loaded) == 3, "the loader accepts the file and finds the three roles"
+    loaded = PolicyDocument.model_validate(_annotated(world, POLICY_TAG))
+    assert len(loaded.roles or []) == 3, "the library's model accepts the policy and finds three"
 
 
-# --- Then: the workflow file ---------------------------------------------------------------------------
+# --- Then: the workflows in the root schema ------------------------------------------------------------
 
 
-@then(parsers.parse('the library\'s workflow loader reads the file "{path}"'))
-def _workflow_loaded(world: World, path: str) -> None:
-    world.workflow = load_workflow(world.out / path)
+@then(parsers.parse("the library's workflow model reads the root schema's workflow \"{name}\""))
+def _workflow_loaded(world: World, name: str) -> None:
+    (found,) = [each for each in _annotated(world, WORKFLOWS_TAG) if each["workflow_name"] == name]
+    world.workflow = Workflow.model_validate(found)
 
 
 @then(parsers.parse('the workflow has the states "{a}", "{b}", "{c}" and "{d}"'))
@@ -1877,13 +1892,15 @@ def _workflow_iri(world: World, iri: str) -> None:
     assert world.workflow.id == iri, "the prefix of the diagram's name is expanded"
 
 
-LOAN_FILE = "workflows/loan.workflow.yaml"
 RULES = {"workflow definition": "workflow_definition", "workflow transition": "workflow_transition"}
 
 
 def _loan_file(world: World) -> tuple[Workflow, str]:
-    """The loan workflow the library reads from the written file, and the file's text."""
-    return load_workflow(world.out / LOAN_FILE), (world.out / LOAN_FILE).read_text(encoding="utf-8")
+    """The loan workflow the library reads from the root schema's ``rp_workflows``, and its text as written."""
+    (found,) = [
+        each for each in _annotated(world, WORKFLOWS_TAG) if each["workflow_name"] == "loan"
+    ]
+    return Workflow.model_validate(found), yaml.safe_dump(found, sort_keys=False)
 
 
 @then(parsers.re(r"the workflow is (?P<kind>assignable|written without assignable)$"))

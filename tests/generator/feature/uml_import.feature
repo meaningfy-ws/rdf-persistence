@@ -152,8 +152,8 @@ Feature: A UML class model becomes LinkML that the toolkit accepts
     Given three role definition objects with valid run-state values
     When the model is converted
     Then the conversion succeeds
-    And the roles file holds the three roles "librarian", "member" and "reader"
-    And the library's role loader reads the roles file
+    And the root schema's policy holds the three roles "librarian", "member" and "reader"
+    And the library's policy model reads the root schema's policy
     And the report has a "role" line naming "reader"
 
   # spec: rp-uml-import / an unknown level
@@ -170,7 +170,7 @@ Feature: A UML class model becomes LinkML that the toolkit accepts
     Given a Statechart diagram "lib:loan" with an Initial node, four states and five tagged transitions, and a class tagged "workflow=loan"
     When the model is converted
     Then the conversion succeeds
-    And the library's workflow loader reads the file "workflows/loan.workflow.yaml"
+    And the library's workflow model reads the root schema's workflow "loan"
     And the workflow has the states "approved", "refused", "requested" and "returned"
     And the workflow has the initial state "requested"
     And the workflow has the five transitions the diagram draws
