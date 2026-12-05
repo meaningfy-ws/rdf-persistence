@@ -92,18 +92,22 @@ def _check_import(
     for alias in node.names:
         if alias.name == "*":
             found += _star_breaches(package, importer, library, allowed)
-            continue
-        submodule = f"{package}.{alias.name}"
-        if _spec_exists(submodule):
-            if not allowed(importer, submodule):
-                found.append((submodule, submodule))
-        elif not allowed(importer, package):
-            found.append((package, package))
         else:
-            defined_in = _imported_from_refused(package, alias.name, importer, library, allowed)
-            if defined_in:
-                found.append((defined_in, f"{package}.{alias.name} defined in {defined_in}"))
+            found += _name_breaches(package, alias.name, importer, library, allowed)
     return found
+
+
+def _name_breaches(
+    package: str, name: str, importer: str, library: str, allowed: Allowed
+) -> list[tuple[str, str]]:
+    """The ``(module, text)`` pairs ``from package import name`` breaches."""
+    submodule = f"{package}.{name}"
+    if _spec_exists(submodule):
+        return [] if allowed(importer, submodule) else [(submodule, submodule)]
+    if not allowed(importer, package):
+        return [(package, package)]
+    defined_in = _imported_from_refused(package, name, importer, library, allowed)
+    return [(defined_in, f"{submodule} defined in {defined_in}")] if defined_in else []
 
 
 def _star_breaches(
@@ -361,7 +365,11 @@ def test_scan_refuses_a_reexported_name(
 @pytest.mark.parametrize(
     ("case", "source", "expected"),
     [
-        ("TC-1.1-13", "import fxlib.reader as r\nr.X\n", ["fxlib.reader.X defined in fxlib.session"]),
+        (
+            "TC-1.1-13",
+            "import fxlib.reader as r\nr.X\n",
+            ["fxlib.reader.X defined in fxlib.session"],
+        ),
         ("TC-1.1-14", "import fxlib as f\nf.session\n", ["fxlib.session"]),
         ("TC-1.1-14n", "import fxlib.clean as c\nc.K\n", []),
         (
@@ -403,7 +411,8 @@ def test_facade_names_not_exported_are_found(case: str, source: str, expected: s
 def test_facade_readers_use_only_exported_names() -> None:
     for name in interface.FACADE_READERS:
         spec = importlib.util.find_spec(name)
-        assert spec is not None and spec.origin, name
+        assert spec is not None, f"{name} is not importable"
+        assert spec.origin, f"{name} has no source file"
         source = Path(spec.origin).read_text(encoding="utf-8")
         used = facade_names_not_exported(source, frozenset(rdf_persistence.__all__))
         assert used == set(), f"TC-1.1-17: {name} uses names the facade does not export: {used}"
