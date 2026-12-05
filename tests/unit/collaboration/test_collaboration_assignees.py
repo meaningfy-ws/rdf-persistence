@@ -9,6 +9,7 @@ import pytest
 from rdflib import RDF, RDFS, Literal, URIRef
 
 from rdf_persistence import Action, generated_models
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Transition
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.workflows import Workflows
@@ -536,7 +537,7 @@ def editor(world, session, principal: str) -> Collaboration:
     return Collaboration(
         session,
         view=VIEW,
-        rules=world.rules,
+        policy=AccessPolicy.from_rules(world.rules),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=generated_models(*MODULES),

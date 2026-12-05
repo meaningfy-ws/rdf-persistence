@@ -85,7 +85,7 @@ class _SummaryRead:
                 the sort is a slot the caller may not read.
         """
         self.kit, self.cls, self.caller, self.access = kit, cls, caller, access
-        self.readable = kit.rules.readable_slots(caller, access, cls)
+        self.readable = kit.policy.readable_slots(caller, access, cls)
         checked_sort(kit.view, cls, asked.sort, self.readable)
         self.shown = checked_fields(kit.view, cls, asked.fields or [], self.readable) or None
         self.plan = plan.replaced(

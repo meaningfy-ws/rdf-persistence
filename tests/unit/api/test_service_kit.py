@@ -17,9 +17,15 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 from rdflib import RDF, Literal, URIRef
 
-from rdf_persistence import GrantSet, Problem, bootstrap
+from rdf_persistence import AccessRules, GrantSet, Problem, bootstrap, load_role_definitions
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
-from rdf_persistence.access.domain.generated.rp_access import Action, Grant
+from rdf_persistence.access.domain.generated.rp_access import (
+    Action,
+    AgentCeiling,
+    Grant,
+    PolicyDocument,
+)
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import (
     SseSettings,
     ToolkitSettings,
@@ -902,3 +908,55 @@ def test_a_kit_given_no_toolkit_settings_holds_a_fresh_default_instance() -> Non
     assert first.toolkit == ToolkitSettings(), "the defaults"
     assert first.toolkit is not second.toolkit, "a fresh instance, shared by no two kits"
     assert first.mapper.max_roots == LimitSettings().max_roots, "the roots limit"
+
+
+# --- every decision goes through the policy (enforcement-in-the-core 1.4) --------------------------
+
+
+def policy_with_agent(kit, *actions: Action) -> AccessPolicy:
+    """The toy roles and one agent, ``bot``, with a ceiling of ``actions``, under the kit's IRI policy."""
+    document = PolicyDocument(
+        roles=load_role_definitions(ROLES),
+        agents=[AgentCeiling(agent=principal_of("bot"), actions=list(actions))],
+    )
+    return AccessPolicy(document).with_iris(kit.iris)
+
+
+def bot_header(scene: Scene, user: str = "ada") -> str:
+    """The ``Authorization`` header of a token for ``user`` that ``bot`` acts on."""
+    token = scene.service.signer.issue(sub=user, extra={"act": {"sub": "bot"}})
+    return f"Bearer {token}"
+
+
+@pytest.mark.parametrize("given", ["path", "rules", "policy"])
+def test_install_service_takes_a_policy_file_a_rule_table_or_a_policy(given: str) -> None:
+    table = AccessRules(load_role_definitions(ROLES))
+    rules = {"path": ROLES, "rules": table, "policy": AccessPolicy.from_rules(table)}[given]
+    kit = ToyService(rules=rules).kit
+    assert isinstance(kit.policy, AccessPolicy), "the kit holds a policy"
+    assert kit.rules is kit.policy.rules, "kit.rules answers the policy's role table"
+    editor = VerifiedCaller(principal=principal_of("eve"), global_roles=["app-editor"])
+    kit.policy.decide_application(editor, Action.MODIFY)  # no error: the roles are the file's
+    with pytest.raises(Forbidden):
+        kit.policy.decide_application(
+            VerifiedCaller(principal=principal_of("eve"), global_roles=[]), Action.MODIFY
+        )
+
+
+async def test_a_token_whose_agent_the_policy_does_not_name_is_forbidden(scene: Scene) -> None:
+    kit = scene.service.kit
+    tenant_id = scene.tenant_iri.rsplit("/", 1)[-1]
+    await kit.require(f"Bearer {scene.service.signer.issue(sub='ada')}", tenant_id, Action.READ)
+    with pytest.raises(Forbidden, match="agent"):
+        await kit.require(bot_header(scene), tenant_id, Action.READ)
+
+
+async def test_authorise_keeps_the_ceiling_of_the_agent_of_the_token(scene: Scene) -> None:
+    kit = scene.service.kit
+    kit.policy = policy_with_agent(kit, Action.READ)
+    tenant_id = scene.tenant_iri.rsplit("/", 1)[-1]
+    checked = await kit.require(bot_header(scene), tenant_id, Action.READ)
+    assert checked.agent == principal_of("bot"), "the authorisation names the agent"
+    assert kit.authorise(checked, scene.book_iri, Action.READ), "read is inside the ceiling"
+    with pytest.raises(Forbidden, match="ceiling"):
+        kit.authorise(checked, scene.book_iri, Action.MODIFY)

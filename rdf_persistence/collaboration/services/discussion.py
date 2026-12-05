@@ -22,7 +22,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     Comment,
     Motivation,
@@ -146,7 +146,7 @@ class Discussion:
         session: Session,
         *,
         view: SchemaView,
-        rules: AccessRules,
+        policy: AccessPolicy,
         iris: Iris,
         mapper: Mapper,
         caller: VerifiedCaller,
@@ -154,7 +154,7 @@ class Discussion:
     ) -> None:
         self._session = session
         self._view = view
-        self._rules = rules
+        self._policy = policy
         self._iris = iris
         self._mapper = mapper
         self._caller = caller
@@ -200,7 +200,7 @@ class Discussion:
         self._require_module()
         if iri == self._access.tenant:
             raise InvalidIri("a comment is on an aggregate, not on the tenant")
-        self._rules.require(self._caller, self._access, iri, Action.ANNOTATE)
+        self._policy.decide(self._caller, self._access, iri, Action.ANNOTATE)
         await self._require_commentable(iri)
         self._require_valid(text, audience, references)
         if reply_to is not None and reply_to not in {c.id for c in await self.thread(iri)}:
@@ -220,11 +220,11 @@ class Discussion:
             DatabaseGone: The tenant database does not exist.
         """
         self._require_module()
-        self._rules.require(self._caller, self._access, iri, Action.READ)
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
         found = await self._session.graphs_with(v.HAS_TARGET, URIRef(iri))
         decoded = (self._decode(root, graph) for root, graph in found.items())
         comments = [c for c in decoded if c is not None]
-        return visible(comments, self._rules.roles(self._caller, self._access, iri))
+        return visible(comments, self._policy.roles(self._caller, self._access, iri))
 
     async def judged(self, iri: str, rows: Sequence[ReferrerRow]) -> dict[str, bool]:
         """Of the referrers of ``iri`` in ``rows`` that are comments, whether this caller sees each
@@ -244,7 +244,7 @@ class Discussion:
                 on[comment.has_target].add(comment.id)
         judged: dict[str, bool] = {}
         for target, comments in on.items():
-            readable = self._rules.may(self._caller, self._access, target, Action.READ)
+            readable = self._policy.may(self._caller, self._access, target, Action.READ)
             thread = {c.id for c in await self.thread(target)} if readable else set()
             judged |= {c: c in thread for c in comments}
         return judged
@@ -273,7 +273,7 @@ class Discussion:
     def _require_valid(self, text: str, audience: Sequence[str], references: Sequence[str]) -> None:
         if not text.strip():
             raise InvalidBody("a comment needs text")
-        if undefined := [r for r in audience if not self._rules.defines(r)]:
+        if undefined := [r for r in audience if not self._policy.rules.defines(r)]:
             raise UnknownRole(f"no role is defined as {undefined}")
         if foreign := self._session.not_aggregates(references):
             raise InvalidIri(f"not aggregates of the tenant: {foreign}")

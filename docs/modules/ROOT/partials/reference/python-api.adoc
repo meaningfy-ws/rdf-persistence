@@ -2,6 +2,50 @@
 
 === access
 
+[#api-AccessPolicy]
+==== AccessPolicy
+
+class
+
+[source,python]
+----
+AccessPolicy(document: PolicyDocument, iris: Iris = <Iris>) -> None
+----
+.Methods
+[source,python]
+----
+# A policy over ``rules`` and no agent: any token that names an agent is refused.
+from_rules(rules: AccessRules) -> AccessPolicy
+# The role table this policy decides with.
+rules  (property)
+# The same agent ceilings over another role table; this object is unchanged.
+with_rules(rules: AccessRules) -> AccessPolicy
+# The same roles and ceilings under the IRI policy ``iris``; this object is unchanged.
+with_iris(iris: Iris) -> AccessPolicy
+# Raise unless ``caller`` may take ``action`` on ``target_iri``, and so may its agent, if any.
+decide(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[str] = frozenset()) -> None
+# Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
+decide_application(caller: VerifiedCaller, action: Action) -> None
+# True when ``decide`` would let ``caller`` take ``action`` on ``target_iri``.
+may(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action, *, relations: frozenset[str] = frozenset()) -> bool
+# ``AccessRules.allowed_actions`` less the actions the agent's ceiling forbids.
+allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[str] = frozenset()) -> list[Action]
+# The roles ``caller`` holds on ``target_iri`` (``AccessRules.roles``); an agent's ceiling removes none.
+roles(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[str] = frozenset()) -> set[str]
+# ``AccessRules.prohibits``: a Prohibition is the user's, so an agent's ceiling changes nothing.
+prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action) -> bool
+# Whether the tenant is readable by ``caller`` and which aggregate graphs a Prohibition hides.
+visible_graphs(caller: VerifiedCaller, access: CallerAccess) -> Visibility
+# True when a grant of ``caller`` in scope of ``target_iri`` names a role that requires a relation.
+holds_relation_role(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> bool
+# The slots of ``cls`` the caller may read, or ``None`` for every listable one (D-18).
+readable_slots(caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition) -> frozenset[str] | None
+----
+
+....
+Decides what a caller, and the agent acting for it, may do on the tenant, an aggregate or the application.
+....
+
 [#api-AccessRules]
 ==== AccessRules
 
@@ -40,8 +84,6 @@ prohibits(caller: VerifiedCaller, access: CallerAccess, target_iri: str, action:
 allowed_actions(caller: VerifiedCaller, access: CallerAccess, target_iri: str, *, relations: frozenset[str] = frozenset()) -> list[Action]
 # The graphs of the aggregates a Prohibition of ``read`` keeps from the caller, sorted.
 hidden_graphs(caller: VerifiedCaller, access: CallerAccess) -> list[str]
-# The slots of ``cls`` the caller may read, or ``None`` for every listable one (D-18).
-readable_slots(caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition) -> frozenset[str] | None
 ----
 
 ....
@@ -468,6 +510,20 @@ class
 What a token verifier returns for a valid token, the principal and its global roles.
 ....
 
+[#api-Visibility]
+==== Visibility
+
+class
+
+[source,python]
+----
+Visibility(tenant_readable: bool, hidden: frozenset[str]) -> None
+----
+
+....
+What a listing may show a caller: the tenant, if readable, less the ``hidden`` aggregate graphs.
+....
+
 [#api-zitadel_roles_claim]
 ==== zitadel_roles_claim
 
@@ -577,7 +633,7 @@ install_service(
     files: FileStore,
     identity: Identity | None = None,
     verifier: TokenVerifier,
-    rules: AccessRules | Path,
+    rules: AccessRules | AccessPolicy | Path,
     settings: ServiceSettings,
     migrations: Path,
     prefix: str = '',
@@ -601,8 +657,8 @@ install_service(
 Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
 
 ``schema`` is the root LinkML file and ``generated`` the package the generator wrote for it (the
-context, frames and shapes are read from its folder). ``rules`` is the access rules, or the path
-of the role definitions file to build them from. The routes are those of the schema now, so a
+context, frames and shapes are read from its folder). ``rules`` is the access rules, an
+``AccessPolicy`` (rules and agent ceilings), or the path of the policy file. The routes are those of the schema now, so a
 class added to it is served after a restart. Start-up creates the system database if it is
 missing, records the IRI policy or refuses to start when it differs from the recorded one
 (``IriPolicyChanged``), creates the application database, migrates the shared databases
@@ -890,7 +946,7 @@ ServiceKit(
     files: FileStore,
     identity: Identity | None = None,
     verifier: TokenVerifier,
-    rules: AccessRules,
+    rules: AccessRules | AccessPolicy,
     settings: ServiceSettings,
     migrations: Path,
     prefix: str = '',
@@ -910,6 +966,8 @@ ServiceKit(
 .Methods
 [source,python]
 ----
+# The role table of ``policy``; assigning one keeps the policy's agent ceilings (a test may swap it).
+rules  (property)
 # What the event bus delivers to this deployment: hand another deployment's activity to the bus (PD-10).
 receive(envelope: EventEnvelope, body: bytes) -> None
 # The IRI of the tenant whose id is ``tenant_id`` in a path.
@@ -922,6 +980,8 @@ require_principal(tenant: str, principal: str, action: Action) -> Authorised
 require_aggregate(authorization: str | None, tenant_id: str, rp_path: str, aggregate_id: str, action: Action) -> Authorised
 # Like ``require_aggregate``, for a further aggregate known by its IRI, from the access already held.
 authorise(checked: Authorised, iri: str, action: Action) -> Authorised
+# The verified caller ``checked`` was answered for: its principal, global roles and agent (D-3).
+caller_of(checked: Authorised) -> VerifiedCaller
 # Raise unless the caller's global roles may create a tenant, by ``settings.tenant_creator_roles``.
 require_tenant_creator(caller: VerifiedCaller) -> None
 # The tenant's file bucket: the database name its access record stores (PD-6a).
@@ -1181,7 +1241,7 @@ Collaboration(
     session: Session,
     *,
     view: SchemaView,
-    rules: AccessRules,
+    policy: AccessPolicy,
     iris: Iris,
     mapper: Mapper,
     models: GeneratedModels,
@@ -3699,7 +3759,7 @@ set_grants(tenant: str, grants: GrantSet, if_version: str, principal: Principal)
 # Every tenant that has an access record, in any state.
 tenants() -> list[TenantSummary]
 # One page, ordered by IRI, of the tenants ``caller`` may read, and how many there are in all.
-visible_tenants(caller: VerifiedCaller, rules: AccessRules, *, limit: int, offset: int) -> Page
+visible_tenants(caller: VerifiedCaller, policy: AccessPolicy, *, limit: int, offset: int) -> Page
 # What the access check knows of a tenant, from its whole record.
 caller_access(record: TenantAccess) -> CallerAccess
 # Delete the tenant: mark it ``deleting``, drop its database and bucket, remove its record.

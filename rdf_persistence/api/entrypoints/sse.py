@@ -87,7 +87,7 @@ def add_events_route(
         last_event_id = request.headers.get(LAST_EVENT_ID)
 
         def readable_by(held: CallerAccess) -> MayRead:
-            return lambda iri: kit.rules.may(caller, held, iri, Action.READ)
+            return lambda iri: kit.policy.may(caller, held, iri, Action.READ)
 
         async def refresh() -> MayRead:
             return readable_by(await gate.check(caller, tenant, tenant, Action.READ))

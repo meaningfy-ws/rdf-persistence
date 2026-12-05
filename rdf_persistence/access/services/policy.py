@@ -5,6 +5,7 @@ file. The user's step runs first, so a target the user cannot see stays ``NotFou
 agent may do; an agent never widens what its user may do.
 """
 
+import copy
 from dataclasses import dataclass
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
@@ -37,10 +38,27 @@ class AccessPolicy:
             ceiling.agent: set(ceiling.actions) for ceiling in document.agents or []
         }
 
+    @classmethod
+    def from_rules(cls, rules: AccessRules) -> "AccessPolicy":
+        """A policy over ``rules`` and no agent: any token that names an agent is refused."""
+        policy = cls.__new__(cls)
+        policy._rules, policy._ceilings = rules, {}
+        return policy
+
     @property
     def rules(self) -> AccessRules:
         """The role table this policy decides with."""
         return self._rules
+
+    def with_rules(self, rules: AccessRules) -> "AccessPolicy":
+        """The same agent ceilings over another role table; this object is unchanged."""
+        replaced = copy.copy(self)
+        replaced._rules = rules
+        return replaced
+
+    def with_iris(self, iris: Iris) -> "AccessPolicy":
+        """The same roles and ceilings under the IRI policy ``iris``; this object is unchanged."""
+        return self.with_rules(self._rules.with_iris(iris))
 
     def decide(
         self,
@@ -124,6 +142,16 @@ class AccessPolicy:
             NotFound: ``target_iri`` is not the tenant or one of its aggregates.
         """
         return self._rules.roles(caller, access, target_iri, relations=relations)
+
+    def prohibits(
+        self, caller: VerifiedCaller, access: CallerAccess, target_iri: str, action: Action
+    ) -> bool:
+        """``AccessRules.prohibits``: a Prohibition is the user's, so an agent's ceiling changes nothing.
+
+        Raises:
+            NotFound: ``target_iri`` is not the tenant or one of its aggregates.
+        """
+        return self._rules.prohibits(caller, access, target_iri, action)
 
     def visible_graphs(self, caller: VerifiedCaller, access: CallerAccess) -> Visibility:
         """Whether the tenant is readable by ``caller`` and which aggregate graphs a Prohibition hides.

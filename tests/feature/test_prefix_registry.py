@@ -23,6 +23,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     TenantState,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import (
     PrefixEntry,
     PrefixList,
@@ -433,7 +434,9 @@ def _holds(world: World, first: str, second: str) -> None:
         state=TenantState.ACTIVE,
         grants=[direct(Action.READ, target=session.tenant)],
     )
-    registry = PrefixRegistry(core, rules=toy_rules(), caller=caller(), access=access)
+    registry = PrefixRegistry(
+        core, policy=AccessPolicy.from_rules(toy_rules()), caller=caller(), access=access
+    )
     assert world.run(registry.mapping()) == {
         first: NAMESPACES[first],
         second: NAMESPACES[second],

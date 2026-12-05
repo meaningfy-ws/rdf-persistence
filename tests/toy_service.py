@@ -25,6 +25,7 @@ from rdf_persistence import (
     Workflows,
     load_role_definitions,
 )
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.service import install_service
 from rdf_persistence.collaboration.services.aggregate_validators import (
@@ -235,6 +236,7 @@ class ToyService:
         refusal_problems: Sequence[type[BaseModel]] = (),
         signing_key: SigningKey | None = None,
         declined_moves: Iterable[str] = (),
+        rules: AccessRules | AccessPolicy | Path | None = None,
     ) -> None:
         self.signer = TokenSigner(key=shared_key() if signing_key is None else signing_key)
         self.store = store or FakeStore()
@@ -267,7 +269,7 @@ class ToyService:
             files=self.files,
             identity=FakeIdentity(),
             verifier=verifier,
-            rules=AccessRules(load_role_definitions(ROLES)),
+            rules=rules or AccessRules(load_role_definitions(ROLES)),
             settings=self.settings,
             prefix=mount,
             id_source=id_source,

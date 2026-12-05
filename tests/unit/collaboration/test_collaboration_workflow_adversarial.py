@@ -22,6 +22,7 @@ from rdf_persistence import Action, UnitOfWork, generated_models
 from rdf_persistence.access.domain.generated.rp_access import Grant
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.api.entrypoints.kit import ServiceKit
 from rdf_persistence.collaboration.domain.generated.rp_workflow import (
     Transition,
@@ -155,7 +156,7 @@ def make(
     return Collaboration(
         session,
         view=VIEW,
-        rules=rules,
+        policy=AccessPolicy.from_rules(rules),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=session._rules.guards._models,

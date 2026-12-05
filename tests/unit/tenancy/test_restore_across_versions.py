@@ -13,6 +13,7 @@ from rdf_persistence import generated_models
 from rdf_persistence.access.adapters.generated.callers.rp_access_callers import CallerAccess, Grant
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.schema.services.schema import load_schema
@@ -123,7 +124,7 @@ def collaboration_over(session, tenant: str) -> Collaboration:
     return Collaboration(
         session,
         view=view,
-        rules=AccessRules(load_role_definitions(ROLES)),
+        policy=AccessPolicy.from_rules(AccessRules(load_role_definitions(ROLES))),
         iris=iris_of(SETTINGS),
         mapper=toy_mapper(),
         models=generated_models(*MODULES),

@@ -16,7 +16,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_discussion import Comment, PostComment
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Transition
 from rdf_persistence.collaboration.services.assignments import AccessOf, Assignments
@@ -46,7 +46,7 @@ class Collaboration:
         session: Session,
         *,
         view: SchemaView,
-        rules: AccessRules,
+        policy: AccessPolicy,
         iris: Iris,
         mapper: Mapper,
         models: GeneratedModels,
@@ -58,7 +58,7 @@ class Collaboration:
     ) -> None:
         self._session = session
         self._view = view
-        self._rules = rules
+        self._policy = policy
         self._iris = iris
         self._mapper = mapper
         self._caller = caller
@@ -66,7 +66,7 @@ class Collaboration:
         self._collections = ReferenceCollections(
             session,
             view=view,
-            rules=rules,
+            policy=policy,
             iris=iris,
             mapper=mapper,
             models=models,
@@ -77,7 +77,7 @@ class Collaboration:
         self._discussion = Discussion(
             session,
             view=view,
-            rules=rules,
+            policy=policy,
             iris=iris,
             mapper=mapper,
             caller=caller,
@@ -86,7 +86,7 @@ class Collaboration:
         self._transitions = Transitions(
             session,
             view=view,
-            rules=rules,
+            policy=policy,
             iris=iris,
             mapper=mapper,
             caller=caller,
@@ -96,7 +96,7 @@ class Collaboration:
         self._assignments = Assignments(
             session,
             view=view,
-            rules=rules,
+            policy=policy,
             mapper=mapper,
             caller=caller,
             access=access,
@@ -122,7 +122,7 @@ class Collaboration:
         core = PrefixDeclarations(
             self._session, view=self._view, iris=self._iris, mapper=self._mapper
         )
-        return PrefixRegistry(core, rules=self._rules, caller=self._caller, access=self._access)
+        return PrefixRegistry(core, policy=self._policy, caller=self._caller, access=self._access)
 
     async def referrers(
         self, iri: str, *, class_name: str | None = None, slot: str | None = None
@@ -168,7 +168,7 @@ class Collaboration:
             if (
                 judged[referrer]
                 if referrer in judged
-                else self._rules.may(self._caller, self._access, referrer, Action.READ)
+                else self._policy.may(self._caller, self._access, referrer, Action.READ)
             )
         }
 
@@ -286,8 +286,7 @@ class Collaboration:
             NotFound: The caller can see nothing of ``iri``.
             Forbidden: The caller may see ``iri`` but not read it.
         """
-        self._rules.require(self._caller, self._access, iri, Action.READ)
-        return frozenset(self._rules.roles(self._caller, self._access, iri))
+        return await self._transitions.roles_held(iri)
 
     async def delete_cascade(self, collection: str, if_version: str) -> None:
         """Delete the collection and each of its members, in one request, all or nothing.
@@ -307,7 +306,7 @@ class Collaboration:
     def _require_readable(self, iri: str) -> None:
         if not self._iris.is_aggregate(self._access.tenant, iri):
             raise InvalidIri(f"{iri} is not an aggregate of the tenant")
-        self._rules.require(self._caller, self._access, iri, Action.READ)
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
 
     def _require_names(self, class_name: str | None, slot: str | None) -> None:
         if class_name is not None and self._view.get_class(class_name) is None:

@@ -22,7 +22,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Workflow
 from rdf_persistence.collaboration.services.aggregate_activities import (
     activities_about,
@@ -79,7 +79,7 @@ class Assignments:
         session: Session,
         *,
         view: SchemaView,
-        rules: AccessRules,
+        policy: AccessPolicy,
         mapper: Mapper,
         caller: VerifiedCaller,
         access: CallerAccess,
@@ -88,7 +88,7 @@ class Assignments:
     ) -> None:
         self._session = session
         self._view = view
-        self._rules = rules
+        self._policy = policy
         self._mapper = mapper
         self._caller = caller
         self._access = access
@@ -129,8 +129,8 @@ class Assignments:
             DatabaseGone: The tenant database does not exist.
         """
         self._require_module()
-        self._rules.require(self._caller, self._access, iri, Action.READ)
-        if self._rules.prohibits(self._caller, self._access, iri, Action.MODIFY):
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
+        if self._policy.prohibits(self._caller, self._access, iri, Action.MODIFY):
             raise Forbidden("modify is prohibited")
         graph, _, held = await self._session.get_graph(iri)
         if held != if_version:  # the caller read an older state: say so before anything about it
@@ -163,7 +163,7 @@ class Assignments:
             DatabaseGone: The tenant database does not exist.
         """
         self._require_module()
-        self._rules.require(self._caller, self._access, iri, Action.READ)
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
         if not await self._session.heads([iri]):  # an aggregate that is not stored has no changes
             raise NotFound(f"no graph for {iri}")
         return await activities_about(self._session, self._mapper, Assignment, v.ASSIGNMENT, iri)
@@ -211,7 +211,7 @@ class Assignments:
         return {
             principal
             for principal in assignees_of(graph, iri)
-            if not self._rules.may(
+            if not self._policy.may(
                 VerifiedCaller(principal=principal, global_roles=[]),
                 self._access,
                 iri,
@@ -262,13 +262,13 @@ class Assignments:
     ) -> None:
         """``modify``, or the caller dropping itself, or taking the work with a role on a leaving edge."""
         me = self._caller.principal
-        if self._rules.may(self._caller, self._access, iri, Action.MODIFY):
+        if self._policy.may(self._caller, self._access, iri, Action.MODIFY):
             return
         if not added and removed == {me}:
             return
         if added == {me} and not removed:
             current = current_state(workflow, iri, graph)
-            held = self._rules.roles(self._caller, self._access, iri)
+            held = self._policy.roles(self._caller, self._access, iri)
             if any(
                 state_iri(workflow, e.from_state) == current and set(e.transition_roles) & held
                 for e in workflow.workflow_transitions or []
@@ -287,7 +287,7 @@ class Assignments:
         for principal in others:
             access = await access_of(principal)
             reader = VerifiedCaller(principal=principal, global_roles=[])
-            if not self._rules.may(reader, access, iri, Action.READ):
+            if not self._policy.may(reader, access, iri, Action.READ):
                 raise InvalidBody(f"{principal[:SHOWN]!r} may not read {iri}")
 
     async def _store(self, iri: str, graph: Graph, version: str, record: Assignment) -> str:

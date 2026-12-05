@@ -109,7 +109,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   | TC-1.3-9 | `decide_application(agent A for app-editor, MODIFY)` | `Forbidden` |
   | TC-1.3-10 | `holds_relation_role(reviewer, …, b1)` / `(editor, …, b1)` | `True` / `False` |
 
-- [ ] 1.4 Every caller on the policy ([D-1](design.md#d-1), [D-2](design.md#d-2),
+- [x] 1.4 Every caller on the policy ([D-1](design.md#d-1), [D-2](design.md#d-2),
   [D-8](design.md#d-8), DEC-1, DEC-3), after 1.3. Layer: entrypoints, services. Files:
   `rdf_persistence/api/entrypoints/{auth.py,kit.py,service.py,sse.py,catalogue_routes.py}`,
   `rdf_persistence/api/services/lookup.py`, `rdf_persistence/collaboration/services/{collaboration.py,
@@ -306,6 +306,10 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
   (`load_caller_access`, `_caller_access`, `_access_mapper`, `CONSTRUCT_CALLER_ACCESS`) to its
   own module and lower the size ceiling (DD-15 raised it to 475). It touches 15 importers, the
   public surface fixture and the generated reference, so it is its own small change.
+- [ ] Decide whether `Assignments` (who may take the work) and `Discussion` (who sees a comment)
+  count a relation role for the root's assignees; D-9 names only the transition edge and
+  `roles_held`, so 1.4 left them on plain roles (DD-17). Ask the owner before stage 2's guard
+  relies on either.
 - [ ] `fine-grained-access` reshaped onto the point (Q-27 (b)): its owner's change, not this one.
 - [ ] `graphql-read-api` moves onto `kit.caller_session` (B9).
 - [ ] Whether MWBv2 opens sessions directly for users (review Q-25): decides RISK-1's weight.

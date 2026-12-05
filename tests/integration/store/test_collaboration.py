@@ -10,6 +10,7 @@ from rdflib import Literal, URIRef
 
 from rdf_persistence import Action, CallerAccess, InvalidBody, VerifiedCaller, generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_collections import (
     MembershipRule,
     SlotEquality,
@@ -116,7 +117,7 @@ def collaboration(
         return Collaboration(
             session,
             view=view,
-            rules=rules,
+            policy=AccessPolicy.from_rules(rules),
             iris=DEFAULT_IRIS,
             mapper=toy_mapper(),
             models=generated_models(*MODULES),
@@ -725,7 +726,7 @@ async def test_two_principals_move_a_book_and_each_move_is_recorded(
         p2 = Collaboration(
             bob_session,
             view=load_schema(TOY_SCHEMA),
-            rules=rules,
+            policy=AccessPolicy.from_rules(rules),
             iris=DEFAULT_IRIS,
             mapper=toy_mapper(),
             models=generated_models(*MODULES),

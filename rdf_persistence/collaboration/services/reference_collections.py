@@ -21,7 +21,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
     VerifiedCaller,
 )
 from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_collections import ReferenceCollection
 from rdf_persistence.collaboration.services.generated.rp_collaboration_services import MemberList
 from rdf_persistence.core.domain.exceptions import (
@@ -162,7 +162,7 @@ class ReferenceCollections:
         session: Session,
         *,
         view: SchemaView,
-        rules: AccessRules,
+        policy: AccessPolicy,
         iris: Iris,
         mapper: Mapper,
         models: GeneratedModels,
@@ -175,7 +175,7 @@ class ReferenceCollections:
         self._mapper = mapper
         self._models = models
         self._listings = listings
-        self._rules = rules
+        self._policy = policy
         self._iris = iris
         self._caller = caller
         self._access = access
@@ -200,7 +200,7 @@ class ReferenceCollections:
         """
         self._require_collections()
         self._require_aggregate(collection)
-        self._rules.require(self._caller, self._access, collection, Action.READ)
+        self._policy.decide(self._caller, self._access, collection, Action.READ)
         named, ruled = await self._gather(collection, deep)
         return self._listed(named, ruled)
 
@@ -222,7 +222,7 @@ class ReferenceCollections:
         """
         self._require_collections()
         self._require_aggregate(iri)
-        self._rules.require(self._caller, self._access, iri, Action.READ)
+        self._policy.decide(self._caller, self._access, iri, Action.READ)
         rows = await self._session.referrer_rows(iri)
         named = {
             row.referrer
@@ -272,7 +272,7 @@ class ReferenceCollections:
             raise InvalidIri("the tenant root is not a collection to cascade")
         self._require_collections()
         self._require_aggregate(collection)
-        self._rules.require(self._caller, self._access, collection, Action.DELETE)
+        self._policy.decide(self._caller, self._access, collection, Action.DELETE)
         stored = await self._collection(collection)
         self._require_served(collection, stored)
         found_named, found_ruled = await self._direct(collection, stored)
@@ -386,7 +386,7 @@ class ReferenceCollections:
             raise Forbidden(f"delete is not permitted on {', '.join(parts)}")
 
     def _may(self, iri: str, action: Action) -> bool:
-        return self._rules.may(self._caller, self._access, iri, action)
+        return self._policy.may(self._caller, self._access, iri, action)
 
     def _require_aggregate(self, iri: str) -> None:
         if not self._iris.is_aggregate(self._access.tenant, iri):
@@ -539,7 +539,7 @@ class ReferenceCollections:
         try:
             yield
         except caught as error:
-            if not self._rules.may(self._caller, self._access, iri, Action.READ):
+            if not self._policy.may(self._caller, self._access, iri, Action.READ):
                 raise StoredDataInvalid("one collection of the tenant cannot be read") from error
             raise StoredDataInvalid(f"the collection {iri} cannot be read: {error}") from error
 

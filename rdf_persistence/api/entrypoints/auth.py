@@ -53,7 +53,7 @@ class Gate:
         access = await load_caller_access(
             self._kit.store, system, tenant, caller.principal, iris=self._kit.iris
         )
-        self._kit.rules.require(caller, access, target, action)
+        self._kit.policy.decide(caller, access, target, action)
         return access
 
     async def tenant_access(self, caller: VerifiedCaller, t: str, action: Action) -> CallerAccess:

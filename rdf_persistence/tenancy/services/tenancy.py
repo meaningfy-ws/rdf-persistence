@@ -27,6 +27,7 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess, TenantState
 from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.adapters.telemetry import log_extra
 from rdf_persistence.core.domain.exceptions import (
@@ -882,7 +883,7 @@ class Tenancy:
         )
 
     async def visible_tenants(
-        self, caller: VerifiedCaller, rules: AccessRules, *, limit: int, offset: int
+        self, caller: VerifiedCaller, policy: AccessPolicy, *, limit: int, offset: int
     ) -> Page:
         """One page, ordered by IRI, of the tenants ``caller`` may read, and how many there are in all.
 
@@ -895,7 +896,7 @@ class Tenancy:
         visible = []
         for record in await self._records():
             access = self.caller_access(record)
-            actions = rules.allowed_actions(caller, access, access.tenant)
+            actions = policy.allowed_actions(caller, access, access.tenant)
             if Action.READ in actions:
                 visible.append(
                     TenantSummary(

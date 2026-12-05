@@ -15,8 +15,10 @@ from fastapi.routing import iter_route_contexts
 from pydantic import BaseModel
 from starlette.routing import BaseRoute, compile_path
 
-from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.access.services.identity import Identity
+from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.access.services.policy_file import load_policy
 from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.api.entrypoints.generated.settings.rp_api_settings import ToolkitSettings
 from rdf_persistence.api.entrypoints.kit import ServiceKit
@@ -58,7 +60,7 @@ def install_service(
     files: FileStore,
     identity: Identity | None = None,
     verifier: TokenVerifier,
-    rules: AccessRules | Path,
+    rules: AccessRules | AccessPolicy | Path,
     settings: ServiceSettings,
     migrations: Path,
     prefix: str = "",
@@ -79,8 +81,8 @@ def install_service(
     """Serve the application's schema on ``app``: its routes, its problem responses, its start-up.
 
     ``schema`` is the root LinkML file and ``generated`` the package the generator wrote for it (the
-    context, frames and shapes are read from its folder). ``rules`` is the access rules, or the path
-    of the role definitions file to build them from. The routes are those of the schema now, so a
+    context, frames and shapes are read from its folder). ``rules`` is the access rules, an
+    ``AccessPolicy`` (rules and agent ceilings), or the path of the policy file. The routes are those of the schema now, so a
     class added to it is served after a restart. Start-up creates the system database if it is
     missing, records the IRI policy or refuses to start when it differs from the recorded one
     (``IriPolicyChanged``), creates the application database, migrates the shared databases
@@ -202,8 +204,6 @@ def install_service(
         raise ValueError(
             "an event bus needs settings.deployment: it names the origin of each message"
         )
-    if isinstance(rules, Path):
-        rules = AccessRules(load_role_definitions(rules))
     kit = ServiceKit(
         schema=schema,
         generated=generated,
@@ -211,7 +211,7 @@ def install_service(
         files=files,
         identity=identity,
         verifier=verifier,
-        rules=rules,
+        rules=AccessPolicy(load_policy(rules)) if isinstance(rules, Path) else rules,
         settings=settings,
         migrations=migrations,
         prefix=prefix,

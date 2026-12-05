@@ -6,6 +6,7 @@
 |===
 |Name |Theme |Kind |What it is
 
+|<<api-AccessPolicy,`AccessPolicy`>> |access |class |Decides what a caller, and the agent acting for it, may do on the tenant, an aggregate or the application.
 |<<api-AccessRules,`AccessRules`>> |access |class |Decides whether a caller may take an action on the tenant or on one of its aggregates.
 |<<api-AccountSummary,`AccountSummary`>> |access |class |What the identity port reports about one account of the identity provider: its id, its login name, its email (a service account has none), whether it may sign in, and its global roles.
 |<<api-Action,`Action`>> |access |class |The actions a rule can name.
@@ -182,6 +183,7 @@
 |<<api-UnknownRole,`UnknownRole`>> |core |class |A grant names a role that no tenant-level or aggregate-level role definition defines.
 |<<api-UnsupportedMediaType,`UnsupportedMediaType`>> |core |class |The request's ``Content-Type`` is not one the route accepts.
 |<<api-VerifiedCaller,`VerifiedCaller`>> |access |class |What a token verifier returns for a valid token, the principal and its global roles.
+|<<api-Visibility,`Visibility`>> |access |class |What a listing may show a caller: the tenant, if readable, less the ``hidden`` aggregate graphs.
 |<<api-Work,`Work`>> |messaging |class |What a handler or an observer works with.
 |<<api-Workflow,`Workflow`>> |collaboration |class |The definition of a workflow, read from a file when the service starts and never stored: its name, its states, the state an aggregate starts in and the transitions between states.
 |<<api-Workflows,`Workflows`>> |collaboration |class |The workflows of a service, checked, and the class each one governs.

@@ -530,4 +530,22 @@ Stage 1, part two (lead, 2026-12-05, branch `feat/enforcement-in-the-core-1b`):
   ceiling (442). Moving the access-record loading
   out (`load_caller_access` and its query, about 80 lines) would touch 15 importers, the public
   surface and the generated reference, outside 1.3; it is a todo in tasks.md. 1.4 lowers the
-  ceiling by what removing `readable_slots` frees.
+  ceiling by what removing `readable_slots` frees (1.4: 462).
+- **DD-16 One test removed with its method** (1.4, DD-11). `test_access_rules.py::
+  test_a_caller_may_read_every_slot_until_fine_grained_access_narrows_them` called the removed
+  `AccessRules.readable_slots`; TC-1.3-8 (`test_policy.py::
+  test_readable_slots_is_none_until_fine_grained_access`) proves the same on the policy. The one
+  exception to tasks.md's "no test is removed"; no assertion was edited.
+- **DD-17 What 1.4 added to the policy and the kit.** `AccessPolicy` gained `from_rules`,
+  `with_rules`, `with_iris` and `prohibits`; `ServiceKit` holds `policy`, its `rules` is a property
+  whose setter keeps the agent ceilings (tests swap the table). `ServiceKit(rules=...)` takes an
+  `AccessRules` or an `AccessPolicy`, so consumers that build the kit keep working. `roles_held`
+  delegates to `Transitions.roles_held`, which reads the root's assignees only when
+  `holds_relation_role` is true (`collaboration.py` stays under its ceiling). `kit.py`'s ceiling is
+  1028 (DD-13). The D-9 tests were written after the code; the builder proved them by breaking
+  `Transitions._relations` and seeing both assignee rows fail.
+- **Under the floor (1.4):** the hidden-graphs list is rebuilt as
+  `sorted(policy.visible_graphs(...).hidden)` at each caller (a helper would remove the
+  repetition); whether `Assignments` (taking the work) and `Discussion` (comment audiences) count
+  the relation role is open (D-9 names only the transition edge and `roles_held`): a todo in
+  tasks.md.

@@ -142,6 +142,7 @@ if TYPE_CHECKING:  # what the lazy names are, for type checkers and editors
         load_role_definitions,
     )
     from rdf_persistence.access.services.identity import Identity, NoIdentity
+    from rdf_persistence.access.services.policy import AccessPolicy, Visibility
     from rdf_persistence.access.services.tokens import TokenVerifier
     from rdf_persistence.api.entrypoints.environment import settings_from_env
     from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import (
@@ -308,6 +309,7 @@ _LAZY_MODULES = {
     "Receive": "rdf_persistence.events.adapters.ports",
     "context_link": f"{_EVENTS}.events",
     "AccessRules": f"{_ACCESS}.access",
+    **dict.fromkeys(("AccessPolicy", "Visibility"), f"{_ACCESS}.policy"),
     "load_caller_access": f"{_ACCESS}.access",
     "load_role_definitions": f"{_ACCESS}.access",
     "TokenVerifier": f"{_ACCESS}.tokens",
@@ -360,6 +362,7 @@ def __getattr__(name: str) -> Any:
 
 
 __all__ = [
+    "AccessPolicy",
     "AccessRules",
     "AccountSummary",
     "Action",
@@ -509,6 +512,7 @@ __all__ = [
     "UnknownRole",
     "UnsupportedMediaType",
     "VerifiedCaller",
+    "Visibility",
     "Workflow",
     "WorkflowTransition",
     "Work",

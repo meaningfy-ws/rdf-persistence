@@ -328,9 +328,9 @@ class DocumentApi:
             access.tenant, Principal(id=caller.principal), iri, self._cls
         )
         response = await self._response(read, iri, media_type)
-        actions = self._kit.rules.allowed_actions(caller, access, iri)
+        actions = self._kit.policy.allowed_actions(caller, access, iri)
         response.headers[ALLOWED_ACTIONS] = allowed_actions_value(actions)
-        response.headers[HELD_ROLES] = held_roles_value(self._kit.rules.roles(caller, access, iri))
+        response.headers[HELD_ROLES] = held_roles_value(self._kit.policy.roles(caller, access, iri))
         return response
 
     async def listing(
@@ -340,7 +340,7 @@ class DocumentApi:
         media_type = accepted_aggregate_listing_type(
             request.headers.get(ACCEPT), summary=FIELDS in request.query_params
         )
-        hidden = self._kit.rules.hidden_graphs(caller, access)
+        hidden = sorted(self._kit.policy.visible_graphs(caller, access).hidden)
         asked = http_list_request(
             request.query_params.multi_items(), self._kit.documents.expand_iri
         )
@@ -383,8 +383,8 @@ class DocumentApi:
             wanted = stored[offset : offset + limit]
             graphs: dict[URIRef, Graph] = {}
             if wanted:  # one read for the page's graphs (D-21)
-                hidden = self._kit.rules.hidden_graphs(caller, checked.caller_access)
-                slice_page = await session.catalogue.page(members_plan(wanted, hidden))
+                seen = self._kit.policy.visible_graphs(caller, checked.caller_access)
+                slice_page = await session.catalogue.page(members_plan(wanted, sorted(seen.hidden)))
                 graphs = dict(slice_page.items)
             items: list[object] = []
             for member in wanted:
@@ -732,7 +732,7 @@ class TenantApi:
         cls = self._written_class(operation)
         creating, deleting = method == WriteMethod.POST, method == WriteMethod.DELETE
         if creating:
-            kit.rules.require(caller, access, tenant, Action.MODIFY)
+            kit.policy.decide(caller, access, tenant, Action.MODIFY)
             return PlannedWrite(
                 planned_method=method,
                 planned_rp_path=rp_path,
@@ -744,7 +744,7 @@ class TenantApi:
         iri = kit.aggregates.iri_of(tenant, rp_path, operation.id)
         if any(iri == write.planned_iri for write in planned):
             raise InvalidBody("an aggregate is written once per transaction")
-        kit.rules.require(caller, access, iri, Action.DELETE if deleting else Action.MODIFY)
+        kit.policy.decide(caller, access, iri, Action.DELETE if deleting else Action.MODIFY)
         current = _version_reader(kit, cls, tenant, principal, iri)
         expected = await matched_version(operation.if_match, current)
         return PlannedWrite(
@@ -812,7 +812,7 @@ class TenantApi:
             "tenants are listed by IRI; only limit and offset are taken",
         )
         page = await self._kit.tenancy.visible_tenants(
-            caller, self._kit.rules, limit=paging.limit, offset=paging.offset
+            caller, self._kit.policy, limit=paging.limit, offset=paging.offset
         )
         return model_response(page)
 

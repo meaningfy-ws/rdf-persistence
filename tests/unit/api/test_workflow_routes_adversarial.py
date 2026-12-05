@@ -148,7 +148,7 @@ async def a_record(service: ToyService, scene: Scene) -> tuple[str, Graph]:
         moves = Collaboration(
             session,
             view=kit.view,
-            rules=kit.rules,
+            policy=kit.policy,
             iris=kit.iris,
             mapper=kit.mapper,
             models=kit.models,

@@ -7,6 +7,7 @@ import pytest
 
 from rdf_persistence import generated_models
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
+from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.services.collaboration import Collaboration
 from rdf_persistence.collaboration.services.prefixes import MODULE_MISSING, PrefixRegistry
 from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
@@ -72,7 +73,7 @@ def test_a_schema_without_the_module_has_no_prefixes(toy_session: Session) -> No
     bare = Collaboration(
         toy_session,
         view=view,
-        rules=AccessRules(load_role_definitions(ROLES)),
+        policy=AccessPolicy.from_rules(AccessRules(load_role_definitions(ROLES))),
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
         models=generated_models(*MODULES),

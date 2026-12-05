@@ -22,8 +22,8 @@ PACKAGES: Final = (
 LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
-    "rdf_persistence/access/services/access.py": 475,  # +33, enforcement-in-the-core DD-15
-    "rdf_persistence/api/entrypoints/kit.py": 1012,
+    "rdf_persistence/access/services/access.py": 462,  # +33 less readable_slots, enforcement-in-the-core DD-15, 1.4
+    "rdf_persistence/api/entrypoints/kit.py": 1028,  # +16, enforcement-in-the-core DD-13, 1.4
     "rdf_persistence/api/entrypoints/openapi.py": 984,
     "rdf_persistence/api/entrypoints/problems.py": 385,
     "rdf_persistence/api/entrypoints/router.py": 1174,
