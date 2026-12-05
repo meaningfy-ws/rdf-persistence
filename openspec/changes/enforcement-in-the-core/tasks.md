@@ -49,7 +49,7 @@ No test is removed.
 
 Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave D: 1.4. Wave E: 1.6.
 
-- [ ] 1.1 The policy file ([D-2](design.md#d-2), DEC-6, DEC-8). Layer: domain model (generated)
+- [x] 1.1 The policy file ([D-2](design.md#d-2), DEC-6, DEC-8). Layer: domain model (generated)
   and access services. Files: `rdf_persistence/model/rp_access.yaml` (`PolicyDocument`,
   `AgentCeiling`, `RelationCondition`, `RoleDefinition.relation`) and its regenerated code; new
   `rdf_persistence/access/services/policy_file.py` (`load_policy`); `access.py`

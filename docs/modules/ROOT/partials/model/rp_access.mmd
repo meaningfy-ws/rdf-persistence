@@ -17,8 +17,17 @@ classDiagram
         +string role
         +RoleLevel level
         +List~Action~ actions
+        +RelationCondition relation
+    }
+    class AgentCeiling {
+        +uri agent
+        +List~Action~ actions
+    }
+    class PolicyDocument {
     }
     class Principal
     Rule "1" --> "1" Principal : assignee
     Rule <|-- Grant
     Rule <|-- Prohibition
+    PolicyDocument "1" --> "*" RoleDefinition : roles
+    PolicyDocument "1" --> "*" AgentCeiling : agents

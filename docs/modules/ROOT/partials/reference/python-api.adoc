@@ -76,6 +76,18 @@ The metamodel class: xref:reference/models.adoc#rp_Action[]
 The actions a rule can name.
 ....
 
+[#api-AgentCeiling]
+==== AgentCeiling
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_AgentCeiling[]
+
+
+....
+The most an agent may do, whatever its principal may do; it never widens a principal's access.
+....
+
 [#api-CallerAccess]
 ==== CallerAccess
 
@@ -251,7 +263,8 @@ The role definitions in the YAML file ``path``, validated against ``rp_access``.
 Raises:
     InvalidRoleDefinition: The file cannot be read, is not UTF-8, is not YAML, is nested too
         deeply, gives a key twice, is not a list, an entry is invalid (no actions included), or
-        a role is defined twice at one level; the message names the file and the entry.
+        a role is defined twice at one level; the message names the file and the entry. The
+        file may also be a mapping (``load_policy``); only its roles are returned.
 ....
 
 [#api-NoIdentity]
@@ -299,6 +312,18 @@ The metamodel class: xref:reference/models.adoc#rp_Policy[]
 A set of permissions and prohibitions.
 ....
 
+[#api-PolicyDocument]
+==== PolicyDocument
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_PolicyDocument[]
+
+
+....
+The one policy file an application supplies, the role definitions and the agent ceilings.
+....
+
 [#api-Prohibition]
 ==== Prohibition
 
@@ -309,6 +334,18 @@ The metamodel class: xref:reference/models.adoc#rp_Prohibition[]
 
 ....
 The ODRL prohibition that forbids an assignee an action on a target; it wins over any permission.
+....
+
+[#api-RelationCondition]
+==== RelationCondition
+
+class
+
+The metamodel class: xref:reference/models.adoc#rp_RelationCondition[]
+
+
+....
+The relations of a caller to an object that a role can require.
 ....
 
 [#api-RoleDefinition]

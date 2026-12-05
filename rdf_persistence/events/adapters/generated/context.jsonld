@@ -41,6 +41,15 @@
          "@type": "@id",
          "@id": "activityClass"
       },
+      "agent": {
+         "@type": "@id",
+         "@id": "agent"
+      },
+      "agents": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "agents"
+      },
       "assignee": {
          "@type": "@id",
          "@id": "ODRL:assignee"
@@ -166,6 +175,13 @@
          "@container": "@set",
          "@id": "prohibition"
       },
+      "relation": {
+         "@id": "relation",
+         "@type": "@vocab",
+         "@context": {
+            "assignee": "https://meaningfy.ws/ns/rdf-persistence#assigneeOf"
+         }
+      },
       "removed_blobs": {
          "@id": "removedBlobs"
       },
@@ -174,6 +190,11 @@
       },
       "role": {
          "@id": "role"
+      },
+      "roles": {
+         "@type": "@id",
+         "@container": "@set",
+         "@id": "roles"
       },
       "root_class": {
          "@type": "@id",
@@ -216,6 +237,9 @@
       },
       "@version": 1.1,
       "type": "@type",
+      "AgentCeiling": {
+         "@id": "AgentCeiling"
+      },
       "AggregateKey": {
          "@id": "AggregateKey"
       },
@@ -245,6 +269,9 @@
       },
       "Policy": {
          "@id": "ODRL:Set"
+      },
+      "PolicyDocument": {
+         "@id": "PolicyDocument"
       },
       "Principal": {
          "@id": "prov:Agent"

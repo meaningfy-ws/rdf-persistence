@@ -81,10 +81,25 @@ classes:
       - role
       - level
       - actions
+      - relation
     slot_usage:
       role:
         required: true
         pattern: "^[^,]+$"  # a name has no comma: Held-Roles lists the names, comma separated
+  AgentCeiling:
+    title: Agent ceiling
+    description: The most an agent may do, whatever its principal may do; it never widens a principal's access.
+    class_uri: rp:AgentCeiling
+    slots:
+      - agent
+      - actions
+  PolicyDocument:
+    title: Policy document
+    description: The one policy file an application supplies, the role definitions and the agent ceilings.
+    class_uri: rp:PolicyDocument
+    slots:
+      - roles
+      - agents
 
 slots:
   assignee:
@@ -121,8 +136,43 @@ slots:
     range: Action
     multivalued: true
     required: true
+  relation:
+    title: Relation
+    description: >-
+      The relation of the caller to the object that a role of this definition requires; absent, the role
+      applies whatever the relation.
+    slot_uri: rp:relation
+    range: RelationCondition
+  agent:
+    title: Agent
+    description: The IRI of the agent a ceiling applies to.
+    slot_uri: rp:agent
+    range: uri
+    required: true
+  roles:
+    title: Roles
+    description: The role definitions of the policy file.
+    slot_uri: rp:roles
+    range: RoleDefinition
+    multivalued: true
+    inlined_as_list: true
+  agents:
+    title: Agents
+    description: The agent ceilings of the policy file.
+    slot_uri: rp:agents
+    range: AgentCeiling
+    multivalued: true
+    inlined_as_list: true
 
 enums:
+  RelationCondition:
+    title: Relation condition
+    description: The relations of a caller to an object that a role can require.
+    permissible_values:
+      assignee:
+        title: Assignee
+        description: The caller is the assignee of the object.
+        meaning: rp:assigneeOf
   Action:
     title: Action
     description: The actions a rule can name.

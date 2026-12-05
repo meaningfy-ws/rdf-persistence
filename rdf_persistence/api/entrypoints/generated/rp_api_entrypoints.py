@@ -35,9 +35,12 @@ from rdf_persistence.access.adapters.generated.callers.rp_access_callers import 
 )
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
+    AgentCeiling,
     Grant,
     Policy,
+    PolicyDocument,
     Prohibition,
+    RelationCondition,
     RoleDefinition,
     RoleLevel,
     Rule
