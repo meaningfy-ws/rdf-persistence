@@ -29,6 +29,8 @@ The documented call, `kit.restore_tenant`, is unchanged.
 * Requests through an environment proxy, and to a `NO_PROXY` host while proxies are set, are not
   retried. With `ALL_PROXY` set, the Fuseki, JWKS and Zitadel clients do not retry a connection.
 * Dump and restore read and write the archive in worker threads, so the service keeps answering.
+* A streamed NDJSON line writes U+2028 and U+2029 inside a string as ` ` and ` `. Any
+  JSON parser reads the same value; a reader that split a line on them no longer does.
 
 *What to do.* If you call `Tenancy.restore` yourself, pass an async iterable of blobs. Check the
 503 time of a dropped-packet store against your own timeouts, and lower `max_attempts` or

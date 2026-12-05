@@ -73,7 +73,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-1.2c | no transport, `max_attempts=2`, base URL a closed local port | the subclass's `unavailable` raised |
   | TC-1.2d | a given transport that raises `httpx.ReadTimeout` | `unavailable` raised; the transport called once (a given transport is used as given) |
 
-- [ ] 1.3 Line separators escaped ([D-2](design.md#d-2)). Layer: entrypoints. Files:
+- [x] 1.3 Line separators escaped ([D-2](design.md#d-2)). Layer: entrypoints. Files:
   `rdf_persistence/api/entrypoints/catalogue_routes.py` (`ndjson_lines`, new `_ndjson_line`).
   Tests: `tests/unit/api/test_catalogue_routes.py` (unit); the scenario of
   `specs/rp-catalogue/spec.md` in `tests/feature/catalogue_stream.feature` and its steps. Test
@@ -118,7 +118,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-1.5e | `Tenancy.restore` given a list of blobs | `TypeError` (BREAKING, the upgrade note) |
   | TC-1.5f | a file store whose second `put` raises | the error propagates; the blob generator and the tar closed (a spy on `TarFile.close`); no database or bucket left |
 
-- [ ] 1.6 Docs, after 1.2 to 1.5. Files: `docs/modules/ROOT/pages/howto/dump-restore.adoc`
+- [x] 1.6 Docs, after 1.2 to 1.5. Files: `docs/modules/ROOT/pages/howto/dump-restore.adoc`
   (§ limits: "the archive is read and written in a worker thread, so the service keeps answering;
   the graphs are still held in memory"); `reference/settings.adoc:28` (`max_attempts`: "The S3
   client's retry attempts; for the Fuseki, JWKS and Zitadel clients, the connection attempts");
