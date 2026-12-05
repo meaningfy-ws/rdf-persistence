@@ -85,3 +85,20 @@ From stage 1's review (design.md, *Under the floor*), for the owner to take into
   through `tests/conftest.py`.
 - [x] L3-2 (done in 2.2, DD-8): one reader of the records JSON beside its writer (`to_document`, `read_document`).
 - [x] S5: decide whether the eight `(part: …)` rows get `part=True`. Yes, done in 2.1 (DD-7).
+
+From stage 2's full review (design.md, *Under the floor (stage 2)*), all below Critical, left for a
+follow-up change of the map tool; the owner decides when:
+
+- [ ] Robustness: type-check marker arguments and `part` (L1-1, L4-3); catch a missing `--records`
+  or `--map` file (L1-2, L4-4); a per-run records file and temp map (L4-1, S1, L3-11); print
+  pytest's output on a failed collection (L4-2); a timeout on the collection (L4-5). Why: a bad
+  marker or a typo now ends in a traceback or a misleading exit code.
+- [ ] Tests: a `--check` case for a map whose rows match but whose order or form differs (L2-9);
+  drop the constants-only test (L2-11). Why: D-4's fixed form is unguarded in `--check`.
+- [ ] Structure: move `apply_scenario_table` out of the plugin module (L3-7); a `map_check.py` for
+  the check rules (L3-8, L3-5); fold `check` into `checked` (L3-9); one home for `LEVELS`,
+  `CONFIDENCES` and the plugin option (L3-10); `Record.table` and the JSON round trip (L3-12);
+  the mangled docstring line (L3-13). Why: `refresh_map.py` still has two reasons to change.
+- [ ] Docs: `testing.adoc#mapping` example, the four `none` reasons, marking one parametrised case
+  (L5-1, L5-5); the `check-map` and `scenario-map` help lines (L5-2, L5-3); a `questions.adoc`
+  entry (L5-4). Why: a contributor learns the reasons only from a failing `check-map`.
