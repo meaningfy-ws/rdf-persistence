@@ -611,3 +611,16 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   stage rule, a dangling-import scan, the generation, architecture, quality (spec, docs) and map
   gates, and the 13 test files that conflicted or guard this stage; the full `make check-all`
   green of `46f09a804` covers the rest. The PR merges with `--admin` on those local gates.
+- **DD-11 (0.2's B5 half, lead, 2026-12-05, `develop` at `ed3793d41`).** B5's stage 1 is on
+  `develop` (#838): `access/services/policy_file.py` `load_policy(path) -> PolicyDocument`, the
+  file a list (roles only) or a mapping with only `roles` and `agents`. Drift against D-5 and D-6:
+  (1) `RoleDefinition` gained an optional `relation` (`RelationCondition`); an `rp_policy` role
+  may carry it, `exclude_none` drops it when absent, and the converter still writes none (EA draws
+  no relation), so D-8's `{roles: [...]}` holds. (2) `load_policy` refuses more than
+  `PolicyDocument.model_validate` does: empty `actions`, a role defined twice at one level, a role
+  with a `relation` that permits `read`, an agent named twice. D-5's `behaviour_problems` stays
+  schema validation (model, shape, root only, duplicate workflow, file beside the schema); those
+  four refusals surface at the policy step, where D-6 step 3 loads the written file back with
+  `load_policy` and turns `InvalidRoleDefinition` into a problem naming `rp_policy`. No PLAN
+  change. 2.1 adds `rdf_persistence.access.services.policy_file` to `LOADERS` (DD-1), since the
+  generator now imports it.
