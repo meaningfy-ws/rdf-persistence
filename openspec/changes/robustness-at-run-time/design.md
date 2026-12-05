@@ -331,4 +331,12 @@ DEC-6 and DEC-2 as written.
 
 ## Delivery decisions
 
-None yet.
+- **DD-1** (developer, 2026-12-05). Stage 1 starts from develop `8a72ebe5a`, before
+  `module-size-and-layers` stage 3 merges. That stage renames task 1.2's schema
+  `model/technical/core/rp_core_services.yaml` to `rp_core_adapters.yaml` (its `name:` and
+  `python_package` follow; the generated module moves from `core/services/generated/` to
+  `core/adapters/generated/`) and changes only import lines in `_http.py`, `tenant_dump.py`,
+  `tenancy.py`, `catalogue_routes.py`, `test_http.py` and `test_tenant_dump.py`. Task 1.2 edits
+  the file under today's name; when stage 3 merges, this branch rebases, the `max_attempts`
+  description moves to `rp_core_adapters.yaml`, and the lead runs `make generate` and
+  `make check-architecture`. `tasks.md` stays as gated.
