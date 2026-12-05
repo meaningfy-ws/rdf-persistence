@@ -157,16 +157,20 @@ Wave A: 4.1. Wave B: 4.2 ∥ 4.3 ∥ 4.4 ∥ 4.5. Wave C: 4.6. Wave D: 4.7 (lead
 - [x] 4.6 The rule in force (tooling, docs; [D-11](design.md#d-11), [D-12](design.md#d-12)), after
   4.2 to 4.5. Files: `ENFORCE_PAGE_TAGS` removed, `develop/agents.adoc#revised`, `AGENTS.md:122`.
   Accept: `make check-docs` green with the rule on every page; `make check-bindings` green.
-- [ ] 4.7 Lead: M2 of the `@manual` feature ([D-14](design.md#d-14)); scenario-map rows (T2);
-  `CHANGELOG.md`; full review once (the epic's end); `make build-docs`; `make check-all`; PR 4;
-  archive the change.
+- [x] 4.7 Lead: M2 of the `@manual` feature ([D-14](design.md#d-14)); scenario-map rows (T2);
+  `CHANGELOG.md`; ~~full review once (the epic's end)~~ (dropped by D-16: every stage had all five
+  lenses); `make build-docs`; `make check-all`; PR 4 (#811); acceptance M1 to M4
+  (`evidence/acceptance.md`); archive the change.
 
 ## Open issues (R-0012)
 
-- [ ] Hand to B16 at archive: replace the hand-written `reference/{http-api,settings,rp-uml2linkml,rp-generate}.adoc`
+- [x] Hand to B16 at archive: replace the hand-written `reference/{http-api,settings,rp-uml2linkml,rp-generate}.adoc`
   text with generated output (DEC-6), the `rp_prefixes` include, the reference rewrites (DEC-5).
-  Why: this EPIC moves the text only.
-- [ ] Hand to B17: `tutorials/first-react-app` continues from first-api's "where next". Why: D-Q3.
+  Why: this EPIC moves the text only. Handed: `docs-generated-reference` plans each (its tasks
+  1.x and 2.x; proposal "Hand-off from `docs-first-hour`"), and its Open issues name this page
+  check's B16 todos.
+- [x] Hand to B17: `tutorials/first-react-app` continues from first-api's "where next". Why: D-Q3.
+  Handed: `docs-client-side` task 2.3 writes `tutorials/first-react-app.adoc` after this change.
 - [x] Toolkit, not this EPIC: `install_service` takes `rules` with no default, so the first-api
   example carries a one-role roles file. Filed as #782 (D-22). When it lands, the tutorial's step 4
   and the roles file may go.

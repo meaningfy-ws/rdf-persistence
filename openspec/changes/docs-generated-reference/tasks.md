@@ -264,6 +264,11 @@ Wave A: 2.1. Wave B: 2.2 ∥ 2.3. Wave C: 2.4. Wave D: 2.5.
 - [ ] Tell the planners of `graphql-read-api`, `mcp-surface`, `ldes-view`: a new route needs a
   `Needs:` sentence in code after stage 2 (RISK-3). Why: their PLANs predate it.
 - [ ] An installable agent skill for adopters' repositories (DEC-6 rejected now). Why: decide after M1.
+- [ ] Read the B16 todos of `docs-first-hour`'s page check (its archived
+  `evidence/page-check.md`, "Todo" column: `reference/index.adoc`'s shape, the hand-written
+  `reference/{rp-generate,rp-uml2linkml,settings,http-api}.adoc`, the keys table of
+  `howto/generate.adoc`, a log-message map) when the tasks that replace those pages start. Why:
+  B15 checked those pages' facts on 2026-12-05 and left their rewrite to this EPIC.
 
 ## Roadmap
 
