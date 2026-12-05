@@ -10,7 +10,16 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-05
+
 ### ⚠ BREAKING
+- **The test-control tools ship as their own distribution** (`robustness-at-run-time`, stage 3,
+  DEC-9). `run_queue`, `selection_data`, `changed_tests` and `wide_run` moved to
+  `rdf-persistence-test-control` (package `rdf_persistence_test_control`), released with the
+  library at the same version; public names are unchanged. A project that runs them installs
+  `rdf-persistence-test-control` with the upgrade. The old `rdf_persistence.testkit.<module>` paths
+  still work for one release and warn with a `FutureWarning`; without the new distribution they
+  raise `ModuleNotFoundError` naming the install line.
 - **`Tenancy.restore` takes its blobs as an async iterable** (`robustness-at-run-time`, D-3). A
   list raises `TypeError`. The documented call, `restore_tenant`, is unchanged.
 - **Schema readers moved out of `schema_structure`** (`generator-boundary`, stage 1, DEC-3). Only a
@@ -38,6 +47,15 @@ What each version asks of you beyond regenerating is in the upgrade notes,
     `from rdf_persistence.schema.services.schema_structure import family_listable_slots`.
 
 ### Added
+- **One policy file for roles and service-agent ceilings** (`enforcement-in-the-core`, stage 1,
+  D-2). `rp_access.yaml` gains `PolicyDocument`, `AgentCeiling`, `RelationCondition` and an
+  optional `RoleDefinition.relation`; `access/services/policy_file.py` (`load_policy`) reads the
+  file. The UML converter accepts a drawn role without `relation`.
+- **The caller's agent** (`enforcement-in-the-core`, D-3): `VerifiedCaller` and `Authorised` carry
+  an optional `agent`; `JwksTokenVerifier` takes it from the token's RFC 8693 `act` subject.
+- **SHACL validation in the library** (`enforcement-in-the-core`, D-7): `require_conforms` in
+  `rdf_persistence.schema.services.shacl`, and `Documents.validate` calls it. The module moved
+  from `rdf_persistence.api.services.shacl`; a deep import of the old path changes.
 - **A change cannot be archived without the pages it owes** (`docs-client-side`, stage 1, D-1 to
   D-3). `docs/pages-owed.toml` registers each page a change promises, with its gap, nav section and
   change; `make check-docs` fails a row whose change does not exist, an archived change whose page
@@ -107,6 +125,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   dump or restore closes the archive only after its thread step returns.
 - **A streamed NDJSON line escapes U+2028 and U+2029** (`robustness-at-run-time`, D-2), so a reader
   that splits text on them no longer cuts a record in two.
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.32.0).
 
 ## [0.31.0] - 2026-12-05
 
@@ -1812,7 +1832,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.28.0...v0.29.0
