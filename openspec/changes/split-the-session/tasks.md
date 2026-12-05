@@ -222,7 +222,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
   Accept: the general accept line; `session-parts` has `loaded_graphs` above `aggregate_reads | outbox`.
 
-- [ ] 3.4 Close stage 3 (lead): as "Each stage ends".
+- [x] 3.4 Close stage 3 (lead): as "Each stage ends".
 
 ## 4. Stage 4: the transaction
 

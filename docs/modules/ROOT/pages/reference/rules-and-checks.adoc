@@ -118,7 +118,7 @@ xref:architecture/api.adoc#anatomy[Anatomy of a request]
 
 |*Loaded graphs.* A commit may register only graphs the policy mints under its own root, and none
 another aggregate owns
-|Create and replace with `loaded_graphs` (`Session._check_commit`)
+|Create and replace with `loaded_graphs` (`LoadedGraphs.check`)
 |`InvalidIri`
 |422
 

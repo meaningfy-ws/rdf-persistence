@@ -418,6 +418,29 @@ L2-S1 lead-fixed, the rest not fixed in this stage):
   builder narrows the receiver check (store-like names), never loosens it; the stage-3 briefs say so.
 - L3 S: `write_guards.py`'s ceiling 469 → 470 (DD-8); kept, as DD-4.
 
+**Stage 3 review, under the floor** (no Critical; `L2+L3: critical=0 warning=2 suggestion=5`;
+L2-W1 lead-fixed, the rest not fixed in this stage; checker 28 items, 0 unmet):
+
+- L2 W (lead-fixed): `reference/rules-and-checks.adoc:121` named `Session._check_commit`; now
+  `LoadedGraphs.check`.
+- L2 W: the reviewer read `check-all` before its test lanes ended; the lead read the full result
+  (PR body).
+- L2 S: `router.py` 1173 → 1174 and `api/services/aggregates.py` 470 → 471 for a split import;
+  kept, as DD-4.
+- L2 S: `test_outbox_unit.py` proves only TC-3.2a (an empty tenant reads `[]`); that the outbox
+  reaches the store only through the scope is the scope test's proof (D-9). Kept, as specified.
+- L2 S: `Transaction` calls `session._reads.heads`, `.root_values`, `.referrer_rows`, `.stored` and
+  `session._loaded.check`, `.registered`, as tasks 3.1 and 3.3 say, so a patch of `Session.heads`
+  (or `root_values`, `referrer_rows`) no longer reaches the transaction's reads. No test or code
+  patches them; D-6 holds for the members its table names (`Session.is_recorded`). Kept.
+- L3 S: `aggregate_reads.py` imports the private `_tracking_of` from `stored_triples`; it joins the
+  private cross-module imports of DD-5 that stage 4 (4.1 to 4.3) makes public or removes.
+- L3 S: `Session.find_graphs` wraps `AggregateReads.find_graphs` in one more async generator; an
+  early `aclose()` reaches the inner ones through the event loop's generator hooks. No test
+  depends on it; kept.
+- Checker: `find_filters.filter_of` has no docstring; stage 4's close adds it with
+  `registry_entries`'.
+
 ## Open Questions
 
 None open. Q-1 to Q-5 are settled as option (a) by the lead on the developer's instruction "go
