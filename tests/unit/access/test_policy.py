@@ -19,14 +19,14 @@ AGENT_A = "https://example.org/agents/a"
 AGENT_B = "https://example.org/agents/b"  # may modify: the user's rights still bound it
 AGENT_Z = "https://example.org/agents/z"
 B1 = book_iri(1)
-RELATION = frozenset({"assignee"})
+RELATION = frozenset({RelationCondition.ASSIGNEE})
 
 
 def _definition(name, actions, level=RoleLevel.TENANT, relation=None):
     return RoleDefinition(role=name, level=level, actions=actions, relation=relation)
 
 
-POLICY = AccessPolicy(
+POLICY = AccessPolicy.from_document(
     PolicyDocument(
         roles=[
             _definition("editor", [Action.READ, Action.MODIFY, Action.DELETE]),
@@ -146,3 +146,28 @@ def test_holds_relation_role_when_a_grant_names_a_relation_role(access, held_rel
     assert POLICY.holds_relation_role(caller(principal=ADA), access, B1) is held_relation, (
         "only the caller's own grant of a relation role counts"
     )
+
+
+@pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+def test_a_policy_from_rules_alone_refuses_an_agent_it_does_not_name():
+    policy = AccessPolicy.from_rules(POLICY.rules)
+    with pytest.raises(Forbidden):
+        policy.decide(_acting(AGENT_A), EDITOR, B1, Action.READ)
+
+
+@pytest.mark.parametrize(
+    ("who", "action", "outcome"),
+    [
+        (_acting(AGENT_A), Action.READ, None),
+        (_acting(AGENT_A), Action.MODIFY, Forbidden),
+    ],
+    ids=["agent within its ceiling", "agent beyond its ceiling"],
+)
+@pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+def test_with_rules_keeps_the_agent_ceilings(who, action, outcome):
+    policy = POLICY.with_rules(AccessPolicy.from_rules(POLICY.rules).rules)
+    if outcome is None:
+        policy.decide(who, EDITOR, B1, action)
+        return
+    with pytest.raises(outcome):
+        policy.decide(who, EDITOR, B1, action)
