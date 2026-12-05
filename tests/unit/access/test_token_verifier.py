@@ -9,8 +9,8 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 
+from rdf_persistence.access.adapters.generated.settings.rp_access_settings import JwksSettings
 from rdf_persistence.access.adapters.jwks import JwksTokenVerifier
-from rdf_persistence.access.services.generated.settings.rp_access_settings import JwksSettings
 from rdf_persistence.access.services.tokens import TokenVerifier
 from rdf_persistence.core.domain.exceptions import InvalidToken
 from rdf_persistence.testkit import TokenSigner, shared_key

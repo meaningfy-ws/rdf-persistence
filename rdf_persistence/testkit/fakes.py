@@ -16,7 +16,7 @@ from rdflib.namespace import XSD
 from rdflib.query import Result
 from rdflib.term import Node
 
-from rdf_persistence.access.services.generated.rp_access_services import AccountSummary
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
 from rdf_persistence.collaboration.services.find_checks import (
     find_items,
     refuse_values_not_of_the_slot,
@@ -33,8 +33,8 @@ from rdf_persistence.core.domain.generated.rp_core import AggregateKey, Dependen
 from rdf_persistence.core.domain.media import N_QUADS
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.core.domain.sparql_parsing import prepare_query, prepare_update
+from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
 from rdf_persistence.events.services.events import Receive
-from rdf_persistence.events.services.generated.rp_events_services import EventEnvelope
 from rdf_persistence.files.domain.blob_keys import checked_blob_key
 from rdf_persistence.files.domain.generated.rp_files import BlobEntry
 from rdf_persistence.iris.domain.layout import graph_iri

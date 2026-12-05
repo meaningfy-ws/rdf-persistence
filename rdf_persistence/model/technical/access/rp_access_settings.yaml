@@ -5,7 +5,7 @@ description: >-
   The settings of the `access` theme: how the token verifier caches the identity provider's keys and
   which signatures it accepts, and how the user directory is read. Every slot defaults to the value the
   toolkit used before it had settings. They are a package of their own, beside the served `access`
-  services, so the HTTP service does not serve them (technical-models PD-6, DEC-5; thematic-structure
+  callers, so the HTTP service does not serve them (technical-models PD-6, DEC-5; thematic-structure
   PD-2).
 prefixes:
   rp: https://meaningfy.ws/ns/rdf-persistence#
@@ -16,7 +16,7 @@ imports:
   - linkml:types
 annotations:
   module_kind: technical
-  python_package: rdf_persistence.access.services.generated.settings
+  python_package: rdf_persistence.access.adapters.generated.settings
 
 classes:
   JwksSettings:

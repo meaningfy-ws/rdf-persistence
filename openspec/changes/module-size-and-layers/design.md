@@ -310,6 +310,39 @@ two to Critical and fixes three, each a light chore (`lead-fixed`):
 - Under the floor, the cold read (checker): the exceptions read as jargon for a newcomer, and
   stage-3 history sits inside a standing principle; one plain sentence each, once stage 3 lands.
 
+Stage 3 (lead, 2026-12-05; R-0007):
+
+- **DD-15** A grep of the stage head found exactly the 20 waiting import lines of
+  `inputs/ceilings.md`, so the list stands. Serena was activated on the worktree. 3.1 started while
+  `make reindex` ran (as DD-1, DD-9): every importer of the five generated modules sits in
+  `rdf_persistence/` or `tests/` (grep), inside the owner's pre-approval; impact ran once the index
+  was ready.
+- **DD-16** `make generate` could not run on the edited tree: the generator imports library services
+  (`extensions/asciidoc.py` → `access.services.access`), which already imported the new paths. The
+  lead copied the five old generated modules to their new paths, ran `make generate`, which wrote
+  them afresh (`make check-generated`: fresh), and removed the old `services/generated` packages.
+  Every moved generated file is byte-identical (Python, contexts, shapes, OpenAPI components);
+  `rp_service.ts` is unchanged; only `rp_api_entrypoints.py` and `rp_api_settings.py` change their
+  imports. RISK-7 did not occur.
+- **DD-17** Three corrections to plan-detail.md's list. `layout_table.py`'s `VerifiedCaller` row keeps
+  group `"service"`, since a group names the module the class came from before the themes
+  (`GROUP_MODULES`); the tail `callers.rp_access_callers` places it (the PLAN's `"callers"` group is a
+  `KeyError`). `tests/unit/api/test_served_components.py`, not listed, pins the served folders and
+  takes the new two. `user-manual/generate.adoc` is now `howto/generate.adoc`. `make refresh-surface`
+  also rewrote three `schema_sessions` entries that no change of this stage touches; the lead
+  reverted them, and the committed baseline passes `test_public_surface.py` (the snapshot keeps the
+  old paths, so the move changes no line of it). `make refresh-snapshot` changed nothing.
+- **DD-18** The scratch copy keeps 4/4's own `ignore_imports` (`SCRATCH_OVERRIDES` in
+  `tests/import_contracts.py`, with `unmatched_ignore_imports_alerting = none`, since a scratch tree
+  may lack the module an ignore names): they are the rule (DEC-12, DEC-13), not waiting pairs, and L4
+  plants against them. L4's breaking case is now "an entrypoint imports `access.adapters.jwks`";
+  `entrypoint-direct` and "through a service" are the cases that keep every contract.
+- **DD-19** Four pages beyond 3.1's list still placed a technical model in the "lowest" layer (D-10
+  says highest) and the settings in `services`: `develop/index.adoc:30`, `reference/models.adoc:108`,
+  `architecture/index.adoc:582-588` and `generation.adoc:337`. The move makes them wrong, so 3.1
+  rewrites them. The three renamed schemas' `title` follows the new name, and the two settings
+  schemas' descriptions say "beside the served callers" or "envelope".
+
 ## Open Questions
 
 None. DEC-1 to DEC-15 were decided by the owner on 2026-12-01, as recommended

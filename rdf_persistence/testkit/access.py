@@ -2,8 +2,8 @@
 
 from typing import TYPE_CHECKING
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Action, Prohibition
-from rdf_persistence.access.services.generated.rp_access_services import GrantSet
 from rdf_persistence.iris.domain.layout import graph_iri
 
 if TYPE_CHECKING:

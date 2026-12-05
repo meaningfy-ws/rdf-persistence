@@ -584,11 +584,12 @@ The kind of a model shows in its path (xref:architecture/generation.adoc#kinds[T
   tenant states from the schema itself, through the SchemaView.
 * A *technical model* (a setting, a wire record, a request or response body, a SPARQL term bundle)
   sits in `<theme>/<layer>/generated/`, where the layer is `services`, `adapters` or `entrypoints`:
-  the lowest layer every user of the model may import, in the lowest theme that uses it. A wire
-  record only an adapter uses goes to `adapters`; a body only the entrypoints use goes to
-  `entrypoints`; a model that an adapter and an entrypoint both use goes to `services`, since
-  neither imports the other. So every settings group is in a `services` layer, and `ToolkitSettings`,
-  which composes them, is in `api/entrypoints/generated/settings/`.
+  the highest layer every user of the model may import, in the lowest theme that uses it. A body
+  only the entrypoints use goes to `entrypoints`; a model only services use goes to `services`; a
+  model an adapter uses goes to `adapters`, which the services may import, and so may the
+  entrypoints, for an adapters layer's generated models only (module-size-and-layers DEC-8, DEC-12).
+  So the settings an adapter reads are in an `adapters` layer, and `ToolkitSettings`, which
+  composes them, is in `api/entrypoints/generated/settings/`.
 
 Hand-written code in a `domain` layer that needs a technical model is not domain code: it moves up
 a layer. That is why the IRI layout that no policy changes is in `iris/domain/layout.py`, and `Iris`,

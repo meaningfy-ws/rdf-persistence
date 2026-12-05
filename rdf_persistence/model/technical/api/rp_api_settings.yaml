@@ -16,7 +16,7 @@ default_prefix: rp
 default_range: string
 imports:
   - linkml:types
-  - ../core/rp_core_services
+  - ../core/rp_core_adapters
   - ../persistence/rp_persistence_settings
   - ../access/rp_access_settings
   - ../events/rp_events_settings

@@ -15,7 +15,7 @@ from opentelemetry.trace import StatusCode
 from pydantic import ValidationError
 
 from rdf_persistence import generated_models
-from rdf_persistence.access.services.generated.rp_access_services import CallerAccess
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import CallerAccess
 from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateReader,
     AggregateValidators,

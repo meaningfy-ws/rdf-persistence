@@ -309,8 +309,8 @@ _ZITADEL = (
     "ZitadelWindow",
 )
 PLACED: tuple[Placed, ...] = (
-    Placed("core", "services", "settings", ("HttpSettings",)),
-    Placed("core", "services", "telemetry", ("LogContext",)),
+    Placed("core", "adapters", "settings", ("HttpSettings",)),
+    Placed("core", "adapters", "telemetry", ("LogContext",)),
     Placed("iris", "services", "service", ("IdKind", "IdSpec", "IriPolicy", "ServiceSettings")),
     Placed(
         "iris",
@@ -364,14 +364,15 @@ PLACED: tuple[Placed, ...] = (
     Placed("migrations", "services", "service", ("Migration", "MigrationStep")),
     Placed(
         "access",
-        "services",
+        "adapters",
         "service",
         ("VerifiedCaller", "CallerAccess", "GrantSet", "AccountSummary"),
+        tail="callers.rp_access_callers",
     ),
-    # Not served, like `LimitSettings`: a package of its own beside the served `access` services.
+    # Not served, like `LimitSettings`: a package of its own beside the `access` adapters.
     Placed(
         "access",
-        "services",
+        "adapters",
         "settings",
         ("JwksSettings", "DirectorySettings"),
         tail="settings.rp_access_settings",
@@ -383,11 +384,11 @@ PLACED: tuple[Placed, ...] = (
         ("JwtClaims", "DiscoveryDocument", "BadRequestMeans", *_ZITADEL),
     ),
     Placed("tenancy", "services", "service", ("TenantDump", "TenantSummary")),
-    Placed("events", "services", "service", ("EventEnvelope",)),
-    # Not served, like `LimitSettings`: a package of its own beside the served `events` services.
+    Placed("events", "adapters", "service", ("EventEnvelope",)),
+    # Not served, like `LimitSettings`: a package of its own beside the `events` adapters.
     Placed(
         "events",
-        "services",
+        "adapters",
         "settings",
         ("EventSettings",),
         tail="settings.rp_events_settings",

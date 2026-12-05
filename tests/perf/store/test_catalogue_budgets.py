@@ -16,7 +16,7 @@ import pytest
 
 from rdf_persistence import FusekiStore, ToolkitSettings
 from rdf_persistence.core.domain.media import NDJSON
-from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
+from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from tests.perf.store import catalogue_fixture as fx
 from tests.toy_service import ADA, TENANT_BODY, ToyService, drop_databases, unique_prefix
 

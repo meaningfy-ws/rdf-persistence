@@ -16,6 +16,7 @@ from botocore.client import BaseClient
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError, ParamValidationError
 
+from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings, LogContext
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
     NotFound,
@@ -23,7 +24,6 @@ from rdf_persistence.core.domain.exceptions import (
     StoreUnavailable,
     TenantGone,
 )
-from rdf_persistence.core.services.generated.rp_core_services import HttpSettings, LogContext
 from rdf_persistence.core.services.telemetry import log_extra
 from rdf_persistence.files.domain.blob_keys import checked_blob_key
 from rdf_persistence.files.domain.generated.rp_files import BlobEntry

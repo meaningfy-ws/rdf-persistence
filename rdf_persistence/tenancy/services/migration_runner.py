@@ -19,9 +19,9 @@ from typing import cast
 from rdflib import Dataset, URIRef
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.domain.exceptions import InvalidBody, MigrationFailed, PersistenceError
 from rdf_persistence.core.domain.sparql_parsing import prepare_update
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
 from rdf_persistence.core.services.telemetry import log_extra, traced
 from rdf_persistence.core.services.yaml_files import SHOWN, shown
 from rdf_persistence.migrations.services.generated.rp_migrations_services import Migration

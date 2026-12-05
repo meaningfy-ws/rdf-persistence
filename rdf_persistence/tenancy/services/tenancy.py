@@ -18,14 +18,15 @@ from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
 from rdflib import RDF, Dataset, Graph, URIRef
 
-from rdf_persistence.access.domain.generated.rp_access import Action, Grant
-from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess, TenantState
-from rdf_persistence.access.services.access import AccessRules
-from rdf_persistence.access.services.generated.rp_access_services import (
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     GrantSet,
     VerifiedCaller,
 )
+from rdf_persistence.access.domain.generated.rp_access import Action, Grant
+from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess, TenantState
+from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
     InvalidBody,
@@ -44,7 +45,6 @@ from rdf_persistence.core.domain.generated.rp_core import (
 )
 from rdf_persistence.core.domain.media import N_QUADS
 from rdf_persistence.core.domain.sparql import Triple, fill, term
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
 from rdf_persistence.core.services.telemetry import log_extra
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.domain.layout import (

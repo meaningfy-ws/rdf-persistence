@@ -27,9 +27,9 @@ PERSISTENCE_SCHEMA = (
 MIGRATIONS_SCHEMA = (
     PACKAGE_DIR / "model" / "technical" / "migrations" / "rp_migrations_services.yaml"
 )
-ACCESS_SCHEMA = PACKAGE_DIR / "model" / "technical" / "access" / "rp_access_services.yaml"
+ACCESS_SCHEMA = PACKAGE_DIR / "model" / "technical" / "access" / "rp_access_callers.yaml"
 TENANCY_SCHEMA = PACKAGE_DIR / "model" / "technical" / "tenancy" / "rp_tenancy_services.yaml"
-EVENTS_SCHEMA = PACKAGE_DIR / "model" / "technical" / "events" / "rp_events_services.yaml"
+EVENTS_SCHEMA = PACKAGE_DIR / "model" / "technical" / "events" / "rp_events_adapters.yaml"
 COLLABORATION_SCHEMA = (
     PACKAGE_DIR / "model" / "technical" / "collaboration" / "rp_collaboration_services.yaml"
 )

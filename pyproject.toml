@@ -192,19 +192,19 @@ package = "rdf_persistence.migrations.services.generated"
 regenerate-command = "make generate"
 
 [[tool.rp-generate]]
-schema = "rdf_persistence/model/technical/access/rp_access_services.yaml"
-package = "rdf_persistence.access.services.generated"
-regenerate-command = "make generate"
-
-[[tool.rp-generate]]
-schema = "rdf_persistence/model/technical/access/rp_access_settings.yaml"
-package = "rdf_persistence.access.services.generated.settings"
+schema = "rdf_persistence/model/technical/access/rp_access_adapters.yaml"
+package = "rdf_persistence.access.adapters.generated"
 regenerate-command = "make generate"
 openapi = false
 
 [[tool.rp-generate]]
-schema = "rdf_persistence/model/technical/access/rp_access_adapters.yaml"
-package = "rdf_persistence.access.adapters.generated"
+schema = "rdf_persistence/model/technical/access/rp_access_callers.yaml"
+package = "rdf_persistence.access.adapters.generated.callers"
+regenerate-command = "make generate"
+
+[[tool.rp-generate]]
+schema = "rdf_persistence/model/technical/access/rp_access_settings.yaml"
+package = "rdf_persistence.access.adapters.generated.settings"
 regenerate-command = "make generate"
 openapi = false
 
@@ -214,13 +214,13 @@ package = "rdf_persistence.tenancy.services.generated"
 regenerate-command = "make generate"
 
 [[tool.rp-generate]]
-schema = "rdf_persistence/model/technical/events/rp_events_services.yaml"
-package = "rdf_persistence.events.services.generated"
+schema = "rdf_persistence/model/technical/events/rp_events_adapters.yaml"
+package = "rdf_persistence.events.adapters.generated"
 regenerate-command = "make generate"
 
 [[tool.rp-generate]]
 schema = "rdf_persistence/model/technical/events/rp_events_settings.yaml"
-package = "rdf_persistence.events.services.generated.settings"
+package = "rdf_persistence.events.adapters.generated.settings"
 regenerate-command = "make generate"
 openapi = false
 
@@ -241,8 +241,8 @@ regenerate-command = "make generate"
 openapi = false
 
 [[tool.rp-generate]]
-schema = "rdf_persistence/model/technical/core/rp_core_services.yaml"
-package = "rdf_persistence.core.services.generated"
+schema = "rdf_persistence/model/technical/core/rp_core_adapters.yaml"
+package = "rdf_persistence.core.adapters.generated"
 regenerate-command = "make generate"
 openapi = false
 

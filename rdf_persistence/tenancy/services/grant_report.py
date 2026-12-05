@@ -9,8 +9,8 @@ import logging
 
 from rdf_persistence.access.domain.generated.rp_access import Grant
 from rdf_persistence.access.services.access import AccessRules
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.domain.exceptions import PersistenceError
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
 from rdf_persistence.core.services.telemetry import log_extra
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 

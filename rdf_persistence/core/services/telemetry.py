@@ -14,7 +14,7 @@ from opentelemetry.context import Context
 from opentelemetry.trace import Span, SpanKind, Status, StatusCode
 from opentelemetry.util.types import AnyValue, Attributes
 
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 
 tracer = trace.get_tracer("rdf_persistence", version("rdf-persistence"))
 

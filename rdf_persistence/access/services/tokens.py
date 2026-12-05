@@ -7,7 +7,7 @@ identity).
 from collections.abc import Callable
 from typing import Protocol
 
-from rdf_persistence.access.services.generated.rp_access_services import VerifiedCaller
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.iris.services.iris import Iris
 
 EpochClock = Callable[[], float]

@@ -387,22 +387,9 @@ def test_a_services_module_of_events_importing_faststream_breaks_the_one_module_
 
 LAYERED_ORDER = ["(entrypoints)", "(services)", "(adapters)", "(domain)"]
 _WAITING_SAME_THEME = {  # adapter module -> the service modules of its own theme it still imports
-    "access.adapters.jwks": (
-        "access.services.generated.rp_access_services",
-        "access.services.generated.settings.rp_access_settings",
-        "access.services.tokens",
-    ),
-    "access.adapters.zitadel": (
-        "access.services.generated.rp_access_services",
-        "access.services.generated.settings.rp_access_settings",
-    ),
-    "core.adapters._http": ("core.services.generated.rp_core_services",),
-    "events.adapters.redis_events": (
-        "events.services.events",
-        "events.services.generated.rp_events_services",
-        "events.services.generated.settings.rp_events_settings",
-    ),
-}
+    "access.adapters.jwks": ("access.services.tokens",),
+    "events.adapters.redis_events": ("events.services.events",),
+}  # the generated models moved to the adapters layers (stage 3, 3.1)
 # the adapter-to-service imports inside one theme: the only waiting pairs `themes-layered` can see
 WAITING_SAME_THEME = sorted(
     f"rdf_persistence.{adapter} -> rdf_persistence.{service}"

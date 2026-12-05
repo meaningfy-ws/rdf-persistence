@@ -4,8 +4,8 @@ import httpx
 import pytest
 
 from rdf_persistence.core.adapters._http import HttpAdapter
+from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
 from rdf_persistence.core.domain.exceptions import PersistenceError
-from rdf_persistence.core.services.generated.rp_core_services import HttpSettings
 
 
 class ProbeUnavailableError(PersistenceError):

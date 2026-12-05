@@ -17,12 +17,12 @@ from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
 from rdflib import RDF, Graph, URIRef
 
-from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.services.access import AccessRules
-from rdf_persistence.access.services.generated.rp_access_services import (
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     VerifiedCaller,
 )
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.services.access import AccessRules
 from rdf_persistence.collaboration.domain.generated.rp_discussion import (
     Comment,
     Motivation,

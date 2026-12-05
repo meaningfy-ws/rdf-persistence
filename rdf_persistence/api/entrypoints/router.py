@@ -21,13 +21,13 @@ from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel
 from rdflib import RDF, Graph, URIRef
 
-from rdf_persistence.access.domain.generated.rp_access import Action
-from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
-from rdf_persistence.access.services.generated.rp_access_services import (
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
     CallerAccess,
     GrantSet,
     VerifiedCaller,
 )
+from rdf_persistence.access.domain.generated.rp_access import Action
+from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
 from rdf_persistence.api.entrypoints.auth import Gate
 from rdf_persistence.api.entrypoints.catalogue_routes import (
     accepted_aggregate_listing_type,

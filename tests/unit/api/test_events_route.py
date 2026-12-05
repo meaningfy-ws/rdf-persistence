@@ -14,8 +14,8 @@ from rdf_persistence import GrantSet, ToolkitSettings
 from rdf_persistence.access.domain.generated.rp_access import Action, Grant, Prohibition
 from rdf_persistence.api.entrypoints.responses import CONTEXT_REL
 from rdf_persistence.core.domain.media import PROBLEM_JSON
+from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import EventHub
-from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity, Generation, Replace
 from rdf_persistence.testkit import open_event_stream, wait_until_async

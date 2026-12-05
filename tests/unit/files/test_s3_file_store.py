@@ -11,13 +11,13 @@ from botocore.exceptions import EndpointConnectionError
 from botocore.response import StreamingBody
 from botocore.stub import Stubber
 
+from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
     NotFound,
     StoreUnavailable,
     TenantGone,
 )
-from rdf_persistence.core.services.generated.rp_core_services import HttpSettings
 from rdf_persistence.files.adapters.s3 import S3FileStore
 from rdf_persistence.files.domain.generated.rp_files import BlobEntry
 from rdf_persistence.testkit import no_network  # noqa: F401  (fixture)

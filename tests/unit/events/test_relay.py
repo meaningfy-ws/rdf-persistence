@@ -14,7 +14,7 @@ from opentelemetry import trace
 from opentelemetry.trace import StatusCode
 
 from rdf_persistence.core.domain.exceptions import StoreUnavailable
-from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
+from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.relay import chain_order
 from rdf_persistence.persistence.services.session import open_session
 from rdf_persistence.provenance.domain.generated.rp_provenance import (

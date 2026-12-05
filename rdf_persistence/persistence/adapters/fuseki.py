@@ -6,9 +6,9 @@ from urllib.parse import quote
 import httpx
 from pydantic import ValidationError
 
+from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
 from rdf_persistence.core.domain.exceptions import NotFound, StoreUnavailable
 from rdf_persistence.core.domain.media import ACCEPT, CONTENT_TYPE, N_QUADS
-from rdf_persistence.core.services.generated.rp_core_services import HttpSettings
 from rdf_persistence.persistence.adapters.generated.rp_persistence_adapters import (
     FusekiDatasetList,
 )

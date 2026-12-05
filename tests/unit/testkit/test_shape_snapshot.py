@@ -42,12 +42,12 @@ MIGRATIONS = (
     ROOT / "rdf_persistence" / "model" / "technical" / "migrations" / "rp_migrations_services.yaml"
 )
 MIGRATIONS_PACKAGE = "rdf_persistence.migrations.services.generated"
-ACCESS = ROOT / "rdf_persistence" / "model" / "technical" / "access" / "rp_access_services.yaml"
-ACCESS_PACKAGE = "rdf_persistence.access.services.generated"
+ACCESS = ROOT / "rdf_persistence" / "model" / "technical" / "access" / "rp_access_callers.yaml"
+ACCESS_PACKAGE = "rdf_persistence.access.adapters.generated.callers"
 TENANCY = ROOT / "rdf_persistence" / "model" / "technical" / "tenancy" / "rp_tenancy_services.yaml"
 TENANCY_PACKAGE = "rdf_persistence.tenancy.services.generated"
-EVENTS = ROOT / "rdf_persistence" / "model" / "technical" / "events" / "rp_events_services.yaml"
-EVENTS_PACKAGE = "rdf_persistence.events.services.generated"
+EVENTS = ROOT / "rdf_persistence" / "model" / "technical" / "events" / "rp_events_adapters.yaml"
+EVENTS_PACKAGE = "rdf_persistence.events.adapters.generated"
 COLLABORATION = (
     ROOT
     / "rdf_persistence"

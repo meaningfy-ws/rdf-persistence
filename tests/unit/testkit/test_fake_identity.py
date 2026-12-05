@@ -4,7 +4,7 @@ import inspect
 
 import pytest
 
-from rdf_persistence.access.services.generated.rp_access_services import AccountSummary
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import AccountSummary
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable, NotFound
 from rdf_persistence.testkit import no_network  # noqa: F401  (fixture)
 from rdf_persistence.testkit.fakes import FakeIdentity

@@ -16,13 +16,13 @@ from pydantic import ValidationError
 from rdflib import Graph
 
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantState
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
 from rdf_persistence.core.domain.exceptions import DatabaseGone, StoredDataInvalid
-from rdf_persistence.core.services.generated.rp_core_services import LogContext
 from rdf_persistence.core.services.telemetry import error_type, log_extra, traced
+from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
+from rdf_persistence.events.adapters.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.events.services.event_hub import Offer
 from rdf_persistence.events.services.events import EventBus
-from rdf_persistence.events.services.generated.rp_events_services import EventEnvelope
-from rdf_persistence.events.services.generated.settings.rp_events_settings import EventSettings
 from rdf_persistence.persistence.services.decoding import decode_activity, error_text
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
 from rdf_persistence.persistence.services.session import Session

@@ -18,6 +18,11 @@ from linkml_runtime.linkml_model.meta import ClassDefinition
 from pydantic import ValidationError
 from rdflib import Graph, URIRef
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    CallerAccess,
+    GrantSet,
+    VerifiedCaller,
+)
 from rdf_persistence.access.domain.generated import rp_access, rp_tenancy
 from rdf_persistence.access.domain.generated.rp_access import (
     Action,
@@ -27,11 +32,6 @@ from rdf_persistence.access.domain.generated.rp_access import (
     RoleLevel,
 )
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess, TenantState
-from rdf_persistence.access.services.generated.rp_access_services import (
-    CallerAccess,
-    GrantSet,
-    VerifiedCaller,
-)
 from rdf_persistence.core.domain.exceptions import (
     Forbidden,
     InvalidGrant,

@@ -16,16 +16,16 @@ import httpx
 import jwt
 from pydantic import ValidationError
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import VerifiedCaller
 from rdf_persistence.access.adapters.generated.rp_access_adapters import (
     DiscoveryDocument,
     JwtClaims,
 )
-from rdf_persistence.access.services.generated.rp_access_services import VerifiedCaller
-from rdf_persistence.access.services.generated.settings.rp_access_settings import JwksSettings
+from rdf_persistence.access.adapters.generated.settings.rp_access_settings import JwksSettings
 from rdf_persistence.access.services.tokens import EpochClock
 from rdf_persistence.core.adapters._http import HttpAdapter
+from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable, InvalidToken
-from rdf_persistence.core.services.generated.rp_core_services import HttpSettings
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 
 RS256 = "RS256"  # the testkit signs with it

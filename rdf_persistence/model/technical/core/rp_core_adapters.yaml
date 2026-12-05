@@ -1,6 +1,6 @@
 id: https://meaningfy.ws/ns/rdf-persistence/core-services
-name: rp_core_services
-title: RDF persistence core services module
+name: rp_core_adapters
+title: RDF persistence core adapters module
 description: >-
   The technical models of the `core` theme, which every other theme may use: `HttpSettings`, the
   timeouts and attempts of every HTTP client of the toolkit, and `LogContext`, the attributes a log
@@ -20,7 +20,7 @@ imports:
   - linkml:types
 annotations:
   module_kind: technical
-  python_package: rdf_persistence.core.services.generated
+  python_package: rdf_persistence.core.adapters.generated
 
 slots:
   connect_timeout_seconds:

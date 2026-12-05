@@ -5,8 +5,8 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+from rdf_persistence.events.adapters.generated.rp_events_adapters import EventEnvelope
 from rdf_persistence.events.services.events import Receive
-from rdf_persistence.events.services.generated.rp_events_services import EventEnvelope
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.testkit import InMemoryBroker, InMemoryEventBus, bootstrap
 from rdf_persistence.testkit.event_bus_conformance import (

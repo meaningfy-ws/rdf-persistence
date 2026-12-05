@@ -9,10 +9,10 @@ import httpx
 import jwt
 import pytest
 
+from rdf_persistence.access.adapters.generated.settings.rp_access_settings import JwksSettings
 from rdf_persistence.access.adapters.jwks import DISCOVERY_PATH, JwksTokenVerifier
-from rdf_persistence.access.services.generated.settings.rp_access_settings import JwksSettings
+from rdf_persistence.core.adapters.generated.rp_core_adapters import HttpSettings
 from rdf_persistence.core.domain.exceptions import IdentityUnavailable, InvalidToken
-from rdf_persistence.core.services.generated.rp_core_services import HttpSettings
 from rdf_persistence.iris.services.generated.rp_iris_services import IriPolicy, ServiceSettings
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.testkit import TokenSigner, shared_key

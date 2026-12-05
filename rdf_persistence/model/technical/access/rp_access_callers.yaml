@@ -1,6 +1,6 @@
 id: https://meaningfy.ws/ns/rdf-persistence/access-services
-name: rp_access_services
-title: RDF persistence access services module
+name: rp_access_callers
+title: RDF persistence access callers module
 description: >-
   The served technical models of the `access` theme: the caller a token verifier returns, what the
   access check knows about one caller in one tenant, the body that replaces a tenant's grants and
@@ -23,7 +23,7 @@ imports:
   - rdf_persistence/model/rp_tenancy
 annotations:
   module_kind: technical
-  python_package: rdf_persistence.access.services.generated
+  python_package: rdf_persistence.access.adapters.generated.callers
 
 classes:
   VerifiedCaller:

@@ -40,8 +40,8 @@ from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, Field
 
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.services.access import ACTIONS
-from rdf_persistence.access.services.generated.rp_access_services import GrantSet
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.auth import BEARER_SCHEME
 from rdf_persistence.api.entrypoints.catalogue_openapi import (

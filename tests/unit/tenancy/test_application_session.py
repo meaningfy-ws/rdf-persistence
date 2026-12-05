@@ -10,10 +10,10 @@ import pytest
 from rdflib import RDF, Dataset, Graph, Literal, URIRef
 
 from rdf_persistence import Conflict, InvalidIri, NotFound
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import GrantSet
 from rdf_persistence.access.domain.generated.rp_access import Grant
 from rdf_persistence.access.domain.generated.rp_tenancy import TenantAccess, TenantState
 from rdf_persistence.access.services.access import _access_mapper
-from rdf_persistence.access.services.generated.rp_access_services import GrantSet
 from rdf_persistence.core.domain.exceptions import DatabaseGone
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.generated.rp_core import Principal

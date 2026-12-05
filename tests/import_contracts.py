@@ -155,14 +155,29 @@ SCRATCH_LAYOUT = {
     "api/entrypoints/generated/settings/rp_api_settings.py": "",
 }
 KEPT_CONTRACTS = (CONTRACT_DOMAIN, CONTRACT_ADAPTERS, CONTRACT_ENTRYPOINTS, CONTRACT_RUNTIME)
-# the runtime contract also names the generator and test tools, which are no package of the scratch copy
+
+
+def _option(key: str, option: str, source: Path = ROOT / ".importlinter") -> str:
+    """One option of one contract of ``source``, as written ("" when absent)."""
+    parsed = configparser.ConfigParser(inline_comment_prefixes=None, interpolation=None)
+    parsed.read(source, encoding="utf-8")
+    return parsed[f"importlinter:contract:{key}"].get(option, "")
+
+
+# the runtime contract also names the generator and test tools, which are no package of the scratch
+# copy; 4/4 keeps its own ignores, which are the rule (DEC-12, DEC-13), not a waiting pair, and a
+# scratch copy may lack the module one of them names
 SCRATCH_OVERRIDES = {
+    CONTRACT_ENTRYPOINTS: {
+        "ignore_imports": _option(CONTRACT_ENTRYPOINTS, "ignore_imports"),
+        "unmatched_ignore_imports_alerting": "none",
+    },
     CONTRACT_RUNTIME: {
         "forbidden_modules": "\nrdf_persistence.testkit",
         "source_modules": (
             "\nrdf_persistence.*.domain\nrdf_persistence.*.services\nrdf_persistence.*.adapters"
         ),
-    }
+    },
 }
 
 
