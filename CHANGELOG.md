@@ -21,6 +21,13 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.outbox.<name>` for `READ_ACTIVITIES`, `READ_PENDING`, `READ_RELAYED`, `READ_RELAYED_AT`, `MARK_ACTIVITY` (moved in stage 3, not listed then)
   - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.loaded_graphs.<name>` for `MARK_LOAD`, `OWNED_ELSEWHERE`, `READ_LOADED` (moved in stage 3, not listed then)
 
+### Fixed
+- **Security: creating a tenant is bounded by the agent's ceiling** (`enforcement-in-the-core`,
+  DD-20). Since 0.33.0, `POST /{tenant_segment}` and `ServiceKit.require_tenant_creator` checked
+  only the user's global roles: a token whose `act` claim named an agent the policy file does not
+  list, or one whose ceiling lacks `modify`, could create a tenant. Such a token is now refused
+  (403). The check is `AccessPolicy.decide_tenant_creation`. Users without an agent are unchanged.
+
 ### Removed
 - **`make refresh-map` and the re-keying of hand rows are gone** (`scenario-map-from-markers`,
   stage 2, D-6). The scenario map is generated from `spec` markers only: a hand row is no longer

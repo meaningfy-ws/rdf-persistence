@@ -121,8 +121,9 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   `AccessRules`, `AccessPolicy`. Tests: `tests/unit/api/test_service_kit.py` (new cases:
   `install_service` with each of the three; an agent token through `kit.require` refused when
   absent from the policy; `kit.authorise` on an agent's `Authorised` keeps the ceiling). Test
-  first: the agent case red. Accept: new cases green; `rg "_?rules\.(require|may|roles|allowed_actions|hidden_graphs|prohibits|require_application|readable_slots)\("
-  rdf_persistence/` finds calls only inside `rdf_persistence/access/services/policy.py`; every
+  first: the agent case red. Accept: new cases green; `rg "_?rules\.(require|may|roles|allowed_actions|hidden_graphs|prohibits|require_application|require_tenant_creation|readable_slots)\("
+  rdf_persistence/` (`require_tenant_creation` added by DD-20) finds calls only inside
+  `rdf_persistence/access/services/policy.py`; every
   existing access test green unchanged (stage rule).
 - [x] 1.5 SHACL in the library ([D-7](design.md#d-7), DEC-9). Layer: schema services. Files:
   `rdf_persistence/schema/services/shacl.py` (moved, plus `require_conforms`),

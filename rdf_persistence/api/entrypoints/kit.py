@@ -611,15 +611,15 @@ class ServiceKit:
         )
 
     def require_tenant_creator(self, caller: VerifiedCaller) -> None:
-        """Raise unless the caller's global roles may create a tenant, by ``settings.tenant_creator_roles``.
+        """Raise unless the caller may create a tenant: by ``settings.tenant_creator_roles``, then its agent's ceiling.
 
         The check of ``POST /{tenant_segment}``, for a consumer's own route that creates a tenant, such as one
         that calls ``restore_tenant``. An unset setting means nobody may create.
 
         Raises:
-            Forbidden: The setting is empty or names none of the caller's global roles.
+            Forbidden: No global role of the caller is in the setting, or its agent lacks ``modify``.
         """
-        self.rules.require_tenant_creation(caller, self.settings.tenant_creator_roles or ())
+        self.policy.decide_tenant_creation(caller, self.settings.tenant_creator_roles or ())
 
     async def bucket_of(self, tenant: str) -> str:
         """The tenant's file bucket: the database name its access record stores (PD-6a).

@@ -578,3 +578,17 @@ Stage 1, part two (lead, 2026-12-05, branch `feat/enforcement-in-the-core-1b`):
   rows. The owner chose to add the row (2026-12-05): `test_policy.py`, "agent allowed modify,
   for a reader: the user's forbidden". Also after the last `make check-all`, the served TypeScript
   golden gained the generated `Visibility` interface (`make refresh-served-golden`, DD-19).
+
+Critical fix before stage 2 (lead, 2026-12-05, branch `fix/tenant-creation-ceiling`):
+
+- **DD-20 Tenant creation is bounded by the agent's ceiling** (owner, 2026-12-05: the next task,
+  before stage 2; [evidence/stage-1-review.md](evidence/stage-1-review.md) finding 1, L2 Critical).
+  `ServiceKit.require_tenant_creator` called `AccessRules.require_tenant_creation` and never the
+  ceiling, so a token whose agent the policy does not name, or one limited to `read`, created a
+  tenant when its user held a creator role: against rp-access's "a service agent acts with at most
+  its user's rights" and the 0.33.0 CHANGELOG's "on every route". Fix: `AccessPolicy.
+  decide_tenant_creation(caller, creator_roles)` runs the user's rule, then `within_ceiling(caller,
+  Action.MODIFY)` (`modify` at tenant scope creates, D-5); the kit calls it. Task 1.4's acceptance
+  `rg` gains `require_tenant_creation`; re-run, it finds calls only in `policy.py`. CHANGELOG:
+  a security fix under Fixed. Its own PR; `make test-containers` runs in its gates (review L2 W4:
+  stage 1 changed `jwks.py` and `jwt_claims.py` without it).

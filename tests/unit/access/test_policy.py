@@ -112,6 +112,30 @@ def test_an_agent_for_a_system_role_is_held_to_its_ceiling_on_the_application():
         POLICY.decide_application(agent, Action.MODIFY)
 
 
+@pytest.mark.spec("rp-access", "A service agent acts with at most its user's rights")
+@pytest.mark.parametrize(
+    ("who", "outcome"),
+    [
+        (_acting(AGENT_Z, "founder"), Forbidden),
+        (_acting(AGENT_A, "founder"), Forbidden),
+        (_acting(AGENT_B, "founder"), None),
+        (_acting(AGENT_B, "reader"), Forbidden),
+    ],
+    ids=[
+        "agent the policy does not name",
+        "agent limited to reading",
+        "agent allowed modify, for a creator",
+        "agent allowed modify, for a user who may not create",
+    ],
+)
+def test_decide_tenant_creation_bounds_the_creator_by_the_agent_ceiling(who, outcome):
+    if outcome is None:
+        assert POLICY.decide_tenant_creation(who, ["founder"]) is None, "the agent may create"
+        return
+    with pytest.raises(outcome):
+        POLICY.decide_tenant_creation(who, ["founder"])
+
+
 @pytest.mark.parametrize(
     ("access", "held_relation"),
     [(REVIEWER, True), (EDITOR, False), (held(role("reviewer", who=BOB)), False)],

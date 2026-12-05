@@ -6,6 +6,7 @@ agent may do; an agent never widens what its user may do.
 """
 
 import copy
+from collections.abc import Sequence
 
 from linkml_runtime.linkml_model.meta import ClassDefinition
 
@@ -82,6 +83,15 @@ class AccessPolicy:
         """
         self._rules.require_application(caller, action)
         self.within_ceiling(caller, action)
+
+    def decide_tenant_creation(self, caller: VerifiedCaller, creator_roles: Sequence[str]) -> None:
+        """Raise unless ``caller`` may create a tenant, and so may its agent: ``modify`` in its ceiling.
+
+        Raises:
+            Forbidden: As ``AccessRules.require_tenant_creation``, or the agent's ceiling forbids it.
+        """
+        self._rules.require_tenant_creation(caller, creator_roles)
+        self.within_ceiling(caller, Action.MODIFY)
 
     def may(
         self,
