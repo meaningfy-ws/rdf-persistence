@@ -49,7 +49,7 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 
 ## 2. Stage 2: no hand rows (branch `feat/scenario-map-from-markers-2`)
 
-- [ ] 2.1 Lead (on the coordinator's go, after stage 1 merges): merge `develop`; mark by hand the
+- [x] 2.1 Lead (on the coordinator's go, after stage 1 merges): merge `develop`; mark by hand the
   tests whose rows were kept from the map (late merges), not by re-running the script (S3, review
   L2-2: on a marked tree it recomputes the default and adds no table entry); M-1 for them,
   appended to `evidence/equivalence.md`. Accept: *rows kept from the map* is 0.
@@ -64,7 +64,7 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [x] 1.6 · [x] 2.1 · [ ] 2.2 · [ ] 2.3
 
 (1.2 and 1.3 in parallel after 1.1, in separate worktrees; 1.4 after 1.2; 1.5 after 1.3.)
 
@@ -84,4 +84,4 @@ From stage 1's review (design.md, *Under the floor*), for the owner to take into
   the pytest plugin into its own module, so a model change does not reach every test session
   through `tests/conftest.py`.
 - [ ] L3-2: one reader of the records JSON beside its writer (`to_document`, `read_document`).
-- [ ] S5: decide whether the eight `(part: …)` rows get `part=True`.
+- [x] S5: decide whether the eight `(part: …)` rows get `part=True`. Yes, done in 2.1 (DD-7).

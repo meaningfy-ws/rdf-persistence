@@ -680,6 +680,7 @@ ROW_CASES = [
     "rp-developer-checks",
     "The scenario map is in step with the suite and the specs",
     "a row names a requirement the specs do not hold",
+    part=True,
 )
 @pytest.mark.parametrize(("fields", "heading"), ROW_CASES)
 def test_check_judges_each_row_and_writes_nothing(
@@ -848,6 +849,7 @@ def test_check_of_a_sound_map_prints_one_pass_line(
     "rp-developer-checks",
     "The scenario map is in step with the suite and the specs",
     "a map in step with the suite",
+    part=True,
 )
 def test_checked_returns_the_report_and_the_row_count_it_parsed(
     tmp_path: Path, openspec_dir: Path

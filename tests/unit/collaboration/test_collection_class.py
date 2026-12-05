@@ -70,6 +70,12 @@ async def stored_as_shelf_and_study_shelf(store: FakeStore) -> None:
         await raw.add_graph(S_NESTED, [parent, *triples])  # the parent type first
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a collection stored as a class and its parent is read as the class",
+    part=True,
+)
 async def test_a_nesting_study_shelf_accepts_a_collection_stored_as_shelf_and_study_shelf(
     collaboration,
 ):
@@ -85,6 +91,12 @@ async def test_a_nesting_study_shelf_accepts_a_collection_stored_as_shelf_and_st
     )
 
 
+@pytest.mark.spec(
+    "rp-reference-collections",
+    "A collection may nest collections of its own kind",
+    "a collection stored as a class and its parent is read as the class",
+    part=True,
+)
 async def test_a_cascade_deletes_a_collection_stored_as_shelf_and_study_shelf_as_a_nested_member(
     collaboration,
 ):

@@ -291,6 +291,9 @@ None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1)
   projection (different evidence notes); D-2 makes identical markers one row, so the multisets
   differ by that one row and nothing else (`evidence/equivalence.md`). No mapping is lost; the stage
   goes on. The repeated decorator was removed by hand.
+- **DD-7 (owner, 2026-12-05): S5 and the stage 1 warnings.** 2.1 adds `part=True` to the eight
+  markers whose hand rows wrote `(part: …)` (`evidence/equivalence.md`), since the hand map stated
+  the flag. 2.2 takes L2-1, L3-1 and L3-2, since it rewrites the same tests and modules.
 
 ### Under the floor (stage 1, for the review)
 
