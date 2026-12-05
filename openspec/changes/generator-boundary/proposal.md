@@ -199,6 +199,23 @@ the policy file; this is the moment to derive it.
   policy file is generated); `AGENTS.md` and `develop/agents.adoc` name the reading interface in the
   builder guard.
 
+### Reconciliation (rolling, P-0060)
+
+| What Changes item | State | Where | Differs from the shape |
+|---|---|---|---|
+| `library_interface.py`, its test | delivered | stage 1, #839 | `LOADERS` gained `policy_file` in stage 2 (DD-1, DD-13) |
+| manifests record the reading interface | delivered | stage 1, #839 | none |
+| `schema_reading.py`, `served_structure.py` | delivered | stage 1, #839 | `schema_structure.py` 702 lines, not ~690: the listing's reserved names joined it (DD-7) |
+| `iri_types`, `aggregate_keys` on the facade | delivered | stage 1, #839 | none |
+| the three listing readers into `schema_structure.py` | delivered | stage 1, #839 | with the five reserved-name constants (DD-7, DD-8) |
+| annotations, `policy` step, `model_behaviour.py` | delivered | stage 2, this PR | the writing side is its own `behaviour_files.py` (DD-14); hard rule `behaviour`; `rp_editor`/`rp_viewer` are names only until stage 3 |
+| BREAKING: the converter writes annotations | delivered | stage 2, this PR | old files reported `stale-file` unless a manifest records them (D-8); the check is `uml/adapters/staged_behaviour.py` (DD-15) |
+| Deprecated: hand-written files | delivered | stage 2, this PR | read until 0.34.0, not "one minor" from 0.31: 0.32.0 shipped mid-stage (DD-17) |
+| `rp-uml2linkml --compare` | stage 3 | | |
+| form hints on the shapes | stage 3 | | |
+| Mermaid state diagram per workflow | delivered | stage 2, this PR | none |
+| Docs | stage 1 and 2 parts delivered; form hints page and drift check in stage 3 | #839, this PR | the pages are `howto/generate.adoc` and `howto/access.adoc`, not `user-manual/…`; `architecture/generation.adoc` also changed |
+
 ## Capabilities
 
 ### New Capabilities
