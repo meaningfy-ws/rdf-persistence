@@ -477,9 +477,19 @@ def test_the_nightly_example_release_job_runs_the_pinned_example_on_its_own() ->
 
 QUEUED_LANES = [*PARALLEL_LANES, "test-containers"]
 QUEUE_PREFIX = "TEST_QUEUE_LABEL=$@ $(PYTEST) "
-# The knobs a child make must not inherit: the three pytest ones, and the parent make's own, since
-# MAKEFLAGS carries its command-line variables (STORE_DURATIONS when `make test-durations` runs us).
-PYTEST_FROM_ENVIRONMENT = ("CI", "PYTEST_N", "PYTEST_WORKER_MB", "MAKEFLAGS", "MFLAGS", "MAKELEVEL")
+# The knobs a child make must not inherit: the three pytest ones, the parent make's own, and the
+# lane variables a parent make exports from its command line (`make test-unit-ci GROUP=1
+# STORE_DURATIONS=unit-1` runs these tests in the nightly).
+PYTEST_FROM_ENVIRONMENT = (
+    "CI",
+    "PYTEST_N",
+    "PYTEST_WORKER_MB",
+    "MAKEFLAGS",
+    "MFLAGS",
+    "MAKELEVEL",
+    "GROUP",
+    "STORE_DURATIONS",
+)
 QUEUED_PYTEST = "uv run python -m rdf_persistence.testkit.run_queue -- pytest"
 PLAIN_PYTEST = "uv run pytest"
 
