@@ -38,6 +38,22 @@ The documented call, `kit.restore_tenant`, is unchanged.
 `connect_timeout_seconds` if 15.5 s is too long. The settings are in
 xref:reference/settings.adoc[The settings].
 
+*The test-control tools moved.* `run_queue`, `selection_data`, `changed_tests` and `wide_run` left
+`rdf_persistence.testkit` for a second distribution, `rdf-persistence-test-control`, whose import
+package is `rdf_persistence_test_control`. A project that uses these tools must install the new
+distribution in this release: without it, each old path raises `ModuleNotFoundError` with the
+install line in the message. With it, each old path (`rdf_persistence.testkit.run_queue` and the
+other three) is a shim that warns with a `FutureWarning` naming the new path, then runs the new
+module. The next minor release removes the shims; then the old paths fail whatever is installed.
+
+*What to do about the move.* If your Makefile, `conftest.py` or code uses the old paths, install the
+distribution at the same tag as `rdf-persistence`, for example
+`uv add --dev "rdf-persistence-test-control @ git+https://github.com/meaningfy-ws/rdf-persistence@vX.Y.Z#subdirectory=test-control"`,
+and change the names to `rdf_persistence_test_control.<module>`, including the plugin
+(`-p rdf_persistence_test_control.wide_run` or `pytest_plugins`). The other way to install, from
+the two wheels of the GitHub Release, is in
+xref:howto/test.adoc#install-test-control[Test control for your project].
+
 [#v0-29-0]
 == 0.29.0
 

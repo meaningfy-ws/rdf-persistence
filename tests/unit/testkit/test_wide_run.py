@@ -12,7 +12,7 @@ OUTER_VARIABLES = ("MAKELEVEL", "CI", "RP_WIDE_RUN")
 
 
 def _write_tests(pytester: pytest.Pytester, count: int, ini_limit: int | None) -> None:
-    pytester.makeconftest('pytest_plugins = ["rdf_persistence.testkit.wide_run"]\n')
+    pytester.makeconftest('pytest_plugins = ["rdf_persistence_test_control.wide_run"]\n')
     if ini_limit is not None:
         pytester.makeini(f"[pytest]\nrp_wide_run_limit = {ini_limit}\n")
     pytester.makepyfile(

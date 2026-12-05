@@ -102,6 +102,8 @@ test = [
     "pytest-testmon==2.4.0",
     # The contract test: the service against its own /openapi.json (PD-15).
     "schemathesis==4.33.4",
+    # The test-control tools, a workspace member (robustness-at-run-time DEC-9, D-7).
+    "rdf-persistence-test-control",
 ]
 lint = [
     "ruff==0.15.11",
@@ -261,6 +263,13 @@ openapi = false
 
 [tool.uv]
 default-groups = ["dev", "test", "lint"]
+
+[tool.uv.workspace]
+# The test-control distribution, released in lockstep with this one (robustness-at-run-time D-7).
+members = ["test-control"]
+
+[tool.uv.sources]
+rdf-persistence-test-control = { workspace = true }
 
 [tool.uv.build-backend]
 # No-src layout: the top-level packages live in the repo root, NOT under src/.

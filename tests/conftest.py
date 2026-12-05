@@ -56,7 +56,7 @@ pytest_plugins = [
     "pytester",
     "rdf_persistence_generation.testkit.freshness",
     "rdf_persistence.testkit.memory_plugin",
-    "rdf_persistence.testkit.wide_run",
+    "rdf_persistence_test_control.wide_run",
 ]
 
 # The container fixtures plugin (PD-16). Only tests/integration/, tests/e2e/, tests/perf/store/ and

@@ -2,7 +2,7 @@
 
 Run as ``uv run python -m tests.changed`` (``BASE`` names the base, ``PYTEST_CHANGED_N`` the
 workers). The planner, the exit codes and the messages are the testkit's
-(``rdf_persistence.testkit.changed_tests``); this module keeps only what is ours: which tests cover
+(``rdf_persistence_test_control.changed_tests``); this module keeps only what is ours: which tests cover
 a changed path (``classify``), what testmon can see (``is_testmon_visible``) and the ``LAYOUT``. See
 openspec/changes/test-control-testkit/design.md (PD-3, PD-4) and, for the folder rules,
 openspec/changes/archive/2026-11-09-test-lanes/design.md.
@@ -11,8 +11,8 @@ openspec/changes/archive/2026-11-09-test-lanes/design.md.
 import sys
 from pathlib import PurePosixPath
 
-from rdf_persistence.testkit import changed_tests
 from rdf_persistence.testkit.generated.rp_testkit import ChangedSelection, ChangedTestsLayout
+from rdf_persistence_test_control import changed_tests
 
 OUTSIDE_THEMES = frozenset(
     {"testkit"}

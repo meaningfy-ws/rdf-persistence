@@ -15,8 +15,12 @@ ICON_PROGRESS = [-]
 REPO_ROOT    = $(shell pwd)
 PACKAGE_NAME = rdf_persistence
 GENERATOR_NAME = rdf_persistence_generation
+# The test control (run_queue, selection_data, changed_tests, wide_run) is a workspace member of its own,
+# `test-control/rdf_persistence_test_control` (robustness-at-run-time D-7, DD-8).
+TEST_CONTROL_DIR = test-control
+TEST_CONTROL_NAME = rdf_persistence_test_control
 TEST_PATH    = $(REPO_ROOT)/tests
-PYTHON_PATHS = $(PACKAGE_NAME) $(GENERATOR_NAME) $(TEST_PATH) $(REPO_ROOT)/docs/tools $(REPO_ROOT)/examples
+PYTHON_PATHS = $(PACKAGE_NAME) $(GENERATOR_NAME) $(TEST_CONTROL_DIR) $(TEST_PATH) $(REPO_ROOT)/docs/tools $(REPO_ROOT)/examples
 BUILD_PATH   = $(REPO_ROOT)/dist
 
 # The release version: VERSION is the one source; release-please writes it and mirrors it into
@@ -32,7 +36,7 @@ FUSEKI_IMAGE_TAR = $(REPO_ROOT)/temp/fuseki-image.tar
 # `make test-containers` overrides the floor with --cov-fail-under=0 (PD-16).
 # The library's lanes measure `rdf_persistence` alone and the generator's lane `rdf_persistence_generation`
 # alone, each against its own pyramid (generator-package PD-10). `make test-containers` measures both.
-COV_FLAGS = --cov=$(PACKAGE_NAME) \
+COV_FLAGS = --cov=$(PACKAGE_NAME) --cov=$(TEST_CONTROL_NAME) \
             --cov-report=xml:$(REPO_ROOT)/coverage.xml \
             --cov-fail-under=80
 GENERATOR_COV_FLAGS = --cov=$(GENERATOR_NAME) \
@@ -60,10 +64,10 @@ PYTEST = uv run pytest
 SEED_RUN = uv run
 # Recursive, so only a target that runs workers counts them; no uv (a lint-only job) leaves it empty
 # and xdist decides (test-control-testkit PD-8).
-PYTEST_N ?= $(shell uv run --no-sync python -m rdf_persistence.testkit.run_queue --workers 2>/dev/null)
+PYTEST_N ?= $(shell uv run --no-sync python -m rdf_persistence_test_control.run_queue --workers 2>/dev/null)
 else
-PYTEST = uv run python -m rdf_persistence.testkit.run_queue -- pytest
-SEED_RUN = uv run python -m rdf_persistence.testkit.run_queue --
+PYTEST = uv run python -m rdf_persistence_test_control.run_queue -- pytest
+SEED_RUN = uv run python -m rdf_persistence_test_control.run_queue --
 # The queue's core slots follow the worker count; empty means the queue sizes them itself (test-queue-core-slots PD-8).
 # PYTEST_N=0 means no xdist, which still holds one slot.
 export TEST_QUEUE_SLOTS = $(if $(filter 0,$(PYTEST_N)),1,$(PYTEST_N))
@@ -216,7 +220,7 @@ lint: ## Run Ruff formatting and linting checks
 
 typecheck: ## Run mypy type checks
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running mypy$(END_BUILD_PRINT)"
-	@ uv run mypy $(PACKAGE_NAME) $(GENERATOR_NAME)
+	@ uv run mypy $(PACKAGE_NAME) $(GENERATOR_NAME) $(TEST_CONTROL_DIR)/$(TEST_CONTROL_NAME)
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Type checks passed$(END_BUILD_PRINT)"
 
 # The Python folders of every [[tool.rp-generate]] entry, so a new entry is checked without an edit here.
@@ -287,8 +291,8 @@ test-unit-ci: ## Run the unit tests not marked slow in parallel, with the 80 % f
 
 coverage-combine: ## Combine the coverage data of the CI unit shards and check the 80 % floor
 	@ uv run coverage combine
-	@ uv run coverage xml --include='$(PACKAGE_NAME)/*' -o $(REPO_ROOT)/coverage.xml
-	@ uv run coverage report --include='$(PACKAGE_NAME)/*' --fail-under=80
+	@ uv run coverage xml --include='$(PACKAGE_NAME)/*,$(TEST_CONTROL_DIR)/$(TEST_CONTROL_NAME)/*' -o $(REPO_ROOT)/coverage.xml
+	@ uv run coverage report --include='$(PACKAGE_NAME)/*,$(TEST_CONTROL_DIR)/$(TEST_CONTROL_NAME)/*' --fail-under=80
 
 test-durations: ## Refresh .test_durations, which balance the CI shards, from the fast unit, feature and generator lanes
 	@ rm -rf temp/durations; mkdir -p temp/durations; cp .test_durations temp/durations.base
@@ -311,8 +315,8 @@ test-feature-ci: ## Run the feature tests; GROUP=i runs shard i of FEATURE_SPLIT
 
 coverage-combine-feature: ## Combine the coverage data of the feature shards and check the 50 % floor over rdf_persistence
 	@ COVERAGE_FILE=.coverage.feature uv run coverage combine
-	@ COVERAGE_FILE=.coverage.feature uv run coverage xml --include='$(PACKAGE_NAME)/*' -o $(REPO_ROOT)/coverage-feature.xml --fail-under=50
-	@ COVERAGE_FILE=.coverage.feature uv run coverage report --include='$(PACKAGE_NAME)/*' --fail-under=50
+	@ COVERAGE_FILE=.coverage.feature uv run coverage xml --include='$(PACKAGE_NAME)/*,$(TEST_CONTROL_DIR)/$(TEST_CONTROL_NAME)/*' -o $(REPO_ROOT)/coverage-feature.xml --fail-under=50
+	@ COVERAGE_FILE=.coverage.feature uv run coverage report --include='$(PACKAGE_NAME)/*,$(TEST_CONTROL_DIR)/$(TEST_CONTROL_NAME)/*' --fail-under=50
 
 test-generator: ## Run the generator's own tests (tests/generator, unit, feature and integration) in parallel, with the 80 % floor over rdf_persistence_generation (nightly job "test-generator")
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running the generator tests$(END_BUILD_PRINT)"
@@ -349,7 +353,7 @@ test-changed: ## Run the tests of the files changed against BASE (default develo
 
 test-seed: ## The lead's: record the test selection data of this worktree (slow tests included, queued), then swap it in
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Seeding the test selection data$(END_BUILD_PRINT)"
-	@ uv run python -m rdf_persistence.testkit.selection_data restore; code=$$?; if [ $$code -eq 75 ]; then TEST_QUEUE_LABEL=$@ $(SEED_RUN) python -m rdf_persistence.testkit.selection_data seed -- pytest $(TEST_PATH) $(UNIT_LANE) -m "(unit or feature) $(NOT_QUARANTINE)" --testmon --testmon-forceselect $(PARALLEL) -p no:randomly; else exit $$code; fi
+	@ uv run python -m rdf_persistence_test_control.selection_data restore; code=$$?; if [ $$code -eq 75 ]; then TEST_QUEUE_LABEL=$@ $(SEED_RUN) python -m rdf_persistence_test_control.selection_data seed -- pytest $(TEST_PATH) $(UNIT_LANE) -m "(unit or feature) $(NOT_QUARANTINE)" --testmon --testmon-forceselect $(PARALLEL) -p no:randomly; else exit $$code; fi
 
 # The seed run records into its own file; `selection_data seed` cleans the earlier files, runs
 # pytest and swaps the file over .testmondata, all inside the queue (PD-7 of agent-test-control
@@ -455,6 +459,8 @@ quality-report: ## Generate Radon quality report in reports/
 	@ uv run --directory $(PACKAGE_NAME) radon mi . -s -j > $(REPO_ROOT)/reports/maintainability.json
 	@ uv run --directory $(GENERATOR_NAME) radon cc . -s -a -j > $(REPO_ROOT)/reports/complexity-generator.json
 	@ uv run --directory $(GENERATOR_NAME) radon mi . -s -j > $(REPO_ROOT)/reports/maintainability-generator.json
+	@ uv run --directory $(TEST_CONTROL_DIR)/$(TEST_CONTROL_NAME) radon cc . -s -a -j > $(REPO_ROOT)/reports/complexity-test-control.json
+	@ uv run --directory $(TEST_CONTROL_DIR)/$(TEST_CONTROL_NAME) radon mi . -s -j > $(REPO_ROOT)/reports/maintainability-test-control.json
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Quality reports at reports/$(END_BUILD_PRINT)"
 
 #-----------------------------------------------------------------------------
@@ -466,18 +472,21 @@ complexity: ## Radon cyclomatic complexity analysis
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking cyclomatic complexity$(END_BUILD_PRINT)"
 	@ uv run --directory $(PACKAGE_NAME) radon cc . -s -a
 	@ uv run --directory $(GENERATOR_NAME) radon cc . -s -a
+	@ uv run --directory $(TEST_CONTROL_DIR)/$(TEST_CONTROL_NAME) radon cc . -s -a
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Complexity analysis complete$(END_BUILD_PRINT)"
 
 maintainability: ## Radon maintainability index
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking maintainability index$(END_BUILD_PRINT)"
 	@ uv run --directory $(PACKAGE_NAME) radon mi . -s
 	@ uv run --directory $(GENERATOR_NAME) radon mi . -s
+	@ uv run --directory $(TEST_CONTROL_DIR)/$(TEST_CONTROL_NAME) radon mi . -s
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Maintainability analysis complete$(END_BUILD_PRINT)"
 
 clean-code: ## Xenon threshold checks
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running Xenon threshold checks$(END_BUILD_PRINT)"
 	@ uv run --directory $(PACKAGE_NAME) xenon . --exclude '*/generated/*' --max-absolute B --max-modules A --max-average A
 	@ uv run --directory $(GENERATOR_NAME) xenon . --exclude '*/generated/*' --max-absolute B --max-modules A --max-average A
+	@ uv run --directory $(TEST_CONTROL_DIR)/$(TEST_CONTROL_NAME) xenon . --exclude '*/generated/*' --max-absolute B --max-modules A --max-average A
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Clean code checks passed$(END_BUILD_PRINT)"
 
 #-----------------------------------------------------------------------------

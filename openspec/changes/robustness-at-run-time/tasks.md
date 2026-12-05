@@ -174,12 +174,12 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
 Wave A: 3.0 (lead). Wave B: 3.1. Wave C: 3.2 ∥ 3.3. Wave D: 3.4. Every builder of this stage works
 after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
 
-- [ ] 3.0 The workspace ([D-7](design.md#d-7)), lead. Files: `test-control/pyproject.toml` (new),
+- [x] 3.0 The workspace ([D-7](design.md#d-7)), lead. Files: `test-control/pyproject.toml` (new),
   `test-control/rdf_persistence_test_control/__init__.py` (new, empty docstring module), root
   `pyproject.toml` (`[tool.uv.workspace]`, `[tool.uv.sources]`, the `test` group), `uv.lock`; then
   `uv lock` and `uv sync`. Accept: `uv run python -c "import rdf_persistence_test_control"` exits 0;
   `uv build` of the root builds the same two packages as before (the wheel's file list unchanged).
-- [ ] 3.1 The move ([D-7](design.md#d-7), DEC-9), after 3.0. Layer: tooling (outside the layers).
+- [x] 3.1 The move ([D-7](design.md#d-7), DEC-9), after 3.0. Layer: tooling (outside the layers).
   Files: `git mv` of the four modules into `test-control/rdf_persistence_test_control/`; their
   imports; `Makefile` (every old module name); `tests/conftest.py:59`; `tests/changed.py`;
   `rdf_persistence/testkit/public_imports.py` (`TOOL_MODULES` gains the key
@@ -197,7 +197,7 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   | TC-3.1c | a planted `import rdf_persistence_test_control` in a library module (the contract's test) | `make check-architecture` red, naming the contract |
   | TC-3.1d | `import rdf_persistence.testkit` | none of the four new modules loaded (`test_testkit_lazy_import.py`, its names updated) |
 
-- [ ] 3.2 The shims ([D-7](design.md#d-7) Deprecation row), after 3.1. Files:
+- [x] 3.2 The shims ([D-7](design.md#d-7) Deprecation row), after 3.1. Files:
   `rdf_persistence/testkit/{run_queue,selection_data,changed_tests,wide_run}.py` (new shims). Tests:
   `tests/unit/testkit/test_test_control_shims.py` (new, unit). Test first: TC-3.2a red (no module at
   the old path after 3.1). Accept: the table green.
@@ -208,7 +208,7 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   | TC-3.2b | `python -I -m rdf_persistence.testkit.run_queue --workers`; `pytest -p rdf_persistence.testkit.wide_run` on 301 tests on one process outside make | the same output and exit code as the new path, the warning on stderr; the wide run stopped with exit 4 |
   | TC-3.2c | the old path imported with `rdf_persistence_test_control` hidden (`sys.modules` entry set to `None`) | `ModuleNotFoundError` naming `rdf-persistence-test-control` and the install line |
 
-- [ ] 3.3 Release and lockstep ([D-7](design.md#d-7) Release row), after 3.1. Files:
+- [x] 3.3 Release and lockstep ([D-7](design.md#d-7) Release row), after 3.1. Files:
   `release-please-config.json`, `test-control/pyproject.toml` (release-please markers),
   `.github/workflows/release.yaml` (the build and the release check exactly as D-7's Release row
   writes them, replacing the `uv run --isolated --with` step; the upload of both). Tests: `tests/unit/package/test_test_control_distribution.py` (new, unit).
@@ -224,7 +224,7 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   | TC-3.3b | the same pyproject | `module-name` is `rdf_persistence_test_control`; its dependencies are exactly `rdf-persistence`, `pytest`, `pytest-testmon`, `pytest-xdist` |
   | TC-3.3c | the root pyproject's build-backend `module-name` | still `["rdf_persistence", "rdf_persistence_generation"]` |
 
-- [ ] 3.4 Docs, after 3.2 and 3.3. Files: `howto/test.adoc` § test-control (install line, new
+- [x] 3.4 Docs, after 3.2 and 3.3. Files: `howto/test.adoc` § test-control (install line, new
   module names, the `-p` plugin name, the deprecation); `develop/testing.adoc` (module names);
   `reference/upgrade-notes.adoc` (the move, the shims, their removal in the next minor release);
   `questions.adoc` if a question names the old paths. Accept: `make check-docs` green; `git grep
@@ -267,5 +267,10 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   `ignore_imports` in `.importlinter`, the `rdf_persistence` entry of `TOOL_MODULES` and
   `test_test_control_shims.py`; note it in the upgrade notes. Why: DEC-9 gives one release of
   warnings.
+- [ ] The stage-3 review findings under the floor, R-12, R-13 and R-16, R-17 (design.md, Stage 3
+  review findings): the docstring space, a text test for the release check steps, and a docs pass
+  on `howto/test.adoc` § test-control (why the types stay in the testkit, a link to the releases,
+  the variables, exit codes and jargon the cold reader flagged). Why: the page is true but hard to
+  follow without guessing; the full review at the end of the EPIC re-reads them.
 - [ ] Tell the consumer (MWBv2) to add `rdf-persistence-test-control` when it upgrades to the
   release with stage 3, if it runs the test-control tools. Why: RISK-8.

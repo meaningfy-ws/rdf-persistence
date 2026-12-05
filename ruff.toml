@@ -2,6 +2,8 @@
 # Config lives in this dedicated root file; pyproject.toml stays minimal.
 
 line-length = 100
+# The test control is a workspace member under test-control/: first-party for the import sorting.
+src = [".", "test-control"]
 # Matches the project's Python version (rendered from --python at scaffold time).
 target-version = "py312"
 

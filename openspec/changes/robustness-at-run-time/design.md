@@ -372,6 +372,24 @@ DEC-6 and DEC-2 as written.
   threaded move and the shielded cleanup; splitting it is a refactor beyond this stage, left as a
   todo.
 
+- **DD-8** (lead, stage 3 prepare). The repository's own guards follow the moved code, so nothing
+  stops being checked: lint, mypy, the quality report, coverage, Sonar, the module-size guard (its
+  `PACKAGES` and the three ceilings under their new paths) and the model guard (its hand-written
+  list under the new paths) all name `rdf_persistence_test_control` where they name the library's
+  packages today. D-7 lists none of them; without this the move would silently drop 1,318 lines
+  out of every check.
+- **DD-9** (lead, stage 3 prepare). The `.importlinter` contract lands in task 3.1 without
+  `ignore_imports`; task 3.2 adds them with the shims. An `ignore_imports` line that matches no
+  import fails `lint-imports`, so it cannot precede the shims it names.
+- **DD-10** (lead, task 3.0). `uv lock` under uv 0.13.5 rewrote the lock at revision 5 (it was 3),
+  which also drops redundant `python_full_version < '3.13'` markers. CI's `setup-uv@v6` installs the
+  latest uv, which reads it; no resolved version changed.
+- **DD-11** (lead, TC-3.3d). On a scratch worktree of the stage at its 3.1 commit, `VERSION`, both
+  `pyproject.toml` versions, the `rdf-persistence==` pin and both `uv.lock` entries were bumped by
+  hand to 0.32.0, as release-please would; `uv lock --check` exited 0 (uv records the workspace
+  dependency as `editable = "."` with no specifier). D-7's fallback is not applied: the `==` pin
+  stays, and TC-3.3e does not apply.
+
 ### Stage 1 review findings (L2+L3, 10 findings)
 
 The lead raised three Warnings to Critical, because each leaves a spec scenario or the docs false:
@@ -400,3 +418,31 @@ Under the floor (not fixed in this stage; a todo each in Open issues):
 - **R-8** TC-1.5f does not check that the blob generator closes before the tar.
 - **R-9** TC-1.4b repeats the member order TC-1.4a and an older test already prove.
 - **R-10** One `Then` of the stream feature asserts three things.
+
+### Stage 3 review findings (L2+L3, checker, cold reader)
+
+The L2+L3 pass found no Critical or Warning; the checker passed (2 notes); the cold reader of
+`howto/test.adoc` § test-control raised 15 problems. The lead raised one to Critical, because it
+leaves the page false:
+
+- **R-11** (Critical, lead-fixed) `howto/test.adoc` said the old paths "still work" in the release
+  that ships the distribution, then that they raise `ModuleNotFoundError` without it. Rewritten to
+  say first that the new distribution is installed in the same step as the upgrade (the same defect
+  the lead fixed in `upgrade-notes.adoc` during 3.4).
+
+Under the floor (not fixed in this stage; one todo in Open issues):
+
+- **R-12** (reviewer) `run_queue.py:3` docstring lost the space in `-- <command...>`.
+- **R-13** (reviewer) No test pins the release workflow's check steps to D-7's Release row; a text
+  test in `tests/unit/tooling/test_ci_workflows.py` would keep both wheels uploaded.
+- **R-14** (checker) The delta scenario "run by its new name" has no scenario-map row of its own;
+  `test_run_queue_prints_a_worker_count_by_module_name` covers it under "run from outside the
+  repository".
+- **R-15** (checker) TC-3.2b's subprocess cases could not be shown red in the lead's scratch run (the
+  installed tree had the shims); without the shims they exit 1 against 0. No defect.
+- **R-16** (cold reader) Warnings in this stage's text: the types still come from
+  `rdf_persistence.testkit.generated` with no sentence saying why (problem 3); the GitHub Release
+  is not linked (4); the release that ships the distribution is not named, since release-please
+  sets it (2).
+- **R-17** (cold reader) Problems 5 to 15 are in text this stage did not write (environment
+  variables, exit codes, jargon, the ini example); they predate it.

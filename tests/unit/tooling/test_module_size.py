@@ -12,7 +12,11 @@ from typing import Final
 import pytest
 
 REPO = Path(__file__).resolve().parents[3]
-PACKAGES: Final = ("rdf_persistence", "rdf_persistence_generation")
+PACKAGES: Final = (
+    "rdf_persistence",
+    "rdf_persistence_generation",
+    "test-control/rdf_persistence_test_control",
+)
 LIMIT: Final = 300
 
 CEILINGS: Final[Mapping[str, int]] = {
@@ -44,10 +48,10 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
     "rdf_persistence/tenancy/services/tenancy.py": 1072,  # +23, robustness-at-run-time DD-7; +2 generator-boundary DD-5
     "rdf_persistence/tenancy/services/tenant_dump.py": 340,
-    "rdf_persistence/testkit/changed_tests.py": 402,
     "rdf_persistence/testkit/fakes.py": 737,
-    "rdf_persistence/testkit/run_queue.py": 425,
-    "rdf_persistence/testkit/selection_data.py": 409,
+    "test-control/rdf_persistence_test_control/changed_tests.py": 402,
+    "test-control/rdf_persistence_test_control/run_queue.py": 425,
+    "test-control/rdf_persistence_test_control/selection_data.py": 409,
     "rdf_persistence_generation/checks/boundary.py": 387,
     "rdf_persistence_generation/checks/hard.py": 666,
     "rdf_persistence_generation/extensions/asciidoc.py": 409,

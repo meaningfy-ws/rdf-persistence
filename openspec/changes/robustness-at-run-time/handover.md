@@ -1,65 +1,62 @@
-# Hand-over: robustness-at-run-time, after stage 1
+# Hand-over: robustness-at-run-time, after stage 3
 
 ## Done
 
-Stage 1 "measured, and the loop keeps serving" (tasks 0.3, 1.1 to 1.7), one PR from
-`feat/robustness-at-run-time-1`, on develop `74252a6f7`:
-
-- **1.1:** the write-cost measurement.
-- **1.2:** connection retries in every HTTP client.
-- **1.3:** the NDJSON escape.
-- **1.4 and 1.5:** dump and restore off the event loop. BREAKING: `Tenancy.restore` takes async
-  blobs.
-- **1.6:** the docs.
-- **The review fixes** R-3 to R-5.
-- **The module split** DD-7: `tenancy/services/tenant_archive.py`.
-
-Every figure in `evidence/measurements.md` is within its DEC-4 rule, so no follow-up change is
-due.
+- Stage 1 "measured, and the loop keeps serving" (tasks 0.3, 1.1 to 1.7), PR #831.
+- Stage 3 "the test-control distribution" (tasks 3.0 to 3.4), one PR from
+  `feat/robustness-at-run-time-3`, merged after this note:
+  - `rdf-persistence-test-control`, a uv workspace member in `test-control/`, takes `run_queue`,
+    `selection_data`, `changed_tests` and `wide_run`; public names unchanged.
+  - The old `rdf_persistence.testkit.<m>` paths are `FutureWarning` shims for one release.
+  - release-please bumps both in lockstep; the release workflow builds, checks and uploads both
+    wheels.
+  - Docs: `howto/test.adoc`, `develop/testing.adoc`, `reference/upgrade-notes.adoc`,
+    `questions.adoc`.
 
 ## Decided since the PLAN
 
-DD-1 to DD-7 and the stage-1 review findings R-1 to R-10 (design.md, Delivery decisions):
-
-- **DD-1:** built before module-size-and-layers stage 3, then rebased; the schema is now
-  `rp_core_adapters.yaml`.
-- **DD-2:** `ALL_PROXY` is read through `getproxies`.
-- **DD-3:** the cancellation shield holds for anyio scope cancellation only.
-- **DD-4:** the 1,000-chapter measurement runs once.
-- **DD-5:** the relay plumbing is still dropped after the migration.
-- **DD-6:** the stage review was one L2+L3 pass (P-0005).
-- **DD-7:** the split of `tenant_dump.py`, and `tenancy.py`'s ceiling +23 (developer).
-- **R-3, R-4, R-5:** raised to Critical and fixed.
+DD-1 to DD-11; stage 1 findings R-1 to R-10; stage 3 findings R-11 to R-17 (design.md, Delivery
+decisions and the two review-findings sections).
 
 ## Open
 
-- **Stage 2** ("fewer round trips per write") waits for B5 stage 2 and B6 stage 3. Its task 2.0
-  re-reads `aggregates.py` and `transaction_routes.py` as delivered (RISK-4).
-- **Stage 3** ("the test-control distribution") has no dependency and can start now, in its own
-  worktree `feat/robustness-at-run-time-3`.
-  - The release side (`release-please-config.json`, `test-control/pyproject.toml`) needs the
-    developer's yes before merging.
-  - RISK-10: it conflicts with any open change to `Makefile` or `tests/unit/tooling/test_lanes.py`.
-- **`tasks.md` Open issues** carries:
-  - the review findings under the floor (R-1, R-2, R-6 to R-10)
-  - the `tenancy.py` split, after B4
-  - the 1,000-chapter cost, to be measured against Fuseki first
+- **Stage 2** ("fewer round trips per write") still waits for B5 stage 2 and B6 stage 3. Its task
+  2.0 re-reads `aggregates.py` and `transaction_routes.py` as delivered (RISK-4).
+- **`tasks.md` Open issues** carries the todos, among them:
+  - stage 1's and stage 3's findings under the floor
+  - the `tenancy.py` split after B4
+  - the 1,000-chapter cost, measured against Fuseki first
   - telling B6's lead that the dump half of its RISK-11 is closed
-  - telling the consumer about the test-control distribution once stage 3 ships
+  - deleting the shims in the next minor release
+  - telling the consumer to add `rdf-persistence-test-control` when it upgrades (RISK-8)
+- **For split-the-themes stage 1 (the testkit):** the four tool modules now live in
+  `test-control/rdf_persistence_test_control/`. Their names are unchanged.
+  `rdf_persistence/testkit/` keeps four shims and their helper `_moved.py` until the next minor
+  release. Those shims, `TOOL_MODULES["rdf_persistence"]` in `public_imports.py` and the four
+  `ignore_imports` of `.importlinter`'s `library-never-imports-the-test-control` go together.
+  The module-size guard and the model guard scan the new package (DD-8).
 - **The full review** (L1, L2, L3 apart; L4 and L5 together) runs once, at the end of the EPIC
   (P-0005).
 
-## Notes for the next session
+## Next
 
-- **Re-indexing:** `make reindex` took 11 min. Ask the coordinator session (`rdf-persistence-6c`)
-  for the slot first; it also handles merges and worktree removal.
-- **`.worktrees/robustness-1-retry`** is spent: its commit is in the stage branch. It can be
-  removed after this PR merges (ask 6c, with the developer's yes).
-- **A rebase that conflicts on generated files:** delete the conflicted `rp-manifest.json`,
-  run `make generate`, then `make docs-reference` for the reference partials (P-0003). The
-  settings table is a partial now; edit the LinkML description, not the page.
-- **Two containers tests can fail under machine load** and pass when run alone:
-  `test_activity_cost` (its 120 s timeout) and `test_zitadel.py::…all_known_states` (the shared
-  live Zitadel's data).
-- **Running tests:** `uv run pytest` on more than about 300 tests is stopped by the wide-run
-  guard. Run files one at a time.
+Stage 2, task 2.0, once B5 stage 2 and B6 stage 3 have merged. Read first: `tasks.md` § 2,
+`design.md` D-4, D-5, RISK-4 and RISK-6.
+
+Notes for that session:
+
+- **Re-indexing:** `make reindex` takes about 11 min. Ask the coordinator session for the slot
+  first.
+- **Workspace:** the root is now a uv workspace. `make install` (`uv sync --all-extras`) installs
+  the member. A bare `uv sync` drops the extras. `examples/toy-library/uv.lock` must be relocked
+  when the root's dependency groups change, or `check-example` fails.
+- **A rebase that conflicts on generated files:** take develop's `rp-manifest.json`, then run
+  `make generate` and `make docs-reference` (P-0003).
+- **Running tests:** `uv run pytest` on more than about 300 tests is stopped by the wide-run guard.
+  Run files one at a time.
+
+## Prompt
+
+Act as the team lead. Deliver stage 2 "fewer round trips per write" of
+openspec/changes/robustness-at-run-time from handover.md, once B5 stage 2 and B6 stage 3 have
+merged; start with task 2.0.

@@ -1,4 +1,4 @@
-"""The machine-wide test queue (agent-test-control PD-1, PD-3): `rdf_persistence/testkit/run_queue.py`.
+"""The machine-wide test queue (agent-test-control PD-1, PD-3): `test-control/rdf_persistence_test_control/run_queue.py`.
 
 Pure rules and the argument handling run in-process with injected seams (cpu count, meminfo text,
 the exec call). The lock itself is proved with real child processes: no sleeps, a child signals
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from rdf_persistence.testkit import run_queue as queue
+from rdf_persistence_test_control import run_queue as queue
 
 REPO = Path(__file__).resolve().parents[3]
 PYTHON = sys.executable
@@ -354,7 +354,7 @@ def run_queue(args, lock, *, cwd=REPO, **env):
     inherited = {k: v for k, v in os.environ.items() if k not in QUEUE_KNOBS}
     full = {**inherited, "PYTHONPATH": str(REPO), "TEST_QUEUE": str(lock), **env}
     return subprocess.Popen(
-        [PYTHON, "-m", "rdf_persistence.testkit.run_queue", "--", *args],
+        [PYTHON, "-m", "rdf_persistence_test_control.run_queue", "--", *args],
         cwd=cwd,
         env=full,
         stdin=subprocess.PIPE,

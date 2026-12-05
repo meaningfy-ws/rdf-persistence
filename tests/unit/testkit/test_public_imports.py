@@ -24,11 +24,11 @@ ALLOWED = [
     "import rdf_persistence_generation.testkit",
     'pytest_plugins = ["rdf_persistence_generation.testkit.freshness"]',
     "import rdf_persistence_generation.testkit.freshness",
-    "import rdf_persistence.testkit.run_queue",
-    "from rdf_persistence.testkit.run_queue import workers",
-    "from rdf_persistence.testkit import selection_data",
-    "from rdf_persistence.testkit.selection_data import seed",
-    "import rdf_persistence.testkit.changed_tests",
+    "import rdf_persistence_test_control.run_queue",
+    "from rdf_persistence_test_control.run_queue import workers",
+    "from rdf_persistence_test_control import selection_data",
+    "from rdf_persistence_test_control.selection_data import seed",
+    "import rdf_persistence_test_control.changed_tests",
 ]
 REFUSED = [
     "from rdf_persistence.access.services.access import AccessRules",
