@@ -652,6 +652,17 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   rates `Tenancy.tenant_session` (14 direct callers, 35 flows) and `open_session` (36 flows)
   CRITICAL; the owner chose to deliver 2.3 and 2.4 in this stage as planned (D-6), the REST
   answers held unchanged by the existing feature tests and each newly red test triaged (RISK-2).
+- **DD-29 What 2.2 built, and a leak it showed** (lead). `require_commit` raises
+  `Forbidden("<action> is not permitted")`, chained from the first refusal and naming no IRI (a
+  relation role makes nothing visible, so a `NotFound` there becomes `Forbidden`); `require_read`
+  keeps the policy's `NotFound`/`Forbidden`, so a direct read of a hidden aggregate is still 404.
+  The span attribute `rp.access.verb` is a new `LogContext` slot `access_verb` (LinkML,
+  `rp_core_adapters.yaml`). The retry with the assignee condition follows `Forbidden` only, as D-5
+  words it. Leak: `AccessRules.require` names the target in its `NotFound` ("nothing of <iri> is
+  visible"), and the cascade claims each part through `scope.graph` (`commit_request.py:90`), so
+  under a guard a hidden part's IRI would reach the caller, against DD-22 and PD-10. Fix (2.3's
+  second round): under a guard, a refusal on a cascaded part is raised as `Forbidden` naming
+  the removed root the part came from (`Cascade.named`), never the part; a test pins it.
 - **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
   subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
   survive, not that the tables are not mixed up.
