@@ -1,5 +1,7 @@
 = Your first API
 :description: A tutorial: install the current release, model a book in LinkML, generate its code, then serve it as an HTTP API over in-memory fakes and create and read a book with curl.
+:page-quadrant: tutorial
+:page-checked: 2026-12-05
 :page-aliases: tutorials/getting-started.adoc
 
 In this tutorial you go from an empty folder to an HTTP API that stores books. In part 1 you
@@ -300,6 +302,8 @@ database and runs the migrations; uvicorn did that in step 6. The script enters 
 * xref:howto/index.adoc#build-an-application[Build an application] builds the full toy library step by step: a model
   of several modules, chapters and notes owned by a book, conflicts, files, access, a real store.
 * xref:howto/index.adoc[The how-to guides] each take one feature from start to finish.
+* xref:howto/linkml-from-diagrams.adoc[Draw the model from the LinkML schema] shows the model you
+  just wrote as class diagrams and keeps them true as you edit it.
 * xref:tutorials/toy-service.adoc[From a UML model to a running service] is the EA-first path: the
   same kind of service, drawn in Enterprise Architect, with a review workflow.
 * xref:architecture/index.adoc[The architecture overview] explains how the toolkit is built.

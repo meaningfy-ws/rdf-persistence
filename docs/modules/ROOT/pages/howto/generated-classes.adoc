@@ -1,7 +1,8 @@
 = Use the generated classes and guard them
 :description: Work with the generated Python classes and fail the tests when anyone edits generated code or writes a model by hand.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 :page-aliases: user-manual/generated-classes.adoc
-:page-revised: 2026-11-10 by the developer
 
 _What do the generated classes check?_
 
@@ -125,6 +126,8 @@ What the toolkit refuses:
   `lang_string`, and an untagged literal held by a `lang_string` slot, with a `StoredDataInvalid`
   that names the class and the slot. For a tagged literal in a `string` slot, give the data a slot
   of its own ranged `lang_string`; never narrow `label` to make it fit. For an untagged one, migrate the data with a SPARQL update.
+  Data stored before 0.18.0 meets this refusal first: see
+  xref:reference/upgrade-notes.adoc#v0-18-0[Upgrade notes, 0.18.0].
 * *A listing filter.* `=` and `~` on a `lang_string` slot are a 400 that names the slot.
 * *A model change.* `rp-generate` refuses a `slot_usage` or an attribute that changes a slot's
   range to or from `lang_string`, and a `lang_string` slot in a unique key, naming the class and

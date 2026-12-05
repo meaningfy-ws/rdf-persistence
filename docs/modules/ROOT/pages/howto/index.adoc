@@ -1,5 +1,7 @@
 = How-to guides
 :description: How to build an application on rdf-persistence in the order the work is done (install, model, generate, store, tenants, files, access, serve, test), then task guides for the features beyond those steps, grouped by capability.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 :page-aliases: user-manual/index.adoc, howto/adopt.adoc, user-guide/index.adoc
 
 _How do I build an application on the toolkit, and how do I use feature X?_
@@ -58,6 +60,7 @@ relies on (xref:reference/capabilities.adoc[Capabilities]).
 |xref:howto/migrate.adoc[Change a schema that has stored data] |rp-schema-migrations
 |xref:howto/application-data.adoc[Keep data that belongs to no tenant] |rp-tenancy, rp-access
 |xref:howto/uml-to-linkml.adoc[Generate the model from UML] |rp-uml-import, rp-generation
+|xref:howto/linkml-from-diagrams.adoc[Draw the model from the LinkML schema] |rp-generation
 |===
 
 === Collaboration and events
@@ -86,7 +89,7 @@ relies on (xref:reference/capabilities.adoc[Capabilities]).
 
 == Guidelines
 
-The rules a contributor follows are in the developer manual:
+The rules a contributor follows are in the Contribute section:
 xref:develop/testing.adoc[Testing checklist] and xref:develop/agents.adoc[Working with agents].
 What a commit guarantees, and what to do on a conflict, is explained in
 xref:architecture/commits.adoc[How commits and conflicts work].
