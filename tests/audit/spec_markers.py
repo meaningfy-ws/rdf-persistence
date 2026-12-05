@@ -27,6 +27,9 @@ SOURCE_OWN = "own"
 SOURCE_MODULE = "module"
 SOURCE_NONE = "none"
 CASES_DISAGREE = "cases disagree"
+UNKNOWN_TITLE = "unknown scenario title"
+DUPLICATE_TITLE = "duplicate title"
+TABLE_NAME = "SPEC_SCENARIOS"
 MAX_POSITIONAL = 3
 CONFIDENCES = ("high", "medium", "low")
 KEYWORDS = ("confidence", "part", "none")
@@ -70,6 +73,11 @@ class Record:
     markers: tuple[SpecMarker, ...]
     source: str
     title: str | None
+    table: tuple[str, ...] = ()  # the keys of the module's ``SPEC_SCENARIOS`` (D-5)
+
+    @property
+    def module(self) -> str:
+        return self.nodeid.split(NODE_SEPARATOR, 1)[0]
 
 
 @dataclass(frozen=True)
@@ -126,8 +134,52 @@ def function_of(nodeid: str) -> str:
 
 
 def find_problems(records: Iterable[Record]) -> list[Problem]:
-    """The problems the records show; task 1.2 adds the scenario-title checks here."""
-    return _cases_disagree(records)
+    """The problems the records show: cases that disagree and the D-5 title checks."""
+    records = list(records)
+    return _cases_disagree(records) + _title_problems(records)
+
+
+def _title_problems(records: Sequence[Record]) -> list[Problem]:
+    problems = []
+    for module, group in groupby(sorted(records, key=lambda r: r.module), key=lambda r: r.module):
+        cases = list(group)
+        functions_by_title: dict[str, set[str]] = {}
+        for record in cases:
+            if record.title is not None:
+                functions_by_title.setdefault(record.title, set()).add(record.function)
+        keys = {key for record in cases for key in record.table}
+        problems += [
+            Problem(UNKNOWN_TITLE, module, title)
+            for title in sorted(keys - functions_by_title.keys())
+        ]
+        problems += [
+            Problem(DUPLICATE_TITLE, module, title)
+            for title, functions in sorted(functions_by_title.items())
+            if len(functions) > 1
+        ]
+    return problems
+
+
+def _as_list(marks: Any) -> list[Any]:
+    return list(marks) if isinstance(marks, list | tuple) else [marks]
+
+
+def _table_of(item: pytest.Item) -> dict[str, Any]:
+    return getattr(getattr(item, "module", None), TABLE_NAME, None) or {}
+
+
+def _title_of(item: pytest.Item) -> str | None:
+    scenario = getattr(getattr(item, "obj", None), "__scenario__", None)
+    return getattr(scenario, "name", None)
+
+
+def apply_scenario_table(item: pytest.Item) -> None:
+    """D-5: put the markers of the item's module table, under its scenario title, on the item."""
+    table = _table_of(item)
+    title = _title_of(item)
+    if title in table:
+        for mark in _as_list(table[title]):
+            item.add_marker(mark)
 
 
 def _cases_disagree(records: Iterable[Record]) -> list[Problem]:
@@ -179,9 +231,13 @@ def _chain(item: pytest.Item) -> list[tuple[str, tuple[SpecMarker, ...]]]:
 
 def record_of(item: pytest.Item) -> Record:
     markers, source = closest_markers(_chain(item))
-    scenario = getattr(getattr(item, "obj", None), "__scenario__", None)
     return Record(
-        item.nodeid, function_of(item.nodeid), markers, source, getattr(scenario, "name", None)
+        item.nodeid,
+        function_of(item.nodeid),
+        markers,
+        source,
+        _title_of(item),
+        tuple(_table_of(item)),
     )
 
 

@@ -184,3 +184,56 @@ def test_several_markers_and_disagreeing_cases(pytester: pytest.Pytester) -> Non
     assert [(p["kind"], p["nodeid"].split("::", 1)[1]) for p in document["problems"]] == [
         ("cases disagree", "test_differ")
     ], "only the function whose cases differ is reported, once"
+
+
+FEATURE = "Feature: F\n  Scenario: Alpha\n    Given a step\n  Scenario: Beta\n    Given a step\n"
+STEPS = (
+    "import pytest\n"
+    "from pytest_bdd import given, scenario, scenarios\n"
+    "@given('a step')\n"
+    "def _step(): pass\n"
+)
+APPLY_TABLE = (
+    "from tests.audit.spec_markers import apply_scenario_table\n"
+    "def pytest_collection_modifyitems(items):\n"
+    "    for item in items:\n"
+    "        apply_scenario_table(item)\n"
+)
+
+
+def _collect_feature(pytester: pytest.Pytester, source: str) -> dict:
+    pytester.makefile(".feature", test_mod=FEATURE)
+    pytester.makeconftest(APPLY_TABLE)
+    return _collect(pytester, STEPS + source)
+
+
+def test_scenario_table_marks_generated_tests_and_unknown_title_is_reported(
+    pytester: pytest.Pytester,
+) -> None:
+    """TC-5."""
+    document = _collect_feature(
+        pytester,
+        "scenarios('test_mod.feature')\n"
+        "SPEC_SCENARIOS = {'Alpha': [pytest.mark.spec('rp-a', 'R')],"
+        " 'Nope': pytest.mark.spec('rp-x')}\n",
+    )
+
+    records = {r["title"]: r for r in document["records"]}
+    assert records["Alpha"]["markers"] == [_spec("rp-a", "R")], "the table's marker is on the test"
+    assert records["Alpha"]["source"] == "own", "it sits on the function node"
+    assert records["Beta"]["source"] == "none", "a title outside the table keeps no marker"
+    assert [(p["kind"], p["detail"]) for p in document["problems"]] == [
+        ("unknown scenario title", "Nope")
+    ], "only the key matching no title is reported"
+
+
+def test_a_title_held_by_two_tests_is_reported(pytester: pytest.Pytester) -> None:
+    document = _collect_feature(
+        pytester,
+        "@scenario('test_mod.feature', 'Alpha')\ndef test_one(): pass\n"
+        "@scenario('test_mod.feature', 'Alpha')\ndef test_two(): pass\n",
+    )
+
+    assert [(p["kind"], p["detail"]) for p in document["problems"]] == [
+        ("duplicate title", "Alpha")
+    ], "two tests of one module with one title are reported once"

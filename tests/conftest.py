@@ -34,6 +34,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from rdf_persistence.testkit.markers import EVENTS, FILES, IDENTITY, STORE, register_markers
+from tests.audit.spec_markers import apply_scenario_table
 
 # Path constants — single source of truth for the test directory structure.
 TESTS_ROOT_DIR = Path(__file__).parent
@@ -144,6 +145,7 @@ def pytest_collection_modifyitems(items: list) -> None:
     for item in items:
         for marker in markers_for_path(str(item.fspath)):
             item.add_marker(getattr(pytest.mark, marker))
+        apply_scenario_table(item)
 
 
 # ---------------------------------------------------------------------------
