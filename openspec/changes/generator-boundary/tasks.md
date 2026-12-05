@@ -143,7 +143,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
   (`KNOWN_BREACHES` deleted). Own worktree, `make generate`. Test first: deleting
   `KNOWN_BREACHES` makes the scan red. Accept: the scan green with no exception; the listing tests
   (`tests/unit/persistence/` listing files) green unchanged; no output byte changes.
-- [ ] 1.6 Docs and the guard ([D-4](design.md#d-4), [D-11](design.md#d-11)). Files: `AGENTS.md`
+- [x] 1.6 Docs and the guard ([D-4](design.md#d-4), [D-11](design.md#d-11)). Files: `AGENTS.md`
   "Guards for builders", `docs/modules/ROOT/pages/develop/agents.adoc#brief`,
   `develop/generator.adoc` (the line), `develop/index.adoc:32`, `architecture/index.adoc:398`,
   `howto/iri-policy.adoc:191`, `howto/prefix-registry.adoc:115`; `CHANGELOG.md` `[Unreleased]`
