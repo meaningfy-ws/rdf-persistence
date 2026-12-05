@@ -9,7 +9,8 @@ The repository SHALL hold a register, `docs/pages-owed.toml`, of the docs pages 
 changes owe, each row naming the page's path, its gap id, its navigation section and its change.
 `make check-docs` SHALL fail when a row names a change that is neither active nor archived, when a
 row's change is archived and its page does not exist, and when a page that exists is listed in the
-navigation outside the section its row names; each failure SHALL name the page and the change.
+navigation outside the section its row names; each failure SHALL name the row or the page it
+concerns, and a failure about a change SHALL name that change.
 
 #### Scenario: a change archived without its page
 - **GIVEN** a row owing `howto/typescript-client.adoc` to change `typed-ts-client`
