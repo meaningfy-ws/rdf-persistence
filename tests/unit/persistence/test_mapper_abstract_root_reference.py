@@ -12,7 +12,7 @@ from rdflib import RDF, URIRef
 
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.schema.services.schema import load_schema, metamodel_importmap
-from rdf_persistence.schema.services.schema_structure import _holds_objects
+from rdf_persistence_generation.schema_reading import _holds_objects
 from tests.fixtures.library.domain.generated.books import Loan
 from tests.toy import TENANT, TOY_SCHEMA, toy_mapper
 

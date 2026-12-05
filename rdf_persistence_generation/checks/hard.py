@@ -40,7 +40,6 @@ from rdf_persistence.schema.services.schema import (
 )
 from rdf_persistence.schema.services.schema_structure import (
     AGGREGATE_ROOT,
-    UNDER_WORKFLOW,
     aggregate_roots,
     annotation,
     annotation_text,
@@ -50,7 +49,6 @@ from rdf_persistence.schema.services.schema_structure import (
     holds_lang_string,
     holds_owned_part,
     holds_text,
-    inherits_from_metamodel,
     iri_type_of,
     is_bookkeeping,
     is_internal,
@@ -80,6 +78,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     HardRule,
 )
 from rdf_persistence_generation.problems import rule_problem
+from rdf_persistence_generation.schema_reading import UNDER_WORKFLOW, inherits_from_metamodel
 
 QUOTES = ('"', "'")  # the styles of a quoted YAML scalar
 

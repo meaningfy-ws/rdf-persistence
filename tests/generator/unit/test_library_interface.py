@@ -10,6 +10,7 @@ from typing import NamedTuple
 
 import pytest
 
+import rdf_persistence
 import rdf_persistence_generation
 from rdf_persistence_generation import library_interface as interface
 from rdf_persistence_generation.library_interface import LIBRARY, is_allowed
@@ -256,6 +257,70 @@ def test_a_module_the_interface_names_must_exist() -> None:
     )
     real = missing_modules(interface.READING, interface.LOADERS, interface.TESTKIT_ONLY)
     assert real == [], f"modules the interface names that do not exist: {real}"
+
+
+STRUCTURE_MODULE = "rdf_persistence.schema.services.schema_structure"
+GENERATOR_ONLY = [
+    *("ABSENT", "ANY_OF", "Alternative", "EXACTLY_ONE_OF", "PRESENT", "UNDER_WORKFLOW"),
+    *("UnsupportedRuleError", "_SUPPORTED_CONDITION_FIELDS", "_alternative"),
+    *("_condition_presence", "_holds_objects", "_keys_of", "generated_schemas"),
+    *("inherits_from_metamodel", "is_dotted_name", "is_generated_with", "is_switched_on"),
+    *("keyed_slots", "owned_class_names", "pointer_of", "presence_alternatives"),
+    "python_package_of",
+]
+moved = frozenset(GENERATOR_ONLY)
+LIBRARY_ROOT = Path(rdf_persistence.__file__).parent
+STRUCTURE = LIBRARY_ROOT / "schema" / "services" / "schema_structure.py"
+
+
+def _parse(path: Path) -> ast.Module:
+    return ast.parse(path.read_text(encoding="utf-8"))
+
+
+def _defined(tree: ast.Module) -> set[str]:
+    """Every name a module defines at top level."""
+    names: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef | ast.ClassDef):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign | ast.AnnAssign):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names |= {t.id for t in targets if isinstance(t, ast.Name)}
+    return names
+
+
+def _imported_from_structure(tree: ast.Module) -> set[str]:
+    return {
+        a.name
+        for n in ast.walk(tree)
+        if isinstance(n, ast.ImportFrom) and n.module == STRUCTURE_MODULE
+        for a in n.names
+    }
+
+
+def test_generator_only_names_are_not_in_the_library() -> None:
+    found = {f"schema_structure.py defines {n}" for n in _defined(_parse(STRUCTURE)) & moved}
+    for path in LIBRARY_ROOT.rglob("*.py"):
+        rel = path.relative_to(LIBRARY_ROOT).as_posix()
+        found |= {f"{rel} imports {n}" for n in _imported_from_structure(_parse(path)) & moved}
+    assert found == set(), f"TC-1.3-1: generator-only names still in the library: {sorted(found)}"
+
+
+def test_the_moved_names_import_from_schema_reading() -> None:
+    from rdf_persistence_generation.schema_reading import keyed_slots, presence_alternatives
+
+    assert callable(presence_alternatives), "TC-1.3-2: presence_alternatives"
+    assert callable(keyed_slots), "TC-1.3-2: keyed_slots"
+
+
+def test_schema_structure_refers_to_no_moved_name() -> None:
+    tree = _parse(STRUCTURE)
+    used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+    imported = {
+        m for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for m in [n.module or ""]
+    }
+    assert used & set(GENERATOR_ONLY) == set(), "TC-1.3-3: a staying name refers to a moved one"
+    assert not any(m.startswith("rdf_persistence_generation") for m in imported), "TC-1.3-3"
 
 
 def test_the_generator_breaches_only_what_is_known() -> None:

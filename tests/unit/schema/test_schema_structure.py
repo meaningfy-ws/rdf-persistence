@@ -16,11 +16,6 @@ from rdf_persistence.core.domain.generated.rp_core import (
 )
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import (
-    ABSENT,
-    ANY_OF,
-    EXACTLY_ONE_OF,
-    PRESENT,
-    UnsupportedRuleError,
     annotation,
     apply_defaults,
     concrete_members,
@@ -34,20 +29,27 @@ from rdf_persistence.schema.services.schema_structure import (
     iri_type_of,
     iri_types,
     is_bookkeeping,
-    is_dotted_name,
     is_internal,
     is_owned,
     is_service_written,
     is_stored_file,
     is_tenant_root,
     json_name,
-    keyed_slots,
-    presence_alternatives,
     refusing_classes,
     root_paths,
     served_roots,
     stored_file_class,
     workflow_name_of,
+)
+from rdf_persistence_generation.schema_reading import (
+    ABSENT,
+    ANY_OF,
+    EXACTLY_ONE_OF,
+    PRESENT,
+    UnsupportedRuleError,
+    is_dotted_name,
+    keyed_slots,
+    presence_alternatives,
 )
 
 ROOT = Path(__file__).parents[3]

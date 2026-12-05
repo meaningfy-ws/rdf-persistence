@@ -39,7 +39,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/persistence/services/mapper.py": 677,
     "rdf_persistence/persistence/services/session.py": 1856,
     "rdf_persistence/schema/services/schema.py": 335,
-    "rdf_persistence/schema/services/schema_structure.py": 952,
+    "rdf_persistence/schema/services/schema_structure.py": 798,
     "rdf_persistence/schema/services/vocabulary.py": 305,
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
     "rdf_persistence/tenancy/services/tenancy.py": 1070,  # +23, robustness-at-run-time DD-7
@@ -51,7 +51,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence_generation/checks/boundary.py": 387,
     "rdf_persistence_generation/checks/hard.py": 666,
     "rdf_persistence_generation/extensions/asciidoc.py": 409,
-    "rdf_persistence_generation/extensions/pydantic_split.py": 795,
+    "rdf_persistence_generation/extensions/pydantic_split.py": 797,
     "rdf_persistence_generation/extensions/typescript.py": 594,
     "rdf_persistence_generation/lock.py": 321,
     "rdf_persistence_generation/steps.py": 317,

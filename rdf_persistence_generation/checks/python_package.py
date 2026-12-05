@@ -14,7 +14,6 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema_structure import (
     annotation_text,
-    generated_schemas,
     is_toolkit_schema,
     own_schemas,
 )
@@ -25,6 +24,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     HardRule,
 )
 from rdf_persistence_generation.problems import rule_problem
+from rdf_persistence_generation.schema_reading import generated_schemas
 
 GeneratedBy = Callable[[str], tuple[str, frozenset[str]]]
 """For a toolkit package: the file name of its target's root schema and the modules that target generates."""

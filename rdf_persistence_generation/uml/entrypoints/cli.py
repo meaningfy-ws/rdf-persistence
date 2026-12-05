@@ -15,7 +15,6 @@ import yaml
 from linkml_runtime.utils.metamodelcore import NCName
 from linkml_runtime.utils.uri_validator import validate_uri
 
-from rdf_persistence.schema.services.schema_structure import is_dotted_name
 from rdf_persistence_generation.exceptions import (
     OutputError,
     PrefixesFileError,
@@ -32,6 +31,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     UmlSettings,
 )
 from rdf_persistence_generation.problems import format_problems
+from rdf_persistence_generation.schema_reading import is_dotted_name
 from rdf_persistence_generation.uml.adapters.qea import read_qea
 from rdf_persistence_generation.uml.adapters.toolkit import load_toolkit
 from rdf_persistence_generation.uml.adapters.write import report_text, write

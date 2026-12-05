@@ -36,7 +36,6 @@ from rdf_persistence.schema.services.schema_structure import (
     is_internal,
     is_lang_range,
     own_schemas,
-    python_package_of,
     served_roots,
     write_form,
     write_set,
@@ -54,6 +53,7 @@ from rdf_persistence_generation.generated.rp_generation import (
     TsModule,
     TsUnion,
 )
+from rdf_persistence_generation.schema_reading import python_package_of
 from rdf_persistence_generation.templating import environment
 
 TEMPLATES = "typescript"

@@ -11,7 +11,6 @@ from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.schema.services.schema_structure import (
     aggregate_keys,
     annotation_text,
-    keyed_slots,
 )
 from rdf_persistence_generation import config, steps
 from rdf_persistence_generation.checks.application import ROWS
@@ -30,6 +29,7 @@ from rdf_persistence_generation.generated.rp_generation import (
 )
 from rdf_persistence_generation.pipeline import generate
 from rdf_persistence_generation.problems import format_problem
+from rdf_persistence_generation.schema_reading import keyed_slots
 from tests.generator.theme_map import THEME_OF_ROOT, theme_package
 
 from .checks import DEFAULT_INSTANCE_SCHEMA

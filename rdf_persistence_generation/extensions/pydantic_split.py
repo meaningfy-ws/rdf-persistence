@@ -74,17 +74,12 @@ from rdf_persistence.schema.services.schema_structure import (
     TRUE_TEXT,
     annotation_text,
     apply_defaults,
-    generated_schemas,
-    is_dotted_name,
-    is_generated_with,
     is_held,
     is_internal,
     is_lang_range,
     is_python_name,
-    is_switched_on,
     is_toolkit_schema,
     own_schemas,
-    python_package_of,
 )
 from rdf_persistence.schema.services.vocabulary import METAMODEL
 from rdf_persistence_generation.config import METAMODEL_ROOT, toolkit_roots
@@ -105,6 +100,13 @@ from rdf_persistence_generation.pydantic_members import (
     is_member,
     marked_member,
     members_of_run,
+)
+from rdf_persistence_generation.schema_reading import (
+    generated_schemas,
+    is_dotted_name,
+    is_generated_with,
+    is_switched_on,
+    python_package_of,
 )
 from rdf_persistence_generation.technical_checks import (
     is_toolkit_technical,

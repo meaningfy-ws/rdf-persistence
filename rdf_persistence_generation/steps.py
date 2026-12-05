@@ -15,7 +15,6 @@ from linkml_runtime.utils.schemaview import SchemaView
 
 from rdf_persistence.schema.services.schema import load_schema, metamodel_importmap
 from rdf_persistence.schema.services.schema_structure import (
-    generated_schemas,
     is_toolkit_schema,
     own_schemas,
     root_classes,
@@ -55,6 +54,7 @@ from rdf_persistence_generation.pipeline import (
     schema_faults,
     stage,
 )
+from rdf_persistence_generation.schema_reading import generated_schemas
 
 LINT_CONFIG = Path(__file__).with_name("lint.yaml")
 # Both messages of linkml's ``canonical_prefixes`` rule start with the schema's prefix; a test pins it.

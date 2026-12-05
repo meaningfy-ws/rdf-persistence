@@ -102,7 +102,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
   | TC-1.2-2 | the same | still includes `schema.py`, `schema_structure.py` and the generator files; no `api/` or `access/` file |
   | TC-1.2-3 | a copy of the toy generated, then `vocabulary.py`'s recorded hash changed in its manifest | `stale_targets` names `rdf_persistence/schema/services/vocabulary.py` |
 
-- [ ] 1.3 Generator-only names out ([D-2](design.md#d-2), DEC-3), after 1.2. Layer: generator,
+- [x] 1.3 Generator-only names out ([D-2](design.md#d-2), DEC-3), after 1.2. Layer: generator,
   schema services. Files: new `rdf_persistence_generation/schema_reading.py` (the 17 public and 5
   private names of D-2's first row, as the call-graph scan gives them on the builder's tree);
   `schema_structure.py`; every generator module and test importing a

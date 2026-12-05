@@ -525,3 +525,12 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   moved names (D-2's two moved rows, D-3's three listing readers), by deep path or through the
   facade; it imports the facade (172), the testkit and one adapter. Review Q-25 answered: RISK-5
   is low for MWBv2; no shim beyond D-2's two. Stage 1 goes on as planned.
+- **DD-3 (1.3, lead).** `test_module_size.py`: `schema_structure.py` 952 → 798;
+  `pydantic_split.py` 795 → 797, the only ceiling raised: its five moved names need their own
+  `from … schema_reading import (…)` block, which `ruff format` keeps on seven lines; splitting
+  the module is outside this EPIC. `.importlinter` and `test_technical_split.py` list
+  `schema_reading` under `works-without-the-generate-extra` (`exceptions.py` imports it).
+  `tests/unit/schema/test_schema_structure.py` and
+  `tests/unit/persistence/test_mapper_abstract_root_reference.py` now import moved names from the
+  generator (import path only, as 1.3 says); moving those cases to `tests/generator/unit/` is a
+  follow-up the review may weigh, not done here (no test moved, tasks.md).

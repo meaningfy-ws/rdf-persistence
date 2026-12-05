@@ -35,14 +35,13 @@ from rdf_persistence.schema.services.schema_structure import (
     is_internal,
     is_scoped,
     json_name,
-    keyed_slots,
     own_schemas,
-    python_package_of,
 )
 from rdf_persistence.schema.services.shacl import validate_locked
 from rdf_persistence_generation.config import python_folder, read_targets, toolkit_roots
 from rdf_persistence_generation.exceptions import ConfigError
 from rdf_persistence_generation.generated.rp_generation import ConstraintCase, ConstraintKind
+from rdf_persistence_generation.schema_reading import keyed_slots, python_package_of
 
 
 def load_cases(path: Path) -> list[ConstraintCase]:
