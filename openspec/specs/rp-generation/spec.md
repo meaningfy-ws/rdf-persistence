@@ -285,14 +285,13 @@ SHALL NOT make a slot annotated `payload` required; `rp-generate` SHALL refuse e
 
 Each technical schema of the toolkit SHALL live under `rdf_persistence/model/technical/<theme>/`
 as `rp_<theme>_<layer>.yaml` (settings, wire records, template variables, request and response
-bodies), or as `rp_<theme>_settings.yaml` or `rp_<theme>_templates.yaml` for a non-served group
-(D-15 (1)), or under `rdf_persistence/model/technical/testkit/` for the testkit records, annotated
-`module_kind: technical`, and SHALL be generated into the `generated/` package of the lowest layer
-that every user of its classes may import, in the lowest theme that uses them
-(`<theme>/<layer>/generated/`, `<layer>` being `services`, `adapters` or `entrypoints`, and
-`services` when both an adapter and an entrypoint use them; a `settings` or `templates` group into
-`<theme>/<layer>/generated/settings/` or `<theme>/<layer>/generated/templates/`; a testkit record
-into `testkit`),
+bodies), or as `rp_<theme>_<group>.yaml` for a group generated into a sub-package of its own
+(`settings`, `templates`, `rows`, `callers`), or under `rdf_persistence/model/technical/testkit/`
+for the testkit records, annotated `module_kind: technical`, and SHALL be generated into the
+`generated/` package of the highest layer that every user of its classes may import, in the
+lowest theme that uses them (`<theme>/<layer>/generated/`, `<layer>` being `services`, `adapters`
+or `entrypoints`, and `adapters` when an adapter and a service or an entrypoint use them; a group
+into `<theme>/<layer>/generated/<group>/`; a testkit record into `testkit`),
 apart from the domain models, which SHALL sit only in a `<theme>/domain/generated/` package. No
 module of a domain layer, generated or hand-written, SHALL import a technical model; a technical
 model MAY import a domain model. The domain schemas SHALL stay at their paths.
@@ -316,12 +315,17 @@ model MAY import a domain model. The domain schemas SHALL stay at their paths.
 #### Scenario: a setting used by an adapter and by the service kit
 - **GIVEN** the HTTP settings, read by the HTTP adapter base and composed into the toolkit settings the kit takes
 - **WHEN** the toolkit is generated
-- **THEN** their class is in `rdf_persistence.core.services.generated`, and no entrypoint imports an adapters package
+- **THEN** their class is in `rdf_persistence.core.adapters.generated`, and an entrypoint imports from an adapters package only its generated technical models and the telemetry module
 
 #### Scenario: a wire record
 - **GIVEN** the record of an identity provider's answer, used only by the identity adapter
 - **WHEN** the toolkit is generated
 - **THEN** its class is in `rdf_persistence.access.adapters.generated` and in no `domain` package
+
+#### Scenario: a served group used by an adapter
+- **GIVEN** the verified caller, returned by the token verifier adapter and read by services and entrypoints
+- **WHEN** the toolkit is generated
+- **THEN** its class is in `rdf_persistence.access.adapters.generated.callers`, and the served OpenAPI document holds the same component as before
 
 ### Requirement: A target's kind is derived from its modules
 

@@ -222,3 +222,30 @@ lazy table; `docs/modules/ROOT/pages/architecture/index.adoc`, `develop/index.ad
 `openspec/config.yaml`; `CHANGELOG.md`; `tests/audit/scenario-map.csv`; `public-surface.json`
 and the model-shape snapshot if they record the moved modules. The consumer: its two
 `JwksTokenVerifier` calls already pass `iris`.
+
+## As delivered (P-0004, 2026-12-05)
+
+| Stage | What the shape promised | Delivered | PR |
+|---|---|---|---|
+| 1, guards | the size guard over both packages with 37 ceilings; six converter `layers` contracts; the signature and packaging tests | as promised, with 39 ceilings: `develop` had grown two new modules past 300 (DD-4) | #757 |
+| 2, the direction declared | the owner's order in the contracts, the 20 imports as an exact waiting list, the specs, docs and agent files | as promised; two feature scenarios that stated the old rule were rewritten to the signed-off delta (DD-11) | #795 |
+| 3, the direction held | the 20 imports removed, the list empty, `iris` required, the three schemas renamed | as promised; served output byte-identical (RISK-7 did not occur) | #815 |
+
+Where the build differs from the text above, and why:
+
+- **Ports.** Beside `Receive` and `EpochClock`, `access/adapters/ports.py` holds `PrincipalPolicy` and
+  `PrincipalIris`, the structural port `JwksTokenVerifier` takes (design D-12); `TokenVerifier.iris`
+  returns a `PrincipalIris`, so no adapter imports the `Iris` service.
+- **Callers of the verifier.** 25 Python calls and 4 AsciiDoc calls (in `howto/serve.adoc`, `test.adoc`
+  and `settings.adoc`), not "two pages". Two example apps written after the PLAN
+  (`examples/first-api`, `examples/toy-library`) pass `iris=DEFAULT_IRIS`, by the owner's decision
+  (DD-20, DD-21).
+- **Telemetry** had 24 importers, not 23 (DD-20).
+- **`public-surface.json`** keeps every name; it records `Receive` at its new module (DD-21).
+- **Guards.** The waiting list's own check (L5) left with the list; L6 pins that neither layer
+  contract ignores an import (DD-22).
+- **Spec deltas.** True of the code: `make check-architecture` holds the order with no exception but
+  DEC-12 and DEC-13, and every scenario of the three deltas has a row in `tests/audit/scenario-map.csv`.
+- **Not delivered, by design:** the splits of the listed modules and the generator's layers are the
+  follow-ups F1 to F7 (DEC-7); the upgrade-notes section of the breaking entries comes with the
+  release that carries them (DD-24).

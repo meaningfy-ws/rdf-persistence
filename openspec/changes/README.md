@@ -253,7 +253,7 @@ decision accepted by the owner on 2026-12-01 ("all as recommended"; each change'
 | 32 | `spec-grooming-guarded-behaviour` | MEDIUM (2 stages) | #635 | specs and `tests/audit/scenario-map.csv` only: any time | none | delivered 2026-12-01 (#657, #658), archived; follow-up #656 on an IRI in a string slot |
 | 33 | `toy-library-example` | MEDIUM (2 stages) | #597 | CI workflow (sixth job), `check_docs.py`, the tutorial | none | gated 9.1, accepted; **low priority** (owner, 2026-12-01): not delivered in this wave |
 | 34 | `review-floor-sweep` | MEDIUM (3 stages; was SMALL, amended 2026-12-01, DEC-10) | #620, #608, #607, #516, #252, #125; stage 3: #643, #644, #645 | stage 2 in `router.py` / `aggregates.py`; stage 3 the class rule and the toy fixture schema (`make generate`): before row 35 | none (review floors) | delivered 2026-12-02 (#676, #687, #689), archived `2026-12-02-review-floor-sweep`; #620, #608, #607, #516, #643, #644, #645 closed, #252 and #125 trimmed to their load triggers; demo skipped by the owner; follow-ups #691 (a referrer stored with two types listed twice, Q-20), #693 (a subclass created through its parent's route), #694 (a second most-specific rule) |
-| 35 | `module-size-and-layers` | LARGE (3 stages) | #630, #629 | every package (contracts, generated-model moves, three schema renames): merges last | none (structure; BREAKING schema renames) | gated 8.8, accepted; ready after rows 30–34 |
+| 35 | `module-size-and-layers` | LARGE (3 stages) | #630, #629 | every package (contracts, generated-model moves, three schema renames): merges last | none (structure; BREAKING schema renames) | delivered (#757, #795, #815), accepted by the owner (`evidence/acceptance.md`), archived `2026-12-05-module-size-and-layers`; follow-ups F3 to F7 are #818 to #822 |
 
 Row 29 (`collections-of-route`, above) was delivered while this wave was planned. Rows 30 to 32
 and 34 deliver in parallel, one session each (P-0044); row 33 was moved to low priority by the
@@ -296,7 +296,7 @@ follow-ups. The owner decided each home on 2026-12-02.
 | 41 | #709, #710, #695 (keyword item) | `generator-consumer-schemas` (SMALL): keyword slots get an alias; `canonical_prefixes` takes an `exclude` | delivered 2026-12-02 (#714), archived `2026-12-03-generator-consumer-schemas` (#738); BREAKING: a keyword slot dumps as `class`, not `class_`; follow-up #713 closed |
 | 42 | #711 | investigation, report in the issue | done: one follow-up, the workflow how-to, #724 |
 | 43 | #669, #673, #670, #693, #694, #691 | `class-hierarchy-parts` (MEDIUM to LARGE): one most-specific class rule | shaped (#716), delivered (#764, #783); acceptance and archive next |
-| — | #698, #695 (the rest) | folded into `module-size-and-layers` | stage 1 delivered (#757); both issues still open |
+| — | #698, #695 (the rest) | folded into `module-size-and-layers`, which moved code and split nothing | both still open, routed on 2026-12-05: the generator items to F3 (#818), #698 item 2 to `split-the-api-kit` (B6) |
 | 44 | #729, #725, #692 | bug-fix session "contract and test hygiene" | closed (PR #740) |
 | 45 | #713, #715, #656 | bug-fix session "slot naming and usage" | closed |
 | 46 | #719 | debugging session: a service kit keeps about 28 MB | closed |
