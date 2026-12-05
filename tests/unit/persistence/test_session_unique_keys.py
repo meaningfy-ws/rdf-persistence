@@ -21,7 +21,8 @@ from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.mapper import UnitOfWork
-from rdf_persistence.persistence.services.session import Session, new_marker, request_text
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.stored_triples import new_marker
 from rdf_persistence.persistence.services.unique_keys import (
     claims_of,
     diagnosis,
@@ -30,6 +31,7 @@ from rdf_persistence.persistence.services.unique_keys import (
     held,
     same_value,
 )
+from rdf_persistence.persistence.services.write_request import request_text
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE

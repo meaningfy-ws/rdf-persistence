@@ -18,7 +18,8 @@ from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Condition
-from rdf_persistence.persistence.services.session import Session, remove_parts
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.write_request import remove_parts
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_DATABASE

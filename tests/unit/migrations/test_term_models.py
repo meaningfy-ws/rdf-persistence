@@ -33,19 +33,25 @@ from rdf_persistence.migrations.services.generated.rp_migrations_services import
     MigrationStep,
 )
 from rdf_persistence.migrations.services.migrations import migration_request
-from rdf_persistence.persistence.services import listing, session, unique_keys
+from rdf_persistence.persistence.services import (
+    listing,
+    session,
+    stored_triples,
+    unique_keys,
+    write_request,
+)
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     Condition,
     ListPlan,
 )
 from rdf_persistence.persistence.services.listing import listing_query
-from rdf_persistence.persistence.services.session import remove_parts, replace_parts
 from rdf_persistence.persistence.services.unique_keys import (
     KeyClaim,
     diagnosis,
     duplicates_query,
     guard,
 )
+from rdf_persistence.persistence.services.write_request import remove_parts, replace_parts
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.generated.templates.rp_schema_templates import (
     KeyBranchTerms,
@@ -238,7 +244,9 @@ def _placeholder_dicts(module: ModuleType) -> list[int]:
     ]
 
 
-@pytest.mark.parametrize("module", [unique_keys, session, listing, migrations])
+@pytest.mark.parametrize(
+    "module", [unique_keys, session, write_request, stored_triples, listing, migrations]
+)
 def test_no_dict_literal_is_keyed_by_a_templates_placeholders(module):
     """TC-21: a template's terms are a model, never a dict literal keyed by its placeholders."""
     assert _placeholder_dicts(module) == []
@@ -332,9 +340,9 @@ def test_no_stale_class_from_or_schema_placeholder_remains_in_a_migrated_templat
         "migrations._STEP": migrations._STEP,
         "migrations._ROTATION": migrations._ROTATION,
         "migrations._STAMP_MOVE": migrations._STAMP_MOVE,
-        "session.REPLACE": session.REPLACE,
-        "session.REMOVE": session.REMOVE,
-        "session._DROP_DEPENDENT_RECORDS": session._DROP_DEPENDENT_RECORDS,
+        "write_request.REPLACE": write_request.REPLACE,
+        "write_request.REMOVE": write_request.REMOVE,
+        "write_request._DROP_DEPENDENT_RECORDS": write_request._DROP_DEPENDENT_RECORDS,
         "unique_keys.KEY_HELD": unique_keys.KEY_HELD,
         "unique_keys._GUARD": unique_keys._GUARD,
         "unique_keys._BRANCH": unique_keys._BRANCH,

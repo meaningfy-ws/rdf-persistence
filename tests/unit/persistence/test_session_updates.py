@@ -7,15 +7,17 @@ from rdflib import BNode, Dataset, Graph, Literal, URIRef
 
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.generated.rp_core import RegistryEntry, RegistryKind
-from rdf_persistence.persistence.services.session import (
-    add_parts,
+from rdf_persistence.persistence.services.stored_triples import (
     new_marker,
     payload_triples,
     registry_triples,
+    without_bookkeeping,
+)
+from rdf_persistence.persistence.services.write_request import (
+    add_parts,
     remove_parts,
     replace_parts,
     request_text,
-    without_bookkeeping,
 )
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.testkit import assert_isomorphic

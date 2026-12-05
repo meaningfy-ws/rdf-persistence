@@ -22,6 +22,8 @@ HEAVY = (
     "rdf_persistence.messaging",
     "rdf_persistence.migrations.services.migrations",
     "rdf_persistence.persistence.services.session",
+    "rdf_persistence.persistence.services.write_request",
+    "rdf_persistence.persistence.services.stored_triples",
 )
 PROBE = """
 import sys

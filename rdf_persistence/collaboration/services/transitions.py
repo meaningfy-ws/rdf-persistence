@@ -39,7 +39,8 @@ from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.core.services.yaml_files import SHOWN
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.mapper import Mapper
-from rdf_persistence.persistence.services.session import Session, changed_text
+from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.write_request import changed_text
 from rdf_persistence.schema.services import vocabulary as v
 
 TRANSITION_CLASS = "Transition"

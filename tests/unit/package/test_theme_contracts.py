@@ -422,6 +422,51 @@ def test_the_themes_layered_list_is_pinned(old, new, named):  # L1
     assert all(named in problem for problem in problems), problems
 
 
+# --- split-the-session: the parts of the session import downwards only (D-7) ---
+
+SESSION_PARTS = "session-parts"
+SERVICES = "rdf_persistence.persistence.services"
+SESSION_PARTS_ORDER = [
+    f"{SERVICES}.session",
+    f"{SERVICES}.write_request",
+    f"{SERVICES}.stored_triples",
+]
+
+
+def _session_parts_problems(text: str) -> list[str]:
+    """What differs in ``session-parts`` from the order of D-7."""
+    contract = _contracts(text).get(SESSION_PARTS)
+    if contract is None:
+        return [f"no contract {SESSION_PARTS}"]
+    if contract.get("layers") != SESSION_PARTS_ORDER:
+        return [f"layers are {contract.get('layers')}, not {SESSION_PARTS_ORDER}"]
+    return []
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "named"),
+    [
+        pytest.param("", "", None, id="the real list"),
+        pytest.param(
+            f"layers =\n    {SESSION_PARTS_ORDER[0]}\n    {SESSION_PARTS_ORDER[1]}\n",
+            f"layers =\n    {SESSION_PARTS_ORDER[1]}\n    {SESSION_PARTS_ORDER[0]}\n",
+            "layers are",
+            id="swapped",
+        ),
+    ],
+)
+def test_the_session_parts_list_is_pinned(old, new, named):  # L1
+    text = _config_text()
+    if old:
+        assert old in text, f"{old!r} is not in .importlinter"
+        text = text.replace(old, new, 1)
+
+    problems = _session_parts_problems(text)
+
+    assert len(problems) == (named is not None), problems
+    assert all(named in problem for problem in problems), problems
+
+
 WAITING_PAIR = "    rdf_persistence.core.adapters.x -> rdf_persistence.core.services.x\n"
 
 
