@@ -282,7 +282,7 @@ The backlog of the toolkit critical review, in its order:
 | B1 | `safe-defaults-and-green-nightly` | SMALL | none | none | safe session defaults, one tenant-creation rule | delivered (#789, #793), archived (#794); released in 0.29.0 |
 | B3 | `faster-tests-and-ci-lanes` | MEDIUM | none | after B1; before `split-the-session` (B4) | none (test-only) | delivered (#803), accepted by the owner (`evidence/acceptance.md`), archived `2026-12-05-faster-tests-and-ci-lanes`; M2 missed (unit shards spread 1.59, target 1.3): open issue for the owner; follow-ups in its `tasks.md` § Open issues |
 | B2 | `record-rules-and-decisions` | SMALL (1 stage) | none | `docs-first-hour` (B15) on `AGENTS.md` and `architecture/index.adoc`: the second to merge rebases; before `split-the-session` (B4) | none (records and specs) | delivered 2026-12-04 (#778), archived `2026-12-04-record-rules-and-decisions` (#780); accepted by the owner without a demo, 2026-12-04 (no behaviour changed: the records are the deliverable); no docs owed (the docs pages were the work); B3 todos in its `tasks.md` § Open issues |
-| – | `scenario-map-from-markers` | MEDIUM | none | after B3 | none | not shaped (`record-rules-and-decisions` DEC-7) |
+| – | `scenario-map-from-markers` | MEDIUM (2 stages) | none | after B3; open branches mark their new tests (D-8) | none (test tooling) | delivered (#842, released in 0.32.0; #850), accepted (`evidence/acceptance.md`, demo assessed by the lead on the owner's delegation), archived `2026-12-05-scenario-map-from-markers`; the map is generated from `spec` markers only; follow-ups (tool robustness, one `--check` test, structure, docs) in its `tasks.md` § Open issues |
 
 ### The eighth wave (triaged 2026-12-02, state 2026-12-04)
 

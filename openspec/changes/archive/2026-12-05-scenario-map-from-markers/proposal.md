@@ -98,9 +98,10 @@ comparison. After stage 2, a branch that adds or renames tests changes the map o
 - No hand edit of the generated CSV after stage 1's marking.
 - No consumer terms in tests, tooling or pages.
 
-## Reconciliation (rolling; final at stage 2's PR)
+## Reconciliation (final, 2026-12-05)
 
-Stage 1 delivered in #842 (tasks 1.1 to 1.6); stage 2 waiting.
+Stage 1 delivered in #842 (tasks 1.1 to 1.6, released in 0.32.0); stage 2 delivered in #850
+(tasks 2.1 and 2.2, and 2.3's gates, review and demo); archived in the close PR.
 
 | Shape item | State | PR | Delivered as / differs because |
 |---|---|---|---|
@@ -110,13 +111,17 @@ Stage 1 delivered in #842 (tasks 1.1 to 1.6); stage 2 waiting.
 | Outline 3: `make check-map` checks markers and the file | delivered, narrowed | #842 | *Malformed markers*, *Not generated*; no row counts in `--check`, *Stale rows* left empty until stage 2 (DD-3) |
 | Outline 4: stage 1 marking script | delivered | #842 | `tests/audit/mark_from_map.py`, TC-10; re-run limits S3 (2.1 marks late tests by hand); a file with no default got no `import pytest` (S4) |
 | Outline 4: the marking of about 580 files, in a slot the coordinator clears | delivered | #842 | 593 files, 3,789 functions, 291 table entries, after B10 stage 1 merged (DD-1); the generation started from a header-only map (DD-5); B14 stage 3's ten tests marked by hand after it merged first (D-8) |
-| Success: generated map equals the hand map (M-1) | delivered, as sets | #842 | `evidence/equivalence.md`: equal as sets of projections; one pair of identical mappings became one row (DD-6); eight `(part: …)` rows lose their flag (S5, open) |
+| Success: generated map equals the hand map (M-1) | delivered, as sets | #842 | `evidence/equivalence.md`: equal as sets of projections; one pair of identical mappings became one row (DD-6); the eight `(part: …)` rows got `part=True` in #850 (S5, DD-7) |
 | Docs: `develop/index.adoc`, `agents.adoc`, `testing.adoc` | delivered | #842 | as task 1.5; pages name the change where stage 1 and 2 differ |
 | What Changes: `tests/conftest.py` registers `spec` | delivered, moved | #842 | `spec` is registered in `pytest.ini` only; `tests/conftest.py` gains one import and one call |
 | What Changes, not listed but changed | delivered | #842 | `tests/audit/map_generation.py`, `tests/audit/map_form.py` (DD-2); `tests/unit/tooling/test_mark_from_map.py`; `tests/unit/tooling/test_lanes.py` (its `refresh-map` test now checks `scenario-map` and the alias) |
 | What Changes: `tests/audit/scenario-map.csv` regenerated, `CHANGELOG.md` | delivered | #842 | 7,310 rows, all from markers; entry under *Changed* |
-| Stage 2 (tasks 2.1 to 2.3) | waiting | - | starts on the coordinator's go after stage 1 merges (`handover.md`) |
-| Under the floor | open | - | S1 to S5 and the stage 1 review's warnings (design.md); the open ones in tasks.md *Open issues* |
+| Stage 2, 2.1: late hand rows marked by hand | delivered, nothing to mark | #850 | develop held no hand row (`rows kept from the map: 0`); S5 taken instead (`evidence/equivalence.md`) |
+| Stage 2, 2.2: no hand rows; rule 2, re-keying, `--moved`, `--base`, `refresh-map`, the script removed | delivered | #850 | as planned, plus L2-1, L3-1, L3-2 (DD-7, DD-8): the model in `tests/audit/map_model.py`; TC-9b replaces TC-9a; *Stale rows* dropped (DD-3); `refresh-map` left only in history and the living spec this archive replaces (DD-8) |
+| Stage 2, 2.3: gates, review, demo, archive | delivered | #850, close PR | `make check-all` green once; full end-of-epic review, nothing Critical, so no fix pass; demo run live and accepted (`evidence/acceptance.md`, DD-9); the Test plan's `@manual` feature file not written (DD-9) |
+| Success: no hand row after stage 2 | delivered | #850 | `make check-map` in step on the rebased head (7,335 rows, 7,218 tests) |
+| Under the floor | open | - | S1 to S4 and both reviews' findings below Critical (design.md); four follow-up boxes in tasks.md *Open issues*, for a follow-up change |
+| Impact: skillery `test-suite-care` issue (RISK-3) | offered | - | offered to the owner at the close |
 
 ---
 
@@ -127,6 +132,8 @@ Stage 1 delivered in #842 (tasks 1.1 to 1.6); stage 2 waiting.
   unmarked tests); `--check` adds the freshness comparison and the marker errors. Stage 2 removes
   the hand-row path, the rename re-keying, `--moved` and `--base`.
 - `tests/audit/mark_from_map.py` (stage 1, removed in stage 2): the one-shot marking script.
+- `tests/audit/map_model.py` (stage 2, new): the map model and the records JSON's writer and reader,
+  moved out of the plugin (L3-1, L3-2).
 - `tests/conftest.py`: registers `spec`; applies a feature module's scenario table.
 - `pytest.ini`: the `spec` marker registered; the `pytestmark` comment names `spec` as the
   exception.
