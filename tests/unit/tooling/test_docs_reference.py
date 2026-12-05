@@ -9,8 +9,6 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel, Field
 
-from rdf_persistence_generation.uml.entrypoints.cli import build_parser as uml_build_parser
-
 _SPEC = importlib.util.spec_from_file_location(
     "reference", Path(__file__).resolve().parents[3] / "docs/tools/reference.py"
 )
@@ -248,7 +246,7 @@ def test_a_model_table_without_flags_has_no_flag_column():
 
 
 def test_the_uml2linkml_table_has_every_option_of_the_old_table():
-    table = reference.options_table(uml_build_parser())
+    table = reference.options_table(reference.uml_build_parser())  # no generator import here (PD-9)
 
     for option in (
         "qea",
