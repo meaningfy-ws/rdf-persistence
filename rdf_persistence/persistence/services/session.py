@@ -14,19 +14,15 @@ import logging
 import uuid
 from collections.abc import (
     AsyncIterator,
-    Awaitable,
     Callable,
     Iterable,
-    Mapping,
-    MutableMapping,
     Sequence,
 )
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import Enum
 from types import MappingProxyType
-from typing import Protocol, cast
+from typing import cast
 
 from pydantic import BaseModel
 from rdflib import RDF, BNode, Graph, Literal, URIRef
@@ -63,7 +59,6 @@ from rdf_persistence.core.domain.sparql import (
     triples_block,
 )
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
-from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
@@ -79,6 +74,7 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
+from rdf_persistence.persistence.services.guard_port import GuardContext, Node, WriteGuard
 from rdf_persistence.persistence.services.listing import Listings, condition_patterns
 from rdf_persistence.persistence.services.loading import parse_graph
 from rdf_persistence.persistence.services.referrers import (
@@ -92,6 +88,14 @@ from rdf_persistence.persistence.services.referrers import (
     referrers_pattern,
     row_key,
     row_of,
+)
+from rdf_persistence.persistence.services.session_scope import (
+    SESSION_LOGGER,
+    Clock,
+    CommitRules,
+    OnCommit,
+    SessionScope,
+    utc_now,
 )
 from rdf_persistence.persistence.services.sparql_catalogue import SparqlCatalogue
 from rdf_persistence.persistence.services.store import Store
@@ -147,11 +151,8 @@ from rdf_persistence.provenance.services.provenance import (
 )
 from rdf_persistence.schema.services import vocabulary as v
 
-log = logging.getLogger(__name__)
+log = logging.getLogger(SESSION_LOGGER)
 
-Clock = Callable[[], datetime]
-# What a session hands every commit's completed activity to, after the commit (PD-10).
-OnCommit = Callable[[Activity, "Session"], Awaitable[None]]
 # What a read of an aggregate answers: its triples with the bookkeeping, the graph that holds them
 # (where the tracking statements are made, PD-7) and its version token.
 Stored = tuple[Graph, URIRef, str]
@@ -259,86 +260,6 @@ def _mark_key(mark: object, iri: str) -> tuple[int, datetime, str]:
     return (1, datetime.min.replace(tzinfo=UTC), iri)
 
 
-def utc_now() -> datetime:
-    return datetime.now(UTC)
-
-
-Node = (
-    URIRef | Literal
-)  # a statement of an absence guard names an IRI or a literal, never a blank node
-
-
-def _unwired_absence_guard(class_iri: str, statements: Sequence[tuple[URIRef, Node]]) -> None:
-    """The absence guard of a context built by hand: it fails closed (PD-12, DEC-4 of guard-hardening).
-
-    Raises:
-        RuntimeError: Always; only a transaction can check an absence at commit.
-    """
-    raise RuntimeError(
-        "this GuardContext was built outside a transaction and checks no absence guard; "
-        "use the context the transaction hands the guard, or pass `rely_on_absent=` in a test"
-    )
-
-
-@dataclass(frozen=True)
-class GuardContext:
-    """What a write guard may use of the transaction collecting the change.
-
-    ``collected`` holds the triples of the adds and replaces collected before this change, by root
-    IRI (a remove adds nothing). ``rely_on(iri, version)`` makes the commit fail, naming ``iri``, if
-    the graph of ``iri`` no longer has ``version`` when the request starts. ``removed`` holds the roots
-    the transaction has collected as removals so far. ``read_cache`` holds the models a reader has
-    handed over in this transaction, by root IRI; the transaction drops an entry when it collects a
-    change of that root. ``rely_on_absent(class IRI, statements)`` makes the commit fail, naming no
-    root, if when the request starts a graph the transaction does not write holds a root of that
-    class stating every ``(predicate, object)`` of ``statements``. A context built outside a
-    transaction checks no absence guard: its ``rely_on_absent`` raises ``RuntimeError`` rather than
-    pass silently; use the context the transaction hands the guard.
-    """
-
-    collected: Mapping[str, tuple[Triple, ...]]  # root IRI -> triples collected before this change
-    rely_on: Callable[[str, str], None]  # (root IRI, version read) -> None
-    removed: frozenset[str] = frozenset()  # root IRIs removed earlier in the transaction
-    read_cache: MutableMapping[str, BaseModel] = field(
-        default_factory=dict
-    )  # root IRI -> model read
-    # (class IRI, statements) -> None; last, with a default that raises: a context built by hand
-    # checks no absence guard and says so (it never passes silently)
-    rely_on_absent: Callable[[str, Sequence[tuple[URIRef, Node]]], None] = _unwired_absence_guard
-
-
-class WriteGuard(Protocol):
-    """What a transaction asks before it collects an add or a replace (PD-6): the triples to write.
-
-    ``stored`` is ``None`` for an add, the stored tracking for a replace. ``allowed_state`` is the one
-    state the transaction allows this root to take (PD-19), or ``None``; ``allowed_assignees`` is the
-    exact set of assignees it allows this root to hold (workflow-assignees D-2), or ``None``. ``context`` is what the
-    transaction offers the guard. It raises to refuse.
-    """
-
-    async def prepare(
-        self,
-        session: "Session",
-        iri: str,
-        triples: list[Triple],
-        stored: Tracked | None,
-        allowed_state: str | None,
-        *,
-        allowed_assignees: frozenset[str] | None = None,
-        context: GuardContext,
-    ) -> list[Triple]: ...
-
-    async def prepare_remove(
-        self, session: "Session", iri: str, if_version: str, *, context: GuardContext
-    ) -> None:
-        """Called before a transaction collects the removal of the root ``iri`` (aggregate-guards D-5).
-
-        It raises to refuse, and collects nothing. ``if_version`` is the version the caller read: a
-        refusal for a stale one is the version conflict, not the guard's.
-        """
-        ...
-
-
 class Session:
     """Reads and commits whole graphs of one tenant database on behalf of one principal."""
 
@@ -368,80 +289,74 @@ class Session:
         ``max_roots`` bounds the roots of one commit, cascades included (dependent-aggregates PD-2,
         PD-6, D-9); both are kept here. Without ``limits`` a fresh ``LimitSettings`` gives the
         default, so a cascade is always bounded (A-8)."""
-        self._dependence = tuple(dependence)
-        self._max_roots = (limits or LimitSettings()).max_roots
-        self._may_read = may_read  # kept for the reader; the session checks nothing with it (PD-4)
-        self._removals = removals  # none: no removal is refused for being referenced (PD-7)
-        self._record_activities = record_activities  # one activity per commit (message-bus PD-9)
-        self._on_commit = on_commit  # awaited with the completed activity after a commit (PD-10)
-        self._provenance = iris.provenance(tenant_iri)
-        # (class, link) pairs a remove also drops (PD-15)
-        self._dependent_records = tuple(dependent_records)
-        self._keys = tuple(keys)
-        self._write_guards = guards
-        self._refused_types = refused_types
-        self._allowed_types = allowed_types
+        self._scope = SessionScope.of(
+            store,
+            database=database,
+            tenant_iri=tenant_iri,
+            principal=principal,
+            clock=clock,
+            iris=iris,
+            may_read=may_read,  # kept for the reader; the session checks nothing with it (PD-4)
+            catalogue=None,
+        )
+        self._rules = CommitRules(
+            keys=tuple(keys),
+            guards=guards,
+            dependent_records=tuple(dependent_records),
+            refused_types=refused_types,
+            allowed_types=allowed_types,
+            record_activities=record_activities,
+            on_commit=on_commit,
+            removals=removals,
+            dependence=tuple(dependence),
+            max_roots=(limits or LimitSettings()).max_roots,
+        )
         self._listings = listings
-        self._iris = iris
-        self._store = store
-        self._database = database
-        self._tenant = str(tenant_iri)  # a URIRef never equals a str (PD-12)
-        self._principal = principal
-        self._clock = clock
-        self._registry = iris.registry(tenant_iri)
 
     @property
     def catalogue(self) -> SparqlCatalogue:
         """The port every read of many aggregates goes through: ``page`` and ``find`` here, the members route and the checked read."""
-        return SparqlCatalogue(self._store, self._database, self._registry)
+        return self._scope.catalogue
 
     @property
     def principal(self) -> Principal:
         """The principal this session writes for."""
-        return self._principal
+        return self._scope.principal
 
     @property
     def tenant(self) -> str:
         """The IRI of the tenant this session reads and writes; for an application session, the application IRI."""
-        return self._tenant
+        return self._scope.tenant
 
     @property
     def dependence(self) -> tuple[DependenceLink, ...]:
         """The links of dependence of the schema this session was opened with (none: no part depends)."""
-        return self._dependence
+        return self._rules.dependence
 
     @property
     def max_roots(self) -> int:
         """The most roots one commit may hold, cascades included."""
-        return self._max_roots
+        return self._rules.max_roots
 
     @property
     def may_read(self) -> Callable[[str], bool] | None:
         """Whether the principal may read an aggregate IRI, as the caller gave it; ``None`` if none was given."""
-        return self._may_read
+        return self._scope.may_read
 
     def now(self) -> datetime:
         """The time by this session's clock, the one its writes are stamped with."""
-        return self._clock()
-
-    def _graph(self, iri: str) -> URIRef:
-        """The graph of the aggregate ``iri``, or the meta graph for the tenant root."""
-        if not self._iris.is_aggregate(self._tenant, iri):
-            raise InvalidIri(f"{iri!r} is not an aggregate IRI of the tenant {self._tenant!r}")
-        if str(iri) == self._tenant:
-            return self._iris.meta(self._tenant)
-        return graph_iri(iri)
+        return self._scope.clock()
 
     def _refuse_foreign(self, iri: str, triples: Iterable[Triple]) -> list[Triple]:
         """``triples`` as a list, once the root's classes pass the session's type sets (PD-6)."""
         kept = list(triples)
         types = {t[2] for t in kept if t[0] == URIRef(iri) and t[1] == RDF.type}
-        if self._allowed_types is None:
-            if types & self._refused_types:
+        if self._rules.allowed_types is None:
+            if types & self._rules.refused_types:
                 raise InvalidIri(
                     f"{iri!r} is an application aggregate and does not belong in a tenant database"
                 )
-        elif not types & self._allowed_types or types & self._refused_types:
+        elif not types & self._rules.allowed_types or types & self._rules.refused_types:
             raise InvalidIri(
                 f"{iri!r} is not an application aggregate"
             )  # D-6 c: no other root class
@@ -450,7 +365,7 @@ class Session:
     def _entries(
         self, iri: str, graph: URIRef, loaded_graphs: Sequence[URIRef]
     ) -> list[RegistryEntry]:
-        return registry_entries(self._tenant, iri, graph, loaded_graphs)
+        return registry_entries(self._scope.tenant, iri, graph, loaded_graphs)
 
     async def _check_commit(self, iri: str, loaded_graphs: Sequence[URIRef]) -> None:
         """Refuse what could alias another graph: an IRI the policy does not mint for an aggregate, a
@@ -458,13 +373,13 @@ class Session:
         outside = [
             str(g)
             for g in loaded_graphs
-            if not self._iris.is_loaded_graph(self._tenant, str(g), root=iri)
+            if not self._scope.iris.is_loaded_graph(self._scope.tenant, str(g), root=iri)
         ]
         if outside:
             raise InvalidIri(f"not loaded graphs the policy mints for {iri!r}: {outside}")
-        if loaded_graphs and await self._ask(
+        if loaded_graphs and await self._scope.ask(
             OWNED_ELSEWHERE,
-            registry=term(self._registry),
+            registry=term(self._scope.registry),
             p_owned_by=term(v.REGISTRY_OWNED_BY),
             p_kind=term(v.REGISTRY_KIND),
             loaded=term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
@@ -479,24 +394,14 @@ class Session:
         """The loaded graphs the aggregate ``iri`` has registered."""
         text = fill(
             READ_LOADED,
-            registry=term(self._registry),
+            registry=term(self._scope.registry),
             p_owned_by=term(v.REGISTRY_OWNED_BY),
             p_kind=term(v.REGISTRY_KIND),
             loaded=term(v.REGISTRY_KIND_IRIS[RegistryKind.LOADED_GRAPH]),
             root=term(URIRef(iri)),
         )
-        rows = [
-            r for r in await self._store.query(self._database, text) if isinstance(r, ResultRow)
-        ]
+        rows = await self._scope.rows(text)
         return sorted(URIRef(r.lg) for r in rows)
-
-    async def _ask(self, template: str, **terms) -> bool:
-        return await self._asked(fill(template, **terms))
-
-    async def _asked(self, text: str) -> bool:
-        """The answer of the filled ``ASK`` query ``text``."""
-        result = await self._store.query(self._database, text)
-        return bool(result.askAnswer)
 
     async def _stored(self, graph: URIRef, root: str) -> tuple[str, Tracked, str | None]:
         """The version and tracking stored for ``graph``, and the class IRI of its ``root`` (the first
@@ -510,9 +415,7 @@ class Session:
             p_creator=term(v.CREATOR),
             p_contributor=term(v.CONTRIBUTOR),
         )
-        rows = [
-            r for r in await self._store.query(self._database, text) if isinstance(r, ResultRow)
-        ]
+        rows = await self._scope.rows(text)
         if not rows:
             raise NotFound(f"no graph {graph}")
         return (
@@ -532,8 +435,8 @@ class Session:
             NotFound: The aggregate has no graph.
             DatabaseGone: The tenant database does not exist.
         """
-        graph = self._graph(iri)
-        result = await self._store.query(self._database, fill(READ_GRAPH, graph=term(graph)))
+        graph = self._scope.graph(iri)
+        result = await self._scope.query(fill(READ_GRAPH, graph=term(graph)))
         stored = result.graph or Graph()
         version = stored.value(graph, v.VERSION)
         if version is None:
@@ -561,11 +464,11 @@ class Session:
         text = fill(
             READ_REFERRERS,
             pattern=referrers_pattern(
-                URIRef(iri), self._registry, self._dependent_records, SparqlTerm("")
+                URIRef(iri), self._scope.registry, self._rules.dependent_records, SparqlTerm("")
             ),
         )
-        results = await self._store.query(self._database, text)
-        return [row_of(r) for r in results if isinstance(r, ResultRow)]
+        results = await self._scope.rows(text)
+        return [row_of(r) for r in results]
 
     async def root_values(
         self, iri: str, predicates: Sequence[URIRef]
@@ -579,12 +482,12 @@ class Session:
         """
         text = fill(
             READ_ROOT_VALUES,
-            graph=term(self._graph(iri)),
+            graph=term(self._scope.graph(iri)),
             iri=term(URIRef(iri)),
             predicates=term_list(list(predicates)),
         )
         found: dict[URIRef, set[URIRef | Literal | BNode]] = {p: set() for p in predicates}
-        for row in await self._store.query(self._database, text):
+        for row in await self._scope.query(text):
             if isinstance(row, ResultRow):
                 found[cast(URIRef, row.p)].add(cast(URIRef | Literal | BNode, row.o))
         return found
@@ -602,12 +505,12 @@ class Session:
         if not iris:
             return {}
         pairs = join(
-            fragment("($s $g)", s=term(URIRef(i)), g=term(self._graph(i)))
+            fragment("($s $g)", s=term(URIRef(i)), g=term(self._scope.graph(i)))
             for i in dict.fromkeys(iris)
         )
         text = fill(READ_ROOT_TEXTS, pairs=pairs, predicate=term(predicate))
         found: dict[str, str] = {}
-        for row in await self._store.query(self._database, text):
+        for row in await self._scope.query(text):
             if isinstance(row, ResultRow) and isinstance(row.o, Literal):
                 value = str(row.o)
                 key = str(row.s)
@@ -616,7 +519,7 @@ class Session:
 
     def not_aggregates(self, iris: Iterable[str]) -> list[str]:
         """The ``iris`` the policy does not mint for an aggregate of this tenant."""
-        return [i for i in iris if not self._iris.is_aggregate(self._tenant, i)]
+        return [i for i in iris if not self._scope.iris.is_aggregate(self._scope.tenant, i)]
 
     async def heads(self, iris: Sequence[str]) -> list[AggregateHead]:
         """The IRI, types and version of each of ``iris`` that is a registered aggregate, in IRI order.
@@ -630,16 +533,14 @@ class Session:
             return []
         text = fill(
             READ_HEADS,
-            registry=term(self._registry),
+            registry=term(self._scope.registry),
             p_kind=term(v.REGISTRY_KIND),
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
             p_owned_by=term(v.REGISTRY_OWNED_BY),
             p_version=term(v.VERSION),
             members=join(term(URIRef(i)) for i in iris),
         )
-        rows = [
-            r for r in await self._store.query(self._database, text) if isinstance(r, ResultRow)
-        ]
+        rows = await self._scope.rows(text)
         found: dict[str, tuple[set[str], str]] = {}
         for r in rows:
             types, _ = found.setdefault(str(r.m), (set(), str(r.version)))
@@ -666,7 +567,7 @@ class Session:
         """
         text = fill(
             READ_GRAPHS_WITH,
-            registry=term(self._registry),
+            registry=term(self._scope.registry),
             p_kind=term(v.REGISTRY_KIND),
             aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
             p_owned_by=term(v.REGISTRY_OWNED_BY),
@@ -674,7 +575,7 @@ class Session:
             object=SparqlTerm("?any") if obj is None else term(obj),
         )
         graphs: dict[str, Graph] = {}
-        for row in await self._store.query(self._database, text):
+        for row in await self._scope.query(text):
             if isinstance(row, ResultRow):
                 graphs.setdefault(str(row.root), Graph()).add((row.s, row.p, row.o))
         return graphs
@@ -704,7 +605,7 @@ class Session:
         )
         text = fill(
             READ_ACTIVITIES,
-            provenance=term(self._provenance),
+            provenance=term(self._scope.provenance),
             type=term(type_iri),
             predicate=term(predicate),
             object=term(obj),
@@ -714,7 +615,7 @@ class Session:
             plumbing=term_list(v.RELAY_PLUMBING),
         )
         graphs: dict[str, Graph] = {}
-        for row in await self._store.query(self._database, text):
+        for row in await self._scope.query(text):
             if isinstance(row, ResultRow):
                 graphs.setdefault(str(row.activity), Graph()).add((row.s, row.p, row.o))
         return graphs
@@ -729,7 +630,7 @@ class Session:
         """
         text = fill(
             READ_PENDING,
-            provenance=term(self._provenance),
+            provenance=term(self._scope.provenance),
             pending_since=term(v.PENDING_SINCE),
             generation=term(v.HAS_GENERATION),
             invalidation=term(v.HAS_INVALIDATION),
@@ -737,7 +638,7 @@ class Session:
         )
         graphs: dict[str, Graph] = {}
         since: dict[str, object] = {}
-        for row in await self._store.query(self._database, text):
+        for row in await self._scope.query(text):
             if isinstance(row, ResultRow):
                 graphs.setdefault(str(row.activity), Graph()).add((row.s, row.p, row.o))
                 since[str(row.activity)] = Literal(row.since).toPython()
@@ -757,11 +658,10 @@ class Session:
         named = URIRef(iri)
         marks = [
             Literal(row.at).toPython()
-            for row in await self._store.query(
-                self._database,
+            for row in await self._scope.query(
                 fill(
                     READ_RELAYED_AT,
-                    provenance=term(self._provenance),
+                    provenance=term(self._scope.provenance),
                     id=term(named),
                     relayed_at=term(v.RELAYED_AT),
                 ),
@@ -773,7 +673,7 @@ class Session:
             return None
         text = fill(
             READ_RELAYED,
-            provenance=term(self._provenance),
+            provenance=term(self._scope.provenance),
             id=term(named),
             relayed_at=term(v.RELAYED_AT),
             since=term(Literal(at)),
@@ -783,7 +683,7 @@ class Session:
         )
         graphs: dict[str, Graph] = {}
         relayed: dict[str, object] = {}
-        for row in await self._store.query(self._database, text):
+        for row in await self._scope.query(text):
             if isinstance(row, ResultRow):
                 graphs.setdefault(str(row.activity), Graph()).add((row.s, row.p, row.o))
                 relayed[str(row.activity)] = Literal(row.at).toPython()
@@ -805,12 +705,12 @@ class Session:
     async def _mark(self, iri: str, mark: URIRef) -> None:
         text = fill(
             MARK_ACTIVITY,
-            provenance=term(self._provenance),
+            provenance=term(self._scope.provenance),
             id=term(URIRef(iri)),
             pending_since=term(v.PENDING_SINCE),
             mark=term(mark),
         )
-        await self._store.update(self._database, text)
+        await self._scope.update(text)
 
     def activity_iri(self, command_id: str) -> str:
         """The IRI the commit serving the command ``command_id`` records as its activity under the
@@ -823,9 +723,18 @@ class Session:
             ValueError: ``command_id`` is neither, for example a foreign activity IRI or another
                 tenant's.
         """
-        if not (is_activity_id(command_id) or self._iris.is_activity(self._tenant, command_id)):
-            raise ValueError(f"{command_id!r} is no activity id of the tenant {self._tenant!r}")
-        return str(self._iris.activity(self._tenant, self._iris.activity_uuid(command_id)))
+        if not (
+            is_activity_id(command_id)
+            or self._scope.iris.is_activity(self._scope.tenant, command_id)
+        ):
+            raise ValueError(
+                f"{command_id!r} is no activity id of the tenant {self._scope.tenant!r}"
+            )
+        return str(
+            self._scope.iris.activity(
+                self._scope.tenant, self._scope.iris.activity_uuid(command_id)
+            )
+        )
 
     async def is_recorded(self, activity_iri: str) -> bool:
         """Whether the provenance graph holds a statement about ``activity_iri``: one cheap ``ASK``
@@ -835,8 +744,8 @@ class Session:
             DatabaseGone: The tenant database does not exist.
             StoreUnavailable: The store does not answer.
         """
-        return await self._ask(
-            ID_TAKEN, provenance=term(self._provenance), id=term(URIRef(activity_iri))
+        return await self._scope.ask(
+            ID_TAKEN, provenance=term(self._scope.provenance), id=term(URIRef(activity_iri))
         )
 
     async def matches(self, iri: str, class_iri: str, conditions: Sequence[Condition]) -> bool:
@@ -850,9 +759,9 @@ class Session:
             InvalidIri: ``iri`` is not an aggregate IRI the policy mints for the tenant.
             DatabaseGone: The tenant database does not exist.
         """
-        return await self._ask(
+        return await self._scope.ask(
             MATCHES,
-            graph=term(self._graph(iri)),
+            graph=term(self._scope.graph(iri)),
             type=term(URIRef(class_iri)),
             patterns=condition_patterns("root", conditions),
             iri=term(URIRef(iri)),
@@ -984,20 +893,19 @@ class Session:
                 how-to lists each); nothing is written.
             DatabaseGone: The tenant database does not exist.
         """
-        self._graph(iri)
+        self._scope.graph(iri)
         parsed = await parse_graph(data, rdf_format)
-        loaded = self._iris.mint_loaded_graph(self._tenant, iri)
-        marker = PendingLoad(id=str(loaded), loaded_at=self._clock())
+        loaded = self._scope.iris.mint_loaded_graph(self._scope.tenant, iri)
+        marker = PendingLoad(id=str(loaded), loaded_at=self._scope.clock())
         # first: a crash between the two leaves a marker with no graph, never a graph without one
-        await self._store.update(
-            self._database,
+        await self._scope.update(
             fill(
                 MARK_LOAD,
-                registry=term(self._registry),
+                registry=term(self._scope.registry),
                 marker=triples_block(marker_triples(marker)),
             ),
         )
-        await self._store.put_graph(self._database, loaded, parsed)
+        await self._scope.put_graph(loaded, parsed)
         return loaded
 
     async def loaded_graph(self, iri: str, graph_iri: str) -> Graph:
@@ -1010,11 +918,11 @@ class Session:
             NotFound: ``graph_iri`` is not a graph loaded for the aggregate.
             DatabaseGone: The tenant database does not exist.
         """
-        self._graph(iri)
+        self._scope.graph(iri)
         loaded = URIRef(graph_iri)
         if loaded not in await self._registered_loaded(iri):
             raise NotFound(f"{graph_iri} is not a graph loaded for {iri}")
-        result = await self._store.query(self._database, fill(READ_GRAPH, graph=term(loaded)))
+        result = await self._scope.query(fill(READ_GRAPH, graph=term(loaded)))
         return result.graph or Graph()
 
     async def loaded_graphs(self, iri: str) -> list[URIRef]:
@@ -1027,7 +935,7 @@ class Session:
             NotFound: The aggregate has no graph.
             DatabaseGone: The tenant database does not exist.
         """
-        await self._stored(self._graph(iri), iri)
+        await self._stored(self._scope.graph(iri), iri)
         return await self._registered_loaded(iri)
 
     async def named_file_keys(self, keys: Iterable[str]) -> set[str]:
@@ -1036,9 +944,7 @@ class Session:
         if not wanted:
             return set()
         text = fill(READ_NAMED_KEYS, p_file_key=term(v.FILE_KEY), keys=term_list(wanted))
-        rows = [
-            r for r in await self._store.query(self._database, text) if isinstance(r, ResultRow)
-        ]
+        rows = await self._scope.rows(text)
         return {str(r.key) for r in rows}
 
     async def key_duplicates(self) -> list[KeyDuplicate]:
@@ -1054,8 +960,8 @@ class Session:
             DatabaseGone: The tenant database does not exist.
         """
         found: list[KeyDuplicate] = []
-        for key in self._keys:
-            result = await self._store.query(self._database, duplicates_query(key, self._registry))
+        for key in self._rules.keys:
+            result = await self._scope.query(duplicates_query(key, self._scope.registry))
             found.extend(duplicates(key, result))
         return sorted(found, key=lambda d: (d.key_name, d.key_values, d.key_roots))
 
@@ -1137,7 +1043,9 @@ class Transaction:
     def __init__(
         self, session: Session, served: Served | None = None, readable: Readable | None = None
     ) -> None:
-        if served is not None and not (session._record_activities or session._on_commit):
+        if served is not None and not (
+            session._rules.record_activities or session._rules.on_commit
+        ):
             raise ValueError(
                 "a served command needs a session that records activities or has a hook"
             )
@@ -1149,11 +1057,11 @@ class Transaction:
         self._links: list[tuple[str, ReferrerRow]] = []
         # the classes whose roots the session refuses to remove while referenced; none for a
         # session without ``removals`` (G-3)
-        removals = session._removals
+        removals = session._rules.removals
         self._refusing = frozenset() if removals is None else frozenset(removals.refusing)
         self._changes: list[Change] = []  # what each change's event needs (PD-3)
         self._session = session
-        self._marker = new_marker(session._clock())
+        self._marker = new_marker(session._scope.clock())
         self._ended = False  # set when the block ends, committed or raised
         self._guards: list[SparqlTerm] = []
         self._operations: list[str] = []
@@ -1177,20 +1085,18 @@ class Transaction:
         # root -> the exact assignees this transaction may leave on it (workflow-assignees D-2)
         self._allowed_assignees: dict[str, frozenset[str]] = {}
         self._cascade = Cascade(
-            session._dependence,
-            session._max_roots,
-            session._registry,
-            session._may_read,
-            graph_of=session._graph,
+            session._rules.dependence,
+            session._rules.max_roots,
+            session._scope.registry,
+            session._scope.may_read,
+            graph_of=session._scope.graph,
             query=self._rows,
-            asked=session._asked,
+            asked=session._scope.asked,
         )
 
     async def _rows(self, text: str) -> list[ResultRow]:
         """The rows of the ``SELECT`` ``text``, for the cascade."""
-        session = self._session
-        result = await session._store.query(session._database, text)
-        return [r for r in result if isinstance(r, ResultRow)]
+        return await self._session._scope.rows(text)
 
     def _end(self) -> None:
         """Refuse every later change: the block is over, so a change would be dropped."""
@@ -1222,7 +1128,7 @@ class Transaction:
         ``referrer_rows`` would read, for the check against the removals of this commit (PD-5); the
         link of a ``dependent_records`` pair is no referrer here either, as in the store guard (PD-3)."""
         if self._refusing:
-            self._links += referrer_links(iri, triples, self._session._dependent_records)
+            self._links += referrer_links(iri, triples, self._session._rules.dependent_records)
 
     def _removed_graphs(self) -> dict[URIRef, str]:
         """Graph -> root of each aggregate this transaction removes."""
@@ -1259,7 +1165,7 @@ class Transaction:
                 n=count(n),
                 cls=term(URIRef(class_iri)),
                 statements=match_patterns(f"holder{n}", statements),
-                registry=term(session._registry),
+                registry=term(session._scope.registry),
                 p_kind=term(v.REGISTRY_KIND),
                 aggregate=term(v.REGISTRY_KIND_IRIS[RegistryKind.AGGREGATE]),
                 p_owned_by=term(v.REGISTRY_OWNED_BY),
@@ -1279,7 +1185,7 @@ class Transaction:
                 reads of this transaction, so the commit would fail anyway.
         """
         self._require_open()
-        graph = self._session._graph(iri)
+        graph = self._session._scope.graph(iri)
         if (relied := self._relied.get(graph)) is not None:
             if relied[1] != version:
                 raise Conflict(changed_text(str(iri), version), iris=(str(iri),))
@@ -1290,7 +1196,7 @@ class Transaction:
     def _claim(self, iri: str) -> URIRef:
         """The graph of ``iri``; a second change on the same graph, whatever string type, is refused."""
         self._require_open()
-        graph = self._session._graph(iri)
+        graph = self._session._scope.graph(iri)
         if graph in self._roots:
             raise ValueError(f"{iri} already has a change in this transaction")
         return graph
@@ -1321,8 +1227,8 @@ class Transaction:
         triples = session._refuse_foreign(iri, triples)
         graph = self._claim(iri)
         await session._check_commit(iri, loaded_graphs)
-        if session._write_guards is not None:
-            triples = await session._write_guards.prepare(
+        if session._rules.guards is not None:
+            triples = await session._rules.guards.prepare(
                 session,
                 iri,
                 triples,
@@ -1332,12 +1238,12 @@ class Transaction:
                 context=self._context(),
             )
         self._cascade.note_part(iri, triples)
-        key_claims = claims_of(session._keys, iri, triples)
+        key_claims = claims_of(session._rules.keys, iri, triples)
         version = str(uuid.uuid4())
-        tracking = Tracked(created=session._clock(), creator=session._principal.id)
+        tracking = Tracked(created=session._scope.clock(), creator=session._scope.principal.id)
         parts = add_parts(
             graph,
-            session._registry,
+            session._scope.registry,
             self._marker_iri,
             len(self._roots),
             payload_triples(graph, version, tracking, triples),
@@ -1370,8 +1276,8 @@ class Transaction:
             # and a guard on a version no store holds makes the commit fail whatever happens to
             # the graph meanwhile, its diagnosis naming this root with every other stale one
             if_version = _NEVER_STORED
-        elif session._write_guards is not None:
-            triples = await session._write_guards.prepare(
+        elif session._rules.guards is not None:
+            triples = await session._rules.guards.prepare(
                 session,
                 iri,
                 triples,
@@ -1382,19 +1288,19 @@ class Transaction:
             )
         if (link := self._cascade.note_part(iri, triples)) is not None:
             await self._keep_pointer(iri, link)
-        key_claims = claims_of(session._keys, iri, triples)
+        key_claims = claims_of(session._rules.keys, iri, triples)
         if loaded_graphs is None:
             loaded_graphs = await session._registered_loaded(iri)
         tracking = Tracked(
             created=stored.created,
             creator=stored.creator,
-            modified=session._clock(),
-            contributor=sorted({*(stored.contributor or []), session._principal.id}),
+            modified=session._scope.clock(),
+            contributor=sorted({*(stored.contributor or []), session._scope.principal.id}),
         )
         version = str(uuid.uuid4())
         parts = replace_parts(
             graph,
-            session._registry,
+            session._scope.registry,
             URIRef(iri),
             self._marker_iri,
             if_version,
@@ -1448,17 +1354,17 @@ class Transaction:
     ) -> None:
         """The body of ``remove`` once the aggregate's graph is claimed and its class known."""
         session = self._session
-        if session._write_guards is not None:
-            await session._write_guards.prepare_remove(
+        if session._rules.guards is not None:
+            await session._rules.guards.prepare_remove(
                 session, iri, if_version, context=self._context()
             )
         parts = remove_parts(
             graph,
-            session._registry,
+            session._scope.registry,
             URIRef(iri),
             self._marker_iri,
             if_version,
-            session._dependent_records,
+            session._rules.dependent_records,
         )
         change: Change = (None, (str(iri), was, if_version))
         self._collect(iri, graph, if_version, None, parts, _absent(graph, len(self._roots)), change)
@@ -1472,7 +1378,7 @@ class Transaction:
         Do not use it on a graph the same transaction removes: the guards are checked when the
         request starts, before any of its operations, so the guard holds and tells nothing."""
         self._require_open()
-        graph = self._session._graph(iri)
+        graph = self._session._scope.graph(iri)
         number = count(len(self._guards))
         self._guards.append(
             fragment(_PRESENT, graph=term(graph), p_version=term(v.VERSION), n=number)
@@ -1503,7 +1409,7 @@ class Transaction:
         self._guards.append(
             fragment(
                 _MATCH_GUARD,
-                graph=term(self._session._graph(iri)),
+                graph=term(self._session._scope.graph(iri)),
                 type=term(URIRef(class_iri)),
                 patterns=patterns,
                 iri=term(URIRef(iri)),
@@ -1524,7 +1430,7 @@ class Transaction:
         """
         if not self._roots:
             return
-        context = LogContext(step="commit", db_namespace=self._session._database)
+        context = LogContext(step="commit", db_namespace=self._session._scope.database)
         with traced("rp.session.commit", context):
             await self._send_and_confirm()
 
@@ -1532,11 +1438,11 @@ class Transaction:
         """The body of ``commit``, inside its span."""
         session = self._session
         with traced(
-            "rp.session.cascade", LogContext(step="cascade", db_namespace=session._database)
+            "rp.session.cascade", LogContext(step="cascade", db_namespace=session._scope.database)
         ):  # a span of the discovery; no part's IRI in it (PD-10, PD-15)
             await self._cascade.expand(
                 set(self._removed_graphs().values()),
-                lambda part: session._graph(part) in self._roots,
+                lambda part: session._scope.graph(part) in self._roots,
                 self._remove_read,
             )
             self._cascade.refuse_parts_of_removed(set(self._removed_graphs().values()))
@@ -1549,9 +1455,12 @@ class Transaction:
         self._refuse_dependent_records_of_removed()
         self._cascade.note_unlated(set(self._removed_graphs().values()))
         excluded = self._excluded()
-        key_guards = [guard(c, session._registry, excluded) for c in self._key_claims]
+        key_guards = [guard(c, session._scope.registry, excluded) for c in self._key_claims]
         referrer_guarded = referrer_guards(
-            self._removed_graphs(), self._refusing, session._registry, session._dependent_records
+            self._removed_graphs(),
+            self._refusing,
+            session._scope.registry,
+            session._rules.dependent_records,
         )
         guards = [
             *self._guards,
@@ -1563,10 +1472,10 @@ class Transaction:
         operations = list(self._operations)
         done = self._completed()
         confirm = list(self._confirm)
-        if done is not None and session._record_activities:
+        if done is not None and session._rules.record_activities:
             operations.append(self._record(*done))
             id_term = term(URIRef(done[0].id))
-            provenance = term(session._provenance)
+            provenance = term(session._scope.provenance)
             confirm.append(
                 fragment(
                     _RECORDED,
@@ -1578,8 +1487,8 @@ class Transaction:
             if self._served is not None:
                 guards.append(fragment(_ID_FREE, provenance=provenance, id=id_term))
         self._spend_served()
-        await session._store.update(
-            session._database, request_text(session._registry, self._marker, guards, operations)
+        await session._scope.update(
+            request_text(session._scope.registry, self._marker, guards, operations)
         )
         activity = None if done is None else done[0]
         if await self._confirmed(confirm, activity) and activity is not None:
@@ -1594,10 +1503,10 @@ class Transaction:
         """Whether the commit took effect and its ``activity`` is to be published; else it is
         diagnosed (PD-4)."""
         session = self._session
-        if await session._ask(CONFIRM, patterns=join(confirm)):
+        if await session._scope.ask(CONFIRM, patterns=join(confirm)):
             return True
         # Only the activity is missing: a guard failed over removes only, nothing written (D-5 a).
-        if len(confirm) > len(self._confirm) and await session._ask(
+        if len(confirm) > len(self._confirm) and await session._scope.ask(
             CONFIRM, patterns=join(self._confirm)
         ):
             return False
@@ -1609,9 +1518,9 @@ class Transaction:
         session = self._session
         if activity is None:
             return False
-        if session._record_activities:
-            return await session._ask(
-                ID_TAKEN, provenance=term(session._provenance), id=term(URIRef(activity.id))
+        if session._rules.record_activities:
+            return await session._scope.ask(
+                ID_TAKEN, provenance=term(session._scope.provenance), id=term(URIRef(activity.id))
             )
         log.warning(
             "an activity was applied but overtaken; not handed to on_commit",
@@ -1622,14 +1531,14 @@ class Transaction:
     def _completed(self) -> tuple[Activity, list[URIRef]] | None:
         """The activity of this commit, built when it is recorded or a hook takes it (PD-7, PD-10)."""
         session = self._session
-        if not (session._record_activities or session._on_commit):
+        if not (session._rules.record_activities or session._rules.on_commit):
             return None
         return completed(
             self._changes,
             served=self._served,
-            principal=session._principal,
+            principal=session._scope.principal,
             started=self._marker.started_at,
-            ended=session._clock(),
+            ended=session._scope.clock(),
             activity_id=self._placed_activity(),
         )
 
@@ -1640,11 +1549,11 @@ class Transaction:
         if self._activity_iri is None:
             session = self._session
             found = (
-                session._iris.activity_uuid(self._served.activity.id)
+                session._scope.iris.activity_uuid(self._served.activity.id)
                 if self._served is not None
                 else str(uuid.uuid4())
             )
-            self._activity_iri = str(session._iris.activity(session._tenant, found))
+            self._activity_iri = str(session._scope.iris.activity(session._scope.tenant, found))
         return self._activity_iri
 
     def _own_triples(self) -> list[Triple]:
@@ -1663,14 +1572,14 @@ class Transaction:
         own = self._own_triples()
         marked = fragment(
             _MARKED,
-            registry=term(session._registry),
+            registry=term(session._scope.registry),
             marker=term(self._marker_iri),
             commit_marker=term(v.COMMIT_MARKER),
         )
-        triples = _skolemised(session._provenance, [*activity_triples(activity, types), *own])
+        triples = _skolemised(session._scope.provenance, [*activity_triples(activity, types), *own])
         return fill(
             _RECORD,
-            provenance=term(session._provenance),
+            provenance=term(session._scope.provenance),
             triples=triples_block(triples),
             id=term(URIRef(activity.id)),
             pending_since=term(v.PENDING_SINCE),
@@ -1679,7 +1588,7 @@ class Transaction:
 
     async def _publish(self, activity: Activity) -> None:
         """Hand the completed ``activity`` to the session's hook; its failure never undoes the commit (PD-10)."""
-        hook = self._session._on_commit
+        hook = self._session._rules.on_commit
         if hook is None:
             return
         try:
@@ -1699,7 +1608,7 @@ class Transaction:
     async def _refuse_links_to_removed(self) -> None:
         """An add or replace of this commit that names a removed root of a refusing class is refused
         before anything is sent (PD-5); the types are read only when there is such a link."""
-        removals = self._session._removals
+        removals = self._session._rules.removals
         removed = set(self._removed_graphs().values())
         named = sorted({target for target, _ in self._links if target in removed})
         if not named or removals is None:  # links are kept only with removals
@@ -1720,7 +1629,7 @@ class Transaction:
             Conflict: Naming the record and the removed root.
         """
         removed = set(self._removed_graphs().values())
-        pairs = self._session._dependent_records
+        pairs = self._session._rules.dependent_records
         if not removed or not pairs:
             return
         for record, triples in sorted(self._collected.items()):
@@ -1741,7 +1650,7 @@ class Transaction:
         or ``None``: the rows of the first such root go to ``removals``, those of a referrer this
         transaction removes left out (PD-4)."""
         session = self._session
-        removals = session._removals
+        removals = session._rules.removals
         if removals is None or not removals.refusing:
             return None
         removed = set(self._removed_graphs().values())
@@ -1759,8 +1668,8 @@ class Transaction:
     async def _claims_held(self) -> list[KeyClaim]:
         """The claims of the transaction that another aggregate holds now (PD-9)."""
         session = self._session
-        text = diagnosis(self._key_claims, session._registry, self._excluded())
-        return held(self._key_claims, await session._store.query(session._database, text))
+        text = diagnosis(self._key_claims, session._scope.registry, self._excluded())
+        return held(self._key_claims, await session._scope.query(text))
 
     async def _versions_found(self) -> dict[URIRef, str | None]:
         """The version each graph of the transaction holds now, ``None`` for a graph with none."""
@@ -1778,11 +1687,7 @@ class Transaction:
             ),
             p_version=term(v.VERSION),
         )
-        rows = [
-            r
-            for r in await session._store.query(session._database, text)
-            if isinstance(r, ResultRow)
-        ]
+        rows = await session._scope.rows(text)
         return {URIRef(r.g): None if r.version is None else str(r.version) for r in rows}
 
     def _refused(self, graph: URIRef, found: str | None) -> str | None:
@@ -1814,11 +1719,11 @@ class Transaction:
     async def _taken_activity(self) -> str | None:
         """The IRI of this commit's served activity if the provenance graph holds it already (PD-8)."""
         session, served = self._session, self._served
-        if served is None or not session._record_activities:
+        if served is None or not session._rules.record_activities:
             return None
         placed = self._placed_activity()
-        taken = await session._ask(
-            ID_TAKEN, provenance=term(session._provenance), id=term(URIRef(placed))
+        taken = await session._scope.ask(
+            ID_TAKEN, provenance=term(session._scope.provenance), id=term(URIRef(placed))
         )
         return placed if taken else None
 

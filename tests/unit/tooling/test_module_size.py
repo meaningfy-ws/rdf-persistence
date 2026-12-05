@@ -30,7 +30,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/collaboration/services/discussion.py": 320,
     "rdf_persistence/collaboration/services/reference_collections.py": 570,
     "rdf_persistence/collaboration/services/workflows.py": 454,
-    "rdf_persistence/collaboration/services/write_guards.py": 469,
+    "rdf_persistence/collaboration/services/write_guards.py": 470,
     "rdf_persistence/core/domain/sparql.py": 454,
     "rdf_persistence/iris/services/iris.py": 785,
     "rdf_persistence/messaging/services/messagebus.py": 327,

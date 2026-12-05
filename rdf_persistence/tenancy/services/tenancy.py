@@ -62,17 +62,12 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
+from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import Mapper, UnitOfWork
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
-from rdf_persistence.persistence.services.session import (
-    Clock,
-    OnCommit,
-    Session,
-    WriteGuard,
-    open_session,
-    utc_now,
-)
+from rdf_persistence.persistence.services.session import Session, open_session
+from rdf_persistence.persistence.services.session_scope import Clock, OnCommit, utc_now
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import (

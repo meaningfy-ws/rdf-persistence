@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 
-from rdf_persistence.persistence.services.session import utc_now
+from rdf_persistence.persistence.services.session_scope import utc_now
 
 
 def test_the_default_clock_is_timezone_aware_utc() -> None:

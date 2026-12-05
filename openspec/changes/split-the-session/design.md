@@ -357,6 +357,24 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   stage adds its new modules to the `created` names of the `persistence`/`services` row (lead-fixed
   in stage 1; a D-5 row for stages 2 to 4).
 
+- **DD-7 (stage 2, lead):** the machine's one reindex slot was taken when stage 2 started, so the
+  impact run for task 2.1 used the `enforcement-1` worktree's index (`457fc5e37`, `develop` one
+  merge before stage 1's `cfe2956e8`). Stage 1 moved none of 2.1's symbols nor their importers'
+  lines, so that index holds for them. `GuardContext`, `WriteGuard`: HIGH (26 direct, 66 in all),
+  accepted under Q-5 (a). `utc_now`, `Clock`, `OnCommit`: UNKNOWN (no resolved edge); a text
+  search found 17 importing files, all in task 2.1's list. The outside reads of D-2's fields are
+  D-5's rows exactly. This worktree is re-indexed when the slot comes, before 2.2 and 2.3 are
+  briefed and before `detect_changes`.
+- **DD-8 (stage 2, task 2.1):** D-5 lacked two private store reads whose variable is not named
+  `session`: `guarded._store` and `refusing._store` in `test_collaboration_cascade.py` (beyond its
+  row) and `test_collaboration_collections_adversarial.py` (about 30 lines, no row). Each became
+  `._scope.store`, the accessor only (a D-5 kind of edit); they are D-5 rows from now on.
+  `ruff.toml` gives `guard_port.py` (`WriteGuard.prepare`, 7 arguments) and `session_scope.py`
+  (`SessionScope.of`, 8) the `PLR0913` ignore `session.py` has (as DD-4). `write_guards.py`'s
+  ceiling rises 469 → 470 (DD-4). Bodies that changed beyond field reads, as D-2 names them: the
+  five `isinstance(r, ResultRow)` filters became `scope.rows`; `Session._graph`, `_ask`, `_asked`
+  moved into the scope and their callers bind `session._scope.graph` / `.asked`.
+
 **Stage 1 review, under the floor** (no Critical; `L1+L2: critical=0 warning=1 suggestion=3`,
 `L3+L4+L5: critical=0 warning=0 suggestion=3`; none fixed in this stage):
 

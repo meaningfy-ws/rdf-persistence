@@ -89,7 +89,7 @@ def everything_said(error: BaseException) -> str:
 
 
 async def marker_left(session) -> bool:
-    return await session._ask(
+    return await session._scope.ask(
         MARKER_LEFT, registry=term(DEFAULT_IRIS.registry(TENANT)), marker=term(v.COMMIT_MARKER)
     )
 

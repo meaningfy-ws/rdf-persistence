@@ -77,7 +77,9 @@ HAND_WRITTEN = (
     # holds a SchemaView, the generated classes and an rdflib Graph of the shapes
     "rdf_persistence_generation/testkit/conformance.py:Conformance",
     # holds a callable, the rely_on of the transaction a write guard is handed (nested-collections PD-5)
-    "rdf_persistence/persistence/services/session.py:GuardContext",
+    "rdf_persistence/persistence/services/guard_port.py:GuardContext",
+    "rdf_persistence/persistence/services/session_scope.py:SessionScope",
+    "rdf_persistence/persistence/services/session_scope.py:CommitRules",
     # holds behaviour objects, a RemovalRefusal and the session's invariants derived from a schema
     # (safe-defaults-and-green-nightly D-2)
     "rdf_persistence/collaboration/services/schema_sessions.py:SessionInvariants",

@@ -30,7 +30,7 @@ from rdf_persistence.events.services.event_stream import (
     event_stream,
 )
 from rdf_persistence.persistence.services.decoding import decode_activity
-from rdf_persistence.persistence.services.session import utc_now
+from rdf_persistence.persistence.services.session_scope import utc_now
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 
 EVENTS_ROUTE = (

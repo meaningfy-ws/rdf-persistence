@@ -1,0 +1,146 @@
+"""What one session is built from, and the reads and writes every part of it shares (split-the-session D-2).
+
+``SessionScope`` holds the store, the tenant, the principal and the clock of one session, and is the
+only code of the session that calls the ``Store`` or builds the catalogue. ``CommitRules`` holds the
+rules a commit follows. Both are frozen dataclasses of behaviour objects (a ``Store``, callables,
+guards), not LinkML models: P-0007 covers data.
+"""
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING, Self
+
+from rdflib import Graph, URIRef
+from rdflib.query import Result, ResultRow
+
+from rdf_persistence.core.domain.exceptions import InvalidIri
+from rdf_persistence.core.domain.generated.rp_core import (
+    AggregateKey,
+    DependenceLink,
+    Principal,
+)
+from rdf_persistence.core.domain.sparql import fill
+from rdf_persistence.iris.domain.layout import graph_iri
+from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.persistence.services.guard_port import WriteGuard
+from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
+from rdf_persistence.persistence.services.sparql_catalogue import SparqlCatalogue
+from rdf_persistence.persistence.services.store import Store
+from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
+
+if TYPE_CHECKING:
+    from rdf_persistence.persistence.services.session import Session
+
+# The one logger name of the session and its parts: no logger name changes (DEC-4).
+SESSION_LOGGER = "rdf_persistence.persistence.services.session"
+
+Clock = Callable[[], datetime]
+# What a session hands every commit's completed activity to, after the commit (PD-10).
+OnCommit = Callable[[Activity, "Session"], Awaitable[None]]
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+@dataclass(frozen=True)
+class SessionScope:
+    """The store, tenant, principal and clock one session reads and writes with.
+
+    Build it with ``SessionScope.of``. ``may_read`` is the read predicate the caller gave, kept for
+    the reader (the session checks nothing with it, PD-4); ``registry`` and ``provenance`` are the
+    tenant's graphs, derived from ``iris``.
+    """
+
+    store: Store
+    database: str
+    tenant: str
+    principal: Principal
+    clock: Clock
+    iris: Iris
+    registry: URIRef
+    provenance: URIRef
+    may_read: Callable[[str], bool] | None
+    catalogue: SparqlCatalogue
+
+    @classmethod
+    def of(
+        cls,
+        store: Store,
+        *,
+        database: str,
+        tenant_iri: str,
+        principal: Principal,
+        clock: Clock,
+        iris: Iris,
+        may_read: Callable[[str], bool] | None,
+        catalogue: SparqlCatalogue | None,
+    ) -> Self:
+        """The scope of a session; without ``catalogue``, a ``SparqlCatalogue`` over ``store``."""
+        registry = iris.registry(tenant_iri)
+        return cls(
+            store=store,
+            database=database,
+            tenant=str(tenant_iri),  # a URIRef never equals a str (PD-12)
+            principal=principal,
+            clock=clock,
+            iris=iris,
+            registry=registry,
+            provenance=iris.provenance(tenant_iri),
+            may_read=may_read,
+            catalogue=catalogue or SparqlCatalogue(store, database, registry),
+        )
+
+    def graph(self, iri: str) -> URIRef:
+        """The graph of the aggregate ``iri``, or the meta graph for the tenant root."""
+        if not self.iris.is_aggregate(self.tenant, iri):
+            raise InvalidIri(f"{iri!r} is not an aggregate IRI of the tenant {self.tenant!r}")
+        if str(iri) == self.tenant:
+            return self.iris.meta(self.tenant)
+        return graph_iri(iri)
+
+    async def query(self, text: str) -> Result:
+        """The answer of the SPARQL query ``text`` over the session's database."""
+        return await self.store.query(self.database, text)
+
+    async def rows(self, text: str) -> list[ResultRow]:
+        """The result rows of the ``SELECT`` ``text``."""
+        return [r for r in await self.query(text) if isinstance(r, ResultRow)]
+
+    async def ask(self, template: str, **terms) -> bool:
+        """The answer of the ``ASK`` query ``template`` filled with ``terms``."""
+        return await self.asked(fill(template, **terms))
+
+    async def asked(self, text: str) -> bool:
+        """The answer of the filled ``ASK`` query ``text``."""
+        result = await self.query(text)
+        return bool(result.askAnswer)
+
+    async def update(self, text: str) -> None:
+        """Run the SPARQL update ``text`` over the session's database."""
+        await self.store.update(self.database, text)
+
+    async def put_graph(self, graph: URIRef, data: Graph) -> None:
+        """Replace the named graph ``graph`` with ``data``."""
+        await self.store.put_graph(self.database, graph, data)
+
+
+@dataclass(frozen=True)
+class CommitRules:
+    """The rules a commit follows: the keys, guards and type sets, and what a commit records (D-2).
+
+    ``dependence`` are the schema's links of dependence and ``max_roots`` bounds the roots of one
+    commit, cascades included (dependent-aggregates PD-2, PD-6, D-9).
+    """
+
+    keys: tuple[AggregateKey, ...]
+    guards: WriteGuard | None
+    dependent_records: DependentRecords  # (class, link) pairs a remove also drops (PD-15)
+    refused_types: frozenset[URIRef]
+    allowed_types: frozenset[URIRef] | None
+    record_activities: bool  # one activity per commit (message-bus PD-9)
+    on_commit: OnCommit | None  # awaited with the completed activity after a commit (PD-10)
+    removals: RemovalRefusal | None  # none: no removal is refused for being referenced (PD-7)
+    dependence: tuple[DependenceLink, ...]
+    max_roots: int

@@ -22,7 +22,7 @@ from rdf_persistence.core.domain.exceptions import Conflict
 from rdf_persistence.core.domain.sparql import fill, term
 from rdf_persistence.files.services.files import FileStore
 from rdf_persistence.iris.services.iris import Iris
-from rdf_persistence.persistence.services.session import utc_now
+from rdf_persistence.persistence.services.session_scope import utc_now
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.tenancy import Tenancy

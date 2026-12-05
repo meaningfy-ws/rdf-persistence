@@ -430,6 +430,8 @@ SESSION_PARTS_ORDER = [
     f"{SERVICES}.session",
     f"{SERVICES}.write_request",
     f"{SERVICES}.stored_triples",
+    f"{SERVICES}.session_scope",
+    f"{SERVICES}.guard_port",
 ]
 
 
