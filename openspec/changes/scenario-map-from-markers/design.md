@@ -266,3 +266,29 @@ None. Stage 2 starts on the coordinator's go after stage 1 merges (tasks.md 2.1)
   most tests) have merged; B4 stage 3 and B14 stage 3, open for hours, rebase onto stage 1's merge
   and resolve their one map conflict by D-8. Rejected: waiting until no stage branch is open
   (hours of delay for a conflict D-8 already resolves).
+- **DD-2 (lead): `refresh_map.py` is split by responsibility** (P-0059): `map_generation.py`
+  (records in, rows out in D-6's order, re-keying, the D-9 guard), `map_form.py` (the D-4 form) and
+  `refresh_map.py` (command line, collection, checks, write), which composes them. `refresh`,
+  `Refresh` and `function_ids` are gone; the rename tests run through `generate` and `main`.
+- **DD-3 (lead, from task 1.3): what `--check` prints.** It does not print the
+  `rows from markers: N, rows kept from the map: M` line, so a sound map still prints one line as
+  the delta spec says; generation prints it. A test whose own marker is malformed is listed under
+  *Malformed markers* and also under *Unmapped ids* (it gives no row). The *Stale rows* heading can
+  no longer fill in `--check` (a vanished test's row shows under *Not generated*); stage 2 drops it
+  (task 2.2).
+- **DD-4 (lead): two builder deviations accepted.** Task 1.2's tests were written after the code,
+  so no red run was seen; accepted because their assertions are exact (the marker, its source and
+  the problem list) and cannot pass without the code. Task 1.3 ran its task gate three times
+  (formatting, then three ruff findings); no full lane was run.
+
+### Under the floor (stage 1, for the review)
+
+- **S1** Two tests of `test_refresh_map.py` that stub `subprocess.run` make `_collect` unlink and
+  re-create `temp/spec-markers.json` under the working directory, not under `tmp_path`.
+- **S2** A level-none row whose evidence holds the `part` token cannot be written as a marker
+  (`spec(none=...)` takes no `part`); M-1 would show it as a difference.
+- **S3** `mark_from_map.py` re-run on a tree already marked adds no entry to an existing
+  `SPEC_SCENARIOS`, and leaves undecorated a new test whose rows equal the file default it
+  recomputes, even where the module's `pytestmark` differs. It does not matter for 1.6 (one run on
+  an unmarked tree); D-8 (markers by hand, then `make scenario-map`) stays the rule for open
+  branches.
