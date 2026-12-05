@@ -61,6 +61,7 @@ from rdf_persistence.core.domain.sparql import (
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.cascade import Cascade
+from rdf_persistence.persistence.services.catalogue import Catalogue
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
@@ -97,7 +98,6 @@ from rdf_persistence.persistence.services.session_scope import (
     SessionScope,
     utc_now,
 )
-from rdf_persistence.persistence.services.sparql_catalogue import SparqlCatalogue
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.stored_triples import (
     _skolemised,
@@ -284,11 +284,13 @@ class Session:
         may_read: Callable[[str], bool] | None = None,
         dependence: Sequence[DependenceLink] = (),
         limits: LimitSettings | None = None,
+        catalogue: Catalogue | None = None,
     ) -> None:
         """``dependence`` are the schema's links of dependence and ``limits`` the central limits, whose
         ``max_roots`` bounds the roots of one commit, cascades included (dependent-aggregates PD-2,
         PD-6, D-9); both are kept here. Without ``limits`` a fresh ``LimitSettings`` gives the
-        default, so a cascade is always bounded (A-8)."""
+        default, so a cascade is always bounded (A-8). ``catalogue`` is the reads of many
+        aggregates; none: a ``SparqlCatalogue`` over the session's store."""
         self._scope = SessionScope.of(
             store,
             database=database,
@@ -297,7 +299,7 @@ class Session:
             clock=clock,
             iris=iris,
             may_read=may_read,  # kept for the reader; the session checks nothing with it (PD-4)
-            catalogue=None,
+            catalogue=catalogue,
         )
         self._rules = CommitRules(
             keys=tuple(keys),
@@ -314,7 +316,7 @@ class Session:
         self._listings = listings
 
     @property
-    def catalogue(self) -> SparqlCatalogue:
+    def catalogue(self) -> Catalogue:
         """The port every read of many aggregates goes through: ``page`` and ``find`` here, the members route and the checked read."""
         return self._scope.catalogue
 
@@ -1809,6 +1811,7 @@ async def open_session(
     may_read: Callable[[str], bool] | None = None,
     dependence: Sequence[DependenceLink] = (),
     limits: LimitSettings | None = None,
+    catalogue: Catalogue | None = None,
 ) -> AsyncIterator[Session]:
     """Open a session on the tenant database ``database`` for ``principal``; ``iris`` is the IRI policy
     (default: the default policy); ``listings`` lets the session ``find`` aggregates.
@@ -1828,7 +1831,8 @@ async def open_session(
     it as ``Session.may_read`` and checks nothing with it (aggregate-validators PD-4).
     ``dependence`` are the links of dependence (``schema_structure.dependence_links``) and
     ``limits`` the central limits, whose ``max_roots`` bounds the roots of one commit (default: a
-    fresh ``LimitSettings``).
+    fresh ``LimitSettings``). ``catalogue`` is the reads of many aggregates; none: a
+    ``SparqlCatalogue`` over the session's store.
     """
     yield Session(
         store,
@@ -1849,4 +1853,5 @@ async def open_session(
         may_read=may_read,
         dependence=dependence,
         limits=limits,
+        catalogue=catalogue,
     )

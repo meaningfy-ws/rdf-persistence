@@ -100,6 +100,7 @@ SESSION_FACE = {
             ("may_read", K, "None"),
             ("dependence", K, "()"),
             ("limits", K, "None"),
+            ("catalogue", K, "None"),
         ),
     ),
     "activities": (
@@ -229,6 +230,7 @@ OPEN_SESSION_FACE = {
             ("may_read", K, "None"),
             ("dependence", K, "()"),
             ("limits", K, "None"),
+            ("catalogue", K, "None"),
         ),
     )
 }

@@ -23,6 +23,7 @@ from rdf_persistence.core.domain.generated.rp_core import (
 from rdf_persistence.core.domain.sparql import fill
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.iris.services.iris import Iris
+from rdf_persistence.persistence.services.catalogue import Catalogue
 from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
 from rdf_persistence.persistence.services.sparql_catalogue import SparqlCatalogue
@@ -62,7 +63,7 @@ class SessionScope:
     registry: URIRef
     provenance: URIRef
     may_read: Callable[[str], bool] | None
-    catalogue: SparqlCatalogue
+    catalogue: Catalogue
 
     @classmethod
     def of(
@@ -75,7 +76,7 @@ class SessionScope:
         clock: Clock,
         iris: Iris,
         may_read: Callable[[str], bool] | None,
-        catalogue: SparqlCatalogue | None,
+        catalogue: Catalogue | None,
     ) -> Self:
         """The scope of a session; without ``catalogue``, a ``SparqlCatalogue`` over ``store``."""
         registry = iris.registry(tenant_iri)
@@ -89,7 +90,9 @@ class SessionScope:
             registry=registry,
             provenance=iris.provenance(tenant_iri),
             may_read=may_read,
-            catalogue=catalogue or SparqlCatalogue(store, database, registry),
+            catalogue=SparqlCatalogue(store, database, registry)
+            if catalogue is None
+            else catalogue,
         )
 
     def graph(self, iri: str) -> URIRef:
