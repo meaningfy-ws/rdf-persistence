@@ -609,7 +609,25 @@ old form raises `TypeError: ... unexpected keyword argument 'clock'`.
 
 ## Delivery decisions
 
-(none)
+- **DD-1 Stage 1's map, re-read on `develop` at `b2c13b1b5`** (D-14; after B14 stage 3, #841).
+  No drift by D-14's definition: every mapped symbol of D-2 is present, line numbers shifted by
+  at most a few lines. What changes in the stage, not in the map:
+  - B14 already did three of task 1.3's edits: the three tools live in
+    `test-control/rdf_persistence_test_control/`; `PACKAGES` holds that package (DEC-9);
+    `CEILINGS` names the three at their new path; `.importlinter` `root_packages` holds
+    `rdf_persistence_test_control`. Task 1.3 keeps the split, `test-control-parts` and the
+    ceilings' removal.
+  - The FutureWarning shims at `rdf_persistence/testkit/{run_queue,selection_data,changed_tests}.py`
+    star-import their face; DEC-16 keeps each face's `__all__`, so the shims stay untouched and
+    keep working (`test_test_control_shims.py` proves it). They are not split and not listed.
+  - D-2's `fake_instruments` row names `_OPEN_BRACE`, already renamed `_SPARQL_TOKENS` before the
+    map's commit (`403d28b70`): the row reads `_SPARQL_TOKENS` … `_PROLOGUE`.
+  - `HAND_WRITTEN` also lists `run_queue.py:_Settings`, which stays on the face.
+  - `test_test_control_imports.py` checks only the modules in `ALLOWED`, so each new tool module
+    gets a row (as D-10 says); TC-1.3a adds the test-control rows to g1's table.
+  - B4's `test_session_face.py` keeps its own `face_of`; task 1.1's `tests/face_helpers.py` is
+    the helper from this stage on. Moving B4's test onto it is a todo, not this stage.
+  - D-14's five planned changes: none in delivery (no branch, no open PR) on this day.
 
 ## Open Questions
 
