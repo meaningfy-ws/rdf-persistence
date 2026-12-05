@@ -4,8 +4,9 @@
 #   - release-please reads the Conventional Commits on `develop` and opens or updates one release
 #     PR into `develop` (version bump in pyproject.toml, uv.lock and the manifest; the release
 #     notes are its body). Merging it tags vX.Y.Z and creates the GitHub Release.
-#   - `build` runs on a release only: it builds with `uv build`, checks that the wheel carries the
-#     tag's version and imports, and attaches wheel and sdist to the Release.
+#   - `build` runs on a release only: it builds both distributions with `uv build --all-packages`
+#     (the library and the test-control tools, one version), checks in a clean venv that the two
+#     wheels carry the tag's version and import, and attaches wheels and sdists to the Release.
 #   - There is no job that moves `main`: GITHUB_TOKEN cannot push changes to workflow files, so
 #     whoever merged the release PR fast-forwards `main` by hand once `build` is green.
 #
@@ -56,10 +57,17 @@ jobs:
         with:
           ref: ${{ needs.release-please.outputs.tag }}
       - uses: astral-sh/setup-uv@v6
-      - run: uv build
-      - name: Wheel carries the release version
+      - run: uv build --all-packages
+      - name: Both wheels carry the release version and run
         run: |
           test -f "dist/rdf_persistence-${VERSION}-py3-none-any.whl"
-          uv run --no-project --isolated --with "dist/rdf_persistence-${VERSION}-py3-none-any.whl" \
-            python -c "import rdf_persistence; print(rdf_persistence.__version__)" | grep -x "${VERSION}"
+          test -f "dist/rdf_persistence_test_control-${VERSION}-py3-none-any.whl"
+          uv venv "$RUNNER_TEMP/check"
+          uv pip install --python "$RUNNER_TEMP/check/bin/python" \
+            "dist/rdf_persistence-${VERSION}-py3-none-any.whl" \
+            "dist/rdf_persistence_test_control-${VERSION}-py3-none-any.whl"
+          "$RUNNER_TEMP/check/bin/python" \
+            -c "import rdf_persistence, rdf_persistence_test_control.run_queue; print(rdf_persistence.__version__)" \
+            | grep -x "${VERSION}"
+          "$RUNNER_TEMP/check/bin/python" -m rdf_persistence_test_control.run_queue --workers
       - run: gh release upload "$TAG" dist/* --clobber

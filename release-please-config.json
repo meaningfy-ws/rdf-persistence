@@ -26,6 +26,10 @@
         {"type": "toml", "path": "pyproject.toml", "jsonpath": "$.project.version"},
         {"type": "toml", "path": "uv.lock",
          "jsonpath": "$.package[?(@.name.value=='rdf-persistence')].version"},
+        {"type": "toml", "path": "test-control/pyproject.toml", "jsonpath": "$.project.version"},
+        {"type": "generic", "path": "test-control/pyproject.toml"},
+        {"type": "toml", "path": "uv.lock",
+         "jsonpath": "$.package[?(@.name.value=='rdf-persistence-test-control')].version"},
         {"type": "toml", "path": "examples/toy-library/uv.lock",
          "jsonpath": "$.package[?(@.name.value=='rdf-persistence')].version"},
         {"type": "generic", "path": "examples/first-api/pyproject.toml"}

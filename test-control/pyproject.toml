@@ -13,7 +13,7 @@ authors = [
 license = { text = "Apache-2.0" }
 requires-python = ">=3.12"
 dependencies = [
-    "rdf-persistence==0.31.0",
+    "rdf-persistence==0.31.0",  # x-release-please-version
     "pytest==9.0.3",
     "pytest-testmon==2.4.0",
     "pytest-xdist==3.8.0",
