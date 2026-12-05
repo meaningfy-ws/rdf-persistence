@@ -208,13 +208,15 @@ the policy file; this is the moment to derive it.
 | `schema_reading.py`, `served_structure.py` | delivered | stage 1, #839 | `schema_structure.py` 702 lines, not ~690: the listing's reserved names joined it (DD-7) |
 | `iri_types`, `aggregate_keys` on the facade | delivered | stage 1, #839 | none |
 | the three listing readers into `schema_structure.py` | delivered | stage 1, #839 | with the five reserved-name constants (DD-7, DD-8) |
-| annotations, `policy` step, `model_behaviour.py` | delivered | stage 2, this PR | the writing side is its own `behaviour_files.py` (DD-14); hard rule `behaviour`; `rp_editor`/`rp_viewer` are names only until stage 3 |
-| BREAKING: the converter writes annotations | delivered | stage 2, this PR | old files reported `stale-file` unless a manifest records them (D-8); the check is `uml/adapters/staged_behaviour.py` (DD-15) |
-| Deprecated: hand-written files | delivered | stage 2, this PR | read until 0.34.0, not "one minor" from 0.31: 0.32.0 shipped mid-stage (DD-17) |
+| annotations, `policy` step, `model_behaviour.py` | delivered | stage 2, #847 | three modules, not one: reading `model_behaviour.py`, writing `behaviour_files.py` (DD-14), the docs' choice of source `documented_behaviour.py` (review fix); hard rule `behaviour`; `rp_editor`/`rp_viewer` are names only until stage 3 |
+| BREAKING: the converter writes annotations | delivered | stage 2, #847 | old files reported `stale-file` unless a manifest in `--out` records them (D-8, base found by `manifest.recorded_outputs_of`, review L2-1); the write-time check is `uml/adapters/staged_behaviour.py`; eight UML tests of removed behaviour removed (DD-15) |
+| Deprecated: hand-written files | delivered | stage 2, #847 | read until 0.34.0, not "one minor" from 0.31: 0.32.0 shipped mid-stage (DD-17); `examples/first-api` stays on its file until its pin passes 0.33 (DD-16) |
 | `rp-uml2linkml --compare` | stage 3 | | |
 | form hints on the shapes | stage 3 | | |
-| Mermaid state diagram per workflow | delivered | stage 2, this PR | none |
-| Docs | stage 1 and 2 parts delivered; form hints page and drift check in stage 3 | #839, this PR | the pages are `howto/generate.adoc` and `howto/access.adoc`, not `user-manual/…`; `architecture/generation.adoc` also changed |
+| Mermaid state diagram per workflow | delivered | stage 2, #847 | none |
+| Docs | stage 1 and 2 parts delivered; form hints page and drift check in stage 3 | #839, #847 | the pages are `howto/generate.adoc` and `howto/access.adoc`, not `user-manual/…`; `architecture/generation.adoc` also changed |
+| DEC-5: a deployment passes its own `AccessPolicy` | holds | B5 #845, #847 | `AccessPolicy` landed with B5's #845 during the stage; `howto/access.adoc` names it |
+| No-gos | held | #839, #847 | no library code changed in stage 2 but generated manifests; output changes only for schemas with the annotations (the toy and the fixture, by 2.5) |
 
 ## Capabilities
 
@@ -232,9 +234,11 @@ None.
 ## Impact
 
 - Code: `rdf_persistence_generation/{library_interface.py, schema_reading.py,
-  model_behaviour.py, manifest.py, steps.py, config.py, lock.py, extensions/asciidoc.py,
-  extensions/mermaid.py, extensions/shacl.py, uml/adapters/write.py, uml/adapters/qea/database.py,
-  uml/services/convert.py, uml/entrypoints/cli.py, model/rp_generation.yaml}` and every generator
+  model_behaviour.py, behaviour_files.py, documented_behaviour.py, manifest.py, steps.py,
+  config.py, lock.py, extensions/asciidoc.py, extensions/mermaid.py, extensions/shacl.py,
+  uml/adapters/write.py, uml/adapters/staged_behaviour.py, uml/adapters/qea/database.py,
+  uml/services/convert.py, uml/services/roles.py, uml/services/workflows/entries.py,
+  uml/entrypoints/cli.py, model/rp_generation.yaml}` and every generator
   module importing a moved name; `rdf_persistence/schema/services/{schema_structure.py,
   served_structure.py}`, `rdf_persistence/persistence/services/listing.py`,
   `rdf_persistence/__init__.py`, and every library module importing a moved name.

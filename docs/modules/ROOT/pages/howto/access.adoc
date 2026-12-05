@@ -43,8 +43,8 @@ with this one, a `member` can delete the tenant's aggregates but not the tenant,
 ----
 
 The policy may also carry `agents` (the ceilings of agent principals). The generated file holds
-them as the model states them; a deployment whose agent IRIs differ points `rules` at its own
-policy file, in the same form, instead of the generated one. A schema without `rp_policy` and with a hand-written
+them as the model states them; a deployment whose agent IRIs differ passes its own `AccessPolicy`,
+or points `rules` at its own policy file in the same form, instead of the generated one. A schema without `rp_policy` and with a hand-written
 roles file beside it still works, with a `deprecated` warning, until 0.34.0
 (xref:howto/generate.adoc#behaviour[the generate page]); `examples/first-api` still passes its
 hand-written `models/library.roles.yaml`.
