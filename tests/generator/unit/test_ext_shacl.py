@@ -238,6 +238,10 @@ classes:
     description: A book.
     slots: [title, isbn, filled, plain, audit]
     annotations: {rp_derived: audit}
+  Ebook:
+    title: Ebook
+    description: A book read on a screen; its derived slot comes from Book.
+    is_a: Book
 slots:
   identity:
     title: Identity
@@ -280,10 +284,10 @@ def hinted(tmp_path_factory: pytest.TempPathFactory) -> Graph:
     return Graph().parse(data=render(path)[0].text, format="turtle")
 
 
-def prop_of(graph: Graph, slot: str) -> BNode:
+def prop_of(graph: Graph, slot: str, klass: str = "Book") -> BNode:
     path = URIRef(f"{S}{slot}")
     (prop,) = [
-        p for p in graph.objects(URIRef(f"{S}Book"), SH.property) if (p, SH.path, path) in graph
+        p for p in graph.objects(URIRef(f"{S}{klass}"), SH.property) if (p, SH.path, path) in graph
     ]
     return prop  # type: ignore[return-value]
 
@@ -310,15 +314,20 @@ def test_a_group_without_a_rank_has_no_order(hinted: Graph) -> None:
 
 @pytest.mark.spec("rp-generation", "The shapes carry form hints", "a derived slot")
 @pytest.mark.parametrize(
-    ("slot", "read_only"),
-    [("audit", True), ("filled", True), ("plain", False)],
-    ids=["derived", "toolkit-filled", "neither"],
+    ("klass", "slot", "read_only"),
+    [
+        ("Book", "audit", True),
+        ("Book", "filled", True),
+        ("Book", "plain", False),
+        ("Ebook", "audit", True),
+    ],
+    ids=["derived", "toolkit-filled", "neither", "derived through an is_a ancestor"],
 )
 def test_a_derived_or_toolkit_filled_slot_is_read_only(
-    hinted: Graph, slot: str, read_only: bool
+    hinted: Graph, klass: str, slot: str, read_only: bool
 ) -> None:
-    held = (prop_of(hinted, slot), URIRef(f"{SHUI}readOnly"), Literal(True)) in hinted
-    assert held is read_only, f"{slot}: read-only must be {read_only}"
+    held = (prop_of(hinted, slot, klass), URIRef(f"{SHUI}readOnly"), Literal(True)) in hinted
+    assert held is read_only, f"{klass}.{slot}: read-only must be {read_only}"
 
 
 @pytest.mark.spec("rp-generation", "The shapes carry form hints", "an editor and a viewer")
@@ -333,6 +342,42 @@ def test_a_slot_with_no_group_or_annotation_gets_no_hint_triple(hinted: Graph) -
     prop = prop_of(hinted, "plain")
     hints = {SH.group, URIRef(f"{SHUI}readOnly"), URIRef(f"{SHUI}editor"), URIRef(f"{SHUI}viewer")}
     assert not hints & set(hinted.predicates(prop)), "a plain slot must carry no hint"
+
+
+def _without_hints(shapes: Graph) -> Graph:
+    """The same shapes with every form-hint triple removed: ``shui:`` predicates, ``sh:group``, the groups."""
+    groups = set(shapes.subjects(RDF.type, SH.PropertyGroup))
+    bare = Graph()
+    for s, p, o in shapes:
+        if s in groups or p == SH.group or str(p).startswith(SHUI):
+            continue
+        bare.add((s, p, o))
+    return bare
+
+
+@pytest.mark.spec("rp-generation", "The shapes carry form hints", "validation unchanged")
+@pytest.mark.parametrize(
+    ("body", "conforms"),
+    [
+        (f'<{S}b1> a <{S}Book> ; <{S}title> "A title" .', True),
+        (f"<{S}b1> a <{S}Book> ; <{S}title> 5 .", False),
+    ],
+    ids=["a valid body", "an invalid body"],
+)
+def test_the_hints_leave_the_validation_of_a_body_unchanged(
+    hinted: Graph, body: str, conforms: bool
+) -> None:
+    from pyshacl import validate
+
+    data = Graph().parse(data=body, format="turtle")
+    bare = _without_hints(hinted)
+    assert len(bare) < len(hinted), "the hints were there to remove"
+
+    with_hints = validate(data, shacl_graph=hinted, inference="none")[0]
+    without_hints = validate(data, shacl_graph=bare, inference="none")[0]
+
+    assert without_hints is conforms, "the shapes before the hints give the expected verdict"
+    assert with_hints is without_hints, "the shapes with the hints give the same verdict"
 
 
 def test_an_internal_slot_is_optional_in_the_shape_though_the_class_requires_it(

@@ -236,7 +236,9 @@ def test_no_role_object_and_no_statechart_annotate_nothing(tmp_path: Path) -> No
     assert "rp_" not in (tmp_path / "lib.yaml").read_text(encoding="utf-8"), "none in the file"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
+@pytest.mark.spec(
+    "rp-uml-import", "A UML class model converts to toolkit-conformant LinkML", "stable output"
+)
 def test_a_second_run_with_roles_and_a_workflow_is_byte_identical(tmp_path: Path) -> None:
     _write(_loan(), tmp_path)
     first = _files(tmp_path)
@@ -296,7 +298,9 @@ def test_the_outputs_a_manifest_in_out_records_are_not_stale(tmp_path: Path) -> 
     assert added == [], f"files the generator wrote are not stale: {added}"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_staged_file_the_loader_refuses_moves_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

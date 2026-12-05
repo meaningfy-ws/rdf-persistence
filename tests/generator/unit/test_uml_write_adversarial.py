@@ -425,6 +425,9 @@ def test_a_failed_run_then_a_rerun_with_a_left_stale_file_reports_it_in_the_repo
     assert added == [], f"the file the failed run moved is this run's own: {added}"
 
 
+@pytest.mark.spec(
+    "rp-uml-import", "The drift check compares a fresh conversion with the committed files"
+)
 @pytest.mark.parametrize(
     ("name", "refused"),
     [

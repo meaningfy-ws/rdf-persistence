@@ -148,3 +148,7 @@ rp_editor: 'tickBox' is not one of autoComplete, blankNode, boolean, ...
 ----
 
 with `rp_viewer` in place for a viewer, and the allowed names, sorted, after `is not one of`.
+
+A `slot_group` that is not a URL segment is refused by the same rule, because the group becomes the
+IRI `<namespace>groups/<name>`; the problem names the slot and says
+`slot_group: 'Bad Name' does not match` followed by the segment pattern.

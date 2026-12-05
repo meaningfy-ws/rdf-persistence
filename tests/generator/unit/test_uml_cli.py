@@ -88,7 +88,9 @@ def test_a_package_with_no_class_or_enumeration_exits_one_and_writes_nothing(tmp
     assert not (tmp_path / "out").exists(), "nothing is written"
 
 
-@pytest.mark.spec("rp-uml-import", "Role definitions drawn in UML convert to the schema's policy")
+@pytest.mark.spec(
+    "rp-uml-import", "Workflows drawn as state machines convert to the schema's workflows"
+)
 def test_a_roles_file_the_loader_refuses_exits_one_with_its_message_and_writes_nothing(
     tmp_path, capsys, monkeypatch
 ):
@@ -586,6 +588,7 @@ def test_a_reader_problem_short_circuits_check_and_is_the_only_output(tmp_path, 
     assert code == 1, "a reader problem exits 1"
     assert len(stderr) == 1, f"the problem only: {stderr}"
     assert stderr[0].startswith("[no_rule] "), f"it is the reader's: {stderr}"
+    assert not stdout, f"the convention lines wait until it is fixed (A-21): {stdout}"
 
 
 # --- --compare, the drift check (D-9, DEC-8) ----------------------------------------------------
@@ -623,15 +626,8 @@ def _add_notes(folder: Path) -> list[str]:
     return []
 
 
-@pytest.mark.spec("rp-uml-import", DRIFT)
-@pytest.mark.parametrize(
-    ("drift", "code"),
-    [(_no_drift, 0), (_edit_root, 1), (_delete_module, 1), (_add_orphan, 1), (_add_notes, 0)],
-    ids=["no drift", "hand edit", "module removed", "orphaned module", "hand-written file"],
-)
-def test_compare_prints_the_drift_and_exits_one_only_when_there_is_one(
-    tmp_path, capsys, drift, code
-):
+def _assert_compare(tmp_path, capsys, drift, code) -> None:
+    """Write, apply ``drift`` to the folder, compare: one line per drifted file, exit 1 only then."""
     builder, _ = noted_library(tmp_path)
     qea = builder.finish()
     out = tmp_path / "out"
@@ -647,19 +643,32 @@ def test_compare_prints_the_drift_and_exits_one_only_when_there_is_one(
     assert not captured.err, f"nothing on stderr: {captured.err}"
 
 
-@pytest.mark.spec("rp-uml-import", DRIFT)
-@pytest.mark.parametrize(
-    ("options", "message"),
-    [
-        (["--compare", "{out}", "--out", "{other}"], "--compare cannot be given with"),
-        (["--compare", "{out}", "--check"], "--compare cannot be given with"),
-        (["--compare", "{missing}"], "missing is not a folder"),
-    ],
-    ids=["with out", "with check", "no such folder"],
-)
-def test_compare_with_out_or_check_or_a_missing_folder_is_a_usage_error(
-    tmp_path, capsys, options, message
-):
+@pytest.mark.spec("rp-uml-import", DRIFT, "no drift")
+def test_compare_on_a_folder_without_drift_prints_nothing_and_exits_zero(tmp_path, capsys):
+    _assert_compare(tmp_path, capsys, _no_drift, 0)
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "a hand edit of the LinkML")
+def test_compare_names_a_hand_edited_file_and_exits_one(tmp_path, capsys):
+    _assert_compare(tmp_path, capsys, _edit_root, 1)
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "a module removed from the folder")
+def test_compare_names_a_module_removed_from_the_folder_and_exits_one(tmp_path, capsys):
+    _assert_compare(tmp_path, capsys, _delete_module, 1)
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "an orphaned module")
+def test_compare_names_an_orphaned_module_and_exits_one(tmp_path, capsys):
+    _assert_compare(tmp_path, capsys, _add_orphan, 1)
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "a hand-written file beside the model")
+def test_compare_ignores_a_hand_written_file_beside_the_model(tmp_path, capsys):
+    _assert_compare(tmp_path, capsys, _add_notes, 0)
+
+
+def _assert_usage_error(tmp_path, capsys, options, message) -> None:
     builder, _ = noted_library(tmp_path)
     folders = {name: str(tmp_path / name) for name in ("out", "other", "missing")}
     (tmp_path / "out").mkdir()
@@ -672,6 +681,31 @@ def test_compare_with_out_or_check_or_a_missing_folder_is_a_usage_error(
     assert captured.err.startswith(PREFIX), f"one usage line: {captured.err}"
     assert message in captured.err, f"it says why: {captured.err}"
     assert not (tmp_path / "other").exists(), "nothing is written"
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT, "compare and write together")
+def test_compare_with_out_is_a_usage_error(tmp_path, capsys):
+    _assert_usage_error(
+        tmp_path,
+        capsys,
+        ["--compare", "{out}", "--out", "{other}"],
+        "--compare cannot be given with",
+    )
+
+
+@pytest.mark.spec("rp-uml-import", DRIFT)
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        (["--compare", "{out}", "--check"], "--compare cannot be given with"),
+        (["--compare", "{missing}"], "missing is not a folder"),
+    ],
+    ids=["with check", "no such folder"],
+)
+def test_compare_with_check_or_a_missing_folder_is_a_usage_error(
+    tmp_path, capsys, options, message
+):
+    _assert_usage_error(tmp_path, capsys, options, message)
 
 
 @pytest.mark.spec("rp-uml-import", DRIFT)
