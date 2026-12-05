@@ -48,7 +48,7 @@ from rdf_persistence.persistence.services.session import utc_now
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema_structure import iri_types
 from rdf_persistence.tenancy.services import tenancy as tenancy_module
-from rdf_persistence.tenancy.services import tenant_dump as tenant_dump_module
+from rdf_persistence.tenancy.services import tenant_archive as tenant_archive_module
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import TenantDump
 from rdf_persistence.tenancy.services.sweep import sweep
 from rdf_persistence.tenancy.services.tenancy import Tenancy
@@ -737,13 +737,13 @@ async def test_tc15c_the_blobs_are_put_on_the_loop_in_archive_order_one_held_at_
     await world.files.put(world.database, "k2", b"second")
     await world.files.put(world.database, "k3", b"third")
     reads: list[str] = []
-    real_read = tenant_dump_module._read
+    real_read = tenant_archive_module._read
 
     def reading(tar, member, *args, **kwargs):
         reads.append(member.name)
         return real_read(tar, member, *args, **kwargs)
 
-    monkeypatch.setattr(tenant_dump_module, "_read", reading)  # X2
+    monkeypatch.setattr(tenant_archive_module, "_read", reading)  # X2
     puts: list[tuple[str, int, int]] = []
     real_put = world.files.put
 
@@ -807,7 +807,7 @@ async def test_tc15g_a_restore_cancelled_in_a_blob_step_drops_its_database_and_b
         await real_put(bucket, key, payload)
 
     monkeypatch.setattr(world.files, "put", putting)  # X2
-    real_blobs = tenant_dump_module._blobs
+    real_blobs = tenant_archive_module._blobs
 
     def held_after_the_first_blob(*args):
         for index, item in enumerate(real_blobs(*args)):
@@ -816,7 +816,7 @@ async def test_tc15g_a_restore_cancelled_in_a_blob_step_drops_its_database_and_b
                 src.entered.set()
                 assert src.release.wait(10), "the test releases the blob step"
 
-    monkeypatch.setattr(tenant_dump_module, "_blobs", held_after_the_first_blob)  # X2
+    monkeypatch.setattr(tenant_archive_module, "_blobs", held_after_the_first_blob)  # X2
     scopes: list[anyio.CancelScope] = []
 
     async def run() -> None:
@@ -857,7 +857,7 @@ async def test_tc15f_a_failing_put_closes_the_blob_generator_and_the_tar_and_lea
     closes: list[bool] = []
     _spy_tar_close(monkeypatch, closes)
     generator_closed: list[bool] = []
-    real_blobs = tenant_dump_module._blobs
+    real_blobs = tenant_archive_module._blobs
 
     def watching(*args):
         try:
@@ -865,7 +865,7 @@ async def test_tc15f_a_failing_put_closes_the_blob_generator_and_the_tar_and_lea
         finally:
             generator_closed.append(True)
 
-    monkeypatch.setattr(tenant_dump_module, "_blobs", watching)  # X2
+    monkeypatch.setattr(tenant_archive_module, "_blobs", watching)  # X2
     with pytest.raises(StoreUnavailable, match="the put failed"):
         await restored(world, data)
     assert generator_closed == [True], "the blob generator was closed"

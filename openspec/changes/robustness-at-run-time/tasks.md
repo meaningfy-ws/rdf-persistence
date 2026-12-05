@@ -252,6 +252,11 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
   `tests/integration/network/`, mark the perf test's patches `# X2`, fold TC-1.4b, split the
   stream `Then`. Why: each test passes today but proves less than its row says, or breaks a
   testing-checklist rule; the full review at the end of the EPIC re-reads them.
+- [ ] Split `rdf_persistence/tenancy/services/tenancy.py` (1,070 lines) and bring its ceiling in
+  `tests/unit/tooling/test_module_size.py` back down (DD-7). Why: stage 1 raised it by 23 lines,
+  against module-size-and-layers' rule that a listed module may not grow. Not split here, on
+  the developer's word: split-the-session (B4)'s later stages reorganise that area, so the split
+  waits for them.
 - [ ] A follow-up change for each figure of task 1.1 past its rule (DEC-4). Why: the rule says so;
   the figure is in `evidence/measurements.md`.
 - [ ] Tell B6's lead that the dump half of its RISK-11 is closed on the library side by task 1.4

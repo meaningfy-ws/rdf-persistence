@@ -363,6 +363,15 @@ DEC-6 and DEC-2 as written.
   with the dump and restore thread steps named as the recorded risk; the full review (L1, L2, L3
   apart; L4 and L5 together) runs once, at the end of the EPIC.
 
+- **DD-7** (developer, option A, stage 1 gates). Stage 1 grew two modules past the size guard's
+  ceilings (`tests/unit/tooling/test_module_size.py`; "a listed module may not grow",
+  module-size-and-layers DEC-2 to DEC-4): `tenant_dump.py` to 582 lines against 467, and
+  `tenancy.py` to 1,070 against 1,047. `tenant_dump.py` is split: the archive format and its
+  worker-thread steps move to a new `tenancy/services/tenant_archive.py`, and `tenant_dump.py`'s
+  ceiling drops to its new size. `tenancy.py`'s ceiling rises by 23 lines, to 1,070, for the
+  threaded move and the shielded cleanup; splitting it is a refactor beyond this stage, left as a
+  todo.
+
 ### Stage 1 review findings (L2+L3, 10 findings)
 
 The lead raised three Warnings to Critical, because each leaves a spec scenario or the docs false:
