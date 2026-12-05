@@ -654,7 +654,7 @@ order alone allows it.
 IRI policy and the domain.
 |`pyld-only-through-the-jsonld-module` |Any module but `persistence/services/jsonld.py` importing `pyld`.
 |`sparql-parser-only-through-the-wrappers` |Any module but the wrappers (`core/domain/sparql_parsing.py`,
-`api/services/shacl.py`) importing `rdflib.plugins.sparql` or `pyshacl`.
+`schema/services/shacl.py`) importing `rdflib.plugins.sparql` or `pyshacl`.
 |===
 
 The file has nineteen contract sections for the library: `layers-across-themes` is four of them.

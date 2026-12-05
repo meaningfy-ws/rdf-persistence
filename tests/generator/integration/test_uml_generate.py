@@ -18,7 +18,7 @@ from linkml_runtime.dumpers import yaml_dumper
 from pydantic import ValidationError
 from rdflib import RDF, SH, Graph, Literal, Namespace, URIRef
 
-from rdf_persistence.api.services.shacl import validate_locked
+from rdf_persistence.schema.services.shacl import validate_locked
 from rdf_persistence_generation.checks.importable import type_problems
 from rdf_persistence_generation.config import read_targets
 from rdf_persistence_generation.generated.rp_generation import UmlModel, UmlPackage

@@ -10,7 +10,7 @@ So every parse of SPARQL text goes through ``parse_query``, ``parse_update``, ``
 evaluates the result. The import-linter contract ``sparql-parser-only-through-the-wrappers`` forbids every
 other module of the package to import ``rdflib.plugins.sparql`` or ``pyshacl``; ``Graph.query`` and
 ``Graph.update`` with a string parse too, so evaluate a prepared query or update instead. The SHACL
-wrappers are in ``services.shacl``, which takes the same lock.
+wrappers are in ``schema.services.shacl``, which takes the same lock.
 """
 
 import threading

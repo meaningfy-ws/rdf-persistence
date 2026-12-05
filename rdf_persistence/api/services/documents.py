@@ -21,13 +21,12 @@ import anyio.to_thread
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.formatutils import camelcase
 from linkml_runtime.utils.schemaview import SchemaView
-from rdflib import RDF, SH, XSD, BNode, Dataset, Graph, Literal, URIRef
+from rdflib import RDF, XSD, BNode, Dataset, Graph, Literal, URIRef
 from rdflib.term import Node
 
 from rdf_persistence.api.services import summaries as summary_items
 from rdf_persistence.api.services.create_guard import refuse_served_elsewhere
 from rdf_persistence.api.services.part_types import named_part_class
-from rdf_persistence.api.services.shacl import load_warm_shapes, validate_warm
 from rdf_persistence.api.services.stored_parts import StoredParts
 from rdf_persistence.core.domain.exceptions import (
     InvalidBody,
@@ -81,12 +80,12 @@ from rdf_persistence.schema.services.schema_structure import (
     served_roots,
     tenant_root_class,
 )
+from rdf_persistence.schema.services.shacl import load_warm_shapes, require_conforms
 from rdf_persistence.schema.services.specificity import most_specific
 
 NATIVE = {"useNativeTypes": True}
 NOT_INLINE = "a JSON-LD context must be inline: remote contexts are not followed"
 ONE_GRAPH = "a body describes one graph"
-MAX_MESSAGES = 5
 TYPE_KEYS = ("type", TYPE_KEY)
 PLAIN_ID = "id"  # the key of a node's IRI in a framed, context-compacted body
 VALUE_KEY = "@value"
@@ -735,14 +734,7 @@ class Documents:
         Raises:
             InvalidBody: A shape is violated; the message names the slots.
         """
-        conforms, report, _ = await anyio.to_thread.run_sync(self._check, graph)
-        if not conforms:
-            raise InvalidBody(_messages(report))
-
-    def _check(self, graph: Graph) -> tuple[bool, Graph, str]:
-        shapes = Graph()
-        shapes += self.shapes  # pyshacl adds to the graph it is given, and requests share this one
-        return validate_warm(graph, shapes)  # the shapes were warmed up when this was built
+        await require_conforms(graph, self.shapes)  # the shapes were warmed up when this was built
 
     # -- the representations -------------------------------------------------------------------
 
@@ -966,16 +958,3 @@ def _refuse_bad_iris(graph: Graph) -> None:
 
 def _inside(root: URIRef, iri: URIRef) -> bool:
     return iri == root or str(iri).startswith(f"{root}/")
-
-
-def _local(name: Node | None) -> str:
-    return str(name).rsplit("#", 1)[-1].rsplit("/", 1)[-1] if name is not None else "the body"
-
-
-def _messages(report: Graph) -> str:
-    """The distinct ``slot: message`` lines of a validation report, the first few."""
-    lines = dict.fromkeys(
-        f"{_local(report.value(r, SH.resultPath))}: {report.value(r, SH.resultMessage)}"
-        for r in report.subjects(SH.resultMessage, None)
-    )
-    return "; ".join(list(lines)[:MAX_MESSAGES])

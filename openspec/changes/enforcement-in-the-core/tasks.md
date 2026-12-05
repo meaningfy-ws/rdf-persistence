@@ -121,7 +121,7 @@ Wave A: 1.1 ∥ 1.5. Wave B: 1.2 (after 1.1: both regenerate). Wave C: 1.3. Wave
   first: the agent case red. Accept: new cases green; `rg "_?rules\.(require|may|roles|allowed_actions|hidden_graphs|prohibits|require_application)\("
   rdf_persistence/` finds calls only inside `rdf_persistence/access/services/policy.py`; every
   existing access test green unchanged (stage rule).
-- [ ] 1.5 SHACL in the library ([D-7](design.md#d-7), DEC-9). Layer: schema services. Files:
+- [x] 1.5 SHACL in the library ([D-7](design.md#d-7), DEC-9). Layer: schema services. Files:
   `rdf_persistence/schema/services/shacl.py` (moved, plus `require_conforms`),
   `rdf_persistence/api/services/documents.py`, `rdf_persistence/core/domain/sparql_parsing.py`
   (docstring), `rdf_persistence/testkit/guards.py` (import), `tests/unit/schema/test_shacl.py`

@@ -27,7 +27,6 @@ from pydantic import BaseModel, ValidationError
 from rdflib import Graph
 
 from rdf_persistence.api.services.documents import Documents
-from rdf_persistence.api.services.shacl import validate_locked
 from rdf_persistence.core.domain.exceptions import InvalidBody
 from rdf_persistence.persistence.services.mapper import generated_models_of
 from rdf_persistence.schema.services.schema_structure import (
@@ -40,6 +39,7 @@ from rdf_persistence.schema.services.schema_structure import (
     own_schemas,
     python_package_of,
 )
+from rdf_persistence.schema.services.shacl import validate_locked
 from rdf_persistence_generation.config import python_folder, read_targets, toolkit_roots
 from rdf_persistence_generation.exceptions import ConfigError
 from rdf_persistence_generation.generated.rp_generation import ConstraintCase, ConstraintKind

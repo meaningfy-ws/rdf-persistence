@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 from rdflib import RDF, SH, Graph, Namespace
 
-from rdf_persistence.api.services import shacl
 from rdf_persistence.api.services.documents import Documents
 from rdf_persistence.core.domain import sparql_parsing
 from rdf_persistence.core.services.artifacts import CONTEXT_FILE, SHAPES_FILE
+from rdf_persistence.schema.services import shacl
 from rdf_persistence.schema.services.schema import load_schema
 from tests.toy import GENERATED, TOY_SCHEMA
 from tests.unit.builders import RecordingLock
@@ -108,7 +108,7 @@ def test_documents_warm_up_when_built_and_validate_without_the_lock(lock, tmp_pa
     Documents(load_schema(TOY_SCHEMA), unique_copy_of_generated_shapes(tmp_path, "second"))
     assert lock.taken > taken, "other shapes warm up again"
     taken = lock.taken
-    conforms, _, _ = documents._check(Graph())
+    conforms, _, _ = shacl.validate_warm(Graph(), copy_of(documents.shapes))
     assert conforms
     assert lock.taken == taken, "checking a body takes no lock"
 

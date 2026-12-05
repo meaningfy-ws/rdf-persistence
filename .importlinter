@@ -398,7 +398,7 @@ forbidden_modules =
 ignore_imports =
     rdf_persistence.core.domain.sparql_parsing -> rdflib.plugins.sparql
     rdf_persistence.core.domain.sparql_parsing -> rdflib.plugins.sparql.**
-    rdf_persistence.api.services.shacl -> pyshacl
+    rdf_persistence.schema.services.shacl -> pyshacl
 
 [importlinter:contract:pyld-only-through-the-jsonld-module]
 name = nothing imports pyld but the jsonld module
