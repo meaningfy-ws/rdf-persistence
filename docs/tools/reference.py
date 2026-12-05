@@ -13,12 +13,17 @@ import types
 from pathlib import Path
 
 import yaml
+from annotated_types import Ge, Gt, Le, Lt, MinLen
+from pydantic import BaseModel
+from pydantic.fields import FieldInfo
 
 import rdf_persistence
 import rdf_persistence.testkit
 from rdf_persistence.api.entrypoints import problems
 from rdf_persistence.api.entrypoints.generated.rp_api_entrypoints import ProblemKind
 from rdf_persistence_generation.cli import build_parser
+from rdf_persistence_generation.config import cli_flags
+from rdf_persistence_generation.generated.rp_generation import GenerationTarget
 from rdf_persistence_generation.uml.entrypoints.cli import build_parser as uml_build_parser
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -81,6 +86,71 @@ def options_table(parser: argparse.ArgumentParser) -> str:
     )
 
 
+def cell(text: str) -> str:
+    """Text for one table cell: a bar would end the cell."""
+    return text.replace("|", "\\|")
+
+
+def _value_text(value: object) -> str:
+    if value is None or value == []:
+        return "none"
+    if isinstance(value, list):
+        return ", ".join(str(v) for v in value)
+    if isinstance(value, str):
+        return f"`{value}`"
+    return repr(value)
+
+
+def default_text(field: FieldInfo) -> str:
+    """The default of a field as text (D-3): `repr` of a number or a boolean, code text for a
+    string, a list joined by ", ", `required` without a default, the factory's result for a factory."""
+    if field.is_required():
+        return "required"
+    return _value_text(field.get_default(call_default_factory=True))
+
+
+_BOUND_WORDS = {
+    Gt: ("gt", "above {}"),
+    Lt: ("lt", "below {}"),
+    MinLen: ("min_length", "at least {}"),
+}
+
+
+def bounds_text(field: FieldInfo) -> str:
+    """The bounds of a field from its metadata, such as `0.001 to 31536000`; empty without bounds."""
+    bounds = {type(m): m for m in field.metadata}
+    parts = []
+    if Ge in bounds and Le in bounds:
+        parts.append(f"{bounds[Ge].ge} to {bounds[Le].le}")
+    elif Ge in bounds:
+        parts.append(f"at least {bounds[Ge].ge}")
+    elif Le in bounds:
+        parts.append(f"at most {bounds[Le].le}")
+    for kind_, (attribute, template) in _BOUND_WORDS.items():
+        if kind_ in bounds:
+            parts.append(template.format(getattr(bounds[kind_], attribute)))
+    return ", ".join(parts)
+
+
+def model_table(model: type[BaseModel], flags: dict[str, str] | None = None) -> str:
+    """One row per field of a model, in field order: key (the alias), command-line flag (from
+    `flags`, field name to flag), default and meaning (the description, then its bounds)."""
+    flags = flags or {}
+    rows = []
+    for name, field in model.model_fields.items():
+        bounds = bounds_text(field)
+        meaning = cell(field.description or "") + (f" ({bounds})" if bounds else "")
+        flag = f"`{flags[name]}`" if name in flags else ""
+        rows.append(
+            f"|`{field.alias or name}` |{flag} |{cell(default_text(field))} |{meaning}".rstrip()
+        )
+    return (
+        '[cols="2,2,2,5",options="header"]\n|===\n|Key |Flag |Default |Meaning\n\n'
+        + "\n".join(rows)
+        + "\n|===\n"
+    )
+
+
 def problem_table() -> str:
     """The kinds of problem the service answers with: slug, status and title from the code, the
     description from the `ProblemSlug` enum of the schema."""
@@ -112,6 +182,9 @@ def render() -> dict[str, str]:
         f"{partials}public-api.adoc": api,
         f"{partials}rp-generate-usage.adoc": HEADER + "\n" + options_table(build_parser()),
         f"{partials}rp-uml2linkml-usage.adoc": HEADER + "\n" + options_table(uml_build_parser()),
+        f"{partials}rp-generate-keys.adoc": HEADER
+        + "\n"
+        + model_table(GenerationTarget, {f.field: f.option for f in cli_flags()}),
         f"{partials}problem-types.adoc": HEADER + "\n" + problem_table(),
     }
 

@@ -6,6 +6,9 @@ import importlib.util
 import types
 from pathlib import Path
 
+import pytest
+from pydantic import BaseModel, Field
+
 from rdf_persistence_generation.uml.entrypoints.cli import build_parser as uml_build_parser
 
 _SPEC = importlib.util.spec_from_file_location(
@@ -50,6 +53,50 @@ def test_the_options_table_has_a_row_for_a_positional_and_a_default_metavar():
     assert rows[1:] == ["|`qea` |the file", "|`--out OUT` |the folder"], (
         "positional and option rows"
     )
+
+
+def test_the_model_table_has_a_row_per_field_with_its_alias_and_flag():
+    class Target(BaseModel):
+        schema_file: str = Field(alias="schema", description="The root | schema.")
+        out: str | None = None
+
+    table = reference.model_table(Target, {"schema_file": "--schema"})
+
+    rows = [line for line in table.splitlines() if line.startswith("|`")]
+    assert rows == [
+        "|`schema` |`--schema` |required |The root \\| schema.",
+        "|`out` | |none |",
+    ], "rows in field order: alias, flag, default, meaning with the bar escaped"
+
+
+@pytest.mark.parametrize(
+    ("field", "text"),
+    [
+        (Field(default=3), "3"),
+        (Field(default=True), "True"),
+        (Field(default="x"), "`x`"),
+        (Field(default=["a", "b"]), "a, b"),
+        (Field(), "required"),
+        (Field(default_factory=lambda: ["c"]), "c"),
+        (Field(default=None), "none"),
+    ],
+    ids=["number", "bool", "string", "list", "none-given", "factory", "none"],
+)
+def test_a_default_is_written_as_text(field, text):
+    assert reference.default_text(field) == text, "the default as the table shows it"
+
+
+@pytest.mark.parametrize(
+    ("field", "text"),
+    [
+        (Field(default=1.0, ge=0.001, le=31536000), "0.001 to 31536000"),
+        (Field(default="x", min_length=1), "at least 1"),
+        (Field(default=1), ""),
+    ],
+    ids=["range", "min-length", "none"],
+)
+def test_bounds_are_written_as_text(field, text):
+    assert reference.bounds_text(field) == text, "the bounds as the table shows them"
 
 
 def test_the_uml2linkml_table_has_every_option_of_the_old_table():

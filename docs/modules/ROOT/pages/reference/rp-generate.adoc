@@ -7,6 +7,15 @@ _Which options does `rp-generate` take, what do its exit codes mean and what doe
 
 This page lists the options, the exit codes and the fragment format of `rp-generate`. How to configure and run it, and how to include the fragments in a page, is in xref:howto/generate.adoc[Generate the code].
 
+[#keys]
+== The keys of a `[tool.rp-generate]` entry
+
+An entry is one table of `[[tool.rp-generate]]` in `pyproject.toml`; the table lists its keys, in the order the model declares them, with the command-line flag that overrides each, if any.
+
+include::partial$reference/rp-generate-keys.adoc[]
+
+Moving a `toolkit-typescript` project forward: xref:reference/upgrade-notes.adoc#v0-17-0[0.17.0] and xref:reference/upgrade-notes.adoc#v0-16-0[0.16.0]. What `reseeds` allows is in xref:howto/migrate.adoc#reset[Accept a change at the same version].
+
 [#options]
 == Command-line options
 

@@ -1144,8 +1144,10 @@ slots:
     is_a: relative_path
     title: Python folder
     description: >-
-      The folder that receives the classes, shapes, context, frames and the schema copy; the folder of
-      `package` when absent.
+      The folder that receives every Python-side file: the classes, shapes, context, frames, the
+      OpenAPI components, the manifest and the schema copy. The `package` path (its dots turned into
+      slashes) when absent; set it only when the folder is not that path, for example
+      `src/library/domain/generated`: `package` stays the import path.
     slot_uri: rp:pythonFolder
     annotations:
       cli_flag: --python-out
@@ -1160,8 +1162,10 @@ slots:
     title: Toolkit TypeScript owner
     description: >-
       Whether this entry's TypeScript folder holds the toolkit's shared TypeScript modules, which
-      the project's other TypeScript entries import (TOML key `toolkit-typescript`). Required on
-      exactly one entry when two or more set `typescript`; changes nothing when one does.
+      the project's other TypeScript entries import (TOML key `toolkit-typescript`): `rp_core.ts`,
+      `rp_service.ts` and the rest. Required on exactly one entry when two or more set `typescript`;
+      changes nothing when one does. It needs `typescript` on the same entry, and it makes the
+      metamodel's schema files freshness inputs of this entry.
     slot_uri: rp:toolkitTypescript
     alias: toolkit-typescript
     range: boolean
@@ -1176,7 +1180,9 @@ slots:
   docs:
     is_a: relative_path
     title: Docs folder
-    description: The folder that receives one AsciiDoc reference fragment per module; none are written when absent.
+    description: >-
+      The folder that receives the model reference, one AsciiDoc fragment per module that defines a
+      class or an enum; none are written when absent.
     slot_uri: rp:docsFolder
     annotations:
       cli_flag: --docs-out
@@ -1184,8 +1190,9 @@ slots:
     title: OpenAPI components
     description: >-
       Whether the OpenAPI component schemas of the classes (`openapi-components.json`) are written
-      next to the context. Only a schema whose classes a service serves needs them; on unless set
-      to false.
+      next to the context; `false` leaves the file out. Only a schema whose classes a service serves
+      needs them; on unless set to false. Leaving it out is safe only if the project never calls
+      `install_service`, which stops with `OSError` when the file is missing.
     slot_uri: rp:openapiComponents
     range: boolean
     ifabsent: "true"
@@ -1203,20 +1210,23 @@ slots:
     title: Migrations folder
     description: >-
       The folder of the target's migration files and schema lock, relative to the folder of the
-      `pyproject.toml`; absent for a target that stores nothing of its own.
+      `pyproject.toml`; absent for a target that stores nothing of its own. Required when the schema
+      defines aggregate roots of its own.
     slot_uri: rp:migrationsFolder
   reseeds:
     title: Re-seeds
     description: >-
-      This target's deployments are re-seeded, never migrated; `--reset-lock` may reset its lock.
+      `true` when every deployment of this target is re-seeded, never migrated: `--reset-lock` may
+      then reset its lock. No command-line flag sets it.
     slot_uri: rp:targetReseeds
     range: boolean
   canonical_prefixes_exclude:
     title: Canonical prefixes exclude
     description: >-
       The prefixes the lint's `canonical_prefixes` rule leaves alone (TOML key
-      `canonical-prefixes-exclude`): a schema that binds one of them to a namespace or under a name
-      other than the registry's, because its vocabulary does, passes the lint. Any other prefix is
+      `canonical-prefixes-exclude`), for example `["rml"]`: a schema that binds one of them to a
+      namespace or under a name other than the registry's, because a vocabulary it must keep does,
+      passes the lint. Any other prefix is
       still checked; a name the schema does not bind has no effect.
     slot_uri: rp:canonicalPrefixesExclude
     alias: canonical-prefixes-exclude
