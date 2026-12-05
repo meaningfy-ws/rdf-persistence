@@ -113,3 +113,20 @@ None.
 - Docs: two new pages, one nav section ("How-to: clients and surfaces"), `develop/agents.adoc`.
 - Tooling: `check_docs.py`, `check_example.py`, their tests in `tests/unit/tooling/`, two workflows.
 - MWBv2: none.
+
+## Reconciliation (rolling; final at stage 2's PR)
+
+| Shape item | State | PR | Delivered as / differs because |
+|---|---|---|---|
+| Stage 1: the register `docs/pages-owed.toml` | delivered | #836 | rows 1 to 7 of page-list.md, as planned |
+| Stage 1: the rule in `check_docs.py` with tests | delivered | #836 | rules 0 to 3 of D-2; T1 one table of 15 cases; red run not seen (DD-2) |
+| Stage 1: `develop/agents.adoc#pages-owed` | delivered | #836 | as D-3, plus the frame table of page-list.md; question in `questions.adoc` |
+| Success row 1: a code EPIC cannot be archived without its pages | delivered | #836 | a planted case per failure (TC-1.1-1 to 15) |
+| Success row 4: no page planned twice | delivered | #836 | rule 0 fails a path twice; page-list.md cites each owner's task |
+| Spec delta, first requirement | delivered, narrowed | #836 | its last sentence matches D-2's messages (DD-4); scenarios unchanged |
+| What Changes, not listed but changed | delivered | #836 | `CHANGELOG.md`, `tests/audit/scenario-map.csv` (one row for T1, DD-3) |
+| `nav.adoc` | stage 2 | - | no stage-1 page; section `How-to: clients and surfaces` is added by the first change that ships a page in it |
+| Stage 2: G2 tutorial, example `web/`, `check_example.py` step `web`, CI Node | waiting | - | waits for B7 in a tagged release and B10 stage 3 (`handover.md`) |
+| Stage 2: G8 explanation page | waiting | - | as above |
+| Success rows 2 and 3 (M1, M2) | waiting | - | stage 2 |
+| Under the floor | open | #836 | S2 to S5 (design.md), S2 and S5 proposed for task 2.1 |

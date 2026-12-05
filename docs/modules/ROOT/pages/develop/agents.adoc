@@ -40,11 +40,48 @@ The standing rules and the report in <<brief>>.
   `inputs/seed.md` with the developer's answers), ordered in `openspec/changes/README.md`.
 * *Epic session:* merged PRs into `develop`; the change archived into `openspec/specs/`
   (`openspec archive <id> --yes`); updated docs and the
-  xref:develop/index.adoc#how-long-the-checks-take[durations table].
+  xref:develop/index.adoc#how-long-the-checks-take[durations table]; the pages the change owes
+  ship with it (<<pages-owed>>).
 * Modelling can happen in both: concepts and their boundaries when shaping, the exact slots,
   constraints and generated code in the epic.
 * A builder's task here can be a LinkML schema change or a generator extension, with its
   regenerated code in the same commit.
+
+[#pages-owed]
+== Which pages a change must ship
+
+A change that an adopter will use lists its pages in its proposal's *What Changes* and adds their
+rows to the register, `docs/pages-owed.toml`, in its first stage's PR. A row has four string keys:
+`path` (under `pages/`), `gap` (`G<number>` or `-`), `nav` (the `nav.adoc` section title) and
+`change` (the change id). The stage that ships the feature ships its page. The stage checker reads
+the rows of that change. When a page is renamed or moved, its row moves with it in the same PR.
+
+`make check-docs` enforces four things: each row is well formed and its path is unique; the change
+exists, active or archived; an archived change does not owe a page that is still missing; and a
+page that exists sits in the nav section its row names.
+
+Where a page goes, by kind:
+
+[cols="2,2,1",options="header"]
+|===
+|Kind |Nav section |Path prefix
+
+|Tutorial
+|`Start here`
+|`tutorials/`
+
+|How-to for a client or a surface (TypeScript, MCP, SPARQL, GraphQL, React layer)
+|`How-to: clients and surfaces`, added by the first change that ships a page in it
+|`howto/`
+
+|Reference for a client or a configured artefact
+|`Reference`
+|`reference/`
+
+|Explanation
+|`Explanation`
+|`architecture/`
+|===
 
 [#brief]
 == What every brief carries here

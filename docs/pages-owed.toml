@@ -1,0 +1,52 @@
+# The register of pages owed: one [[page]] table per page that an active change
+# promises to ship. `make check-docs` reads it (docs/tools/check_docs.py).
+#
+# Keys, all strings:
+#   path    the page under docs/modules/ROOT/pages/, ending in .adoc
+#   gap     the docs gap it closes (G<number>), or "-" when none
+#   nav     the title of the nav.adoc section the page must sit under
+#   change  the id of the change that ships it
+#
+# The rule and where to put a page by kind: develop/agents.adoc#pages-owed.
+
+[[page]]
+path = "howto/typescript-client.adoc"
+gap = "G3"
+nav = "How-to: clients and surfaces"
+change = "typed-ts-client"
+
+[[page]]
+path = "reference/typescript.adoc"
+gap = "G7"
+nav = "Reference"
+change = "typed-ts-client"
+
+[[page]]
+path = "howto/mcp.adoc"
+gap = "G9"
+nav = "How-to: clients and surfaces"
+change = "mcp-surface"
+
+[[page]]
+path = "howto/serve-collaboration-routes.adoc"
+gap = "G9"
+nav = "How-to: set up and serve"
+change = "split-the-api-kit"
+
+[[page]]
+path = "reference/form-hints.adoc"
+gap = "G10"
+nav = "Reference"
+change = "generator-boundary"
+
+[[page]]
+path = "tutorials/first-react-app.adoc"
+gap = "G2"
+nav = "Start here"
+change = "docs-client-side"
+
+[[page]]
+path = "architecture/generate-and-configure.adoc"
+gap = "G8"
+nav = "Explanation"
+change = "docs-client-side"

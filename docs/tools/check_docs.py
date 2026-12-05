@@ -15,12 +15,16 @@ import ast
 import os
 import re
 import sys
+import tomllib
 from collections.abc import Iterator
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = ROOT / "docs/modules/ROOT"
+OWED_NAME = "docs/pages-owed.toml"
+PAGES_OWED = ROOT / OWED_NAME
+OWED_KEYS = ("path", "gap", "nav", "change")
 CODE_DIRS = ["rdf_persistence", "rdf_persistence_generation", "tests", "examples"]
 BYTECODE_DIR = "__pycache__"
 VENV_DIR = ".venv"
@@ -84,6 +88,64 @@ def check_forbidden_terms() -> list[str]:
 def check_nav() -> list[str]:
     linked = set(re.findall(r"xref:([\w./\-]+\.adoc)", (MODULE / "nav.adoc").read_text()))
     return [f"page not in nav: {rel(p)}" for p in pages() if rel(p) not in linked]
+
+
+def _owed_row_problem(row: dict, seen: set[str]) -> str | None:
+    for key in OWED_KEYS:
+        if key not in row:
+            return f"missing {key}"
+        if not isinstance(row[key], str):
+            return f"{key} is not a string"
+    if not row["path"].endswith(".adoc"):
+        return f"path {row['path']} is not .adoc"
+    if not re.fullmatch(r"G\d+|-", row["gap"]):
+        return f"gap {row['gap']} is not G<n> or -"
+    if row["path"] in seen:
+        return f"path {row['path']} twice"
+    return None
+
+
+def _nav_sections() -> dict[str, set[str]]:
+    sections: dict[str, set[str]] = {}
+    title = "(top)"
+    for line in (MODULE / "nav.adoc").read_text().splitlines():
+        if heading := re.match(r"^\.(\S.*)$", line):
+            title = heading.group(1)
+        for target in re.findall(r"xref:([\w./\-]+\.adoc)", line):
+            sections.setdefault(target, set()).add(title)
+    return sections
+
+
+def check_pages_owed() -> list[str]:
+    if not PAGES_OWED.is_file():
+        return [f"{OWED_NAME}: missing"]
+    rows = tomllib.loads(PAGES_OWED.read_text()).get("page", [])
+    changes = ROOT / "openspec/changes"
+    sections = _nav_sections()
+    errors: list[str] = []
+    seen: set[str] = set()
+    for n, row in enumerate(rows, start=1):
+        if problem := _owed_row_problem(row, seen):
+            errors.append(f"{OWED_NAME}: page {n}: {problem}")
+            continue
+        path, change = row["path"], row["change"]
+        seen.add(path)
+        archived = any(
+            re.fullmatch(rf"\d{{4}}-\d{{2}}-\d{{2}}-{re.escape(change)}", d.name)
+            for d in (changes / "archive").glob("*")
+            if d.is_dir()
+        )
+        present = (MODULE / "pages" / path).is_file()
+        if not (changes / change).is_dir() and not archived:
+            errors.append(f"{OWED_NAME}: {path} names no change {change}")
+        elif not (changes / change).is_dir() and not present:
+            errors.append(f"{change} is archived but owes {path}")
+        if present:
+            errors += [
+                f"{path}: in nav under {found}, register says {row['nav']}"
+                for found in sorted(sections.get(path, set()) - {row["nav"]})
+            ]
+    return errors
 
 
 def testkit_exports(testkit: Path) -> set[str] | None:
@@ -650,6 +712,7 @@ def main() -> int:
         + check_changelog()
         + check_example_pin()
         + check_page_tags()
+        + check_pages_owed()
     )
     for e in errors:
         print(f"FAIL {e}")

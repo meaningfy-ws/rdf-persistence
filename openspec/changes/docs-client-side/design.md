@@ -126,4 +126,27 @@ None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md]
 
 ## Delivery decisions
 
-None yet.
+- **DD-1 (stage 1, the lead).** The builder of 1.1 writes T1's rows in
+  `tests/audit/scenario-map.csv`, since the brief checklist (`develop/agents.adoc#brief`) puts a
+  new test's row in the task that adds it and `make check-all` runs the strict `make check-map`;
+  task 1.5 is the lead's check of those rows.
+- **DD-2 (stage 1, the lead).** The builder of 1.1 wrote `check_pages_owed` before T1, so the red
+  run with `AttributeError` was not seen. Accepted without a re-run: every T1 case asserts the
+  exact list of failures, nine of the fifteen expect a named failure, and a missing function fails
+  all of them; the stage checker reads T1 against D-2.
+- **DD-3 (stage 1, the lead, task 1.5).** The scenario map holds one row per test id, and T1 is
+  one parametrised test serving the requirement's four scenarios, so T1 has one `requirement` row
+  whose evidence names the four scenarios, not four rows (`make check-map` green).
+- **DD-4 (stage 1 reconciliation, the lead, P-0004).** The requirement's last sentence is narrowed
+  to what D-2 already set and the code does: a failure names its row or page, and a failure about a
+  change names the change. Rule 0 names the row (`page <n>`), rule 3 the page and both sections;
+  rules 1 and 2 name page and change. The four scenarios, signed off in 0.2, are unchanged.
+- **Stage 1 review (L2+L3, one pass): no Critical, no Warning; five Suggestions under the floor**,
+  not fixed in this stage:
+  - S1: the requirement says each failure names the page and the change; rules 0 and 3 name only
+    the page (D-2 sets those messages; the scenarios hold). Settled by DD-4.
+  - S2: a register that does not parse ends `make check-docs` in a traceback, not a `FAIL` line.
+  - S3: T1's "gap dash" case repeats a class every default row already holds.
+  - S4: T1 picks the planted page's name from the register text; a `page_name` column would say it.
+  - S5: rule 3 repeats `check_nav`'s xref regex instead of sharing one constant; and
+    `check_pages_owed` could extract the change state.
