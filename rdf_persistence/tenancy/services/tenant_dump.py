@@ -37,7 +37,7 @@ from rdf_persistence.migrations.services.migrations import SchemaChain, stamps, 
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
-from rdf_persistence.persistence.services.session import Clock, utc_now
+from rdf_persistence.persistence.services.session_scope import Clock, utc_now
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.tenancy.services.generated.rp_tenancy_services import (

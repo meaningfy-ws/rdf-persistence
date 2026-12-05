@@ -357,6 +357,34 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   stage adds its new modules to the `created` names of the `persistence`/`services` row (lead-fixed
   in stage 1; a D-5 row for stages 2 to 4).
 
+- **DD-7 (stage 2, lead):** the machine's one reindex slot was taken when stage 2 started, so the
+  impact run for task 2.1 used the `enforcement-1` worktree's index (`457fc5e37`, `develop` one
+  merge before stage 1's `cfe2956e8`). Stage 1 moved none of 2.1's symbols nor their importers'
+  lines, so that index holds for them. `GuardContext`, `WriteGuard`: HIGH (26 direct, 66 in all),
+  accepted under Q-5 (a). `utc_now`, `Clock`, `OnCommit`: UNKNOWN (no resolved edge); a text
+  search found 17 importing files, all in task 2.1's list. The outside reads of D-2's fields are
+  D-5's rows exactly. This worktree is re-indexed when the slot comes, before 2.2 and 2.3 are
+  briefed and before `detect_changes`.
+- **DD-8 (stage 2, task 2.1):** D-5 lacked two private store reads whose variable is not named
+  `session`: `guarded._store` and `refusing._store` in `test_collaboration_cascade.py` (beyond its
+  row) and `test_collaboration_collections_adversarial.py` (about 30 lines, no row). Each became
+  `._scope.store`, the accessor only (a D-5 kind of edit); they are D-5 rows from now on.
+  `ruff.toml` gives `guard_port.py` (`WriteGuard.prepare`, 7 arguments) and `session_scope.py`
+  (`SessionScope.of`, 8) the `PLR0913` ignore `session.py` has (as DD-4). `write_guards.py`'s
+  ceiling rises 469 → 470 (DD-4). Bodies that changed beyond field reads, as D-2 names them: the
+  five `isinstance(r, ResultRow)` filters became `scope.rows`; `Session._graph`, `_ask`, `_asked`
+  moved into the scope and their callers bind `session._scope.graph` / `.asked`.
+- **DD-9 (stage 2, lead; changes D-2's last bullet):** `tests/unit/package/test_log_calls.py`
+  admits only `log = logging.getLogger(__name__)` at module level, so D-2's `SESSION_LOGGER`
+  (`getLogger(<constant>)` in each part) fails it. `session.py` keeps `getLogger(__name__)` (the
+  same name, DEC-4 holds) and `SESSION_LOGGER` is dropped (no part logs yet). From stage 3, a part
+  that logs takes the face's `log` injected as `log: logging.Logger` and calls `self._log.<level>`,
+  and `test_log_calls.py` is extended to hold those calls to the style: the form `split-the-themes`
+  and B6 use, so the three changes share one (coordinator `rdf-persistence-6c`, 2026-12-05). Also
+  `CommitRules` joins `ALLOWED` in `test_removed_keywords_adversarial.py` (the entry names the
+  class): its field `max_roots` holds the value the session reads from `LimitSettings`, not a
+  settings keyword.
+
 **Stage 1 review, under the floor** (no Critical; `L1+L2: critical=0 warning=1 suggestion=3`,
 `L3+L4+L5: critical=0 warning=0 suggestion=3`; none fixed in this stage):
 
@@ -373,6 +401,22 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
 - L4 S: the CHANGELOG lists D-4's names; `commit_marker_triples`, `START`, `RELEASE`, `REPLACE`,
   `REMOVE` also left `session` (never public: no `__all__`, no importer outside the tests edited);
   stage 4's close lists them with the rest of the moved constants.
+
+**Stage 2 review, under the floor** (no Critical; `L2+L3: critical=0 warning=1 suggestion=4`;
+L2-S1 lead-fixed, the rest not fixed in this stage):
+
+- L2 W: `architecture/api.adoc:507` says `Session.page` calls `SparqlCatalogue.construct` (now
+  `Catalogue.construct`, a `SparqlCatalogue` by default), and `:266` does not name the `catalogue`
+  keyword; task 4.4 fixes both, with the stage-1 lines of the same page.
+- L2 S (lead-fixed): the CHANGELOG names `Session.catalogue`'s new type `Catalogue`.
+- L2 S: task 2.3 plants its cases as strings into the test, not a fixture module under
+  `tests/unit/package/` (nothing for lint, types or pytest to scan; the same proof). Its planted
+  table repeats one equivalence class (three direct store calls; two `_scope` receivers); kept,
+  each names a D-9 receiver shape.
+- L3 S: the scope test flags any `.query`, `.update`, `.put_graph` call whose receiver is not
+  `scope`/`_scope`, so a `set.update` moved in stage 3 or 4 would fail it falsely. If it does, the
+  builder narrows the receiver check (store-like names), never loosens it; the stage-3 briefs say so.
+- L3 S: `write_guards.py`'s ceiling 469 → 470 (DD-8); kept, as DD-4.
 
 ## Open Questions
 

@@ -8,7 +8,7 @@ import pytest
 from rdflib import Literal, URIRef
 
 from rdf_persistence.core.domain.exceptions import Conflict
-from rdf_persistence.persistence.services.session import GuardContext, _unwired_absence_guard
+from rdf_persistence.persistence.services.guard_port import GuardContext, _unwired_absence_guard
 from tests.unit.persistence.dependent_helpers import (
     A1,
     A2,

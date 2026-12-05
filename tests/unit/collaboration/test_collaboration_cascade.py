@@ -154,9 +154,9 @@ async def test_a_cascade_deletes_the_collection_and_all_its_members_in_one_reque
     await put_book(guarded, B2)
     await put_book(guarded, B3, Genre.POETRY)
     await cascade_put(guarded, a_shelf(S1, has_part=[B1], membership_rule=cascade_poetry()))
-    sent = len(guarded._store.sent("update"))
+    sent = len(guarded._scope.store.sent("update"))
     await as_ada(collaboration, guarded).delete_cascade(S1, await version(guarded, S1))
-    assert len(guarded._store.sent("update")) == sent + 1, "one update request"
+    assert len(guarded._scope.store.sent("update")) == sent + 1, "one update request"
     assert not any([await cascade_stored(guarded, i) for i in (S1, B1, B3)]), (
         "s1, b1 and b3 are gone"
     )
@@ -209,7 +209,7 @@ async def test_a_member_changed_between_the_resolve_and_the_send_is_a_conflict(
     await put_book(guarded, B1)
     await put_book(guarded, B2)
     await cascade_put(guarded, a_shelf(S1, has_part=[B1, B2]))
-    before(guarded._store, "update", lambda: regenre(guarded._store, B2, Genre.POETRY))
+    before(guarded._scope.store, "update", lambda: regenre(guarded._scope.store, B2, Genre.POETRY))
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, guarded).delete_cascade(S1, await version(guarded, S1))
     assert refused.value.iris == (B2,), "the changed member is named"
@@ -221,7 +221,7 @@ async def test_a_rule_member_regenred_after_the_heads_is_a_conflict(
 ):  # TC-36a
     await put_book(guarded, B3, Genre.POETRY)
     await cascade_put(guarded, a_shelf(S1, membership_rule=cascade_poetry()))
-    before(guarded._store, "update", lambda: regenre(guarded._store, B3, Genre.FICTION))
+    before(guarded._scope.store, "update", lambda: regenre(guarded._scope.store, B3, Genre.FICTION))
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, guarded).delete_cascade(S1, await version(guarded, S1))
     assert refused.value.iris == (B3,), "its version changed, which the remove's guard names"
@@ -234,7 +234,12 @@ async def test_a_rule_member_regenred_before_the_heads_fails_the_match_guard(
 ):  # TC-36b
     await put_book(guarded, B3, Genre.POETRY)
     await cascade_put(guarded, a_shelf(S1, membership_rule=cascade_poetry()))
-    before(guarded._store, "query", lambda: regenre(guarded._store, B3, Genre.FICTION), when=HEADS)
+    before(
+        guarded._scope.store,
+        "query",
+        lambda: regenre(guarded._scope.store, B3, Genre.FICTION),
+        when=HEADS,
+    )
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, guarded).delete_cascade(S1, await version(guarded, S1))
     assert refused.value.iris == (), "the heads read the new version: only the rule no longer holds"
@@ -251,13 +256,13 @@ async def test_a_nested_collection_whose_member_class_changes_after_the_read_is_
 
     async def regrow() -> None:
         """Another writer, past the guard, makes the nested collection one of authors."""
-        async with fake_session(toy_session._store, tenant_iri=TENANT) as other:
+        async with fake_session(toy_session._scope.store, tenant_iri=TENANT) as other:
             model = a_shelf(nested, member_class="Author")
             await other.replace_graph(
                 nested, toy_mapper().to_triples(model), await version(other, nested)
             )
 
-    before(toy_session._store, "update", regrow)
+    before(toy_session._scope.store, "update", regrow)
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, toy_session).delete_cascade(
             nesting, await version(toy_session, nesting)
@@ -280,13 +285,13 @@ async def test_a_nested_collection_rewritten_alike_after_the_read_is_a_conflict_
 
     async def rewrite() -> None:
         """Another writer rewrites the nested collection alike: same member class, another label."""
-        async with fake_session(toy_session._store, tenant_iri=TENANT) as other:
+        async with fake_session(toy_session._scope.store, tenant_iri=TENANT) as other:
             model = a_shelf(nested, label="Renamed")
             await other.replace_graph(
                 nested, toy_mapper().to_triples(model), await version(other, nested)
             )
 
-    before(toy_session._store, "query", rewrite, when=read_of_nested)
+    before(toy_session._scope.store, "query", rewrite, when=read_of_nested)
     relied: list[tuple[str, str]] = []
     real = Transaction._rely_on
 
@@ -314,7 +319,7 @@ async def test_a_member_removed_after_the_cascade_read_it_is_a_conflict(
     await put_book(guarded, B1)
     await put_book(guarded, B2)
     await cascade_put(guarded, a_shelf(S1, has_part=[B1, B2]))
-    before(guarded._store, "update", lambda: gone(guarded._store, B2))
+    before(guarded._scope.store, "update", lambda: gone(guarded._scope.store, B2))
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, guarded).delete_cascade(S1, await version(guarded, S1))
     assert refused.value.iris == (B2,), "the removed member is named"
@@ -333,7 +338,10 @@ async def test_a_nested_collection_that_goes_after_the_heads_is_skipped(
         f"GRAPH <{graph_of(nested)}> {{ ?s ?p ?o }}"  # READ_GRAPH, not the heads' query
     )
     before(
-        toy_session._store, "query", lambda: gone(toy_session._store, nested), when=read_of_nested
+        toy_session._scope.store,
+        "query",
+        lambda: gone(toy_session._scope.store, nested),
+        when=read_of_nested,
     )
     await as_ada(collaboration, toy_session).delete_cascade(
         nesting, await version(toy_session, nesting)
@@ -351,7 +359,9 @@ async def test_more_members_than_one_commit_holds_is_refused_before_any_other_re
     )  # no guards: the books are not stored
     with pytest.raises(CommitTooLarge, match=str(DEFAULT_MAX_ROOTS)):
         await as_ada(collaboration, toy_session).delete_cascade(S1, await version(toy_session, S1))
-    assert not [q for q in toy_session._store.sent("query") if HEADS in q], "no heads were read"
+    assert not [q for q in toy_session._scope.store.sent("query") if HEADS in q], (
+        "no heads were read"
+    )
     assert await cascade_stored(toy_session, S1), "the shelf is kept"
 
 
@@ -446,7 +456,7 @@ async def test_a_refusing_member_already_gone_is_skipped(refusing, collaboration
     await put_author(refusing, A2)
     await cascade_put(refusing, a_shelf(S1, member_class="Author", has_part=[A1, A2]))
     # another writer's session refuses nothing: the shelf still names A2
-    await gone(refusing._store, A2)
+    await gone(refusing._scope.store, A2)
     await as_ada(collaboration, refusing).delete_cascade(S1, await version(refusing, S1))
     assert not await cascade_stored(refusing, S1), "the shelf is gone"
     assert not await cascade_stored(refusing, A1), "and the author that was still there"
@@ -457,7 +467,7 @@ async def test_a_member_that_goes_after_the_heads_is_skipped_too(guarded, collab
     await put_book(guarded, B4)
     await cascade_put(guarded, a_shelf(S1, has_part=[B1, B4]))
     current = await version(guarded, S1)
-    before(guarded._store, "query", lambda: gone(guarded._store, B4), when=graph_of(B4))
+    before(guarded._scope.store, "query", lambda: gone(guarded._scope.store, B4), when=graph_of(B4))
     await as_ada(collaboration, guarded).delete_cascade(S1, current)
     assert not await cascade_stored(guarded, S1), "the shelf is gone"
     assert not await cascade_stored(guarded, B1), "and the book that was still there"

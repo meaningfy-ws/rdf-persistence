@@ -58,6 +58,15 @@ def members_plan(heads: Sequence[AggregateHead], hidden: Sequence[str]) -> ListP
 class Catalogue(Protocol):
     """The reads of many aggregates of one tenant database, by plan."""
 
+    async def construct(self, plan: ListPlan) -> Graph:
+        """The triples of the aggregates of the page of ``plan``, and the size of the whole listing: the body projection.
+
+        Raises:
+            DatabaseGone: The tenant database does not exist.
+            StoreUnavailable: The store does not answer.
+        """
+        ...
+
     async def page(self, plan: ListPlan) -> CataloguePage:
         """The page ``plan`` asks for, in its projection.
 

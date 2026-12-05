@@ -156,7 +156,7 @@ def make(
         rules=rules,
         iris=DEFAULT_IRIS,
         mapper=toy_mapper(),
-        models=session._write_guards._models,
+        models=session._rules.guards._models,
         listings=Listings(VIEW),
         workflows=Workflows([workflow], VIEW, rules),
         caller=caller(*global_roles, principal=who),
@@ -958,7 +958,7 @@ async def refuse_for_a_missing_comment(ada, session):
 
 
 async def refuse_for_a_failed_store(ada, session):
-    session._store.on("update", StoreUnavailable("down"))
+    session._scope.store.on("update", StoreUnavailable("down"))
     with pytest.raises(StoreUnavailable):
         await go(ada, session, "in_review", comment="ready")
 

@@ -45,9 +45,10 @@ from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
+from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
-from rdf_persistence.persistence.services.session import GuardContext, Session
+from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.persistence.services.write_request import changed_text
 from rdf_persistence.schema.services import vocabulary as v
 

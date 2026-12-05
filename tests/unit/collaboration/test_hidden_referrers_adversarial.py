@@ -10,7 +10,8 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     AggregateReader,
     AggregateValidators,
 )
-from rdf_persistence.persistence.services.session import GuardContext, Session
+from rdf_persistence.persistence.services.guard_port import GuardContext
+from rdf_persistence.persistence.services.session import Session
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore
 from tests.fixtures.library.domain.generated.books import Book

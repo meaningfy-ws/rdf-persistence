@@ -43,17 +43,11 @@ from rdf_persistence.persistence.services.generated.rp_persistence_services impo
 from rdf_persistence.persistence.services.generated.settings.rp_persistence_settings import (
     LimitSettings,
 )
+from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
-from rdf_persistence.persistence.services.session import (
-    READ_GRAPH,
-    Clock,
-    OnCommit,
-    Session,
-    WriteGuard,
-    open_session,
-    utc_now,
-)
+from rdf_persistence.persistence.services.session import READ_GRAPH, Session, open_session
+from rdf_persistence.persistence.services.session_scope import Clock, OnCommit, utc_now
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 
 Message = tuple[EventEnvelope, bytes]

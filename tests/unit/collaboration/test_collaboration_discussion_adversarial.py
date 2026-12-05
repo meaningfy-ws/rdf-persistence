@@ -41,6 +41,7 @@ from rdf_persistence.iris.services.iris import DEFAULT_IRIS
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.persistence.services.session import Session
+from rdf_persistence.persistence.services.session_scope import utc_now
 from rdf_persistence.schema.services import vocabulary as v
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore, fake_session
@@ -130,10 +131,17 @@ async def writer(store: FakeStore, *, drops: bool = True) -> AsyncIterator[Sessi
 
 
 @pytest.fixture
-async def session(store: FakeStore) -> AsyncIterator[Session]:
+def ticking() -> dict:
+    """The time the session's clock reads; ``now_ticks`` sets it, none means the real clock."""
+    return {"t": None}
+
+
+@pytest.fixture
+async def session(store: FakeStore, ticking: dict) -> AsyncIterator[Session]:
     async with fake_session(
         store,
         tenant_iri=TENANT,
+        clock=lambda: ticking["t"] or utc_now(),
         principal=Principal(id=ADA),
         listings=Listings(VIEW),
         guards=guards(),
@@ -742,13 +750,12 @@ async def test_a_visible_reply_under_a_hidden_parent_a_hidden_reply_and_its_repl
 
 
 @pytest.fixture
-def now_ticks(session):
+def now_ticks(ticking):
     """Moves the session's clock on a minute each call, so the posts of a test have distinct times."""
-    clock = {"t": datetime(2026, 11, 14, 9, tzinfo=UTC)}
-    session._clock = lambda: clock["t"]
+    ticking["t"] = datetime(2026, 11, 14, 9, tzinfo=UTC)
 
     def tick() -> None:
-        clock["t"] += timedelta(minutes=1)
+        ticking["t"] += timedelta(minutes=1)
 
     return tick
 

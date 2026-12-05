@@ -190,7 +190,7 @@ async def test_a_store_failure_on_the_update_leaves_everything_and_no_marker(
 ):
     ver = await shelve(guarded, B1, B2)
     old = await heads_of(guarded, [S1, B1, B2])
-    guarded._store.on("update", StoreUnavailable("the store went away"))
+    guarded._scope.store.on("update", StoreUnavailable("the store went away"))
     with pytest.raises(StoreUnavailable):
         await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert drifted(old, await heads_of(guarded, old)) == [], "nothing was deleted"
@@ -200,7 +200,7 @@ async def test_a_store_failure_on_the_update_leaves_everything_and_no_marker(
 async def test_a_store_failure_on_a_read_leaves_everything(guarded, collaboration):
     ver = await shelve(guarded, B1, B2)
     old = await heads_of(guarded, [S1, B1, B2])
-    guarded._store.on("query", StoreUnavailable("down"), after=2)
+    guarded._scope.store.on("query", StoreUnavailable("down"), after=2)
     with pytest.raises(StoreUnavailable):
         await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert drifted(old, await heads_of(guarded, old)) == [], "nothing was deleted"
@@ -208,7 +208,7 @@ async def test_a_store_failure_on_a_read_leaves_everything(guarded, collaboratio
 
 async def test_a_named_member_removed_before_the_heads_is_skipped(guarded, collaboration):
     ver = await shelve(guarded, B1, B2)
-    before(guarded._store, "query", lambda: gone(guarded._store, B2), when=HEADS)
+    before(guarded._scope.store, "query", lambda: gone(guarded._scope.store, B2), when=HEADS)
     await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert not await cascade_stored(guarded, S1), "the rest is deleted"
     assert not await cascade_stored(guarded, B1), "the rest is deleted"
@@ -218,7 +218,12 @@ async def test_a_named_member_replaced_before_the_heads_is_deleted_at_its_new_ve
     guarded, collaboration
 ):  # pinned: the version is read at the heads, so a replace before them is not a conflict
     ver = await shelve(guarded, B1, B2)
-    before(guarded._store, "query", lambda: regenre(guarded._store, B2, Genre.FICTION), when=HEADS)
+    before(
+        guarded._scope.store,
+        "query",
+        lambda: regenre(guarded._scope.store, B2, Genre.FICTION),
+        when=HEADS,
+    )
     await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert not await cascade_stored(guarded, S1), "it went with the shelf"
     assert not await cascade_stored(guarded, B2), "it went with the shelf"
@@ -230,11 +235,11 @@ async def test_a_named_member_removed_and_added_again_before_the_heads_is_delete
     ver = await shelve(guarded, B1, B2)
 
     async def again():
-        await gone(guarded._store, B2)
-        async with second_writer(guarded._store) as other:
+        await gone(guarded._scope.store, B2)
+        async with second_writer(guarded._scope.store) as other:
             await put_book(other, B2, Genre.FICTION)
 
-    before(guarded._store, "query", again, when=HEADS)
+    before(guarded._scope.store, "query", again, when=HEADS)
     await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert not await cascade_stored(guarded, B2), "the new B2 is deleted with the shelf"
 
@@ -246,11 +251,11 @@ async def test_a_named_member_removed_and_added_again_after_the_heads_is_a_confl
     old = await heads_of(guarded, [S1, B1])
 
     async def again():
-        await gone(guarded._store, B2)
-        async with second_writer(guarded._store) as other:
+        await gone(guarded._scope.store, B2)
+        async with second_writer(guarded._scope.store) as other:
             await put_book(other, B2, Genre.POETRY)
 
-    before(guarded._store, "update", again)
+    before(guarded._scope.store, "update", again)
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert refused.value.iris == (B2,), "its version is not the one that was read"
@@ -268,11 +273,11 @@ async def test_the_collection_replaced_after_it_was_read_is_a_conflict(
     old = await heads_of(guarded, [B1, B2, B3])
 
     async def replaced():
-        async with second_writer(guarded._store) as other:
+        async with second_writer(guarded._scope.store) as other:
             replacement = toy_mapper().to_triples(a_shelf(S1, has_part=members))
             await other.replace_graph(S1, replacement, await version(other, S1))
 
-    before(guarded._store, "update", replaced)
+    before(guarded._scope.store, "update", replaced)
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert refused.value.iris == (S1,), "the collection is named"
@@ -286,10 +291,10 @@ async def test_a_rule_member_regenred_back_and_forth_is_a_conflict_though_it_sti
     ver = await shelve(guarded, B3, rule=cascade_poetry())
 
     async def back_and_forth():
-        await regenre(guarded._store, B3, Genre.FICTION)
-        await regenre(guarded._store, B3, Genre.POETRY)
+        await regenre(guarded._scope.store, B3, Genre.FICTION)
+        await regenre(guarded._scope.store, B3, Genre.POETRY)
 
-    before(guarded._store, "update", back_and_forth)
+    before(guarded._scope.store, "update", back_and_forth)
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert refused.value.iris == (B3,), "its version changed"
@@ -303,10 +308,10 @@ async def test_a_rule_member_regenred_back_and_forth_before_the_heads_is_deleted
     ver = await shelve(guarded, B3, rule=cascade_poetry())
 
     async def back_and_forth():
-        await regenre(guarded._store, B3, Genre.FICTION)
-        await regenre(guarded._store, B3, Genre.POETRY)
+        await regenre(guarded._scope.store, B3, Genre.FICTION)
+        await regenre(guarded._scope.store, B3, Genre.POETRY)
 
-    before(guarded._store, "query", back_and_forth, when=HEADS)
+    before(guarded._scope.store, "query", back_and_forth, when=HEADS)
     await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert not await cascade_stored(guarded, B3), "it matched at the heads and at the send"
 
@@ -315,7 +320,7 @@ async def test_a_rule_member_removed_after_its_remove_was_collected_is_a_conflic
     guarded, collaboration
 ):
     ver = await shelve(guarded, B3, rule=cascade_poetry())
-    before(guarded._store, "update", lambda: gone(guarded._store, B3))
+    before(guarded._scope.store, "update", lambda: gone(guarded._scope.store, B3))
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert refused.value.iris == (B3,), "the removed member is named"
@@ -324,7 +329,7 @@ async def test_a_rule_member_removed_after_its_remove_was_collected_is_a_conflic
 
 async def test_a_rule_member_removed_before_the_heads_is_skipped(guarded, collaboration):
     ver = await shelve(guarded, B3, B5, rule=cascade_poetry())
-    before(guarded._store, "query", lambda: gone(guarded._store, B5), when=HEADS)
+    before(guarded._scope.store, "query", lambda: gone(guarded._scope.store, B5), when=HEADS)
     await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert not await cascade_stored(guarded, S1), "the rest is deleted"
     assert not await cascade_stored(guarded, B3), "the rest is deleted"
@@ -334,10 +339,10 @@ async def test_a_new_rule_match_during_the_cascade_is_not_deleted(guarded, colla
     ver = await shelve(guarded, B3, rule=cascade_poetry())
 
     async def another_poetry_book():
-        async with second_writer(guarded._store) as other:
+        async with second_writer(guarded._scope.store) as other:
             await put_book(other, B6, Genre.POETRY)
 
-    before(guarded._store, "update", another_poetry_book)
+    before(guarded._scope.store, "update", another_poetry_book)
     await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert not await cascade_stored(guarded, S1), "resolved ones go"
     assert not await cascade_stored(guarded, B3), "resolved ones go"
@@ -350,7 +355,11 @@ async def test_two_cascades_of_one_collection_both_succeed_and_leave_everything_
     guarded, collaboration
 ):  # PD-27: a removes-only commit whose roots another writer removed is a success (atomic-commit PD-17e)
     ver = await shelve(guarded, B1, B2)
-    before(guarded._store, "update", lambda: cascade_of(collaboration, guarded._store, S1, ver))
+    before(
+        guarded._scope.store,
+        "update",
+        lambda: cascade_of(collaboration, guarded._scope.store, S1, ver),
+    )
     await as_ada(collaboration, guarded).delete_cascade(S1, ver)  # the loser reports no error
     assert not any([await cascade_stored(guarded, i) for i in (S1, B1, B2)]), (
         "the winner deleted all"
@@ -362,7 +371,7 @@ async def test_a_cascade_racing_a_plain_delete_of_the_collection_is_a_conflict(
     guarded, collaboration
 ):
     ver = await shelve(guarded, B1, B2)
-    before(guarded._store, "update", lambda: gone(guarded._store, S1))
+    before(guarded._scope.store, "update", lambda: gone(guarded._scope.store, S1))
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert refused.value.iris == (S1,), "the collection went"
@@ -374,8 +383,8 @@ async def test_a_cascade_whose_every_member_is_already_gone_deletes_the_collecti
     guarded, collaboration
 ):
     ver = await shelve(guarded, B1, B2)
-    await gone(guarded._store, B1)
-    await gone(guarded._store, B2)
+    await gone(guarded._scope.store, B1)
+    await gone(guarded._scope.store, B2)
     await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert not await cascade_stored(guarded, S1), "the collection is deleted"
 
@@ -386,10 +395,10 @@ async def test_a_cascade_whose_every_member_goes_between_the_read_and_the_heads(
     ver = await shelve(guarded, B1, B2)
 
     async def all_gone():
-        await gone(guarded._store, B1)
-        await gone(guarded._store, B2)
+        await gone(guarded._scope.store, B1)
+        await gone(guarded._scope.store, B2)
 
-    before(guarded._store, "query", all_gone, when=HEADS)
+    before(guarded._scope.store, "query", all_gone, when=HEADS)
     await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert not await cascade_stored(guarded, S1), "the collection is deleted"
 
@@ -577,7 +586,7 @@ async def test_a_member_both_named_and_matched_that_is_regenred_after_the_heads_
     guarded, collaboration
 ):
     ver = await shelve(guarded, B3, rule=cascade_poetry())
-    before(guarded._store, "update", lambda: regenre(guarded._store, B3, Genre.FICTION))
+    before(guarded._scope.store, "update", lambda: regenre(guarded._scope.store, B3, Genre.FICTION))
     with pytest.raises(Conflict) as refused:
         await as_ada(collaboration, guarded).delete_cascade(S1, ver)
     assert refused.value.iris == (B3,), "its version changed"
@@ -941,21 +950,21 @@ async def test_a_member_of_this_tenant_that_exists_only_in_another_database_is_n
 @pytest.mark.slow
 async def test_hundreds_of_members_cost_one_heads_query(guarded):
     iris = await books_through_one_transaction(guarded, 300)
-    queries = len(guarded._store.sent("query"))
+    queries = len(guarded._scope.store.sent("query"))
     await through_session_add(guarded, a_shelf(S1, has_part=iris))
-    heads_queries = [q for q in guarded._store.sent("query")[queries:] if HEADS in q]
+    heads_queries = [q for q in guarded._scope.store.sent("query")[queries:] if HEADS in q]
     assert len(heads_queries) == 1, "one heads query for the 300 members"
 
 
 async def test_a_refused_collection_in_a_transaction_with_valid_changes_writes_nothing(guarded):
     await other_shelf(guarded)
-    sent = len(guarded._store.sent("update"))
+    sent = len(guarded._scope.store.sent("update"))
     with pytest.raises(InvalidBody, match=S2):
         async with guarded.transaction() as transaction:
             await transaction.add_graph(B1, toy_mapper().to_triples(dune(B1, chapters=0)))
             await transaction.add_graph(S1, toy_mapper().to_triples(bad_shelf()))
     assert not await cascade_stored(guarded, B1), "the valid book of the transaction is not stored"
-    assert len(guarded._store.sent("update")) == sent, "no request was sent"
+    assert len(guarded._scope.store.sent("update")) == sent, "no request was sent"
 
 
 async def test_a_refused_collection_first_in_a_transaction_writes_nothing(guarded):
@@ -988,7 +997,9 @@ async def test_a_guarded_session_costs_a_book_write_no_extra_query_even_in_a_tra
 
 async def test_a_collection_with_no_member_and_no_rule_costs_no_heads_query(guarded):
     await through_session_add(guarded, a_shelf(S1))
-    assert not [q for q in guarded._store.sent("query") if HEADS in q], "no members, no heads read"
+    assert not [q for q in guarded._scope.store.sent("query") if HEADS in q], (
+        "no members, no heads read"
+    )
 
 
 # -- 5. the reads -------------------------------------------------------------------------------
@@ -1286,10 +1297,10 @@ async def test_heads_of_hundreds_of_iris_is_one_query(guarded):
     iris = []
     for start in range(0, 400, 50):
         iris += await books_through_one_transaction(guarded, 50, first=start + 1)
-    queries = len(guarded._store.sent("query"))
+    queries = len(guarded._scope.store.sent("query"))
     found = await guarded.heads(iris)
     assert len(found) == 400, "all are found"
-    assert len(guarded._store.sent("query")) == queries + 1, "in one query"
+    assert len(guarded._scope.store.sent("query")) == queries + 1, "in one query"
 
 
 async def test_heads_in_iri_order_whatever_the_order_asked(guarded):
@@ -1300,9 +1311,9 @@ async def test_heads_in_iri_order_whatever_the_order_asked(guarded):
 
 
 async def test_heads_with_no_iris_sends_no_query(guarded):
-    queries = len(guarded._store.sent("query"))
+    queries = len(guarded._scope.store.sent("query"))
     assert await guarded.heads([]) == [], "asking for no IRIs finds no heads"
-    assert len(guarded._store.sent("query")) == queries, "and no query"
+    assert len(guarded._scope.store.sent("query")) == queries, "and no query"
 
 
 def book_conditions(genre: str = "poetry"):
@@ -1421,7 +1432,7 @@ async def test_a_match_guard_on_an_iri_with_no_change_races_with_a_regenre(guard
     await put_book(guarded, B1)
     await put_book(guarded, B2, Genre.POETRY)
     target, conditions = book_conditions()
-    before(guarded._store, "update", lambda: regenre(guarded._store, B2, Genre.FICTION))
+    before(guarded._scope.store, "update", lambda: regenre(guarded._scope.store, B2, Genre.FICTION))
     with pytest.raises(Conflict) as refused:
         async with guarded.transaction() as transaction:
             await transaction.remove(B1, await version(guarded, B1))
@@ -1446,7 +1457,9 @@ async def test_a_match_guard_of_an_iri_the_policy_does_not_mint_is_invalid_iri(g
 
 async def test_a_match_guard_alone_sends_nothing(guarded):
     await put_book(guarded, B1)
-    sent = len(guarded._store.sent("update"))
+    sent = len(guarded._scope.store.sent("update"))
     async with guarded.transaction() as transaction:
         transaction._require_match(B1, str(BOOK_CLASS), [])
-    assert len(guarded._store.sent("update")) == sent, "a guard without a change is no request"
+    assert len(guarded._scope.store.sent("update")) == sent, (
+        "a guard without a change is no request"
+    )

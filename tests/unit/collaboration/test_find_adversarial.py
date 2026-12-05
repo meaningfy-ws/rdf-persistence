@@ -20,8 +20,9 @@ from rdf_persistence.collaboration.services.aggregate_validators import (
     refuse_values_not_of_the_slot,
 )
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Contains
+from rdf_persistence.persistence.services.guard_port import GuardContext
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.session import GuardContext, open_session
+from rdf_persistence.persistence.services.session import open_session
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeAggregateReader, FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE

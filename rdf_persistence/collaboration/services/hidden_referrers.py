@@ -10,7 +10,8 @@ from rdf_persistence.collaboration.services.find_checks import (
     find_items,
     refuse_values_not_of_the_slot,
 )
-from rdf_persistence.persistence.services.session import GuardContext, Session
+from rdf_persistence.persistence.services.guard_port import GuardContext
+from rdf_persistence.persistence.services.session import Session
 
 
 async def any_hidden_referrer(

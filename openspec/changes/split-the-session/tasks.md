@@ -102,7 +102,7 @@ before the last commit; PR into `develop` (`refactor:` subject, not breaking).
 
 ## 2. Stage 2: the scope (B5's seam)
 
-- [ ] 2.1 `session_scope.py` and `guard_port.py` (rows `guard_port` and `session_scope` of
+- [x] 2.1 `session_scope.py` and `guard_port.py` (rows `guard_port` and `session_scope` of
   [D-1](design.md#d-1); [D-2](design.md#d-2), [D-5](design.md#d-5), [D-6](design.md#d-6),
   [D-7](design.md#d-7)). Files: the two modules (new); `session.py` (`Session.__init__` builds
   `SessionScope.of(...)` and `CommitRules`; each read of the fields D-2 lists (`self._store`,
@@ -137,7 +137,7 @@ before the last commit; PR into `develop` (`refactor:` subject, not breaking).
 
   Accept: no `self._store` left in `session.py`; `make lint check-quality` green.
 
-- [ ] 2.2 The catalogue ([D-3](design.md#d-3), DEC-8), after 2.1. Tier unit. Files:
+- [x] 2.2 The catalogue ([D-3](design.md#d-3), DEC-8), after 2.1. Tier unit. Files:
   `persistence/services/catalogue.py` (`construct` on `Catalogue`), `session_scope.py`,
   `session.py` (`catalogue` keyword on `Session.__init__` and `open_session`, last; the docstring
   line of D-3), `tests/unit/persistence/test_session_face.py` (the two signatures, the only
@@ -153,7 +153,7 @@ before the last commit; PR into `develop` (`refactor:` subject, not breaking).
 
   Accept: green; the existing catalogue and find tests green unchanged.
 
-- [ ] 2.3 The scope test ([D-9](design.md#d-9), DEC-6), after 2.1. Tier unit. Files:
+- [x] 2.3 The scope test ([D-9](design.md#d-9), DEC-6), after 2.1. Tier unit. Files:
   `tests/unit/package/test_session_scope.py` (new), a planted fixture module under
   `tests/unit/package/` read as text by the test, never imported. Test first: the planted cases
   red.
@@ -170,7 +170,7 @@ before the last commit; PR into `develop` (`refactor:` subject, not breaking).
   Accept: green; the test reads its module list and the `Store` methods from `.importlinter` and
   `store.py`, so later stages add nothing to it.
 
-- [ ] 2.4 Close stage 2 (lead): as "Each stage ends". The PR body names design.md's "The seam for
+- [x] 2.4 Close stage 2 (lead): as "Each stage ends". The PR body names design.md's "The seam for
   B5" as this stage's result.
 
 ## 3. Stage 3: the session's parts
@@ -321,7 +321,7 @@ Todos for what this change leaves (R-0012); each names what is to be done and wh
 
 ## Roadmap
 
-- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 2.1 · [x] 2.2 ∥ [x] 2.3 · [x] 2.4 · [ ] 3.1
   · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
 
 (2.2 and 2.3 in parallel: 2.3 edits only its new test files.)
