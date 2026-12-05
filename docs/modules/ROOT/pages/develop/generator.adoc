@@ -1,5 +1,7 @@
 = Working on the generator
 :description: How to change rdf-persistence's generator and models: change a toolkit schema, add or change a generator extension, add a check rule.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 This page is for developers changing the generator, `rdf_persistence_generation/`, or the
 toolkit's own schemas. Using the generator in an application is in

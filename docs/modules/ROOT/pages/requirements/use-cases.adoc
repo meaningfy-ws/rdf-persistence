@@ -1,5 +1,7 @@
 = Use cases
 :description: Who uses rdf-persistence and for what: the actors, their goals as use cases, and the capabilities that serve each.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
 
 _Who is the toolkit for, and what do they do with it?_
 

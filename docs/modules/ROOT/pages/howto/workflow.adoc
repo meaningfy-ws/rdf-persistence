@@ -1,5 +1,7 @@
 = Give a resource a workflow
 :description: How to define a workflow in a file, put an aggregate class under it, start the service with it, move an aggregate from state to state over HTTP or with Collaboration.transition, read its history, the errors, and the limits.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _How do I give a resource a workflow? Who may move it to the next state? Why is my write of the
 state refused? Where is the history? What happens when I change the workflow file?_

@@ -1,5 +1,7 @@
 = Working with agents
 :description: What is specific to rdf-persistence when agents deliver its work: where the work lands, the rules every brief carries, the gates, the release, and the habits. The method itself is skillery's.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 The method agents follow here (the shaping and epic sessions, the team and its briefs, the loop of
 a stage scaled by appetite, the lead's authority, how questions are put to the developer,
@@ -183,7 +185,7 @@ holds `make test`, so never run both
 _How do we keep review and checking from doubling the work?_
 
 The `epic-delivery` skill sets who challenges a stage and groups the review lenses by appetite.
-Here three adjustments override it for any work, measured on a large stage (2026-11-09):
+Here four adjustments override it for any work, measured on a large stage (2026-11-09):
 
 * *The adversarial tester runs right after the riskiest task*, the one that adds an invariant, a
   write order or concurrent writes, and again at the end if the stage is large. Both real defects of

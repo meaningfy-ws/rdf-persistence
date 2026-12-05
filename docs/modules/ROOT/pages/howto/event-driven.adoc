@@ -1,5 +1,7 @@
 = React to changes with commands and observers
 :description: How to model a use case as a command, send it through the in-process message bus, write a handler that changes aggregates and an observer that reacts after the commit, test them with the real bus, the errors, the limits, and how the relay carries commits to other deployments over Redis and to browsers over server-sent events.
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _What is a command? How do I make something happen after a book is approved? Where is the history of
 who did what? Why did my observer not run? Can an observer write? How do other deployments or a
@@ -401,8 +403,8 @@ Terms used below:
 === Install the extra and wire the event bus
 
 The Redis event bus needs the extra `rdf-persistence[events]` (FastStream, pinned) and *Redis 8.4
-or later*: redelivery uses a command older servers lack, and the consumer stops at start-up with
-`StreamClaimUnsupportedError` on one. A consumer without the extra imports the toolkit unchanged;
+or later*: redelivery uses a command (`XREADGROUP ... CLAIM`) that older servers lack, so the
+consumer cannot read the stream on one. The toolkit does not check the server's version. A consumer without the extra imports the toolkit unchanged;
 only `rdf_persistence.events.adapters.redis_events` needs it.
 
 In the examples, the `...` comments stand for what xref:howto/serve.adoc[step 12] passes

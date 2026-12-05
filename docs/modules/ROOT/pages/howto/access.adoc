@@ -1,7 +1,8 @@
 = Control access
 :description: Grant and check access per tenant and per aggregate; verify the caller's token; enforce your own rules on writes.
 :page-aliases: user-manual/access.adoc
-:page-revised: 2026-11-10 by the developer
+:page-quadrant: how-to
+:page-checked: 2026-12-05
 
 _Who may do what?_
 
@@ -15,12 +16,14 @@ why access works this way is in xref:architecture/access-control.adoc[Access con
 
 *Roles are data.* Write them in a YAML file. Each entry names a role, the level it applies at
 (`system`, `tenant` or `aggregate`) and the actions it permits (`read`, `modify`, `delete`,
-`administer`). The toy library's file (`tests/fixtures/library/library.roles.yaml` in the
+`administer`). The file has no fixed name or place: you pass its path to `install_service` as
+`rules=Path("models/library.roles.yaml")`, as `examples/first-api/app.py` does, and it is read once
+at start-up. The toy library's file (`tests/fixtures/library/library.roles.yaml` in the
 toolkit's repository) is:
 
 [source,yaml]
 ----
-# models/library.roles.yaml
+# tests/fixtures/library/library.roles.yaml
 - {role: admin, level: system, actions: [read]}
 - {role: librarian, level: tenant, actions: [read, modify, delete, administer]}
 - {role: reader, level: tenant, actions: [read]}

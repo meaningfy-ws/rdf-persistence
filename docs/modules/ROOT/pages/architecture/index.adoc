@@ -1,5 +1,7 @@
 = Architecture overview
 :description: What rdf-persistence commits to: the needs it serves, its components and building blocks, the decisions that shape them, its public API and its layers.
+:page-quadrant: explanation
+:page-checked: 2026-12-05
 
 _What does the toolkit commit to, and where is each part explained?_
 
@@ -133,8 +135,8 @@ adapters.
 
 *Collaboration* is the one public face of what a caller may ask of a tenant beyond one aggregate
 at a time: who refers to a resource, the members of a collection, comments, and moves through a
-workflow. It holds one session and the caller it acts for, and hands the work to three classes
-behind it; `Workflows` holds the workflow files and the rule that keeps a state. The session knows
+workflow. It holds one session and the caller it acts for, and hands the work to four classes
+behind it (transitions, discussion, reference collections and assignments); `Workflows` holds the workflow files and the rule that keeps a state. The session knows
 no schema and checks no access, so these classes carry both: each asks the access rules and reads
 or writes through the session (the arrows that leave the box: access rules, mapper, session). They are kept out of the session so that the generic routes and the
 unit of work, which do not pass through them, stay as they were. *Write guards* are the checks a
@@ -147,8 +149,9 @@ classes that refuse, and the `InUse` that names the
 referrers), `ReferencedRemovals` (`collaboration/services/referenced_removals.py`) implements it
 from the schema, and the kit hands it to `Tenancy`, which gives it to every session it opens (the
 dotted arrow is that handover, not an import). The session imports no schema. An import contract
-(`collaboration-layers` in `.importlinter`) fixes the order: collaboration, then transitions and
-write guards, then discussion, reference collections and workflows, then access, then the session.
+(`collaboration-layers` in `.importlinter`) fixes the order: the message bus, collaboration, then transitions, assignments, write guards and
+referenced removals, then the aggregate activities, then discussion, reference collections,
+workflows and referrer naming, then access, then the session.
 
 == Building blocks
 
@@ -232,7 +235,7 @@ and buckets, and the sweep inside a live tenant is the next building block (belo
 
 |Collaboration
 |built
-|`Collaboration` (`collaboration/services/collaboration.py`), opened with `kit.collaboration(authorised)` for a caller the gate has authorised; it checks access itself on every call. Eight methods and no route (`comment` and `transition` take `command=`, the command whose class and slots the record keeps): `referrers` (itself); `members`, `collections_of` and `delete_cascade` (`collaboration/services/reference_collections.py`); `comment` and `thread` (`collaboration/services/discussion.py`); `transition` and `transitions` (`collaboration/services/transitions.py`). `Workflows` (`collaboration/services/workflows.py`, `kit.workflows`) loads the workflow files given to `install_service(workflows=…)` and refuses a bad one before the service serves (`InvalidWorkflow`). `WriteGuards` (`collaboration/services/write_guards.py`) composes the rules of a write. `ReferencedRemovals` (`collaboration/services/referenced_removals.py`) names the classes that refuse deletion while referred to and builds the `InUse` that names the referrers; it implements the session's `RemovalRefusal` port, and the kit passes it to `Tenancy`. What a caller may not read is counted and never named (xref:architecture/access-control.adoc#collaboration[access control]). The session gained only generic reads for them (`referrer_rows`, `heads`, `matches`, `graphs_with`, `activities`, `root_values`, `root_texts`, `not_aggregates`), `principal`, `now()`, optional `guards` and `dependent_records`, and four private pieces of a transaction (xref:architecture/data-flows.adoc#private-pieces[the four, side by side]; `_rely_on` is reached only through the `GuardContext` a transaction hands each write guard). A comment is an aggregate the toolkit writes itself, and a delete through the kit takes it with its aggregate. A transition is a `Transition` activity in the tenant's provenance graph (`iris.provenance(tenant)`), kept when its aggregate is deleted; `transitions` reads it only for a stored aggregate. How to use each: xref:howto/reverse-references.adoc[reverse references], xref:howto/reference-collections.adoc[reference collections], xref:howto/discussion.adoc[discussion], xref:howto/workflow.adoc[workflow].
+|`Collaboration` (`collaboration/services/collaboration.py`), opened with `kit.collaboration(authorised)` for a caller the gate has authorised; it checks access itself on every call. Twelve public methods; the generic router serves four of them (`referrers`, `members`, `collections_of` and `transitions`, plus the move `POST …/transitions` over `transition`), and none writes a comment or an assignment over HTTP (`comment` and `transition` take `command=`, the command whose class and slots the record keeps): `referrers` and `readable_referrers` (itself); `members`, `collections_of` and `delete_cascade` (`collaboration/services/reference_collections.py`); `comment` and `thread` (`collaboration/services/discussion.py`); `transition` and `transitions` (`collaboration/services/transitions.py`); `assign`, `assignments` and `roles_held` (`collaboration/services/assignments.py`). `Workflows` (`collaboration/services/workflows.py`, `kit.workflows`) loads the workflow files given to `install_service(workflows=…)` and refuses a bad one before the service serves (`InvalidWorkflow`). `WriteGuards` (`collaboration/services/write_guards.py`) composes the rules of a write. `ReferencedRemovals` (`collaboration/services/referenced_removals.py`) names the classes that refuse deletion while referred to and builds the `InUse` that names the referrers; it implements the session's `RemovalRefusal` port, and the kit passes it to `Tenancy`. What a caller may not read is counted and never named (xref:architecture/access-control.adoc#collaboration[access control]). The session gained only generic reads for them (`referrer_rows`, `heads`, `matches`, `graphs_with`, `activities`, `root_values`, `root_texts`, `not_aggregates`), `principal`, `now()`, optional `guards` and `dependent_records`, and six private pieces of a transaction (xref:architecture/data-flows.adoc#private-pieces[the six, side by side]; `_rely_on` is reached only through the `GuardContext` a transaction hands each write guard). A comment is an aggregate the toolkit writes itself, and a delete through the kit takes it with its aggregate. A transition is a `Transition` activity in the tenant's provenance graph (`iris.provenance(tenant)`), kept when its aggregate is deleted; `transitions` reads it only for a stored aggregate. How to use each: xref:howto/reverse-references.adoc[reverse references], xref:howto/reference-collections.adoc[reference collections], xref:howto/discussion.adoc[discussion], xref:howto/workflow.adoc[workflow].
 |
 
 |Message bus
@@ -501,7 +504,7 @@ of xref:questions.adoc#what-could-strengthen-it-in-the-future[possible future wo
 
 * another triple-store product (Oxigraph, Virtuoso) with a capability descriptor (`second-store`);
 * a client library over the generated TypeScript types and the OpenAPI document
-  (`typescript-client`); today the toolkit generates the types and serves the OpenAPI document;
+  (`typed-ts-client`); today the toolkit generates the types and serves the OpenAPI document;
 * a read-only GraphQL API (`graphql-read-api`); today the API is the generic REST router;
 * property- or triple-level access and OpenFGA (`fine-grained-access`); today access is per tenant
   and per aggregate.
@@ -528,19 +531,19 @@ same row import neither the other.
 [cols="1,2,4,5,2,4",options="header"]
 |===
 |Order |Theme |`domain` |`services` |`adapters` |`entrypoints`
-|1 |`core` |`base` (`RpModel`), `exceptions`, `media`, `sparql`, `sparql_parsing`; `rp_core`, `rp_annotations` and the combined artefacts (`generated/`) |`artifacts`, `yaml_files`, `telemetry` |`_http` |
+|1 |`core` |`base` (`RpModel`), `exceptions`, `lang_string`, `media`, `sparql`, `sparql_parsing`; `rp_core`, `rp_annotations` and the combined artefacts (`generated/`) |`artifacts`, `yaml_files`, `telemetry` |`_http` |
 |2 |`iris` |`layout` |`iris` | |
 |2 |`schema` | |`schema`, `schema_structure`, `vocabulary` | |
 |3 |`provenance` |`rp_provenance` (`generated/`) |`provenance`, `visible_part` | |
 |4 |`files` |`blob_keys`; `rp_files` (`generated/`) |`files` (port) |`s3` |
-|5 |`persistence` | |`store` (port), `session`, `mapper`, `listing`, `loading`, `jsonld`, `decoding`, `unique_keys` |`sparql_protocol`, `fuseki` |
+|5 |`persistence` | |`store` (port), `session`, `mapper`, `part_class`, `listing`, `list_parameters`, `cursor`, `loading`, `jsonld`, `decoding`, `unique_keys`, `referrers`, `cascade`, `dependence`, `lookup_query`, `catalogue`, `sparql_catalogue` |`sparql_protocol`, `fuseki` |
 |6 |`access` |`rp_access`, `rp_tenancy` (`generated/`) |`access`, `identity` (port), `tokens` (port) |`jwks`, `zitadel` |
 |6 |`migrations` | |`migrations` | |
-|7 |`tenancy` | |`tenancy`, `sweep`, `tenant_sweep`, `tenant_dump`, `tenant_move`, `migration_runner`, `iri_policy_guard` | |
-|8 |`collaboration` |`rp_collections`, `rp_discussion`, `rp_workflow` (`generated/`) |`collaboration`, `transitions`, `write_guards`, `discussion`, `reference_collections`, `workflows` | |
+|7 |`tenancy` | |`tenancy`, `sweep`, `tenant_sweep`, `tenant_dump`, `tenant_move`, `migration_runner`, `iri_policy_guard`, `grant_report` | |
+|8 |`collaboration` |`rp_collections`, `rp_discussion`, `rp_workflow` (`generated/`) |`collaboration`, `transitions`, `assignments`, `write_guards`, `referenced_removals`, `aggregate_activities`, `aggregate_validators`, `discussion`, `reference_collections`, `workflows`, `referrer_naming`, `hidden_referrers`, `find_checks`, `prefixes`, `schema_sessions` | |
 |8 |`events` | |`events` (port), `event_hub`, `event_stream`, `relay` |`redis_events` |
 |9 |`messaging` | |`messagebus` | |
-|10 |`api` | |`aggregates`, `documents`, `file_removal`, `components`, `shacl` | |`kit`, `service`, `router`, `auth`, `negotiation`, `responses`, `problems`, `openapi`, `sse`, `environment`
+|10 |`api` | |`aggregates`, `documents`, `file_removal`, `components`, `shacl`, `create_guard`, `lookup`, `part_types`, `stored_parts`, `summaries` | |`kit`, `service`, `router`, `auth`, `negotiation`, `responses`, `problems`, `openapi`, `sse`, `environment`, `catalogue_openapi`, `catalogue_routes`, `create_body`, `prefix_routes`
 |===
 
 Each theme that owns domain concepts has its own domain package, `<theme>.domain.generated`:
@@ -635,7 +638,9 @@ generator, `pytest`, `testcontainers` or `linkml`.
 |`library-never-imports-the-generator` |`rdf_persistence` importing `rdf_persistence_generation`
 (xref:architecture/generation.adoc#generator-package[The generator's package]).
 |`collaboration-layers` |The order inside the collaboration services: message bus, collaboration,
-transitions and write guards, discussion, reference collections and workflows, access, session.
+transitions, assignments, write guards and referenced removals, aggregate activities, discussion,
+reference collections, workflows and referrer naming, access, session (and the session's
+referrers port).
 |`session-and-provenance-without-mapper` |The session or the activity shape importing the mapper,
 which imports the session.
 |`tenancy-without-the-runner` |The tenancy importing the migration runner, which imports the tenancy.
@@ -645,11 +650,15 @@ any module importing `redis`.
 `documents`, `file_removal`) importing the message bus. `api` sits above `messaging`, so the theme
 order alone allows it.
 |`domain-tests-stay-in-the-domain` |The domain tests importing anything above the domain.
+|`tenant-move-test-imports-only-its-module` |The tenant-move test importing anything but the module, the
+IRI policy and the domain.
+|`pyld-only-through-the-jsonld-module` |Any module but `persistence/services/jsonld.py` importing `pyld`.
 |`sparql-parser-only-through-the-wrappers` |Any module but the wrappers (`core/domain/sparql_parsing.py`,
 `api/services/shacl.py`) importing `rdflib.plugins.sparql` or `pyshacl`.
 |===
 
-The file has seventeen contract sections: `layers-across-themes` is four of them. A failure names
+The file has nineteen contract sections for the library: `layers-across-themes` is four of them.
+(Eight more, `uml-*`, hold the layers and the pass order of the UML converter.) A failure names
 the contract that broke and the import chain.
 
 == Layering and boundaries

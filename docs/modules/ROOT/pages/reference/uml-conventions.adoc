@@ -1,5 +1,7 @@
 = UML conventions
 :description: The conventions an Enterprise Architect class model follows so that rp-uml2linkml converts it into a toolkit-conformant LinkML schema: model2owl's UML conventions and the toolkit's own, each with its UML and the LinkML it becomes.
+:page-quadrant: reference
+:page-checked: 2026-12-05
 
 _Which UML conventions does a model for rdf-persistence follow?_
 
@@ -534,7 +536,8 @@ meaning.
 |Tag |Becomes
 
 |A class annotation named in the metamodel (as of this release: `graph`, `database`, `rp_path`,
-`rp_iri_type`, `rp_unlabelled`, `rp_derived`, `rp_writes`, `rp_on_referenced_delete`, `workflow`)
+`rp_iri_type`, `rp_unlabelled`, `rp_derived`, `rp_writes`, `rp_on_referenced_delete`,
+`rp_dependent_on`, `workflow`)
 |That annotation on the class. The names are those the metamodel marks as class annotations, read
 at run time, so an annotation the toolkit adds later needs no change in the converter; see
 xref:architecture/generation.adoc#annotations[Annotations] for the current set. Its value

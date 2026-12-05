@@ -1,6 +1,7 @@
 = Where data lives and what each operation does
 :description: The databases, graphs and buckets the toolkit writes, shown on the toy library, and what each operation does from the HTTP call or Python call down to the triple store.
-:page-revised: 2026-11-10 by the developer
+:page-quadrant: explanation
+:page-checked: 2026-12-05
 
 _Where does the toolkit keep tenants, their data and its own bookkeeping? What happens, step by
 step, when an aggregate is created, read, listed, replaced or deleted, and when a tenant is?_
@@ -634,7 +635,7 @@ sends nothing. It judges every type of the linking root as the guard does, so a 
 dependent record is dropped only when every type of the root forms the pair. When the request is
 refused, the diagnosis names the referrers (above); the answer names only those the caller may
 read, as the `Readable` callable of the transaction judges. The rows are `ReferrerRow` records,
-generated from `persistence/rp_persistence_rows.yaml`, and `removals.in_use` is given the root
+generated from `model/technical/persistence/rp_persistence_rows.yaml`, and `removals.in_use` is given the root
 they refer to by name, the one the `Readable` callable judges them against.
 
 *A content guard.* A cascading delete of a collection (`ReferenceCollections.delete_cascade`)
@@ -666,11 +667,11 @@ adds one guard on its target: the target must still have a version when the requ
 refused with a `Conflict` whose `iris` names the target, and nothing is stored.
 
 [#private-pieces]
-*The four private pieces, side by side.* A transaction has no public method that takes SPARQL or
-lifts a rule. What the collaboration code needs beyond add, replace and remove is four private
-methods of `Transaction`. Each collects no change and has exactly one caller; a test
-(`tests/unit/collaboration/test_private_transaction_pieces.py`) fails when another module uses one, so
-a new way past a rule has to be argued for.
+*The six private pieces, side by side.* A transaction has no public method that takes SPARQL or
+lifts a rule. What the collaboration code needs beyond add, replace and remove is six private
+methods of `Transaction`. Each collects no change and has a fixed, short list of callers; a test
+(`tests/unit/collaboration/test_private_transaction_pieces.py`) fails when another module uses one
+(all but `_rely_on_absent`), so a new way past a rule has to be argued for.
 
 [cols="2,3,2,3",options="header"]
 |===
@@ -713,10 +714,17 @@ transaction hands it to the write guards, which otherwise refuse a state other t
 |`Transitions.transition` (`collaboration/services/transitions.py`)
 |It refuses nothing (only a call after the block ends, `RuntimeError`, like every change); a write
 that names any other state is still refused (`Forbidden`).
+
+|`_allow_assignees(iri, principals)` (assignee allowance)
+|Adds nothing to the request. It lets this transaction leave exactly that set (the empty set
+included) as the assignees of `iri`: the write guards otherwise keep the stored ones.
+|`Assignments` and `Transitions.transition` (`collaboration/services/assignments.py`,
+`collaboration/services/transitions.py`)
+|It refuses nothing; a write that names any other set is still refused (`Forbidden`).
 |===
 
-The first three are guards of the request, checked by the store when the request is applied. The fourth
-is a permit read in Python by the write guards, before the request is built.
+The first four are guards of the request, checked by the store when the request is applied. The last
+two are permits read in Python by the write guards, before the request is built.
 
 *Limits.* One tenant only: nothing spans two tenants, a tenant and the system database, or a
 tenant and the application database. Files
@@ -730,7 +738,8 @@ update as one transaction (Fuseki does); the store conformance suite checks it.
 
 _What is written when a book changes state?_ A transition (`Collaboration.transition`, handed to
 `Transitions.transition` in `collaboration/services/transitions.py`) is the one write that changes the state of
-an aggregate under a workflow. It has no route. It is one transaction of up to three changes, so
+an aggregate under a workflow. Over HTTP it is `POST …/{id}/transitions` (a class named in
+`declined_moves` has none; the consumer then calls `Collaboration.transition` from its own route). It is one transaction of up to three changes, so
 the state, the record of the move and the comment are stored together or not at all. The caller's
 view is in xref:howto/workflow.adoc#make-a-transition[Make a transition]; who may make the move
 is in xref:architecture/access-control.adoc#collaboration[access control].
@@ -781,7 +790,7 @@ its class named a workflow).
 . *Replace `B`* at `v7`: its stored triples with `adms:status` set to the IRI of the new state
   (`<workflow id>/accepted`). `Transaction._allow_state` was called first, so the write guards
   accept this one state (<<commit>>, _Write guards_ and
-  <<private-pieces,the four private pieces>>).
+  <<private-pieces,the six private pieces>>).
 . *Record the activity `R`*, a `Transition` with a provisional id of the form `urn:uuid:…` (the recorded activity's IRI
   follows the policy's activity template, see xref:howto/iri-policy.adoc#activity-iris[IRI policy]), as the served
   activity of the same transaction: the aggregate (`used_resource`), the state left and the state
@@ -1176,6 +1185,9 @@ before the application's own lifespan:
 . *Create the application database* on `default`, if the schema has an application class.
 . *Migrate the shared databases* on `default`: the system database, then the application database
   (`MigrationFailed` stops the start).
+. *Report the grants* (`report_grants`, `tenancy/services/grant_report.py`): one warning per tenant for
+  the roles its grants name that no role definition covers, and for a tenant no grant administers.
+  It never raises.
 . *Sweep* (`sweep`):
 .. read every access record;
 .. raise `StoreNotWired`, naming every unwired store the records name, sorted, if there is one;
@@ -1191,6 +1203,10 @@ before the application's own lifespan:
 . *Migrate the tenants*, each on its own store, in order of IRI, except those being deleted. A
   tenant whose migration fails is set aside (below); a tenant whose store is not wired stops the
   start with `StoreNotWired`.
+. *Release the assignees*, only when a migration of a shared database dropped a role
+  (`ServiceKit.release_assignees_everywhere`): in each active tenant that is not set aside, the
+  unreadable assignees are released, the toolkit's principal acting as their agent. A failure is
+  logged and never stops the start.
 . *Start the events*: the event bus's consumer, when one is wired, then the relay, which runs
   whether or not there is an event bus (xref:howto/event-driven.adoc#relay-limits[Limits of the
   relay]).
