@@ -469,4 +469,31 @@ relations beyond `assignee`.
 
 ## Delivery decisions
 
-None yet.
+Stage 1 (lead, 2026-12-05):
+
+- **DD-1 Stage 1 split** (owner, 2026-12-05). The stage-start impact rated `AccessRules` HIGH (17
+  direct callers), `load_role_definitions` HIGH (4) and `ServiceKit.collaboration` CRITICAL (11
+  or more). The owner chose to stop before 1.3 and 1.4: the stage-1 PR carries 1.1, 1.2 and 1.5;
+  1.3 and 1.4 start only on the owner's go, as their own stage (see `handover.md`).
+- **DD-2 Review set** (owner, 2026-12-05). P-0005: each stage gets one L2+L3 pass and the
+  checker; the full review (L1, L2, L3 apart, L4+L5 together) runs once at the end of the epic.
+- **DD-3 Drift folded in (RISK-5, 0.2).** The callers model is already
+  `model/technical/access/rp_access_callers.yaml` (module-size-and-layers DEC-15). The kit's
+  `VerifiedCaller` rebuild sites are now `kit.py:589` (`authorise`), `:804` (`aggregates_with`),
+  `:823` (`collaboration`), not `:592`, `:796`, `:815`; the toolkit's own `:887`, `:910`.
+  The old `api/services/shacl.py` had more importers than D-7 lists (four tests, the generator's
+  `testkit/conformance.py`, `.importlinter`, `architecture/index.adoc`); `testkit/guards.py` had
+  none. B4's seam (stage 2) is not delivered yet; D-4's table is re-read at stage 2's start.
+- **DD-4 One `agent` slot.** `rp_access.yaml` defines `agent` once, optional, required on
+  `AgentCeiling` through `slot_usage`; `VerifiedCaller` and `Authorised` reuse it (a second
+  definition in `rp_access_callers.yaml` clashed with the imported one; lead-fixed).
+- **DD-5 `Documents._check` removed.** `require_conforms` copies the shapes as `_check` did; the
+  two tests that called `_check` (`tests/unit/schema/test_shacl.py`,
+  `tests/unit/package/sparql_threads.py`) call `validate_warm` on a copy instead, their
+  assertions unchanged.
+- **DD-6 For 1.3: relation roles and implied read.** Every action but `read` implies `read` at
+  its scope (`_IMPLY_READ`, PD-9); `load_policy` refuses only an explicit `read` on a relation
+  role. 1.3 must keep `_relation_permits` out of every read decision (`may`, `hidden_graphs`,
+  `visible_graphs`), or a relation role would reveal what DEC-8 hides.
+- **DD-7 Public names.** `AgentCeiling`, `PolicyDocument`, `RelationCondition` join
+  `rdf_persistence`'s public surface (the regenerated library fixture imports them from there).

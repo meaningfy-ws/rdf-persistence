@@ -37,7 +37,9 @@ No test is removed.
 - [x] 0.1 The lead's choices of inputs/qa.md folded into proposal.md, design.md and this file;
   the clarity gate run and logged in [evidence/clarity-gate.md](evidence/clarity-gate.md)
   (planner, 2026-12-04). Accept: no assumed answer left; gate at or above 8.8 (R-0005).
-- [ ] 0.2 Branch `feat/enforcement-in-the-core-1` from `develop`; confirm B1 is delivered
+- [ ] 0.2 (Stage-1 part done 2026-12-05: branch, B1 confirmed, recheck re-read, reindex, impact,
+  drift in design.md DD-3; open: B4's stages 2 to 4 and D-4's table, before stage 2.)
+  Branch `feat/enforcement-in-the-core-1` from `develop`; confirm B1 is delivered
   (`open_schema_session`, `tenant_creator_roles` present) and, before stage 2, B4's stages 2 to 4
   (`session_scope.py`, `aggregate_reads.py`, `commit_request.py`, `commit_state.py` present); re-read
   [inputs/recheck.md](inputs/recheck.md) and D-4's table against B4's delivered code and fold a
@@ -308,7 +310,7 @@ Wave A: 3.1 ∥ 3.2 ∥ 3.3. Wave B: 3.4. Wave C: 3.5.
 
 ## Roadmap
 
-- [x] 0.1 · [ ] 0.2 · [ ] 1.1 ∥ [ ] 1.5 · [ ] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
+- [x] 0.1 · [ ] 0.2 (stage-1 part done; B4 check open) · [x] 1.1 ∥ [x] 1.5 · [x] 1.2 · [ ] 1.3 · [ ] 1.4 · [ ] 1.6 · [ ] 2.1 ∥ [ ] 2.2 · [ ] 2.3 · [ ] 2.4 · [ ] 2.5 · [ ] 2.6 · [ ] 3.1 ∥ [ ] 3.2 ∥ [ ] 3.3 · [ ] 3.4 · [ ] 3.5 · [ ] 4.1 · [ ] 4.2
 
 ## Verification
 
