@@ -1,58 +1,75 @@
-# Hand-over: generator-boundary, after stage 1
+# Hand-over: generator-boundary, after stage 2
 
 ## Done
-Stage 1 "the line, checked" (tasks 1.1 to 1.7), PR into `develop` (`refactor: draw the generator's
-line to the library`), merged with `--admin` on the local gates (the owner, DD-10).
+Stage 2 "roles and workflows from the model" (tasks 2.1 to 2.7), PR into `develop`
+(`feat: generate roles and workflows from the model`), merged with `--admin` on the local gates
+(the owner, DD-10).
 
-- The generator imports the library only across `rdf_persistence_generation/library_interface.py`;
-  `tests/generator/unit/test_library_interface.py` finds no breach (`KNOWN_BREACHES` is gone).
-- The manifests record the seven `READING` modules as their library inputs (five new).
-- `schema_structure.py` went from 952 to 702 lines: 22 generator-only names now live in
-  `rdf_persistence_generation/schema_reading.py`, 16 library-only names in
-  `rdf_persistence/schema/services/served_structure.py` (not an input), and the three listing
-  readers and the listing's reserved names joined it from `listing.py` (DD-7).
-- The facade exports `iri_types` and `aggregate_keys`; their old deep path warns for one minor
-  release.
-- No generated output changed but the manifests' `inputs`, `public-surface.json` and the
-  `public-api.adoc` / `python-api.adoc` partials (DD-4, DD-10, accepted by the owner).
+- The root schema carries `rp_policy` (B5's policy document) and `rp_workflows`, explicit
+  `tag`/`value` form; `model_behaviour.py` reads them, the hard rule `behaviour` checks them.
+- The `policy` step (`behaviour_files.py`, after `context`) writes `<root>.roles.yaml` and
+  `workflows/<name>.workflow.yaml` into the Python folder, loads them back with the library's
+  loaders, records them as manifest outputs.
+- The docs read the annotations (`documented_behaviour.py` chooses them or the deprecated files,
+  one warning per kind, read until 0.34.0); one Mermaid state diagram per workflow.
+- `rp-uml2linkml` writes the annotations, no roles or workflow file; the write-time check is
+  `uml/adapters/staged_behaviour.py`; old files under `--out` are reported `stale-file` unless a
+  manifest there records them (`manifest.recorded_outputs_of`, base: the nearest `pyproject.toml`).
+- The toy library and the test fixture carry the annotations; their files are generated.
+- Stage 2's tests carry `spec` markers; the map is generated (`scenario-map-from-markers` D-8).
 
 ## Decided since the PLAN
-DD-1 to DD-10 and the stage-1 review and gate entries (design.md, `## Delivery decisions`). The
-owner's: DD-2 (MWBv2 checked first: it imports none of the moved names), DD-4 (the two facade names
-and their generated reference), DD-9 (stage review by P-0005: one L2+L3 pass and the checker; the
-full review runs once after stage 3), DD-10 (merge on local gates, `--admin`, no CI wait).
+DD-11 to DD-17 and the "Stage 2 review" entry (design.md, `## Delivery decisions`), each the
+lead's under R-0007, for the owner's validation at the end: DD-11 (B5's drift: no PLAN change),
+DD-12 (`behaviour_problems` takes the recorded outputs), DD-13 (`policy_file` joins `LOADERS` in
+2.2), DD-14 (workflow files without defaults), DD-15 (eight UML tests removed: their behaviour is
+removed by the delta), DD-16 (two reference scenarios refuse the annotation instead of a file;
+`examples/first-api` stays on its file until its pin moves), DD-17 (0.32.0 shipped mid-stage:
+read until 0.34.0; changelog under `[Unreleased]`).
 
-## Gates (stage 1)
-- `make check-all` red on the first run (3 failures this stage caused; one fix pass), green on
-  `46f09a804`: unit 11,438, feature 382, generator 2,798; quality, spec, docs, examples.
-- After the last rebase onto `a53034197` (#836 to #838): the stage rule, no dangling imports,
-  `check-generated`, `check-architecture`, `check-quality`, `check-map` and 13 targeted test files
-  green (P-0049, DD-10).
-- Review L2+L3: 0 Critical, 4 Warning, 10 Suggestion, all under the floor. Checker: met=5,
-  not_met=0 (`make check-docs` green); its two notes: the Roadmap line (ticked at close) and the
-  two `ABSENT` entries in the changelog (S-L3-1).
-- GitNexus: reindexed and `detect_changes` run before the close's rebases (159 symbols, all in the
-  moved modules, their importers and tests, and generated files develop changed); not re-run after
-  the last rebases, which added only the `shacl` re-point.
+## Gates (stage 2)
+- Review L2+L3 (one pass, DD-9): 2 Critical (the generator imported the facade; manifest paths
+  resolved against `--out`), both fixed; 5 Warning and 5 Suggestion under the floor (tasks.md).
+- Full runs found more failures this stage caused, fixed in the same pass: two size ceilings
+  (`asciidoc.py`'s source choice moved to `documented_behaviour.py`; `steps.py` 317 to 334), a
+  hand-written dataclass, four generator tests the narrow checks did not reach, and two
+  workflow-file edits written for the old flow style (one from #845).
+- Last runs: `make check-all` on `8e70462f5` (quality, examples, map; unit 11,608 passed, its
+  two stage failures fixed in `3e1c09819`, one load timeout in `test_events_route.py` that passes
+  alone); on `3e1c09819` feature 382 and generator 2,823 passed; `make check-spec` green.
+- Checker (one pass): `met=3 not_met=2 not_checked=1`. The owner chose to fix both unmet items:
+  the access and workflow guides now show the toy's own annotation (they showed the fixture's),
+  and TC-2.3-2's test carries the "hand-written files of an older schema" marker and compares the
+  pages. Item 6 (existing assertions unchanged) the lead checked: outside the named exceptions only
+  `test_ext_mermaid.py`'s two comparisons changed, now walking `workflows/` too. After those fixes:
+  `test_ext_asciidoc.py`, `check-map`, `check-docs` and `check-quality` green (P-0049).
+- GitNexus: reindexed at `3e1c09819`; `detect_changes` against develop: 159 symbols in 103 files,
+  13 affected flows, all on the new behaviour paths (`documented_behaviour`, `write_behaviour`,
+  `check_behaviour`); no library production code but generated manifests.
 
 ## Open
-- Under the floor from the stage-1 review (`tasks.md` open issues): harden the boundary test
-  (W-L2-1 to -3), pin the converter's `SHOWN` (W-L2-4), rename the listing's `ABSENT` (S-L3-1,
-  DD-8), RISK-8's `listing.py` reach (S-L3-3), `TESTKIT_ONLY`'s package match (S-L3-4). Cheapest
-  folded into stage 2's first brief (2.1 touches the same test file's neighbours).
-- `make refresh-surface` and the committed snapshot disagree on three `collaboration` entries (DD-4).
-- One builder ran `pkill -f` on the shared machine (1.4); `AGENTS.md` now forbids it (develop's
-  guard, kept in the rebase).
+- Under the floor from the stage-2 review (tasks.md open issues): share one load-back between the
+  policy step and the converter's check and move `render_files` off `pipeline` (L3-3, L3-4); prove
+  TC-2.3-2's pages (L2-2); four markers (L2-3); TC-2.2-3 from a generated folder (L2-5).
+- Stage-1 findings still open (tasks.md); the converter's dead `files` plumbing (DD-15).
+- `examples/first-api` moves to `rp_policy` when its pinned release reaches 0.33 (DD-16).
+- The reference page says "(no workflow file beside the schema)" for a class whose workflow is not
+  defined (`templates/.../module.adoc.jinja:59`); with workflows in the model it should say "(no
+  workflow of that name)" (a template change, `make generate`; todo in tasks.md).
+- Lesson for briefs: builders' narrow checks missed tests outside their edited files (generator
+  lane: diagrams folder, hard-rule table, moved loader patch, purity list). A brief that adds a
+  rule, a step, a folder or a module names the registry tests that enumerate them.
 
-## Next: stage 2 "roles and workflows from the model"
-1. 0.2's B5 half: B5's stage 1 is on `develop` (#838, `a53034197`): `access/services/policy_file.py`
-   exists. Read it and B5's `rp_access.yaml`; fold any drift into D-5, D-6 (`RoleDefinition` gained
-   an optional `relation`, and the UML converter accepts it); add `access.services.policy_file` to
-   `LOADERS` in 2.1 (DD-1).
-2. Stage start: rebase on `develop`, `make reindex` (ask the coordinator session for the slot),
-   then 2.1 to 2.7 in series; each builder in its own worktree (the lead runs
-   `uv sync --all-extras` there) running `make generate` (every task edits an input). Brief file
-   pattern: this stage's `temp/brief-common.md` (not committed): the guards word for word, the
-   no-`pkill` item, the report shape, `rules.py load --activity coding --brief` pasted verbatim.
-3. Overlap: `docs-client-side` also edits `rp-manifest.json` and generation steps; second to merge
-   rebases (P-0003: take develop's manifests, regenerate once).
+## Next: stage 3 "the EA drift check and form hints"
+1. Stage start: rebase on `develop`, `make reindex` (ask the coordinator for the slot; until one
+   announces itself, check `pgrep -f "node.*gitnexus analyze"` is empty), then Wave A: 3.1 (the
+   SHACL 1.2 UI draft's terms, lead or a builder with web access) ∥ 3.3 (`--compare`); Wave B: 3.2
+   (form hints, after 3.1); Wave C: 3.4 docs; Wave D: 3.5 close.
+2. 3.3 edits `uml/adapters/write.py` (`schema_text`), which stage 2 changed (`_recorded`,
+   `staged_behaviour`); 3.2 edits `checks/hard.py` and `extensions/shacl.py`. Every task but 3.1
+   and 3.4 edits a generator input: own worktree, `make generate` there. Reuse this stage's
+   `temp/brief-common.md` pattern (guards word for word, no `sleep`/`tail` waits, the report shape,
+   `rules.py load --activity coding --brief` verbatim) and add the registry-test lesson above.
+3. Stage 3 closes the epic: the full review (L1, L2, L3 apart, L4 with L5) over the whole change
+   (DD-9), then the stage-2 findings worth doing fold in; P-0004 reconciliation before the last
+   merge; then section 4 (tell MWBv2's owner, through the owner; tell B6, B7, B11's planners).

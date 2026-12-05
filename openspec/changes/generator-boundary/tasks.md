@@ -52,8 +52,8 @@ annotation and name it (DD-16), not path only.
   [evidence/clarity-gate.md](evidence/clarity-gate.md); the developer's answers to Q-02 and
   Q-B10-1 to -3 (each the recommended option) folded in (planner, 2026-12-04). Accept: gate at or
   above 8.8 (R-0005).
-- [ ] 0.2 (stage-1 half done 2026-12-05: B2 holds, D-2 re-checked, reindex, impact, design.md
-  `## Delivery decisions`; the B5 half waits for stage 2) Confirm B2 is
+- [x] 0.2 (stage-1 half done 2026-12-05: B2 holds, D-2 re-checked, reindex, impact, design.md
+  `## Delivery decisions`; the B5 half done at stage 2's start, DD-11) Confirm B2 is
   delivered (`AGENTS.md` principle 2 holds option B) and, before stage 2, B5's stage 1
   (`access/services/policy_file.py` `load_policy`, `PolicyDocument`) and fold a drift into D-1,
   D-5, D-6 (RISK-4); re-read `schema_structure.py` and `listing.py` on `develop` and refresh D-2's
@@ -246,7 +246,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
   inputs and the one regeneration they cause (RISK-11), the EA output and the step to delete the
   roles and workflow files an earlier conversion wrote (D-8), the deprecation). Accept:
   `make check-docs` green (checker).
-- [ ] 2.7 Close stage 2 (lead): scenario-map rows; `make check-all`; review set; PR into
+- [x] 2.7 Close stage 2 (lead): scenario-map rows; `make check-all`; review set; PR into
   `develop` (`feat: generate roles and workflows from the model`); GitNexus `detect_changes`.
   Accept: the stage rule holds.
 
@@ -323,6 +323,9 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
   one load-back between the policy step and the converter's check: two copies drift); L2-2 (TC-2.3-2
   compares the pages); L2-3 (the four markers); L2-5 (TC-2.2-3 from a generated folder). Why: each
   is a requirement proven loosely or a duplicate that can drift.
+- [ ] Reword the reference page's "(no workflow file beside the schema)" for an undefined workflow
+  to "(no workflow of that name)" (`module.adoc.jinja:59`, its test `test_t8_…`): since stage 2
+  workflows live in the model, the text points the reader at the wrong place.
 - [ ] Drop the converter's dead `files` plumbing (DD-15): `convert` now always returns `{}` as its
   fourth value and `write(files=…)` is exercised only by tests; kept in 2.4 to limit the blast
   radius (CLI, `uml_model`, `uml_accept`, tests). Why: dead parameters mislead the next reader.
