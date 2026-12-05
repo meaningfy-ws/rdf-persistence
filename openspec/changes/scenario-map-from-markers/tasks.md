@@ -31,7 +31,7 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
   alias of it; `check-map` unchanged. Tests TC-6 to TC-9a, TC-11, TC-12; `test_refresh_map.py` re-fed
   with records. Accept: those TCs green; each scenario of the delta spec has a TC, the DEC-3 scenario
   checked on a test with no hand row.
-- [ ] 1.4 Builder (after 1.1 and 1.2): `tests/audit/mark_from_map.py`
+- [x] 1.4 Builder (after 1.1 and 1.2): `tests/audit/mark_from_map.py`
   ([D-7](design.md#d-7-the-marking-script)), run only on `tmp_path` copies in its tests. Test TC-10
   in `tests/unit/tooling/test_mark_from_map.py`. Accept: TC-10 green, every shape it lists included.
 - [ ] 1.5 Builder (docs, after 1.3): `develop/index.adoc` (rows of `scenario-map`, `check-map`,
