@@ -97,7 +97,8 @@ On top of the brief the `epic-delivery` skill sets, every brief carries this che
 . Compare RDF as graphs (`rdflib.compare.isomorphic`), never as Turtle strings.
 . Each rule or guard gets a positive and a negative case in one parametrized table.
 . One assert per idea, each with a message.
-. Mark a test `slow` on the test itself, never a module `pytestmark`.
+. Mark a test `slow` on the test itself, never a module `pytestmark` (`spec` is the one other
+  marker that may be set per module, as a default).
 . Report the files changed, the tests added, and each make target run with its time and test count.
 . Never run by hand `make test-fast`, `make test`, `make test-changed`, `make check-all`,
   `make test-seed` or `pytest --testmon`; wait for a long command through its completion notice; never run
@@ -114,9 +115,13 @@ On top of the brief the `epic-delivery` skill sets, every brief carries this che
   builder works in its own worktree, running `make generate` there after each edit; the
   regenerated code goes into the task's commit. Every pytest session stops on that stale input
   until it does.
-. Every test a task adds, renames or removes gets its row in `tests/audit/scenario-map.csv` in the
-  same task (re-key a renamed test, drop a removed one), since `make check-all` runs the strict
-  `make check-map`.
+. A new test gets a `spec` marker (on the test, or the module default through `pytestmark`, or a
+  feature module's `SPEC_SCENARIOS` entry; see xref:develop/testing.adoc#mapping[Mapping a test]),
+  then `make scenario-map` in the same task, since `make check-all` runs the strict
+  `make check-map`. The committed map is never edited or merged by hand. On a conflict in it, take
+  develop's file, add `spec` markers to the branch's new or changed tests and run
+  `make scenario-map`. A branch whose map does not conflict merges as it is: its hand rows are
+  kept until the change `scenario-map-from-markers` retires them in its second stage.
 . Tools: Serena for symbols, `ast-grep` for a shape, Grep for text; no impact run, no re-index (the
   lead's), no `s.shell`, no `s.mem`.
 

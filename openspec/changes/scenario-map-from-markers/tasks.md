@@ -34,7 +34,7 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 - [x] 1.4 Builder (after 1.1 and 1.2): `tests/audit/mark_from_map.py`
   ([D-7](design.md#d-7-the-marking-script)), run only on `tmp_path` copies in its tests. Test TC-10
   in `tests/unit/tooling/test_mark_from_map.py`. Accept: TC-10 green, every shape it lists included.
-- [ ] 1.5 Builder (docs, after 1.3): `develop/index.adoc` (rows of `scenario-map`, `check-map`,
+- [x] 1.5 Builder (docs, after 1.3): `develop/index.adoc` (rows of `scenario-map`, `check-map`,
   `refresh-map` as an alias), `develop/agents.adoc` (line 80: a new test gets a `spec` marker, then
   `make scenario-map`; the conflict rule of [D-8](design.md#d-8-merges-after-stage-1)),
   `develop/testing.adoc` (a short "Mapping a test" section: the marker forms of D-3, default and
@@ -63,7 +63,7 @@ MEDIUM. TC ids: [design.md#test-plan](design.md#test-plan).
 
 ## Roadmap
 
-- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [ ] 1.5 · [ ] 1.6 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3
+- [x] 1.1 · [x] 1.2 · [x] 1.3 · [x] 1.4 · [x] 1.5 · [ ] 1.6 · [ ] 2.1 · [ ] 2.2 · [ ] 2.3
 
 (1.2 and 1.3 in parallel after 1.1, in separate worktrees; 1.4 after 1.2; 1.5 after 1.3.)
 
