@@ -219,6 +219,14 @@ merges it; the steps are in xref:develop/index.adoc#release[Cutting a release].
   them in one session, `agent-test-control` `inputs/seed.md`). The `no-poll-loops` and `quiet-tools` hooks of `meaningfy-core` enforce it; this
   repository ships no hook of its own.
 
+[#kill-by-pid]
+* *Stop a process by its PID only:* never `pkill -f` or any kill by pattern. The machine is shared,
+  and a pattern reaches other sessions' runs (two machine-wide kills of pytest runs, 2026-12-05).
+
+[#reindex-slot]
+* *One reindex at a time:* a lead asks the coordinating session for the reindex slot before
+  `make reindex`, and tells it when the run ends.
+
 [#reindex]
 * *Re-index GitNexus per stage, not per commit:* at the start of each stage, and again before an
   impact check on symbols an earlier task of the stage added or moved:

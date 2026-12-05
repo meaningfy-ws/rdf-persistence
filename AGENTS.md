@@ -90,14 +90,15 @@ instructions are missing, route by the skills' descriptions and say so once.
   | Test seed | the lead, only for a session that runs `make test-changed`; none in an epic stage (P-0022, P-0049) | `make test-seed` (selection data for `make test-changed`) |
   | Full gates | the lead, once per stage before the PR and once after the fix pass | `make check-all`; `make test-containers` when adapters changed |
   | Docs gate | the checker, when the docs change | `make check-docs` |
-  | GitNexus | the lead, at stage start and before the stage's last commit; builders and reviewers run none | `make reindex`, then the GitNexus impact tool |
+  | GitNexus | the lead, at stage start and before the stage's last commit, after the coordinating session grants the reindex slot (one reindex at a time on the machine); builders and reviewers run none | `make reindex`, then the GitNexus impact tool |
 
 - **Guards for builders** (the machine is shared; the heavy lanes share the machine's core slots,
   [`develop/testing.adoc#test-control`](docs/modules/ROOT/pages/develop/testing.adoc)): never run
   by hand `make test-fast` (it runs only as `make test-changed`'s fallback), `make test`,
   `make test-changed`, `make check-all`, `make test-seed` or `pytest --testmon`; wait for a long command through its
   completion notice, never `tail --pid`, `tail -f … | grep -m1` or a `timeout` around a wait; only
-  the lead runs `make generate` or `uv sync` in a shared worktree. A task that edits a file listed
+  the lead runs `make generate` or `uv sync` in a shared worktree; stop a process by its PID only,
+  never `pkill -f` or any kill by pattern (it reaches other sessions' runs). A task that edits a file listed
   under `inputs` of an `rp-manifest.json` (the generator package, `rdf_persistence/schema/services/`
   `schema.py` and `schema_structure.py`) stops every pytest session until `make generate` runs: its
   brief says so, and its builder works in its own worktree and runs `make generate` there.
