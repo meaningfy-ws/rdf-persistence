@@ -127,7 +127,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   `connect_timeout_seconds` plus the back-off, 15.5 s at the defaults where it was 5 s; requests
   through an environment proxy are not retried; `Tenancy.restore` takes an async iterable; the
   NDJSON escape). Accept: `make check-docs` green (checker).
-- [ ] 1.7 Stage close (lead): `make check-all`; `make test-containers` (the HTTP base changed);
+- [x] 1.7 Stage close (lead): `make check-all`; `make test-containers` (the HTTP base changed);
   `make test-perf`; review set for MEDIUM; checker; scenario-map rows; PR
   `fix: keep the service answering during dump and restore` with the stage's trace.
 
