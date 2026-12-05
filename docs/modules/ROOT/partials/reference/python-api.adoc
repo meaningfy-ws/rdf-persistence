@@ -40,6 +40,8 @@ visible_graphs(caller: VerifiedCaller, access: CallerAccess) -> Visibility
 holds_relation_role(caller: VerifiedCaller, access: CallerAccess, target_iri: str) -> bool
 # The slots of ``cls`` the caller may read, or ``None`` for every listable one (D-18).
 readable_slots(caller: VerifiedCaller, access: CallerAccess, cls: ClassDefinition) -> frozenset[str] | None
+# Raise unless the agent acting for ``caller``, if any, may take ``action`` (DD-18).
+within_ceiling(caller: VerifiedCaller, action: Action) -> None
 ----
 
 ....

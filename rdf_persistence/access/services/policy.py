@@ -80,7 +80,7 @@ class AccessPolicy:
                 ceiling lacks ``action`` (``read`` is allowed by any action of the ceiling).
         """
         self._rules.require(caller, access, target_iri, action, relations=relations)
-        self._within_ceiling(caller, action)
+        self.within_ceiling(caller, action)
 
     def decide_application(self, caller: VerifiedCaller, action: Action) -> None:
         """Raise unless ``caller`` may take ``action`` on the application's data, and so may its agent.
@@ -89,7 +89,7 @@ class AccessPolicy:
             Forbidden: As ``AccessRules.require_application``, or the agent's ceiling forbids it.
         """
         self._rules.require_application(caller, action)
-        self._within_ceiling(caller, action)
+        self.within_ceiling(caller, action)
 
     def may(
         self,
@@ -189,7 +189,16 @@ class AccessPolicy:
         """
         return None
 
-    def _within_ceiling(self, caller: VerifiedCaller, action: Action) -> None:
+    def within_ceiling(self, caller: VerifiedCaller, action: Action) -> None:
+        """Raise unless the agent acting for ``caller``, if any, may take ``action`` (DD-18).
+
+        For a verb that decides with the user's roles and not through ``decide``: a workflow move,
+        taking or dropping work. A caller without an agent passes.
+
+        Raises:
+            Forbidden: The agent is not named in the policy, or its ceiling lacks ``action``
+                (``read`` is allowed by any action of the ceiling).
+        """
         if caller.agent is None:
             return
         if caller.agent not in self._ceilings:

@@ -111,9 +111,14 @@ class Transitions:
         """
         self._require_module()
         self._policy.decide(self._caller, self._access, iri, Action.READ)
+        comment = comment if comment and comment.strip() else None  # a blank one is none
+        self._policy.within_ceiling(
+            self._caller, Action.MODIFY
+        )  # an agent acts within its ceiling (DD-18)
+        if comment:
+            self._policy.within_ceiling(self._caller, Action.ANNOTATE)
         if self._policy.prohibits(self._caller, self._access, iri, Action.MODIFY):
             raise Forbidden("modify is prohibited")
-        comment = comment if comment and comment.strip() else None  # a blank one is none
         if comment and self._policy.prohibits(self._caller, self._access, iri, Action.ANNOTATE):
             raise Forbidden("annotate is prohibited")
         graph, _, held = await self._session.get_graph(iri)

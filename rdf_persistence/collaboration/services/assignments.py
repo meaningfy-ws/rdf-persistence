@@ -260,13 +260,13 @@ class Assignments:
     def _require_authority(
         self, iri: str, graph: Graph, workflow: Workflow, added: set[str], removed: set[str]
     ) -> None:
-        """``modify``, or the caller dropping itself, or taking the work with a role on a leaving edge."""
-        me = self._caller.principal
+        """``modify``, or the caller dropping itself, or taking the work with a role on a leaving edge; an agent needs ``modify`` in its ceiling for each (DD-18)."""
+        self._policy.within_ceiling(self._caller, Action.MODIFY)
         if self._policy.may(self._caller, self._access, iri, Action.MODIFY):
             return
-        if not added and removed == {me}:
+        if not added and removed == {self._caller.principal}:
             return
-        if added == {me} and not removed:
+        if added == {self._caller.principal} and not removed:
             current = current_state(workflow, iri, graph)
             held = self._policy.roles(self._caller, self._access, iri)
             if any(

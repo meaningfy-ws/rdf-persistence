@@ -9,6 +9,7 @@ import pytest
 from rdflib import RDF, RDFS, Literal, URIRef
 
 from rdf_persistence import Action, generated_models
+from rdf_persistence.access.domain.generated.rp_access import AgentCeiling, PolicyDocument
 from rdf_persistence.access.services.policy import AccessPolicy
 from rdf_persistence.collaboration.domain.generated.rp_workflow import Assignment, Transition
 from rdf_persistence.collaboration.services.collaboration import Collaboration
@@ -45,6 +46,7 @@ from tests.unit.collaboration.assignees_world import (
     OUTSIDER,
     P1,
     P2,
+    PRINCIPAL_OF,
     READER,
     REVIEWER,
     RITA,
@@ -52,6 +54,7 @@ from tests.unit.collaboration.assignees_world import (
     TWO,
     B,
     a_book,
+    access_for,
     add,
     assignees_of,
     assigner,
@@ -621,3 +624,97 @@ async def history_of_two_agents(world, session, other) -> None:
     with pytest.raises(NotFound):
         await lib.assignments(B)
     assert len(await recorded(session)) == 2, "the records stay in the provenance graph"
+
+
+# -- A service agent acts with at most its user's rights (enforcement-in-the-core DD-18) -------------
+
+AGENT = "https://example.org/agents/a"
+CEILING_SPEC = ("rp-access", "A service agent acts with at most its user's rights")
+READ, MODIFY, ANNOTATE = Action.READ, Action.MODIFY, Action.ANNOTATE
+
+
+def by_agent(world, session, who: str, actions: list[Action]) -> Collaboration:
+    """A ``Collaboration`` for ``who`` acting through ``AGENT``, whose ceiling is ``actions``."""
+    document = PolicyDocument(roles=[], agents=[AgentCeiling(agent=AGENT, actions=actions)])
+    return Collaboration(
+        session,
+        view=VIEW,
+        policy=AccessPolicy(document).with_rules(world.rules),
+        iris=DEFAULT_IRIS,
+        mapper=toy_mapper(),
+        models=generated_models(*MODULES),
+        listings=Listings(VIEW),
+        workflows=world.workflows,
+        caller=caller(principal=PRINCIPAL_OF[who]).model_copy(update={"agent": AGENT}),
+        access=access_for(who),
+        access_of=reads,
+    )
+
+
+# (id, to, comment, ceiling, refused): the librarian's move from in_review, through an agent
+MOVES = [
+    ("read-only-ceiling-cannot-move", "accepted", None, [READ], True),
+    ("modify-ceiling-moves", "accepted", None, [READ, MODIFY], False),
+    ("comment-needs-annotate-in-the-ceiling", "draft", "needs work", [READ, MODIFY], True),
+    (
+        "modify-and-annotate-move-with-a-comment",
+        "draft",
+        "needs work",
+        [READ, MODIFY, ANNOTATE],
+        False,
+    ),
+]
+
+
+@pytest.mark.spec(*CEILING_SPEC)
+@pytest.mark.parametrize(
+    ("to", "comment", "ceiling", "refused"), [m[1:] for m in MOVES], ids=[m[0] for m in MOVES]
+)
+async def test_a_move_by_an_agent_needs_modify_and_a_comment_annotate_in_its_ceiling(
+    world, open_session, to, comment, ceiling, refused
+):
+    session = open_session
+    held_version = await in_review(world, session)
+    agent = by_agent(world, session, LIBRARIAN, ceiling)
+    move = agent.transition(B, to, if_version=held_version, comment=comment)
+    if refused:
+        with pytest.raises(Forbidden, match="ceiling"):
+            await move
+        assert await version_of(session, B) == held_version, "a refused move stores nothing"
+    else:
+        await move
+        assert await version_of(session, B) != held_version, "the move was stored"
+
+
+# (id, who, stored, wanted, ceiling, refused): the changes of assignees through an agent
+CHANGES = [
+    ("read-only-ceiling-cannot-assign", LIBRARIAN, NONE, TWO, [READ], True),
+    ("modify-ceiling-assigns", LIBRARIAN, NONE, TWO, [READ, MODIFY], False),
+    ("read-only-ceiling-cannot-take-the-work", REVIEWER, ONE, frozenset({P1, RITA}), [READ], True),
+    ("modify-ceiling-takes-the-work", REVIEWER, ONE, frozenset({P1, RITA}), [READ, MODIFY], False),
+    ("read-only-ceiling-cannot-drop-oneself", REVIEWER, frozenset({P1, RITA}), ONE, [READ], True),
+    ("modify-ceiling-drops-oneself", REVIEWER, frozenset({P1, RITA}), ONE, [READ, MODIFY], False),
+]
+
+
+@pytest.mark.spec(*CEILING_SPEC)
+@pytest.mark.parametrize(
+    ("who", "stored", "wanted", "ceiling", "refused"),
+    [c[1:] for c in CHANGES],
+    ids=[c[0] for c in CHANGES],
+)
+async def test_a_change_of_assignees_by_an_agent_needs_modify_in_its_ceiling(
+    world, open_session, who, stored, wanted, ceiling, refused
+):
+    session = open_session
+    held_version = await in_review(world, session, stored)
+    change = by_agent(world, session, who, ceiling).assign(
+        B, sorted(wanted), if_version=held_version
+    )
+    if refused:
+        with pytest.raises(Forbidden, match="ceiling"):
+            await change
+        assert await assignees_of(session) == stored, "a refused change stores nothing"
+    else:
+        await change
+        assert await assignees_of(session) == wanted, "the change was stored"
