@@ -10,6 +10,28 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Changed
+- **`testkit/fakes.py` holds only the face** (`split-the-themes`, stage 1): `FAKE_DATABASE`,
+  `FAKE_TENANT`, `FAKE_PRINCIPAL` and `fake_session` stay; every name imported from
+  `rdf_persistence.testkit` is unchanged. Migration: import the fakes from `rdf_persistence.testkit`;
+  these deep paths moved:
+  - `rdf_persistence.testkit.fakes.FakeStore` → `rdf_persistence.testkit.fake_store.FakeStore`
+  - `rdf_persistence.testkit.fakes.<name>` → `rdf_persistence.testkit.fake_ports.<name>` for `FakeFileStore`, `FakeIdentity`
+  - `rdf_persistence.testkit.fakes.FakeAggregateReader` → `rdf_persistence.testkit.fake_reader.FakeAggregateReader`
+  - `rdf_persistence.testkit.fakes.<name>` → `rdf_persistence.testkit.fake_event_bus.<name>` for `InMemoryBroker`, `InMemoryEventBus`, `Message`
+- **The three test-control tools hold only their face** (`split-the-themes`, stage 1):
+  `run_queue`, `selection_data` and `changed_tests` in `rdf_persistence_test_control` keep their
+  `__all__` unchanged, and every name in it stays importable from the tool. Migration: import the
+  names in each tool's `__all__` from the tool; import any other moved name from its new module.
+  The deprecated shims `rdf_persistence.testkit.{run_queue,selection_data,changed_tests}`
+  re-export only `__all__`. These deep paths moved (all under `rdf_persistence_test_control`):
+  - `run_queue.<name>` → `queue_rule.<name>` for `Demand`, `admit`, `mem_available_mb`, `RESERVED_SLOTS`, `ELASTIC_FLOOR`
+  - `run_queue.<name>` → `queue_slots.<name>` for `RETRY_SECONDS`, `RECORD_BYTES`, `RESERVE_KEY`, `LABEL_WORDS`
+  - `selection_data.<name>` → `selection_files.<name>` for `DATA`, `SEED`, `LOCK`, `SIDE_FILES`, `RED_SEED_MESSAGE`, `DAMAGED_MESSAGE`, `PACKAGES_MESSAGE`
+  - `selection_data.<name>` → `seed_cache.<name>` for `ENTRY_SUFFIX`, `DIGEST_LENGTH`, `KEPT_ENTRIES`, `TEMPORARY_MAX_AGE`
+  - `changed_tests.<name>` → `changed_selection.<name>` for `NO_DATA_HINT`, `DIST`, `TESTMON`
+  - `changed_tests.SHA_FORM` → `changed_git.SHA_FORM`
+
 ## [0.34.0] - 2026-12-05
 
 ### Added

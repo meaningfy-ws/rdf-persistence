@@ -10,15 +10,11 @@ from typing import TYPE_CHECKING, Any
 
 from rdf_persistence.testkit.bootstrap import wait_until, wait_until_async
 from rdf_persistence.testkit.exceptions import TokenRefusedError
-from rdf_persistence.testkit.fakes import (
-    FakeAggregateReader,
-    FakeFileStore,
-    FakeIdentity,
-    FakeStore,
-    InMemoryBroker,
-    InMemoryEventBus,
-    fake_session,
-)
+from rdf_persistence.testkit.fake_event_bus import InMemoryBroker, InMemoryEventBus
+from rdf_persistence.testkit.fake_ports import FakeFileStore, FakeIdentity
+from rdf_persistence.testkit.fake_reader import FakeAggregateReader
+from rdf_persistence.testkit.fake_store import FakeStore
+from rdf_persistence.testkit.fakes import fake_session
 from rdf_persistence.testkit.generated.rp_testkit import OpenedStream, StreamEvent
 from rdf_persistence.testkit.guards import assert_models_generated
 from rdf_persistence.testkit.memory import clear_caches, release_memory

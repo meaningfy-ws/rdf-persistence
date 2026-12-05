@@ -21,7 +21,7 @@ from rdf_persistence.core.domain.sparql import checked_group
 from rdf_persistence.core.domain.sparql_parsing import prepare_query
 from rdf_persistence.schema.services.shacl import validate_warm, warm_up
 from rdf_persistence.tenancy.services.migration_runner import migrate_dataset
-from rdf_persistence.testkit.fakes import FakeStore
+from rdf_persistence.testkit.fake_store import FakeStore
 from tests.migration_helpers import (
     ISBN,
     LIB,
