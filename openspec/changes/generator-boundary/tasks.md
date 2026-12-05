@@ -254,7 +254,7 @@ Needs B5's stage 1 on `develop` (0.2). Wave A: 2.1. Wave B: 2.2. Wave C: 2.3. Wa
 
 Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 
-- [ ] 3.1 The form terms ([D-10](design.md#d-10), DEC-9) (lead, or a builder with web access).
+- [x] 3.1 (DD-18) The form terms ([D-10](design.md#d-10), DEC-9) (lead, or a builder with web access).
   Read the SHACL 1.2 UI Working Draft at w3.org (the latest dated version) and record, in
   `design.md` `## Delivery decisions`, the draft's date and, for read-only, editor, viewer and the
   editor and viewer names used, the draft's term or "none: `rp:<name>`". Accept: every row of

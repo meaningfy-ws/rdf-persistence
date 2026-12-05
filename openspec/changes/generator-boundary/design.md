@@ -690,3 +690,26 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
   changelog lines inside `[0.32.0]` by context; they are under `[Unreleased]`. The fix pass's
   `recorded_outputs_of` takes as base the nearest folder above a manifest holding a
   `pyproject.toml`, the folder the generator records from (L2-1).
+- **DD-18 (3.1, lead, 2026-12-05; fills D-10's `FORM_TERMS`).** Source: SHACL 1.2 UI, W3C Working
+  Draft of **1 December 2026** (<https://www.w3.org/TR/2026/WD-shacl12-ui-20261201/>), prefix
+  `shui:` = `http://www.w3.org/ns/shacl-ui/`. The draft defines a term for every row, so no `rp:`
+  term is needed:
+
+  | D-10 row | Term | Draft |
+  |---|---|---|
+  | read-only | `shui:readOnly`, value `true` | § 10.6: "the values of a shape or property group are not editable by the user"; a node expression whose only output is `true` or `false` (a constant `true` is one; Example 26 uses `shui:readOnly true`) |
+  | editor | `shui:editor <instance>` | § 6.1: "Property shapes can pin the editor for their values using `shui:editor`"; at most one per shape |
+  | viewer | `shui:viewer <instance>` | § 6.2, the same for viewers |
+
+  The editor and viewer names an `rp_editor` / `rp_viewer` annotation may use are the draft's
+  built-in instances (§ 13.1, § 13.2), named in lower camel case without the `Editor` / `Viewer`
+  suffix, so `rp_editor: textArea` gives `shui:editor shui:TextAreaEditor`. Editors (16):
+  `autoComplete`, `blankNode`, `boolean`, `datePicker`, `dateTimePicker`, `details`, `enumSelect`,
+  `instancesSelect`, `iri` (`IRIEditor`), `numberField`, `richText`, `subClass`, `textArea`,
+  `textAreaWithLang`, `textField`, `textFieldWithLang`. Viewers (10): `blankNode`, `details`,
+  `html` (`HTMLViewer`), `hyperlink`, `image`, `iri` (`IRIViewer`), `label`, `langString`,
+  `literal`, `valueTable`. `sh:group`, `sh:PropertyGroup` and `sh:order` stay SHACL core: the
+  draft uses them as they are (Appendix F, "non-validating property shape characteristics"); its
+  open issue 824 asks whether they move to `shui:`, a move this table would then follow. Risk the
+  owner accepted (F-P4-014): a Working Draft's terms can change before Recommendation; the one
+  table and the reference page are the places to change.
