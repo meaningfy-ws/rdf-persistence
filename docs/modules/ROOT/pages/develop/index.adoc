@@ -159,8 +159,8 @@ comes later.
 |`make check-all` |10,294 (5 xfailed) |17 min 0 s, of which ≈ 10 min queued; the three lanes ran 3 min 48 s, 45 s and 1 min 46 s on 17 workers |2026-11-25, agent-test-control stage 1
 |Unit 8415 (96.50 %), feature 99 (69.73 %), generator 1780 (96.95 %), with the memory release on; each lane waited in the queue behind the lead's seed and measurements, the machine at load ≈ 20.
 
-|`make test-feature-ci GROUP=n` (CI, 3 shards) |to be measured (task 1.9) |to be measured (task 1.9) |2026-12-05, faster-tests-and-ci-lanes stage 1
-|One third of the feature tests per shard, balanced by `.test_durations`, no floor; the job "Feature tests (coverage floor)" then combines the shards. Replaces the single job `make test-feature` ran in the PR gate.
+|`make test-feature-ci GROUP=n` (CI, 3 shards) |381 (126 to 128 per shard) |pytest 4 min 16 s to 6 min 28 s per shard; jobs 4.7 to 7.1 min |2026-12-05, faster-tests-and-ci-lanes task 1.9
+|One third of the feature tests per shard, balanced by `.test_durations`, no floor; the job "Feature tests (coverage floor)" then combines the shards. Replaces the single job `make test-feature` ran in the PR gate (median 12.35 min). Read on the second hand-run nightly, 47494756762, which split on the durations the first one saved; the PR gate's wall times are in `openspec/changes/archive/<date>-faster-tests-and-ci-lanes/evidence/ci-times.md`.
 
 |`make test-durations` |14,182 |16 min 9 s |2026-12-05, faster-tests-and-ci-lanes stage 1
 |The unit (not slow), feature and generator lanes with their durations recorded, then merged onto `.test_durations`, run one after the other at a load of 13 to 17. Before: the fast unit tests alone.
