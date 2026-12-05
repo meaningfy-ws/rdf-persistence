@@ -1,0 +1,129 @@
+# Design: docs-client-side
+
+Derives from EPIC `docs-client-side` ([proposal.md](proposal.md)). Page tables and outlines:
+[page-list.md](page-list.md). Paths of pages are under `docs/modules/ROOT/pages/`.
+
+## Context
+
+F-DOC-005 is open ([inputs/recheck.md](inputs/recheck.md)); G2 and G8 have no owner.
+
+## Decisions
+
+### D-1
+
+**Register** (DEC-2). `docs/pages-owed.toml`, one `[[page]]` table per page with four string keys:
+`path` (under `pages/`, ends `.adoc`), `gap` (a G-id or `-`), `nav` (a `nav.adoc` section title),
+`change` (an OpenSpec change id). First rows: [page-list.md#the-registers-first-rows-task-12](page-list.md#the-registers-first-rows-task-12).
+Read with `tomllib` (`check_docs.py` runs as `python3 -I`, standard library only).
+
+### D-2
+
+**Rule** `check_pages_owed()` in `docs/tools/check_docs.py`, added to `main()`'s list. Per row:
+
+| # | Fails when | Message (`FAIL` prefix by `main`) |
+|---|---|---|
+| 0 | a key missing or not a string, `path` not `.adoc`, `gap` not matching `^(G\d+\|-)$`, or a `path` twice | `docs/pages-owed.toml: page <n>: <what>` |
+| 1 | no `openspec/changes/<change>/` and no `openspec/changes/archive/<YYYY-MM-DD>-<change>/` (exact match, regex `^\d{4}-\d{2}-\d{2}-<change>$`) | `docs/pages-owed.toml: <path> names no change <change>` |
+| 2 | the change has no active folder, an archive folder, and `pages/<path>` is missing (an active folder wins over an archived one of the same id) | `<change> is archived but owes <path>` |
+| 3 | `pages/<path>` exists, `nav.adoc` lists it (`check_nav`'s regex `xref:([\w./\-]+\.adoc)`), and one of its lines is not under the nearest preceding title line (regex `^\.(\S.*)$`, group 1 the title); a line before any title counts as section `(top)`; a page not in the nav is left to `check_nav` | `<path>: in nav under <found>, register says <nav>` |
+
+A missing register file is one failure: `docs/pages-owed.toml: missing`.
+
+### D-3
+
+**Written rule** (DEC-1, DEC-6), new section `[#pages-owed]` of `develop/agents.adoc`, linked from
+the epic-session bullet of "Where the work lands": a change an adopter will use lists its pages in
+its proposal's *What Changes* and adds their register rows in its first stage's PR; the stage that
+ships the feature ships its page; the stage checker reads the rows of that change; a row moves with
+its page in the same PR. A question in `questions.adoc` points to the section.
+
+### D-4
+
+**Example** (DEC-3, DEC-5). `examples/first-api/pyproject.toml` gains, inside `[tool.rp-generate]`
+after `# end::generate[]`, a region `tag::typescript` with `typescript = "web/src/generated"` and
+`typescript-client = true` (B7 D-2). New `examples/first-api/web/`: `package.json` (pins as
+`tests/client/package.json` of B7 for `openapi-fetch`, `openapi-typescript`, `typescript`; plus
+`react`, `react-dom`, `vite`, `@vitejs/plugin-react`, `@types/react`, `@types/react-dom`; scripts
+`gen` = `cd .. && uv run rp-openapi app:app --out web/openapi.json && cd web && openapi-typescript
+openapi.json -o src/api/paths.ts` (B7 steps 2 and 3, from the project folder: `app.py` reads
+relative paths), `typecheck` = `tsc --noEmit`, `dev` = `vite`), `package-lock.json`, `tsconfig.json`, `vite.config.ts`
+(proxy `/api` to `http://127.0.0.1:8000`, prefix stripped), `index.html`, `src/main.tsx`, `src/api.ts`
+(`createRpClient`, base `/api`, bearer from `import.meta.env.VITE_RP_TOKEN`), `src/Books.tsx`
+(the books of the library path `import.meta.env.VITE_RP_LIBRARY`: list with `pages`, create with
+`orThrow`). `check_docs.py` `code_files()` also skips `node_modules` (it walks `examples/`). `.gitignore` adds `web/node_modules/`,
+`web/src/generated/`, `web/openapi.json`, `web/src/api/`.
+`docs/tools/check_example.py` gains step `web`, after `generate and check`, only when
+`web/package.json` exists: `npm ci`, `npm run gen`, `npm run typecheck` in `web/`, in both modes;
+a failure shows the tail of stdout and stderr (`tsc` reports on stdout). `npm` is looked up
+(`shutil.which`) before any step: absent, `check-example: web: npm not found`. The temporary copy
+ignores `node_modules` beside `.venv`. CI jobs `example` and `example-release`
+gain `actions/setup-node` (Node 22).
+
+### D-5
+
+**G2 page**, outline [page-list.md#outline-of-g2-tutorialsfirst-react-appadoc-task-23](page-list.md#outline-of-g2-tutorialsfirst-react-appadoc-task-23).
+Every file shown by `include::`, shell lines literal (B15 D-20). No alias.
+
+### D-6
+
+**G8 page** (DEC-4), outline [page-list.md#outline-of-g8-architecturegenerate-and-configureadoc-task-24](page-list.md#outline-of-g8-architecturegenerate-and-configureadoc-task-24).
+Rows read from `rdf_persistence_generation/steps.py` and B7's `rp-openapi` at writing time; no row
+for an artefact not on `develop`.
+
+## Approach
+
+**Example 1, B7 archives.** `openspec archive typed-ts-client` moves the folder to
+`archive/2027-01-10-typed-ts-client/`. Had task 2.4 been skipped, `make check-docs` on the archive
+PR prints `FAIL typed-ts-client is archived but owes howto/typescript-client.adoc`; it cannot merge
+without the page.
+
+### Anti-patterns
+
+| Do not | Instead | Why |
+|---|---|---|
+| register a page for a change not on `develop` | the change registers it in its own first stage | rule 1 fails on an unknown id |
+| add a placeholder page to satisfy the rule | ship the page with the feature | an empty page is F-DOC-005 again |
+| copy client code into the tutorial | `include::` the example by tag | copies drift; the typecheck covers only the example |
+
+## Error matrix
+
+| Failure | Detected by | Response | Fallback |
+|---|---|---|---|
+| change archived without its page | rule 2 | write the page, or move the row to the change that will (with a reason in its proposal) | none |
+| row names a mistyped or cut change | rule 1 | fix the id, or reassign the row | delete the row with a line in the PR body |
+| page under another nav section | rule 3 | move the xref or the row's `nav` | none |
+| page renamed in delivery | rule 2 at archive | the row moves in the same PR (D-3) | none |
+| a nav section renamed by a later docs change | rule 3 on that PR | the PR updates the rows' `nav` | none |
+| an owning plan (B6, B7, B8, B10) puts its page elsewhere in the nav | rule 3 on its PR | its lead follows the row, or moves the row with a reason | none |
+| client API change breaks the tutorial | `web` step, PR job `example` | fix example and page together | revert |
+| pinned release lacks `typescript-client` | nightly `example-release` fails at `generate` | stage 2 waits for the release holding B7 (tasks.md § 2) | none |
+| npm registry down | `npm ci` in `web` | re-run the job | none |
+| a stage-2 prerequisite late (B7 or B10 stage 3) | the lead at stage start | ship the ready page alone; the other in a stage 3 | none |
+
+## Risks / Trade-offs
+
+| Id | Risk | Likely, impact | Response |
+|---|---|---|---|
+| RISK-1 | B15 stage 4 and B16 edit `check_docs.py` and its tests at the same time | likely, low | stage 1 after B15 merges; rebase on B16 |
+| RISK-2 | a code EPIC archived before stage 1 lands without its page | possible, low | stage 1 fails at once, naming it; the lead writes the page or files a todo |
+| RISK-3 | B7's client API differs from what D-4 names | possible, medium | task 2.0 re-reads B7's merged D-3 |
+| RISK-4 | the rule fires late (at archive, not per stage) | certain, low | accepted; the checker reads rows per stage |
+| RISK-5 | Node slows the example job | likely, low | accepted |
+
+## Tests
+
+Tier `unit`, `tests/unit/tooling/`.
+
+| Id | Test | Proves |
+|---|---|---|
+| T1 | `test_check_docs.py`: one parametrised table, rules 0 to 3, each a passing and a failing row, plus `2026-01-01-ab` not matching change `b` | spec "cannot be archived without its pages" |
+| T2 | `test_check_example.py`: `web` runs its three commands when `web/package.json` exists, is skipped when not, fails naming `npm not found` | spec "typechecks" |
+| M1, M2 | [features/docs_client_side_manual.feature](features/docs_client_side_manual.feature) | cold read of G2, G8 table against the steps |
+
+## Open Questions
+
+None: B17-Q1 to B17-Q5 answered (a) by the developer, 2026-12-05 ([inputs/qa.md](inputs/qa.md)).
+
+## Delivery decisions
+
+None yet.
