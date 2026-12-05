@@ -23,12 +23,13 @@ from rdf_persistence.core.domain.generated.rp_core import Principal
 from rdf_persistence.core.domain.media import JSON, JSON_LD
 from rdf_persistence.core.domain.sparql import Triple
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
+from rdf_persistence.persistence.services.aggregate_reads import Stored
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     PlannedWrite,
     WriteMethod,
 )
 from rdf_persistence.persistence.services.referrers import Readable
-from rdf_persistence.persistence.services.session import Session, Stored, Transaction
+from rdf_persistence.persistence.services.session import Session, Transaction
 from rdf_persistence.schema.services.schema_structure import iri_type_of
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 

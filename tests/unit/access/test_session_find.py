@@ -11,9 +11,9 @@ from rdf_persistence import Action, Contains
 from rdf_persistence.access.services.access import AccessRules, load_role_definitions
 from rdf_persistence.core.domain.exceptions import BadQuery
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS
+from rdf_persistence.persistence.services.find_filters import filters
 from rdf_persistence.persistence.services.generated.rp_persistence_services import Filter
 from rdf_persistence.persistence.services.listing import Listings
-from rdf_persistence.persistence.services.session import _filters
 from rdf_persistence.schema.services.schema import load_schema
 from rdf_persistence.testkit import FakeStore, fake_session
 from rdf_persistence.testkit.fakes import FAKE_TENANT
@@ -162,7 +162,7 @@ async def test_find_refuses_none_inside_a_list(listings, value):  # E10
 
 @pytest.mark.spec("rp-aggregate-store", "A session finds aggregates without a value for a slot")
 def test_a_none_filter_is_an_absence_filter_with_an_empty_value():
-    assert _filters({"media_type": None}) == [Filter(slot="media_type", value="", absent=True)], (
+    assert filters({"media_type": None}) == [Filter(slot="media_type", value="", absent=True)], (
         "None is an absent filter, not the text 'None'"
     )
 
@@ -191,7 +191,7 @@ async def test_find_by_a_datetime_uses_the_rdf_lexical_form():  # R2-1
     [(True, "true"), (Genre.FICTION, Genre.FICTION.value), (3, "3")],
 )
 def test_a_filter_value_is_its_rdf_lexical_form(value, text):  # R2-1
-    assert [f.value for f in _filters({"slot": value})] == [text], (
+    assert [f.value for f in filters({"slot": value})] == [text], (
         "the filter value is the lexical form"
     )
 

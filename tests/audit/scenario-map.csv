@@ -5330,6 +5330,7 @@ tests/unit/persistence/test_mapper_values.py::test_an_absent_list_reads_back_emp
 tests/unit/persistence/test_mapper_values.py::test_nested_values_come_back_in_a_fixed_order_and_duplicates_stay,scenario,rp-aggregate-store,A value maps to and from a graph,a list comes back in one order,high,marker
 tests/unit/persistence/test_mapper_values.py::test_two_equal_literals_in_a_list_come_back_as_one_value,scenario,rp-aggregate-store,An aggregate's slots map to and from its graph,equal values of a list come back as one,high,marker
 tests/unit/persistence/test_mapper_values.py::test_two_values_in_one_graph_are_read_one_root_at_a_time,scenario,rp-aggregate-store,A value maps to and from a graph,two values in one graph,high,marker
+tests/unit/persistence/test_outbox_unit.py::test_an_empty_tenant_has_no_pending_activity,requirement,rp-package-boundaries,A session's concerns live in their own modules behind one face,,high,marker
 tests/unit/persistence/test_page_request.py::test_anything_but_paging_is_refused,requirement,rp-service-api,Listings are filtered and paged,,medium,marker
 tests/unit/persistence/test_page_request.py::test_paging_is_taken,requirement,rp-service-api,Listings are filtered and paged,,medium,marker
 tests/unit/persistence/test_schema_structure_databases.py::test_a_root_is_served_by_one_database_only,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker

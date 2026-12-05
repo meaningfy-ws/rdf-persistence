@@ -10,6 +10,11 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+### Changed
+- **`persistence/services/session.py` is split further** (`split-the-session`, stage 3); `Session`
+  and `open_session` and every root name are unchanged; these deep paths moved:
+  - `rdf_persistence.persistence.services.session.<name>` → `rdf_persistence.persistence.services.aggregate_reads.<name>` for `Stored`, `READ_GRAPH`, `READ_HEADS`
+
 ## [0.32.0] - 2026-12-05
 
 ### ⚠ BREAKING

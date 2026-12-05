@@ -16,9 +16,10 @@ from rdflib import RDF, Dataset, Graph, Literal, URIRef
 from rdf_persistence import InUse
 from rdf_persistence.core.domain.exceptions import Conflict, KeyConflict, NotFound
 from rdf_persistence.core.domain.generated.rp_core import Principal
+from rdf_persistence.persistence.services.aggregate_reads import READ_HEADS
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.mapper import UnitOfWork
-from rdf_persistence.persistence.services.session import READ_HEADS, Session, open_session
+from rdf_persistence.persistence.services.session import Session, open_session
 from rdf_persistence.testkit import FakeStore
 from rdf_persistence.testkit.fakes import FAKE_DATABASE
 from tests.fixtures.library.domain.generated.books import Author, Book

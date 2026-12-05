@@ -120,7 +120,7 @@ async def test_a_loaded_graph_the_policy_would_not_mint_is_refused_and_nothing_i
 async def test_naming_the_same_loaded_graph_twice_is_not_an_error_and_registers_it_once(store):
     session = session_on(store)
     await session.add_graph(book(1), [], loaded_graphs=[loaded(1), loaded(1)])
-    assert (await session._registered_loaded(book(1))) == [loaded(1)], (
+    assert (await session._loaded.registered(book(1))) == [loaded(1)], (
         "naming the same loaded graph twice registers it once"
     )
 
@@ -155,7 +155,7 @@ async def test_a_replace_that_names_no_loaded_graphs_keeps_the_registered_ones(s
     await session.add_graph(book(1), [], loaded_graphs=[loaded(1)])
     _, _, version = await session.get_graph(book(1))
     await session.replace_graph(book(1), [], version)  # None keeps the registered ones
-    assert await session._registered_loaded(book(1)) == [loaded(1)], (
+    assert await session._loaded.registered(book(1)) == [loaded(1)], (
         "a replace that names no loaded graphs keeps the registered ones"
     )
 

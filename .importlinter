@@ -312,6 +312,10 @@ name = the session and the activity shape never import the mapper, which imports
 type = forbidden
 source_modules =
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.loaded_graphs
+    rdf_persistence.persistence.services.aggregate_reads
+    rdf_persistence.persistence.services.outbox
+    rdf_persistence.persistence.services.find_filters
     rdf_persistence.persistence.services.write_request
     rdf_persistence.persistence.services.stored_triples
     rdf_persistence.persistence.services.session_scope
@@ -325,6 +329,9 @@ name = the session imports its parts, the request text imports the stored triple
 type = layers
 layers =
     rdf_persistence.persistence.services.session
+    rdf_persistence.persistence.services.loaded_graphs
+    rdf_persistence.persistence.services.aggregate_reads | rdf_persistence.persistence.services.outbox
+    rdf_persistence.persistence.services.find_filters
     rdf_persistence.persistence.services.write_request
     rdf_persistence.persistence.services.stored_triples
     rdf_persistence.persistence.services.session_scope
