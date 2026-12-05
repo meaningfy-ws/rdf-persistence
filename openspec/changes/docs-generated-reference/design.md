@@ -228,3 +228,9 @@ they read and edit with absolute worktree paths.
 - 1.5: `IriPolicy.tenant_id` and `object_id` show the default `none` where the old table said
   "a UUID" (the description says "absent, a UUIDv4"); a description ending in a sentence is
   followed by its bounds in brackets.
+
+**DD-5: two choices the 1.6 builder made, kept by the lead.** The old import map's "Outside the
+themes" table (modules reached by a deep import) has no generated source, so it stays as a
+hand-written section of `reference/python-api.adoc` rather than losing its facts. Any public class
+with a `rp_<Name>` anchor on the models page links to it, enums such as `Action` included, not only
+the pydantic metamodel classes the task names.
