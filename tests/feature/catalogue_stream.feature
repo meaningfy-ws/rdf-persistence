@@ -91,6 +91,13 @@ Feature: A listing streams every match as NDJSON
     And Ada walks the book summaries by cursor with "fields=&limit=2"
     Then "Zorro" is nowhere in the stream or the walk
 
+  # spec scenario: a label holds a line separator (rp-catalogue, D-2)
+  Scenario: A line separator in a label is escaped and reads back
+    Given Ada's library holds a book labelled with the line separator U+2028
+    When Ada streams the books with ""
+    Then the stream holds one line per book, the separator written as an escape
+    And the book's line parses to its label with the separator
+
   # spec scenario: an outsider (rp-catalogue, rp-service-api)
   Scenario Outline: An outsider is refused as a listing refuses it
     When Omar <read> the books in Ada's library

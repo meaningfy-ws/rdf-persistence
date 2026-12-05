@@ -32,7 +32,7 @@ they prove today, now against `rdf_persistence_test_control`. No test is removed
   above 8.8 (R-0005).
 - [x] 0.2 The developer's answers to Q-18, Q-19, Q-B14-1 to Q-B14-3 recorded in `inputs/qa.md`
   and folded in: Q-18 (b) as DEC-9, D-7 and stage 3 (planner, 2026-12-05).
-- [ ] 0.3 Branch `feat/robustness-at-run-time-1` from `develop`; `make reindex`; GitNexus impact on
+- [x] 0.3 Branch `feat/robustness-at-run-time-1` from `develop`; `make reindex`; GitNexus impact on
   `HttpAdapter`, `ndjson_lines`, `tenant_dump.dump`, `tenant_dump.restore`, `Tenancy.restore`
   (lead). Accept: a HIGH or CRITICAL impact goes to the developer.
 
@@ -40,7 +40,7 @@ they prove today, now against `rdf_persistence_test_control`. No test is removed
 
 Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C: 1.6.
 
-- [ ] 1.1 The measurement ([D-6](design.md#d-6), DEC-4). Layer: tests only. Files:
+- [x] 1.1 The measurement ([D-6](design.md#d-6), DEC-4). Layer: tests only. Files:
   `tests/perf/test_write_costs.py` (new); `evidence/measurements.md` (new, by the lead). The spy
   patches `validate_warm` where `Documents` imports it (`api/services/documents.py:30` today; after
   B5, the module B5 moved `shacl.py` to). Test first: the file with its two tests and no budget
@@ -56,7 +56,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-1.1b | 8 concurrent `POST /books` of 100 chapters, timing locks in place of `SPARQL_PARSER_LOCK` and `_PYLD` | two rows `lock, wait_s, wall_s, share, max_loop_wait_s`; per lock `share = wait ÷ (wall × 8) ≤ 0.1` and `max_loop_wait_s ≤ 0.05`; a nested acquire of the `RLock` by its holder adds no wait |
   | TC-1.1c | the timing locks after the test | the module attributes restored (a fixture's teardown) |
 
-- [ ] 1.2 Connections tried again ([D-1](design.md#d-1), DEC-2). Layer: adapters (core) and the
+- [x] 1.2 Connections tried again ([D-1](design.md#d-1), DEC-2). Layer: adapters (core) and the
   generated core services model. Files: `rdf_persistence/core/adapters/_http.py` (`__init__`, the
   module docstring); `rdf_persistence/model/technical/core/rp_core_services.yaml` (`max_attempts`
   description; own worktree, `make generate`). Tests: `tests/unit/core/test_http.py` (unit). Test
@@ -73,7 +73,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-1.2c | no transport, `max_attempts=2`, base URL a closed local port | the subclass's `unavailable` raised |
   | TC-1.2d | a given transport that raises `httpx.ReadTimeout` | `unavailable` raised; the transport called once (a given transport is used as given) |
 
-- [ ] 1.3 Line separators escaped ([D-2](design.md#d-2)). Layer: entrypoints. Files:
+- [x] 1.3 Line separators escaped ([D-2](design.md#d-2)). Layer: entrypoints. Files:
   `rdf_persistence/api/entrypoints/catalogue_routes.py` (`ndjson_lines`, new `_ndjson_line`).
   Tests: `tests/unit/api/test_catalogue_routes.py` (unit); the scenario of
   `specs/rp-catalogue/spec.md` in `tests/feature/catalogue_stream.feature` and its steps. Test
@@ -86,7 +86,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-1.3b | a summary with `"é"` and `"\n"` in a label | `é` written as UTF-8, not escaped; `\n` escaped as JSON does today; one line |
   | TC-1.3c | the feature: a book labelled with a line separator, streamed as NDJSON | the stream has one line per book; the label reads back equal |
 
-- [ ] 1.4 The dump off the event loop ([D-3](design.md#d-3)). Layer: services (tenancy). Files:
+- [x] 1.4 The dump off the event loop ([D-3](design.md#d-3)). Layer: services (tenancy). Files:
   `rdf_persistence/tenancy/services/tenant_dump.py` (`dump`, `_open_writer`; the module
   docstring's shortcut sentence keeps only the memory part). Tests:
   `tests/unit/tenancy/test_tenant_dump.py` (unit). Test first: TC-1.4a red (writes happen on the
@@ -99,7 +99,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-1.4c | a sink that raises `OSError` on its third write | `OSError` propagates; the bytes written end without the tar end blocks; `restore` of them is `InvalidBody` (no `end` member); no `dump` log line |
   | TC-1.4d | the dumping task cancelled while a thread step runs (a sink whose `write` waits on a `threading.Event` the test sets after cancelling) | `CancelledError` after the step returns; the sink's `close` is not called while a `write` is in progress; the tar is closed (shielded) after it |
 
-- [ ] 1.5 The restore off the event loop ([D-3](design.md#d-3)), after 1.4. Layer: services
+- [x] 1.5 The restore off the event loop ([D-3](design.md#d-3)), after 1.4. Layer: services
   (tenancy). Files: `tenant_dump.py` (`restore`, `_head`, `_Head`, `_blobs_async`); `tenancy.py`
   (`Tenancy.restore`: `AsyncIterable` blobs, `_moved`, `_nquads`); `tests/unit/testkit/test_model_guard.py`
   (`HAND_WRITTEN` gains `tenancy/services/tenant_dump.py:_Head`). Tests: `test_tenant_dump.py`
@@ -118,7 +118,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   | TC-1.5e | `Tenancy.restore` given a list of blobs | `TypeError` (BREAKING, the upgrade note) |
   | TC-1.5f | a file store whose second `put` raises | the error propagates; the blob generator and the tar closed (a spy on `TarFile.close`); no database or bucket left |
 
-- [ ] 1.6 Docs, after 1.2 to 1.5. Files: `docs/modules/ROOT/pages/howto/dump-restore.adoc`
+- [x] 1.6 Docs, after 1.2 to 1.5. Files: `docs/modules/ROOT/pages/howto/dump-restore.adoc`
   (§ limits: "the archive is read and written in a worker thread, so the service keeps answering;
   the graphs are still held in memory"); `reference/settings.adoc:28` (`max_attempts`: "The S3
   client's retry attempts; for the Fuseki, JWKS and Zitadel clients, the connection attempts");
@@ -127,7 +127,7 @@ Wave A: 1.1 ∥ 1.2 ∥ 1.3 ∥ 1.4. Wave B: 1.5 (after 1.4: same file). Wave C:
   `connect_timeout_seconds` plus the back-off, 15.5 s at the defaults where it was 5 s; requests
   through an environment proxy are not retried; `Tenancy.restore` takes an async iterable; the
   NDJSON escape). Accept: `make check-docs` green (checker).
-- [ ] 1.7 Stage close (lead): `make check-all`; `make test-containers` (the HTTP base changed);
+- [x] 1.7 Stage close (lead): `make check-all`; `make test-containers` (the HTTP base changed);
   `make test-perf`; review set for MEDIUM; checker; scenario-map rows; PR
   `fix: keep the service answering during dump and restore` with the stage's trace.
 
@@ -243,6 +243,20 @@ after the lead's `uv sync` of 3.0; a builder never runs `uv sync` or `uv lock`.
 - [ ] Live events over several processes of one deployment (Q-B14-1 (b), if the developer wants
   it): a relay lease and a hub fed from the bus. Why: today one process per deployment
   (`howto/event-driven.adoc` § Limits of the relay).
+- [ ] Find why one `POST /books` of 1,000 chapters takes 110 to 131 s on the toy service, against
+  about 1.3 s at 100 chapters, with SHACL under 1 % of it (task 1.1, DD-4). Why: the cost grows
+  far faster than the size, and DEC-4's rules, read at 100 chapters, do not see it; the fake
+  store's own parsing may be the cause, so measure against Fuseki before opening a change.
+- [ ] The stage-1 review findings under the floor, R-1, R-2 and R-6 to R-10 (design.md, Stage 1
+  review findings): sharpen TC-1.4c, TC-1.4d and TC-1.5f, move TC-1.2c to
+  `tests/integration/network/`, mark the perf test's patches `# X2`, fold TC-1.4b, split the
+  stream `Then`. Why: each test passes today but proves less than its row says, or breaks a
+  testing-checklist rule; the full review at the end of the EPIC re-reads them.
+- [ ] Split `rdf_persistence/tenancy/services/tenancy.py` (1,070 lines) and bring its ceiling in
+  `tests/unit/tooling/test_module_size.py` back down (DD-7). Why: stage 1 raised it by 23 lines,
+  against module-size-and-layers' rule that a listed module may not grow. Not split here, on
+  the developer's word: split-the-session (B4)'s later stages reorganise that area, so the split
+  waits for them.
 - [ ] A follow-up change for each figure of task 1.1 past its rule (DEC-4). Why: the rule says so;
   the figure is in `evidence/measurements.md`.
 - [ ] Tell B6's lead that the dump half of its RISK-11 is closed on the library side by task 1.4

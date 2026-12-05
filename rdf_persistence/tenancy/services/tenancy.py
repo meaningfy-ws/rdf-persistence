@@ -9,10 +9,11 @@ Work the toolkit does on its own behalf is attributed to ``{base}toolkit``.
 
 import inspect
 import logging
-from collections.abc import AsyncIterator, Callable, Iterable, Mapping, Sequence
+from collections.abc import AsyncIterable, AsyncIterator, Callable, Iterable, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager, asynccontextmanager, suppress
 from typing import Any
 
+import anyio.to_thread
 from linkml_runtime.linkml_model.meta import ClassDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from pydantic import BaseModel, ValidationError
@@ -563,7 +564,7 @@ class Tenancy:
         self,
         parsed: Dataset,
         source_tenant_id: str,
-        blobs: Iterable[tuple[str, bytes]],
+        blobs: AsyncIterable[tuple[str, bytes]],
         creator: Principal,
         *,
         store: str = DEFAULT_STORE,
@@ -578,7 +579,7 @@ class Tenancy:
         to it (``tenant_move.rewrite``), refuses graphs the IRI policy does not mint for it and a root that does not
         decode or that a root validator refuses, all before anything is created. The new tenant's label is the
         root's. ``blobs`` is read one item at a time, as each is put. Once the database exists, any failure up to
-        the vanished check (``blobs`` raising included) drops the database and, if this call created it, the bucket as
+        the vanished check (``blobs`` raising, or a cancellation, included) drops the database and, if this call created it, the bucket as
         far as it can (a failed drop is logged, step ``restore-cleanup``, and left to the start-up sweep) and raises
         the original error. The
         record is written after that: if its write fails, the database and the bucket stay for the start-up sweep.
@@ -594,10 +595,15 @@ class Tenancy:
         """
         target = self._wired(store)
         tenant = await self._free_tenant()
-        data = rewrite(
-            parsed, self._settings.base, source_tenant_id, self._iris.tenant_id_of(tenant)
+        data = await anyio.to_thread.run_sync(
+            _moved,
+            parsed,
+            self._settings.base,
+            source_tenant_id,
+            self._iris.tenant_id_of(tenant),
+            tenant,
+            self._iris,
         )
-        check_graphs(data, tenant, self._iris)
         self._refuse_other_stamps(data)
         self._refuse_application_objects(data)
         label = self._vet_restored_root(tenant, data.graph(self._iris.meta(tenant)), creator)
@@ -610,8 +616,8 @@ class Tenancy:
             await self._files.create_bucket(name)
             bucket_made = True
             _log_step("create-bucket", tenant, name)
-            await target.import_quads(name, data.serialize(format=N_QUADS).encode())
-            for key, payload in blobs:
+            await target.import_quads(name, await anyio.to_thread.run_sync(_nquads, data))
+            async for key, payload in blobs:
                 await self._files.put(name, key, payload)
             if (
                 name not in await target.list_datasets()
@@ -620,8 +626,11 @@ class Tenancy:
                 raise PersistenceError(
                     "the new tenant's database or bucket vanished during the restore"
                 )
-        except Exception:
-            await self._drop_made(tenant, name, target, "restore-cleanup", bucket_made=bucket_made)
+        except BaseException:  # a cancellation too; shielded, a cancelled scope refuses awaits
+            with anyio.CancelScope(shield=True):
+                await self._drop_made(
+                    tenant, name, target, "restore-cleanup", bucket_made=bucket_made
+                )
             raise
         await self._add_root(self._system, tenant, creator, record, store=self._store)
         self._store_names[tenant] = store
@@ -1037,6 +1046,20 @@ def _run_validators(
             if inspect.iscoroutine(result):
                 result.close()  # never awaited: no warning
             raise TypeError(f"a validator returns None or raises, not {result!r}")
+
+
+def _moved(
+    parsed: Dataset, base: str, source_id: str, new_id: str, tenant: str, iris: Iris
+) -> Dataset:
+    """``parsed`` moved to the new tenant and its graphs checked; runs in a worker thread (D-3)."""
+    data = rewrite(parsed, base, source_id, new_id)
+    check_graphs(data, tenant, iris)
+    return data
+
+
+def _nquads(data: Dataset) -> bytes:
+    """The quads of ``data`` as N-Quads bytes; runs in a worker thread (D-3)."""
+    return data.serialize(format=N_QUADS).encode()
 
 
 def _log_step(step: str, tenant: str, resource: str) -> None:

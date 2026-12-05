@@ -104,6 +104,25 @@ async def test_the_lines_are_the_items_of_every_page_in_order() -> None:  # D-13
     )
 
 
+async def _line_of(item: dict) -> bytes:
+    """The one line the stream writes for ``item``."""
+    (line,) = [line async for line in ndjson_lines(([item], None), Pages(), Client())]
+    return line
+
+
+async def test_a_line_separator_in_a_label_is_escaped_and_reads_back_equal() -> None:  # D-2
+    summary = {"label": "A B C"}
+    line = await _line_of(summary)
+    assert b"\xe2\x80\xa8" not in line, "U+2028 is not written raw"
+    assert b"\xe2\x80\xa9" not in line, "U+2029 is not written raw"
+    assert json.loads(line) == summary, "a JSON parser reads the label back with both characters"
+
+
+async def test_other_characters_are_written_as_before() -> None:  # D-2
+    line = await _line_of({"label": "é\n"})
+    assert line == '{"label": "é\\n"}\n'.encode(), "é as UTF-8, the newline escaped, one line"
+
+
 async def test_a_client_that_went_away_is_not_sent_the_next_page() -> None:  # D-13 disconnect
     more = Pages(([B], None))
     items, failure = await read(([A], AFTER_B), more, Client(stays=0))

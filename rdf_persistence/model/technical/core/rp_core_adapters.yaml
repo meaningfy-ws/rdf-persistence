@@ -41,7 +41,9 @@ slots:
     maximum_value: 31536000
   max_attempts:
     title: Maximum attempts
-    description: The most times the object store client tries a request.
+    description: >-
+      The most times an HTTP client tries: the object store client any retryable request, the other
+      clients a connection.
     range: integer
     required: true
     ifabsent: int(3)

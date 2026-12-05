@@ -1,12 +1,14 @@
 """The base of the HTTP adapters (PD-28a): one client with explicit timeouts, a transport for test doubles,
 and one place that turns a transport error into the adapter's own "unavailable" error.
 
-A request is never retried here; the caller decides.
+A connection that cannot be opened is tried again, ``max_attempts`` times in all; a request that
+reached the server is never sent again.
 """
 
 from http import HTTPMethod
 from types import TracebackType
 from typing import Any, ClassVar, Self
+from urllib.request import getproxies
 
 import httpx
 from pydantic import BaseModel
@@ -16,12 +18,37 @@ from rdf_persistence.core.domain.exceptions import PersistenceError
 from rdf_persistence.core.domain.media import CONTENT_TYPE, JSON
 
 EMPTY_JSON_OBJECT = "{}"
+ALL_URLS = "all://"
+ALL_PROXY_SCHEME = "all"  # the key ``getproxies`` gives ``ALL_PROXY`` and ``all_proxy``
 
 
 def json_body(body: BaseModel | None) -> dict[str, Any]:
     """The ``request`` arguments that send ``body`` as JSON, leaving out what is unset; ``{}`` when there is none."""
     content = body.model_dump_json(exclude_none=True) if body else EMPTY_JSON_OBJECT
     return {"content": content, "headers": {CONTENT_TYPE: JSON}}
+
+
+def _retrying_arguments(
+    transport: httpx.AsyncBaseTransport | None, http: HttpSettings
+) -> dict[str, Any]:
+    """The client arguments (``transport`` or ``mounts``) that make it retry a connection, or none.
+
+    A given transport is used as given. With no ``http``, ``https`` or ``all`` proxy in ``getproxies``
+    (the source httpx reads the proxies from) there is no environment proxy to lose, so the retrying
+    transport is the client's ``transport=``: httpx mounts each ``NO_PROXY`` host at the client's base
+    transport, which would otherwise not retry. With an ``http`` or ``https`` proxy it is the ``all://``
+    mount, so that httpx still reads ``HTTP_PROXY`` and ``HTTPS_PROXY`` (more specific mounts win).
+    ``ALL_PROXY`` claims the same ``all://`` key, so it is left alone.
+    """
+    if transport is not None:
+        return {}
+    proxies = getproxies()
+    if ALL_PROXY_SCHEME in proxies:
+        return {}
+    retrying = httpx.AsyncHTTPTransport(retries=http.max_attempts - 1)
+    if proxies.keys() & {"http", "https"}:
+        return {"mounts": {ALL_URLS: retrying}}
+    return {"transport": retrying}
 
 
 class HttpAdapter:
@@ -49,7 +76,7 @@ class HttpAdapter:
             base_url=base_url,
             auth=auth,
             headers=headers,
-            transport=transport,
+            **({"transport": transport} | _retrying_arguments(transport, http)),
             timeout=httpx.Timeout(http.read_timeout_seconds, connect=http.connect_timeout_seconds),
         )
 

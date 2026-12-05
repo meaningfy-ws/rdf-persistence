@@ -62,6 +62,10 @@ def test_a_hand_written_record_in_a_widened_layer_is_caught_only_when_the_layer_
 # A type that subclasses a LinkML generator or template class is not flagged by the guard, so it
 # needs no entry here.
 HAND_WRITTEN = (
+    # holds the open tar a dump's thread step opens, so a cancelled caller still closes it (D-3)
+    "rdf_persistence/tenancy/services/tenant_archive.py:_Writer",
+    # holds the open tar, gzip stream and members a restore's head step opens, so a cancelled caller still closes it (D-3)
+    "rdf_persistence/tenancy/services/tenant_archive.py:_Head",
     # holds a SchemaView, the loaded schema a step reads
     "rdf_persistence_generation/pipeline.py:Run",
     # holds a callable, the function a step runs

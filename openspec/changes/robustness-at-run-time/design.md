@@ -331,4 +331,72 @@ DEC-6 and DEC-2 as written.
 
 ## Delivery decisions
 
-None yet.
+- **DD-1** (developer, 2026-12-05). Stage 1 starts from develop `8a72ebe5a`, before
+  `module-size-and-layers` stage 3 merges. That stage renames task 1.2's schema
+  `model/technical/core/rp_core_services.yaml` to `rp_core_adapters.yaml` (its `name:` and
+  `python_package` follow; the generated module moves from `core/services/generated/` to
+  `core/adapters/generated/`) and changes only import lines in `_http.py`, `tenant_dump.py`,
+  `tenancy.py`, `catalogue_routes.py`, `test_http.py` and `test_tenant_dump.py`. Task 1.2 edits
+  the file under today's name; when stage 3 merges, this branch rebases, the `max_attempts`
+  description moves to `rp_core_adapters.yaml`, and the lead runs `make generate` and
+  `make check-architecture`. `tasks.md` stays as gated.
+- **DD-2** (lead, task 1.2). D-1's "`ALL_PROXY` or `all_proxy` set in the environment" is read
+  through `urllib.request.getproxies()` (its `"all"` key), not `os.environ`: the lint bans
+  `os.environ` (TID251), and `getproxies` is the source httpx itself reads the proxies from, so the
+  two cannot disagree. TC-1.2f covers both spellings.
+- **DD-3** (lead, task 1.4). D-3's "a cancelled caller waits for the running thread step, then
+  closes shielded" holds for anyio scope cancellation, which is how the ASGI stack cancels a
+  request. A bare `asyncio` `Task.cancel()` is not stopped by anyio's shield, so the close step
+  can start while a write step still runs. TC-1.4d and TC-1.5d therefore cancel through an
+  `anyio.CancelScope`. Accepted: no toolkit code cancels a dump or restore task natively, and an
+  archive cut that way is refused at restore (no `end` member). The dump's holder is `_Writer`,
+  listed in the model guard's `HAND_WRITTEN` beside `_Head`.
+- **DD-4** (lead, task 1.1). TC-1.1a's "5 runs each" holds for 1, 10 and 100 chapters; 1,000
+  chapters runs once (one `POST` of 1,000 chapters takes 110 to 131 s on the toy service, so five
+  would add about 10 minutes to every `make test-perf`), under `pytest.mark.timeout(600)`. The
+  rule is read at 100 chapters (D-6), where five runs stay, so RISK-5's medians are unchanged.
+- **DD-5** (lead, task 1.5). D-3 lists the removal of the relay plumbing inside `_head`, which
+  would run it before `migrate_dataset`; the code before this change ran it after. The order is
+  kept: one thread step, `_migrated`, migrates and then drops the plumbing, so a migration that
+  rewrites a plumbing predicate cannot leave one behind. `_head` stops at `_check_stamp_agrees`.
+- **DD-6** (lead, stage 1 review). The stage is reviewed in one pass of L2 and L3 (rule P-0005),
+  with the dump and restore thread steps named as the recorded risk; the full review (L1, L2, L3
+  apart; L4 and L5 together) runs once, at the end of the EPIC.
+
+- **DD-7** (developer, option A, stage 1 gates). Stage 1 grew two modules past the size guard's
+  ceilings (`tests/unit/tooling/test_module_size.py`; "a listed module may not grow",
+  module-size-and-layers DEC-2 to DEC-4): `tenant_dump.py` to 582 lines against 467, and
+  `tenancy.py` to 1,070 against 1,047. `tenant_dump.py` is split: the archive format and its
+  worker-thread steps move to a new `tenancy/services/tenant_archive.py`, and `tenant_dump.py`'s
+  ceiling drops to its new size. `tenancy.py`'s ceiling rises by 23 lines, to 1,070, for the
+  threaded move and the shielded cleanup; splitting it is a refactor beyond this stage, left as a
+  todo.
+
+### Stage 1 review findings (L2+L3, 10 findings)
+
+The lead raised three Warnings to Critical, because each leaves a spec scenario or the docs false:
+
+- **R-3** (Critical) A restore cancelled while it reads a blob leaves its database and bucket:
+  `Tenancy.restore` cleans up on `Exception` only, and the blob reads are now thread steps after
+  both exist. Fix: clean up on any `BaseException`, shielded; a test that cancels during a blob
+  step.
+- **R-4** (Critical, lead-fixed) The upgrade note and the rp-catalogue scenario wrote the raw
+  U+2028 and U+2029 where the escape was meant, saying the opposite of the code.
+- **R-5** (Critical) httpx mounts each `NO_PROXY` host at the base transport even when no proxy is
+  set, so those hosts got no retry. Fix: with no `http`, `https` or `all` proxy in `getproxies()`,
+  the retrying transport is the client's `transport=` (there is no environment proxy to lose);
+  with one, the `all://` mount as D-1 says. A test with `NO_PROXY` set and no proxy. Done:
+  `_retrying_arguments` in `_http.py` picks `transport=` or the mount by `getproxies()`, and
+  TC-1.2g holds a `NO_PROXY` host on the retrying transport.
+
+Under the floor (not fixed in this stage; a todo each in Open issues):
+
+- **R-1** TC-1.4d's `after_release >= 1` does not prove the shielded close ran (count
+  `TarFile.__exit__` calls instead).
+- **R-2** TC-1.4c's `match=END` matches "unexpected end of data" too; assert the missing end blocks.
+- **R-6** TC-1.2c connects to `127.0.0.1:1` in the unit tier; loopback tests belong in
+  `tests/integration/network/`.
+- **R-7** `test_write_costs.py` patches the two locks and `validate_warm` without the `# X2` marker.
+- **R-8** TC-1.5f does not check that the blob generator closes before the tar.
+- **R-9** TC-1.4b repeats the member order TC-1.4a and an older test already prove.
+- **R-10** One `Then` of the stream feature asserts three things.

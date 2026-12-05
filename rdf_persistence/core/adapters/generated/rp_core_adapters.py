@@ -42,7 +42,7 @@ class HttpSettings(ConfiguredBaseModel):
     "The timeouts and the attempts of every HTTP client of the toolkit: the SPARQL store, the identity provider and the object store."
     connect_timeout_seconds: float = _Field(default=5.0, title="Connect timeout", description="The seconds an HTTP client waits to open a connection, for the store, JWKS, identity provider and object store clients.", ge=0.001, le=31536000)
     read_timeout_seconds: float = _Field(default=30.0, title="Read timeout", description="The seconds an HTTP client waits for the answer.", ge=0.001, le=31536000)
-    max_attempts: int = _Field(default=3, title="Maximum attempts", description="The most times the object store client tries a request.", ge=1)
+    max_attempts: int = _Field(default=3, title="Maximum attempts", description="The most times an HTTP client tries: the object store client any retryable request, the other clients a connection.", ge=1)
 
 
 class LogContext(ConfiguredBaseModel):

@@ -42,8 +42,8 @@ CEILINGS: Final[Mapping[str, int]] = {
     "rdf_persistence/schema/services/schema_structure.py": 952,
     "rdf_persistence/schema/services/vocabulary.py": 305,
     "rdf_persistence/tenancy/services/migration_runner.py": 338,
-    "rdf_persistence/tenancy/services/tenancy.py": 1047,
-    "rdf_persistence/tenancy/services/tenant_dump.py": 467,
+    "rdf_persistence/tenancy/services/tenancy.py": 1070,  # +23, robustness-at-run-time DD-7
+    "rdf_persistence/tenancy/services/tenant_dump.py": 340,
     "rdf_persistence/testkit/changed_tests.py": 402,
     "rdf_persistence/testkit/fakes.py": 737,
     "rdf_persistence/testkit/run_queue.py": 425,
