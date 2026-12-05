@@ -1,0 +1,143 @@
+"""The caller's guard: ``ScopeGuard`` for one caller in one tenant, or in the application (enforcement-in-the-core D-5).
+
+The guard answers from the policy and the caller's access record, both already loaded: it makes no
+store call. The one read it may ask for is the root's assignees, through the injected ``assignees``,
+and only for a caller whose grant holds by a relation (D-9).
+"""
+
+from collections.abc import Awaitable, Callable, Iterator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
+
+from rdf_persistence.access.adapters.generated.callers.rp_access_callers import (
+    CallerAccess,
+    VerifiedCaller,
+)
+from rdf_persistence.access.domain.generated.rp_access import Action, RelationCondition
+from rdf_persistence.access.services.policy import AccessPolicy
+from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
+from rdf_persistence.core.adapters.telemetry import traced
+from rdf_persistence.core.domain.exceptions import Forbidden, NotFound
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    ChangeKind,
+    CommitChange,
+)
+
+type AssigneesReader = Callable[[str], Awaitable[frozenset[str]]]
+
+_TRUSTED: ContextVar[frozenset[int]] = ContextVar("rp_access_trusted", default=frozenset())
+_ACTIONS = {
+    ChangeKind.CREATED: Action.MODIFY,
+    ChangeKind.REPLACED: Action.MODIFY,
+    ChangeKind.REMOVED: Action.DELETE,
+}
+
+
+class CallerGuard:
+    """Checks what one caller, and the agent acting for it, may read and commit."""
+
+    def __init__(
+        self,
+        policy: AccessPolicy,
+        caller: VerifiedCaller,
+        access: CallerAccess | None,
+        *,
+        assignees: AssigneesReader | None = None,
+    ) -> None:
+        """``access`` is the caller's record in the tenant; none makes an application guard.
+
+        ``assignees`` answers who is assigned to an aggregate; none means no relation role is tried.
+        """
+        self._policy = policy
+        self._caller = caller
+        self._access = access
+        self._assignees = assignees
+
+    @classmethod
+    def application(cls, policy: AccessPolicy, caller: VerifiedCaller) -> "CallerGuard":
+        """A guard for an application session: every check is the policy's on the application's data."""
+        return cls(policy, caller, None)
+
+    def require_read(self, iri: str) -> None:
+        """Return if the caller may read ``iri``.
+
+        Raises:
+            NotFound: The aggregate is outside the caller's grants.
+            Forbidden: A prohibition of ``read`` hides it, or the agent may not read.
+        """
+        self._decide(Action.READ, iri)
+
+    def may_read(self, iri: str) -> bool:
+        """Whether the caller may read ``iri``."""
+        try:
+            self._decide(Action.READ, iri)
+        except (NotFound, Forbidden):
+            return False
+        return True
+
+    def hidden(self) -> frozenset[str]:
+        """The graphs a Prohibition of ``read`` hides from the caller; none in the application."""
+        if self._access is None:
+            return frozenset()
+        hidden = self._policy.visible_graphs(self._caller, self._access).hidden
+        return frozenset(hidden or [])
+
+    async def require_commit(self, changes: Sequence[CommitChange]) -> None:
+        """Return if the caller may make every one of ``changes``.
+
+        Raises:
+            Forbidden: The first change the caller may not make. It names the action, never an IRI:
+                the root of a change can be a part the caller may not read (DD-22).
+        """
+        for change in changes:
+            action = _ACTIONS[change.kind]
+            target = self._tenant if change.kind is ChangeKind.CREATED else change.root
+            try:
+                self._decide(action, target)
+            except NotFound as refusal:  # a relation role makes nothing visible (D-9)
+                raise Forbidden(f"{action.value} is not permitted") from refusal
+            except Forbidden as refusal:
+                if change.kind is ChangeKind.CREATED or not await self._assigned(change.root):
+                    raise Forbidden(f"{action.value} is not permitted") from refusal
+                try:
+                    self._decide(action, target, RelationCondition.ASSIGNEE)
+                except (NotFound, Forbidden):
+                    raise Forbidden(f"{action.value} is not permitted") from refusal
+
+    @contextmanager
+    def trusted(self, verb: str) -> Iterator[None]:
+        """A block in which the toolkit acts for itself, named ``verb``; the mark is this task's alone."""
+        marks = _TRUSTED.get()
+        token = _TRUSTED.set(marks | {id(self)})
+        try:
+            with traced("rp.access.trusted", LogContext(step="access.trusted", access_verb=verb)):
+                yield
+        finally:
+            _TRUSTED.reset(token)
+
+    @property
+    def is_trusted(self) -> bool:
+        """Whether the current task is inside a ``trusted`` block of this guard."""
+        return id(self) in _TRUSTED.get()
+
+    @property
+    def _tenant(self) -> str:
+        return "" if self._access is None else self._access.tenant
+
+    def _decide(self, action: Action, iri: str, relation: RelationCondition | None = None) -> None:
+        if self._access is None:
+            self._policy.decide_application(self._caller, action)
+            return
+        relations = frozenset() if relation is None else frozenset({relation})
+        self._policy.decide(self._caller, self._access, iri, action, relations=relations)
+
+    async def _assigned(self, root: str) -> bool:
+        """Whether the caller holds a relation role on ``root`` and is among its assignees (D-9)."""
+        if self._access is None or self._assignees is None:
+            return False
+        try:
+            if not self._policy.holds_relation_role(self._caller, self._access, root):
+                return False
+        except NotFound:
+            return False
+        return self._caller.principal in await self._assignees(root)
