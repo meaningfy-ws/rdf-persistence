@@ -396,6 +396,14 @@ Asked: what outside this work could change, who is hurt and how badly, what we d
   `delete_cascade`), both accepted under Q-5 (a). The five private methods of D-6 resolve no
   caller (UNKNOWN); a text search finds exactly the callers `test_private_transaction_pieces.py`
   pins, plus tests. The `Ledger`'s source members have no user outside `session.py`.
+- **DD-12 (stage 4, tasks 4.1 and 4.2):** `Ledger.placed_activity()` takes no argument: the
+  ledger holds the scope, whose `iris` and `tenant` it reads (TC-4.1g's `(iris, tenant)` named the
+  inputs, not a signature). `CommitRequest` takes one input D-1 did not list, `remove_read`, the
+  `Transaction._remove_read` the cascade calls for each part it finds: a callable, as `Cascade`
+  receives (anti-pattern "hand a part the whole `Session`"). `CommitRequest._publish` carries
+  `# noqa: BLE001`: ruff recognises a logger by name and cannot see that the injected
+  `self._log` (DD-9) is one; ruff's `logger-objects` names module-level objects only, so it
+  cannot cover an attribute.
 
 **Stage 1 review, under the floor** (no Critical; `L1+L2: critical=0 warning=1 suggestion=3`,
 `L3+L4+L5: critical=0 warning=0 suggestion=3`; none fixed in this stage):

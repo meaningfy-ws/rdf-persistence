@@ -27,10 +27,9 @@ from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.query import ResultRow
 
 from rdf_persistence.core.adapters.generated.rp_core_adapters import LogContext
-from rdf_persistence.core.adapters.telemetry import log_extra, traced
+from rdf_persistence.core.adapters.telemetry import traced
 from rdf_persistence.core.domain.exceptions import (
     Conflict,
-    InUse,
 )
 from rdf_persistence.core.domain.generated.rp_annotations import Tracked
 from rdf_persistence.core.domain.generated.rp_core import (
@@ -43,17 +42,14 @@ from rdf_persistence.core.domain.generated.rp_core import (
 from rdf_persistence.core.domain.sparql import (
     SparqlTerm,
     Triple,
-    fill,
-    fragment,
-    join,
-    term,
-    triples_block,
 )
 from rdf_persistence.files.domain.generated.rp_files import RdfFormat
 from rdf_persistence.iris.services.iris import DEFAULT_IRIS, Iris
 from rdf_persistence.persistence.services.aggregate_reads import AggregateReads, Stored
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.catalogue import Catalogue
+from rdf_persistence.persistence.services.commit_refusals import CommitRefusals
+from rdf_persistence.persistence.services.commit_request import CommitRequest
 from rdf_persistence.persistence.services.commit_state import Ledger, refuse_foreign
 from rdf_persistence.persistence.services.generated.rows.rp_persistence_rows import ReferrerRow
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
@@ -72,9 +68,6 @@ from rdf_persistence.persistence.services.referrers import (
     DependentRecords,
     Readable,
     RemovalRefusal,
-    dependent_targets,
-    referrer_guards,
-    row_key,
 )
 from rdf_persistence.persistence.services.session_scope import (
     Clock,
@@ -85,45 +78,25 @@ from rdf_persistence.persistence.services.session_scope import (
 )
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.persistence.services.stored_triples import (
-    _skolemised,
     new_marker,
     payload_triples,
 )
 from rdf_persistence.persistence.services.unique_keys import (
-    KeyClaim,
     claims_of,
-    diagnosis,
-    guard,
-    held,
-    key_conflict,
-    same_value,
 )
 from rdf_persistence.persistence.services.write_request import (
-    _ID_FREE,
-    _MARKED,
     _NEVER_STORED,
-    _RECORD,
-    _RECORDED,
-    CONFIRM,
-    ID_TAKEN,
-    READ_VERSIONS,
     _absent,
     add_parts,
-    changed_text,
     registry_entries,
     remove_parts,
     replace_parts,
-    request_text,
 )
-from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
 from rdf_persistence.provenance.services.provenance import (
     Change,
     Served,
-    activity_triples,
     class_in,
-    completed,
 )
-from rdf_persistence.schema.services import vocabulary as v
 
 log = logging.getLogger(__name__)
 
@@ -893,315 +866,28 @@ class Transaction:
         """
         if not self._ledger.roots:
             return
-        context = LogContext(step="commit", db_namespace=self._session._scope.database)
-        with traced("rp.session.commit", context):
-            await self._send_and_confirm()
-
-    async def _send_and_confirm(self) -> None:
-        """The body of ``commit``, inside its span."""
         session = self._session
-        with traced(
-            "rp.session.cascade", LogContext(step="cascade", db_namespace=session._scope.database)
-        ):  # a span of the discovery; no part's IRI in it (PD-10, PD-15)
-            await self._cascade.expand(
-                set(self._ledger.removed_graphs().values()),
-                lambda part: session._scope.graph(part) in self._ledger.roots,
+        context = LogContext(step="commit", db_namespace=session._scope.database)
+        with traced("rp.session.commit", context):
+            refusals = CommitRefusals(
+                session._scope,
+                session._rules,
+                self._ledger,
+                self._cascade,
+                session._reads,
+                self._readable,
+            )
+            request = CommitRequest(
+                session._scope,
+                session._rules,
+                self._ledger,
+                self._cascade,
+                refusals,
+                session,
+                log,
                 self._remove_read,
             )
-            self._cascade.refuse_parts_of_removed(set(self._ledger.removed_graphs().values()))
-        self._ledger.guards += await self._cascade.check_wholes(
-            set(self._ledger.removed_graphs().values()),
-            self._ledger.collected,
-            len(self._ledger.guards),
-        )
-        if clash := same_value(self._ledger.key_claims):
-            raise key_conflict(clash, within_commit=True)
-        await self._refuse_links_to_removed()
-        self._refuse_dependent_records_of_removed()
-        self._cascade.note_unlated(set(self._ledger.removed_graphs().values()))
-        excluded = self._ledger.excluded()
-        key_guards = [guard(c, session._scope.registry, excluded) for c in self._ledger.key_claims]
-        referrer_guarded = referrer_guards(
-            self._ledger.removed_graphs(),
-            self._ledger.refusing,
-            session._scope.registry,
-            session._rules.dependent_records,
-        )
-        guards = [
-            *self._ledger.guards,
-            *key_guards,
-            *referrer_guarded,
-            *self._cascade.late_part_guards(self._ledger.removed_graphs()),
-            *self._ledger.absence_guards(),
-        ]
-        operations = list(self._ledger.operations)
-        done = self._completed()
-        confirm = list(self._ledger.confirm)
-        if done is not None and session._rules.record_activities:
-            operations.append(self._record(*done))
-            id_term = term(URIRef(done[0].id))
-            provenance = term(session._scope.provenance)
-            confirm.append(
-                fragment(
-                    _RECORDED,
-                    provenance=provenance,
-                    id=id_term,
-                    activity_class=term(v.ACTIVITY),
-                )
-            )
-            if self._ledger.served is not None:
-                guards.append(fragment(_ID_FREE, provenance=provenance, id=id_term))
-        self._spend_served()
-        await session._scope.update(
-            request_text(session._scope.registry, self._ledger.marker, guards, operations)
-        )
-        activity = None if done is None else done[0]
-        if await self._confirmed(confirm, activity) and activity is not None:
-            await self._publish(activity)
-
-    def _spend_served(self) -> None:
-        """One command, one commit: the served command is spent as the request is sent (PD-8)."""
-        if self._ledger.served is not None:
-            self._ledger.served.claim()
-
-    async def _confirmed(self, confirm: list[SparqlTerm], activity: Activity | None) -> bool:
-        """Whether the commit took effect and its ``activity`` is to be published; else it is
-        diagnosed (PD-4)."""
-        session = self._session
-        if await session._scope.ask(CONFIRM, patterns=join(confirm)):
-            return True
-        # Only the activity is missing: a guard failed over removes only, nothing written (D-5 a).
-        if len(confirm) > len(self._ledger.confirm) and await session._scope.ask(
-            CONFIRM, patterns=join(self._ledger.confirm)
-        ):
-            return False
-        await self._diagnose()  # raises unless the commit applied and a later writer overtook it
-        return await self._overtaken_is_stored(activity)
-
-    async def _overtaken_is_stored(self, activity: Activity | None) -> bool:
-        """An overtaken commit is published exactly when its activity is stored (D-6 a)."""
-        session = self._session
-        if activity is None:
-            return False
-        if session._rules.record_activities:
-            return await session._scope.ask(
-                ID_TAKEN, provenance=term(session._scope.provenance), id=term(URIRef(activity.id))
-            )
-        log.warning(
-            "an activity was applied but overtaken; not handed to on_commit",
-            extra=log_extra(LogContext(step="commit-overtaken", activity_id=activity.id)),
-        )
-        return False
-
-    def _completed(self) -> tuple[Activity, list[URIRef]] | None:
-        """The activity of this commit, built when it is recorded or a hook takes it (PD-7, PD-10)."""
-        session = self._session
-        if not (session._rules.record_activities or session._rules.on_commit):
-            return None
-        return completed(
-            self._ledger.changes,
-            served=self._ledger.served,
-            principal=session._scope.principal,
-            started=self._ledger.marker.started_at,
-            ended=session._scope.clock(),
-            activity_id=self._ledger.placed_activity(),
-        )
-
-    def _own_triples(self) -> list[Triple]:
-        """The served command's own statements, about the placed IRI instead of the command's id."""
-        served = self._ledger.served
-        if served is None:
-            return []
-        provisional, placed = URIRef(served.activity.id), URIRef(self._ledger.placed_activity())
-        return [
-            (placed if s == provisional else s, p, placed if o == provisional else o)
-            for s, p, o in served.triples
-        ]
-
-    def _record(self, activity: Activity, types: list[URIRef]) -> str:
-        """The marked operation that stores ``activity``, its parts skolemised under the provenance graph (PD-6)."""
-        session = self._session
-        own = self._own_triples()
-        marked = fragment(
-            _MARKED,
-            registry=term(session._scope.registry),
-            marker=term(self._ledger.marker_iri),
-            commit_marker=term(v.COMMIT_MARKER),
-        )
-        triples = _skolemised(session._scope.provenance, [*activity_triples(activity, types), *own])
-        return fill(
-            _RECORD,
-            provenance=term(session._scope.provenance),
-            triples=triples_block(triples),
-            id=term(URIRef(activity.id)),
-            pending_since=term(v.PENDING_SINCE),
-            marked=marked,
-        )
-
-    async def _publish(self, activity: Activity) -> None:
-        """Hand the completed ``activity`` to the session's hook; its failure never undoes the commit (PD-10)."""
-        hook = self._session._rules.on_commit
-        if hook is None:
-            return
-        try:
-            await hook(activity, self._session)
-        except Exception:
-            log.exception(
-                "on_commit failed",
-                extra=log_extra(LogContext(step="commit-hook-failed", activity_id=activity.id)),
-            )
-
-    async def _refuse_links_to_removed(self) -> None:
-        """An add or replace of this commit that names a removed root of a refusing class is refused
-        before anything is sent (PD-5); the types are read only when there is such a link."""
-        removals = self._session._rules.removals
-        removed = set(self._ledger.removed_graphs().values())
-        named = sorted({target for target, _ in self._ledger.links if target in removed})
-        if not named or removals is None:  # links are kept only with removals
-            return
-        if refused := await self._refusing_among(named):
-            root = refused[0]
-            rows = {row_key(row): row for target, row in self._ledger.links if target == root}
-            ordered = [rows[key] for key in sorted(rows)]
-            refusal = await removals.in_use(tuple(refused), root, ordered, self._readable)
-            raise self._cascade.veil_in_use(refusal)
-
-    def _refuse_dependent_records_of_removed(self) -> None:
-        """An add or replace of this commit whose root is a dependent record (a ``dependent_records`` pair)
-        of a root the commit removes is refused before anything is sent (#226): the removal's
-        cascade would drop the record in the same request, or it would dangle.
-
-        Raises:
-            Conflict: Naming the record and the removed root.
-        """
-        removed = set(self._ledger.removed_graphs().values())
-        pairs = self._session._rules.dependent_records
-        if not removed or not pairs:
-            return
-        for record, triples in sorted(self._ledger.collected.items()):
-            if target := min(dependent_targets(record, triples, pairs) & removed, default=None):
-                raise Conflict(
-                    f"{record} depends on {target}, which the same commit removes",
-                    iris=tuple(sorted((record, target))),
-                )
-
-    async def _refusing_among(self, roots: list[str]) -> list[str]:
-        """The ``roots`` (sorted) that are stored with a refusing class."""
-        refusing = {str(c) for c in self._ledger.refusing}
-        heads = await self._session._reads.heads(roots)
-        return [h.head_iri for h in heads if refusing & set(h.head_types)]
-
-    async def _still_referenced(self) -> InUse | None:
-        """The refusal for the removed roots of a refusing class that another aggregate refers to now,
-        or ``None``: the rows of the first such root go to ``removals``, those of a referrer this
-        transaction removes left out (PD-4)."""
-        session = self._session
-        removals = session._rules.removals
-        if removals is None or not removals.refusing:
-            return None
-        removed = set(self._ledger.removed_graphs().values())
-        referenced: dict[str, list[ReferrerRow]] = {}
-        for root in await self._refusing_among(sorted(removed)):
-            rows = [
-                r for r in await session._reads.referrer_rows(root) if r.referrer not in removed
-            ]
-            if rows:
-                referenced[root] = rows
-        if not referenced:
-            return None
-        roots = tuple(referenced)  # in IRI order
-        refusal = await removals.in_use(roots, roots[0], referenced[roots[0]], self._readable)
-        return self._cascade.veil_in_use(refusal)
-
-    async def _claims_held(self) -> list[KeyClaim]:
-        """The claims of the transaction that another aggregate holds now (PD-9)."""
-        session = self._session
-        text = diagnosis(self._ledger.key_claims, session._scope.registry, self._ledger.excluded())
-        return held(self._ledger.key_claims, await session._scope.query(text))
-
-    async def _versions_found(self) -> dict[URIRef, str | None]:
-        """The version each graph of the transaction holds now, ``None`` for a graph with none."""
-        session = self._session
-        text = fill(
-            READ_VERSIONS,
-            graphs=join(
-                term(graph)
-                for graph in {
-                    **self._ledger.roots,
-                    **self._ledger.required,
-                    **self._ledger.relied,
-                    **dict.fromkeys(self._cascade.whole_graphs()),
-                }
-            ),
-            p_version=term(v.VERSION),
-        )
-        rows = await session._scope.rows(text)
-        return {URIRef(r.g): None if r.version is None else str(r.version) for r in rows}
-
-    def _refused(self, graph: URIRef, found: str | None) -> str | None:
-        """Why the graph, found at ``found``, refuses the change as it was read, in words about its
-        root (PD-20a); None if it does not."""
-        root, read_at = self._ledger.roots[graph], self._ledger.read_at[graph]
-        if read_at is None:
-            return None if found is None else f"{root} already exists"
-        return None if found == read_at else changed_text(root, found)
-
-    def _reasons(self, found: dict[URIRef, str | None]) -> dict[str, str]:
-        """Root -> why the commit was refused for it, in the order of the sorted roots: the changes
-        that no longer fit, and the required graphs that have no version now."""
-        reasons = {}
-        for graph in sorted(self._ledger.roots, key=self._ledger.roots.__getitem__):
-            if (reason := self._refused(graph, found.get(graph))) is not None:
-                root = self._ledger.roots[graph]
-                if whole := self._cascade.cascaded_whole(root):  # never name the part (PD-10)
-                    root, reason = whole, f"a part of {whole} changed since the delete read it"
-                reasons[root] = reason
-        for graph, root in self._ledger.required.items():
-            if found.get(graph) is None:
-                reasons[root] = f"{root} was removed by someone else since it was read"
-        for graph, (root, version) in self._ledger.relied.items():
-            if (now := found.get(graph)) != version:
-                reasons[root] = changed_text(root, now)
-        return dict(sorted(reasons.items()))
-
-    async def _taken_activity(self) -> str | None:
-        """The IRI of this commit's served activity if the provenance graph holds it already (PD-8)."""
-        session, served = self._session, self._ledger.served
-        if served is None or not session._rules.record_activities:
-            return None
-        placed = self._ledger.placed_activity()
-        taken = await session._scope.ask(
-            ID_TAKEN, provenance=term(session._scope.provenance), id=term(URIRef(placed))
-        )
-        return placed if taken else None
-
-    async def _refused_by_store(self) -> Conflict | None:
-        """The refusal no version explains, in the order of PD-4: a key another aggregate holds, a
-        removed root still referenced, an activity IRI already taken; none if there is no such cause."""
-        if self._ledger.key_claims and (held := await self._claims_held()):
-            return key_conflict(held, within_commit=False)
-        if (refusal := await self._still_referenced()) is not None:
-            return refusal
-        if taken := await self._taken_activity():
-            return Conflict(f"the activity {taken} already exists")
-        return None
-
-    async def _diagnose(self) -> None:
-        """The confirmation failed: either nothing was written, or the commit applied and another
-        writer changed a graph before the ``ASK``. Returns in the second case, else raises (PD-4)."""
-        found = await self._versions_found()
-        if any(found.get(graph) == token for graph, token in self._ledger.wrote.items()):
-            return  # all or nothing: the commit applied, and a later writer changed some graph
-        await self._cascade.refuse_gone_wholes(found)
-        await self._cascade.refuse_late_parts(self._ledger.removed_graphs())
-        reasons = self._reasons(found)
-        if not reasons and (refusal := await self._refused_by_store()) is not None:
-            raise refusal
-        raise Conflict(
-            "; ".join(reasons.values())
-            or "the commit lost a race with another writer; read again and retry",
-            iris=tuple(reasons),
-        )
+            await request.send()
 
 
 @asynccontextmanager

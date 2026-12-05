@@ -12,8 +12,21 @@ pytestmark = pytest.mark.spec(
 ROOT = Path(__file__).resolve().parents[3] / "rdf_persistence"
 LEVELS = frozenset({"debug", "info", "warning", "error", "exception", "critical"})
 LOGGER_NAME = "log"
+INJECTED_LOGGER = "_log"
 LOGGER_FACTORY = ast.dump(ast.parse("logging.getLogger(__name__)", mode="eval").body)
 CONTEXT_FUNCTION = "log_extra"
+
+
+def _is_logger(node: ast.expr) -> bool:
+    """``log`` (the module's logger) or ``self._log`` (the logger a part is given, DD-9)."""
+    if isinstance(node, ast.Name):
+        return node.id == LOGGER_NAME
+    return (
+        isinstance(node, ast.Attribute)
+        and node.attr == INJECTED_LOGGER
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "self"
+    )
 
 
 def _is_log_call(node: ast.AST) -> bool:
@@ -21,8 +34,7 @@ def _is_log_call(node: ast.AST) -> bool:
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
         and node.func.attr in LEVELS
-        and isinstance(node.func.value, ast.Name)
-        and node.func.value.id == LOGGER_NAME
+        and _is_logger(node.func.value)
     )
 
 
@@ -107,6 +119,11 @@ log = logging.getLogger(__name__)
 def run(name):
     log.info("dropped", extra=log_extra(LogContext(db_namespace=name)))
     log.error("failed", extra=log_extra(LogContext(step="run")), exc_info=True)
+
+
+class Part:
+    def run(self, name):
+        self._log.warning("dropped", extra=log_extra(LogContext(db_namespace=name)))
 """
 
 BAD_SOURCES = {
@@ -128,6 +145,10 @@ BAD_SOURCES = {
     ),
     "no extra": (
         'import logging\nlog = logging.getLogger(__name__)\nlog.info("m")\n',
+        3,
+    ),
+    "injected logger, f-string message": (
+        'class Part:\n    def run(self, name):\n        self._log.info(f"dropped {name}")\n',
         3,
     ),
     "other logger name": ('import logging\nlogger = logging.getLogger("x")\n', 2),

@@ -247,7 +247,7 @@ line includes: `make lint check-quality` green, each new module at most 300 line
 
   Accept: the general accept line.
 
-- [ ] 4.2 `commit_refusals.py` and `commit_request.py` (rows `commit_refusals` and
+- [x] 4.2 `commit_refusals.py` and `commit_request.py` (rows `commit_refusals` and
   `commit_request` of [D-1](design.md#d-1)), after 4.1. Files: the two modules (new); `session.py`
   (`Transaction.commit` builds `CommitRefusals(...)` and `CommitRequest(...)` and awaits `send()`);
   `.importlinter` (the `commit_request -> session` ignore, [D-7](design.md#d-7)). Test first: a

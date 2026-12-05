@@ -136,6 +136,8 @@ LAYOUT: tuple[Move, ...] = (
             "outbox",
             "loaded_graphs",
             "commit_state",
+            "commit_refusals",
+            "commit_request",
         ),
     ),
     *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol",)),

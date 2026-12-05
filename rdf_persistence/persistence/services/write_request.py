@@ -36,16 +36,16 @@ START = "INSERT { GRAPH $registry { $marker_triples } } WHERE { $guards }"
 RELEASE = "DELETE { GRAPH $registry { $marker ?p ?o } } WHERE { GRAPH $registry { $marker ?p ?o } }"
 _AT_VERSION = "GRAPH $graph { $graph $p_version $old }"
 _ABSENT = "FILTER NOT EXISTS { GRAPH $graph { ?s$n ?p$n ?o$n } }"
-_MARKED = "GRAPH $registry { $marker a $commit_marker }"
+MARKED = "GRAPH $registry { $marker a $commit_marker }"
 # The commit's activity (message-bus PD-6, PD-8, D-5 a): one more marked operation of the request,
 # the guard that no statement is made of its IRI yet, what confirms it is stored, and the question
 # about an IRI that is taken.
-_RECORD = (
+RECORD = (
     "INSERT { GRAPH $provenance { $triples $id $pending_since ?now } } "
     "WHERE { $marked BIND (NOW() AS ?now) }"
 )
-_ID_FREE = "FILTER NOT EXISTS { GRAPH $provenance { $id ?taken_p ?taken_o } }"
-_RECORDED = "GRAPH $provenance { $id a $activity_class }"
+ID_FREE = "FILTER NOT EXISTS { GRAPH $provenance { $id ?taken_p ?taken_o } }"
+RECORDED = "GRAPH $provenance { $id a $activity_class }"
 # no stored aggregate graph outside ``$written`` holds a root of ``$cls`` stating ``$statements``;
 # the variables end in ``$n``, the guard's index, so two guards of one request do not join (PD-12)
 NO_HOLDER = """
@@ -63,24 +63,24 @@ WHERE {{ {marked} {entry} {unless} GRAPH ?lg {{ ?ls ?lp ?lo }} }}
 """
 _DROP_ENTRIES = (
     f"DELETE {{ GRAPH $registry {{ ?e ?ep ?eo }} }} "
-    f"WHERE {{ {_MARKED} GRAPH $registry {{ ?e $p_owned_by $root ; ?ep ?eo }} }}"
+    f"WHERE {{ {MARKED} GRAPH $registry {{ ?e $p_owned_by $root ; ?ep ?eo }} }}"
 )
 _DROP_GRAPH = (
-    f"DELETE {{ GRAPH $graph {{ ?s ?p ?o }} }} WHERE {{ {_MARKED} GRAPH $graph {{ ?s ?p ?o }} }}"
+    f"DELETE {{ GRAPH $graph {{ ?s ?p ?o }} }} WHERE {{ {MARKED} GRAPH $graph {{ ?s ?p ?o }} }}"
 )
 # The old version triple stays until the last operation, as it did when each operation was guarded.
 _DROP_GRAPH_BUT_VERSION = (
     "DELETE { GRAPH $graph { ?s ?p ?o } } "
-    f"WHERE {{ {_MARKED} GRAPH $graph {{ ?s ?p ?o }} FILTER (!(?s = $graph && ?p = $p_version)) }}"
+    f"WHERE {{ {MARKED} GRAPH $graph {{ ?s ?p ?o }} FILTER (!(?s = $graph && ?p = $p_version)) }}"
 )
 _WRITE_NEW = (
-    f"INSERT {{ GRAPH $graph {{ $triples }} GRAPH $registry {{ $entries }} }} WHERE {{ {_MARKED} }}"
+    f"INSERT {{ GRAPH $graph {{ $triples }} GRAPH $registry {{ $entries }} }} WHERE {{ {MARKED} }}"
 )
-_DROP_OLD_VERSION = f"DELETE {{ GRAPH $graph {{ $graph $p_version $old }} }} WHERE {{ {_MARKED} }}"
+_DROP_OLD_VERSION = f"DELETE {{ GRAPH $graph {{ $graph $p_version $old }} }} WHERE {{ {MARKED} }}"
 _DROP_UNLISTED = _DROP_LOADED.format(
-    marked=_MARKED, entry=_LOADED_ENTRY, unless="FILTER (?lg NOT IN ($kept))"
+    marked=MARKED, entry=_LOADED_ENTRY, unless="FILTER (?lg NOT IN ($kept))"
 )
-_DROP_ALL_LOADED = _DROP_LOADED.format(marked=_MARKED, entry=_LOADED_ENTRY, unless="")
+_DROP_ALL_LOADED = _DROP_LOADED.format(marked=MARKED, entry=_LOADED_ENTRY, unless="")
 REPLACE = ";\n".join(
     (_DROP_UNLISTED, _DROP_ENTRIES, _DROP_GRAPH_BUT_VERSION, _WRITE_NEW, _DROP_OLD_VERSION)
 )
@@ -92,7 +92,7 @@ REMOVE = ";\n".join((_DROP_ALL_LOADED, _DROP_ENTRIES, _DROP_GRAPH))
 # starts from the link to $root, so a tenant with no comment costs next to nothing (PD-30 item 6).
 _DROP_DEPENDENT_RECORDS = f"""
 DELETE {{ GRAPH ?d {{ ?s ?p ?o }} GRAPH $registry {{ ?d ?ep ?eo }} }}
-WHERE {{ {_MARKED}
+WHERE {{ {MARKED}
   VALUES (?type ?link) {{ $pairs }}
   GRAPH ?d {{ ?c ?link $root ; a ?type }}
   GRAPH $registry {{ ?d $p_kind $aggregate ; $p_owned_by ?c }}
