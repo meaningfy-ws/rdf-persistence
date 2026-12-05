@@ -49,7 +49,8 @@ No test is removed.
   [evidence/clarity-gate.md](evidence/clarity-gate.md); the developer's answers to Q-02 and
   Q-B10-1 to -3 (each the recommended option) folded in (planner, 2026-12-04). Accept: gate at or
   above 8.8 (R-0005).
-- [ ] 0.2 Confirm B2 is
+- [ ] 0.2 (stage-1 half done 2026-12-05: B2 holds, D-2 re-checked, reindex, impact, design.md
+  `## Delivery decisions`; the B5 half waits for stage 2) Confirm B2 is
   delivered (`AGENTS.md` principle 2 holds option B) and, before stage 2, B5's stage 1
   (`access/services/policy_file.py` `load_policy`, `PolicyDocument`) and fold a drift into D-1,
   D-5, D-6 (RISK-4); re-read `schema_structure.py` and `listing.py` on `develop` and refresh D-2's
@@ -61,7 +62,7 @@ No test is removed.
 
 Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wave G: 1.7.
 
-- [ ] 1.1 The interface and its check ([D-1](design.md#d-1), DEC-1). Layer: generator (tooling).
+- [x] 1.1 The interface and its check ([D-1](design.md#d-1), DEC-1). Layer: generator (tooling).
   Files: new `rdf_persistence_generation/library_interface.py`; new
   `tests/generator/unit/test_library_interface.py` (unit) with `KNOWN_BREACHES` listing today's
   breaches by `(file, module)`: `checks/hard.py` → `persistence.services.listing`,
@@ -88,7 +89,7 @@ Wave A: 1.1. Wave B: 1.2. Wave C: 1.3. Wave D: 1.4. Wave E: 1.5. Wave F: 1.6. Wa
   | TC-1.1-11 | a scanned tree with `importlib.import_module("rdf_persistence.api.services.documents")` in `checks/` | breach naming the module |
   | TC-1.1-12 | a scanned tree with `import_module(name)` (computed) in `checks/hard.py`; the same in `checks/importable.py` | breach; no breach (`DYNAMIC_IMPORTERS`) |
 
-- [ ] 1.2 The inputs ([D-4](design.md#d-4), DEC-2), after 1.1. Layer: generator. Files:
+- [x] 1.2 The inputs ([D-4](design.md#d-4), DEC-2), after 1.1. Layer: generator. Files:
   `rdf_persistence_generation/manifest.py` (`_toolkit_files`, remove `SCHEMA_SERVICES_DIR`,
   `SCHEMA_READERS`); every `rp-manifest.json` regenerated. Own worktree, `make generate`. Tests:
   new `tests/generator/unit/test_manifest_inputs.py` (unit, `current_inputs` on the toy target).
@@ -311,8 +312,8 @@ Wave A: 3.1 ∥ 3.3. Wave B: 3.2. Wave C: 3.4. Wave D: 3.5.
 - [ ] Remove the `schema_structure` shim for `iri_types` and `aggregate_keys` in the same release.
 - [ ] Agents per deployment (Q-B10-2 (b), generated settings) if a consumer meets differing agent
   IRIs and the `AccessPolicy` escape hatch is not enough.
-- [ ] Whether MWBv2 imports moved `schema_structure` names directly (review Q-25): decides RISK-5's
-  weight.
+- [x] Whether MWBv2 imports moved `schema_structure` names directly (review Q-25): decides RISK-5's
+  weight. Answered 2026-12-05: it imports none (design.md DD-2).
 
 ## Roadmap
 

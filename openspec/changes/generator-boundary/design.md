@@ -495,4 +495,33 @@ deprecated files path, agents per deployment (Q-B10-2 (b)) if a consumer meets i
 
 ## Delivery decisions
 
-None yet.
+- **0.2 re-check, 2026-12-05, `develop` at `d4be23577`** (after module-size-and-layers stage 3,
+  PR #815). D-2's scan re-run with the D-2 rule: the same split, 17 + 5 names to
+  `schema_reading.py`, 16 + 2 to `served_structure.py`, 68 + 6 stay; no staying name calls a moved
+  one, no served name calls a generator one; `schema_structure.py` still 952 lines;
+  `listing.py`'s three readers still at `:175`, `:194`, `:199`. The generator's library imports
+  are D-1's and D-3's, unchanged by stage 3 (the moved technical models sit under `generated`
+  packages): two breaches (`checks/hard.py` → `persistence.services.listing`,
+  `uml/adapters/qea/database.py` → `core.services.yaml_files`), the facade in
+  `technical_checks.py`, the three dynamic importers. 28 manifests.
+- **DD-1 (RISK-4, lead).** B5 is not on `develop`: `access/services/policy_file.py` does not
+  exist. Stage 1's `LOADERS` therefore lists only existing modules
+  (`access.services.access`, `collaboration.services.workflows`,
+  `migrations.services.migrations`) and `TESTKIT_ONLY` names `api.services.shacl`, so D-1's
+  existence case holds; stage 2 adds `access.services.policy_file` (and re-points `shacl`) when
+  B5's stage 1 is on `develop` (0.2's B5 half, before stage 2).
+- **0.2 impact, 2026-12-05** (GitNexus, index of this worktree at `d4be23577`, upstream, depth 3).
+  CRITICAL: `family_listable_slots` (24), `listable_slots` (23), `family_kinds` (21),
+  `python_package_of` (16), `UnsupportedRuleError` (138; a file-level attribution: its 58
+  "direct" importers import other names of `schema_structure.py`; the `ast` scan finds no library
+  importer of it). HIGH: `presence_alternatives`, `keyed_slots`, `is_dotted_name`,
+  `is_generated_with`, `holds_iri_value`, `rdf_term`, `refuse_internal`, `refusing_classes`,
+  `tenant_root_class` (6 to 10 each). MEDIUM: `pointer_of`. LOW: the other 14 named functions.
+  Constants are not measured by GitNexus; the `ast` scan covers them. Every task moves a
+  definition, not its behaviour: callers change their import path only. Brought to the
+  developer (AGENTS.md: a HIGH or CRITICAL impact goes to the developer) before 1.3.
+- **DD-2 (the developer, 2026-12-05: "check MWBv2 first").** The local MWBv2 checkout, read only,
+  at its checked-out branch (`b6cff11a`) and at `origin/develop`: no import of any of the 36
+  moved names (D-2's two moved rows, D-3's three listing readers), by deep path or through the
+  facade; it imports the facade (172), the testkit and one adapter. Review Q-25 answered: RISK-5
+  is low for MWBv2; no shim beyond D-2's two. Stage 1 goes on as planned.
