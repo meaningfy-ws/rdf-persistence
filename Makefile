@@ -86,8 +86,8 @@ NOT_QUARANTINE = and not quarantine
 # floor; `make coverage-combine` checks the floor on the union. The nightly matrix lists 1..SPLITS.
 SPLITS      = 8
 SHARD_FLAGS = --splits $(SPLITS) --group $(GROUP) --splitting-algorithm least_duration --cov-fail-under=0
-# The PR generator workflow splits the generator's tests by count (no durations yet) into
-# GENERATOR_SPLITS groups; its matrix lists 1..GENERATOR_SPLITS.
+# The PR generator workflow splits the generator's tests into GENERATOR_SPLITS groups balanced by the
+# durations; its matrix lists 1..GENERATOR_SPLITS.
 GENERATOR_SPLITS = 3
 # The PR workflow splits the feature tests into FEATURE_SPLITS groups balanced by the durations; its
 # matrix lists 1..FEATURE_SPLITS, and `make coverage-combine-feature` checks the 50 % floor once.
@@ -291,11 +291,8 @@ coverage-combine: ## Combine the coverage data of the CI unit shards and check t
 	@ uv run coverage report --include='$(PACKAGE_NAME)/*' --fail-under=80
 
 test-durations: ## Refresh .test_durations, which balance the CI shards, from the fast unit, feature and generator lanes
-	@ rm -rf temp/durations
-	@ $(MAKE) --no-print-directory test-unit-ci STORE_DURATIONS=unit
-	@ $(MAKE) --no-print-directory test-feature-ci STORE_DURATIONS=feature
-	@ $(MAKE) --no-print-directory test-generator STORE_DURATIONS=generator
-	@ $(MAKE) --no-print-directory durations-combine
+	@ rm -rf temp/durations; mkdir -p temp/durations; cp .test_durations temp/durations.base
+	@ $(MAKE) --no-print-directory test-unit-ci STORE_DURATIONS=unit && $(MAKE) --no-print-directory test-feature-ci STORE_DURATIONS=feature && $(MAKE) --no-print-directory test-generator STORE_DURATIONS=generator && $(MAKE) --no-print-directory durations-combine || { cp temp/durations.base .test_durations; echo ".test_durations restored: the refresh failed" >&2; exit 1; }
 
 durations-combine: ## Merge temp/durations/*.json onto .test_durations (later files win, unreported tests keep their value)
 	@ ls temp/durations/*.json > /dev/null 2>&1 || { echo "no durations in temp/durations" >&2; exit 1; }

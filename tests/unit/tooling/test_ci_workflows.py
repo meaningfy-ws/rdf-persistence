@@ -1,6 +1,7 @@
 """The PR gate's workflow shards the feature tests and combines their coverage once (D-3, DEC-3)."""
 
 import re
+import subprocess
 
 import pytest
 import yaml
@@ -123,6 +124,29 @@ def test_a_shard_uploads_its_coverage_and_results_even_when_it_fails() -> None:
     assert "test-results-feature-${{ matrix.group }}.xml" in upload["with"]["path"], (
         "so are results"
     )
+
+
+@pytest.mark.parametrize("file", ["ci.yaml", "nightly.yaml"])
+def test_a_feature_shard_uploads_the_coverage_file_the_lane_writes(file: str) -> None:
+    """W2: the artifact path and the make target's COVERAGE_FILE must name the same file."""
+    printed = subprocess.run(
+        ["make", "-n", "--no-print-directory", "test-feature-ci", "GROUP=2"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    written = re.search(r"COVERAGE_FILE=(\S+)", printed)
+    upload = next(
+        step
+        for step in steps_of(load_workflow(file), SHARD_JOB)
+        if "upload-artifact" in step.get("uses", "") and "coverage" in step["with"]["path"]
+    )
+    uploaded = upload["with"]["path"].replace("${{ matrix.group }}", "2").split()
+
+    assert written, "make -n shows no COVERAGE_FILE"
+    assert written[1] == ".coverage.feature.2", "the lane writes .coverage.feature.<group>"
+    assert written[1] in uploaded, f"{file}: the shard uploads {uploaded}"
 
 
 def test_the_combine_job_waits_for_the_shards_and_checks_the_floor_once() -> None:

@@ -68,7 +68,9 @@ jobs run nightly. `make test-feature` is unchanged.
 ### D-4
 
 Spine-only PRs (DEC-5): `ci.yaml` ignores `openspec/**` and `**/*.md`; a PR with any other file runs
-every job. `docs.yaml` runs on `openspec/**` and calls `make check-spec`. No PR job reads Markdown.
+every job. `docs.yaml` runs on `openspec/**` and calls `make check-spec`. One PR job does read
+Markdown: `check-docs` reads `CHANGELOG.md`. A PR that changes only a root Markdown file ran no
+check before this change either (D-12, W6).
 
 ### D-5
 
@@ -200,6 +202,39 @@ Q-B3-4). With `STORE_DURATIONS` set, the lane touches `temp/durations/.<name>.st
 and copies `.test_durations` only when it is newer than that marker. Without it, a crashed shard
 would copy the whole restored file, and its old values could overwrite fresher ones merged before
 it. Task 1.2 carries it; the open issue it came from is closed.
+
+### D-11
+
+The review set (P-0005, `develop/agents.adoc#challenge`, which overrides `epic-delivery`'s grouping
+here). Each stage gets one pass of lenses L2 and L3 together. After the last stage, the full review
+runs once: L1, L2 and L3 each alone, then L4 and L5 together. A checker runs per stage. If stage 2
+is struck, stage 1 is the last stage, and its PR gets both.
+
+### D-12
+
+Stage 1's L2+L3 pass (2026-12-05) found 12 findings, none of them Critical. The lead accepts four
+into the fix pass, because each guards logic that can break without anything going red, and tests
+for such logic are never cut:
+
+- **W1.** The recording recipe and the merge are proven only by substring checks. Fix: run the
+  `durations-combine` lines and the `RECORD_START`/`RECORD_COPY` text in `tmp_path`, on TCs 1.2-c
+  to 1.2-f.
+- **W2.** `test-feature-ci`'s split flags and its floors, `coverage-combine-feature`'s 50 %, and
+  `least_duration` on `test-generator-ci` have no test. Neither does the coverage file name the
+  workflows upload.
+- **W5.** Two comments contradict the code: `Makefile:89` and the header of `nightly.yaml`.
+- **W7.** A failed `make test-durations` leaves the committed `.test_durations` holding one lane's
+  ids. Fix: the target restores the file it started from and exits non-zero.
+
+Under the floor (not fixed in this change):
+
+- **W3:** the nightly's feature-shard upload and download are not asserted (a typo turns the
+  nightly red, so it is visible).
+- **W4:** that recording leaves the selection and the floor unchanged.
+- **W6:** D-4's claim, reworded below. A CHANGELOG-only PR ran no check before this change either.
+- **W8:** `testing.adoc` does not say the generator shards now split by duration.
+- **S1 to S4:** duplication across the three workflow-test modules, the repeated restore step, the
+  repeated feature selection, and a literal `3` in a job-name check.
 
 ### D-10
 

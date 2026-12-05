@@ -1,8 +1,10 @@
 """Every developer and CI lane leaves the quarantined tests out (rule 14, PD-9)."""
 
+import json
 import os
 import re
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -252,10 +254,12 @@ def test_the_durations_refresh_runs_the_three_lanes_then_combines_and_runs_no_py
     recipe = "\n".join(recipe_of("test-durations"))
     steps = [
         "rm -rf temp/durations",
+        "cp .test_durations temp/durations.base",
         "test-unit-ci STORE_DURATIONS=unit",
         "test-feature-ci STORE_DURATIONS=feature",
         "test-generator STORE_DURATIONS=generator",
         "durations-combine",
+        "cp temp/durations.base .test_durations",
     ]
     positions = [recipe.find(step) for step in steps]
 
@@ -271,6 +275,170 @@ def test_the_combine_merges_the_lane_files_over_the_committed_durations() -> Non
 
     assert "no durations" in recipe, "an empty temp/durations is an error"
     assert "jq -s add .test_durations temp/durations/*.json" in recipe, "later files win"
+
+
+def run_make_in(folder: Path, makefile: str, *goals: str) -> subprocess.CompletedProcess[str]:
+    """Run real ``make`` on ``makefile`` (text built from the repository Makefile's own lines) in ``folder``."""
+    (folder / "Makefile").write_text(makefile, encoding="utf-8")
+    return subprocess.run(
+        ["make", "--no-print-directory", *goals],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def target_text(target: str) -> str:
+    """The repository Makefile's own recipe of ``target``, as a target of a scratch Makefile."""
+    return f"{target}:\n" + "\n".join(recipe_of(target)) + "\n"
+
+
+def variable_line(name: str) -> str:
+    found = re.search(rf"^{name}\s*=.*$", MAKEFILE, re.MULTILINE)
+    assert found, f"the Makefile defines no {name}"
+    return found.group(0)
+
+
+def write_durations(folder: Path, content: dict[str, float]) -> Path:
+    path = folder / ".test_durations"
+    path.write_text(json.dumps(content), encoding="utf-8")
+    return path
+
+
+def lane_files(folder: Path, files: dict[str, dict[str, float]]) -> None:
+    (folder / "temp" / "durations").mkdir(parents=True)
+    for name, content in files.items():
+        (folder / "temp" / "durations" / name).write_text(json.dumps(content), encoding="utf-8")
+
+
+COMBINE_CASES = [
+    pytest.param(
+        {"a.json": {"a": 10, "x": 5}, "b.json": {"a": 20}},
+        0,
+        {"a": 20, "b": 2, "c": 3, "x": 5},
+        id="later-file-wins-unreported-ids-keep-their-value",  # TC 1.2-c
+    ),
+    pytest.param(
+        {}, 1, {"a": 1, "b": 2, "c": 3}, id="empty-folder-fails-file-unchanged"
+    ),  # TC 1.2-e
+]
+
+
+@pytest.mark.parametrize(("files", "status", "durations"), COMBINE_CASES)
+def test_durations_combine_merges_the_lane_files_onto_the_committed_file(
+    tmp_path: Path, files: dict, status: int, durations: dict
+) -> None:
+    write_durations(tmp_path, {"a": 1, "b": 2, "c": 3})
+    lane_files(tmp_path, files)
+
+    result = run_make_in(tmp_path, target_text("durations-combine"), "durations-combine")
+
+    assert (result.returncode == 0) == (status == 0), f"exit status: {result.stderr}"
+    assert json.loads((tmp_path / ".test_durations").read_text()) == durations, "merged file"
+
+
+RECORD_CASES = [
+    pytest.param("write", 0, True, id="passes-and-copies"),
+    pytest.param("write", 3, True, id="fails-and-still-copies"),  # TC 1.2-d
+    pytest.param("skip", 3, False, id="dies-before-writing-copies-nothing"),  # TC 1.2-f, D-9
+]
+
+
+@pytest.mark.parametrize(("writes", "code", "copied"), RECORD_CASES)
+def test_a_recording_lane_copies_a_file_it_wrote_and_keeps_the_exit_code(
+    tmp_path: Path, writes: str, code: int, copied: bool
+) -> None:
+    """RECORD_START and RECORD_COPY around a fake in place of pytest, run by the real shell."""
+    stale = write_durations(tmp_path, {"stale": 1})
+    os.utime(stale, (1, 1))
+    (tmp_path / "fake.sh").write_text(
+        '[ "$1" = write ] && { echo \'{"fresh": 1}\' > .test_durations; '
+        "touch -d '+1 minute' .test_durations; }\nexit $2\n",
+        encoding="utf-8",
+    )
+    makefile = (
+        f"{variable_line('RECORD_START')}\n{variable_line('RECORD_COPY')}\n"
+        f"lane:\n\t@ $(RECORD_START)sh fake.sh {writes} {code}$(RECORD_COPY)\n"
+    )
+
+    result = run_make_in(tmp_path, makefile, "lane", "STORE_DURATIONS=x")
+    recorded = tmp_path / "temp" / "durations" / "x.json"
+
+    assert (result.returncode == 0) == (code == 0), f"the exit code is lost: {result.stderr}"
+    assert (f"Error {code}" in result.stderr) == (code != 0), "the lane's own status is kept"
+    assert recorded.exists() == copied, "copied exactly when the lane wrote the file"
+    if copied:
+        assert json.loads(recorded.read_text()) == {"fresh": 1}, "the copy is the fresh file"
+
+
+FAKE_LANES = """FAIL ?=
+test-unit-ci test-feature-ci test-generator:
+\t@ mkdir -p temp/durations; printf '{"%s": 1}' $(STORE_DURATIONS) > .test_durations; cp .test_durations temp/durations/$(STORE_DURATIONS).json; [ "$(FAIL)" != "$(STORE_DURATIONS)" ]
+"""
+REFRESH_CASES = [
+    pytest.param(
+        "", {"unit": 1, "feature": 1, "generator": 1}, 0, id="succeeds-and-drops-vanished"
+    ),
+    pytest.param("unit", {"old": 1, "gone": 2}, 1, id="first-lane-fails-original-restored"),
+    pytest.param("feature", {"old": 1, "gone": 2}, 1, id="middle-lane-fails-original-restored"),
+    pytest.param("generator", {"old": 1, "gone": 2}, 1, id="last-lane-fails-original-restored"),
+]
+
+
+@pytest.mark.parametrize(("failing", "durations", "status"), REFRESH_CASES)
+def test_a_failed_refresh_restores_the_committed_durations(
+    tmp_path: Path, failing: str, durations: dict, status: int
+) -> None:
+    """W7: a failed lane leaves one lane's ids in the file, so the target restores the original."""
+    write_durations(tmp_path, {"old": 1, "gone": 2})
+    (tmp_path / "temp").mkdir()
+    makefile = FAKE_LANES + target_text("test-durations") + target_text("durations-combine")
+
+    result = run_make_in(tmp_path, makefile, "test-durations", f"FAIL={failing}")
+
+    assert (result.returncode == 0) == (status == 0), f"exit status: {result.stderr}"
+    assert json.loads((tmp_path / ".test_durations").read_text()) == durations, "the file"
+
+
+FEATURE_SHARD = "--splits 3 --group 2 --splitting-algorithm least_duration --cov-fail-under=0"
+FEATURE_CASES = [
+    pytest.param(["GROUP=2"], [FEATURE_SHARD], ["--cov-fail-under=50"], id="a-shard-has-no-floor"),
+    pytest.param(
+        [],
+        ["--cov-fail-under=50"],
+        ["--splits", "--group", "--cov-fail-under=0"],
+        id="no-group-keeps-the-floor",
+    ),
+]
+
+
+@pytest.mark.parametrize(("arguments", "present", "absent"), FEATURE_CASES)
+def test_the_feature_lane_splits_by_duration_with_a_group_and_keeps_the_floor_without(
+    arguments: list[str], present: list[str], absent: list[str]
+) -> None:
+    printed = dry_run("test-feature-ci", *arguments)
+
+    for flag in present:
+        assert flag in printed, f"test-feature-ci {arguments} lacks {flag!r}"
+    for flag in absent:
+        assert flag not in printed, f"test-feature-ci {arguments} carries {flag!r}"
+
+
+def test_the_feature_coverage_combine_checks_the_50_percent_floor_once() -> None:
+    commands = dry_run("coverage-combine-feature").splitlines()
+
+    assert [c.split("coverage ")[1].split()[0] for c in commands] == ["combine", "xml", "report"], (
+        "combine, then xml, then report"
+    )
+    assert all("COVERAGE_FILE=.coverage.feature " in c for c in commands), "the shards' data"
+    assert "--fail-under=50" in commands[2], "the report checks the 50 % floor"
+
+
+def test_a_generator_shard_splits_by_duration() -> None:
+    printed = dry_run("test-generator-ci", "GROUP=1")
+
+    assert "--splits 3 --group 1 --splitting-algorithm least_duration" in printed, "by duration"
 
 
 def test_the_perf_lane_selects_perf_tests_not_in_quarantine() -> None:

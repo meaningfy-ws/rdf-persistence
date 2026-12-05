@@ -1,8 +1,10 @@
 # Nightly workflow for RDF Persistence: the full test suite on develop
 # ============================================================================
 # The PR gate (ci.yaml) runs the static checks and the feature tests only
-# (ci-minimal-gate DEC-2); the unit lane, the generator's tests and the
-# SonarCloud scan run here, once a day on develop and by hand
+# (ci-minimal-gate DEC-2); the unit shards, the feature shards (as in the PR gate,
+# here recording their durations), the generator's tests, the durations job that
+# merges every lane's durations for the next run, and the SonarCloud scan run
+# here, once a day on develop and by hand
 # (`gh workflow run nightly.yaml --ref develop`). Locally, `make check-all`
 # runs them before every PR, slow tests included. Thin workflow (D12): every
 # step calls a `make` target. No container, e2e or Fuseki work runs here.
