@@ -2,18 +2,19 @@
 
 The hints are non-validating: pyshacl ignores them. A UI reads them to lay out a form. ``sh:group``,
 ``sh:PropertyGroup`` and ``sh:order`` are SHACL core; the other terms are those of SHACL 1.2 UI
-(Working Draft of 1 December 2026, DD-18), fixed in the one table ``FORM_TERMS`` of ``form_terms``.
+(Working Draft of 1 December 2026, DD-18), fixed in the enums ``FormEditor`` and ``FormViewer`` of the generator's model.
 """
 
 from linkml_runtime.linkml_model.meta import ClassDefinition, SlotDefinition
 from linkml_runtime.utils.schemaview import SchemaView
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, RDFS, SH, XSD
+from rdflib.term import Node
 
 from rdf_persistence.schema.services.schema_structure import annotation_text, derived_slots
 from rdf_persistence_generation.checks.toolkit_filled import toolkit_filled_slots
 from rdf_persistence_generation.extensions.shacl_constraints import property_shapes
-from rdf_persistence_generation.form_terms import FORM_TERMS
+from rdf_persistence_generation.form_terms import EDITOR, EDITORS, READ_ONLY, VIEWER, VIEWERS
 from rdf_persistence_generation.generated.rp_generation import GenerationAnnotation
 
 GROUPS_SEGMENT = "groups/"
@@ -42,6 +43,17 @@ def _add_group(
     return node
 
 
+def _add_editor_and_viewer(g: Graph, prop: Node, slot: SlotDefinition) -> None:
+    """The ``shui:editor`` and ``shui:viewer`` of the property shape, for the names the slot's annotations give."""
+    for predicate, tag, terms in (
+        (EDITOR, GenerationAnnotation.RP_EDITOR, EDITORS),
+        (VIEWER, GenerationAnnotation.RP_VIEWER, VIEWERS),
+    ):
+        term = terms.get(annotation_text(slot, tag) or "")
+        if term is not None:
+            g.add((prop, predicate, term))
+
+
 def add_form_hints(g: Graph, sv: SchemaView) -> None:
     """Add the hints to the property shape of each induced slot of each class (``property_shapes``).
 
@@ -55,10 +67,5 @@ def add_form_hints(g: Graph, sv: SchemaView) -> None:
             if group is not None:
                 g.add((prop, SH.group, group))
             if slot.name in read_only:
-                g.add((prop, FORM_TERMS.read_only, Literal(True)))
-            editor = annotation_text(slot, GenerationAnnotation.RP_EDITOR)
-            if editor in FORM_TERMS.editors:
-                g.add((prop, FORM_TERMS.editor, FORM_TERMS.editors[editor]))
-            viewer = annotation_text(slot, GenerationAnnotation.RP_VIEWER)
-            if viewer in FORM_TERMS.viewers:
-                g.add((prop, FORM_TERMS.viewer, FORM_TERMS.viewers[viewer]))
+                g.add((prop, READ_ONLY, Literal(True)))
+            _add_editor_and_viewer(g, prop, slot)

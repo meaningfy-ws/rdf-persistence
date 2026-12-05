@@ -42,8 +42,10 @@ namespace `https://example.org/ns/library#`, the group `identity` is
 [#terms]
 == The terms
 
-All terms are fixed in one table, `FORM_TERMS` in
-`rdf_persistence_generation/form_terms.py`; this page copies it.
+The three predicates are constants of `rdf_persistence_generation/form_terms.py`; the editor and
+viewer names are the enums `FormEditor` and `FormViewer` of the generator's model
+(`rdf_persistence_generation/model/rp_generation.yaml`), each value with its term as `meaning`. This
+page copies them.
 
 [cols="1,2",options="header"]
 |===
@@ -98,7 +100,8 @@ The names an `rp_viewer` may take, and the term each gives:
 
 The terms come from the SHACL 1.2 UI Working Draft of 1 December 2026
 (https://www.w3.org/TR/2026/WD-shacl12-ui-20261201/). A working draft can rename a term. When it
-does, only `FORM_TERMS` changes, this page's tables with it, and `make generate` rewrites the shapes.
+does, only the `meaning` of an enum value of `FormEditor` or `FormViewer` changes, this page's
+tables with it, and `make generate` rewrites the shapes.
 
 [#write]
 == Ask for a hint in the schema

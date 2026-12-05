@@ -136,7 +136,7 @@ FAULTS = (
         "\nslots:\n  isbn:\n",
         "BookWrite",
     ),
-    # D-10: an editor name outside FORM_TERMS (the viewer and the message: its own test)
+    # D-10: an editor name outside the FormEditor enum (the viewer and the message: its own test)
     Fault(
         HardRule.FORM_HINTS,
         "books.yaml",

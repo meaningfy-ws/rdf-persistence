@@ -63,7 +63,7 @@
     },
     {
       "path": "rdf_persistence_generation/checks/form_hints.py",
-      "sha256": "cffc9810453208b5e3009c81679745caed57cb6fe2f5ca204e8fca51fbc62f68"
+      "sha256": "92d0ec2050746b207535ef46d4ebdd6d76593d57eeef108ab232640706c629c9"
     },
     {
       "path": "rdf_persistence_generation/checks/hard.py",
@@ -119,7 +119,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/form_hints.py",
-      "sha256": "21fea812c83a1e22cdd4fe28203d352536f30604d25aa32e2d49995db7eca4bb"
+      "sha256": "faea5b653db6188957b6f8dcfa3022537d66aac6b730a49ef9526cb7d2bb4acf"
     },
     {
       "path": "rdf_persistence_generation/extensions/jsonld_context.py",
@@ -139,7 +139,7 @@
     },
     {
       "path": "rdf_persistence_generation/extensions/shacl.py",
-      "sha256": "ffe44a245a5deb9f656682f8e69d6e660284f65927b52f0285bca2e4ef84e754"
+      "sha256": "c0f13a7f44eb26c2a300af5f1481731425ca5af56356d08fb73819c4ece83a35"
     },
     {
       "path": "rdf_persistence_generation/extensions/shacl_constraints.py",
@@ -151,7 +151,7 @@
     },
     {
       "path": "rdf_persistence_generation/form_terms.py",
-      "sha256": "9cb83e793779656f2b632424da97f7599b03ac67248ea9eeee45f93ce8989ff2"
+      "sha256": "0f5bbf37aa0e889c9bae36982b7eedb2d0dbad1ff6f4e6d0fd9f596850f6270c"
     },
     {
       "path": "rdf_persistence_generation/library_interface.py",
@@ -171,7 +171,7 @@
     },
     {
       "path": "rdf_persistence_generation/model/rp_generation.yaml",
-      "sha256": "165ee0aa0beb6e50768279932cb26fa8f90316015732de776465e83c06e30b8f"
+      "sha256": "d1e8b5d4aed182c621c0db17c59e9289e4d2e9067bc0844985563c6c135b7307"
     },
     {
       "path": "rdf_persistence_generation/model_behaviour.py",
@@ -537,11 +537,11 @@
     },
     {
       "path": "rdf_persistence_generation/generated/context.jsonld",
-      "sha256": "fa5feb03cec3ded9440d95464cbeac22e6c82aa779268e45a6bc8cba5294267b"
+      "sha256": "1fd06e72a669c3945a919860a1e115da44cff4e25a1f13c30335925dd2f9a6b4"
     },
     {
       "path": "rdf_persistence_generation/generated/rp_generation.py",
-      "sha256": "02de5a3327ac634abdaf42cbf500cb813f9ccd62e145fe06c2edda61df9e8531"
+      "sha256": "7a59b6f7fa4bdd8e74070f994c947580c652b9122e7b267ed8f781fd1e3d7b50"
     },
     {
       "path": "rdf_persistence_generation/generated/shapes.ttl",

@@ -7,6 +7,7 @@ description: >-
   conformance cases.
 prefixes:
   rp: https://meaningfy.ws/ns/rdf-persistence#
+  shui: http://www.w3.org/ns/shacl-ui/
   linkml: https://w3id.org/linkml/
 default_prefix: rp
 default_range: string
@@ -2379,6 +2380,122 @@ slots:
     range: ReportKind
 
 enums:
+  FormEditor:
+    title: Form editor
+    description: >-
+      The names an `rp_editor` annotation may take, each with the editor instance of the SHACL 1.2 UI
+      Working Draft of 1 December 2026 it stands for (`shui:editor`, section 13.1).
+    permissible_values:
+      autoComplete:
+        title: Auto complete
+        description: An input that suggests values while the user types.
+        meaning: shui:AutoCompleteEditor
+      blankNode:
+        title: Blank node
+        description: A nested editor for a blank node value.
+        meaning: shui:BlankNodeEditor
+      boolean:
+        title: Boolean
+        description: A true or false input.
+        meaning: shui:BooleanEditor
+      datePicker:
+        title: Date picker
+        description: A picker for a date.
+        meaning: shui:DatePickerEditor
+      dateTimePicker:
+        title: Date time picker
+        description: A picker for a date and time.
+        meaning: shui:DateTimePickerEditor
+      details:
+        title: Details
+        description: A nested form for the properties of the value.
+        meaning: shui:DetailsEditor
+      enumSelect:
+        title: Enum select
+        description: A selection among the values of an enumeration.
+        meaning: shui:EnumSelectEditor
+      instancesSelect:
+        title: Instances select
+        description: A selection among the existing instances of a class.
+        meaning: shui:InstancesSelectEditor
+      iri:
+        title: IRI
+        description: An input for an IRI.
+        meaning: shui:IRIEditor
+      numberField:
+        title: Number field
+        description: An input for a number.
+        meaning: shui:NumberFieldEditor
+      richText:
+        title: Rich text
+        description: An editor for formatted text.
+        meaning: shui:RichTextEditor
+      subClass:
+        title: Sub class
+        description: A selection among the subclasses of a class.
+        meaning: shui:SubClassEditor
+      textArea:
+        title: Text area
+        description: A multi-line text input.
+        meaning: shui:TextAreaEditor
+      textAreaWithLang:
+        title: Text area with language
+        description: A multi-line text input with a language tag.
+        meaning: shui:TextAreaWithLangEditor
+      textField:
+        title: Text field
+        description: A single-line text input.
+        meaning: shui:TextFieldEditor
+      textFieldWithLang:
+        title: Text field with language
+        description: A single-line text input with a language tag.
+        meaning: shui:TextFieldWithLangEditor
+  FormViewer:
+    title: Form viewer
+    description: >-
+      The names an `rp_viewer` annotation may take, each with the viewer instance of the SHACL 1.2 UI
+      Working Draft of 1 December 2026 it stands for (`shui:viewer`, section 13.2).
+    permissible_values:
+      blankNode:
+        title: Blank node
+        description: A nested display of a blank node value.
+        meaning: shui:BlankNodeViewer
+      details:
+        title: Details
+        description: A nested display of the properties of the value.
+        meaning: shui:DetailsViewer
+      html:
+        title: HTML
+        description: The value shown as HTML.
+        meaning: shui:HTMLViewer
+      hyperlink:
+        title: Hyperlink
+        description: The value shown as a link.
+        meaning: shui:HyperlinkViewer
+      image:
+        title: Image
+        description: The value shown as an image.
+        meaning: shui:ImageViewer
+      iri:
+        title: IRI
+        description: The value shown as an IRI.
+        meaning: shui:IRIViewer
+      label:
+        title: Label
+        description: The value shown as the label of the resource.
+        meaning: shui:LabelViewer
+      langString:
+        title: Lang string
+        description: The value shown as text with its language tag.
+        meaning: shui:LangStringViewer
+      literal:
+        title: Literal
+        description: The value shown as a plain literal.
+        meaning: shui:LiteralViewer
+      valueTable:
+        title: Value table
+        description: The values shown as a table.
+        meaning: shui:ValueTableViewer
   HardRule:
     title: Hard rule
     description: The rules of the hard check; a problem line starts with its rule.

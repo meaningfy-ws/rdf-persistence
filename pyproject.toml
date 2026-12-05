@@ -154,6 +154,8 @@ schema = "rdf_persistence_generation/model/rp_generation.yaml"
 package = "rdf_persistence_generation.generated"
 regenerate-command = "make generate"
 openapi = false
+# `shui` is the W3C namespace of SHACL 1.2 UI, which the form-hint enums take their meanings from.
+canonical-prefixes-exclude = ["shui"]
 
 [[tool.rp-generate]]
 schema = "rdf_persistence/model/technical/iris/rp_iris_services.yaml"

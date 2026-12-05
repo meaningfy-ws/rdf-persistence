@@ -20,7 +20,7 @@ The stock generator lacks eight things:
   engine reads loosely. XPath regular expressions lack the
   look-ahead; the shape consumers of the toolkit, pyshacl and Jena, are not XPath engines;
 * each property shape carries the non-validating form hints of ``form_hints`` (group, read-only,
-  editor, viewer; the table ``FORM_TERMS``).
+  editor, viewer; the enums ``FormEditor`` and ``FormViewer``).
 """
 
 from dataclasses import dataclass
