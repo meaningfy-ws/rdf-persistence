@@ -639,3 +639,19 @@ Stage 2 (lead, 2026-12-05, branch `feat/enforcement-in-the-core-2`):
   sessions (`get`, `_records`, `:955`), which stay system reach; D-8's "`self._kit.readable_by`"
   is `sse.py`'s local closure over `kit.policy.may` (`:89`), already the policy. The `rg` of
   2.4's acceptance names `kit.py:440`, not `:430`.
+- **DD-27 What 2.1 built beyond D-4's words** (lead, accepting the builder's report).
+  `GuardedCatalogue` adds the hidden graphs to `page` and `lookup` too, not only `walk` and
+  `construct` (a guarded catalogue that let a page through would leak; `LookupPlan` has the slot).
+  `require_commit` runs before the served command is spent, so a refused commit spends none.
+  `SessionScope.checking` is the guard unless absent or trusted. With a guard the cascade's
+  `may_read` (it veils a hidden part's name, PD-10) is the guard's. Test-first lapse: the tests
+  were written after the code; the builder proved TC-2.1-1, -3, -4, -5 by disabling each check
+  and seeing them fail (as DD-17); -2, -6, -7, -8 were not probed. The test helper `guarded()`
+  rebuilds a session's private parts; 2.3 replaces it with the `guard` keyword.
+- **DD-28 Go on 2.3 and 2.4 at CRITICAL impact** (owner, 2026-12-05). The stage-start impact
+  rates `Tenancy.tenant_session` (14 direct callers, 35 flows) and `open_session` (36 flows)
+  CRITICAL; the owner chose to deliver 2.3 and 2.4 in this stage as planned (D-6), the REST
+  answers held unchanged by the existing feature tests and each newly red test triaged (RISK-2).
+- **Under the floor (wave A):** `AccessPolicy.with_rules` returns a plain `AccessPolicy` (no
+  subclass exists); 2.0a's `with_rules` test passes an equal rule table, so it proves the ceilings
+  survive, not that the tables are not mixed up.
