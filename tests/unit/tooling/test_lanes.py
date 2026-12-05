@@ -434,6 +434,9 @@ def test_the_feature_coverage_combine_checks_the_50_percent_floor_once() -> None
     )
     assert all("COVERAGE_FILE=.coverage.feature " in c for c in commands), "the shards' data"
     assert "--fail-under=50" in commands[2], "the report checks the 50 % floor"
+    assert "--fail-under=50" in commands[1], (
+        "coverage xml also applies fail_under, so without it the config's 80 % fails the feature union"
+    )
 
 
 def test_a_generator_shard_splits_by_duration() -> None:

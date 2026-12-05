@@ -311,7 +311,7 @@ test-feature-ci: ## Run the feature tests; GROUP=i runs shard i of FEATURE_SPLIT
 
 coverage-combine-feature: ## Combine the coverage data of the feature shards and check the 50 % floor over rdf_persistence
 	@ COVERAGE_FILE=.coverage.feature uv run coverage combine
-	@ COVERAGE_FILE=.coverage.feature uv run coverage xml --include='$(PACKAGE_NAME)/*' -o $(REPO_ROOT)/coverage-feature.xml
+	@ COVERAGE_FILE=.coverage.feature uv run coverage xml --include='$(PACKAGE_NAME)/*' -o $(REPO_ROOT)/coverage-feature.xml --fail-under=50
 	@ COVERAGE_FILE=.coverage.feature uv run coverage report --include='$(PACKAGE_NAME)/*' --fail-under=50
 
 test-generator: ## Run the generator's own tests (tests/generator, unit, feature and integration) in parallel, with the 80 % floor over rdf_persistence_generation (nightly job "test-generator")
