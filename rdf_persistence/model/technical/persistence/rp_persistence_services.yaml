@@ -235,6 +235,20 @@ classes:
         required: true
       head_version:
         required: true
+  CommitChange:
+    title: Commit change
+    description: >-
+      What one commit does to one aggregate, as the session's guard is asked about it before the
+      commit is sent; held for one call, not stored.
+    class_uri: rp:CommitChange
+    slots:
+      - change_root
+      - change_kind
+    slot_usage:
+      change_root:
+        required: true
+      change_kind:
+        required: true
   PlannedWrite:
     title: Planned write
     description: >-
@@ -528,6 +542,18 @@ slots:
     description: The version token of the stored aggregate's graph.
     slot_uri: rp:headVersion
     range: string
+  change_root:
+    title: Change root
+    description: The IRI of the aggregate the commit changes.
+    slot_uri: rp:changeRoot
+    alias: root
+    range: uri
+  change_kind:
+    title: Change kind
+    description: What the commit does to the aggregate.
+    slot_uri: rp:changeKind
+    alias: kind
+    range: ChangeKind
   filter_slot:
     title: Filter slot
     description: The name of the slot the filter is on.
@@ -574,6 +600,22 @@ slots:
     range: string
 
 enums:
+  ChangeKind:
+    title: Change kind
+    description: What one commit does to one aggregate.
+    permissible_values:
+      created:
+        title: Created
+        description: The aggregate is new.
+        meaning: rp:ChangeKindCreated
+      replaced:
+        title: Replaced
+        description: The aggregate's stored graph is replaced.
+        meaning: rp:ChangeKindReplaced
+      removed:
+        title: Removed
+        description: The aggregate is removed.
+        meaning: rp:ChangeKindRemoved
   ListProjection:
     title: List projection
     description: What a page shows of each aggregate it lists.

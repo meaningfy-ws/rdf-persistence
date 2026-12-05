@@ -195,9 +195,11 @@ class AggregateReads:
         for r in rows:
             types, _ = found.setdefault(str(r.m), (set(), str(r.version)))
             types.add(str(r.type))
+        guard = self._scope.checking
         return [
             AggregateHead(head_iri=iri, head_types=sorted(types), head_version=version)
             for iri, (types, version) in sorted(found.items())
+            if guard is None or guard.may_read(iri)
         ]
 
     async def graphs_with(
@@ -213,9 +215,10 @@ class AggregateReads:
             predicate=term(predicate),
             object=SparqlTerm("?any") if obj is None else term(obj),
         )
+        guard = self._scope.checking
         graphs: dict[str, Graph] = {}
         for row in await self._scope.query(text):
-            if isinstance(row, ResultRow):
+            if isinstance(row, ResultRow) and (guard is None or guard.may_read(str(row.root))):
                 graphs.setdefault(str(row.root), Graph()).add((row.s, row.p, row.o))
         return graphs
 

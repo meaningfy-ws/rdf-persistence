@@ -131,6 +131,7 @@ LAYOUT: tuple[Move, ...] = (
             "stored_triples",
             "session_scope",
             "guard_port",
+            "scope_guard",
             "find_filters",
             "aggregate_reads",
             "outbox",

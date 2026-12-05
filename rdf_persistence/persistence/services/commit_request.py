@@ -27,6 +27,10 @@ from rdf_persistence.core.domain.sparql import (
 from rdf_persistence.persistence.services.cascade import Cascade
 from rdf_persistence.persistence.services.commit_refusals import CommitRefusals
 from rdf_persistence.persistence.services.commit_state import Ledger
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    ChangeKind,
+    CommitChange,
+)
 from rdf_persistence.persistence.services.referrers import referrer_guards
 from rdf_persistence.persistence.services.session_scope import CommitRules, SessionScope
 from rdf_persistence.persistence.services.stored_triples import skolemised
@@ -129,6 +133,8 @@ class CommitRequest:
             )
             if self._ledger.served is not None:
                 guards.append(fragment(ID_FREE, provenance=provenance, id=id_term))
+        if (checking := self._scope.checking) is not None:
+            await checking.require_commit(self._changes())  # a refusal spends no served command
         self._spend_served()
         await self._scope.update(
             request_text(self._scope.registry, self._ledger.marker, guards, operations)
@@ -136,6 +142,21 @@ class CommitRequest:
         activity = None if done is None else done[0]
         if await self._confirmed(confirm, activity) and activity is not None:
             await self._publish(activity)
+
+    def _changes(self) -> list[CommitChange]:
+        """One change per root of the ledger, in its order, for the session's guard (D-4)."""
+        removed = self._ledger.removed_graphs()
+        return [
+            CommitChange(
+                root=root,
+                kind=ChangeKind.REMOVED
+                if graph in removed
+                else ChangeKind.CREATED
+                if self._ledger.read_at[graph] is None
+                else ChangeKind.REPLACED,
+            )
+            for graph, root in self._ledger.roots.items()
+        ]
 
     def _spend_served(self) -> None:
         """One command, one commit: the served command is spent as the request is sent (PD-8)."""
