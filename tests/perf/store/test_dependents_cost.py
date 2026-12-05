@@ -17,7 +17,7 @@ from rdf_persistence import generated_models
 from rdf_persistence.collaboration.services.discussion import dependent_records
 from rdf_persistence.collaboration.services.write_guards import WriteGuards
 from rdf_persistence.core.domain.generated.rp_core import Principal
-from rdf_persistence.persistence.services import session as session_module
+from rdf_persistence.persistence.services import write_request as session_module
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import UnitOfWork
 from rdf_persistence.persistence.services.session import Session, open_session

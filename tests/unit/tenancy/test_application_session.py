@@ -22,7 +22,8 @@ from rdf_persistence.iris.domain.layout import application_database_name, graph_
 from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import UnitOfWork
-from rdf_persistence.persistence.services.session import open_session, payload_triples
+from rdf_persistence.persistence.services.session import open_session
+from rdf_persistence.persistence.services.stored_triples import payload_triples
 from rdf_persistence.tenancy.services.sweep import sweep
 from rdf_persistence.tenancy.services.tenancy import Tenancy
 from rdf_persistence.testkit import FakeFileStore, FakeStore, assert_isomorphic

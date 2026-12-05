@@ -41,17 +41,22 @@ before the last commit; PR into `develop` (`refactor:` subject, not breaking).
   2026-12-04). Accept: no open question left; [evidence/clarity-gate.md](evidence/clarity-gate.md)
   at or above 8.8 (R-0005). If the developer overrules one, design.md *Open Questions* says what
   changes, and the gate re-runs.
-- [ ] 0.2 Dependencies merged on `develop` (lead): `module-size-and-layers` stages 2 and 3 (its
+- [x] 0.2 Dependencies merged on `develop` (lead): `module-size-and-layers` stages 2 and 3 (its
   `tasks.md` 2.1 to 3.4 checked; `session.py` imports `LogContext` and `log_extra` from
   `core.adapters`), B2's docstring edit at `session.py:1794`, B1's `open_schema_session`, B3.
   Then (RISK-8) `grep -rn "session.py\|services.session" tests/` for text that pins the module,
   not an import line; each hit not in [D-5](design.md#d-5) is added there before the brief.
   Accept: each named with its merge commit in the stage-1 brief; RISK-6, RISK-7, RISK-8 closed
   or the stage waits.
+  Done (lead, 2026-12-05, on `develop` `d4be23577`): `module-size-and-layers` stage 2 #795
+  (`241aa9250`) and stage 3 #815 (`d4be23577`); B1 `open_schema_session` #789 (`68e7b6940`); B2
+  #778; B3 #803. RISK-6 closed (`session.py` imports `LogContext`, `log_extra` from
+  `core.adapters`); RISK-7 closed (every D-5 path present); RISK-8 closed (no new hit; the bare-name
+  `layout_table.py` was missed and found by `make check-all`, DD-6).
 
 ## 1. Stage 1: the request text
 
-- [ ] 1.1 The face test ([D-8](design.md#d-8)). Tier unit. Files:
+- [x] 1.1 The face test ([D-8](design.md#d-8)). Tier unit. Files:
   `tests/unit/persistence/test_session_face.py` (new). Test first: a helper `face_of(obj)` (per
   public member, as D-8 says: name, kind, and parameters as `(name, kind, default)`, a callable
   default by its `__qualname__`, no annotations) run on a planted class with one extra keyword
@@ -66,7 +71,7 @@ before the last commit; PR into `develop` (`refactor:` subject, not breaking).
 
   Accept: green on `develop` before any move; 34 `Session` members listed.
 
-- [ ] 1.2 `stored_triples.py` and `write_request.py` (rows `stored_triples` and `write_request`
+- [x] 1.2 `stored_triples.py` and `write_request.py` (rows `stored_triples` and `write_request`
   of [D-1](design.md#d-1); [D-5](design.md#d-5), [D-7](design.md#d-7)), after 1.1. Files: the two
   modules (new); `session.py`; importers: `persistence/services/mapper.py`
   (`without_bookkeeping`), `collaboration/services/{assignments,transitions,write_guards}.py`
@@ -91,7 +96,7 @@ before the last commit; PR into `develop` (`refactor:` subject, not breaking).
 
   Accept: `session.py` holds no name of rows 1 and 2; `make lint check-quality` green.
 
-- [ ] 1.3 Close stage 1 (lead): as "Each stage ends". The CHANGELOG entry opens with one line:
+- [x] 1.3 Close stage 1 (lead): as "Each stage ends". The CHANGELOG entry opens with one line:
   "`persistence/services/session.py` is split by concern (`split-the-session`); `Session` and
   `open_session` and every root name are unchanged; these deep paths moved:" and the stage's list.
 
@@ -316,7 +321,7 @@ Todos for what this change leaves (R-0012); each names what is to be done and wh
 
 ## Roadmap
 
-- [ ] 0.1 · [ ] 0.2 · [ ] 1.1 · [ ] 1.2 · [ ] 1.3 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
+- [x] 0.1 · [x] 0.2 · [x] 1.1 · [x] 1.2 · [x] 1.3 · [ ] 2.1 · [ ] 2.2 ∥ [ ] 2.3 · [ ] 2.4 · [ ] 3.1
   · [ ] 3.2 · [ ] 3.3 · [ ] 3.4 · [ ] 4.1 · [ ] 4.2 · [ ] 4.3 · [ ] 4.4 · [ ] 4.5 · [ ] 4.6
 
 (2.2 and 2.3 in parallel: 2.3 edits only its new test files.)

@@ -47,7 +47,8 @@ from rdf_persistence.iris.domain.layout import graph_iri
 from rdf_persistence.persistence.services.generated.rp_persistence_services import AggregateHead
 from rdf_persistence.persistence.services.listing import Listings
 from rdf_persistence.persistence.services.mapper import GeneratedModels, Mapper
-from rdf_persistence.persistence.services.session import GuardContext, Session, changed_text
+from rdf_persistence.persistence.services.session import GuardContext, Session
+from rdf_persistence.persistence.services.write_request import changed_text
 from rdf_persistence.schema.services import vocabulary as v
 
 

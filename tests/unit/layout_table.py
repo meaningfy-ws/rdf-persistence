@@ -115,7 +115,7 @@ LAYOUT: tuple[Move, ...] = (
         "jsonld",
         "mapper",
         "decoding",
-        created=("dependence", "cascade", "part_class"),
+        created=("dependence", "cascade", "part_class", "write_request", "stored_triples"),
     ),
     *_rows("persistence", "adapters", "fuseki", created=("sparql_protocol",)),
     *_rows("migrations", "services", "migrations"),
