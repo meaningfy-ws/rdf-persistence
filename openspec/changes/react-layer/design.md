@@ -1,0 +1,296 @@
+> Derives from: EPIC `react-layer` (proposal.md), backlog B11 of the toolkit critical review.
+> Decisions DEC-1 to DEC-14 are the EPIC's ([proposal.md#key-decisions](proposal.md#key-decisions));
+> D-1 to D-13 below are the PLAN's. Q-B11-1 to Q-B11-6 are answered by the developer, option (a)
+> each, 2026-12-05 ([inputs/qa.md](inputs/qa.md)). The word-for-word specifications (signatures,
+> tables, messages) sit in the task that builds each part, in [tasks.md](tasks.md). Clarity gate:
+> [evidence/clarity-gate.md](evidence/clarity-gate.md).
+
+## Context
+
+Re-checked on `develop` at `9e2de5aa6` ([inputs/recheck.md](inputs/recheck.md)). The shapes carry
+names, descriptions and order but are not served; B10 adds groups and the read-only, editor and
+viewer hints (`FORM_TERMS`), B7 the client `rp_client.ts` and the `client` lane. Both are plans on
+`develop`; each stage's task 0 re-reads what they delivered. Facts that shape the design:
+
+- **References carry no class**: no `sh:class` in the toy's shapes; a reference is `sh:nodeKind
+  sh:IRI` (`shapes.ttl:1895-1899`); an owned part is `sh:node <shape>` (`:2186-2190`).
+- **Keys come from the context**: `sh:name` is a title; the JSON key is the context term whose IRI
+  is `sh:path` (none shared in the toy); an enum's JSON values are its scoped context's names while
+  `sh:in` holds IRIs.
+- **Reads say what the caller may do** (`Allowed-Actions`, `Held-Roles`); a refused delete names its
+  referrers (`InUseProblem`, with `referrer_label`, `referrer_class`, `referrer_id`); a validation
+  refusal is one `detail` string (`problems.py:282`).
+- **The first consumer** writes 31.6 % of its app as generic list, detail and form code
+  ([inputs/generic-share.md](inputs/generic-share.md)).
+
+## Goals / Non-Goals
+
+**Goals:** one key gives a consumer list, detail, form and delete screens for any served class, read
+from the served shapes, context and workflows, through B7's client; three panels for moves, thread
+and live events; any field overridable; proved story by story on a real app over the toy.
+
+**Non-Goals:** the EPIC's no-gos; a theme; a sign-in flow; editing owned parts; per-field server
+errors.
+
+## Decisions
+
+### D-1
+
+**Two public routes** (DEC-5, DEC-6; task 1.1). `GET /shapes.ttl` serves `kit.documents.shapes` as
+Turtle and `GET /workflows.json` a generated `ServedWorkflows` body, both built once with the
+router, beside `GET /context.jsonld` in `route_assembly.py` (B6), both without a token, both in the
+OpenAPI document. `ServedWorkflows` holds `workflows` (the toolkit's `Workflow` documents) and
+`followed_by` (one `ServedWorkflowClass` per served root class that follows a workflow: `class_name`,
+`workflow_name`, `moves_served`, false for a class in `declined_moves`). The served roots are the
+values of `documents.aggregates`, whose keys are `rp_path`s (`documents.py:158-163`): each value's
+`name` is the class name used. The body's keys are pinned by a test, so a slot added to `Workflow`
+later does not become public unseen (TC-1.1-8). `install_service(publish_behaviour: bool = True)`
+lets a deployment drop both routes; the layer then cannot run there (RISK-7).
+
+### D-2
+
+**The key `react-layer`** (DEC-2, DEC-12; task 1.2). A per-entry boolean beside B7's
+`typescript-client`, refused without it. For an entry with it, the TypeScript step stages the files
+of `templates/typescript/rp_react/` (plain TypeScript, copied, not Jinja) under the folder
+`rp_react/` with a second `stage(run, folder / REACT_MODULE, files)` call, since `stage` refuses a
+name holding a separator (`pipeline.py:89-101`) and promotion is recursive (`:166`). Each file gets
+one header line naming the tested pins (after `"use client";` in `.tsx`, so Next.js can import it).
+The files are manifest outputs; `rp_react` is a reserved module name; `index.ts` does not export it.
+
+### D-3
+
+**The shape reader and two shape hints** (DEC-1, DEC-13, DEC-14; tasks 1.3, 1.4).
+`rp_react/shapes.ts` turns the Turtle and the context into one `ClassForm` per node shape (class
+name = the shape IRI's local name), each a list of `Field`s (key, title, help, order, group, kind,
+constraints, hints), ordered by group then `sh:order`. A field's kind follows the first matching rule:
+`sh:node` → part; `sh:in` → choice; `sh:nodeKind sh:IRI` → reference; else by datatype; else
+`other`. A path two context terms share is refused unless the app names the key.
+
+The SHACL step adds two non-validating hints, as `FORM_TERMS` rows:
+
+- **`rp:references <class>`** (DEC-13) on a slot whose range is a class and that `is_held`
+  (`schema_structure.py:808`) says is neither owned nor inlined, so a picker knows what to list.
+  `sh:class` is rejected: it validates and would refuse writes whose target lives in another graph.
+- **The read-only hint** (DEC-14) also on `is_internal` slots (`schema_structure.py:267`, never in a
+  plain JSON body) and, on a class that follows a workflow, on its state and assignee slots (refused
+  on a write, `workflows.py:307-317`). "Follows a workflow" is the rule `Workflows.for_class` keeps:
+  the class or an `is_a` ancestor carries the `workflow` annotation (`books.yaml:52`); the
+  `UnderWorkflow` mixin alone does not count.
+
+B10's contract table ("What B7 and B11 receive") lists `sh:class` among the shapes' constraints; it
+holds none, and task 1.3's PR corrects the row and adds `rp:references` (RISK-13).
+
+### D-4
+
+**Data and the provider** (DEC-1, DEC-4; task 2.1). `RpLayerProvider` loads the three public files
+once and gives the app's B7 client, the registry of classes (`defineResources<paths>`, each path
+checked against B7's `paths` at compile time), the path parameters and the renderers to hooks:
+`useBehaviour`, `useResourceList`, `useResource` (body, version, allowed actions, held roles), and
+mutations that invalidate the class's queries. Path templates are filled from `params` and the id;
+an item's id is the last segment of its `id` IRI. The layer sends no HTTP of its own but the three
+public reads and the event stream.
+
+### D-5
+
+**Fields** (DEC-4, DEC-7; task 2.2). A field renders through `renderers.byKey`, else
+`renderers.byEditor` (when it names an editor), else the default for its kind: plain labelled HTML
+inputs, one per value with Add and Remove for a list, a label search for a registered reference. A
+named editor makes a read-only field editable (DEC-7). Every `FORM_TERMS` editor and viewer name maps
+to a kind, held equal by a test.
+
+### D-6
+
+**The form** (task 2.3). Create shows the editable fields and posts only keys with values. Edit sends
+back the whole body read, edited, with `If-Match` the version read; keys it does not show go back
+unchanged (`rp-service-api` "A read body goes back unchanged"). The shape's constraints are checked
+before sending. A version conflict (409 `…/problems/conflict`, or 412) offers Reload; 422 and 400
+show the problem's detail; 403 says the caller may not.
+
+### D-7
+
+**The list** (task 2.4). Server-paged by cursor (Next pushes, Previous pops), filtered by the
+listing's own parameters (`~` as "contains"), default columns the first four single-valued simple
+fields, rows opened through the app's `onOpen`; its state lives where the app puts it (URL helpers
+exported).
+
+### D-8
+
+**The detail and the delete** (task 2.5). Fields by group, viewers honoured; Edit and Delete shown by
+`Allowed-Actions`; a delete refused as in use lists the referrers (each opening its detail) and
+counts the more and hidden ones.
+
+### D-9
+
+**The panels** (task 2.6). `Transitions`: moves out of the current state whose roles meet
+`Held-Roles`, a comment where required, the move history; no buttons when `moves_served` is false.
+`Discussion`: the thread, post and reply. `useLiveRefresh`: the tenant's event stream read with
+`fetch` (the token header `EventSource` cannot send) and `eventsource-parser`, invalidating the
+layer's queries; one retry, then offline.
+
+### D-10
+
+**Tests and lanes** (DEC-10; tasks 1.4, 3.1). `tests/fixtures/library/web/` becomes the Node project
+of the app and the component tests (Vitest, Testing Library, jsdom, a fake `fetch`). The tests import
+the generated copy `rp_react/` (what a consumer gets): UI-1 would put them beside the code, but the
+code is a template in the Python package whose every file is a manifest input. One pytest test runs
+them in B7's `client` lane. The journeys run in a new `ui` lane (pytest-playwright, pytest-bdd,
+Chromium 1280 by 720, two workers, retries 0, axe on every page), the app and the toy served on one
+origin over the fakes. A second Node project touches neighbours: B7's tsconfig excludes `rp_react/`,
+the pins of the shared tools are held equal across the two locks, and every tree walker over `tests/`
+skips `node_modules` (RISK-12).
+
+### D-11
+
+**The app** (DEC-8, DEC-11; tasks 3.2 to 3.5). In `tests/fixtures/library/web/src/app/`: one
+registry line per served root class, four generic route pages, and three bespoke pages (scan upload
+for S2, assignees for S4, export for S6). Its builders get only the public docs, the generated files
+and the layer's reference, and log their friction; its lines are counted by kind.
+
+### D-12
+
+**What is proved, story by story** (DEC-9; tasks 3.2 to 3.6). "Proved in the app" means a browser
+journey; a component test proves "elsewhere".
+
+| Story | Proved in the app (journey) | Proved elsewhere | Waits |
+|---|---|---|---|
+| S1 one model gives API, types, screens | `s1_screens.feature`: lists, create, edit, delete, a picked reference, generic pages | API and types: B7's tests | none |
+| S2 submit with a file | `s2_submit.feature`: create, upload a scan, form refusal, stale edit | sign-in: `tests/e2e/test_library.py` | none |
+| S3 comment, reply | `s3_discuss.feature` | audience filter: B6's thread tests | anchor to a paragraph: B12 (F-P5-007) |
+| S4 approve only while open, if assigned | `s4_decide.feature`: assign, move, assigned vs unassigned, none after accepted | assignee condition: B5's features | none |
+| S5 live status, text search | `s5_live.feature`: live update, `label~` filter | delete event's cut: B5 | words in the text: B13 (F-P5-008) |
+| S6 history, export | `s6_history.feature` | dump and restore: B6, B7 | cross-document audit: B9; provenance read: B12 (F-P5-012) |
+| S7 assistant | none: no screen | B8's MCP tests | none |
+| S8 add a field | none | the page picks up a new property: component test TC-2.3-7; migration: `rp-schema-migrations` tests; shapes served at run time: DEC-6, loaded by the S1 journey | a journey over a second model version (todo) |
+
+`evidence/story-ledger.md` holds it as delivered, with each step's test id or EPIC and its bespoke
+lines. A served step left unproved stops stage 3's close.
+
+### D-13
+
+**Docs** (task 3.7): `reference/react-layer.adoc` and `howto/react-layer.adoc` (code by tag from the
+app), their questions; the routes in `architecture/api.adoc`; the key in `howto/generate.adoc`; the
+lane in `develop/testing.adoc`; the two hint rows in `reference/form-hints.adoc`; CHANGELOG.
+
+## Algorithm / approach
+
+Data first (routes, key, reader, hints: nothing changes for a consumer without the key), then the
+components on the toy's shapes, then the app, the journeys, the ledger and the docs.
+
+### Worked example 1: a list, a create and an edit
+
+The app registers `Book` (collection, member, comments and transitions paths). The reader gives
+`label` (text, required), `titles` (language-tagged, several), `genre` (choice `fiction`,
+`nonfiction`, `poetry`), `published` (date), `sequel_of` (reference to `Book`), `chapters` (part),
+`workflow_status` and `assigned_to` (read-only). Apply `genre = fiction` → `GET
+/libraries/t1/books?genre=fiction&limit=20`. Create with no label → "Label is required", nothing
+sent; with one → `POST {label, genre}`. Edit at `ETag "v3"` → `PUT` of the whole body read with
+`genre` replaced, `If-Match: "v3"`, chapters untouched.
+
+### Worked example 2: two editors
+
+A and B open at `"v3"`; A saves (`"v4"`); B's save gets 409 `…/problems/conflict`; B's form says the
+book changed and offers Reload, which re-reads at `"v4"` (B's edits are lost, and it says so).
+
+### Worked example 3: a move the caller may make
+
+A book in `in_review`: the assigned reviewer's read answers `Held-Roles: reviewer`, so "Move to
+accepted" and "Move to draft" (with a required comment) show; an unassigned reviewer gets an empty
+`Held-Roles` and "No move is open to you."; the service would refuse it anyway (403).
+
+### Anti-patterns
+
+| Do not | Instead | Why |
+|---|---|---|
+| bundle the shapes or workflows into the app | fetch them (D-4) | S8 without a rebuild (DEC-6) |
+| key a field by `sh:name` | the context term of `sh:path` | a title changes with wording |
+| send only the edited keys on a replace | the whole body read, edited | a `PUT` replaces; parts would be lost |
+| `PUT` without the version read | `If-Match` from the read | 428, or a stale write wins |
+| hide buttons by role names in the app | `Allowed-Actions`, `Held-Roles` | the policy is the service's |
+| a class name, key or role in `rp_react/` | read them from the served data | one copy for every model |
+| `EventSource` for the events | `fetch` and `eventsource-parser` | no `Authorization` header |
+| a component kit or router in `rp_react/` | plain HTML, `onOpen` | any consumer adopts a page |
+| CSS or position selectors; fixed waits | role, label, `data-testid`; retrying assertions | UI-3, UI-4 |
+| log in through the screen in a journey | the token set before load | UI-2 |
+| `sh:class` for a reference target | `rp:references` | `sh:class` validates |
+| Vitest on the template source | the generated copy | what a consumer gets |
+
+## Error matrix
+
+| # | Condition | Where | Behaviour |
+|---|---|---|---|
+| 1 | `react-layer` without `typescript-client` | `config.py` | `ConfigError`, nothing written |
+| 2 | a schema module named `rp_react` | TypeScript step | "reserved by the served types" |
+| 3 | an edited `rp_react/` copy | `rp-generate --check` | reported as edited |
+| 4 | no workflow in the service | `/workflows.json` | both lists empty; no Transitions panel |
+| 5 | `publish_behaviour=False` | service | the two routes absent (404); the layer's provider shows its error |
+| 6 | a behaviour file fails or is malformed | `useBehaviour` | "The service's model could not be read.", no screen |
+| 7 | a path shared by two context terms | `readShapes` | `ShapeError` naming both, unless `keys` names one |
+| 8 | a path no term has | `readShapes` | skipped, one warning |
+| 9 | a node shape without `sh:targetClass`, a property without `sh:path` | `readShapes` | `ShapeError` naming it |
+| 10 | an unknown editor or viewer name | fields | the datatype's default, one warning |
+| 11 | an unregistered class or one without a shape | hooks | `Error` naming it (an app bug) |
+| 12 | a path parameter missing from `params` | hooks | `Error("no value for {<name>} in <path>")` |
+| 13 | a value breaks a shape constraint | form | the field's message; nothing sent |
+| 14 | 422 or 400 | form | the problem's detail above the form; values kept |
+| 15 | 409 `…/problems/conflict`, or 412 | form, delete, move | "changed since you opened it", Reload |
+| 16 | 409 `…/problems/in-use` | delete | referrers listed, more and hidden counted |
+| 17 | 409 of another type | form | its title above the form |
+| 18 | 401 | every hook, the stream | the title in an alert; `onUnauthorised()`; the stream offline, no retry |
+| 19 | 403 | form, delete, move, comment | "You may not …" |
+| 20 | 404 on a read | detail, form | the title in an alert; no form |
+| 21 | no `Allowed-Actions` | detail | no Edit, no Delete |
+| 22 | `moves_served` false | Transitions | history only |
+| 23 | a reference target not registered | form, detail, list | an IRI input; the IRI as text |
+| 24 | the stream fails twice | `useLiveRefresh` | offline; "Live updates are off" |
+| 25 | no browser installed | `ui` lane | "run make ui-browsers" |
+| 26 | no Node on `PATH` | component runner, `ui` lane | "install Node 20 or later" |
+| 27 | an unaccepted axe critical or serious finding | a journey step | fails listing rules and targets |
+| 28 | a journey red now and then on unchanged code | `ui` lane | quarantined (rule 14, UI-9), never retried |
+| 29 | a pin differs from a lock, or the two locks differ | `test_react_pins.py` | fails naming both versions |
+| 30 | a `FORM_TERMS` name missing from the layer's tables | TC-2.2-6 | fails naming it |
+| 31 | a key the form does not show | edit | sent back unchanged |
+
+## Risks / Trade-offs
+
+Asked: what outside this work could change, who is hurt and how badly, what we do, what we accept
+(R-0002).
+
+- **RISK-1** SHACL 1.2 UI changes a term. Medium; a hint missed. Accepted by the owner (F-P4-014);
+  TC-2.2-6 fails on a name drift.
+- **RISK-2** B7 or B10 deliver another surface. Medium; D-2 to D-5 re-pointed. Tasks 1.0 and 2.0
+  read the delivered code first.
+- **RISK-3** Template edits stale every manifest and stop pytest sessions. Certain. Own worktrees,
+  `make react-copy` in the loop, `make generate` at the end; stage-2 tasks one at a time.
+- **RISK-4** Journeys slow or flaky on the shared machine. Medium. Six features, Chromium only, two
+  workers, a CI `timeout-minutes` of 20, retrying assertions, rule-14 quarantine, never retries; the
+  lane's duration joins the durations table (task 3.1).
+- **RISK-5** The layer is not good enough and agents write pages anyway (P6's risk). Medium. The
+  friction log and the app-share count report it; overrides keep any page adoptable.
+- **RISK-6** A consumer adopts it wholesale. Low. DEC-12; the how-to says page by page; 45 % of the
+  first consumer's code stays bespoke.
+- **RISK-7** The public routes tell an outsider the constraints and role names. Certain, low impact:
+  the OpenAPI document already publishes every class and route, and a role name is not who holds
+  it. Accepted by the developer (Q-B11-4 (a)); a deployment can turn them off
+  (`publish_behaviour=False`, TC-1.1-9).
+- **RISK-8** React, TanStack or react-hook-form majors move on. Medium over a year. The header names
+  the pins; the pin test; no React 19-only API, so 18.3 may work, untested.
+- **RISK-9** The toy's delivered workflow has no `reviewer` edge (today only `librarian`). Medium;
+  S4 has no move to show. Task 3.0 adds `reviewer` to the two `in_review` edges before wave D and
+  records it. Under B5 the reviewer comments only as an assignee, so S3 assigns first.
+- **RISK-10** The new routes change every consumer's OpenAPI document. Certain; one regeneration of a
+  committed `paths.ts`. The changelog says so.
+- **RISK-11** jsdom lacks a feature (dialog, streams). Low. A `div role="dialog"`; the stream tested
+  with a fake `ReadableStream` (Node 20).
+- **RISK-12** Tree walkers over `tests/` meet `node_modules`. Certain. Task 1.4 adds the skips.
+- **RISK-13** B10's contract promises `sh:class`, which the shapes do not carry. Certain; a builder
+  of a later EPIC trusts the contract. Task 1.3's PR corrects the row (in B10's change if still
+  open, else in `reference/form-hints.adoc`); a todo until then.
+
+## Open Questions
+
+None open: Q-B11-1 to Q-B11-6, with their context and options, are in
+[inputs/qa.md](inputs/qa.md), answered (a) each by the developer on 2026-12-05.
+
+## Delivery decisions
+
+None yet.
