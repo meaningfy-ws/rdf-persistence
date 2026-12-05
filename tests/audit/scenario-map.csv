@@ -5381,6 +5381,14 @@ tests/unit/persistence/test_schema_structure_databases.py::test_root_class_iris_
 tests/unit/persistence/test_schema_structure_databases.py::test_the_application_database_serves_the_application_roots,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
 tests/unit/persistence/test_schema_structure_databases.py::test_the_default_database_serves_the_tenant_roots_only,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
 tests/unit/persistence/test_schema_structure_databases.py::test_the_system_database_serves_the_system_roots,requirement,rp-tenancy,The application keeps its own aggregates outside any tenant,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_a_commit_tells_the_guard_each_root_and_its_kind_before_any_update,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_a_commit_the_guard_refuses_writes_nothing,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_a_listing_leaves_out_the_graphs_the_guard_hides,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_a_read_the_guard_refuses_reaches_no_store_query,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_a_removal_tells_the_guard_every_part_it_cascades_to,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_inside_a_trusted_block_no_check_is_called,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_the_guard_is_the_one_source_of_the_read_predicate,requirement,rp-access,Access is checked below every surface,,high,marker
+tests/unit/persistence/test_scope_guard.py::test_the_reads_by_statement_and_by_iri_leave_out_what_the_guard_refuses,requirement,rp-access,Access is checked below every surface,,high,marker
 tests/unit/persistence/test_session.py::test_an_iri_outside_the_tenant_is_refused_before_any_request,requirement,rp-iri-policy,Only IRIs the policy would mint are accepted,,high,marker
 tests/unit/persistence/test_session_absence_guard.py::test_a_context_built_outside_a_transaction_fails_closed_on_an_absence_guard,scenario,rp-aggregate-store,A write guard's context checks what it is given,a context built by hand refuses an absence guard,high,marker
 tests/unit/persistence/test_session_absence_guard.py::test_a_transaction_passes_its_own_absence_guard_not_the_default,scenario,rp-aggregate-store,A write guard's context checks what it is given,a transaction's context takes an absence guard,high,marker; part

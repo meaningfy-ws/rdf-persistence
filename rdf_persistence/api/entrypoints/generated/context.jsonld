@@ -108,6 +108,18 @@
          "@type": "@id",
          "@id": "callerAccess"
       },
+      "kind": {
+         "@id": "kind",
+         "@type": "@vocab",
+         "@context": {
+            "aggregate": "https://meaningfy.ws/ns/rdf-persistence#Aggregate",
+            "loaded_graph": "https://meaningfy.ws/ns/rdf-persistence#LoadedGraph"
+         }
+      },
+      "root": {
+         "@type": "@id",
+         "@id": "root"
+      },
       "checked_target": {
          "@type": "@id",
          "@id": "checkedTarget"
@@ -350,14 +362,6 @@
       "key_values": {
          "@container": "@set",
          "@id": "keyValues"
-      },
-      "kind": {
-         "@id": "kind",
-         "@type": "@vocab",
-         "@context": {
-            "aggregate": "https://meaningfy.ws/ns/rdf-persistence#Aggregate",
-            "loaded_graph": "https://meaningfy.ws/ns/rdf-persistence#LoadedGraph"
-         }
       },
       "label": {
          "@id": "skos:prefLabel"
@@ -648,10 +652,6 @@
          "@container": "@set",
          "@id": "roles"
       },
-      "root": {
-         "@type": "@id",
-         "@id": "root"
-      },
       "root_class": {
          "@type": "@id",
          "@id": "rootClass"
@@ -819,6 +819,9 @@
       },
       "Comment": {
          "@id": "oa:Annotation"
+      },
+      "CommitChange": {
+         "@id": "CommitChange"
       },
       "CommitMarker": {
          "@id": "CommitMarker"

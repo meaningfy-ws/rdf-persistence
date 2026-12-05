@@ -26,6 +26,7 @@ from rdf_persistence.iris.services.iris import Iris
 from rdf_persistence.persistence.services.catalogue import Catalogue
 from rdf_persistence.persistence.services.guard_port import WriteGuard
 from rdf_persistence.persistence.services.referrers import DependentRecords, RemovalRefusal
+from rdf_persistence.persistence.services.scope_guard import GuardedCatalogue, ScopeGuard
 from rdf_persistence.persistence.services.sparql_catalogue import SparqlCatalogue
 from rdf_persistence.persistence.services.store import Store
 from rdf_persistence.provenance.domain.generated.rp_provenance import Activity
@@ -48,7 +49,8 @@ class SessionScope:
 
     Build it with ``SessionScope.of``. ``may_read`` is the read predicate the caller gave, kept for
     the reader (the session checks nothing with it, PD-4); ``registry`` and ``provenance`` are the
-    tenant's graphs, derived from ``iris``.
+    tenant's graphs, derived from ``iris``. ``guard`` is the caller's check below every surface
+    (enforcement-in-the-core D-4); none: system reach, nothing is checked.
     """
 
     store: Store
@@ -61,6 +63,7 @@ class SessionScope:
     provenance: URIRef
     may_read: Callable[[str], bool] | None
     catalogue: Catalogue
+    guard: ScopeGuard | None = None
 
     @classmethod
     def of(
@@ -74,9 +77,20 @@ class SessionScope:
         iris: Iris,
         may_read: Callable[[str], bool] | None,
         catalogue: Catalogue | None,
+        guard: ScopeGuard | None = None,
     ) -> Self:
-        """The scope of a session; without ``catalogue``, a ``SparqlCatalogue`` over ``store``."""
+        """The scope of a session; without ``catalogue``, a ``SparqlCatalogue`` over ``store``.
+
+        With a ``guard``, ``may_read`` is the guard's and the catalogue leaves the guard's hidden
+        graphs out.
+
+        Raises:
+            ValueError: Both ``guard`` and ``may_read`` are given (one source of the read predicate).
+        """
+        if guard is not None and may_read is not None:
+            raise ValueError("pass a guard or may_read, not both: the guard is the read predicate")
         registry = iris.registry(tenant_iri)
+        reads = SparqlCatalogue(store, database, registry) if catalogue is None else catalogue
         return cls(
             store=store,
             database=database,
@@ -86,14 +100,21 @@ class SessionScope:
             iris=iris,
             registry=registry,
             provenance=iris.provenance(tenant_iri),
-            may_read=may_read,
-            catalogue=SparqlCatalogue(store, database, registry)
-            if catalogue is None
-            else catalogue,
+            may_read=may_read if guard is None else guard.may_read,
+            catalogue=reads if guard is None else GuardedCatalogue(reads, guard),
+            guard=guard,
         )
+
+    @property
+    def checking(self) -> ScopeGuard | None:
+        """The guard to ask, or none when there is no guard or the task is inside a trusted block."""
+        guard = self.guard
+        return None if guard is None or guard.is_trusted else guard
 
     def graph(self, iri: str) -> URIRef:
         """The graph of the aggregate ``iri``, or the meta graph for the tenant root."""
+        if (guard := self.checking) is not None:
+            guard.require_read(iri)
         if not self.iris.is_aggregate(self.tenant, iri):
             raise InvalidIri(f"{iri!r} is not an aggregate IRI of the tenant {self.tenant!r}")
         if str(iri) == self.tenant:

@@ -97,6 +97,8 @@ from rdf_persistence.core.domain.generated.rp_core import (
 )
 from rdf_persistence.persistence.services.generated.rp_persistence_services import (
     AggregateHead,
+    ChangeKind,
+    CommitChange,
     Condition,
     Contains,
     Filter,

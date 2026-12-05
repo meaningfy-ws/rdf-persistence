@@ -666,6 +666,18 @@
     required: false
     multivalued: false
     range: uri
+- class_name: CommitChange
+  slots:
+  - name: change_kind
+    required: true
+    multivalued: false
+    range: ChangeKind
+    alias: kind
+  - name: change_root
+    required: true
+    multivalued: false
+    range: uri
+    alias: root
 - class_name: CommitMarker
   slots:
   - name: id

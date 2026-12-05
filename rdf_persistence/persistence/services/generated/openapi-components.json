@@ -46,6 +46,41 @@
         "string"
       ]
     },
+    "ChangeKind": {
+      "description": "What one commit does to one aggregate.",
+      "enum": [
+        "created",
+        "replaced",
+        "removed"
+      ],
+      "title": "ChangeKind",
+      "type": "string"
+    },
+    "CommitChange": {
+      "additionalProperties": false,
+      "description": "What one commit does to one aggregate, as the session's guard is asked about it before the commit is sent; held for one call, not stored.",
+      "properties": {
+        "kind": {
+          "$ref": "#/components/schemas/ChangeKind",
+          "description": "What the commit does to the aggregate."
+        },
+        "root": {
+          "description": "The IRI of the aggregate the commit changes.",
+          "format": "uri",
+          "type": "string"
+        },
+        "type": {
+          "description": "The class of the node: its name or IRI. Set by the service on a read; a write may name the class or one of its subclasses.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "kind"
+      ],
+      "title": "CommitChange",
+      "type": "object"
+    },
     "Condition": {
       "additionalProperties": false,
       "description": "A filter of a listing resolved against the slots of the listed type: the aggregate has this statement, or a statement whose text contains the value. The value is an IRI when it is a reference, else a literal of the datatype.",

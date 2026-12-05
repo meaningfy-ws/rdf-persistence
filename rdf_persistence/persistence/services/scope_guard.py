@@ -1,0 +1,89 @@
+"""The port that checks a caller's access below every surface, and the catalogue that obeys it (enforcement-in-the-core D-4).
+
+``ScopeGuard`` is what a session's scope asks before it reads or commits an aggregate; the access
+theme implements it, the persistence services only call it. The guard makes no store call itself
+(RISK-4): it answers from the policy it holds. ``GuardedCatalogue`` leaves the guard's hidden graphs
+out of every listing before it is paged. The commit's change (``CommitChange``, ``ChangeKind``) is a
+generated model of ``rp_persistence_services``.
+"""
+
+from collections.abc import AsyncIterator, Sequence
+from contextlib import AbstractContextManager
+from typing import Protocol
+
+from rdflib import Graph, URIRef
+
+from rdf_persistence.persistence.services.catalogue import Catalogue, CataloguePage
+from rdf_persistence.persistence.services.generated.rp_persistence_services import (
+    CommitChange,
+    ListPlan,
+    LookupPlan,
+)
+
+
+class ScopeGuard(Protocol):
+    """The caller's check of one session: reads, the graphs hidden from it, and commits."""
+
+    def require_read(self, iri: str) -> None:
+        """Return if the caller may read the aggregate ``iri``.
+
+        Raises:
+            NotFound: The aggregate is outside the caller's grants.
+            Forbidden: A prohibition of ``read`` hides it.
+        """
+        ...
+
+    def may_read(self, iri: str) -> bool:
+        """Whether the caller may read the aggregate ``iri``."""
+        ...
+
+    def hidden(self) -> frozenset[str]:
+        """The graphs of the aggregates a listing leaves out, before it is paged."""
+        ...
+
+    async def require_commit(self, changes: Sequence[CommitChange]) -> None:
+        """Return if the caller may make every one of ``changes``.
+
+        Raises:
+            Forbidden: The caller may not make one of them; the first refusal, naming nothing hidden.
+        """
+        ...
+
+    def trusted(self, verb: str) -> AbstractContextManager[None]:
+        """A block in which the toolkit acts for itself, named ``verb``: no check is made inside it."""
+        ...
+
+    @property
+    def is_trusted(self) -> bool:
+        """Whether the current task is inside a ``trusted`` block."""
+        ...
+
+
+class GuardedCatalogue:
+    """A ``Catalogue`` that adds the guard's hidden graphs to the plan of every read it forwards.
+
+    Inside a trusted block nothing is added. It makes no call of its own to the store.
+    """
+
+    def __init__(self, inner: Catalogue, guard: ScopeGuard) -> None:
+        self._inner = inner
+        self._guard = guard
+
+    def _hiding[P: (ListPlan, LookupPlan)](self, plan: P) -> P:
+        if self._guard.is_trusted:
+            return plan
+        hidden = {*(plan.hidden_graphs or []), *self._guard.hidden()}
+        return plan.replaced(hidden_graphs=sorted(hidden) or None)
+
+    async def construct(self, plan: ListPlan) -> Graph:
+        return await self._inner.construct(self._hiding(plan))
+
+    async def page(self, plan: ListPlan) -> CataloguePage:
+        return await self._inner.page(self._hiding(plan))
+
+    async def lookup(self, plan: LookupPlan) -> list[URIRef]:
+        return await self._inner.lookup(self._hiding(plan))
+
+    async def walk(self, plan: ListPlan) -> AsyncIterator[CataloguePage]:
+        async for page in self._inner.walk(self._hiding(plan)):
+            yield page
