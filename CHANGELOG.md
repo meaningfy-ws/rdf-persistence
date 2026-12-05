@@ -10,6 +10,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-05
+
 ### ⚠ BREAKING
 - **`JwksTokenVerifier` requires `iris`** (`module-size-and-layers`, DEC-11). The keyword no longer
   defaults; a call without it raises `TypeError` naming `iris`. Pass the service's IRI policy, or
@@ -36,6 +38,8 @@ What each version asks of you beyond regenerating is in the upgrade notes,
   - `EpochClock`: `rdf_persistence.access.services.tokens` → `rdf_persistence.access.adapters.ports`,
     beside the new `PrincipalIris` and `PrincipalPolicy`, the ports `JwksTokenVerifier` takes;
     `TokenVerifier.iris` returns a `PrincipalIris`
+
+Every commit: [the GitHub release](https://github.com/meaningfy-ws/rdf-persistence/releases/tag/v0.31.0).
 
 ## [0.30.0] - 2026-12-05
 
@@ -1710,7 +1714,8 @@ capabilities in `openspec/specs/`.
 
 <!-- Release process: docs/modules/ROOT/pages/develop/index.adoc#release -->
 
-[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/meaningfy-ws/rdf-persistence/compare/v0.27.0...v0.28.0
